@@ -8,7 +8,7 @@ function duration(value: number) { return [Math.floor(value / 3600), Math.floor(
 // 기능 : 같은 작업 ID의 기록 합계와 펼침 상태만 표시하고 시간 생성·정산은 제공하지 않는다.
 export function TaskTimeToggle({ entries, expanded, onToggle }: { entries: Entries; expanded: boolean; onToggle: () => void }) {
   const seconds = entries.reduce((sum, entry) => sum + entry.seconds, 0);
-  return <button type="button" className="task-property task-time-toggle" aria-label="Recorded task time" aria-expanded={expanded} disabled={!entries.length} onClick={onToggle}><Clock3 size={19} />{entries.length ? duration(seconds) : "No hours added"}{!!entries.length && <ChevronDown size={15} />}</button>;
+  return <button type="button" className="task-property task-time-toggle" aria-label="Recorded task time" aria-expanded={expanded} onClick={onToggle}><Clock3 size={19} />{entries.length ? duration(seconds) : "No hours added"}<ChevronDown size={15} /></button>;
 }
 // 기능 : 기존 기록의 멤버·시간·날짜를 읽기 전용으로 펼치고 다른 동명 작업의 기록은 합치지 않는다.
 export function TaskTimeRecords({ entries, members }: { entries: Entries; members: TeamRow[] }) {

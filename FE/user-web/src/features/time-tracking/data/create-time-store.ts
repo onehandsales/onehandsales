@@ -1,0 +1,81 @@
+import { invitationAccess, PreviewError } from "@/features/preview";
+import type { PreviewRuntime, PreviewScope, Scenario } from "@/features/preview";
+import type { ProjectStore } from "@/features/projects";
+import type { ProjectTimeEntry } from "@/features/projects/model/project-types";
+import { projectDay, projectRate } from "@/features/projects/model/project-settings";
+import type { TaskStore } from "@/features/tasks/model/task-types";
+import type { TeamStore } from "@/features/team";
+import { abortableDelay } from "@/lib/abortable-delay";
+import { timerSeconds, timeAmount } from "../model/time-types";
+import type { TimeFields, TimeState, TimeStore } from "../model/time-types";
+// 기능 : 단일 실행 타이머와 저장 의도를 관리하고 확정 기록은 기존 프로젝트 원본에 추가한다.
+export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore, tasks: TaskStore, team: TeamStore, now: () => number = () => performance.now()): TimeStore {
+  let state: TimeState = { version: 0, scenario: "normal", timer: null, pending: false, notice: "" };
+  let sequence = 0; let generation = 0; let failed = false; let previous = runtime.getSnapshot();
+  const listeners = new Set<() => void>(); const saved = new Map<string, ProjectTimeEntry>();
+  // 기능 : 불변 실행 스냅샷으로 모든 타이머 소비자를 갱신한다.
+  function publish(patch: Partial<TimeState> = {}) { state = { ...state, ...patch, version: state.version + 1 }; listeners.forEach(listener => listener()); }
+  // 기능 : 현재 세션·작업공간·권한 시나리오를 직접 호출에서도 확인한다.
+  function assertScope(scope: PreviewScope) { const current = runtime.getSnapshot(); if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Time scope changed", "AbortError"); if (state.scenario === "denied") throw new PreviewError("denied", "Time tracking is unavailable for this access scenario."); }
+  // 기능 : 로그인한 사용자와 팀 행의 관계를 명시적으로 결정한다.
+  function memberId(scope: PreviewScope) { assertScope(scope); const current = runtime.getSnapshot(); return invitationAccess(current)?.teamRowId ?? (current.session?.role === "owner" ? team.joinedMembers(scope.workspaceId).find(row => row.role === "Owner")?.id ?? "" : ""); }
+  // 기능 : 저장 직전 프로젝트·작업·멤버 관계와 업무일·요율을 검증한다.
+  function validate(scope: PreviewScope, fields: TimeFields) {
+    assertScope(scope); const project = projects.current(scope, fields.projectId); if (!project) throw new Error("Select an available project.");
+    const task = fields.taskId ? tasks.current(scope, fields.taskId) : null;
+    if (fields.taskId && (!task || task.projectId !== project.id)) throw new Error("Select an available task in this project.");
+    if (!fields.memberId || fields.memberId !== memberId(scope) || !tasks.members(scope, project.id).some(row => row.id === fields.memberId)) throw new PreviewError("denied", "Choose your joined project membership.");
+    const day = projectDay(fields.day); if (!day) throw new Error("Choose a date.");
+    const rateMissing = !fields.rate.trim(); const rateMinor = rateMissing ? 0 : projectRate(fields.rate);
+    if (fields.note.length > 4000) throw new Error("Keep notes within 4,000 characters.");
+    return { taskName: task?.title ?? "", day, rateMissing, rateMinor };
+  }
+  // 기능 : 기존 실행이 있으면 덮지 않고 새 작업 실행을 명시적으로 거부한다.
+  function start(scope: PreviewScope, taskId = "") {
+    assertScope(scope); if (!memberId(scope)) throw new PreviewError("denied", "Your account has no joined project membership for time tracking."); if (state.pending) throw new Error("Wait for the current save.");
+    if (state.timer) { if (state.timer.fields.taskId !== taskId) throw new Error("Finish or discard the active timer before starting another task."); return; }
+    const task = taskId ? tasks.current(scope, taskId) : null; if (taskId && !task) throw new Error("This task is unavailable.");
+    const project = task ? projects.current(scope, task.projectId) : null;
+    const fields = { projectId: project?.id ?? "", taskId, memberId: memberId(scope), day: "2024-02-07", rate: project ? String(project.settings.rateMinor / 100) : "", note: "" };
+    if (task) validate(scope, fields);
+    publish({ timer: { id: `${scope.workspaceId}:time-timer-${++sequence}`, scope: { ...scope }, fields, elapsedMs: 0, startedAt: now(), revision: 0 }, notice: "" });
+  }
+  // 기능 : 구간의 밀리초를 보존하여 여러 번 정지해도 소수 초를 잃지 않는다.
+  function pause(scope: PreviewScope) { assertScope(scope); const timer = state.timer; if (!timer || timer.startedAt === null || state.pending) return; publish({ timer: { ...timer, elapsedMs: timer.elapsedMs + Math.max(0, now() - timer.startedAt), startedAt: null, revision: timer.revision + 1 } }); }
+  // 기능 : 같은 실행 ID의 다음 구간만 시작하고 저장 기록을 변경하지 않는다.
+  function resume(scope: PreviewScope) { assertScope(scope); const timer = state.timer; if (!timer || timer.startedAt !== null || state.pending) return; publish({ timer: { ...timer, startedAt: now(), revision: timer.revision + 1 } }); }
+  // 기능 : 미저장 실행만 폐기하고 진행 중 저장도 무효화한다.
+  function discard(scope: PreviewScope) { assertScope(scope); generation++; publish({ timer: null, pending: false, notice: "" }); }
+  // 기능 : 폼 입력은 실행 초안만 갱신하며 Done 전에는 시간 행을 만들지 않는다.
+  function update(scope: PreviewScope, fields: TimeFields) { assertScope(scope); if (!state.timer || state.pending) return; publish({ timer: { ...state.timer, fields: { ...fields }, revision: state.timer.revision + 1 } }); }
+  // 기능 : 한 실행 의도를 재시도해도 동일 기록만 반환하고 실패·취소 때 초안을 보존한다.
+  async function done(scope: PreviewScope, timerId: string, signal: AbortSignal) {
+    assertScope(scope); signal.throwIfAborted(); const saveKey = `${scope.actorId}:${scope.workspaceId}:${timerId}`; const prior = saved.get(saveKey); if (prior) return structuredClone(prior);
+    if (state.pending) throw new Error("This timer is already being saved.");
+    if (!state.timer || state.timer.id !== timerId) throw new Error("This timer is no longer available.");
+    pause(scope); const timer = state.timer!; const seconds = timerSeconds(timer, now());
+    if (!seconds) throw new Error("Track at least one second before saving."); validate(scope, timer.fields);
+    const expected = generation; publish({ pending: true });
+    try {
+      await abortableDelay(state.scenario === "slow" ? 1500 : 150, signal); signal.throwIfAborted(); assertScope(scope);
+      if (expected !== generation || state.timer?.id !== timerId || state.timer.revision !== timer.revision) throw new DOMException("Timer changed", "AbortError");
+      const values = validate(scope, timer.fields);
+      if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to save time. Your timer is preserved. Please try again."); }
+      const entry: ProjectTimeEntry = { ...values, id: timerId, taskId: timer.fields.taskId, memberId: timer.fields.memberId, seconds, amountMinor: timeAmount(seconds, values.rateMinor), note: timer.fields.note, source: "timer", billable: true, billingStatus: "unbilled" };
+      const result = projects.appendTime(scope, timer.fields.projectId, entry); saved.set(saveKey, result); publish({ timer: null, notice: "Time entry saved." }); return structuredClone(result);
+    } finally { if (expected === generation) publish({ pending: false }); }
+  }
+  // 기능 : 로그아웃·작업공간 전환은 실행을 폐기하고 Reset에서만 제출 기록을 초기화한다.
+  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { saved.clear(); sequence = 0; } previous = next; publish({ timer: null, pending: false, notice: "", scenario: "normal" }); }
+  // 기능 : 대상 보관·삭제·접근 해제를 실행 무효화에 연결하며 과거 기록은 유지한다.
+  function onRelations() { const timer = state.timer; if (timer?.fields.taskId) { try { if (!tasks.current(timer.scope, timer.fields.taskId)) { generation++; publish({ timer: null, pending: false, notice: "The timer was discarded because its task is unavailable." }); return; } } catch { generation++; publish({ timer: null, pending: false, notice: "The timer is no longer accessible." }); return; } } publish(); }
+  // 기능 : 도메인 구독을 앱 수명에 연결하고 모두 해제한다.
+  function connect() { previous = runtime.getSnapshot(); const stops = [runtime.subscribe(onScope), tasks.subscribe(onRelations), team.subscribe(onRelations)]; return () => stops.forEach(stop => stop()); }
+  // 기능 : 오류 시나리오는 저장된 시간이나 실행 초안을 삭제하지 않는다.
+  function setScenario(scenario: Scenario) { generation++; failed = false; publish({ scenario, pending: false }); }
+  // 기능 : 안정된 스냅샷을 외부 구독에 제공한다.
+  function getSnapshot() { return state; }
+  // 기능 : 시간 도메인 변경 구독을 등록하고 해제한다.
+  function subscribe(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener); }
+  return { getSnapshot, subscribe, connect, setScenario, now, memberId, start, pause, resume, discard, update, done };
+}

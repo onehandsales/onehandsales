@@ -9,7 +9,7 @@ import { applyProjectEdit } from "../model/project-edits";
 import type { ProjectEdit } from "../model/project-edits";
 import { initialProjectStage, projectStages } from "../model/project-types";
 import { INVITATION_WORKSPACE_ID, invitationRecordedOverview } from "@/mocks/invitation-seed";
-import type { Project, ProjectDraft, ProjectState, ProjectStore, ProjectTag } from "../model/project-types";
+import type { Project, ProjectDraft, ProjectState, ProjectStore, ProjectTag, ProjectTimeEntry } from "../model/project-types";
 // 기능 : 고객/전체 생성과 G17 초대 선택지가 하나의 프로젝트 원본을 소비하도록 한다.
 export function createProjectStore(preview: PreviewRuntime, clients: ClientStore, team: TeamStore): ProjectStore {
   const workspaces = new Map<string, Project[]>(); const tagDefinitions = new Map<string, ProjectTag[]>(); const submissions = new Map<string, string>(); const listeners = new Set<() => void>();
@@ -53,5 +53,13 @@ export function createProjectStore(preview: PreviewRuntime, clients: ClientStore
   function getSnapshot() { return state; }
   // 기능 : 저장 변경 구독과 해제를 짝지어 제공한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function unsubscribe() { listeners.delete(listener); }; }
-  return { getSnapshot, subscribe, connect, setScenario, projects, tags, current, edit, read, create };
+  // 기능 : 시간 도메인이 검증한 새 기록만 현재 프로젝트에 원자 추가하고 설정·기존 기록·채권을 보존한다.
+  function appendTime(scope: PreviewScope, projectId: string, entry: ProjectTimeEntry) {
+    const project = current(scope, projectId); if (!project) throw new Error("This project is unavailable.");
+    const prior = project.timeEntries.find(row => row.id === entry.id); if (prior) return structuredClone(prior);
+    if (!entry.id.startsWith(scope.workspaceId + ":") || !Number.isSafeInteger(entry.seconds) || entry.seconds <= 0) throw new Error("Invalid time entry.");
+    const next = { ...project, timeEntries: [structuredClone(entry), ...project.timeEntries] };
+    workspaces.set(scope.workspaceId, rows(scope.workspaceId).map(row => row.id === projectId ? next : row)); publish(); return structuredClone(entry);
+  }
+  return { getSnapshot, subscribe, connect, setScenario, projects, tags, current, edit, read, create, appendTime };
 }

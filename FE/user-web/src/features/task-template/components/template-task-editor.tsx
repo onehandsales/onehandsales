@@ -15,6 +15,7 @@ export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: {
   const [reading, setReading] = useState(false); const [childDirty, setChildDirty] = useState(false); const [localError, setLocalError] = useState(""); const [deleting, setDeleting] = useState(false);
   const [submission] = useState(() => crypto.randomUUID()); const composing = useRef(false); const locked = mutation.pending || !query.editable; const [revision] = useState(existing?.revision ?? 0);
   const form = useRef<HTMLFormElement>(null); const errorId = useId(); const error = localError || mutation.error;
+  const [lifetime] = useState(() => new AbortController());
   const titleInvalid = !!error && (!draft.title.trim() || draft.title.trim().length > 200); const descriptionInvalid = !!error && draft.description.length > 4000;
   // 기능 : 저장 실패가 끝나면 수정할 입력 또는 현재 오류 안내로 초점을 돌린다.
   useEffect(function focusError() {
@@ -38,7 +39,7 @@ export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: {
     if (result) onSaved("Template task saved.");
   }
   // 기능 : 미저장 작업 전체와 진행 요청을 폐기하고 템플릿으로 돌아간다.
-  function close() { mutation.cancel(); onClose(); }
+  function close() { lifetime.abort(); mutation.cancel(); onClose(); }
   // 기능 : 저장되지 않은 새 구성 작업은 폐기하고 기존 항목은 별도 확인을 연다.
   function askDelete() { if (existing) setDeleting(true); else close(); }
   // 기능 : 현재 구성 작업 ID만 삭제하고 원본 템플릿 컨테이너를 유지한다.
@@ -53,7 +54,7 @@ export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: {
     <form ref={form} onSubmit={submit} onKeyDown={handleKeyDown} onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }} onBlur={() => { composing.current = false; }}>
       <div className="template-editor-fields"><label>Title<input name="title" aria-invalid={titleInvalid} aria-describedby={titleInvalid ? errorId : undefined} placeholder="Update company branding and style guide" maxLength={200} value={draft.title} disabled={locked} onChange={event => setDraft({ ...draft, title: event.currentTarget.value })} /></label>
         <label>Description<textarea aria-invalid={descriptionInvalid} aria-describedby={descriptionInvalid ? errorId : undefined} aria-label="Description" placeholder="Add a description..." maxLength={4000} value={draft.description} disabled={locked} onChange={event => setDraft({ ...draft, description: event.currentTarget.value })} /></label>
-        <TemplateFiles files={draft.files} disabled={locked} onChange={files => setDraft(current => ({ ...current, files }))} onReading={setReading} />
+        <TemplateFiles files={draft.files} disabled={locked} onChange={files => setDraft(current => ({ ...current, files }))} onReading={setReading} cancelSignal={lifetime.signal} />
         <TemplateSubtasks items={draft.subtasks} disabled={locked} parentErrorId={localError ? errorId : undefined} onChange={subtasks => { setDraft(current => ({ ...current, subtasks })); setLocalError(""); }} onDraftChange={handleChildDraft} />
         {error && <p id={errorId} role="alert" tabIndex={-1}>{error}</p>}
       </div><footer className="template-editor-footer"><button type="button" className="template-danger" disabled={locked || reading} onClick={askDelete}>Delete Task</button><button type="button" className="template-cancel-save" style={{ visibility: mutation.pending ? "visible" : "hidden" }} disabled={!mutation.pending} onClick={cancelSave}>Cancel save</button><button type="submit" className="task-primary" disabled={locked || reading}>{mutation.pending ? "Saving…" : "Save Task"}</button></footer>

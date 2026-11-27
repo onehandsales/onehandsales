@@ -4,7 +4,8 @@ import type { TeamProject } from "@/features/team";
 export const projectStages = ["New Lead", "Proposal Sent", "Contract Signed", "In Progress", "In Review"] as const;
 export type ProjectStage = typeof projectStages[number];
 export type ProjectSettings = { paymentType: "hourly"; currency: "USD"; rateMinor: number; description: string; endDate: string | null; reminders: boolean };
-export type ProjectTimeEntry = { id: string; taskId: string; taskName: string; memberId: string; day: string; seconds: number; rateMinor: number; amountMinor: number };
+// 의미 : rateMissing은 미입력 요율을 명시하며 이때 숫자 0은 계산용 자리값이지 확정 금액이 아니다.
+export type ProjectTimeEntry = { id: string; taskId: string; taskName: string; memberId: string; day: string; seconds: number; rateMinor: number; amountMinor: number; rateMissing?: boolean; note?: string; source?: "timer" | "manual"; billable?: boolean; billingStatus?: "unbilled" | "billed" };
 // 의미 : 개별 시간·청구 행이 미수록인 원본의 과거 합계와 활동을 저장하며 실제 수락이나 청구로 생성하지 않는다.
 export type ProjectRecordedOverview = { unbilledSeconds: number; billedSeconds: number; activities: { id: string; actor: string; action: "completed" | "archived"; title: string; at: string }[] };
 export type Project = { id: string; workspaceId: string; name: string; clientId: string; memberIds: string[]; stage: ProjectStage; revision: number; settings: ProjectSettings; timeEntries: ProjectTimeEntry[]; recordedOverview?: ProjectRecordedOverview; startDate: string | null; money: { currency: "USD"; dueMinor: number; paidMinor: number }; tagIds: string[]; origin: "client" | "global" | "column" | "seed"; created: { name: string; actor: string; at: string } };
@@ -23,6 +24,7 @@ export type ProjectStore = {
   setScenario(value: Scenario): void; projects(workspaceId: string): TeamProject[];
   tags(workspaceId: string): ProjectTag[];
   current(scope: PreviewScope, projectId: string): Project | null;
+  appendTime(scope: PreviewScope, projectId: string, entry: ProjectTimeEntry): ProjectTimeEntry;
   edit(scope: PreviewScope, command: ProjectEdit, signal: AbortSignal): Promise<Project>;
   read(scope: PreviewScope, signal: AbortSignal): Promise<ProjectView[]>;
   create(scope: PreviewScope, draft: ProjectDraft, submissionId: string, signal: AbortSignal): Promise<Project>;

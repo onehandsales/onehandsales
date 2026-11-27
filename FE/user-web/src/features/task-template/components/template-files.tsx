@@ -5,7 +5,7 @@ import { templateFileError } from "../model/template-values";
 import type { TemplateFile } from "../model/template-types";
 
 // 기능 : 파일 선택·실제 로컬 디코딩·재시도·취소를 상위 편집 초안에만 반영한다.
-export function TemplateFiles({ files, disabled, onChange, onReading }: { files: TemplateFile[]; disabled: boolean; onChange: (files: TemplateFile[]) => void; onReading: (reading: boolean) => void }) {
+export function TemplateFiles({ files, disabled, onChange, onReading, cancelSignal }: { files: TemplateFile[]; disabled: boolean; onChange: (files: TemplateFile[]) => void; onReading: (reading: boolean) => void; cancelSignal?: AbortSignal }) {
   const input = useRef<HTMLInputElement>(null); const request = useRef<AbortController | null>(null); const last = useRef<File | null>(null);
   const section = useRef<HTMLElement>(null); const add = useRef<HTMLButtonElement>(null); const retry = useRef<HTMLButtonElement>(null); const previousFocus = useRef<Element | null>(null);
   const [error, setError] = useState(""); const [reading, setReading] = useState(false);
@@ -24,9 +24,9 @@ export function TemplateFiles({ files, disabled, onChange, onReading }: { files:
     const invalid = templateFileError(file); setError(invalid); setReading(false); onReading(false); if (invalid) return;
     setReading(true); onReading(true);
     try {
-      const bitmap = await createImageBitmap(file); bitmap.close(); controller.signal.throwIfAborted();
+      const bitmap = await createImageBitmap(file); bitmap.close(); controller.signal.throwIfAborted(); cancelSignal?.throwIfAborted();
       onChange([...files, { id: crypto.randomUUID(), file, name: file.name }]); setError("");
-    } catch { if (!controller.signal.aborted) setError("Unable to read this image. Retry or choose another file."); }
+    } catch { if (!controller.signal.aborted && !cancelSignal?.aborted) setError("Unable to read this image. Retry or choose another file."); }
     finally { if (request.current === controller) { request.current = null; setReading(false); onReading(false); } }
   }
   // 기능 : 파일 읽기만 취소하며 이미 확정된 편집 초안의 파일은 보존한다.

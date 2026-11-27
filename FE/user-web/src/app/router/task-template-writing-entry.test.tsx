@@ -185,6 +185,7 @@ describe("G30 template writing entries", () => {
     vi.stubGlobal("createImageBitmap", vi.fn(() => new Promise(resolve => { finish = resolve; })));
     await act(async () => { const field = element<HTMLInputElement>('[aria-label="Template task file"]'); Object.defineProperty(field, "files", { configurable: true, value: [new File(["late"], "late.png", { type: "image/png" })] }); field.dispatchEvent(new Event("change", { bubbles: true })); });
     await click(".template-editor-dialog .dialog__close"); await act(async () => finish?.({ close() {} }));
+    await waitFor(() => expect(document.querySelector(".template-editor-dialog")).toBeNull());
     await click(".template-task-detail > button"); expect(element(".template-files").textContent).not.toContain("late.png");
   });
 });
