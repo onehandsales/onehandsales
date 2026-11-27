@@ -1,6 +1,6 @@
 {
   "date": "2026-11-28 KST",
-  "status": "G32~G34 목 구현·연결 검증 / 부분 완료; R07 소비 분석만 수행; 시각·실제 브라우저·미수록 정책 대기; 전체 연결 최종 검토 진행",
+  "status": "G32~G34 개별 목 구현·전체 연결 검토·검증 수행 / 부분 완료; 전체374/374 후 표시 보완 관련15/15; R07 소비 부분 분석; 시각·실제 브라우저·미수록 정책 및 G59/확장 대기",
   "goals": [
     {
       "id": "G00",
@@ -28852,5 +28852,36 @@
     "overall_complete": false,
     "evidence_files": "untouched; no new verification artifacts",
     "scope": "G30-G31 followup only; G32/R07/API/BE/DB/push/deploy not started"
+  },
+  "g32_g34_final_review_20261128": {
+    "date": "2026-11-28 KST",
+    "status": "partial",
+    "result": "GOAL-SPECS/G34.md#7-실행-결과",
+    "goal_commits": {
+      "G32": "2ed27b19",
+      "G33": "38481376",
+      "G34": "fe9c9118"
+    },
+    "full_unit_dom": {
+      "files": 64,
+      "passed": 374,
+      "total": 374,
+      "seconds": 306.2
+    },
+    "after_last_display_fix": {
+      "files": 4,
+      "passed": 15,
+      "total": 15,
+      "seconds": 52.14
+    },
+    "typecheck": "app/node pass, noEmit/incremental false",
+    "lint": "whole app pass, no-cache",
+    "build": "memory only, 3 outputs, write false",
+    "source": "Starting 01–10 / Continue 01–05 / Manual 01–06 / Time Tracking 01–06; 27 step occurrences including shared source",
+    "browser": "not performed; no connected session/CDP; no new verification profiles or artifacts",
+    "visual_identity": "pending; source typography/viewport/DPR and original unseen states unresolved",
+    "research": "R07 G32–G34 consumption only; G59/extensions pending",
+    "push": false,
+    "deploy": false
   }
 }

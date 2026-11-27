@@ -63,7 +63,7 @@ describe("G30-G31 final connected review", () => {
     await click(".template-image-dialog .dialog__close");
     expect(document.activeElement === document.querySelector('[aria-label="Preview visit.png"]')).toBe(true);
     expect(new URLSearchParams(location.search).get("task")).toBe(first[0]);
-    expect(element('[aria-label="Recorded task time"]').textContent).toContain("No hours added");
+    expect(element('[aria-label="Add time entry"]').textContent).toContain("No hours added");
     expect(element('[aria-label="Task status"]').textContent).toContain("To Do");
     expect(element<HTMLInputElement>('.subtask-row input[type="checkbox"]').checked).toBe(false);
     const childId = element(".subtask-item").dataset.subtaskId;

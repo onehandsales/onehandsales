@@ -5,7 +5,7 @@ import { router } from "./router";
 const app = setupPreviewApp("/app/time-tracking");
 // 기능 : 같은 제목의 시간 행을 ID로 분리하고 작업 상세에서 돌아올 때 필터/해시를 유지한다.
 it("G34 preserves filtered record identity and context through task detail navigation", async () => {
-  expect(document.querySelectorAll('.time-entry-table [data-time-entry-id]')).toHaveLength(2); expect(app.element('.time-day').textContent).toContain('01:00:07');
+  expect(document.querySelectorAll('.time-entry-table [data-time-entry-id]')).toHaveLength(2); expect(app.element('.time-day').textContent).toContain('01:00:07'); expect(app.element('.time-member').textContent).toBe('A');
   await app.navigate('/app/time-tracking?timeTaskFilter=studio-a%3Atask-initial-chat-1&from=2024-02-06&to=2024-02-06&context=keep#rows'); await app.settle(); expect(document.querySelectorAll('.time-entry-table [data-time-entry-id]')).toHaveLength(1); const id = app.element('[data-time-entry-id]').dataset.timeEntryId;
   await app.click('.time-entry-table td:first-child a'); await app.settle(); expect(router.state.location.search).toContain('task=studio-a%3Atask-initial-chat-1'); await app.click('[aria-label="Recorded task time"]'); expect(app.element('.task-time-records [data-time-entry-id]').dataset.timeEntryId).toBe(id); await app.click('.task-dialog [aria-label="Close dialog"]'); await app.settle(); expect(router.state.location.search).toContain('context=keep'); expect(router.state.location.search).not.toContain('&task='); expect(router.state.location.hash).toBe('#rows'); expect(app.element('[data-time-entry-id]').dataset.timeEntryId).toBe(id);
 });

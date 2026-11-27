@@ -7,6 +7,9 @@ import { createTaskStore } from "@/features/tasks";
 import { createTimeStore } from "./create-time-store";
 import { timerSeconds, manualSeconds, type ManualTimeDraft } from "../model/time-types";
 import { projectWeekSummary } from "@/features/projects/model/project-settings";
+import { createTemplateStore } from "@/features/task-template/data/create-template-store";
+import { applyTaskTemplate } from "@/features/task-template/data/apply-task-template";
+import { filterTime, timeFilters, timeTotals } from "../model/time-report";
 const taskId = "studio-a:task-initial-chat-2"; const projectId = "studio-a:team-project-2";
 // 기능 : 제어 가능한 단조 시계와 실제 도메인 저장소로 시간 연결을 검증한다.
 export function setupTime() {
@@ -14,7 +17,7 @@ export function setupTime() {
   clients.connect(); team.connect(); projects.connect(); team.connectProjects(projects); tasks.connect(); time.connect(); runtime.setSession("preview-a");
   // 기능 : 현재 세션의 문맥으로만 직접 저장소를 호출한다.
   function scope() { const state = runtime.getSnapshot(); return { actorId: state.session!.id, workspaceId: state.workspaceId!, revision: state.revision }; }
-  return { runtime, projects, tasks, time, team, scope, advance: (ms: number) => { clock += ms; } };
+  return { runtime, clients, projects, tasks, time, team, scope, advance: (ms: number) => { clock += ms; } };
 }
 // 기능 : 각 변경 검증에 독립적인 취소 신호를 제공한다.
 function signal() { return new AbortController().signal; }
@@ -94,4 +97,22 @@ it("G34 reads canonical timer/manual IDs and preserves historical rows after tas
 // 기능 : 목록 전체 빈 상태·조회 실패/재시도·권한 제한·취소를 독립 결과로 확인한다.
 it("G34 distinguishes read errors, empty scenarios, denied access and cancellation", async () => {
   const { time, scope } = setupTime(); const s = scope(); time.setScenario("read-error"); await expect(time.read(s, signal())).rejects.toMatchObject({ kind: "read" }); expect((await time.read(s, signal())).entries).toHaveLength(2); time.setScenario("empty"); expect((await time.read(s, signal())).entries).toEqual([]); await expect(time.manual(s, manualDraft(), "empty", signal())).rejects.toThrow("empty preview"); time.setScenario("denied"); await expect(time.read(s, signal())).rejects.toMatchObject({ kind: "denied" }); time.setScenario("slow"); const controller = new AbortController(); const pending = time.read(s, controller.signal); controller.abort(); await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+});
+// 기능 : 템플릿 적용부터 시간·담당·하위·댓글·완료·보관/삭제까지 독립 ID와 기존 원본을 검증한다.
+it("G32–G34 final journey preserves templates, other applications, client IDs and historical money", async () => {
+  const c = setupTime(); const s = c.scope(); const templates = createTemplateStore(c.runtime); const disconnect = templates.connect(); const originalClients = await c.clients.read(s, signal()); const originalProject = c.projects.current(s, projectId)!; const originalTask = c.tasks.current(s, taskId)!;
+  const template = await templates.create(s, "Time journey", "source", signal()); await templates.saveTask(s, template.id, null, 0, { title: "Initial Chat", description: "Template description", files: [{ id: "file", name: "local.png", file: new Blob(["local only"], { type: "image/png" }) }], subtasks: [{ id: "child", title: "Prepare", completed: false }] }, "item", signal()); const source = templates.current(s, template.id)!;
+  const first = (await applyTaskTemplate(templates, c.projects, c.tasks, s, template.id, projectId, "first", signal()))[0]!; const second = (await applyTaskTemplate(templates, c.projects, c.tasks, s, template.id, projectId, "second", signal()))[0]!; const other = (await applyTaskTemplate(templates, c.projects, c.tasks, s, template.id, "studio-a:team-project-1", "other", signal()))[0]!;
+  c.time.start(s, first.id); c.advance(2500); c.time.pause(s); c.advance(3000); c.time.resume(s); c.advance(4500); const timerId = c.time.getSnapshot().timer!.id; const tracked = await c.time.done(s, timerId, signal()); expect(await c.time.done(s, timerId, signal())).toEqual(tracked);
+  c.time.setScenario("write-error"); const input = { ...manualDraft(), taskId: first.id }; await expect(c.time.manual(s, input, "manual-first", signal())).rejects.toThrow("preserved"); const manual = await c.time.manual(s, input, "manual-first", signal()); expect(await c.time.manual(s, input, "manual-first", signal())).toEqual(manual); const secondTime = await c.time.manual(s, { ...input, taskId: second.id, hours: "0", seconds: "7" }, "manual-second", signal());
+  let record = c.tasks.current(s, first.id)!; await c.tasks.edit(s, first.id, record.revision, { ...record, title: "Tracked task changed", assigneeId: "studio-a:member-owner" }, signal()); await c.tasks.editSubtask(s, first.id, record.subtasks[0]!.id, 0, { completed: true, assigneeId: "studio-a:member-owner" }, signal()); await c.tasks.addComment(s, first.id, "Time complete", "comment", signal()); record = c.tasks.current(s, first.id)!; expect(record.activities.some(activity => activity.kind === "assignment")).toBe(true); expect(record.activities.some(activity => activity.kind === "comment")).toBe(true); await c.tasks.complete(s, first.id, record.revision, true, signal());
+  const rows = (await c.time.read(s, signal())).entries; const firstRows = rows.filter(row => row.taskId === first.id); expect(new Set(firstRows.map(row => row.id))).toEqual(new Set([tracked.id, manual.id])); expect(timeTotals(firstRows)).toMatchObject({ seconds: 3607, amountMinor: 2004 }); expect(c.tasks.current(s, second.id)).toEqual(second); expect(c.tasks.current(s, other.id)).toEqual(other); expect(templates.current(s, template.id)).toEqual(source); expect(c.tasks.current(s, taskId)).toEqual(originalTask);
+  record = c.tasks.current(s, first.id)!; await c.tasks.remove(s, first.id, record.revision, "archive", signal()); await c.tasks.remove(s, second.id, second.revision, "delete", signal()); const historical = (await c.time.read(s, signal())).entries; for (const id of [tracked.id, manual.id, secondTime.id]) expect(historical.find(row => row.id === id)).toMatchObject({ projectId, taskAvailable: false }); expect(templates.current(s, template.id)).toEqual(source); expect(c.tasks.current(s, other.id)).toEqual(other); expect(await c.clients.read(s, signal())).toEqual(originalClients);
+  const project = c.projects.current(s, projectId)!; expect(project.clientId).toBe(originalProject.clientId); expect(project.money).toEqual(originalProject.money); expect(project.settings).toEqual(originalProject.settings); for (const entry of originalProject.timeEntries) expect(project.timeEntries.find(row => row.id === entry.id)).toEqual(entry); expect(timeTotals(filterTime(historical, timeFilters(new URLSearchParams("tab=insights"))))).toMatchObject({ seconds: 7214, amountMinor: 4008 }); disconnect();
+}, 15000);
+// 기능 : 초대 멤버의 기록·대리 입력·배정 밖 ID와 저장 도중 접근 해제를 검증한다.
+it("G32–G34 final journey enforces joined invitation identity and aborts revoked access", async () => {
+  const c = setupTime(); const owner = c.runtime.getSnapshot().session!; const invitation = await c.team.invite(c.scope(), { email: "member-time@example.test", role: "Collaborator", projectIds: [projectId] }, signal()); const member = c.team.accept(invitation, "Time Member"); c.runtime.openSession({ ...owner, role: "member", memberships: { "studio-a": { role: "member", invitation: { teamRowId: member.id, role: "Collaborator", projectIds: [projectId], allProjects: false } } } }); const s = c.scope();
+  c.time.start(s, taskId); c.advance(7000); expect(await c.time.done(s, c.time.getSnapshot().timer!.id, signal())).toMatchObject({ memberId: member.id, seconds: 7 }); const draft = { ...manualDraft(), memberId: member.id }; await c.time.manual(s, draft, "own", signal()); await expect(c.time.manual(s, manualDraft(), "delegate", signal())).rejects.toThrow("membership"); await expect(c.time.manual(s, { ...draft, projectId: "studio-a:team-project-1", taskId: "" }, "outside", signal())).rejects.toThrow("project");
+  expect((await c.time.read(s, signal())).entries.every(row => row.projectId === projectId)).toBe(true); c.time.setScenario("slow"); const pending = c.time.manual(s, draft, "revoked", signal()); c.runtime.openSession(owner); await expect(pending).rejects.toMatchObject({ name: "AbortError" }); expect(c.projects.current(c.scope(), projectId)!.timeEntries).toHaveLength(4);
 });
