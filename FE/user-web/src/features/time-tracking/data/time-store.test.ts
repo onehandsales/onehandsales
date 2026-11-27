@@ -5,7 +5,7 @@ import { createProjectStore } from "@/features/projects";
 import { createTeamStore } from "@/features/team";
 import { createTaskStore } from "@/features/tasks";
 import { createTimeStore } from "./create-time-store";
-import { timerSeconds } from "../model/time-types";
+import { timerSeconds, manualSeconds, type ManualTimeDraft } from "../model/time-types";
 import { projectWeekSummary } from "@/features/projects/model/project-settings";
 const taskId = "studio-a:task-initial-chat-2"; const projectId = "studio-a:team-project-2";
 // 기능 : 제어 가능한 단조 시계와 실제 도메인 저장소로 시간 연결을 검증한다.
@@ -57,4 +57,30 @@ it("G32 invalidates an archived active task while preserving historical time", a
 // 기능 : 접근 제한과 교차 작업공간 ID를 화면 밖 호출에서도 차단한다.
 it("G32 denies unauthorized timer mutations and cross-workspace relations", async () => {
   const { time, scope, runtime } = setupTime(); const s = scope(); time.setScenario("denied"); expect(() => time.start(s, taskId)).toThrow("unavailable"); time.setScenario("normal"); runtime.setWorkspace("studio-a-two"); expect(() => time.start(s, taskId)).toThrow("scope"); expect(() => time.start(scope(), taskId)).toThrow("unavailable");
+});
+// 기능 : 수동 입력의 정수 시간·분·초 경계를 검증한다.
+it("G33 rejects invalid units without normalizing and accepts long and one-second entries", () => {
+  expect(manualSeconds({ hours: "24", minutes: "59", seconds: "59" })).toBe(89999);
+  expect(manualSeconds({ hours: "", minutes: "", seconds: "1" })).toBe(1);
+  for (const fields of [{ hours: "0", minutes: "0", seconds: "0" }, { hours: "-1", minutes: "0", seconds: "0" }, { hours: "1.5", minutes: "0", seconds: "0" }, { hours: "1", minutes: "60", seconds: "0" }, { hours: "10000", minutes: "0", seconds: "0" }, { hours: "1", minutes: "0", seconds: "60" }]) expect(() => manualSeconds(fields)).toThrow();
+});
+// 기능 : 실제 프로젝트·작업 ID의 수동 입력 초안을 구성한다.
+function manualDraft(): ManualTimeDraft { return { projectId, taskId, memberId: "studio-a:member-owner", day: "2024-02-06", rate: "20", note: "수동 메모", hours: "01", minutes: "00", seconds: "00", withoutTimer: true }; }
+// 기능 : 실행 중 수동 기록의 멱등 저장·의도적 추가·동명 ID 분리와 금액 보존을 확인한다.
+it("G33 adds independent manual entries once per intent without changing the running timer", async () => {
+  const { time, projects, scope, advance } = setupTime(); const s = scope(); const original = projects.current(s, projectId)!; time.start(s, taskId); advance(7000); const running = structuredClone(time.getSnapshot().timer);
+  const [first, duplicate] = await Promise.all([time.manual(s, manualDraft(), "one", signal()), time.manual(s, manualDraft(), "one", signal())]); expect(first).toEqual(duplicate); expect(first).toMatchObject({ seconds: 3600, amountMinor: 2000, note: "수동 메모", taskId, source: "manual" }); expect(time.getSnapshot().timer).toEqual(running);
+  await expect(time.manual(s, { ...manualDraft(), hours: "2" }, "one", signal())).rejects.toThrow("already");
+  const next = await time.manual(s, { ...manualDraft(), taskId: "studio-a:task-initial-chat-1", hours: "0", seconds: "7" }, "two", signal()); expect(first.id).not.toBe(next.id); const project = projects.current(s, projectId)!; expect(project.timeEntries.slice(2)).toEqual(original.timeEntries); expect(project.money).toEqual(original.money); expect(project.timeEntries.filter(row => row.taskId === taskId)).toHaveLength(2); expect(project.timeEntries.filter(row => row.taskId.endsWith("-1"))).toHaveLength(2);
+});
+// 기능 : 저장 실패·취소·화면 문맥 이탈은 행을 남기지 않고 재시도만 성공시키는지 확인한다.
+it("G33 keeps failure drafts, cancels late saves and rejects out-of-scope IDs", async () => {
+  const { time, projects, scope, runtime } = setupTime(); const s = scope(); time.setScenario("write-error"); await expect(time.manual(s, manualDraft(), "retry", signal())).rejects.toThrow("preserved"); expect(projects.current(s, projectId)!.timeEntries).toHaveLength(2); await time.manual(s, manualDraft(), "retry", signal()); expect(projects.current(s, projectId)!.timeEntries).toHaveLength(3);
+  const controller = new AbortController(); const cancelled = time.manual(s, manualDraft(), "cancel", controller.signal); controller.abort(); await expect(cancelled).rejects.toMatchObject({ name: "AbortError" });
+  for (const change of [{ projectId: "other:project" }, { taskId: "other:task" }, { memberId: "other:member" }, { day: "2024-02-30" }, { rate: "-20" }, { withoutTimer: false }]) await expect(time.manual(s, { ...manualDraft(), ...change }, "invalid", signal())).rejects.toThrow();
+  const leaving = time.manual(s, manualDraft(), "leave", signal()); runtime.setWorkspace("studio-a-two"); await expect(leaving).rejects.toMatchObject({ name: "AbortError" }); expect(projects.current(scope(), projectId)).toBeNull(); runtime.setWorkspace("studio-a"); expect(projects.current(scope(), projectId)!.timeEntries).toHaveLength(3); time.setScenario("denied"); await expect(time.manual(scope(), manualDraft(), "denied", signal())).rejects.toThrow("unavailable");
+});
+// 기능 : 소유자의 가입 완료 프로젝트 멤버 대리 입력과 연결되지 않은 일반 계정 거부를 검증한다.
+it("G33 accepts an owner delegate only for a joined project member", async () => {
+  const { time, team, runtime, scope } = setupTime(); const s = scope(); const invite = await team.invite(s, { email: "time@example.test", role: "Collaborator", projectIds: [projectId] }, signal()); await expect(time.manual(s, { ...manualDraft(), memberId: invite.id }, "pending", signal())).rejects.toThrow("membership"); const member = team.accept(invite, "Time Member"); expect(await time.manual(s, { ...manualDraft(), memberId: member.id }, "delegate", signal())).toMatchObject({ memberId: member.id }); runtime.setSession("preview-b"); await expect(time.manual(scope(), { ...manualDraft(), projectId: "studio-b:team-project-2", taskId: "" }, "foreign", signal())).rejects.toThrow();
 });

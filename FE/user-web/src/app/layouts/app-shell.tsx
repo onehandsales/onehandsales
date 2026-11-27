@@ -1,4 +1,4 @@
-import { TimerTracker, TimeTools } from "@/features/time-tracking";
+import { TimerTracker, TimeTools, TimeEntryHost, TimeFeedback } from "@/features/time-tracking";
 import "@/styles/time-tracking.css";
 import { TemplateApplyHost } from "@/features/task-template";
 import "@/styles/task-templates.css";
@@ -70,7 +70,8 @@ export function AppShell() {
     {!invited && params.get("create") === "project" && <QueryScope key={preview.revision + ":" + location.key}><ProjectCreateHost /></QueryScope>}
     {params.has("task") && !params.has("applyTemplate") && !params.has("create") && <QueryScope key={preview.revision + ":task:" + location.pathname}><TaskHost /></QueryScope>}
     {params.has("applyTemplate") && !params.has("task") && !params.has("create") && <QueryScope key={preview.revision + ":template-apply:" + location.key}><TemplateApplyHost /></QueryScope>}
-    <TaskFeedback /><TaskBatchFeedback />
+    {params.get("timeEntry") === "new" && <QueryScope key={preview.revision + ":manual-time:" + location.key}><TimeEntryHost /></QueryScope>}
+    <TaskFeedback /><TaskBatchFeedback /><TimeFeedback />
     {mobileOpen && <Dialog title="Workspace menu" onClose={() => setMobileOpen(false)}><AppSidebar mobile /></Dialog>}
   </div>;
 }

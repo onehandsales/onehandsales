@@ -6,13 +6,14 @@ import { projectDay, projectRate } from "@/features/projects/model/project-setti
 import type { TaskStore } from "@/features/tasks/model/task-types";
 import type { TeamStore } from "@/features/team";
 import { abortableDelay } from "@/lib/abortable-delay";
-import { timerSeconds, timeAmount } from "../model/time-types";
-import type { TimeFields, TimeState, TimeStore } from "../model/time-types";
+import { timerSeconds, timeAmount, manualSeconds } from "../model/time-types";
+import type { TimeFields, TimeState, TimeStore, ManualTimeDraft } from "../model/time-types";
 // 기능 : 단일 실행 타이머와 저장 의도를 관리하고 확정 기록은 기존 프로젝트 원본에 추가한다.
 export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore, tasks: TaskStore, team: TeamStore, now: () => number = () => performance.now()): TimeStore {
   let state: TimeState = { version: 0, scenario: "normal", timer: null, pending: false, notice: "" };
   let sequence = 0; let generation = 0; let failed = false; let previous = runtime.getSnapshot();
   const listeners = new Set<() => void>(); const saved = new Map<string, ProjectTimeEntry>();
+  const manualSaved = new Map<string, { signature: string; entry: ProjectTimeEntry }>();
   // 기능 : 불변 실행 스냅샷으로 모든 타이머 소비자를 갱신한다.
   function publish(patch: Partial<TimeState> = {}) { state = { ...state, ...patch, version: state.version + 1 }; listeners.forEach(listener => listener()); }
   // 기능 : 현재 세션·작업공간·권한 시나리오를 직접 호출에서도 확인한다.
@@ -20,11 +21,11 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
   // 기능 : 로그인한 사용자와 팀 행의 관계를 명시적으로 결정한다.
   function memberId(scope: PreviewScope) { assertScope(scope); const current = runtime.getSnapshot(); return invitationAccess(current)?.teamRowId ?? (current.session?.role === "owner" ? team.joinedMembers(scope.workspaceId).find(row => row.role === "Owner")?.id ?? "" : ""); }
   // 기능 : 저장 직전 프로젝트·작업·멤버 관계와 업무일·요율을 검증한다.
-  function validate(scope: PreviewScope, fields: TimeFields) {
+  function validate(scope: PreviewScope, fields: TimeFields, delegated = false) {
     assertScope(scope); const project = projects.current(scope, fields.projectId); if (!project) throw new Error("Select an available project.");
     const task = fields.taskId ? tasks.current(scope, fields.taskId) : null;
     if (fields.taskId && (!task || task.projectId !== project.id)) throw new Error("Select an available task in this project.");
-    if (!fields.memberId || fields.memberId !== memberId(scope) || !tasks.members(scope, project.id).some(row => row.id === fields.memberId)) throw new PreviewError("denied", "Choose your joined project membership.");
+    if (!fields.memberId || fields.memberId !== memberId(scope) && !(delegated && runtime.getSnapshot().session?.role === "owner") || !tasks.members(scope, project.id).some(row => row.id === fields.memberId)) throw new PreviewError("denied", "Choose an allowed joined project membership.");
     const day = projectDay(fields.day); if (!day) throw new Error("Choose a date.");
     const rateMissing = !fields.rate.trim(); const rateMinor = rateMissing ? 0 : projectRate(fields.rate);
     if (fields.note.length > 4000) throw new Error("Keep notes within 4,000 characters.");
@@ -66,7 +67,7 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
     } finally { if (expected === generation) publish({ pending: false }); }
   }
   // 기능 : 로그아웃·작업공간 전환은 실행을 폐기하고 Reset에서만 제출 기록을 초기화한다.
-  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { saved.clear(); sequence = 0; } previous = next; publish({ timer: null, pending: false, notice: "", scenario: "normal" }); }
+  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { saved.clear(); manualSaved.clear(); sequence = 0; } previous = next; publish({ timer: null, pending: false, notice: "", scenario: "normal" }); }
   // 기능 : 대상 보관·삭제·접근 해제를 실행 무효화에 연결하며 과거 기록은 유지한다.
   function onRelations() { const timer = state.timer; if (timer?.fields.taskId) { try { if (!tasks.current(timer.scope, timer.fields.taskId)) { generation++; publish({ timer: null, pending: false, notice: "The timer was discarded because its task is unavailable." }); return; } } catch { generation++; publish({ timer: null, pending: false, notice: "The timer is no longer accessible." }); return; } } publish(); }
   // 기능 : 도메인 구독을 앱 수명에 연결하고 모두 해제한다.
@@ -77,5 +78,18 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
   function getSnapshot() { return state; }
   // 기능 : 시간 도메인 변경 구독을 등록하고 해제한다.
   function subscribe(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener); }
-  return { getSnapshot, subscribe, connect, setScenario, now, memberId, start, pause, resume, discard, update, done };
+  // 기능 : 수동 입력 한 의도를 원자 저장하고 실행 타이머와 기존 행을 변경하지 않는다.
+  async function manual(scope: PreviewScope, input: ManualTimeDraft, submissionId: string, signal: AbortSignal) {
+    assertScope(scope); signal.throwIfAborted(); const draft = { ...input }; const seconds = manualSeconds(draft);
+    if (!draft.withoutTimer) throw new Error("Starting a timer from this form is not available. Select ‘Log these hours without starting a timer’ to add hours.");
+    validate(scope, draft, true); const expected = generation; const key = `${scope.actorId}:${scope.workspaceId}:${submissionId}`; const signature = JSON.stringify(draft);
+    await abortableDelay(state.scenario === "slow" ? 1500 : 150, signal); signal.throwIfAborted(); assertScope(scope);
+    if (expected !== generation) throw new DOMException("Time entry scope changed", "AbortError");
+    const values = validate(scope, draft, true); const prior = manualSaved.get(key);
+    if (prior) { if (prior.signature !== signature) throw new Error("This submission already saved another time entry. Open a new entry."); return structuredClone(prior.entry); }
+    if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to save time. Your inputs are preserved. Please try again."); }
+    const entry: ProjectTimeEntry = { ...values, id: `${scope.workspaceId}:time-manual-${++sequence}`, taskId: draft.taskId, memberId: draft.memberId, seconds, amountMinor: timeAmount(seconds, values.rateMinor), note: draft.note, source: "manual", billable: true, billingStatus: "unbilled" };
+    const result = projects.appendTime(scope, draft.projectId, entry); manualSaved.set(key, { signature, entry: result }); publish({ notice: "Your time entry has been created." }); return structuredClone(result);
+  }
+  return { getSnapshot, subscribe, connect, setScenario, now, memberId, start, pause, resume, discard, update, done, manual };
 }
