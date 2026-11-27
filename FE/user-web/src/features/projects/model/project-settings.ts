@@ -26,3 +26,6 @@ export function projectTimeSummary(project: Pick<Project, "timeEntries">) { cons
 export function projectWeekSummary(project: Pick<Project, "timeEntries">, day = "2024-02-07") { const date = new Date(day + "T00:00:00Z"); date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7); const from = date.toISOString().slice(0, 10); date.setUTCDate(date.getUTCDate() + 6); const to = date.toISOString().slice(0, 10); return projectTimeSummary({ timeEntries: project.timeEntries.filter(entry => entry.day >= from && entry.day <= to) }); }
 // 기능 : 초 단위 원본을 누락 없이 시·분·초 문자열로 표시한다.
 export function projectDuration(seconds: number) { return [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(value => String(value).padStart(2, "0")).join(":"); }
+
+// 기능 : 시간 합계에서 청구 가능 여부와 청구 상태를 분리하고 기존 행은 미청구로 취급한다.
+export function projectBillingSummary(project: Pick<Project, "timeEntries">, billing: "unbilled" | "billed") { return projectTimeSummary({ timeEntries: project.timeEntries.filter(entry => entry.billable !== false && (entry.billingStatus ?? "unbilled") === billing) }); }

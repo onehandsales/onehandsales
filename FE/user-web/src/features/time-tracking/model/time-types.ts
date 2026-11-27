@@ -1,5 +1,6 @@
 import type { PreviewScope, Scenario } from "@/features/preview";
 import type { ProjectTimeEntry } from "@/features/projects/model/project-types";
+import type { TimeReportData } from "./time-report";
 export type TimeFields = { projectId: string; taskId: string; memberId: string; day: string; rate: string; note: string };
 export type ManualTimeDraft = TimeFields & { hours: string; minutes: string; seconds: string; withoutTimer: boolean };
 export type ActiveTimer = { id: string; scope: PreviewScope; fields: TimeFields; elapsedMs: number; startedAt: number | null; revision: number };
@@ -7,6 +8,7 @@ export type TimeState = { version: number; scenario: Scenario; timer: ActiveTime
 export type TimeStore = {
   getSnapshot(): TimeState; subscribe(listener: () => void): () => void; connect(): () => void;
   setScenario(scenario: Scenario): void; now(): number; memberId(scope: PreviewScope): string;
+  read(scope: PreviewScope, signal: AbortSignal): Promise<TimeReportData>;
   start(scope: PreviewScope, taskId?: string): void;
   pause(scope: PreviewScope): void; resume(scope: PreviewScope): void; discard(scope: PreviewScope): void;
   update(scope: PreviewScope, fields: TimeFields): void;

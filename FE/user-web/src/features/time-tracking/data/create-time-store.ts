@@ -11,7 +11,7 @@ import type { TimeFields, TimeState, TimeStore, ManualTimeDraft } from "../model
 // 기능 : 단일 실행 타이머와 저장 의도를 관리하고 확정 기록은 기존 프로젝트 원본에 추가한다.
 export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore, tasks: TaskStore, team: TeamStore, now: () => number = () => performance.now()): TimeStore {
   let state: TimeState = { version: 0, scenario: "normal", timer: null, pending: false, notice: "" };
-  let sequence = 0; let generation = 0; let failed = false; let previous = runtime.getSnapshot();
+  let sequence = 0; let generation = 0; let failed = false; let readFailed = false; let previous = runtime.getSnapshot();
   const listeners = new Set<() => void>(); const saved = new Map<string, ProjectTimeEntry>();
   const manualSaved = new Map<string, { signature: string; entry: ProjectTimeEntry }>();
   // 기능 : 불변 실행 스냅샷으로 모든 타이머 소비자를 갱신한다.
@@ -22,7 +22,7 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
   function memberId(scope: PreviewScope) { assertScope(scope); const current = runtime.getSnapshot(); return invitationAccess(current)?.teamRowId ?? (current.session?.role === "owner" ? team.joinedMembers(scope.workspaceId).find(row => row.role === "Owner")?.id ?? "" : ""); }
   // 기능 : 저장 직전 프로젝트·작업·멤버 관계와 업무일·요율을 검증한다.
   function validate(scope: PreviewScope, fields: TimeFields, delegated = false) {
-    assertScope(scope); const project = projects.current(scope, fields.projectId); if (!project) throw new Error("Select an available project.");
+    assertScope(scope); if (state.scenario === "empty") throw new Error("Choose normal before adding time outside the empty preview."); const project = projects.current(scope, fields.projectId); if (!project) throw new Error("Select an available project.");
     const task = fields.taskId ? tasks.current(scope, fields.taskId) : null;
     if (fields.taskId && (!task || task.projectId !== project.id)) throw new Error("Select an available task in this project.");
     if (!fields.memberId || fields.memberId !== memberId(scope) && !(delegated && runtime.getSnapshot().session?.role === "owner") || !tasks.members(scope, project.id).some(row => row.id === fields.memberId)) throw new PreviewError("denied", "Choose an allowed joined project membership.");
@@ -33,7 +33,7 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
   }
   // 기능 : 기존 실행이 있으면 덮지 않고 새 작업 실행을 명시적으로 거부한다.
   function start(scope: PreviewScope, taskId = "") {
-    assertScope(scope); if (!memberId(scope)) throw new PreviewError("denied", "Your account has no joined project membership for time tracking."); if (state.pending) throw new Error("Wait for the current save.");
+    assertScope(scope); if (state.scenario === "empty") throw new Error("Choose normal before starting time outside the empty preview."); if (!memberId(scope)) throw new PreviewError("denied", "Your account has no joined project membership for time tracking."); if (state.pending) throw new Error("Wait for the current save.");
     if (state.timer) { if (state.timer.fields.taskId !== taskId) throw new Error("Finish or discard the active timer before starting another task."); return; }
     const task = taskId ? tasks.current(scope, taskId) : null; if (taskId && !task) throw new Error("This task is unavailable.");
     const project = task ? projects.current(scope, task.projectId) : null;
@@ -67,13 +67,13 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
     } finally { if (expected === generation) publish({ pending: false }); }
   }
   // 기능 : 로그아웃·작업공간 전환은 실행을 폐기하고 Reset에서만 제출 기록을 초기화한다.
-  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { saved.clear(); manualSaved.clear(); sequence = 0; } previous = next; publish({ timer: null, pending: false, notice: "", scenario: "normal" }); }
+  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; readFailed = false; if (next.resetGeneration !== previous.resetGeneration) { saved.clear(); manualSaved.clear(); sequence = 0; } previous = next; publish({ timer: null, pending: false, notice: "", scenario: "normal" }); }
   // 기능 : 대상 보관·삭제·접근 해제를 실행 무효화에 연결하며 과거 기록은 유지한다.
   function onRelations() { const timer = state.timer; if (timer?.fields.taskId) { try { if (!tasks.current(timer.scope, timer.fields.taskId)) { generation++; publish({ timer: null, pending: false, notice: "The timer was discarded because its task is unavailable." }); return; } } catch { generation++; publish({ timer: null, pending: false, notice: "The timer is no longer accessible." }); return; } } publish(); }
   // 기능 : 도메인 구독을 앱 수명에 연결하고 모두 해제한다.
-  function connect() { previous = runtime.getSnapshot(); const stops = [runtime.subscribe(onScope), tasks.subscribe(onRelations), team.subscribe(onRelations)]; return () => stops.forEach(stop => stop()); }
+  function connect() { previous = runtime.getSnapshot(); const stops = [runtime.subscribe(onScope), tasks.subscribe(onRelations), team.subscribe(onRelations), projects.subscribe(onRelations)]; return () => stops.forEach(stop => stop()); }
   // 기능 : 오류 시나리오는 저장된 시간이나 실행 초안을 삭제하지 않는다.
-  function setScenario(scenario: Scenario) { generation++; failed = false; publish({ scenario, pending: false }); }
+  function setScenario(scenario: Scenario) { generation++; failed = false; readFailed = false; publish({ scenario, pending: false }); }
   // 기능 : 안정된 스냅샷을 외부 구독에 제공한다.
   function getSnapshot() { return state; }
   // 기능 : 시간 도메인 변경 구독을 등록하고 해제한다.
@@ -91,5 +91,14 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
     const entry: ProjectTimeEntry = { ...values, id: `${scope.workspaceId}:time-manual-${++sequence}`, taskId: draft.taskId, memberId: draft.memberId, seconds, amountMinor: timeAmount(seconds, values.rateMinor), note: draft.note, source: "manual", billable: true, billingStatus: "unbilled" };
     const result = projects.appendTime(scope, draft.projectId, entry); manualSaved.set(key, { signature, entry: result }); publish({ notice: "Your time entry has been created." }); return structuredClone(result);
   }
-  return { getSnapshot, subscribe, connect, setScenario, now, memberId, start, pause, resume, discard, update, done, manual };
+  // 기능 : 프로젝트의 확정 시간만 조회해 현재 관계 이름을 투영하며 역사 행과 저장 ID를 보존한다.
+  async function read(scope: PreviewScope, signal: AbortSignal) {
+    assertScope(scope); const expected = generation; await abortableDelay(state.scenario === "slow" ? 1500 : 0, signal); signal.throwIfAborted();
+    const [projectRows, taskRows] = await Promise.all([projects.read(scope, signal), tasks.read(scope, signal)]); signal.throwIfAborted(); assertScope(scope); if (expected !== generation) throw new DOMException("Time query changed", "AbortError");
+    if (state.scenario === "read-error" && !readFailed) { readFailed = true; throw new PreviewError("read", "Unable to load time entries. Please try again."); }
+    if (state.scenario === "empty") return { entries: [], historicalSummary: false };
+    const members = team.joinedMembers(scope.workspaceId);
+    return { historicalSummary: projectRows.some(project => !!project.recordedOverview), entries: projectRows.flatMap(project => project.timeEntries.map(entry => { const task = taskRows.find(task => task.id === entry.taskId && task.projectId === project.id); return { ...entry, projectId: project.id, projectName: project.name, clientName: project.clientName, taskTitle: task?.title ?? entry.taskName, taskAvailable: !!task, memberName: members.find(member => member.id === entry.memberId)?.name ?? "Former member" }; })).sort((a, b) => b.day.localeCompare(a.day)) };
+  }
+  return { getSnapshot, subscribe, connect, setScenario, now, memberId, start, pause, resume, discard, update, done, manual, read };
 }
