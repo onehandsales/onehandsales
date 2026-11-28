@@ -10,11 +10,10 @@ export function FormQuestionPreview({ question, required = question.required, hi
   </div>;
 }
 // 기능 : 템플릿·저장 폼의 내용을 같은 표시 구성으로 읽고 Submit을 미리보기로 한정한다.
-export function FormDocument({ content, previewRequired = [], editor = false, settings = defaultFormSettings() }: { content: FormContent; previewRequired?: string[]; editor?: boolean; settings?: FormSettings }) {
-  const appearance = useFormAppearance(settings);
+export function FormDocument({ content, previewRequired = [], editor = false, settings = defaultFormSettings(), hideHeader = false }: { content: FormContent; previewRequired?: string[]; editor?: boolean; settings?: FormSettings; hideHeader?: boolean }) {
+  const appearance = useFormAppearance(hideHeader ? { ...settings, background: null, coverPreset: false } : settings);
   return <div className="form-document-background form-styled-document" style={appearance}><article className="form-document">
-    <FormLogo settings={settings} placeholder={editor} />
-    <h1>{content.title}</h1><p className="form-description">{content.description}</p>
+    {!hideHeader && <><FormLogo settings={settings} placeholder={editor} /><h1>{content.title}</h1><p className="form-description">{content.description}</p></>}
     <div className="form-contact-fields"><label>First Name <span title="Contact information">ⓘ</span><input placeholder="Jane" readOnly /></label><label>Last Name<input placeholder="Smith" readOnly /></label><label>Email<input placeholder="hello@example.com" readOnly /></label></div>
     {content.questions.map(question => <FormQuestionPreview key={question.id} question={question} required={question.required || previewRequired.includes(question.id)} />)}
     {settings.captcha && <p className="form-captcha-preview">☐ CAPTCHA · local mock check</p>}<button className="form-primary form-preview-submit" type="button" disabled title="Preview only; no response is submitted.">Submit</button>

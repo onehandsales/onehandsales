@@ -21,9 +21,6 @@ import { createTimeStore, TimeContext } from "@/features/time-tracking";
 // 기능 : 새 앱 전체에 로컬 목 공급자만 조립하고 브라우저 새로고침마다 seed를 새로 만든다.
 export function AppProviders({ children }: { children: ReactNode }) {
   const [runtime] = useState(createPreviewRuntime);
-  const [forms] = useState(() => createFormStore(runtime));
-  // 기능 : 폼 원본의 작업공간 수명을 앱 공급자에 연결한다.
-  useEffect(function connectFormScope() { return forms.connect(); }, [forms]);
   const [services] = useState(() => createServiceStore(runtime));
   // 기능 : 서비스 저장소를 앱의 실행 문맥 수명에 연결한다.
   useEffect(function connectServiceScope() { return services.connect(); }, [services]);
@@ -36,6 +33,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [projects] = useState(() => createProjectStore(runtime, clients, team));
   // 기능 : 프로젝트 원본과 G17 초대 선택지를 앱 수명에서 연결한다.
   useEffect(function connectProjectScope() { const disconnect = projects.connect(); const disconnectTeam = team.connectProjects(projects); return function cleanup() { disconnectTeam(); disconnect(); }; }, [projects, team]);
+  const [forms] = useState(() => createFormStore(runtime, clients, projects));
+  // 기능 : 폼 저장소와 공유 선택지를 기존 작업공간 원본에 연결한다.
+  useEffect(function connectFormScope() { return forms.connect(); }, [forms]);
   const [tasks] = useState(() => createTaskStore(runtime, projects, team));
   const [time] = useState(() => createTimeStore(runtime, projects, tasks, team));
   // 기능 : 전역·작업 시간 도메인을 앱 수명과 관계 변경에 연결한다.

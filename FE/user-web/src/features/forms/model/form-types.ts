@@ -1,3 +1,5 @@
+import type { ClientData } from "@/features/clients";
+import type { ProjectView } from "@/features/projects";
 import type { PreviewScope, Scenario } from "@/features/preview";
 
 export type QuestionType = "short" | "long" | "number" | "single" | "multiple" | "date" | "content" | "download" | "upload" | "dropdown" | "rating" | "website" | "phone";
@@ -12,8 +14,12 @@ export type PublishedForm = { version: number; sourceRevision: number; sourceSet
 export type WorkspaceForm = { id: string; workspaceId: string; templateId: string | null; revision: number; settingsRevision: number; createdAt: number; content: FormContent; settings: FormSettings; published: PublishedForm | null };
 export type FormAnswer = string | string[] | FormAttachment | null;
 export type FormResponse = { id: string; formId: string; workspaceId: string; createdAt: number; displayName: string; firstName: string; lastName: string; email: string; clientId: string | null; source: "recorded-sample" | "submitted"; snapshot: PublishedForm; answers: Record<string, FormAnswer> };
+export type FormShareDraft = { clientId: string; projectId: string; contactId: string; message: string };
+export type FormShare = FormShareDraft & { id: string; formId: string; workspaceId: string; publishedVersion: number; email: string; createdAt: number; status: "mock-sent" };
+export type FormShareChoices = { clients: ClientData; projects: ProjectView[] };
+export type PublicForm = { id: string; workspaceId: string; published: PublishedForm };
 export type FormsState = { version: number; scenario: Scenario };
-export type FormsData = { forms: WorkspaceForm[]; templates: FormTemplate[]; responses: FormResponse[] };
+export type FormsData = { forms: WorkspaceForm[]; templates: FormTemplate[]; responses: FormResponse[]; shares: FormShare[] };
 export interface FormStore {
   connect(): () => void; subscribe(listener: () => void): () => void;
   getSnapshot(): FormsState; setScenario(scenario: Scenario): void;
@@ -24,5 +30,8 @@ export interface FormStore {
   saveSettings(scope: PreviewScope, id: string, settings: FormSettings, revision: number, intent: string, signal: AbortSignal): Promise<WorkspaceForm>;
   publishForm(scope: PreviewScope, id: string, revision: number, settingsRevision: number, intent: string, signal: AbortSignal): Promise<WorkspaceForm>;
   loadSamples(scope: PreviewScope, signal: AbortSignal): Promise<void>;
+  shareChoices(scope: PreviewScope, signal: AbortSignal): Promise<FormShareChoices>;
+  sendForm(scope: PreviewScope, id: string, draft: FormShareDraft, intent: string, signal: AbortSignal): Promise<FormShare>;
+  readPublic(workspaceId: string, id: string, signal: AbortSignal): Promise<PublicForm>;
   now(): number;
 }

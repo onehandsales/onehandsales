@@ -1,4 +1,4 @@
-import { FormsPage, FormsRedirect } from "@/pages/forms";
+import { FormsPage, FormsRedirect, PublicFormPage } from "@/pages/forms";
 import { ContractsPage, ContractsRedirect } from "@/pages/contracts";
 import { ProposalsPage, ProposalsRedirect } from "@/pages/proposals";
 import { ServicesPage, ServicesRedirect } from "@/pages/services";
@@ -52,6 +52,7 @@ import { WorkspaceBoundary, WorkspaceContentScope, SharedBoundary, RouteFailure 
 
 export const router = createBrowserRouter([{
   element: <RouteFrame />, errorElement: <RouteFailure />, children: [
+    { path: "/f/:workspaceId/:formId", element: <PublicFormPage /> },
     { path: "/invite/:workspaceId/:invitationId", element: <InvitationPage /> },
     { path: "/app/invitations/:workspaceId/:invitationId", element: <InvitationPage /> },
     { path: "/u/:slug", element: <PublicProfilePage /> },
