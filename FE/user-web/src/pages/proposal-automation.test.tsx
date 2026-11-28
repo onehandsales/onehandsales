@@ -62,3 +62,17 @@ it("G54 cancels an in-flight save and gives intentional additions independent ru
   await clickText("Add New Automation"); expect(app.element<HTMLSelectElement>('[aria-label="Automation Event Type"]').value).toBe(""); await app.choose('[aria-label="Automation Event Type"]', eventId); await clickText("Save Automation"); await app.waitFor(() => expect(document.querySelector(".automation-dialog")).toBeNull());
   await clickText("↟ Automation"); await app.waitFor(() => expect(app.element(".automation-rules").children).toHaveLength(2)); const rows = Array.from(document.querySelectorAll<HTMLElement>(".automation-rules li")); expect(rows[0]!.dataset.ruleId).toBe(firstId); expect(rows[1]!.dataset.ruleId).not.toBe(firstId);
 });
+// 기능 : 화면 전환마다 모달을 겹치지 않고 같은 표면에서 초안·취소·초점 복귀를 유지하는지 검사한다.
+it("G54 uses a single modal when switching between settings and the rule form", async () => {
+  await prepare(); await clickText("↟ Automation"); await app.waitFor(() => expect(app.element(".automation-empty")).toBeTruthy());
+  const dialog = app.element<HTMLDialogElement>(".automation-dialog"); await app.click(".automation-standard input"); await clickText("Create New Automation");
+  expect(document.querySelectorAll("dialog[open]")).toHaveLength(1); expect(app.element(".automation-rule-dialog")).toBe(dialog);
+  expect(document.activeElement).toBe(app.element(".automation-rule-dialog [data-dialog-heading]"));
+  await app.input('[aria-label="Automation Header Text"]', "Discard this header");
+  await act(async () => dialog.dispatchEvent(new Event("cancel", { bubbles: false, cancelable: true })));
+  expect(app.element(".automation-settings-dialog")).toBe(dialog); expect(app.element<HTMLInputElement>(".automation-standard input").checked).toBe(false);
+  expect(document.activeElement?.textContent).toBe("Create New Automation"); await clickText("Add New Automation");
+  expect(document.querySelectorAll("dialog[open]")).toHaveLength(1); expect(app.element<HTMLInputElement>('[aria-label="Automation Header Text"]').value).toBe("Schedule an event");
+  await app.click(".automation-rule-dialog .dialog__close"); expect(document.activeElement?.textContent).toBe("Add New Automation");
+  await app.click(".automation-settings-dialog .dialog__close"); expect(document.querySelector("dialog[open]")).toBeNull(); expect(document.activeElement?.textContent).toContain("Automation");
+});

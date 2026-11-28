@@ -1,18 +1,17 @@
 import { type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
-import { Dialog } from "@/components/ui/dialog";
 import { useAutomationRule } from "../hooks/use-proposal-automation";
 import { automationLength, type AutomationEvent } from "../model/proposal-automation";
 import type { Proposal } from "../model/proposal-types";
 
-// 기능 : 원본 문서 한정 규칙 입력을 표시하고 하위 저장 의도를 hook에 전달한다.
-export function ProposalAutomationForm({ proposal, events, onClose, onSaved }: { proposal: Proposal; events: AutomationEvent[]; onClose: () => void; onSaved: () => void }) {
+// 기능 : 단일 자동화 모달 안에 규칙 입력을 표시하고 하위 저장 의도를 hook에 전달한다.
+export function ProposalAutomationForm({ proposal, events, onSaved }: { proposal: Proposal; events: AutomationEvent[]; onSaved: () => void }) {
   const editor = useAutomationRule(proposal.id, proposal.archivedAt !== null);
   const { query, save, draft, setDraft, editable } = editor;
   const options = query.data?.events ?? events; const unavailable = !!draft.eventTypeId && !options.some(row => row.id === draft.eventTypeId && row.available);
   // 기능 : 폼 제출 의도를 hook에 전달하고 검증된 저장 결과에서만 창을 닫는다.
   async function submit(event: FormEvent) { event.preventDefault(); if (!unavailable && await editor.submit()) onSaved(); }
-  return <Dialog className="automation-dialog automation-rule-dialog" title="New Proposal Automation" onClose={onClose}>
+  return <>
     <p className="automation-description">This will only apply to this proposal. You may want to add a <span className="automation-global" title="Global automation is outside this local preview.">global automation</span> instead.</p>
     <form aria-describedby={save.error ? "automation-rule-error" : undefined} onSubmit={event => void submit(event)} onCompositionStart={() => { save.composing.current = true; }} onCompositionEnd={() => { save.composing.current = false; }} onKeyDown={event => { if (event.key === "Enter" && (save.composing.current || event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault(); }}>
       <fieldset disabled={!editable || save.locked || save.pending}>
@@ -25,5 +24,5 @@ export function ProposalAutomationForm({ proposal, events, onClose, onSaved }: {
       {save.error && <p id="automation-rule-error" role="alert">{save.error}</p>}
       <footer className="automation-footer">{save.locked && !save.pending && <button type="button" onClick={save.edit}>Edit inputs</button>}<button className="proposal-primary" type="submit" disabled={!editable || save.pending || query.isError || unavailable}>{save.pending ? "Saving…" : save.locked ? "Retry Save Automation" : "Save Automation"}</button></footer>
     </form>
-  </Dialog>;
+  </>;
 }
