@@ -17,6 +17,20 @@ describe("G48 response boundaries", () => {
     const [a, b] = await Promise.all([store.submitResponse(scope.workspaceId, form.id, 1, input, "first", formSignal()), store.submitResponse(scope.workspaceId, form.id, 1, input, "first", formSignal())]); expect(a.id).toBe(b.id); const c = await store.submitResponse(scope.workspaceId, form.id, 1, input, "second", formSignal()); expect(c.id).not.toBe(a.id); const saved = store.response(scope, form.id, a.id)!; expect(saved.clientId).toBeNull(); expect(saved.displayName).toBe("Amanda Soh");
     const content = { ...published.content, title: "Revised", questions: published.content.questions.slice(1).reverse().map(question => ({ ...question, title: "Same title", options: question.options.map(option => ({ ...option, label: "Changed label" })) })) }; await store.saveContent(scope, form.id, content, 1, "edit", formSignal()); await store.publishForm(scope, form.id, 2, 0, "republish", formSignal()); expect(store.response(scope, form.id, a.id)).toEqual(saved); await expect(store.submitResponse(scope.workspaceId, form.id, 1, input, "outdated", formSignal())).rejects.toThrow("newer"); expect(store.current(scope, other.id)).toEqual(before.forms.find(value => value.id === other.id)); expect((await store.read(scope, formSignal())).templates).toEqual(before.templates); expect((await store.read(scope, formSignal())).responses).toHaveLength(2);
   });
+  // 기능 : 실패한 제출은 새 게시본을 명시적으로 읽은 뒤 같은 의도로 재시도할 수 있고 완료 영수증은 중복 제거한다.
+  it("allows a failed submission to retry the reloaded version while rejecting stale answers", async () => {
+    const { store, scope, form, published, input } = await setup();
+    store.setScenario("write-error");
+    await expect(store.submitResponse(scope.workspaceId, form.id, 1, input, "reload", formSignal())).rejects.toThrow("Unable");
+    await store.saveContent(scope, form.id, { ...published.content, title: "Updated form" }, 1, "update", formSignal());
+    await store.publishForm(scope, form.id, 2, 0, "republish", formSignal());
+    await expect(store.submitResponse(scope.workspaceId, form.id, 1, input, "reload", formSignal())).rejects.toThrow("newer");
+    const current = await store.readPublic(scope.workspaceId, form.id, formSignal());
+    const saved = await store.submitResponse(scope.workspaceId, form.id, current.published.version, input, "reload", formSignal());
+    expect(saved.publishedVersion).toBe(2);
+    expect(await store.submitResponse(scope.workspaceId, form.id, 2, input, "reload", formSignal())).toEqual(saved);
+    expect((await store.read(scope, formSignal())).responses).toHaveLength(1);
+  });
   it("links clients only through explicit same-form share IDs and deletion preserves related originals", async () => {
     const { store, scope, form, other, input } = await setup(); const choices = await store.shareChoices(scope, formSignal()); const client = choices.clients.clients[0]!; const project = choices.projects.find(value => value.clientId === client.id)!; const share = await store.sendForm(scope, form.id, { clientId: client.id, contactId: client.contactIds[0]!, projectId: project.id, message: "" }, "send", formSignal()); input.shareId = share.id;
     const receipt = await store.submitResponse(scope.workspaceId, form.id, 1, input, "linked", formSignal()); expect(store.response(scope, form.id, receipt.id)).toMatchObject({ clientId: client.id, projectId: project.id, shareId: share.id }); expect(store.responseClient(scope, form.id, receipt.id)).toBe(client.id);

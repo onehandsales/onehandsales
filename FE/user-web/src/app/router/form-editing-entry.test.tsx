@@ -41,3 +41,23 @@ it("G45 retries one failed save and cancels delayed writes when leaving", async 
   await app.choose('[aria-label="Form scenario"]', "slow"); await app.settle(1600); await app.input('[aria-label="Form title"]', "Must not save"); await button("Save form"); await app.click(".form-editor-toolbar a"); await app.settle(1700); expect(document.querySelector(".forms-list article")?.textContent).toContain("Retry title"); expect(document.querySelector(".forms-list article")?.textContent).not.toContain("Must not save");
   await app.choose('[aria-label="Form scenario"]', "denied"); expect(document.querySelectorAll(".forms-list article")).toHaveLength(0);
 }, 12000);
+
+// 기능 : 파일 선택은 로컬 File 값과 change 이벤트만 전달하고 업로드나 파일 저장은 하지 않는다.
+async function chooseDownload(file: File) {
+  await act(async () => { const node = app.element<HTMLInputElement>('.form-question-editor:last-of-type input[type="file"]'); Object.defineProperty(node, "files", { configurable: true, value: [file] }); node.dispatchEvent(new Event("change", { bubbles: true })); });
+}
+// 기능 : 편집 취소는 질문의 잘못된 첨부 오류를 폐기하되 저장된 질문 ID와 파일을 유지한다.
+it("G45 clears rejected download errors when cancelling edits and preserves the saved attachment", async () => {
+  await create(); await app.click('.form-element-buttons button:nth-child(8)');
+  await app.input('.form-question-editor:last-of-type .form-question-title', "Saved download");
+  await chooseDownload(new File(["local"], "saved.txt", { type: "text/plain" })); await button("Save form"); await app.settle();
+  const id = app.element('.form-question-editor:last-of-type').getAttribute("data-question-id");
+  await app.input('.form-question-editor:last-of-type .form-question-title', "Discard title");
+  await chooseDownload(new File(["invalid"], "bad.svg", { type: "image/svg+xml" }));
+  expect(document.querySelector('.form-question-editor:last-of-type [role="alert"]')?.textContent).toContain("Choose a PDF");
+  await button("Cancel edits");
+  expect(document.querySelector('.form-question-editor:last-of-type [role="alert"]')).toBeNull();
+  expect(app.element('.form-question-editor:last-of-type').getAttribute("data-question-id")).toBe(id);
+  expect(app.element<HTMLInputElement>('.form-question-editor:last-of-type .form-question-title').value).toBe("Saved download");
+  expect(document.querySelector('.form-question-editor:last-of-type')?.textContent).toContain("saved.txt");
+});

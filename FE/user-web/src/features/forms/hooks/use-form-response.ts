@@ -14,7 +14,7 @@ export function useFormResponse(form: PublicForm, shareId: string | null) {
   async function submit() { if (composing.current || saved || mutation.pending) return; const issues = submissionIssues(snapshot, draft); setErrors(issues); const first = Object.keys(issues)[0]; if (first) { document.getElementById(`answer-${first}`)?.focus(); return; } const result = await mutation.run(signal => store.submitResponse(form.workspaceId, form.id, snapshot.version, draft, intent.current, signal)); if (result) { const verified = store.receipt(form.workspaceId, form.id, intent.current); if (verified?.id === result.id) setSaved(verified); } }
   // 기능 : 사용자가 명시한 추가 응답만 새 제출 의도와 빈 입력으로 시작한다.
   function startAnother() { mutation.cancel(); void navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, { replace: true, state: { ...location.state, formSubmissionIntent: crypto.randomUUID() } }); }
-  // 기능 : 입력 취소는 진행 요청·오류·초안을 폐기하고 응답 기록을 만들지 않는다.
-  function cancel() { mutation.cancel(); intent.current = crypto.randomUUID(); setDraft({ ...emptyFormSubmission(), shareId }); setErrors({}); }
+  // 기능 : 입력 취소는 요청·오류·초안만 폐기하고 같은 방문의 제출 식별자를 보존해 이후 완료 상태를 복원한다.
+  function cancel() { mutation.cancel(); setDraft({ ...emptyFormSubmission(), shareId }); setErrors({}); }
   return { ...mutation, snapshot, draft, setDraft, answer, errors, saved, submit, startAnother, cancel, composing };
 }

@@ -14,7 +14,7 @@ import { FormPublish } from "./form-publish";
 import { FormShareButton } from "./form-share";
 import { FormLogo } from "./form-logo";
 
-// 기능 : 편집 훅의 초안을 콘텐츠 캔버스·요소 패널·읽기 미리보기로 조합한다.
+// 기능 : 편집 훅의 초안을 화면에 조합하고 명시적 취소에서 질문 입력의 임시 상태도 초기화한다.
 export function FormEditor({ row, scope, editable }: { row: WorkspaceForm; scope: PreviewScope; editable: boolean }) {
   const editor = useFormEditor(row, scope); const location = useLocation(); const [preview, setPreview] = useState(false); const [panel, setPanel] = useState(true);
   const settings = useFormSettings(row, scope); const appearance = useFormAppearance(settings.draft); const [tab, setTab] = useState<"content" | "settings">("content"); const busy = editor.pending || settings.pending;
@@ -30,7 +30,7 @@ export function FormEditor({ row, scope, editable }: { row: WorkspaceForm; scope
           <input id="form-title" className="form-title-input" aria-label="Form title" value={editor.draft.title} onChange={event => editor.change({ ...editor.draft, title: event.target.value })} />
           <textarea className="form-description-input" aria-label="Form description" placeholder="Form description" value={editor.draft.description} onChange={event => editor.change({ ...editor.draft, description: event.target.value })} />
           <div className="form-contact-fields"><label>First Name ⓘ<input placeholder="Jane" readOnly /></label><label>Last Name<input placeholder="Smith" readOnly /></label><label>Email<input placeholder="hello@example.com" readOnly /></label></div>
-          {editor.draft.questions.map((question, index) => <FormQuestionEditor key={question.id} question={question} first={index === 0} last={index === editor.draft.questions.length - 1} onChange={editor.update} onMove={direction => editor.move(question.id, direction)} onDelete={() => editor.remove(question.id)} />)}
+          {editor.draft.questions.map((question, index) => <FormQuestionEditor key={`${question.id}:${editor.resetKey}`} question={question} first={index === 0} last={index === editor.draft.questions.length - 1} onChange={editor.update} onMove={direction => editor.move(question.id, direction)} onDelete={() => editor.remove(question.id)} />)}
           {settings.draft.captcha && <p className="form-captcha-preview">☐ CAPTCHA · local mock check</p>}<button className="form-primary form-preview-submit" type="button" disabled title="Preview only; no response is submitted.">Submit</button>
         </fieldset>
       </form>}
