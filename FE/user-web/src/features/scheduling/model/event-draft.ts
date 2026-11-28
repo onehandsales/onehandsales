@@ -2,7 +2,7 @@ import type { AvailabilityDay, AvailabilityInterval, CalendarConnection, EventDr
 export const schedulingZones = ["Asia/Kuala_Lumpur", "Asia/Seoul", "UTC", "America/New_York", "Europe/London"] as const;
 export const weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 // 기능 : 초안·저장본 사이에 가용 구간과 선택 ID 배열을 독립 복사한다.
-export function copyEventDraft(draft: EventDraft): EventDraft { return { ...draft, includedCalendars: draft.includedCalendars === "all" ? "all" : [...draft.includedCalendars], weekly: draft.weekly.map(day => ({ ...day, ranges: day.ranges.map(value => ({ ...value })), excluded: day.excluded.map(value => ({ ...value })) })) }; }
+export function copyEventDraft(draft: EventDraft): EventDraft { return { ...draft, advanced: { ...draft.advanced, before: { ...draft.advanced.before }, after: { ...draft.advanced.after }, reminders: draft.advanced.reminders.map(row => ({ ...row })) }, branding: { ...draft.branding, custom: { ...draft.branding.custom }, logo: draft.branding.logo ? { ...draft.branding.logo } : null }, includedCalendars: draft.includedCalendars === "all" ? "all" : [...draft.includedCalendars], weekly: draft.weekly.map(day => ({ ...day, ranges: day.ranges.map(value => ({ ...value })), excluded: day.excluded.map(value => ({ ...value })) })) }; }
 // 기능 : 날짜 없는 벽시계 문자열을 분으로 바꾸며 잘못된 값과 자정 종료를 구분한다.
 export function wallMinutes(value: string, end = false) { if (end && value === "24:00") return 1440; if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return NaN; const [hour, minute] = value.split(":").map(Number); return hour! * 60 + minute!; }
 // 기능 : 검증된 분을 날짜나 시간대 변환 없이 입력 문자열로 표시한다.
@@ -16,7 +16,7 @@ export function eventDetailsIssue(draft: EventDraft, connections: CalendarConnec
   if (!draft.name.trim() || draft.name.length > 160) return "Enter an event name of at most 160 characters.";
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(draft.slug) || draft.slug.length > 100) return "Use a link name of 1–100 lowercase letters, numbers and single hyphens.";
   const duration = Number(draft.duration) * (draft.durationUnit === "hours" ? 60 : 1);
-  if (!/^\d+(?:\.\d+)?$/.test(draft.duration) || !Number.isInteger(duration) || duration < 1 || duration > 1440) return "Enter a duration between 1 and 1,440 whole minutes.";
+  if (!["minutes", "hours"].includes(draft.durationUnit) || !/^\d+(?:\.\d+)?$/.test(draft.duration) || !Number.isInteger(duration) || duration < 1 || duration > 1440) return "Enter a duration between 1 and 1,440 whole minutes.";
   if (!["video", "phone", "in-person"].includes(draft.meetingType)) return "Select a supported meeting type.";
   if (draft.meetingType !== "video" && !draft.location.trim()) return "Enter a phone number or meeting location.";
   if (draft.location.length > 500 || draft.description.length > 4000) return "Shorten the location or description.";
