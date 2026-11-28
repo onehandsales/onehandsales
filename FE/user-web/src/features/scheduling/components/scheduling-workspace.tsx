@@ -4,6 +4,7 @@ import { CalendarDays, Check } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { useScheduling } from "../hooks/use-scheduling";
 import { useSchedulingMutation } from "../hooks/use-scheduling-mutation";
+import { EventTypeEditor } from "./event-type-editor";
 import { CalendarConnection } from "./calendar-connection";
 import type { SchedulingScenario } from "../model/scheduling-types";
 
@@ -22,7 +23,7 @@ export function SchedulingWorkspace() {
       {notice && <p role="status" className="scheduling-notice">{notice}</p>}
       {view === "connect" && query.editable && <CalendarConnection key={`${location.key}:${query.state.scenario}`} scope={query.scope} onClose={() => changeView(null)} onConnected={connected} />}
       {view === "calendars" && <Dialog title="Calendar Settings" onClose={() => changeView(null)}><p>Local connections only. No external calendar is synchronized.</p>{connections.map(connection => <div key={connection.id} data-connection-id={connection.id}><strong>{connection.accountLabel}</strong><p>{connection.status}</p><label>Calendar<select aria-label={`Calendar for ${connection.accountLabel}`} value={connection.calendarId} disabled={!query.editable || mutation.pending} onChange={event => void mutation.run(signal => query.store.selectCalendar(query.scope, connection.id, event.target.value, signal))}>{connection.calendars.map(calendar => <option key={calendar.id} value={calendar.id}>{calendar.label}</option>)}</select></label></div>)}{mutation.error && <p role="alert">{mutation.error}</p>}<button disabled={!query.editable} onClick={() => changeView("connect")}>Reconnect / connect local account</button></Dialog>}
-      {view === "new" && <Dialog title="New Event Type" onClose={() => changeView(null)}><p>Calendar connected. Event details and availability are the G50 continuation; no event type or booking has been saved.</p></Dialog>}
+      {view === "new" && (query.editable && connections.length ? <EventTypeEditor key={`${location.key}:${query.state.scenario}`} scope={query.scope} connections={connections} onClose={() => changeView(null)} /> : <p role="alert">Connect a calendar with owner access before creating an event type.<button onClick={() => changeView(null)}>Return to scheduling</button></p>)}
       {view && !["connect", "calendars", "new"].includes(view) && <p role="alert">Invalid scheduling view.<button onClick={() => changeView(null)}>Reset scheduling view</button></p>}
     </>}
     <details className="scheduling-tools"><summary>Scheduling preview controls</summary><label>Scheduling scenario<select aria-label="Scheduling scenario" value={query.state.scenario} onChange={event => query.store.setScenario(event.target.value as SchedulingScenario)}>{["normal", "slow", "read-error", "write-error", "callback-error", "empty", "denied"].map(value => <option key={value}>{value}</option>)}</select></label><p>Local memory only. Refresh and new tabs reset this sample. Connections, event types and bookings are separate. No OAuth, sync, email or booking is performed.</p></details>

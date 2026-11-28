@@ -1,0 +1,24 @@
+import { act } from "react";
+import { describe, expect, it } from "vitest";
+import { setupPreviewApp } from "@/test/preview-app";
+import { router } from "@/app/router/router";
+describe("G50 creation draft", () => {
+  const app = setupPreviewApp("/app/scheduling?from=flow#booking");
+  // 기능 : 실제 앱에서 연결을 저장한 뒤 빈 유형 초안을 연다.
+  async function openDraft() { await app.click(".scheduling-intro button"); await app.click(".calendar-providers button"); await app.click(".calendar-consent input[type=checkbox]"); await app.click(".calendar-consent .scheduling-primary"); await app.waitFor(() => expect(app.element(".scheduling-upcoming").textContent).toBe("No Upcoming Events")); await app.click(".scheduling-columns .scheduling-primary"); }
+  it("keeps field and exclusion edits through steps, then discards the cancelled draft", async () => {
+    await openDraft(); await app.input('[aria-label="Event Name"]', "Consultation call"); await app.input('[aria-label="Event Link"]', "consultation-call"); const calendar = app.element<HTMLSelectElement>('[aria-label="Event calendar"]').value; await app.choose('[aria-label="Event calendar"]', calendar); expect(app.element<HTMLInputElement>('[aria-label="Event Name"]').value).toBe("Consultation call");
+    await app.click(".event-editor-actions [type=submit]"); await app.waitFor(() => expect(app.element(".availability-grid")).toBeTruthy()); await app.click('[aria-label="Wed 12:30 pm - 1:00 pm"]'); expect(app.element('[aria-label="Wed 12:30 pm - 1:00 pm"]').getAttribute("aria-pressed")).toBe("false");
+    await app.click('[aria-label="Choose included calendars"]'); await act(async () => app.element('.included-popover input').dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))); expect(app.element('.event-type-editor')).toBeTruthy(); expect(app.element('[aria-label="Choose included calendars"]').getAttribute("aria-expanded")).toBe("false");
+    for (let index = 0; index < 3; index++) await app.click('[aria-label="Later hours"]'); expect(app.element('[aria-label="Wed 11:30 pm - 12:00 am"]')).toBeTruthy(); expect(app.element<HTMLButtonElement>('[aria-label="Later hours"]').disabled).toBe(true);
+    await app.click(".event-editor-layout nav button"); expect(app.element<HTMLInputElement>('[aria-label="Event Name"]').value).toBe("Consultation call"); await app.click(".event-editor-actions [type=submit]"); await app.waitFor(() => expect(app.element('[aria-label="Wed 12:30 pm - 1:00 pm"]').getAttribute("aria-pressed")).toBe("false"));
+    await app.click(".event-editor-actions [type=button]"); expect(app.element(".scheduling-empty-types").textContent).toBe("No Event Types Available"); await app.click(".scheduling-columns .scheduling-primary"); expect(app.element<HTMLInputElement>('[aria-label="Event Name"]').value).toBe(""); expect(router.state.location.search).toContain("from=flow"); expect(router.state.location.hash).toBe("#booking");
+  });
+  it("blocks blank, zero duration and composing submissions while keeping confirmation independent", async () => {
+    await openDraft(); await app.click(".event-editor-actions [type=submit]"); expect(app.element('[role=alert]').textContent).toContain("event name"); await app.input('[aria-label="Event Name"]', "한글 상담"); await app.input('[aria-label="Event Link"]', "consultation-call"); await app.input('[aria-label="Duration"]', "0"); await app.click(".event-editor-actions [type=submit]"); expect(app.element('[role=alert]').textContent).toContain("duration");
+    await app.input('[aria-label="Duration"]', "30"); await act(async () => app.element('[aria-label="Event Name"]').dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }))); await app.click(".event-editor-actions [type=submit]"); expect(app.element(".event-details-fields")).toBeTruthy(); await act(async () => app.element('[aria-label="Event Name"]').dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }))); await app.click(".event-details-fields input[type=checkbox]"); await app.click(".event-editor-actions [type=submit]"); await app.waitFor(() => expect(app.element(".availability-grid")).toBeTruthy()); await app.click(".event-editor-layout nav button"); expect(app.element<HTMLInputElement>(".event-details-fields input[type=checkbox]").checked).toBe(false);
+  });
+  it("drops the draft on browser navigation and denies an unconnected direct creation URL", async () => {
+    await app.navigate("/app/scheduling?scheduleView=new"); await app.settle(); expect(app.element('[role=alert]').textContent).toContain("Connect a calendar"); await app.click('[role=alert] button'); await openDraft(); await app.input('[aria-label="Event Name"]', "Discard me"); await act(async () => router.navigate(-1)); await app.settle(); await act(async () => router.navigate(1)); await app.settle(); expect(app.element<HTMLInputElement>('[aria-label="Event Name"]').value).toBe("");
+  });
+});

@@ -1,6 +1,6 @@
 import { invitationAccess, PreviewError, type PreviewRuntime, type PreviewScope } from "@/features/preview";
 import { abortableDelay } from "@/lib/abortable-delay";
-import type { CalendarConnection, ConnectionInput, SchedulingScenario, SchedulingState } from "../model/scheduling-types";
+import type { CalendarConnection, ConnectionInput, SchedulingScenario, SchedulingState, EventDraft } from "../model/scheduling-types";
 
 // 기능 : 캘린더 연결을 작업공간별 메모리에 보관하고 외부 인증 없이 취소·재시도·권한을 검증한다.
 export function createSchedulingStore(runtime: PreviewRuntime, now: () => number = Date.now) {
@@ -21,6 +21,8 @@ export function createSchedulingStore(runtime: PreviewRuntime, now: () => number
   async function wait(scope: PreviewScope, signal: AbortSignal, writing = false) { assertScope(scope, writing); const expected = generation; await abortableDelay(state.scenario === "slow" ? 1500 : 120, signal); signal.throwIfAborted(); assertScope(scope, writing); if (expected !== generation) throw new DOMException("Scheduling request replaced", "AbortError"); }
   // 기능 : 저장된 원본 변경을 구독자에게 알린다.
   function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
+  // 기능 : 저장 명령 없이 연결된 캘린더를 참조하는 새 작성 초안만 제공한다.
+  function newDraft(scope: PreviewScope): EventDraft { assertScope(scope, true); const connection = connections.get(scope.workspaceId)?.[0]; if (!connection) throw new Error("Connect a calendar before creating an event type."); return { connectionId: connection.id, calendarId: connection.calendarId, name: "", slug: "", duration: "30", durationUnit: "minutes", meetingType: "video", location: "", description: "", confirmationEmail: true, timezone: "Asia/Kuala_Lumpur", includedCalendars: "all", weekly: Array.from({ length: 7 }, (_, day) => ({ day, enabled: day > 0 && day < 6, ranges: [{ id: `weekday-${day}:default`, start: "09:00", end: "17:00" }], excluded: [] })) }; }
   // 기능 : 연결 조회 오류·빈 상태를 예약 건수와 별도로 제공한다.
   async function read(scope: PreviewScope, signal: AbortSignal) { await wait(scope, signal); if (state.scenario === "read-error" && !failed) { failed = true; throw new Error("Unable to load scheduling. Please retry."); } return { connections: state.scenario === "empty" ? [] : (connections.get(scope.workspaceId) ?? []).map(copy) }; }
   // 기능 : 같은 계정 재연결은 ID를 유지하며 최초 의도의 대상만 한 번 연결한다.
@@ -48,6 +50,6 @@ export function createSchedulingStore(runtime: PreviewRuntime, now: () => number
   function getSnapshot() { return state; }
   // 기능 : 구독자를 등록하고 해제한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function cleanup() { listeners.delete(listener); }; }
-  return { connect, getSnapshot, subscribe, setScenario, read, linkCalendar, selectCalendar, now };
+  return { connect, getSnapshot, subscribe, setScenario, read, linkCalendar, selectCalendar, newDraft, now };
 }
 export type SchedulingStore = ReturnType<typeof createSchedulingStore>;
