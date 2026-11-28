@@ -1,3 +1,4 @@
+import { createServiceStore, ServiceContext } from "@/features/services";
 import { createTaskStore, TaskContext } from "@/features/tasks";
 import { createTemplateStore, TemplateContext } from "@/features/task-template";
 import { createProjectStore, ProjectContext } from "@/features/projects";
@@ -17,6 +18,9 @@ import { createTimeStore, TimeContext } from "@/features/time-tracking";
 // 기능 : 새 앱 전체에 로컬 목 공급자만 조립하고 브라우저 새로고침마다 seed를 새로 만든다.
 export function AppProviders({ children }: { children: ReactNode }) {
   const [runtime] = useState(createPreviewRuntime);
+  const [services] = useState(() => createServiceStore(runtime));
+  // 기능 : 서비스 저장소를 앱의 실행 문맥 수명에 연결한다.
+  useEffect(function connectServiceScope() { return services.connect(); }, [services]);
   const [clients] = useState(() => createClientStore(runtime));
   // 기능 : 고객 저장소 문맥 구독을 앱 수명에 연결한다.
   useEffect(function connectClientScope() { return clients.connect(); }, [clients]);
@@ -42,5 +46,5 @@ export function AppProviders({ children }: { children: ReactNode }) {
   // 기능 : 가상 인증 저장소의 실행 문맥 구독을 앱 수명에 연결한다.
   useEffect(function connectAuthScope() { return auth.connect(); }, [auth]);
   const state = useSyncExternalStore(runtime.subscribe, runtime.getSnapshot);
-  return <PreviewContext.Provider value={{ runtime, state }}><AuthContext.Provider value={auth}><CompanyContext.Provider value={company}><TeamContext.Provider value={team}><ClientContext.Provider value={clients}><ProjectContext.Provider value={projects}><TaskContext.Provider value={tasks}><TemplateContext.Provider value={templates}><TimeContext.Provider value={time}><PublicProvider resetRevision={state.revision}><InvoiceProvider resetRevision={state.revision}>{children}</InvoiceProvider></PublicProvider></TimeContext.Provider></TemplateContext.Provider></TaskContext.Provider></ProjectContext.Provider></ClientContext.Provider></TeamContext.Provider></CompanyContext.Provider></AuthContext.Provider></PreviewContext.Provider>;
+  return <PreviewContext.Provider value={{ runtime, state }}><AuthContext.Provider value={auth}><CompanyContext.Provider value={company}><TeamContext.Provider value={team}><ClientContext.Provider value={clients}><ProjectContext.Provider value={projects}><TaskContext.Provider value={tasks}><TemplateContext.Provider value={templates}><TimeContext.Provider value={time}><ServiceContext.Provider value={services}><PublicProvider resetRevision={state.revision}><InvoiceProvider resetRevision={state.revision}>{children}</InvoiceProvider></PublicProvider></ServiceContext.Provider></TimeContext.Provider></TemplateContext.Provider></TaskContext.Provider></ProjectContext.Provider></ClientContext.Provider></TeamContext.Provider></CompanyContext.Provider></AuthContext.Provider></PreviewContext.Provider>;
 }

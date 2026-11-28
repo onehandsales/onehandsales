@@ -1,3 +1,4 @@
+import { ServicesPage, ServicesRedirect } from "@/pages/services";
 import { TimeTrackingPage, TimeTrackingRedirect } from "@/pages/time-tracking";
 import { TasksPage } from "@/pages/tasks";
 import { ProjectsPage } from "@/pages/projects";
@@ -73,6 +74,7 @@ export const router = createBrowserRouter([{
     { element: <WorkspaceBoundary />, children: [
       { element: <AppShell />, children: [
       { element: <WorkspaceContentScope />, children: [
+      { path: "/app/services", element: <ServicesPage /> }, { path: "/app/pending/services", element: <ServicesRedirect /> },
       { path: "/app/time-tracking", element: <TimeTrackingPage /> }, { path: "/app/pending/time-tracking", element: <TimeTrackingRedirect /> },
       { path: "/app/clients", element: <ClientsPage /> }, { path: "/app/clients/:clientId", element: <ClientsPage /> }, { path: "/app/pending/clients", element: <Navigate replace to="/app/clients" /> },
       { path: "/app/pending/projects", element: <Navigate replace to="/app/projects" /> }, { path: "/app/projects", element: <ProjectsPage /> }, { path: "/app/projects/:projectId", element: <ProjectsPage /> }, { path: "/app/pending/tasks", element: <Navigate replace to="/app/tasks" /> }, { path: "/app/tasks", element: <TasksPage /> }, { path: "/app/settings/profile", element: <CollaborationPage /> },
