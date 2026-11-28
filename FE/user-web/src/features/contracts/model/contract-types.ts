@@ -13,7 +13,8 @@ export type ContractBasics = {
 };
 export type ContractPaymentDraft = { method: string; currency: string; rate: string; deposit: string; invoiceWhen: string; days: string; lateFee: string; start: string; end: string; autoSend: boolean };
 export type ContractPayment = { method: "hourly"; currency: "USD"; rateMinor: number; depositMinor: number; invoiceWhen: "end"; days: number; lateFee: number; start: string; end: string; autoSend: boolean; plannedAmountMinor: number };
-export type Contract = { id: string; workspaceId: string; revision: number; title: string; basics: ContractBasics; payment: ContractPayment; branding: DocumentBrandSnapshot; authorId: string; authorName: string; createdAt: number; status: "Drafted"; type: "Standardized"; sentAt: null; customerSignature: null; body: string };
+export type ContractTourState = { step: 0 | 1 | 2; closed: boolean; finished: boolean };
+export type Contract = { id: string; workspaceId: string; revision: number; title: string; basics: ContractBasics; payment: ContractPayment; branding: DocumentBrandSnapshot; authorId: string; authorName: string; createdAt: number; status: "Drafted"; type: "Standardized" | "Fully Editable"; sentAt: null; customerSignature: null; body: string };
 export type ContractData = { contracts: Contract[]; clients: ClientData; projects: ProjectView[]; templates: ContractTemplate[]; companyName: string; authorName: string };
 export type ContractState = { version: number; scenario: Scenario };
 export interface ContractStore {
@@ -22,5 +23,8 @@ export interface ContractStore {
   read(scope: PreviewScope, signal: AbortSignal): Promise<ContractData>;
   current(scope: PreviewScope, id: string): Contract | null;
   create(scope: PreviewScope, basics: ContractBasics, payment: ContractPaymentDraft, intent: string, signal: AbortSignal): Promise<Contract>;
+  convert(scope: PreviewScope, id: string, revision: number, intent: string, signal: AbortSignal): Promise<Contract>;
+  tour(scope: PreviewScope, id: string): ContractTourState;
+  moveTour(scope: PreviewScope, id: string, action: "next" | "back" | "close" | "finish"): void;
   now(): number;
 }
