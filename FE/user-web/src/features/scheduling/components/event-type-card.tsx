@@ -12,7 +12,7 @@ export function EventTypeCard({ row, editable, onEdit, onShare, onDeleteInfo }: 
   // 기능 : Escape는 카드 메뉴를 닫고 트리거로 초점을 복귀시킨다.
   function keyDown(event: KeyboardEvent) { if (event.key === "Escape" && menu.current?.open) { event.preventDefault(); event.stopPropagation(); menu.current.open = false; menu.current.querySelector("summary")?.focus(); } }
   // 기능 : 메뉴 명령을 실행하기 전에 열린 메뉴와 이전 복사 안내를 정리한다.
-  function action(callback: () => void) { if (menu.current) menu.current.open = false; clipboard.dismiss(); callback(); }
+  function action(callback: () => void) { if (menu.current) { menu.current.open = false; menu.current.querySelector("summary")?.focus(); } clipboard.dismiss(); callback(); }
   return <article className="scheduling-event-type" data-event-type-id={row.id}>
     <details ref={menu} className="event-card-menu" onBlur={blur} onKeyDown={keyDown}><summary aria-label={`Actions for ${row.draft.name}`}><MoreHorizontal size={20} /></summary><div><button disabled={!editable} onClick={() => action(onEdit)}>Edit Event Type</button><Link to={eventTypePath(row)}>View Booking Page</Link><button disabled={clipboard.pending} onClick={() => action(() => void clipboard.copy())}>Copy Link</button><button onClick={() => action(onShare)}>Share</button><button disabled={!editable} onClick={() => action(onDeleteInfo)}>Delete</button></div></details>
     <strong>{row.draft.name}</strong><p><Video size={15} aria-hidden="true" />{row.draft.meetingType === "video" ? "Video Conferencing" : row.draft.meetingType === "phone" ? "Phone call" : "In person"}, {Number(row.draft.duration) * (row.draft.durationUnit === "hours" ? 60 : 1)} min</p>
