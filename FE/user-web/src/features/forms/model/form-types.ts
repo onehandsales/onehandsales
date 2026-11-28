@@ -6,9 +6,14 @@ export type FormAttachment = { id: string; name: string; file: Blob };
 export type FormQuestion = { id: string; title: string; description: string; type: QuestionType; required: boolean; options: FormOption[]; attachment: FormAttachment | null };
 export type FormContent = { title: string; description: string; questions: FormQuestion[] };
 export type FormTemplate = { id: string; title: string; types: string[]; industries: string[]; content: FormContent | null; previewRequired: string[] };
-export type WorkspaceForm = { id: string; workspaceId: string; templateId: string | null; revision: number; createdAt: number; content: FormContent };
+export type FormAlignment = "left" | "center" | "right";
+export type FormSettings = { background: FormAttachment | null; coverPreset: boolean; logo: FormAttachment | null; displayLogo: boolean; logoAlignment: FormAlignment; titleAlignment: FormAlignment; submitAlignment: FormAlignment; font: "Arial"; textColor: string; formColor: string; pageColor: string; submitColor: string; submitTextColor: string; captcha: boolean };
+export type PublishedForm = { version: number; sourceRevision: number; sourceSettingsRevision: number; publishedAt: number; content: FormContent; settings: FormSettings };
+export type WorkspaceForm = { id: string; workspaceId: string; templateId: string | null; revision: number; settingsRevision: number; createdAt: number; content: FormContent; settings: FormSettings; published: PublishedForm | null };
+export type FormAnswer = string | string[] | FormAttachment | null;
+export type FormResponse = { id: string; formId: string; workspaceId: string; createdAt: number; displayName: string; firstName: string; lastName: string; email: string; clientId: string | null; source: "recorded-sample" | "submitted"; snapshot: PublishedForm; answers: Record<string, FormAnswer> };
 export type FormsState = { version: number; scenario: Scenario };
-export type FormsData = { forms: WorkspaceForm[]; templates: FormTemplate[] };
+export type FormsData = { forms: WorkspaceForm[]; templates: FormTemplate[]; responses: FormResponse[] };
 export interface FormStore {
   connect(): () => void; subscribe(listener: () => void): () => void;
   getSnapshot(): FormsState; setScenario(scenario: Scenario): void;
@@ -16,5 +21,8 @@ export interface FormStore {
   current(scope: PreviewScope, id: string): WorkspaceForm | null;
   create(scope: PreviewScope, templateId: string | null, intent: string, signal: AbortSignal): Promise<WorkspaceForm>;
   saveContent(scope: PreviewScope, id: string, content: FormContent, revision: number, intent: string, signal: AbortSignal): Promise<WorkspaceForm>;
+  saveSettings(scope: PreviewScope, id: string, settings: FormSettings, revision: number, intent: string, signal: AbortSignal): Promise<WorkspaceForm>;
+  publishForm(scope: PreviewScope, id: string, revision: number, settingsRevision: number, intent: string, signal: AbortSignal): Promise<WorkspaceForm>;
+  loadSamples(scope: PreviewScope, signal: AbortSignal): Promise<void>;
   now(): number;
 }
