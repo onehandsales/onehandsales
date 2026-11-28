@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ChevronLeft, Folder, Menu } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import type { ContractData } from "../model/contract-types";
@@ -16,6 +16,7 @@ export function ContractWizard({ data, projectId, onClose }: { data: ContractDat
   const [suggested, setSuggested] = useState(false); const [error, setError] = useState(""); const [hint, setHint] = useState(contractLocationHint);
   const composing = useRef(false); const heading = useRef<HTMLHeadingElement>(null); const errorRef = useRef<HTMLParagraphElement>(null);
   const [payment,setPayment]=useState(initialContractPayment); const [intent]=useState(()=>crypto.randomUUID()); const mutation=useContractMutation(); const query=useContracts(); const navigate=useNavigate();
+  const location = useLocation();
   // 기능 : 비동기 저장 실패에서도 보존된 초안의 오류에 초점을 옮긴다.
   useEffect(function focusSaveError(){if(mutation.error)errorRef.current?.focus();},[mutation.error]);
   const project = data.projects.find(row => row.id === draft.projectId);
@@ -23,12 +24,23 @@ export function ContractWizard({ data, projectId, onClose }: { data: ContractDat
   useEffect(function focusStep() { composing.current = false; setError(""); heading.current?.focus(); }, [step]);
   // 기능 : 검증 실패 시 오류를 읽고 현재 입력 초안을 그대로 수정하게 한다.
   useEffect(function focusIssue() { if (error) errorRef.current?.focus(); }, [error]);
-  // 기능 : Continue는 현재 단계만 검증하며 실제 계약이나 고객·프로젝트를 생성하지 않는다.
+  // 기능 : 단계 입력을 검증하고 최종 확인에서만 계약을 생성한 뒤 목록 복귀 문맥을 유지한다.
   async function next() {
+    // 1. 조합·중복 제출을 막고 현재 단계의 입력을 검증한다.
     if(composing.current||mutation.pending)return;
     const issue=contractBasicsIssue(draft,data,Math.min(step,2));if(issue){setError(issue);return;}
     if(step>=3){try{validateContractPayment(payment);}catch(reason){setError((reason as Error).message);return;}}
-    if(step===4){const row=await mutation.run(signal=>query.store.create(query.scope,draft,payment,intent,signal));if(row)void navigate(`/app/contracts/${encodeURIComponent(row.id)}`);return;}
+    if (step === 4) {
+      // 2. 저장 성공을 확인한 뒤 생성 플래그만 제거하고 같은 계약의 상세로 이동한다.
+      const row = await mutation.run(signal => query.store.create(query.scope, draft, payment, intent, signal));
+      if (row) {
+        const params = new URLSearchParams(location.search);
+        params.delete("create");
+        void navigate({ pathname: `/app/contracts/${encodeURIComponent(row.id)}`, search: params.toString(), hash: location.hash }, { state: location.state });
+      }
+      return;
+    }
+    // 3. 최종 확인 전 이동은 입력 초안만 유지하며 저장하지 않는다.
     setHint(step===1?contractScopeHint:step===2?"A deposit is usually 20–50% of the total contract budget. If you don't want a deposit, just enter 0.":contractLocationHint);setStep(step+1);
   }
   const formEvents = { onCompositionStart: () => { composing.current = true; }, onCompositionEnd: () => { composing.current = false; } };

@@ -29,3 +29,82 @@ it("G42 dismisses the guide without finishing the contract",async()=>{await crea
 it("G43 previews and cancels names before one IME-safe mock signature",async()=>{await createDraft();await app.click('[aria-label="Close contract guide"]');await clickText("Convert to Fully Editable");await clickText("Confirm Change");await app.waitFor(()=>expect(app.element('[data-contract-type]').getAttribute('data-contract-type')).toBe('Fully Editable'));const path=router.state.location.pathname;const id=app.element('.contract-editor').dataset.contractId;await clickText("Sign Contract");expect(app.element<HTMLInputElement>('[aria-label="Contract signature name"]').value).toBe("");expect(app.element('[data-signature-preview]').textContent).toBe("");await app.input('[aria-label="Contract signature name"]',"  ");expect(app.element<HTMLButtonElement>('.contract-sign-dialog button[type="submit"]').disabled).toBe(true);await app.input('[aria-label="Contract signature name"]',"Preview name");expect(app.element('[data-signature-preview]').textContent).toBe("Preview name");await app.click('[aria-label="Close dialog"]');expect(app.element('.contract-status').textContent).toContain("Drafted");await app.choose('[aria-label="Contract scenario"]',"write-error");await app.settle();await clickText("Sign Contract");expect(app.element<HTMLInputElement>('[aria-label="Contract signature name"]').value).toBe("");await app.input('[aria-label="Contract signature name"]',"가상 작성자");await act(async()=>{const node=app.element('input[aria-label="Contract signature name"]');node.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));const key=new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true});node.dispatchEvent(key);expect(key.defaultPrevented).toBe(true);node.closest('form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));});await app.settle();expect(app.element('.contract-status').textContent).toContain("Drafted");await act(async()=>app.element('[aria-label="Contract signature name"]').dispatchEvent(new CompositionEvent("compositionend",{bubbles:true})));await clickText("Confirm Signature");await app.waitFor(()=>expect(app.element('.contract-sign-dialog [role="alert"]').textContent).toContain("preserved"));expect(app.element<HTMLInputElement>('[aria-label="Contract signature name"]').value).toBe("가상 작성자");await act(async()=>{const submit=app.element<HTMLButtonElement>('.contract-sign-dialog button[type="submit"]');submit.click();submit.click();});await app.waitFor(()=>expect(app.element('.contract-status').textContent).toContain("Finalized"));expect(app.element('[data-author-signature]').textContent).toBe("가상 작성자");expect(app.element('[data-customer-signature]').textContent).toBe("");expect(document.querySelector('.contract-settings')).toBeNull();expect(app.element<HTMLButtonElement>('.contract-toolbar .contract-primary').disabled).toBe(true);expect(app.element('.contract-toolbar .contract-primary').textContent).toBe("Send Contract");await app.navigate('/app/contracts');await app.settle();expect(app.element('.contract-list tbody').textContent).toContain("Finalized");await app.navigate('/app/projects/studio-a%3Ateam-project-2');await app.waitFor(()=>expect(app.element('.project-contracts').textContent).toContain("Finalized"));await app.navigate(path);await app.settle();expect(app.element('.contract-editor').dataset.contractId).toBe(id);expect(app.element('[data-author-signature]').textContent).toBe("가상 작성자");},15000);
 // 기능 : 전체 연결 재검토에서 목록 query/hash와 닫힌 필터 패널이 상세 왕복/이력 이동에도 보존되는지 확인한다.
 it("G40–G43 review preserves contract lookup context and discards stale filter panels",async()=>{await createDraft();await app.click('[aria-label="Close contract guide"]');await app.navigate('/app/contracts?q=Design&project=studio-a%3Ateam-project-2&external=keep#rows');await app.settle();const before=router.state.location;await clickText('Filters');await app.click('.contract-list tbody a');await app.settle();expect(router.state.location.search).toBe(before.search);expect(router.state.location.hash).toBe('#rows');await app.click('.contract-toolbar > a:first-of-type');await app.settle();expect(router.state.location.search).toBe(before.search);expect(router.state.location.hash).toBe('#rows');expect(document.querySelector('[aria-label="Contract project filter"]')).toBeNull();await app.input('[aria-label="Search contracts"]','No match');expect(app.element('.contract-list [role="status"]').textContent).toContain('No contracts match');await app.choose('[aria-label="Contract scenario"]','read-error');await app.waitFor(()=>expect(app.element('[role="alert"]').textContent).toContain('try again'));await clickText('Retry loading contracts');await app.waitFor(()=>expect(document.querySelector('.contract-list')).not.toBeNull());await app.choose('[aria-label="Contract scenario"]','denied');expect(app.element('[role="alert"]').textContent).toContain('unavailable');},15000);
+
+// 기능 : 빈 조회로 바꿀 때 이전 상세를 폐기하고 복귀 시 같은 계약·전환·서명 결과를 유지한다.
+it.each(["Standardized", "Fully Editable", "Finalized"])("G40–G43 recovers %s contracts after an empty scenario without a route failure", async function verifyEmptyRecovery(stage) {
+  await createDraft();
+  await app.click('[aria-label="Close contract guide"]');
+  if (stage !== "Standardized") {
+    await clickText("Convert to Fully Editable");
+    await clickText("Confirm Change");
+    await app.waitFor(() => expect(app.element('[data-contract-type]').getAttribute('data-contract-type')).toBe("Fully Editable"));
+  }
+  if (stage === "Finalized") {
+    await clickText("Sign Contract");
+    await app.input('[aria-label="Contract signature name"]', "Local author");
+    await clickText("Confirm Signature");
+    await app.waitFor(() => expect(app.element('.contract-status').textContent).toContain("Finalized"));
+  }
+  const id = app.element('.contract-editor').dataset.contractId;
+  const signature = app.element('[data-author-signature]').textContent;
+  await app.choose('[aria-label="Contract scenario"]', "empty");
+  expect(document.querySelector('.contract-editor')).toBeNull();
+  expect(document.querySelector('.contract-workspace')).not.toBeNull();
+  await app.waitFor(() => expect(app.element('.contract-workspace [role="alert"]').textContent).toContain("Contract unavailable."));
+  await app.choose('[aria-label="Contract scenario"]', "normal");
+  await app.waitFor(() => expect(app.element('.contract-editor').dataset.contractId).toBe(id));
+  expect(app.element('[data-contract-type]').getAttribute('data-contract-type')).toBe(stage === "Standardized" ? stage : "Fully Editable");
+  expect(app.element('.contract-status').textContent).toContain(stage === "Finalized" ? stage : "Drafted");
+  expect(app.element('[data-author-signature]').textContent).toBe(signature);
+  expect(app.element('[data-customer-signature]').textContent).toBe("");
+  expect(document.querySelector('.contract-tour')).toBeNull();
+}, 15000);
+
+// 기능 : 필터 목록에서 추가 생성·실패 재시도 후 query/hash/state와 독립 계약 ID를 보존한다.
+it("G41 preserves list context through retried creation and history navigation", async function verifyCreationReturn() {
+  await createDraft();
+  const firstId = app.element('.contract-editor').dataset.contractId;
+  const search = "?q=Design&project=studio-a%3Ateam-project-2&external=keep";
+  const returnState = { returnTo: "contract-filter-results" };
+  // 기능 : 검색 조건과 호출자의 복귀 상태를 포함한 목록으로 이동한다.
+  await act(async function openFilteredList() { await router.navigate(`/app/contracts${search}#rows`, { state: returnState }); });
+  await app.waitFor(() => expect(document.querySelector('.contract-list')).not.toBeNull());
+  await app.choose('[aria-label="Contract scenario"]', "write-error");
+  await app.waitFor(() => expect(document.querySelector('.contract-list')).not.toBeNull());
+  await clickText("New Contract");
+  await app.choose('[aria-label="Contract Template"]', "contract-template:design");
+  await clickText("Create Contract");
+  await app.choose('[aria-label="Contract state"]', "CA");
+  await app.choose('[aria-label="Contract business type"]', "sole proprietorship");
+  await clickText("Continue");
+  await scopeInput("Another independent contract");
+  await clickText("Continue");
+  await app.input('[aria-label="Contract deposit"]', "0");
+  await clickText("Create Contract");
+  const draftLocation = router.state.location;
+  await clickText("Continue");
+  await app.waitFor(() => expect(app.element('[role="alert"]').textContent).toContain("preserved"));
+  expect(router.state.location).toEqual(draftLocation);
+  await clickText("Continue");
+  await app.waitFor(() => expect(document.querySelector('.contract-editor')).not.toBeNull());
+  const secondId = app.element('.contract-editor').dataset.contractId;
+  expect(secondId).not.toBe(firstId);
+  expect(router.state.location.search).toBe(search);
+  expect(router.state.location.hash).toBe("#rows");
+  expect(router.state.location.state).toEqual(returnState);
+  await app.click('.contract-toolbar > a:first-of-type');
+  await app.waitFor(() => expect(app.element('.contract-list tbody').children).toHaveLength(2));
+  expect(router.state.location.search).toBe(search);
+  expect(router.state.location.hash).toBe("#rows");
+  expect(router.state.location.state).toEqual(returnState);
+  expect(document.querySelector('dialog')).toBeNull();
+  expect(app.element<HTMLInputElement>('[aria-label="Search contracts"]').value).toBe("Design");
+  // 기능 : 직전 계약 상세로 돌아가 동일 ID가 유지되는지 확인할 문맥을 만든다.
+  await act(async function returnToDetail() { await router.navigate(-1); });
+  await app.waitFor(() => expect(app.element('.contract-editor').dataset.contractId).toBe(secondId));
+  // 기능 : 다시 앞으로 이동해 목록 문맥과 닫힌 생성 창을 확인한다.
+  await act(async function forwardToList() { await router.navigate(1); });
+  await app.waitFor(() => expect(app.element('.contract-list tbody').children).toHaveLength(2));
+  expect(router.state.location.search).toBe(search);
+  expect(document.querySelector('dialog')).toBeNull();
+}, 15000);
