@@ -1,4 +1,4 @@
-import { SchedulingPage, SchedulingRedirect } from "@/pages/scheduling";
+import { SchedulingPage, SchedulingRedirect, PublicBookingPage } from "@/pages/scheduling";
 import { FormsPage, FormsRedirect, PublicFormPage } from "@/pages/forms";
 import { ContractsPage, ContractsRedirect } from "@/pages/contracts";
 import { ProposalsPage, ProposalsRedirect } from "@/pages/proposals";
@@ -53,6 +53,7 @@ import { WorkspaceBoundary, WorkspaceContentScope, SharedBoundary, RouteFailure 
 
 export const router = createBrowserRouter([{
   element: <RouteFrame />, errorElement: <RouteFailure />, children: [
+    { path: "/book/:workspaceId/:eventTypeId/:slug?", element: <PublicBookingPage /> },
     { path: "/f/:workspaceId/:formId", element: <PublicFormPage /> },
     { path: "/invite/:workspaceId/:invitationId", element: <InvitationPage /> },
     { path: "/app/invitations/:workspaceId/:invitationId", element: <InvitationPage /> },
