@@ -1,3 +1,5 @@
+import { initialProposalStyle, validateProposalStyle } from "../model/proposal-style";
+import type { ProposalStyle } from "../model/proposal-style";
 import { invitationAccess, PreviewError } from "@/features/preview";
 import type { PreviewRuntime, PreviewScope, Scenario } from "@/features/preview";
 import type { ClientStore } from "@/features/clients";
@@ -43,10 +45,12 @@ export function createProposalStore(runtime: PreviewRuntime, clients: ClientStor
       const clientData=await clients.read(scope,signal);check();const client=clientData.clients.find(row=>row.id===clientId);const project=projects.current(scope,projectId);const contact=clientData.contacts.find(row=>row.id===client?.defaultContactId);
       if(!client||!contact||!project||project.clientId!==clientId)throw new Error("The selected client, contact or project is unavailable.");
       const replay=submissions.get(key);if(replay)return current(scope,replay)!;
-      const id=`${scope.workspaceId}:proposal-${++sequence}`;const row:Proposal={id,workspaceId:scope.workspaceId,templateId:template.id,clientId,projectId,revision:0,title:template.title,sections:template.sections.map(section=>({...section,id:`${id}:section:${section.id}`})),packages:template.packages.map((item,index)=>({...item,id:`${id}:package:${index+1}`})),currency:"USD",sender,recipient:{contactId:contact.id,name:client.displayName,email:contact.email},branding:brand,cover:template.cover,status:"Drafted",createdAt:now()};
+      const id=`${scope.workspaceId}:proposal-${++sequence}`;const row:Proposal={id,workspaceId:scope.workspaceId,templateId:template.id,clientId,projectId,revision:0,style:initialProposalStyle(),title:template.title,sections:template.sections.map(section=>({...section,id:`${id}:section:${section.id}`})),packages:template.packages.map((item,index)=>({...item,id:`${id}:package:${index+1}`})),currency:"USD",sender,recipient:{contactId:contact.id,name:client.displayName,email:contact.email},branding:brand,cover:template.cover,status:"Drafted",createdAt:now()};
       rows(scope.workspaceId).push(row);submissions.set(key,id);publish();return copyProposal(row);
     } catch(reason){if(reason instanceof DOMException&&reason.name==="AbortError")throw reason;const message=reason instanceof Error?reason.message:"Unable to create proposal.";throw new Error(message+(createdClient||createdProject?" Already saved clients and projects remain available; retrying the same inputs reuses them.":""));}
   }
+  // 기능 : 스타일만 원자적으로 저장하고 중복 의도·오래된 revision을 구분한다.
+  async function saveStyle(scope:PreviewScope,id:string,revision:number,input:ProposalStyle,submission:string,signal:AbortSignal){const style=validateProposalStyle(input);await wait(scope,signal,true);const row=rows(scope.workspaceId).find(row=>row.id===id);if(!row)throw new Error("Proposal unavailable.");const key=`${scope.workspaceId}:${scope.actorId}:style:${id}:${submission}`;if(submissions.has(key))return copyProposal(row);if(row.revision!==revision)throw new Error("Proposal changed. Close this editor and try again.");failWrite();row.style=style;row.revision++;submissions.set(key,id);publish();return copyProposal(row);}
   // 기능 : 장애 전환은 저장값과 분리해 진행 요청만 교체한다.
   function setScenario(scenario:Scenario){generation++;failed=false;state={...state,scenario};publish();}
   // 기능 : 같은 탭 로그아웃은 저장값을 보존하고 Reset만 문서 원본을 초기화한다.
@@ -57,5 +61,5 @@ export function createProposalStore(runtime: PreviewRuntime, clients: ClientStor
   function subscribe(listener:()=>void){listeners.add(listener);return function cleanup(){listeners.delete(listener);};}
   // 기능 : 외부 구독에 안정된 버전을 제공한다.
   function getSnapshot(){return state;}
-  return {connect,subscribe,getSnapshot,setScenario,read,current,create,now};
+  return {connect,subscribe,getSnapshot,setScenario,read,current,create,saveStyle,now};
 }
