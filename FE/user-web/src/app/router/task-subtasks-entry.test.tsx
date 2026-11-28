@@ -1,11 +1,13 @@
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 
 const task = "studio-a:task-initial-chat-1";
 const { element, navigate, click, choose, input, settle, waitFor } = setupPreviewApp(`/app/tasks?task=${task}`);
 // 기능 : 실제 패널에서 같은 부모와 하위 ID의 저장·완료·배정 경계를 검증한다.
 describe("G26 subtask entries", () => {
+  // 기능 : 전체 회귀 실행 부하에서도 실제 작업 상세 조회가 완료된 뒤 사용자 조작을 시작한다.
+  beforeEach(async function waitForTaskDetail() { await waitFor(() => { expect(element(".task-subtasks > .task-add")).toBeTruthy(); }); });
   // 기능 : 담당자 검색에서 위 방향키를 처음 누르면 마지막 선택지부터 탐색한다.
   it("starts upward assignee navigation at the last option and restores its trigger", async () => {
     await add('Keyboard child');
