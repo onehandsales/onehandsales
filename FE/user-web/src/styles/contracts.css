@@ -106,3 +106,21 @@
 .contract-toast button { margin-left: 22px; border: 0; background: none; }
 .contract-local-notice { font-size: 12px; padding: 15px 40px; color: #788279; }
 @media(max-width: 1000px) { .contract-tour-0,.contract-tour-1 { left: 16px; } }
+.contract-sign-dialog { width: min(740px,calc(100vw - 32px)); margin-top: 60px; padding: 0; }
+.contract-sign-dialog .dialog__content { padding: 0; }
+.contract-sign-dialog h2 { padding: 34px 30px; margin: 0; text-align: center; font-size: 24px; border-bottom: 1px solid #e5eae6; }
+.contract-sign-dialog fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.contract-sign-columns { padding: 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.contract-sign-columns label { font-size: 14px; font-weight: 600; }
+.contract-sign-columns input { width: 100%; display: block; padding: 13px 0; margin: 5px 0 20px; border: 0; border-bottom: 1px dashed #cfd5d0; font-size: 18px; background: white; }
+.contract-sign-columns input::placeholder { color: #b2bab4; }
+.contract-sign-columns p { font-size: 11px; line-height: 1.5; }
+.contract-sign-preview { border: 1px solid #cfd5d0; border-radius: 4px; color: #8a958e; font: 11px Georgia,serif; }
+.contract-sign-preview header { padding: 10px 16px; border-bottom: 1px solid #cfd5d0; font: 10px Arial,sans-serif; }
+.contract-sign-preview > div { padding: 12px 20px 20px; }
+.contract-sign-preview span { display: block; margin-top: 5px; overflow-wrap: anywhere; }
+.contract-sign-script { font-family: 'Snell Roundhand','Apple Chancery',cursive; font-size: 32px; font-style: italic; min-height: 45px; border-bottom: 1px solid #cfd5d0; overflow-wrap: anywhere; }
+.contract-sign-dialog footer { padding: 20px; border-top: 1px solid #e5eae6; display: flex; justify-content: flex-end; }
+.contract-sign-dialog .contract-primary { width: auto; padding: 0 24px; min-height: 46px; }
+@media(max-width: 700px) { .contract-sign-columns { grid-template-columns: 1fr; padding: 24px; gap: 24px; } .contract-sign-dialog { margin-top: 16px; } }
+.contract-signature-line { min-height: 45px; border-bottom: 1px solid #cfd5d0; }

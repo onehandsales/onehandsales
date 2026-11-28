@@ -50,7 +50,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [proposals] = useState(() => createProposalStore(runtime, clients, projects, company, auth));
   // 기능 : 제안서 원본과 기존 고객·프로젝트·브랜드 조회를 연결한다.
   useEffect(function connectProposalScope() { return proposals.connect(); }, [proposals]);
-  const [contracts] = useState(() => createContractStore(runtime, clients, projects, company));
+  const [contracts] = useState(() => createContractStore(runtime, clients, projects, company, auth));
   // 기능 : 계약 선택지와 저장소를 기존 업무 원본·앱 수명에 연결한다.
   useEffect(function connectContractScope() { return contracts.connect(); }, [contracts]);
   const state = useSyncExternalStore(runtime.subscribe, runtime.getSnapshot);
