@@ -3,6 +3,36 @@ import { expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "./router";
 const app = setupPreviewApp("/app/tasks");
+// 기능 : 같은 프로젝트 재선택 후에도 작업·멤버·요율을 보존하고 저장된 ID와 금액을 재조회한다.
+it("G33 preserves manual fields and saved task identity when reselecting the current project", async () => {
+  await app.navigate('/app/tasks?task=studio-a%3Atask-initial-chat-2'); await app.settle();
+  await app.click('[aria-label="Recorded task time"]'); await app.click('[aria-label="Add time entry"]'); await app.settle();
+  await app.input('[aria-label="HR"]', '1'); await app.input('[aria-label="Hourly Rate"]', '50');
+  const projectInput = '.manual-time-fields>.time-picker input';
+  const member = app.element<HTMLInputElement>('.manual-time-columns .time-picker:nth-child(2) input').value;
+  await app.click(projectInput); await app.click('.manual-time-fields>.time-picker [aria-selected="true"]');
+  expect(app.element<HTMLInputElement>('.manual-time-columns .time-picker:first-child input').value).toBe('Initial Chat');
+  expect(app.element<HTMLInputElement>('.manual-time-columns .time-picker:nth-child(2) input').value).toBe(member);
+  expect(app.element<HTMLInputElement>('[aria-label="Hourly Rate"]').value).toBe('50');
+  expect(app.element(projectInput).getAttribute('aria-expanded')).toBe('false'); expect(document.activeElement).toBe(app.element(projectInput));
+  await app.click('.manual-time-dialog [type="submit"]'); await app.settle();
+  await app.navigate('/app/time-tracking'); await app.settle();
+  const row = app.element('[data-time-entry-id*="time-manual"]'); const id = row.dataset.timeEntryId;
+  expect(row.dataset.projectId).toBe('studio-a:team-project-2'); expect(row.dataset.taskId).toBe('studio-a:task-initial-chat-2');
+  expect(row.querySelector('td:nth-child(3)')?.textContent).toBe('$50.00'); expect(row.querySelector('td:nth-child(5)')?.textContent).toBe('01:00:00');
+  await app.click('[data-time-entry-id*="time-manual"] td:first-child a'); await app.settle(); await app.click('[aria-label="Recorded task time"]');
+  expect(app.element(`.task-time-records [data-time-entry-id="${id}"]`).textContent).toContain('01:00:00');
+});
+// 기능 : 다른 프로젝트를 선택할 때만 종속 작업·요율을 초기화하고 이전 작업으로 저장하지 않는다.
+it("G33 resets dependent fields when choosing a different project", async () => {
+  await app.navigate('/app/tasks?task=studio-a%3Atask-initial-chat-2'); await app.settle();
+  await app.click('[aria-label="Recorded task time"]'); await app.click('[aria-label="Add time entry"]'); await app.settle();
+  await app.input('[aria-label="Hourly Rate"]', '50'); await app.click('.manual-time-fields>.time-picker input');
+  await app.click('.manual-time-fields>.time-picker [role="option"]:first-child');
+  expect(app.element<HTMLInputElement>('.manual-time-fields>.time-picker input').value).toBe('Consulting Project');
+  expect(app.element<HTMLInputElement>('.manual-time-columns .time-picker:first-child input').value).toBe('');
+  expect(app.element<HTMLInputElement>('[aria-label="Hourly Rate"]').value).toBe('');
+});
 // 기능 : 작업 진입부터 실패·재시도·중복 제출·프로젝트 및 작업별 실제 ID 조회까지 확인한다.
 it("G33 saves a manual entry to exactly the selected same-name task", async () => {
   await app.navigate("/app/tasks?task=studio-a%3Atask-initial-chat-2&context=keep#time"); await app.settle(); await app.click('[aria-label="Recorded task time"]'); await app.click('[aria-label="Add time entry"]');

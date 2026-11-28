@@ -3,6 +3,38 @@ import { expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "./router";
 const app = setupPreviewApp("/app/time-tracking");
+// 기능 : 뒤로·앞으로 이동은 필터 초안을 폐기하고 재진입한 창에는 현재 URL 조건만 제공한다.
+it("G34 discards open filter drafts across back and forward navigation", async () => {
+  await app.navigate('/app/time-tracking?from=2024-02-06&to=2024-02-06&context=keep#rows');
+  await app.navigate('/app/time-tracking?from=2024-02-07&to=2024-02-07&context=keep#rows');
+  await app.click('.time-list-toolbar>button:first-of-type'); await app.input('[aria-label="From date"]', '2024-02-01');
+  await act(async () => router.navigate(-1)); await app.settle();
+  expect(document.querySelector('.time-filters-dialog')).toBeNull();
+  expect(new URLSearchParams(router.state.location.search).get('from')).toBe('2024-02-06');
+  await act(async () => router.navigate(1)); await app.settle(); expect(document.querySelector('.time-filters-dialog')).toBeNull();
+  await app.click('.time-list-toolbar>button:first-of-type');
+  expect(app.element<HTMLInputElement>('[aria-label="From date"]').value).toBe('2024-02-07');
+  await act(async () => router.navigate(-1)); await app.settle(); await app.click('.time-list-toolbar>button:first-of-type');
+  expect(app.element<HTMLInputElement>('[aria-label="From date"]').value).toBe('2024-02-06');
+  expect(app.element<HTMLInputElement>('[aria-label="To date"]').value).toBe('2024-02-06');
+  await app.click('.time-filters-dialog [type="submit"]'); await app.settle();
+  expect(app.element('.time-day').textContent).toContain('01:00:07');
+  expect(router.state.location.search).toContain('context=keep'); expect(router.state.location.hash).toBe('#rows');
+});
+// 기능 : 잘못된 시간 탭은 필터 초기화로 복구하되 유효한 Insights 탭과 외부 query·hash는 보존한다.
+it("G34 recovers invalid tabs without clearing valid tabs or unrelated URL context", async () => {
+  await app.navigate('/app/time-tracking?tab=invalid&q=no-match&context=keep#rows'); await app.settle();
+  expect(app.element('.time-empty').textContent).toContain('Choose Time Entries or Insights');
+  await app.click('.time-empty button'); await app.settle();
+  expect(new URLSearchParams(router.state.location.search).has('tab')).toBe(false);
+  expect(new URLSearchParams(router.state.location.search).has('q')).toBe(false);
+  expect(document.querySelector('.time-empty[role="alert"]')).toBeNull(); expect(document.querySelectorAll('[data-time-entry-id]')).toHaveLength(2);
+  expect(router.state.location.search).toBe('?context=keep'); expect(router.state.location.hash).toBe('#rows');
+  await app.navigate('/app/time-tracking?tab=insights&q=no-match&context=keep#rows'); await app.settle();
+  await app.click('.time-empty button'); await app.settle();
+  expect(new URLSearchParams(router.state.location.search).get('tab')).toBe('insights'); expect(app.element('.time-metrics').textContent).toContain('$20.04');
+  expect(router.state.location.search).toContain('context=keep'); expect(router.state.location.hash).toBe('#rows');
+});
 // 기능 : 같은 제목의 시간 행을 ID로 분리하고 작업 상세에서 돌아올 때 필터/해시를 유지한다.
 it("G34 preserves filtered record identity and context through task detail navigation", async () => {
   expect(document.querySelectorAll('.time-entry-table [data-time-entry-id]')).toHaveLength(2); expect(app.element('.time-day').textContent).toContain('01:00:07'); expect(app.element('.time-member').textContent).toBe('A');
