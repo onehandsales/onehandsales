@@ -1,3 +1,4 @@
+import { SchedulingPage, SchedulingRedirect } from "@/pages/scheduling";
 import { FormsPage, FormsRedirect, PublicFormPage } from "@/pages/forms";
 import { ContractsPage, ContractsRedirect } from "@/pages/contracts";
 import { ProposalsPage, ProposalsRedirect } from "@/pages/proposals";
@@ -78,6 +79,8 @@ export const router = createBrowserRouter([{
     { element: <WorkspaceBoundary />, children: [
       { element: <AppShell />, children: [
       { element: <WorkspaceContentScope />, children: [
+      { path: "/app/scheduling", element: <SchedulingPage /> },
+      ...["booking", "scheduling"].map(path => ({ path: `/app/pending/${path}`, element: <SchedulingRedirect /> })),
       { path: "/app/forms", element: <FormsPage /> }, { path: "/app/forms/:formId", element: <FormsPage /> },
       ...["forms", "form", "contact-form"].map(path => ({ path: `/app/pending/${path}`, element: <FormsRedirect /> })),
       { path: "/app/contracts", element: <ContractsPage /> }, { path: "/app/contracts/:contractId", element: <ContractsPage /> }, { path: "/app/pending/contracts", element: <ContractsRedirect /> }, { path: "/app/pending/contract", element: <ContractsRedirect /> },

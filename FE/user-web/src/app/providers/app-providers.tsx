@@ -1,3 +1,4 @@
+import { createSchedulingStore, SchedulingContext } from "@/features/scheduling";
 import { createFormStore, FormContext } from "@/features/forms";
 import { createContractStore, ContractContext } from "@/features/contracts";
 import { createProposalStore, ProposalContext } from "@/features/proposals";
@@ -21,6 +22,9 @@ import { createTimeStore, TimeContext } from "@/features/time-tracking";
 // 기능 : 새 앱 전체에 로컬 목 공급자만 조립하고 브라우저 새로고침마다 seed를 새로 만든다.
 export function AppProviders({ children }: { children: ReactNode }) {
   const [runtime] = useState(createPreviewRuntime);
+  const [scheduling] = useState(() => createSchedulingStore(runtime));
+  // 기능 : 예약 저장소를 앱의 실행 문맥 수명에 연결한다.
+  useEffect(function connectSchedulingScope() { return scheduling.connect(); }, [scheduling]);
   const [services] = useState(() => createServiceStore(runtime));
   // 기능 : 서비스 저장소를 앱의 실행 문맥 수명에 연결한다.
   useEffect(function connectServiceScope() { return services.connect(); }, [services]);
@@ -58,5 +62,5 @@ export function AppProviders({ children }: { children: ReactNode }) {
   // 기능 : 계약 선택지와 저장소를 기존 업무 원본·앱 수명에 연결한다.
   useEffect(function connectContractScope() { return contracts.connect(); }, [contracts]);
   const state = useSyncExternalStore(runtime.subscribe, runtime.getSnapshot);
-  return <PreviewContext.Provider value={{ runtime, state }}><AuthContext.Provider value={auth}><CompanyContext.Provider value={company}><TeamContext.Provider value={team}><ClientContext.Provider value={clients}><ProjectContext.Provider value={projects}><TaskContext.Provider value={tasks}><TemplateContext.Provider value={templates}><TimeContext.Provider value={time}><ServiceContext.Provider value={services}><ProposalContext.Provider value={proposals}><ContractContext.Provider value={contracts}><FormContext.Provider value={forms}><PublicProvider resetRevision={state.revision}><InvoiceProvider resetRevision={state.revision}>{children}</InvoiceProvider></PublicProvider></FormContext.Provider></ContractContext.Provider></ProposalContext.Provider></ServiceContext.Provider></TimeContext.Provider></TemplateContext.Provider></TaskContext.Provider></ProjectContext.Provider></ClientContext.Provider></TeamContext.Provider></CompanyContext.Provider></AuthContext.Provider></PreviewContext.Provider>;
+  return <PreviewContext.Provider value={{ runtime, state }}><AuthContext.Provider value={auth}><CompanyContext.Provider value={company}><TeamContext.Provider value={team}><ClientContext.Provider value={clients}><ProjectContext.Provider value={projects}><TaskContext.Provider value={tasks}><TemplateContext.Provider value={templates}><TimeContext.Provider value={time}><ServiceContext.Provider value={services}><ProposalContext.Provider value={proposals}><ContractContext.Provider value={contracts}><FormContext.Provider value={forms}><SchedulingContext.Provider value={scheduling}><PublicProvider resetRevision={state.revision}><InvoiceProvider resetRevision={state.revision}>{children}</InvoiceProvider></PublicProvider></SchedulingContext.Provider></FormContext.Provider></ContractContext.Provider></ProposalContext.Provider></ServiceContext.Provider></TimeContext.Provider></TemplateContext.Provider></TaskContext.Provider></ProjectContext.Provider></ClientContext.Provider></TeamContext.Provider></CompanyContext.Provider></AuthContext.Provider></PreviewContext.Provider>;
 }
