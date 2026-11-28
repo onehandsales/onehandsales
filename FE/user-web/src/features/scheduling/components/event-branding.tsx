@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent, type CompositionEvent } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { useObjectUrl } from "@/lib/use-object-url";
 import type { EventBranding as Branding } from "../model/scheduling-types";
@@ -10,7 +10,11 @@ function CustomColors({ value, onSave, onClose }: { value: Branding; onSave: (co
   function save() { if (composing.current) return; const issue = brandingIssue({ ...value, theme: "Custom Theme", custom: colors }); setError(issue); if (!issue) onSave(colors); }
   // 기능 : 중첩 색 입력의 Enter가 상위 Finish를 실행하지 않게 한다.
   function customKeyDown(event: import("react").KeyboardEvent) { if (event.key === "Enter") { event.preventDefault(); event.stopPropagation(); } }
-  return <Dialog title="Custom Theme" onClose={onClose}><div onKeyDown={customKeyDown} onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }}><p>Local preview: six-digit hex colors. The original custom editor is not recorded.</p>{(["background", "accent"] as const).map(key => <label className="event-custom-color" key={key}>{key}<input aria-label={`Custom ${key}`} value={colors[key]} maxLength={7} onChange={event => setColors({ ...colors, [key]: event.target.value })} /></label>)}{error && <p role="alert">{error}</p>}<button type="button" onClick={onClose}>Cancel colors</button><button type="button" className="scheduling-primary" onClick={save}>Apply colors</button></div></Dialog>;
+  // 기능 : 색 입력의 조합 시작을 중첩 창에 한정해 취소 후 상위 저장 잠금이 남지 않게 한다.
+  function compositionStart(event: CompositionEvent) { event.stopPropagation(); composing.current = true; }
+  // 기능 : 색 입력 조합 종료도 상위 유형 폼의 입력 상태와 분리한다.
+  function compositionEnd(event: CompositionEvent) { event.stopPropagation(); composing.current = false; }
+  return <Dialog title="Custom Theme" onClose={onClose}><div onKeyDown={customKeyDown} onCompositionStart={compositionStart} onCompositionEnd={compositionEnd}><p>Local preview: six-digit hex colors. The original custom editor is not recorded.</p>{(["background", "accent"] as const).map(key => <label className="event-custom-color" key={key}>{key}<input aria-label={`Custom ${key}`} value={colors[key]} maxLength={7} onChange={event => setColors({ ...colors, [key]: event.target.value })} /></label>)}{error && <p role="alert">{error}</p>}<button type="button" onClick={onClose}>Cancel colors</button><button type="button" className="scheduling-primary" onClick={save}>Apply colors</button></div></Dialog>;
 }
 // 기능 : 유형별 테마·로컬 이미지·브랜딩 초안을 표시하고 회사 프로필은 수정하지 않는다.
 export function EventBranding({ value, onChange, onBusy }: { value: Branding; onChange: (value: Branding) => void; onBusy: (busy: boolean) => void }) {

@@ -38,8 +38,8 @@ export function availabilityIssue(draft: EventDraft, connections: CalendarConnec
   for (const day of draft.weekly) { if (!day.enabled) continue; const issue = intervalIssue(day.ranges) || intervalIssue(day.excluded); if (issue) return `${weekdayNames[day.day]}: ${issue}`; if (!day.ranges.length) return `${weekdayNames[day.day]}: Add a range or disable the day.`; }
   return "";
 }
-// 기능 : 특정 구간 전체가 가용 범위 안에 있고 제외 구간과 겹치지 않는지 계산한다.
-export function availableRange(day: AvailabilityDay, start: number, end: number) { return day.enabled && day.ranges.some(value => wallMinutes(value.start) <= start && wallMinutes(value.end, true) >= end) && !day.excluded.some(value => wallMinutes(value.start) < end && wallMinutes(value.end, true) > start); }
+// 기능 : 맞닿은 가용 구간을 계산용으로 합쳐 전체 길이를 검사하고 저장 구간 ID·순서와 제외 시간은 보존한다.
+export function availableRange(day: AvailabilityDay, start: number, end: number) { return day.enabled && merged(day.ranges).some(value => wallMinutes(value.start) <= start && wallMinutes(value.end, true) >= end) && !day.excluded.some(value => wallMinutes(value.start) < end && wallMinutes(value.end, true) > start); }
 // 기능 : 서로 닿거나 겹치는 격자 구간을 정규화해 중복 구간을 방지한다.
 function merged(intervals: AvailabilityInterval[]) { const sorted = intervals.map(value => ({ ...value })).sort((a, b) => wallMinutes(a.start) - wallMinutes(b.start)); const result: AvailabilityInterval[] = []; for (const value of sorted) { const prior = result.at(-1); if (prior && wallMinutes(value.start) <= wallMinutes(prior.end, true)) prior.end = wallLabel(Math.max(wallMinutes(value.end, true), wallMinutes(prior.end, true))); else result.push(value); } return result; }
 // 기능 : 선택한 30분 격자를 제외하거나 복원하며 다른 요일과 기존 구간을 보존한다.

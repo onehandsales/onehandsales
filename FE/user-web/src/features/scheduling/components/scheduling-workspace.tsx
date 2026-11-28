@@ -16,14 +16,23 @@ export function SchedulingWorkspace() {
   const [params] = useSearchParams(); const query = useScheduling(params.get("eventType")); const location = useLocation(); const navigate = useNavigate(); const mutation = useSchedulingMutation();
   const [notice, setNotice] = useState(""); const pendingNotice = useRef(""); const workspace = useRef<HTMLElement>(null); const view = params.get("scheduleView"); const typeId = params.get("eventType");
   const previousView = useRef({ view, typeId });
+  const connectionFocus = useRef<SchedulingScenario | null>(null);
   // 기능 : 카드 모달 종료·이력 복귀에서는 재마운트된 현재 카드 트리거에 초점을 돌려준다.
   useEffect(function restoreCardFocus() { const previous = previousView.current; previousView.current = { view, typeId }; if (!view && previous.typeId && ["edit", "share", "delete-info"].includes(previous.view ?? "")) { const card = Array.from(workspace.current?.querySelectorAll<HTMLElement>("[data-event-type-id]") ?? []).find(element => element.dataset.eventTypeId === previous.typeId); card?.querySelector<HTMLElement>("summary")?.focus(); } }, [view, typeId, location.key]);
+  // 기능 : 연결 성공으로 사라진 시작 버튼 대신 조회 완료된 유형 생성 버튼으로 초점을 한 번 옮긴다.
+  useEffect(function focusConnectedAction() {
+    if (connectionFocus.current === null) return;
+    if (query.isError || connectionFocus.current !== query.state.scenario) { connectionFocus.current = null; return; }
+    if (view) return;
+    const action = workspace.current?.querySelector<HTMLButtonElement>(".scheduling-columns .scheduling-primary");
+    if (action) { connectionFocus.current = null; action.focus(); }
+  }, [view, location.key, query.data, query.isError, query.state.scenario]);
   // 기능 : 화면 이력·시나리오·접근 범위 변경은 이전 작업의 성공 안내를 폐기한다.
   useEffect(function clearNotice() { setNotice(pendingNotice.current); pendingNotice.current = ""; }, [location.key, query.scope.revision, query.state.scenario]);
   // 기능 : 예약 모달 이동에서도 외부 query·hash·state를 유지한다.
-  function changeView(value: string | null, id?: string, message = "") { pendingNotice.current = message; mutation.cancel(); setNotice(""); const next = new URLSearchParams(params); if (value) next.set("scheduleView", value); else next.delete("scheduleView"); if (id) next.set("eventType", id); else next.delete("eventType"); void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { state: location.state }); }
+  function changeView(value: string | null, id?: string, message = "") { if (value) connectionFocus.current = null; pendingNotice.current = message; mutation.cancel(); setNotice(""); const next = new URLSearchParams(params); if (value) next.set("scheduleView", value); else next.delete("scheduleView"); if (id) next.set("eventType", id); else next.delete("eventType"); void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { state: location.state }); }
   // 기능 : 연결 성공을 알리며 별도 예약 유형 생성은 수행하지 않는다.
-  function connected() { changeView(null, undefined, "Calendar connected successfully · local preview"); }
+  function connected() { connectionFocus.current = query.state.scenario; changeView(null, undefined, "Calendar connected successfully · local preview"); }
   const connections = query.data?.connections ?? []; const selected = query.selectedType; const lifetime = `${location.key}:${query.scope.revision}:${query.state.scenario}`;
   return <section ref={workspace} className="scheduling-workspace">
     {query.isPending ? <p role="status">Loading scheduling…</p> : query.isError ? <div role="alert">{query.error.message}{query.state.scenario !== "denied" && <button onClick={() => void query.refetch()}>Retry loading scheduling</button>}</div> : <>

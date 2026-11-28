@@ -1,6 +1,6 @@
 {
   "date": "2026-11-28 KST",
-  "status": "G49~G53 개별 로컬 커밋·전체 연결 검토 및 초점 보완 수행. 전체 실행93파일519개 중499통과/20실패(시간 초과·후속 초기화 실패), 실패7파일 포함 예약/기존 회귀18파일66/66 단일 작업자 재통과. app/node 타입·lint·메모리build 통과. 지정9Flow51단계 직접 대조. 실제 브라우저·시각 동일성·미수록 정책·R11 전체 미완료; G54+ 미착수.",
+  "status": "G49~G53 사용자 후속 검토: 인접 가용 구간의 슬롯 누락·중첩 색상 IME 취소 후 저장 차단·첫 캘린더 연결 후 초점 유실 3건 재현/수정. 예약13파일47/47·app 타입·변경 lint·메모리build 통과. 실제 브라우저·시각·원본 미수록 정책 및 R11 전체 미완료 유지. 다음 권장 범위는 R11/R12의 G54 소비 분석과 G54 단독이며 아직 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -28716,6 +28716,11 @@
       "date": "2026-11-28 KST",
       "status": "G35~G39 개별 로컬 커밋 및 전체 연결 검토·보완 수행. 전체68파일403/403 후 마지막 수정 store11/11·DOM7/7·타입/lint/메모리build 통과. 원본9Flow59단계 직접 확인. 목 구현·검증 부분 완료, 시각/실제 브라우저/미수록 정책 및 R08/R09 전체 미완료. 승인 범위 종료; G40+ 미착수.",
       "reason": "G35~G39 사용자 후속 검토 결과 갱신; 이전 실행 이력 보존"
+    },
+    {
+      "date": "2026-11-28 KST",
+      "status": "G49~G53 개별 로컬 커밋·전체 연결 검토 및 초점 보완 수행. 전체 실행93파일519개 중499통과/20실패(시간 초과·후속 초기화 실패), 실패7파일 포함 예약/기존 회귀18파일66/66 단일 작업자 재통과. app/node 타입·lint·메모리build 통과. 지정9Flow51단계 직접 대조. 실제 브라우저·시각 동일성·미수록 정책·R11 전체 미완료; G54+ 미착수.",
+      "reason": "G49~G53 사용자 후속 검토 결과와 구분하여 이전 전체/재실행 기록 보존"
     }
   ],
   "final_sequence_review_20261127": {
@@ -29054,5 +29059,27 @@
     "browser": "not run; no browser connection or installed test engine",
     "visual_identity": "not verified",
     "out_of_scope": "G54+, R12+, booking confirmation/reschedule/cancellation/conflict recovery not started"
+  },
+  "g49_g53_followup_review_20261128": {
+    "baseline_commit": "83abe307",
+    "result": "GOAL-SPECS/G53.md#scheduling-followup-review-20261128",
+    "fixed": [
+      "touching availability ranges omitted crossing slots",
+      "nested color IME cancellation blocked Finish",
+      "first calendar connection lost keyboard focus"
+    ],
+    "before_fix": "2 targeted failures; then scheduling suite 46/47 with added connection focus failure",
+    "after_fix": "13 files 47/47, 72.89s, one worker, default 30s timeout",
+    "typecheck": "app passed; node not rerun (unchanged)",
+    "lint": "6 changed source/test files passed",
+    "build": "memory only, 3 outputs",
+    "original_reopened": [
+      "Setting up availability 07",
+      "Editing branding & design 05",
+      "View booking page 04"
+    ],
+    "browser": "not performed",
+    "visual_identity": "not verified",
+    "next_recommendation": "R11/R12 G54 consumption analysis and G54 only; not started"
   }
 }
