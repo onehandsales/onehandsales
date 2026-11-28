@@ -9,6 +9,7 @@ import { defaultAdvanced, defaultBranding, advancedIssue, brandingIssue, eventDr
 export function createSchedulingStore(runtime: PreviewRuntime, now: () => number = Date.now) {
   const listeners = new Set<() => void>(); const connections = new Map<string, CalendarConnection[]>();
   const eventTypes = new Map<string, EventType[]>(); const eventIntents = new Map<string, { fingerprint: string; id?: string }>();
+  const savedEdits = new Map<string, { fingerprint: string; row?: EventType }>();
   const targets = new Map<string, string>(); const completed = new Map<string, string>();
   let previous = runtime.getSnapshot(); let generation = 0; let sequence = 0; let failed = false;
   let state: SchedulingState = { version: 0, scenario: "normal" };
@@ -46,6 +47,21 @@ export function createSchedulingStore(runtime: PreviewRuntime, now: () => number
     const row: EventType = { id: `${scope.workspaceId}:event-type-${++sequence}`, workspaceId: scope.workspaceId, ownerId: scope.actorId, createdAt: now(), revision: 1, draft: snapshot };
     rows.push(row); eventTypes.set(scope.workspaceId, rows); eventIntents.set(key, { fingerprint, id: row.id }); publish(); return copyType(row);
   }
+  // 기능 : 저장 시작의 유형 ID·revision·초안을 고정하고 중복 재시도나 오래된 편집의 덮어쓰기를 막는다.
+  async function saveType(scope: PreviewScope, id: string, revision: number, draft: EventDraft, intent: string, signal: AbortSignal) {
+    assertScope(scope, true); const snapshot = copyEventDraft(draft);
+    const issue = eventDetailsIssue(snapshot, connections.get(scope.workspaceId) ?? []) || availabilityIssue(snapshot, connections.get(scope.workspaceId) ?? []) || advancedIssue(snapshot.advanced) || brandingIssue(snapshot.branding);
+    if (issue) throw new Error(issue); if (!intent.trim()) throw new Error("A save intent is required.");
+    const key = `${scope.workspaceId}:${scope.actorId}:edit:${intent}`; const fingerprint = `${id}:${revision}:${eventDraftFingerprint(snapshot)}`; const prior = savedEdits.get(key);
+    if (prior && prior.fingerprint !== fingerprint) throw new Error("Retry the original event and settings or start a new save attempt.");
+    if (!prior) savedEdits.set(key, { fingerprint }); await wait(scope, signal, true);
+    const replay = savedEdits.get(key)?.row; if (replay) return copyType(replay);
+    const row = eventTypes.get(scope.workspaceId)?.find(value => value.id === id);
+    if (!row || state.scenario === "empty") throw new Error("This event type is unavailable.");
+    if (row.revision !== revision) throw new Error("This event type changed. Close and reopen it before saving.");
+    if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to save event type. No changes were saved. Retry the same settings."); }
+    row.draft = snapshot; row.revision++; savedEdits.set(key, { fingerprint, row: copyType(row) }); publish(); return copyType(row);
+  }
   // 기능 : 같은 계정 재연결은 ID를 유지하며 최초 의도의 대상만 한 번 연결한다.
   async function linkCalendar(scope: PreviewScope, input: ConnectionInput, intent: string, signal: AbortSignal) {
     assertScope(scope, true); const snapshot = { ...input }; const key = `${scope.workspaceId}:${scope.actorId}:link:${intent}`; const target = `${snapshot.provider}:${snapshot.accountId}`;
@@ -64,13 +80,13 @@ export function createSchedulingStore(runtime: PreviewRuntime, now: () => number
   // 기능 : 시나리오 전환은 원본을 보존하고 진행 요청만 무효화한다.
   function setScenario(scenario: SchedulingScenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
   // 기능 : 명시적 Reset만 저장 데이터를 비우고 계정·작업공간 왕복에서는 보존한다.
-  function onScope() { const next = runtime.getSnapshot(); if (next.resetGeneration !== previous.resetGeneration) { connections.clear(); eventTypes.clear(); eventIntents.clear(); targets.clear(); completed.clear(); sequence = 0; } previous = next; setScenario("normal"); }
+  function onScope() { const next = runtime.getSnapshot(); if (next.resetGeneration !== previous.resetGeneration) { connections.clear(); eventTypes.clear(); eventIntents.clear(); savedEdits.clear(); targets.clear(); completed.clear(); sequence = 0; } previous = next; setScenario("normal"); }
   // 기능 : 앱 수명에 실행 문맥 구독을 연결한다.
   function connect() { return runtime.subscribe(onScope); }
   // 기능 : 외부 구독에 안정된 버전 참조를 제공한다.
   function getSnapshot() { return state; }
   // 기능 : 구독자를 등록하고 해제한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function cleanup() { listeners.delete(listener); }; }
-  return { connect, getSnapshot, subscribe, setScenario, read, linkCalendar, selectCalendar, newDraft, current, createType, now };
+  return { connect, getSnapshot, subscribe, setScenario, read, linkCalendar, selectCalendar, newDraft, current, createType, saveType, now };
 }
 export type SchedulingStore = ReturnType<typeof createSchedulingStore>;
