@@ -1,3 +1,4 @@
+import { ContractsPage, ContractsRedirect } from "@/pages/contracts";
 import { ProposalsPage, ProposalsRedirect } from "@/pages/proposals";
 import { ServicesPage, ServicesRedirect } from "@/pages/services";
 import { TimeTrackingPage, TimeTrackingRedirect } from "@/pages/time-tracking";
@@ -75,6 +76,7 @@ export const router = createBrowserRouter([{
     { element: <WorkspaceBoundary />, children: [
       { element: <AppShell />, children: [
       { element: <WorkspaceContentScope />, children: [
+      { path: "/app/contracts", element: <ContractsPage /> }, { path: "/app/contracts/:contractId", element: <ContractsPage /> }, { path: "/app/pending/contracts", element: <ContractsRedirect /> }, { path: "/app/pending/contract", element: <ContractsRedirect /> },
       { path: "/app/proposals", element: <ProposalsPage /> }, { path: "/app/proposals/:proposalId", element: <ProposalsPage /> }, { path: "/app/pending/proposals", element: <ProposalsRedirect /> },
       { path: "/app/services", element: <ServicesPage /> }, { path: "/app/pending/services", element: <ServicesRedirect /> },
       { path: "/app/time-tracking", element: <TimeTrackingPage /> }, { path: "/app/pending/time-tracking", element: <TimeTrackingRedirect /> },

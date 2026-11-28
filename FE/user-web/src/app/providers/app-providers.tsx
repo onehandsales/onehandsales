@@ -1,3 +1,4 @@
+import { createContractStore, ContractContext } from "@/features/contracts";
 import { createProposalStore, ProposalContext } from "@/features/proposals";
 import { createServiceStore, ServiceContext } from "@/features/services";
 import { createTaskStore, TaskContext } from "@/features/tasks";
@@ -49,6 +50,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [proposals] = useState(() => createProposalStore(runtime, clients, projects, company, auth));
   // 기능 : 제안서 원본과 기존 고객·프로젝트·브랜드 조회를 연결한다.
   useEffect(function connectProposalScope() { return proposals.connect(); }, [proposals]);
+  const [contracts] = useState(() => createContractStore(runtime, clients, projects, company));
+  // 기능 : 계약 선택지와 저장소를 기존 업무 원본·앱 수명에 연결한다.
+  useEffect(function connectContractScope() { return contracts.connect(); }, [contracts]);
   const state = useSyncExternalStore(runtime.subscribe, runtime.getSnapshot);
-  return <PreviewContext.Provider value={{ runtime, state }}><AuthContext.Provider value={auth}><CompanyContext.Provider value={company}><TeamContext.Provider value={team}><ClientContext.Provider value={clients}><ProjectContext.Provider value={projects}><TaskContext.Provider value={tasks}><TemplateContext.Provider value={templates}><TimeContext.Provider value={time}><ServiceContext.Provider value={services}><ProposalContext.Provider value={proposals}><PublicProvider resetRevision={state.revision}><InvoiceProvider resetRevision={state.revision}>{children}</InvoiceProvider></PublicProvider></ProposalContext.Provider></ServiceContext.Provider></TimeContext.Provider></TemplateContext.Provider></TaskContext.Provider></ProjectContext.Provider></ClientContext.Provider></TeamContext.Provider></CompanyContext.Provider></AuthContext.Provider></PreviewContext.Provider>;
+  return <PreviewContext.Provider value={{ runtime, state }}><AuthContext.Provider value={auth}><CompanyContext.Provider value={company}><TeamContext.Provider value={team}><ClientContext.Provider value={clients}><ProjectContext.Provider value={projects}><TaskContext.Provider value={tasks}><TemplateContext.Provider value={templates}><TimeContext.Provider value={time}><ServiceContext.Provider value={services}><ProposalContext.Provider value={proposals}><ContractContext.Provider value={contracts}><PublicProvider resetRevision={state.revision}><InvoiceProvider resetRevision={state.revision}>{children}</InvoiceProvider></PublicProvider></ContractContext.Provider></ProposalContext.Provider></ServiceContext.Provider></TimeContext.Provider></TemplateContext.Provider></TaskContext.Provider></ProjectContext.Provider></ClientContext.Provider></TeamContext.Provider></CompanyContext.Provider></AuthContext.Provider></PreviewContext.Provider>;
 }

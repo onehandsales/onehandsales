@@ -1,0 +1,15 @@
+import { expect, it } from "vitest";
+import { contractSetup, contractSignal } from "./contract-test-setup";
+import { contractBasicsIssue, contractFileError, copyContractBasics, initialContractBasics, selectContractClient, selectContractCountry } from "../model/contract-basics";
+// 기능 : 고객 관계·동일 선택·조건부 입력과 로컬 첨부를 실제 선택 데이터로 검증한다.
+it("G40 preserves dependent drafts on same IDs and rejects foreign relations without mutating sources", async () => {
+  const {store, scope, projects} = contractSetup(); const data = await store.read(scope, contractSignal()); const before = projects.current(scope, "studio-a:team-project-2");
+  const draft = { ...initialContractBasics(data, "studio-a:team-project-2"), templateId: "contract-template:design", region: "CA", businessType: "sole proprietorship", scopeText: "Brand guideline", title: "Retain hidden title" };
+  expect(contractBasicsIssue(draft, data, 2)).toBe(""); expect(selectContractClient(draft, draft.clientId, data)).toBe(draft); expect(selectContractCountry(draft, "US")).toBe(draft);
+  const changed = selectContractClient(draft, "studio-a:client-sample", data); expect(changed.projectId).toBe(""); expect(changed.clientName).not.toBe(draft.clientName); expect(contractBasicsIssue({...changed, projectId: draft.projectId}, data, 0)).toContain("belonging"); expect(selectContractCountry(draft, "").region).toBe("");
+  expect(contractBasicsIssue({...draft, scopeText: " "}, data, 2)).toContain("scope"); expect(contractBasicsIssue({...draft, businessType: "corporation", title: ""}, data, 2)).toBe(""); expect(contractBasicsIssue({...draft, templateId: "contract-template:general"}, data, 0)).toContain("Design");
+  const file = new Blob(["scope"], {type: "application/pdf"}); expect(contractFileError(file)).toBe(""); expect(contractFileError(new Blob(["bad"], {type:"text/html"}))).toContain("Choose"); expect(contractFileError(new Blob([],{type:"text/plain"}))).toContain("2 MB");
+  const copy = copyContractBasics({...draft, attachment: {id:"local-one", name:"scope.pdf", file}}); copy.attachment!.name="changed"; expect(draft.title).toBe("Retain hidden title"); expect(projects.current(scope, draft.projectId)).toEqual(before);
+});
+// 기능 : 조회 재시도·권한·취소·작업공간 전환이 이전 문맥을 노출하지 않는지 확인한다.
+it("G40 isolates failed, aborted and denied reads", async () => { const {store,scope,runtime} = contractSetup(); store.setScenario("read-error"); await expect(store.read(scope,contractSignal())).rejects.toThrow("try again"); expect((await store.read(scope,contractSignal())).projects.length).toBeGreaterThan(0); const abort = new AbortController(); const pending = store.read(scope,abort.signal); abort.abort(); await expect(pending).rejects.toMatchObject({name:"AbortError"}); store.setScenario("denied"); await expect(store.read(scope,contractSignal())).rejects.toThrow("unavailable"); store.setScenario("normal"); const stale=store.read(scope,contractSignal()); runtime.setWorkspace("studio-a-two"); await expect(stale).rejects.toMatchObject({name:"AbortError"}); });

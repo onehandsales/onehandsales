@@ -1,6 +1,6 @@
 {
   "date": "2026-11-28 KST",
-  "status": "G35~G39 사용자 후속 검토: 템플릿 재시도 대상·제안서 필터 2건·IME 제출 보호의 4결함 수정. 이번 관련7파일46/46·타입/lint/메모리build 통과. 원본2화면 재확인. 실제 브라우저/엄격 시각/미수록 정책·R08/R09 전체 미완료 유지; G40+ 미착수.",
+  "status": "G40 목 작성 단계·ID 관계·취소/IME 검증 부분 완료. 신규4/4와 기존 서비스·제안서·시간 회귀46/46, app/node 타입·lint·메모리build 통과. 원본01~12 직접 확인. 실제 브라우저·엄격 시각·미수록 정책 및 R09 전체 미완료. 다음 G41~G43.",
   "goals": [
     {
       "id": "G00",
@@ -6100,7 +6100,7 @@
         "R09"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·검증 부분 완료 / 실제 브라우저·엄격 시각·미수록 정책 미완료",
       "flow_scope": [
         {
           "flow_number": 26,
@@ -6110,7 +6110,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "목 구현·검증 부분 완료 / 실제 브라우저·엄격 시각·미수록 정책 미완료",
         "item_ids": [
           "R4-F026-O01",
           "R4-F026-O02",
@@ -6132,11 +6132,12 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g40",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_a333622d5e8c45e0b19ff4c249dc0aca"
         ]
-      }
+      },
+      "result": "GOAL-SPECS/G40.md#7-실행-결과"
     },
     {
       "id": "G41",
