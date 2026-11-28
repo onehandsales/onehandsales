@@ -5,7 +5,7 @@ import type { Proposal, ProposalTemplate } from "../model/proposal-types";
 import { proposalAmount } from "../model/proposal-values";
 
 // 기능 : 로컬 로고 파일은 객체 URL 수명 안에서만 표시하며 업로드하지 않는다.
-function ProposalLogo({file}:{file:File|null}){const [url,setUrl]=useState("");useEffect(function localLogo(){if(!file||typeof URL.createObjectURL!=="function")return;const value=URL.createObjectURL(file);setUrl(value);return function cleanup(){URL.revokeObjectURL(value);};},[file]);return url?<img className="proposal-logo" src={url} alt="Company logo"/>:null;}
+function ProposalLogo({file}:{file:File|null}){const [url,setUrl]=useState("");useEffect(function localLogo(){setUrl("");if(!file||typeof URL.createObjectURL!=="function")return;const value=URL.createObjectURL(file);setUrl(value);return function cleanup(){URL.revokeObjectURL(value);};},[file]);return url?<img className="proposal-logo" src={url} alt="Company logo"/>:null;}
 // 기능 : 표지 파일 객체 URL은 컴포넌트 수명에서만 유지한다.
 function ProposalCover({file,theme}:{file:File|null;theme:string}){const [url,setUrl]=useState("");useEffect(function localCover(){setUrl("");if(!file||typeof URL.createObjectURL!=="function")return;const next=URL.createObjectURL(file);setUrl(next);return function cleanup(){URL.revokeObjectURL(next);};},[file]);return url?<img className="proposal-header-art proposal-local-cover" src={url} alt="Local proposal cover"/>:<div className={`proposal-header-art proposal-cover-${theme.toLowerCase()}`} role="img" aria-label={`${theme} cover approximation`}/>;}
 // 기능 : 템플릿 미리보기와 저장 문서가 같은 본문 렌더러를 사용하게 한다.
