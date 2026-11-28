@@ -1,3 +1,5 @@
 export { createContractStore } from "./data/create-contract-store";
 export { ContractContext } from "./data/contract-context";
 export { ContractWorkspace } from "./components/contract-workspace";
+
+export { ProjectContracts } from "./components/project-contracts";

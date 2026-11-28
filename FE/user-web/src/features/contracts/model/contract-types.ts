@@ -1,6 +1,7 @@
 import type { ClientData } from "@/features/clients";
 import type { ProjectView } from "@/features/projects";
 import type { PreviewScope, Scenario } from "@/features/preview";
+import type { DocumentBrandSnapshot } from "@/features/document-branding/model/branding-types";
 
 export type ContractTemplate = { id: string; name: string; available: boolean };
 export type ContractAttachment = { id: string; name: string; file: Blob };
@@ -10,10 +11,16 @@ export type ContractBasics = {
   businessType: string; representative: string; title: string;
   clientKind: string; clientName: string; scopeText: string; attachment: ContractAttachment | null;
 };
-export type ContractData = { clients: ClientData; projects: ProjectView[]; templates: ContractTemplate[]; companyName: string; authorName: string };
+export type ContractPaymentDraft = { method: string; currency: string; rate: string; deposit: string; invoiceWhen: string; days: string; lateFee: string; start: string; end: string; autoSend: boolean };
+export type ContractPayment = { method: "hourly"; currency: "USD"; rateMinor: number; depositMinor: number; invoiceWhen: "end"; days: number; lateFee: number; start: string; end: string; autoSend: boolean; plannedAmountMinor: number };
+export type Contract = { id: string; workspaceId: string; revision: number; title: string; basics: ContractBasics; payment: ContractPayment; branding: DocumentBrandSnapshot; authorId: string; authorName: string; createdAt: number; status: "Drafted"; type: "Standardized"; sentAt: null; customerSignature: null; body: string };
+export type ContractData = { contracts: Contract[]; clients: ClientData; projects: ProjectView[]; templates: ContractTemplate[]; companyName: string; authorName: string };
 export type ContractState = { version: number; scenario: Scenario };
 export interface ContractStore {
   connect(): () => void; subscribe(listener: () => void): () => void;
   getSnapshot(): ContractState; setScenario(value: Scenario): void;
   read(scope: PreviewScope, signal: AbortSignal): Promise<ContractData>;
+  current(scope: PreviewScope, id: string): Contract | null;
+  create(scope: PreviewScope, basics: ContractBasics, payment: ContractPaymentDraft, intent: string, signal: AbortSignal): Promise<Contract>;
+  now(): number;
 }

@@ -1,0 +1,4 @@
+import { Link } from "react-router-dom";
+import { useContracts } from "../hooks/use-contracts";
+// 기능 : 프로젝트 연결 화면은 별도 계약 복사본 없이 같은 저장 ID를 조회한다.
+export function ProjectContracts({projectId}:{projectId:string}) { const query=useContracts();return <section className="project-contracts"><h3>Contracts</h3>{query.isPending?<p role="status">Loading contracts…</p>:query.isError?<p role="alert">{query.error.message}<button onClick={()=>void query.refetch()}>Retry contracts</button></p>:<>{query.data?.contracts.filter(row=>row.basics.projectId===projectId).map(row=><p key={row.id} data-contract-id={row.id}><Link to={`/app/contracts/${encodeURIComponent(row.id)}`}>{row.title}</Link> · {row.status}</p>)}{query.editable&&<Link to={`/app/contracts?create=contract&project=${encodeURIComponent(projectId)}`}>New Contract</Link>}</>}</section>; }
