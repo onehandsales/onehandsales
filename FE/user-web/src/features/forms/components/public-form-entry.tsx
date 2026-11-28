@@ -9,7 +9,7 @@ import { FormLogo } from "./form-logo";
 import { FormAnswerInput } from "./form-answer-input";
 // 기능 : 공개 연락처·질문·검증·완료 표시를 게시 snapshot 하나로 조합한다.
 export function PublicFormEntry({ form, hideHeader, shareId, onReload }: { form: PublicForm; hideHeader: boolean; shareId: string | null; onReload: () => void }) {
-  const entry = useFormResponse(form, shareId); const settings = entry.snapshot.settings; const appearance = useFormAppearance(hideHeader ? { ...settings, background: null, coverPreset: false } : settings); const [signupEmail, setSignupEmail] = useState<string | null>(null);
+  const entry = useFormResponse(form, shareId); const settings = entry.snapshot.settings; const appearance = useFormAppearance(hideHeader ? { ...settings, background: null, coverPreset: false } : settings, 230); const [signupEmail, setSignupEmail] = useState<string | null>(null);
   const location = useLocation(); const navigate = useNavigate(); const publicExperience = usePublicExperience(); const [signupError, setSignupError] = useState("");
   // 기능 : 완료 화면의 가입 의도만 기존 목 가입 경계에 전달하고 응답을 다시 제출하지 않는다.
   function continueSignup() { if (entry.composing.current) return; const email = (signupEmail ?? entry.draft.email).trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) { setSignupError("Enter a valid email address."); return; } const publicIntentId = publicExperience.restore({ source: "form-response", sourcePath: location.pathname, returnTo: location.pathname + location.search + location.hash, email }); void navigate("/signup", { state: { publicIntentId } }); }

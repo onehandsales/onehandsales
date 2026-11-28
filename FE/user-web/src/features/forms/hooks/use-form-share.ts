@@ -13,8 +13,8 @@ export function useFormShare(form: WorkspaceForm, scope: PreviewScope, onSent: (
   const url = window.location.origin + publicFormPath(form.workspaceId, form.id); const embed = formEmbedCode(url, hideHeader);
   // 기능 : 이전 복사 결과를 탭·코드 변경이나 다른 작업의 성공으로 재사용하지 않는다.
   function clearCopy() { copyGeneration.current++; setCopy(""); setCopyError(""); setCopying(false); }
-  // 기능 : 탭 전환은 작성 중 이메일을 보존하되 복사 상태와 미확정 확인 단계를 지운다.
-  function changeTab(value: ShareTab) { if (mutation.pending || tab === value) return; clearCopy(); setTab(value); setConfirm(false); }
+  // 기능 : 탭 전환은 작성 중 이메일을 보존하되 이전 복사·확정·재시도 의도를 함께 취소한다.
+  function changeTab(value: ShareTab) { if (mutation.pending || tab === value) return; clearCopy(); cancelConfirm(); setTab(value); }
   // 기능 : 실제 Clipboard promise가 성공한 현재 동작에만 복사 완료를 표시한다.
   async function copyValue() { if (copying) return; clearCopy(); const expected = copyGeneration.current; setCopying(true); try { if (!navigator.clipboard?.writeText) throw new Error("Clipboard is unavailable. Select and copy the text manually."); await navigator.clipboard.writeText(tab === "embed" ? embed : url); if (expected === copyGeneration.current) setCopy(tab === "embed" ? "Embed code copied." : "Your link has been copied."); } catch { if (expected === copyGeneration.current) setCopyError("Copy failed or permission was denied. Select and copy the text manually."); } finally { if (expected === copyGeneration.current) setCopying(false); } }
   // 기능 : 명시적 확인에서만 첫 수신 대상·메시지로 목 발송하고 실제 이력을 다시 조회한다.
