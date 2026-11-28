@@ -4,12 +4,13 @@ import { Link } from "react-router-dom";
 import { Dialog } from "@/components/ui/dialog";
 import type { PreviewScope } from "@/features/preview";
 import type { FormShare, WorkspaceForm } from "../model/form-types";
+import { publicFormPath } from "../model/form-sharing";
 import { useFormShare } from "../hooks/use-form-share";
 import type { ShareTab } from "../hooks/use-form-share";
 // 기능 : 공유 모달의 수명과 실제 목 이력 ID 확인 결과를 게시 폼에 연결한다.
 export function FormShareButton({ form, scope, disabled = false }: { form: WorkspaceForm; scope: PreviewScope; disabled?: boolean }) {
   const [open, setOpen] = useState(false); const [sent, setSent] = useState<FormShare | null>(null);
-  return <><button type="button" className="form-primary" disabled={disabled || !form.published} onClick={() => { setSent(null); setOpen(true); }}>Share Your Form</button>{sent && <p role="status" data-share-id={sent.id}>Mock form sent to {sent.email}. No email was delivered.</p>}{open && <FormShareDialog form={form} scope={scope} onClose={() => setOpen(false)} onSent={record => { setSent(record); setOpen(false); }} />}</>;
+  return <><button type="button" className="form-primary" disabled={disabled || !form.published} onClick={() => { setSent(null); setOpen(true); }}>Share Your Form</button>{sent && <p role="status" data-share-id={sent.id}>Mock form sent to {sent.email}. No email was delivered. <Link to={`${publicFormPath(form.workspaceId, form.id)}?share=${encodeURIComponent(sent.id)}`}>Open mock recipient form</Link></p>}{open && <FormShareDialog form={form} scope={scope} onClose={() => setOpen(false)} onSent={record => { setSent(record); setOpen(false); }} />}</>;
 }
 // 기능 : 원본의 세 공유 탭을 표시하고 이메일 확정과 복사 성공을 서로 구분한다.
 function FormShareDialog({ form, scope, onClose, onSent }: { form: WorkspaceForm; scope: PreviewScope; onClose: () => void; onSent: (record: FormShare) => void }) {

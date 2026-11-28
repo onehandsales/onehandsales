@@ -28,7 +28,7 @@ it("G46 loads distinct response samples and preserves their snapshots after form
   const { store, scope } = formSetup(); await Promise.all([store.loadSamples(scope, formSignal()), store.loadSamples(scope, formSignal())]);
   const data = await store.read(scope, formSignal()); expect(data.forms).toHaveLength(2); expect(data.responses).toHaveLength(2);
   const zero = data.forms.find(row => row.id.endsWith("sample-0"))!; const two = data.forms.find(row => row.id.endsWith("sample-2"))!; expect(data.responses.filter(row => row.formId === zero.id)).toHaveLength(0); expect(data.responses.every(row => row.formId === two.id && row.clientId === null)).toBe(true);
-  const before = data.responses; await store.saveContent(scope, two.id, { ...two.content, questions: two.content.questions.slice(1).reverse() }, 0, "edit", formSignal()); await store.publishForm(scope, two.id, 1, 0, "publish", formSignal()); await store.loadSamples(scope, formSignal());
-  const after = await store.read(scope, formSignal()); expect(after.forms).toHaveLength(2); expect(after.responses).toEqual(before); expect(after.forms.find(row => row.id === two.id)?.content.questions).toHaveLength(8);
+  expect(two.content.questions).toHaveLength(10); const before = data.responses; await store.saveContent(scope, two.id, { ...two.content, questions: two.content.questions.slice(1).reverse() }, 0, "edit", formSignal()); await store.publishForm(scope, two.id, 1, 0, "publish", formSignal()); await store.loadSamples(scope, formSignal());
+  const after = await store.read(scope, formSignal()); expect(after.forms).toHaveLength(2); expect(after.responses).toEqual(before); expect(after.forms.find(row => row.id === two.id)?.content.questions).toHaveLength(9);
   data.responses[0]!.snapshot.content.questions[0]!.title = "Mutated"; expect((await store.read(scope, formSignal())).responses[0]!.snapshot.content.questions[0]!.title).not.toBe("Mutated");
 });

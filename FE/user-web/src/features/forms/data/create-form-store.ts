@@ -3,7 +3,8 @@ import type { ProjectStore } from "@/features/projects";
 import { invitationAccess, PreviewError } from "@/features/preview";
 import type { PreviewRuntime, PreviewScope, Scenario } from "@/features/preview";
 import { abortableDelay } from "@/lib/abortable-delay";
-import type { FormShare, FormShareDraft, FormContent, FormResponse, FormSettings, FormStore, FormsState, WorkspaceForm } from "../model/form-types";
+import type { FormReceipt, FormSubmission, FormShare, FormShareDraft, FormContent, FormResponse, FormSettings, FormStore, FormsState, WorkspaceForm } from "../model/form-types";
+import { copySubmission, submissionIssues } from "../model/form-response";
 import { contentIssue } from "../model/form-editing";
 import { defaultFormSettings, settingsIssue } from "../model/form-settings";
 import { copyContent, copyPublished, copyForm, copyResponse, copySettings } from "../model/form-values";
@@ -13,6 +14,7 @@ import { recordedFormSample } from "./form-samples";
 // 기능 : 폼·설정·게시본·응답을 작업공간별 메모리에 소유하고 접근 권한과 변경 재시도를 통제한다.
 export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, projects: ProjectStore, now: () => number = Date.now): FormStore {
   const listeners = new Set<() => void>(); const workspaces = new Map<string, WorkspaceForm[]>();
+  const receipts = new Map<string, FormReceipt>(); const submissionTargets = new Map<string, number>();
   const shares = new Map<string, FormShare[]>(); const shareDrafts = new Map<string, FormShareDraft>(); const sentIntents = new Map<string, FormShare>();
   const responses = new Map<string, FormResponse[]>();
   const selections = new Map<string, string | null>();
@@ -145,15 +147,45 @@ export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, p
     if (!form?.published || ["empty", "denied"].includes(state.scenario)) throw new Error("This published form is unavailable in the local preview.");
     return { id: form.id, workspaceId, published: copyPublished(form.published) };
   }
+  // 기능 : 공개 성공 화면은 자기 제출 의도의 영수증만 조회하며 응답 본문이나 고객을 반환하지 않는다.
+  function receipt(workspaceId: string, id: string, intent: string) { const value = receipts.get(`${workspaceId}:${id}:${intent}`); return value ? { ...value } : null; }
+  // 기능 : 공개 응답을 검증한 게시 snapshot과 원자 저장하고 결제·고객 자동 변경 없이 같은 의도를 중복 제거한다.
+  async function submitResponse(workspaceId: string, id: string, version: number, draft: FormSubmission, intent: string, signal: AbortSignal) {
+    if (!intent.trim()) throw new Error("A submission intent is required.");
+    const key = `${workspaceId}:${id}:${intent}`; const input = copySubmission(draft); const expected = generation;
+    const published = await readPublic(workspaceId, id, signal); signal.throwIfAborted();
+    if (expected !== generation) throw new DOMException("Submission context changed", "AbortError");
+    const replay = receipt(workspaceId, id, intent); if (replay) return replay;
+    if (published.published.version !== version || submissionTargets.has(key) && submissionTargets.get(key) !== version) throw new Error("This form has a newer published version. Reload the form before submitting.");
+    const errors = submissionIssues(published.published, input); const first = Object.values(errors)[0]; if (first) throw new Error(first);
+    const shared = input.shareId ? (shares.get(workspaceId) ?? []).find(value => value.id === input.shareId && value.formId === id) : null;
+    if (input.shareId && (!shared || !clients.client(workspaceId, shared.clientId))) throw new Error("This mock recipient link is unavailable. Use the public link or request a new shared link.");
+    submissionTargets.set(key, version); checkWrite();
+    const responseId = `${workspaceId}:form-response-${++sequence}`; const createdAt = now();
+    const response: FormResponse = { id: responseId, formId: id, workspaceId, createdAt, displayName: `${input.firstName.trim()} ${input.lastName.trim()}`, firstName: input.firstName.trim(), lastName: input.lastName.trim(), email: input.email.trim(), clientId: shared?.clientId ?? null, projectId: shared?.projectId || null, shareId: shared?.id ?? null, source: "submitted", snapshot: copyPublished(published.published), answers: input.answers };
+    responses.set(workspaceId, [...(responses.get(workspaceId) ?? []), response]);
+    const saved: FormReceipt = { id: response.id, formId: id, publishedVersion: version, createdAt }; receipts.set(key, saved); publish(); return { ...saved };
+  }
+  // 기능 : 삭제는 선택 폼의 응답 한 건만 제거하고 고객·다른 응답·제출 중복 방지 영수증은 보존한다.
+  async function deleteResponse(scope: PreviewScope, formId: string, responseId: string, intent: string, signal: AbortSignal) {
+    const key = bindCommand(scope, `${formId}:${responseId}`, "delete-response", intent); await wait(scope, signal, true);
+    if (savedIntents.has(key)) return; const entries = responses.get(scope.workspaceId) ?? [];
+    if (!entries.some(value => value.id === responseId && value.formId === formId)) throw new Error("Response unavailable in this form.");
+    checkWrite(); responses.set(scope.workspaceId, entries.filter(value => value.id !== responseId)); savedIntents.add(key); publish();
+  }
+  // 기능 : 내부 응답 재조회도 폼·작업공간·접근 범위를 검증하고 독립 복사본을 반환한다.
+  function response(scope: PreviewScope, formId: string, responseId: string) { assertScope(scope); const value = (responses.get(scope.workspaceId) ?? []).find(entry => entry.id === responseId && entry.formId === formId); return value ? copyResponse(value) : null; }
+  // 기능 : 고객 이동은 명시적으로 연결된 같은 작업공간 ID만 허용하고 이름·이메일 자동 매칭을 하지 않는다.
+  function responseClient(scope: PreviewScope, formId: string, responseId: string) { assertScope(scope); const response = (responses.get(scope.workspaceId) ?? []).find(value => value.id === responseId && value.formId === formId); return response?.clientId && clients.client(scope.workspaceId, response.clientId) ? response.clientId : null; }
   // 기능 : 장애 시나리오 변경은 데이터 수정 없이 진행 요청을 무효화한다.
   function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
   // 기능 : 계정·작업공간 변경에서는 저장 데이터를 유지하고 명시적 Reset만 초기화한다.
-  function onScope() { const next = runtime.getSnapshot(); if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); responses.clear(); shares.clear(); shareDrafts.clear(); sentIntents.clear(); intents.clear(); selections.clear(); saveTargets.clear(); savedIntents.clear(); sequence = 0; } previous = next; setScenario("normal"); }
+  function onScope() { const next = runtime.getSnapshot(); if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); responses.clear(); receipts.clear(); submissionTargets.clear(); shares.clear(); shareDrafts.clear(); sentIntents.clear(); intents.clear(); selections.clear(); saveTargets.clear(); savedIntents.clear(); sequence = 0; } previous = next; setScenario("normal"); }
   // 기능 : 앱 수명에 실행 문맥 구독을 연결한다.
   function connect() { const stops = [runtime.subscribe(onScope), clients.subscribe(publish), projects.subscribe(publish)]; return function cleanup() { stops.forEach(stop => stop()); }; }
   // 기능 : 안정된 상태 참조를 외부 구독에 제공한다.
   function getSnapshot() { return state; }
   // 기능 : 원본 변경 구독을 등록하고 해제한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function cleanup() { listeners.delete(listener); }; }
-  return { connect, getSnapshot, subscribe, setScenario, read, current, create, saveContent, saveSettings, publishForm, loadSamples, shareChoices, sendForm, readPublic, now };
+  return { connect, getSnapshot, subscribe, setScenario, read, current, create, saveContent, saveSettings, publishForm, loadSamples, shareChoices, sendForm, readPublic, submitResponse, receipt, deleteResponse, response, responseClient, now };
 }

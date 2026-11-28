@@ -13,7 +13,9 @@ export type FormSettings = { background: FormAttachment | null; coverPreset: boo
 export type PublishedForm = { version: number; sourceRevision: number; sourceSettingsRevision: number; publishedAt: number; content: FormContent; settings: FormSettings };
 export type WorkspaceForm = { id: string; workspaceId: string; templateId: string | null; revision: number; settingsRevision: number; createdAt: number; content: FormContent; settings: FormSettings; published: PublishedForm | null };
 export type FormAnswer = string | string[] | FormAttachment | null;
-export type FormResponse = { id: string; formId: string; workspaceId: string; createdAt: number; displayName: string; firstName: string; lastName: string; email: string; clientId: string | null; source: "recorded-sample" | "submitted"; snapshot: PublishedForm; answers: Record<string, FormAnswer> };
+export type FormResponse = { id: string; formId: string; workspaceId: string; createdAt: number; displayName: string; firstName: string; lastName: string; email: string; clientId: string | null; projectId: string | null; shareId: string | null; source: "recorded-sample" | "submitted"; snapshot: PublishedForm; answers: Record<string, FormAnswer> };
+export type FormSubmission = { firstName: string; lastName: string; email: string; answers: Record<string, FormAnswer>; captcha: boolean; shareId: string | null };
+export type FormReceipt = { id: string; formId: string; publishedVersion: number; createdAt: number };
 export type FormShareDraft = { clientId: string; projectId: string; contactId: string; message: string };
 export type FormShare = FormShareDraft & { id: string; formId: string; workspaceId: string; publishedVersion: number; email: string; createdAt: number; status: "mock-sent" };
 export type FormShareChoices = { clients: ClientData; projects: ProjectView[] };
@@ -33,5 +35,10 @@ export interface FormStore {
   shareChoices(scope: PreviewScope, signal: AbortSignal): Promise<FormShareChoices>;
   sendForm(scope: PreviewScope, id: string, draft: FormShareDraft, intent: string, signal: AbortSignal): Promise<FormShare>;
   readPublic(workspaceId: string, id: string, signal: AbortSignal): Promise<PublicForm>;
+  submitResponse(workspaceId: string, id: string, version: number, draft: FormSubmission, intent: string, signal: AbortSignal): Promise<FormReceipt>;
+  receipt(workspaceId: string, id: string, intent: string): FormReceipt | null;
+  deleteResponse(scope: PreviewScope, formId: string, responseId: string, intent: string, signal: AbortSignal): Promise<void>;
+  response(scope: PreviewScope, formId: string, responseId: string): FormResponse | null;
+  responseClient(scope: PreviewScope, formId: string, responseId: string): string | null;
   now(): number;
 }
