@@ -1,0 +1,33 @@
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Dialog } from "@/components/ui/dialog";
+import type { PreviewScope } from "@/features/preview";
+import { useFormEditor } from "../hooks/use-form-editor";
+import { questionTypes } from "../model/form-editing";
+import type { WorkspaceForm } from "../model/form-types";
+import { FormDocument } from "./form-document";
+import { FormQuestionEditor } from "./form-question-editor";
+
+// 기능 : 편집 훅의 초안을 콘텐츠 캔버스·요소 패널·읽기 미리보기로 조합한다.
+export function FormEditor({ row, scope, editable }: { row: WorkspaceForm; scope: PreviewScope; editable: boolean }) {
+  const editor = useFormEditor(row, scope); const location = useLocation(); const [preview, setPreview] = useState(false); const [panel, setPanel] = useState(true);
+  return <div data-form-id={row.id}>
+    <header className="form-editor-toolbar"><Link to={{ pathname: "/app/forms", search: location.search, hash: location.hash }} state={location.state}>‹ Forms</Link><strong>Create</strong><span className="form-toolbar-spacer" /><button type="button" onClick={() => setPreview(true)}>◉ Preview</button><button type="button" onClick={editor.cancel} disabled={!editor.dirty && !editor.pending}>Cancel edits</button><button className="form-primary" type="submit" form="form-content-editor" disabled={!editable || !editor.dirty || editor.pending}>{editor.pending ? "Saving…" : "Save form"}</button></header>
+    <div className="form-save-status" role="status">{editor.dirty ? "Unsaved changes" : editor.message || "Saved draft"}</div>
+    {editor.error && <p role="alert" className="form-error">{editor.error}</p>}
+    <div className={`form-editor-layout${panel ? "" : " form-panel-closed"}`}>
+      <form id="form-content-editor" className="form-document-background" onSubmit={event => { event.preventDefault(); if (editable) void editor.save(); }} onCompositionStart={() => { editor.composing.current = true; }} onCompositionEnd={() => { editor.composing.current = false; }} onKeyDown={event => { if (event.key === "Enter" && (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || editor.composing.current)) event.preventDefault(); }}>
+        <fieldset className="form-document form-edit-canvas" disabled={!editable || editor.pending}>
+          <div className="form-logo-placeholder">Add An<br />Image</div>
+          <input id="form-title" className="form-title-input" aria-label="Form title" value={editor.draft.title} onChange={event => editor.change({ ...editor.draft, title: event.target.value })} />
+          <textarea className="form-description-input" aria-label="Form description" placeholder="Form description" value={editor.draft.description} onChange={event => editor.change({ ...editor.draft, description: event.target.value })} />
+          <div className="form-contact-fields"><label>First Name ⓘ<input placeholder="Jane" readOnly /></label><label>Last Name<input placeholder="Smith" readOnly /></label><label>Email<input placeholder="hello@example.com" readOnly /></label></div>
+          {editor.draft.questions.map((question, index) => <FormQuestionEditor key={question.id} question={question} first={index === 0} last={index === editor.draft.questions.length - 1} onChange={editor.update} onMove={direction => editor.move(question.id, direction)} onDelete={() => editor.remove(question.id)} />)}
+          <button className="form-primary form-preview-submit" type="button" disabled title="Preview only; no response is submitted.">Submit</button>
+        </fieldset>
+      </form>
+      <aside className="form-content-panel"><button className="form-panel-toggle" type="button" aria-expanded={panel} aria-controls="form-content-elements" aria-label={panel ? "Collapse content panel" : "Expand content panel"} onClick={() => setPanel(!panel)}>{panel ? "→" : "←"}</button>{panel && <div id="form-content-elements"><h2>Content</h2><p>Click an element to add it to your form:</p><div className="form-element-buttons">{questionTypes.map(value => <button key={value.type} type="button" disabled={!editable || editor.pending} onClick={() => editor.add(value.type)}><span aria-hidden="true">{value.icon}</span>{value.label}</button>)}</div></div>}</aside>
+    </div>
+    {preview && <Dialog onClose={() => setPreview(false)} title="Form preview" className="form-preview-dialog"><FormDocument content={editor.draft} editor /><p className="form-sample-note">Preview of the current draft. Submit does not save an answer.</p></Dialog>}
+  </div>;
+}

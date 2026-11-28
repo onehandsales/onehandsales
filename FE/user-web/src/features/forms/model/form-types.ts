@@ -15,5 +15,6 @@ export interface FormStore {
   read(scope: PreviewScope, signal: AbortSignal): Promise<FormsData>;
   current(scope: PreviewScope, id: string): WorkspaceForm | null;
   create(scope: PreviewScope, templateId: string | null, intent: string, signal: AbortSignal): Promise<WorkspaceForm>;
+  saveContent(scope: PreviewScope, id: string, content: FormContent, revision: number, intent: string, signal: AbortSignal): Promise<WorkspaceForm>;
   now(): number;
 }
