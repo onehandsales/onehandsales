@@ -1,0 +1,72 @@
+import { invitationAccess, PreviewError } from "@/features/preview";
+import type { PreviewRuntime, PreviewScope, Scenario } from "@/features/preview";
+import { abortableDelay } from "@/lib/abortable-delay";
+import type { FormStore, FormsState, WorkspaceForm } from "../model/form-types";
+import { copyContent, copyForm } from "../model/form-values";
+import { formTemplates } from "./form-templates";
+
+// 기능 : 폼 원본을 작업공간별 메모리에 소유하고 읽기·생성의 권한과 재시도를 통제한다.
+export function createFormStore(runtime: PreviewRuntime, now: () => number = Date.now): FormStore {
+  const listeners = new Set<() => void>(); const workspaces = new Map<string, WorkspaceForm[]>();
+  const selections = new Map<string, string | null>();
+  const intents = new Map<string, { templateId: string | null; id: string }>();
+  let previous = runtime.getSnapshot(); let generation = 0; let sequence = 0; let failed = false;
+  let state: FormsState = { version: 0, scenario: "normal" };
+  // 기능 : 작업공간마다 서로 다른 폼 원본 컬렉션을 사용한다.
+  function rows(workspaceId: string) { let value = workspaces.get(workspaceId); if (!value) { value = []; workspaces.set(workspaceId, value); } return value; }
+  // 기능 : 계정·작업공간·초대 범위와 변경 권한을 저장 직전에도 검증한다.
+  function assertScope(scope: PreviewScope, writing = false) {
+    const current = runtime.getSnapshot();
+    if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Form scope changed", "AbortError");
+    if (invitationAccess(current) || state.scenario === "denied") throw new PreviewError("denied", "Forms are unavailable in this access scenario.");
+    if (writing && current.session.role !== "owner") throw new Error("Only the workspace owner can change forms in this preview.");
+  }
+  // 기능 : 지연 중 취소·접근 범위·시나리오 변경을 확인해 오래된 실행을 폐기한다.
+  async function wait(scope: PreviewScope, signal: AbortSignal, writing = false) {
+    assertScope(scope, writing); const expected = generation;
+    await abortableDelay(state.scenario === "slow" ? 1500 : 120, signal);
+    signal.throwIfAborted(); assertScope(scope, writing);
+    if (expected !== generation) throw new DOMException("Form request replaced", "AbortError");
+  }
+  // 기능 : 저장 버전 변경을 앱 구독자에게 알린다.
+  function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
+  // 기능 : 로딩·권한·장애·전체 빈 상태를 구분한 폼과 카탈로그 복사본을 반환한다.
+  async function read(scope: PreviewScope, signal: AbortSignal) {
+    await wait(scope, signal);
+    if (state.scenario === "read-error" && !failed) { failed = true; throw new PreviewError("read", "Unable to load forms. Please try again."); }
+    return { forms: state.scenario === "empty" ? [] : rows(scope.workspaceId).map(copyForm), templates: state.scenario === "empty" ? [] : formTemplates() };
+  }
+  // 기능 : 생성 확인은 성공 문구가 아닌 같은 폼 ID의 원본 조회로 수행한다.
+  function current(scope: PreviewScope, id: string) { assertScope(scope); const row = rows(scope.workspaceId).find(value => value.id === id); return row ? copyForm(row) : null; }
+  // 기능 : 확정한 템플릿을 새 폼·질문·선택지 ID로 한 번만 복사한다.
+  async function create(scope: PreviewScope, templateId: string | null, intent: string, signal: AbortSignal) {
+    assertScope(scope, true);
+    if (!intent.trim()) throw new Error("A creation intent is required.");
+    const key = `${scope.workspaceId}:${scope.actorId}:create:${intent}`;
+    if (selections.has(key) && selections.get(key) !== templateId) throw new Error("Retry the original template selection.");
+    selections.set(key, templateId);
+    await wait(scope, signal, true);
+    if (state.scenario === "empty") throw new Error("Creation is unavailable in the empty preview.");
+    const replay = intents.get(key);
+    if (replay) { if (replay.templateId !== templateId) throw new Error("Retry the original template selection."); return current(scope, replay.id)!; }
+    const template = templateId ? formTemplates().find(value => value.id === templateId) : null;
+    if (templateId && !template?.content) throw new Error("The full content of this template is not available in the recorded sample.");
+    if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to create form. Your selection is preserved. Please try again."); }
+    const id = `${scope.workspaceId}:form-${++sequence}`;
+    const content = template?.content ? copyContent(template.content) : { title: "Untitled Form", description: "", questions: [] };
+    content.questions = content.questions.map((question, index) => ({ ...question, id: `${id}:question-${index + 1}`, options: question.options.map((option, optionIndex) => ({ ...option, id: `${id}:question-${index + 1}:option-${optionIndex + 1}` })) }));
+    const row: WorkspaceForm = { id, workspaceId: scope.workspaceId, templateId, revision: 0, createdAt: now(), content };
+    rows(scope.workspaceId).push(row); intents.set(key, { templateId, id }); publish(); return copyForm(row);
+  }
+  // 기능 : 장애 시나리오 변경은 데이터 수정 없이 진행 요청을 무효화한다.
+  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
+  // 기능 : 계정·작업공간 변경에서는 저장 데이터를 유지하고 명시적 Reset만 초기화한다.
+  function onScope() { const next = runtime.getSnapshot(); if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); intents.clear(); selections.clear(); sequence = 0; } previous = next; setScenario("normal"); }
+  // 기능 : 앱 수명에 실행 문맥 구독을 연결한다.
+  function connect() { return runtime.subscribe(onScope); }
+  // 기능 : 안정된 상태 참조를 외부 구독에 제공한다.
+  function getSnapshot() { return state; }
+  // 기능 : 원본 변경 구독을 등록하고 해제한다.
+  function subscribe(listener: () => void) { listeners.add(listener); return function cleanup() { listeners.delete(listener); }; }
+  return { connect, getSnapshot, subscribe, setScenario, read, current, create, now };
+}

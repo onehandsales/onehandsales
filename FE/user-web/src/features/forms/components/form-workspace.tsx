@@ -1,0 +1,24 @@
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import type { Scenario } from "@/features/preview";
+import { useForms } from "../hooks/use-forms";
+import { FormDocument } from "./form-document";
+import { FormTemplateBrowser } from "./form-template-browser";
+
+// 기능 : 폼 생성 진입·저장 ID 재조회·문맥별 상태를 내부 업무 라우트와 연결한다.
+export function FormWorkspace() {
+  const query = useForms(); const { formId } = useParams(); const [params] = useSearchParams(); const location = useLocation(); const navigate = useNavigate();
+  const row = query.data?.forms.find(value => value.id === formId);
+  // 기능 : 폼 전용 query 변경에서도 기존 외부 query·hash·state를 보존한다.
+  function update(values: Record<string, string | null>) { const next = new URLSearchParams(params); Object.entries(values).forEach(([key, value]) => { if (value) next.set(key, value); else next.delete(key); }); void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { state: location.state }); }
+  // 기능 : 생성 대화상자를 닫으며 생성 전 탐색 상태만 제거한다.
+  function closeCreate() { update({ create: null, template: null, templateTab: null, templateSearch: null, templateType: null, templateIndustry: null, templatePage: null }); }
+  return <section className="forms-workspace">
+    {query.state.scenario === "denied" ? <p role="alert">Forms are unavailable in this access scenario.</p> : query.isPending ? <p role="status">Loading forms…</p> : query.isError ? <div role="alert">{query.error.message}<button onClick={() => void query.refetch()}>Retry loading forms</button></div> : formId ? row ? <div data-form-id={row.id}><header className="form-editor-toolbar"><Link to={{ pathname: "/app/forms", search: location.search, hash: location.hash }} state={location.state}>‹ Forms</Link><strong>Create</strong><span className="form-sample-note">Saved draft</span></header><FormDocument content={row.content} editor /></div> : query.isFetching ? <p role="status">Loading form…</p> : <div role="alert">Form unavailable. <Link to={{ pathname: "/app/forms", search: location.search, hash: location.hash }} state={location.state}>Return to forms</Link></div> : <>
+      <header className="forms-heading"><h1>Forms</h1><button className="form-primary" disabled={!query.editable} onClick={() => update({ create: "form" })}>New Form</button></header>
+      <div className="forms-list">{query.data?.forms.length ? query.data.forms.map(form => <article key={form.id} data-form-id={form.id}><Link to={{ pathname: `/app/forms/${encodeURIComponent(form.id)}`, search: location.search, hash: location.hash }} state={location.state}>{form.content.title}</Link><span>{form.content.questions.length} Questions</span></article>) : <p>No forms yet.</p>}</div>
+      {params.has("create") && !["form", "template"].includes(params.get("create")!) && <div role="alert">Invalid form creation view.<button onClick={closeCreate}>Reset form view</button></div>}
+      {["form", "template"].includes(params.get("create") ?? "") && query.data && <FormTemplateBrowser key={query.state.scenario} templates={query.data.templates} scope={query.scope} editable={query.editable} onClose={closeCreate} />}
+    </>}
+    <details className="form-tools"><summary>Form preview controls</summary><label>Form scenario<select aria-label="Form scenario" value={query.state.scenario} onChange={event => query.store.setScenario(event.target.value as Scenario)}>{["normal", "slow", "read-error", "write-error", "empty", "denied"].map(value => <option key={value}>{value}</option>)}</select></label><p>Local memory only. Refresh and new tabs start a new sample. No publication or response has been created by previewing a template.</p></details>
+  </section>;
+}
