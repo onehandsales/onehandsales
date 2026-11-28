@@ -43,3 +43,8 @@ it("G35 distinguishes loading failure, empty and denied views and closes row men
   await app.choose('[aria-label="Service scenario"]','denied'); await app.settle(); expect(app.element('[role="alert"]').textContent).toContain('unavailable'); expect(app.element('.service-workspace').querySelector('.service-table')).toBeNull();
   await app.choose('[aria-label="Service scenario"]','normal'); await app.settle(); expect(app.element('.service-table tbody').children).toHaveLength(10);
 });
+
+// 기능 : 서로 다른 템플릿의 빠른 클릭이 실패한 첫 요청의 재시도 대상을 바꾸지 않게 한다.
+it("G35 review retains the failed template ID when competing additions arrive before rendering",async()=>{
+  await app.choose('[aria-label="Service scenario"]','write-error');await app.settle();await clickText('View Templates');await act(async()=>{app.element<HTMLButtonElement>('[aria-label="Add 1:1 Coaching Session to library"]').click();app.element<HTMLButtonElement>('[aria-label="Add 3D Design to library"]').click();});await app.settle();expect(app.element('.service-templates [role="alert"]').textContent).toContain('preserved');await clickText('Retry addition');await app.settle();const id=app.element('.service-toast').dataset.serviceId!;await app.click('.service-toast button');await app.settle();expect(app.element<HTMLInputElement>('[aria-label="Service Name"]').value).toBe('1:1 Coaching Session');await clickText('Cancel');await app.settle();expect(app.element('.service-table tbody').children).toHaveLength(11);expect(app.element(`[data-service-id="${id}"]`).textContent).toContain('1:1 Coaching Session');
+});
