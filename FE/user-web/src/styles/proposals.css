@@ -220,3 +220,53 @@
 .proposal-filter-trigger { border: 1px solid #e2e7e3; border-radius: 6px; padding: 10px 14px; background: white; display: flex; align-items: center; gap: 10px; }
 .proposal-new-list { margin-left: auto; }
 @media(max-width:700px) { .proposal-list-tabs { margin: 0 0 24px; padding: 0; } .proposal-list-filters { flex-wrap: wrap; } .proposal-search { max-width: 100%; } .proposal-new-list { margin-left: 0; } }
+
+/* G54 원본 02/03: 1440×900 기준 설정 600px·규칙 800px, 기존 내부 폰트 대체는 미확인 유지. */
+.automation-dialog { max-width: calc(100vw - 32px); width: min(600px,calc(100vw - 32px)); color: #111a18; top: 60px; }
+.automation-dialog::backdrop { background: #000c; }
+.automation-dialog .dialog__content { padding: 0; }
+.automation-dialog .dialog__content > h2 { margin: 0; padding: 32px 30px; border-bottom: 1px solid #e6eae7; font-size: 24px; font-weight: 500; }
+.automation-dialog .dialog__close { z-index: 1; }
+.automation-dialog fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.automation-dialog label { display: grid; gap: 12px; font-size: 14px; font-weight: 500; }
+.automation-dialog input:not([type=checkbox]), .automation-dialog select, .automation-dialog textarea { box-sizing: border-box; width: 100%; min-width: 0; border: 1px solid #cbd0ce; border-radius: 6px; padding: 8px 10px; color: #343a36; background: white; font: 400 16px/1.4 var(--font-ui); }
+.automation-dialog input:not([type=checkbox]), .automation-dialog select { height: 40px; }
+.automation-dialog textarea { height: 100px; resize: vertical; }
+.automation-dialog button:disabled, .automation-dialog fieldset:disabled { opacity: .6; }
+.automation-dialog [role=alert], .automation-dialog form > [role=status] { margin: 16px 40px; overflow-wrap: anywhere; }
+.automation-settings-body { padding: 40px; }
+.automation-settings-body h3 { font-size: 14px; margin: 0 0 10px; font-weight: 600; }
+.automation-settings-body h3:not(:first-child) { margin-top: 42px; }
+.automation-dialog .automation-standard { display: flex; align-items: flex-start; gap: 12px; background: #f7f8f7; border: 1px solid #e6eae7; padding: 20px; border-radius: 4px; font-size: 16px; font-weight: 400; line-height: 1.4; }
+.automation-standard input { width: 18px; height: 18px; flex: 0 0 18px; margin-top: 4px; accent-color: #51a926; }
+.automation-empty { border: 1px solid #e6eae7; border-radius: 4px; text-align: center; padding: 30px 16px; color: #7b827e; }
+.automation-empty p { margin: 0 0 12px; }
+.automation-footer { border-top: 1px solid #e6eae7; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 20px; }
+.automation-footer .proposal-primary { margin-left: auto; color: white; background: #51a926; padding: 12px 23px; border: 0; border-radius: 5px; font-size: 16px; font-weight: 600; }
+.automation-footer .proposal-link { display: inline-flex; align-items: center; gap: 8px; }
+.automation-rule-dialog { width: min(800px,calc(100vw - 32px)); }
+.automation-rule-dialog .dialog__content > h2 { border: 0; padding-bottom: 4px; }
+.automation-description { margin: 0; padding: 0 30px 32px; border-bottom: 1px solid #e6eae7; color: #686f6b; font-weight: 600; }
+.automation-global { color: #51a926; text-decoration: underline; cursor: help; }
+.automation-trigger { display: grid; grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr); gap: 10px; margin: 40px 40px 0; padding-bottom: 40px; border-bottom: 1px solid #e6eae7; }
+.automation-trigger > svg { align-self: end; margin-bottom: 12px; color: #aeb8b0; }
+.automation-rule-fields { display: grid; grid-template-columns: minmax(0,440px) minmax(0,240px); gap: 40px; margin: 40px; }
+.automation-rule-fields label + label { margin-top: 38px; }
+.automation-rule-fields aside { align-self: start; background: #f3f7f3; padding: 20px; border-radius: 6px; color: #738374; font-size: 14px; line-height: 1.4; }
+.automation-count { text-align: right; margin: 4px 0 0; }
+.automation-rules { padding: 0; list-style: none; }
+.automation-rules li { padding: 16px; border: 1px solid #e6eae7; border-radius: 4px; margin: 10px 0; overflow-wrap: anywhere; }
+.automation-rules p { margin: 8px 0; }
+.automation-rules small { display: block; margin-top: 12px; color: #738374; }
+.automation-message { white-space: pre-wrap; }
+@media (max-width: 640px) {
+  .automation-dialog { top: 16px; max-height: calc(100dvh - 32px); }
+  .automation-dialog .dialog__content > h2 { padding: 28px 20px 16px; }
+  .automation-settings-body { padding: 24px 20px; }
+  .automation-description { padding: 0 20px 20px; }
+  .automation-trigger { grid-template-columns: minmax(0,1fr); margin: 24px 20px 0; padding-bottom: 24px; }
+  .automation-trigger > svg { display: none; }
+  .automation-rule-fields { grid-template-columns: minmax(0,1fr); margin: 24px 20px; gap: 20px; }
+  .automation-rule-fields label + label { margin-top: 24px; }
+  .automation-footer { padding: 16px 20px; }
+}

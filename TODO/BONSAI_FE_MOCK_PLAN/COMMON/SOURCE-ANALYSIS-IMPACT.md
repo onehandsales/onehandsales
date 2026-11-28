@@ -200,7 +200,7 @@ G00은 근거·색인을, G01은 공통 UI 명세와 적용 범위를, 각 기�
 | <a id="goal-g51"></a>[G51](<GOAL-SPECS/G51.md>) 고급 설정·브랜딩·유형 생성 | 6 | 지정 원본 대조·목 구현 / 실제 브라우저·시각·미수록 정책 미완료 | [2개](#shared-screens) |
 | <a id="goal-g52"></a>[G52](<GOAL-SPECS/G52.md>) 유형 목록·편집·링크 복사 | 9 | 지정 원본 대조·목 구현 / 실제 브라우저·시각·미수록 정책 미완료 | [3개](#shared-screens) |
 | <a id="goal-g53"></a>[G53](<GOAL-SPECS/G53.md>) 공개 날짜·슬롯 조회 | 3 | 지정 원본 대조·목 구현 / 실제 브라우저·시각·미수록 정책 미완료 | [1개](#shared-screens) |
-| <a id="goal-g54"></a>[G54](<GOAL-SPECS/G54.md>) 제안서 수락 후 예약 안내 규칙 | 3 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
+| <a id="goal-g54"></a>[G54](<GOAL-SPECS/G54.md>) 제안서 수락 후 예약 안내 규칙 | 3 | 관찰 범위 목 구현·연결 검증 / 브라우저·시각·미수록 정책 대기 | [1개](#shared-screens) |
 | <a id="goal-g55"></a>[G55](<GOAL-SPECS/G55.md>) 목록·기본값·표시 설정 | 11 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [2개](#shared-screens) |
 | <a id="goal-g56"></a>[G56](<GOAL-SPECS/G56.md>) Stripe 연결·카드 수납 토글 | 7 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
 | <a id="goal-g57"></a>[G57](<GOAL-SPECS/G57.md>) 단일·반복·구독 초안 | 4 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [3개](#shared-screens) |
@@ -636,9 +636,9 @@ R4에서 재확인된 메모를 연결해도 각 R의 전체 조사·추가 구�
 
 | ID·구분 | R4 원문 | 검토 담당 | 현재 상태 |
 | --- | --- | --- | --- |
-| <a id="r4-f033-o01"></a>R4-F033-O01 · 관찰 | 02 Standard Automations 체크는 회색 설명 박스 안에 있고 Custom 영역은 테두리 empty 카드다. Create New Automation과 하단 Add New Automation은 서로 다른 위치에 있다. | [G54](<GOAL-SPECS/G54.md>) | 미대조 |
-| <a id="r4-f033-o02"></a>R4-F033-O02 · 관찰 | 03 Trigger→Automatic Action의 화살표, Event Type 옆 옅은 도움말 카드, Message 아래 51/175 카운터가 있다. 06의 템플릿 이름은 Creative Brief로 제안서 제목과 다르다. | [G54](<GOAL-SPECS/G54.md>) | 미대조 |
-| <a id="r4-f033-a01"></a>R4-F033-A01 · 남은 분석 | 03 Event Type 미선택에서 04 성공까지의 중간 입력은 없다. 빈 Event Type 허용이나 수락된 문서에서 즉시 자동화 실행을 확정하지 않는다. 규칙 생성과 마지막 개인 템플릿 존재를 인과관계로 묶지 않는다. | [G54](<GOAL-SPECS/G54.md>) | 분석 대기 |
+| <a id="r4-f033-o01"></a>R4-F033-O01 · 관찰 | 02 Standard Automations 체크는 회색 설명 박스 안에 있고 Custom 영역은 테두리 empty 카드다. Create New Automation과 하단 Add New Automation은 서로 다른 위치에 있다. | [G54](<GOAL-SPECS/G54.md>) | 01~06 직접 대조·G54 목 구현 / 시각 대기 |
+| <a id="r4-f033-o02"></a>R4-F033-O02 · 관찰 | 03 Trigger→Automatic Action의 화살표, Event Type 옆 옅은 도움말 카드, Message 아래 51/175 카운터가 있다. 06의 템플릿 이름은 Creative Brief로 제안서 제목과 다르다. | [G54](<GOAL-SPECS/G54.md>) | 01~06 직접 대조·G54 목 구현 / 시각 대기 |
+| <a id="r4-f033-a01"></a>R4-F033-A01 · 남은 분석 | 03 Event Type 미선택에서 04 성공까지의 중간 입력은 없다. 빈 Event Type 허용이나 수락된 문서에서 즉시 자동화 실행을 확정하지 않는다. 규칙 생성과 마지막 개인 템플릿 존재를 인과관계로 묶지 않는다. | [G54](<GOAL-SPECS/G54.md>) | 미수록 설정/실행 분석 대기·G54 목 정책 분리 |
 
 <a id="r4-f034"></a>
 ### F034 — Creating a proposal/Editing header style

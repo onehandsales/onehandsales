@@ -8,7 +8,7 @@ import { createTemplateStore } from "@/features/task-template";
 import { emptyTemplateTask } from "@/features/task-template/model/template-values";
 import { applyTaskTemplate } from "@/features/task-template/data/apply-task-template";
 import { createTimeStore } from "@/features/time-tracking";
-import { createProposalStore } from "@/features/proposals";
+import { createProposalStore, createProposalAutomationStore } from "@/features/proposals";
 import { createFormStore } from "@/features/forms";
 import { emptyFormSubmission } from "@/features/forms/model/form-response";
 import { createSchedulingStore } from "./create-scheduling-store";
@@ -23,6 +23,12 @@ it("G49–G53 connected journey preserves existing records and independent booki
   const [one, replay] = await Promise.all([scheduling.createType(scope, draft, "one", signal()), scheduling.createType(scope, draft, "one", signal())]); expect(replay.id).toBe(one.id); const other = await scheduling.createType(scope, draft, "two", signal()); expect(other.id).not.toBe(one.id);
   const cancelled = new AbortController(); const save = scheduling.saveType(scope, one.id, 1, { ...draft, name: "Cancelled" }, "cancel", cancelled.signal); cancelled.abort(); await expect(save).rejects.toMatchObject({ name: "AbortError" }); expect(scheduling.current(scope, one.id)).toEqual(one);
   scheduling.setScenario("write-error"); const changed = { ...draft, confirmationEmail: false, duration: "45", slug: "edited" }; await expect(scheduling.saveType(scope, one.id, 1, changed, "edit", signal())).rejects.toThrow("No changes"); const edited = await scheduling.saveType(scope, one.id, 1, changed, "edit", signal()); expect((await scheduling.saveType(scope, one.id, 1, changed, "edit", signal())).revision).toBe(2); const publicType = await scheduling.readPublic(scope.workspaceId, one.id, signal()); expect(publicType).toMatchObject({ id: one.id, slug: "edited", durationMinutes: 45 }); const month = await scheduling.readPublicMonth(scope.workspaceId, one.id, "2024-02", "Asia/Kuala_Lumpur", signal()); expect(month.days["2024-02-02"]!.some(slot => slot.label.startsWith("12:00 PM"))).toBe(false); expect(scheduling.current(scope, other.id)).toEqual(other); expect((await scheduling.read(scope, signal())).connections[0]).toEqual(connection);
+  // 기능 : G54 규칙 생성·설정 저장·공개 참조가 모든 기존 업무 snapshot과 예약 원본을 보존하는지 검증한다.
+  const automations = createProposalAutomationStore(runtime, proposals, scheduling, () => 1234); automations.connect();
+  const rule = await automations.create(scope, proposal.id, { trigger: "proposal-accepted", action: "schedule-event", eventTypeId: one.id, header: "Schedule", message: "Independent message" }, "automation", signal());
+  const settings = automations.current(scope, proposal.id); await automations.saveReminder(scope, proposal.id, settings.revision, false, "reminder", signal());
+  expect((await automations.read(scope, proposal.id, signal())).settings.rules).toEqual([rule]);
+  expect(scheduling.current(scope, one.id)).toEqual(edited); expect(scheduling.current(scope, other.id)).toEqual(other);
   expect(await clients.read(scope, signal())).toEqual(beforeClients); expect(await projects.read(scope, signal())).toEqual(beforeProjects); expect(await tasks.read(scope, signal())).toEqual(beforeTasks); expect(time.getSnapshot().timer).toEqual(beforeTimer); expect(templates.current(scope, template.id)).toEqual(beforeTemplate); expect(services.current(scope, service.id)).toEqual(service); expect(proposals.current(scope, proposal.id)).toEqual(proposal); expect(contracts.current(scope, contract.id)).toEqual(contract); expect(await forms.read(scope, signal())).toEqual(beforeForms); expect(forms.response(scope, form.id, receipt.id)).toEqual(response);
   runtime.setWorkspace("studio-a-two"); let state = runtime.getSnapshot(); const otherScope = { actorId: state.session!.id, workspaceId: state.workspaceId!, revision: state.revision }; expect((await scheduling.read(otherScope, signal())).eventTypes).toHaveLength(0); await expect(scheduling.readPublic(otherScope.workspaceId, one.id, signal())).rejects.toThrow("unavailable"); runtime.setWorkspace(scope.workspaceId); state = runtime.getSnapshot(); expect(scheduling.current({ ...scope, revision: state.revision }, one.id)).toEqual(edited);
 }, 20000);
