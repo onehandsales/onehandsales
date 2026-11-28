@@ -143,3 +143,50 @@
 .proposal-theme-splash .proposal-logo { top: -600px; left: 0; }
 .proposal-local-cover { display: block; width: 100%; object-fit: cover; }
 .proposal-dates i { color: inherit; }
+
+.proposal-expiration.dialog { width: 400px; }
+.proposal-expiration .dialog__content { padding: 40px; text-align: center; }
+.proposal-expiration .dialog__content > h2 { font-size: 22px; margin: 0 0 20px; }
+.proposal-expiration .dialog__description { margin-bottom: 40px; }
+.proposal-reminder-note { background: #edf4ee; padding: 20px; border-radius: 3px; font-size: 14px; line-height: 1.4; }
+.proposal-expiration fieldset, .proposal-send fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
+.proposal-date-input { display: flex; border: 1px solid #c4ccc6; border-radius: 5px; margin-top: 20px; }
+.proposal-date-input input { border: 0; width: 100%; min-width: 0; text-align: center; padding: 10px; }
+.proposal-date-input button { border: 0; background: transparent; color: #6e8176; }
+.proposal-expiration .proposal-primary { width: 100%; margin-top: 20px; }
+.proposal-expiration .proposal-link { margin-top: 12px; }
+.proposal-calendar { padding: 15px; border: 1px solid #d2d8d4; border-radius: 3px; margin-top: 4px; }
+.proposal-calendar header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.proposal-calendar header button { border: 1px solid #d2d8d4; background: white; padding: 4px 8px; }
+.proposal-calendar > div { display: grid; grid-template-columns: repeat(7,1fr); }
+.proposal-calendar small { padding: 8px 0; color: #718077; }
+.proposal-calendar div button { border: 1px solid #ddd; background: white; padding: 9px 0; }
+.proposal-calendar button[aria-pressed="true"] { background: #edf4ee; font-weight: 700; }
+.proposal-send.dialog { width: 600px; }
+.proposal-send .dialog__content { padding: 30px; }
+.proposal-send .dialog__content > h2 { margin: 0 0 24px; font-size: 24px; }
+.proposal-send-tabs { display: flex; gap: 10px; margin-bottom: 40px; }
+.proposal-send-tabs button { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid #e1e6e2; background: white; color: #66776d; border-radius: 6px; font-size: 16px; font-weight: 600; }
+.proposal-send-tabs button[aria-pressed="true"] { color: #459d2b; border-color: #7cb56b; }
+.proposal-send-options { display: flex; gap: 12px; margin: 0 -30px 20px; padding: 20px 30px; border-block: 1px solid #e5e9e5; font-size: 12px; }
+.proposal-send-options button, .proposal-send-options select { border: 0; background: white; min-width: 0; font-size: 12px; }
+.proposal-send-options button { width: 50%; text-align: left; }
+.proposal-send-options select { width: 50%; }
+.proposal-mail-input { display: flex; gap: 4px; align-items: center; padding: 5px 8px; border: 1px solid #c5ccc7; border-radius: 3px; color: #98a39b; margin-bottom: 6px; }
+.proposal-mail-input input { border: 0; width: 100%; min-width: 0; background: none; font-size: 14px; }
+.proposal-mail-input:has(input[readonly]) { background: #f1f4f1; }
+.proposal-email-compose, .proposal-email-preview { border: 1px solid #c5ccc7; border-radius: 4px; padding: 30px; margin: 20px 0; }
+.proposal-email-compose h3, .proposal-email-preview h3 { font-size: 18px; margin: 0 0 20px; }
+.proposal-email-compose textarea { border: 0; width: 100%; resize: vertical; min-height: 160px; font: inherit; line-height: 1.4; }
+.proposal-email-preview p { white-space: pre-wrap; font-size: 16px; line-height: 1.4; }
+.proposal-email-preview .proposal-primary { display: block; margin: 40px auto 10px; }
+.proposal-email-preview-label { text-align: center; color: #9ea9a1; margin: 36px 0; font-size: 12px; }
+.proposal-powered { text-align: right; margin-top: 30px; color: #748279; }
+.proposal-powered strong { font-size: 20px; color: #14271b; }
+.proposal-preview-links { display: flex; justify-content: space-between; font-size: 12px; gap: 12px; }
+.proposal-preview-links a { color: #459d2b; }
+.proposal-send-footer { display: flex; justify-content: flex-end; gap: 12px; padding-top: 20px; border-top: 1px solid #e5e9e5; }
+.proposal-sent-confirmation { min-height: 280px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; color: #7c8b81; }
+.proposal-toast { position: fixed; bottom: 70px; right: 24px; max-width: 400px; background: white; border: 1px solid #dfe7e0; border-top: 4px solid #25a000; border-radius: 6px; box-shadow: 0 4px 16px #0001; padding: 18px; z-index: 30; }
+.proposal-toast button { float: right; margin-left: 10px; border: 0; background: none; }
+.proposal-activity { padding: 20px 30px; border-top: 1px solid #e5e9e5; }
