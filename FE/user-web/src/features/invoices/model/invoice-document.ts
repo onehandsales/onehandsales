@@ -1,3 +1,4 @@
+import { copyDelivery } from "./invoice-delivery";
 import { copyContent } from "./invoice-content";
 import type { InvoiceCreateDraft, InvoiceDetails, InvoiceDocument } from "./invoice-types";
 // 기능 : 날짜 문자열을 UTC 자정으로 검증하여 잘못된 달력 입력과 rollover를 거부한다.
@@ -25,4 +26,4 @@ export function invoiceRecurrence(input: InvoiceCreateDraft): InvoiceDocument["r
   return { interval: Number(input.interval), unit: input.unit, until: input.end === "date" ? input.until : null };
 }
 // 기능 : 문서 조회 복사에서도 File 객체를 유지하며 변경 가능한 값을 독립 복사한다.
-export function copyInvoice(row: InvoiceDocument): InvoiceDocument { return { ...row, content: copyContent(row.content), defaults: { ...row.defaults }, repeat: row.repeat ? { ...row.repeat } : null, branding: row.branding ? { ...row.branding, defaults: { ...row.branding.defaults } } : null }; }
+export function copyInvoice(row: InvoiceDocument): InvoiceDocument { return { ...row, deliveries: row.deliveries.map(copyDelivery), content: copyContent(row.content), defaults: { ...row.defaults }, repeat: row.repeat ? { ...row.repeat } : null, branding: row.branding ? { ...row.branding, defaults: { ...row.branding.defaults } } : null }; }

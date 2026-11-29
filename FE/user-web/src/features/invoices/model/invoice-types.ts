@@ -1,3 +1,4 @@
+import type { InvoiceDelivery, InvoiceDeliveryInput } from "./invoice-delivery";
 import type { ClientData } from "@/features/clients";
 import type { ProjectView } from "@/features/projects";
 import type { DocumentBrandSnapshot } from "@/features/company-setup";
@@ -6,11 +7,14 @@ import type { PreviewScope, Scenario } from "@/features/preview";
 export type InvoiceDefaults = { clientPaysFees: boolean; lateFee: string; taxRate: string; dueDays: string; taxId: string; note: string };
 export type InvoicePresentation = { layout: "Studio" | "Foundation" | "Classic"; paymentLayout: "Side-By-Side" | "Single-Column"; timesheet: boolean; lockAttachments: boolean; partialPayments: boolean; tipping: boolean; projectName: boolean; hideUnits: boolean; preciseRate: boolean; otherPayment: boolean };
 export type SavedSetting<T> = { id: string; workspaceId: string; revision: number; values: T };
-export type InvoiceRecord = { id: string; workspaceId: string; clientId: string; projectId: string; number: string; issued: string; due: string; currency: "USD"; totalMinor: number; paidMinor: number; recurring: boolean; clientName: string; projectName: string };
+export type InvoiceRecord = { status?: "Drafted" | "Scheduled" | "Sent" | "Paid"; id: string; workspaceId: string; clientId: string; projectId: string; number: string; issued: string; due: string; currency: "USD"; totalMinor: number; paidMinor: number; recurring: boolean; clientName: string; projectName: string };
 export type InvoiceData = { projectIds: string[]; documents: InvoiceDocument[]; invoices: InvoiceRecord[]; defaults: SavedSetting<InvoiceDefaults>; presentation: SavedSetting<InvoicePresentation> };
 export type InvoiceState = { version: number; scenario: Scenario; sample: "initial" | "later" };
 export type InvoiceDocumentDefaults = { sourceId: string; sourceRevision: number; workspaceId: string; lateFee: number | null; taxRate: number | null; dueDays: number; clientPaysFees: boolean; taxId: string; note: string };
 export interface InvoiceStore {
+  now(): number;
+  deliver(scope: PreviewScope, id: string, revision: number, input: InvoiceDeliveryInput, intent: string, signal: AbortSignal): Promise<InvoiceDocument>;
+  cancelSchedule(scope: PreviewScope, id: string, deliveryId: string, intent: string, signal: AbortSignal): Promise<InvoiceDocument>;
   connect(): () => void;
   subscribe(listener: () => void): () => void;
   getSnapshot(): InvoiceState;
@@ -34,7 +38,7 @@ export type InvoiceChoices = { clients: ClientData; projects: ProjectView[] };
 export type InvoiceKind = "single" | "recurring" | "subscription";
 export type InvoiceDetails = { issued: string; due: string; note: string; taxId: string; content?: InvoiceContent };
 export type InvoiceCreateDraft = { kind: InvoiceKind; clientId: string; projectId: string; interval: string; unit: "weeks" | "months"; end: "manual" | "date"; until: string; issued: string; due: string };
-export type InvoiceDocument = InvoiceRecord & { revision: number; status: "Drafted"; kind: InvoiceKind; repeat: { interval: number; unit: "weeks" | "months"; until: string | null } | null; defaults: InvoiceDocumentDefaults; note: string; taxId: string; createdAt: number; senderName: string; senderEmail: string; senderAddress: string; companyName: string; recipientName: string; recipientEmail: string; branding: DocumentBrandSnapshot | null; content: InvoiceContent };
+export type InvoiceDocument = InvoiceRecord & { revision: number; status: "Drafted" | "Scheduled" | "Sent" | "Paid"; deliveries: InvoiceDelivery[]; kind: InvoiceKind; repeat: { interval: number; unit: "weeks" | "months"; until: string | null } | null; defaults: InvoiceDocumentDefaults; note: string; taxId: string; createdAt: number; senderName: string; senderEmail: string; senderAddress: string; companyName: string; recipientName: string; recipientEmail: string; branding: DocumentBrandSnapshot | null; content: InvoiceContent };
 
 export type InvoiceFile = { id: string; name: string; file: File };
 export type InvoiceItem = { id: string; name: string; description: string; quantity: string; price: string; unit: "fixed" | "hour" | "day" | "item"; service: { id: string; revision: number; workspaceId: string; currency: string } | null; time?: InvoiceTime[] };

@@ -15,5 +15,7 @@ export function useInvoiceDetails(initial: InvoiceDocument, scope: PreviewScope)
   function cancel() { mutation.cancel(); setDirty(false); setResetKey(value => value + 1); setDraft({ issued: saved.issued, due: saved.due, note: saved.note, taxId: saved.taxId, content: copyContent(saved.content) }); setNotice(""); intent.current = crypto.randomUUID(); composing.current = false; }
   // 기능 : 문서 초안 전체를 원자 저장하고 원본 기본값·서비스·입금 상태를 보존한다.
   async function submit(event: FormEvent) { event.preventDefault(); if (composing.current) return; setNotice(""); const result = await mutation.run(signal => store.updateDocument(scope, saved.id, saved.revision, draft, intent.current, signal)); if (result) { setSaved(result); setDirty(false); setDraft({ issued: result.issued, due: result.due, taxId: result.taxId, note: result.note, content: copyContent(result.content) }); setNotice("Invoice changes saved locally."); intent.current = crypto.randomUUID(); } }
-  return { draft, saved, resetKey, dirty, change, submit, notice, composing, ...mutation, cancelDraft: cancel };
+  // 기능 : 발송/예약의 저장 결과를 같은 편집기에 반영하고 오래된 revision을 재사용하지 않는다.
+  function acceptSaved(row: InvoiceDocument) { setSaved(row); setDraft({ issued: row.issued, due: row.due, note: row.note, taxId: row.taxId, content: copyContent(row.content) }); setDirty(false); setNotice(""); intent.current = crypto.randomUUID(); }
+  return { acceptSaved, draft, saved, resetKey, dirty, change, submit, notice, composing, ...mutation, cancelDraft: cancel };
 }

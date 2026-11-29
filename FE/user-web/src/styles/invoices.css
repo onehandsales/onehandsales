@@ -166,3 +166,19 @@
 .invoice-document-payments{border-top:1px solid #e3e8e4;margin:25px -30px;padding:24px 30px}.invoice-document-payments>p{font-size:13px;margin:24px 0}.invoice-document-payment-button{border:1px solid #e3e8e4;border-radius:4px;width:100%;padding:12px 10px;white-space:normal}.invoice-document-payment-entry{margin:35px 0}.invoice-document-payment-entry h3{font-size:12px;font-weight:500;color:#9ca79f;letter-spacing:.5px;margin:0 0 16px}.invoice-document-payment-entry>button{color:#52a52a;text-align:left}
 
 .invoice-service-options .invoice-service-option{flex-wrap:wrap;text-align:left;gap:6px}.invoice-service-option small{flex-basis:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#708174;font-size:12px;font-weight:400;max-width:100%}
+
+/* G61: 원본 분리 발송 버튼과 오류, 문서 근거의 로컬 발송 모달 */
+.invoice-send-buttons { display: flex; flex-shrink: 0; }
+.invoice-send-buttons > button:first-child { border-radius: 6px 0 0 6px; }
+.invoice-send-buttons > button:last-child { border-radius: 0 6px 6px 0; border-left: 1px solid #438a27; min-width: 44px; }
+.invoice-delivery-error { border: 1px solid #e96060; border-top-width: 4px; background: white; color: #0b1712; max-width: min(400px, calc(100vw - 24px)); white-space: normal; }
+.invoice-delivery-notice { font-size: 12px; max-width: 250px; white-space: normal; }
+.invoice-delivery-dialog .dialog__surface { width: min(600px, calc(100vw - 24px)); }
+.invoice-delivery-dialog label { display: grid; gap: 8px; margin: 18px 0; }
+.invoice-delivery-dialog input:not([type=checkbox]), .invoice-delivery-dialog select, .invoice-delivery-dialog textarea { width: 100%; border: 1px solid #cdd4d0; border-radius: 4px; padding: 10px; font: inherit; }
+.invoice-delivery-dialog textarea { min-height: 140px; resize: vertical; }
+.invoice-delivery-dialog fieldset { border: 0; padding: 0; min-width: 0; }
+.invoice-message-preview { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+.invoice-delivery-history { border-top: 1px solid #e5e9e6; padding: 20px; overflow-wrap: anywhere; }
+.invoice-delivery-history time, .invoice-row-status { display: block; font-size: 12px; color: #677b6d; }
+@media (max-width: 700px) { .invoice-document-toolbar { flex-wrap: wrap; } .invoice-delivery-dialog .invoice-dialog-actions { flex-wrap: wrap; } }
