@@ -1,3 +1,4 @@
+import { copyContent } from "./invoice-content";
 import type { InvoiceCreateDraft, InvoiceDetails, InvoiceDocument } from "./invoice-types";
 // 기능 : 날짜 문자열을 UTC 자정으로 검증하여 잘못된 달력 입력과 rollover를 거부한다.
 export function invoiceDay(value: string): number {
@@ -12,7 +13,7 @@ export function invoiceDue(day: string, days: number) { const result = new Date(
 export function validateInvoiceDetails(input: InvoiceDetails): InvoiceDetails {
   if (invoiceDay(input.due) < invoiceDay(input.issued)) throw new Error("Due date must be on or after the issue date.");
   if (input.note.length > 5000 || input.taxId.length > 100) throw new Error("Use up to 5000 note characters and 100 Tax ID characters.");
-  return { ...input, note: input.note.trim(), taxId: input.taxId.trim() };
+  return { issued: input.issued, due: input.due, note: input.note.trim(), taxId: input.taxId.trim(), content: input.content };
 }
 // 기능 : 생성 유형과 반복 종료 조건을 검증하고 Single의 숨은 반복값은 저장하지 않는다.
 export function invoiceRecurrence(input: InvoiceCreateDraft): InvoiceDocument["repeat"] {
@@ -24,4 +25,4 @@ export function invoiceRecurrence(input: InvoiceCreateDraft): InvoiceDocument["r
   return { interval: Number(input.interval), unit: input.unit, until: input.end === "date" ? input.until : null };
 }
 // 기능 : 문서 조회 복사에서도 File 객체를 유지하며 변경 가능한 값을 독립 복사한다.
-export function copyInvoice(row: InvoiceDocument): InvoiceDocument { return { ...row, defaults: { ...row.defaults }, repeat: row.repeat ? { ...row.repeat } : null, branding: row.branding ? { ...row.branding, defaults: { ...row.branding.defaults } } : null }; }
+export function copyInvoice(row: InvoiceDocument): InvoiceDocument { return { ...row, content: copyContent(row.content), defaults: { ...row.defaults }, repeat: row.repeat ? { ...row.repeat } : null, branding: row.branding ? { ...row.branding, defaults: { ...row.branding.defaults } } : null }; }

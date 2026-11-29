@@ -10,7 +10,7 @@ const categories = [
 export function serviceSeed(workspaceId: string): ServiceLibrary {
   const local: ServiceCategory[] = categories.map(row => ({ ...row, id: `${workspaceId}:service-category-${row.sourceCategoryId}` }));
   const rows: [string, number, ServiceUnit, string][] = [["Brand Design",250000,"fixed","branding"],["Business Card Design",10000,"fixed","graphic-design"],["Deck Design",20000,"fixed","design"],["Flyer Design",5000,"item","design"],["Icon Design",100000,"fixed","design"],["Logo Design",80000,"fixed","design"],["Poster Design",25000,"item","graphic-design"],["UX Design",500000,"fixed","design"],["Website Design",15000,"hour","marketing"],["Website Redesign",80000,"day","design"]];
-  return { categories: local, services: rows.map(([name, priceMinor, unit, category], index) => ({ id: `${workspaceId}:service-seed-${index + 1}`, workspaceId, revision: 0, name, priceMinor, unit, currency: "USD", description: "", categoryId: local.find(row => row.sourceCategoryId === category)!.id, templateId: null })) };
+  return { categories: local, services: rows.map(([name, priceMinor, unit, category], index) => ({ id: `${workspaceId}:service-seed-${index + 1}`, workspaceId, revision: 0, name, priceMinor, unit, currency: "USD", description: name === "Flyer Design" ? "Design, layout and copy of a flyer based on the brand style guide. A reusable flyer template shall be provided in its raw file." : "", categoryId: local.find(row => row.sourceCategoryId === category)!.id, templateId: null })) };
 }
 // 기능 : 화면에서 직접 읽은 카탈로그 항목만 템플릿 원본으로 구성한다.
 function template(id: string, name: string, description: string, priceMinor: number, unit: ServiceUnit, industry: string, categoryName: string, sourceCategoryId: string, color: string): ServiceTemplate {

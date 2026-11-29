@@ -1,3 +1,5 @@
+import type { ServiceStore } from "@/features/services";
+import { copyContent, invoiceTotals, validateInvoiceContent } from "../model/invoice-content";
 import type { CompanyStore } from "@/features/company-setup";
 import { copyInvoice, invoiceDue, invoiceRecurrence, validateInvoiceDetails } from "../model/invoice-document";
 import { invitationAccess, PreviewError, type PreviewRuntime, type PreviewScope, type Scenario } from "@/features/preview";
@@ -9,7 +11,7 @@ import { validateInvoiceDefaults, validateInvoicePresentation } from "../model/i
 import { invoiceSeed } from "./invoice-seed";
 
 // 기능 : 청구서 표본·새 문서 기본값·표시 설정을 기존 업무 원본과 분리한 메모리에서 관리한다.
-export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectStore, clients: ClientStore, options: { company?: CompanyStore; now?: () => number } = {}): InvoiceStore {
+export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectStore, clients: ClientStore, options: { company?: CompanyStore; services?: ServiceStore; now?: () => number } = {}): InvoiceStore {
   const workspaces = new Map<string, InvoiceData>(); const listeners = new Set<() => void>(); const intents = new Map<string, SavedSetting<InvoiceDefaults | InvoicePresentation>>();
   const creations = new Map<string, { input: InvoiceCreateDraft; defaults: ReturnType<InvoiceStore["documentDefaults"]>; id?: string }>();
   const edits = new Map<string, InvoiceDocument>(); let sequence = 0;
@@ -79,17 +81,26 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
     if (!client || client.workspaceId !== scope.workspaceId || !project || project.clientId !== client.id) throw new Error("Choose a project belonging to the selected client in this workspace.");
     const contact = selected.clients.contacts.find(row => row.id === client.defaultContactId);
     const repeat = invoiceRecurrence(draft); failWrite(); const id = `${scope.workspaceId}:invoice-created-${++sequence}`;
-    const row: InvoiceDocument = { id, workspaceId: scope.workspaceId, clientId: client.id, projectId: project.id, clientName: client.displayName, projectName: project.name, number: String(1003 + sequence), issued: draft.issued, due: draft.due, currency: "USD", totalMinor: 0, paidMinor: 0, recurring: !!repeat, revision: 0, status: "Drafted", kind: draft.kind, repeat, defaults: { ...captured.defaults }, note: captured.defaults.note, taxId: captured.defaults.taxId, createdAt: now(), senderName: runtime.getSnapshot().session!.name, companyName: options.company?.company(scope.workspaceId)?.name ?? "", recipientName: contact?.name ?? client.displayName, recipientEmail: contact?.email ?? "", branding: options.company?.snapshotDocumentBranding(scope) ?? null };
+    const row: InvoiceDocument = { id, workspaceId: scope.workspaceId, clientId: client.id, projectId: project.id, clientName: client.displayName, projectName: project.name, number: String(1003 + sequence), issued: draft.issued, due: draft.due, currency: "USD", totalMinor: 0, paidMinor: 0, recurring: !!repeat, revision: 0, status: "Drafted", kind: draft.kind, repeat, defaults: { ...captured.defaults }, note: captured.defaults.note, taxId: captured.defaults.taxId, createdAt: now(), senderName: runtime.getSnapshot().session!.name, companyName: options.company?.company(scope.workspaceId)?.name ?? "", recipientName: contact?.name ?? client.displayName, recipientEmail: contact?.email ?? "", branding: options.company?.snapshotDocumentBranding(scope) ?? null, content: { items: [], tax: String(captured.defaults.taxRate ?? 0), discount: "0", header: null, logo: null, hideLogo: false, attachments: [] } };
     data(scope.workspaceId).documents.push(row); captured.id = id; publish(); return copyInvoice(row);
   }
-  // 기능 : 명시적 저장만 문서별 날짜·노트·세금 번호를 바꾸고 기본값 원본을 보존한다.
+  // 기능 : 명시적 저장으로 날짜·항목·파일·문서 세율을 원자 반영하고 서비스·기본값·입금을 보존한다.
   async function updateDocument(scope: PreviewScope, id: string, revision: number, input: InvoiceDetails, intent: string, signal: AbortSignal) {
-    const patch = validateInvoiceDetails({ ...input }); await wait(scope, signal, true);
+    const patch = validateInvoiceDetails({ ...input, content: input.content ? copyContent(input.content) : undefined }); await wait(scope, signal, true);
     const key = `${scope.workspaceId}:${scope.actorId}:${id}:${intent}`; const replay = edits.get(key); if (replay) return copyInvoice(replay);
     const row = data(scope.workspaceId).documents.find(item => item.id === id); if (!row) throw new Error("Invoice unavailable.");
     if (row.revision !== revision) throw new Error("Invoice changed. Cancel and reopen the editor.");
     if (row.repeat?.until && row.repeat.until < patch.issued) throw new Error("Repeat until must be on or after the issue date.");
-    failWrite(); Object.assign(row, patch); row.revision++; edits.set(key, copyInvoice(row)); publish(); return copyInvoice(row);
+    const content = validateInvoiceContent(patch.content ?? row.content, row.id, scope.workspaceId);
+    failWrite(); Object.assign(row, patch, { content, totalMinor: invoiceTotals(content).total }); row.revision++; edits.set(key, copyInvoice(row)); publish(); return copyInvoice(row);
+  }
+  // 기능 : 서비스 조회는 원본 공개 어댑터를 통해 범위·실패·취소를 검증한다.
+  async function services(scope: PreviewScope, signal: AbortSignal) { await wait(scope, signal); const expected = generation; const result = await options.services?.read(scope, signal); signal.throwIfAborted(); assertScope(scope); if (expected !== generation) throw new DOMException("Scope changed", "AbortError"); return result?.services ?? []; }
+  // 기능 : 선택 시점 서비스 값을 문서 항목에 복사하고 원본 가격과 독립시킨다.
+  function copyService(scope: PreviewScope, documentId: string, itemId: string, serviceId: string) {
+    assertScope(scope, true); if (!data(scope.workspaceId).documents.some(row => row.id === documentId) || !itemId.startsWith(`${documentId}:item:`)) throw new Error("Invoice unavailable.");
+    const service = options.services?.current(scope, serviceId); if (!service || service.workspaceId !== scope.workspaceId || service.currency !== "USD") throw new Error("Choose an available USD service from this workspace.");
+    return { id: itemId, name: service.name, description: service.description, quantity: "1", price: (service.priceMinor / 100).toFixed(2), unit: service.unit, service: { id: service.id, revision: service.revision, workspaceId: service.workspaceId, currency: service.currency } };
   }
   // 기능 : 장애 시나리오는 설정값을 보존하며 이전 요청과 성공 안내를 무효화한다.
   function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
@@ -103,5 +114,5 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
   function getSnapshot() { return state; }
   // 기능 : 구독 등록과 해제를 제공한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function unsubscribe() { listeners.delete(listener); }; }
-  return { connect, getSnapshot, subscribe, setScenario, setSample, read, saveDefaults, savePresentation, documentDefaults, choices, initialDraft, create, updateDocument };
+  return { connect, getSnapshot, subscribe, setScenario, setSample, read, saveDefaults, savePresentation, documentDefaults, choices, services, copyService, initialDraft, create, updateDocument };
 }

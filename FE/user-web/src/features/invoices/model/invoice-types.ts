@@ -22,12 +22,18 @@ export interface InvoiceStore {
   choices(scope: PreviewScope, signal: AbortSignal): Promise<InvoiceChoices>;
   create(scope: PreviewScope, input: InvoiceCreateDraft, intent: string, signal: AbortSignal): Promise<InvoiceDocument>;
   updateDocument(scope: PreviewScope, id: string, revision: number, input: InvoiceDetails, intent: string, signal: AbortSignal): Promise<InvoiceDocument>;
+  services(scope: PreviewScope, signal: AbortSignal): Promise<import("@/features/services").Service[]>;
+  copyService(scope: PreviewScope, documentId: string, itemId: string, serviceId: string): InvoiceItem;
   initialDraft(scope: PreviewScope): InvoiceCreateDraft;
   documentDefaults(scope: PreviewScope): InvoiceDocumentDefaults;
 }
 
 export type InvoiceChoices = { clients: ClientData; projects: ProjectView[] };
 export type InvoiceKind = "single" | "recurring" | "subscription";
-export type InvoiceDetails = { issued: string; due: string; note: string; taxId: string };
+export type InvoiceDetails = { issued: string; due: string; note: string; taxId: string; content?: InvoiceContent };
 export type InvoiceCreateDraft = { kind: InvoiceKind; clientId: string; projectId: string; interval: string; unit: "weeks" | "months"; end: "manual" | "date"; until: string; issued: string; due: string };
-export type InvoiceDocument = InvoiceRecord & { revision: number; status: "Drafted"; kind: InvoiceKind; repeat: { interval: number; unit: "weeks" | "months"; until: string | null } | null; defaults: InvoiceDocumentDefaults; note: string; taxId: string; createdAt: number; senderName: string; companyName: string; recipientName: string; recipientEmail: string; branding: DocumentBrandSnapshot | null };
+export type InvoiceDocument = InvoiceRecord & { revision: number; status: "Drafted"; kind: InvoiceKind; repeat: { interval: number; unit: "weeks" | "months"; until: string | null } | null; defaults: InvoiceDocumentDefaults; note: string; taxId: string; createdAt: number; senderName: string; companyName: string; recipientName: string; recipientEmail: string; branding: DocumentBrandSnapshot | null; content: InvoiceContent };
+
+export type InvoiceFile = { id: string; name: string; file: File };
+export type InvoiceItem = { id: string; name: string; description: string; quantity: string; price: string; unit: "fixed" | "hour" | "day" | "item"; service: { id: string; revision: number; workspaceId: string; currency: string } | null };
+export type InvoiceContent = { items: InvoiceItem[]; tax: string; discount: string; header: InvoiceFile | null; logo: InvoiceFile | null; hideLogo: boolean; attachments: InvoiceFile[] };
