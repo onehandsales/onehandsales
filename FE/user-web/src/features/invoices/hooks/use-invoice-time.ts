@@ -19,7 +19,7 @@ export function useInvoiceTime(scope: PreviewScope, documentId: string, previous
   // 기능 : 독립 기록 ID 선택을 토글하고 변경된 제출에 새 의도를 부여한다.
   function toggle(id: string) { if (mutation.pending) return; setSelection(ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id]); intent.current = crypto.randomUUID(); }
   // 기능 : 하위 확정은 준비된 시간 항목만 상위 초안에 전달하며 문서·Billed는 저장하지 않는다.
-  async function prepare() { if (composing.current || rangeError || query.isError || query.isPending) return; const result = await mutation.run(signal => store.prepareTime(scope, documentId, { ...current, ids: selected.map(entry => entry.id), previous }, intent.current, signal)); if (result) onPrepared(result); }
+  async function prepare() { if (composing.current || rangeError || query.isError || query.isPending || query.isFetching) return; const result = await mutation.run(signal => store.prepareTime(scope, documentId, { ...current, ids: selected.map(entry => entry.id), previous }, intent.current, signal)); if (result) onPrepared(result); }
   return { query, all, available, selected, range: current, rangeError, changeRange, toggle, prepare, composing, ...mutation };
 }
 
