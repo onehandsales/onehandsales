@@ -1,3 +1,4 @@
+import { invoiceReceiptAdapter } from "./invoice-receipt-adapter";
 import { invoiceDeliveryAdapter } from "./invoice-delivery-adapter";
 import type { InvoicePaymentStore } from "../model/payment-types";
 import type { AuthStore } from "@/features/mock-auth";
@@ -21,6 +22,7 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
   const edits = new Map<string, InvoiceDocument>(); let sequence = 0;
   const now = options.now ?? Date.now;
   const delivery = invoiceDeliveryAdapter({ current: currentDocument, documents: scope => data(scope.workspaceId).documents, wait, fail: failWrite, publish, now, clients, projects, payments: options.payments, generation: () => generation });
+  const receipt = invoiceReceiptAdapter({ current: currentDocument, wait, fail: failWrite, publish, now, payments: options.payments, generation: () => generation });
   const time = invoiceTimeAdapter(projects, currentDocument, wait, failWrite, () => generation);
   // 기능 : 문서 ID와 현재 범위를 확인하는 시간 어댑터의 읽기 경계를 제공한다.
   function currentDocument(scope: PreviewScope, id: string) { assertScope(scope); const row = data(scope.workspaceId).documents.find(value => value.id === id); if (!row) throw new Error("Invoice unavailable."); return row; }
@@ -90,7 +92,7 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
     const contact = selected.clients.contacts.find(row => row.id === client.defaultContactId);
     const repeat = invoiceRecurrence(draft); failWrite(); const id = `${scope.workspaceId}:invoice-created-${++sequence}`;
     const company = options.company?.company(scope.workspaceId);
-    const row: InvoiceDocument = { id, workspaceId: scope.workspaceId, clientId: client.id, projectId: project.id, clientName: client.displayName, projectName: project.name, number: String(1003 + sequence), issued: draft.issued, due: draft.due, currency: "USD", totalMinor: 0, paidMinor: 0, recurring: !!repeat, revision: 0, status: "Drafted", deliveries: [], kind: draft.kind, repeat, defaults: { ...captured.defaults }, note: captured.defaults.note, taxId: captured.defaults.taxId, createdAt: now(), senderName: runtime.getSnapshot().session!.name, senderEmail: options.auth?.getAccount(scope.actorId)?.email ?? "", senderAddress: company?.address ? [...Object.values(company.address).filter(Boolean), company.country].join("\n") : "", companyName: options.company?.company(scope.workspaceId)?.name ?? "", recipientName: contact?.name ?? client.displayName, recipientEmail: contact?.email ?? "", branding: options.company?.snapshotDocumentBranding(scope) ?? null, content: { items: [], tax: String(captured.defaults.taxRate ?? 0), discount: "0", header: null, logo: null, hideLogo: false, attachments: [] } };
+    const row: InvoiceDocument = { id, workspaceId: scope.workspaceId, clientId: client.id, projectId: project.id, clientName: client.displayName, projectName: project.name, number: String(1003 + sequence), issued: draft.issued, due: draft.due, currency: "USD", totalMinor: 0, paidMinor: 0, recurring: !!repeat, revision: 0, status: "Drafted", deliveries: [], receipts: [], kind: draft.kind, repeat, defaults: { ...captured.defaults }, note: captured.defaults.note, taxId: captured.defaults.taxId, createdAt: now(), senderName: runtime.getSnapshot().session!.name, senderEmail: options.auth?.getAccount(scope.actorId)?.email ?? "", senderAddress: company?.address ? [...Object.values(company.address).filter(Boolean), company.country].join("\n") : "", companyName: options.company?.company(scope.workspaceId)?.name ?? "", recipientName: contact?.name ?? client.displayName, recipientEmail: contact?.email ?? "", branding: options.company?.snapshotDocumentBranding(scope) ?? null, content: { items: [], tax: String(captured.defaults.taxRate ?? 0), discount: "0", header: null, logo: null, hideLogo: false, attachments: [] } };
     data(scope.workspaceId).documents.push(row); captured.id = id; publish(); return copyInvoice(row);
   }
   // 기능 : 명시적 저장으로 날짜·항목·파일·문서 세율을 원자 반영하고 서비스·기본값·입금을 보존한다.
@@ -117,12 +119,12 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
   // 기능 : 서로 다른 수록 목록은 명시적 비교 표본으로만 전환한다.
   function setSample(sample: InvoiceState["sample"]) { generation++; state = { ...state, sample }; publish(); }
   // 기능 : 일반 문맥 이동은 메모리를 보존하고 Reset에서만 초기화한다.
-  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); intents.clear(); creations.clear(); edits.clear(); time.reset(); delivery.reset(); sequence = 0; } previous = next; state = { ...state, scenario: "normal", sample: "initial" }; publish(); }
+  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); intents.clear(); creations.clear(); edits.clear(); time.reset(); delivery.reset(); receipt.reset(); sequence = 0; } previous = next; state = { ...state, scenario: "normal", sample: "initial" }; publish(); }
   // 기능 : 앱 공급자 수명에 문맥 구독을 연결한다.
   function connect() { previous = runtime.getSnapshot(); return runtime.subscribe(onScope); }
   // 기능 : 안정된 구독 snapshot을 반환한다.
   function getSnapshot() { return state; }
   // 기능 : 구독 등록과 해제를 제공한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function unsubscribe() { listeners.delete(listener); }; }
-  return { now, deliver: delivery.deliver, cancelSchedule: delivery.cancelSchedule, timeOptions: time.timeOptions, prepareTime: time.prepareTime, connect, getSnapshot, subscribe, setScenario, setSample, read, saveDefaults, savePresentation, documentDefaults, choices, services, copyService, initialDraft, create, updateDocument };
+  return { recordPayment: receipt.recordPayment, now, deliver: delivery.deliver, cancelSchedule: delivery.cancelSchedule, timeOptions: time.timeOptions, prepareTime: time.prepareTime, connect, getSnapshot, subscribe, setScenario, setSample, read, saveDefaults, savePresentation, documentDefaults, choices, services, copyService, initialDraft, create, updateDocument };
 }

@@ -182,3 +182,22 @@
 .invoice-delivery-history { border-top: 1px solid #e5e9e6; padding: 20px; overflow-wrap: anywhere; }
 .invoice-delivery-history time, .invoice-row-status { display: block; font-size: 12px; color: #677b6d; }
 @media (max-width: 700px) { .invoice-document-toolbar { flex-wrap: wrap; } .invoice-delivery-dialog .invoice-dialog-actions { flex-wrap: wrap; } }
+
+/* G62: 원본 작업 메뉴·입금 차단과 문서 근거의 로컬 수동 입금 */
+.invoice-actions { position: relative; }
+.invoice-action-menu { position: absolute; right: 0; top: 100%; min-width: 180px; padding: 10px 0; border: 1px solid #e8ece9; border-radius: 14px; background: white; box-shadow: 0 7px 15px #14251c12; z-index: 20; }
+.invoice-action-menu > button { display: block; text-align: left; width: 100%; border: 0; padding: 14px 20px; white-space: nowrap; }
+.invoice-receipt-dialog .dialog__surface { width: min(600px, calc(100vw - 24px)); }
+.invoice-payment-block { margin: 40px 0 0; padding: 44px 24px; background: #f8fbf9; border-radius: 10px; text-align: center; color: #708273; }
+.invoice-payment-block p { margin: 16px 0; }
+.invoice-payment-block .invoice-payment-block-error { color: #ed6262; font-weight: 600; }
+.invoice-receipt-followup { margin-top: 16px; }
+.invoice-receipt-dialog label { display: grid; gap: 8px; margin: 16px 0; }
+.invoice-receipt-dialog label:has([type=radio]), .invoice-receipt-dialog label:has([type=checkbox]) { display: flex; align-items: center; }
+.invoice-receipt-dialog input:not([type=radio]):not([type=checkbox]), .invoice-receipt-dialog select, .invoice-receipt-dialog textarea { width: 100%; border: 1px solid #cdd4d0; border-radius: 4px; padding: 10px; font: inherit; }
+.invoice-receipt-dialog textarea { min-height: 80px; resize: vertical; }
+.invoice-receipt-dialog fieldset { padding: 0; border: 0; min-width: 0; }
+.invoice-receipt-history { padding: 20px; border-top: 1px solid #e5e9e6; overflow-wrap: anywhere; }
+.invoice-receipt-notice { position: fixed; bottom: 24px; right: 24px; max-width: min(400px, calc(100vw - 48px)); white-space: normal; background: white; padding: 16px; border: 1px solid #53a82e; border-radius: 6px; z-index: 20; }
+.invoice-paid-stamp { color: #428e24; font-weight: 700; }
+@media (max-width: 700px) { .invoice-payment-block { padding: 24px 12px; } .invoice-receipt-dialog .invoice-dialog-actions { flex-wrap: wrap; } }

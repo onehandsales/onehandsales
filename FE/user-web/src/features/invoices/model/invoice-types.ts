@@ -1,3 +1,4 @@
+import type { InvoiceReceipt, InvoiceReceiptInput } from "./invoice-receipt";
 import type { InvoiceDelivery, InvoiceDeliveryInput } from "./invoice-delivery";
 import type { ClientData } from "@/features/clients";
 import type { ProjectView } from "@/features/projects";
@@ -12,6 +13,7 @@ export type InvoiceData = { projectIds: string[]; documents: InvoiceDocument[]; 
 export type InvoiceState = { version: number; scenario: Scenario; sample: "initial" | "later" };
 export type InvoiceDocumentDefaults = { sourceId: string; sourceRevision: number; workspaceId: string; lateFee: number | null; taxRate: number | null; dueDays: number; clientPaysFees: boolean; taxId: string; note: string };
 export interface InvoiceStore {
+  recordPayment(scope: PreviewScope, id: string, revision: number, input: InvoiceReceiptInput, intent: string, signal: AbortSignal): Promise<InvoiceDocument>;
   now(): number;
   deliver(scope: PreviewScope, id: string, revision: number, input: InvoiceDeliveryInput, intent: string, signal: AbortSignal): Promise<InvoiceDocument>;
   cancelSchedule(scope: PreviewScope, id: string, deliveryId: string, intent: string, signal: AbortSignal): Promise<InvoiceDocument>;
@@ -38,7 +40,7 @@ export type InvoiceChoices = { clients: ClientData; projects: ProjectView[] };
 export type InvoiceKind = "single" | "recurring" | "subscription";
 export type InvoiceDetails = { issued: string; due: string; note: string; taxId: string; content?: InvoiceContent };
 export type InvoiceCreateDraft = { kind: InvoiceKind; clientId: string; projectId: string; interval: string; unit: "weeks" | "months"; end: "manual" | "date"; until: string; issued: string; due: string };
-export type InvoiceDocument = InvoiceRecord & { revision: number; status: "Drafted" | "Scheduled" | "Sent" | "Paid"; deliveries: InvoiceDelivery[]; kind: InvoiceKind; repeat: { interval: number; unit: "weeks" | "months"; until: string | null } | null; defaults: InvoiceDocumentDefaults; note: string; taxId: string; createdAt: number; senderName: string; senderEmail: string; senderAddress: string; companyName: string; recipientName: string; recipientEmail: string; branding: DocumentBrandSnapshot | null; content: InvoiceContent };
+export type InvoiceDocument = InvoiceRecord & { revision: number; status: "Drafted" | "Scheduled" | "Sent" | "Paid"; deliveries: InvoiceDelivery[]; receipts: InvoiceReceipt[]; kind: InvoiceKind; repeat: { interval: number; unit: "weeks" | "months"; until: string | null } | null; defaults: InvoiceDocumentDefaults; note: string; taxId: string; createdAt: number; senderName: string; senderEmail: string; senderAddress: string; companyName: string; recipientName: string; recipientEmail: string; branding: DocumentBrandSnapshot | null; content: InvoiceContent };
 
 export type InvoiceFile = { id: string; name: string; file: File };
 export type InvoiceItem = { id: string; name: string; description: string; quantity: string; price: string; unit: "fixed" | "hour" | "day" | "item"; service: { id: string; revision: number; workspaceId: string; currency: string } | null; time?: InvoiceTime[] };

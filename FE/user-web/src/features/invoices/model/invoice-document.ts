@@ -26,4 +26,4 @@ export function invoiceRecurrence(input: InvoiceCreateDraft): InvoiceDocument["r
   return { interval: Number(input.interval), unit: input.unit, until: input.end === "date" ? input.until : null };
 }
 // 기능 : 문서 조회 복사에서도 File 객체를 유지하며 변경 가능한 값을 독립 복사한다.
-export function copyInvoice(row: InvoiceDocument): InvoiceDocument { return { ...row, deliveries: row.deliveries.map(copyDelivery), content: copyContent(row.content), defaults: { ...row.defaults }, repeat: row.repeat ? { ...row.repeat } : null, branding: row.branding ? { ...row.branding, defaults: { ...row.branding.defaults } } : null }; }
+export function copyInvoice(row: InvoiceDocument): InvoiceDocument { return { ...row, deliveries: row.deliveries.map(copyDelivery), receipts: row.receipts.map(receipt => ({ ...receipt })), content: copyContent(row.content), defaults: { ...row.defaults }, repeat: row.repeat ? { ...row.repeat } : null, branding: row.branding ? { ...row.branding, defaults: { ...row.branding.defaults } } : null }; }
