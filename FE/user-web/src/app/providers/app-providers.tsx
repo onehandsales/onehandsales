@@ -1,3 +1,4 @@
+import { createInvoiceStore, InvoiceWorkspaceContext } from "@/features/invoices";
 import { createSchedulingStore, SchedulingContext } from "@/features/scheduling";
 import { createFormStore, FormContext } from "@/features/forms";
 import { createContractStore, ContractContext } from "@/features/contracts";
@@ -37,6 +38,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [projects] = useState(() => createProjectStore(runtime, clients, team));
   // 기능 : 프로젝트 원본과 G17 초대 선택지를 앱 수명에서 연결한다.
   useEffect(function connectProjectScope() { const disconnect = projects.connect(); const disconnectTeam = team.connectProjects(projects); return function cleanup() { disconnectTeam(); disconnect(); }; }, [projects, team]);
+  const [invoices] = useState(() => createInvoiceStore(runtime, projects, clients));
+  // 기능 : 내부 청구서 설정을 앱 메모리 수명에 연결하고 공개 생성기와 분리한다.
+  useEffect(function connectInvoiceScope() { return invoices.connect(); }, [invoices]);
   const [forms] = useState(() => createFormStore(runtime, clients, projects));
   // 기능 : 폼 저장소와 공유 선택지를 기존 작업공간 원본에 연결한다.
   useEffect(function connectFormScope() { return forms.connect(); }, [forms]);
@@ -65,5 +69,5 @@ export function AppProviders({ children }: { children: ReactNode }) {
   // 기능 : 계약 선택지와 저장소를 기존 업무 원본·앱 수명에 연결한다.
   useEffect(function connectContractScope() { return contracts.connect(); }, [contracts]);
   const state = useSyncExternalStore(runtime.subscribe, runtime.getSnapshot);
-  return <PreviewContext.Provider value={{ runtime, state }}><AuthContext.Provider value={auth}><CompanyContext.Provider value={company}><TeamContext.Provider value={team}><ClientContext.Provider value={clients}><ProjectContext.Provider value={projects}><TaskContext.Provider value={tasks}><TemplateContext.Provider value={templates}><TimeContext.Provider value={time}><ServiceContext.Provider value={services}><ProposalContext.Provider value={proposals}><ProposalAutomationContext.Provider value={automations}><ContractContext.Provider value={contracts}><FormContext.Provider value={forms}><SchedulingContext.Provider value={scheduling}><PublicProvider resetRevision={state.revision}><InvoiceProvider resetRevision={state.revision}>{children}</InvoiceProvider></PublicProvider></SchedulingContext.Provider></FormContext.Provider></ContractContext.Provider></ProposalAutomationContext.Provider></ProposalContext.Provider></ServiceContext.Provider></TimeContext.Provider></TemplateContext.Provider></TaskContext.Provider></ProjectContext.Provider></ClientContext.Provider></TeamContext.Provider></CompanyContext.Provider></AuthContext.Provider></PreviewContext.Provider>;
+  return <PreviewContext.Provider value={{ runtime, state }}><AuthContext.Provider value={auth}><CompanyContext.Provider value={company}><TeamContext.Provider value={team}><ClientContext.Provider value={clients}><ProjectContext.Provider value={projects}><TaskContext.Provider value={tasks}><TemplateContext.Provider value={templates}><TimeContext.Provider value={time}><ServiceContext.Provider value={services}><ProposalContext.Provider value={proposals}><ProposalAutomationContext.Provider value={automations}><ContractContext.Provider value={contracts}><FormContext.Provider value={forms}><SchedulingContext.Provider value={scheduling}><InvoiceWorkspaceContext.Provider value={invoices}><PublicProvider resetRevision={state.revision}><InvoiceProvider resetRevision={state.revision}>{children}</InvoiceProvider></PublicProvider></InvoiceWorkspaceContext.Provider></SchedulingContext.Provider></FormContext.Provider></ContractContext.Provider></ProposalAutomationContext.Provider></ProposalContext.Provider></ServiceContext.Provider></TimeContext.Provider></TemplateContext.Provider></TaskContext.Provider></ProjectContext.Provider></ClientContext.Provider></TeamContext.Provider></CompanyContext.Provider></AuthContext.Provider></PreviewContext.Provider>;
 }

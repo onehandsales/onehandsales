@@ -1,0 +1,47 @@
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Dialog } from "@/components/ui/dialog";
+import type { Scenario } from "@/features/preview";
+import { useInvoices } from "../hooks/use-invoices";
+import { InvoiceList } from "./invoice-list";
+import { InvoiceDefaultsEditor } from "./invoice-defaults";
+import { InvoiceSettings } from "./invoice-settings";
+import type { InvoiceState } from "../model/invoice-types";
+
+// 기능 : 내부 청구서의 URL 문맥·설정 진입과 조회 결과를 조립한다.
+export function InvoiceWorkspace() {
+  const query = useInvoices(); const [params] = useSearchParams(); const location = useLocation(); const navigate = useNavigate(); const [notice, setNotice] = useState<{ id: string; text: string } | null>(null); const pendingNotice = useRef<{ id: string; text: string } | null>(null); const settingsButton = useRef<HTMLButtonElement>(null);
+  const tab = params.get("tab") ?? "invoices"; const view = params.get("view"); const sort = params.get("sort") ?? "issued"; const order = params.get("order") ?? "desc"; const project = params.get("project");
+  const invalid = (!!project && !project.startsWith(`${query.scope.workspaceId}:`)) || !["invoices", "defaults"].includes(tab) || (view !== null && !["settings", "payments"].includes(view)) || !["issued", "due", "number"].includes(sort) || !["asc", "desc"].includes(order) || (!!project && !!query.data && query.data.invoices.length > 0 && !query.data.invoices.some(row => row.projectId === project));
+  // 기능 : 이력 이동마다 이전 성공 안내를 폐기한다.
+  useEffect(function discardNotice() { setNotice(pendingNotice.current); pendingNotice.current = null; }, [location.key]);
+  // 기능 : 청구서 전용 query만 바꾸고 외부 query·hash·state를 유지한다.
+  function update(values: Record<string, string | null>, replace = false) { const next = new URLSearchParams(params); for (const [key, value] of Object.entries(values)) { if (value) next.set(key, value); else next.delete(key); } void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { replace, state: location.state }); }
+  // 기능 : 닫기 후 현재 목록 문맥으로 돌아간다.
+  function close() { update({ view: null }); }
+  // 기능 : 기본값 취소는 저장하지 않고 목록으로 돌아간다.
+  function cancelDefaults() { update({ tab: null, view: null }); }
+  // 기능 : 잘못된 청구서 상태를 실제 URL에서 제거한다.
+  function resetView() { update({ tab: null, view: null, project: null, sort: null, order: null, q: null }); }
+  // 기능 : 저장 결과 ID를 성공 안내와 연결한다.
+  function defaultsSaved(id: string) { setNotice({ id, text: "Your changes have been successfully saved." }); }
+  // 기능 : 표시 저장 후 목록으로 복귀하고 진입 초점을 복원한다.
+  function settingsSaved(id: string) { pendingNotice.current = { id, text: "Your invoice settings has been saved." }; close(); settingsButton.current?.focus(); }
+  // 기능 : 설정 모달을 URL에 열어 뒤로가기에서 초안을 폐기한다.
+  function openSettings() { update({ view: "settings" }); }
+  // 기능 : 결제 진입은 현재 목록 조건을 유지한다.
+  function openPayments() { update({ view: "payments" }); }
+  // 기능 : 장애 시나리오 전환은 조회와 초안 수명을 새로 시작한다.
+  function changeScenario(event: ChangeEvent<HTMLSelectElement>) { query.store.setScenario(event.currentTarget.value as Scenario); }
+  // 기능 : 수록 시점이 다른 목록을 설정 저장과 무관한 명시적 표본으로 선택한다.
+  function changeSample(event: ChangeEvent<HTMLSelectElement>) { query.store.setSample(event.currentTarget.value as InvoiceState["sample"]); }
+  return <section className="invoice-workspace" data-workspace-id={query.scope.workspaceId}><h1>Invoices</h1><nav className="invoice-tabs" aria-label="Invoice sections"><button aria-current={tab === "invoices" && !view ? "page" : undefined} onClick={cancelDefaults}>Invoices</button><button ref={settingsButton} aria-current={view === "settings" ? "page" : undefined} onClick={openSettings}>Settings</button><button aria-current={tab === "defaults" && !view ? "page" : undefined} onClick={() => update({ tab: "defaults", view: null })}>Default Values</button></nav>
+    {query.isPending ? <p role="status">Loading invoices…</p> : query.isError ? <div role="alert">{query.error.message}{query.state.scenario !== "denied" && <button onClick={() => void query.refetch()}>Retry loading invoices</button>}</div> : invalid ? <p role="alert">This invoice view is unavailable. <button onClick={resetView}>Reset invoice view</button></p> : query.data && <>
+      {tab === "defaults" ? <InvoiceDefaultsEditor key={`defaults:${location.key}`} initial={query.data.defaults} scope={query.scope} editable={query.editable} onClose={cancelDefaults} onSaved={defaultsSaved} /> : <InvoiceList rows={query.data.invoices} params={params} update={update} onPayments={openPayments} />}
+      {view === "settings" && <InvoiceSettings key={`settings:${location.key}`} initial={query.data.presentation} scope={query.scope} editable={query.editable} onClose={close} onSaved={settingsSaved} />}
+      {view === "payments" && <Dialog title="Payment Methods" onClose={close}><p>The local connection flow is being connected in G56. No payment provider is connected.</p></Dialog>}
+    </>}
+    {notice && <p role="status" className="invoice-toast" data-settings-id={notice.id}>{notice.text}</p>}
+    <details className="client-tools"><summary>Invoice preview controls</summary><label>Invoice scenario<select aria-label="Invoice scenario" value={query.state.scenario} onChange={changeScenario}>{["normal", "slow", "read-error", "write-error", "empty", "denied"].map(value => <option key={value}>{value}</option>)}</select></label><label>Recorded invoice sample<select aria-label="Recorded invoice sample" value={query.state.sample} onChange={changeSample}><option value="initial">Initial · 1 invoice</option><option value="later">Later capture · 3 invoices</option></select></label><p>Different captured lists use independent sample IDs. Settings never change invoice amounts.</p></details>
+  </section>;
+}
