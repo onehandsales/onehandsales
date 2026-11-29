@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { IncomeWorkspace } from "./income-workspace";
 import { ExpenseFilters } from "./expense-filters";
 import { useExpenseFilters } from "../hooks/use-expense-filters";
 import { LedgerExpenseEmpty } from "./ledger-expense-empty";
@@ -11,17 +13,23 @@ import { useBookkeepingNavigation, type LedgerTab } from "../hooks/use-bookkeepi
 import { ledgerView } from "../model/bookkeeping-values";
 import { CategoryEditor } from "./category-editor";
 import { LedgerCategories } from "./ledger-categories";
-import { LedgerExpenses, LedgerIncomes } from "./ledger-lists";
+import { LedgerExpenses } from "./ledger-lists";
 import { LedgerOverview } from "./ledger-overview";
 import { LedgerPeriod } from "./ledger-period";
 import type { Scenario } from "@/features/preview";
 // 기능 : 장부 탭·조회 상태·분류 진입을 조립하고 도메인 저장은 hook/adapter에 위임한다.
 export function BookkeepingWorkspace() {
-  const query = useBookkeeping(); const nav = useBookkeepingNavigation(); const filters = useExpenseFilters(query, nav);
+  const navigate = useNavigate(); const query = useBookkeeping(); const nav = useBookkeepingNavigation(); const filters = useExpenseFilters(query, nav);
   const expenseId = new URLSearchParams(nav.location.search).get("expense"); const previousExpense = useRef(expenseId);
   // 기능 : URL 상세에서 돌아오면 살아 있는 비용 행 또는 신규 진입점으로 초점을 복원한다.
   useEffect(function restoreExpenseFocus() { const previous = previousExpense.current; previousExpense.current = expenseId; if (!previous || expenseId) return; const id = requestAnimationFrame(() => { const target = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-expense-open]")).find(button => button.dataset.expenseOpen === previous); (target ?? document.querySelector<HTMLButtonElement>("[data-new-expense]"))?.focus(); }); return () => cancelAnimationFrame(id); }, [expenseId]);
-  return <section className="ledger-workspace"><h1>Bookkeeping</h1><nav className="ledger-tabs" aria-label="Bookkeeping tabs">{(["overview", "expenses", "income"] as LedgerTab[]).map(tab => <button key={tab} aria-current={nav.tab === tab || (tab === "expenses" && nav.tab === "categories") ? "page" : undefined} onClick={() => nav.update({ tab })}>{tab[0]!.toUpperCase() + tab.slice(1)}</button>)}</nav>
+  const incomeId = new URLSearchParams(nav.location.search).get("income"); const previousIncome = useRef(incomeId);
+  // 기능 : 이력별 하위 화면이 교체되어도 수입 상세 종료 초점을 실제 행에 복원한다.
+  useEffect(function restoreIncomeFocus() { const previous = previousIncome.current; previousIncome.current = incomeId; if (!previous || incomeId) return; const frame = requestAnimationFrame(() => { const target = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-income-open]")).find(button => button.dataset.incomeOpen === previous); (target ?? document.querySelector<HTMLButtonElement>("[data-new-income]"))?.focus(); }); return () => cancelAnimationFrame(frame); }, [incomeId]);
+  const dashboardReturn = nav.location.state?.dashboardReturn;
+  // 기능 : 같은 작업공간 대시보드의 기간·hash·state를 읽기 전용 복귀에 보존한다.
+  function backToDashboard() { if (dashboardReturn?.pathname === "/app" && dashboardReturn.workspaceId === query.scope.workspaceId && typeof dashboardReturn.search === "string" && typeof dashboardReturn.hash === "string") void navigate({ pathname: "/app", search: dashboardReturn.search, hash: dashboardReturn.hash }, { state: dashboardReturn.state }); }
+  return <section className="ledger-workspace">{dashboardReturn?.pathname === "/app" && dashboardReturn.workspaceId === query.scope.workspaceId && <button onClick={backToDashboard}>Back to Dashboard</button>}<h1>Bookkeeping</h1><nav className="ledger-tabs" aria-label="Bookkeeping tabs">{(["overview", "expenses", "income"] as LedgerTab[]).map(tab => <button key={tab} aria-current={nav.tab === tab || (tab === "expenses" && nav.tab === "categories") ? "page" : undefined} onClick={() => nav.update({ tab })}>{tab[0]!.toUpperCase() + tab.slice(1)}</button>)}</nav>
     <div className="ledger-body"><details className="ledger-preview-tools"><summary>Local bookkeeping scenarios</summary><label>Scenario<select aria-label="Bookkeeping scenario" value={query.state.scenario} onChange={event => query.store.setScenario(event.target.value as Scenario)}>{["normal", "slow", "read-error", "write-error", "empty", "denied"].map(value => <option key={value}>{value}</option>)}</select></label><p>Local memory only. No bank connection or payment processing.</p></details>
       {nav.tab === "expenses" && !nav.invalid && <ExpenseFilters form={filters} categories={query.data?.categories ?? []} now={query.store.currentTime()} />}
       {nav.invalid ? <div role="alert">Invalid bookkeeping URL.<button onClick={nav.recover}>Reset bookkeeping URL</button></div> : <BookkeepingContent key={nav.location.key} query={query} nav={nav} filters={filters} />}
@@ -29,6 +37,7 @@ export function BookkeepingWorkspace() {
 }
 // 기능 : 각 이력 항목의 표시·모달 초안을 소유하여 뒤로가기에 오래된 초안을 남기지 않는다.
 function BookkeepingContent({ query, nav, filters }: { filters: ReturnType<typeof useExpenseFilters>; query: ReturnType<typeof useBookkeeping>; nav: ReturnType<typeof useBookkeepingNavigation> }) {
+  const [incomeOpen, setIncomeOpen] = useState(false);
   const selection = useExpenseSelection(); const [bulkOpen, setBulkOpen] = useState(false); const bulkTrigger = useRef<HTMLButtonElement>(null);
   const [createdExpense, setCreatedExpense] = useState<string | null>(null);
   const [expenseOpen, setExpenseOpen] = useState(false); const newExpense = useRef<HTMLButtonElement>(null); const expenseId = new URLSearchParams(nav.location.search).get("expense");
@@ -43,12 +52,12 @@ function BookkeepingContent({ query, nav, filters }: { filters: ReturnType<typeo
     {notice && <div className="ledger-notice" role="status">{notice}{createdExpense && <button onClick={() => nav.update({ expense: createdExpense })}>View expense</button>}<button aria-label="Dismiss bookkeeping notice" onClick={() => { setNotice(""); (nav.tab === "categories" ? newCategory : newExpense).current?.focus(); }}>×</button></div>}
     {query.isFetching && <p role="status">Loading bookkeeping…</p>}{query.error ? <div role="alert">{query.error.message}<button onClick={() => void query.refetch()}>Retry bookkeeping</button></div> : query.data && totals ? <>
       {nav.tab === "categories" && <LedgerCategories data={query.data} scope={query.scope} editable={query.editable && !query.isFetching} />}
-      {nav.tab === "overview" && <LedgerOverview data={query.data} period={nav.period} onExpenses={() => nav.update({ tab: "expenses" })} onCategories={() => nav.update({ tab: "categories" })} />}
+      {nav.tab === "overview" && <LedgerOverview data={query.data} period={nav.period} onExpenses={() => nav.update({ tab: "expenses" })} onCategories={() => nav.update({ tab: "categories" })} onIncome={() => nav.update({ tab: "income" })} onAddIncome={() => setIncomeOpen(true)} onAddExpense={openExpense} editable={query.editable && !query.isFetching} />}
       {nav.tab === "expenses" && (filters.issue ? <div role="alert">{filters.issue}<button onClick={filters.clear}>Reset expense filters</button></div> : filters.choices.error ? <div role="alert">{filters.choices.error.message}<button onClick={() => void filters.choices.refetch()}>Retry filter choices</button></div> : filters.busy ? <p role="status">Loading expenses…</p> : filters.result?.rows.length ? <LedgerExpenses rows={filters.result.rows} sort={filters.applied.sort} direction={filters.applied.direction} onSort={key => filters.apply({ sort: key, direction: filters.applied.sort === key && filters.applied.direction === "asc" ? "desc" : "asc" })} categories={query.data.categories} onOpen={id => nav.update({ expense: id })} selection={{ active: selection.active, ids: selection.targets.map(row => row.id), disabled: !query.editable || query.isFetching || bulkOpen, toggle: row => { setNotice(""); selection.toggle(row); }, all: () => { setNotice(""); selection.all(filters.result?.rows ?? []); } }} /> : query.data.expenses.length ? <p className="ledger-filter-empty">No expenses yet.<small>No expenses match the applied filters.</small></p> : <LedgerExpenseEmpty onCreate={openExpense} disabled={!query.editable || query.isFetching} />)}
-      {nav.tab === "income" && (totals.incomes.length ? <LedgerIncomes rows={totals.incomes} /> : <p>{query.data.incomes.length ? "No income in this period and currency." : "No income yet."}</p>)}
     </> : null}
     {nav.tab === "expenses" && filters.result && filters.result.pages > 1 && <nav aria-label="Expense pages"><button disabled={Number(filters.applied.page) <= 1} onClick={() => filters.apply({ page: String(Number(filters.applied.page) - 1) })}>Previous page</button><span>Page {filters.applied.page} of {filters.result.pages}</span><button disabled={Number(filters.applied.page) >= filters.result.pages} onClick={() => filters.apply({ page: String(Number(filters.applied.page) + 1) })}>Next page</button></nav>}
     {nav.tab === "expenses" && selection.active && <div className="ledger-bulk-bar"><span>{selection.targets.length} expenses selected</span><button ref={bulkTrigger} disabled={!selection.targets.length || !query.editable || query.isFetching || !filters.result || filters.busy || selection.targets.some(target => !filters.result!.rows.some(row => row.id === target.id))} onClick={() => { bulkTrigger.current?.focus(); setNotice(""); setBulkOpen(true); }}>Edit Category</button><button className="ledger-delete" disabled title="Expense deletion is outside this preview">{selection.targets.length === 1 ? "Delete Expense" : "Delete Expenses"}</button></div>}
+    {(nav.tab === "income" || nav.tab === "overview") && <IncomeWorkspace data={query.data} scope={query.scope} pending={query.isFetching} error={!!query.error} editable={query.editable} tab={nav.tab} period={nav.period} incomeId={new URLSearchParams(nav.location.search).get("income")} onNavigate={nav.update} open={incomeOpen} onOpen={() => setIncomeOpen(true)} onClose={() => setIncomeOpen(false)} />}
     {bulkOpen && query.data && <BulkExpenseEditor scope={query.scope} targets={selection.targets} rows={query.data.expenses} categories={query.data.categories} onClose={() => setBulkOpen(false)} onSaved={count => { setBulkOpen(false); selection.cancel(); setNotice(`${count} expenses updated category successfully`); requestAnimationFrame(() => newExpense.current?.focus()); }} />}
     {expenseOpen && query.data && <ExpenseEditor scope={query.scope} categories={query.data.categories} onClose={() => setExpenseOpen(false)} onSaved={row => { setExpenseOpen(false); setCreatedExpense(row.id); setNotice(`You created a new ${row.billable ? "unbilled" : "non-billable"} expense.${row.day < nav.period.from || row.day > nav.period.to || row.currency !== nav.period.currency ? " Outside the current period or currency." : ""}`); }} />}
     {expenseId && query.data && !query.error && !query.isFetching && <ExpenseDetail row={query.data.expenses.find(row => row.id === expenseId)} categories={query.data.categories} onClose={() => nav.update({ expense: null }, true)} />}

@@ -1,0 +1,12 @@
+import { useRef, useState } from "react";
+import { ledgerDate, ledgerDay } from "../model/bookkeeping-values";
+// 기능 : 날짜 직접 입력과 일요일 시작 단일 달력을 제공하고 유효하지 않은 날짜를 자동 보정하지 않는다.
+export function IncomeDatePicker({ value, onChange }: { value: string; onChange(day: string): void }) {
+  const [open, setOpen] = useState(false); const [month, setMonth] = useState(value.slice(0, 7)); const trigger = useRef<HTMLButtonElement>(null);
+  const date = new Date(`${month}-01T00:00:00Z`), first = date.getUTCDay(), count = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+  // 기능 : 달력 이동은 지원하는 연도 범위 안에서만 수행한다.
+  function move(delta: number) { const next = new Date(date); next.setUTCMonth(next.getUTCMonth() + delta); if (next.getUTCFullYear() >= 1900 && next.getUTCFullYear() <= 2100) setMonth(next.toISOString().slice(0, 7)); }
+  // 기능 : 달력을 닫고 실제 날짜 선택 진입점으로 초점을 돌린다.
+  function close() { setOpen(false); trigger.current?.focus(); }
+  return <div className="ledger-income-date" onKeyDown={event => { if (event.key === "Escape" && open) { event.preventDefault(); event.stopPropagation(); close(); } }}><label>Date<input aria-label="Income date" placeholder="YYYY-MM-DD" value={value} onChange={event => onChange(event.target.value)} /></label><button ref={trigger} type="button" aria-label="Choose income date" aria-expanded={open} onClick={() => { if (!open && ledgerDay(value)) setMonth(value.slice(0, 7)); setOpen(!open); }}>{ledgerDay(value) ? ledgerDate(value) : "Choose date"} ▦</button>{open && <div className="ledger-income-calendar"><div className="ledger-calendar-nav"><button type="button" aria-label="Previous income month" disabled={month === "1900-01"} onClick={() => move(-1)}>‹</button><strong>{new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(date)}</strong><button type="button" aria-label="Next income month" disabled={month === "2100-12"} onClick={() => move(1)}>›</button></div><div className="ledger-calendar-grid">{["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(day => <span key={day}>{day}</span>)}{Array.from({ length: first }, (_, i) => <span key={`blank-${i}`} />)}{Array.from({ length: count }, (_, i) => { const day = `${month}-${String(i + 1).padStart(2, "0")}`; return <button key={day} type="button" aria-label={day} aria-pressed={day === value} onClick={() => { onChange(day); close(); }}>{i + 1}</button>; })}</div><button type="button" onClick={close}>Close calendar</button></div>}</div>;
+}

@@ -21,6 +21,7 @@ it("G64 persists the initial expense and category/project IDs once without chang
 // 기능 : 개인 비용의 숨겨진 업무 연결과 취소·권한·다른 작업공간의 대상 연결을 차단한다.
 it("G64 cancels abandoned creation and rejects cross-workspace relations without creating recurrences", async () => {
   const { store, scope, runtime } = setupLedger(); const input = { ...initialExpense(Date.parse("2024-02-06Z")), name: "Same", amount: "10", billable: true, projectId: "studio-a:team-project-2" };
+  await expect(store.createExpense(scope, { ...input, categoryId: "studio-a:ledger-category:personal" }, "business-personal", signal())).rejects.toThrow("business category");
   await expect(store.createExpense(scope, { ...input, projectId: "foreign:project" }, "foreign", signal())).rejects.toThrow("unavailable"); await expect(store.createExpense(scope, { ...input, categoryId: "foreign:category" }, "category", signal())).rejects.toThrow("unavailable");
   const personal = await store.createExpense(scope, { ...input, personal: true }, "personal", signal()); expect(personal).toMatchObject({ personal: true, billable: false, projectId: null, clientId: null }); expect(personal.categoryId).toContain("personal");
   store.setScenario("slow"); const controller = new AbortController(); const canceled = store.createExpense(scope, input, "cancel", controller.signal); controller.abort(); await expect(canceled).rejects.toMatchObject({ name: "AbortError" });

@@ -13,6 +13,7 @@ export function expenseCommands(boundary: Boundary, projects: ProjectStore) {
     await boundary.wait(scope, signal, true); if (attempt.result) return copyExpense(attempt.result);
     const draft = attempt.input; const values = expenseValues(draft); const data = boundary.data(scope.workspaceId);
     const categoryId = draft.personal ? data.categories.find(row => row.group === "PERSONAL" && row.locked)?.id ?? null : draft.categoryId || null;
+    if (!draft.personal && data.categories.some(row => row.id === categoryId && row.group === "PERSONAL")) throw new Error("Choose a business category or switch to Personal.");
     if (categoryId && !data.categories.some(row => row.id === categoryId && row.workspaceId === scope.workspaceId)) throw new Error("Category is unavailable in this workspace.");
     const project = !draft.personal && draft.projectId ? projects.current(scope, draft.projectId) : null;
     if (!draft.personal && draft.projectId && (!project || project.workspaceId !== scope.workspaceId)) throw new Error("Project is unavailable in this workspace.");
