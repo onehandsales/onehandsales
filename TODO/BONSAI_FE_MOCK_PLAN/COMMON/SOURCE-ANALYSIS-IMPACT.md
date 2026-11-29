@@ -201,8 +201,8 @@ G00은 근거·색인을, G01은 공통 UI 명세와 적용 범위를, 각 기�
 | <a id="goal-g52"></a>[G52](<GOAL-SPECS/G52.md>) 유형 목록·편집·링크 복사 | 9 | 지정 원본 대조·목 구현 / 실제 브라우저·시각·미수록 정책 미완료 | [3개](#shared-screens) |
 | <a id="goal-g53"></a>[G53](<GOAL-SPECS/G53.md>) 공개 날짜·슬롯 조회 | 3 | 지정 원본 대조·목 구현 / 실제 브라우저·시각·미수록 정책 미완료 | [1개](#shared-screens) |
 | <a id="goal-g54"></a>[G54](<GOAL-SPECS/G54.md>) 제안서 수락 후 예약 안내 규칙 | 3 | 관찰 범위 목 구현·연결 검증 / 브라우저·시각·미수록 정책 대기 | [1개](#shared-screens) |
-| <a id="goal-g55"></a>[G55](<GOAL-SPECS/G55.md>) 목록·기본값·표시 설정 | 11 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [2개](#shared-screens) |
-| <a id="goal-g56"></a>[G56](<GOAL-SPECS/G56.md>) Stripe 연결·카드 수납 토글 | 7 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
+| <a id="goal-g55"></a>[G55](<GOAL-SPECS/G55.md>) 목록·기본값·표시 설정 | 11 | 목 구현·검증 부분 완료 / §7 참조·시각/브라우저/정책 대기 | [2개](#shared-screens) |
+| <a id="goal-g56"></a>[G56](<GOAL-SPECS/G56.md>) Stripe 연결·카드 수납 토글 | 7 | 목 구현·검증 부분 완료 / §7 참조·시각/브라우저/정책 대기 | [1개](#shared-screens) |
 | <a id="goal-g57"></a>[G57](<GOAL-SPECS/G57.md>) 단일·반복·구독 초안 | 4 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [3개](#shared-screens) |
 | <a id="goal-g58"></a>[G58](<GOAL-SPECS/G58.md>) 항목·서비스·헤더 편집 | 7 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [3개](#shared-screens) |
 | <a id="goal-g59"></a>[G59](<GOAL-SPECS/G59.md>) 미청구 시간 편입 | 4 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [2개](#shared-screens) |
