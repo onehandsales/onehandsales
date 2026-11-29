@@ -18,12 +18,15 @@ function csvCell(value: string) {
   return `"${safe.replaceAll('"', '""')}"`;
 }
 
-// 기능 : 정수 minor 금액을 손실 없이 소수 두 자리로 쓰며 원본·파일 시스템을 변경하지 않는다.
+// 기능 : 한 비용 행의 정수 minor를 검증하고 소수 두 자리와 안전한 문자열 셀로 직렬화한다.
+function expenseCsvLine(row: ExpenseExportRow) {
+  if (!Number.isSafeInteger(row.amountMinor) || row.amountMinor < 0) throw new Error("Expense amount cannot be represented safely.");
+  const amount = `${Math.floor(row.amountMinor / 100)}.${String(row.amountMinor % 100).padStart(2, "0")}`;
+  return [row.name, row.day, row.category, amount, row.currency].map(csvCell).join(",");
+}
+
+// 기능 : UTF-8 BOM·열 순서·CRLF 목 계약의 CSV 문자열을 만들고 파일 시스템은 변경하지 않는다.
 export function expenseCsv(rows: ExpenseExportRow[]) {
-  const lines = rows.map(row => {
-    if (!Number.isSafeInteger(row.amountMinor) || row.amountMinor < 0) throw new Error("Expense amount cannot be represented safely.");
-    const amount = `${Math.floor(row.amountMinor / 100)}.${String(row.amountMinor % 100).padStart(2, "0")}`;
-    return [row.name, row.day, row.category, amount, row.currency].map(csvCell).join(",");
-  });
+  const lines = rows.map(expenseCsvLine);
   return `\ufeff${[expenseCsvColumns.map(csvCell).join(","), ...lines].join("\r\n")}\r\n`;
 }

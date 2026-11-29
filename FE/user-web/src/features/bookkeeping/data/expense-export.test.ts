@@ -9,6 +9,14 @@ it("G68 exports all filtered rows beyond the page and escapes Unicode, formula t
   const input={...filters,page:"2"};expect(selectExpenses(data,input,choices).rows).toHaveLength(5);const rows=expenseExportRows(data,input,choices);expect(rows).toHaveLength(30);const csv=expenseCsv(rows);
   expect(csv.startsWith('\ufeff"Name","Date","Category","Amount","Currency"\r\n')).toBe(true);expect(csv).toContain('"한글,""긴 이름""\n다음 줄"');expect(csv).toContain('"\'\t=SUM(A1)"');expect(csv).toContain('"0.00"');expect(csv).toContain('"999999999.99"');expect(csv.endsWith('\r\n')).toBe(true);expect(Array.from(new TextEncoder().encode(csv).slice(0,3))).toEqual([239,187,191]);
   expect(csv).not.toContain('ledger-file');expect(csv).not.toContain('workspaceId');expect(data.expenses[1]!.name).toBe('\t=SUM(A1)');expect(()=>expenseCsv([{...rows[0]!,amountMinor:Number.MAX_SAFE_INTEGER+1}])).toThrow('safely');
+  const longName='한글,"줄바꿈"\n'.repeat(1000), longCsv=expenseCsv([{...rows[0]!,name:longName}]);expect(new TextDecoder().decode(new TextEncoder().encode(longCsv))).toBe(longCsv.slice(1));expect(longCsv).toContain(longName.replaceAll('"','""'));expect(data.expenses[0]!.amountMinor).toBe(0);
+});
+// 기능 : 읽기 멤버의 내보내기를 거래 쓰기 권한과 분리하고 권한 교체 전 준비 결과를 차단한다.
+it("G68 allows a reading member to prepare independent exports without gaining ledger write access",async()=>{
+ const {store,scope,runtime}=setupLedger();const original=await store.prepareExpenseExport(scope,filters,'owner-export',signal());const owner=runtime.getSnapshot().session!;
+ runtime.openSession({...owner,role:'member',memberships:{'studio-a':{role:'member'}}});const member=ledgerScope(runtime);
+ await expect(store.readExpenseExport(member,'owner-export',signal())).rejects.toThrow('unavailable');const exported=await store.prepareExpenseExport(member,filters,'member-export',signal());expect(exported.rows).toEqual(original.rows);expect(exported.id).not.toBe(original.id);
+ await expect(store.setIncludePersonal(member,false,'denied-write',signal())).rejects.toThrow('owner');expect((await store.read(member,signal())).includePersonal).toBe(true);
 });
 // 기능 : 실패 후 원본과 입력이 바뀌어도 최초 snapshot과 요청 ID를 재사용하고 새로운 요청만 새 값을 소비한다.
 it("G68 pins retry IDs, inputs and values without mutating ledger or invoice records",async()=>{

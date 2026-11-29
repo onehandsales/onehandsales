@@ -58,3 +58,5 @@ Overview/Tasks/Time Tracking/Team/Settings는 같은 projectId와 URL tab으로 
 ## G69 소비 — 2026-11-29
 
 [현재 G69 결과](../COMMON/GOAL-SPECS/G69.md#7-실행-결과): Bookkeeping overview 01~06 원본PNG와 MCP6단계 직접대조. 수입/비용/이익·월별툴팁·분류/평균/비율·기간/통화·G62receipt/G68내보내기 연결 목 구현. 기존 raw minor/ID 보존. 평균 분모는 포함 달수, 비율은 정수내림이라는 목가정이며 원본15/99%/June불일치를 확정정책으로 해석하지 않는다. 첫14/14·연결13/13·마지막5/5·타입/lint/메모리build 통과. 실제브라우저·정밀시각·원본산식 미완료. 예산/원가·프로젝트수익성·G72 등 추가범위 미착수, R05전체완료아님.
+
+- 2026-11-29 G68~G69 최종 연결 재검토: G68 `1b56b272`·G69 `93f7b3f9`, 장부19파일51/51·타입/lint/메모리build 통과. 대시보드 query/hash/state와 수기 생성/삭제 합계, receipt 기반 중복 방지·분류/개인비용·CSV snapshot 연결 확인. G69 §7 참조. 전체 R05·원본 평균/비율/June·실제 브라우저/시각 및 기존 미확인은 그대로 유지.
