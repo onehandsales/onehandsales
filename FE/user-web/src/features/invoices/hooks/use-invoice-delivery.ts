@@ -20,6 +20,8 @@ export function useInvoiceDelivery(row: InvoiceDocument, scope: PreviewScope, di
   function open(mode: "send" | "schedule") { setNotice(""); setError(""); mutation.cancel(); if (dirty) { setError("Save or cancel your invoice changes before sending or scheduling."); return; } try { if (mode === "schedule" && !active) invoiceScheduleTime(row.issued, store.now()); } catch (reason) { setError((reason as Error).message); return; } intent.current = crypto.randomUUID(); composing.current = false; setDraft({ mode, contactIds: [], subject: `Invoice #${row.number} from ${row.companyName || row.senderName}`, message: "", attachmentIds: [] }); setStage(active ? "cancel" : mode === "schedule" ? "intro" : "compose"); }
   // 기능 : 닫기는 초안과 진행 요청만 폐기하며 저장된 예약을 취소하지 않는다.
   function close() { mutation.cancel(); setStage(null); composing.current = false; setError(""); }
+  // 기능 : 확인에서 입력으로 돌아갈 때 오류만 지우고 최초 입력·재시도 의도를 보존한다.
+  function back() { if (mutation.pending) return; mutation.cancel(); setError(""); setStage("compose"); }
   // 기능 : 입력 변경은 새 제출 의도로 구분하되 같은 수신 ID의 재선택은 다른 입력을 보존한다.
   function change<K extends keyof InvoiceDeliveryInput>(key: K, value: InvoiceDeliveryInput[K]) { if (mutation.pending) return; mutation.cancel(); setError(""); setNotice(""); intent.current = crypto.randomUUID(); setDraft(previous => ({ ...previous, [key]: value })); }
   // 기능 : 사용자 선택 전에는 같은 고객의 기본 연락처를 실제 ID로 초기 제안한다.
@@ -33,5 +35,5 @@ export function useInvoiceDelivery(row: InvoiceDocument, scope: PreviewScope, di
   }
   // 기능 : 오류 안내만 닫고 문서와 입력 상태를 유지한다.
   function dismissError() { setError(""); }
-  return { stage, setStage, error: error || mutation.error, notice, draft, selected, contacts, choices, active, open, close, change, submit, composing, pending: mutation.pending, dismissError };
+  return { stage, back, error: error || mutation.error, notice, draft, selected, contacts, choices, active, open, close, change, submit, composing, pending: mutation.pending, dismissError };
 }

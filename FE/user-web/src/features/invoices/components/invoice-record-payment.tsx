@@ -30,7 +30,11 @@ export function InvoiceRecordPayment({ row, scope, disabled, dirty, onSaved, onP
 }
 // 기능 : 원본 구독 차단과 문서 근거의 일반 수동 입금 폼을 구분해 표시한다.
 function InvoiceReceiptDialog({ row, scope, dirty, onClose, onSaved, onPayments }: { row: InvoiceDocument; scope: PreviewScope; dirty: boolean; onClose(): void; onSaved(row: InvoiceDocument): void; onPayments(): void }) {
-  const payment = usePaymentConnection(scope); const form = useInvoiceReceipt(row, scope, onSaved, onClose); const error = useRef<HTMLParagraphElement>(null);
+  const payment = usePaymentConnection(scope); const form = useInvoiceReceipt(row, scope, onSaved, onClose); const error = useRef<HTMLParagraphElement>(null); const amount = useRef<HTMLInputElement>(null); const returning = useRef(false);
+  // 기능 : Back은 입금 초안을 보존하고 입력 단계의 초점 복귀만 요청한다.
+  function back() { returning.current = true; form.back(); }
+  // 기능 : 확인 버튼이 제거된 뒤 보존된 입금액 필드로 초점을 복원한다.
+  useEffect(function restoreInputFocus() { if (returning.current && !form.confirm) { returning.current = false; amount.current?.focus(); } }, [form.confirm]);
   const subscription = row.kind === "subscription"; const blocked = dirty || subscription || row.status === "Scheduled" || row.paidMinor >= row.totalMinor;
   // 기능 : 검증/저장 오류를 모달의 읽기 위치로 이동한다.
   useEffect(function focusError() { if (form.error) error.current?.focus(); }, [form.error]);
@@ -39,12 +43,12 @@ function InvoiceReceiptDialog({ row, scope, dirty, onClose, onSaved, onPayments 
       <p className="invoice-local-note">Local manual record only. No funds are collected and no notification email is sent.</p><p>Outstanding balance: <strong>{invoiceMoney(row.totalMinor - row.paidMinor)} USD</strong></p>
       {form.confirm ? <section><h3>Confirm local payment</h3><p>{form.draft.amount} USD · {form.draft.method} · {form.draft.day}</p><p className="invoice-message-preview">{form.draft.note}</p><p>Notify client: {form.draft.notify ? "Requested (local record only)" : "No"}</p>{form.draft.notify && <p className="invoice-message-preview">{form.draft.message}</p>}</section> : <fieldset disabled={form.pending}>
         <label><input type="radio" name="payment-size" checked={form.full} onChange={() => form.mode(true)} />Mark as fully paid</label><label><input type="radio" name="payment-size" checked={!form.full} onChange={() => form.mode(false)} />Record a partial payment</label>
-        <label>Payment amount (USD)<input aria-label="Payment amount" inputMode="decimal" value={form.draft.amount} readOnly={form.full} onChange={event => form.change("amount", event.target.value)} /></label>
+        <label>Payment amount (USD)<input ref={amount} aria-label="Payment amount" inputMode="decimal" value={form.draft.amount} readOnly={form.full} onChange={event => form.change("amount", event.target.value)} /></label>
         <label>Payment method<select aria-label="Payment method" value={form.draft.method} onChange={event => form.change("method", event.target.value as typeof form.draft.method)}><option value="bank">Bank transfer</option><option value="cash">Cash</option><option value="check">Check</option><option value="other">Other</option></select></label>
         <label>Date paid<input aria-label="Date paid" placeholder="YYYY-MM-DD" value={form.draft.day} onChange={event => form.change("day", event.target.value)} /></label><label>Internal note<textarea aria-label="Payment note" maxLength={5000} value={form.draft.note} onChange={event => form.change("note", event.target.value)} /></label>
         <label><input type="checkbox" checked={form.draft.notify} onChange={event => form.change("notify", event.target.checked)} />Notify client (local intent only)</label>{form.draft.notify && <label>Message<textarea aria-label="Payment notification message" maxLength={5000} value={form.draft.message} onChange={event => form.change("message", event.target.value)} /></label>}
       </fieldset>}
-      {form.error && <p ref={error} tabIndex={-1} role="alert">{form.error}</p>}<footer className="invoice-dialog-actions"><button type="button" onClick={form.close}>Cancel</button>{form.confirm && <button type="button" disabled={form.pending} onClick={() => form.setConfirm(false)}>Back</button>}<button type="submit" className="invoice-primary" disabled={form.pending}>{form.pending ? "Saving…" : form.confirm ? "Confirm local payment" : "Review payment"}</button></footer>
+      {form.error && <p ref={error} tabIndex={-1} role="alert">{form.error}</p>}<footer className="invoice-dialog-actions"><button type="button" onClick={form.close}>Cancel</button>{form.confirm && <button type="button" disabled={form.pending} onClick={back}>Back</button>}<button type="submit" className="invoice-primary" disabled={form.pending}>{form.pending ? "Saving…" : form.confirm ? "Confirm local payment" : "Review payment"}</button></footer>
     </form>}
   </Dialog>;
 }

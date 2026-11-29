@@ -21,5 +21,7 @@ export function useInvoiceReceipt(row: InvoiceDocument, scope: PreviewScope, onS
   }
   // 기능 : 취소/이탈은 입금 요청을 중단하고 아직 저장되지 않은 입력만 폐기한다.
   function close() { mutation.cancel(); composing.current = false; onClose(); }
-  return { draft, change, full, mode, confirm, setConfirm, submit, close, composing, pending: mutation.pending, error: error || mutation.error };
+  // 기능 : 재검토는 오류만 폐기하고 입금액·메모·동일 재시도 의도는 보존한다.
+  function back() { if (mutation.pending) return; mutation.cancel(); setError(""); setConfirm(false); }
+  return { draft, change, full, mode, confirm, back, submit, close, composing, pending: mutation.pending, error: error || mutation.error };
 }

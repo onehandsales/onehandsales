@@ -2,6 +2,8 @@ import { act } from "react";
 import { expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 const app = setupPreviewApp("/app/invoices?outside=keep#delivery");
+// 기능 : 실제 키보드 활성화처럼 버튼에 초점을 둔 뒤 실행한다.
+async function focusClick(text: string, within = "body") { await act(async () => { const node = [...document.querySelectorAll<HTMLButtonElement>(`${within} button`)].find(value => value.textContent?.trim() === text); if (!node) throw new Error(`Missing ${text}`); node.focus(); node.click(); }); await app.settle(); }
 // 기능 : 표시 이름으로 현재 화면의 사용자 버튼을 실행한다.
 async function click(text: string, within = "body") { await act(async () => { const node = [...document.querySelectorAll<HTMLButtonElement>(`${within} button`)].find(value => value.textContent?.trim() === text); if (!node) throw new Error(`Missing ${text}`); node.click(); }); await app.settle(); }
 // 기능 : textarea의 네이티브 입력 계약으로 긴 메시지를 입력한다.
@@ -22,4 +24,19 @@ it("G61 keeps local sending separate from payment and discards abandoned compose
   const id = await create(); await click("Send Now"); await app.settle(500); await textarea('[aria-label="Invoice email message"]', "Discard me"); await app.click('.invoice-delivery-dialog [aria-label="Close dialog"]'); await click("Send Now"); await app.settle(500); expect(app.element<HTMLTextAreaElement>('[aria-label="Invoice email message"]').value).toBe(""); await click("Review delivery");
   await act(async () => { const button = [...document.querySelectorAll<HTMLButtonElement>('.invoice-delivery-dialog button')].find(value => value.textContent === "Confirm local send")!; button.click(); button.click(); }); await app.waitFor(() => expect(document.querySelector('.invoice-delivery-dialog')).toBeNull()); await app.settle(300); expect(document.querySelectorAll('[data-delivery-id]')).toHaveLength(1); expect(document.body.textContent).toContain("● Sent"); expect(document.body.textContent).toContain("No email was sent");
   await click("Preview"); await app.settle(300); expect(document.body.textContent).toContain("Sent"); await app.navigate(`/app/invoices/${encodeURIComponent(id)}?outside=keep#delivery`); await app.settle(500); expect(document.body.textContent).toContain("● Sent"); expect(document.querySelectorAll('[data-delivery-id]')).toHaveLength(1); await click("‹ Invoices"); const row = document.querySelector(`[data-invoice-id="${id}"]`)!; expect(row.textContent).toContain("Sent"); expect(row.textContent).toContain("$0.00");
+});
+// 기능 : 오류 닫기는 실제 발송 진입점으로, 확인 단계의 Back은 보존된 입력으로 초점을 돌린다.
+it("G61 restores the actual delivery trigger when dismissing an error", async () => {
+  await create(); await textarea('[aria-label="Invoice notes"]', "Keep this unsaved note"); await focusClick("Send Now");
+  await app.click('[aria-label="Dismiss delivery error"]'); expect(document.activeElement?.textContent).toBe("Send Now");
+  expect(app.element<HTMLTextAreaElement>('[aria-label="Invoice notes"]').value).toBe("Keep this unsaved note");
+  await app.click('[aria-label="Schedule to send automatically"]'); await app.click('[aria-label="Dismiss delivery error"]'); expect(document.activeElement?.getAttribute("aria-label")).toBe("Schedule to send automatically");
+  expect(document.querySelectorAll('[data-delivery-id]')).toHaveLength(0);
+});
+// 기능 : 재검토를 위해 뒤로 돌아가도 발송하지 않으며 초점과 입력을 유지한다.
+it("G61 focuses the delivery input when returning from confirmation", async () => {
+  await create(); await focusClick("Send Now"); await app.waitFor(() => expect(document.querySelector('[aria-label="Invoice recipient"]')).not.toBeNull());
+  await textarea('[aria-label="Invoice email message"]', "Preserve this draft"); await focusClick("Review delivery"); await focusClick("Back", ".invoice-delivery-dialog");
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("Invoice recipient"); expect(app.element<HTMLTextAreaElement>('[aria-label="Invoice email message"]').value).toBe("Preserve this draft");
+  expect(document.querySelectorAll('[data-delivery-id]')).toHaveLength(0);
 });
