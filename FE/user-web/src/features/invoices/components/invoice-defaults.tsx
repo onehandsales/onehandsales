@@ -12,15 +12,15 @@ const fields = [
   { key: "note", label: "Default Note", description: "", placeholder: "Thank you for your business" },
 ] as const;
 // 기능 : 새 문서용 기본값의 입력·취소·명시적 저장만 표시한다.
-export function InvoiceDefaultsEditor({ initial, scope, editable, onClose, onSaved }: { initial: SavedSetting<InvoiceDefaults>; scope: PreviewScope; editable: boolean; onClose: () => void; onSaved: (id: string) => void }) {
+export function InvoiceDefaultsEditor({ initial, scope, editable, onClose, onSaved, onFeedbackReset }: { initial: SavedSetting<InvoiceDefaults>; scope: PreviewScope; editable: boolean; onClose: () => void; onSaved: (id: string) => void; onFeedbackReset: () => void }) {
   const { store } = useInvoiceStore();
-  // 기능 : 기본값 저장을 주입한 저장소 경계에 위임한다.
-  function save(input: SavedSetting<InvoiceDefaults>, intent: string, signal: AbortSignal) { return store.saveDefaults(scope, input, intent, signal); }
+  // 기능 : 이전 저장 안내를 폐기한 뒤 현재 기본값 저장을 주입한 저장소 경계에 위임한다.
+  function save(input: SavedSetting<InvoiceDefaults>, intent: string, signal: AbortSignal) { onFeedbackReset(); return store.saveDefaults(scope, input, intent, signal); }
   const editor = useInvoiceEditor(initial, save, onSaved, onClose);
-  // 기능 : 필드 이름을 기준으로 초안만 갱신한다.
-  function change(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) { const key = event.currentTarget.name as keyof InvoiceDefaults; editor.edit({ [key]: event.currentTarget.value }); }
-  // 기능 : 수수료 부담 선택을 실제 결제와 분리한다.
-  function changeFees(event: ChangeEvent<HTMLInputElement>) { editor.edit({ clientPaysFees: event.currentTarget.checked }); }
+  // 기능 : 새 입력은 이전 성공 안내를 폐기하고 필드 이름에 해당하는 초안만 갱신한다.
+  function change(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) { onFeedbackReset(); const key = event.currentTarget.name as keyof InvoiceDefaults; editor.edit({ [key]: event.currentTarget.value }); }
+  // 기능 : 수수료 부담 초안을 바꿀 때 이전 성공 안내를 폐기하고 실제 결제와 분리한다.
+  function changeFees(event: ChangeEvent<HTMLInputElement>) { onFeedbackReset(); editor.edit({ clientPaysFees: event.currentTarget.checked }); }
   return <form className="invoice-defaults" onSubmit={editor.submit} {...editor.formEvents} data-settings-id={editor.draft.id}>
     <header><div><h2>Invoice Defaults</h2><p>Changing the default values for invoices created in the future.</p></div><button type="submit" className="invoice-primary" disabled={!editable || editor.pending}>{editor.pending ? "Saving…" : "Save Changes"}</button></header>
     {editor.error && <p role="alert">{editor.error}</p>}

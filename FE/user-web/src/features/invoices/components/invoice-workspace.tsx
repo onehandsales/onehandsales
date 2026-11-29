@@ -1,4 +1,5 @@
 import { usePaymentConnection } from "../hooks/use-payment-connection";
+import { X } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { PaymentMethods } from "./payment-methods";
@@ -12,7 +13,7 @@ import type { InvoiceState } from "../model/invoice-types";
 // 기능 : 내부 청구서의 URL 문맥·설정 진입과 조회 결과를 조립한다.
 export function InvoiceWorkspace() {
   const query = useInvoices(); const [params] = useSearchParams(); const location = useLocation(); const navigate = useNavigate(); const [notice, setNotice] = useState<{ id: string; text: string } | null>(null); const pendingNotice = useRef<{ id: string; text: string } | null>(null); const settingsButton = useRef<HTMLButtonElement>(null);
-  const payment = usePaymentConnection(query.scope);
+  const root = useRef<HTMLElement>(null); const payment = usePaymentConnection(query.scope);
   const tab = params.get("tab") ?? "invoices"; const view = params.get("view"); const sort = params.get("sort") ?? "issued"; const order = params.get("order") ?? "desc"; const project = params.get("project");
   const invalid = (!!project && !project.startsWith(`${query.scope.workspaceId}:`)) || !["invoices", "defaults"].includes(tab) || (view !== null && !["settings", "payments"].includes(view)) || !["issued", "due", "number"].includes(sort) || !["asc", "desc"].includes(order) || (!!project && !!query.data && query.data.invoices.length > 0 && !query.data.invoices.some(row => row.projectId === project));
   // 기능 : 이력 이동마다 이전 성공 안내를 폐기한다.
@@ -27,6 +28,10 @@ export function InvoiceWorkspace() {
   function resetView() { update({ tab: null, view: null, project: null, sort: null, order: null, q: null }); }
   // 기능 : 저장 결과 ID를 성공 안내와 연결한다.
   function defaultsSaved(id: string) { setNotice({ id, text: "Your changes have been successfully saved." }); }
+  // 기능 : 새 편집이나 저장 시도에는 이전 저장 성공 안내를 재사용하지 않는다.
+  function resetFeedback() { setNotice(null); }
+  // 기능 : 안내만 닫고 저장값을 유지하며 저장 버튼이나 설정 진입점으로 초점을 돌린다.
+  function dismissNotice() { setNotice(null); (root.current?.querySelector<HTMLButtonElement>('.invoice-defaults [type="submit"]') ?? settingsButton.current)?.focus(); }
   // 기능 : 표시 저장 후 목록으로 복귀하고 진입 초점을 복원한다.
   function settingsSaved(id: string) { pendingNotice.current = { id, text: "Your invoice settings has been saved." }; close(); settingsButton.current?.focus(); }
   // 기능 : 설정 모달을 URL에 열어 뒤로가기에서 초안을 폐기한다.
@@ -37,13 +42,13 @@ export function InvoiceWorkspace() {
   function changeScenario(event: ChangeEvent<HTMLSelectElement>) { query.store.setScenario(event.currentTarget.value as Scenario); }
   // 기능 : 수록 시점이 다른 목록을 설정 저장과 무관한 명시적 표본으로 선택한다.
   function changeSample(event: ChangeEvent<HTMLSelectElement>) { query.store.setSample(event.currentTarget.value as InvoiceState["sample"]); }
-  return <section className="invoice-workspace" data-workspace-id={query.scope.workspaceId}><h1>Invoices</h1><nav className="invoice-tabs" aria-label="Invoice sections"><button aria-current={tab === "invoices" && !view ? "page" : undefined} onClick={cancelDefaults}>Invoices</button><button ref={settingsButton} aria-current={view === "settings" ? "page" : undefined} onClick={openSettings}>Settings</button><button aria-current={tab === "defaults" && !view ? "page" : undefined} onClick={() => update({ tab: "defaults", view: null })}>Default Values</button></nav>
+  return <section ref={root} className="invoice-workspace" data-workspace-id={query.scope.workspaceId}><h1>Invoices</h1><nav className="invoice-tabs" aria-label="Invoice sections"><button aria-current={tab === "invoices" && !view ? "page" : undefined} onClick={cancelDefaults}>Invoices</button><button ref={settingsButton} aria-current={view === "settings" ? "page" : undefined} onClick={openSettings}>Settings</button><button aria-current={tab === "defaults" && !view ? "page" : undefined} onClick={() => update({ tab: "defaults", view: null })}>Default Values</button></nav>
     {query.isPending ? <p role="status">Loading invoices…</p> : query.isError ? <div role="alert">{query.error.message}{query.state.scenario !== "denied" && <button onClick={() => void query.refetch()}>Retry loading invoices</button>}</div> : invalid ? <p role="alert">This invoice view is unavailable. <button onClick={resetView}>Reset invoice view</button></p> : query.data && <>
-      {tab === "defaults" ? <InvoiceDefaultsEditor key={`defaults:${location.key}`} initial={query.data.defaults} scope={query.scope} editable={query.editable} onClose={cancelDefaults} onSaved={defaultsSaved} /> : <InvoiceList connected={!!payment.data} rows={query.data.invoices} params={params} update={update} onPayments={openPayments} />}
+      {tab === "defaults" ? <InvoiceDefaultsEditor key={`defaults:${location.key}`} initial={query.data.defaults} scope={query.scope} editable={query.editable} onClose={cancelDefaults} onSaved={defaultsSaved} onFeedbackReset={resetFeedback} /> : <InvoiceList connected={!!payment.data} rows={query.data.invoices} params={params} update={update} onPayments={openPayments} />}
       {view === "settings" && <InvoiceSettings key={`settings:${location.key}`} initial={query.data.presentation} scope={query.scope} editable={query.editable} onClose={close} onSaved={settingsSaved} />}
       {view === "payments" && <PaymentMethods key={`payments:${location.key}`} scope={query.scope} editable={query.editable} onClose={close} />}
     </>}
-    {notice && <p role="status" className="invoice-toast" data-settings-id={notice.id}>{notice.text}</p>}
+    {notice && <div className="invoice-toast" data-settings-id={notice.id}><span role="status">{notice.text}</span><button type="button" aria-label="Dismiss invoice notification" onClick={dismissNotice}><X size={18} aria-hidden="true" /></button></div>}
     <details className="client-tools"><summary>Invoice preview controls</summary><label>Invoice scenario<select aria-label="Invoice scenario" value={query.state.scenario} onChange={changeScenario}>{["normal", "slow", "read-error", "write-error", "empty", "denied"].map(value => <option key={value}>{value}</option>)}</select></label><label>Recorded invoice sample<select aria-label="Recorded invoice sample" value={query.state.sample} onChange={changeSample}><option value="initial">Initial · 1 invoice</option><option value="later">Later capture · 3 invoices</option></select></label><p>Different captured lists use independent sample IDs. Settings never change invoice amounts.</p></details>
   </section>;
 }

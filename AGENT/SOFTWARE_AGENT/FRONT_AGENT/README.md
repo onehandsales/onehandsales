@@ -1,6 +1,8 @@
 # Front Agent — 웹 프론트엔드 개발 기준
 
-> 현재 FE 검증 — 2026-11-29: G55·G56 개별 로컬 커밋 및 전체 연결 보완. 관련 회귀65/66의 신규 테스트 준비 오류 수정 후 청구서20/20·UI8/8·마지막 CSS1/1·타입/lint/메모리build 통과. 실제 브라우저·엄격 시각·미수록 정책은 미완료이며 G57+ 미착수다. [G55~G56 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G56.md#g55-g56-final-review-20261129).
+> 현재 FE 검증 — 2026-11-29: G55~G56 후속 안내 잔류·닫기·검색 초점/정렬 보완. 수정 전2건 재현 후 청구서5파일23/23·타입/lint/메모리build 통과. 실제 브라우저·시각·원본 정책은 미완료. 다음 G57~G60은 권장 범위이며 미착수다. [후속 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G56.md#g55-g56-followup-review-20261129).
+
+> 이전 FE 검증 — 2026-11-29: G55·G56 개별 로컬 커밋 및 전체 연결 보완. 관련 회귀65/66의 신규 테스트 준비 오류 수정 후 청구서20/20·UI8/8·마지막 CSS1/1·타입/lint/메모리build 통과. 실제 브라우저·엄격 시각·미수록 정책은 미완료이며 G57+ 미착수다. [G55~G56 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G56.md#g55-g56-final-review-20261129).
 
 > 이전 FE 검증: G54 후속 모달 중첩 수정·관련4파일21/21 및 타입/lint/메모리build 통과. 실제 브라우저·시각·미수록 정책은 대기이며 다음 G55~G56은 아직 미착수다. [G54 후속 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G54.md#g54-followup-review-20261128).
 

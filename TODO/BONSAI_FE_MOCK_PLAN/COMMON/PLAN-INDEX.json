@@ -1,6 +1,6 @@
 {
   "date": "2026-11-29",
-  "status": "G55 4341a74d·G56 ddd438fa 개별 로컬 커밋 및 전체 연결 재검토. 관련14파일65/66(신규 테스트 준비 오류1) 후 준비 수정·청구서5파일20/20 재통과, UI8/8·마지막 계산 CSS1/1·타입/lint/메모리build 통과. 기존 업무 snapshot 불변 확인. 실제 브라우저·정밀 시각·원본 정책 및 R13 전체 미완료; G57+ 미착수.",
+  "status": "G55~G56 사용자 후속 검토: 이전 저장 안내 잔류·안내 닫기 누락·검색 초점 표시를 수정하고 기본값 입력 정렬을 보완했다. 수정 전 신규2건 실패 재현 후 청구서5파일23/23·app 타입·변경 lint·메모리build 통과. 실제 브라우저·정밀 시각·원본 정책 및 R13 전체 미완료 유지. 다음 권장 범위는 G57~G60과 해당 선행 소비 분석이며 아직 미착수다.",
   "goals": [
     {
       "id": "G00",
@@ -28772,6 +28772,10 @@
     {
       "date": "2026-11-29",
       "status": "G55·G56 목 구현·개별 검증 부분 완료. 최신 청구서4파일17/17·app 타입·변경 lint·메모리build 통과. 지정5Flow25단계 직접 확인. 전체 연결 재검토 진행 예정; 실제 브라우저·정밀 시각·미수록 정책 및 R13 전체 미완료, G57+ 미착수."
+    },
+    {
+      "date": "2026-11-29",
+      "status": "G55 4341a74d·G56 ddd438fa 개별 로컬 커밋 및 전체 연결 재검토. 관련14파일65/66(신규 테스트 준비 오류1) 후 준비 수정·청구서5파일20/20 재통과, UI8/8·마지막 계산 CSS1/1·타입/lint/메모리build 통과. 기존 업무 snapshot 불변 확인. 실제 브라우저·정밀 시각·원본 정책 및 R13 전체 미완료; G57+ 미착수."
     }
   ],
   "final_sequence_review_20261127": {
@@ -29167,5 +29171,27 @@
     "result": "GOAL-SPECS/G56.md#g55-g56-final-review-20261129",
     "next_scope": "미착수: G57/R14 및 이후",
     "research": "R13 G55~G56 소비 분석만 수행; 전체 미완료"
+  },
+  "g55_g56_followup_review_20261129": {
+    "baseline_commit": "af9e47f1",
+    "status": "목 보완·검증 수행 / 실제 브라우저·정밀 시각·원본 정책 미완료",
+    "fixes": [
+      "기본값 새 입력/저장에 이전 성공 안내 폐기",
+      "청구서·결제 안내 닫기 및 논리적 초점 복귀",
+      "검색 초점 표시 및 기본값 입력 오른쪽 정렬"
+    ],
+    "tests": [
+      "수정 전 신규 DOM2/2 실패로 재현, 기존12건 의도적 제외",
+      "수정 후 청구서5파일23/23, 106.40초",
+      "app tsc noEmit/incremental false; changed6 eslint no-cache; Vite memory build outputs3"
+    ],
+    "source_rechecked": [
+      "Editing default values (Invoices)04",
+      "Connecting to Stripe09",
+      "Turning off card payments02"
+    ],
+    "result": "GOAL-SPECS/G56.md#g55-g56-followup-review-20261129",
+    "next_recommendation": "R14 G57; R08/R07/R13 G58~G60 소비 분석 후 G57~G60 개별 진행. 이번 미착수.",
+    "remaining": "기존 G19~G56 미확인과 R13 전체 대기 유지; native browser/visual 미수행"
   }
 }

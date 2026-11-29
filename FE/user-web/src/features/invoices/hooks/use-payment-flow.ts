@@ -48,11 +48,13 @@ export function usePaymentFlow(scope: PreviewScope, onClose: () => void) {
   async function toggleCard() { const current = query.data; if (!current || composing.current || query.isFetching) return; setNotice(""); const result = await mutation.run(signal => store.toggle(scope, current.id, current.revision, !current.cardPayments, toggleIntent.current, signal)); if (result) { toggleIntent.current = crypto.randomUUID(); setNotice("You successfully updated your default payment methods. Local preview only."); } }
   // 기능 : 외부 Dashboard로 이동하지 않고 로컬 목 경계만 표시한다.
   function dashboard() { setNotice("Stripe Dashboard is external. This preview keeps you here; no real account is opened."); }
+  // 기능 : 현재 결제 안내만 폐기하고 연결·카드 상태와 진행 초안은 유지한다.
+  function dismissNotice() { setNotice(""); }
   // 기능 : 조합 중 Enter의 네이티브 제출을 방지한다.
   function keyDown(event: KeyboardEvent) { if (event.key === "Enter" && (composing.current || event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault(); }
   // 기능 : 조합 시작을 제출 잠금에 반영한다.
   function compositionStart() { composing.current = true; }
   // 기능 : 조합 종료 뒤 정상 키보드 제출을 허용한다.
   function compositionEnd() { composing.current = false; }
-  return { query, screen, account, challenge, code, notice, clock, pending: mutation.pending, error: mutation.error, lockedAccount: started.current, start, submit, retryReturn, renew, close, cancelAttempt, chooseCode, chooseAccount, toggleCard, dashboard, formEvents: { onKeyDown: keyDown, onCompositionStart: compositionStart, onCompositionEnd: compositionEnd } };
+  return { query, screen, account, challenge, code, notice, clock, pending: mutation.pending, error: mutation.error, lockedAccount: started.current, start, submit, retryReturn, renew, close, cancelAttempt, chooseCode, chooseAccount, toggleCard, dashboard, dismissNotice, formEvents: { onKeyDown: keyDown, onCompositionStart: compositionStart, onCompositionEnd: compositionEnd } };
 }

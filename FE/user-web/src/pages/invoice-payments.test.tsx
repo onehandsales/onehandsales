@@ -4,6 +4,16 @@ import { expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "@/app/router/router";
 const app = setupPreviewApp("/app/invoices");
+// 기능 : 결제 안내만 닫고 같은 연결·카드 상태·모달과 논리적인 초점 위치를 유지한다.
+it("G56 dismisses connection and toggle notices without closing the payment dialog", async () => {
+  await clickText("Edit Payment Methods"); await app.settle(); await connect();
+  expect(document.activeElement).toBe(app.element('[role="switch"]'));
+  const connectionId = app.element(".payment-methods-body").dataset.connectionId;
+  await app.click('[aria-label="Dismiss payment notification"]');
+  expect(document.querySelector(".payment-notice")).toBeNull(); expect(document.querySelectorAll("dialog[open]")).toHaveLength(1); expect(document.activeElement).toBe(app.element('[role="switch"]'));
+  await app.click('[role="switch"]'); await app.settle(); await app.click('[aria-label="Dismiss payment notification"]');
+  expect(document.querySelector(".payment-notice")).toBeNull(); expect(app.element('[role="switch"]').getAttribute("aria-checked")).toBe("false"); expect(app.element(".payment-methods-body").dataset.connectionId).toBe(connectionId);
+});
 // 기능 : 이름으로 표시된 실제 버튼을 클릭한다.
 async function clickText(text: string) { const button = [...document.querySelectorAll<HTMLButtonElement>(".invoice-workspace button, .payment-methods-dialog button")].find(value => value.textContent?.trim() === text); if (!button) throw new Error(`Missing ${text}`); await act(async () => button.click()); }
 // 기능 : 가상 두 인증 단계를 거쳐 저장 결과를 기다린다.
