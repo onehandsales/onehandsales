@@ -48,5 +48,28 @@ it("G70 isolates workspace changes and member access from a pending owner attemp
   await app.choose(".preview-tools label:nth-of-type(2) select", "studio-a-two"); await app.waitFor(() => expect(app.element(".ledger-bank-status").dataset.bankWorkspace).toBe("studio-a-two")); expect(document.querySelector("dialog")).toBeNull();
   await app.waitFor(() => expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(false)); expect(app.element(".ledger-bank-status").dataset.bankLastAttempt).toBeUndefined(); await app.settle(1600); expect(app.element(".ledger-bank-status").dataset.bankLastAttempt).toBeUndefined();
   await app.choose(".preview-tools label:nth-of-type(2) select", "studio-a"); await app.waitFor(() => expect(app.element(".ledger-bank-status").textContent).toContain("Last local attempt was cancelled"));
-  await app.choose(".preview-tools label:first-of-type select", "preview-b"); await app.waitFor(() => expect(app.element(".ledger-bank-status").dataset.bankActor).toBe("preview-b")); expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(true); expect(document.body.textContent).toContain("Only the workspace owner"); expect(app.element(".ledger-bank-status").dataset.bankLastAttempt).toBeUndefined();
+  await app.choose(".preview-tools label:first-of-type select", "preview-b"); await app.waitFor(() => expect(app.element(".ledger-bank-status").dataset.bankActor).toBe("preview-b")); await app.waitFor(() => expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(false)); expect(document.body.textContent).toContain("Only the workspace owner"); expect(app.element(".ledger-bank-status").dataset.bankLastAttempt).toBeUndefined();
+});
+// 기능 : 읽기 멤버의 소개 열람·조회 재시도·취소는 허용하고 Continue와 권한 거부는 별도로 차단한다.
+it("G70 lets readers inspect the introduction without creating an attempt", async () => {
+  await enter(); await app.choose(".preview-tools label:first-of-type select", "preview-b");
+  await app.waitFor(() => expect(app.element(".ledger-bank-status").textContent).toContain("No bank account connected"));
+  expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(false);
+  await press("Connect Account"); expect(app.element("dialog").textContent).toContain("Only the workspace owner");
+  expect(app.element<HTMLButtonElement>(".ledger-plaid-action").disabled).toBe(true);
+  await press("Continue"); expect(app.element(".ledger-bank-progress").dataset.bankAttempt).toBeUndefined();
+  await act(async () => app.element("dialog").dispatchEvent(new Event("cancel", { bubbles: true, cancelable: true })));
+  expect(document.activeElement?.textContent).toBe("Connect Account");
+  await app.waitFor(() => expect(app.element(".ledger-bank-status").textContent).toContain("No bank account connected"));
+  expect(app.element(".ledger-bank-status").dataset.bankLastAttempt).toBeUndefined();
+  await app.choose('[aria-label="Bookkeeping scenario"]', "read-error");
+  await app.waitFor(() => expect(app.element(".ledger-bank-status").textContent).toContain("Unable to load"));
+  expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(true);
+  await press("Retry bank status"); await app.waitFor(() => expect(document.activeElement?.textContent).toBe("Connect Account"));
+  await press("Connect Account"); await app.click('[aria-label="Close dialog"]');
+  expect(document.activeElement?.textContent).toBe("Connect Account");
+  await app.choose('[aria-label="Bookkeeping scenario"]', "denied");
+  await app.waitFor(() => expect(app.element(".ledger-bank-status").textContent).toContain("unavailable"));
+  expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(true);
+  expect(document.querySelector("dialog")).toBeNull(); expect(app.element(".ledger-bank-status").dataset.bankLastAttempt).toBeUndefined();
 });

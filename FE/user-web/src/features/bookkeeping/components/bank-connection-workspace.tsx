@@ -6,7 +6,7 @@ import { useBookkeepingStore } from "../data/bookkeeping-context";
 import { useBankConnection } from "../hooks/use-bank-connection";
 import { BankConnectionDialog } from "./bank-connection-dialog";
 
-// 기능 : 원본 은행 소개와 독립 미연결 상태를 표시하고 비용 조회 문맥을 보존해 복귀한다.
+// 기능 : 읽기 가능한 사용자의 은행 소개·미연결 상태를 표시하고 비용 조회 문맥을 보존해 복귀한다.
 export function BankConnectionWorkspace({ scope, location }: { scope: PreviewScope; location: Location }) {
   const form = useBankConnection(scope); const { store, state } = useBookkeepingStore(); const heading = useRef<HTMLHeadingElement>(null);
   const connect = useRef<HTMLButtonElement>(null); const retry = useRef<HTMLButtonElement>(null); const readArea = useRef<HTMLDivElement>(null);
@@ -23,11 +23,11 @@ export function BankConnectionWorkspace({ scope, location }: { scope: PreviewSco
   function retryRead() { readArea.current?.focus(); void form.query.refetch(); }
   return <section className="ledger-bank-page">
     <nav className="ledger-bank-nav" aria-label="Bank connection navigation"><Link to={{ pathname: location.pathname, search: search.toString(), hash: location.hash }} state={location.state}><ChevronLeft size={17} aria-hidden="true" />Back to Expenses</Link><button disabled title="CSV import is outside this preview"><CloudUpload size={16} aria-hidden="true" />Bulk Import CSV</button></nav>
-    <div className="ledger-bank-card"><Landmark className="ledger-bank-icon" size={64} strokeWidth={1.3} aria-hidden="true" /><h1 ref={heading} tabIndex={-1}>Connect a credit card or bank account to automate<br className="ledger-bank-break" /> your expense tracking.</h1><button ref={connect} className="ledger-primary" onClick={open} aria-disabled={form.query.isFetching || undefined} disabled={!form.allowed || !!form.query.error || !form.query.data}>Connect Account</button></div>
+    <div className="ledger-bank-card"><Landmark className="ledger-bank-icon" size={64} strokeWidth={1.3} aria-hidden="true" /><h1 ref={heading} tabIndex={-1}>Connect a credit card or bank account to automate<br className="ledger-bank-break" /> your expense tracking.</h1><button ref={connect} className="ledger-primary" onClick={open} aria-disabled={form.query.isFetching || undefined} disabled={!form.canInspect}>Connect Account</button></div>
     <aside className="ledger-bank-explainer"><Info size={24} strokeWidth={1} aria-hidden="true" /><div><p>You expenses will be automatically imported and categorized. You can edit them and add them to invoices for re-imbursement.</p><p>Depending on your bank, new expenses can take anywhere from a few minutes up to 2-3 days to appear in your account.</p></div></aside>
     <div className="ledger-bank-status" ref={readArea} tabIndex={-1} aria-label="Bank connection status" data-bank-workspace={scope.workspaceId} data-bank-actor={scope.actorId} data-bank-last-attempt={form.query.data?.lastAttempt?.id}>
       {form.query.isFetching ? <p role="status">Loading bank connection status…</p> : form.query.error ? <p role="alert">{form.query.error.message}<button ref={retry} onClick={retryRead}>Retry bank status</button></p> : <p role="status">{form.cancelled ? "Connection cancelled. " : ""}No bank account connected.{form.query.data?.lastAttempt?.phase === "failed" ? " Last local attempt failed." : form.query.data?.lastAttempt?.phase === "cancelled" ? " Last local attempt was cancelled." : ""}</p>}
-      {!form.allowed && <p>Only the workspace owner can continue a bank connection in this preview.</p>}
+      {!form.canContinue && <p>Only the workspace owner can continue a bank connection in this preview.</p>}
     </div>
     <details className="ledger-preview-tools"><summary>Local bank connection preview</summary><p>The introduction above reproduces the captured flow. Continue stops before bank authentication. No financial data is collected or synchronized.</p><label>Scenario<select aria-label="Bookkeeping scenario" value={state.scenario} onChange={changeScenario}>{["normal", "slow", "read-error", "write-error", "empty", "denied"].map(value => <option key={value}>{value}</option>)}</select></label></details>
     {form.phase !== "closed" && <BankConnectionDialog form={form} />}

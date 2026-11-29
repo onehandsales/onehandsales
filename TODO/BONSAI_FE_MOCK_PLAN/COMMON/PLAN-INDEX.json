@@ -1,6 +1,6 @@
 {
   "date": "2026-11-29",
-  "status": "G70 R16 소비 분석·은행 소개/취소/실패 재시도/미연결 목 구현 및 연결 검증. 장부21파일64/64·타입·변경TS lint·메모리build 통과. 원본3장 직접 확인. 실제 브라우저·엄격 시각·미수록 인증/성공·동기화 및 R16 전체 미완료. 다음 권장 R20의 G71 소비→G71, R05/R21의 G72 소비→G72; 이번에는 착수하지 않음.",
+  "status": "G70 후속 검토: 멤버 소개 열람과 소유자 Continue 권한 혼용1건 재현·수정. G70 11/11·G62/G68/G69 연결11/11(합계5파일22/22)·타입/변경TS lint/메모리build 통과. 원본01~03 재열람. 실제 브라우저·엄격 시각·미수록 인증/성공·동기화와 R16 전체는 미완료. 다음 권장 R20 소비+G71 → R05/R21 소비+G72; 모두 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -8116,6 +8116,26 @@
         "full_app_suite": "not rerun; earlier failures and unknowns preserved",
         "result": "GOAL-SPECS/G70.md#7-실행-결과",
         "final_target": "2 files 10/10 (49.71s), type/lint/memory build passed; source palette sampled in memory and CSS colors refined"
+      },
+      "followup_verification": {
+        "date": "2026-11-29",
+        "baseline_commit": "b216571b",
+        "fix": "Separate member introduction read from owner Continue permission; preserve cancellation and retry focus without creating attempts",
+        "tests": [
+          "before fix: new member introduction test failed (5.04s)",
+          "G70 adapter5/DOM6: 2 files 11/11 (37.39s)",
+          "G62/G68/G69 connected DOM: 3 files 11/11 (54.89s)"
+        ],
+        "typecheck": "passed",
+        "lint": "changed TS4 passed",
+        "build": "memory only 3 outputs passed",
+        "source_screens": "Connect bank account 01–03 re-read; no new source policies",
+        "browser": "not performed; no browser tool/session, CDP9222 refused",
+        "visual": "incomplete; existing assets/typography/browser gaps retained",
+        "full_app_suite": "not rerun; earlier failures/unknowns preserved",
+        "result": "GOAL-SPECS/G70.md#g70-followup-review-20261129",
+        "next": "R20 consumption + G71, then R05/R21 consumption + G72; not started",
+        "r16_complete": false
       }
     },
     {
