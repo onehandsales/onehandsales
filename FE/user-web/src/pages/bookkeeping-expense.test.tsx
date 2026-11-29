@@ -5,6 +5,20 @@ import { router } from "@/app/router/router";
 const app = setupPreviewApp("/app/bookkeeping?tab=expenses&keep=1#ledger");
 // 기능 : 실제 진입점을 초점 대상으로 두고 버튼 의도를 전달한다.
 async function press(text: string) { await act(async () => { const button = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(value => value.textContent === text); if (!button) throw new Error(`Missing button ${text}`); button.focus(); button.click(); }); }
+// 기능 : 비용 저장 안내는 Overview 기본 기간이 아닌 현재 Expenses의 확정 기간·통화를 사용한다.
+it("G64 reports an outside-period expense only when the list actually restricts its date or currency", async () => {
+  await app.settle(500);
+  for (const filtered of [false, true]) {
+    if (filtered) { await app.navigate("/app/bookkeeping?tab=expenses&from=2024-01-01&to=2024-02-06&currency=USD"); await app.settle(500); }
+    await press("New Expense"); await app.settle(500); await app.input('[aria-label="Expense name"]', filtered ? "Filtered expense" : "Visible expense");
+    await app.input('[aria-label="Expense amount"]', "12"); await app.input('[aria-label="Expense date"]', "2026-11-29"); await app.choose('[aria-label="Expense currency"]', "EUR");
+    await press("Create Expense"); await app.waitFor(() => expect(document.querySelector("dialog[open]")).toBeNull());
+    expect(app.element(".ledger-notice").textContent?.includes("Outside the current period or currency.")).toBe(filtered);
+    expect(document.querySelectorAll('[data-expense-id*="created-"]')).toHaveLength(filtered ? 0 : 1);
+    await press("View expense"); await app.waitFor(() => expect(app.element("dialog").textContent).toContain(filtered ? "Filtered expense" : "Visible expense"));
+    expect(app.element("[data-saved-expense-id]").textContent).toContain("€12.00"); await press("Back to expenses");
+  }
+});
 // 기능 : placeholder 반복 오류·IME·실패 재시도·저장 ID 재진입과 조회 문맥 보존을 검증한다.
 it("G64 creates one expense after validation and retry, preserving IDs and navigation", async () => {
   await app.settle(500); await app.choose('[aria-label="Bookkeeping scenario"]', "write-error"); await app.settle(500); await press("New Expense"); await app.settle(500);

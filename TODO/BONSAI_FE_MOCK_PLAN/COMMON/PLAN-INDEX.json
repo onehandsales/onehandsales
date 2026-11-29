@@ -1,6 +1,6 @@
 {
   "date": "2026-11-29",
-  "status": "R15의 G63~G67 소비 분석·개별 목 구현·로컬 커밋 및 전체 연결 보완 수행. 대상 회귀15파일50/50, 상세 URL/통합 경로6파일12/12, 입금 세금 표시 보완4파일11/11 통과. 실제 브라우저·시각 동일성·원본 정책/R15 전체 미완료, 이전 미확인 유지. 다음 권장 R16의 G68 소비 분석→G68, R05/R15의 G69 소비 분석→G69. 후속 작업은 미착수.",
+  "status": "G63~G67 후속 검토에서 분류 읽기 진입·비용 범위 안내·확정 필터 정렬/페이지·정렬 초점·열린 수입 삭제 비활성 경계 보완. 장부 회귀14파일35통과/테스트 조회 위치1실패 후 수정, 최종 영향3파일8/8·타입/lint/메모리build 통과. 실제 브라우저·시각 동일성·R15 전체/기존 원본 정책 미완료. 다음 권장 R16의 G68 소비 분석→G68, R05/R15의 G69 소비 분석→G69; 모두 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -29338,5 +29338,34 @@
     "visual_parity_verified": false,
     "r15_complete": false,
     "next": "G68 and G69 after their consumption analysis; not started"
+  },
+  "g63_g67_followup_review_20261129": {
+    "baseline_commit": "8d7ecb97",
+    "status": "목 경계 보완·대상 검증 수행 / 실제 브라우저·시각·R15 전체 미완료",
+    "fixes": [
+      "member category read navigation",
+      "expense notice uses applied period and currency",
+      "sort and paging use applied filters only",
+      "sort focus restored after route replacement",
+      "open income delete action respects read-only state"
+    ],
+    "tests": [
+      "before fixes: 4 targeted failures (12.57s)",
+      "bookkeeping regression: 14 files, 35 passed, 1 test title-selector failure (101.42s); selector corrected",
+      "additional sort focus: 1 failure reproduced (6.29s)",
+      "final affected scope: 3 files, 8 passed (32.96s)",
+      "app typecheck, no-cache lint, memory Vite build with write:false passed"
+    ],
+    "source_rechecked": [
+      "Adding a recurring expense 11",
+      "Filtering expenses 10",
+      "Deleting an income 03"
+    ],
+    "result": "GOAL-SPECS/G67.md#g63-g67-followup-review-20261129",
+    "browser_verified": false,
+    "visual_parity_verified": false,
+    "r15_complete": false,
+    "remaining": "Existing original-policy/visual gaps retained; native browser/IME/narrow viewport/full-suite regression not verified; G68/G69 not started",
+    "next": "R16 consumption and G68, then R05/R15 consumption and G69; separate local commits"
   }
 }
