@@ -1,3 +1,4 @@
+import { GlobalSearch, SearchReturn } from "@/features/global-search";
 import { TimerTracker, TimeTools, TimeEntryHost, TimeFeedback } from "@/features/time-tracking";
 import "@/styles/time-tracking.css";
 import { TemplateApplyHost } from "@/features/task-template";
@@ -13,7 +14,7 @@ import "@/styles/clients.css";
 import { invitationAccess } from "@/features/preview";
 import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useSearchParams } from "react-router-dom";
-import { Menu, Search } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { PreviewTools } from "@/features/preview";
 import { usePreviewEnvironment } from "@/features/preview";
@@ -63,8 +64,8 @@ export function AppShell() {
   }, [mobileOpen]);
   return <div className={`app-shell${collapsed ? " has-collapsed-sidebar" : ""}${invited ? " is-invited" : ""}`}>
     <aside ref={desktopSidebar} className="app-sidebar-desktop"><AppSidebar collapsed={collapsed} onToggle={toggleSidebar} /></aside>
-    <header className="app-toolbar"><button type="button" className="app-mobile-toggle" ref={mobileTrigger} aria-label="Open workspace menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu size={22} aria-hidden="true" /></button>{!invited && <Link className="app-search" to="/app/pending/search"><Search size={20} aria-hidden="true" /><span>Search</span></Link>}<div className="app-toolbar-actions">{!invited && <Link className="app-upgrade" to="/app/pending/subscription">Upgrade Now</Link>}<QueryScope key={preview.revision + ":time"}><TimerTracker /></QueryScope>{!invited && <CreateMenu />}<AccountMenu compact workspaceName={companies.company(preview.workspaceId ?? "")?.name} /></div></header>
-    <main id="main-content" className="app-main" tabIndex={-1}><Outlet /></main>
+    <header className="app-toolbar"><button type="button" className="app-mobile-toggle" ref={mobileTrigger} aria-label="Open workspace menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu size={22} aria-hidden="true" /></button><QueryScope key={preview.revision + ":search"}><GlobalSearch /></QueryScope><div className="app-toolbar-actions">{!invited && <Link className="app-upgrade" to="/app/pending/subscription">Upgrade Now</Link>}<QueryScope key={preview.revision + ":time"}><TimerTracker /></QueryScope>{!invited && <CreateMenu />}<AccountMenu compact workspaceName={companies.company(preview.workspaceId ?? "")?.name} /></div></header>
+    <main id="main-content" className="app-main" tabIndex={-1}><SearchReturn /><Outlet /></main>
     <footer className="app-local-tools"><Link to="/app/preview">Foundation verification</Link><Link to="/">Public site</Link><Link to="/share/sample">Shared preview</Link><PreviewTools /><TimeTools /></footer>
     {!invited && params.get("create") === "client" && <QueryScope key={preview.revision + ":" + location.key}><ClientCreateHost /></QueryScope>}
     {!invited && params.get("create") === "project" && <QueryScope key={preview.revision + ":" + location.key}><ProjectCreateHost /></QueryScope>}

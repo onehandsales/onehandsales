@@ -1,3 +1,4 @@
+import { ViewedObject } from "@/features/global-search";
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Dialog } from "@/components/ui/dialog";
@@ -26,5 +27,5 @@ export function TaskHost() { const [params] = useSearchParams(); const location 
   if (query.state.scenario === "denied" || projects.state.scenario === "denied") return <Dialog title="Task access restricted" onClose={close}><p>Tasks are unavailable in this local access scenario.</p><button onClick={close}>Return to tasks</button></Dialog>;
   const current = id === "new" ? null : query.store.current(query.scope, id); const invalid = id !== "new" && !current || id === "new" && projectId && !projects.data.some(project => project.id === projectId);
   if (invalid || query.state.scenario === "empty") return <Dialog title="Task unavailable" onClose={close}><p>This task or project is unavailable or outside your assigned scope. The empty preview is read-only.</p><button onClick={close}>Return to tasks</button></Dialog>;
-  return <TaskPanel key={`${query.scope.actorId}:${query.scope.workspaceId}:${query.scope.revision}:${location.key}:${id}`} initial={current ?? newTaskDraft(projectId, status)} existing={current} fixedProject={!!projectId} projects={projects.data} onCreated={created} onClose={close} />;
+  return <>{current && !query.isFetching && !projects.isFetching && <ViewedObject kind="Task" id={current.id}/>}<TaskPanel key={`${query.scope.actorId}:${query.scope.workspaceId}:${query.scope.revision}:${location.key}:${id}`} initial={current ?? newTaskDraft(projectId, status)} existing={current} fixedProject={!!projectId} projects={projects.data} onCreated={created} onClose={close} /></>;
 }
