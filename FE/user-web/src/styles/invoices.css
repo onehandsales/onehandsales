@@ -173,7 +173,8 @@
 .invoice-send-buttons > button:last-child { border-radius: 0 6px 6px 0; border-left: 1px solid #438a27; min-width: 44px; }
 .invoice-delivery-error { border: 1px solid #e96060; border-top-width: 4px; background: white; color: #0b1712; max-width: min(400px, calc(100vw - 24px)); white-space: normal; }
 .invoice-delivery-notice { font-size: 12px; max-width: 250px; white-space: normal; }
-.invoice-delivery-dialog .dialog__surface { width: min(600px, calc(100vw - 24px)); }
+.invoice-delivery-dialog.dialog, .invoice-receipt-dialog.dialog { --dialog-width: 600px; width: min(600px, calc(100vw - 24px)); max-width: calc(100vw - 24px); }
+.invoice-delivery-dialog .dialog__surface, .invoice-receipt-dialog .dialog__surface { width: 100%; }
 .invoice-delivery-dialog label { display: grid; gap: 8px; margin: 18px 0; }
 .invoice-delivery-dialog input:not([type=checkbox]), .invoice-delivery-dialog select, .invoice-delivery-dialog textarea { width: 100%; border: 1px solid #cdd4d0; border-radius: 4px; padding: 10px; font: inherit; }
 .invoice-delivery-dialog textarea { min-height: 140px; resize: vertical; }
@@ -187,7 +188,7 @@
 .invoice-actions { position: relative; }
 .invoice-action-menu { position: absolute; right: 0; top: 100%; min-width: 180px; padding: 10px 0; border: 1px solid #e8ece9; border-radius: 14px; background: white; box-shadow: 0 7px 15px #14251c12; z-index: 20; }
 .invoice-action-menu > button { display: block; text-align: left; width: 100%; border: 0; padding: 14px 20px; white-space: nowrap; }
-.invoice-receipt-dialog .dialog__surface { width: min(600px, calc(100vw - 24px)); }
+.invoice-receipt-dialog [data-dialog-heading] { font-size: 22px; line-height: 29px; font-weight: 600; margin: 0 0 40px; }
 .invoice-payment-block { margin: 40px 0 0; padding: 44px 24px; background: #f8fbf9; border-radius: 10px; text-align: center; color: #708273; }
 .invoice-payment-block p { margin: 16px 0; }
 .invoice-payment-block .invoice-payment-block-error { color: #ed6262; font-weight: 600; }
@@ -201,3 +202,10 @@
 .invoice-receipt-notice { position: fixed; bottom: 24px; right: 24px; max-width: min(400px, calc(100vw - 48px)); white-space: normal; background: white; padding: 16px; border: 1px solid #53a82e; border-radius: 6px; z-index: 20; }
 .invoice-paid-stamp { color: #428e24; font-weight: 700; }
 @media (max-width: 700px) { .invoice-payment-block { padding: 24px 12px; } .invoice-receipt-dialog .invoice-dialog-actions { flex-wrap: wrap; } }
+
+.invoice-document :focus-visible { outline: 2px solid #3f942a; outline-offset: 3px; }
+.invoice-document [data-dialog-heading]:focus { outline: none; }
+@media (max-width: 740px) {
+  .invoice-delivery-dialog .dialog__close, .invoice-receipt-dialog .dialog__close { right: 12px; top: 10px; color: #586c5b; }
+  .invoice-delivery-dialog .dialog__content, .invoice-receipt-dialog .dialog__content { padding: 48px 20px 24px; }
+}

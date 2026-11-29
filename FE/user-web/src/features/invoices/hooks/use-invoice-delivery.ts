@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { PreviewScope } from "@/features/preview";
 import type { InvoiceDocument } from "../model/invoice-types";
@@ -14,6 +14,8 @@ export function useInvoiceDelivery(row: InvoiceDocument, scope: PreviewScope, di
   const client = choices.data?.clients.clients.find(value => value.id === row.clientId);
   const contacts = choices.data?.clients.contacts.filter(value => client?.contactIds.includes(value.id)) ?? [];
   const active = row.deliveries.find(value => value.mode === "schedule" && value.cancelledAt === null);
+  // 기능 : 새 문서 입력에는 이전 발송/취소 안내와 날짜 오류를 폐기한다.
+  useEffect(function discardFeedback() { if (dirty) { setNotice(""); setError(""); } }, [dirty]);
   // 기능 : 저장되지 않은 편집을 보존한 채 발송을 차단하고 달력 오류는 원본 문구로 알린다.
   function open(mode: "send" | "schedule") { setNotice(""); setError(""); mutation.cancel(); if (dirty) { setError("Save or cancel your invoice changes before sending or scheduling."); return; } try { if (mode === "schedule" && !active) invoiceScheduleTime(row.issued, store.now()); } catch (reason) { setError((reason as Error).message); return; } intent.current = crypto.randomUUID(); composing.current = false; setDraft({ mode, contactIds: [], subject: `Invoice #${row.number} from ${row.companyName || row.senderName}`, message: "", attachmentIds: [] }); setStage(active ? "cancel" : mode === "schedule" ? "intro" : "compose"); }
   // 기능 : 닫기는 초안과 진행 요청만 폐기하며 저장된 예약을 취소하지 않는다.

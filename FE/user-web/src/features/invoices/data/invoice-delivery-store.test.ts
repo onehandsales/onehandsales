@@ -18,6 +18,13 @@ async function setup(kind: "single" | "recurring" | "subscription" = "single") {
 }
 // 기능 : 독립 취소 신호를 만든다.
 function signal() { return new AbortController().signal; }
+// 기능 : 예약 취소 실패의 같은 의도에 다른 문서 ID를 전달해도 최초 대상을 유지하는지 확인한다.
+it("G61 pins the first cancellation target across a failed retry", async () => {
+  const { store, scope, row, draft, input } = await setup(); const first = await store.deliver(scope, row.id, row.revision, input, "first", signal());
+  const blank = await store.create(scope, draft, "other", signal()); const other = await store.updateDocument(scope, blank.id, 0, { ...blank, content: { ...blank.content, items: [{ ...newInvoiceItem(blank.id), name: "Other", price: "10" }] } }, "other-save", signal()); const second = await store.deliver(scope, other.id, other.revision, input, "second", signal());
+  store.setScenario("write-error"); await expect(store.cancelSchedule(scope, first.id, first.deliveries[0]!.id, "retry-cancel", signal())).rejects.toThrow("preserved");
+  const retry = await store.cancelSchedule(scope, second.id, second.deliveries[0]!.id, "retry-cancel", signal()); expect(retry.id).toBe(first.id); expect(retry.status).toBe("Drafted"); expect((await store.read(scope, signal())).documents.find(value => value.id === second.id)!.status).toBe("Scheduled");
+});
 // 기능 : 예약·취소·발송·의도적 재발송을 분리하고 최초 요청의 중복만 제거한다.
 it("G61 preserves schedule IDs, cancellation history and independent intentional deliveries", async () => {
   const { store, scope, row, input, projects } = await setup("recurring"); const source = projects.current(scope, row.projectId);

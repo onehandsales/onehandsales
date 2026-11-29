@@ -1,3 +1,4 @@
+import { router } from "@/app/router/router";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
@@ -30,5 +31,5 @@ it("G62 keeps the captured subscription block and opens only local payment setti
 });
 // 기능 : 입력 취소·이력 이동은 영수증을 만들지 않고 재진입 시 새로운 잔액 초안을 만든다.
 it("G62 discards cancelled payment inputs and restores menu focus", async () => {
-  const id = await create(); await open(); await app.click('input[name="payment-size"]:not(:checked)'); await app.input('[aria-label="Payment amount"]', "12.34"); await click("Cancel", ".invoice-receipt-dialog"); expect(document.activeElement?.getAttribute("aria-label")).toBe("Invoice actions"); await open(); expect(app.element<HTMLInputElement>('[aria-label="Payment amount"]').value).toBe("70.04"); await app.navigate('/app/invoices?outside=keep#payment'); await app.settle(300); await app.navigate(`/app/invoices/${encodeURIComponent(id)}?outside=keep#payment`); await app.settle(300); expect(document.querySelector('.invoice-receipt-dialog')).toBeNull(); expect(document.querySelectorAll('[data-payment-record-id]')).toHaveLength(0);
+  const id = await create(); await open(); await app.click('input[name="payment-size"]:not(:checked)'); await app.input('[aria-label="Payment amount"]', "12.34"); await click("Cancel", ".invoice-receipt-dialog"); expect(document.activeElement?.getAttribute("aria-label")).toBe("Invoice actions"); await open(); expect(app.element<HTMLInputElement>('[aria-label="Payment amount"]').value).toBe("70.04"); await act(async () => router.navigate(-1)); await app.settle(300); expect(router.state.location.pathname).toBe('/app/invoices'); await act(async () => router.navigate(1)); await app.settle(300); expect(app.element('.invoice-document').dataset.invoiceId).toBe(id); expect(router.state.location.search).toContain('outside=keep'); expect(router.state.location.hash).toBe('#payment'); expect(document.querySelector('.invoice-receipt-dialog')).toBeNull(); expect(document.querySelectorAll('[data-payment-record-id]')).toHaveLength(0);
 });

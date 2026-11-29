@@ -11,7 +11,7 @@ type Access = { current(scope: PreviewScope, id: string): InvoiceDocument; docum
 // 기능 : 발송·예약·취소 요청을 문서 메모리에 원자 반영하고 외부 이메일이나 시간 원본은 변경하지 않는다.
 export function invoiceDeliveryAdapter(access: Access) {
   const attempts = new Map<string, { id: string; revision: number; input: InvoiceDeliveryInput; result?: InvoiceDocument }>();
-  const cancellations = new Map<string, InvoiceDocument>();
+  const cancellations = new Map<string, { id: string; deliveryId: string; result?: InvoiceDocument }>();
   // 기능 : 같은 시도는 최초 문서·수신자·입력을 재사용하며 취소/권한 변경 후에는 쓰지 않는다.
   async function deliver(scope: PreviewScope, id: string, revision: number, input: InvoiceDeliveryInput, intent: string, signal: AbortSignal) {
     const generation = access.generation(); access.current(scope, id); const key = `${scope.workspaceId}:${scope.actorId}:${intent}`;
@@ -40,12 +40,13 @@ export function invoiceDeliveryAdapter(access: Access) {
   }
   // 기능 : 특정 예약 ID만 취소하고 문서·기존 발송·항목·시간·입금은 보존한다.
   async function cancelSchedule(scope: PreviewScope, id: string, deliveryId: string, intent: string, signal: AbortSignal) {
-    await access.wait(scope, signal, true); const key = `${scope.workspaceId}:${scope.actorId}:${id}:${deliveryId}:${intent}`;
-    const replay = cancellations.get(key); if (replay) return copyInvoice(replay);
-    const row = access.current(scope, id); const delivery = row.deliveries.find(value => value.id === deliveryId && value.mode === "schedule");
+    access.current(scope, id); const key = `${scope.workspaceId}:${scope.actorId}:${intent}`;
+    let attempt = cancellations.get(key); if (!attempt) { attempt = { id, deliveryId }; cancellations.set(key, attempt); }
+    const captured = attempt; await access.wait(scope, signal, true); if (captured.result) return copyInvoice(captured.result);
+    const row = access.current(scope, captured.id); const delivery = row.deliveries.find(value => value.id === captured.deliveryId && value.mode === "schedule");
     if (!delivery) throw new Error("Scheduled delivery unavailable.");
     if (delivery.cancelledAt !== null) return copyInvoice(row);
-    access.fail(); delivery.cancelledAt = access.now(); row.status = row.deliveries.some(value => value.mode === "send") ? "Sent" : "Drafted"; row.revision++; cancellations.set(key, copyInvoice(row)); access.publish(); return copyInvoice(row);
+    access.fail(); delivery.cancelledAt = access.now(); row.status = row.deliveries.some(value => value.mode === "send") ? "Sent" : "Drafted"; row.revision++; captured.result = copyInvoice(row); access.publish(); return copyInvoice(row);
   }
   // 기능 : 앱 Reset에서 발송 요청 영수증을 함께 폐기한다.
   function reset() { attempts.clear(); cancellations.clear(); }
