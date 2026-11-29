@@ -1,6 +1,6 @@
 {
   "date": "2026-11-29",
-  "status": "후속 검토에서 비용의 빈 기간/전체 통화 URL 렌더 오류와 내보내기 재시도 초점 이탈2건 재현·수정. 관련3파일12/12 후 최종 장부19파일54/54·타입·변경TS lint·메모리build 통과. 원본4장 재열람·업무 날짜와 제품 버전 구분 정정. 실제 브라우저·시각·파일 수신·원본 정책/R 전체 미완료 유지. 다음 권장 R16의 G70 소비 분석→G70 단독; G70+ 미착수.",
+  "status": "G70 R16 소비 분석·은행 소개/취소/실패 재시도/미연결 목 구현 및 연결 검증. 장부21파일64/64·타입·변경TS lint·메모리build 통과. 원본3장 직접 확인. 실제 브라우저·엄격 시각·미수록 인증/성공·동기화 및 R16 전체 미완료. 다음 권장 R20의 G71 소비→G71, R05/R21의 G72 소비→G72; 이번에는 착수하지 않음.",
   "goals": [
     {
       "id": "G00",
@@ -8065,7 +8065,7 @@
         "R16"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·연결/DOM 검증 부분 완료 / 브라우저·시각·미수록 인증 결과 미완료",
       "flow_scope": [
         {
           "flow_number": 14,
@@ -8075,7 +8075,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "G70 원본3장·코드 대조; 브라우저·시각·후속 인증 화면 미완료",
         "item_ids": [
           "R4-F014-O01",
           "R4-F014-O02",
@@ -8096,10 +8096,26 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g70",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_caa5fecb95834209b2da82d078b11ebb"
         ]
+      },
+      "verification": {
+        "date": "2026-11-29",
+        "source_screens": 3,
+        "mcp": "flow 3/3; additional exact 0, unrelated fallback 3 excluded",
+        "tests": "Initial 6 pass/2 test setup failures corrected; then 8/8; expanded bookkeeping 21 files 64/64 (205.14s), including bank adapter5/DOM5",
+        "typecheck": "passed",
+        "lint": "changed TS12 passed; initial dependency warning fixed",
+        "build": "memory only 3 outputs passed",
+        "browser": "not performed: no browser tool/session, CDP9222 refused; no profile/evidence auto-save",
+        "visual": "incomplete: original illustration differs, SVG marks approximate, typography/spacing not compared in browser",
+        "bank_result": "unconnected only; no connection/account/transaction created",
+        "integration": "receipt projection/export snapshot/overview/Stripe card Off/calendar/time records and running timer preserved",
+        "full_app_suite": "not rerun; earlier failures and unknowns preserved",
+        "result": "GOAL-SPECS/G70.md#7-실행-결과",
+        "final_target": "2 files 10/10 (49.71s), type/lint/memory build passed; source palette sampled in memory and CSS colors refined"
       }
     },
     {
@@ -10256,7 +10272,7 @@
         "G62",
         "G70"
       ],
-      "status": "G68 소비 분석·목 검증 부분 완료 / 실제 CSV·G70/G78·확장 대기",
+      "status": "G68·G70 소비 분석·목 검증 부분 완료 / 실제 CSV·은행 후속·G78·확장 대기",
       "first_gate": "G68",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
