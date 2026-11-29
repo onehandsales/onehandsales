@@ -1,0 +1,70 @@
+import { invitationAccess, PreviewError, type PreviewRuntime, type PreviewScope, type Scenario } from "@/features/preview";
+import type { InvoiceStore } from "@/features/invoices";
+import { abortableDelay } from "@/lib/abortable-delay";
+import { categoryValues } from "../model/bookkeeping-values";
+import type { CategoryDraft, LedgerCategory, LedgerData, LedgerIncome, LedgerState } from "../model/bookkeeping-types";
+import { bookkeepingSeed } from "./bookkeeping-seed";
+
+// 기능 : 장부 전용 메모리와 청구서 입금의 읽기 전용 투영을 연결한다.
+export function createBookkeepingStore(runtime: PreviewRuntime, invoices: InvoiceStore) {
+  const workspaces = new Map<string, LedgerData>(); const listeners = new Set<() => void>();
+  const attempts = new Map<string, { input: CategoryDraft; result?: LedgerCategory }>(); const settings = new Map<string, { value: boolean; saved: boolean }>();
+  let state: LedgerState = { version: 0, scenario: "normal" }; let generation = 0; let sequence = 0; let failed = false; let previous = runtime.getSnapshot();
+  // 기능 : 장부 표본만 작업공간에 지연 초기화한다.
+  function data(id: string) { let value = workspaces.get(id); if (!value) { value = bookkeepingSeed(id); workspaces.set(id, value); } return value; }
+  // 기능 : 저장 또는 연결된 입금 변경을 모든 장부 소비 화면에 알린다.
+  function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
+  // 기능 : 쓰기는 소유자로 제한하고 변경된 문맥의 늦은 요청을 차단한다.
+  function assertScope(scope: PreviewScope, write = false) {
+    const current = runtime.getSnapshot();
+    if (current.revision !== scope.revision || current.workspaceId !== scope.workspaceId || current.session?.id !== scope.actorId) throw new DOMException("Bookkeeping scope changed", "AbortError");
+    if (state.scenario === "denied" || invitationAccess(current)) throw new PreviewError("denied", "Bookkeeping is unavailable in this access scenario.");
+    if (write && current.session.role !== "owner") throw new PreviewError("denied", "Only the workspace owner can change bookkeeping in this preview.");
+    if (write && state.scenario === "empty") throw new Error("Choose normal before saving outside the empty preview.");
+  }
+  // 기능 : 지연 전후의 취소·권한·시나리오를 확인한다.
+  async function wait(scope: PreviewScope, signal: AbortSignal, write = false) { assertScope(scope, write); const expected = generation; await abortableDelay(state.scenario === "slow" ? 1500 : 120, signal); signal.throwIfAborted(); assertScope(scope, write); if (generation !== expected) throw new DOMException("Bookkeeping request replaced", "AbortError"); }
+  // 기능 : 첫 저장 실패는 원본을 변경하지 않고 재시도를 허용한다.
+  function failWrite() { if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to save. Your original inputs are preserved. Please retry."); } }
+  // 기능 : 실제 입금 ID만 한 번씩 투영하고 누적 Paid·이름·금액으로 수입을 생성하거나 병합하지 않는다.
+  async function read(scope: PreviewScope, signal: AbortSignal): Promise<LedgerData> {
+    const expected = generation; await wait(scope, signal);
+    if (state.scenario === "read-error" && !failed) { failed = true; throw new PreviewError("read", "Unable to load bookkeeping. Please retry."); }
+    if (state.scenario === "empty") return { categories: [], expenses: [], incomes: [], includePersonal: true };
+    const source = await invoices.read(scope, signal); signal.throwIfAborted(); assertScope(scope);
+    if (generation !== expected) throw new DOMException("Bookkeeping query replaced", "AbortError");
+    const receipts = new Map<string, LedgerIncome>();
+    for (const document of source.documents) for (const receipt of document.receipts) {
+      if (receipt.workspaceId !== scope.workspaceId || receipt.invoiceId !== document.id) continue;
+      receipts.set(receipt.id, { id: `${scope.workspaceId}:ledger-receipt:${receipt.id}`, workspaceId: scope.workspaceId, name: `Invoice ${document.number}`, amountMinor: receipt.amountMinor, currency: receipt.currency, day: receipt.day, tax: "pre", source: "invoice", invoiceId: document.id, receiptId: receipt.id, clientId: receipt.clientId, projectId: receipt.projectId });
+    }
+    const result = structuredClone(data(scope.workspaceId)); result.incomes.push(...receipts.values()); return result;
+  }
+  // 기능 : 첫 유효 입력과 요청 ID를 고정하여 실패·중복 제출에 같은 분류 결과를 반환한다.
+  async function createCategory(scope: PreviewScope, input: CategoryDraft, intent: string, signal: AbortSignal) {
+    assertScope(scope, true); const values = categoryValues(input); const key = `${scope.workspaceId}:${scope.actorId}:${intent}`;
+    let attempt = attempts.get(key); if (!attempt) { attempt = { input: values }; attempts.set(key, attempt); }
+    await wait(scope, signal, true); if (attempt.result) return { ...attempt.result }; failWrite();
+    const row: LedgerCategory = { ...attempt.input, id: `${scope.workspaceId}:ledger-category-created-${++sequence}`, workspaceId: scope.workspaceId, locked: false, group: "OTHER EXPENSES" };
+    data(scope.workspaceId).categories.push(row); attempt.result = row; publish(); return { ...row };
+  }
+  // 기능 : 개인 비용 표시 설정만 저장하고 거래 자체의 분류·금액을 보존한다.
+  async function setIncludePersonal(scope: PreviewScope, value: boolean, intent: string, signal: AbortSignal) {
+    assertScope(scope, true); const key = `${scope.workspaceId}:${scope.actorId}:${intent}`;
+    if (!settings.has(key)) settings.set(key, { value, saved: false }); await wait(scope, signal, true);
+    const attempt = settings.get(key)!; if (attempt.saved) return attempt.value; failWrite();
+    data(scope.workspaceId).includePersonal = attempt.value; attempt.saved = true; publish(); return attempt.value;
+  }
+  // 기능 : 조회·쓰기 장애만 바꾸고 거래는 유지한다.
+  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
+  // 기능 : 문맥 교체에서는 요청을 폐기하고 Reset에서만 장부와 제출 이력을 지운다.
+  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); attempts.clear(); settings.clear(); sequence = 0; } previous = next; state = { ...state, scenario: "normal" }; publish(); }
+  // 기능 : 실행 문맥과 청구서 변경 구독을 앱 수명에 연결한다.
+  function connect() { previous = runtime.getSnapshot(); const stopRuntime = runtime.subscribe(onScope); const stopInvoices = invoices.subscribe(publish); return function disconnect() { stopRuntime(); stopInvoices(); }; }
+  // 기능 : 구독을 등록하고 정리 함수를 제공한다.
+  function subscribe(listener: () => void) { listeners.add(listener); return function unsubscribe() { listeners.delete(listener); }; }
+  // 기능 : 안정된 버전 snapshot을 반환한다.
+  function getSnapshot() { return state; }
+  return { connect, subscribe, getSnapshot, read, createCategory, setIncludePersonal, setScenario };
+}
+export type BookkeepingStore = ReturnType<typeof createBookkeepingStore>;
