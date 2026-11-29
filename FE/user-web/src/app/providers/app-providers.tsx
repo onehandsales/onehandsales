@@ -63,7 +63,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [invoices] = useState(() => createInvoiceStore(runtime, projects, clients, { company, services, auth, payments: invoicePayments }));
   // 기능 : 내부 청구서 설정을 앱 메모리 수명에 연결하고 공개 생성기와 분리한다.
   useEffect(function connectInvoiceScope() { return invoices.connect(); }, [invoices]);
-  const [bookkeeping] = useState(() => createBookkeepingStore(runtime, invoices, projects));
+  const [bookkeeping] = useState(() => createBookkeepingStore(runtime, invoices, projects, clients));
   // 기능 : 장부와 청구서 입금의 읽기 연결을 앱 수명에 묶는다.
   useEffect(function connectBookkeeping() { return bookkeeping.connect(); }, [bookkeeping]);
   const [proposals] = useState(() => createProposalStore(runtime, clients, projects, company, auth));

@@ -1,3 +1,4 @@
+import { readExpenseFilters, validateExpenseFilters } from "../model/expense-filters";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ledgerPeriod } from "../model/bookkeeping-values";
 import type { LedgerCurrency, LedgerPeriod } from "../model/bookkeeping-types";
@@ -7,12 +8,13 @@ export const defaultLedgerPeriod: LedgerPeriod = { from: "2024-01-01", to: "2024
 export function useBookkeepingNavigation() {
   const location = useLocation(); const navigate = useNavigate(); const search = new URLSearchParams(location.search);
   const tab = (search.get("tab") ?? "overview") as LedgerTab;
-  const period = { from: search.get("from") ?? defaultLedgerPeriod.from, to: search.get("to") ?? defaultLedgerPeriod.to, currency: (search.get("currency") ?? "USD") as LedgerCurrency };
+  const period = { from: search.get("from") || defaultLedgerPeriod.from, to: search.get("to") || defaultLedgerPeriod.to, currency: (search.get("currency") || "USD") as LedgerCurrency };
+  if (!search.get("to") && period.from > period.to) period.to = period.from; if (!search.get("from") && period.to < period.from) period.from = period.to;
   let invalid = !["overview", "expenses", "income", "categories"].includes(tab);
-  try { ledgerPeriod(period); } catch { invalid = true; }
+  try { if (tab === "expenses") validateExpenseFilters(readExpenseFilters(location.search)); else ledgerPeriod(period); } catch { invalid = true; }
   // 기능 : 확인된 조건만 새 이력으로 저장하고 다른 query는 보존한다.
   function update(patch: Record<string, string | null>, replace = false) { const next = new URLSearchParams(location.search); Object.entries(patch).forEach(([key, value]) => { if (value === null) next.delete(key); else next.set(key, value); }); navigate({ pathname: "/app/bookkeeping", search: next.toString(), hash: location.hash }, { replace, state: location.state }); }
   // 기능 : 잘못된 값은 실제 URL에서 제거하여 새 조회가 가능하게 한다.
-  function recover() { update({ tab: "overview", from: null, to: null, currency: null }, true); }
+  function recover() { update({ tab: ["overview", "expenses", "income", "categories"].includes(tab) ? tab : "overview", from: null, to: null, currency: null, estatus: null, ecategory: null, eclient: null, eproject: null, emin: null, emax: null, ereceipt: null, eq: null, esort: null, edir: null, epage: null }, true); }
   return { location, tab, period, invalid, update, recover };
 }
