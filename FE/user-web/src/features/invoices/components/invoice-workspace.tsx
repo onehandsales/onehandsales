@@ -1,3 +1,5 @@
+import { InvoiceCustomerPreview } from "./invoice-customer-preview";
+import type { InvoicePreviewPanel } from "./invoice-preview-panels";
 import { InvoiceCreate } from "./invoice-create";
 import { InvoiceDocumentEditor } from "./invoice-document-editor";
 import type { InvoiceDocument } from "../model/invoice-types";
@@ -19,7 +21,8 @@ export function InvoiceWorkspace() {
   const query = useInvoices(); const [params] = useSearchParams(); const location = useLocation(); const navigate = useNavigate(); const [notice, setNotice] = useState<{ id: string; text: string } | null>(null); const pendingNotice = useRef<{ id: string; text: string } | null>(null); const settingsButton = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLElement>(null); const payment = usePaymentConnection(query.scope);
   const tab = params.get("tab") ?? "invoices"; const view = params.get("view"); const sort = params.get("sort") ?? "issued"; const order = params.get("order") ?? "desc"; const project = params.get("project");
-  const invalid = (!!project && (!project.startsWith(`${query.scope.workspaceId}:`) || (!!query.data && !query.data.projectIds.includes(project)))) || !["invoices", "defaults"].includes(tab) || (view !== null && !["settings", "payments", "create"].includes(view)) || !["issued", "due", "number"].includes(sort) || !["asc", "desc"].includes(order);
+  const panel = params.get("panel");
+  const invalid = (!!panel && (view !== "preview" || !["pdf", "share", "timesheet"].includes(panel))) || (view === "preview" && !invoiceId) || (!!invoiceId && view !== null && view !== "preview") || (!!project && (!project.startsWith(`${query.scope.workspaceId}:`) || (!!query.data && !query.data.projectIds.includes(project)))) || !["invoices", "defaults"].includes(tab) || (view !== null && !["settings", "payments", "create", "preview"].includes(view)) || !["issued", "due", "number"].includes(sort) || !["asc", "desc"].includes(order);
   // 기능 : 이력 이동마다 이전 성공 안내를 폐기한다.
   useEffect(function discardNotice() { setNotice(pendingNotice.current); pendingNotice.current = null; }, [location.key]);
   // 기능 : 청구서 전용 query만 바꾸고 외부 query·hash·state를 유지한다.
@@ -29,7 +32,7 @@ export function InvoiceWorkspace() {
   // 기능 : 기본값 취소는 저장하지 않고 목록으로 돌아간다.
   function cancelDefaults() { update({ tab: null, view: null }); }
   // 기능 : 잘못된 청구서 상태를 실제 URL에서 제거한다.
-  function resetView() { update({ tab: null, view: null, project: null, sort: null, order: null, q: null }); }
+  function resetView() { update({ tab: null, view: null, project: null, sort: null, order: null, q: null, panel: null }); }
   // 기능 : 저장 결과 ID를 성공 안내와 연결한다.
   function defaultsSaved(id: string) { setNotice({ id, text: "Your changes have been successfully saved." }); }
   // 기능 : 새 편집이나 저장 시도에는 이전 저장 성공 안내를 재사용하지 않는다.
@@ -49,11 +52,11 @@ export function InvoiceWorkspace() {
   // 기능 : 생성 모달은 현재 조회 문맥을 보존한 URL 상태로 연다.
   function openCreate() { update({ view: "create" }); }
   // 기능 : 생성된 ID로만 이동하고 복귀할 목록 조건·hash·state를 보존한다.
-  function created(row: InvoiceDocument) { const next = new URLSearchParams(params); next.delete("view"); next.delete("create"); void navigate({ pathname: `/app/invoices/${encodeURIComponent(row.id)}`, search: next.toString(), hash: location.hash }, { replace: true, state: location.state }); }
+  function created(row: InvoiceDocument) { const next = new URLSearchParams(params); next.delete("view"); next.delete("create"); next.delete("panel"); void navigate({ pathname: `/app/invoices/${encodeURIComponent(row.id)}`, search: next.toString(), hash: location.hash }, { replace: true, state: location.state }); }
   // 기능 : 상세에서 외부 query와 이력 상태를 보존하여 목록으로 돌아간다.
-  function backToList() { const next = new URLSearchParams(params); next.delete("view"); next.delete("create"); void navigate({ pathname: "/app/invoices", search: next.toString(), hash: location.hash }, { state: location.state }); }
+  function backToList() { const next = new URLSearchParams(params); next.delete("view"); next.delete("create"); next.delete("panel"); void navigate({ pathname: "/app/invoices", search: next.toString(), hash: location.hash }, { state: location.state }); }
   const document = query.data?.documents.find(row => row.id === invoiceId);
-  if (invoiceId) return query.isPending ? <p role="status">Loading invoice…</p> : query.isError ? <p role="alert">{query.error.message}<button onClick={() => void query.refetch()}>Retry invoice</button><button onClick={backToList}>Invoices</button></p> : document ? <InvoiceDocumentEditor key={`${document.id}:${location.key}`} document={document} scope={query.scope} editable={query.editable} onBack={backToList} /> : <p role="alert">Invoice unavailable. Captured list samples have no editable document in this preview.<button onClick={backToList}>Invoices</button></p>;
+  if (invoiceId) return query.isPending ? <p role="status">Loading invoice…</p> : query.isError ? <p role="alert">{query.error.message}<button onClick={() => void query.refetch()}>Retry invoice</button><button onClick={backToList}>Invoices</button></p> : invalid ? <p role="alert">This invoice view is unavailable. <button onClick={resetView}>Reset invoice view</button><button onClick={backToList}>Invoices</button></p> : document && query.data ? view === "preview" ? <InvoiceCustomerPreview key={`${document.id}:${query.scope.revision}`} document={document} scope={query.scope} presentation={query.data.presentation.values} panel={panel as InvoicePreviewPanel | null} onPanel={value => update({ panel: value })} onBack={() => update({ view: null, panel: null })} /> : <InvoiceDocumentEditor key={`${document.id}:${location.key}`} document={document} scope={query.scope} editable={query.editable} presentation={query.data.presentation.values} onPreview={() => update({ view: "preview", panel: null })} onBack={backToList} /> : <p role="alert">Invoice unavailable. Captured list samples have no editable document in this preview.<button onClick={backToList}>Invoices</button></p>;
   return <section ref={root} className="invoice-workspace" data-workspace-id={query.scope.workspaceId}><h1>Invoices</h1><nav className="invoice-tabs" aria-label="Invoice sections"><button aria-current={tab === "invoices" && !view ? "page" : undefined} onClick={cancelDefaults}>Invoices</button><button ref={settingsButton} aria-current={view === "settings" ? "page" : undefined} onClick={openSettings}>Settings</button><button aria-current={tab === "defaults" && !view ? "page" : undefined} onClick={() => update({ tab: "defaults", view: null })}>Default Values</button></nav>
     {query.isPending ? <p role="status">Loading invoices…</p> : query.isError ? <div role="alert">{query.error.message}{query.state.scenario !== "denied" && <button onClick={() => void query.refetch()}>Retry loading invoices</button>}</div> : invalid ? <p role="alert">This invoice view is unavailable. <button onClick={resetView}>Reset invoice view</button></p> : query.data && <>
       {tab === "defaults" ? <InvoiceDefaultsEditor key={`defaults:${location.key}`} initial={query.data.defaults} scope={query.scope} editable={query.editable} onClose={cancelDefaults} onSaved={defaultsSaved} onFeedbackReset={resetFeedback} /> : <InvoiceList connected={!!payment.data} rows={query.data.invoices} params={params} update={update} onPayments={openPayments} onCreate={openCreate} editable={query.editable} />}

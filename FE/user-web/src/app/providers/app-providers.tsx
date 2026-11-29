@@ -59,7 +59,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   useEffect(function connectCompanyScope() { return company.connect(); }, [company]);
   // 기능 : 가상 인증 저장소의 실행 문맥 구독을 앱 수명에 연결한다.
   useEffect(function connectAuthScope() { return auth.connect(); }, [auth]);
-  const [invoices] = useState(() => createInvoiceStore(runtime, projects, clients, { company, services }));
+  const [invoices] = useState(() => createInvoiceStore(runtime, projects, clients, { company, services, auth }));
   // 기능 : 내부 청구서 설정을 앱 메모리 수명에 연결하고 공개 생성기와 분리한다.
   useEffect(function connectInvoiceScope() { return invoices.connect(); }, [invoices]);
   const [proposals] = useState(() => createProposalStore(runtime, clients, projects, company, auth));

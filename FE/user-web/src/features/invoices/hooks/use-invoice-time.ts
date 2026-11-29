@@ -7,8 +7,8 @@ import { useInvoiceMutation } from "./use-invoice-mutation";
 import { invoiceTimeRange } from "../model/invoice-time";
 // 기능 : 시간 선택 초안·기간·준비 요청을 관리하고 기존 시간 snapshot을 재조회로 덮어쓰지 않는다.
 export function useInvoiceTime(scope: PreviewScope, documentId: string, previous: InvoiceItem[], onPrepared: (items: InvoiceItem[]) => void) {
-  const { store, state } = useInvoiceStore(); const mutation = useInvoiceMutation(); const intent = useRef(crypto.randomUUID()); const composing = useRef(false);
-  const query = useQuery({ queryKey: ["invoice-time", scope.actorId, scope.workspaceId, scope.revision, state.scenario, documentId], queryFn: ({ signal }) => store.timeOptions(scope, documentId, signal), retry: false, gcTime: 0 });
+  const { store } = useInvoiceStore(); const mutation = useInvoiceMutation(); const intent = useRef(crypto.randomUUID()); const composing = useRef(false);
+  const query = useInvoiceTimeOptions(scope, documentId);
   const old = previous.flatMap(item => item.time ?? []); const all = [...old, ...(query.data ?? []).filter(entry => !old.some(value => value.id === entry.id))];
   const days = all.map(entry => entry.day).sort(); const [range, setRange] = useState<{ from: string; to: string } | null>(null); const current = range ?? { from: days[0] ?? "", to: days.at(-1) ?? "" };
   const [selection, setSelection] = useState<string[] | null>(old.length ? old.map(entry => entry.id) : null);
@@ -22,3 +22,6 @@ export function useInvoiceTime(scope: PreviewScope, documentId: string, previous
   async function prepare() { if (composing.current || rangeError || query.isError || query.isPending) return; const result = await mutation.run(signal => store.prepareTime(scope, documentId, { ...current, ids: selected.map(entry => entry.id), previous }, intent.current, signal)); if (result) onPrepared(result); }
   return { query, all, available, selected, range: current, rangeError, changeRange, toggle, prepare, composing, ...mutation };
 }
+
+// 기능 : 편집 안내와 시간 모달이 같은 범위·문서 키의 미청구 조회를 공유한다.
+export function useInvoiceTimeOptions(scope: PreviewScope, documentId: string) { const { store, state } = useInvoiceStore(); return useQuery({ queryKey: ["invoice-time", scope.actorId, scope.workspaceId, scope.revision, state.scenario, documentId], queryFn: ({ signal }) => store.timeOptions(scope, documentId, signal), retry: false, gcTime: 0 }); }

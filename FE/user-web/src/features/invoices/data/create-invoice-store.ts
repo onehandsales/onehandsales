@@ -1,3 +1,4 @@
+import type { AuthStore } from "@/features/mock-auth";
 import { invoiceTimeAdapter } from "./invoice-time-adapter";
 import type { ServiceStore } from "@/features/services";
 import { copyContent, invoiceTotals, validateInvoiceContent } from "../model/invoice-content";
@@ -12,7 +13,7 @@ import { validateInvoiceDefaults, validateInvoicePresentation } from "../model/i
 import { invoiceSeed } from "./invoice-seed";
 
 // 기능 : 청구서 표본·새 문서 기본값·표시 설정을 기존 업무 원본과 분리한 메모리에서 관리한다.
-export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectStore, clients: ClientStore, options: { company?: CompanyStore; services?: ServiceStore; now?: () => number } = {}): InvoiceStore {
+export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectStore, clients: ClientStore, options: { company?: CompanyStore; auth?: AuthStore; services?: ServiceStore; now?: () => number } = {}): InvoiceStore {
   const workspaces = new Map<string, InvoiceData>(); const listeners = new Set<() => void>(); const intents = new Map<string, SavedSetting<InvoiceDefaults | InvoicePresentation>>();
   const creations = new Map<string, { input: InvoiceCreateDraft; defaults: ReturnType<InvoiceStore["documentDefaults"]>; id?: string }>();
   const edits = new Map<string, InvoiceDocument>(); let sequence = 0;
@@ -85,7 +86,8 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
     if (!client || client.workspaceId !== scope.workspaceId || !project || project.clientId !== client.id) throw new Error("Choose a project belonging to the selected client in this workspace.");
     const contact = selected.clients.contacts.find(row => row.id === client.defaultContactId);
     const repeat = invoiceRecurrence(draft); failWrite(); const id = `${scope.workspaceId}:invoice-created-${++sequence}`;
-    const row: InvoiceDocument = { id, workspaceId: scope.workspaceId, clientId: client.id, projectId: project.id, clientName: client.displayName, projectName: project.name, number: String(1003 + sequence), issued: draft.issued, due: draft.due, currency: "USD", totalMinor: 0, paidMinor: 0, recurring: !!repeat, revision: 0, status: "Drafted", kind: draft.kind, repeat, defaults: { ...captured.defaults }, note: captured.defaults.note, taxId: captured.defaults.taxId, createdAt: now(), senderName: runtime.getSnapshot().session!.name, companyName: options.company?.company(scope.workspaceId)?.name ?? "", recipientName: contact?.name ?? client.displayName, recipientEmail: contact?.email ?? "", branding: options.company?.snapshotDocumentBranding(scope) ?? null, content: { items: [], tax: String(captured.defaults.taxRate ?? 0), discount: "0", header: null, logo: null, hideLogo: false, attachments: [] } };
+    const company = options.company?.company(scope.workspaceId);
+    const row: InvoiceDocument = { id, workspaceId: scope.workspaceId, clientId: client.id, projectId: project.id, clientName: client.displayName, projectName: project.name, number: String(1003 + sequence), issued: draft.issued, due: draft.due, currency: "USD", totalMinor: 0, paidMinor: 0, recurring: !!repeat, revision: 0, status: "Drafted", kind: draft.kind, repeat, defaults: { ...captured.defaults }, note: captured.defaults.note, taxId: captured.defaults.taxId, createdAt: now(), senderName: runtime.getSnapshot().session!.name, senderEmail: options.auth?.getAccount(scope.actorId)?.email ?? "", senderAddress: company?.address ? [...Object.values(company.address).filter(Boolean), company.country].join("\n") : "", companyName: options.company?.company(scope.workspaceId)?.name ?? "", recipientName: contact?.name ?? client.displayName, recipientEmail: contact?.email ?? "", branding: options.company?.snapshotDocumentBranding(scope) ?? null, content: { items: [], tax: String(captured.defaults.taxRate ?? 0), discount: "0", header: null, logo: null, hideLogo: false, attachments: [] } };
     data(scope.workspaceId).documents.push(row); captured.id = id; publish(); return copyInvoice(row);
   }
   // 기능 : 명시적 저장으로 날짜·항목·파일·문서 세율을 원자 반영하고 서비스·기본값·입금을 보존한다.

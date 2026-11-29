@@ -1,0 +1,5 @@
+import type { Ref } from "react";
+import type { InvoiceDocument } from "../model/invoice-types";
+import { invoiceDate } from "../model/invoice-values";
+// 기능 : 저장된 당사자·날짜·번호를 편집/미리보기에서 같은 값으로 표시한다.
+export function InvoiceDocumentHeading({ document: row, headingRef }: { document: InvoiceDocument; headingRef?: Ref<HTMLHeadingElement> }) { return <><header className="invoice-document-title"><h1 ref={headingRef} tabIndex={-1}>{row.clientName} Invoice</h1><p># {row.number}</p></header><div className="invoice-parties"><div className="invoice-party-dates"><small>ISSUED ON</small><p>{invoiceDate(row.issued)}</p><small>DUE DATE</small><p>{invoiceDate(row.due)}</p></div><div className="invoice-party-from"><small>FROM</small><p>{row.senderName}</p><p>{row.companyName}</p>{row.senderAddress && <p className="invoice-preserve-lines">{row.senderAddress}</p>}{row.senderEmail && <p>{row.senderEmail}</p>}</div><div className="invoice-party-to"><small>TO</small><p>{row.recipientName}</p><p>{row.clientName}</p><p>{row.recipientEmail}</p></div></div></>; }

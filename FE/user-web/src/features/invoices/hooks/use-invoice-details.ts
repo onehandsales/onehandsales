@@ -8,12 +8,12 @@ import { useInvoiceMutation } from "./use-invoice-mutation";
 export function useInvoiceDetails(initial: InvoiceDocument, scope: PreviewScope) {
   const { store } = useInvoiceStore(); const mutation = useInvoiceMutation(); const [saved, setSaved] = useState(initial);
   const [draft, setDraft] = useState<InvoiceDetails>({ issued: initial.issued, due: initial.due, note: initial.note, taxId: initial.taxId, content: copyContent(initial.content) });
-  const [resetKey, setResetKey] = useState(0); const [notice, setNotice] = useState(""); const intent = useRef(crypto.randomUUID()); const composing = useRef(false);
+  const [dirty, setDirty] = useState(false); const [resetKey, setResetKey] = useState(0); const [notice, setNotice] = useState(""); const intent = useRef(crypto.randomUUID()); const composing = useRef(false);
   // 기능 : 새 입력은 저장 성공 안내와 이전 제출 의도를 폐기한다.
-  function change<K extends keyof InvoiceDetails>(key: K, value: InvoiceDetails[K]) { if (mutation.pending) return; setNotice(""); intent.current = crypto.randomUUID(); setDraft({ ...draft, [key]: value }); }
+  function change<K extends keyof InvoiceDetails>(key: K, value: InvoiceDetails[K]) { if (mutation.pending) return; setDirty(true); setNotice(""); intent.current = crypto.randomUUID(); setDraft({ ...draft, [key]: value }); }
   // 기능 : 취소는 저장된 문서 값만 복원하고 저장 요청·오류를 폐기한다.
-  function cancel() { mutation.cancel(); setResetKey(value => value + 1); setDraft({ issued: saved.issued, due: saved.due, note: saved.note, taxId: saved.taxId, content: copyContent(saved.content) }); setNotice(""); intent.current = crypto.randomUUID(); composing.current = false; }
+  function cancel() { mutation.cancel(); setDirty(false); setResetKey(value => value + 1); setDraft({ issued: saved.issued, due: saved.due, note: saved.note, taxId: saved.taxId, content: copyContent(saved.content) }); setNotice(""); intent.current = crypto.randomUUID(); composing.current = false; }
   // 기능 : 문서 초안 전체를 원자 저장하고 원본 기본값·서비스·입금 상태를 보존한다.
-  async function submit(event: FormEvent) { event.preventDefault(); if (composing.current) return; setNotice(""); const result = await mutation.run(signal => store.updateDocument(scope, saved.id, saved.revision, draft, intent.current, signal)); if (result) { setSaved(result); setDraft({ issued: result.issued, due: result.due, taxId: result.taxId, note: result.note, content: copyContent(result.content) }); setNotice("Invoice changes saved locally."); intent.current = crypto.randomUUID(); } }
-  return { draft, saved, resetKey, change, submit, notice, composing, ...mutation, cancelDraft: cancel };
+  async function submit(event: FormEvent) { event.preventDefault(); if (composing.current) return; setNotice(""); const result = await mutation.run(signal => store.updateDocument(scope, saved.id, saved.revision, draft, intent.current, signal)); if (result) { setSaved(result); setDirty(false); setDraft({ issued: result.issued, due: result.due, taxId: result.taxId, note: result.note, content: copyContent(result.content) }); setNotice("Invoice changes saved locally."); intent.current = crypto.randomUUID(); } }
+  return { draft, saved, resetKey, dirty, change, submit, notice, composing, ...mutation, cancelDraft: cancel };
 }
