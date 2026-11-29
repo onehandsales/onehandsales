@@ -1,4 +1,7 @@
 import { invitationAccess, PreviewError, type PreviewRuntime, type PreviewScope, type Scenario } from "@/features/preview";
+import type { ProjectStore } from "@/features/projects";
+import { expenseCommands } from "./expense-commands";
+import { copyExpense, initialExpense } from "../model/expense-values";
 import type { InvoiceStore } from "@/features/invoices";
 import { abortableDelay } from "@/lib/abortable-delay";
 import { categoryValues } from "../model/bookkeeping-values";
@@ -6,7 +9,7 @@ import type { CategoryDraft, LedgerCategory, LedgerData, LedgerIncome, LedgerSta
 import { bookkeepingSeed } from "./bookkeeping-seed";
 
 // 기능 : 장부 전용 메모리와 청구서 입금의 읽기 전용 투영을 연결한다.
-export function createBookkeepingStore(runtime: PreviewRuntime, invoices: InvoiceStore) {
+export function createBookkeepingStore(runtime: PreviewRuntime, invoices: InvoiceStore, projects: ProjectStore, now: () => number = Date.now) {
   const workspaces = new Map<string, LedgerData>(); const listeners = new Set<() => void>();
   const attempts = new Map<string, { input: CategoryDraft; result?: LedgerCategory }>(); const settings = new Map<string, { value: boolean; saved: boolean }>();
   let state: LedgerState = { version: 0, scenario: "normal" }; let generation = 0; let sequence = 0; let failed = false; let previous = runtime.getSnapshot();
@@ -38,7 +41,7 @@ export function createBookkeepingStore(runtime: PreviewRuntime, invoices: Invoic
       if (receipt.workspaceId !== scope.workspaceId || receipt.invoiceId !== document.id) continue;
       receipts.set(receipt.id, { id: `${scope.workspaceId}:ledger-receipt:${receipt.id}`, workspaceId: scope.workspaceId, name: `Invoice ${document.number}`, amountMinor: receipt.amountMinor, currency: receipt.currency, day: receipt.day, tax: "pre", source: "invoice", invoiceId: document.id, receiptId: receipt.id, clientId: receipt.clientId, projectId: receipt.projectId });
     }
-    const result = structuredClone(data(scope.workspaceId)); result.incomes.push(...receipts.values()); return result;
+    const original = data(scope.workspaceId); const result: LedgerData = structuredClone({ ...original, expenses: [] }); result.expenses = original.expenses.map(copyExpense); result.incomes.push(...receipts.values()); return result;
   }
   // 기능 : 첫 유효 입력과 요청 ID를 고정하여 실패·중복 제출에 같은 분류 결과를 반환한다.
   async function createCategory(scope: PreviewScope, input: CategoryDraft, intent: string, signal: AbortSignal) {
@@ -55,16 +58,23 @@ export function createBookkeepingStore(runtime: PreviewRuntime, invoices: Invoic
     const attempt = settings.get(key)!; if (attempt.saved) return attempt.value; failWrite();
     data(scope.workspaceId).includePersonal = attempt.value; attempt.saved = true; publish(); return attempt.value;
   }
+  // 기능 : 저장 ID를 거래 도메인 안에서만 증가시킨다.
+  function nextId() { return ++sequence; }
+  const expenses = expenseCommands({ data, assertScope, wait, failWrite, publish, nextId }, projects);
+  // 기능 : 프로젝트 조회 중 장부 시나리오가 바뀌면 이전 선택지 결과를 폐기한다.
+  async function expenseProjects(scope: PreviewScope, signal: AbortSignal) { const expected = generation; const rows = await expenses.expenseProjects(scope, signal); if (expected !== generation) throw new DOMException("Expense choices replaced", "AbortError"); return rows; }
+  // 기능 : 신규 입력의 날짜만 주입된 UTC 시계로 초기화한다.
+  function initialExpenseDraft() { return initialExpense(now()); }
   // 기능 : 조회·쓰기 장애만 바꾸고 거래는 유지한다.
   function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
   // 기능 : 문맥 교체에서는 요청을 폐기하고 Reset에서만 장부와 제출 이력을 지운다.
-  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); attempts.clear(); settings.clear(); sequence = 0; } previous = next; state = { ...state, scenario: "normal" }; publish(); }
+  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); attempts.clear(); settings.clear(); expenses.reset(); sequence = 0; } previous = next; state = { ...state, scenario: "normal" }; publish(); }
   // 기능 : 실행 문맥과 청구서 변경 구독을 앱 수명에 연결한다.
-  function connect() { previous = runtime.getSnapshot(); const stopRuntime = runtime.subscribe(onScope); const stopInvoices = invoices.subscribe(publish); return function disconnect() { stopRuntime(); stopInvoices(); }; }
+  function connect() { previous = runtime.getSnapshot(); const stopRuntime = runtime.subscribe(onScope); const stopInvoices = invoices.subscribe(publish); const stopProjects = projects.subscribe(publish); return function disconnect() { stopRuntime(); stopInvoices(); stopProjects(); }; }
   // 기능 : 구독을 등록하고 정리 함수를 제공한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function unsubscribe() { listeners.delete(listener); }; }
   // 기능 : 안정된 버전 snapshot을 반환한다.
   function getSnapshot() { return state; }
-  return { connect, subscribe, getSnapshot, read, createCategory, setIncludePersonal, setScenario };
+  return { connect, subscribe, getSnapshot, read, createCategory, setIncludePersonal, setScenario, initialExpenseDraft, createExpense: expenses.createExpense, expenseProjects };
 }
 export type BookkeepingStore = ReturnType<typeof createBookkeepingStore>;

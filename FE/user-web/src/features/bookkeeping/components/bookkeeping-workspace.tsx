@@ -1,5 +1,7 @@
 import { LedgerExpenseEmpty } from "./ledger-expense-empty";
-import { useRef, useState } from "react";
+import { ExpenseEditor } from "./expense-editor";
+import { ExpenseDetail } from "./expense-detail";
+import { useEffect, useRef, useState } from "react";
 import { useBookkeeping } from "../hooks/use-bookkeeping";
 import { useBookkeepingNavigation, type LedgerTab } from "../hooks/use-bookkeeping-navigation";
 import { ledgerView } from "../model/bookkeeping-values";
@@ -12,6 +14,9 @@ import type { Scenario } from "@/features/preview";
 // 기능 : 장부 탭·조회 상태·분류 진입을 조립하고 도메인 저장은 hook/adapter에 위임한다.
 export function BookkeepingWorkspace() {
   const query = useBookkeeping(); const nav = useBookkeepingNavigation();
+  const expenseId = new URLSearchParams(nav.location.search).get("expense"); const previousExpense = useRef(expenseId);
+  // 기능 : URL 상세에서 돌아오면 살아 있는 비용 행 또는 신규 진입점으로 초점을 복원한다.
+  useEffect(function restoreExpenseFocus() { const previous = previousExpense.current; previousExpense.current = expenseId; if (!previous || expenseId) return; const id = requestAnimationFrame(() => { const target = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-expense-open]")).find(button => button.dataset.expenseOpen === previous); (target ?? document.querySelector<HTMLButtonElement>("[data-new-expense]"))?.focus(); }); return () => cancelAnimationFrame(id); }, [expenseId]);
   return <section className="ledger-workspace"><h1>Bookkeeping</h1><nav className="ledger-tabs" aria-label="Bookkeeping tabs">{(["overview", "expenses", "income"] as LedgerTab[]).map(tab => <button key={tab} aria-current={nav.tab === tab || (tab === "expenses" && nav.tab === "categories") ? "page" : undefined} onClick={() => nav.update({ tab })}>{tab[0]!.toUpperCase() + tab.slice(1)}</button>)}</nav>
     <div className="ledger-body"><details className="ledger-preview-tools"><summary>Local bookkeeping scenarios</summary><label>Scenario<select aria-label="Bookkeeping scenario" value={query.state.scenario} onChange={event => query.store.setScenario(event.target.value as Scenario)}>{["normal", "slow", "read-error", "write-error", "empty", "denied"].map(value => <option key={value}>{value}</option>)}</select></label><p>Local memory only. No bank connection or payment processing.</p></details>
       {nav.invalid ? <div role="alert">Invalid bookkeeping URL.<button onClick={nav.recover}>Reset bookkeeping URL</button></div> : <BookkeepingContent key={nav.location.key} query={query} nav={nav} />}
@@ -19,19 +24,25 @@ export function BookkeepingWorkspace() {
 }
 // 기능 : 각 이력 항목의 표시·모달 초안을 소유하여 뒤로가기에 오래된 초안을 남기지 않는다.
 function BookkeepingContent({ query, nav }: { query: ReturnType<typeof useBookkeeping>; nav: ReturnType<typeof useBookkeepingNavigation> }) {
+  const [createdExpense, setCreatedExpense] = useState<string | null>(null);
+  const [expenseOpen, setExpenseOpen] = useState(false); const newExpense = useRef<HTMLButtonElement>(null); const expenseId = new URLSearchParams(nav.location.search).get("expense");
   const [categoryOpen, setCategoryOpen] = useState(false); const [menu, setMenu] = useState(false); const [notice, setNotice] = useState(""); const newCategory = useRef<HTMLButtonElement>(null); const expenseMenu = useRef<HTMLButtonElement>(null);
   const totals = query.data ? ledgerView(query.data, nav.period) : null;
   // 기능 : 실제 진입 버튼을 복귀 대상으로 남기고 이전 성공 안내를 폐기한다.
   function openCategory() { newCategory.current?.focus(); setNotice(""); setCategoryOpen(true); }
+  // 기능 : 새 비용 입력은 직전 안내를 지우고 진입 초점을 보존한다.
+  function openExpense() { newExpense.current?.focus(); setNotice(""); setCreatedExpense(null); setExpenseOpen(true); }
   return <><LedgerPeriod value={nav.period} onApply={value => nav.update(value)} />
-    {nav.tab === "categories" ? <div className="ledger-toolbar"><button onClick={() => nav.update({ tab: "expenses" })}>‹ All Expenses</button><button ref={newCategory} className="ledger-primary" disabled={!query.editable || !query.data || query.isFetching} onClick={openCategory}>New Category</button></div> : nav.tab === "expenses" ? <div className="ledger-toolbar"><span /><div className="ledger-menu" onKeyDown={event => { if (event.key === "Escape") { setMenu(false); expenseMenu.current?.focus(); } }}><button ref={expenseMenu} aria-label="Expense options" aria-expanded={menu} onClick={() => setMenu(!menu)}>•••</button>{menu && <div>{["Edit Multiple", "Import Expenses", "Manage Categories", "Download CSV", "Delete All"].map(label => <button key={label} disabled={label !== "Manage Categories"} onClick={() => nav.update({ tab: "categories" })}>{label}</button>)}</div>}</div></div> : null}
-    {notice && <div className="ledger-notice" role="status">{notice}<button aria-label="Dismiss bookkeeping notice" onClick={() => { setNotice(""); newCategory.current?.focus(); }}>×</button></div>}
+    {nav.tab === "categories" ? <div className="ledger-toolbar"><button onClick={() => nav.update({ tab: "expenses" })}>‹ All Expenses</button><button ref={newCategory} className="ledger-primary" disabled={!query.editable || !query.data || query.isFetching} onClick={openCategory}>New Category</button></div> : nav.tab === "expenses" ? <div className="ledger-toolbar"><button ref={newExpense} data-new-expense className="ledger-primary" disabled={!query.editable || !query.data || query.isFetching} onClick={openExpense}>New Expense</button><div className="ledger-menu" onKeyDown={event => { if (event.key === "Escape") { setMenu(false); expenseMenu.current?.focus(); } }}><button ref={expenseMenu} aria-label="Expense options" aria-expanded={menu} onClick={() => setMenu(!menu)}>•••</button>{menu && <div>{["Edit Multiple", "Import Expenses", "Manage Categories", "Download CSV", "Delete All"].map(label => <button key={label} disabled={label !== "Manage Categories"} onClick={() => nav.update({ tab: "categories" })}>{label}</button>)}</div>}</div></div> : null}
+    {notice && <div className="ledger-notice" role="status">{notice}{createdExpense && <button onClick={() => nav.update({ expense: createdExpense })}>View expense</button>}<button aria-label="Dismiss bookkeeping notice" onClick={() => { setNotice(""); (nav.tab === "categories" ? newCategory : newExpense).current?.focus(); }}>×</button></div>}
     {query.isFetching && <p role="status">Loading bookkeeping…</p>}{query.error ? <div role="alert">{query.error.message}<button onClick={() => void query.refetch()}>Retry bookkeeping</button></div> : query.data && totals ? <>
       {nav.tab === "categories" && <LedgerCategories data={query.data} scope={query.scope} editable={query.editable && !query.isFetching} />}
       {nav.tab === "overview" && <LedgerOverview data={query.data} period={nav.period} onExpenses={() => nav.update({ tab: "expenses" })} onCategories={() => nav.update({ tab: "categories" })} />}
-      {nav.tab === "expenses" && (totals.expenses.length ? <LedgerExpenses rows={totals.expenses} categories={query.data.categories} /> : query.data.expenses.length ? <p>No expenses in this period and currency.</p> : <LedgerExpenseEmpty />)}
+      {nav.tab === "expenses" && (totals.expenses.length ? <LedgerExpenses rows={totals.expenses} categories={query.data.categories} onOpen={id => nav.update({ expense: id })} /> : query.data.expenses.length ? <p>No expenses in this period and currency.</p> : <LedgerExpenseEmpty onCreate={openExpense} disabled={!query.editable || query.isFetching} />)}
       {nav.tab === "income" && (totals.incomes.length ? <LedgerIncomes rows={totals.incomes} /> : <p>{query.data.incomes.length ? "No income in this period and currency." : "No income yet."}</p>)}
     </> : null}
+    {expenseOpen && query.data && <ExpenseEditor scope={query.scope} categories={query.data.categories} onClose={() => setExpenseOpen(false)} onSaved={row => { setExpenseOpen(false); setCreatedExpense(row.id); setNotice(`You created a new ${row.billable ? "unbilled" : "non-billable"} expense.${row.day < nav.period.from || row.day > nav.period.to || row.currency !== nav.period.currency ? " Outside the current period or currency." : ""}`); }} />}
+    {expenseId && query.data && !query.error && !query.isFetching && <ExpenseDetail row={query.data.expenses.find(row => row.id === expenseId)} categories={query.data.categories} onClose={() => nav.update({ expense: null }, true)} />}
     {categoryOpen && <CategoryEditor scope={query.scope} onClose={() => setCategoryOpen(false)} onSaved={row => { setCategoryOpen(false); setNotice(`${row.name} has been successfully added!`); }} />}
   </>;
 }
