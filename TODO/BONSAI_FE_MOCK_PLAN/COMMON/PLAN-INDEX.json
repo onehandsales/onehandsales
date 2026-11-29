@@ -1,6 +1,6 @@
 {
   "date": "2026-11-29",
-  "status": "G68 확정 필터 전체 결과·요청/snapshot·생성/재시도·메모리 CSV 구현. 첫4파일8통과/테스트 기대2실패 수정 후 관련4파일13/13, 기존 DOM/필터7/7·타입/lint/메모리build 통과. 원본4장 직접 확인. 실제 CSV·파일 수신·브라우저·시각/R16 전체 미완료. G68 개별 커밋 후 승인된 R05/R15 소비와 G69 진행.",
+  "status": "G68 1b56b272, G69 기간·손익/평균·월툴팁·독립 분류 펼침·0그룹·G68 내보내기 연결 구현/검증 부분 완료. G69 14/14·추가연결13/13·마지막5/5·타입/lint/메모리build 통과. 원본 총10장 직접 확인. 실제 CSV·파일 수신·브라우저·시각·R05/R15/R16 전체 미완료. G69 개별 커밋 후 최종 연결검토; G70+ 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -7994,7 +7994,7 @@
         "R15"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·계산/DOM 검증 부분 완료 / 원본 산식·브라우저·시각 미완료",
       "flow_scope": [
         {
           "flow_number": 12,
@@ -8004,7 +8004,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "목 구현·계산/DOM 검증 부분 완료 / 원본 산식·브라우저·시각 미완료",
         "item_ids": [
           "R4-F012-O01",
           "R4-F012-O02",
@@ -8025,10 +8025,19 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g69",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_e5796a038be54dbea1a32dd215a1cbb6"
         ]
+      },
+      "verification": {
+        "source_screens": 6,
+        "tests": "14/14; connected 13/13; final keyboard 5/5",
+        "typecheck": "passed after duplicate import correction",
+        "lint": "passed",
+        "build": "memory only passed",
+        "browser": "not performed",
+        "visual": "incomplete; original formulas/assets/pixel equivalence unresolved"
       }
     },
     {
@@ -9500,7 +9509,7 @@
         "G61",
         "G64"
       ],
-      "status": "G23/G24 소비 분석 수행; lifecycle 결과·예산/수익성 대기",
+      "status": "G23/G24/G69 소비 부분 완료 / 원본 산식·예산/원가/수익성·확장 대기",
       "first_gate": "G23",
       "result": "../RESULTS/R05_RESULT.md",
       "source_analysis_review": {
@@ -10176,7 +10185,7 @@
         "G59",
         "G61"
       ],
-      "status": "G63~G67 소비 분석 부분 완료 / G69·확장 기능·원본 미확인 유지",
+      "status": "G63~G67/G69 소비 부분 완료 / 원본 산식·lifecycle·확장 대기",
       "first_gate": "G63",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
