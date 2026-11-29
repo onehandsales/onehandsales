@@ -21,14 +21,18 @@ export function usePaymentFlow(scope: PreviewScope, onClose: () => void) {
   // 기능 : 처음 시작한 가상 계정과 ID를 실패 재시도에서도 유지한다.
   async function start() { if (composing.current) return; setNotice(""); started.current = true; const result = await mutation.run(signal => store.begin(scope, attemptId.current, account, signal)); if (result) { setChallenge(result); setCode(""); setScreen("bonsai"); } }
   // 기능 : 완료 안내는 저장된 연결 ID로만 만들고 실제 결제 가능 상태로 표현하지 않는다.
-  function connected(result: PaymentConnection) { setNotice(`You've successfully connected your demo Stripe account. Local preview only. Connection: ${result.id}`); setScreen("methods"); setCode(""); setChallenge(null); started.current = false; attemptId.current = crypto.randomUUID(); }
+  function connected(result: PaymentConnection) { setAccount(result.accountId); setNotice("You've successfully connected your demo Stripe account. Local preview only."); setScreen("methods"); setCode(""); setChallenge(null); started.current = false; attemptId.current = crypto.randomUUID(); }
   // 기능 : 코드 선택은 제공된 가상 값만 초안에 넣고 실제 인증 정보를 받지 않는다.
   function chooseCode(value: string) { if (["", "123456", "654321", "000000"].includes(value)) setCode(value); }
   // 기능 : 단계별 가상 코드 확인과 로컬 반환 저장을 분리하고 IME 제출을 차단한다.
   async function submit(event: FormEvent) {
     event.preventDefault(); if (composing.current) return; setNotice("");
-    if (screen === "bonsai") { const result = await mutation.run(async function verifyBonsai(signal) { const next = await store.verify(scope, attemptId.current, "bonsai", code, signal); setScreen("connecting"); await abortableDelay(300, signal); return next; }); if (result) { setChallenge(result); setCode(""); setScreen("stripe"); } }
-    else if (screen === "stripe") { const result = await mutation.run(async function verifyStripe(signal) { await store.verify(scope, attemptId.current, "stripe", code, signal); setScreen("returning"); return store.complete(scope, attemptId.current, signal); }); if (result) connected(result); }
+    if (screen === "bonsai") { const result = await mutation.run(
+      // 기능 : 첫 가상 확인 뒤 중간 연결 화면을 거쳐 Stripe 단계로 진행한다.
+      async function verifyBonsai(signal) { const next = await store.verify(scope, attemptId.current, "bonsai", code, signal); setScreen("connecting"); await abortableDelay(300, signal); return next; }); if (result) { setChallenge(result); setCode(""); setScreen("stripe"); } }
+    else if (screen === "stripe") { const result = await mutation.run(
+      // 기능 : 두 번째 가상 확인 뒤에만 로컬 반환 저장을 요청한다.
+      async function verifyStripe(signal) { await store.verify(scope, attemptId.current, "stripe", code, signal); setScreen("returning"); return store.complete(scope, attemptId.current, signal); }); if (result) connected(result); }
   }
   // 기능 : 실패한 로컬 반환은 같은 시도 ID와 가상 계정으로만 재시도한다.
   async function retryReturn() { const result = await mutation.run(signal => store.complete(scope, attemptId.current, signal)); if (result) connected(result); }
@@ -41,7 +45,7 @@ export function usePaymentFlow(scope: PreviewScope, onClose: () => void) {
   // 기능 : 같은 가상 계정 선택은 보존하고 다른 계정 선택은 이전 초안만 폐기한다.
   function chooseAccount(value: MockStripeAccount) { if (value === account || started.current || mutation.pending) return; cancelAttempt(); accountEdited.current = true; setAccount(value); }
   // 기능 : 저장된 카드 상태의 반대값만 요청하고 실패한 의도를 유지한다.
-  async function toggleCard() { const current = query.data; if (!current || composing.current) return; setNotice(""); const result = await mutation.run(signal => store.toggle(scope, current.id, current.revision, !current.cardPayments, toggleIntent.current, signal)); if (result) { toggleIntent.current = crypto.randomUUID(); setNotice("You successfully updated your default payment methods. Local preview only."); } }
+  async function toggleCard() { const current = query.data; if (!current || composing.current || query.isFetching) return; setNotice(""); const result = await mutation.run(signal => store.toggle(scope, current.id, current.revision, !current.cardPayments, toggleIntent.current, signal)); if (result) { toggleIntent.current = crypto.randomUUID(); setNotice("You successfully updated your default payment methods. Local preview only."); } }
   // 기능 : 외부 Dashboard로 이동하지 않고 로컬 목 경계만 표시한다.
   function dashboard() { setNotice("Stripe Dashboard is external. This preview keeps you here; no real account is opened."); }
   // 기능 : 조합 중 Enter의 네이티브 제출을 방지한다.

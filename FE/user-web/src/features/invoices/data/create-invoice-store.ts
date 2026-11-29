@@ -29,6 +29,7 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
   async function read(scope: PreviewScope, signal: AbortSignal) {
     await wait(scope, signal); if (state.scenario === "read-error" && !failed) { failed = true; throw new PreviewError("read", "Unable to load invoices. Please try again."); }
     const value = structuredClone(data(scope.workspaceId)); const seed = invoiceSeed(scope.workspaceId, state.sample);
+    // 기능 : 표시 이름만 기존 관계 ID로 읽으며 원시 금액과 원래 ID는 보존한다.
     value.invoices = state.scenario === "empty" ? [] : seed.invoices.map(function resolve(row) {
       const project = projects.current(scope, row.projectId); const client = clients.client(scope.workspaceId, row.clientId);
       return { ...row, projectName: project?.clientId === row.clientId ? project.name : row.projectName, clientName: client?.displayName ?? row.clientName };

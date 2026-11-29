@@ -194,3 +194,8 @@ G03 Small business→G05 기사→원래 query/hash/이력 복귀, CRM→G06 Tax
 - [x] 가입→설문→같은 회사→초기 로딩/빈 대시보드, Pause→POP와 새 Go to dashboard, 로그인/보호 returnTo, G15 조회/G17 제안 분리를 실제 Router/history DOM으로 검증했다.
 
 - [ ] 원본 동일성·실제 브라우저/console/network·OS IME와 원본 미수록 정책은 대기다. 관련 G/R 전체 완료가 아니다. [범위·검증·잔여](../RESULTS/G13_RESULT.md#g13-r4-recheck).
+
+## G55~G56 적용·연결 검토 — 2026-11-29 KST
+
+- `/app/invoices` 및 `/app/pending/invoices`(query/hash/state 보존 redirect)→`tab=defaults`→`view=settings` 또는 `view=payments`→조회 문맥 복귀. 이력 이동은 미저장 초안 폐기, 동일 workspace 저장 결과 재조회. 공개 `/invoice-generator`와 별개 원본이다.
+- 신규 문서 기본값 snapshot과 표시 설정, 가상 Stripe 연결과 카드 허용을 분리했다. 실제 생성/청구/발송/결제·외부 인증은 없다. [실행 검증·남은 차이](GOAL-SPECS/G56.md#g55-g56-final-review-20261129).
