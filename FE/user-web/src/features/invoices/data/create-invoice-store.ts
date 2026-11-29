@@ -1,3 +1,4 @@
+import { invoiceTimeAdapter } from "./invoice-time-adapter";
 import type { ServiceStore } from "@/features/services";
 import { copyContent, invoiceTotals, validateInvoiceContent } from "../model/invoice-content";
 import type { CompanyStore } from "@/features/company-setup";
@@ -16,6 +17,9 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
   const creations = new Map<string, { input: InvoiceCreateDraft; defaults: ReturnType<InvoiceStore["documentDefaults"]>; id?: string }>();
   const edits = new Map<string, InvoiceDocument>(); let sequence = 0;
   const now = options.now ?? Date.now;
+  const time = invoiceTimeAdapter(projects, currentDocument, wait, failWrite, () => generation);
+  // 기능 : 문서 ID와 현재 범위를 확인하는 시간 어댑터의 읽기 경계를 제공한다.
+  function currentDocument(scope: PreviewScope, id: string) { assertScope(scope); const row = data(scope.workspaceId).documents.find(value => value.id === id); if (!row) throw new Error("Invoice unavailable."); return row; }
   let state: InvoiceState = { version: 0, scenario: "normal", sample: "initial" }; let generation = 0; let failed = false; let previous = runtime.getSnapshot();
   // 기능 : workspace 설정은 표본 전환과 무관하게 한 번만 초기화한다.
   function data(id: string) { let value = workspaces.get(id); if (!value) { value = invoiceSeed(id, "initial"); workspaces.set(id, value); } return value; }
@@ -92,7 +96,7 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
     if (row.revision !== revision) throw new Error("Invoice changed. Cancel and reopen the editor.");
     if (row.repeat?.until && row.repeat.until < patch.issued) throw new Error("Repeat until must be on or after the issue date.");
     const content = validateInvoiceContent(patch.content ?? row.content, row.id, scope.workspaceId);
-    failWrite(); Object.assign(row, patch, { content, totalMinor: invoiceTotals(content).total }); row.revision++; edits.set(key, copyInvoice(row)); publish(); return copyInvoice(row);
+    time.validateSnapshots(content, row); failWrite(); Object.assign(row, patch, { content, totalMinor: invoiceTotals(content).total }); row.revision++; edits.set(key, copyInvoice(row)); publish(); return copyInvoice(row);
   }
   // 기능 : 서비스 조회는 원본 공개 어댑터를 통해 범위·실패·취소를 검증한다.
   async function services(scope: PreviewScope, signal: AbortSignal) { await wait(scope, signal); const expected = generation; const result = await options.services?.read(scope, signal); signal.throwIfAborted(); assertScope(scope); if (expected !== generation) throw new DOMException("Scope changed", "AbortError"); return result?.services ?? []; }
@@ -107,12 +111,12 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
   // 기능 : 서로 다른 수록 목록은 명시적 비교 표본으로만 전환한다.
   function setSample(sample: InvoiceState["sample"]) { generation++; state = { ...state, sample }; publish(); }
   // 기능 : 일반 문맥 이동은 메모리를 보존하고 Reset에서만 초기화한다.
-  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); intents.clear(); creations.clear(); edits.clear(); sequence = 0; } previous = next; state = { ...state, scenario: "normal", sample: "initial" }; publish(); }
+  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); intents.clear(); creations.clear(); edits.clear(); time.reset(); sequence = 0; } previous = next; state = { ...state, scenario: "normal", sample: "initial" }; publish(); }
   // 기능 : 앱 공급자 수명에 문맥 구독을 연결한다.
   function connect() { previous = runtime.getSnapshot(); return runtime.subscribe(onScope); }
   // 기능 : 안정된 구독 snapshot을 반환한다.
   function getSnapshot() { return state; }
   // 기능 : 구독 등록과 해제를 제공한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function unsubscribe() { listeners.delete(listener); }; }
-  return { connect, getSnapshot, subscribe, setScenario, setSample, read, saveDefaults, savePresentation, documentDefaults, choices, services, copyService, initialDraft, create, updateDocument };
+  return { timeOptions: time.timeOptions, prepareTime: time.prepareTime, connect, getSnapshot, subscribe, setScenario, setSample, read, saveDefaults, savePresentation, documentDefaults, choices, services, copyService, initialDraft, create, updateDocument };
 }

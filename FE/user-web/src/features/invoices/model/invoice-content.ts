@@ -1,3 +1,4 @@
+import { invoiceTimeAmount, validateTimeItem } from "./invoice-time";
 import type { InvoiceContent, InvoiceFile, InvoiceItem } from "./invoice-types";
 // 기능 : 십진 입력을 정수 단위로 변환해 지수·음수·공란·정밀도 초과를 거부한다.
 export function invoiceDecimal(value: string, places: number): bigint {
@@ -10,7 +11,7 @@ export function invoiceRound(value: bigint, divisor: bigint) { return (value + d
 function safeMoney(value: bigint) { if (value > 99999999999n) throw new Error("Invoice amount exceeds the local limit."); return Number(value); }
 // 기능 : 행별 금액·할인 후 과세를 분리한 목 계산 결과를 반환한다.
 export function invoiceTotals(content: InvoiceContent) {
-  const amounts = content.items.map(item => safeMoney(invoiceRound(invoiceDecimal(item.quantity, 4) * invoiceDecimal(item.price, 2), 10000n)));
+  const amounts = content.items.map(item => safeMoney(item.time ? BigInt(invoiceTimeAmount(item.time)) : invoiceRound(invoiceDecimal(item.quantity, 4) * invoiceDecimal(item.price, 2), 10000n)));
   const subtotal = safeMoney(amounts.reduce((sum, amount) => sum + BigInt(amount), 0n));
   const taxRate = invoiceDecimal(content.tax, 2); const discountRate = invoiceDecimal(content.discount, 2);
   if (taxRate > 10000n || discountRate > 10000n) throw new Error("Tax and discount must be from 0 to 100 percent.");
@@ -26,15 +27,16 @@ export function invoiceFileError(file: Blob, imageOnly = false) {
 // 기능 : 신규 수동 항목에 문서별 독립 ID를 부여한다.
 export function newInvoiceItem(documentId: string): InvoiceItem { return { id: `${documentId}:item:${crypto.randomUUID()}`, name: "", description: "", quantity: "1", price: "0", unit: "item", service: null }; }
 // 기능 : 파일 Blob은 유지하고 편집 가능한 배열·서비스 출처를 독립 복사한다.
-export function copyContent(content: InvoiceContent): InvoiceContent { return { ...content, items: content.items.map(item => ({ ...item, service: item.service ? { ...item.service } : null })), header: content.header ? { ...content.header } : null, logo: content.logo ? { ...content.logo } : null, attachments: content.attachments.map(file => ({ ...file })) }; }
+export function copyContent(content: InvoiceContent): InvoiceContent { return { ...content, items: content.items.map(item => ({ ...item, time: item.time?.map(entry => ({ ...entry })), service: item.service ? { ...item.service } : null })), header: content.header ? { ...content.header } : null, logo: content.logo ? { ...content.logo } : null, attachments: content.attachments.map(file => ({ ...file })) }; }
 // 기능 : 항목·파일 ID와 입력을 검증한 뒤 저장할 문서 snapshot을 만든다.
 export function validateInvoiceContent(input: InvoiceContent, documentId: string, workspaceId: string): InvoiceContent {
-  const content = copyContent(input); const ids = new Set<string>();
+  const content = copyContent(input); const ids = new Set<string>(); const timeIds = new Set<string>();
   for (const item of content.items) {
     if (!item.id.startsWith(`${documentId}:item:`) || ids.has(item.id)) throw new Error("Invalid or duplicate item ID."); ids.add(item.id);
     if (!item.name.trim() || item.name.length > 200 || item.description.length > 5000) throw new Error("Please check the invoice for errors. Enter an item name (up to 200 characters).");
     if (!["fixed", "hour", "day", "item"].includes(item.unit)) throw new Error("Choose a supported unit.");
     if (item.service && (item.service.workspaceId !== workspaceId || !item.service.id.startsWith(`${workspaceId}:`) || item.service.currency !== "USD")) throw new Error("Service currency or workspace does not match this invoice.");
+    validateTimeItem(item, workspaceId); for (const entry of item.time ?? []) { if (timeIds.has(entry.id)) throw new Error("A time record can only be included once per invoice."); timeIds.add(entry.id); }
     item.name = item.name.trim(); item.description = item.description.trim();
   }
   if (content.items.length > 100 || content.attachments.length > 10) throw new Error("Use up to 100 items and 10 local attachments.");
