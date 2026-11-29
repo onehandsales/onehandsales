@@ -29,3 +29,10 @@ it("G63 preserves expense records across preference changes and separates missin
   await app.choose('[aria-label="Bookkeeping scenario"]', "read-error"); await app.waitFor(() => expect(document.body.textContent).toContain("Unable to load bookkeeping")); await press("Retry bookkeeping"); await app.waitFor(() => expect(document.body.textContent).toContain("No expenses match the applied filters."));
   await app.choose('[aria-label="Bookkeeping scenario"]', "denied"); await app.waitFor(() => expect(document.body.textContent).toContain("unavailable in this access scenario")); expect(document.querySelectorAll("[data-expense-id]")).toHaveLength(0);
 });
+
+// 기능 : 다른 탭의 상세·빈 ID·동시 상세를 오류로 구분하고 복구 시 실제 URL에서 제거한다.
+it("G63–G67 recovers mismatched or simultaneous detail routes without dropping external context", async () => {
+  for (const query of ["tab=income&expense=studio-a%3Aledger-expense%3Alunch", "tab=expenses&income=studio-a%3Aledger-income%3Aupwork", "tab=income&income=", "tab=income&income=one&expense=two"]) {
+    await act(async () => router.navigate({ pathname: "/app/bookkeeping", search: `?${query}&keep=route`, hash: "#ledger" }, { state: { origin: "kept" } })); await app.settle(); expect(document.body.textContent).toContain("Invalid bookkeeping URL"); expect(document.querySelector("dialog[open]")).toBeNull(); await press("Reset bookkeeping URL"); await app.settle(); const params = new URLSearchParams(router.state.location.search); expect(params.has("income")).toBe(false); expect(params.has("expense")).toBe(false); expect(params.get("keep")).toBe("route"); expect(router.state.location.hash).toBe("#ledger"); expect(router.state.location.state).toEqual({ origin: "kept" }); expect(document.body.textContent).not.toContain("Invalid bookkeeping URL");
+  }
+});

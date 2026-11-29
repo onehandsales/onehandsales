@@ -32,7 +32,7 @@ it("G67 keeps receipt projection distinct and cannot reverse or double count inv
   const receipt = { amount: "20.00", method: "cash" as const, day: "2024-02-06", note: "", notify: false, message: "" };
   const partial = await invoices.recordPayment(scope, invoice.id, invoice.revision, receipt, "part", signal()); await invoices.recordPayment(scope, invoice.id, partial.revision, { ...receipt, amount: "50.04" }, "full", signal());
   const before = await invoices.read(scope, signal()); const manual = await store.createIncome(scope, { ...input, name: `Invoice ${invoice.number}`, amount: "20.00", day: receipt.day }, "same-display", signal());
-  const data = await store.read(scope, signal()); expect(data.incomes.filter(row => row.receiptId)).toHaveLength(2); expect(ledgerView(data, period)).toMatchObject({ paidMinor: 7004, manualMinor: 12000 }); expect(await store.read(scope, signal())).toEqual(data);
+  const data = await store.read(scope, signal()); expect(data.incomes.filter(row => row.receiptId)).toHaveLength(2); expect(data.incomes.filter(row => row.receiptId).every(row => row.tax === null)).toBe(true); expect(ledgerView(data, period)).toMatchObject({ paidMinor: 7004, manualMinor: 12000 }); expect(await store.read(scope, signal())).toEqual(data);
   await expect(store.deleteIncome(scope, data.incomes.find(row => row.receiptId)!.id, "receipt", signal())).rejects.toThrow("cannot be deleted");
   await store.deleteIncome(scope, manual.id, "manual", signal()); expect(ledgerView(await store.read(scope, signal()), period)).toMatchObject({ paidMinor: 7004, manualMinor: 10000 }); expect((await invoices.read(scope, signal())).documents).toEqual(before.documents);
 });

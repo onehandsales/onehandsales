@@ -1,6 +1,6 @@
 import { ledgerCurrencies, ledgerDay } from "./bookkeeping-values";
 import type { LedgerCurrency, LedgerIncome } from "./bookkeeping-types";
-export type IncomeDraft = { name: string; amount: string; currency: LedgerCurrency; day: string; tax: LedgerIncome["tax"] };
+export type IncomeDraft = { name: string; amount: string; currency: LedgerCurrency; day: string; tax: Exclude<LedgerIncome["tax"], null> };
 // 기능 : placeholder 금액은 비워 두고 날짜만 주입된 UTC 시계에서 초기화한다.
 export function initialIncome(now: number): IncomeDraft { return { name: "", amount: "", currency: "USD", day: new Date(now).toISOString().slice(0, 10), tax: "pre" }; }
 // 기능 : 수입 금액을 정수 minor로 검증하고 세전·세후 표시는 계산 없이 보존한다.

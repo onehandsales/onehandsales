@@ -1,6 +1,6 @@
 {
   "date": "2026-11-29",
-  "status": "G57~G60 후속 검토: 시간 확인의 조회 중/권한 오류 오안내와 서비스 설명 누락 보완. 수정 전1건 재현→관련5파일13/13·타입/lint/메모리build 통과. 실제 브라우저·시각·원본 정책 미완료. 다음 권장 범위는 R13/R14 소비 분석 및 G61~G62이며 아직 미착수.",
+  "status": "R15의 G63~G67 소비 분석·개별 목 구현·로컬 커밋 및 전체 연결 보완 수행. 대상 회귀15파일50/50, 상세 URL/통합 경로6파일12/12, 입금 세금 표시 보완4파일11/11 통과. 실제 브라우저·시각 동일성·원본 정책/R15 전체 미완료, 이전 미확인 유지. 다음 권장 R16의 G68 소비 분석→G68, R05/R15의 G69 소비 분석→G69. 후속 작업은 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -7492,7 +7492,7 @@
         "R14"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료",
       "flow_scope": [
         {
           "flow_number": 74,
@@ -7527,7 +7527,8 @@
         "shared_screen_ids": [
           "sc_da340557d84c4add8ac139af9a629557"
         ]
-      }
+      },
+      "execution_result": "GOAL-SPECS/G61.md#7-실행-결과"
     },
     {
       "id": "G62",
@@ -7547,7 +7548,7 @@
         "R14"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료",
       "flow_scope": [
         {
           "flow_number": 76,
@@ -7582,7 +7583,8 @@
         "shared_screen_ids": [
           "sc_1111f74eeb134598ba67aa4fb5da3e37"
         ]
-      }
+      },
+      "execution_result": "GOAL-SPECS/G62.md#7-실행-결과"
     },
     {
       "id": "G63",
@@ -7602,7 +7604,7 @@
         "R15"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료",
       "flow_scope": [
         {
           "flow_number": 8,
@@ -7618,7 +7620,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "G63~G67 소비 범위 원본 직접 대조·목 구현 검증 / 브라우저·시각·원본 미확인 유지",
         "item_ids": [
           "R4-F008-O01",
           "R4-F008-O02",
@@ -7642,15 +7644,18 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g63",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_4eb809c84e384bc98dd5ee91561a1483",
           "sc_762c1f934fdf40c0a61898b036cf4616",
           "sc_a333622d5e8c45e0b19ff4c249dc0aca",
           "sc_caa5fecb95834209b2da82d078b11ebb",
           "sc_e5796a038be54dbea1a32dd215a1cbb6"
-        ]
-      }
+        ],
+        "previous_status": "기능 구현 미착수 / R4 명세 보완·분석 대기"
+      },
+      "execution_result": "GOAL-SPECS/G63.md#7-실행-결과",
+      "local_commit": "a61705ef"
     },
     {
       "id": "G64",
@@ -7671,7 +7676,7 @@
         "R15"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료",
       "flow_scope": [
         {
           "flow_number": 9,
@@ -7687,7 +7692,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "G63~G67 소비 범위 원본 직접 대조·목 구현 검증 / 브라우저·시각·원본 미확인 유지",
         "item_ids": [
           "R4-F010-O01",
           "R4-F010-O02",
@@ -7712,11 +7717,14 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g64",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_caa5fecb95834209b2da82d078b11ebb"
-        ]
-      }
+        ],
+        "previous_status": "기능 구현 미착수 / R4 명세 보완·분석 대기"
+      },
+      "execution_result": "GOAL-SPECS/G64.md#7-실행-결과",
+      "local_commit": "a8aab486"
     },
     {
       "id": "G65",
@@ -7735,7 +7743,7 @@
         "R15"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료",
       "flow_scope": [
         {
           "flow_number": 13,
@@ -7745,7 +7753,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "G63~G67 소비 범위 원본 직접 대조·목 구현 검증 / 브라우저·시각·원본 미확인 유지",
         "item_ids": [
           "R4-F013-O01",
           "R4-F013-O02",
@@ -7766,11 +7774,14 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g65",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_762c1f934fdf40c0a61898b036cf4616"
-        ]
-      }
+        ],
+        "previous_status": "기능 구현 미착수 / R4 명세 보완·분석 대기"
+      },
+      "execution_result": "GOAL-SPECS/G65.md#7-실행-결과",
+      "local_commit": "b34b1c31"
     },
     {
       "id": "G66",
@@ -7790,7 +7801,7 @@
         "R20"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료",
       "flow_scope": [
         {
           "flow_number": 17,
@@ -7800,7 +7811,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "G63~G67 소비 범위 원본 직접 대조·목 구현 검증 / 브라우저·시각·원본 미확인 유지",
         "item_ids": [
           "R4-F017-O01",
           "R4-F017-O02",
@@ -7821,11 +7832,14 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g66",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_762c1f934fdf40c0a61898b036cf4616"
-        ]
-      }
+        ],
+        "previous_status": "기능 구현 미착수 / R4 명세 보완·분석 대기"
+      },
+      "execution_result": "GOAL-SPECS/G66.md#7-실행-결과",
+      "local_commit": "a0c09cc4"
     },
     {
       "id": "G67",
@@ -7845,7 +7859,7 @@
         "R15"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료",
       "flow_scope": [
         {
           "flow_number": 15,
@@ -7861,7 +7875,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "G63~G67 소비 범위 원본 직접 대조·목 구현 검증 / 브라우저·시각·원본 미확인 유지",
         "item_ids": [
           "R4-F015-O01",
           "R4-F015-O02",
@@ -7886,13 +7900,16 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g67",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_4eb809c84e384bc98dd5ee91561a1483",
           "sc_a0fa68609b634defb4a2ccd18b63a4a2",
           "sc_b4a7de1ea55c4debb7bd86e0263b7563"
-        ]
-      }
+        ],
+        "previous_status": "기능 구현 미착수 / R4 명세 보완·분석 대기"
+      },
+      "execution_result": "GOAL-SPECS/G67.md#7-실행-결과",
+      "local_commit": "db081543"
     },
     {
       "id": "G68",
@@ -10149,7 +10166,7 @@
         "G59",
         "G61"
       ],
-      "status": "미착수",
+      "status": "G63~G67 소비 분석 부분 완료 / G69·확장 기능·원본 미확인 유지",
       "first_gate": "G63",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
@@ -10185,7 +10202,8 @@
           "R4-F041-A01"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#research-r15"
-      }
+      },
+      "execution_result": "RESEARCH-GOALS/R15.md#5-결과-기록"
     },
     {
       "id": "R16",
@@ -28826,7 +28844,11 @@
     "G57~G58 목 구현·검증 부분 완료. G58 원본7단계 확인, 관련5파일12/12 및 파일 보완2파일4/4·타입/lint/메모리build 통과. 실제 브라우저·정밀 시각·연구 전체는 미완료. 다음 G59~G60 순차 진행.",
     "G57~G59 목 구현·검증 부분 완료. G59 원본5단계 직접 확인, 시간/청구5파일23/23·보완2파일4/4·타입/lint/메모리build 통과. 실제 브라우저·정밀 시각·연구 전체 미완료. 다음 G60 고객 미리보기 진행.",
     "G57~G60 개별 목 구현·검증 부분 완료. G60 원본3단계 확인, 연결4파일10/10·보완3/3·최종DOM3파일6/6 및 타입/lint/메모리build 통과. 실제 브라우저·시각·파일/외부동작·연구 전체 미완료. 승인 범위의 전체 연결 검토 진행; G61+ 미착수.",
-    "G57~G60 개별 목 구현·검증 및 전체 연결 보완 수행. 연결·회귀8파일33/33 및 Payments 진입 보완 후4파일20/20, 타입/lint/메모리build 통과. 원본23단계 직접 확인. 실제 브라우저·엄격 시각·미수록 정책·연구 전체는 미완료이며 G61+ 미착수."
+    "G57~G60 개별 목 구현·검증 및 전체 연결 보완 수행. 연결·회귀8파일33/33 및 Payments 진입 보완 후4파일20/20, 타입/lint/메모리build 통과. 원본23단계 직접 확인. 실제 브라우저·엄격 시각·미수록 정책·연구 전체는 미완료이며 G61+ 미착수.",
+    {
+      "date": "2026-11-29",
+      "status": "G57~G60 후속 검토: 시간 확인의 조회 중/권한 오류 오안내와 서비스 설명 누락 보완. 수정 전1건 재현→관련5파일13/13·타입/lint/메모리build 통과. 실제 브라우저·시각·원본 정책 미완료. 다음 권장 범위는 R13/R14 소비 분석 및 G61~G62이며 아직 미착수."
+    }
   ],
   "final_sequence_review_20261127": {
     "date": "2026-11-27 KST",
@@ -29294,5 +29316,27 @@
     "result": "GOAL-SPECS/G60.md#g57-g60-followup-review-20261129",
     "next_recommendation": "R13/R14의 G61~G62 소비 분석 후 G61→G62 개별 진행. G63/R15 장부·비용은 별도. 모두 미착수.",
     "remaining": "실제 브라우저/네이티브 IME·초점/시각/다운로드·외부 공유·미수록 정책과 전체 연구 미완료; 기존 실패 이력·G19~G56 미확인 유지."
+  },
+  "g63_g67_review_20261129": {
+    "baseline_commit": "dd43406b",
+    "goal_commits": {
+      "G63": "a61705ef",
+      "G64": "a8aab486",
+      "G65": "b34b1c31",
+      "G66": "a0c09cc4",
+      "G67": "db081543"
+    },
+    "result": "GOAL-SPECS/G67.md#g63-g67-final-review-20261129",
+    "status": "목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료",
+    "original_screens_viewed": 61,
+    "tests": [
+      "15 files / 50 passed",
+      "detail route and connected review: 6 files / 12 passed",
+      "receipt tax-label correction: 4 files / 11 passed"
+    ],
+    "browser_verified": false,
+    "visual_parity_verified": false,
+    "r15_complete": false,
+    "next": "G68 and G69 after their consumption analysis; not started"
   }
 }

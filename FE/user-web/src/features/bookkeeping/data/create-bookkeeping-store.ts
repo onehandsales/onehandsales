@@ -33,7 +33,7 @@ export function createBookkeepingStore(runtime: PreviewRuntime, invoices: Invoic
   async function wait(scope: PreviewScope, signal: AbortSignal, write = false) { assertScope(scope, write); const expected = generation; await abortableDelay(state.scenario === "slow" ? 1500 : 120, signal); signal.throwIfAborted(); assertScope(scope, write); if (generation !== expected) throw new DOMException("Bookkeeping request replaced", "AbortError"); }
   // 기능 : 첫 저장 실패는 원본을 변경하지 않고 재시도를 허용한다.
   function failWrite() { if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to save. Your original inputs are preserved. Please retry."); } }
-  // 기능 : 실제 입금 ID만 한 번씩 투영하고 누적 Paid·이름·금액으로 수입을 생성하거나 병합하지 않는다.
+  // 기능 : 입금 ID만 한 번씩 투영하고 누적 Paid를 중복 집계하거나 미수록 세전·세후 정보를 만들지 않는다.
   async function read(scope: PreviewScope, signal: AbortSignal): Promise<LedgerData> {
     const expected = generation; await wait(scope, signal);
     if (state.scenario === "read-error" && !failed) { failed = true; throw new PreviewError("read", "Unable to load bookkeeping. Please retry."); }
@@ -43,7 +43,7 @@ export function createBookkeepingStore(runtime: PreviewRuntime, invoices: Invoic
     const receipts = new Map<string, LedgerIncome>();
     for (const document of source.documents) for (const receipt of document.receipts) {
       if (receipt.workspaceId !== scope.workspaceId || receipt.invoiceId !== document.id) continue;
-      receipts.set(receipt.id, { id: `${scope.workspaceId}:ledger-receipt:${receipt.id}`, workspaceId: scope.workspaceId, name: `Invoice ${document.number}`, amountMinor: receipt.amountMinor, currency: receipt.currency, day: receipt.day, tax: "pre", source: "invoice", invoiceId: document.id, receiptId: receipt.id, clientId: receipt.clientId, projectId: receipt.projectId });
+      receipts.set(receipt.id, { id: `${scope.workspaceId}:ledger-receipt:${receipt.id}`, workspaceId: scope.workspaceId, name: `Invoice ${document.number}`, amountMinor: receipt.amountMinor, currency: receipt.currency, day: receipt.day, tax: null, source: "invoice", invoiceId: document.id, receiptId: receipt.id, clientId: receipt.clientId, projectId: receipt.projectId });
     }
     const original = data(scope.workspaceId); const result: LedgerData = structuredClone({ ...original, expenses: [] }); result.expenses = original.expenses.map(copyExpense); result.incomes.push(...receipts.values()); return result;
   }
