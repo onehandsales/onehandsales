@@ -19,11 +19,17 @@ export function validateExpenseFilters(f: ExpenseFilters, data?: LedgerData, cho
   if (data && f.categories.some(id => !data.categories.some(row => row.id === id))) throw new Error("A category is unavailable in this workspace.");
   if (choices && ((f.client && !choices.clients.some(row => row.id === f.client)) || (f.project && !choices.projects.some(row => row.id === f.project && (!f.client || row.clientId === f.client))))) throw new Error("Client and project must belong to the same workspace and client.");
 }
-// 기능 : 공통 저장소를 변경하지 않고 조건 간 AND·분류 간 OR·페이지 범위의 비용만 선택한다.
-export function selectExpenses(data: LedgerData, f: ExpenseFilters, choices: ExpenseChoices) {
+// 기능 : 공통 저장소를 변경하지 않고 확정 조건·정렬에 맞는 전체 비용을 선택한다.
+export function selectExpenseRows(data: LedgerData, f: ExpenseFilters, choices: ExpenseChoices) {
   validateExpenseFilters(f, data, choices); const min = filterAmount(f.min), max = filterAmount(f.max);
   const rows = data.expenses.filter(row => (data.includePersonal || !row.personal) && (!f.from || row.day >= f.from) && (!f.to || row.day <= f.to) && (!f.currency || row.currency === f.currency) && (!f.categories.length || f.categories.includes(row.categoryId ?? "")) && (!f.client || row.clientId === f.client) && (!f.project || row.projectId === f.project) && (min === null || row.amountMinor >= min) && (max === null || row.amountMinor <= max) && (!f.receipt || row.hasReceipt === (f.receipt === "yes")) && row.name.toLocaleLowerCase("en-US").includes(f.search.trim().toLocaleLowerCase("en-US")) && (!f.status || ({ "Uncategorized": !row.categoryId, "Billable, reimbursed": row.billable && row.reimbursed, "Billable, not-reimbursed": row.billable && !row.reimbursed, "Non-billable": !row.billable, "Recurring": !!row.recurring, "Questionable Deduction": row.questionableDeduction === true }[f.status])));
   // 기능 : 동률은 ID로 안정화하며 통화가 다른 금액은 통화 코드별로 분리 정렬한다.
   function compare(a: typeof rows[number], b: typeof rows[number]) { const category = (id: string | null) => data.categories.find(row => row.id === id)?.name ?? ""; const value = f.sort === "amount" ? a.currency.localeCompare(b.currency) || a.amountMinor - b.amountMinor : f.sort === "category" ? category(a.categoryId).localeCompare(category(b.categoryId)) : f.sort === "day" ? a.day.localeCompare(b.day) : a.name.localeCompare(b.name); return (value || a.id.localeCompare(b.id)) * (f.direction === "desc" ? -1 : 1); }
-  if (f.sort) rows.sort(compare); const total = rows.length; return { total, rows: rows.slice((Number(f.page) - 1) * 25, Number(f.page) * 25), pages: Math.max(1, Math.ceil(total / 25)) };
+  if (f.sort) rows.sort(compare); return rows;
+}
+
+// 기능 : 공통 전체 결과에서 목록에 표시할 25건 페이지와 전체 건수를 분리한다.
+export function selectExpenses(data: LedgerData, filters: ExpenseFilters, choices: ExpenseChoices) {
+  const rows = selectExpenseRows(data, filters, choices), total = rows.length;
+  return { total, rows: rows.slice((Number(filters.page) - 1) * 25, Number(filters.page) * 25), pages: Math.max(1, Math.ceil(total / 25)) };
 }
