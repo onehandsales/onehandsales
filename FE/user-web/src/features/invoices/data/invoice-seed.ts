@@ -7,6 +7,7 @@ export function invoiceSeed(workspaceId: string, sample: InvoiceState["sample"])
     { number: "1001", issued: "2024-02-07", due: "2024-03-08", totalMinor: 7004, project: 2, recurring: true },
   ];
   return {
+    documents: [], projectIds: [],
     invoices: entries.map(row => ({ id: `${workspaceId}:invoice-${sample}-${row.number}`, workspaceId, clientId: `${workspaceId}:client-doe`, projectId: `${workspaceId}:team-project-${row.project}`, number: row.number, issued: row.issued, due: row.due, totalMinor: row.totalMinor, paidMinor: 0, recurring: row.recurring, currency: "USD", clientName: "Doe Company", projectName: row.project === 2 ? "Design Project with Doe Studio" : "Rebranding Project" })),
     defaults: { id: `${workspaceId}:invoice-defaults`, workspaceId, revision: 0, values: { clientPaysFees: false, lateFee: "0.0", taxRate: "0.0", dueDays: "", taxId: "", note: "" } },
     presentation: { id: `${workspaceId}:invoice-presentation`, workspaceId, revision: 0, values: { layout: "Studio", paymentLayout: "Side-By-Side", timesheet: true, lockAttachments: false, partialPayments: false, tipping: false, projectName: true, hideUnits: false, preciseRate: false, otherPayment: false } },

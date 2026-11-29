@@ -1,0 +1,18 @@
+import { useRef, useState, type FormEvent } from "react";
+import type { PreviewScope } from "@/features/preview";
+import type { InvoiceDocument, InvoiceDetails } from "../model/invoice-types";
+import { useInvoiceStore } from "../data/invoice-context";
+import { useInvoiceMutation } from "./use-invoice-mutation";
+// 기능 : 문서별 편집 초안과 저장 revision을 분리하고 조합·중복·실패 재시도를 제어한다.
+export function useInvoiceDetails(initial: InvoiceDocument, scope: PreviewScope) {
+  const { store } = useInvoiceStore(); const mutation = useInvoiceMutation(); const [saved, setSaved] = useState(initial);
+  const [draft, setDraft] = useState<InvoiceDetails>({ issued: initial.issued, due: initial.due, note: initial.note, taxId: initial.taxId });
+  const [notice, setNotice] = useState(""); const intent = useRef(crypto.randomUUID()); const composing = useRef(false);
+  // 기능 : 새 입력은 저장 성공 안내와 이전 제출 의도를 폐기한다.
+  function change<K extends keyof InvoiceDetails>(key: K, value: InvoiceDetails[K]) { if (mutation.pending) return; setNotice(""); intent.current = crypto.randomUUID(); setDraft({ ...draft, [key]: value }); }
+  // 기능 : 취소는 저장된 문서 값만 복원하고 저장 요청·오류를 폐기한다.
+  function cancel() { mutation.cancel(); setDraft({ issued: saved.issued, due: saved.due, note: saved.note, taxId: saved.taxId }); setNotice(""); intent.current = crypto.randomUUID(); composing.current = false; }
+  // 기능 : 문서 설정만 명시적으로 저장하고 원본 기본값·입금 상태를 보존한다.
+  async function submit(event: FormEvent) { event.preventDefault(); if (composing.current) return; setNotice(""); const result = await mutation.run(signal => store.updateDocument(scope, saved.id, saved.revision, draft, intent.current, signal)); if (result) { setSaved(result); setNotice("Invoice changes saved locally."); intent.current = crypto.randomUUID(); } }
+  return { draft, saved, change, submit, notice, composing, ...mutation, cancelDraft: cancel };
+}

@@ -1,7 +1,10 @@
+import { InvoiceCreate } from "./invoice-create";
+import { InvoiceDocumentEditor } from "./invoice-document-editor";
+import type { InvoiceDocument } from "../model/invoice-types";
 import { usePaymentConnection } from "../hooks/use-payment-connection";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams, useParams } from "react-router-dom";
 import { PaymentMethods } from "./payment-methods";
 import type { Scenario } from "@/features/preview";
 import { useInvoices } from "../hooks/use-invoices";
@@ -12,10 +15,11 @@ import type { InvoiceState } from "../model/invoice-types";
 
 // 기능 : 내부 청구서의 URL 문맥·설정 진입과 조회 결과를 조립한다.
 export function InvoiceWorkspace() {
+  const { invoiceId } = useParams();
   const query = useInvoices(); const [params] = useSearchParams(); const location = useLocation(); const navigate = useNavigate(); const [notice, setNotice] = useState<{ id: string; text: string } | null>(null); const pendingNotice = useRef<{ id: string; text: string } | null>(null); const settingsButton = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLElement>(null); const payment = usePaymentConnection(query.scope);
   const tab = params.get("tab") ?? "invoices"; const view = params.get("view"); const sort = params.get("sort") ?? "issued"; const order = params.get("order") ?? "desc"; const project = params.get("project");
-  const invalid = (!!project && !project.startsWith(`${query.scope.workspaceId}:`)) || !["invoices", "defaults"].includes(tab) || (view !== null && !["settings", "payments"].includes(view)) || !["issued", "due", "number"].includes(sort) || !["asc", "desc"].includes(order) || (!!project && !!query.data && query.data.invoices.length > 0 && !query.data.invoices.some(row => row.projectId === project));
+  const invalid = (!!project && (!project.startsWith(`${query.scope.workspaceId}:`) || (!!query.data && !query.data.projectIds.includes(project)))) || !["invoices", "defaults"].includes(tab) || (view !== null && !["settings", "payments", "create"].includes(view)) || !["issued", "due", "number"].includes(sort) || !["asc", "desc"].includes(order);
   // 기능 : 이력 이동마다 이전 성공 안내를 폐기한다.
   useEffect(function discardNotice() { setNotice(pendingNotice.current); pendingNotice.current = null; }, [location.key]);
   // 기능 : 청구서 전용 query만 바꾸고 외부 query·hash·state를 유지한다.
@@ -42,9 +46,18 @@ export function InvoiceWorkspace() {
   function changeScenario(event: ChangeEvent<HTMLSelectElement>) { query.store.setScenario(event.currentTarget.value as Scenario); }
   // 기능 : 수록 시점이 다른 목록을 설정 저장과 무관한 명시적 표본으로 선택한다.
   function changeSample(event: ChangeEvent<HTMLSelectElement>) { query.store.setSample(event.currentTarget.value as InvoiceState["sample"]); }
+  // 기능 : 생성 모달은 현재 조회 문맥을 보존한 URL 상태로 연다.
+  function openCreate() { update({ view: "create" }); }
+  // 기능 : 생성된 ID로만 이동하고 복귀할 목록 조건·hash·state를 보존한다.
+  function created(row: InvoiceDocument) { const next = new URLSearchParams(params); next.delete("view"); next.delete("create"); void navigate({ pathname: `/app/invoices/${encodeURIComponent(row.id)}`, search: next.toString(), hash: location.hash }, { replace: true, state: location.state }); }
+  // 기능 : 상세에서 외부 query와 이력 상태를 보존하여 목록으로 돌아간다.
+  function backToList() { const next = new URLSearchParams(params); next.delete("view"); next.delete("create"); void navigate({ pathname: "/app/invoices", search: next.toString(), hash: location.hash }, { state: location.state }); }
+  const document = query.data?.documents.find(row => row.id === invoiceId);
+  if (invoiceId) return query.isPending ? <p role="status">Loading invoice…</p> : query.isError ? <p role="alert">{query.error.message}<button onClick={() => void query.refetch()}>Retry invoice</button><button onClick={backToList}>Invoices</button></p> : document ? <InvoiceDocumentEditor key={`${document.id}:${location.key}`} document={document} scope={query.scope} editable={query.editable} onBack={backToList} /> : <p role="alert">Invoice unavailable. Captured list samples have no editable document in this preview.<button onClick={backToList}>Invoices</button></p>;
   return <section ref={root} className="invoice-workspace" data-workspace-id={query.scope.workspaceId}><h1>Invoices</h1><nav className="invoice-tabs" aria-label="Invoice sections"><button aria-current={tab === "invoices" && !view ? "page" : undefined} onClick={cancelDefaults}>Invoices</button><button ref={settingsButton} aria-current={view === "settings" ? "page" : undefined} onClick={openSettings}>Settings</button><button aria-current={tab === "defaults" && !view ? "page" : undefined} onClick={() => update({ tab: "defaults", view: null })}>Default Values</button></nav>
     {query.isPending ? <p role="status">Loading invoices…</p> : query.isError ? <div role="alert">{query.error.message}{query.state.scenario !== "denied" && <button onClick={() => void query.refetch()}>Retry loading invoices</button>}</div> : invalid ? <p role="alert">This invoice view is unavailable. <button onClick={resetView}>Reset invoice view</button></p> : query.data && <>
-      {tab === "defaults" ? <InvoiceDefaultsEditor key={`defaults:${location.key}`} initial={query.data.defaults} scope={query.scope} editable={query.editable} onClose={cancelDefaults} onSaved={defaultsSaved} onFeedbackReset={resetFeedback} /> : <InvoiceList connected={!!payment.data} rows={query.data.invoices} params={params} update={update} onPayments={openPayments} />}
+      {tab === "defaults" ? <InvoiceDefaultsEditor key={`defaults:${location.key}`} initial={query.data.defaults} scope={query.scope} editable={query.editable} onClose={cancelDefaults} onSaved={defaultsSaved} onFeedbackReset={resetFeedback} /> : <InvoiceList connected={!!payment.data} rows={query.data.invoices} params={params} update={update} onPayments={openPayments} onCreate={openCreate} editable={query.editable} />}
+      {(view === "create" || params.get("create") === "invoice") && (query.editable ? <InvoiceCreate key={`create:${location.key}`} scope={query.scope} projectId={project} onClose={() => update({ view: null, create: null })} onCreated={created} /> : <p role="alert">Only the workspace owner can create invoices.</p>)}
       {view === "settings" && <InvoiceSettings key={`settings:${location.key}`} initial={query.data.presentation} scope={query.scope} editable={query.editable} onClose={close} onSaved={settingsSaved} />}
       {view === "payments" && <PaymentMethods key={`payments:${location.key}`} scope={query.scope} editable={query.editable} onClose={close} />}
     </>}

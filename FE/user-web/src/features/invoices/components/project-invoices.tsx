@@ -1,0 +1,9 @@
+import { Link, useLocation } from "react-router-dom";
+import { useInvoices } from "../hooks/use-invoices";
+import { invoiceMoney } from "../model/invoice-values";
+// 기능 : 프로젝트 청구서는 동일 저장소의 문서 ID를 조회하고 다른 프로젝트의 행을 섞지 않는다.
+export function ProjectInvoices({ projectId }: { projectId: string }) {
+  const query = useInvoices(); const location = useLocation();
+  const search = new URLSearchParams(location.search); search.delete("tab"); search.set("project", projectId);
+  return <section className="project-invoices"><h3>Invoices</h3>{query.isPending ? <p role="status">Loading invoices…</p> : query.isError ? <p role="alert">{query.error.message}<button onClick={() => void query.refetch()}>Retry invoices</button></p> : <>{query.data?.invoices.filter(row => row.projectId === projectId).map(row => <p key={row.id} data-invoice-id={row.id}>{row.id.includes(":invoice-created-") ? <Link to={{ pathname: `/app/invoices/${encodeURIComponent(row.id)}`, search: search.toString(), hash: location.hash }} state={location.state}>Invoice {row.number}</Link> : `Invoice ${row.number}`} · {invoiceMoney(row.totalMinor)}</p>)}{query.editable && <Link to={{ pathname: "/app/invoices", search: `${search}&create=invoice`, hash: location.hash }} state={location.state}>New Invoice</Link>}</>}</section>;
+}

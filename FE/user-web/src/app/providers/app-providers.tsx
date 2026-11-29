@@ -41,9 +41,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [invoicePayments] = useState(() => createInvoicePaymentStore(runtime));
   // 기능 : 실제 Stripe 대신 가상 결제 연결 저장소만 앱 수명에 연결한다.
   useEffect(function connectInvoicePayments() { return invoicePayments.connect(); }, [invoicePayments]);
-  const [invoices] = useState(() => createInvoiceStore(runtime, projects, clients));
-  // 기능 : 내부 청구서 설정을 앱 메모리 수명에 연결하고 공개 생성기와 분리한다.
-  useEffect(function connectInvoiceScope() { return invoices.connect(); }, [invoices]);
   const [forms] = useState(() => createFormStore(runtime, clients, projects));
   // 기능 : 폼 저장소와 공유 선택지를 기존 작업공간 원본에 연결한다.
   useEffect(function connectFormScope() { return forms.connect(); }, [forms]);
@@ -62,6 +59,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
   useEffect(function connectCompanyScope() { return company.connect(); }, [company]);
   // 기능 : 가상 인증 저장소의 실행 문맥 구독을 앱 수명에 연결한다.
   useEffect(function connectAuthScope() { return auth.connect(); }, [auth]);
+  const [invoices] = useState(() => createInvoiceStore(runtime, projects, clients, { company }));
+  // 기능 : 내부 청구서 설정을 앱 메모리 수명에 연결하고 공개 생성기와 분리한다.
+  useEffect(function connectInvoiceScope() { return invoices.connect(); }, [invoices]);
   const [proposals] = useState(() => createProposalStore(runtime, clients, projects, company, auth));
   // 기능 : 제안서 원본과 기존 고객·프로젝트·브랜드 조회를 연결한다.
   useEffect(function connectProposalScope() { return proposals.connect(); }, [proposals]);

@@ -3,3 +3,5 @@ export { InvoiceWorkspaceContext, useInvoiceStore } from "./data/invoice-context
 export { InvoiceWorkspace } from "./components/invoice-workspace";
 export { createInvoicePaymentStore } from "./data/create-invoice-payment-store";
 export { InvoicePaymentContext } from "./data/payment-context";
+
+export { ProjectInvoices } from "./components/project-invoices";

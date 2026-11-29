@@ -81,7 +81,7 @@ export const router = createBrowserRouter([{
     { element: <WorkspaceBoundary />, children: [
       { element: <AppShell />, children: [
       { element: <WorkspaceContentScope />, children: [
-      { path: "/app/invoices", element: <InvoicesPage /> }, { path: "/app/pending/invoices", element: <InvoicesRedirect /> },
+      { path: "/app/invoices", element: <InvoicesPage /> }, { path: "/app/invoices/:invoiceId", element: <InvoicesPage /> }, { path: "/app/pending/invoices", element: <InvoicesRedirect /> },
       { path: "/app/scheduling", element: <SchedulingPage /> },
       ...["booking", "scheduling"].map(path => ({ path: `/app/pending/${path}`, element: <SchedulingRedirect /> })),
       { path: "/app/forms", element: <FormsPage /> }, { path: "/app/forms/:formId", element: <FormsPage /> },
