@@ -1,6 +1,6 @@
 {
   "date": "2026-11-29",
-  "status": "G57~G60 개별 목 구현·검증 부분 완료. G60 원본3단계 확인, 연결4파일10/10·보완3/3·최종DOM3파일6/6 및 타입/lint/메모리build 통과. 실제 브라우저·시각·파일/외부동작·연구 전체 미완료. 승인 범위의 전체 연결 검토 진행; G61+ 미착수.",
+  "status": "G57~G60 개별 목 구현·검증 및 전체 연결 보완 수행. 연결·회귀8파일33/33 및 Payments 진입 보완 후4파일20/20, 타입/lint/메모리build 통과. 원본23단계 직접 확인. 실제 브라우저·엄격 시각·미수록 정책·연구 전체는 미완료이며 G61+ 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -7261,7 +7261,9 @@
         "tests": "14/14; 21/22 then 22/22; latest DOM 2/2",
         "browser": "미수행",
         "visual": "미완료"
-      }
+      },
+      "implementation_commit": "b4ca03a4",
+      "connected_review": "GOAL-SPECS/G60.md#g57-g60-final-review-20261129"
     },
     {
       "id": "G58",
@@ -7338,7 +7340,9 @@
         "tests": "5 files 12/12; followup 2 files 4/4",
         "browser": false,
         "strict_visual": false
-      }
+      },
+      "implementation_commit": "535261b2",
+      "connected_review": "GOAL-SPECS/G60.md#g57-g60-final-review-20261129"
     },
     {
       "id": "G59",
@@ -7403,7 +7407,9 @@
         "tests": "5 files 23/23; followup 2 files 4/4",
         "browser": false,
         "strict_visual": false
-      }
+      },
+      "implementation_commit": "670f35eb",
+      "connected_review": "GOAL-SPECS/G60.md#g57-g60-final-review-20261129"
     },
     {
       "id": "G60",
@@ -7464,7 +7470,9 @@
         "tests": "4 files 10/10; followup 1 file 3/3; final connected DOM 3 files 6/6",
         "browser": false,
         "strict_visual": false
-      }
+      },
+      "implementation_commit": "4a4c0566",
+      "connected_review": "GOAL-SPECS/G60.md#g57-g60-final-review-20261129"
     },
     {
       "id": "G61",
@@ -9619,7 +9627,7 @@
         "G26",
         "G51"
       ],
-      "status": "부분 분석 / G32~G34 화면 소비 분석; G59·시간 편집/삭제·승인·고객 시간표·미수록 정책 대기",
+      "status": "G32~G34·G59 소비 부분 분석 / 확장·원본 정책·전체 R 미완료",
       "first_gate": "G32",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
@@ -9644,7 +9652,8 @@
           "R4-F133-A01"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#research-r07"
-      }
+      },
+      "latest_consumption_review": "GOAL-SPECS/G60.md#g57-g60-final-review-20261129"
     },
     {
       "id": "R08",
@@ -9668,7 +9677,7 @@
         "G27",
         "G50"
       ],
-      "status": "부분 분석 / G35 소비 범위; G58·분류 관리·미수록 정책 대기",
+      "status": "G35·G58 소비 부분 분석 / 분류 관리·원본 정책·전체 R 미완료",
       "first_gate": "G35",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
@@ -9689,7 +9698,8 @@
           "R4-F115-A01"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#research-r08"
-      }
+      },
+      "latest_consumption_review": "GOAL-SPECS/G60.md#g57-g60-final-review-20261129"
     },
     {
       "id": "R09",
@@ -10010,7 +10020,7 @@
         "G53",
         "G54"
       ],
-      "status": "G55~G56 소비 분석 수행 / 전체 미완료",
+      "status": "G55~G56·G58~G60 소비 분석 / G61~G62·확장·전체 R 미완료",
       "first_gate": "G55",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
@@ -10055,7 +10065,8 @@
           "R4-F081-A01"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#research-r13"
-      }
+      },
+      "latest_consumption_review": "GOAL-SPECS/G60.md#g57-g60-final-review-20261129"
     },
     {
       "id": "R14",
@@ -10082,7 +10093,7 @@
         "G53",
         "G54"
       ],
-      "status": "G57 소비 분석 수행 / G61~G62·반복 회차·자동 결제·리테이너 대기 / 전체 미완료",
+      "status": "G57 소비 분석 / G61~G62·반복 회차·자동 결제·전체 R 미완료",
       "first_gate": "G57",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
@@ -10099,7 +10110,8 @@
           "R4-F077-A01"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#research-r14"
-      }
+      },
+      "latest_consumption_review": "GOAL-SPECS/G60.md#g57-g60-final-review-20261129"
     },
     {
       "id": "R15",
@@ -28812,7 +28824,8 @@
     },
     "G57 단일·반복·구독 초안 목 구현·검증 부분 완료. 원본8단계 직접 확인·R14 소비 분석 수행. 최초4파일14/14, 회귀21/22 뒤 고정 소스 재검증5파일22/22·최신 DOM2/2·타입/lint/메모리build 통과. 실제 브라우저·엄격 시각·미수록 정책 및 R14 전체는 미완료. 승인된 다음 G58~G60을 순차 진행한다.",
     "G57~G58 목 구현·검증 부분 완료. G58 원본7단계 확인, 관련5파일12/12 및 파일 보완2파일4/4·타입/lint/메모리build 통과. 실제 브라우저·정밀 시각·연구 전체는 미완료. 다음 G59~G60 순차 진행.",
-    "G57~G59 목 구현·검증 부분 완료. G59 원본5단계 직접 확인, 시간/청구5파일23/23·보완2파일4/4·타입/lint/메모리build 통과. 실제 브라우저·정밀 시각·연구 전체 미완료. 다음 G60 고객 미리보기 진행."
+    "G57~G59 목 구현·검증 부분 완료. G59 원본5단계 직접 확인, 시간/청구5파일23/23·보완2파일4/4·타입/lint/메모리build 통과. 실제 브라우저·정밀 시각·연구 전체 미완료. 다음 G60 고객 미리보기 진행.",
+    "G57~G60 개별 목 구현·검증 부분 완료. G60 원본3단계 확인, 연결4파일10/10·보완3/3·최종DOM3파일6/6 및 타입/lint/메모리build 통과. 실제 브라우저·시각·파일/외부동작·연구 전체 미완료. 승인 범위의 전체 연결 검토 진행; G61+ 미착수."
   ],
   "final_sequence_review_20261127": {
     "date": "2026-11-27 KST",
@@ -29229,5 +29242,35 @@
     "result": "GOAL-SPECS/G56.md#g55-g56-followup-review-20261129",
     "next_recommendation": "R14 G57; R08/R07/R13 G58~G60 소비 분석 후 G57~G60 개별 진행. 이번 미착수.",
     "remaining": "기존 G19~G56 미확인과 R13 전체 대기 유지; native browser/visual 미수행"
+  },
+  "g57_g60_final_review_20261129": {
+    "baseline_commit": "91aba481",
+    "status": "개별 목 구현·전체 연결 보완 검증 수행 / 실제 브라우저·시각·원본 정책 미완료",
+    "goal_commits": {
+      "G57": "b4ca03a4",
+      "G58": "535261b2",
+      "G59": "670f35eb",
+      "G60": "4a4c0566"
+    },
+    "fixes": [
+      "문서→프로젝트→문서 query/hash/state 보존",
+      "잘못된 create 및 빈 panel URL 검증·실제 복구",
+      "계획 현행 표와 연구 소비 상태 정합성",
+      "원본07의 본문/우측 Payments 진입을 기존 G56 모달과 연결; 문서 초안·금액 보존"
+    ],
+    "tests": [
+      "최종 연결·회귀8파일33/33 (142.27초)",
+      "마지막 Payments 진입 보완 후 관련4파일20/20 (115.30초), 타입/lint/메모리build 재검증 통과",
+      "app tsc noEmit/incremental false; eslint no-cache; Vite memory build outputs3/write:false",
+      "전체 저장소 테스트 미재실행; 기존 실패·수정 이력 유지"
+    ],
+    "source_steps": {
+      "G57": 8,
+      "G58": 7,
+      "G59": 5,
+      "G60": 3
+    },
+    "result": "GOAL-SPECS/G60.md#g57-g60-final-review-20261129",
+    "remaining": "실제 브라우저/좁은 화면/네이티브 초점·IME/네트워크/정밀 시각 미검증; 실제 PDF·외부 공유·원본 자동 저장/반올림·시간 순서·청구 전환 미확인. R07/R08/R13/R14 전체 미완료; G61+ 미착수."
   }
 }

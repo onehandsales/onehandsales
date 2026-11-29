@@ -22,7 +22,7 @@ export function InvoiceWorkspace() {
   const root = useRef<HTMLElement>(null); const payment = usePaymentConnection(query.scope);
   const tab = params.get("tab") ?? "invoices"; const view = params.get("view"); const sort = params.get("sort") ?? "issued"; const order = params.get("order") ?? "desc"; const project = params.get("project");
   const panel = params.get("panel");
-  const invalid = (!!panel && (view !== "preview" || !["pdf", "share", "timesheet"].includes(panel))) || (view === "preview" && !invoiceId) || (!!invoiceId && view !== null && view !== "preview") || (!!project && (!project.startsWith(`${query.scope.workspaceId}:`) || (!!query.data && !query.data.projectIds.includes(project)))) || !["invoices", "defaults"].includes(tab) || (view !== null && !["settings", "payments", "create", "preview"].includes(view)) || !["issued", "due", "number"].includes(sort) || !["asc", "desc"].includes(order);
+  const invalid = (params.has("create") && (params.get("create") !== "invoice" || !!invoiceId)) || (panel !== null && (view !== "preview" || !["pdf", "share", "timesheet"].includes(panel))) || (view === "preview" && !invoiceId) || (!!invoiceId && view !== null && view !== "preview") || (!!project && (!project.startsWith(`${query.scope.workspaceId}:`) || (!!query.data && !query.data.projectIds.includes(project)))) || !["invoices", "defaults"].includes(tab) || (view !== null && !["settings", "payments", "create", "preview"].includes(view)) || !["issued", "due", "number"].includes(sort) || !["asc", "desc"].includes(order);
   // 기능 : 이력 이동마다 이전 성공 안내를 폐기한다.
   useEffect(function discardNotice() { setNotice(pendingNotice.current); pendingNotice.current = null; }, [location.key]);
   // 기능 : 청구서 전용 query만 바꾸고 외부 query·hash·state를 유지한다.
@@ -32,7 +32,7 @@ export function InvoiceWorkspace() {
   // 기능 : 기본값 취소는 저장하지 않고 목록으로 돌아간다.
   function cancelDefaults() { update({ tab: null, view: null }); }
   // 기능 : 잘못된 청구서 상태를 실제 URL에서 제거한다.
-  function resetView() { update({ tab: null, view: null, project: null, sort: null, order: null, q: null, panel: null }); }
+  function resetView() { update({ tab: null, view: null, project: null, sort: null, order: null, q: null, panel: null, create: null }); }
   // 기능 : 저장 결과 ID를 성공 안내와 연결한다.
   function defaultsSaved(id: string) { setNotice({ id, text: "Your changes have been successfully saved." }); }
   // 기능 : 새 편집이나 저장 시도에는 이전 저장 성공 안내를 재사용하지 않는다.
