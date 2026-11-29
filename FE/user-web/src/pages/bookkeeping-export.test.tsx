@@ -3,6 +3,20 @@ import {expect,it} from 'vitest';
 import {router} from '@/app/router/router';
 import {setupPreviewApp} from '@/test/preview-app';
 const app=setupPreviewApp('/app/bookkeeping?tab=expenses&keep=1#ledger');
+// 기능 : 비용의 빈 기간·전체 통화 URL이 집계 검증으로 실패하지 않고 같은 범위를 내보내는지 확인한다.
+it('G68 review accepts unbounded expense URLs and exports all matching rows',async()=>{
+ await app.navigate('/app/bookkeeping?tab=expenses&from=&to=&currency=&keep=all#ledger');await app.waitFor(()=>expect(document.querySelectorAll('[data-expense-id]')).toHaveLength(3));await app.click('[aria-label="Expense options"]');await press('Download CSV');await app.waitFor(()=>expect(app.element('[data-export-id]').textContent).toContain('3 expenses'));await app.click('[aria-label="Close dialog"]');expect(router.state.location.search).toContain('currency=');expect(router.state.location.hash).toBe('#ledger');
+ await press('Overview');await app.waitFor(()=>expect(app.element('.ledger-summary').textContent).toContain('$165.00'));expect(router.state.location.search).not.toContain('currency=');expect(router.state.location.search).toContain('keep=all');expect(app.element<HTMLSelectElement>('[aria-label="Overview currency"]').value).toBe('USD');await act(async()=>router.navigate(-1));await app.waitFor(()=>expect(document.querySelectorAll('[data-expense-id]')).toHaveLength(3));expect(router.state.location.search).toContain('currency=');
+});
+// 기능 : 재시도 진입에서 제거되는 버튼 대신 생성 상태와 준비 버튼으로 키보드 초점을 이어준다.
+it('G68 review preserves focus through failed export retry and readiness',async()=>{
+ await app.settle(700);await app.choose('[aria-label="Bookkeeping scenario"]','write-error');await app.settle(700);await app.click('[aria-label="Expense options"]');await press('Download CSV');await app.waitFor(()=>expect(document.body.textContent).toContain('Unable to generate'));await press('Retry generation');expect(document.activeElement?.closest('.ledger-export-state')).not.toBeNull();await app.waitFor(()=>expect(document.activeElement?.textContent).toBe('Download'));await press('Download');await app.waitFor(()=>expect(document.querySelector('.ledger-export-preview')).not.toBeNull());await app.click('[aria-label="Close dialog"]');expect(document.activeElement?.getAttribute('aria-label')).toBe('Expense options');
+});
+// 기능 : IME 중 재시도는 멈추고 생성 중 사용자가 옮긴 닫기 초점을 준비 완료가 빼앗지 않는지 확인한다.
+it('G68 review respects composition and deliberate close focus during retry',async()=>{
+ await app.settle(700);await app.choose('[aria-label="Bookkeeping scenario"]','write-error');await app.settle(700);await app.click('[aria-label="Expense options"]');await press('Download CSV');await app.waitFor(()=>expect(document.body.textContent).toContain('Unable to generate'));
+ const retry=app.element<HTMLButtonElement>('.ledger-export-state button');await act(async()=>retry.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true})));await press('Retry generation');expect(document.body.textContent).toContain('Unable to generate');expect(document.querySelector('[data-export-id]')).toBeNull();await act(async()=>retry.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true})));await press('Retry generation');await act(async()=>app.element('[aria-label="Close dialog"]').focus());await app.waitFor(()=>expect(app.element('[data-export-id]').textContent).toContain('3 expenses'));expect(document.activeElement?.getAttribute('aria-label')).toBe('Close dialog');await app.click('[aria-label="Close dialog"]');expect(document.activeElement?.getAttribute('aria-label')).toBe('Expense options');
+});
 // 기능 : 실제 메뉴 경로로 내보내기를 열고 모달의 버튼을 사용한다.
 async function press(text:string, root:ParentNode=document){await act(async()=>{const button=Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find(b=>b.textContent===text)!;expect(button).toBeDefined();button.focus();button.click();});}
 // 기능 : 준비 결과·메모리 열람·이력 폐기를 검증하고 다운로드 링크 생성은 금지한다.

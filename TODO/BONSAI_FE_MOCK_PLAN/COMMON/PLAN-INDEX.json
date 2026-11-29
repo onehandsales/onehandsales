@@ -1,6 +1,6 @@
 {
   "date": "2026-11-29",
-  "status": "G68 1b56b272·G69 93f7b3f9 개별 로컬 커밋 및 최종 연결 재검토 수행. 장부 회귀19파일51/51·타입·변경TS19파일 lint·메모리build 통과. 추가 대시보드 왕복/읽기 멤버/긴 CSV 검증 및 책임 주석 보완. 원본10장 직접 확인. 실제 파일 수신·브라우저·시각 동일성·원본 CSV/산식 및 R05/R15/R16 전체는 미완료. 다음 권장 R16의 G70 소비 분석→G70 단독; G70+ 미착수.",
+  "status": "후속 검토에서 비용의 빈 기간/전체 통화 URL 렌더 오류와 내보내기 재시도 초점 이탈2건 재현·수정. 관련3파일12/12 후 최종 장부19파일54/54·타입·변경TS lint·메모리build 통과. 원본4장 재열람·업무 날짜와 제품 버전 구분 정정. 실제 브라우저·시각·파일 수신·원본 정책/R 전체 미완료 유지. 다음 권장 R16의 G70 소비 분석→G70 단독; G70+ 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -7974,7 +7974,8 @@
         "visual": "not equivalent; illustration approximation and unmeasured differences",
         "file_receipt": "not performed, writes prohibited",
         "final_integration": "19 files 51/51 pass; initial additional check 8 pass/1 wrong test selector corrected; dashboard context, member read export, long UTF-8 CSV, receipt projection, snapshot invariance",
-        "full_app_suite": "not rerun; previous failures remain recorded"
+        "full_app_suite": "not rerun; previous failures remain recorded",
+        "followup_review": "Reproduced 2 failures; fixed unbounded expense URL crash and export retry focus loss; targeted 12/12 then bookkeeping 19 files 54/54; typecheck/lint/memory build pass. Original product build/capture date unknown."
       },
       "local_commit": "1b56b272"
     },
@@ -8042,7 +8043,8 @@
         "browser": "not performed",
         "visual": "incomplete; original formulas/assets/pixel equivalence unresolved",
         "final_integration": "19 files 51/51 pass; initial additional check 8 pass/1 wrong test selector corrected; dashboard context, member read export, long UTF-8 CSV, receipt projection, snapshot invariance",
-        "full_app_suite": "not rerun; previous failures remain recorded"
+        "full_app_suite": "not rerun; previous failures remain recorded",
+        "followup_review": "Reproduced 2 failures; fixed unbounded expense URL crash and export retry focus loss; targeted 12/12 then bookkeeping 19 files 54/54; typecheck/lint/memory build pass. Original product build/capture date unknown."
       },
       "local_commit": "93f7b3f9"
     },

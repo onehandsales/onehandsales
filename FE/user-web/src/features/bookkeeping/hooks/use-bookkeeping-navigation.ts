@@ -16,8 +16,20 @@ export function useBookkeepingNavigation() {
   if (!search.has("to") && period.from > period.to) period.to = period.from; if (!search.has("from") && period.to < period.from) period.from = period.to;
   let invalid = !["overview", "expenses", "income", "categories"].includes(tab) || (search.has("expense") && (tab !== "expenses" || !search.get("expense")?.trim())) || (search.has("income") && (tab !== "income" || !search.get("income")?.trim()));
   try { if (tab === "expenses") validateExpenseFilters(readExpenseFilters(location.search)); else ledgerPeriod(period); } catch { invalid = true; }
-  // 기능 : 확인된 조건을 이력에 저장하고 탭 이동은 이전 상세만 폐기하며 외부 query를 보존한다.
-  function update(patch: Record<string, string | null>, replace = false) { const next = new URLSearchParams(location.search); Object.entries(patch).forEach(([key, value]) => { if (value === null) next.delete(key); else next.set(key, value); }); if (patch.tab && patch.tab !== "expenses") next.delete("expense"); if (patch.tab && patch.tab !== "income") next.delete("income"); navigate({ pathname: "/app/bookkeeping", search: next.toString(), hash: location.hash }, { replace, state: location.state }); }
+  // 기능 : 확인된 조건·외부 문맥을 보존하고 비용의 전체 범위에서 집계 탭으로 갈 때만 빈 조건을 기본 기간으로 전환한다.
+  function update(patch: Record<string, string | null>, replace = false) {
+    // 1. 호출자가 확정한 조건과 상세 이탈만 URL에 반영한다.
+    const next = new URLSearchParams(location.search);
+    for (const [key, value] of Object.entries(patch)) { if (value === null) next.delete(key); else next.set(key, value); }
+    if (patch.tab && patch.tab !== "expenses") next.delete("expense");
+    if (patch.tab && patch.tab !== "income") next.delete("income");
+    // 2. 유효한 비용의 '전체'는 필수 기간·단일 통화를 사용하는 탭에서 기존 기본값으로 표시한다.
+    if (tab === "expenses" && !invalid && patch.tab && patch.tab !== "expenses") {
+      for (const key of ["from", "to", "currency"]) if (next.get(key) === "") next.delete(key);
+    }
+    // 3. 직접 입력한 잘못된 집계 URL은 정규화로 숨기지 않고 이전 이력도 보존한다.
+    navigate({ pathname: "/app/bookkeeping", search: next.toString(), hash: location.hash }, { replace, state: location.state });
+  }
   // 기능 : 확정 기간과 통화만 URL에 적용하고 필터 초안·그룹 상태는 복사하지 않는다.
   function applyPeriod(value:LedgerPeriod,control:'range'|'currency'){if(value.from===period.from&&value.to===period.to&&value.currency===period.currency)return;periodFocus.current={value,control};update(value);}
   // 기능 : 잘못된 값은 실제 URL에서 제거하여 새 조회가 가능하게 한다.
