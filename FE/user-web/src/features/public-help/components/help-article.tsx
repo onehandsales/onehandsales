@@ -13,7 +13,9 @@ export function HelpArticle({ id }: { id: string }) {
   const article = findHelpArticle(id); const location = useLocation(); const active = useHelpReading();
   const [outbound, setOutbound] = useState<HelpOutboundKind | null>(null);
   const supportOrigin: unknown = location.state?.supportOrigin; const helpOrigin: unknown = location.state?.helpOrigin;
-  const origin = typeof supportOrigin === "string" && /^\/support(?:[?#]|$)/.test(supportOrigin) ? supportOrigin : typeof helpOrigin === "string" && /^\/help(?:[/?#]|$)/.test(helpOrigin) ? helpOrigin : "/help";
+  // 기능 : 기존 도움말 복귀와 관리자 포털의 내부 경로만 허용하고 외부 URL은 거부한다.
+  const portalOrigin = typeof helpOrigin === "string" && /^\/app\/clients\?/.test(helpOrigin) && !helpOrigin.includes("\\") && new URLSearchParams(helpOrigin.split("?")[1]?.split("#")[0]).get("tab") === "portal" ? helpOrigin : null;
+  const origin = portalOrigin ?? (typeof supportOrigin === "string" && /^\/support(?:[?#]|$)/.test(supportOrigin) ? supportOrigin : typeof helpOrigin === "string" && /^\/help(?:[/?#]|$)/.test(helpOrigin) ? helpOrigin : "/help");
   // 기능 : 같은 기사에서도 이력이 바뀌면 이전 위치의 영상·브랜딩 안내를 닫는다.
   useEffect(function closeOnNavigation() { setOutbound(null); }, [location.key]);
   if (!article) return <section className="help-container help-index"><h1>Article not found</h1><p>This article ID is not included in the local reference.</p><Link to="/help">Back to Help Center</Link></section>;

@@ -1,11 +1,10 @@
 import { Tag } from "lucide-react";
 import { ClientFieldDefinitions } from "./client-field-definitions";
-import { ClientAutomationsTab, ClientPortalTab } from "./client-overview-tabs";
+import { ClientAutomationsTab } from "./client-overview-tabs";
 import type { ClientData } from "../model/client-types";
 
 // 기능 : 관찰된 고객 탭과 태그 정의 조회를 조합하고 필드 편집의 소유권을 별도 유지한다.
 export function ClientTabs({ tab, data, onUnavailable }: { tab: string; data: ClientData; onUnavailable: (name: string) => void }) {
-  if (tab === "portal") return <ClientPortalTab onUnavailable={onUnavailable} />;
   if (tab === "automations") return <ClientAutomationsTab onUnavailable={onUnavailable} />;
   return <div className="clients-body client-settings"><section>
     <div className="client-panel-title"><h2>Client Tags</h2><button className="client-primary" onClick={() => onUnavailable("New Client Tag")}>New Client Tag</button></div>

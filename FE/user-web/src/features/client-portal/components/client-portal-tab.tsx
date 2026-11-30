@@ -1,0 +1,85 @@
+import { useEffect, useRef, useState } from "react";
+import type { KeyboardEvent, MouseEvent } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ChevronDown, Copy, ExternalLink, Image, Info, X } from "lucide-react";
+import { usePreviewEnvironment } from "@/features/preview";
+import { usePortalStore } from "../data/portal-context";
+import { usePortalSettings } from "../hooks/use-portal-settings";
+import { PortalHeaderDialog } from "./portal-header-dialog";
+import { PortalPreview } from "./portal-preview";
+import type { PortalPatch, PortalScenario } from "../model/portal-types";
+import "@/styles/client-portal.css";
+
+// 기능 : 계정·작업공간·시나리오·이력마다 편집기 수명을 새로 시작해 오래된 초안을 폐기한다.
+export function ClientPortalTab() {
+  const location = useLocation(); const { state: preview } = usePreviewEnvironment(); const { state } = usePortalStore();
+  const restored = useRef(new Set<string>());
+  // 기능 : 같은 이력의 브랜드·권한 재조회는 이전 복귀 초점을 다시 적용하지 않는다.
+  function consumeReturnFocus() { const allowed = !restored.current.has(location.key); restored.current.add(location.key); return allowed; }
+  return <PortalSettingsView consumeReturnFocus={consumeReturnFocus} key={`${location.key}:${preview.revision}:${state.scenario}:${state.brandVersion}`}/>;
+}
+
+// 기능 : 전역 관리자 설정과 보호된 읽기 전용 미리보기·도움말·브랜드 왕복을 조합한다.
+function PortalSettingsView({ consumeReturnFocus }: { consumeReturnFocus: () => boolean }) {
+  const location = useLocation(); const { store, state } = usePortalStore(); const editor = usePortalSettings();
+  const [banner, setBanner] = useState(true); const [headerOpen, setHeaderOpen] = useState(false); const [copyMessage, setCopyMessage] = useState(""); const [copyPending, setCopyPending] = useState(false);
+  const initialFocus = useRef(document.activeElement);
+  const alive = useRef(true); const copyLock = useRef(false); const copyGeneration = useRef(0); const action = useRef<HTMLButtonElement | null>(null);
+  const params = new URLSearchParams(location.search); const previewId = params.get("portalPreview");
+  params.delete("portalPreview"); const returnPath = location.pathname + (params.size ? `?${params}` : "") + location.hash;
+  const returnState = location.state?.portalReturn?.state ?? location.state;
+  // 기능 : 이탈한 클립보드 완료가 새 화면의 성공 안내를 만들지 않게 한다.
+  useEffect(function lifetime() { alive.current = true; return function cleanup() { alive.current = false; }; }, []);
+  // 기능 : 명시적 미리보기·브랜드 복귀만 진입 링크로 초점을 되돌린다.
+  useEffect(function restoreEntry() {
+    if (editor.loading || !location.state?.portalFocus || !consumeReturnFocus()) return;
+    if (document.activeElement !== document.body && document.activeElement !== initialFocus.current) return;
+    document.querySelector<HTMLElement>(`[data-portal-focus="${location.state.portalFocus === "brand" ? "brand" : location.state.portalFocus === "help" ? "help" : "view"}"]`)?.focus();
+  }, [consumeReturnFocus, editor.loading, location.state]);
+  // 기능 : 조합 확정 키가 토글 저장이나 복사 실행으로 이어지지 않게 한다.
+  function guard(event: KeyboardEvent) { if (event.key === "Enter" && (editor.composing.current || event.nativeEvent.isComposing)) event.preventDefault(); }
+  // 기능 : 새 변경은 이전 복사 안내를 버리고 기존 재시도 대신 새 의도를 만든다.
+  function change(patch: PortalPatch, target: HTMLButtonElement) { if (editor.composing.current) return; action.current = target; copyGeneration.current++; setCopyMessage(""); void editor.save(patch); }
+  // 기능 : 헤더 초안 취소는 진행 중 요청을 취소하며 이미 저장된 설정은 되돌리지 않는다.
+  function closeHeader() { setHeaderOpen(false); editor.composing.current = false; editor.cancel(); }
+  // 기능 : 파일 편집 진입점에 초점을 고정하고 새 하위 초안만 연다.
+  function openHeader(event: MouseEvent<HTMLButtonElement>) { if (editor.composing.current) return; action.current = event.currentTarget; event.currentTarget.focus(); editor.cancel(); copyGeneration.current++; setCopyMessage(""); setHeaderOpen(true); }
+  // 기능 : 파일 저장 성공은 안내를 유지하고 하위 편집기만 닫는다.
+  function headerSaved() { editor.composing.current = false; setHeaderOpen(false); }
+  // 기능 : 현재 값 재선택은 저장을 만들지 않고 실제 접근 변경만 전달한다.
+  function enable(event: MouseEvent<HTMLButtonElement>) { if (editor.data && !editor.data.settings.enabled) change({ enabled: true }, event.currentTarget); }
+  // 기능 : 비활성화는 관리자 저장값만 변경하며 고객 세션은 다루지 않는다.
+  function disable(event: MouseEvent<HTMLButtonElement>) { if (editor.data?.settings.enabled) change({ enabled: false }, event.currentTarget); }
+  // 기능 : 브라우저 클립보드의 실제 완료·거부를 구분하고 저장 성공과 독립적으로 알린다.
+  async function copyLink(url: string) { if (copyLock.current || editor.composing.current) return; const generation = ++copyGeneration.current; copyLock.current = true; setCopyPending(true); setCopyMessage(""); try { if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable"); await navigator.clipboard.writeText(url); if (alive.current && generation === copyGeneration.current) setCopyMessage("Admin preview link copied."); } catch { if (alive.current && generation === copyGeneration.current) setCopyMessage("Link could not be copied. Clipboard permission may be unavailable."); } finally { copyLock.current = false; if (alive.current) setCopyPending(false); } }
+  // 기능 : 헤더 저장은 최초 실패 의도 또는 새 파일 초안만 포털 저장소로 전달한다.
+  function saveHeader(file?: File | null) { return editor.save(file === undefined ? undefined : { header: file }); }
+  // 기능 : 안내 닫기는 저장값과 화면을 유지하고 실제 변경 진입점만 복원한다.
+  function dismissNotice() { editor.setNotice(false); action.current?.focus(); }
+  const data = editor.data;
+  const tools = <details className="portal-tools"><summary>Local portal controls</summary><label>Portal scenario<select aria-label="Portal scenario" value={state.scenario} onChange={event => store.setScenario(event.target.value as PortalScenario)}>{["normal", "slow", "read-error", "save-error", "denied", "missing"].map(value => <option key={value}>{value}</option>)}</select></label><p>Owner changes settings; members can read. Memory lasts until Reset or page reload. No customer login, invitation or document access is enabled.</p>{data && <p data-settings-id={data.settings.id}>{data.settings.id} · revision {data.settings.revision}</p>}</details>;
+  if (editor.loading) return <div className="clients-body"><p role="status">Loading portal settings…</p>{tools}</div>;
+  if (!data) return <div className="clients-body"><div role="alert"><h2>Portal settings unavailable</h2><p>{editor.error}</p><button onClick={editor.reload}>Retry portal settings</button></div>{tools}</div>;
+  const previewParams = new URLSearchParams(params); previewParams.set("portalPreview", data.settings.id);
+  const previewPath = `${location.pathname}?${previewParams}${location.hash}`;
+  // 이유 : 고객용 공개 URL을 만들지 않고 같은 설정 ID의 내부 관리자 경로만 복사한다.
+  const localUrl = new URL(previewPath, window.location.origin).href;
+  if (previewId !== null) return <div className="clients-body portal-admin-view"><h2>{previewId === data.settings.id ? "Admin portal preview" : "Portal preview not found"}</h2>{previewId === data.settings.id ? <><p>Read-only local preview. No customer is signed in. Portal access is {data.settings.enabled ? "enabled" : "disabled"} in the saved administrator settings.</p><PortalPreview data={data} expanded/></> : <p role="alert">This portal does not belong to the current workspace.</p>}<Link to={returnPath} state={{ ...returnState, portalFocus: "view" }}>Return to portal settings</Link>{tools}</div>;
+  return <div className="clients-body client-portal" onCompositionStart={() => { editor.composing.current = true; }} onCompositionEnd={() => { editor.composing.current = false; }} onKeyDown={guard}>
+    {banner && <div className="client-portal-banner"><Info className="client-portal-info" size={20} aria-hidden="true"/><button className="client-banner-close" aria-label="Dismiss portal introduction" onClick={() => setBanner(false)}><X size={18}/></button><h2>Connect with Clients</h2><p>Let your clients securely log into a custom-branded portal where they can access the projects, documents and links you’ve shared with them. <Link className="client-text-action" data-portal-focus="help" to="/help/articles/4409019" state={{ helpOrigin: returnPath, helpReturnState: { ...location.state, portalFocus: "help" } }}>Find out more.</Link></p></div>}
+    <div className="client-portal-columns"><div><h3>Client Portal <Link className="client-text-action" data-portal-focus="view" to={previewPath} state={{ ...location.state, portalReturn: { state: location.state } }}><ExternalLink size={14} aria-hidden="true"/>View</Link></h3>
+      <p>Local admin preview link. Customer access is not implemented.</p><button className="client-portal-url" aria-label="Copy client portal link" disabled={copyPending} onClick={() => void copyLink(localUrl)}><span>{localUrl}</span><Copy size={16} aria-hidden="true"/></button>{copyMessage && <p role="status" className="portal-copy-message">{copyMessage}</p>}
+      <h3 id="portal-access-heading">Portal Access</h3><p>Enable or disable client access to your portal.</p><div className="client-portal-switch" role="group" aria-labelledby="portal-access-heading" aria-busy={editor.pending}>
+        <button aria-pressed={data.settings.enabled} className="portal-enable" disabled={!editor.canEdit || editor.pending} onClick={enable}>{data.settings.enabled ? "Enabled" : "Enable"}</button>
+        <button aria-pressed={!data.settings.enabled} disabled={!editor.canEdit || editor.pending} onClick={disable}>{data.settings.enabled ? "Disable" : "Disabled"}</button></div>
+      <h3>Client Portal Header Image</h3><p>Personalize your client portal with your own header image.</p><button className="client-portal-select" disabled={!editor.canEdit || editor.pending} onClick={openHeader}>Custom Header <ChevronDown size={16} aria-hidden="true"/></button>
+      <button className="client-portal-upload" disabled={!editor.canEdit || editor.pending} onClick={openHeader}><Image size={16} aria-hidden="true"/>{data.settings.header ? "Change Image" : "Upload Image"}</button>
+      <div className="client-portal-brand"><h3>Bonsai Branding <Info size={15} aria-hidden="true"/></h3><button aria-label="Bonsai Branding" aria-pressed={data.settings.bonsaiBranding} disabled={!editor.canEdit || editor.pending} onClick={event => change({ bonsaiBranding: !data.settings.bonsaiBranding }, event.currentTarget)}><span/></button></div>
+      {!editor.canEdit && <p role="status">This local member can read settings. Only the owner can change them.</p>}
+      {editor.pending && !headerOpen && <p role="status">Saving and reloading portal settings… <button onClick={editor.cancel}>Cancel save</button></p>}
+      {editor.error && !headerOpen && <div role="alert"><p>{editor.error}</p>{editor.hasIntent && <button disabled={editor.pending} onClick={() => void editor.save()}>Retry portal save</button>}<button disabled={editor.pending} onClick={editor.reload}>Reload saved settings</button></div>}
+    </div><div><PortalPreview data={data}/><p className="client-portal-caption">Update your color scheme and font in your <Link data-portal-focus="brand" to="/app/settings/branding" state={{ portalOrigin: returnPath, portalState: location.state }}>brand settings</Link></p></div></div>
+    {tools}{editor.notice && <div role="status" className="client-notice"><span aria-hidden="true">✓</span> Client portal settings updated<button aria-label="Dismiss portal saved message" onClick={dismissNotice}>×</button></div>}
+    {headerOpen && <PortalHeaderDialog file={data.settings.header?.file ?? null} pending={editor.pending} error={editor.error} retry={editor.hasIntent} onEdit={editor.cancel} onSave={saveHeader} onClose={closeHeader} onSaved={headerSaved}/>}
+  </div>;
+}
