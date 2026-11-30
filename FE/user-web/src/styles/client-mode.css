@@ -1,0 +1,33 @@
+.client-mode-panel>header h2 { display:flex; align-items:center; gap:10px; }
+.client-mode-panel>header h2 svg { color:#55aa30; }
+.client-mode-body { padding:40px 30px 30px; font-size:16px; line-height:22px; }
+.client-mode-body>p { color:#898f8b; margin:0 0 12px; overflow-wrap:anywhere; }
+.client-mode-body>.client-mode-current { font-size:18px; line-height:26px; color:#091b15; margin-bottom:16px; }
+.client-mode-enable { margin-top:14px; background:#fff; color:#091b15; border:1px solid #e4e8e5; border-radius:6px; padding:10px 20px; min-height:40px; font:600 14px/20px "Bonsai Public Gellix",Arial,sans-serif; box-shadow:0 1px 2px #00000005; }
+.client-mode-panel button:focus-visible,.client-mode-gate button:focus-visible { outline:2px solid #276638; outline-offset:4px; }
+.client-mode-gate.dialog { inset:0; width:100%; height:100dvh; max-width:none; max-height:none; transform:none; margin:0; background:#fff; font-family:"Bonsai Public Gellix",Arial,sans-serif; color:#193f2f; }
+.client-mode-gate::backdrop { background:#fff; backdrop-filter:none; }
+.client-mode-gate .dialog__surface { height:100%; max-height:none; border-radius:0; box-shadow:none; }
+.client-mode-gate .dialog__content { position:relative; min-height:100%; padding:88px 24px 64px; overflow:hidden; isolation:isolate; }
+.client-mode-gate .dialog__content>h2 { margin:0; font-size:30px; font-weight:600; line-height:40px; text-align:center; color:#23543f; }
+.client-mode-gate-logo { position:absolute; top:30px; left:30px; width:122px; height:auto; }
+.client-mode-gate .dialog__close { position:fixed; top:20px; right:15px; width:30px; height:30px; border:0; border-radius:0; color:#9baf9e; z-index:2; }
+.client-mode-gate .dialog__close svg { width:28px; height:28px; stroke-width:2.5; }
+.client-mode-plan { width:330px; max-width:100%; margin:68px auto 0; }
+.client-mode-business { position:relative; border:1px solid #55aa30; border-radius:20px; padding:30px; min-height:375px; background:#fff; }
+.client-mode-business>p { font-size:16px; line-height:24px; color:#698d66; margin:0 0 12px; padding-right:24px; }
+.client-mode-business h3 { font-size:30px; line-height:36px; font-weight:600; color:#55aa30; margin:0; }
+.client-mode-business hr { width:95px; border:0; border-top:1px solid #d2dfd1; margin:16px 0 32px; }
+.client-mode-business h4 { font-size:16px; line-height:22px; color:#081d13; margin:0 0 18px; }
+.client-mode-business ul { list-style:none; padding:0; margin:0; display:grid; gap:18px; }
+.client-mode-business li { display:flex; align-items:center; gap:10px; font-size:16px; line-height:21px; }
+.client-mode-business li svg { color:#55aa30; flex-shrink:0; }
+.client-mode-plan-check { position:absolute; top:30px; right:30px; display:grid; place-items:center; width:24px; height:24px; background:#55aa30; color:#fff; border-radius:50%; }
+.client-mode-gate .client-mode-choose { display:block; width:300px; max-width:100%; min-height:46px; padding:10px 20px; margin:40px auto 0; border:1px solid #55aa30; border-radius:6px; background:#55aa30; color:#fff; font:600 16px/24px "Bonsai Public Gellix",Arial,sans-serif; cursor:pointer; }
+.client-mode-gate .client-mode-choose:disabled { background:#55aa30; color:#fff; opacity:.55; cursor:not-allowed; }
+.client-mode-boundary { font-size:12px; line-height:18px; text-align:center; color:#64776a; margin:12px 0 0; }
+.client-mode-leaves { position:absolute; z-index:-1; pointer-events:none; width:500px; height:auto; }
+.client-mode-leaves-right { top:-40px; right:-285px; }
+.client-mode-leaves-left { bottom:-120px; left:-290px; transform:rotate(180deg); }
+.client-mode-help { position:fixed; right:25px; bottom:25px; border:1px solid #d6dfd4; background:#fff; color:#09291b; border-radius:50%; width:40px; height:40px; display:grid; place-items:center; cursor:pointer; }
+@media(max-width:600px) { .client-mode-body { padding:28px 16px; }.client-mode-gate-logo { top:18px; left:18px; width:100px; }.client-mode-gate .dialog__content { padding:78px 16px 75px; }.client-mode-gate .dialog__content>h2 { font-size:26px; line-height:34px; }.client-mode-plan { margin-top:32px; }.client-mode-business { padding:24px; }.client-mode-plan-check { top:24px; right:24px; }.client-mode-leaves { opacity:.2; }.client-mode-help { right:16px; bottom:16px; } }

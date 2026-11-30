@@ -14,10 +14,11 @@ import { createPortalStore } from "@/features/client-portal";
 import { createNotificationStore } from "./create-notification-store";
 import { notificationDraft } from "../model/notification-types";
 import { createProfileStore } from "./create-profile-store";
+import { createClientModeStore } from "./create-client-mode-store";
 // 기능 : 실제 목 지연만 메모리 시계로 진행하고 오류를 즉시 수신한다.
 async function finish<T>(promise: Promise<T>) { const handled = promise.then(value => ({ value }), error => ({ error })); await vi.runAllTimersAsync(); const result = await handled; if ("error" in result) throw result.error; return result.value; }
 beforeEach(() => vi.useFakeTimers()); afterEach(() => vi.useRealTimers());
-// 기능 : 개인 설정과 G76 확인 전후 기존 원본·입금 투영·활동·타이머가 같은 ID로 보존되는지 대조한다.
+// 기능 : 개인 설정·G77 읽기·G76 확인 전후 기존 원본·입금 투영·활동·타이머가 같은 ID로 보존되는지 대조한다.
 it("preserves connected domains, receipts and running time through settings and account confirmation", async () => {
   const now = () => Date.parse("2024-02-07T00:00:00Z"), s = contractSetup(now);
   const tasks = createTaskStore(s.runtime, s.projects, s.team), time = createTimeStore(s.runtime, s.projects, tasks, s.team, () => 1000), templates = createTemplateStore(s.runtime), services = createServiceStore(s.runtime), scheduling = createSchedulingStore(s.runtime);
@@ -51,6 +52,13 @@ it("preserves connected domains, receipts and running time through settings and 
     const timeData = await finish(time.read(s.scope, signal())); expect(timeData.entries.reduce((sum, row) => sum + row.seconds, 0)).toBe(3607); expect(timeData.entries.reduce((sum, row) => sum + row.amountMinor, 0)).toBe(2004);
     expect((await finish(invoices.read(s.scope, signal()))).documents.find(row => row.id === paid.id)).toEqual(paid);
     const income = (await finish(ledger.read(s.scope, signal()))).incomes.filter(row => row.source === "invoice"); expect(income).toHaveLength(1); expect(income[0]?.amountMinor).toBe(2000);
+    const modes = createClientModeStore(s.runtime), stopModes = modes.connect();
+    try {
+      modes.setScenario("read-error"); await expect(finish(modes.read(s.scope, s.scope.actorId, signal()))).rejects.toThrow("Retry the same account");
+      expect((await finish(modes.read(s.scope, s.scope.actorId, signal()))).mode).toBe("contractor");
+      expect(await finish(sources())).toEqual(before); expect(time.getSnapshot().timer).toEqual(timer);
+      expect((await finish(portal.read(s.scope, signal()))).settings).toEqual(portalSaved);
+    } finally { stopModes(); }
     const personalBefore = await finish(profile.read(s.scope, signal()));
     const notificationBefore = await finish(notifications.read(s.scope, signal()));
     const request = s.auth.deletion.begin(s.scope); await finish(s.auth.deletion.confirm(s.scope, request, true, signal()));

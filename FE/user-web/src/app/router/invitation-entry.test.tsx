@@ -54,6 +54,10 @@ describe("G18 invitation journeys", () => {
     await navigate("/app/projects?visit=again"); expect(document.querySelector("dialog")).toBeNull();
     await click(".auth-account>button"); expect(Array.from(element('nav[aria-label="Account menu"]').children, node => node.textContent)).toEqual(["Help Center", "Settings", "Logout"]);
     for (const path of ["/app/settings/company", "/app/settings/team", "/app/invoices"]) { await navigate(path); expect(element("h1").textContent).toBe("Workspace access restricted"); expect(element("#main-content").tabIndex).toBe(-1); }
+    // 기능 : 수락한 초대 사용자의 본인 모드 안내만 허용하고 회사 관리 권한과 구분한다.
+    await navigate("/app/settings/client-mode"); await settle(); expect(element(".client-mode-current").textContent).toBe("Account mode: Contractor");
+    await click(".client-mode-enable"); expect(element(".client-mode-business").textContent).toContain("Business");
+    await click('dialog [aria-label="Close dialog"]'); expect(document.querySelector("dialog")).toBeNull();
     await navigate(`/app/projects/${workspace}%3Ateam-project-1`); await settle(); expect(element("h1").textContent).toBe("Project unavailable");
     await navigate(invitation); expect(element(".invitation-unavailable h2").textContent).toBe("Invitation already accepted");
     await returnOwner(); expect(element(`[data-team-id="${workspace}:invite-jon"]`).textContent).not.toContain("Invite Pending");

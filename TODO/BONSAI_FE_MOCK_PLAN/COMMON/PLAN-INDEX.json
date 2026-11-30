@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30 KST",
-  "status": "G76 확인 모달·가상 요청·빈 로그인 복귀 구현 및 연결 검토. 인증/초대/포털9파일60/60·최종 검색/대시보드 포함7파일36/36, 타입/변경TS15파일 lint/메모리build 통과. 원본5장 직접 확인·현재 공식 문서와 과거 UI 구분. 기존 간헐 실패 원인·실제 브라우저/OS·엄격 시각·삭제/고객 접근 정책·R18 전체 미완료. 다음 권장 R18 소비+G77 단독; G77+ 미착수.",
+  "status": "G77 본인 Contractor 조회·Business 선택 게이트·취소/이력/권한 경계 구현. 중복 진입 초점·동일 시나리오 조회 보존·URL 복구 초점 보완. 전용2파일16/16+회귀13파일96/96, 타입/변경TS19파일 lint/메모리build 통과(전체 테스트 아님). 원본01~02 직접 확인. 실제 브라우저/OS·좁은 화면·엄격 시각·활성화/플랜 정책·기존 간헐 실패 원인·R18 전체 미완료. 다음 권장 R16 소비+G78 단독; G78+ 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -8614,7 +8614,7 @@
         "R18"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 게이트 구현·검토 / 실제 브라우저·시각 동일성 미완료",
       "flow_scope": [
         {
           "flow_number": 121,
@@ -8624,7 +8624,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "목 게이트 구현·DOM 검증 / 브라우저·엄격 시각 대기",
         "item_ids": [
           "R4-F121-O01",
           "R4-F121-O02",
@@ -8645,10 +8645,19 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g77",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_35ec0f745e63437994f49c24aa5aa8bb"
         ]
+      },
+      "g77_implementation_20261130": {
+        "result": "GOAL-SPECS/G77.md#g77-implementation-20261130",
+        "validation": "G77 전용2파일16/16(15.81s) + 관련 회귀13파일96/96(171.74s), 총15파일112/112. 전체 테스트 실행은 아님. 타입(noEmit/non-incremental)·변경TS19파일 lint(no-cache)·메모리build(write:false,3outputs) 통과.",
+        "native_browser": false,
+        "visual_identity": false,
+        "overall_complete": false,
+        "next": "R16 G78 consumption + G78 only; not started",
+        "preserved": "G19–G76 unknowns; prior portal/invitation intermittent failure cause unresolved; R18 incomplete"
       }
     },
     {
@@ -10488,7 +10497,7 @@
         "G71",
         "G72"
       ],
-      "status": "G74~G76 소비분 수행; 원본 정책·별도 확장·연구 전체 미완료",
+      "status": "G74~G77 소비분 수행; 원본 정책·별도 확장·연구 전체 미완료",
       "first_gate": "G74",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
@@ -10534,6 +10543,10 @@
       },
       "g76_consumption_20261130": {
         "result": "GOAL-SPECS/G76.md#g76-implementation-20261130",
+        "overall_complete": false
+      },
+      "g77_consumption_20261130": {
+        "result": "GOAL-SPECS/G77.md#g77-implementation-20261130",
         "overall_complete": false
       }
     },
@@ -25954,9 +25967,11 @@
         "research_ids": [
           "R18"
         ],
-        "status": "미대조",
-        "implementation_assessment": "미검토",
-        "evidence": []
+        "status": "비교 완료·구현 보완",
+        "implementation_assessment": "원본01~02 직접 대조·목 게이트 반영 / 브라우저·엄격 시각 미완료",
+        "evidence": [
+          "GOAL-SPECS/G77.md#g77-implementation-20261130"
+        ]
       },
       {
         "id": "R4-F121-O02",
@@ -25972,9 +25987,11 @@
         "research_ids": [
           "R18"
         ],
-        "status": "미대조",
-        "implementation_assessment": "미검토",
-        "evidence": []
+        "status": "비교 완료·구현 보완",
+        "implementation_assessment": "원본01~02 직접 대조·목 게이트 반영 / 브라우저·엄격 시각 미완료",
+        "evidence": [
+          "GOAL-SPECS/G77.md#g77-implementation-20261130"
+        ]
       },
       {
         "id": "R4-F121-A01",
@@ -25991,8 +26008,10 @@
           "R18"
         ],
         "status": "분석 대기",
-        "implementation_assessment": "미검토",
-        "evidence": []
+        "implementation_assessment": "게이트 이후 실제 활성화·구매는 R18 후속 근거·별도 확장",
+        "evidence": [
+          "GOAL-SPECS/G77.md#g77-implementation-20261130"
+        ]
       },
       {
         "id": "R4-F122-O01",
@@ -29599,5 +29618,18 @@
     "visual_identity": false,
     "next": "R18 G77 consumption + G77 only; not started",
     "preserved": "G19~G75 unknowns and prior intermittent portal/invitation failures; R18 remains incomplete"
+  },
+  "g77_review_20261130": {
+    "result": "GOAL-SPECS/G77.md#g77-implementation-20261130",
+    "validation": "G77 전용2파일16/16(15.81s) + 관련 회귀13파일96/96(171.74s), 총15파일112/112. 전체 테스트 실행은 아님. 타입(noEmit/non-incremental)·변경TS19파일 lint(no-cache)·메모리build(write:false,3outputs) 통과.",
+    "native_browser": false,
+    "visual_identity": false,
+    "overall_complete": false,
+    "next": "R16 G78 consumption + G78 only; not started",
+    "preserved": "G19–G76 unknowns; prior portal/invitation intermittent failure cause unresolved; R18 incomplete",
+    "base_commit": "8b9022f2",
+    "source_screens_directly_viewed": 2,
+    "new_evidence_files": false,
+    "next_goal_started": false
   }
 }
