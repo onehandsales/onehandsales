@@ -1,0 +1,30 @@
+import { useId, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { projectDuration } from "@/features/projects";
+import { ledgerMoney } from "@/features/bookkeeping";
+import { useDashboard } from "../hooks/use-dashboard";
+import { dashboardTime } from "../model/dashboard-time";
+import { dashboardDay, shiftDay } from "../model/dashboard-values";
+import { DashboardPeriod, type DashboardRange } from "./dashboard-period";
+import { DashboardLink } from "./dashboard-navigation";
+import { DashboardStatus } from "./dashboard-status";
+// 기능 : 재무 기간과 별도의 UTC 시간 기간을 URL에 보존한다.
+export function DashboardTime() {
+  const query = useDashboard(), location = useLocation(), today = dashboardDay(query.store.now());
+  return <section className="setup-dashboard-section" aria-label="Dashboard time"><h2>Time Tracked</h2><DashboardPeriod name="time" defaults={{ from: shiftDay(today, -14), to: today }}>{range => <TimeChart key={`${location.key}:${query.version}`} range={range} />}</DashboardPeriod></section>;
+}
+// 기능 : 일별 청구/미청구 막대·키보드 툴팁·전체 원시 기록 합계를 같은 데이터로 표시한다.
+function TimeChart({ range }: { range: DashboardRange }) {
+  const query = useDashboard(), [active, setActive] = useState<number | null>(null), [cursor, setCursor] = useState(0), tooltip = useId();
+  const summary = query.data?.time ? dashboardTime(query.data.time.entries, range.from, range.to) : null;
+  const high = Math.max(1, ...(summary?.days.map(row => row.billed.seconds + row.unbilled.seconds + row.nonbillable.seconds) ?? []));
+  const selected = active === null ? null : summary?.days[active];
+  const referenced = new Set(query.data?.invoices?.documents.flatMap(row => row.deliveries.filter(delivery => delivery.cancelledAt === null).flatMap(delivery => delivery.snapshot.content.items.flatMap(item => item.time?.map(time => time.id) ?? []))) ?? []);
+  return <><DashboardStatus sources={["Time"]} />{!query.isFetching && summary && <><div className="dashboard-time-chart" onMouseLeave={() => setActive(null)}><div className="dashboard-time-bars" role="group" aria-label="Daily saved time">{summary.days.map((row, index) => <button key={row.day} tabIndex={cursor === index ? 0 : -1} aria-label={`${row.day} saved time`} aria-describedby={active === index ? tooltip : undefined} onMouseEnter={() => setActive(index)} onFocus={() => { setActive(index); setCursor(index); }} onBlur={() => setActive(null)} onClick={() => setActive(index)} onKeyDown={event => { if (event.key === "Escape") { setActive(null); return; } const next = event.key === "ArrowRight" ? Math.min(summary.days.length - 1, index + 1) : event.key === "ArrowLeft" ? Math.max(0, index - 1) : event.key === "Home" ? 0 : event.key === "End" ? summary.days.length - 1 : null; if (next !== null) { event.preventDefault(); event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>("button")[next]?.focus(); } }}><span className="time-bar-billed" style={{ height: `${row.billed.seconds / high * 100}%` }} /><span className="time-bar-unbilled" style={{ height: `${row.unbilled.seconds / high * 100}%` }} /><span className="time-bar-nonbillable" style={{ height: `${row.nonbillable.seconds / high * 100}%` }} /></button>)}</div>
+    {selected && <div role="tooltip" id={tooltip} className="dashboard-time-tooltip"><strong>{selected.day} · UTC</strong><div>Billed <span>{projectDuration(selected.billed.seconds)}</span></div><div>Unbilled <span>{projectDuration(selected.unbilled.seconds)}</span></div><div>Billed Amount <span>{ledgerMoney(selected.billed.amountMinor, "USD")}</span></div><div>Unbilled Amount <span>{ledgerMoney(selected.unbilled.amountMinor, "USD")}</span></div>{selected.nonbillable.seconds > 0 && <div>Non-billable <span>{projectDuration(selected.nonbillable.seconds)}</span></div>}</div>}
+    <div className="dashboard-time-axis">{summary.days.filter((_, index) => index % Math.ceil(summary.days.length / 8) === 0).map(row => <span key={row.day}>{row.day.slice(5)}</span>)}</div></div>
+    <div className="setup-totals dashboard-time-totals">{[["Unbilled Hours", projectDuration(summary.unbilled.seconds)], ["Unbilled Amount", ledgerMoney(summary.unbilled.amountMinor, "USD")], ["Billed Hours", projectDuration(summary.billed.seconds)], ["Billed Amount", ledgerMoney(summary.billed.amountMinor, "USD")]].map(([label, value]) => <div key={label}>{label}<strong>{value}</strong></div>)}</div>
+    {!summary.ids.length && <p>{query.data?.time?.entries.length ? "No saved time in this period." : "No saved time entries yet."}</p>}
+    <DashboardLink to={`/app/time-tracking?from=${range.from}&to=${range.to}`}>View time entries</DashboardLink><details><summary>Time summary scope</summary><p>Saved USD time only, inclusive UTC dates. Active timer elapsed time and captured historical aggregates are excluded. Non-billable: {projectDuration(summary.nonbillable.seconds)}. Unpriced entries: {summary.unbilled.unpriced + summary.billed.unpriced}.</p><p>{query.data?.invoices ? `${summary.ids.filter(id => referenced.has(id)).length} saved entries referenced by active local invoice delivery snapshots. This reservation does not rewrite source Billed or mark time Paid.` : "Invoice reservation references are unavailable."}</p></details>
+  </>}</>;
+}

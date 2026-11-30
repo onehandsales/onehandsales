@@ -1,3 +1,4 @@
+import { DashboardReturn } from "@/features/dashboard";
 import { GlobalSearch, SearchReturn } from "@/features/global-search";
 import { TimerTracker, TimeTools, TimeEntryHost, TimeFeedback } from "@/features/time-tracking";
 import "@/styles/time-tracking.css";
@@ -65,7 +66,7 @@ export function AppShell() {
   return <div className={`app-shell${collapsed ? " has-collapsed-sidebar" : ""}${invited ? " is-invited" : ""}`}>
     <aside ref={desktopSidebar} className="app-sidebar-desktop"><AppSidebar collapsed={collapsed} onToggle={toggleSidebar} /></aside>
     <header className="app-toolbar"><button type="button" className="app-mobile-toggle" ref={mobileTrigger} aria-label="Open workspace menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu size={22} aria-hidden="true" /></button><QueryScope key={preview.revision + ":search"}><GlobalSearch /></QueryScope><div className="app-toolbar-actions">{!invited && <Link className="app-upgrade" to="/app/pending/subscription">Upgrade Now</Link>}<QueryScope key={preview.revision + ":time"}><TimerTracker /></QueryScope>{!invited && <CreateMenu />}<AccountMenu compact workspaceName={companies.company(preview.workspaceId ?? "")?.name} /></div></header>
-    <main id="main-content" className="app-main" tabIndex={-1}><SearchReturn /><Outlet /></main>
+    <main id="main-content" className="app-main" tabIndex={-1}><SearchReturn /><DashboardReturn /><Outlet /></main>
     <footer className="app-local-tools"><Link to="/app/preview">Foundation verification</Link><Link to="/">Public site</Link><Link to="/share/sample">Shared preview</Link><PreviewTools /><TimeTools /></footer>
     {!invited && params.get("create") === "client" && <QueryScope key={preview.revision + ":" + location.key}><ClientCreateHost /></QueryScope>}
     {!invited && params.get("create") === "project" && <QueryScope key={preview.revision + ":" + location.key}><ProjectCreateHost /></QueryScope>}

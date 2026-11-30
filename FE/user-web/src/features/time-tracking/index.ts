@@ -6,3 +6,7 @@ export { TimeTools } from "./components/time-tools";
 export { TimeEntryHost } from "./components/time-entry-host";
 export { TimeEntryLink } from "./components/time-entry-link";
 export { TimeFeedback } from "./components/time-feedback";
+
+export type { TimeStore } from "./model/time-types";
+export type { TimeRow } from "./model/time-report";
+export { timeTotals, timeBilling } from "./model/time-report";

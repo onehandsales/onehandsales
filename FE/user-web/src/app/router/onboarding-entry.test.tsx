@@ -180,7 +180,8 @@ describe("G13 local business setup journeys", () => {
     await navigate(destination); await settle(1100);
     expect(container.querySelectorAll(".setup-loading")).toHaveLength(0);
     expect(container.querySelector(".setup-checklist")).not.toBeNull();
-    expect(container.textContent).toContain("No activity yet.");
+    expect(container.querySelectorAll("[data-activity-id]").length).toBeGreaterThan(0);
+    expect(element(".dashboard-activities").textContent).toContain("recorded sample");
     expect(element(".setup-dashboard-note").textContent).toContain("Joe Studio");
   });
   // 기능 : 같은 회사 저장·초기 점 로딩·빈 집계·팀 제안과 후속 회사 편집 연결을 확인한다.
@@ -193,9 +194,10 @@ describe("G13 local business setup journeys", () => {
     await click(".setup-next"); await settle();
     expect(container.querySelectorAll(".setup-loading")).toHaveLength(2);
     expect(container.querySelectorAll(".setup-loading i")).toHaveLength(8);
-    expect(element(".setup-greeting h1").textContent).toBe("Good evening, Joe.");
-    await settle(1100);
-    expect(container.textContent).toContain("No current activity in time frame."); expect(container.textContent).toContain("No activity yet.");
+    expect(element(".setup-greeting h1").textContent).toMatch(/^Good (morning|afternoon|evening), Joe\.$/u);
+    await settle(1100); await settle(500);
+    expect(container.textContent).toContain("No current activity in time frame."); expect(container.querySelectorAll("[data-activity-id]").length).toBeGreaterThan(0);
+    expect(element(".dashboard-activities").textContent).toContain("recorded sample");
     expect(container.textContent).toContain("No tasks yet."); expect(container.textContent).toContain("USD");
     expect(element(".setup-dashboard-note").textContent).toContain("MYR");
     expect(element(".setup-dashboard-note").textContent).toContain("1 draft teammate suggestion(s), no email sent");

@@ -7,3 +7,5 @@ export { InvoicePaymentContext } from "./data/payment-context";
 export { ProjectInvoices } from "./components/project-invoices";
 
 export type { InvoiceStore } from "./model/invoice-types";
+
+export type { InvoiceData } from "./model/invoice-types";

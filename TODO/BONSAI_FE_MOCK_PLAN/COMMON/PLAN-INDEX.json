@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30",
-  "status": "G71 검색·최근 조회 및 기존 상세 연결 보완. 대상7/7·기존 연결45/45, 타입/lint·메모리build 통과. 원본5장 직접 확인. 실제 브라우저·정밀 시각·원본 정책/R20 전체는 미완료. G71 개별 커밋 후 승인된 R05/R21 소비와 G72 진행.",
+  "status": "G71 cf1fe378 및 G72 공통 대시보드·타임라인·원시 시간·receipt 재무·저장 활동 연결 보완. 최종 검색/대시보드4파일15/15, G72/온보딩3파일18/18, 타입/변경TS lint/메모리build 통과. 확장 회귀45건 중44통과/테스트 날짜 가정1실패의 수정 후 결과를 구분했다. Searching Bonsai5·Dashboard8 직접 확인. 실제 브라우저·엄격 시각·원본 정책/R05·R20·R21 전체 미완료. 다음 권장 R17 소비+G73 단독; G73+ 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -8218,7 +8218,7 @@
         "R21"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·검증 부분 완료 / 원본 정책·브라우저·시각 미완료",
       "flow_scope": [
         {
           "flow_number": 41,
@@ -8228,7 +8228,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "목 구현·검증 부분 완료 / 원본 정책·브라우저·시각 미완료",
         "item_ids": [
           "R4-F038-O01",
           "R4-F038-O02",
@@ -8250,7 +8250,7 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g72",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_a333622d5e8c45e0b19ff4c249dc0aca"
         ]
@@ -8260,6 +8260,14 @@
         "result": "../RESULTS/G11_RESULT.md#g11-r4-recheck",
         "scope": "Recorded source F083/05 dashboard vs current mock content mismatch; no G72 implementation started",
         "overall_complete": false
+      },
+      "review_20261130": {
+        "source": "Dashboard 01–08 direct images + Gummble catalogue",
+        "tests": "G71/G72 15/15 final; G72/onboarding 18/18; earlier expanded 44/45 then corrected target",
+        "browser": false,
+        "visual_identity": false,
+        "result": "GOAL-SPECS/G72.md",
+        "next": "R17 consumption + G73 only; not started"
       }
     },
     {
@@ -9553,7 +9561,7 @@
         "G61",
         "G64"
       ],
-      "status": "G23/G24/G69 소비 부분 완료 / 원본 산식·예산/원가/수익성·확장 대기",
+      "status": "G23/G24/G69/G72 소비 분석 수행; lifecycle·예산/원가/수익성 전체·원본 산식·실제 브라우저/시각 대기",
       "first_gate": "G23",
       "result": "../RESULTS/R05_RESULT.md",
       "source_analysis_review": {
@@ -9587,6 +9595,11 @@
           "R4-F108-A01"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#research-r05"
+      },
+      "g72_consumption_20261130": {
+        "status": "consumption performed; research overall incomplete",
+        "result": "GOAL-SPECS/G72.md",
+        "unknown": "source policy, native browser and visual identity; extensions unstarted"
       }
     },
     {
@@ -10536,7 +10549,7 @@
         "G64",
         "G67"
       ],
-      "status": "미착수",
+      "status": "G72 활동 소비 분석 수행; 알림함·직접 메일·보고서·원본 정책과 실제 브라우저/시각 대기",
       "first_gate": "G72",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
@@ -10550,6 +10563,11 @@
           "R4-F120-A01"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#research-r21"
+      },
+      "g72_consumption_20261130": {
+        "status": "consumption performed; research overall incomplete",
+        "result": "GOAL-SPECS/G72.md",
+        "unknown": "source policy, native browser and visual identity; extensions unstarted"
       }
     },
     {
