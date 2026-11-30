@@ -1,0 +1,22 @@
+.personal-profile-fields { display:grid; grid-template-columns:124px minmax(0,1fr); gap:40px; }
+.personal-profile-fields label { display:block; font-size:14px; font-weight:600; margin-bottom:22px; }
+.personal-profile-fields input::placeholder { color:#a2aaa5; }
+.personal-photo-tile { position:relative; width:124px; height:124px; padding:2px; border:1px solid #ccd1ce; border-radius:4px; }
+.personal-photo input[hidden] { display:none; }
+.personal-photo-update { position:relative; display:block; padding:0; width:100%; height:100%; background:#41484e; border:0; border-radius:2px; }
+.personal-photo-update img { width:100%; height:100%; object-fit:cover; }
+.personal-initials { color:white; font:400 52px/1 Arial,sans-serif; }
+.personal-photo-overlay { position:absolute; inset:0; display:flex; justify-content:center; align-items:center; background:#ffffffbf; color:#3d4942; font-size:12px; font-weight:600; opacity:0; }
+.personal-photo-update:hover .personal-photo-overlay,.personal-photo-update:focus-visible .personal-photo-overlay { opacity:1; }
+.personal-photo-remove { position:absolute; right:-11px; top:-11px; border:1px solid #e4e8e5; border-radius:50%; background:white; color:#e76560; width:24px; height:24px; padding:0; font-size:22px; }
+.personal-photo-reading { position:absolute; left:20px; right:20px; top:58px; height:5px; border-radius:4px; background:#e3e8e5; }
+.personal-settings button:focus-visible,.personal-settings summary:focus-visible { outline:2px solid #287e21; outline-offset:3px; }
+.personal-settings-panel .company-save { color:#fff; min-height:40px; }
+.personal-settings-panel .company-save:disabled { background:#a9bea0; color:#fff; cursor:not-allowed; }
+.personal-local-hint { font-size:12px; line-height:18px; color:#677a6d; }
+.personal-password-boundary { margin-top:28px; font-size:14px; color:#328c18; }
+.personal-password-boundary summary { cursor:pointer; font-weight:600; }
+.personal-delete-boundary { border:1px solid #e7ece8; border-radius:6px; padding:30px; margin-top:30px; }
+.personal-delete-boundary h2 { font-size:20px; }.personal-delete-boundary p { font-size:14px; color:#677a6d; }
+.personal-profile-fields .company-error { color:#ad2b25; }
+@media(max-width:600px) { .personal-profile-fields { grid-template-columns:minmax(0,1fr); gap:24px; }.personal-photo { margin-bottom:12px; }.personal-settings-panel>header { gap:12px; }.personal-delete-boundary { padding:20px 16px; } }

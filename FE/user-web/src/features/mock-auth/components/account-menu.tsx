@@ -1,3 +1,4 @@
+import { usePersonalName } from "@/features/account-settings";
 import { invitationAccess, previewReturnPath } from "@/features/preview";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -7,6 +8,7 @@ import { AuthPendingCancel, AuthTools } from "./auth-controls";
 
 // 기능 : 현재 가상 계정 메뉴와 취소·실패 가능한 로그아웃을 한 실행 범위에 연결한다.
 export function AccountMenu({ compact = false, workspaceName }: { compact?: boolean; workspaceName?: string }) {
+  const personalName = usePersonalName();
   const { state: preview, runtime } = usePreviewEnvironment(); const { store, state } = useMockAuth(); const location = useLocation(); const navigate = useNavigate(); const invited = !!invitationAccess(preview);
   const [open, setOpen] = useState(false); const [pending, setPending] = useState(false); const [error, setError] = useState(""); const container = useRef<HTMLDivElement>(null); const trigger = useRef<HTMLButtonElement>(null); const request = useRef<AbortController | null>(null);
   const logoutButton = useRef<HTMLButtonElement>(null);
@@ -45,8 +47,8 @@ export function AccountMenu({ compact = false, workspaceName }: { compact?: bool
     finally { if (request.current === controller) { request.current = null; setPending(false); } }
   }
   if (!preview.session) return null;
-  return <div className="auth-account" ref={container}><button type="button" ref={trigger} aria-label={preview.session.name} title={preview.session.name} aria-expanded={open} aria-controls="account-popover" onClick={() => open ? close() : setOpen(true)}>{compact ? <span className="app-account-initials" aria-hidden="true">{invited ? preview.session.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() : preview.session.name.slice(0, 2).toUpperCase()}</span> : <>{preview.session.name} <span aria-hidden="true">⌄</span></>}</button>
-    {open && <div id="account-popover" className="auth-account-popover"><p className={invited ? "auth-account-title invited-account-title" : "auth-account-title"}>{title}</p><nav aria-label="Account menu"><Link to="/help">Help Center</Link>{!invited && <><Link to="/app/pending/perks">Perks</Link><Link to="/app/settings/team">Team</Link><Link to="/app/pending/subscription">Subscription</Link></>}<Link to={invited ? "/app/settings/profile" : "/app/settings/company"}>Settings</Link><button ref={logoutButton} type="button" disabled={pending} onClick={() => { void logout(); }}>{pending ? "Signing out…" : "Logout"}</button></nav>
+  return <div className="auth-account" ref={container}><button type="button" ref={trigger} aria-label={personalName} title={personalName} aria-expanded={open} aria-controls="account-popover" onClick={() => open ? close() : setOpen(true)}>{compact ? <span className="app-account-initials" aria-hidden="true">{invited ? personalName.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() : personalName.slice(0, 2).toUpperCase()}</span> : <>{personalName} <span aria-hidden="true">⌄</span></>}</button>
+    {open && <div id="account-popover" className="auth-account-popover"><p className={invited ? "auth-account-title invited-account-title" : "auth-account-title"}>{title}</p><nav aria-label="Account menu"><Link to="/help">Help Center</Link>{!invited && <><Link to="/app/pending/perks">Perks</Link><Link to="/app/settings/team">Team</Link><Link to="/app/pending/subscription">Subscription</Link></>}<Link to={{ pathname: "/app/settings/profile", search: location.search, hash: location.hash }} state={location.state}>Settings</Link><button ref={logoutButton} type="button" disabled={pending} onClick={() => { void logout(); }}>{pending ? "Signing out…" : "Logout"}</button></nav>
       {pending && <AuthPendingCancel className="auth-cancel-logout" onCancel={cancelLogout} returnFocusRef={logoutButton}>Cancel logout</AuthPendingCancel>}{error && <p role="alert" className="auth-error">{error}</p>}
       <AuthTools /><details><summary>Local session expiry</summary><button type="button" onClick={store.expireSession}>Expire local session</button></details></div>}
   </div>;

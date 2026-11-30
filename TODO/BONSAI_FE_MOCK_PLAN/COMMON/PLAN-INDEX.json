@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30 KST",
-  "status": "G73 후속 검토: 저장 확정 후 재조회 취소·저장/조회 재시도 초점·이력 이동의 과거 초점 재실행 4건 재현·수정. 연결10파일61/61, 최종4파일24/24·타입/변경TS lint/메모리build 통과. 원본01~02 재확인. 실제 브라우저·클립보드·엄격 시각·원본 정책/R17 전체 미완료 유지. 다음 권장 R18/R21 소비+G74~G75; G74+ 미착수.",
+  "status": "G74 개인 프로필·사진·설정 탐색 목 구현과 R18 소비 분석. 신규9/9·연결22/22·사진/검색/대시보드19/19, 타입/lint/메모리build 통과. Settings12장·사진5장 직접 확인. 원본 정책·실제 브라우저·시각/R18 전체 미완료. 다음 승인 범위 G75 순차 진행; G76+ 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -8399,7 +8399,7 @@
         "R18"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·대상 검증 완료 / 원본 정책·브라우저·시각 미완료",
       "flow_scope": [
         {
           "flow_number": 116,
@@ -8415,7 +8415,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "목 구현·대상 검증 완료 / 원본 정책·브라우저·시각 미완료",
         "item_ids": [
           "R4-F116-O01",
           "R4-F116-O02",
@@ -8440,7 +8440,7 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g74",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_25261ff6e5d44d70885c07b053f29685",
           "sc_33fdc633ac3c432eb0934dddfe05a1f7",
@@ -8451,6 +8451,11 @@
           "sc_c3ed26151c6f4f72b154852639f26757",
           "sc_f81cdd742f9d4d09b96c9de95c4d0390"
         ]
+      },
+      "implementation_20261130": {
+        "result": "GOAL-SPECS/G74.md#g74-implementation-20261130",
+        "native_browser": false,
+        "visual_identity": false
       }
     },
     {
@@ -10454,7 +10459,7 @@
         "G71",
         "G72"
       ],
-      "status": "미착수",
+      "status": "G74 소비 분석 수행; G75 및 후속 정책·전체 연구 미완료",
       "first_gate": "G74",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",

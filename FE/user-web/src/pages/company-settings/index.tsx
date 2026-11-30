@@ -1,4 +1,5 @@
-import { SettingsNavigation } from "@/features/company-settings/components/settings-navigation";
+import { AccountNavigation } from "@/features/company-settings";
+import { SettingsNavigation } from "@/features/company-settings";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { usePreviewEnvironment } from "@/features/preview";
@@ -8,12 +9,11 @@ import { LogoPicker } from "@/features/company-settings/components/logo-picker";
 import { CompanyTools } from "@/features/company-settings/components/company-controls";
 import { companyCountries } from "@/features/company-settings/model/settings-types";
 import "@/styles/company-settings.css";
-const settingsLinks = [["Profile Settings", "profile-settings"], ["Company Settings", "company"], ["Default Client Messages Settings", "client-messages"], ["Notifications & Alerts", "notifications"], ["Client Portal", "client-portal"], ["Client Mode", "client-mode"], ["Two-Factor Authentication", "security"]];
 // 기능 : 같은 회사의 이름·주소·공개 프로필 초안과 저장 결과를 관찰된 설정 화면에 연결한다.
 export function CompanySettingsPage() {
   const editor = useCompanyEditor(); const { state: preview } = usePreviewEnvironment(); const [addressOpen, setAddressOpen] = useState(false); const [readingLogo, setReadingLogo] = useState(false); const draft = editor.draft;
   return <section className="company-settings"><SettingsNavigation />
-    <div className="company-settings-layout"><nav className="company-account-nav" aria-label="Account settings">{settingsLinks.map(([name, slug]) => <Link key={slug} aria-current={slug === "company" ? "page" : undefined} to={slug === "company" ? "/app/settings/company" : slug === "client-portal" ? "/app/clients?tab=portal" : "/app/pending/" + slug}>{name}</Link>)}</nav>
+    <div className="company-settings-layout"><AccountNavigation />
       <div className="company-settings-panel"><header><h2>Company Settings</h2><button form="company-settings-form" type="submit" className="company-save" disabled={!draft || !editor.canEdit || editor.pending || readingLogo || addressOpen}>{editor.pending ? "Saving…" : "Save Changes"}</button></header>
         {editor.loading ? <p className="company-read-state" role="status">Loading company…</p> : !draft ? <div className="company-read-state" role="alert"><h3>{editor.readKind === "missing" ? "No company details" : editor.readKind === "denied" ? "Company access unavailable" : "Company could not be loaded"}</h3><p>{editor.error}</p><button type="button" onClick={editor.reload}>Retry company</button></div> : <form id="company-settings-form" noValidate onSubmit={event => { event.preventDefault(); if (!addressOpen && !readingLogo) void editor.save(); }} onCompositionStart={() => { editor.composing.current = true; }} onCompositionEnd={() => { editor.composing.current = false; }} onKeyDown={event => { if (event.key === "Enter" && (event.nativeEvent.isComposing || editor.composing.current)) event.preventDefault(); }}>
           {!editor.canEdit && <p role="status" className="company-readonly">This local member can view company details. Editing is reserved for the owner.</p>}

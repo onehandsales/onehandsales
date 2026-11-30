@@ -1,3 +1,6 @@
+import { SettingsNavigation } from "@/features/company-settings";
+import { AccountNavigation } from "@/features/company-settings";
+import "@/styles/company-settings.css";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useMockAuth, AuthIntentSummary } from "@/features/mock-auth";
 import { authReturnQuery, usePreviewEnvironment } from "@/features/preview";
@@ -31,6 +34,7 @@ export function AuthFuturePage() {
 }
 // 기능 : 계정 메뉴의 후속 업무 목적지를 가상 인계로 표시한다.
 export function AppFuturePage() {
-  const { pathname } = useLocation();
+  const location = useLocation(); const { pathname } = location;
+  if (["client-messages", "notifications", "client-mode", "security", "integrations", "subscription"].some(name => pathname === "/app/pending/" + name)) return <section className="company-settings"><SettingsNavigation/><div className="company-settings-layout"><AccountNavigation/><div className="company-settings-panel company-read-state"><h2>Settings preview boundary</h2><p>This section is reserved for its own Goal. No security, integration, subscription or account changes have been saved.</p><Link to={{ pathname: "/app/settings/profile", search: location.search, hash: location.hash }} state={location.state}>Return to Profile Settings</Link></div></div></section>;
   return <section className="page-content"><h1>Local destination</h1><p>{pathname}</p><p>This workspace feature belongs to a later Goal. The sidebar connection is available; no business record, subscription, invitation or payment has been created.</p><Link to="/app">Return to workspace</Link></section>;
 }
