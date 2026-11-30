@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30 KST",
-  "status": "G73 관리자 포털 저장·헤더/브랜딩·보호된 관리자 미리보기·복사/도움말 연결 보완. 연결11파일68/68 및 최종4파일20/20 통과. 원본 Clients/Enabling portal access 01~02 직접 확인·Gummble 재조회. 실제 브라우저·클립보드·엄격 시각·원본 정책/R17 전체 미완료. 다음 권장 R18/R21 소비+G74~G75; G74+ 미착수.",
+  "status": "G73 후속 검토: 저장 확정 후 재조회 취소·저장/조회 재시도 초점·이력 이동의 과거 초점 재실행 4건 재현·수정. 연결10파일61/61, 최종4파일24/24·타입/변경TS lint/메모리build 통과. 원본01~02 재확인. 실제 브라우저·클립보드·엄격 시각·원본 정책/R17 전체 미완료 유지. 다음 권장 R18/R21 소비+G74~G75; G74+ 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -8359,6 +8359,25 @@
         "customer_portal_complete": false,
         "result": "GOAL-SPECS/G73.md#g73-implementation-20261130",
         "next": "R18/R21 consumption + G74–G75 recommended only; not started"
+      },
+      "followup_review_20261130": {
+        "base_commit": "1630d99f",
+        "fixed_defects": [
+          "committed setting/revision lost on readback cancel",
+          "save retry/cancel focus loss",
+          "past return focus replayed on POP",
+          "read retry/reload focus loss"
+        ],
+        "tests": "before fixes 3 failed + separate read-focus failure; connected 10 files 61/61; final portal/clients 4 files 24/24",
+        "typecheck": true,
+        "changed_ts_lint": true,
+        "memory_build_outputs": 3,
+        "source": "Clients/Enabling portal access 01–02 direct local image reread; no new source-policy claims",
+        "browser": false,
+        "visual_identity": false,
+        "customer_portal_complete": false,
+        "result": "GOAL-SPECS/G73.md#g73-followup-review-20261130",
+        "next": "R18 G74–G75 consumption + R21 G75 consumption, G74 then G75 recommended only; G76 separate; G74+ not started"
       }
     },
     {
@@ -10392,6 +10411,11 @@
         "customer_access_verified": false,
         "overall_complete": false,
         "remaining": "customer login, secure-link lifecycle, per-client/contact access, public document actions; expansion backlog R17"
+      },
+      "g73_followup_review_20261130": {
+        "result": "GOAL-SPECS/G73.md#g73-followup-review-20261130",
+        "new_customer_policy_evidence": false,
+        "overall_complete": false
       }
     },
     {

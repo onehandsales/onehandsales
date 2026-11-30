@@ -5,6 +5,57 @@ import { router } from "@/app/router/router";
 const { element, click, choose, navigate, settle, waitFor } = setupPreviewApp("/app/clients?tab=portal&visit=73#settings");
 // 기능 : 관리자 포털의 저장·재시도·파일·이력·권한을 실제 앱 DOM에서 확인한다.
 describe("G73 administrator portal", () => {
+  // 기능 : 저장 전 취소와 확정 후 재조회 취소의 값·revision·초점 및 후속 저장을 검증한다.
+  it("review: keeps a committed change visible when cancelling its readback", async () => {
+    await click(".portal-enable");
+    await act(async () => { const cancel = element('.client-portal [role="status"] button'); cancel.focus(); cancel.click(); });
+    expect(element(".portal-enable").getAttribute("aria-pressed")).toBe("false");
+    expect(element("[data-settings-id]").textContent).toContain("revision 0");
+    expect(document.activeElement === element(".portal-enable")).toBe(true);
+    await click(".portal-enable");
+    await waitFor(() => expect(element("[data-settings-id]").textContent).toContain("revision 1"));
+    expect(element<HTMLButtonElement>(".portal-enable").disabled).toBe(true);
+    await act(async () => { const cancel = element('.client-portal [role="status"] button'); cancel.focus(); cancel.click(); });
+    expect(element(".portal-enable").getAttribute("aria-pressed")).toBe("true");
+    expect(element("[data-settings-id]").textContent).toContain("revision 1");
+    expect(document.querySelector(".client-notice")).toBeNull();
+    expect(document.activeElement === element(".portal-enable")).toBe(true);
+    await click(".client-portal-switch button:last-child"); await settle();
+    expect(element(".client-portal-switch button:last-child").textContent).toBe("Disabled");
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+    await navigate("/app/clients?tab=portal&reenter=1"); await settle(); expect(element("[data-settings-id]").textContent).toContain("revision 2");
+  });
+  // 기능 : 사라진 재시도 버튼의 키보드 초점은 실제 변경 버튼으로 복귀하되 사용자가 옮긴 초점은 보존한다.
+  it("review: restores retry focus without taking focus from another control", async () => {
+    await choose('[aria-label="Portal scenario"]', "save-error"); await settle(); await click(".portal-enable"); await settle();
+    const retry = element('[role="alert"] button'); await act(async () => { retry.focus(); retry.click(); }); await settle();
+    expect(document.activeElement === element(".portal-enable")).toBe(true);
+    await choose('[aria-label="Portal scenario"]', "save-error"); await settle(); await click(".client-portal-switch button:last-child"); await settle();
+    const again = element('[role="alert"] button'); await act(async () => { again.focus(); again.click(); element(".client-portal-url").focus(); }); await settle();
+    expect(document.activeElement === element(".client-portal-url")).toBe(true);
+  });
+  // 기능 : 조회 오류의 재시도로 오류 버튼이 사라지면 현재 설정의 읽기 가능한 진입점으로 초점을 복원한다.
+  it("review: restores read retry focus after the error view is replaced", async () => {
+    await choose('[aria-label="Portal scenario"]', "read-error"); await settle();
+    await act(async () => { const retry = element('[role="alert"] button'); retry.focus(); retry.click(); }); await settle();
+    expect(document.activeElement === element('[data-portal-focus="view"]')).toBe(true);
+    await choose('[aria-label="Portal scenario"]', "save-error"); await settle(); await click(".portal-enable"); await settle();
+    await act(async () => { const reload = element('[role="alert"] button:last-child'); reload.focus(); reload.click(); }); await settle();
+    expect(document.activeElement === element('[data-portal-focus="view"]')).toBe(true);
+    await choose('[aria-label="Portal scenario"]', "read-error"); await settle();
+    const movedFocus = element(".preview-tools label:first-of-type select");
+    await act(async () => { const retry = element('[role="alert"] button'); retry.focus(); retry.click(); movedFocus.focus(); }); await settle();
+    expect(document.activeElement === movedFocus).toBe(true);
+  });
+  // 기능 : 과거 명시 복귀의 state가 뒤로가기로 재노출되어도 새로운 초점 명령으로 실행하지 않는다.
+  it("review: does not replay a past preview-return focus instruction on browser Back", async () => {
+    await click('[data-portal-focus="view"]'); await settle(); await click(".portal-admin-view>a"); await settle();
+    expect(document.activeElement === element('[data-portal-focus="view"]')).toBe(true);
+    await click('[data-portal-focus="brand"]'); await settle();
+    await act(async () => router.navigate(-1)); await settle();
+    expect(document.activeElement === element('[data-portal-focus="view"]')).toBe(false);
+    expect(window.location.search).toBe("?tab=portal&visit=73"); expect(window.location.hash).toBe("#settings");
+  });
   // 기능 : 비낙관적 토글·중복 방지·재조회·안내 닫기·독립 브랜딩을 검증한다.
   it("saves access once and preserves branding across reentry and notice dismissal", async () => {
     await click(".client-portal-brand button"); await settle();

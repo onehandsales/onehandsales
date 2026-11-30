@@ -30,14 +30,17 @@ export function usePortalSettings() {
     void store.read({ actorId: preview.session.id, workspaceId: preview.workspaceId, revision: preview.revision }, controller.signal).then(accept).catch(reject).finally(finish);
     return function cleanup() { controller.abort(); request.current?.abort(); };
   }, [preview.revision, preview.session, preview.workspaceId, retryRead, state.scenario, state.brandVersion, store]);
-  // 기능 : 새 의도 또는 실패했던 최초 의도를 저장하고 같은 설정 ID를 재조회한 뒤에만 성공을 표시한다.
+  // 기능 : 확정 저장값은 즉시 보존하고 같은 ID 재조회가 끝난 뒤에만 성공 안내를 표시한다.
   async function save(patch?: PortalPatch) {
     if (!data || !canEdit || request.current || composing.current) return false;
     if (patch) intent.current = { requestId: crypto.randomUUID(), settingsId: data.settings.id, revision: data.settings.revision, patch };
     const submitted = intent.current; if (!submitted) return false;
     const controller = new AbortController(); request.current = controller; setPending(true); setNotice(false); setError("");
     try {
-      const currentScope = scope(); await store.save(currentScope, submitted, controller.signal);
+      const currentScope = scope(); const saved = await store.save(currentScope, submitted, controller.signal);
+      if (controller.signal.aborted) return false;
+      // 이유 : 재조회 취소는 이미 끝난 저장을 되돌리지 않으므로 확정값과 revision을 먼저 보존한다.
+      setData(current => current?.settings.id === saved.id ? { ...current, settings: saved } : current);
       const fresh = await store.read(currentScope, controller.signal);
       if (controller.signal.aborted) return false;
       setData(fresh); intent.current = null; setNotice(true); return true;
