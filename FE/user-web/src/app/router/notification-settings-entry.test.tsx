@@ -62,3 +62,19 @@ it("preserves notification spacing, checkbox sizing and primary disabled colors 
  const style = document.createElement("style"); style.textContent = readFileSync("src/styles/company-settings.css", "utf8") + readFileSync("src/styles/account-settings.css", "utf8"); document.head.append(style);
  try { expect(getComputedStyle(element(".notification-checks")).padding).toBe("40px 30px"); expect(getComputedStyle(element('[name="app"]')).width).toBe("18px"); expect(getComputedStyle(element(".company-save")).backgroundColor).toBe("rgb(84, 167, 43)"); expect(getComputedStyle(element(".company-save")).color).toBe("rgb(255, 255, 255)"); await click('[name="articles"]'); await click(".company-save"); expect(element<HTMLButtonElement>(".company-save").disabled).toBe(true); expect(getComputedStyle(element(".company-save")).opacity).toBe("0.55"); await click(".company-edit-actions button"); } finally { style.remove(); }
 });
+
+// 기능 : 프로필 조회 중 성공 안내를 닫아도 비활성 Save 대신 제목으로 초점을 돌리고 완료 후에도 유지한다.
+it("restores focus when dismissing the notification notice while profile is loading", async () => {
+ await navigate("/app/settings/profile"); await settle(); await choose(".company-tools select", "slow"); await settle(1100);
+ await navigate("/app/settings/notifications"); await settle(); await click('[name="articles"]');
+ vi.useFakeTimers();
+ try {
+  await click(".company-save"); await act(async () => vi.advanceTimersByTimeAsync(280));
+  expect(router.state.location.pathname).toBe("/app/settings/profile"); expect(element<HTMLButtonElement>(".company-save").disabled).toBe(true);
+  await act(async () => element('[aria-label="Dismiss account update"]').focus()); await click('[aria-label="Dismiss account update"]');
+  expect(document.activeElement).toBe(element(".personal-settings-panel h2"));
+  const moved = element<HTMLElement>(".company-account-nav a"); await act(async () => moved.focus()); await act(async () => vi.advanceTimersByTimeAsync(1100));
+  expect(document.activeElement).toBe(moved); expect(document.querySelector(".company-save-notice")).toBeNull();
+ } finally { vi.useRealTimers(); }
+ await navigate("/app/settings/notifications"); await settle(); expect(checked("articles")).toBe(false); expect(element("[data-notification-revision]").getAttribute("data-notification-revision")).toBe("1");
+});

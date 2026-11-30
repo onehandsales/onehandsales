@@ -8458,6 +8458,11 @@
         "visual_identity": false,
         "commit": "9311d445",
         "g75_connection": "GOAL-SPECS/G75.md#g75-implementation-20261130"
+      },
+      "followup_review_20261130": {
+        "result": "GOAL-SPECS/G75.md#g74-g75-followup-review-20261130",
+        "native_browser": false,
+        "visual_identity": false
       }
     },
     {
@@ -8520,7 +8525,13 @@
         "visual_identity": false,
         "core_tests": "17/17",
         "regression": "43/45 then affected16/16",
-        "external_notification_requested": false
+        "external_notification_requested": false,
+        "commit": "8a29504f"
+      },
+      "followup_review_20261130": {
+        "result": "GOAL-SPECS/G75.md#g74-g75-followup-review-20261130",
+        "native_browser": false,
+        "visual_identity": false
       }
     },
     {
@@ -29535,5 +29546,24 @@
     "r15_complete": false,
     "remaining": "Existing original-policy/visual gaps retained; native browser/IME/narrow viewport/full-suite regression not verified; G68/G69 not started",
     "next": "R16 consumption and G68, then R05/R15 consumption and G69; separate local commits"
+  },
+  "g74_g75_followup_review_20261130": {
+    "result": "GOAL-SPECS/G75.md#g74-g75-followup-review-20261130",
+    "base_commits": [
+      "9311d445",
+      "8a29504f"
+    ],
+    "fixed": [
+      "photo retry loses keyboard focus",
+      "notification notice dismissal during profile loading loses focus"
+    ],
+    "tests": "core 5 files 24/24; portal/invitation 2 files 13/13",
+    "interrupted_regression": "portal 2 and invitation 2 failures reported; interrupted exit 130; subsequent isolated 13/13; initial intermittent cause unconfirmed",
+    "typecheck": true,
+    "changed_file_lint": true,
+    "memory_build": true,
+    "native_browser": false,
+    "visual_identity": false,
+    "next": "R18 G76 consumption + G76 only; not started"
   }
 }

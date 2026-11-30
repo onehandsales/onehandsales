@@ -17,12 +17,14 @@ export function ProfilePhoto({ file, initials, disabled, onChange, onBusy, onEdi
     catch { if (current === generation.current) setError("Unable to decode this local image. Your previous photo is preserved."); }
     finally { if (current === generation.current) setReading(false); }
   }
+  // 기능 : 오류 버튼이 사라지기 전에 지속되는 사진 진입점으로 초점을 옮기고 같은 파일을 재시도한다.
+  function retry() { if (!last.current) return; trigger.current?.focus(); void read(last.current); }
   // 기능 : 제거는 사진 초안만 비우고 다른 입력·저장 파일은 Save 전까지 보존한다.
   function remove() { generation.current++; last.current = null; setReading(false); setError(""); onChange(null); trigger.current?.focus(); }
   return <div className="personal-photo"><div className="personal-photo-tile">
     <input hidden ref={input} type="file" aria-label="Choose profile picture" accept="image/png,image/jpeg,image/webp" disabled={disabled} onChange={event => { const selected = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (selected) void read(selected); }}/>
     <button ref={trigger} type="button" aria-label="Update Image" className="personal-photo-update" disabled={disabled} onClick={() => input.current?.click()}>{url ? <img src={url} alt="Personal profile preview"/> : <span className="personal-initials">{initials}</span>}<span className="personal-photo-overlay">Update<br/>Image</span>{reading && <span className="personal-photo-reading" role="status" aria-label="Reading local image"/>}</button>
     <button type="button" className="personal-photo-remove" aria-label="Remove profile picture" disabled={disabled} onClick={remove}>×</button></div>
-    {error && <div role="alert" className="company-error"><p>{error}</p><button type="button" disabled={disabled} onClick={() => { if (last.current) void read(last.current); }}>Retry image</button><button type="button" disabled={disabled} onClick={() => { generation.current++; setReading(false); setError(""); last.current = null; trigger.current?.focus(); }}>Keep previous photo</button></div>}
+    {error && <div role="alert" className="company-error"><p>{error}</p><button type="button" disabled={disabled} onClick={retry}>Retry image</button><button type="button" disabled={disabled} onClick={() => { generation.current++; setReading(false); setError(""); last.current = null; trigger.current?.focus(); }}>Keep previous photo</button></div>}
   </div>;
 }

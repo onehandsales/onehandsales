@@ -59,3 +59,25 @@ it("drops stale image decoding and preserves the newest selected file", async ()
   expect(element<HTMLImageElement>(".personal-photo img").src).toBe("blob:new.png");
   await choose(".preview-tools label:first-of-type select", "preview-b"); await settle(); expect(document.querySelector(".personal-photo img")).toBeNull();
 });
+
+// 기능 : 디코딩 재시도 버튼이 사라져도 초점을 보존하고 늦은 완료는 이동한 초점을 빼앗지 않는다.
+it("keeps keyboard focus when retrying image decoding without committing the photo", async () => {
+  let finish: ((value: { close(): void }) => void) | undefined;
+  vi.stubGlobal("createImageBitmap", vi.fn().mockRejectedValueOnce(new Error("Decode failed")).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; })));
+  vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:retried-photo"); vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+  await input('[name="title"]', "Preserved draft");
+  await act(async () => {
+    const file = element<HTMLInputElement>('input[type="file"]');
+    Object.defineProperty(file, "files", { configurable: true, value: [new File(["image"], "retry.png", { type: "image/png" })] });
+    file.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await act(async () => element(".personal-photo [role=alert] button").focus());
+  await click(".personal-photo [role=alert] button");
+  expect(document.activeElement).toBe(element('[aria-label="Update Image"]'));
+  const title = element<HTMLInputElement>('[name="title"]'); await act(async () => title.focus());
+  await act(async () => finish?.({ close() {} }));
+  expect(document.activeElement).toBe(title); expect(title.value).toBe("Preserved draft");
+  expect(element<HTMLImageElement>(".personal-photo img").src).toBe("blob:retried-photo");
+  expect(element("[data-photo-id]").getAttribute("data-photo-id")).toBe("");
+  await click(".company-edit-actions button"); expect(document.querySelector(".personal-photo img")).toBeNull();
+});
