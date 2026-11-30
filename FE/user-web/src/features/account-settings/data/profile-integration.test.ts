@@ -17,31 +17,32 @@ import { createProfileStore } from "./create-profile-store";
 // 기능 : 실제 목 지연만 메모리 시계로 진행하고 오류를 즉시 수신한다.
 async function finish<T>(promise: Promise<T>) { const handled = promise.then(value => ({ value }), error => ({ error })); await vi.runAllTimersAsync(); const result = await handled; if ("error" in result) throw result.error; return result.value; }
 beforeEach(() => vi.useFakeTimers()); afterEach(() => vi.useRealTimers());
-// 기능 : 개인 프로필·알림 변경·재조회 전후 기존 ID·원시 값·receipt 투영·활동·실행 타이머를 같은 저장소로 대조한다.
-it("does not mutate connected domains, invoice receipts, ledger or running time", async () => {
+// 기능 : 개인 설정과 G76 확인 전후 기존 원본·입금 투영·활동·타이머가 같은 ID로 보존되는지 대조한다.
+it("preserves connected domains, receipts and running time through settings and account confirmation", async () => {
   const now = () => Date.parse("2024-02-07T00:00:00Z"), s = contractSetup(now);
   const tasks = createTaskStore(s.runtime, s.projects, s.team), time = createTimeStore(s.runtime, s.projects, tasks, s.team, () => 1000), templates = createTemplateStore(s.runtime), services = createServiceStore(s.runtime), scheduling = createSchedulingStore(s.runtime);
   const payments = createInvoicePaymentStore(s.runtime), invoices = createInvoiceStore(s.runtime, s.projects, s.clients, { now, company: s.company, services, auth: s.auth, payments });
   const proposals = createProposalStore(s.runtime, s.clients, s.projects, s.company, s.auth), forms = createFormStore(s.runtime, s.clients, s.projects), ledger = createBookkeepingStore(s.runtime, invoices, s.projects, s.clients), automation = createProposalAutomationStore(s.runtime, proposals, scheduling);
   const dashboard = createDashboardStore(s.runtime, { projects: s.projects, tasks, time, invoices, forms, proposals, contracts: s.store }, now), portal = createPortalStore(s.runtime, s.company);
-  const stops = [tasks, time, templates, services, scheduling, payments, invoices, proposals, forms, ledger, automation, dashboard, portal].map(store => store.connect());
+  const stops = [s.auth, tasks, time, templates, services, scheduling, payments, invoices, proposals, forms, ledger, automation, dashboard, portal].map(store => store.connect());
   try {
     const draft = await finish(invoices.create(s.scope, { ...invoices.initialDraft(s.scope), clientId: "studio-a:client-doe", projectId: "studio-a:team-project-2", issued: "2024-02-06", due: "2024-02-06" }, "g74-invoice", signal()));
     const priced = await finish(invoices.updateDocument(s.scope, draft.id, draft.revision, { ...draft, content: { ...draft.content, tax: "0", discount: "0", items: [{ id: `${draft.id}:item:work`, name: "Work", description: "", quantity: "1", price: "100", unit: "item", service: null }] } }, "content", signal()));
     const paid = await finish(invoices.recordPayment(s.scope, priced.id, priced.revision, { amount: "20", method: "cash", day: "2024-02-06", note: "", notify: false, message: "" }, "receipt", signal()));
-    time.start(s.scope); const timer = time.getSnapshot().timer;
+    time.start(s.scope, "studio-a:task-initial-chat-2"); const timer = time.getSnapshot().timer;
     // 기능 : 조회만으로 모든 기존 소비 원본의 읽기 snapshot을 수집한다.
     function sources(): Promise<unknown[]> { return Promise.all([dashboard.read(s.scope, signal()), ledger.read(s.scope, signal()), s.clients.read(s.scope, signal()), templates.read(s.scope, signal()), services.read(s.scope, signal()), scheduling.read(s.scope, signal()), payments.read(s.scope, signal())]); }
     const portalBefore = await finish(portal.read(s.scope, signal()));
     const portalSaved = await finish(portal.save(s.scope, { requestId: "portal-header", settingsId: portalBefore.settings.id, revision: portalBefore.settings.revision, patch: { header: new File(["header"], "portal.png", { type: "image/png" }) } }, signal()));
     const before = await finish(sources()); const company = s.company.company(s.scope.workspaceId);
     const profile = createProfileStore(s.runtime, s.auth); const disconnect = profile.connect();
+    const notifications = createNotificationStore(s.runtime);
     const authBefore = s.auth.getAccount(s.scope.actorId);
     try {
       const saved = await finish(profile.read(s.scope, signal()));
       await finish(profile.save(s.scope, { requestId: "personal", profileId: saved.id, revision: saved.revision, draft: { firstName: "Changed", lastName: "Person", email: "changed@example.test", title: "Personal", photo: new File(["local"], "personal.png", { type: "image/png" }) } }, signal()));
       const personal = await finish(profile.read(s.scope, signal()));
-      const notifications = createNotificationStore(s.runtime), stopNotifications = notifications.connect();
+      const stopNotifications = notifications.connect();
       try { const current = await finish(notifications.read(s.scope, signal())); await finish(notifications.save(s.scope, { requestId: "notifications", settingsId: current.id, revision: current.revision, draft: { ...notificationDraft(current), articles: false, features: false, timerMinutes: "120" } }, signal())); notifications.setDesktop(s.scope, "granted"); await finish(notifications.read(s.scope, signal())); expect(await finish(profile.read(s.scope, signal()))).toEqual(personal); } finally { stopNotifications(); }
       expect(s.auth.getAccount(s.scope.actorId)).toEqual(authBefore);
     } finally { disconnect(); }
@@ -50,5 +51,19 @@ it("does not mutate connected domains, invoice receipts, ledger or running time"
     const timeData = await finish(time.read(s.scope, signal())); expect(timeData.entries.reduce((sum, row) => sum + row.seconds, 0)).toBe(3607); expect(timeData.entries.reduce((sum, row) => sum + row.amountMinor, 0)).toBe(2004);
     expect((await finish(invoices.read(s.scope, signal()))).documents.find(row => row.id === paid.id)).toEqual(paid);
     const income = (await finish(ledger.read(s.scope, signal()))).incomes.filter(row => row.source === "invoice"); expect(income).toHaveLength(1); expect(income[0]?.amountMinor).toBe(2000);
+    const personalBefore = await finish(profile.read(s.scope, signal()));
+    const notificationBefore = await finish(notifications.read(s.scope, signal()));
+    const request = s.auth.deletion.begin(s.scope); await finish(s.auth.deletion.confirm(s.scope, request, true, signal()));
+    expect(s.runtime.getSnapshot().session).toBeNull(); expect(time.getSnapshot().timer).toBeNull();
+    s.runtime.setSession("preview-b"); expect(time.getSnapshot().timer).toBeNull();
+    s.runtime.setSession("preview-a"); s.scope.revision = s.runtime.getSnapshot().revision;
+    expect(s.auth.deletion.read(s.scope)?.requestId).toBe(request.requestId);
+    expect(await finish(profile.read(s.scope, signal()))).toEqual(personalBefore);
+    expect(await finish(notifications.read(s.scope, signal()))).toEqual(notificationBefore);
+    expect(await finish(sources())).toEqual(before); expect(s.company.company(s.scope.workspaceId)).toEqual(company);
+    expect((await finish(portal.read(s.scope, signal()))).settings).toEqual(portalSaved);
+    expect(time.getSnapshot().timer).toEqual({ ...timer, scope: s.scope });
+    expect((await finish(invoices.read(s.scope, signal()))).documents.find(row => row.id === paid.id)).toEqual(paid);
+
   } finally { stops.forEach(stop => stop()); }
 });

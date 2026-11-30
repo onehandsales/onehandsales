@@ -1,10 +1,11 @@
+import { AccountDeletion } from "./account-deletion";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useProfileEditor } from "../hooks/use-profile-editor";
 import { useNotificationNotice } from "../hooks/use-notification-notice";
 import { ProfilePhoto } from "./profile-photo";
 const fields = [["firstName", "First name"], ["lastName", "Last name"], ["email", "Email"], ["title", "Title"]] as const;
-// 기능 : 관찰된 개인 입력·사진·명시적 Save와 저장/조회 오류 복구를 표시한다.
+// 기능 : 개인 저장과 독립된 삭제 확인을 조립하고 모달 취소 시 상위 초안을 유지한다.
 export function ProfileForm() {
   const notificationNotice = useNotificationNotice(); const editor = useProfileEditor(); const [photoBusy, setPhotoBusy] = useState(false); const location = useLocation();
   const saveButton = useRef<HTMLButtonElement>(null); const heading = useRef<HTMLHeadingElement>(null); const recovery = useRef<HTMLElement | null>(null);
@@ -23,7 +24,7 @@ export function ProfileForm() {
       <details className="company-local-note"><summary>Local profile state</summary><p data-profile-id={editor.saved?.id} data-profile-revision={editor.saved?.revision} data-photo-id={editor.saved?.photoId ?? ""}>{editor.saved?.id} · revision {editor.saved?.revision} · {editor.saved?.photoId ?? "No saved photo"}</p><p>Owned by this user across workspaces. Unsaved edits end when leaving. Reload, new tabs and Reset start fresh. Company assets and document snapshots are independent.</p></details>
       <details className="personal-password-boundary"><summary>UPDATE PASSWORD</summary><p>Password changes and verification are outside this local profile preview.</p></details>
     </form>}
-  </div><section className="personal-delete-boundary"><h2>Delete Account</h2><p>Account deletion is reserved for G76. No account is deleted here.</p></section>
+  </div><AccountDeletion disabled={!editor.draft || editor.loading || editor.pending || photoBusy}/>
   {(editor.notice || notificationNotice.notice) && <div className="company-save-notice" role="status"><span>✓</span>Your account has been updated successfully.<button type="button" aria-label="Dismiss account update" onClick={dismissNotice}>×</button></div>}
   </div>;
 }

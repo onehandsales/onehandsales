@@ -61,11 +61,11 @@ export function createPreviewRuntime(): PreviewRuntime {
       throw new PreviewError(operation, operation === "read" ? "Unable to load this preview." : "Unable to save. Your changes are still here.");
     }
   }
-  // 기능 : 입력한 가상 사용자로 전환하거나 세션을 비우고 정상 시나리오로 돌아간다.
-  function setSession(actor: ActorId | null) {
+  // 기능 : 가상 세션만 전환하고 G76 종료 이유를 별도로 전달해 문서 삭제와 구분한다.
+  function setSession(actor: ActorId | null, reason?: "account-confirmation") {
     failureArmed = false;
     const session = PREVIEW_SESSIONS.find((entry) => entry.id === actor) ?? null;
-    publish({ session, workspaceId: session?.workspaces[0]?.id ?? null, scenario: "normal" });
+    publish({ session, workspaceId: session?.workspaces[0]?.id ?? null, scenario: "normal", sessionExit: actor === null ? reason : undefined });
   }
   // 기능 : 가입으로 만든 독립 가상 계정을 기존 검증 계정과 합치지 않고 새 실행 범위로 연다.
   function openSession(session: PreviewSession) {

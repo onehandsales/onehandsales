@@ -1,3 +1,4 @@
+import type { AccountDeletion } from "./account-deletion-types";
 import type { ActorId, PreviewSession } from "@/features/preview/model/preview-types";
 import type { PublicIntent } from "@/features/public-web";
 import type { TeamRow } from "@/features/team";
@@ -10,10 +11,11 @@ export type TwoFactorChallenge = Readonly<{ id: string; actorId: ActorId; revisi
 export type ResetChallenge = Readonly<{ id: string; email: string; actorId: ActorId | null; revision: number; status: "valid" | "expired" | "used" }>;
 export type LoginInput = { email: string; password: string; method: AuthAccount["method"]; captcha: boolean; returnTo: string; intent?: PublicIntent };
 export type LoginResult = { kind: "session" | "two-factor"; account: AuthAccount; committedRevision: number; returnTo: string };
-export type AuthSnapshot = Readonly<{ version: number; scenario: AuthScenario; handoff: AuthHandoff | null; emailChallenge: EmailChallenge | null; twoFactor: TwoFactorChallenge | null; resetChallenge: ResetChallenge | null; loginVariant: "default" | "reset"; notice: "signed-out" | "expired" | "password-reset" | null }>;
+export type AuthSnapshot = Readonly<{ version: number; scenario: AuthScenario; handoff: AuthHandoff | null; emailChallenge: EmailChallenge | null; twoFactor: TwoFactorChallenge | null; resetChallenge: ResetChallenge | null; loginVariant: "default" | "reset" | "account-confirmation"; notice: "signed-out" | "expired" | "password-reset" | null }>;
 export type SignupInput = { email: string; name: string; password: string; method: AuthAccount["method"]; intent?: PublicIntent };
 export type SignupResult = { kind: "session" | "verify-email"; committedRevision: number; account: AuthAccount };
 export type AuthStore = {
+  deletion: AccountDeletion;
   getSnapshot(): AuthSnapshot;
   subscribe(listener: () => void): () => void;
   connect(): () => void;

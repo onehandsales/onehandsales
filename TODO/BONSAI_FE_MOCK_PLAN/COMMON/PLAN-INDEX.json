@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30 KST",
-  "status": "G74 9311d445·G75 개인 알림 목 구현/연결 검토. 핵심4파일17/17, 확장45건의 실패2건 수정 뒤 관련2파일16/16 통과. 타입/lint/메모리build 확인. Settings12·사진5·알림4 원본 직접 확인. R18/R21 소비분 수행, 연구 전체·원본 정책·실제 브라우저/OS·엄격 시각 미완료. 다음 권장 R18 소비+G76 단독; G76+ 미착수.",
+  "status": "G76 확인 모달·가상 요청·빈 로그인 복귀 구현 및 연결 검토. 인증/초대/포털9파일60/60·최종 검색/대시보드 포함7파일36/36, 타입/변경TS15파일 lint/메모리build 통과. 원본5장 직접 확인·현재 공식 문서와 과거 UI 구분. 기존 간헐 실패 원인·실제 브라우저/OS·엄격 시각·삭제/고객 접근 정책·R18 전체 미완료. 다음 권장 R18 소비+G77 단독; G77+ 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -8551,7 +8551,7 @@
         "R18"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·대상 검증 수행 / 원본 정책·브라우저·시각 미완료",
       "flow_scope": [
         {
           "flow_number": 117,
@@ -8561,7 +8561,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "목 구현·대상 검증 수행 / 원본 정책·브라우저·시각 미완료",
         "item_ids": [
           "R4-F117-O01",
           "R4-F117-O02",
@@ -8582,11 +8582,19 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g76",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_9d353458318e43e7b25ebbf88fefeaa9",
           "sc_f81cdd742f9d4d09b96c9de95c4d0390"
         ]
+      },
+      "implementation_20261130": {
+        "result": "GOAL-SPECS/G76.md#g76-implementation-20261130",
+        "native_browser": false,
+        "visual_identity": false,
+        "actual_account_deletion": false,
+        "tests": "authentication/portal/invitation 60/60; final connected 36/36",
+        "prior_intermittent_failure_cause_confirmed": false
       }
     },
     {
@@ -10480,7 +10488,7 @@
         "G71",
         "G72"
       ],
-      "status": "G74~G75 소비분 수행; 원본 정책·별도 확장·연구 전체 미완료",
+      "status": "G74~G76 소비분 수행; 원본 정책·별도 확장·연구 전체 미완료",
       "first_gate": "G74",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
@@ -10522,6 +10530,10 @@
       },
       "g75_consumption_20261130": {
         "result": "GOAL-SPECS/G75.md#g75-implementation-20261130",
+        "overall_complete": false
+      },
+      "g76_consumption_20261130": {
+        "result": "GOAL-SPECS/G76.md#g76-implementation-20261130",
         "overall_complete": false
       }
     },
@@ -29027,6 +29039,10 @@
     {
       "date": "2026-11-29",
       "status": "G57~G60 후속 검토: 시간 확인의 조회 중/권한 오류 오안내와 서비스 설명 누락 보완. 수정 전1건 재현→관련5파일13/13·타입/lint/메모리build 통과. 실제 브라우저·시각·원본 정책 미완료. 다음 권장 범위는 R13/R14 소비 분석 및 G61~G62이며 아직 미착수."
+    },
+    {
+      "date": "2026-11-30",
+      "status": "G74 9311d445·G75 개인 알림 목 구현/연결 검토. 핵심4파일17/17, 확장45건의 실패2건 수정 뒤 관련2파일16/16 통과. 타입/lint/메모리build 확인. Settings12·사진5·알림4 원본 직접 확인. R18/R21 소비분 수행, 연구 전체·원본 정책·실제 브라우저/OS·엄격 시각 미완료. 다음 권장 R18 소비+G76 단독; G76+ 미착수."
     }
   ],
   "final_sequence_review_20261127": {
@@ -29565,5 +29581,10 @@
     "native_browser": false,
     "visual_identity": false,
     "next": "R18 G76 consumption + G76 only; not started"
+  },
+  "g76_review_20261130": {
+    "result": "GOAL-SPECS/G76.md#g76-implementation-20261130",
+    "next": "R18 G77 consumption + G77 only; not started",
+    "preserved": "G19~G75 unknowns and prior intermittent portal/invitation failures"
   }
 }

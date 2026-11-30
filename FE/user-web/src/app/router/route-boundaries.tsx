@@ -4,12 +4,12 @@ import { usePreviewEnvironment } from "@/features/preview";
 import { QueryScope } from "../providers/query-scope";
 import { useMockAuth } from "@/features/mock-auth";
 
-// 기능 : 내부 경계에만 가상 세션을 요구하고 새 실행 차수마다 업무 캐시와 초안을 폐기한다.
+// 기능 : 내부 세션을 요구하고 G76 종료 뒤에는 과거 복귀 정보 없이 빈 로그인으로 안내한다.
 export function WorkspaceBoundary() {
   const { state } = usePreviewEnvironment();
-  const { store } = useMockAuth();
+  const { store, state: auth } = useMockAuth();
   const location = useLocation();
-  if (!state.session) return <Navigate replace to={"/login?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} />;
+  if (!state.session) return <Navigate replace to={auth.loginVariant === "account-confirmation" ? "/login" : "/login?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} />;
   if (!invitationAccess(state) && !store.getAccount(state.session.id)?.setupComplete) return <Navigate replace to={"/onboarding?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} />;
   if (invitationAccess(state)) {
     if (location.pathname === "/app") return <Navigate replace to="/app/projects" />;

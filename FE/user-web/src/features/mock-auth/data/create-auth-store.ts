@@ -1,3 +1,4 @@
+import { createAccountDeletion } from "./account-deletion";
 import type { PreviewRuntime } from "@/features/preview/data/preview-data-source";
 import type { ActorId } from "@/features/preview/model/preview-types";
 import { previewReturnPath } from "@/features/preview/model/preview-return-path";
@@ -28,23 +29,29 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     }
   }
   seedAccounts();
+  // 기능 : G76 확인에도 현재 인증 요청 차수의 실패·취소 검사를 적용한다.
+  function prepareConfirmation(revision: number, signal: AbortSignal) { return prepare(revision, signal, generation); }
+  // 기능 : 원본의 빈 로그인 복귀를 표시하되 영구 삭제 성공 안내는 만들지 않는다.
+  function finishConfirmation() { publish({ loginVariant: "account-confirmation", notice: null }); }
+  const deletion = createAccountDeletion(preview, prepareConfirmation, finishConfirmation);
   // 기능 : 불변 스냅샷으로 변경을 전달하고 공개 상태에 비밀번호를 포함하지 않는다.
   function publish(patch: Partial<AuthSnapshot>) { state = Object.freeze({ ...state, ...patch, version: state.version + 1 }); listeners.forEach(listener => listener()); }
   // 기능 : 제출 이후 다른 세션·workspace·Reset으로 바뀌었는지 저장 직전에 검사한다.
   function assertCurrent(revision: number, signal: AbortSignal) { signal.throwIfAborted(); if (preview.getSnapshot().revision !== revision) throw new DOMException("Authentication scope changed", "AbortError"); }
-  // 기능 : 실행 문맥 변경에서 진행 인계·도전을 제거하고 Reset만 목 계정 seed까지 복원한다.
+  // 기능 : 실행 문맥 변경에서 진행 인계·도전·계정 확인을 제거하고 Reset만 저장된 목 계정과 확인 기록을 복원한다.
   function onPreviewChange() {
     const next = preview.getSnapshot();
     generation += 1;
     const pendingId = state.emailChallenge?.actorId;
     for (const [email, record] of records) if (record.account.id === pendingId && !record.account.verified) records.delete(email);
+    deletion.invalidate(next.resetGeneration !== previous.resetGeneration);
     if (next.resetGeneration !== previous.resetGeneration) seedAccounts();
     previous = next; failureArmed = false; publish({ handoff: null, emailChallenge: null, twoFactor: null, resetChallenge: null, loginVariant: "default", notice: null, scenario: "normal" });
   }
   // 기능 : React provider의 생명주기 안에서만 공통 실행 문맥을 구독한다.
   function connect() { previous = preview.getSnapshot(); return preview.subscribe(onPreviewChange); }
-  // 기능 : 계정은 유지하고 다음 인증 동작의 목 지연·실패 분기를 선택한다.
-  function setScenario(scenario: AuthScenario) { generation += 1; failureArmed = scenario === "fail-once"; publish({ scenario }); }
+  // 기능 : 계정은 유지하되 이전 확인 의도는 폐기하고 다음 목 지연·실패 분기를 선택한다.
+  function setScenario(scenario: AuthScenario) { generation += 1; deletion.invalidate(false); failureArmed = scenario === "fail-once"; publish({ scenario }); }
   // 기능 : 선택한 공개 snapshot만 새 계정의 실행 범위로 옮긴다.
   function openAccount(account: AuthAccount, intent?: PublicIntent) {
     preview.openSession(account.session); const scope = preview.getSnapshot();
@@ -198,5 +205,5 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   function getSnapshot() { return state; }
   // 기능 : 계정 상태 구독을 등록하고 종료 시 제거한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function unsubscribe() { listeners.delete(listener); }; }
-  return { getSnapshot, subscribe, connect, setScenario, acceptInvitation, register, verifyEmail, expireEmailChallenge, cancelEmailChallenge, getAccount, completeSetup, login, verifyFactor, expireFactor, renewFactor, cancelFactor, logout, expireSession, clearNotice, requestReset, resetPassword, expireReset, cancelReset };
+  return { deletion, getSnapshot, subscribe, connect, setScenario, acceptInvitation, register, verifyEmail, expireEmailChallenge, cancelEmailChallenge, getAccount, completeSetup, login, verifyFactor, expireFactor, renewFactor, cancelFactor, logout, expireSession, clearNotice, requestReset, resetPassword, expireReset, cancelReset };
 }

@@ -13,6 +13,7 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
   let state: TimeState = { version: 0, scenario: "normal", timer: null, pending: false, notice: "" };
   let sequence = 0; let generation = 0; let failed = false; let readFailed = false; let previous = runtime.getSnapshot();
   const listeners = new Set<() => void>(); const saved = new Map<string, ProjectTimeEntry>();
+  const accountTimers = new Map<string, NonNullable<TimeState["timer"]>>();
   const manualSaved = new Map<string, { signature: string; entry: ProjectTimeEntry }>();
   // 기능 : 불변 실행 스냅샷으로 모든 타이머 소비자를 갱신한다.
   function publish(patch: Partial<TimeState> = {}) { state = { ...state, ...patch, version: state.version + 1 }; listeners.forEach(listener => listener()); }
@@ -66,10 +67,19 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
       const result = projects.appendTime(scope, timer.fields.projectId, entry); saved.set(saveKey, result); publish({ timer: null, notice: "Time entry saved." }); return structuredClone(result);
     } finally { if (expected === generation) publish({ pending: false }); }
   }
-  // 기능 : 로그아웃·작업공간 전환은 실행을 폐기하고 Reset에서만 제출 기록을 초기화한다.
-  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; readFailed = false; if (next.resetGeneration !== previous.resetGeneration) { saved.clear(); manualSaved.clear(); sequence = 0; } previous = next; publish({ timer: null, pending: false, notice: "", scenario: "normal" }); }
-  // 기능 : 대상 보관·삭제·접근 해제를 실행 무효화에 연결하며 과거 기록은 유지한다.
-  function onRelations() { const timer = state.timer; if (timer?.fields.taskId) { try { if (!tasks.current(timer.scope, timer.fields.taskId)) { generation++; publish({ timer: null, pending: false, notice: "The timer was discarded because its task is unavailable." }); return; } } catch { generation++; publish({ timer: null, pending: false, notice: "The timer is no longer accessible." }); return; } } publish(); }
+  // 기능 : G76 종료에서 실행을 본인 범위로 숨겨 보관하고 같은 사용자 재진입 때만 복원한다.
+  function onScope() {
+    const next = runtime.getSnapshot(); generation++; failed = false; readFailed = false;
+    if (next.resetGeneration !== previous.resetGeneration) { saved.clear(); manualSaved.clear(); accountTimers.clear(); sequence = 0; }
+    else if (next.sessionExit === "account-confirmation" && previous.session && state.timer) accountTimers.set(`${state.timer.scope.actorId}/${state.timer.scope.workspaceId}`, structuredClone(state.timer));
+    const key = `${next.session?.id}/${next.workspaceId}`;
+    const preserved = next.session && next.workspaceId && next.scenario !== "denied" ? accountTimers.get(key) : undefined;
+    const timer = preserved ? { ...preserved, scope: { actorId: next.session!.id, workspaceId: next.workspaceId!, revision: next.revision } } : null;
+    if (preserved) accountTimers.delete(key);
+    previous = next; publish({ timer, pending: false, notice: "", scenario: "normal" });
+  }
+  // 기능 : 세션 전환은 onScope에 맡기고 같은 차수의 대상 보관·삭제만 실행에 반영한다.
+  function onRelations() { const timer = state.timer; if (timer && runtime.getSnapshot().revision !== timer.scope.revision) return; if (timer?.fields.taskId) { try { if (!tasks.current(timer.scope, timer.fields.taskId)) { generation++; publish({ timer: null, pending: false, notice: "The timer was discarded because its task is unavailable." }); return; } } catch { generation++; publish({ timer: null, pending: false, notice: "The timer is no longer accessible." }); return; } } publish(); }
   // 기능 : 도메인 구독을 앱 수명에 연결하고 모두 해제한다.
   function connect() { previous = runtime.getSnapshot(); const stops = [runtime.subscribe(onScope), tasks.subscribe(onRelations), team.subscribe(onRelations), projects.subscribe(onRelations)]; return () => stops.forEach(stop => stop()); }
   // 기능 : 오류 시나리오는 저장된 시간이나 실행 초안을 삭제하지 않는다.

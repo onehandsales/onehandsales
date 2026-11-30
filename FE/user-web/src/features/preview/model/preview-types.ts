@@ -9,6 +9,7 @@ export type PreviewSession = {
   readonly workspaces: readonly { readonly id: string; readonly name: string }[];
 };
 export type PreviewState = {
+  readonly sessionExit?: "account-confirmation";
   readonly session: PreviewSession | null;
   readonly workspaceId: string | null;
   readonly revision: number;

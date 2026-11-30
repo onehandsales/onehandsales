@@ -11,7 +11,7 @@ export interface PreviewRuntime {
   source: PreviewDataSource;
   getSnapshot(): PreviewState;
   subscribe(listener: () => void): () => void;
-  setSession(actor: ActorId | null): void;
+  setSession(actor: ActorId | null, reason?: "account-confirmation"): void;
   openSession(session: PreviewSession): void;
   setWorkspace(id: string): void;
   setScenario(scenario: Scenario): void;
