@@ -16,13 +16,13 @@ export function AccountDeletion({ disabled }: { disabled: boolean }) {
 // 기능 : 원본 경고와 가상 입력을 구분하고 조합 중 제출·중복 확인을 차단한다.
 function AccountDeletionDialog({ onClose }: { onClose: () => void }) {
   const form = useAccountDeletion(); const input = useRef<HTMLInputElement>(null); const submit = useRef<HTMLButtonElement>(null); const recovery = useRef<Element | null>(null);
-  // 기능 : 오류 후 사라진/비활성 제출 초점만 복구하고 닫기로 이동한 초점은 보존한다.
+  // 기능 : 반복 오류도 제출 초점을 복구하되 사용자가 닫기로 이동한 초점은 보존한다.
   useEffect(function recoverErrorFocus() {
     if (!form.pending && form.error && recovery.current) {
       const origin = recovery.current; recovery.current = null;
       if (document.activeElement === origin || document.activeElement === document.body) (form.requestId ? submit.current : input.current)?.focus();
     }
-  }, [form.pending, form.error, form.requestId]);
+  }, [form.pending, form.error, form.errorRevision, form.requestId]);
   return <Dialog className="account-deletion-dialog" title="Confirm Account Deletion" onClose={() => { form.cancel(); onClose(); }}>
     <div className="account-deletion-warning"><p>Your projects, proposals, contracts, and invoices will be deleted.</p><p>Clients will still have access to their signed contracts and paid invoices for their records.</p></div>
     <p id="account-deletion-local" className="account-deletion-local">Local preview: the warning above reproduces the original screen. No account or document is deleted. Use <strong>DELETE-PREVIEW</strong> only, never a real password.</p>

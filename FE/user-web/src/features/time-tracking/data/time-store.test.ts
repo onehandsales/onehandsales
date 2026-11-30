@@ -21,6 +21,30 @@ export function setupTime() {
 }
 // 기능 : 각 변경 검증에 독립적인 취소 신호를 제공한다.
 function signal() { return new AbortController().signal; }
+// 기능 : G76 재진입의 권한 축소는 보관 실행을 노출하지 않고 권한 복구 때 원시 실행을 복원한다.
+it.each(["project", "membership"])("G76 keeps a preserved timer hidden when the same actor changes %s access", async restriction => {
+  const c = setupTime(); const owner = c.runtime.getSnapshot().session!;
+  const invitation = await c.team.invite(c.scope(), { email: "timer-scope@example.test", role: "Collaborator", projectIds: [projectId] }, signal());
+  const member = c.team.accept(invitation, "Restricted timer member");
+  const actor = { ...owner, role: "member" as const, memberships: { "studio-a": { role: "member" as const, invitation: { teamRowId: member.id, role: "Collaborator" as const, projectIds: [projectId], allProjects: false } } } };
+  c.runtime.openSession(actor);
+  c.time.start(c.scope(), taskId); c.advance(7000); const original = structuredClone(c.time.getSnapshot().timer!);
+  c.runtime.setSession(null, "account-confirmation");
+  c.runtime.openSession(restriction === "membership" ? owner : { ...actor, memberships: { "studio-a": { role: "member", invitation: { ...actor.memberships["studio-a"].invitation, projectIds: ["studio-a:team-project-1"] } } } });
+  if (restriction === "project") expect(c.tasks.current(c.scope(), taskId)).toBeNull();
+  expect(c.time.getSnapshot().timer).toBeNull();
+  c.runtime.openSession(actor);
+  expect(c.time.getSnapshot().timer).toEqual({ ...original, scope: c.scope() });
+  expect(timerSeconds(c.time.getSnapshot().timer, c.time.now())).toBe(7);
+});
+// 기능 : 복원 권한 검증이 미완성 프로젝트·날짜·요율 초안을 저장 검증으로 잘못 폐기하지 않는다.
+it.each(["", taskId])("G76 preserves incomplete timer fields on authorized re-entry (%s)", selectedTask => {
+  const c = setupTime(); c.time.start(c.scope(), selectedTask);
+  c.time.update(c.scope(), { ...c.time.getSnapshot().timer!.fields, day: "2024-02-30", rate: "invalid draft", note: "미저장 메모" });
+  const original = structuredClone(c.time.getSnapshot().timer!);
+  c.runtime.setSession(null, "account-confirmation"); c.runtime.setSession("preview-a");
+  expect(c.time.getSnapshot().timer).toEqual({ ...original, scope: c.scope() });
+});
 // 기능 : 기존 기록과 실행 시간을 분리하고 정지 구간을 제외한 초·금액·ID를 확인한다.
 it("G32 preserves existing IDs and adds seven seconds once across pause/resume/Done", async () => {
   const { time, projects, scope, advance } = setupTime(); const s = scope(); const original = projects.current(s, projectId)!;

@@ -29586,5 +29586,18 @@
     "result": "GOAL-SPECS/G76.md#g76-implementation-20261130",
     "next": "R18 G77 consumption + G77 only; not started",
     "preserved": "G19~G75 unknowns and prior intermittent portal/invitation failures"
+  },
+  "g76_followup_20261130": {
+    "result": "GOAL-SPECS/G76.md#g76-followup-review-20261130",
+    "reviewed_commit": "44c0f683",
+    "fixes": [
+      "Revalidate preserved timer project/task/membership access before restoration",
+      "Restore invalid confirmation input focus on repeated identical errors"
+    ],
+    "validation": "13 files / 96 tests passed; typecheck, 5 changed TS lint and memory-only build passed",
+    "native_browser": false,
+    "visual_identity": false,
+    "next": "R18 G77 consumption + G77 only; not started",
+    "preserved": "G19~G75 unknowns and prior intermittent portal/invitation failures; R18 remains incomplete"
   }
 }

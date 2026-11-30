@@ -19,8 +19,10 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
   function publish(patch: Partial<TimeState> = {}) { state = { ...state, ...patch, version: state.version + 1 }; listeners.forEach(listener => listener()); }
   // 기능 : 현재 세션·작업공간·권한 시나리오를 직접 호출에서도 확인한다.
   function assertScope(scope: PreviewScope) { const current = runtime.getSnapshot(); if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Time scope changed", "AbortError"); if (state.scenario === "denied") throw new PreviewError("denied", "Time tracking is unavailable for this access scenario."); }
-  // 기능 : 로그인한 사용자와 팀 행의 관계를 명시적으로 결정한다.
-  function memberId(scope: PreviewScope) { assertScope(scope); const current = runtime.getSnapshot(); return invitationAccess(current)?.teamRowId ?? (current.session?.role === "owner" ? team.joinedMembers(scope.workspaceId).find(row => row.role === "Owner")?.id ?? "" : ""); }
+  // 기능 : 현재 가상 세션의 초대/소유자 신원을 작업공간의 팀 행으로 해석한다.
+  function activeMemberId(workspaceId: string) { const current = runtime.getSnapshot(); return invitationAccess(current)?.teamRowId ?? (current.session?.role === "owner" ? team.joinedMembers(workspaceId).find(row => row.role === "Owner")?.id ?? "" : ""); }
+  // 기능 : 직접 시간 조작에서는 실행 범위를 검증한 뒤 현재 팀 신원을 반환한다.
+  function memberId(scope: PreviewScope) { assertScope(scope); return activeMemberId(scope.workspaceId); }
   // 기능 : 저장 직전 프로젝트·작업·멤버 관계와 업무일·요율을 검증한다.
   function validate(scope: PreviewScope, fields: TimeFields, delegated = false) {
     assertScope(scope); if (state.scenario === "empty") throw new Error("Choose normal before adding time outside the empty preview."); const project = projects.current(scope, fields.projectId); if (!project) throw new Error("Select an available project.");
@@ -67,15 +69,25 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
       const result = projects.appendTime(scope, timer.fields.projectId, entry); saved.set(saveKey, result); publish({ timer: null, notice: "Time entry saved." }); return structuredClone(result);
     } finally { if (expected === generation) publish({ pending: false }); }
   }
-  // 기능 : G76 종료에서 실행을 본인 범위로 숨겨 보관하고 같은 사용자 재진입 때만 복원한다.
+  // 기능 : 보관 실행의 접근 관계만 재검증하고 미완성 날짜·요율 등 입력 초안은 보존한다.
+  function restoreTimer(preserved: NonNullable<TimeState["timer"]>, scope: PreviewScope) {
+    const fields = preserved.fields;
+    try {
+      if (!fields.memberId || fields.memberId !== activeMemberId(scope.workspaceId)) return null;
+      if (fields.projectId && (!projects.current(scope, fields.projectId) || !tasks.members(scope, fields.projectId).some(member => member.id === fields.memberId))) return null;
+      if (fields.taskId && tasks.current(scope, fields.taskId)?.projectId !== fields.projectId) return null;
+      return { ...preserved, scope };
+    } catch { return null; }
+  }
+  // 기능 : G76 보관 실행은 본인의 현재 접근이 허용될 때만 복원하고 제한 중에는 숨겨 유지한다.
   function onScope() {
     const next = runtime.getSnapshot(); generation++; failed = false; readFailed = false;
     if (next.resetGeneration !== previous.resetGeneration) { saved.clear(); manualSaved.clear(); accountTimers.clear(); sequence = 0; }
     else if (next.sessionExit === "account-confirmation" && previous.session && state.timer) accountTimers.set(`${state.timer.scope.actorId}/${state.timer.scope.workspaceId}`, structuredClone(state.timer));
     const key = `${next.session?.id}/${next.workspaceId}`;
     const preserved = next.session && next.workspaceId && next.scenario !== "denied" ? accountTimers.get(key) : undefined;
-    const timer = preserved ? { ...preserved, scope: { actorId: next.session!.id, workspaceId: next.workspaceId!, revision: next.revision } } : null;
-    if (preserved) accountTimers.delete(key);
+    const timer = preserved ? restoreTimer(preserved, { actorId: next.session!.id, workspaceId: next.workspaceId!, revision: next.revision }) : null;
+    if (timer) accountTimers.delete(key);
     previous = next; publish({ timer, pending: false, notice: "", scenario: "normal" });
   }
   // 기능 : 세션 전환은 onScope에 맡기고 같은 차수의 대상 보관·삭제만 실행에 반영한다.

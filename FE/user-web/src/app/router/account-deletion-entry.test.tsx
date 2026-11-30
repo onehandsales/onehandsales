@@ -10,6 +10,8 @@ it("preserves unsaved profile and photo on close and Escape with trigger focus",
   await act(async () => { const node = element<HTMLInputElement>('input[type="file"]'); Object.defineProperty(node, "files", { configurable: true, value: [new File(["photo"], "local.png", { type: "image/png" })] }); node.dispatchEvent(new Event("change", { bubbles: true })); });
   await click(".account-delete-trigger"); expect(document.activeElement === element(".account-deletion-dialog h2")).toBe(true);
   await click(".account-delete-confirm"); expect(element("#account-deletion-error").textContent).toContain("DELETE-PREVIEW");
+  await act(async () => element(".account-delete-confirm").focus()); await click(".account-delete-confirm");
+  expect(document.activeElement === element("#account-deletion-input")).toBe(true);
   await input("#account-deletion-input", "wrong fictional"); await click('[aria-label="Close dialog"]');
   expect(document.activeElement === element(".account-delete-trigger")).toBe(true); expect(element<HTMLInputElement>('[name="title"]').value).toBe("Unsaved title"); expect(element<HTMLImageElement>(".personal-photo img").src).toBe("blob:unsaved");
   await click(".account-delete-trigger"); expect(element<HTMLInputElement>("#account-deletion-input").value).toBe(""); expect(document.querySelector("#account-deletion-error")).toBeNull();
