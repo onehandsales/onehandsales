@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30",
-  "status": "G71 cf1fe378 및 G72 공통 대시보드·타임라인·원시 시간·receipt 재무·저장 활동 연결 보완. 최종 검색/대시보드4파일15/15, G72/온보딩3파일18/18, 타입/변경TS lint/메모리build 통과. 확장 회귀45건 중44통과/테스트 날짜 가정1실패의 수정 후 결과를 구분했다. Searching Bonsai5·Dashboard8 직접 확인. 실제 브라우저·엄격 시각·원본 정책/R05·R20·R21 전체 미완료. 다음 권장 R17 소비+G73 단독; G73+ 미착수.",
+  "status": "G71 cf1fe378·G72 a1fb259c 후속 검토: 검색 선택·타임라인/차트 초점·손익 기간 초점·문서 조회 오류/빈 안내 보완. 관련10파일45/45, 마지막 타임라인 보완 후 G72 DOM9/9·타입/변경TS lint/메모리build 통과. 원본4장 재확인. 실제 브라우저·엄격 시각·원본 정책/R05·R20·R21 전체 미완료 유지. 다음 권장 R17 소비+G73 단독; G73+ 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -8194,6 +8194,18 @@
         "shared_screen_ids": [
           "sc_a333622d5e8c45e0b19ff4c249dc0aca"
         ]
+      },
+      "followup_20261130": {
+        "status": "목 결함 보완·검증; 원본 정책/브라우저/시각 미완료 유지",
+        "baseline_commits": [
+          "cf1fe378",
+          "a1fb259c"
+        ],
+        "tests": "connected 10 files 45/45; final timeline mouseleave correction then G72 DOM 9/9",
+        "source": "Searching Bonsai 04; Dashboard 02/04/06 direct reinspection",
+        "browser": false,
+        "visual_identity": false,
+        "result": "GOAL-SPECS/G72.md#g71-g72-followup-review-20261130"
       }
     },
     {
@@ -8268,6 +8280,18 @@
         "visual_identity": false,
         "result": "GOAL-SPECS/G72.md",
         "next": "R17 consumption + G73 only; not started"
+      },
+      "followup_20261130": {
+        "status": "목 결함 보완·검증; 원본 정책/브라우저/시각 미완료 유지",
+        "baseline_commits": [
+          "cf1fe378",
+          "a1fb259c"
+        ],
+        "tests": "connected 10 files 45/45; final timeline mouseleave correction then G72 DOM 9/9",
+        "source": "Searching Bonsai 04; Dashboard 02/04/06 direct reinspection",
+        "browser": false,
+        "visual_identity": false,
+        "result": "GOAL-SPECS/G72.md#g71-g72-followup-review-20261130"
       }
     },
     {
@@ -10490,7 +10514,7 @@
         "G58",
         "G63"
       ],
-      "status": "G20/G22/G23 소비 분석 수행; 저장 뷰·검색 확장 대기",
+      "status": "G20/G22/G23/G71 소비 분석 수행; 원본 정책·브라우저·시각·저장 뷰/검색 확장 대기",
       "first_gate": "G20",
       "result": "../RESULTS/R20_RESULT.md",
       "source_analysis_review": {

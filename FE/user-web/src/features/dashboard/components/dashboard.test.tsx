@@ -5,6 +5,72 @@ import { router } from "@/app/router/router";
 const start = "/app?timelineFrom=2024-02-01&timelineTo=2024-02-29&timeFrom=2024-02-06&timeTo=2024-02-07&external=keep#dashboard";
 describe("G72 dashboard connections", () => {
   const app = setupPreviewApp(start);
+  it("keeps the timeline open when focus precedes a pointer click", async () => {
+    await app.waitFor(() => expect(document.querySelector('.dashboard-timeline-point>button')).not.toBeNull());
+    const trigger = app.element<HTMLButtonElement>('.dashboard-timeline-point>button');
+    await act(async () => trigger.focus());
+    expect(document.querySelector('.dashboard-document-popover')).not.toBeNull();
+    await app.click('.dashboard-timeline-point>button');
+    expect(document.querySelector('.dashboard-document-popover')).not.toBeNull();
+  });
+  it("keeps a focused document link on pointer exit and dismisses with Escape", async () => {
+    await app.navigate('/app/invoices'); await app.choose('[aria-label="Recorded invoice sample"]', 'later'); await app.navigate(start);
+    await app.waitFor(() => expect(document.querySelector('.dashboard-timeline-point>button')).not.toBeNull());
+    const trigger = app.element<HTMLButtonElement>('.dashboard-timeline-point>button');
+    await act(async () => trigger.focus());
+    const link = app.element<HTMLAnchorElement>('.dashboard-document-popover a');
+    await act(async () => link.focus());
+    await act(async () => link.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body })));
+    expect(document.activeElement === link).toBe(true); expect(link.isConnected).toBe(true);
+    const points = document.querySelectorAll<HTMLButtonElement>('.dashboard-timeline-point>button'); expect(points.length).toBeGreaterThan(1);
+    const other = points[1]!;
+    await act(async () => other.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: document.body })));
+    expect(document.activeElement === link).toBe(true); expect(link.isConnected).toBe(true);
+    await act(async () => other.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body })));
+    expect(document.activeElement === link).toBe(true); expect(link.isConnected).toBe(true);
+    await act(async () => link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(document.querySelector('.dashboard-document-popover')).toBeNull(); expect(document.activeElement === trigger).toBe(true);
+    await act(async () => trigger.blur());
+    await act(async () => other.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: document.body })));
+    expect(other.getAttribute('aria-expanded')).toBe('true');
+    await act(async () => other.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body })));
+    expect(document.querySelector('.dashboard-document-popover')).toBeNull();
+  });
+  it("keeps chart tooltips available to the focused date after pointer exit", async () => {
+    await app.waitFor(() => expect(document.querySelector('.dashboard-time-bars button')).not.toBeNull());
+    for (const selector of ['.dashboard-time-bars button', '.ledger-month-targets button']) {
+      const target = app.element<HTMLButtonElement>(selector);
+      await act(async () => target.focus());
+      const tooltip = target.getAttribute('aria-describedby'); expect(tooltip).toBeTruthy();
+      await act(async () => target.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body })));
+      expect(document.getElementById(tooltip!)).not.toBeNull(); expect(document.activeElement === target).toBe(true);
+      await act(async () => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+      expect(document.getElementById(tooltip!)).toBeNull();
+    }
+  });
+  it("does not call unavailable timeline documents an empty period", async () => {
+    await app.navigate('/app/invoices'); await app.choose('[aria-label="Invoice scenario"]', 'denied'); await app.navigate(start);
+    await app.waitFor(() => expect(app.element('[aria-label="Project timeline"]').textContent).toContain('unavailable'));
+    expect(app.element('[aria-label="Project timeline"]').textContent).not.toContain('No current activity');
+    expect(app.element('.dashboard-time-totals').textContent).toContain('01:00:07');
+  });
+  it("restores finance period focus only after an explicit apply", async () => {
+    await app.waitFor(() => expect(document.querySelector('.ledger-period button')).not.toBeNull());
+    await app.input('[aria-label="Bookkeeping from"]', '2024-02-01');
+    await act(async () => app.element<HTMLButtonElement>('.ledger-period button').focus());
+    await app.click('.ledger-period button');
+    await app.waitFor(() => expect(document.activeElement === app.element('.ledger-period button')).toBe(true));
+    expect(router.state.location.search).toContain('ledgerFrom=2024-02-01'); expect(router.state.location.hash).toBe('#dashboard');
+    await app.input('[aria-label="Bookkeeping from"]', '2024-02-02');
+    const search = app.element<HTMLButtonElement>('.global-search-trigger'); await act(async () => search.focus());
+    await act(async () => { await router.navigate(-1); }); await app.settle();
+    expect(document.activeElement === search).toBe(true); expect(app.element<HTMLInputElement>('[aria-label="Bookkeeping from"]').value).toBe('2024-01-01');
+    await app.click('[data-ledger-recent]');
+    expect(document.activeElement === app.element('[data-ledger-recent]')).toBe(true);
+    await app.navigate('/app?ledgerFrom=invalid&external=keep#dashboard');
+    await app.click('.ledger-dashboard [role="alert"] button');
+    expect(document.activeElement === app.element('.ledger-period button')).toBe(true); expect(router.state.location.search).not.toContain('invalid');
+  });
   it("reads saved time, opens matching timeline invoice and restores dashboard/search origin", async () => {
     await app.waitFor(() => expect(app.element(".dashboard-time-totals").textContent).toContain("01:00:07")); expect(app.element(".dashboard-time-totals").textContent).toContain("$20.04");
     await app.click('.dashboard-timeline-point>button'); const link = app.element<HTMLAnchorElement>('.dashboard-document-popover a'); const expected = new URL(link.href).pathname;

@@ -4,6 +4,16 @@ import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "@/app/router/router";
 describe("G71 global search navigation", () => {
   const app = setupPreviewApp("/app/projects?external=keep#origin");
+  it("synchronizes keyboard focus and selection when returning to a Go To option", async () => {
+    await app.click('.global-search-trigger'); await app.input('[aria-label="Search Bonsai"]', 'c');
+    await app.waitFor(() => expect(app.element<HTMLButtonElement>('[data-search-kind]').disabled).toBe(false));
+    const entity = app.element<HTMLButtonElement>('[data-search-kind]');
+    const navigation = app.element<HTMLButtonElement>('[role="option"]:not([data-search-kind])');
+    await act(async () => entity.focus()); expect(entity.getAttribute('aria-selected')).toBe('true');
+    await act(async () => navigation.focus());
+    expect(navigation.getAttribute('aria-selected')).toBe('true'); expect(entity.getAttribute('aria-selected')).toBe('false');
+    expect(app.element('[aria-label="Search Bonsai"]').getAttribute('aria-activedescendant')).toBe(navigation.id);
+  });
   it("loads matching entities, opens the selected ID and restores origin with recent views", async () => {
     await app.click(".global-search-trigger"); await app.waitFor(() => expect(app.element(".global-search-dialog").textContent).toContain("No recently viewed"));
     await app.input('[aria-label="Search Bonsai"]', "design"); await app.waitFor(() => expect(app.element<HTMLButtonElement>('[data-search-kind="Project"]').disabled).toBe(false));
