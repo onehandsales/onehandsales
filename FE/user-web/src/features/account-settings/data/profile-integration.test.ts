@@ -11,11 +11,13 @@ import { createInvoiceStore, createInvoicePaymentStore } from "@/features/invoic
 import { createBookkeepingStore } from "@/features/bookkeeping";
 import { createDashboardStore } from "@/features/dashboard";
 import { createPortalStore } from "@/features/client-portal";
+import { createNotificationStore } from "./create-notification-store";
+import { notificationDraft } from "../model/notification-types";
 import { createProfileStore } from "./create-profile-store";
 // 기능 : 실제 목 지연만 메모리 시계로 진행하고 오류를 즉시 수신한다.
 async function finish<T>(promise: Promise<T>) { const handled = promise.then(value => ({ value }), error => ({ error })); await vi.runAllTimersAsync(); const result = await handled; if ("error" in result) throw result.error; return result.value; }
 beforeEach(() => vi.useFakeTimers()); afterEach(() => vi.useRealTimers());
-// 기능 : 개인 프로필 변경·재조회 전후 기존 ID·원시 값·receipt 투영·활동·실행 타이머를 같은 저장소로 대조한다.
+// 기능 : 개인 프로필·알림 변경·재조회 전후 기존 ID·원시 값·receipt 투영·활동·실행 타이머를 같은 저장소로 대조한다.
 it("does not mutate connected domains, invoice receipts, ledger or running time", async () => {
   const now = () => Date.parse("2024-02-07T00:00:00Z"), s = contractSetup(now);
   const tasks = createTaskStore(s.runtime, s.projects, s.team), time = createTimeStore(s.runtime, s.projects, tasks, s.team, () => 1000), templates = createTemplateStore(s.runtime), services = createServiceStore(s.runtime), scheduling = createSchedulingStore(s.runtime);
@@ -30,15 +32,20 @@ it("does not mutate connected domains, invoice receipts, ledger or running time"
     time.start(s.scope); const timer = time.getSnapshot().timer;
     // 기능 : 조회만으로 모든 기존 소비 원본의 읽기 snapshot을 수집한다.
     function sources(): Promise<unknown[]> { return Promise.all([dashboard.read(s.scope, signal()), ledger.read(s.scope, signal()), s.clients.read(s.scope, signal()), templates.read(s.scope, signal()), services.read(s.scope, signal()), scheduling.read(s.scope, signal()), payments.read(s.scope, signal())]); }
+    const portalBefore = await finish(portal.read(s.scope, signal()));
+    const portalSaved = await finish(portal.save(s.scope, { requestId: "portal-header", settingsId: portalBefore.settings.id, revision: portalBefore.settings.revision, patch: { header: new File(["header"], "portal.png", { type: "image/png" }) } }, signal()));
     const before = await finish(sources()); const company = s.company.company(s.scope.workspaceId);
     const profile = createProfileStore(s.runtime, s.auth); const disconnect = profile.connect();
     const authBefore = s.auth.getAccount(s.scope.actorId);
     try {
       const saved = await finish(profile.read(s.scope, signal()));
       await finish(profile.save(s.scope, { requestId: "personal", profileId: saved.id, revision: saved.revision, draft: { firstName: "Changed", lastName: "Person", email: "changed@example.test", title: "Personal", photo: new File(["local"], "personal.png", { type: "image/png" }) } }, signal()));
-      await finish(profile.read(s.scope, signal()));
+      const personal = await finish(profile.read(s.scope, signal()));
+      const notifications = createNotificationStore(s.runtime), stopNotifications = notifications.connect();
+      try { const current = await finish(notifications.read(s.scope, signal())); await finish(notifications.save(s.scope, { requestId: "notifications", settingsId: current.id, revision: current.revision, draft: { ...notificationDraft(current), articles: false, features: false, timerMinutes: "120" } }, signal())); notifications.setDesktop(s.scope, "granted"); await finish(notifications.read(s.scope, signal())); expect(await finish(profile.read(s.scope, signal()))).toEqual(personal); } finally { stopNotifications(); }
       expect(s.auth.getAccount(s.scope.actorId)).toEqual(authBefore);
     } finally { disconnect(); }
+    expect((await finish(portal.read(s.scope, signal()))).settings).toEqual(portalSaved);
     expect(await finish(sources())).toEqual(before); expect(s.company.company(s.scope.workspaceId)).toEqual(company); expect(time.getSnapshot().timer).toEqual(timer);
     const timeData = await finish(time.read(s.scope, signal())); expect(timeData.entries.reduce((sum, row) => sum + row.seconds, 0)).toBe(3607); expect(timeData.entries.reduce((sum, row) => sum + row.amountMinor, 0)).toBe(2004);
     expect((await finish(invoices.read(s.scope, signal()))).documents.find(row => row.id === paid.id)).toEqual(paid);

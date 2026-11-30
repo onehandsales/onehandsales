@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePreviewEnvironment } from "@/features/preview";
 import type { PreviewScope } from "@/features/preview";
 import { accountKey } from "../data/account-keys";
@@ -11,7 +11,7 @@ import type { Profile, ProfileDraft, ProfileIntent } from "../model/profile-type
 export function useProfileEditor() {
   const { state: preview } = usePreviewEnvironment(); const { store, state } = useProfileStore();
   const client = useQueryClient(); const key = useMemo(() => accountKey("profile", preview, state.scenario), [preview, state.scenario]);
-  const query = useQuery<Profile>({ queryKey: key, enabled: false }); const saved = query.data ?? null; const savedRef = useRef<Profile | null>(null);
+  const query = useQuery<Profile>({ queryKey: key, queryFn: skipToken, enabled: false }); const saved = query.data ?? null; const savedRef = useRef<Profile | null>(null);
   const mutation = useMutation({ mutationFn: ({ scope, input, signal }: { scope: PreviewScope; input: ProfileIntent; signal: AbortSignal }) => store.save(scope, input, signal), retry: false });
   const [draft, setDraft] = useState<ProfileDraft | null>(null); const [loading, setLoading] = useState(true); const [pending, setPending] = useState(false);
   const [error, setError] = useState(""); const [errors, setErrors] = useState<ReturnType<typeof profileErrors>>({}); const [notice, setNotice] = useState(false);

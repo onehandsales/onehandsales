@@ -20,3 +20,30 @@
 .personal-delete-boundary h2 { font-size:20px; }.personal-delete-boundary p { font-size:14px; color:#677a6d; }
 .personal-profile-fields .company-error { color:#ad2b25; }
 @media(max-width:600px) { .personal-profile-fields { grid-template-columns:minmax(0,1fr); gap:24px; }.personal-photo { margin-bottom:12px; }.personal-settings-panel>header { gap:12px; }.personal-delete-boundary { padding:20px 16px; } }
+
+.notification-settings-panel .notification-checks { border: 0; margin: 0; padding: 40px 30px; min-width: 0; display: grid; gap: 25px; }
+.notification-checks label { display: flex; align-items: flex-start; gap: 12px; font-size: 18px; line-height: 1.45; }
+.notification-checks input { flex: 0 0 auto; width: 18px; height: 18px; margin: 4px 0 0; accent-color: #54a72b; }
+.notification-checks span { overflow-wrap: anywhere; }
+.notification-browser, .notification-timer { border-top: 1px solid #e7ece8; margin: 0 30px; padding: 40px 0; }
+.notification-browser h3, .notification-timer>label { display: block; font-size: 14px; font-weight: 700; margin: 0 0 16px; }
+.notification-enable { color: #54a72b; border: 1px solid #54a72b; border-radius: 4px; padding: 9px 16px; font-weight: 700; background: #fff; }
+.notification-timer>div { display: flex; align-items: stretch; }
+.notification-timer input { width: 128px; max-width: 60%; padding: 10px 15px; border: 1px solid #d3d9d4; border-radius: 4px; min-width: 0; }
+.notification-timer input[aria-invalid="true"] { border-color: #b43d3d; }
+.notification-timer>div>span { display: flex; align-items: center; padding: 10px; background: #edf1ed; color: #728679; border-radius: 3px; }
+.notification-permission-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.notification-permission-actions button { border: 1px solid #c8d0cb; border-radius: 4px; padding: 8px 12px; }
+.notification-error { margin: 0 30px; }
+.notification-settings-panel :is(button,input):focus-visible { outline: 2px solid #3e8220; outline-offset: 3px; }
+.notification-settings-panel button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 700px) { .notification-settings-panel .notification-checks { padding: 24px 18px; } .notification-checks label { font-size: 16px; } .notification-browser, .notification-timer { margin: 0 18px; padding: 24px 0; } }
+
+.notification-settings-panel>form { padding: 0; }
+.notification-checks label { font-weight: 400; }
+.notification-checks input { padding: 0; }
+.notification-timer input { margin: 0; }
+.notification-settings-panel .company-save { background: #54a72b; color: #fff; }
+.notification-settings-panel .company-edit-actions, .notification-settings-panel .company-local-note { margin: 20px 30px; }
+
+.personal-settings .company-settings-panel>header h2 { font-size: 20px; line-height: 28px; }

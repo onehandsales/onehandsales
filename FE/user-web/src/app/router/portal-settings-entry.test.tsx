@@ -7,19 +7,24 @@ const { element, click, choose, navigate, settle, waitFor } = setupPreviewApp("/
 describe("G73 administrator portal", () => {
   // 기능 : 저장 전 취소와 확정 후 재조회 취소의 값·revision·초점 및 후속 저장을 검증한다.
   it("review: keeps a committed change visible when cancelling its readback", async () => {
-    await click(".portal-enable");
-    await act(async () => { const cancel = element('.client-portal [role="status"] button'); cancel.focus(); cancel.click(); });
-    expect(element(".portal-enable").getAttribute("aria-pressed")).toBe("false");
-    expect(element("[data-settings-id]").textContent).toContain("revision 0");
-    expect(document.activeElement === element(".portal-enable")).toBe(true);
-    await click(".portal-enable");
-    await waitFor(() => expect(element("[data-settings-id]").textContent).toContain("revision 1"));
-    expect(element<HTMLButtonElement>(".portal-enable").disabled).toBe(true);
-    await act(async () => { const cancel = element('.client-portal [role="status"] button'); cancel.focus(); cancel.click(); });
-    expect(element(".portal-enable").getAttribute("aria-pressed")).toBe("true");
-    expect(element("[data-settings-id]").textContent).toContain("revision 1");
-    expect(document.querySelector(".client-notice")).toBeNull();
-    expect(document.activeElement === element(".portal-enable")).toBe(true);
+    vi.useFakeTimers();
+    try {
+      await click(".portal-enable");
+      await act(async () => { const cancel = element('.client-portal [role="status"] button'); cancel.focus(); cancel.click(); });
+      expect(element(".portal-enable").getAttribute("aria-pressed")).toBe("false");
+      expect(element("[data-settings-id]").textContent).toContain("revision 0");
+      expect(document.activeElement === element(".portal-enable")).toBe(true);
+      await click(".portal-enable");
+      // 이유 : 저장 180ms만 진행하고 재조회 90ms는 멈춰 취소 경계를 기계 부하와 독립적으로 검증한다.
+      await act(async () => { await vi.advanceTimersByTimeAsync(180); });
+      expect(element("[data-settings-id]").textContent).toContain("revision 1");
+      expect(element<HTMLButtonElement>(".portal-enable").disabled).toBe(true);
+      await act(async () => { const cancel = element('.client-portal [role="status"] button'); cancel.focus(); cancel.click(); });
+      expect(element(".portal-enable").getAttribute("aria-pressed")).toBe("true");
+      expect(element("[data-settings-id]").textContent).toContain("revision 1");
+      expect(document.querySelector(".client-notice")).toBeNull();
+      expect(document.activeElement === element(".portal-enable")).toBe(true);
+    } finally { vi.useRealTimers(); }
     await click(".client-portal-switch button:last-child"); await settle();
     expect(element(".client-portal-switch button:last-child").textContent).toBe("Disabled");
     expect(document.querySelector('[role="alert"]')).toBeNull();

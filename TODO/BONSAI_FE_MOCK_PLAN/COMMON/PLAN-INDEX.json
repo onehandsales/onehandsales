@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30 KST",
-  "status": "G74 개인 프로필·사진·설정 탐색 목 구현과 R18 소비 분석. 신규9/9·연결22/22·사진/검색/대시보드19/19, 타입/lint/메모리build 통과. Settings12장·사진5장 직접 확인. 원본 정책·실제 브라우저·시각/R18 전체 미완료. 다음 승인 범위 G75 순차 진행; G76+ 미착수.",
+  "status": "G74 9311d445·G75 개인 알림 목 구현/연결 검토. 핵심4파일17/17, 확장45건의 실패2건 수정 뒤 관련2파일16/16 통과. 타입/lint/메모리build 확인. Settings12·사진5·알림4 원본 직접 확인. R18/R21 소비분 수행, 연구 전체·원본 정책·실제 브라우저/OS·엄격 시각 미완료. 다음 권장 R18 소비+G76 단독; G76+ 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -8455,7 +8455,9 @@
       "implementation_20261130": {
         "result": "GOAL-SPECS/G74.md#g74-implementation-20261130",
         "native_browser": false,
-        "visual_identity": false
+        "visual_identity": false,
+        "commit": "9311d445",
+        "g75_connection": "GOAL-SPECS/G75.md#g75-implementation-20261130"
       }
     },
     {
@@ -8476,7 +8478,7 @@
         "R21"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·대상 검증 완료 / 원본 정책·브라우저·시각 미완료",
       "flow_scope": [
         {
           "flow_number": 120,
@@ -8486,7 +8488,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "목 구현·대상 검증 완료 / 원본 정책·브라우저·시각 미완료",
         "item_ids": [
           "R4-F120-O01",
           "R4-F120-O02",
@@ -8507,10 +8509,18 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g75",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_5ed82da31d4542d1971fce527dc0584d"
         ]
+      },
+      "implementation_20261130": {
+        "result": "GOAL-SPECS/G75.md#g75-implementation-20261130",
+        "native_browser": false,
+        "visual_identity": false,
+        "core_tests": "17/17",
+        "regression": "43/45 then affected16/16",
+        "external_notification_requested": false
       }
     },
     {
@@ -10459,7 +10469,7 @@
         "G71",
         "G72"
       ],
-      "status": "G74 소비 분석 수행; G75 및 후속 정책·전체 연구 미완료",
+      "status": "G74~G75 소비분 수행; 원본 정책·별도 확장·연구 전체 미완료",
       "first_gate": "G74",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
@@ -10497,6 +10507,10 @@
         "result": "../RESULTS/G04_RESULT.md#g04-r4-recheck",
         "scope": "current G79 handoff boundary only;R18 not started",
         "full_research_review_performed": false,
+        "overall_complete": false
+      },
+      "g75_consumption_20261130": {
+        "result": "GOAL-SPECS/G75.md#g75-implementation-20261130",
         "overall_complete": false
       }
     },
@@ -10618,7 +10632,7 @@
         "G64",
         "G67"
       ],
-      "status": "G72 활동 소비 분석 수행; 알림함·직접 메일·보고서·원본 정책과 실제 브라우저/시각 대기",
+      "status": "G72·G75 소비분 수행; 원본 정책·별도 확장·연구 전체 미완료",
       "first_gate": "G72",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
@@ -10637,6 +10651,10 @@
         "status": "consumption performed; research overall incomplete",
         "result": "GOAL-SPECS/G72.md",
         "unknown": "source policy, native browser and visual identity; extensions unstarted"
+      },
+      "g75_consumption_20261130": {
+        "result": "GOAL-SPECS/G75.md#g75-implementation-20261130",
+        "overall_complete": false
       }
     },
     {
