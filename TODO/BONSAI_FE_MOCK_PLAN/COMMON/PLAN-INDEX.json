@@ -1,6 +1,6 @@
 {
   "date": "2026-12-01",
-  "status": "35d7f846 후속 검토에서 대시보드 별칭의 비용 저장 후 복귀 누락과 경로 효과의 모달 초점 유실을 수정했다. 기존6통과·신규3실패를 재현한 뒤 관련4파일37/37·app/node 타입·src lint·메모리build가 통과했다. 수정 후 별도 전체 src 164파일943/943·미처리0(891.23초)을 확인했다. 원본2장 재열람; 실제 브라우저/OS·엄격 시각·R01~R22 전체·미배정 확장·전체 FE 완료는 미완료이며 과거 실패 이력을 보존한다.",
+  "status": "1213cc71 기준 잔여 범위를 완료된 로컬 자동 검증·추가 브라우저 검증·원본/환경 부족·별도 확장으로 분류했다. 원본 대응표의 오래된 미착수33행과 R/확장 대기 표현을 정정했다. R01~R22 전체·전체 FE 완료는 미완료다. 이번은 문서/환경 대조만 수행했으며 164파일943/943은 직전 코드 실행 기록이다. Playwright CDP 연결도 임시 폴더를 생성하므로 무산출물 환경 확보 후 공통5경로 검증을 우선 배정했다.",
   "goals": [
     {
       "id": "G00",
@@ -9451,6 +9451,12 @@
           "tests": "existing6/new3fail; related4files37/37; separate final full src164files943/943, unhandled0; distinct runs",
           "overall_complete": false
         }
+      },
+      "remaining_scope_review": {
+        "result": "GOAL-SPECS/G84.md#g84-remaining-scope-20261201",
+        "new_execution": false,
+        "overall_complete": false,
+        "next": "environment prerequisite then five browser paths"
       }
     }
   ],
@@ -29473,6 +29479,11 @@
     {
       "date": "2026-12-01",
       "status": "35d7f846 후속 검토에서 대시보드 별칭의 비용 저장 후 복귀 누락과 경로 효과의 모달 초점 유실을 수정했다. 기존6통과·신규3실패를 재현한 뒤 관련4파일37/37·app/node 타입·src lint·메모리build가 통과했다. 수정 후 별도 전체 src 164파일943/943·미처리0(891.23초)을 확인했다. 원본2장 재열람; 실제 브라우저/OS·엄격 시각·R01~R22 전체·미배정 확장·전체 FE 완료는 미완료이며 과거 실패 이력을 보존한다."
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "documentation-only scope reconciliation",
+      "status": "1213cc71 기준 잔여 범위를 완료된 로컬 자동 검증·추가 브라우저 검증·원본/환경 부족·별도 확장으로 분류했다. 원본 대응표의 오래된 미착수33행과 R/확장 대기 표현을 정정했다. R01~R22 전체·전체 FE 완료는 미완료다. 이번은 문서/환경 대조만 수행했으며 164파일943/943은 직전 코드 실행 기록이다. Playwright CDP 연결도 임시 폴더를 생성하므로 무산출물 환경 확보 후 공통5경로 검증을 우선 배정했다."
     }
   ],
   "final_sequence_review_20261127": {
@@ -30585,5 +30596,112 @@
     "overall_complete": false,
     "research_complete": false,
     "artifacts_created": false
+  },
+  "latest_scope_review": {
+    "goal": "G84",
+    "base_commit": "1213cc71",
+    "result": "GOAL-SPECS/G84.md#g84-remaining-scope-20261201",
+    "kind": "documentation-only; latest_execution_review remains the prior code run",
+    "overall_complete": false
+  },
+  "g84_remaining_scope_20261201": {
+    "base_commit": "1213cc71",
+    "result": "GOAL-SPECS/G84.md#g84-remaining-scope-20261201",
+    "source_mapping_status_rows_corrected": [
+      "G35",
+      "G36",
+      "G37",
+      "G38",
+      "G39",
+      "G40",
+      "G41",
+      "G42",
+      "G43",
+      "G44",
+      "G45",
+      "G46",
+      "G47",
+      "G48",
+      "G57",
+      "G58",
+      "G59",
+      "G60",
+      "G61",
+      "G62",
+      "G63",
+      "G64",
+      "G65",
+      "G66",
+      "G67",
+      "G68",
+      "G69",
+      "G70",
+      "G71",
+      "G72",
+      "G73",
+      "G74",
+      "G75"
+    ],
+    "classification": {
+      "implemented_and_automatically_verified": "existing approved A–G mock paths; previous full src164/943, not all states/roles",
+      "additional_verification": "G84 browser/keyboard/focus/viewport/zoom and selected existing A–G paths",
+      "source_policy_environment_missing": "per-R table and browser prerequisites in G84; no fresh source verification",
+      "separate_extensions": "R04/R19/R22 unassigned plus each R and G81/G82 backlog; no new G number or implementation approval"
+    },
+    "research_records_reviewed": 22,
+    "research_fully_complete": false,
+    "unstarted_unassigned_research": [
+      "R04",
+      "R19",
+      "R22"
+    ],
+    "counts": {
+      "planned_flows": 134,
+      "planned_step_references": 754,
+      "unique_screen_ids": 642,
+      "feature_groups": 21,
+      "goal_specs": 85
+    },
+    "product_or_test_code_changed": false,
+    "tests_type_lint_build_rerun": false,
+    "historical_full_src_ref": "g84_followup_review_20261201.full_src",
+    "browser": {
+      "executors": 0,
+      "cdp_9222": "connection refused",
+      "cached_executables": {
+        "chromium": false,
+        "firefox": false,
+        "webkit": false
+      },
+      "system_apps": [
+        "Chrome",
+        "Safari"
+      ],
+      "playwright": "1.60.0 launch AND connectOverCDP create artifacts folders",
+      "local_listeners_checked": [
+        5173,
+        5175,
+        4173,
+        4175
+      ],
+      "local_listeners_found": false,
+      "executed": false,
+      "required": "authorized local mock tab/control endpoint without automatic writes, matching app URL without new cache/build outputs"
+    },
+    "next_scope": "prepare artifact-free attached browser environment, then five existing shell/modal/alias/role/Perks paths; not the whole audit again",
+    "documentation_validation": {
+      "status": "passed",
+      "tracked_documents": 17,
+      "added_local_links": 152,
+      "anchors": 60,
+      "overview_rows": 33,
+      "prior_execution_research_flow_objects_preserved": true,
+      "prior_checklist_states_preserved": true,
+      "diff_check": "passed",
+      "product_test_evidence_files_changed": 0
+    },
+    "previous_failures_preserved": true,
+    "artifacts_created": false,
+    "overall_complete": false
   }
 }

@@ -1,4 +1,6 @@
-> 최신 G84 후속 검토 — 2026-12-01: 35d7f846 후속 검토에서 대시보드 별칭의 비용 저장 후 복귀 누락과 경로 효과의 모달 초점 유실을 수정했다. 기존6통과·신규3실패를 재현한 뒤 관련4파일37/37·app/node 타입·src lint·메모리build가 통과했다. 수정 후 별도 전체 src 164파일943/943·미처리0(891.23초)을 확인했다. 원본2장 재열람; 실제 브라우저/OS·엄격 시각·R01~R22 전체·미배정 확장·전체 FE 완료는 미완료이며 과거 실패 이력을 보존한다. [실행 결과](GOAL-SPECS/G84.md#g84-followup-review-20261201).
+> 최신 G84 잔여 정리 — 2026-12-01: 1213cc71 기준 잔여 범위를 완료된 로컬 자동 검증·추가 브라우저 검증·원본/환경 부족·별도 확장으로 분류했다. 원본 대응표의 오래된 미착수33행과 R/확장 대기 표현을 정정했다. R01~R22 전체·전체 FE 완료는 미완료다. 이번은 문서/환경 대조만 수행했으며 164파일943/943은 직전 코드 실행 기록이다. Playwright CDP 연결도 임시 폴더를 생성하므로 무산출물 환경 확보 후 공통5경로 검증을 우선 배정했다. [분류·배정·환경 조건](GOAL-SPECS/G84.md#g84-remaining-scope-20261201).
+
+> 이전 G84 후속 검토 — 2026-12-01: 35d7f846 후속 검토에서 대시보드 별칭의 비용 저장 후 복귀 누락과 경로 효과의 모달 초점 유실을 수정했다. 기존6통과·신규3실패를 재현한 뒤 관련4파일37/37·app/node 타입·src lint·메모리build가 통과했다. 수정 후 별도 전체 src 164파일943/943·미처리0(891.23초)을 확인했다. 원본2장 재열람; 실제 브라우저/OS·엄격 시각·R01~R22 전체·미배정 확장·전체 FE 완료는 미완료이며 과거 실패 이력을 보존한다. [실행 결과](GOAL-SPECS/G84.md#g84-followup-review-20261201).
 
 > 이전 G84 감사 — 2026-12-01: 현재 승인 구현의 역할·공통 접근성·연결 감사를 수행하고 New 메뉴·모달 Tab·문서 제목·전역 비용 생성 연결/초점을 수정했다. 전체 src는 163파일 중162통과, 933건 중932통과/청구서 대기1실패였으며 분리5/5 확인 후 실제 조회 완료 대기로 보완했다. 마지막 코드 관련14파일103/103과 별도2파일20/20·타입/src lint/메모리build 통과. 134흐름·754단계 참조(642고유 화면)·21기능군의 계획 수와 실행 수를 분리했다. 원본8장 재열람; 실제 브라우저/OS·엄격 시각·R01~R22 전체·미배정 확장·전체 FE 완료는 미완료다. 과거 실패 이력을 보존한다. [실행 결과](GOAL-SPECS/G84.md#g84-audit-20261201).
 
@@ -194,6 +196,9 @@ G00은 근거·색인을, G01은 공통 UI 명세와 적용 범위를, 각 기�
 
 아래 건수는 해당 Goal이 검토할 메모 수다. 여러 Goal이 한 메모를 소비할 수 있으므로 합계는 고유 455개와 다를 수 있다. 모든 G는 공통 기준을 함께 적용한다. G01 선택 공통 대조·소비 회귀를 수행했고, 다른 Goal 전체의 R4 요소 대조는 이번 작업으로 완료하지 않았다.
 
+
+현재 상태 정합성 보완(2026-12-01): G35~G48·G57~G75의 33행에 남아 있던 공통 문구 “기능 구현 미착수 / R4 명세 보완·분석 대기”를 현재 코드·개별 실행 기록·PLAN-INDEX의 부분 구현 상태로 정정했다. 이는 요약 표의 오래된 상태 정정이며 아래 개별 R4 관찰 항목의 미대조·시각·정책 체크를 완료 처리하지 않는다. [분류·근거·후속 범위](GOAL-SPECS/G84.md#g84-remaining-scope-20261201).
+
 | Goal | 직접 연결 메모 | 현재 후속 상태 | 공유 화면 영향 |
 | --- | ---: | --- | ---: |
 | <a id="goal-g00"></a>[G00](<GOAL-SPECS/G00.md>) 근거·버전·범위 대응표 | 0 | [R4 근거·색인·배정 재검토 완료; 촬영 조건·요소/시각 후속 대기](../RESULTS/G00_RESULT.md#g00-recheck) | 0개(소유 없음; 공통 조사에서 57개 영향 연결 검증) |
@@ -231,20 +236,20 @@ G00은 근거·색인을, G01은 공통 UI 명세와 적용 범위를, 각 기�
 | <a id="goal-g32"></a>[G32](<GOAL-SPECS/G32.md>) 전역·작업 타이머 | 7 | 목 구현·연결 검증 / 시각·브라우저 대기 | [3개](#shared-screens) |
 | <a id="goal-g33"></a>[G33](<GOAL-SPECS/G33.md>) 수동 시간 입력 | 3 | 목 구현·연결 검증 / 시각·브라우저 대기 | [3개](#shared-screens) |
 | <a id="goal-g34"></a>[G34](<GOAL-SPECS/G34.md>) 시간 목록·인사이트 | 4 | 목 구현·연결 검증 / 시각·브라우저 대기 | [1개](#shared-screens) |
-| <a id="goal-g35"></a>[G35](<GOAL-SPECS/G35.md>) 서비스 라이브러리·템플릿 복사 | 7 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g36"></a>[G36](<GOAL-SPECS/G36.md>) 템플릿 선택·초안 생성 | 4 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [2개](#shared-screens) |
-| <a id="goal-g37"></a>[G37](<GOAL-SPECS/G37.md>) 테마·헤더 스타일 | 6 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [2개](#shared-screens) |
-| <a id="goal-g38"></a>[G38](<GOAL-SPECS/G38.md>) 만료 설정·발송 | 7 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [4개](#shared-screens) |
-| <a id="goal-g39"></a>[G39](<GOAL-SPECS/G39.md>) 내부 수락 처리·보관 | 6 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [2개](#shared-screens) |
-| <a id="goal-g40"></a>[G40](<GOAL-SPECS/G40.md>) 기본 정보·업무 범위 | 4 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g41"></a>[G41](<GOAL-SPECS/G41.md>) 지급 조건·청구 설정·초안 | 4 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g42"></a>[G42](<GOAL-SPECS/G42.md>) 초안 투어·편집 방식 전환 | 6 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [2개](#shared-screens) |
-| <a id="goal-g43"></a>[G43](<GOAL-SPECS/G43.md>) 작성자 서명 | 3 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g44"></a>[G44](<GOAL-SPECS/G44.md>) 템플릿 탐색·검색·적용 | 12 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [3개](#shared-screens) |
-| <a id="goal-g45"></a>[G45](<GOAL-SPECS/G45.md>) 폼 목록·질문 편집·순서 | 10 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [3개](#shared-screens) |
-| <a id="goal-g46"></a>[G46](<GOAL-SPECS/G46.md>) 폼 설정·게시·응답 목록 | 4 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [2개](#shared-screens) |
-| <a id="goal-g47"></a>[G47](<GOAL-SPECS/G47.md>) 링크·임베드·이메일 공유 | 4 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g48"></a>[G48](<GOAL-SPECS/G48.md>) 공개 응답 제출·상세 | 9 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
+| <a id="goal-g35"></a>[G35](<GOAL-SPECS/G35.md>) 서비스 라이브러리·템플릿 복사 | 7 | 부분 완료 — 목 구현·개별 커밋 및 사용자 후속 4결함 보완/관련46검증 통과; 원본 시각·실제 브라우저·미수록 정책 대기 · [실행 근거](GOAL-SPECS/G35.md) | [1개](#shared-screens) |
+| <a id="goal-g36"></a>[G36](<GOAL-SPECS/G36.md>) 템플릿 선택·초안 생성 | 4 | 부분 완료 — 목 구현·개별 커밋 및 사용자 후속 4결함 보완/관련46검증 통과; 원본 시각·실제 브라우저·미수록 정책 대기 · [실행 근거](GOAL-SPECS/G36.md) | [2개](#shared-screens) |
+| <a id="goal-g37"></a>[G37](<GOAL-SPECS/G37.md>) 테마·헤더 스타일 | 6 | 부분 완료 — 목 구현·개별 커밋 및 사용자 후속 4결함 보완/관련46검증 통과; 원본 시각·실제 브라우저·미수록 정책 대기 · [실행 근거](GOAL-SPECS/G37.md) | [2개](#shared-screens) |
+| <a id="goal-g38"></a>[G38](<GOAL-SPECS/G38.md>) 만료 설정·발송 | 7 | 부분 완료 — 목 구현·개별 커밋 및 사용자 후속 4결함 보완/관련46검증 통과; 원본 시각·실제 브라우저·미수록 정책 대기 · [실행 근거](GOAL-SPECS/G38.md) | [4개](#shared-screens) |
+| <a id="goal-g39"></a>[G39](<GOAL-SPECS/G39.md>) 내부 수락 처리·보관 | 6 | 부분 완료 — 목 구현·개별 커밋 및 사용자 후속 4결함 보완/관련46검증 통과; 원본 시각·실제 브라우저·미수록 정책 대기 · [실행 근거](GOAL-SPECS/G39.md) | [2개](#shared-screens) |
+| <a id="goal-g40"></a>[G40](<GOAL-SPECS/G40.md>) 기본 정보·업무 범위 | 4 | 목 구현·검증 부분 완료 / 실제 브라우저·엄격 시각·미수록 정책 미완료 · [실행 근거](GOAL-SPECS/G40.md) | [1개](#shared-screens) |
+| <a id="goal-g41"></a>[G41](<GOAL-SPECS/G41.md>) 지급 조건·청구 설정·초안 | 4 | 목 구현·검증 부분 완료 / 실제 브라우저·엄격 시각·미수록 정책 미완료 · [실행 근거](GOAL-SPECS/G41.md) | [1개](#shared-screens) |
+| <a id="goal-g42"></a>[G42](<GOAL-SPECS/G42.md>) 초안 투어·편집 방식 전환 | 6 | 목 구현·검증 부분 완료 / 실제 브라우저·엄격 시각·미수록 정책 미완료 · [실행 근거](GOAL-SPECS/G42.md) | [2개](#shared-screens) |
+| <a id="goal-g43"></a>[G43](<GOAL-SPECS/G43.md>) 작성자 서명 | 3 | 목 구현·검증 부분 완료 / 실제 브라우저·엄격 시각·미수록 정책 미완료 · [실행 근거](GOAL-SPECS/G43.md) | [1개](#shared-screens) |
+| <a id="goal-g44"></a>[G44](<GOAL-SPECS/G44.md>) 템플릿 탐색·검색·적용 | 12 | 부분 완료 — 관찰 표본 목 구현·검증 / 전체 카탈로그·시각·브라우저 미완료 · [실행 근거](GOAL-SPECS/G44.md) | [3개](#shared-screens) |
+| <a id="goal-g45"></a>[G45](<GOAL-SPECS/G45.md>) 폼 목록·질문 편집·순서 | 10 | 목 구현·연결 검증 부분 완료 / 실제 브라우저·시각·원본 정책 미완 · [실행 근거](GOAL-SPECS/G45.md) | [3개](#shared-screens) |
+| <a id="goal-g46"></a>[G46](<GOAL-SPECS/G46.md>) 폼 설정·게시·응답 목록 | 4 | 목 구현·연결 검증 부분 완료 / 실제 브라우저·시각·원본 정책 미완 · [실행 근거](GOAL-SPECS/G46.md) | [2개](#shared-screens) |
+| <a id="goal-g47"></a>[G47](<GOAL-SPECS/G47.md>) 링크·임베드·이메일 공유 | 4 | 목 구현·연결 검증 부분 완료 / 실제 브라우저·시각·원본 정책 미완 · [실행 근거](GOAL-SPECS/G47.md) | [1개](#shared-screens) |
+| <a id="goal-g48"></a>[G48](<GOAL-SPECS/G48.md>) 공개 응답 제출·상세 | 9 | 목 구현·검증 부분 완료 / 실제 브라우저·시각·원본 정책 미완 · [실행 근거](GOAL-SPECS/G48.md) | [1개](#shared-screens) |
 | <a id="goal-g49"></a>[G49](<GOAL-SPECS/G49.md>) 캘린더 연결 상태 | 4 | 지정 원본 대조·목 구현 / 실제 브라우저·시각·미수록 정책 미완료 | [2개](#shared-screens) |
 | <a id="goal-g50"></a>[G50](<GOAL-SPECS/G50.md>) 예약 기본 정보·가용 시간 | 6 | 지정 원본 대조·목 구현 / 실제 브라우저·시각·미수록 정책 미완료 | [2개](#shared-screens) |
 | <a id="goal-g51"></a>[G51](<GOAL-SPECS/G51.md>) 고급 설정·브랜딩·유형 생성 | 6 | 지정 원본 대조·목 구현 / 실제 브라우저·시각·미수록 정책 미완료 | [2개](#shared-screens) |
@@ -253,25 +258,25 @@ G00은 근거·색인을, G01은 공통 UI 명세와 적용 범위를, 각 기�
 | <a id="goal-g54"></a>[G54](<GOAL-SPECS/G54.md>) 제안서 수락 후 예약 안내 규칙 | 3 | 관찰 범위 목 구현·연결 검증 / 브라우저·시각·미수록 정책 대기 | [1개](#shared-screens) |
 | <a id="goal-g55"></a>[G55](<GOAL-SPECS/G55.md>) 목록·기본값·표시 설정 | 11 | 목 구현·검증 부분 완료 / §7 참조·시각/브라우저/정책 대기 | [2개](#shared-screens) |
 | <a id="goal-g56"></a>[G56](<GOAL-SPECS/G56.md>) Stripe 연결·카드 수납 토글 | 7 | 목 구현·검증 부분 완료 / §7 참조·시각/브라우저/정책 대기 | [1개](#shared-screens) |
-| <a id="goal-g57"></a>[G57](<GOAL-SPECS/G57.md>) 단일·반복·구독 초안 | 4 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [3개](#shared-screens) |
-| <a id="goal-g58"></a>[G58](<GOAL-SPECS/G58.md>) 항목·서비스·헤더 편집 | 7 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [3개](#shared-screens) |
-| <a id="goal-g59"></a>[G59](<GOAL-SPECS/G59.md>) 미청구 시간 편입 | 4 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [2개](#shared-screens) |
-| <a id="goal-g60"></a>[G60](<GOAL-SPECS/G60.md>) 고객 미리보기 | 3 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g61"></a>[G61](<GOAL-SPECS/G61.md>) 자동 발송 오류·보완 경로 | 3 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g62"></a>[G62](<GOAL-SPECS/G62.md>) 입금 차단·정상 경로 보완 | 3 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g63"></a>[G63](<GOAL-SPECS/G63.md>) 장부 진입·비용 분류 | 6 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [5개](#shared-screens) |
-| <a id="goal-g64"></a>[G64](<GOAL-SPECS/G64.md>) 비용 생성·반복·첨부·메모 | 7 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g65"></a>[G65](<GOAL-SPECS/G65.md>) 비용 일괄 편집 | 3 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g66"></a>[G66](<GOAL-SPECS/G66.md>) 비용 필터 | 3 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g67"></a>[G67](<GOAL-SPECS/G67.md>) 수기 수입 생성·삭제 | 7 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [3개](#shared-screens) |
-| <a id="goal-g68"></a>[G68](<GOAL-SPECS/G68.md>) 비용 내보내기 | 2 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g69"></a>[G69](<GOAL-SPECS/G69.md>) 장부 손익·기간 집계 | 3 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g70"></a>[G70](<GOAL-SPECS/G70.md>) 은행 연결 소개·취소·미연결 상태 | 3 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g71"></a>[G71](<GOAL-SPECS/G71.md>) 전역 검색·최근 조회 | 4 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g72"></a>[G72](<GOAL-SPECS/G72.md>) 대시보드 요약·활동 | 4 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g73"></a>[G73](<GOAL-SPECS/G73.md>) 관리자 포털 설정 | 3 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
-| <a id="goal-g74"></a>[G74](<GOAL-SPECS/G74.md>) 설정 탐색·프로필·사진 | 7 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [8개](#shared-screens) |
-| <a id="goal-g75"></a>[G75](<GOAL-SPECS/G75.md>) 알림 선호 | 3 | 기능 구현 미착수 / R4 명세 보완·분석 대기 | [1개](#shared-screens) |
+| <a id="goal-g57"></a>[G57](<GOAL-SPECS/G57.md>) 단일·반복·구독 초안 | 4 | 목 구현·검증 부분 완료 / 브라우저·엄격 시각·정책 미완료 · [실행 근거](GOAL-SPECS/G57.md) | [3개](#shared-screens) |
+| <a id="goal-g58"></a>[G58](<GOAL-SPECS/G58.md>) 항목·서비스·헤더 편집 | 7 | 목 구현·검증 부분 완료 / 원본·브라우저·시각 잔여 · [실행 근거](GOAL-SPECS/G58.md) | [3개](#shared-screens) |
+| <a id="goal-g59"></a>[G59](<GOAL-SPECS/G59.md>) 미청구 시간 편입 | 4 | 목 구현·검증 부분 완료 / 브라우저·시각·정책 잔여 · [실행 근거](GOAL-SPECS/G59.md) | [2개](#shared-screens) |
+| <a id="goal-g60"></a>[G60](<GOAL-SPECS/G60.md>) 고객 미리보기 | 3 | 목 구현·검증 부분 완료 / 브라우저·시각·정책 잔여 · [실행 근거](GOAL-SPECS/G60.md) | [1개](#shared-screens) |
+| <a id="goal-g61"></a>[G61](<GOAL-SPECS/G61.md>) 자동 발송 오류·보완 경로 | 3 | 목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료 · [실행 근거](GOAL-SPECS/G61.md) | [1개](#shared-screens) |
+| <a id="goal-g62"></a>[G62](<GOAL-SPECS/G62.md>) 입금 차단·정상 경로 보완 | 3 | 목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료 · [실행 근거](GOAL-SPECS/G62.md) | [1개](#shared-screens) |
+| <a id="goal-g63"></a>[G63](<GOAL-SPECS/G63.md>) 장부 진입·비용 분류 | 6 | 목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료 · [실행 근거](GOAL-SPECS/G63.md) | [5개](#shared-screens) |
+| <a id="goal-g64"></a>[G64](<GOAL-SPECS/G64.md>) 비용 생성·반복·첨부·메모 | 7 | 목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료 · [실행 근거](GOAL-SPECS/G64.md) | [1개](#shared-screens) |
+| <a id="goal-g65"></a>[G65](<GOAL-SPECS/G65.md>) 비용 일괄 편집 | 3 | 목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료 · [실행 근거](GOAL-SPECS/G65.md) | [1개](#shared-screens) |
+| <a id="goal-g66"></a>[G66](<GOAL-SPECS/G66.md>) 비용 필터 | 3 | 목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료 · [실행 근거](GOAL-SPECS/G66.md) | [1개](#shared-screens) |
+| <a id="goal-g67"></a>[G67](<GOAL-SPECS/G67.md>) 수기 수입 생성·삭제 | 7 | 목 구현·대상 검증 부분 완료 / 실제 브라우저·시각·미수록 정책 미완료 · [실행 근거](GOAL-SPECS/G67.md) | [3개](#shared-screens) |
+| <a id="goal-g68"></a>[G68](<GOAL-SPECS/G68.md>) 비용 내보내기 | 2 | 목 구현·메모리/DOM 검증 부분 완료 / 실제 CSV·파일 수신·브라우저·시각 미완료 · [실행 근거](GOAL-SPECS/G68.md) | [1개](#shared-screens) |
+| <a id="goal-g69"></a>[G69](<GOAL-SPECS/G69.md>) 장부 손익·기간 집계 | 3 | 목 구현·계산/DOM 검증 부분 완료 / 원본 산식·브라우저·시각 미완료 · [실행 근거](GOAL-SPECS/G69.md) | [1개](#shared-screens) |
+| <a id="goal-g70"></a>[G70](<GOAL-SPECS/G70.md>) 은행 연결 소개·취소·미연결 상태 | 3 | 목 구현·연결/DOM 검증 부분 완료 / 브라우저·시각·미수록 인증 결과 미완료 · [실행 근거](GOAL-SPECS/G70.md) | [1개](#shared-screens) |
+| <a id="goal-g71"></a>[G71](<GOAL-SPECS/G71.md>) 전역 검색·최근 조회 | 4 | 목 구현·검증 부분 완료 / 원본 정책·브라우저·시각 미완료 · [실행 근거](GOAL-SPECS/G71.md) | [1개](#shared-screens) |
+| <a id="goal-g72"></a>[G72](<GOAL-SPECS/G72.md>) 대시보드 요약·활동 | 4 | 목 구현·검증 부분 완료 / 원본 정책·브라우저·시각 미완료 · [실행 근거](GOAL-SPECS/G72.md) | [1개](#shared-screens) |
+| <a id="goal-g73"></a>[G73](<GOAL-SPECS/G73.md>) 관리자 포털 설정 | 3 | 관리자 목 구현·검증 부분 완료 / 원본 정책·브라우저·시각 미완료 · [실행 근거](GOAL-SPECS/G73.md) | [1개](#shared-screens) |
+| <a id="goal-g74"></a>[G74](<GOAL-SPECS/G74.md>) 설정 탐색·프로필·사진 | 7 | 목 구현·대상 검증 완료 / 원본 정책·브라우저·시각 미완료 · [실행 근거](GOAL-SPECS/G74.md) | [8개](#shared-screens) |
+| <a id="goal-g75"></a>[G75](<GOAL-SPECS/G75.md>) 알림 선호 | 3 | 목 구현·대상 검증 완료 / 원본 정책·브라우저·시각 미완료 · [실행 근거](GOAL-SPECS/G75.md) | [1개](#shared-screens) |
 | <a id="goal-g76"></a>[G76](<GOAL-SPECS/G76.md>) 계정 삭제 확인·로그인 복귀 | 3 | 목 구현·대상 검증 수행 / 정책·브라우저·시각 미완료 | [2개](#shared-screens) |
 | <a id="goal-g77"></a>[G77](<GOAL-SPECS/G77.md>) Client Mode 전환 게이트 | 3 | 목 게이트 구현·DOM 검증 / 브라우저·엄격 시각 대기 | [1개](#shared-screens) |
 | <a id="goal-g78"></a>[G78](<GOAL-SPECS/G78.md>) CSV 가져오기·매핑·오류 | 4 | 목 구현·연결 검증 / 브라우저·엄격 시각·원본 정책 대기 | [1개](#shared-screens) |
