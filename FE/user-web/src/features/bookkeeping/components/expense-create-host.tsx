@@ -27,11 +27,11 @@ function ExpenseCreateContent() {
     const next = new URLSearchParams(location.search); next.delete("create");
     void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { replace: true, preventScrollReset: true, state: location.state });
   }
-  // 기능 : 재조회된 실제 비용 ID와 기간·통화로 상세를 열고 출발 이력과 대시보드 복귀 문맥을 유지한다.
+  // 기능 : 실제 비용 ID로 상세를 열고 대소문자·끝 슬래시 대시보드 별칭도 같은 복귀 문맥에 연결한다.
   function saved(row: LedgerExpense) {
     const search = new URLSearchParams({ tab: "expenses", from: row.day, to: row.day, currency: row.currency, expense: row.id });
     const origin = new URLSearchParams(location.search); origin.delete("create");
-    const state = location.pathname === "/app" ? { ...location.state, dashboardReturn: { workspaceId: query.scope.workspaceId, pathname: "/app", search: origin.size ? `?${origin}` : "", hash: location.hash, state: location.state } } : location.state;
+    const state = /^\/app\/*$/i.test(location.pathname) ? { ...location.state, dashboardReturn: { workspaceId: query.scope.workspaceId, pathname: "/app", search: origin.size ? `?${origin}` : "", hash: location.hash, state: location.state } } : location.state;
     void navigate({ pathname: "/app/bookkeeping", search: search.toString(), hash: location.hash }, { replace: true, state });
   }
   if (!query.editable) return <Dialog title="New Expense" onClose={close}><p role="alert">Only workspace owners can create expenses in an editable local scenario.</p></Dialog>;

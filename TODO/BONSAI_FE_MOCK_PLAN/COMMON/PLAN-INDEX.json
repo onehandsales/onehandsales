@@ -1,6 +1,6 @@
 {
   "date": "2026-12-01",
-  "status": "현재 승인 구현의 역할·공통 접근성·연결 감사를 수행하고 New 메뉴·모달 Tab·문서 제목·전역 비용 생성 연결/초점을 수정했다. 전체 src는 163파일 중162통과, 933건 중932통과/청구서 대기1실패였으며 분리5/5 확인 후 실제 조회 완료 대기로 보완했다. 마지막 코드 관련14파일103/103과 별도2파일20/20·타입/src lint/메모리build 통과. 134흐름·754단계 참조(642고유 화면)·21기능군의 계획 수와 실행 수를 분리했다. 원본8장 재열람; 실제 브라우저/OS·엄격 시각·R01~R22 전체·미배정 확장·전체 FE 완료는 미완료다. 과거 실패 이력을 보존한다.",
+  "status": "35d7f846 후속 검토에서 대시보드 별칭의 비용 저장 후 복귀 누락과 경로 효과의 모달 초점 유실을 수정했다. 기존6통과·신규3실패를 재현한 뒤 관련4파일37/37·app/node 타입·src lint·메모리build가 통과했다. 수정 후 별도 전체 src 164파일943/943·미처리0(891.23초)을 확인했다. 원본2장 재열람; 실제 브라우저/OS·엄격 시각·R01~R22 전체·미배정 확장·전체 FE 완료는 미완료이며 과거 실패 이력을 보존한다.",
   "goals": [
     {
       "id": "G00",
@@ -9440,7 +9440,17 @@
           "invoice test waits for actual choices"
         ],
         "browser": "not run: no attached CDP/browser tool; installed launcher creates prohibited temp profile/artifacts",
-        "visual_identity": "not verified"
+        "visual_identity": "not verified",
+        "followup": {
+          "base_commit": "35d7f846",
+          "result": "GOAL-SPECS/G84.md#g84-followup-review-20261201",
+          "findings": [
+            "dashboard alias expense return context",
+            "route effect preserving open dialog focus"
+          ],
+          "tests": "existing6/new3fail; related4files37/37; separate final full src164files943/943, unhandled0; distinct runs",
+          "overall_complete": false
+        }
       }
     }
   ],
@@ -29459,6 +29469,10 @@
     {
       "date": "2026-12-01",
       "status": "현재 승인 구현의 역할·공통 접근성·연결 감사를 수행하고 New 메뉴·모달 Tab·문서 제목·전역 비용 생성 연결/초점을 수정했다. 전체 src는 163파일 중162통과, 933건 중932통과/청구서 대기1실패였으며 분리5/5 확인 후 실제 조회 완료 대기로 보완했다. 마지막 코드 관련14파일103/103과 별도2파일20/20·타입/src lint/메모리build 통과. 134흐름·754단계 참조(642고유 화면)·21기능군의 계획 수와 실행 수를 분리했다. 원본8장 재열람; 실제 브라우저/OS·엄격 시각·R01~R22 전체·미배정 확장·전체 FE 완료는 미완료다. 과거 실패 이력을 보존한다."
+    },
+    {
+      "date": "2026-12-01",
+      "status": "35d7f846 후속 검토에서 대시보드 별칭의 비용 저장 후 복귀 누락과 경로 효과의 모달 초점 유실을 수정했다. 기존6통과·신규3실패를 재현한 뒤 관련4파일37/37·app/node 타입·src lint·메모리build가 통과했다. 수정 후 별도 전체 src 164파일943/943·미처리0(891.23초)을 확인했다. 원본2장 재열람; 실제 브라우저/OS·엄격 시각·R01~R22 전체·미배정 확장·전체 FE 완료는 미완료이며 과거 실패 이력을 보존한다."
     }
   ],
   "final_sequence_review_20261127": {
@@ -30261,8 +30275,8 @@
   },
   "latest_execution_review": {
     "goal": "G84",
-    "result": "GOAL-SPECS/G84.md#g84-audit-20261201",
-    "status": "현재 승인 구현 감사·보완 수행 / 전체 선행·실제 브라우저·엄격 시각·확장 미완료",
+    "result": "GOAL-SPECS/G84.md#g84-followup-review-20261201",
+    "status": "기존 승인 G84 후속 결함 수정·전체 src164파일943/943 통과 / 환경·시각·선행·확장 미완료",
     "earlier_workflow_review": "all prior runs and failures retained independently"
   },
   "g81_followup_review_20261201": {
@@ -30529,5 +30543,47 @@
     "artifacts_created": false,
     "prior_failures": "G83/G82/G81/G80/G79/G77 and portal2/invitation2 unresolved original intermittent causes preserved",
     "next": "artifact-free attached browser audit and source gaps; separately approve/assign extensions, no new business implementation started"
+  },
+  "g84_followup_review_20261201": {
+    "base_commit": "35d7f846",
+    "result": "GOAL-SPECS/G84.md#g84-followup-review-20261201",
+    "scope": "existing dashboard aliases and route/modal focus only",
+    "reproduction": {
+      "existing_passed": 6,
+      "new_failed": 3,
+      "unhandled": 0,
+      "seconds": 16.54
+    },
+    "related": {
+      "files": 4,
+      "passed": 37,
+      "total": 37,
+      "unhandled": 0,
+      "seconds": 34.15
+    },
+    "typecheck": "app/node noEmit/noIncremental passed",
+    "lint": "src no-cache passed",
+    "build": "memory write:false;2336 modules/3 outputs;5.59s passed",
+    "full_src": {
+      "files": 164,
+      "passed_files": 164,
+      "tests": 943,
+      "passed_tests": 943,
+      "failed_tests": 0,
+      "unhandled": 0,
+      "seconds": 891.23,
+      "stage": "final production code after alias-return and route/modal-focus fixes",
+      "scope": "src/**/*.test.{ts,tsx}; jsdom; maxWorkers2; cache:false; in-memory reporters"
+    },
+    "original_screens_directly_viewed": 2,
+    "browser": "not run; no connected document executor, CDP connection refused; prohibited launcher artifacts unchanged",
+    "visual_identity": "not verified",
+    "all_prerequisites_complete": false,
+    "previous_failures": "all earlier G84/G83/G82/G81/G80/G79/G77 and portal/invitation histories preserved",
+    "next": "artifact-free attached-browser validation, then source/policy gaps; unassigned extensions require separate scope/approval",
+    "full_latest_code_suite_passed": true,
+    "overall_complete": false,
+    "research_complete": false,
+    "artifacts_created": false
   }
 }

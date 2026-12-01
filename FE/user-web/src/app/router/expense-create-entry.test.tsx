@@ -98,3 +98,29 @@ it("G84 discards the expense draft on workspace change", async () => {
   await app.click('[aria-label="Close dialog"]');
   expect(router.state.location.search).toBe("?keep=audit");
 });
+
+for (const origin of ["/APP/", "/app/"]) {
+  // 기능 : 기존 대시보드 별칭에서 생성해도 같은 조회·이력 문맥으로 명시적으로 돌아온다.
+  it(`G84 review returns a saved expense to dashboard origin ${origin}`, async () => {
+    await act(async () => router.navigate(`${origin}?keep=review&ledgerCurrency=EUR#origin`, { state: { audit: origin } }));
+    await openExpense();
+    await app.waitFor(() => expect(app.element('dialog button[type="submit"]').matches(":disabled")).toBe(false));
+    await app.input('[aria-label="Expense name"]', "Alias expense");
+    await app.input('[aria-label="Expense amount"]', "5.05");
+    await app.input('[aria-label="Expense date"]', "2024-02-06");
+    await press("Create Expense");
+    await app.waitFor(() => expect(document.querySelector('[data-saved-expense-id]')).not.toBeNull());
+    await press("Back to expenses"); await press("Back to Dashboard");
+    expect(router.state.location.pathname).toBe("/app");
+    expect(router.state.location.search).toBe("?keep=review&ledgerCurrency=EUR");
+    expect(router.state.location.hash).toBe("#origin");
+    expect(router.state.location.state).toEqual({ audit: origin });
+  });
+}
+
+// 기능 : 직접 생성 경로의 모달 초점을 공통 경로 이동 효과가 배경 본문으로 옮기지 않는다.
+it("G84 review keeps initial focus inside a directly opened expense dialog", async () => {
+  await app.navigate("/app/settings/profile?keep=review");
+  await app.navigate("/app?create=expense");
+  expect(app.element("dialog").contains(document.activeElement)).toBe(true);
+});
