@@ -6,7 +6,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { useExpenseImport } from "../hooks/use-expense-import";
 import { csvMappingComplete } from "../model/expense-csv";
 import { ExpenseImportMapping } from "./expense-import-mapping";
-// 기능 : 인라인 파일·매핑·진행·행별 오류·저장 재조회 화면을 원본 단계와 연결한다.
+// 기능 : 인라인 가져오기 단계와 보이는 파일 선택 진입점을 제공하고 행 오류·저장 재조회를 분리한다.
 export function ExpenseImportPanel() {
   const form = useExpenseImport(), location = useLocation(); const [type, setType] = useState(""); const [help, setHelp] = useState<"template" | "support" | null>(null); const fileInput = useRef<HTMLInputElement>(null);
   const busy = ["reading", "processing", "reading-saved"].includes(form.phase);
@@ -23,7 +23,7 @@ export function ExpenseImportPanel() {
     {type === "Expenses" && <>
       {form.phase === "file" || form.phase === "reading" ? <>
         <div className="expense-csv-info"><p>Please attach a CSV file below. The following fields are supported:</p><ul><li>Name (required)</li><li>Amount (required)</li><li>Date (required in YYYY-MM-DD format)</li><li>Billable</li><li>Currency</li></ul><hr/><p>All expenses are imported uncategorized. Currency accepts only ISO currency codes. The date value must be in YYYY-MM-DD format.</p><button className="expense-csv-link" onClick={() => setHelp("template")}>Download a CSV template for importing Expenses data</button></div>
-        <p className="expense-csv-file-label">Upload a CSV to import:</p><input ref={fileInput} className="visually-hidden" type="file" accept=".csv,text/csv" aria-label="Choose local CSV" disabled={!form.canWrite} onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void form.chooseFile(file); }}/>
+        <p className="expense-csv-file-label">Upload a CSV to import:</p><input ref={fileInput} className="visually-hidden" type="file" tabIndex={-1} accept=".csv,text/csv" aria-label="Choose local CSV" disabled={!form.canWrite} onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void form.chooseFile(file); }}/>
         <div className="expense-csv-file"><button type="button" disabled={!form.canWrite} onClick={() => fileInput.current?.click()}><FilePlus2 size={18}/>{form.selection?.name ?? "Include a file attachment"}</button>{form.selection && <button aria-label="Remove selected CSV" onClick={form.clear}><X size={18}/></button>}</div>
         <p className="expense-csv-policy">Local file only · UTF-8 CSV, up to 2 MB / 1,000 records. USD, EUR and GBP; blank currency uses USD. Positive amounts only. No server upload.</p>
         {form.phase === "reading" && <p role="status">Reading local CSV…</p>}

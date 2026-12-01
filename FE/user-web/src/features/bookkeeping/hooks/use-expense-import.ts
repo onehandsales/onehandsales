@@ -11,6 +11,7 @@ export function useExpenseImport() {
   const { state: preview } = usePreviewEnvironment(), { store, state } = useBookkeepingStore();
   const [selection, setSelection] = useState<CsvSelection | null>(null), [mapping, setMapping] = useState({ ...emptyCsvMapping }), [phase, setPhase] = useState<Phase>("file");
   const [error, setError] = useState(""), [issues, setIssues] = useState<CsvIssue[]>([]), [receipt, setReceipt] = useState<CsvImportReceipt | null>(null);
+  const [focusRevision, setFocusRevision] = useState(0);
   const [savedRows, setSavedRows] = useState<Awaited<ReturnType<typeof store.readExpenseImport>>["expenses"]>([]);
   const active = useRef<AbortController | null>(null), candidate = useRef<File | null>(null), intent = useRef<{ id: string; input: CsvImportInput } | null>(null), committed = useRef<CsvImportReceipt | null>(null);
   const heading = useRef<HTMLHeadingElement>(null), focusOrigin = useRef<Element | null>(null), composing = useRef(false);
@@ -19,8 +20,8 @@ export function useExpenseImport() {
   const mutation = useMutation({ mutationFn: ({ input, id, signal }: { input: CsvImportInput; id: string; signal: AbortSignal }) => store.importExpenses(scope, input, id, signal), retry: false, networkMode: "always" });
   // 기능 : 이력·문맥으로 언마운트된 파일 읽기와 확정 전 저장을 중단한다.
   useEffect(() => () => { active.current?.abort(); candidate.current = null; }, []);
-  // 기능 : 사라진 실행 버튼의 초점만 제목으로 복귀하고 사용자가 옮긴 초점은 유지한다.
-  useEffect(() => { const origin = focusOrigin.current; if (!origin || phase === "reading" || phase === "processing" || phase === "reading-saved") return; focusOrigin.current = null; if (document.activeElement === origin || document.activeElement === document.body) heading.current?.focus(); }, [phase]);
+  // 기능 : 같은 단계의 파일 제거도 초점을 복구하되 살아 있는 조작 요소와 사용자가 옮긴 초점은 보존한다.
+  useEffect(function restoreImportFocus() { const origin = focusOrigin.current; if (!origin || phase === "reading" || phase === "processing" || phase === "reading-saved") return; focusOrigin.current = null; if (document.activeElement === document.body || document.activeElement === origin && origin.matches(":disabled")) heading.current?.focus(); }, [phase, focusRevision]);
   // 기능 : 새 입력은 이전 요청·오류·성공을 분리하되 같은 열 재선택은 초안을 보존한다.
   function changeMapping(field: CsvField, column: string) { if (mapping[field] === column || active.current) return; intent.current = null; setMapping(value => ({ ...value, [field]: column })); setError(""); setIssues([]); }
   // 기능 : 새 파일을 읽되 선택 취소는 기존 파일을 유지하고 실패하면 명시적 재읽기를 제공한다.
@@ -32,8 +33,8 @@ export function useExpenseImport() {
     catch (reason) { if (controller.signal.aborted) return; setError(reason instanceof Error ? reason.message : "Unable to read CSV."); setPhase("file"); }
     finally { if (active.current === controller) active.current = null; }
   }
-  // 기능 : 명시적 취소는 파일/매핑 초안을 폐기하되 확정된 비용을 롤백하지 않는다.
-  function clear() { active.current?.abort(); active.current = null; focusOrigin.current = document.activeElement; if (committed.current) { setPhase("saved-error"); setError("Expenses were saved locally. Read the saved result to verify them."); return; } candidate.current = null; intent.current = null; setSelection(null); setMapping({ ...emptyCsvMapping }); setError(""); setIssues([]); setPhase("file"); }
+  // 기능 : 명시적 취소는 파일/매핑과 조합 상태를 폐기하고 제거된 진입점의 초점만 복구하며 확정 비용은 보존한다.
+  function clear() { active.current?.abort(); active.current = null; composing.current = false; focusOrigin.current = document.activeElement; setFocusRevision(value => value + 1); if (committed.current) { setPhase("saved-error"); setError("Expenses were saved locally. Read the saved result to verify them."); return; } candidate.current = null; intent.current = null; setSelection(null); setMapping({ ...emptyCsvMapping }); setError(""); setIssues([]); setPhase("file"); }
   // 기능 : 저장된 요청 ID의 결과만 재조회하며 다시 가져오기를 실행하지 않는다.
   async function readSaved(controller = new AbortController()) {
     if (!committed.current || active.current && active.current !== controller) return;

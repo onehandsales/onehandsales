@@ -71,3 +71,34 @@ it("G78 discards a late file read after another selection", async () => {
   await act(async () => { const input = app.element<HTMLInputElement>('input[type="file"]'); Object.defineProperty(input, "files", { configurable: true, value: [new File([valid], "slow.csv")] }); input.dispatchEvent(new Event("change", { bubbles: true })); });
   await selectFile(valid, "new.csv"); expect(readers[0]!.onload).toBeNull(); expect(app.element(".expense-csv-file").textContent).toContain("new.csv");
 });
+// 기능 : 파일 단계 안에서 제거한 버튼의 초점은 복구하고 같은 단계 취소는 살아 있는 초점을 보존한다.
+it("G78 restores focus after removing a file without stealing focus from a surviving control", async () => {
+  await app.choose('[aria-label="Import data type"]', "Expenses"); await selectFile(valid);
+  await act(async () => { const remove = app.element<HTMLButtonElement>('[aria-label="Remove selected CSV"]'); remove.focus(); remove.click(); });
+  expect(app.element(".expense-csv-file").textContent).toContain("Include a file");
+  expect(document.activeElement === app.element(".expense-csv h2")).toBe(true);
+  await selectFile(valid); await clickText("Cancel", true);
+  expect(document.activeElement?.textContent).toBe("Cancel");
+});
+// 기능 : 키보드 파일 진입점은 보이는 버튼 하나로 제공하고 필수 매핑을 보조 기술에도 표시한다.
+it("G78 exposes one visible file entry and required mapping semantics", async () => {
+  await app.choose('[aria-label="Import data type"]', "Expenses");
+  expect(app.element<HTMLInputElement>('input[type="file"]').tabIndex).toBe(-1);
+  const chooser = app.element<HTMLButtonElement>(".expense-csv-file button"); expect(chooser.disabled).toBe(false); expect(chooser.tabIndex).toBe(0);
+  await selectFile(valid); await clickText("Import CSV");
+  for (const field of ["Name", "Amount", "Date"]) expect(app.element(`[aria-label="Map ${field}"]`).getAttribute("aria-required")).toBe("true");
+  for (const field of ["Billable", "Currency"]) expect(app.element(`[aria-label="Map ${field}"]`).getAttribute("aria-required")).not.toBe("true");
+});
+// 기능 : 조합 중 명시적 취소 뒤 새 입력은 제출 가능하고 확정 후 조회 취소는 같은 저장 ID를 보존한다.
+it("G78 clears canceled composition and only retries lookup after a committed import", async () => {
+  await app.choose(".company-tools select", "slow"); await app.choose('[aria-label="Import data type"]', "Expenses");
+  await selectFile(valid); await clickText("Import CSV"); await mapColumns();
+  await act(async () => app.element('[aria-label="Map Name"]').dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+  await clickText("Cancel", true); await selectFile(valid); await clickText("Import CSV"); await mapColumns(); await clickText("Import Data", true);
+  await app.waitFor(() => expect(app.element(".expense-csv-progress").textContent).toContain("Reading saved expenses"));
+  await clickText("Cancel lookup", true);
+  const receipt = app.element('.expense-csv [role="alert"]').textContent!.match(/csv-import:[\w-]+/)?.[0]; expect(receipt).toBeTruthy();
+  await clickText("Read saved expenses", true); await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("2 expenses saved and read back"));
+  expect(app.element(".expense-csv-result small").textContent).toContain("created-1");
+  expect(document.querySelectorAll(".expense-csv-result small")).toHaveLength(2);
+});
