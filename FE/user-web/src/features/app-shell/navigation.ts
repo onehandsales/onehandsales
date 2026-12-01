@@ -6,4 +6,4 @@ export const appNavigation = [
   { label: "Tools", items: [{ name: "Invoices", path: "/app/invoices", Icon: MailOpen }, { name: "Proposals", path: "/app/proposals", Icon: Send }, { name: "Contracts", path: "/app/contracts", Icon: FileText }, { name: "Time Tracking", path: "/app/time-tracking", Icon: Clock3 }, { name: "Services", path: "/app/services", Icon: BriefcaseBusiness }, { name: "Forms", path: "/app/forms", Icon: FilePenLine }, { name: "Scheduling", path: "/app/scheduling", Icon: CalendarDays }] },
   { label: "Finances", items: [{ name: "Bookkeeping", path: "/app/bookkeeping", Icon: ChartNoAxesCombined }] },
 ];
-export const appSidebarActions = [{ name: "Invite Team", path: "/app/settings/team?invite=1", Icon: UserPlus }, { name: "Get 1 Month Free", path: "/app/pending/referral", Icon: Gift }];
+export const appSidebarActions = [{ name: "Invite Team", path: "/app/settings/team?invite=1", Icon: UserPlus }, { name: "Get 1 Month Free", path: "/app/referral", Icon: Gift }];

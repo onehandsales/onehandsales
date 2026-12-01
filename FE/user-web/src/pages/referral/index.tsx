@@ -1,0 +1,54 @@
+import { useEffect, useRef, type KeyboardEvent } from "react";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PreviewTools, usePreviewEnvironment } from "@/features/preview";
+import { ReferralPanel, referralEntry, requestReferralFocus } from "@/features/referral";
+import "@/styles/referral.css";
+const reserved = ["actorId", "userId", "accountId", "workspaceId", "referralId", "token", "code"];
+// 기능 : 공통 라우트 제목 처리 이후 현재 추천 화면 제목만 반영하고 이탈한 화면의 갱신은 폐기한다.
+function useReferralTitle(title: string) {
+  const { key } = useLocation();
+  useEffect(function scheduleTitle() {
+    let active = true;
+    // 기능 : 부모 라우트의 기본 제목이 설정된 후 명시적 화면 제목을 적용한다.
+    function applyTitle() { if (active) document.title = title; }
+    queueMicrotask(applyTitle);
+    // 기능 : 이탈한 추천 화면의 늦은 제목 변경을 막는다.
+    return function dispose() { active = false; };
+  }, [key, title]);
+}
+// 기능 : 일반 셸과 분리된 추천 화면을 조합하고 현재 계정의 URL 검증·닫기·출발 문맥을 책임진다.
+export function ReferralPage() {
+  const location = useLocation(), navigate = useNavigate(), { state } = usePreviewEnvironment();
+  const params = new URLSearchParams(location.search), invalid = reserved.some(key => params.has(key));
+  const entry = referralEntry(location.state?.referralEntry, state), recovering = useRef(false);
+  useReferralTitle("Refer a friend | Bonsai");
+  // 기능 : 명시적 URL 복구 후에만 추천 제목으로 초점을 옮긴다.
+  useEffect(function focusRecovery() { if (!invalid && recovering.current) { recovering.current = false; document.querySelector<HTMLElement>(".referral-content h1")?.focus(); } }, [invalid]);
+  // 기능 : 잘못된 대상 파라미터만 제거하며 나머지 query/hash/state를 보존한다.
+  function recover() { recovering.current = true; reserved.forEach(key => params.delete(key)); void navigate({ pathname: "/app/referral", search: params.toString(), hash: location.hash }, { replace: true, state: location.state }); }
+  // 기능 : 같은 사용자 출발 화면으로 돌아가며 명시적 닫기의 초점만 한 번 복구한다.
+  function close() {
+    const destination = entry ? entry.pathname + entry.search + entry.hash : "/app";
+    requestReferralFocus(state, destination, "entry"); void navigate(destination, { state: entry?.state ?? null });
+  }
+  // 기능 : 내부 모달이 없는 경우 Escape로 추천 화면을 닫고 모달의 취소는 자체 경계에 맡긴다.
+  function escape(event: KeyboardEvent) { if (event.key === "Escape" && !event.defaultPrevented && !event.currentTarget.querySelector("dialog[open]")) { event.preventDefault(); close(); } }
+  return <main id="main-content" tabIndex={-1} className="referral-page" onKeyDown={escape}>
+    <img className="referral-logo" src="/bonsai-auth/logo.png" alt="bonsai"/>
+    <button type="button" className="referral-close" aria-label="Close referral page" onClick={close}><X aria-hidden="true" size={28}/></button>
+    <img className="referral-branch referral-branch-right" src="/bonsai-company/636e402149cf125413320bca_branch%202.webp" alt=""/>
+    <img className="referral-branch referral-branch-left" src="/bonsai-company/636e402149cf125413320bca_branch%202.webp" alt=""/>
+    {invalid ? <section className="referral-content" role="alert"><h1>Invalid referral URL</h1><p>Use the referral information for the current account and workspace.</p><Button onClick={recover}>Return to referral information</Button></section> : <ReferralPanel key={`${location.key}:${state.revision}`}/>}
+    <footer className="referral-tools"><PreviewTools/></footer>
+  </main>;
+}
+// 기능 : 기존 placeholder 주소를 추천 화면으로 교체하면서 진입 문맥을 보존한다.
+export function ReferralRedirect() { const location = useLocation(); return <Navigate replace to={{ pathname: "/app/referral", search: location.search, hash: location.hash }} state={location.state}/>; }
+// 기능 : 복사된 가상 링크는 개인정보 없는 읽기 전용 종료 안내만 표시하고 가입/귀속/보상을 실행하지 않는다.
+export function ReferralLandingPage() {
+  const { code } = useParams(); const valid = !!code && /^mock-[a-z0-9-]{1,200}$/.test(code);
+  useReferralTitle("Local referral link | Bonsai");
+  return <main id="main-content" tabIndex={-1} className="page-content"><h1>{valid ? "Local referral link" : "Referral link unavailable"}</h1><p>{valid ? "This is a local preview address. Referral signup, attribution and rewards are not implemented. No invitation, account access or subscription change has occurred." : "This address is outside the supported local preview format."}</p><Link to="/">Return to preview home</Link></main>;
+}

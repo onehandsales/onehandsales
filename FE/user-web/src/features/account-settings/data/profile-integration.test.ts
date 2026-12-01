@@ -1,3 +1,4 @@
+import { createReferralSource, referralUrl, writeReferralLink } from "@/features/referral";
 import { createSubscriptionStore } from "@/features/product-subscription";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { contractSetup, contractSignal as signal } from "@/features/contracts/data/contract-test-setup";
@@ -19,7 +20,7 @@ import { createClientModeStore } from "./create-client-mode-store";
 // 기능 : 실제 목 지연만 메모리 시계로 진행하고 오류를 즉시 수신한다.
 async function finish<T>(promise: Promise<T>) { const handled = promise.then(value => ({ value }), error => ({ error })); await vi.runAllTimersAsync(); const result = await handled; if ("error" in result) throw result.error; return result.value; }
 beforeEach(() => vi.useFakeTimers()); afterEach(() => vi.useRealTimers());
-// 기능 : 개인 설정·G76 확인·G77 읽기·G78 가져오기·G79 가입·G80 예약/응답 전후 기존 원본·입금·활동·타이머 ID를 대조한다.
+// 기능 : 개인 설정·G76 확인·G77 읽기·G78 가져오기·G79 가입·G80 예약/응답·G81 조회/복사 전후 기존 원본·입금·활동·타이머 ID를 대조한다.
 it("preserves connected domains, receipts and running time through settings and account confirmation", async () => {
   const now = () => Date.parse("2024-02-07T00:00:00Z"), s = contractSetup(now);
   const tasks = createTaskStore(s.runtime, s.projects, s.team), time = createTimeStore(s.runtime, s.projects, tasks, s.team, () => 1000), templates = createTemplateStore(s.runtime), services = createServiceStore(s.runtime), scheduling = createSchedulingStore(s.runtime);
@@ -106,6 +107,15 @@ it("preserves connected domains, receipts and running time through settings and 
       expect(subscriptionAfter.receipts).toEqual(subscriptionBefore.receipts);
       expect(subscriptionAfter.cancellation?.id).toBe(scheduled.id);
       expect(subscriptionAfter.feedback?.requestId).toBe(feedback.id);
+      // 기능 : 추천 재조회·복사만으로 초대·구독·예약·피드백과 연결 도메인을 변경하지 않는다.
+      const referral = createReferralSource(s.runtime), teamBefore = s.team.getSnapshot();
+      const recommendation = await finish(referral.read(s.scope, signal()));
+      const url = referralUrl(recommendation!.code, "http://localhost:5173"), writeText = vi.fn().mockResolvedValue(undefined);
+      await writeReferralLink(url, { writeText }); await writeReferralLink(url, { writeText });
+      expect(writeText.mock.calls.map(call => call[0])).toEqual([url, url]);
+      expect(await finish(referral.read(s.scope, signal()))).toEqual(recommendation);
+      expect(s.team.getSnapshot()).toEqual(teamBefore);
+      expect(await finish(subscription.read(s.scope, signal()))).toEqual(subscriptionAfter);
       expect(await finish(sources())).toEqual(allAfterImport);
       expect(await finish(ledger.readBankStatus(s.scope, signal()))).toEqual(bankBefore);
       expect((await finish(modes.read(s.scope, s.scope.actorId, signal()))).mode).toBe("contractor");

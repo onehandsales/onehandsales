@@ -1,3 +1,4 @@
+import { ReferralPage, ReferralRedirect, ReferralLandingPage } from "@/pages/referral";
 import { SubscriptionPage, SubscriptionRedirect } from "@/pages/subscription";
 import { IntegrationsPage, IntegrationsRedirect } from "@/pages/integrations";
 import { BookkeepingPage, BookkeepingRedirect } from "@/pages/bookkeeping";
@@ -58,6 +59,7 @@ import { WorkspaceBoundary, WorkspaceContentScope, SharedBoundary, RouteFailure 
 
 export const router = createBrowserRouter([{
   element: <RouteFrame />, errorElement: <RouteFailure />, children: [
+    { path: "/referral/:code", element: <ReferralLandingPage /> },
     { path: "/book/:workspaceId/:eventTypeId/:slug?", element: <PublicBookingPage /> },
     { path: "/f/:workspaceId/:formId", element: <PublicFormPage /> },
     { path: "/invite/:workspaceId/:invitationId", element: <InvitationPage /> },
@@ -83,6 +85,7 @@ export const router = createBrowserRouter([{
       ...[...new Set([...publicDestinations, ...introductionPendingDestinations, ...commercialPendingDestinations].map(item => item.path.split(/[?#]/)[0] ?? "/"))].filter(path => path !== "/signup" && path !== "/login" && path !== "/help" && path !== "/support" && path !== "/invoice-generator" && !path.startsWith("/blog") && !publicDestinations.some(item => item.goal === "G06" && item.path.split(/[?#]/)[0] === path) && ![...introductionRoutes, ...commercialRoutes, ...templateRoutes, ...companyRoutes].some(route => route.path === path)).map(path => ({ path, element: <PublicPendingPage /> })),
     ] },
     { element: <WorkspaceBoundary />, children: [
+      { element: <WorkspaceContentScope />, children: [{ path: "/app/referral", element: <ReferralPage /> }, { path: "/app/pending/referral", element: <ReferralRedirect /> }] },
       { element: <AppShell />, children: [
       { element: <WorkspaceContentScope />, children: [
       { path: "/app/bookkeeping", element: <BookkeepingPage /> }, { path: "/app/pending/bookkeeping", element: <BookkeepingRedirect /> },

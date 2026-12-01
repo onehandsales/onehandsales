@@ -1,3 +1,4 @@
+import { ReferralReturnFocus } from "@/features/referral";
 import { DashboardReturn } from "@/features/dashboard";
 import { GlobalSearch, SearchReturn } from "@/features/global-search";
 import { TimerTracker, TimeTools, TimeEntryHost, TimeFeedback } from "@/features/time-tracking";
@@ -24,7 +25,7 @@ import { useCompanySetup } from "@/features/company-setup";
 import { AppSidebar } from "@/features/app-shell/sidebar";
 import "@/styles/app-shell.css";
 
-// 기능 : 내부 앱의 고정 메뉴·상단 도구·모바일 모달을 공개 레이아웃과 분리한다.
+// 기능 : 내부 앱의 메뉴·상단 도구·모바일 모달과 독립 추천 화면의 명시적 복귀 초점을 조합한다.
 export function AppShell() {
   const location = useLocation(); const [params] = useSearchParams(); const [collapsed, setCollapsed] = useState(false); const [mobileOpen, setMobileOpen] = useState(false); const mobileTrigger = useRef<HTMLButtonElement>(null);
   const { state: preview } = usePreviewEnvironment(); const invited = !!invitationAccess(preview);
@@ -66,7 +67,7 @@ export function AppShell() {
   return <div className={`app-shell${collapsed ? " has-collapsed-sidebar" : ""}${invited ? " is-invited" : ""}`}>
     <aside ref={desktopSidebar} className="app-sidebar-desktop"><AppSidebar collapsed={collapsed} onToggle={toggleSidebar} /></aside>
     <header className="app-toolbar"><button type="button" className="app-mobile-toggle" ref={mobileTrigger} aria-label="Open workspace menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu size={22} aria-hidden="true" /></button><QueryScope key={preview.revision + ":search"}><GlobalSearch /></QueryScope><div className="app-toolbar-actions">{!invited && <Link className="app-upgrade" to="/app/pending/subscription">Upgrade Now</Link>}<QueryScope key={preview.revision + ":time"}><TimerTracker /></QueryScope>{!invited && <CreateMenu />}<AccountMenu compact workspaceName={companies.company(preview.workspaceId ?? "")?.name} /></div></header>
-    <main id="main-content" className="app-main" tabIndex={-1}><SearchReturn /><DashboardReturn /><Outlet /></main>
+    <main id="main-content" className="app-main" tabIndex={-1}><SearchReturn /><DashboardReturn /><ReferralReturnFocus /><Outlet /></main>
     <footer className="app-local-tools"><Link to="/app/preview">Foundation verification</Link><Link to="/">Public site</Link><Link to="/share/sample">Shared preview</Link><PreviewTools /><TimeTools /></footer>
     {!invited && params.get("create") === "client" && <QueryScope key={preview.revision + ":" + location.key}><ClientCreateHost /></QueryScope>}
     {!invited && params.get("create") === "project" && <QueryScope key={preview.revision + ":" + location.key}><ProjectCreateHost /></QueryScope>}
