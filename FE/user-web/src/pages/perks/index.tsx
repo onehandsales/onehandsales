@@ -10,8 +10,8 @@ export function PerksPage() {
   const location = useLocation(), navigate = useNavigate(), { state } = usePreviewEnvironment(), recovery = useRef(false), composing = useRef(false);
   const params = new URLSearchParams(location.search), invalid = reserved.some(key => params.has(key));
   const origin = perksDashboardOrigin(location.state?.perksOrigin, state), dashboard = origin ? "/app" + origin.search + origin.hash : "/app";
-  // 기능 : 공통 라우트 처리 뒤 현재 페이지 제목·명시 복구 초점만 갱신한다.
-  useEffect(function updatePage() { let active = true;
+  // 기능 : 새 이력 항목에서 이전 조합 입력을 폐기하고 현재 제목·명시 복구 초점만 갱신한다.
+  useEffect(function updatePage() { let active = true; composing.current = false;
     // 기능 : 이탈한 페이지의 늦은 제목/초점 변경을 폐기한다.
     function finish() { if (!active) return; document.title = "Bonsai Perks | Bonsai"; if (recovery.current && !invalid) { recovery.current = false; document.querySelector<HTMLElement>(".perks-intro h1")?.focus(); } }
     queueMicrotask(finish); return function dispose() { active = false; };

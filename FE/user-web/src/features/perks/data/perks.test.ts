@@ -38,6 +38,6 @@ it('keeps reference URLs separate from unknown application destinations',async()
 // 기능 : 대시보드 링크는 다른 출발 경로와 외부/타인/자기 참조를 복귀 대상으로 사용하지 않는다.
 it('preserves only same-scope dashboard context and consumes focus once',()=>{
  const s=setup(),state=s.runtime.getSnapshot(),origin={actorId:'preview-a',workspaceId:'studio-a',pathname:'/app',search:'?currency=USD',hash:'#summary',state:{keep:true}};
- expect(perksDashboardOrigin(origin,state)).toEqual(origin);for(const patch of [{actorId:'preview-b'},{workspaceId:'studio-b'},{pathname:'/app/settings/profile'},{pathname:'/app/perks'},{pathname:'https://evil.test'},{pathname:'//evil.test'},{search:'bad'},{hash:'bad'}])expect(perksDashboardOrigin({...origin,...patch},state)).toBeNull();
+ expect(perksDashboardOrigin(origin,state)).toEqual(origin);expect(perksDashboardOrigin({...origin,pathname:'/APP/'},state)).toEqual(origin);for(const patch of [{actorId:'preview-b'},{workspaceId:'studio-b'},{pathname:'/app/settings/profile'},{pathname:'/app/perks'},{pathname:'https://evil.test'},{pathname:'//evil.test'},{pathname:'//app'},{pathname:'/app/../app'},{pathname:undefined},{search:'bad'},{hash:'bad'}])expect(perksDashboardOrigin({...origin,...patch},state)).toBeNull();
  requestPerksReturn(state,origin);expect(consumePerksReturn(state,'/app?currency=USD#summary')).toBe(true);expect(consumePerksReturn(state,'/app?currency=USD#summary')).toBe(false);requestPerksReturn(state,origin);s.runtime.setSession('preview-b');expect(consumePerksReturn(s.runtime.getSnapshot(),'/app?currency=USD#summary')).toBe(false);
 });

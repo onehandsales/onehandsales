@@ -1,13 +1,13 @@
 import type { PreviewState } from "@/features/preview";
 export type PerksOrigin = { actorId: string; workspaceId: string; pathname: string; search: string; hash: string; state: unknown };
 let returnIntent: { actorId: string; workspaceId: string; revision: number; url: string } | null = null;
-// 기능 : 같은 사용자/작업공간의 대시보드 출발만 인정하여 외부·자기 참조·다른 설정 복귀를 배제한다.
+// 기능 : 같은 사용자/작업공간의 대시보드 별칭을 표준화하고 외부·자기 참조·다른 설정 복귀를 배제한다.
 export function perksDashboardOrigin(value: unknown, preview: PreviewState): PerksOrigin | null {
   if (!value || typeof value !== "object") return null;
   const entry = value as PerksOrigin;
-  if (!preview.session || entry.actorId !== preview.session.id || entry.workspaceId !== preview.workspaceId || entry.pathname !== "/app" || typeof entry.search !== "string" || typeof entry.hash !== "string") return null;
+  if (!preview.session || entry.actorId !== preview.session.id || entry.workspaceId !== preview.workspaceId || typeof entry.pathname !== "string" || !/^\/app\/*$/i.test(entry.pathname) || typeof entry.search !== "string" || typeof entry.hash !== "string") return null;
   if ((entry.search && !entry.search.startsWith("?")) || (entry.hash && !entry.hash.startsWith("#"))) return null;
-  return entry;
+  return { ...entry, pathname: "/app" };
 }
 // 기능 : 명시적 대시보드 복귀에만 메뉴 재진입 초점을 한 번 예약하고 다른 출발 화면은 본문 기본 초점을 사용한다.
 export function requestPerksReturn(preview: PreviewState, origin: PerksOrigin | null) {

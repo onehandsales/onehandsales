@@ -75,3 +75,20 @@ it('preserves an open notice when reselecting the same scope',async()=>{
 it('restores removed retry focus without inventing page Escape navigation',async()=>{
  await choose('.preview-tools label:nth-of-type(3) select','read-error');await waitFor(()=>expect(element('[role="alert"]').textContent).toContain('Unable to load'));element('.perks-state .button').focus();await click('.perks-state .button');await ready();expect(document.activeElement===element('.perks-intro h1')).toBe(true);await key('.perks-intro h1','Escape');expect(router.state.location.pathname).toBe('/app/perks');
 });
+
+// 기능 : 같은 경로의 새 이력 항목에서 이전 헤더 조합이 대시보드 복귀를 막지 않게 한다.
+it('drops header composition after a new Perks history entry',async()=>{
+ await ready();await act(async()=>element('[data-perks-dashboard]').dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true})));
+ await navigate('/app/perks?keep=new-entry#bottom');await ready();await click('[data-perks-dashboard]');expect(router.state.location.pathname).toBe('/app');
+});
+// 기능 : 조합 중 잘못된 주소로 이동해도 새 오류 화면의 URL 복구를 실행할 수 있어야 한다.
+it('drops old composition before invalid URL recovery',async()=>{
+ await ready();await act(async()=>element('[data-perks-dashboard]').dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true})));
+ await navigate('/app/perks?workspaceId=other&keep=recover#bottom');await click('[role="alert"] .button');await ready();expect(router.state.location.search).toBe('?keep=recover');
+});
+// 기능 : 라우터가 허용한 대시보드 별칭에서도 기간/통화와 출발 state를 표준 대시보드 복귀에 보존한다.
+it('preserves dashboard context from a mixed-case trailing-slash origin',async()=>{
+ await act(async()=>router.navigate('/APP/?currency=USD&keep=alias#summary',{state:{keep:'alias-origin'}}));await click('.auth-account>button');await click('[data-perks-entry]');await ready();
+ expect(element<HTMLAnchorElement>('[data-perks-dashboard]').getAttribute('href')).toBe('/app?currency=USD&keep=alias#summary');await click('[data-perks-dashboard]');expect(router.state.location).toMatchObject({pathname:'/app',search:'?currency=USD&keep=alias',hash:'#summary',state:{keep:'alias-origin'}});
+ await waitFor(()=>expect(document.activeElement===element('[data-perks-entry]')).toBe(true));
+});
