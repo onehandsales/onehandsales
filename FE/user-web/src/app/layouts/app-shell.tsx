@@ -11,6 +11,8 @@ import { ProjectCreateHost } from "@/features/projects";
 import "@/styles/projects.css";
 import { CreateMenu } from "@/features/app-shell/create-menu";
 import { ClientCreateHost } from "@/features/clients";
+import { ExpenseCreateHost } from "@/features/bookkeeping";
+import "@/styles/bookkeeping.css";
 import { QueryScope } from "../providers/query-scope";
 import "@/styles/clients.css";
 import { invitationAccess } from "@/features/preview";
@@ -25,7 +27,7 @@ import { useCompanySetup } from "@/features/company-setup";
 import { AppSidebar } from "@/features/app-shell/sidebar";
 import "@/styles/app-shell.css";
 
-// 기능 : 내부 앱의 메뉴·상단 도구·모바일 모달과 독립 추천 화면의 명시적 복귀 초점을 조합한다.
+// 기능 : 내부 메뉴·모바일 모달·전역 생성과 추천 화면의 복귀 초점을 공통 접근 문맥에 연결한다.
 export function AppShell() {
   const location = useLocation(); const [params] = useSearchParams(); const [collapsed, setCollapsed] = useState(false); const [mobileOpen, setMobileOpen] = useState(false); const mobileTrigger = useRef<HTMLButtonElement>(null);
   const { state: preview } = usePreviewEnvironment(); const invited = !!invitationAccess(preview);
@@ -70,6 +72,7 @@ export function AppShell() {
     <main id="main-content" className="app-main" tabIndex={-1}><SearchReturn /><DashboardReturn /><ReferralReturnFocus /><Outlet /></main>
     <footer className="app-local-tools"><Link to="/app/preview">Foundation verification</Link><Link to="/">Public site</Link><Link to="/share/sample">Shared preview</Link><PreviewTools /><TimeTools /></footer>
     {!invited && params.get("create") === "client" && <QueryScope key={preview.revision + ":" + location.key}><ClientCreateHost /></QueryScope>}
+    {!invited && params.get("create") === "expense" && <QueryScope key={preview.revision + ":" + location.key}><ExpenseCreateHost /></QueryScope>}
     {!invited && params.get("create") === "project" && <QueryScope key={preview.revision + ":" + location.key}><ProjectCreateHost /></QueryScope>}
     {params.has("task") && !params.has("applyTemplate") && !params.has("create") && <QueryScope key={preview.revision + ":task:" + location.pathname}><TaskHost /></QueryScope>}
     {params.has("applyTemplate") && !params.has("task") && !params.has("create") && <QueryScope key={preview.revision + ":template-apply:" + location.key}><TemplateApplyHost /></QueryScope>}

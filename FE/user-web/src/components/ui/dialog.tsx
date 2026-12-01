@@ -53,13 +53,17 @@ export function Dialog({ title, description, children, footer, onClose, classNam
     event.stopPropagation();
     closeRef.current();
   }
-  // 기능 : 첫 요소와 마지막 요소 사이의 Tab 이동을 순환시켜 모달 안에 초점을 유지한다.
+  // 기능 : 실제 순차 초점 대상만 순환시켜 비활성·포인터 전용 요소를 건너뛰고 disclosure도 접근한다.
   function handleKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key !== "Tab") return;
     event.stopPropagation();
     const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
-      'button:enabled, input:enabled, select:enabled, textarea:enabled, a[href], [tabindex="0"]',
-    )).filter((element) => element.getClientRects().length > 0);
+      'button, input, select, textarea, a[href], summary, [tabindex], [contenteditable="true"]',
+    )).filter((element) =>
+      (element.tabIndex >= 0 || (element.matches("summary") && !element.hasAttribute("tabindex"))) &&
+      !element.matches(":disabled, input[type=hidden]") && !element.closest("[inert], [hidden]") &&
+      element.getClientRects().length > 0,
+    );
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     const current = document.activeElement;

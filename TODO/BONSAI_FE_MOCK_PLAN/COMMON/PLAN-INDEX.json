@@ -1,6 +1,6 @@
 {
   "date": "2026-12-01",
-  "status": "c8855920 후속 검토에서 제한 초대의 대소문자/끝 슬래시 목록·상세5건과 대문자 목록 검색 복귀1건을 재현·수정했다. 신규6실패(기존10통과) 후 관련15파일106/106·app/node 타입·src lint·메모리build 통과(전체 suite 아님). 원본2장 재열람, 실제 프로젝트 ID·배정/관리 차단·기존 데이터 보존. 이전 전체913건/별도78건 및 과거 실패 이력은 구분해 유지한다. 실제 브라우저/OS·엄격 시각·선행/R 전체·확장 미완료. 다음 권장 G84; 미착수.",
+  "status": "현재 승인 구현의 역할·공통 접근성·연결 감사를 수행하고 New 메뉴·모달 Tab·문서 제목·전역 비용 생성 연결/초점을 수정했다. 전체 src는 163파일 중162통과, 933건 중932통과/청구서 대기1실패였으며 분리5/5 확인 후 실제 조회 완료 대기로 보완했다. 마지막 코드 관련14파일103/103과 별도2파일20/20·타입/src lint/메모리build 통과. 134흐름·754단계 참조(642고유 화면)·21기능군의 계획 수와 실행 수를 분리했다. 원본8장 재열람; 실제 브라우저/OS·엄격 시각·R01~R22 전체·미배정 확장·전체 FE 완료는 미완료다. 과거 실패 이력을 보존한다.",
   "goals": [
     {
       "id": "G00",
@@ -9391,10 +9391,10 @@
         "R22"
       ],
       "surface": "전체 영역 통합 검증",
-      "status": "미착수",
+      "status": "현재 승인 구현 감사·보완 수행 / 전체 선행·실제 브라우저·엄격 시각·확장 미완료",
       "flow_scope": [],
       "source_analysis_review": {
-        "status": "통합 검증 미착수 / 선행 분석·보완 결과 수집 대기",
+        "status": "8개 Flow 각1단계 직접 재열람·공통 구현 대조 수행 / 전체 동일성·선행 미완료",
         "item_ids": [],
         "common_requirement_ids": [
           "R4-C01",
@@ -9411,8 +9411,36 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g84",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": []
+      },
+      "implementation_review": {
+        "date": "2026-12-01",
+        "scope": "current approved implementation only",
+        "result": "GOAL-SPECS/G84.md#g84-audit-20261201",
+        "overall_complete": false,
+        "coverage": {
+          "planned_flows": 134,
+          "planned_step_references": 754,
+          "unique_screen_ids": 642,
+          "feature_groups": 21,
+          "directly_reviewed_screens": 8
+        },
+        "tests": "full src:163 files,932/933; final related:14 files103/103; separate connections:2 files20/20; distinct runs",
+        "unassigned": [
+          "R04",
+          "R19",
+          "R22"
+        ],
+        "findings": [
+          "menu scope/Space/IME/client state",
+          "dialog sequential focus filtering",
+          "internal document titles",
+          "global expense create/legacy entry/close focus",
+          "invoice test waits for actual choices"
+        ],
+        "browser": "not run: no attached CDP/browser tool; installed launcher creates prohibited temp profile/artifacts",
+        "visual_identity": "not verified"
       }
     }
   ],
@@ -29427,6 +29455,10 @@
     {
       "date": "2026-12-01",
       "status": "c8855920 후속 검토에서 제한 초대의 대소문자/끝 슬래시 목록·상세5건과 대문자 목록 검색 복귀1건을 재현·수정했다. 신규6실패(기존10통과) 후 관련15파일106/106·app/node 타입·src lint·메모리build 통과(전체 suite 아님). 원본2장 재열람, 실제 프로젝트 ID·배정/관리 차단·기존 데이터 보존. 이전 전체913건/별도78건 및 과거 실패 이력은 구분해 유지한다. 실제 브라우저/OS·엄격 시각·선행/R 전체·확장 미완료. 다음 권장 G84; 미착수."
+    },
+    {
+      "date": "2026-12-01",
+      "status": "현재 승인 구현의 역할·공통 접근성·연결 감사를 수행하고 New 메뉴·모달 Tab·문서 제목·전역 비용 생성 연결/초점을 수정했다. 전체 src는 163파일 중162통과, 933건 중932통과/청구서 대기1실패였으며 분리5/5 확인 후 실제 조회 완료 대기로 보완했다. 마지막 코드 관련14파일103/103과 별도2파일20/20·타입/src lint/메모리build 통과. 134흐름·754단계 참조(642고유 화면)·21기능군의 계획 수와 실행 수를 분리했다. 원본8장 재열람; 실제 브라우저/OS·엄격 시각·R01~R22 전체·미배정 확장·전체 FE 완료는 미완료다. 과거 실패 이력을 보존한다."
     }
   ],
   "final_sequence_review_20261127": {
@@ -30228,10 +30260,10 @@
     }
   },
   "latest_execution_review": {
-    "goal": "G83",
-    "result": "GOAL-SPECS/G83.md#g83-followup-review-20261201",
-    "status": "기존 연결 후속 결함 수정·관련 검증 수행 / 전체 선행·브라우저·엄격 시각·확장 미완료",
-    "earlier_workflow_review": "prior full run and separate related runs/failures preserved"
+    "goal": "G84",
+    "result": "GOAL-SPECS/G84.md#g84-audit-20261201",
+    "status": "현재 승인 구현 감사·보완 수행 / 전체 선행·실제 브라우저·엄격 시각·확장 미완료",
+    "earlier_workflow_review": "all prior runs and failures retained independently"
   },
   "g81_followup_review_20261201": {
     "date": "2026-12-01 KST",
@@ -30453,5 +30485,49 @@
     "previous_failures": "G83 interrupted two-failure run, initial six and subsequent four reproductions, prior G82/G81/G80/G79/G77 runs and portal2/invitation2 unresolved original intermittent cause preserved",
     "all_prerequisites_complete": false,
     "next": "prepare source/browser/role handoff for separately authorized G84; not started"
+  },
+  "g84_audit_20261201": {
+    "result": "GOAL-SPECS/G84.md#g84-audit-20261201",
+    "base_commit": "2f43157a",
+    "original_screens_directly_viewed": 8,
+    "planned_flows": 134,
+    "planned_steps": 754,
+    "unique_screens": 642,
+    "feature_groups": 21,
+    "full_src": {
+      "files": 163,
+      "passed_files": 162,
+      "tests": 933,
+      "passed_tests": 932,
+      "failed_tests": 1,
+      "unhandled": 0,
+      "seconds": 1101.24,
+      "stage": "before global expense connection; invoice choice fixed-wait failure"
+    },
+    "final_related": {
+      "files": 14,
+      "passed": 103,
+      "total": 103,
+      "unhandled": 0,
+      "seconds": 97.42
+    },
+    "separate_final_connections": {
+      "files": 2,
+      "passed": 20,
+      "total": 20,
+      "unhandled": 0,
+      "seconds": 39.46
+    },
+    "typecheck": "app/node noEmit noIncremental passed",
+    "lint": "src no-cache passed",
+    "build": "memory write:false;2336 modules/3 outputs;5.76s passed",
+    "full_latest_code_suite_passed": false,
+    "overall_complete": false,
+    "research_complete": false,
+    "browser": "not run; existing browser not connected, fresh launcher would write temp artifacts/profile",
+    "visual_identity": "not verified",
+    "artifacts_created": false,
+    "prior_failures": "G83/G82/G81/G80/G79/G77 and portal2/invitation2 unresolved original intermittent causes preserved",
+    "next": "artifact-free attached browser audit and source gaps; separately approve/assign extensions, no new business implementation started"
   }
 }

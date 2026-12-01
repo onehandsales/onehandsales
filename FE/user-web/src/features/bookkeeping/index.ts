@@ -7,3 +7,4 @@ export type { LedgerData, LedgerPeriod } from "./model/bookkeeping-types";
 export { ledgerView, ledgerMoney } from "./model/bookkeeping-values";
 
 export { ExpenseImportPanel } from "./components/expense-import-panel";
+export { ExpenseCreateHost } from "./components/expense-create-host";

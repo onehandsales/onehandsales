@@ -1,0 +1,44 @@
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Dialog } from "./dialog";
+
+let host: HTMLDivElement, root: Root;
+const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
+const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
+// 기능 : 네이티브 모달·레이아웃을 대체하여 공통 Tab 경계의 DOM 계약만 검증한다.
+beforeEach(() => {
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+  // 기능 : jsdom에서 누락된 네이티브 표시를 open 속성으로만 대체한다.
+  Object.defineProperty(HTMLDialogElement.prototype, "showModal", { configurable: true, value: function show(this: HTMLDialogElement) { this.open = true; } });
+  // 기능 : 네이티브 닫기의 open 속성만 대체한다.
+  Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value: function close(this: HTMLDialogElement) { this.open = false; } });
+  vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([{}] as unknown as DOMRectList);
+});
+// 기능 : 모달과 브라우저 대체를 정리하여 다음 테스트의 초점·스크롤에 영향을 주지 않는다.
+afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.restoreAllMocks();
+  if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow); else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+  if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose); else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+});
+// 기능 : 마지막 Tab 경계를 넘는 합성 입력의 취소 여부와 실제 DOM 초점을 반환한다.
+async function tab(target: HTMLElement, shiftKey = false) {
+  target.focus(); const event = new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true });
+  await act(async () => target.dispatchEvent(event)); return event;
+}
+describe("G84 modal sequential focus boundaries", () => {
+  // 기능 : 포인터 전용 선택지와 inert 요소를 마지막 Tab 위치로 잘못 사용하지 않는다.
+  it("skips negative tab stops and inert controls when wrapping", async () => {
+    await act(async () => root.render(<Dialog title="Header options" onClose={() => {}}><button id="last">Save</button><button tabIndex={-1}>Pointer option</button><div inert><button>Inactive option</button></div></Dialog>));
+    const close = host.querySelector<HTMLElement>(".dialog__close")!;
+    expect((await tab(host.querySelector<HTMLElement>("#last")!)).defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(close);
+    await tab(close, true); expect(document.activeElement).toBe(host.querySelector("#last"));
+  });
+  // 기능 : 접힌 details의 summary도 순환 경계에 포함하여 키보드 접근을 건너뛰지 않는다.
+  it("includes a native disclosure after the last action", async () => {
+    await act(async () => root.render(<Dialog title="Local controls" onClose={() => {}}><button id="action">Review</button><details><summary>More controls</summary></details></Dialog>));
+    expect((await tab(host.querySelector<HTMLElement>("#action")!)).defaultPrevented).toBe(false);
+    await tab(host.querySelector<HTMLElement>("summary")!);
+    expect(document.activeElement).toBe(host.querySelector(".dialog__close"));
+  });
+});
