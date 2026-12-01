@@ -1,3 +1,4 @@
+import { consumePerksReturn, hasPerksReturn } from "@/features/perks";
 import { usePersonalName } from "@/features/account-settings";
 import { invitationAccess, previewReturnPath } from "@/features/preview";
 import { useEffect, useRef, useState } from "react";
@@ -6,12 +7,22 @@ import { usePreviewEnvironment } from "@/features/preview";
 import { useMockAuth } from "../data/auth-context";
 import { AuthPendingCancel, AuthTools } from "./auth-controls";
 
-// 기능 : 현재 가상 계정 메뉴와 취소·실패 가능한 로그아웃을 한 실행 범위에 연결한다.
+// 기능 : 현재 계정 메뉴·혜택 진입/복귀와 취소·실패 가능한 로그아웃을 한 실행 범위에 연결한다.
 export function AccountMenu({ compact = false, workspaceName }: { compact?: boolean; workspaceName?: string }) {
   const personalName = usePersonalName();
   const { state: preview, runtime } = usePreviewEnvironment(); const { store, state } = useMockAuth(); const location = useLocation(); const navigate = useNavigate(); const invited = !!invitationAccess(preview);
   const [open, setOpen] = useState(false); const [pending, setPending] = useState(false); const [error, setError] = useState(""); const container = useRef<HTMLDivElement>(null); const trigger = useRef<HTMLButtonElement>(null); const request = useRef<AbortController | null>(null);
-  const logoutButton = useRef<HTMLButtonElement>(null);
+  const logoutButton = useRef<HTMLButtonElement>(null), perksFocus = useRef(false);
+  // 기능 : 명시적인 대시보드 복귀에만 계정 메뉴를 다시 열고 사용자가 옮긴 초점은 보존한다.
+  useEffect(function restorePerksMenu() {
+    if (!hasPerksReturn(preview, location.pathname + location.search + location.hash)) { consumePerksReturn(preview, location.pathname + location.search + location.hash); return; }
+    let active = true;
+    // 기능 : 공통 라우트 초점 이후 현재 화면의 실제 Perks 진입점을 복원한다.
+    function restore() { if (!active || runtime.getSnapshot().revision !== preview.revision || !consumePerksReturn(preview, location.pathname + location.search + location.hash)) return; const focused = document.activeElement; if (focused !== document.body && focused?.isConnected && focused.id !== "main-content") return; perksFocus.current = true; setOpen(true); }
+    queueMicrotask(restore); return function dispose() { active = false; };
+  }, [location.key, location.pathname, location.search, location.hash, preview, runtime]);
+  // 기능 : 다시 열린 메뉴에서만 Perks 링크를 한 번 강조하고 일반 이력 이동에서는 반복하지 않는다.
+  useEffect(function focusPerksLink() { if (open && perksFocus.current) { perksFocus.current = false; container.current?.querySelector<HTMLElement>("[data-perks-entry]")?.focus(); } }, [open]);
   const title = workspaceName ?? preview.session?.workspaces.find(workspace => workspace.id === preview.workspaceId)?.name;
   // 기능 : 현재 로그아웃 시도만 취소하고 같은 가상 세션을 유지한다.
   function cancelLogout() { request.current?.abort(); request.current = null; setPending(false); }
@@ -48,7 +59,7 @@ export function AccountMenu({ compact = false, workspaceName }: { compact?: bool
   }
   if (!preview.session) return null;
   return <div className="auth-account" ref={container}><button type="button" ref={trigger} aria-label={personalName} title={personalName} aria-expanded={open} aria-controls="account-popover" onClick={() => open ? close() : setOpen(true)}>{compact ? <span className="app-account-initials" aria-hidden="true">{invited ? personalName.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() : personalName.slice(0, 2).toUpperCase()}</span> : <>{personalName} <span aria-hidden="true">⌄</span></>}</button>
-    {open && <div id="account-popover" className="auth-account-popover"><p className={invited ? "auth-account-title invited-account-title" : "auth-account-title"}>{title}</p><nav aria-label="Account menu"><Link to="/help">Help Center</Link>{!invited && <><Link to="/app/pending/perks">Perks</Link><Link to="/app/settings/team">Team</Link><Link to="/app/pending/subscription">Subscription</Link></>}<Link to={{ pathname: "/app/settings/profile", search: location.search, hash: location.hash }} state={location.state}>Settings</Link><button ref={logoutButton} type="button" disabled={pending} onClick={() => { void logout(); }}>{pending ? "Signing out…" : "Logout"}</button></nav>
+    {open && <div id="account-popover" className="auth-account-popover"><p className={invited ? "auth-account-title invited-account-title" : "auth-account-title"}>{title}</p><nav aria-label="Account menu"><Link to="/help">Help Center</Link>{!invited && <><Link data-perks-entry to="/app/perks" state={{ perksOrigin: { actorId: preview.session?.id, workspaceId: preview.workspaceId, pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } }}>Perks</Link><Link to="/app/settings/team">Team</Link><Link to="/app/pending/subscription">Subscription</Link></>}<Link to={{ pathname: "/app/settings/profile", search: location.search, hash: location.hash }} state={location.state}>Settings</Link><button ref={logoutButton} type="button" disabled={pending} onClick={() => { void logout(); }}>{pending ? "Signing out…" : "Logout"}</button></nav>
       {pending && <AuthPendingCancel className="auth-cancel-logout" onCancel={cancelLogout} returnFocusRef={logoutButton}>Cancel logout</AuthPendingCancel>}{error && <p role="alert" className="auth-error">{error}</p>}
       <AuthTools /><details><summary>Local session expiry</summary><button type="button" onClick={store.expireSession}>Expire local session</button></details></div>}
   </div>;

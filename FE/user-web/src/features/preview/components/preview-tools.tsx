@@ -9,7 +9,7 @@ const scenarios: readonly { value: Scenario; label: string }[] = [
   { value: "empty", label: "Empty" }, { value: "denied", label: "Restricted" },
 ];
 
-// 기능 : 제품 화면과 구분된 검증 도구에서 세션·작업공간·장애·초기화를 조작한다.
+// 기능 : 검증 도구의 같은 세션/작업공간 재선택은 보존하고 실제 문맥 변경·장애·초기화만 실행한다.
 export function PreviewTools() {
   const { runtime, state } = usePreviewEnvironment();
   const navigate = useNavigate();
@@ -24,6 +24,8 @@ export function PreviewTools() {
     const choice = scenarios.find((entry) => entry.value === value);
     if (choice) runtime.setScenario(choice.value);
   }
+  // 기능 : 같은 작업공간 재선택으로 열린 입력/안내와 진행 조회를 불필요하게 폐기하지 않는다.
+  function handleWorkspace(id: string) { if (id !== state.workspaceId) runtime.setWorkspace(id); }
   // 기능 : 개발 도구의 선택값으로 가상 세션을 전환한다.
   function handleSession(value: string) {
     if (value === state.session?.id) return;
@@ -40,7 +42,7 @@ export function PreviewTools() {
         </select>
       </label>
       {state.session && <label>Workspace
-        <select value={state.workspaceId ?? ""} onChange={(event) => runtime.setWorkspace(event.currentTarget.value)}>
+        <select value={state.workspaceId ?? ""} onChange={(event) => handleWorkspace(event.currentTarget.value)}>
           {state.session.workspaces.map((workspace) => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}
         </select>
       </label>}

@@ -1,3 +1,4 @@
+import { createPerksSource } from "@/features/perks";
 import { createReferralSource, referralUrl, writeReferralLink } from "@/features/referral";
 import { createSubscriptionStore } from "@/features/product-subscription";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -113,6 +114,11 @@ it("preserves connected domains, receipts and running time through settings and 
       const url = referralUrl(recommendation!.code, "http://localhost:5173"), writeText = vi.fn().mockResolvedValue(undefined);
       await writeReferralLink(url, { writeText }); await writeReferralLink(url, { writeText });
       expect(writeText.mock.calls.map(call => call[0])).toEqual([url, url]);
+      expect(await finish(referral.read(s.scope, signal()))).toEqual(recommendation);
+      // 기능 : G82 공통 혜택과 여섯 CTA 정보 재조회가 추천·해지 예약·기존 도메인을 변경하지 않는다.
+      const perks = createPerksSource(s.runtime), catalog = await finish(perks.read(s.scope, signal()));
+      expect(catalog.cards).toHaveLength(5); expect(await finish(perks.read(s.scope, signal()))).toEqual(catalog);
+      expect(catalog.cards.flatMap(card => [card.cta, ...(card.inlineCta ? [card.inlineCta] : [])])).toHaveLength(6);
       expect(await finish(referral.read(s.scope, signal()))).toEqual(recommendation);
       expect(s.team.getSnapshot()).toEqual(teamBefore);
       expect(await finish(subscription.read(s.scope, signal()))).toEqual(subscriptionAfter);

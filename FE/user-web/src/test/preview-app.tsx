@@ -1,11 +1,11 @@
-import { act } from "react";
+import { act, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, vi } from "vitest";
 import { App } from "@/app/app";
 import { router } from "@/app/router/router";
 
-// 기능 : 설정·초대 연결 테스트에서 실제 앱과 저장소를 사용하고 브라우저 미지원 기능만 대체한다.
-export function setupPreviewApp(startPath: string) {
+// 기능 : 실제 앱/저장소와 선택적 StrictMode로 연결을 검증하고 브라우저 미지원 기능만 대체한다.
+export function setupPreviewApp(startPath: string, strict = false) {
   let container: HTMLDivElement; let root: Root;
   const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
   const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
@@ -35,7 +35,7 @@ export function setupPreviewApp(startPath: string) {
     // 기능 : 모달 닫기 속성을 동기화한다.
     Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value: function close(this: HTMLDialogElement) { this.open = false; } });
     container = document.createElement("div"); document.body.append(container); root = createRoot(container);
-    await router.navigate("/components", { replace: true }); await act(async () => root.render(<App />));
+    await router.navigate("/components", { replace: true }); await act(async () => root.render(strict ? <StrictMode><App /></StrictMode> : <App />));
     await choose(".preview-tools label:first-of-type select", "preview-a"); await navigate(startPath); await settle();
   });
   // 기능 : 지연 작업과 공급자·브라우저 대체를 해제하여 다음 실행에 상태가 남지 않게 한다.
