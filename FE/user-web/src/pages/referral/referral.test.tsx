@@ -55,3 +55,16 @@ it('cancels a share dialog without leaving the referral page',async()=>{
 it('allows a regular member to copy only their current referral URL',async()=>{
  const old=await ready();await choose('.preview-tools label:first-of-type select','preview-b');const own=await ready(),write=vi.fn().mockResolvedValue(undefined);expect(own).not.toBe(old);clipboard(write);await click('[data-copy-referral]');expect(write).toHaveBeenCalledExactlyOnceWith(own);expect(element('[data-referral-id]').getAttribute('data-referral-id')).toContain('preview-b');
 });
+
+// 기능 : 같은 추천 화면으로 해석되는 URL도 정규화 후 Affiliate 왕복 문맥을 유지한다.
+it.each(['/app/referral/','/APP/REFERRAL'])('review: preserves Affiliate return from %s',async path=>{
+ await act(async()=>router.navigate(path+'?keep=alias#link',{state:{referralEntry:{actorId:'preview-a',workspaceId:'studio-a',pathname:'/app',search:'?keep=origin',hash:'#summary',state:{origin:'retained'}}}}));await ready();expect(router.state.location.pathname).toBe('/app/referral');expect(router.state.location.search).toBe('?keep=alias');expect(router.state.location.hash).toBe('#link');await click('[data-referral-affiliate]');await click('.referral-affiliate-return');await ready();expect(document.activeElement===element('[data-referral-affiliate]')).toBe(true);await click('.referral-close');expect(router.state.location).toMatchObject({pathname:'/app',search:'?keep=origin',hash:'#summary',state:{origin:'retained'}});
+});
+// 기능 : Clipboard 객체 접근에서 발생한 권한 거부도 실패로 표시하고 같은 URL로 명시적 재시도한다.
+it('review: retries access-level clipboard denial with the same URL',async()=>{
+ const url=await ready();Object.defineProperty(navigator,'clipboard',{configurable:true,get(){throw new DOMException('Unavailable','SecurityError');}});await click('[data-copy-referral]');expect(element('.referral-copy-error').textContent).toContain('denied');expect(document.querySelector('[aria-label="Dismiss copy confirmation"]')).toBeNull();const write=vi.fn().mockResolvedValue(undefined);clipboard(write);await click('.referral-copy-error .button');expect(write).toHaveBeenCalledExactlyOnceWith(url);expect(element('.referral-toast').textContent).toContain('Your link has been copied.');
+});
+// 기능 : 같은 실패가 반복되어도 사라진 재시도 버튼의 초점을 잃지 않는다.
+it('review: preserves usable focus on repeated immediate copy failures',async()=>{
+ await ready();clipboard(vi.fn().mockRejectedValue(new DOMException('Denied','NotAllowedError')));await click('[data-copy-referral]');await act(async()=>element('.referral-copy-error .button').focus());await click('.referral-copy-error .button');expect(element('.referral-copy-error').textContent).toContain('denied');expect(document.activeElement===element('[data-copy-referral]')||document.activeElement===element('.referral-copy-error .button')).toBe(true);
+});

@@ -18,7 +18,7 @@ function useReferralTitle(title: string) {
     return function dispose() { active = false; };
   }, [key, title]);
 }
-// 기능 : 일반 셸과 분리된 추천 화면을 조합하고 현재 계정의 URL 검증·닫기·출발 문맥을 책임진다.
+// 기능 : 추천 경로를 정규화하고 독립 화면의 대상 검증·닫기·출발 문맥 보존을 책임진다.
 export function ReferralPage() {
   const location = useLocation(), navigate = useNavigate(), { state } = usePreviewEnvironment();
   const params = new URLSearchParams(location.search), invalid = reserved.some(key => params.has(key));
@@ -35,6 +35,8 @@ export function ReferralPage() {
   }
   // 기능 : 내부 모달이 없는 경우 Escape로 추천 화면을 닫고 모달의 취소는 자체 경계에 맡긴다.
   function escape(event: KeyboardEvent) { if (event.key === "Escape" && !event.defaultPrevented && !event.currentTarget.querySelector("dialog[open]")) { event.preventDefault(); close(); } }
+  // 이유 : 라우터가 허용하는 대소문자/끝 슬래시 별칭도 기존 Affiliate 복귀 계약을 사용한다.
+  if (location.pathname !== "/app/referral") return <ReferralRedirect/>;
   return <main id="main-content" tabIndex={-1} className="referral-page" onKeyDown={escape}>
     <img className="referral-logo" src="/bonsai-auth/logo.png" alt="bonsai"/>
     <button type="button" className="referral-close" aria-label="Close referral page" onClick={close}><X aria-hidden="true" size={28}/></button>
@@ -44,7 +46,7 @@ export function ReferralPage() {
     <footer className="referral-tools"><PreviewTools/></footer>
   </main>;
 }
-// 기능 : 기존 placeholder 주소를 추천 화면으로 교체하면서 진입 문맥을 보존한다.
+// 기능 : 기존 placeholder와 추천 경로 별칭을 표준 주소로 교체하면서 query/hash/state를 보존한다.
 export function ReferralRedirect() { const location = useLocation(); return <Navigate replace to={{ pathname: "/app/referral", search: location.search, hash: location.hash }} state={location.state}/>; }
 // 기능 : 복사된 가상 링크는 개인정보 없는 읽기 전용 종료 안내만 표시하고 가입/귀속/보상을 실행하지 않는다.
 export function ReferralLandingPage() {

@@ -36,3 +36,13 @@ it('rejects foreign, circular and external return contexts while retaining local
 it('does not merge identical display names or interpret URL code content',async()=>{
  const s=setup(), first=await finish(s.read()), original=s.runtime.getSnapshot().session!;s.runtime.openSession({...original,id:'preview-user-999'});expect((await finish(s.read()))!.id).not.toBe(first!.id);const code='mock-'+ 'a'.repeat(160)+'<script>/#?';const url=new URL(referralUrl(code,'http://localhost:5173'));expect(decodeURIComponent(url.pathname.slice('/referral/'.length))).toBe(code);expect(url.search).toBe('');expect(url.hash).toBe('');
 });
+
+// 기능 : 끝 슬래시/대소문자만 다른 자기 참조 복귀 주소도 반복 닫기 대상으로 허용하지 않는다.
+it.each(['/app/referral/','/app/pending/referral/','/APP/REFERRAL'])('review: rejects circular return alias %s',pathname=>{
+ const s=setup(),state=s.runtime.getSnapshot();expect(referralEntry({actorId:state.session!.id,workspaceId:state.workspaceId,pathname,search:'?keep=1',hash:'#ref',state:null},state)).toBeNull();
+});
+// 기능 : 브라우저 객체 getter의 거부도 쓰기 Promise의 거부와 같은 오류 계약으로 분류한다.
+it.each(['NotAllowedError','SecurityError'])('review: classifies clipboard getter %s',async name=>{
+ const descriptor=Object.getOwnPropertyDescriptor(navigator,'clipboard');Object.defineProperty(navigator,'clipboard',{configurable:true,get(){throw new DOMException('Denied',name);}});
+ try{await expect(writeReferralLink('http://localhost/referral/mock-test')).rejects.toMatchObject({kind:'denied'});}finally{if(descriptor)Object.defineProperty(navigator,'clipboard',descriptor);else Reflect.deleteProperty(navigator,'clipboard');}
+});

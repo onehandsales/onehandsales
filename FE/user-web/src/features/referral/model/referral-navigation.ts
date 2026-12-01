@@ -2,12 +2,12 @@ import { previewReturnPath, type PreviewState } from "@/features/preview";
 export type ReferralEntry = { actorId: string; workspaceId: string; pathname: string; search: string; hash: string; state: unknown };
 export type FocusIntent = { actorId: string; workspaceId: string; revision: number; url: string; target: "entry" | "affiliate" };
 let pendingFocus: FocusIntent | null = null;
-// 기능 : 같은 사용자의 내부 출발 문맥만 복귀에 사용하고 외부/순환/다른 사용자 주소는 거부한다.
+// 기능 : 같은 사용자의 내부 출발 문맥만 복귀에 사용하고 경로 표기만 다른 자기 참조도 거부한다.
 export function referralEntry(value: unknown, preview: PreviewState): ReferralEntry | null {
   if (!value || typeof value !== "object") return null;
   const entry = value as ReferralEntry;
   if (entry.actorId !== preview.session?.id || entry.workspaceId !== preview.workspaceId || typeof entry.pathname !== "string" || typeof entry.search !== "string" || typeof entry.hash !== "string") return null;
-  if ((entry.search && !entry.search.startsWith("?")) || (entry.hash && !entry.hash.startsWith("#")) || /[?#\\]/.test(entry.pathname) || ["/app/referral", "/app/pending/referral"].includes(entry.pathname)) return null;
+  if ((entry.search && !entry.search.startsWith("?")) || (entry.hash && !entry.hash.startsWith("#")) || /[?#\\]/.test(entry.pathname) || /^\/app\/(?:pending\/)?referral\/*$/i.test(entry.pathname)) return null;
   const url = entry.pathname + entry.search + entry.hash;
   return previewReturnPath(url) === url ? entry : null;
 }
