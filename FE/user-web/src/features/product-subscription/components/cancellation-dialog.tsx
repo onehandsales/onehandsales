@@ -7,9 +7,10 @@ import { cancellationDate, cancellationReasons, feedbackError } from "../model/c
 
 // 기능 : 관찰된 안내·유지 제안·사유·설문을 한 모달에서 전환하고 키보드·IME·초점을 보존한다.
 export function CancellationDialog({ flow }: { flow: ReturnType<typeof useCancellation> }) {
-  const root = useRef<HTMLDivElement>(null), composing = useRef(false), boundaryTrigger = useRef<HTMLElement | null>(null);
+  const root = useRef<HTMLDivElement>(null), composing = useRef(false), boundaryTrigger = useRef<string | null>(null);
   const [boundary, setBoundary] = useState<string | null>(null);
   const feedback = flow.step.startsWith("feedback") || flow.step === "thanks";
+  const answerError = feedback && flow.error ? feedbackError(flow.answer) : null;
   const surveyLoading = flow.step === "reloading";
   const busy = ["saving", "reloading", "feedback-saving", "feedback-reloading"].includes(flow.step);
   const retryRead = flow.step === "reload-error" || flow.step === "feedback-reload-error";
@@ -18,12 +19,12 @@ export function CancellationDialog({ flow }: { flow: ReturnType<typeof useCancel
   useEffect(function restoreStepFocus() {
     if (document.activeElement === document.body || !document.activeElement?.isConnected) root.current?.closest("dialog")?.querySelector<HTMLElement>("[data-dialog-heading]")?.focus();
   }, [flow.step, boundary]);
-  // 기능 : 미지원 유지 기능은 현재 단계 안에서 안내하며 별도 중첩 모달이나 상태 변경을 만들지 않는다.
-  function showBoundary(label: string) { boundaryTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; composing.current = false; setBoundary(label); }
+  // 기능 : 실제 클릭한 유지 제안 버튼을 기록하고 현재 단계 안에서 실행 경계만 안내한다.
+  function showBoundary(label: string, trigger: HTMLButtonElement) { boundaryTrigger.current = trigger.dataset.retention ?? null; composing.current = false; setBoundary(label); }
   // 기능 : 경계 안내를 닫으면 기존 사유/단계와 실제 진입 초점을 복구한다.
   function hideBoundary() { composing.current = false; setBoundary(null); }
   // 기능 : 경계 화면이 원래 UI로 돌아온 뒤 연결된 진입 버튼에만 초점을 복구한다.
-  useEffect(function restoreBoundaryFocus() { if (!boundary && boundaryTrigger.current) { const key = boundaryTrigger.current.dataset.retention; boundaryTrigger.current = null; if (key) root.current?.querySelector<HTMLElement>(`[data-retention="${key}"]`)?.focus(); } }, [boundary]);
+  useEffect(function restoreBoundaryFocus() { if (!boundary && boundaryTrigger.current) { const key = boundaryTrigger.current; boundaryTrigger.current = null; root.current?.querySelector<HTMLElement>(`[data-retention="${key}"]`)?.focus(); } }, [boundary]);
   // 기능 : 조합 중 다음 단계 확정을 막는다.
   function continueOffer() { if (!composing.current) flow.move("offer"); }
   // 기능 : 유지 제안 이후 사유 단계로 이동하되 조합 입력 확정은 기다린다.
@@ -54,14 +55,14 @@ export function CancellationDialog({ flow }: { flow: ReturnType<typeof useCancel
         {flow.step === "impact" && <div className="cancellation-impact">
           <strong>Canceling your subscription will:</strong>
           <ul><li>Deactivate your projects, so clients can't sign outstanding contracts or pay invoices.</li><li>Restrict access to bookkeeping and dashboards.</li><li>Lose any active promos and special pricing on your account.</li></ul>
-          <p>You can also <button data-retention="pause-impact" className="subscription-text-link" onClick={() => showBoundary("Pause subscription")}>pause your subscription.</button></p>
+          <p>You can also <button data-retention="pause-impact" className="subscription-text-link" onClick={event => showBoundary("Pause subscription", event.currentTarget)}>pause your subscription.</button></p>
           <p className="subscription-mock-note">Historical impact notice. This local preview schedules a record only; existing access and data stay unchanged.</p>
           <Button variant="secondary" data-keep-subscription onClick={close}>I don't want to cancel</Button>
           <Button className="cancellation-danger" data-continue-cancel onClick={continueOffer}>Continue canceling</Button>
         </div>}
-        {flow.step === "offer" && <div className="cancellation-offer"><p>Get 50% off your subscription for the next 3 months.</p><Button data-retention="redeem" onClick={() => showBoundary("Redeem offer")}>Redeem Now</Button><Button className="cancellation-danger" data-continue-reason onClick={continueReason}>Continue to cancel</Button><button className="subscription-text-link cancellation-back" onClick={backToImpact}>Back</button></div>}
+        {flow.step === "offer" && <div className="cancellation-offer"><p>Get 50% off your subscription for the next 3 months.</p><Button data-retention="redeem" onClick={event => showBoundary("Redeem offer", event.currentTarget)}>Redeem Now</Button><Button className="cancellation-danger" data-continue-reason onClick={continueReason}>Continue to cancel</Button><button className="subscription-text-link cancellation-back" onClick={backToImpact}>Back</button></div>}
         {["reason", "saving", "reload-error"].includes(flow.step) && <form onSubmit={submit}>
-          <div className="cancellation-pause"><strong>Want to pause your subscription for free for 1, 2 or 3 months?</strong><p>All your data will be saved and you can keep using it after.</p><Button variant="secondary" data-retention="pause-reason" disabled={busy || retryRead} onClick={() => showBoundary("Pause subscription")}>Pause Subscription</Button></div>
+          <div className="cancellation-pause"><p><strong>Want to pause your subscription for free for 1, 2 or 3 months?</strong> All your data will be saved and you can keep using it after.</p><Button variant="secondary" data-retention="pause-reason" disabled={busy || retryRead} onClick={event => showBoundary("Pause subscription", event.currentTarget)}>Pause Subscription</Button></div>
           <fieldset className="cancellation-reasons" disabled={busy || retryRead}><legend className="sr-only">Cancellation reason</legend>{cancellationReasons.map(reason => <label key={reason.id}><input type="radio" name="cancel-reason" value={reason.id} checked={flow.reason === reason.id} onChange={() => flow.selectReason(reason.id)}/>{reason.label}</label>)}</fieldset>
           {flow.error && <p className="subscription-error" role="alert">{flow.error}</p>}
           {flow.request && <p className="subscription-request">Request: <code data-cancel-request>{flow.request.id}</code></p>}
@@ -75,7 +76,7 @@ export function CancellationDialog({ flow }: { flow: ReturnType<typeof useCancel
             <p className="cancellation-survey-intro"><strong>Your subscription is cancelled. Please help us improve by answering the following question:</strong></p>
             <p className="subscription-mock-note">Local cancellation scheduled for {flow.cancellation && cancellationDate(flow.cancellation.endsAt)}. Your current plan remains unchanged. Feedback is optional; closing this survey keeps the schedule.</p>
             <label htmlFor="cancellation-answer">Was there anything we could have done to improve the product for you?*</label>
-            <textarea id="cancellation-answer" data-feedback-answer rows={1} placeholder="Type your answer here..." value={flow.answer} disabled={busy || retryRead} aria-invalid={!!flow.error} aria-describedby={flow.error ? "cancellation-feedback-error" : undefined} onChange={event => flow.editAnswer(event.target.value)} onKeyDown={feedbackKey}/>
+            <textarea id="cancellation-answer" data-feedback-answer rows={1} placeholder="Type your answer here..." value={flow.answer} disabled={busy || retryRead} aria-invalid={!!answerError} aria-describedby={answerError ? "cancellation-feedback-error" : undefined} onChange={event => flow.editAnswer(event.target.value)} onKeyDown={feedbackKey}/>
             {flow.error && <p id="cancellation-feedback-error" className="subscription-error" role="alert">{flow.error}</p>}
             {flow.request && <p className="subscription-request">Request: <code data-feedback-request>{flow.request.id}</code></p>}
             {busy && <p role="status">{flow.step === "feedback-saving" ? "Saving local feedback…" : "Reloading saved feedback…"}</p>}

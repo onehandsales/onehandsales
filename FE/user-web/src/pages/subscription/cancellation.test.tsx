@@ -72,3 +72,20 @@ it('discards composition on Back without clearing the selected reason',async()=>
 it('keeps committed feedback on close during its reload retry',async()=>{
  await subscribe();await choose('[data-subscription-scenario]','feedback-read-error');await waitFor(()=>expect(element('[data-open-cancellation]')).toBeTruthy());await reason();await schedule();const cancellationId=element('[data-cancellation-id]').getAttribute('data-cancellation-id');await answer('No');await click('[data-submit-feedback]');await waitFor(()=>expect(element('[data-submit-feedback]').textContent).toBe('Retry saved feedback'));await click('[data-submit-feedback]');await click(close);await waitFor(()=>expect(element('[data-feedback-id]')).toBeTruthy());const feedbackId=element('[data-feedback-id]').getAttribute('data-feedback-id');expect(element('[data-cancellation-id]').getAttribute('data-cancellation-id')).toBe(cancellationId);await click('[data-open-cancellation-feedback]');expect(element('.cancellation-thanks')).toBeTruthy();expect(element('[data-feedback-id]').getAttribute('data-feedback-id')).toBe(feedbackId);
 });
+// 기능 : 클릭이 버튼에 초점을 주지 않는 환경에서도 실제 해지 진입점으로 취소 초점을 돌린다.
+it('restores the cancellation trigger even when a pointer click did not focus it',async()=>{
+ await subscribe();await act(async()=>element('.product-subscription>h2').focus());await click('[data-open-cancellation]');await click(close);expect(document.activeElement===element('[data-open-cancellation]')).toBe(true);expect(document.querySelector('[data-cancellation-id]')).toBeNull();
+});
+// 기능 : 설문 재진입을 클릭한 실제 버튼과 기존 예약을 닫기 후 유지한다.
+it('restores the feedback trigger even when a pointer click did not focus it',async()=>{
+ await subscribe();await reason();await schedule();const id=element('[data-cancellation-id]').getAttribute('data-cancellation-id');await click(close);await act(async()=>element('.product-subscription>h2').focus());await click('[data-open-cancellation-feedback]');await click(close);expect(document.activeElement===element('[data-open-cancellation-feedback]')).toBe(true);expect(element('[data-cancellation-id]').getAttribute('data-cancellation-id')).toBe(id);
+});
+// 기능 : 유지 제안의 이전 활성 요소가 아닌 실제 클릭 진입점을 복귀 대상으로 고정한다.
+it.each(['pause-impact','redeem','pause-reason'])('restores %s after an unfocused pointer entry into the retention boundary',async target=>{
+ await subscribe();await click('[data-open-cancellation]');if(target!=='pause-impact')await click('[data-continue-cancel]');if(target==='pause-reason'){await click('[data-continue-reason]');await click('[value="inactive-business"]');}
+ await act(async()=>element('.subscription-cancellation [data-dialog-heading]').focus());await click(`[data-retention="${target}"]`);await click('[data-return-cancellation]');expect(document.activeElement===element(`[data-retention="${target}"]`)).toBe(true);expect(document.querySelectorAll('dialog')).toHaveLength(1);expect(document.querySelector('[data-cancellation-id]')).toBeNull();if(target==='pause-reason')expect(element<HTMLInputElement>('[value="inactive-business"]').checked).toBe(true);
+});
+// 기능 : 유효한 설문의 저장/재조회 오류를 응답 값 검증 오류로 표시하지 않는다.
+it.each(['feedback-error','feedback-read-error'])('does not mark a valid answer invalid after %s',async scenario=>{
+ await subscribe();await choose('[data-subscription-scenario]',scenario);await waitFor(()=>expect(element('[data-open-cancellation]')).toBeTruthy());await reason();await schedule();await answer('No');await click('[data-submit-feedback]');await waitFor(()=>expect(element('dialog [role="alert"]')).toBeTruthy());expect(element('[data-feedback-answer]').getAttribute('aria-invalid')).toBe('false');expect(element<HTMLTextAreaElement>('[data-feedback-answer]').value).toBe('No');expect(element('[data-cancellation-id]')).toBeTruthy();
+});

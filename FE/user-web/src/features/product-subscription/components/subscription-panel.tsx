@@ -1,7 +1,7 @@
 import { useCancellation } from "../hooks/use-cancellation";
 import { CancellationDialog } from "./cancellation-dialog";
 import { cancellationDate } from "../model/cancellation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -34,10 +34,10 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
   function dismissSuccess() { flow.setSuccess(null); heading.current?.focus(); }
   // 기능 : 저장 후 모달 취소에서는 저장본만 재조회하며 새 명령을 실행하지 않는다.
   function refreshSubscription() { void flow.query.refetch(); }
-  // 기능 : 해지 진입은 이전 가입 안내를 폐기하고 현재 구독의 안내 단계만 연다.
-  function openCancellation() { flow.setSuccess(null); cancellation.open(); }
-  // 기능 : 후속 응답 재진입은 가입 안내와 독립적인 저장본을 사용한다.
-  function openCancellationFeedback() { flow.setSuccess(null); cancellation.openFeedback(); }
+  // 기능 : 실제 해지 진입 버튼을 복귀 초점으로 고정하고 현재 구독의 안내 단계만 연다.
+  function openCancellation(event: MouseEvent<HTMLButtonElement>) { if (cancellation.step !== "closed") return; event.currentTarget.focus(); flow.setSuccess(null); cancellation.open(); }
+  // 기능 : 후속 응답은 실제 진입 버튼에 복귀하며 가입 안내와 독립적인 저장본을 사용한다.
+  function openCancellationFeedback(event: MouseEvent<HTMLButtonElement>) { if (cancellation.step !== "closed") return; event.currentTarget.focus(); flow.setSuccess(null); cancellation.openFeedback(); }
   // 기능 : 예약 안내 닫기는 예약을 유지하고 현재 설정 제목으로 초점을 복귀한다.
   function dismissCancellationNotice() { cancellation.setNotice(null); heading.current?.focus(); }
   const saved = read?.subscription;
