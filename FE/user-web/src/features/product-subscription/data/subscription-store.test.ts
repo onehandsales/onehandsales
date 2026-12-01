@@ -17,7 +17,7 @@ it("separates monthly equivalents and actual totals, with clamped UTC periods", 
  expect(subscriptionPeriod("2024-02-29T12:00:00Z", "yearly").periodEnd).toBe("2025-02-28"); expect(() => subscriptionPeriod("wrong", "monthly")).toThrow("clock");
 });
 // 기능 : 가상 입력 오류는 요청이나 저장 레코드로 승격되지 않는다.
-it("rejects missing, invalid and expired virtual inputs before creating a request", async () => { const s=setup(); try { for(const fixture of ["", "virtual-invalid", "virtual-expired"] as const) expect(() => s.store.begin(s.scope(),"monthly",fixture)).toThrow(); expect(await finish(s.store.read(s.scope(),signal()))).toEqual({subscription:null,receipts:[]}); }finally{s.stop();} });
+it("rejects missing, invalid and expired virtual inputs before creating a request", async () => { const s=setup(); try { for(const fixture of ["", "virtual-invalid", "virtual-expired"] as const) expect(() => s.store.begin(s.scope(),"monthly",fixture)).toThrow(); expect(await finish(s.store.read(s.scope(),signal()))).toEqual({subscription:null,receipts:[],cancellation:null,feedback:null}); }finally{s.stop();} });
 // 기능 : 동일 요청을 동시에 확정해도 하나의 구독·영수증만 생성하고 반환값 변조를 차단한다.
 it.each(["monthly", "yearly"] as const)("saves and reloads one %s subscription and receipt without retaining card input", async cycle => {
  const s=setup(); try { const before=s.runtime.getSnapshot(), intent=s.store.begin(s.scope(),cycle,"virtual-valid"); const id=intent.id; intent.totalMinor=1;

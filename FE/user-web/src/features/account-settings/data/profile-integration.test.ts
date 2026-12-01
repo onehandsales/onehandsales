@@ -19,7 +19,7 @@ import { createClientModeStore } from "./create-client-mode-store";
 // 기능 : 실제 목 지연만 메모리 시계로 진행하고 오류를 즉시 수신한다.
 async function finish<T>(promise: Promise<T>) { const handled = promise.then(value => ({ value }), error => ({ error })); await vi.runAllTimersAsync(); const result = await handled; if ("error" in result) throw result.error; return result.value; }
 beforeEach(() => vi.useFakeTimers()); afterEach(() => vi.useRealTimers());
-// 기능 : 개인 설정·G76 확인·G77 읽기·G78 가져오기·G79 가입 전후 기존 원본·입금·활동·타이머 ID를 대조한다.
+// 기능 : 개인 설정·G76 확인·G77 읽기·G78 가져오기·G79 가입·G80 예약/응답 전후 기존 원본·입금·활동·타이머 ID를 대조한다.
 it("preserves connected domains, receipts and running time through settings and account confirmation", async () => {
   const now = () => Date.parse("2024-02-07T00:00:00Z"), s = contractSetup(now);
   const tasks = createTaskStore(s.runtime, s.projects, s.team), time = createTimeStore(s.runtime, s.projects, tasks, s.team, () => 1000), templates = createTemplateStore(s.runtime), services = createServiceStore(s.runtime), scheduling = createSchedulingStore(s.runtime);
@@ -95,7 +95,17 @@ it("preserves connected domains, receipts and running time through settings and 
       const intent = subscription.begin(s.scope, "monthly", "virtual-valid");
       await finish(subscription.verify(s.scope, intent.id, signal()));
       await finish(subscription.commit(s.scope, intent.id, signal()));
-      expect((await finish(subscription.read(s.scope, signal()))).receipts).toHaveLength(1);
+      const subscriptionBefore = await finish(subscription.read(s.scope, signal()));
+      expect(subscriptionBefore.receipts).toHaveLength(1);
+      const cancellation = subscription.beginCancellation(s.scope, subscriptionBefore.subscription!.id, "inactive-business");
+      const scheduled = await finish(subscription.commitCancellation(s.scope, cancellation.id, signal()));
+      const feedback = subscription.beginFeedback(s.scope, scheduled.id, "No");
+      await finish(subscription.commitFeedback(s.scope, feedback.id, signal()));
+      const subscriptionAfter = await finish(subscription.read(s.scope, signal()));
+      expect(subscriptionAfter.subscription).toEqual(subscriptionBefore.subscription);
+      expect(subscriptionAfter.receipts).toEqual(subscriptionBefore.receipts);
+      expect(subscriptionAfter.cancellation?.id).toBe(scheduled.id);
+      expect(subscriptionAfter.feedback?.requestId).toBe(feedback.id);
       expect(await finish(sources())).toEqual(allAfterImport);
       expect(await finish(ledger.readBankStatus(s.scope, signal()))).toEqual(bankBefore);
       expect((await finish(modes.read(s.scope, s.scope.actorId, signal()))).mode).toBe("contractor");

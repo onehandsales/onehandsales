@@ -1,10 +1,11 @@
+import type { CancellationCommands, CancellationRead } from "./cancellation";
 import type { PreviewScope } from "@/features/preview";
 
 export type PlanId = "starter" | "professional" | "business";
 export type BillingCycle = "yearly" | "monthly";
 export type PaymentFixture = "" | "virtual-valid" | "virtual-invalid" | "virtual-expired";
-export type SubscriptionScenario = "normal" | "slow" | "read-error" | "verification-error" | "save-error" | "after-save-read-error" | "denied";
-export const subscriptionScenarios: SubscriptionScenario[] = ["normal", "slow", "read-error", "verification-error", "save-error", "after-save-read-error", "denied"];
+export type SubscriptionScenario = "normal" | "slow" | "read-error" | "verification-error" | "save-error" | "after-save-read-error" | "cancel-error" | "cancel-read-error" | "feedback-error" | "feedback-read-error" | "denied";
+export const subscriptionScenarios: SubscriptionScenario[] = ["normal", "slow", "read-error", "verification-error", "save-error", "after-save-read-error", "cancel-error", "cancel-read-error", "feedback-error", "feedback-read-error", "denied"];
 export const subscriptionClock = "2024-02-08T12:00:00.000Z";
 export const planChoices: { id: PlanId; name: string; audience: string; monthly: number; features: string[] }[] = [
   { id: "starter", name: "Starter", audience: "For new freelancers", monthly: 25, features: ["All Templates", "Client CRM", "Invoicing & Payments", "Proposals & Contracts", "Scheduling & Forms"] },
@@ -15,8 +16,8 @@ export type SubscriptionQuote = { planId: "starter"; cycle: BillingCycle; curren
 export type SubscriptionIntent = SubscriptionQuote & { id: string; scope: PreviewScope };
 export type ProductSubscription = SubscriptionQuote & { id: string; workspaceId: string; actorId: string; requestId: string; status: "mock-active"; createdAt: string; periodStart: string; periodEnd: string };
 export type SubscriptionReceipt = { id: string; subscriptionId: string; requestId: string; workspaceId: string; createdAt: string; periodStart: string; periodEnd: string; totalMinor: number; currency: "USD"; status: "mock-recorded" };
-export type SubscriptionRead = { subscription: ProductSubscription | null; receipts: SubscriptionReceipt[] };
-export type SubscriptionStore = {
+export type SubscriptionRead = CancellationRead & { subscription: ProductSubscription | null; receipts: SubscriptionReceipt[] };
+export type SubscriptionStore = CancellationCommands & {
   connect: () => () => void; subscribe: (listener: () => void) => () => void;
   getSnapshot: () => { version: number; scenario: SubscriptionScenario };
   setScenario: (scenario: SubscriptionScenario) => void;

@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-01 KST",
-  "status": "3e202763 재검토에서 결제 폼→플랜 선택 복귀의 초점 유실1건 재현·수정. 같은 선택의 가상 입력과 살아 있는 초점 보존 검증. 관련3파일27/27·타입/변경TSX2 lint/메모리build 통과(전체 테스트 아님). 기존101/101·26/26 및 과거 간헐 실패 이력 보존. 실제 브라우저/OS·엄격 시각·원본 정책·파일 수신·R18 전체 미완료. 다음 권장 R18 소비+G80 단독; G80+ 미착수.",
+  "date": "2026-12-01",
+  "status": "G80 영향 안내→유지 제안→사유→기간 말 예약·재조회→독립 피드백 구현. IME Back 잠금 결함1건 재현·수정. 관련16파일126/126·타입/lint/메모리build 통과(전체 테스트 아님). G79 구독/영수증과 기존 도메인 원시 값 보존. 원본01~10 직접 대조; 실제 브라우저/OS·엄격 시각·미수록 정책·R18 전체 미완료, 기존 실패 이력 유지. 다음 권장 G81 추천 링크; G81+ 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -8885,7 +8885,7 @@
         "R18"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·관련 검증 수행 / 엄격 시각·실제 브라우저·미수록 정책 미완료",
       "flow_scope": [
         {
           "flow_number": 127,
@@ -8895,7 +8895,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "목 구현·관련 검증 수행 / 엄격 시각·실제 브라우저·미수록 정책 미완료",
         "item_ids": [
           "R4-F127-O01",
           "R4-F127-O02",
@@ -8917,10 +8917,46 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g80",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_9164a60dde6c4aa9a52899d31fd2b949"
         ]
+      },
+      "g80_review_20261201": {
+        "date": "2026-12-01 KST",
+        "result": "GOAL-SPECS/G80.md#g80-implementation-20261201",
+        "scope": "R18 G80 소비 + G80 단독",
+        "base_commits": [
+          "3e202763",
+          "d1d05335"
+        ],
+        "source_steps": "Canceling subscription 01~10",
+        "source_images_directly_viewed": 10,
+        "mcp_flow_requeried": true,
+        "related_tests": {
+          "files": 16,
+          "passed": 126,
+          "total": 126,
+          "duration_seconds": 217.44,
+          "full_suite": false
+        },
+        "initial_runs": [
+          "store/integration 3 files 32/32",
+          "DOM 1 file 12/12"
+        ],
+        "reproduced_defect": "IME Back 이후 composition 잠금 잔류",
+        "reproduction": "1 failed / 12 skipped",
+        "focused_after_fix": "1 passed / 12 skipped",
+        "typecheck": "passed; noEmit, incremental false",
+        "lint": "passed; no-cache",
+        "build": "passed; write false, 3 outputs",
+        "browser": "not performed; tool absent, CDP 9222 unavailable",
+        "visual_identity": "incomplete",
+        "external_subscription_cancellation": "not performed",
+        "other_domains": "IDs/raw values/snapshots preserved in integration tests",
+        "R18_complete": false,
+        "historical_failures": "G79 101/26/27 separate runs; G77 46/47 then 7/7; portal2/invitation2 first intermittent cause unknown preserved",
+        "next": "G81 추천 링크; 미착수"
       }
     },
     {
@@ -10584,7 +10620,7 @@
         "G71",
         "G72"
       ],
-      "status": "G74~G77·G79 소비분 수행; 원본 정책·별도 확장·연구 전체 미완료",
+      "status": "G74~G77·G79~G80 소비분 수행; 원본 정책·별도 확장·연구 전체 미완료",
       "first_gate": "G74",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
@@ -10646,6 +10682,10 @@
       },
       "g79_followup_review_20261201": {
         "result": "GOAL-SPECS/G79.md#g79-followup-review-20261201",
+        "overall_complete": false
+      },
+      "g80_consumption_20261201": {
+        "result": "GOAL-SPECS/G80.md#g80-implementation-20261201",
         "overall_complete": false
       }
     },
@@ -16086,7 +16126,12 @@
           }
         ],
         "review_status": "미대조",
-        "implementation_review_performed": false
+        "implementation_review_performed": false,
+        "g80_consumer_review": {
+          "result": "GOAL-SPECS/G80.md#g80-implementation-20261201",
+          "scope": "G79 저장 구독→G80 진입; 기존 구독/영수증 보존",
+          "overall_complete": false
+        }
       },
       {
         "screen_id": "sc_92611ceaf06340ae99ed8df9b666d850",
@@ -26476,9 +26521,13 @@
         "research_ids": [
           "R18"
         ],
-        "status": "미대조",
+        "status": "직접 대조·목 구현/관련 검증 수행; 엄격 시각 미완료",
         "implementation_assessment": "미검토",
-        "evidence": []
+        "evidence": [],
+        "g80_review_20261201": {
+          "result": "GOAL-SPECS/G80.md#g80-implementation-20261201",
+          "overall_complete": false
+        }
       },
       {
         "id": "R4-F127-O02",
@@ -26494,9 +26543,13 @@
         "research_ids": [
           "R18"
         ],
-        "status": "미대조",
+        "status": "직접 대조·목 구현/관련 검증 수행; 엄격 시각 미완료",
         "implementation_assessment": "미검토",
-        "evidence": []
+        "evidence": [],
+        "g80_review_20261201": {
+          "result": "GOAL-SPECS/G80.md#g80-implementation-20261201",
+          "overall_complete": false
+        }
       },
       {
         "id": "R4-F127-O03",
@@ -26512,9 +26565,13 @@
         "research_ids": [
           "R18"
         ],
-        "status": "미대조",
+        "status": "직접 대조·목 구현/관련 검증 수행; 엄격 시각 미완료",
         "implementation_assessment": "미검토",
-        "evidence": []
+        "evidence": [],
+        "g80_review_20261201": {
+          "result": "GOAL-SPECS/G80.md#g80-implementation-20261201",
+          "overall_complete": false
+        }
       },
       {
         "id": "R4-F127-A01",
@@ -26530,9 +26587,13 @@
         "research_ids": [
           "R18"
         ],
-        "status": "분석 대기",
+        "status": "로컬 계약/확장 배정 분리; 원본 정책·시각 미확인",
         "implementation_assessment": "미검토",
-        "evidence": []
+        "evidence": [],
+        "g80_review_20261201": {
+          "result": "GOAL-SPECS/G80.md#g80-implementation-20261201",
+          "overall_complete": false
+        }
       },
       {
         "id": "R4-F128-O01",
@@ -29841,5 +29902,41 @@
       "기존 G77 46/47→별도7/7·portal2/invitation2 최초 간헐 원인 미확정 유지"
     ],
     "next": "R18 G80 소비 분석 + G80 구독 해지 예약 단독; 미착수"
+  },
+  "g80_review_20261201": {
+    "date": "2026-12-01 KST",
+    "result": "GOAL-SPECS/G80.md#g80-implementation-20261201",
+    "scope": "R18 G80 소비 + G80 단독",
+    "base_commits": [
+      "3e202763",
+      "d1d05335"
+    ],
+    "source_steps": "Canceling subscription 01~10",
+    "source_images_directly_viewed": 10,
+    "mcp_flow_requeried": true,
+    "related_tests": {
+      "files": 16,
+      "passed": 126,
+      "total": 126,
+      "duration_seconds": 217.44,
+      "full_suite": false
+    },
+    "initial_runs": [
+      "store/integration 3 files 32/32",
+      "DOM 1 file 12/12"
+    ],
+    "reproduced_defect": "IME Back 이후 composition 잠금 잔류",
+    "reproduction": "1 failed / 12 skipped",
+    "focused_after_fix": "1 passed / 12 skipped",
+    "typecheck": "passed; noEmit, incremental false",
+    "lint": "passed; no-cache",
+    "build": "passed; write false, 3 outputs",
+    "browser": "not performed; tool absent, CDP 9222 unavailable",
+    "visual_identity": "incomplete",
+    "external_subscription_cancellation": "not performed",
+    "other_domains": "IDs/raw values/snapshots preserved in integration tests",
+    "R18_complete": false,
+    "historical_failures": "G79 101/26/27 separate runs; G77 46/47 then 7/7; portal2/invitation2 first intermittent cause unknown preserved",
+    "next": "G81 추천 링크; 미착수"
   }
 }

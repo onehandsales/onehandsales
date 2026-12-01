@@ -1,3 +1,4 @@
+import { createCancellationCommands } from "./create-cancellation-commands";
 import { invitationAccess, type PreviewRuntime, type PreviewScope } from "@/features/preview";
 import { abortableDelay } from "@/lib/abortable-delay";
 import { paymentFixtureError, subscriptionClock, subscriptionPeriod, subscriptionQuote, type ProductSubscription, type SubscriptionIntent, type SubscriptionReceipt, type SubscriptionScenario, type SubscriptionStore } from "../model/subscription";
@@ -8,6 +9,9 @@ export function createSubscriptionStore(runtime: PreviewRuntime, now: () => stri
   const requests = new Map<string, { intent: SubscriptionIntent; generation: number; verified: boolean; cancelled: boolean; verificationFailed: boolean; saveFailed: boolean; result?: ProductSubscription }>();
   const listeners = new Set<() => void>(); let generation = 0, sequence = 0, readFailed = false, postReadFailure = false, reset = runtime.getSnapshot().resetGeneration;
   let state = { version: 0, scenario: "normal" as SubscriptionScenario };
+  const cancellation = createCancellationCommands({ guard, generation: () => generation, scenario: () => state.scenario, subscription: workspace => records.get(workspace), delay, now, publish, failNextRead });
+  // 기능 : 예약 또는 응답 저장 이후 최초 재조회 실패만 별도로 주입한다.
+  function failNextRead() { postReadFailure = true; }
   // 기능 : 현재 구독 상태 참조의 변경을 알린다.
   function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
   // 기능 : actor·workspace·현재 접근 차수를 재검증하고 일반 멤버 조회와 소유자 쓰기를 나눈다.
@@ -27,9 +31,9 @@ export function createSubscriptionStore(runtime: PreviewRuntime, now: () => stri
   // 기능 : 저장된 구독과 연결 영수증을 복사하여 조회하며 조회 실패와 빈 상태를 나눈다.
   async function read(scope: PreviewScope, signal: AbortSignal) {
     const expected = generation; guard(scope, expected); await delay(signal); signal.throwIfAborted(); guard(scope, expected);
-    if (postReadFailure) { postReadFailure = false; throw new Error("Subscription was saved, but reloading failed. Retry the saved result; do not subscribe again."); }
+    if (postReadFailure) { postReadFailure = false; throw new Error("Subscription data was saved, but reloading failed. Retry the saved result; do not submit again."); }
     if (!readFailed && (state.scenario === "read-error" || runtime.getSnapshot().scenario === "read-error")) { readFailed = true; throw new Error("Unable to load the subscription. Retry this workspace."); }
-    return structuredClone({ subscription: records.get(scope.workspaceId) ?? null, receipts: [...receipts.values()].filter(item => item.workspaceId === scope.workspaceId) });
+    return structuredClone({ ...cancellation.project(scope.workspaceId), subscription: records.get(scope.workspaceId) ?? null, receipts: [...receipts.values()].filter(item => item.workspaceId === scope.workspaceId) });
   }
   // 기능 : 가상 입력 검증 뒤 카드 입력을 제외한 가격·대상 snapshot만 최초 요청에 고정한다.
   function begin(scope: PreviewScope, cycle: Parameters<SubscriptionStore["begin"]>[1], fixture: Parameters<SubscriptionStore["begin"]>[2]) {
@@ -67,12 +71,12 @@ export function createSubscriptionStore(runtime: PreviewRuntime, now: () => stri
   // 기능 : 시나리오 전환으로 진행 중 요청을 무효화하고 저장 결과는 보존한다.
   function setScenario(scenario: SubscriptionScenario) { if (scenario === state.scenario) return; generation++; readFailed = false; postReadFailure = false; state = { ...state, scenario }; publish(); }
   // 기능 : 세션 변경은 오래된 의도만 폐기하고 Reset만 제품 구독 메모리를 초기화한다.
-  function changed() { generation++; readFailed = false; postReadFailure = false; const current = runtime.getSnapshot(); if (current.resetGeneration !== reset) { records.clear(); receipts.clear(); requests.clear(); reset = current.resetGeneration; } state = { ...state, scenario: "normal" }; publish(); }
+  function changed() { generation++; readFailed = false; postReadFailure = false; const current = runtime.getSnapshot(); if (current.resetGeneration !== reset) { records.clear(); receipts.clear(); requests.clear(); cancellation.reset(); reset = current.resetGeneration; } state = { ...state, scenario: "normal" }; publish(); }
   // 기능 : 앱 실행 문맥 구독을 연결한다.
   function connect() { return runtime.subscribe(changed); }
   // 기능 : React 상태 구독을 등록하고 해제한다.
   function subscribe(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener); }
   // 기능 : 안정된 외부 상태 참조를 반환한다.
   function getSnapshot() { return state; }
-  return { connect, subscribe, getSnapshot, setScenario, read, begin, verify, commit, cancel };
+  return { connect, subscribe, getSnapshot, setScenario, read, begin, verify, commit, cancel, beginCancellation: cancellation.beginCancellation, commitCancellation: cancellation.commitCancellation, beginFeedback: cancellation.beginFeedback, commitFeedback: cancellation.commitFeedback, abandonCancellationRequest: cancellation.abandonCancellationRequest };
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePreviewEnvironment, type PreviewScope } from "@/features/preview";
 import { useSubscriptionStore } from "../data/subscription-context";
-import type { BillingCycle, PaymentFixture, PlanId, SubscriptionIntent } from "../model/subscription";
+import type { BillingCycle, PaymentFixture, PlanId, SubscriptionIntent, SubscriptionRead } from "../model/subscription";
 
 export type CheckoutStep = "closed" | "plans" | "checkout" | "verification" | "verifying" | "summary" | "saving" | "reloading" | "reload-error";
 // 기능 : 조회·가상 입력·추가 확인·저장·재조회 수명을 분리하고 취소된 완료를 화면에 반영하지 않는다.
@@ -65,5 +65,7 @@ export function useSubscription(initialPlan: PlanId, initialCycle: BillingCycle)
   function backToPlans() { invalidateIntent(); setStep("plans"); }
   // 기능 : 실패한 확인을 새 입력으로 수정할 때만 이전 요청을 취소한다.
   function editPayment() { invalidateIntent(); setStep("checkout"); }
-  return { query, step, plan, cycle, fixture, checked, setChecked, error, success, setSuccess, intent: intent.current, open, close, selectPlan, selectCycle, selectFixture, choose, begin, verify, commit, cancelVerification, backToPlans, editPayment };
+  // 기능 : 같은 접근 문맥에서 예약/응답 재조회가 확인한 저장본만 공통 구독 캐시에 반영한다.
+  function acceptRead(value: SubscriptionRead) { client.setQueryData(key, value); }
+  return { acceptRead, query, step, plan, cycle, fixture, checked, setChecked, error, success, setSuccess, intent: intent.current, open, close, selectPlan, selectCycle, selectFixture, choose, begin, verify, commit, cancelVerification, backToPlans, editPayment };
 }
