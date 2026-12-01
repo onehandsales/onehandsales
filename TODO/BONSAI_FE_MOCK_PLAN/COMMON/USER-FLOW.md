@@ -1,3 +1,5 @@
+> 최신 G79 — 2026-12-01: G79 Starter 연/월 선택·가상 확인·요청 고정·구독/영수증 원자 저장·재조회 구현. 초점 유실/반복 입력 오류를 수정하고 관련16파일101/101, 최종3파일26/26(별도·중복 포함)·타입/변경TS lint/메모리build 통과. 원본01~12 직접 대조. 전체 테스트·실제 브라우저/OS·엄격 시각·실제 파일 수신·미수록 정책 및 R18 전체 미완료. 과거 간헐 실패 원인 미확정 유지. 다음 권장 R18 소비+G80 단독; G80+ 미착수. [실행 결과](GOAL-SPECS/G79.md#g79-implementation-20261201).
+
 # 전체 사용자 흐름
 
 > 2026-11-28 G32~G34: 전역/작업 타이머→수동 입력→시간 목록/기간 보고서 목 연결을 구현했다. 원본 화면27단계 직접 확인, 기능 검증과 시각/실제 브라우저 미확인을 분리한다. 최종 결과는 [G34 7절](GOAL-SPECS/G34.md#7-실행-결과), 정책 근거는 [R07](RESEARCH-GOALS/R07.md#5-결과-기록). G35+/G59는 미착수다.
@@ -199,3 +201,7 @@ G03 Small business→G05 기사→원래 query/hash/이력 복귀, CRM→G06 Tax
 
 - `/app/invoices` 및 `/app/pending/invoices`(query/hash/state 보존 redirect)→`tab=defaults`→`view=settings` 또는 `view=payments`→조회 문맥 복귀. 이력 이동은 미저장 초안 폐기, 동일 workspace 저장 결과 재조회. 공개 `/invoice-generator`와 별개 원본이다.
 - 신규 문서 기본값 snapshot과 표시 설정, 가상 Stripe 연결과 카드 허용을 분리했다. 실제 생성/청구/발송/결제·외부 인증은 없다. [실행 검증·남은 차이](GOAL-SPECS/G56.md#g55-g56-final-review-20261129).
+
+## G79 제품 구독 연결 — 2026-12-01
+
+`/pricing → /preview/subscription → /app/settings/subscription`에서 원본 시기가 다른 가격을 재확인한다. `/app/pending/subscription`은 설정 경로로 query/hash/state를 보존해 이동한다. G74 설정 탭·G77 게이트 닫기 후 설정 탐색에서 같은 경로를 사용하며 G77 Business를 자동 가입하거나 Starter로 바꾸지 않는다. 플랜/주기 → 가상 입력 → 로컬 추가 확인 → 명시적 최종 확인 → 저장 → 같은 구독/영수증 재조회 순서다. 저장 전 취소와 저장 후 재조회 취소를 분리한다. G04 복귀 state는 actor/workspace와 내부 인계 경로를 확인한다. [목 정책·검증·잔여](GOAL-SPECS/G79.md#g79-implementation-20261201).

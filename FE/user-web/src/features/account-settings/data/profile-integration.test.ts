@@ -1,3 +1,4 @@
+import { createSubscriptionStore } from "@/features/product-subscription";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { contractSetup, contractSignal as signal } from "@/features/contracts/data/contract-test-setup";
 import { createTaskStore } from "@/features/tasks";
@@ -18,7 +19,7 @@ import { createClientModeStore } from "./create-client-mode-store";
 // 기능 : 실제 목 지연만 메모리 시계로 진행하고 오류를 즉시 수신한다.
 async function finish<T>(promise: Promise<T>) { const handled = promise.then(value => ({ value }), error => ({ error })); await vi.runAllTimersAsync(); const result = await handled; if ("error" in result) throw result.error; return result.value; }
 beforeEach(() => vi.useFakeTimers()); afterEach(() => vi.useRealTimers());
-// 기능 : 개인 설정·G77 읽기·G76 확인 전후 기존 원본·입금 투영·활동·타이머가 같은 ID로 보존되는지 대조한다.
+// 기능 : 개인 설정·G76 확인·G77 읽기·G78 가져오기·G79 가입 전후 기존 원본·입금·활동·타이머 ID를 대조한다.
 it("preserves connected domains, receipts and running time through settings and account confirmation", async () => {
   const now = () => Date.parse("2024-02-07T00:00:00Z"), s = contractSetup(now);
   const tasks = createTaskStore(s.runtime, s.projects, s.team), time = createTimeStore(s.runtime, s.projects, tasks, s.team, () => 1000), templates = createTemplateStore(s.runtime), services = createServiceStore(s.runtime), scheduling = createSchedulingStore(s.runtime);
@@ -87,6 +88,23 @@ it("preserves connected domains, receipts and running time through settings and 
     expect((await finish(portal.read(s.scope, signal()))).settings).toEqual(portalSaved);
     expect(s.company.company(s.scope.workspaceId)).toEqual(company); expect(time.getSnapshot().timer).toEqual({ ...timer, scope: s.scope });
     expect((await finish(invoices.read(s.scope, signal()))).documents.find(row => row.id === paid.id)).toEqual(paid);
+
+    // 기능 : 제품 구독 저장·재조회가 CSV 비용·입금·은행·모드·개인 설정에 영향을 주지 않는지 검증한다.
+    const subscription = createSubscriptionStore(s.runtime), stopSubscription = subscription.connect();
+    try {
+      const intent = subscription.begin(s.scope, "monthly", "virtual-valid");
+      await finish(subscription.verify(s.scope, intent.id, signal()));
+      await finish(subscription.commit(s.scope, intent.id, signal()));
+      expect((await finish(subscription.read(s.scope, signal()))).receipts).toHaveLength(1);
+      expect(await finish(sources())).toEqual(allAfterImport);
+      expect(await finish(ledger.readBankStatus(s.scope, signal()))).toEqual(bankBefore);
+      expect((await finish(modes.read(s.scope, s.scope.actorId, signal()))).mode).toBe("contractor");
+      expect(await finish(profile.read(s.scope, signal()))).toEqual(personalBefore);
+      expect(await finish(notifications.read(s.scope, signal()))).toEqual(notificationBefore);
+      expect((await finish(portal.read(s.scope, signal()))).settings).toEqual(portalSaved);
+      expect(time.getSnapshot().timer).toEqual({ ...timer, scope: s.scope });
+      expect((await finish(invoices.read(s.scope, signal()))).documents.find(row => row.id === paid.id)).toEqual(paid);
+    } finally { stopSubscription(); }
 
   } finally { stops.forEach(stop => stop()); }
 });

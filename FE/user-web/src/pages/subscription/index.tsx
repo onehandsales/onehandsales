@@ -1,0 +1,29 @@
+import { useEffect, useRef } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { SettingsNavigation } from "@/features/company-settings";
+import { usePreviewEnvironment } from "@/features/preview";
+import { SubscriptionPanel, useSubscriptionStore, type BillingCycle, type PlanId } from "@/features/product-subscription";
+import "@/styles/company-settings.css";
+import "@/styles/product-subscription.css";
+const reserved = ["workspaceId", "userId", "subscriptionId", "requestId", "receiptId", "card", "payment"];
+// 기능 : 설정·가격의 진입 문맥을 검증하고 개인/작업공간 대상 URL을 실제 복구한다.
+export function SubscriptionPage() {
+  const location = useLocation(), navigate = useNavigate(), { state: preview } = usePreviewEnvironment(), { state } = useSubscriptionStore();
+  const params = new URLSearchParams(location.search), plan = params.get("plan"), cycle = params.get("cycle");
+  const invalid = reserved.some(key => params.has(key)) || (plan !== null && !["starter", "professional", "business"].includes(plan)) || (cycle !== null && !["monthly", "yearly"].includes(cycle)) || params.getAll("plan").length > 1 || params.getAll("cycle").length > 1;
+  const returnEntry = location.state?.productSubscriptionReturn;
+  const validEntry = returnEntry?.actorId === preview.session?.id && returnEntry?.workspaceId === preview.workspaceId && returnEntry?.pathname === "/preview/subscription";
+  const recovery = useRef(false), heading = useRef<HTMLHeadingElement>(null);
+  // 기능 : 현재 페이지 제목을 설정한다.
+  useEffect(function title() { document.title = "Subscription | Bonsai"; }, []);
+  // 기능 : 명시적인 URL 복구 뒤에만 제목으로 초점을 돌린다.
+  useEffect(function recoverFocus() { if (!invalid && recovery.current) { recovery.current = false; heading.current?.focus(); } }, [invalid]);
+  // 기능 : 잘못된 대상/선택 조건만 제거하며 다른 query/hash/state는 보존한다.
+  function recover() { recovery.current = true; [...reserved, "plan", "cycle"].forEach(key => params.delete(key)); void navigate({ pathname: "/app/settings/subscription", search: params.toString(), hash: location.hash }, { replace: true, state: location.state }); }
+  return <section className="company-settings"><SettingsNavigation/><div className="subscription-page-heading"><h2 ref={heading} tabIndex={-1} className="sr-only">Subscription settings</h2>{validEntry && <><p>Pricing selection is an earlier preview. Confirm the Starter price and billing cycle here before saving.</p><Link data-return-pricing to={{ pathname: "/preview/subscription", search: typeof returnEntry.search === "string" ? returnEntry.search : "", hash: typeof returnEntry.hash === "string" ? returnEntry.hash : "" }} state={returnEntry.state}>Back to pricing selection</Link></>}</div>
+    {invalid ? <div className="product-subscription" role="alert"><p>Invalid subscription URL. Choose a plan in the current workspace.</p><Button onClick={recover}>Return to subscription settings</Button></div> : <SubscriptionPanel key={`${location.key}:${preview.revision}:${state.scenario}`} initialPlan={(plan ?? "professional") as PlanId} initialCycle={(cycle ?? "yearly") as BillingCycle}/>}
+  </section>;
+}
+// 기능 : 이전 안내 경로를 실제 목 구독 설정으로 연결하며 복귀 문맥을 보존한다.
+export function SubscriptionRedirect() { const location = useLocation(); return <Navigate replace to={{ pathname: "/app/settings/subscription", search: location.search, hash: location.hash }} state={location.state}/>; }

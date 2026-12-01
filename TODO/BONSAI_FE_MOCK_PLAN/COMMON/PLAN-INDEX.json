@@ -1,6 +1,6 @@
 {
-  "date": "2026-11-30 KST",
-  "status": "9f5f49a7 재검토에서 재연결 시 게이트/선택 안내/초점 초기화와 오프라인 목 조회 대기2건 재현·수정. 관련47건 실행46통과/프로필 대기1실패 뒤 재조회 완료 대기 보완 후7/7 통과. 기존 간헐 실패 원인·브라우저/OS·엄격 시각·R18 전체 미완료 유지. 다음 권장 R16 소비+G78 단독; G78+ 미착수.",
+  "date": "2026-12-01 KST",
+  "status": "G79 Starter 연/월 선택·가상 확인·요청 고정·구독/영수증 원자 저장·재조회 구현. 초점 유실/반복 입력 오류를 수정하고 관련16파일101/101, 최종3파일26/26(별도·중복 포함)·타입/변경TS lint/메모리build 통과. 원본01~12 직접 대조. 전체 테스트·실제 브라우저/OS·엄격 시각·실제 파일 수신·미수록 정책 및 R18 전체 미완료. 과거 간헐 실패 원인 미확정 유지. 다음 권장 R18 소비+G80 단독; G80+ 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -8773,7 +8773,7 @@
         "R18"
       ],
       "surface": "내부 업무",
-      "status": "미착수",
+      "status": "목 구현·연결 검증 부분 완료 / 원본 정책·실제 브라우저·엄격 시각 미완료",
       "flow_scope": [
         {
           "flow_number": 126,
@@ -8783,7 +8783,7 @@
         }
       ],
       "source_analysis_review": {
-        "status": "기능 구현 미착수 / R4 명세 보완·분석 대기",
+        "status": "목 구현·연결 검증 부분 완료 / 원본 정책·실제 브라우저·엄격 시각 미완료",
         "item_ids": [
           "R4-F126-O01",
           "R4-F126-O02",
@@ -8806,7 +8806,7 @@
           "R4-C12"
         ],
         "mapping": "SOURCE-ANALYSIS-IMPACT.md#goal-g79",
-        "implementation_review_performed": false,
+        "implementation_review_performed": true,
         "shared_screen_ids": [
           "sc_9164a60dde6c4aa9a52899d31fd2b949"
         ]
@@ -8818,6 +8818,35 @@
         "full_goal_review_performed": false,
         "visual_identity": "pending",
         "business_implementation_changed": false
+      },
+      "g79_review_20261201": {
+        "date": "2026-12-01",
+        "status": "목 구현·연결 검증 부분 완료 / 원본 정책·실제 브라우저·엄격 시각 미완료",
+        "result": "GOAL-SPECS/G79.md#g79-implementation-20261201",
+        "source_screens": "Subscribing to Starter plan 01~12",
+        "tests": [
+          "관련16파일101/101(195.20s)",
+          "최종3파일26/26(20.30s), 앞 실행과 중복 포함·전체 테스트 아님",
+          "app 타입·변경TS lint·메모리build 출력3 통과"
+        ],
+        "failures": [
+          "초점 조건 추가시2건 실패·8건 미실행 → 수정 뒤 관련/최종 실행 통과",
+          "테스트 타입2·비표준 공백lint2 수정 뒤 통과",
+          "이전 G77 46/47→별도7/7 및 portal2/invitation2 최초 간헐 원인 미확정 유지"
+        ],
+        "policies": [
+          "workspace 제품 구독·owner 확정/member 읽기",
+          "USD minor 월2500·연25200, UTC 고정시계·월말 clamp",
+          "가상 선택만 허용, 요청에 결제 입력 보관하지 않음",
+          "요청 고정·원자 저장·재조회 뒤 성공·저장후 취소 보존",
+          "메모리 수명·로그아웃 보존/Reset·refresh·새탭 초기화"
+        ],
+        "remaining": [
+          "원본09 진행·역할·가격/세금/좌석/프로모션·영수증파일 미확인",
+          "실제 브라우저/OS·엄격 시각·네트워크·파일 수신 미완료",
+          "R18 전체 미완료·G19~G78 미확인 보존"
+        ],
+        "next_recommended": "R18 G80 소비 분석 + G80 구독 해지 예약 단독; 미착수"
       }
     },
     {
@@ -10536,7 +10565,7 @@
         "G71",
         "G72"
       ],
-      "status": "G74~G77 소비분 수행; 원본 정책·별도 확장·연구 전체 미완료",
+      "status": "G74~G77·G79 소비분 수행; 원본 정책·별도 확장·연구 전체 미완료",
       "first_gate": "G74",
       "source_analysis_review": {
         "status": "기존 R 상태 유지; R4 연결 항목과 미수록 조사 별도 관리",
@@ -10590,6 +10619,10 @@
       },
       "g77_followup_20261201": {
         "result": "GOAL-SPECS/G77.md#g77-followup-review-20261201",
+        "overall_complete": false
+      },
+      "g79_consumption_20261201": {
+        "result": "GOAL-SPECS/G79.md#g79-implementation-20261201",
         "overall_complete": false
       }
     },
@@ -29737,5 +29770,34 @@
       "기존 G77 46/47→별도7/7 및 포털2/초대2 간헐 실패 최초 원인 미확정 유지"
     ],
     "next": "R18 G79 소비 분석 후 G79 단독; 미착수"
+  },
+  "g79_review_20261201": {
+    "date": "2026-12-01",
+    "status": "목 구현·연결 검증 부분 완료 / 원본 정책·실제 브라우저·엄격 시각 미완료",
+    "result": "GOAL-SPECS/G79.md#g79-implementation-20261201",
+    "source_screens": "Subscribing to Starter plan 01~12",
+    "tests": [
+      "관련16파일101/101(195.20s)",
+      "최종3파일26/26(20.30s), 앞 실행과 중복 포함·전체 테스트 아님",
+      "app 타입·변경TS lint·메모리build 출력3 통과"
+    ],
+    "failures": [
+      "초점 조건 추가시2건 실패·8건 미실행 → 수정 뒤 관련/최종 실행 통과",
+      "테스트 타입2·비표준 공백lint2 수정 뒤 통과",
+      "이전 G77 46/47→별도7/7 및 portal2/invitation2 최초 간헐 원인 미확정 유지"
+    ],
+    "policies": [
+      "workspace 제품 구독·owner 확정/member 읽기",
+      "USD minor 월2500·연25200, UTC 고정시계·월말 clamp",
+      "가상 선택만 허용, 요청에 결제 입력 보관하지 않음",
+      "요청 고정·원자 저장·재조회 뒤 성공·저장후 취소 보존",
+      "메모리 수명·로그아웃 보존/Reset·refresh·새탭 초기화"
+    ],
+    "remaining": [
+      "원본09 진행·역할·가격/세금/좌석/프로모션·영수증파일 미확인",
+      "실제 브라우저/OS·엄격 시각·네트워크·파일 수신 미완료",
+      "R18 전체 미완료·G19~G78 미확인 보존"
+    ],
+    "next_recommended": "R18 G80 소비 분석 + G80 구독 해지 예약 단독; 미착수"
   }
 }

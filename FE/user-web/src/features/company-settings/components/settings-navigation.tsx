@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { invitationAccess, usePreviewEnvironment } from "@/features/preview";
-const sections = [["Account", "/app/settings/profile"], ["Branding", "/app/settings/branding"], ["Team", "/app/settings/team"], ["Integrations & Data", "/app/settings/integrations"], ["Subscription", "/app/pending/subscription"]] as const;
+const sections = [["Account", "/app/settings/profile"], ["Branding", "/app/settings/branding"], ["Team", "/app/settings/team"], ["Integrations & Data", "/app/settings/integrations"], ["Subscription", "/app/settings/subscription"]] as const;
 // 기능 : 설정의 현재 영역과 본인 접근 범위를 표시하고 왕복 query/hash/state를 보존한다.
 export function SettingsNavigation() {
   const location = useLocation(); const { state } = usePreviewEnvironment(); const invited = invitationAccess(state);
