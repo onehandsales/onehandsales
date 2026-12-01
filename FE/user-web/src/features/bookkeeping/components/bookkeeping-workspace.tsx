@@ -22,7 +22,7 @@ import { LedgerOverview } from "./ledger-overview";
 import { LedgerPeriod } from "./ledger-period";
 import type { LedgerExpense } from "../model/bookkeeping-types";
 import type { Scenario } from "@/features/preview";
-// 기능 : 장부 탭과 은행 소개 경로를 조립하고 이력 복귀 초점과 도메인 경계를 보존한다.
+// 기능 : 장부·은행·CSV 설정 복귀 경로를 조립하고 이력 초점과 도메인 경계를 보존한다.
 export function BookkeepingWorkspace() {
   const navigate = useNavigate(); const query = useBookkeeping(); const nav = useBookkeepingNavigation(); const filters = useExpenseFilters(query, nav);
   const expenseId = new URLSearchParams(nav.location.search).get("expense"); const previousExpense = useRef(expenseId);
@@ -36,11 +36,15 @@ export function BookkeepingWorkspace() {
   function rememberBankEntry(source: "toolbar" | "empty") { bankEntry.current = source; }
   // 기능 : 은행 소개에서 비용 목록으로 돌아오면 실제 연결 진입점에 초점을 돌린다.
   useEffect(function restoreBankFocus() { const previous = previousBank.current; previousBank.current = nav.bank; if (!previous || nav.bank) return; const frame = requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-bank-entry="${bankEntry.current}"]`)?.focus()); return () => cancelAnimationFrame(frame); }, [nav.bank]);
+  const importReturn = nav.location.state?.importReturn;
+  const canReturnImport = importReturn?.pathname === "/app/settings/integrations" && importReturn.workspaceId === query.scope.workspaceId && importReturn.actorId === query.scope.actorId && typeof importReturn.search === "string" && typeof importReturn.hash === "string";
+  // 기능 : 같은 사용자·작업공간의 설정 진입 문맥으로만 복귀하고 파일 초안을 복원하지 않는다.
+  function backToImport() { if (canReturnImport) void navigate({ pathname: "/app/settings/integrations", search: importReturn.search, hash: importReturn.hash }, { state: importReturn.state }); }
   const dashboardReturn = nav.location.state?.dashboardReturn;
   // 기능 : 같은 작업공간 대시보드의 기간·hash·state를 읽기 전용 복귀에 보존한다.
   function backToDashboard() { if (dashboardReturn?.pathname === "/app" && dashboardReturn.workspaceId === query.scope.workspaceId && typeof dashboardReturn.search === "string" && typeof dashboardReturn.hash === "string") void navigate({ pathname: "/app", search: dashboardReturn.search, hash: dashboardReturn.hash }, { state: dashboardReturn.state }); }
   if (nav.bank && !nav.invalid) return <BankConnectionWorkspace key={nav.location.key} scope={query.scope} location={nav.location} />;
-  return <section className="ledger-workspace">{dashboardReturn?.pathname === "/app" && dashboardReturn.workspaceId === query.scope.workspaceId && <button onClick={backToDashboard}>Back to Dashboard</button>}<h1>Bookkeeping</h1><nav className="ledger-tabs" aria-label="Bookkeeping tabs">{(["overview", "expenses", "income"] as LedgerTab[]).map(tab => <button key={tab} aria-current={nav.tab === tab || (tab === "expenses" && nav.tab === "categories") ? "page" : undefined} onClick={() => nav.update({ tab })}>{tab[0]!.toUpperCase() + tab.slice(1)}</button>)}</nav>
+  return <section className="ledger-workspace">{canReturnImport && <button onClick={backToImport}>Back to Integrations &amp; Data</button>}{dashboardReturn?.pathname === "/app" && dashboardReturn.workspaceId === query.scope.workspaceId && <button onClick={backToDashboard}>Back to Dashboard</button>}<h1>Bookkeeping</h1><nav className="ledger-tabs" aria-label="Bookkeeping tabs">{(["overview", "expenses", "income"] as LedgerTab[]).map(tab => <button key={tab} aria-current={nav.tab === tab || (tab === "expenses" && nav.tab === "categories") ? "page" : undefined} onClick={() => nav.update({ tab })}>{tab[0]!.toUpperCase() + tab.slice(1)}</button>)}</nav>
     <div className="ledger-body"><details className="ledger-preview-tools"><summary>Local bookkeeping scenarios</summary><label>Scenario<select aria-label="Bookkeeping scenario" value={query.state.scenario} onChange={event => query.store.setScenario(event.target.value as Scenario)}>{["normal", "slow", "read-error", "write-error", "empty", "denied"].map(value => <option key={value}>{value}</option>)}</select></label><p>Local memory only. No bank connection or payment processing.</p></details>
       {nav.tab === "expenses" && !nav.invalid && <ExpenseFilters form={filters} categories={query.data?.categories ?? []} now={query.store.currentTime()} />}
       {nav.invalid ? <div role="alert">Invalid bookkeeping URL.<button onClick={nav.recover}>Reset bookkeeping URL</button></div> : <BookkeepingContent key={nav.location.key} query={query} nav={nav} filters={filters} onBankEnter={rememberBankEntry} />}

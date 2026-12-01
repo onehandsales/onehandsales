@@ -1,3 +1,4 @@
+import { IntegrationsPage, IntegrationsRedirect } from "@/pages/integrations";
 import { BookkeepingPage, BookkeepingRedirect } from "@/pages/bookkeeping";
 import { InvoicesPage, InvoicesRedirect } from "@/pages/invoices";
 import { SchedulingPage, SchedulingRedirect, PublicBookingPage } from "@/pages/scheduling";
@@ -95,6 +96,7 @@ export const router = createBrowserRouter([{
       { path: "/app/time-tracking", element: <TimeTrackingPage /> }, { path: "/app/pending/time-tracking", element: <TimeTrackingRedirect /> },
       { path: "/app/clients", element: <ClientsPage /> }, { path: "/app/clients/:clientId", element: <ClientsPage /> }, { path: "/app/pending/clients", element: <Navigate replace to="/app/clients" /> },
       { path: "/app/pending/projects", element: <Navigate replace to="/app/projects" /> }, { path: "/app/projects", element: <ProjectsPage /> }, { path: "/app/projects/:projectId", element: <ProjectsPage /> }, { path: "/app/pending/tasks", element: <Navigate replace to="/app/tasks" /> }, { path: "/app/tasks", element: <TasksPage /> }, { path: "/app/settings/profile", element: <ProfileSettingsPage /> }, { path: "/app/settings/notifications", element: <NotificationSettingsPage /> }, { path: "/app/pending/notifications", element: <NotificationSettingsRedirect /> },
+      { path: "/app/settings/integrations", element: <IntegrationsPage /> }, { path: "/app/pending/integrations", element: <IntegrationsRedirect /> },
       { path: "/app/settings/client-mode", element: <ClientModePage /> }, { path: "/app/pending/client-mode", element: <ClientModeRedirect /> },
       { path: "/app/pending/team", element: <Navigate replace to="/app/settings/team" /> }, { path: "/app/pending/:destination", element: <AppFuturePage /> }, { path: "/app/settings/company", element: <CompanySettingsPage /> }, { path: "/app/settings/branding", element: <BrandingSettingsPage /> }, { path: "/app/settings/team", element: <TeamSettingsPage /> },
       { path: "/app", element: <WorkspaceEntryPage /> },

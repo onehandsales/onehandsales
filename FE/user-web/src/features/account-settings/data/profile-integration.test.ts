@@ -73,5 +73,20 @@ it("preserves connected domains, receipts and running time through settings and 
     expect(time.getSnapshot().timer).toEqual({ ...timer, scope: s.scope });
     expect((await finish(invoices.read(s.scope, signal()))).documents.find(row => row.id === paid.id)).toEqual(paid);
 
+    // 기능 : G78 비용 추가가 기존 도메인·receipt 투영·개인 설정·실행 타이머를 변경하지 않는지 확인한다.
+    const allBeforeImport = await finish(sources()), bankBefore = await finish(ledger.readBankStatus(s.scope, signal()));
+    const imported = await finish(ledger.importExpenses(s.scope, { fileId: "g78-connected-file", fileName: "memory.csv", text: "Name,Amount,Date\nCSV expense,12.34,2024-02-06", mapping: { Name: "column:0", Amount: "column:1", Date: "column:2", Billable: "", Currency: "" } }, "g78-connected-request", signal()));
+    const allAfterImport = await finish(sources());
+    expect(allAfterImport.filter((_, index) => index !== 1)).toEqual(allBeforeImport.filter((_, index) => index !== 1));
+    const ledgerAfterImport = await finish(ledger.read(s.scope, signal()));
+    expect({ ...ledgerAfterImport, expenses: ledgerAfterImport.expenses.filter(row => !imported.expenseIds.includes(row.id)) }).toEqual(allBeforeImport[1]);
+    expect(ledgerAfterImport.incomes.filter(row => row.source === "invoice")).toHaveLength(1);
+    expect(await finish(ledger.readBankStatus(s.scope, signal()))).toEqual(bankBefore);
+    expect(await finish(profile.read(s.scope, signal()))).toEqual(personalBefore);
+    expect(await finish(notifications.read(s.scope, signal()))).toEqual(notificationBefore);
+    expect((await finish(portal.read(s.scope, signal()))).settings).toEqual(portalSaved);
+    expect(s.company.company(s.scope.workspaceId)).toEqual(company); expect(time.getSnapshot().timer).toEqual({ ...timer, scope: s.scope });
+    expect((await finish(invoices.read(s.scope, signal()))).documents.find(row => row.id === paid.id)).toEqual(paid);
+
   } finally { stops.forEach(stop => stop()); }
 });

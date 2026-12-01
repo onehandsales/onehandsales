@@ -1,3 +1,4 @@
+import { expenseImportCommands } from "./expense-import-commands";
 import { bankConnectionCommands } from "./bank-connection-commands";
 import { expenseExportCommands } from "./expense-export-commands";
 import { incomeCommands } from "./income-commands";
@@ -14,7 +15,7 @@ import { categoryValues } from "../model/bookkeeping-values";
 import type { CategoryDraft, LedgerCategory, LedgerData, LedgerIncome, LedgerState } from "../model/bookkeeping-types";
 import { bookkeepingSeed } from "./bookkeeping-seed";
 
-// 기능 : 장부·입금 투영을 연결하고 은행의 가상 시도는 별도 메모리 경계로 구성한다.
+// 기능 : 장부·입금 투영·CSV 원자 저장을 연결하고 은행 시도는 독립 메모리 경계로 구성한다.
 export function createBookkeepingStore(runtime: PreviewRuntime, invoices: InvoiceStore, projects: ProjectStore, clients: ClientStore, now: () => number = Date.now) {
   const workspaces = new Map<string, LedgerData>(); const listeners = new Set<() => void>();
   const attempts = new Map<string, { input: CategoryDraft; result?: LedgerCategory }>(); const settings = new Map<string, { value: boolean; saved: boolean }>();
@@ -66,6 +67,7 @@ export function createBookkeepingStore(runtime: PreviewRuntime, invoices: Invoic
   }
   // 기능 : 저장 ID를 거래 도메인 안에서만 증가시킨다.
   function nextId() { return ++sequence; }
+  const imports = expenseImportCommands({ data, assertScope, wait, failWrite, publish, nextId, read });
   const incomes = incomeCommands({ data, assertScope, wait, failWrite, publish, nextId });
   const bulk = bulkExpenseCommands({ data, assertScope, wait, failWrite, publish });
   const expenses = expenseCommands({ data, assertScope, wait, failWrite, publish, nextId }, projects);
@@ -87,14 +89,14 @@ export function createBookkeepingStore(runtime: PreviewRuntime, invoices: Invoic
   function initialExpenseDraft() { return initialExpense(now()); }
   // 기능 : 시나리오 교체는 진행 은행 시도를 무효화하고 기존 장부 거래를 유지한다.
   function setScenario(scenario: Scenario) { bank.invalidate(); generation++; failed = false; state = { ...state, scenario }; publish(); }
-  // 기능 : 문맥 교체는 진행 시도를 취소하고 Reset에서만 장부·은행 시도 메모리를 비운다.
-  function onScope() { const next = runtime.getSnapshot(); bank.invalidate(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); attempts.clear(); settings.clear(); expenses.reset(); bulk.reset(); incomes.reset(); exports.reset(); bank.reset(); sequence = 0; } previous = next; state = { ...state, scenario: "normal" }; publish(); }
+  // 기능 : 문맥 교체는 진행 시도를 취소하고 Reset에서만 장부·은행·CSV 요청 메모리를 비운다.
+  function onScope() { const next = runtime.getSnapshot(); bank.invalidate(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); attempts.clear(); settings.clear(); expenses.reset(); bulk.reset(); incomes.reset(); exports.reset(); bank.reset(); imports.reset(); sequence = 0; } previous = next; state = { ...state, scenario: "normal" }; publish(); }
   // 기능 : 실행 문맥과 청구서 변경 구독을 앱 수명에 연결한다.
   function connect() { previous = runtime.getSnapshot(); const stopRuntime = runtime.subscribe(onScope); const stopInvoices = invoices.subscribe(publish); const stopProjects = projects.subscribe(publish); const stopClients = clients.subscribe(publish); return function disconnect() { stopRuntime(); stopInvoices(); stopProjects(); stopClients(); }; }
   // 기능 : 구독을 등록하고 정리 함수를 제공한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function unsubscribe() { listeners.delete(listener); }; }
   // 기능 : 안정된 버전 snapshot을 반환한다.
   function getSnapshot() { return state; }
-  return { readBankStatus: bank.readBankStatus, continueBank: bank.continueBank, cancelBank: bank.cancelBank, prepareExpenseExport: exports.prepareExpenseExport, readExpenseExport: exports.readExpenseExport, createIncome: incomes.createIncome, deleteIncome: incomes.deleteIncome, initialIncomeDraft, connect, subscribe, getSnapshot, read, createCategory, setIncludePersonal, setScenario, bulkExpenses: bulk.bulkExpenses, initialExpenseDraft, createExpense: expenses.createExpense, expenseProjects, expenseChoices, currentTime };
+  return { importExpenses: imports.importExpenses, readExpenseImport: imports.readExpenseImport, readBankStatus: bank.readBankStatus, continueBank: bank.continueBank, cancelBank: bank.cancelBank, prepareExpenseExport: exports.prepareExpenseExport, readExpenseExport: exports.readExpenseExport, createIncome: incomes.createIncome, deleteIncome: incomes.deleteIncome, initialIncomeDraft, connect, subscribe, getSnapshot, read, createCategory, setIncludePersonal, setScenario, bulkExpenses: bulk.bulkExpenses, initialExpenseDraft, createExpense: expenses.createExpense, expenseProjects, expenseChoices, currentTime };
 }
 export type BookkeepingStore = ReturnType<typeof createBookkeepingStore>;

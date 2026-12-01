@@ -1,0 +1,6 @@
+import { csvFields, csvValue, type CsvField, type CsvMapping, type CsvSelection } from "../model/expense-csv";
+// 기능 : 위치 ID로 매핑을 선택하고 선택된 파일의 첫 두 레코드 원시 값을 보여준다.
+export function ExpenseImportMapping({ selection, mapping, onChange }: { selection: CsvSelection; mapping: CsvMapping; onChange(field: CsvField, id: string): void }) {
+  return <><div className="expense-csv-mapping">{csvFields.map((field, index) => <label key={field}>{field}{index < 3 ? "*" : ""}<select aria-label={`Map ${field}`} value={mapping[field]} onChange={event => onChange(field, event.target.value)}><option value="">Select...</option>{selection.parsed.columns.map((column, i) => <option key={column.id} value={column.id}>{column.name || "Unnamed column"}{!column.name || selection.parsed.columns.filter(other => other.name === column.name).length > 1 ? ` (column ${i + 1})` : ""}</option>)}</select></label>)}</div>
+    {Object.values(mapping).some(Boolean) && <section className="expense-csv-sample" aria-label="Sample imported data"><div className="expense-csv-mapping">{csvFields.map((field, index) => <div key={field}><strong>{field}{index < 3 ? "*" : ""}</strong>{selection.parsed.records.slice(0, 2).map(row => <p key={row.id}>{csvValue(selection.parsed, row, mapping, field) || "\u00a0"}</p>)}</div>)}</div><footer>SAMPLE IMPORTED DATA</footer></section>}</>;
+}
