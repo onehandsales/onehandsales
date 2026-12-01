@@ -4,7 +4,13 @@ import { usePreviewEnvironment } from "@/features/preview";
 import { QueryScope } from "../providers/query-scope";
 import { useMockAuth } from "@/features/mock-auth";
 
-// 기능 : 내부 세션과 초대 범위를 검증하되 본인 모드 안내를 허용하고 G76 종료는 빈 로그인으로 보낸다.
+// 기능 : 기존 내부 별칭을 교체할 때 조회 조건·해시·복귀 상태를 그대로 전달한다.
+export function WorkspaceAlias({ pathname }: { pathname: "/app/clients" | "/app/projects" | "/app/tasks" | "/app/settings/team" }) {
+  const location = useLocation();
+  return <Navigate replace to={{ pathname, search: location.search, hash: location.hash }} state={location.state} />;
+}
+
+// 기능 : 내부 세션·초대 범위를 검증하고 허용된 진입 별칭의 문맥을 보존하며 G76 종료는 빈 로그인으로 보낸다.
 export function WorkspaceBoundary() {
   const { state } = usePreviewEnvironment();
   const { store, state: auth } = useMockAuth();
@@ -12,7 +18,8 @@ export function WorkspaceBoundary() {
   if (!state.session) return <Navigate replace to={auth.loginVariant === "account-confirmation" ? "/login" : "/login?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} />;
   if (!invitationAccess(state) && !store.getAccount(state.session.id)?.setupComplete) return <Navigate replace to={"/onboarding?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} />;
   if (invitationAccess(state)) {
-    if (location.pathname === "/app") return <Navigate replace to="/app/projects" />;
+    const assignedEntry = /^\/app(?:\/pending\/projects)?\/*$/i.test(location.pathname) ? "/app/projects" : /^\/app\/pending\/tasks\/*$/i.test(location.pathname) ? "/app/tasks" : null;
+    if (assignedEntry) return <WorkspaceAlias pathname={assignedEntry} />;
     if (!/^\/app\/(projects(?:\/[^/]+)?|tasks|settings\/(?:profile|notifications|client-mode)|pending\/(?:notifications|client-mode)|pending\/time-tracking)$/.test(location.pathname)) return <main className="page-content" id="main-content" tabIndex={-1}><h1>Workspace access restricted</h1><p>This local invitation allows assigned projects and tasks. Company, financial and team management pages are unavailable.</p><Link to="/app/projects">Return to assigned projects</Link></main>;
   }
   return <Outlet />;

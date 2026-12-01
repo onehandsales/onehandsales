@@ -20,7 +20,7 @@ import { TeamSettingsPage } from "@/pages/team-settings";
 import { BrandingSettingsPage } from "@/pages/branding-settings";
 import { CompanySettingsPage } from "@/pages/company-settings";
 import { PublicProfilePage } from "@/pages/public-profile";
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter } from "react-router-dom";
 import { ResetRequestPage, NewPasswordPage } from "@/pages/password-reset";
 import { AuthContinuePage, AuthFuturePage, AppFuturePage } from "@/pages/auth-boundary";
 import { TwoFactorPage } from "@/pages/two-factor";
@@ -56,7 +56,7 @@ import { WorkspacePage } from "@/pages/workspace";
 import { SharedPage } from "@/pages/shared";
 import { ComponentsPage } from "@/pages/components";
 import { NotFoundPage, AppNotFoundPage } from "@/pages/not-found";
-import { WorkspaceBoundary, WorkspaceContentScope, SharedBoundary, RouteFailure } from "./route-boundaries";
+import { WorkspaceAlias, WorkspaceBoundary, WorkspaceContentScope, SharedBoundary, RouteFailure } from "./route-boundaries";
 
 export const router = createBrowserRouter([{
   element: <RouteFrame />, errorElement: <RouteFailure />, children: [
@@ -100,12 +100,12 @@ export const router = createBrowserRouter([{
       { path: "/app/proposals", element: <ProposalsPage /> }, { path: "/app/proposals/:proposalId", element: <ProposalsPage /> }, { path: "/app/pending/proposals", element: <ProposalsRedirect /> },
       { path: "/app/services", element: <ServicesPage /> }, { path: "/app/pending/services", element: <ServicesRedirect /> },
       { path: "/app/time-tracking", element: <TimeTrackingPage /> }, { path: "/app/pending/time-tracking", element: <TimeTrackingRedirect /> },
-      { path: "/app/clients", element: <ClientsPage /> }, { path: "/app/clients/:clientId", element: <ClientsPage /> }, { path: "/app/pending/clients", element: <Navigate replace to="/app/clients" /> },
-      { path: "/app/pending/projects", element: <Navigate replace to="/app/projects" /> }, { path: "/app/projects", element: <ProjectsPage /> }, { path: "/app/projects/:projectId", element: <ProjectsPage /> }, { path: "/app/pending/tasks", element: <Navigate replace to="/app/tasks" /> }, { path: "/app/tasks", element: <TasksPage /> }, { path: "/app/settings/profile", element: <ProfileSettingsPage /> }, { path: "/app/settings/notifications", element: <NotificationSettingsPage /> }, { path: "/app/pending/notifications", element: <NotificationSettingsRedirect /> },
+      { path: "/app/clients", element: <ClientsPage /> }, { path: "/app/clients/:clientId", element: <ClientsPage /> }, { path: "/app/pending/clients", element: <WorkspaceAlias pathname="/app/clients" /> },
+      { path: "/app/pending/projects", element: <WorkspaceAlias pathname="/app/projects" /> }, { path: "/app/projects", element: <ProjectsPage /> }, { path: "/app/projects/:projectId", element: <ProjectsPage /> }, { path: "/app/pending/tasks", element: <WorkspaceAlias pathname="/app/tasks" /> }, { path: "/app/tasks", element: <TasksPage /> }, { path: "/app/settings/profile", element: <ProfileSettingsPage /> }, { path: "/app/settings/notifications", element: <NotificationSettingsPage /> }, { path: "/app/pending/notifications", element: <NotificationSettingsRedirect /> },
       { path: "/app/settings/subscription", element: <SubscriptionPage /> }, { path: "/app/pending/subscription", element: <SubscriptionRedirect /> },
       { path: "/app/settings/integrations", element: <IntegrationsPage /> }, { path: "/app/pending/integrations", element: <IntegrationsRedirect /> },
       { path: "/app/settings/client-mode", element: <ClientModePage /> }, { path: "/app/pending/client-mode", element: <ClientModeRedirect /> },
-      { path: "/app/pending/team", element: <Navigate replace to="/app/settings/team" /> }, { path: "/app/pending/:destination", element: <AppFuturePage /> }, { path: "/app/settings/company", element: <CompanySettingsPage /> }, { path: "/app/settings/branding", element: <BrandingSettingsPage /> }, { path: "/app/settings/team", element: <TeamSettingsPage /> },
+      { path: "/app/pending/team", element: <WorkspaceAlias pathname="/app/settings/team" /> }, { path: "/app/pending/:destination", element: <AppFuturePage /> }, { path: "/app/settings/company", element: <CompanySettingsPage /> }, { path: "/app/settings/branding", element: <BrandingSettingsPage /> }, { path: "/app/settings/team", element: <TeamSettingsPage /> },
       { path: "/app", element: <WorkspaceEntryPage /> },
       { path: "/app/preview", element: <WorkspacePage /> },
       { path: "/app/items/:itemId", element: <WorkspacePage /> },

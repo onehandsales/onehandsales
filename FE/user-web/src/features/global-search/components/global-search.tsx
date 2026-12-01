@@ -48,9 +48,10 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
   </Dialog>;
 }
 
-// 기능 : 검색 상세 이동 전의 query·hash·state로 같은 작업공간 안에서 복귀한다.
+// 기능 : 대시보드 별칭을 표준화하고 검색 상세 이동 전의 query·hash·state를 같은 사용자·작업공간에 복원한다.
 export function SearchReturn() {
   const location = useLocation(); const navigate = useNavigate(); const { state } = usePreviewEnvironment(); const origin = location.state?.searchReturn;
-  if (!origin || origin.workspaceId !== state.workspaceId || origin.actorId !== state.session?.id || typeof origin.pathname !== "string" || (origin.pathname !== "/app" && !origin.pathname.startsWith("/app/")) || typeof origin.search !== "string" || typeof origin.hash !== "string") return null;
-  return <button className="search-return" onClick={() => void navigate({ pathname: origin.pathname, search: origin.search, hash: origin.hash }, { state: origin.state })}>Back to search origin</button>;
+  const pathname = typeof origin?.pathname === "string" && /^\/app\/*$/i.test(origin.pathname) ? "/app" : origin?.pathname;
+  if (!origin || origin.workspaceId !== state.workspaceId || origin.actorId !== state.session?.id || typeof pathname !== "string" || (pathname !== "/app" && !pathname.startsWith("/app/")) || typeof origin.search !== "string" || typeof origin.hash !== "string") return null;
+  return <button className="search-return" onClick={() => void navigate({ pathname, search: origin.search, hash: origin.hash }, { state: origin.state })}>Back to search origin</button>;
 }
