@@ -11,7 +11,11 @@ export function SubscriptionCheckout({ flow }: { flow: ReturnType<typeof useSubs
   const verification = flow.step === "verification" || flow.step === "verifying";
   const busy = ["verifying", "saving", "reloading"].includes(flow.step), quote = subscriptionQuote(flow.cycle);
   // 기능 : 단계 변경으로 사라진 조작 요소의 초점만 제목으로 복구하고 살아 있는 닫기 초점은 유지한다.
-  useEffect(function restoreStepFocus() { if (document.activeElement === document.body || !document.activeElement?.isConnected) root.current?.querySelector<HTMLElement>("[data-step-heading]")?.focus(); }, [flow.step]);
+  useEffect(function restoreStepFocus() {
+    if (document.activeElement !== document.body && document.activeElement?.isConnected) return;
+    const heading = flow.step === "plans" ? root.current?.closest("dialog")?.querySelector<HTMLElement>("[data-dialog-heading]") : root.current?.querySelector<HTMLElement>("[data-step-heading]");
+    heading?.focus();
+  }, [flow.step]);
   // 기능 : 조합 중 키보드 실행을 막되 Escape 취소는 허용한다.
   function guardComposition(event: KeyboardEvent) { if ((event.key === "Enter" || event.key === " ") && (composing.current || event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault(); }
   // 기능 : 취소 시 조합 상태와 로컬 안내를 함께 폐기한다.

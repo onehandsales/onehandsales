@@ -29,6 +29,14 @@ it("preserves virtual input on same cycle and retries local verification",async(
  await click('[data-verify]');await waitFor(()=>expect(element('[data-confirm-subscription]')).toBeTruthy());await click('.subscription-card-entry .subscription-text-link');expect(element<HTMLSelectElement>('[data-virtual-card]').value).toBe("virtual-valid");await click('[data-cycle="monthly"]');expect(element<HTMLSelectElement>('[data-virtual-card]').value).toBe("virtual-valid");
  await click(close);expect(document.activeElement===element('[data-open-subscription]')).toBe(true);expect(document.querySelector('[data-subscription-id]')).toBeNull();
 });
+// 기능 : 결제 폼에서 플랜 선택으로 복귀할 때 사라진 조작의 초점을 제목에 돌리고 입력은 보존한다.
+it("restores plan heading focus when returning from checkout without clearing virtual input",async()=>{
+ await click('[data-open-subscription]');await click('[data-plan="starter"]');await click('[data-choose-plan]');await choose('[data-virtual-card]',"virtual-valid");
+ await act(async()=>element('.subscription-total h4 button').focus());await click('.subscription-total h4 button');
+ expect(element('.subscription-checkout [data-dialog-heading]').textContent).toBe('Choose your subscription plan');expect(document.activeElement===element('.subscription-checkout [data-dialog-heading]')).toBe(true);
+ await click('[data-plan="starter"]');await click('[data-choose-plan]');expect(element<HTMLSelectElement>('[data-virtual-card]').value).toBe('virtual-valid');
+ await act(async()=>element(close).focus());await click('.subscription-total h4 button');expect(document.activeElement===element(close)).toBe(true);
+});
 // 기능 : 가상 오류·IME 조합 중 실행·취소 뒤 조합 폐기를 검증한다.
 it("rejects virtual errors and blocks synthetic IME without keeping composition after cancel",async()=>{
  await click('[data-open-subscription]');await click('[data-plan="starter"]');await click('[data-choose-plan]');await click('[data-subscribe]');expect(element('[role="alert"]').textContent).toContain("Select a virtual card");expect(document.activeElement===element('[data-virtual-card]')).toBe(true);
