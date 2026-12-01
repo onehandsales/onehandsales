@@ -1,5 +1,6 @@
 import { act } from "react";
 import { expect, it } from "vitest";
+import { onlineManager } from "@tanstack/react-query";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "./router";
 const { element, click, choose, input, navigate, settle, waitFor } = setupPreviewApp("/app/settings/client-mode?keep=1#mode");
@@ -57,4 +58,29 @@ it("leaves unsaved profile drafts uncommitted when navigating to the mode gate",
  await input('[name="firstName"]', "Not saved"); await input('[name="title"]', "Draft title");
  await click('a[href*="/app/settings/client-mode"]'); await settle(); await click(trigger); await click(close);
  await navigate("/app/settings/profile"); await settle(); expect(element<HTMLInputElement>('[name="firstName"]').value).toBe(first); expect(element<HTMLInputElement>('[name="title"]').value).toBe(""); expect(element("[data-profile-revision]").getAttribute("data-profile-revision")).toBe("0");
+});
+
+// 기능 : 로컬 게이트의 선택 안내와 초점이 연결 상태 복귀로 폐기되거나 다시 열리지 않는지 확인한다.
+it("keeps the current gate and focus through a connectivity change", async () => {
+ try {
+  await click(trigger); await click(".client-mode-choose");
+  const dialog = element("dialog"); const button = element(close);
+  await act(async () => button.focus());
+  await act(async () => onlineManager.setOnline(false));
+  await act(async () => onlineManager.setOnline(true));
+  await settle();
+  expect(element("dialog") === dialog).toBe(true);
+  expect(element("#client-mode-boundary").textContent).toContain("stops at");
+  expect(document.activeElement === button).toBe(true);
+ } finally { await act(async () => onlineManager.setOnline(true)); }
+});
+// 기능 : 네트워크를 쓰지 않는 목 조회와 명시적 재시도는 오프라인 상태에서도 끝나야 한다.
+it("loads and retries local account mode while offline", async () => {
+ try {
+  await act(async () => onlineManager.setOnline(false));
+  await choose(".company-tools select", "read-error");
+  await waitFor(() => expect(element('[role="alert"]').textContent).toContain("Unable to load"));
+  await click(".company-read-state button");
+  await waitFor(() => expect(element(".client-mode-current").textContent).toBe("Account mode: Contractor"));
+ } finally { await act(async () => onlineManager.setOnline(true)); }
 });

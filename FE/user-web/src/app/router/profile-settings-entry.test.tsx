@@ -3,12 +3,16 @@ import { expect, it, vi } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "./router";
 const { element, click, choose, input, navigate, settle, waitFor } = setupPreviewApp("/app/settings/profile?keep=1#profile");
-// 기능 : 개인 폼에서 입력·취소·명시적 저장·회사 설정 왕복과 사용자 표시를 확인한다.
+// 기능 : 개인 폼의 명시적 저장과 재조회 완료를 기다린 뒤 안내·회사 설정 왕복·사용자 표시를 확인한다.
 it("saves personal display fields, preserves context and leaves company settings independent", async () => {
   expect(element<HTMLInputElement>('[name="title"]').value).toBe(""); expect(element<HTMLInputElement>('[name="title"]').placeholder).toBe("Operations Director");
   await input('[name="firstName"]', "지은"); await input('[name="title"]', "Draft"); await click(".company-edit-actions button"); expect(element<HTMLInputElement>('[name="title"]').value).toBe("");
-  await input('[name="firstName"]', "지은"); await input('[name="email"]', "jieun@example.test"); await click(".company-save"); await settle();
-  expect(element("[data-profile-revision]").getAttribute("data-profile-revision")).toBe("1"); expect(element(".company-save-notice").textContent).toContain("updated successfully");
+  await input('[name="firstName"]', "지은"); await input('[name="email"]', "jieun@example.test"); await click(".company-save");
+  await waitFor(() => {
+    expect(element("[data-profile-revision]").getAttribute("data-profile-revision")).toBe("1");
+    expect(element(".company-save-notice").textContent).toContain("updated successfully");
+    expect(element<HTMLButtonElement>(".company-save").disabled).toBe(false);
+  });
   await click('[aria-label="Dismiss account update"]'); expect(document.activeElement).toBe(element(".company-save"));
   await click('.company-account-nav a[href^="/app/settings/company"]'); await settle(); expect(element<HTMLInputElement>('[aria-label="Company Name"]').value).toBe("Studio A"); expect(router.state.location.search).toBe("?keep=1"); expect(router.state.location.hash).toBe("#profile");
   await click('.company-account-nav a[href^="/app/settings/profile"]'); await settle(); expect(element<HTMLInputElement>('[name="firstName"]').value).toBe("지은"); expect(element(".auth-account>button").getAttribute("aria-label")).toContain("지은");
