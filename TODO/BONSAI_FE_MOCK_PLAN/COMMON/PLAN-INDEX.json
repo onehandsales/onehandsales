@@ -1,6 +1,6 @@
 {
   "date": "2026-12-01",
-  "status": "G83 기존 A~G 업무 연결을 검토하고 별칭·대시보드/검색 복귀 및 제한 초대 진입을 보완했다. 1차 수정 후 전체 src 161파일913/913 통과, 추가 초대 별칭4건 재현·수정 후 별도 관련10파일78/78 통과. 최종 app/node 타입·src lint·메모리build도 통과했다. 최초 중단2실패·신규6실패·추가4실패와 과거 실패 이력 보존. 원본12장 직접 재열람. 실제 브라우저/OS·엄격 시각·선행 전체·R01~R22 전체·미배정 확장 미완료. G84 미착수.",
+  "status": "c8855920 후속 검토에서 제한 초대의 대소문자/끝 슬래시 목록·상세5건과 대문자 목록 검색 복귀1건을 재현·수정했다. 신규6실패(기존10통과) 후 관련15파일106/106·app/node 타입·src lint·메모리build 통과(전체 suite 아님). 원본2장 재열람, 실제 프로젝트 ID·배정/관리 차단·기존 데이터 보존. 이전 전체913건/별도78건 및 과거 실패 이력은 구분해 유지한다. 실제 브라우저/OS·엄격 시각·선행/R 전체·확장 미완료. 다음 권장 G84; 미착수.",
   "goals": [
     {
       "id": "G00",
@@ -9349,6 +9349,10 @@
         "browser_e2e": "not_run",
         "visual_identity": "incomplete",
         "all_prerequisites_complete": false
+      },
+      "followup_review_20261201": {
+        "result": "GOAL-SPECS/G83.md#g83-followup-review-20261201",
+        "status": "six new reproductions fixed; related15files106/106; not full suite; browser/strict visual and full prerequisites pending"
       }
     },
     {
@@ -29419,6 +29423,10 @@
     {
       "date": "2026-12-01",
       "status": "G83 기존 A~G 업무 연결을 검토하고 별칭·대시보드/검색 복귀 및 제한 초대 진입을 보완했다. 1차 수정 후 전체 src 161파일913/913 통과, 추가 초대 별칭4건 재현·수정 후 별도 관련10파일78/78 통과. 최종 app/node 타입·src lint·메모리build도 통과했다. 최초 중단2실패·신규6실패·추가4실패와 과거 실패 이력 보존. 원본12장 직접 재열람. 실제 브라우저/OS·엄격 시각·선행 전체·R01~R22 전체·미배정 확장 미완료. G84 미착수."
+    },
+    {
+      "date": "2026-12-01",
+      "status": "c8855920 후속 검토에서 제한 초대의 대소문자/끝 슬래시 목록·상세5건과 대문자 목록 검색 복귀1건을 재현·수정했다. 신규6실패(기존10통과) 후 관련15파일106/106·app/node 타입·src lint·메모리build 통과(전체 suite 아님). 원본2장 재열람, 실제 프로젝트 ID·배정/관리 차단·기존 데이터 보존. 이전 전체913건/별도78건 및 과거 실패 이력은 구분해 유지한다. 실제 브라우저/OS·엄격 시각·선행/R 전체·확장 미완료. 다음 권장 G84; 미착수."
     }
   ],
   "final_sequence_review_20261127": {
@@ -30221,9 +30229,9 @@
   },
   "latest_execution_review": {
     "goal": "G83",
-    "result": "GOAL-SPECS/G83.md#g83-review-20261201",
-    "status": "승인된 기존 연결 검증·결함 보완 수행 / 전체 선행·원본 정책·브라우저·엄격 시각·확장 미완료",
-    "earlier_workflow_review": "prior dated execution records and failures preserved"
+    "result": "GOAL-SPECS/G83.md#g83-followup-review-20261201",
+    "status": "기존 연결 후속 결함 수정·관련 검증 수행 / 전체 선행·브라우저·엄격 시각·확장 미완료",
+    "earlier_workflow_review": "prior full run and separate related runs/failures preserved"
   },
   "g81_followup_review_20261201": {
     "date": "2026-12-01 KST",
@@ -30411,5 +30419,39 @@
       "G82/G81/G80/G79/G77 separate runs and portal2/invitation2 initial intermittent cause remain preserved"
     ],
     "next": "prepare browser/source/role handoff before separately authorized G84; G84 not started"
+  },
+  "g83_followup_review_20261201": {
+    "date": "2026-12-01 KST",
+    "base_commit": "c8855920",
+    "result": "GOAL-SPECS/G83.md#g83-followup-review-20261201",
+    "scope": "existing invitation route spellings and mixed-case search return only; G84 not started",
+    "source_steps_reopened": [
+      "Accepting an invitation 13",
+      "Searching Bonsai 04"
+    ],
+    "reproductions": {
+      "files": 1,
+      "passed_existing": 10,
+      "failed_new": 6,
+      "unhandled_errors": 0,
+      "duration_seconds": 42.63
+    },
+    "verification": {
+      "related_files": 15,
+      "passed": 106,
+      "failed": 0,
+      "unhandled_errors": 0,
+      "duration_seconds": 115.51,
+      "full_suite": false,
+      "typecheck": "app/node noEmit and no incremental writes passed",
+      "lint": "src without cache passed",
+      "build": "memory only; 2335 modules, 3 outputs, 5.40 seconds",
+      "browser": "not run",
+      "strict_visual": "incomplete"
+    },
+    "data_preservation": "no domain store/seed/raw values changed; assigned project ID remains case-sensitive; inaccessible projects and management routes still denied; profile shared-store integration passed",
+    "previous_failures": "G83 interrupted two-failure run, initial six and subsequent four reproductions, prior G82/G81/G80/G79/G77 runs and portal2/invitation2 unresolved original intermittent cause preserved",
+    "all_prerequisites_complete": false,
+    "next": "prepare source/browser/role handoff for separately authorized G84; not started"
   }
 }

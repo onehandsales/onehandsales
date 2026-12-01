@@ -10,7 +10,17 @@ export function WorkspaceAlias({ pathname }: { pathname: "/app/clients" | "/app/
   return <Navigate replace to={{ pathname, search: location.search, hash: location.hash }} state={location.state} />;
 }
 
-// 기능 : 내부 세션·초대 범위를 검증하고 허용된 진입 별칭의 문맥을 보존하며 G76 종료는 빈 로그인으로 보낸다.
+// 기능 : 초대의 기존 허용 주소만 정규화하고 프로젝트 ID의 대소문자·인코딩은 보존한다.
+function invitedWorkspacePath(pathname: string): string | null {
+  const path = pathname.replace(/\/+$/, ""); const lower = path.toLowerCase();
+  if (lower === "/app" || lower === "/app/pending/projects") return "/app/projects";
+  if (lower === "/app/pending/tasks") return "/app/tasks";
+  if (["/app/projects", "/app/tasks", "/app/settings/profile", "/app/settings/notifications", "/app/settings/client-mode", "/app/pending/notifications", "/app/pending/client-mode", "/app/pending/time-tracking"].includes(lower)) return lower;
+  const project = /^\/app\/projects\/([^/]+)$/i.exec(path);
+  return project ? `/app/projects/${project[1]}` : null;
+}
+
+// 기능 : 내부 세션·초대 권한과 라우터의 주소 표기를 일치시키고 G76 종료는 빈 로그인으로 보낸다.
 export function WorkspaceBoundary() {
   const { state } = usePreviewEnvironment();
   const { store, state: auth } = useMockAuth();
@@ -18,9 +28,9 @@ export function WorkspaceBoundary() {
   if (!state.session) return <Navigate replace to={auth.loginVariant === "account-confirmation" ? "/login" : "/login?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} />;
   if (!invitationAccess(state) && !store.getAccount(state.session.id)?.setupComplete) return <Navigate replace to={"/onboarding?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} />;
   if (invitationAccess(state)) {
-    const assignedEntry = /^\/app(?:\/pending\/projects)?\/*$/i.test(location.pathname) ? "/app/projects" : /^\/app\/pending\/tasks\/*$/i.test(location.pathname) ? "/app/tasks" : null;
-    if (assignedEntry) return <WorkspaceAlias pathname={assignedEntry} />;
-    if (!/^\/app\/(projects(?:\/[^/]+)?|tasks|settings\/(?:profile|notifications|client-mode)|pending\/(?:notifications|client-mode)|pending\/time-tracking)$/.test(location.pathname)) return <main className="page-content" id="main-content" tabIndex={-1}><h1>Workspace access restricted</h1><p>This local invitation allows assigned projects and tasks. Company, financial and team management pages are unavailable.</p><Link to="/app/projects">Return to assigned projects</Link></main>;
+    const pathname = invitedWorkspacePath(location.pathname);
+    if (!pathname) return <main className="page-content" id="main-content" tabIndex={-1}><h1>Workspace access restricted</h1><p>This local invitation allows assigned projects and tasks. Company, financial and team management pages are unavailable.</p><Link to="/app/projects">Return to assigned projects</Link></main>;
+    if (pathname !== location.pathname) return <Navigate replace to={{ pathname, search: location.search, hash: location.hash }} state={location.state} />;
   }
   return <Outlet />;
 }
