@@ -150,6 +150,8 @@
 
 ### BP-007 · 공개 웹의 자산·본문·배치
 
+- **2026-12-02 G03 하위 결과:** 기준 `6f5cd8a2`, [G03-D01~D04/V01 근거·코드·완료 기준·검증·후속 절차](../BONSAI_FE_MOCK_PLAN/RESULTS/G03_RESULT.md#b06-g03-20261202). 새 구현 결함4종(관련 글 hash/state, CRM 템플릿 출발 복귀, FAQ/데모 동일 경로 재진입)과 Consulting07 잎 누락을 보완했다. 지정22PNG 대조·관련8파일91/91·타입/lint/CSS parse 통과. 페이지는 [IntroductionPage](../../FE/user-web/src/pages/introduction/index.tsx), 상세 복귀는 [useTemplateOrigin](../../FE/user-web/src/features/public-template/hooks/use-template-origin.ts). 코드/자동 검증 수행이며 기존 시각 차이와 실제 브라우저·사용자 검수는 계속 대기다. 다음 구현 후보는 B06/G04; 부모 BP-007/B06 전체 완료가 아니다.
+
 - **분류/상태/담당:** 시각적 차이 · 후속 대기 · [R01](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R01.md) [G02](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G02.md) [G03](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G03.md) [G04](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G04.md) [G05](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G05.md) [G06](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G06.md) [G07](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G07.md) [G08](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G08.md) [G09](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G09.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C01](COVERAGE.md#C01)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
 - **코드 위치:** G02는 [pages/public/index.tsx](../../FE/user-web/src/pages/public/index.tsx), [public-header.tsx](../../FE/user-web/src/features/public-web/components/public-header.tsx), [public-link.tsx](../../FE/user-web/src/features/public-web/components/public-link.tsx), [signup-form.tsx](../../FE/user-web/src/features/public-web/components/signup-form.tsx), [public-web.css](../../FE/user-web/src/styles/public-web.css). 미수록 목적지의 [public-pending](../../FE/user-web/src/pages/public-pending/index.tsx)과 구분한다.
@@ -159,7 +161,7 @@
 - **선행/다음:** [B06](EXECUTION_PLAN.md#B06)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
 
 - **2026-12-02 G02 하위 결과:** [현재 근거·코드·완료 기준·검증·후속 절차](../BONSAI_FE_MOCK_PLAN/RESULTS/G02_RECHECK_RESULT.md#b06-g02-20261202). 원본17PNG를 대조했고 구현 결함 G02-D01(query/hash), D02(취소 state/snapshot), D03(229 Enter), D04(조합/소비된 Escape), D05(조합 탭 이동)를 새로 재현·보완했다. 관련9파일97/97·타입/lint 통과; native 대기. 이 하위 수정 이력은 새 BP나 전체 시각 잔여 해소가 아니다.
-- **G02 남은 기준:** 실제 렌더의 폰트/자산 crop·간격/색/그림자·후기 칩·고지·sticky/375px/200% 비교와 실제 키보드/IME/요청 관찰. 지정 화면에는 FAQ 문답이 없어 새 FAQ를 구현하지 않았다. 원본에 없는 펼침/전환/취소 정책은 U01에 남긴다. G03~G09의 B06 잔여 보완은 미착수이며 다음은 B06/G03이다. 기존 G03~G09 구현이 없다는 뜻은 아니다.
+- **G02 남은 기준:** 실제 렌더의 폰트/자산 crop·간격/색/그림자·후기 칩·고지·sticky/375px/200% 비교와 실제 키보드/IME/요청 관찰. 지정 화면에는 FAQ 문답이 없어 새 FAQ를 구현하지 않았다. 원본에 없는 펼침/전환/취소 정책은 U01에 남긴다. G02 실행 당시 다음 후보는 B06/G03이었다. G03 현재 결과는 위 하위 결과를 따르고 G04~G09의 B06 잔여 보완은 미착수다. 기존 G03~G09 구현이 없다는 뜻은 아니다.
 - **2026-12-02 G02 추가 검토:** `09c49022` 이후 새 구현 결함 G02-D06(종료 이벤트가 누락된 조합 잠금의 동일 경로 재진입 잔존)을2조건으로 재현·수정했다. [원본/목 구분·코드·완료 기준·이번47건·후속 브라우저 조건](../BONSAI_FE_MOCK_PLAN/RESULTS/G02_RECHECK_RESULT.md#b06-g02-followup-20261202). BP-007 시각 상태와 기존5종/97건 이력은 유지한다.
 
 <a id="BP-008"></a>

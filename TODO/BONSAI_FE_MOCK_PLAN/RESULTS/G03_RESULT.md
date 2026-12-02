@@ -1,5 +1,7 @@
 # G03 — 고객군·업종·CRM 소개 실행 결과
 
+> 최신 B06/G03 — 2026-12-02 KST: 기준 `6f5cd8a2`, 지정22원본 직접 확인·복귀/재진입4종과 잎 장식 누락 보완. [이번 변경·검증·규칙 검토·후속 절차](#b06-g03-20261202). 코드 반영과 자동 검증을 실제 브라우저·시각 동일성·사용자 검수와 구분한다. 아래의 과거 서버/브라우저/실패 이력은 보존한다.
+
 > 현재 재검토 — 2026-11-23~24 KST: **G03 R4 주요 구성 대조·query/hash·템플릿 모서리 보완·단위/DOM 검증 수행 / 엄격한 시각 동일성·실제 브라우저·미수록 원본 대기**. [이번 범위·검증·잔여](#g03-r4-recheck). 아래 1~9절과 후속 이력의 수치·증거 링크는 당시 기록이며 이번 검증으로 재사용하지 않는다.
 
 작업: 2026-11-20~21 KST · 기준 HEAD: `da60df02` · 미리보기: **http://127.0.0.1:5173/**
@@ -399,3 +401,115 @@ G01/G02 공통 코드의 추가 수정 필요 결함은 이번 범위에서 찾�
 - [x] 공통 SignupForm 기본 복귀 보완의 직접 소비다. 기존 소개/CRM 인계·초안 격리 회귀를 현재 전체 검사에서 재실행했다. 소개 업무 전체를 재작업하지 않았다. [상세 판정·근거](G10_RESULT.md#g10-r4-recheck).
 
 - [ ] 시각 동일성·실제 브라우저/네트워크·미수록 원본은 대기다. 연결 G/R 전체 완료가 아니며 잔여 담당은 G10 결과8절에 기록했다.
+
+<a id="b06-g03-20261202"></a>
+## B06/G03 잔여 보완 — 2026-12-02 KST
+
+### 착수와 현재 판정
+
+- 시작 HEAD `6f5cd8a263d8f8866aae5a0a5c9eed4b6df81503`, main/clean, Windows PowerShell. G02 `09c49022`·`6f5cd8a2`를 포함한 현재 코드가 기준이다. 과거 Mac/브라우저 제약을 현재 장애로 재사용하지 않았다.
+- 승인 범위는 기존 세 소개와 필요한 G02/G05/G06/G10/G11 연결 회귀다. [실행 계획](../../BONSAI_PARITY/EXECUTION_PLAN.md#B06)에 구현·자동 검증 우선, 실제 브라우저 일괄 후속 검증 순서를 착수 때 반영했다. B01/B02~B05/G02의 대기 항목은 보존한다.
+- 완료 기준: 확인한 결함의 재현·보완, CTA/기사/템플릿의 출발 정보·ID 보존, 입력 snapshot·취소·재진입·scope 수명 검증, 두 차례 검토와 기존 문서/로컬 커밋 인계. **코드 보완과 자동 검증 수행 / 실제 브라우저 미실행 / 원본 시각 동일성 미확인 / 사용자 직접 검수 미실행**으로 판정한다.
+- FRONT_AGENT 현행 구조·상태·목·테스트·주석·접근성 및 ENGINEERING_REVIEW_CHECKLIST, 상위 README/결정006과 기존 G03/R01/G02 결과를 적용했다. 기존 AGENT_USAGE_RULES.md 부재와 과거 TODO 제한은 §1 이력 및 이번 명시적 TODO 갱신 승인과 구분했다.
+
+### 직접 확인한 원본과 근거의 수준
+
+모든 이미지 열람은 기존 파일을 `view_image`로 수행했다. 생성·축소·비교 이미지 저장 없음. 다음 **3흐름22단계**를 각각 직접 열었다.
+
+| 흐름 / 단계 | 이번에 직접 확인한 내용 | 구현 대응과 남는 한계 |
+| --- | --- | --- |
+| [Freelancers 01](<../../../bonsai_analysis/flows/Freelancers/ANALYSIS.md>) | 실제 Small business 제목, 인물·잎/등고선, 배지, 평점, Start free/Book a demo, 고객군 탐색 | `IntroductionHero`, 링크 가입과 데모 안내를 분리. Flow 이름을 실제 Freelancers 본문으로 바꾸지 않음 |
+| Freelancers 02 | Kimberly 후기·직함·2문단, Try it for free, 계약 목업 일부 | `IntroductionTestimonial`·보관본 배너. 화면 사이 생략 본문을 관찰했다고 하지 않음 |
+| Freelancers 03~04 | 기사12개, 제목·분류·일부 저자/사진,3열, 넓은 Next와1/2, 후반 Go to dashboard | `RelatedArticles`·기존12 ID 유지. 2페이지 본문/헤더 상태 변경 원인 미수록; 스크롤은 세션을 변경하지 않음 |
+| [Consulting 01~02](<../../../bonsai_analysis/flows/Industries (Consulting)/ANALYSIS.md>) | Industries4열, 컨설턴트 hero·work email·평점·배지 | 공유 `PublicHeader`와 `IntroductionHero`. 업종의 실제 가입 파라미터는 미확인 |
+| Consulting 03~04 | 정적인 대시보드,6기능·아이콘, 반복 Time tracking 및 Task management의 청구 설명 | `IntroductionOverview`; 원본 제목/본문 불일치 보존, 업무 계산·권한 근거로 사용하지 않음 |
+| Consulting 05~06 | Alison 후기, 청구 배너·retainer/hour/project/reminder 문구·CTA·목업 | `IntroductionTestimonial/Banners`; 광고 금액 합계를 업무 금액으로 계산하지 않음 |
+| Consulting 07~08 | 협업 배너 좌상단 잎·본문·정적 고객 포털, 재무/시간 카드·CTA | 누락 장식 V01 복원. 나머지 `IntroductionBanners/Tiles` 유지; 잎 회전·crop·색/폰트 렌더 확인 대기 |
+| [CRM 01~02](<../../../bonsai_analysis/flows/Products (CRM)/ANALYSIS.md>) | Product3분류+What's new, CRM hero·이메일·프로젝트 보드 목업 | 공통 헤더·hero. 광고 보드를 Deals/DB 요구로 승격하지 않음 |
+| CRM 03~04 |3기능, 고객 목록·프로젝트 통합 카피/이미지, Get started | overview·banner. 이미지 내부 Add new client·체크박스는 실제 제어가 아님 |
+| CRM 05~07 | Mary 후기,12 Forms 카드4열×3행, 대각 모서리·원형 화살표, 전체 목록/추가 가입 CTA | `CrmTemplates`와 기존 G06 상세. 카드/목록/가입 목적지를 분리; 실제 템플릿 생성은 없음 |
+| CRM 08~10 | 연관 시간/작업 카드, FAQ3개 접힘→첫 답변 열림, Forms 링크, 푸터 상단 | `IntroductionTiles/CrmFaq`·공통 푸터. 답변2/3·초기/복수 열림·키보드 정책은 캡처로 확정하지 않음 |
+
+- [SOURCE_ANALYSIS_INDEX](../../../bonsai_analysis/SOURCE_ANALYSIS_INDEX.json)의22 PNG ID·순서·SHA256·2880×1800 크기와 일치했다. 3 ANALYSIS는 Windows CRLF 원시 해시가 저장된 LF 해시와 달랐으나 **LF 정규화 후3/3 일치**했다. 증거 파일을 수정하지 않았다.
+- UI 요소75는 별도 ANALYSIS가 없는 재사용 화면 집합이다. 이번22개와 같은 screen ID는0개이므로 추가 UI 화면을 열었다고 계산하지 않는다. 관련 요소의 기준은 위 Flow ANALYSIS/R4 O·A11항목 및 공통 헤더 소비 코드다.
+- 소개 콘텐츠·기사에서 참조한 로컬 자산64경로는 모두 존재했다. 자산 존재 검사와 시각 동일성은 별개다. 협업 잎에 사용한 기존 `636e3df10d7d5620fa6d293a.webp` 및 기존 대체 잎을 직접 열어 비교했다.
+- **과거 보관본 이력만 재사용:** CRM FAQ2/3·생략 본문/자산2024-01-18 08:28:30, Consulting08:28:17, Small business2024-02-03 20:57:45, 기사 자산의 기존2024-02~04 기록. 이번에 보관본이나 공식 문서를 새로 조회하지 않았다. 지정 화면은 모두 로컬에 있어 Gummble 추가 호출도 없었다.
+- MCP 메타데이터1440×900과 PNG2880×1800을 구분한다. 실제 CSS viewport·DPR·촬영일·브라우저·로그인 변화 이유는 미확인이다. 캡처에 없는 저장·예약·메일·FAQ 정책을 사실로 추가하지 않았다.
+
+### 발견·수정 목록과 완료 기준
+
+아래 ID는 BP-007의 G03 하위 이력이며 별도 BP를 중복 생성하지 않는다. D01~D04는 이번에 새로 재현한 구현 결함, V01은 이번에 발견한 시각 요소 누락이다. 코드 링크의 기준 루트는 `FE/user-web/src`다.
+
+| ID / 근거 | 수정 전 동작과 코드 | 보완·완료 기준·검증 |
+| --- | --- | --- |
+| G03-D01 · Freelancers03~04 + 기존 query/hash 보존 목 계약 | [RelatedArticles](../../../FE/user-web/src/features/public-introduction/components/related-articles.tsx): 페이지 이동이 무관한 `#origin`을 `#related-content`로 덮고 state를 제거 | contentPage만 변경, 기존 hash/state 보존. hash가 없을 때만 기존 섹션 anchor 사용. 두 방향의 URL/state 및 실제 history back/forward DOM 통과 |
+| G03-D02 · CRM05~07 + G06 출발 복귀 목 계약 | [CrmTemplates](../../../FE/user-web/src/features/public-introduction/components/crm-resources.tsx)가 origin을 전달하지 않고 [useTemplateOrigin](../../../FE/user-web/src/features/public-template/hooks/use-template-origin.ts)이 CRM을 허용하지 않아 상세 복귀가 `/templates`로 고정 | 같은 scope의 정확한 `/crm`+query/hash만 허용.12카드가 기존 `form-template--slug` ID 사용. 가입→취소→[Back to CRM](../../../FE/user-web/src/features/public-template/components/template-detail.tsx)이 최초 history key/state로 복귀. 초기화 이후는 안전한 `/templates` fallback. DOM 통과 |
+| G03-D03 · CRM09~10 + 기존 재진입 초기화 목 정책 | [IntroductionPage](../../../FE/user-web/src/pages/introduction/index.tsx)의 동일 경로 새 이력에서 이전 FAQ 열림이 남음 | location key·public scope를 화면 수명으로 사용. FAQ/오류는 초기화, provider의 경로별 이메일은 일반 재진입에서 유지. 같은 경로/사용자/workspace 변경 DOM 통과 |
+| G03-D04 · Freelancers01 Book a demo + 안내 수명 목 정책 | 같은 경로 재선택 뒤 이전 demo Dialog와 잠금이 남음 | 위 화면 수명에서 모달 정리, 재열기 가능. 일반 닫기/cancel의 진입점 초점 복구 유지. scope 변경·URL 재진입·overflow 정리 DOM 통과; native Tab/Escape는 대기 |
+| G03-V01 · Consulting07 좌상단 잎 | [IntroductionBanners](../../../FE/user-web/src/features/public-introduction/components/introduction-sections.tsx)에 해당 장식이 없음 | 기존 자산을 해당 배너에만 추가. [CSS](../../../FE/user-web/src/styles/public-introduction.css)의200px/-90px/100deg는 현재 보완값이며 원본 CSS 확정값 아님. 장식 alt 빈값·pointer-events none.760px 이하 숨김은 기존 모바일 장식 정책의 적용. 코드 반영만 수행, 배치/crop/스크롤/모바일 시각 완료 판정 대기 |
+
+공통 PublicProvider/SignupForm/SignupLink/메뉴/G02 폰트는 수정하지 않았다. 공개 이메일→가입과 template snapshot/취소가 사용하는 기존 provider·auth 코드를 추적하고 회귀했다. 기사·템플릿 콘텐츠/ID, 기존 고객·프로젝트·작업·비용 저장소는 수정하지 않았다. G06 변경은 출발 허용 범위와 복귀 라벨만이며 본문·검색·다운로드의 재구현이 아니다.
+
+### 자동 검증과 실행 제한
+
+작업 디렉터리 `FE/user-web`, Windows Node24.18.0/pnpm8.14.1, Vitest4.1.10·jsdom. 실행 전 package/Vite/Vitest/setup의 자동 저장 경로를 확인했다. 브라우저·서버·Playwright·Vite CLI·build를 실행하지 않았다.
+
+버전 재확인에서 PowerShell `pnpm --version`은 pnpm.ps1 실행 정책으로 거부되었고 `pnpm.cmd --version`으로8.14.1을 확인했다. 실행 정책을 변경하지 않았으며 검증은 위 Node 직접 호출을 사용했다.
+
+| 실행 | 실제 결과 |
+| --- | --- |
+| 수정 전 새4경계만 실행 | **4실패/7skip**, unhandled0. hash 치환, `/templates` 오복귀, FAQ/데모 잔존 각각 재현 |
+| 첫 보완 후 G03 | **11/11**, unhandled0 |
+| scope/snapshot/12 ID/메모리 재생성 확장 후 G03 | **16/16**, unhandled0 |
+| 최종 연결 자동 검증 | **8파일91/91**,112.69초, unhandled0. introduction16/public-entry15/public-header11/content-entry13/template-entry12/signup-entry9/login-entry14/template-catalog1. 전체 FE suite 아님 |
+| TypeScript | `node --permission --allow-fs-read=* node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false` exit0. 설정 변경이 없어 node 설정 재검사는 N/A |
+| ESLint | 동일 read 권한의 `node node_modules/eslint/bin/eslint.js`에 변경 TS/TSX7개 명시, `--no-cache`, exit0 |
+| CSS | stdin Node의 PostCSS `parse`로207 rules 구문 정상, 출력 파일 없음 |
+| 원본/자산·문서 |22 PNG 해시/크기 일치, ANALYSIS3 LF정규화 일치,64자산 경로 존재. 문서 링크/anchor·diff·산출물 검사는 최종 검토에 기록 |
+| 실제 브라우저·원본 픽셀·OS IME·사용자 검수 | **미실행**. 사용자 지정 후속 검증 순서에 따름. DOM Dialog 메서드 대체·합성 composition·history 검사를 실제 브라우저로 표기하지 않음 |
+
+Vitest는 임시 스크립트 없이 PowerShell here-string→`node --input-type=module -`의 `startVitest('test', files, testOptions, viteOptions)`로 실행했다. `NODE_DISABLE_COMPILE_CACHE=1`, `config:false/watch:false/cache:false/environment:'jsdom'/maxWorkers:1/fileParallelism:false`, `pool:'threads'`, `setupFiles:['./vitest.setup.ts']`, `reporters:['default']`, `coverage.enabled:false`, `experimental.fsModuleCache:false`, client/ssr optimizer 비활성. Vite `configFile:false`, React plugin·기존 alias, `server.watch:null`, `optimizeDeps:{noDiscovery:true,include:[]}`. 종료는 `ctx.close()`.
+
+메인·worker 실행 인수는 `--permission --allow-fs-read=* --allow-child-process --allow-worker --allow-addons`로 파일 쓰기 권한을 주지 않았다. child/addon 권한 경고가 있으므로 이를 OS 전체의 쓰기 차단 증명으로 표현하지 않는다. 실제 캐시/자동 보고 설정을 끄고 산출물 디렉터리도 확인한다. 오래된 Browserslist 데이터 경고는 보존하며 의존성 업데이트를 하지 않았다.
+
+### 1차 자체 검토 — FRONT_AGENT 규칙
+
+| 체크리스트 규칙 | 코드·검증 근거 / 판정 |
+| --- | --- |
+|1 범위·출처 | 위22단계와 보관본·목 계약·미확인 분리. 새 본문/업무정책 없음. B00 전체/G04 이후 미착수 |
+|2 구조·import | page는 feature 공개 API와 router로 화면 수명만 조립. RelatedArticles/CrmTemplates가 UI 인계, useTemplateOrigin이 복귀 검증 담당. 양 feature→public-web 공개 API의 기존 방향 유지; shared→feature/다른 앱/순환 추가 없음. 새 라이브러리·범용 계층 N/A |
+|3 데이터·목 경계 | 공개 콘텐츠 정적 JSON, 이메일/intent는 PublicProvider 메모리.12개 template 실제 ID 확인. store/adapter/API 변경 없음. 신규 업무 CRUD·집계·live fallback·서버 권한·DB 타입 N/A |
+|4 상태·수명 | contentPage는 URL, FAQ/demo/오류는 화면 진입, 이메일은 경로+public scope. scope 변경 초기화·같은 경로 새 key·snapshot·중복 실행·취소 검증. 신규 저장/조회/Query key/합계 무효화/금액·날짜 규칙 N/A. 연결 인증의 지연·실패는 기존 G10/G11 자동 회귀와 구분 |
+|5 접근성·연결 | 링크 href와 수정 키/새 탭 기본 동작 유지, 실제 Router history 복귀, FAQ aria-controls/labelledby/hidden, demo cancel/close 초점·overflow DOM 확인. 장식 alt 빈값. native 키보드/AT·375px·200%·터치·IME·sticky는 미실행; 접근성 전체 완료 아님 |
+|6 주석·품질·보안 | 변경 컴포넌트/hook/테스트 helper의 `// 기능 :` 책임 문장과 page의 수명 이유를 실제 로직과 대조. strict 타입/lint 통과, 새 effect/listener 없음, 기존 cleanup 유지. 이메일은 URL에 추가하지 않음. 성능용 새 최적화는 N/A |
+|7 검증·인계 | G03 신규9건+기존7건과 관련 공개/기사/템플릿/가입/로그인만 선택. 빌드/E2E는 산출물·이번 브라우저 금지 때문에 미실행. Admin/배포 gate N/A. 아래 후속 조작과 미확인을 기록 |
+
+### 2차 자체 검토 — 원본·최종 코드·연결
+
+- D01~D04의 실패→보완→통과 근거를 대조했다. URL query/hash/state, 첫 템플릿 ID·origin, 가입 취소 이후 복귀 key가 보존된다. FAQ/모달 수명 수정은 이메일 provider를 새로 만들지 않아 일반 뒤로가기의 초안을 지우지 않는다.
+- V01은 원본에서 확인한 장식 누락을 복원했으나 실제 렌더 검증이 없다. 미세 위치·회전·폰트·아이콘·색·여백·crop·그림자·모바일을 동일하다고 판정하지 않았다. 현재 글리프 화살표 `➜`와 원본 아이콘의 형태 차이 가능성도 후속 시각 대조 대상이다.
+- G02의 가입 복귀 state·조합 입력/재진입·메뉴 경계를 관련 현재 테스트로 확인한다. G05 기사12개/뒤로복귀, G06 기존 상세·카탈로그/검색/취소, G10/G11 입력·취소/실패·늦은 응답 검증을 연결한다. 네트워크 실제 관찰 건수는 미측정이며0건이라고 주장하지 않는다.
+- COVERAGE의 F064/F067/F091이 실제 소개 대신 public-pending을 가리키던 대응표를 현재 페이지로 바로잡는다. 다른 미수록 소개의 pending은 유지한다. BP-007/B06/R01 전체 및 이전 브라우저 미완료 상태를 올리지 않는다.
+- 후기/보관본/FAQ2·3/Small business page2/다른 소개30개와 별도 Professional services 후보의 기존 근거 부족을 유지한다. 이번에 본22단계 밖의 본문을 새로 생성하지 않는다.
+
+### 후속 브라우저와 사용자 직접 검수 인계
+
+아래는 **후속 실행 절차**다. 이번에 서버를 시작하거나 현재5173의 코드/HTTP 응답을 확인하지 않았다. 후속 담당이 이 변경을 포함한 HEAD로 실행한 서버의 origin을 먼저 확인한다. 예시 origin은 `http://127.0.0.1:5173`이며 과거 서버가 최신이라는 뜻이 아니다.
+
+| URL / 역할·표본 | 조작·기대 결과 |
+| --- | --- |
+| `/software/small-businesses?keep=audit#origin`, Guest | Start free는 가입, Book a demo는 로컬 안내. Tab/Shift+Tab·Escape/닫기 후 초점/잠금 복구; 안내만으로 예약·메일·업무 데이터가 생성되지 않음. 같은 경로 새 진입 후 안내가 남지 않음 |
+| 같은 URL, 관련 글 | 첫 기사→Back to content→Next/Previous→뒤로/앞으로. 기존 query/hash/state 보존;12글과2페이지 미수록 안내 구분. query/state는 개발자 도구 또는 후속 자동 브라우저로 확인 |
+| `/software/consulting?keep=audit#origin`, Guest·`consulting@example.test` | 잘못된 이메일→수정·IME 확정→Start free. 가입→Log in→Sign up→취소의 전체 주소/state 복귀. 제출 후 입력/선택 snapshot 유지, 명시적 취소에서 해당 소개 초안 제거. 협업 잎·후기·카드·홍보 이미지의 원본 대조 |
+| `/crm?keep=audit#templates`, Guest·`crm@example.test` | 위 이메일 경계 반복, Consulting 초안과 격리. 일반 뒤로가기는 초안 보존. 링크형 Get started/Signup는 소개 이메일을 임의 포함하지 않음 |
+| 같은 CRM, Tax intake form | 카드→`/form-template/tax-intake-form`(ID `form-template--tax-intake-form`)→Get template→가입/로그인 왕복→취소→Back to CRM. 최초 CRM 이력의 query/hash/state로 복귀. 나머지11개 카드도 각각의 기존ID; View all templates는 `/templates/forms`, 추가 Signup는 별도 가입 |
+| `/crm`, FAQ |3질문 닫힘→각 질문 Enter/Space→한 답변 열기·닫기, aria 이름과 초점. 첫 Forms 링크와 셋째 consultants 링크→Consulting→뒤로. 같은 CRM 재선택은 열림 초기화. 이는 현재 목 정책이며 실제 Bonsai 초기/다중 열림 정책은 미확인 |
+| `/components`의 Preview controls 및 세 소개 | Guest/Alex Owner(`preview-a`)/Blair Member(`preview-b`), Alex 작업공간 변경. 로그인이면 헤더 Go to dashboard, 스크롤만으로는 인증 변경 없음. 이전 이메일·FAQ/demo·intent 폐기. 같은 값 재선택은 도구의 기존 보존 정책 유지 |
+| 세 소개 직접 URL·새 탭·새로고침·Reset preview | 이전 이메일/intent가 재사용되지 않음. 새 탭/재실행의 템플릿 상세는 유효 출발 정보가 없으면 `/templates` fallback. 오래된 signup history의 이메일 공란. 새 탭/새로고침 자체는 이번 DOM 재생성 검사와 별도 검증 |
+| 세 소개 desktop/375px/실제200% | 헤더/메뉴·hero·가입·후기·기사/템플릿·FAQ·푸터 순서, 가로 넘침·sticky/모달·초점 가림·줄바꿈/crop 확인. CSS zoom을 실제 확대 결과로 쓰지 않음 |
+
+저장 수명: 공개 이메일은 공급자 메모리에서 pathname별 유지된다. 일반 이동/뒤로/앞으로·같은 경로 새 이력은 초안을 보존하고 화면의 FAQ/demo/오류만 초기화한다. 명시적 가입 취소는 해당 sourcePath 이메일과 비청구서 인계를 폐기한다. 사용자/workspace/시나리오 변경·Reset preview는 revision이 바뀌며 공개 초안/인계를 폐기한다. 새로고침·새 탭·앱 공급자 재생성은 새 memoryId이므로 이전 history ID가 유효해지지 않는다. 실제 저장소 영속성이나 예약·메일 실행은 없다.
+
+남은 원본은 R01/U01, 시각은 BP-007/B06 G03, 실제 입력·기기·접근성은 B02/B03/B05 및 G03 연결 검증 담당이다. 원본에 없는 실제 CTA 파라미터·데모 완료·FAQ 정책은 추가 촬영/계정 관찰 또는 명시적 자체 정책 결정이 필요하다. 다음 구현 후보는 **B06/G04 가격·후기**이며 이번에 시작하지 않았다. 사용자 직접 검수와 재확인이 끝나야 설계 단계로 넘어간다.
+
+최종 검토: 새로 추가·수정된 문서 줄의 로컬 링크/anchor45개 오류0, 미완성 기록 표식0, `git diff --check` 통과. 수정 범위는 FE8파일(테스트1 포함)+기존 TODO11문서다. 지정 원본 PNG와 공통 public-web/auth/mock 저장소는 diff0이다. 착수13:42:58 KST 이후 검사한 Vite/Vitest cache·dist/build·coverage·test-results·playwright-report·로그/tmp 후보에서 생성/갱신 파일0, 기존 원본 PNG 갱신0을 확인했다. 자동 브라우저/서버/빌드를 시작하지 않았고 실행 증거·임시 파일을 생성 후 삭제하는 처리는 없다. 1차 책임·상태·접근성 규칙 검토와 2차 원본/연결·문서 판정 검토를 마쳤으며 후속 브라우저/시각/사용자 검수 미완료를 유지한다. G03만 별도 로컬 커밋으로 인계하고 원격 push/배포는 하지 않는다.

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { usePublicOrigin } from "@/features/public-web";
 import articles from "../data/related-articles.json";
 
-// 기능 : 관련 글과 미수록 둘째 페이지를 탐색하며 기존 query와 기사 복귀 hash를 보존한다.
+// 기능 : 관련 글과 미수록 둘째 페이지를 탐색하며 기존 query·hash·이력 상태를 보존한다.
 export function RelatedArticles() {
   const origin = usePublicOrigin();
+  const location = useLocation();
   const [params] = useSearchParams();
   const secondPage = params.get("contentPage") === "2";
   const nextParams = new URLSearchParams(params);
@@ -23,7 +24,7 @@ export function RelatedArticles() {
         {article.author && <p className="intro-article-author">{article.portrait && <img src={article.portrait} alt="" />}{article.author}</p>}
       </article>)}</div>}
     <nav className="intro-pagination" aria-label="Related content pages">
-      <Link className="public-button" to={`?${nextParams.toString()}#related-content`}>{secondPage ? "Previous ‹" : "Next ›"}</Link>
+      <Link className="public-button" to={{ search: `?${nextParams.toString()}`, hash: location.hash || "#related-content" }} state={location.state}>{secondPage ? "Previous ‹" : "Next ›"}</Link>
       <p aria-live="polite">{secondPage ? "2" : "1"} / 2</p>
     </nav>
   </section>;

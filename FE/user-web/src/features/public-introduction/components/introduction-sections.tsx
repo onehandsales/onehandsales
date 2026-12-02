@@ -25,10 +25,11 @@ export function IntroductionTestimonial({ page }: { page: IntroductionContent })
   </section>;
 }
 
-// 기능 : 관찰 본문과 날짜가 확인된 보완 본문의 홍보 이미지·설명·가입 인계를 표시한다.
+// 기능 : 관찰된 장식·홍보 이미지와 보관본 보완 본문을 소개별 가입 인계와 함께 표시한다.
 export function IntroductionBanners({ page }: { page: IntroductionContent }) {
   return <div className={`intro-banners ${page.id === "crm" ? "public-container intro-crm-banners" : "public-wide"}`}>
     {page.banners.map((banner, index) => <section className={`intro-banner intro-banner-${index} ${index % 2 === (page.id === "crm" ? 0 : 1) ? "is-reversed" : ""}`} key={banner.title}>
+      {page.id === "consulting" && index === 1 && <img className="intro-collaboration-leaf" src={introductionAssets.leaf} alt="" />}
       <div className="intro-banner-art">
         {banner.leaf && <img className="intro-banner-leaf" src={introductionAssets.bannerLeaf} alt="" />}
         {banner.images.map((image, imageIndex) => <img key={image} className={`intro-banner-image intro-banner-image-${imageIndex}`} src={image} alt={imageIndex === 0 ? `${banner.title} illustration` : ""} />)}

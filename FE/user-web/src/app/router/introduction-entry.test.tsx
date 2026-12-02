@@ -1,11 +1,26 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../app";
+import { RouterProvider } from "react-router-dom";
+import { AppProviders } from "../providers/app-providers";
+import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
+import { usePublicExperience } from "@/features/public-web";
 import { router } from "./router";
 
 let container: HTMLDivElement;
 let root: Root;
+let runtime: PreviewRuntime;
+let publicState: ReturnType<typeof usePublicExperience>;
+
+// 기능 : 실제 공급자의 문맥과 가입 인계를 관찰하며 상태 전이를 대체하지 않는다.
+function ScopeProbe() {
+  runtime = usePreviewEnvironment().runtime;
+  publicState = usePublicExperience();
+  return null;
+}
+
+// 기능 : 앱과 동일한 공급자·라우터 조립에 관찰자만 추가한다.
+function TestApp() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
 const missingDomMethods = [
   [HTMLElement.prototype, "scrollIntoView"],
   [HTMLDialogElement.prototype, "showModal"],
@@ -23,7 +38,7 @@ beforeEach(async () => {
   Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value(this: HTMLDialogElement) { this.open = false; } });
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
   await router.navigate("/software/small-businesses", { replace: true });
-  await act(async () => root.render(<App />));
+  await act(async () => root.render(<TestApp />));
 });
 
 // 기능 : 검증마다 공급자 메모리와 DOM·대체 기능을 정리한다.
@@ -65,6 +80,143 @@ async function input(value: string) {
 
 // 기능 : 세 소개와 기존 소비 화면의 실제 라우터·메모리 인계 회귀를 묶는다.
 describe("G03 introduction routes and connected handoffs", () => {
+  // 기능 : 입력형 CTA의 조합·중복 방지와 snapshot·인증 왕복·명시적 취소를 소개별로 검증한다.
+  it.each(["/crm", "/software/consulting"])("keeps the submission snapshot and return state for %s", async function checkHandoff(path) {
+    const origin = `${path}?keep=audit#origin`;
+    const state = { entry: { source: path } };
+    await act(async () => router.navigate(origin, { state }));
+    await input("sample@example.test");
+    await act(async () => {
+      element(".intro-hero input").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      element(".intro-hero form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(window.location.pathname).toBe(path);
+    await act(async () => router.navigate(origin, { state }));
+    expect(element<HTMLInputElement>(".intro-hero input").value).toBe("sample@example.test");
+    const length = window.history.length;
+    await act(async () => {
+      const form = element(".intro-hero form");
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(window.history.length).toBe(length + 1);
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe("/signup");
+    const intentId = router.state.location.state.publicIntentId as string;
+    expect(publicState.intents[intentId]).toMatchObject({ email: "sample@example.test", sourcePath: path, returnTo: origin, returnState: state });
+    await act(async () => publicState.setEmail(path, "later@example.test"));
+    expect(element<HTMLInputElement>("#signup-email").value).toBe("sample@example.test");
+    await click('.auth-header a[href="/login"]');
+    expect(element<HTMLInputElement>("#login-email").value).toBe("sample@example.test");
+    await click('.auth-header a[href="/signup"]');
+    await click(".auth-below > .auth-secondary");
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
+    expect(router.state.location.state).toEqual(state);
+    expect(element<HTMLInputElement>(".intro-hero input").value).toBe("");
+  });
+
+  // 기능 : 사용자·작업공간 변경이 소개 초안·FAQ·데모를 폐기하고 로그인 표시는 세션만 따르는지 검증한다.
+  it("isolates transient introduction state across user and workspace changes", async () => {
+    await navigate("/crm"); await input("crm@example.test"); await click("#crm-faq-1-question");
+    await act(async () => runtime.setSession("preview-a"));
+    expect(element<HTMLInputElement>(".intro-hero input").value).toBe("");
+    expect(element("#crm-faq-1-answer").hidden).toBe(true);
+    expect(element(".public-auth-links").textContent).toContain("Go to dashboard");
+    await input("owner@example.test"); await click("#crm-faq-2-question");
+    const nextWorkspace = runtime.getSnapshot().session!.workspaces.find(item => item.id !== runtime.getSnapshot().workspaceId)!.id;
+    await act(async () => runtime.setWorkspace(nextWorkspace));
+    expect(element<HTMLInputElement>(".intro-hero input").value).toBe("");
+    expect(element("#crm-faq-2-answer").hidden).toBe(true);
+    await navigate("/software/small-businesses"); await click(".intro-outline");
+    const intents = Object.keys(publicState.intents);
+    await act(async () => runtime.setSession("preview-b"));
+    expect(container.querySelector("dialog")).toBeNull();
+    expect(Object.keys(publicState.intents)).toEqual(intents);
+    await click(".intro-outline"); await click(".dialog__close");
+    expect(Object.keys(publicState.intents)).toEqual(intents);
+  });
+
+  // 기능 : 페이지 메모리 재생성과 초기화 뒤 history에 남은 가입·템플릿 출발 정보가 재사용되지 않게 검증한다.
+  it("rejects stale signup and template handoffs after memory recreation or reset", async () => {
+    await navigate("/crm"); await input("old@example.test"); await click(".intro-hero form button");
+    const oldId = router.state.location.state.publicIntentId;
+    await act(async () => root.render(<TestApp key="new-memory" />));
+    expect(publicState.intents[oldId]).toBeUndefined();
+    expect(element<HTMLInputElement>("#signup-email").value).toBe("");
+    await navigate("/crm"); await click(".intro-template-card");
+    expect(element(".template-metadata > a").textContent).toBe("Back to CRM");
+    await act(async () => runtime.reset());
+    expect(element<HTMLAnchorElement>(".template-metadata > a").getAttribute("href")).toBe("/templates");
+    expect(element(".template-metadata > a").textContent).toBe("Back to templates");
+  });
+
+  // 기능 : 열두 CRM 카드가 기존 공개 템플릿 ID와 CRM 출발 정보를 유지하는지 실제 상세에서 확인한다.
+  it("connects every CRM form card to its existing template identity", async () => {
+    await navigate("/crm?keep=cards#templates");
+    const paths = Array.from(container.querySelectorAll<HTMLAnchorElement>(".intro-template-card"), item => item.pathname);
+    expect(new Set(paths).size).toBe(12);
+    for (const path of paths) {
+      await navigate("/crm?keep=cards#templates");
+      await click(`.intro-template-card[href="${path}"]`);
+      expect(element(".template-metadata dd").textContent).toBe(`form-template--${path.split("/").at(-1)}`);
+      expect(element<HTMLAnchorElement>(".template-metadata > a").getAttribute("href")).toBe("/crm?keep=cards#templates");
+    }
+  });
+
+  // 기능 : 페이지 이동은 콘텐츠 번호만 바꾸고 무관한 hash와 중첩 복귀 상태를 유지한다.
+  it("preserves unrelated hash and state through both related content pages", async () => {
+    const state = { entry: { source: "audit", selected: ["a"] } };
+    await act(async () => router.navigate("/software/small-businesses?keep=audit#origin", { state }));
+    await click(".intro-pagination a");
+    expect(window.location.search).toBe("?keep=audit&contentPage=2");
+    expect(window.location.hash).toBe("#origin");
+    expect(router.state.location.state).toEqual(state);
+    await click(".intro-pagination a");
+    expect(window.location.search).toBe("?keep=audit&contentPage=1");
+    expect(window.location.hash).toBe("#origin");
+    expect(router.state.location.state).toEqual(state);
+  });
+
+  // 기능 : CRM에서 선택한 양식은 가입 취소 뒤에도 최초 CRM 이력과 상태로 명시적으로 복귀한다.
+  it("returns from a CRM template after signup cancellation to the original CRM entry", async () => {
+    const origin = "/crm?keep=audit#templates";
+    const state = { entry: { source: "crm", selected: ["tax"] } };
+    await act(async () => router.navigate(origin, { state }));
+    const originKey = router.state.location.key;
+    await click(".intro-template-card");
+    expect(element<HTMLAnchorElement>(".template-metadata > a").getAttribute("href")).toBe(origin);
+    await click(".template-detail-hero a");
+    expect(container.textContent).toContain("Tax intake form");
+    await click(".auth-below > .auth-secondary");
+    expect(window.location.pathname).toBe("/form-template/tax-intake-form");
+    await act(async () => {
+      const changed = new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true }));
+      element(".template-metadata > a").click(); await changed;
+    });
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
+    expect(router.state.location.key).toBe(originKey);
+    expect(router.state.location.state).toEqual(state);
+  });
+
+  // 기능 : 같은 소개 경로를 새 이력으로 선택하면 이전 FAQ 열림만 폐기하고 이메일 초안은 유지한다.
+  it("resets FAQ on same-path reentry while retaining the CRM email draft", async () => {
+    await navigate("/crm"); await input("crm@example.test");
+    await click("#crm-faq-1-question");
+    await navigate("/crm");
+    expect(container.querySelectorAll('.intro-faq [aria-expanded="true"]')).toHaveLength(0);
+    expect(element<HTMLInputElement>(".intro-hero input").value).toBe("crm@example.test");
+  });
+
+  // 기능 : 같은 소개의 새 이력은 이전 데모 안내와 스크롤 잠금을 폐기한다.
+  it("closes the demo on same-path reentry and permits reopening", async () => {
+    const previousOverflow = document.body.style.overflow;
+    await click(".intro-outline");
+    await navigate("/software/small-businesses");
+    expect(container.querySelector("dialog")).toBeNull();
+    expect(document.body.style.overflow).toBe(previousOverflow);
+    await click(".intro-outline"); expect(element("dialog").textContent).toContain("Book a demo");
+    await click(".dialog__close");
+  });
+
   // 기능 : 관련 글 페이지 이동과 이력 복귀가 다른 query·미수록 안내·초점을 보존하는지 검증한다.
   it("preserves other query values through pagination and real back/forward", async () => {
     await navigate("/software/small-businesses?entry=menu&contentPage=1#related-content");

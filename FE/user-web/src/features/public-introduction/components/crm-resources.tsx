@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { PublicLink, SignupLink } from "@/features/public-web";
+import { Link } from "react-router-dom";
+import { PublicLink, SignupLink, usePublicOrigin } from "@/features/public-web";
 import { introductionContent, introductionAssets } from "../data/introduction-data";
 
-// 기능 : 원본의 열두 양식을 같은 slug의 G06 목 목적지로 연결한다.
+// 기능 : 원본의 열두 양식을 같은 slug의 G06 목 목적지와 최초 CRM 복귀 이력으로 연결한다.
 export function CrmTemplates() {
+  const origin = usePublicOrigin();
   return <section className="intro-templates public-container"><h2>Browse Bonsai’s form templates</h2>
-    <div className="intro-template-grid">{introductionContent.crm.templates.map(template => <PublicLink className="intro-template-card" key={template.id} href={template.path}>
+    <div className="intro-template-grid">{introductionContent.crm.templates.map(template => <Link className="intro-template-card" key={template.id} to={template.path} state={{ templateOrigin: origin }}>
       <span><img src={template.icon} alt="" />{template.type}</span><h3>{template.title}</h3><span className="intro-card-arrow" aria-hidden="true">➜</span>
-    </PublicLink>)}</div>
+    </Link>)}</div>
     <PublicLink className="public-button" href="/templates/forms">View all templates</PublicLink>
     <div className="intro-resource-cta"><span aria-hidden="true">➜</span><h3>Signup to access additional templates.</h3><p>Additional templates are only available within Bonsai.</p><SignupLink source="crm-templates">Signup</SignupLink></div>
   </section>;

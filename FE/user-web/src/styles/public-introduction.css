@@ -60,6 +60,9 @@
 .has-contour .intro-testimonial > img { width: 374px; height: 271px; object-position: center top; }
 .intro-banners { display: flex; flex-direction: column; gap: 60px; margin-bottom: 100px; }
 .intro-banner { height: 550px; border-radius: 30px; display: flex; align-items: center; background: url('/bonsai-public/635e8d2a61099e05c32ae3e6_background.webp') center/cover; overflow: hidden; }
+/* 근거 : Consulting 07의 협업 배너 좌상단 잎이며 크기·회전의 실제 렌더 대조는 후속 검증으로 남긴다. */
+.intro-page-consulting .intro-banner-1 { position: relative; overflow: visible; }
+.intro-collaboration-leaf { position: absolute; width: 200px; left: -90px; top: -5px; transform: rotate(100deg); pointer-events: none; }
 .intro-banner-art { width: 54%; flex-shrink: 0; position: relative; align-self: stretch; display: flex; align-items: flex-start; padding-top: 50px; }
 .intro-banner-image-0 { width: 100%; max-height: none; object-fit: contain; }
 .intro-banner-copy { padding: 30px 62px 30px 114px; flex: 1; min-width: 0; }
@@ -154,6 +157,7 @@
   .intro-article-grid { padding: 0; }
 }
 @media(max-width: 760px) {
+  .intro-collaboration-leaf { display: none; }
   .intro-hero { padding: 55px 0 70px; }
   .intro-hero-grid { display: flex; flex-direction: column; gap: 65px; align-items: stretch; }
   .intro-hero-copy h1 { font-size: 42px; line-height: 1.05; max-width: 500px; }
