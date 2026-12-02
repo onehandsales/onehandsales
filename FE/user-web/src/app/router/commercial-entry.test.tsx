@@ -1,11 +1,29 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../app";
+import { RouterProvider } from "react-router-dom";
+import { AppProviders } from "../providers/app-providers";
+import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
+import { usePublicExperience } from "@/features/public-web";
+import { useSubscriptionStore } from "@/features/product-subscription";
 import { router } from "./router";
 
 let container: HTMLDivElement;
 let root: Root;
+let runtime: PreviewRuntime;
+let publicState: ReturnType<typeof usePublicExperience>;
+let subscriptions: ReturnType<typeof useSubscriptionStore>["store"];
+
+// 기능 : 실제 공급자의 공개 인계·실행 문맥·구독 저장소를 관찰하며 동작을 대체하지 않는다.
+function ScopeProbe() {
+  runtime = usePreviewEnvironment().runtime;
+  publicState = usePublicExperience();
+  subscriptions = useSubscriptionStore().store;
+  return null;
+}
+
+// 기능 : 앱과 동일한 공급자·라우터에 관찰자만 추가해 실제 상태 전이를 검증한다.
+function TestApp() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
 const missingDomMethods = [
   [HTMLElement.prototype, "scrollIntoView"],
   [HTMLDialogElement.prototype, "showModal"],
@@ -23,12 +41,12 @@ beforeEach(async () => {
   Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value(this: HTMLDialogElement) { this.open = false; } });
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
   await router.navigate("/pricing", { replace: true });
-  await act(async () => root.render(<App />));
+  await act(async () => root.render(<TestApp />));
 });
 
 // 기능 : 검증마다 공급자 메모리와 DOM·대체 기능을 정리한다.
 afterEach(async () => {
-  await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals();
+  await act(async () => root.unmount()); container.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals();
   missingDomMethods.forEach(([prototype, name], index) => {
     const descriptor = originalMethods[index];
     if (descriptor) Object.defineProperty(prototype, name, descriptor);
@@ -63,8 +81,165 @@ async function input(value: string) {
   });
 }
 
+// 기능 : 기존 구독의 실제 로컬 조회 지연을 React 처리 범위에서 기다리고 표시 실패를 제한 시간 안에 보고한다.
+async function waitForSubscription() {
+  const deadline = Date.now() + 3000;
+  while (true) {
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 100)); });
+    if (container.querySelector("[data-open-subscription], [data-subscription-id]")) return;
+    if (Date.now() >= deadline) throw new Error("Existing subscription view did not finish loading");
+  }
+}
+
 // 기능 : 가격·후기와 인증·구독 인계의 실제 라우터 회귀를 검증한다.
 describe("G04 commercial routes and connected handoffs", () => {
+  // 기능 : 주기 선택은 billing만 변경하고 출발 이력의 중첩 상태와 라디오 초점을 보존한다.
+  it("preserves entry state and radio focus when changing billing", async () => {
+    const state = { entry: { source: "audit", selected: ["price"] } };
+    await act(async () => router.navigate("/pricing?keep=audit#plans", { state }));
+    await act(async () => element('input[value="monthly"]').focus());
+    await click('input[value="monthly"]');
+    expect(router.state.location.state).toEqual(state);
+    expect(document.activeElement).toBe(element('input[value="monthly"]'));
+  });
+
+  // 기능 : 가격·후기 전용 CTA도 복귀 상태를 제출 시점의 독립 snapshot으로 전달한다.
+  it.each(["guest-plan", "owner-plan", "review"])("snapshots return state for %s", async function checkSnapshot(kind) {
+    if (kind === "owner-plan") await act(async () => runtime.setSession("preview-a"));
+    const path = kind === "review" ? "/reviews?keep=audit#review-11-brianna" : "/pricing?billing=monthly&keep=audit#plans";
+    const state = { entry: { selected: [kind] } };
+    await act(async () => router.navigate(path, { state }));
+    await click(kind === "review" ? ".reviews-ratings a" : ".is-recommended .pricing-bottom-cta");
+    const intent = publicState.intents[router.state.location.state.publicIntentId];
+    expect(intent?.returnState).toEqual(state);
+    state.entry.selected.push("later");
+    expect(intent?.returnState).toEqual({ entry: { selected: [kind] } });
+  });
+
+  // 기능 : 유효한 인계를 받은 로컬 안내는 명시적 취소에서 URL과 중첩 복귀 상태를 함께 복원한다.
+  it.each(["/preview/subscription", "/outbound/reviews/g2"])("restores return state when cancelling %s", async function checkCancel(path) {
+    const origin = path === "/preview/subscription" ? "/pricing?keep=audit#plans" : "/reviews?keep=audit#review-11-brianna";
+    const state = { entry: { source: path } };
+    await act(async () => {
+      const publicIntentId = publicState.start("audit", origin.split("?")[0]!, false, { returnTo: origin, returnState: state });
+      await router.navigate(path, { state: { publicIntentId } });
+    });
+    await click(".public-pending button");
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
+    expect(router.state.location.state).toEqual(state);
+  });
+
+  // 기능 : 새 이력·사용자·작업공간에서는 이전 영상 안내와 잠금을 폐기하고 유효한 초점을 복구한다.
+  it.each(["history", "user", "workspace"])("releases video state across %s changes", async function checkVideoLifetime(kind) {
+    await act(async () => runtime.setSession("preview-a"));
+    await navigate("/reviews?keep=video#origin");
+    const overflow = document.body.style.overflow;
+    await act(async () => element(".review-video-poster").focus());
+    await click(".review-video-poster");
+    if (kind === "history") await navigate("/reviews?keep=video#origin");
+    else if (kind === "user") await act(async () => runtime.setSession("preview-b"));
+    else {
+      const other = runtime.getSnapshot().session!.workspaces.find(item => item.id !== runtime.getSnapshot().workspaceId)!;
+      await act(async () => runtime.setWorkspace(other.id));
+    }
+    expect(container.querySelector("dialog") === null).toBe(true);
+    expect(document.body.style.overflow).toBe(overflow);
+    expect(document.activeElement === document.body).toBe(false);
+    await click(".review-video-poster"); await click(".dialog__close");
+  });
+
+  // 기능 : 범위 변경 전에 다른 살아 있는 제어로 옮긴 초점은 영상 안내 정리가 빼앗지 않는다.
+  it("preserves focus moved outside the video before a scope change", async () => {
+    await navigate("/reviews");
+    await act(async () => element(".review-video-poster").focus()); await click(".review-video-poster");
+    const control = element("#public-navigation button");
+    await act(async () => control.focus());
+    await act(async () => runtime.setSession("preview-a"));
+    expect(container.querySelector("dialog") === null).toBe(true);
+    expect(document.activeElement === control).toBe(true);
+  });
+
+  // 기능 : 안내가 닫힌 동안의 범위 변경은 이후 새 안내의 포스터 복귀를 가로채지 않는다.
+  it("does not reuse outside focus from an earlier closed entry", async () => {
+    await navigate("/reviews");
+    await act(async () => element("#public-navigation button").focus());
+    await act(async () => runtime.setSession("preview-a"));
+    await act(async () => element(".review-video-poster").focus());
+    await click(".review-video-poster"); await click(".dialog__close");
+    expect(document.activeElement).toBe(element(".review-video-poster"));
+  });
+
+  // 기능 : 공개 선택과 실제 기존 G79 표시·복귀가 구독·영수증·역할을 변경하지 않는지 확인한다.
+  it.each(["empty", "saved"])("round trips through G79 without writing %s subscription data", async function checkSubscriptionBoundary(mode) {
+    await act(async () => runtime.setSession("preview-a"));
+    const preview = runtime.getSnapshot();
+    const scope = { actorId: preview.session!.id, workspaceId: preview.workspaceId!, revision: preview.revision };
+    if (mode === "saved") {
+      await act(async () => {
+        const request = subscriptions.begin(scope, "monthly", "virtual-valid");
+        await subscriptions.verify(scope, request.id, new AbortController().signal);
+        await subscriptions.commit(scope, request.id, new AbortController().signal);
+      });
+    }
+    const before = await subscriptions.read(scope, new AbortController().signal);
+    const begin = vi.spyOn(subscriptions, "begin"), commit = vi.spyOn(subscriptions, "commit");
+    const state = { entry: { source: "owner-price" } };
+    const origin = "/pricing?billing=yearly&keep=audit#plans";
+    await act(async () => router.navigate(origin, { state }));
+    await click(".is-recommended .pricing-bottom-cta");
+    const intentId = router.state.location.state.publicIntentId;
+    await click("[data-open-local-subscription]");
+    expect(window.location.pathname + window.location.search).toBe("/app/settings/subscription?plan=professional&cycle=yearly");
+    await waitForSubscription();
+    expect(container.querySelector("dialog")).toBeNull();
+    if (mode === "saved") expect(element("[data-subscription-id]").getAttribute("data-subscription-id")).toBe(before.subscription?.id);
+    await click("[data-return-pricing]");
+    expect(router.state.location.state.publicIntentId).toBe(intentId);
+    await click(".public-pending button");
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
+    expect(router.state.location.state).toEqual(state);
+    expect(await subscriptions.read(scope, new AbortController().signal)).toEqual(before);
+    expect(runtime.getSnapshot()).toEqual(preview);
+    expect(begin).not.toHaveBeenCalled(); expect(commit).not.toHaveBeenCalled();
+    begin.mockRestore(); commit.mockRestore();
+  });
+
+  // 기능 : 모든 후기 출처 링크가 기존 목적지 ID와 동일 출발 상태로 왕복하며 재선택도 가능한지 확인한다.
+  it("preserves all review destination identities and reentry", async () => {
+    const origin = "/reviews?keep=links#review-11-brianna", state = { entry: { source: "reviews" } };
+    await act(async () => router.navigate(origin, { state }));
+    const paths = Array.from(container.querySelectorAll<HTMLAnchorElement>('.reviews-ratings a, .review-card a'), link => link.pathname);
+    expect(new Set(paths).size).toBe(13);
+    for (const path of paths) {
+      await click(`a[href="${path}"]`);
+      expect(window.location.pathname).toBe(path);
+      expect(element(".commercial-source-url").textContent).toMatch(/https?:\/\//);
+      await click(".public-pending button");
+      expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
+      expect(router.state.location.state).toEqual(state);
+    }
+    await act(async () => router.navigate(origin, { state }));
+    await click('.reviews-ratings a'); await click(".public-pending button");
+    expect(router.state.location.state).toEqual(state);
+  });
+
+  // 기능 : 수정 키 클릭은 새 탭용 href만 제공하고 일반 클릭의 선택 인계나 제출 잠금을 만들지 않는다.
+  it.each(["pricing", "reviews"])("keeps modified %s links independent of handoff memory", async function checkModifiedLink(page) {
+    await navigate(`/${page}?keep=modifier#origin`);
+    const selector = page === "pricing" ? ".pricing-bottom-cta" : ".reviews-ratings a";
+    const target = element<HTMLAnchorElement>(selector), intents = publicState.intents;
+    expect(target.pathname).toBe(page === "pricing" ? "/signup" : "/outbound/reviews/g2");
+    let handled = true;
+    // 기능 : jsdom의 실제 새 탭 생성만 막고 앱 핸들러가 기본 동작을 막았는지는 별도로 관찰한다.
+    function preventNativeNavigation(event: MouseEvent) { handled = event.defaultPrevented; event.preventDefault(); }
+    document.addEventListener("click", preventNativeNavigation, { once: true });
+    await act(async () => target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true, button: 0 })));
+    expect(handled).toBe(false); expect(publicState.intents).toBe(intents);
+    expect(window.location.pathname).toBe(`/${page}`);
+    await click(selector);
+    expect(publicState.intents[router.state.location.state.publicIntentId]).toBeDefined();
+  });
+
   // 기능 : 주기 전환이 다른 query·hash와 이력별 선택을 유지하는지 확인한다.
   it("preserves the full URL through billing changes and history", async () => {
     await navigate("/pricing?entry=footer&billing=unknown#plans");
@@ -76,18 +251,22 @@ describe("G04 commercial routes and connected handoffs", () => {
     await traverse("forward"); expect(element<HTMLInputElement>('input[value="monthly"]').checked).toBe(true);
   });
 
-  // 기능 : 상하단 CTA가 동일한 가격 snapshot을 전달하고 취소 시 출발 URL을 복원하는지 확인한다.
+  // 기능 : 세 플랜·두 주기·상하단 열두 CTA의 가격 의미와 가입 왕복 뒤 출발 주소·상태를 검증한다.
   it("hands off the same plan from both CTAs and restores query and hash on cancel", async () => {
-    const origin = "/pricing?billing=monthly&entry=footer#plans";
-    for (const selector of ['.is-recommended .pricing-plan-summary a', '.is-recommended .pricing-bottom-cta']) {
-      await navigate(origin); await click(selector);
-      expect(window.location.pathname).toBe("/signup");
-      expect(element(".plan-handoff-summary").textContent).toContain("Professional");
-      expect(element(".plan-handoff-summary").textContent).toContain("$39 USD");
-      expect(element(".plan-handoff-summary").textContent).toContain("bonsai-public-legacy-20240118-catalog2146");
-      expect(element(".plan-handoff-summary").textContent).not.toContain("Calculated annual subtotal");
-      await click(".auth-below > .auth-secondary");
-      expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
+    const plans = [["starter", "Starter", 25, 21], ["professional", "Professional", 39, 32], ["business", "Business", 79, 66]] as const;
+    for (const billing of ["monthly", "yearly"] as const) for (const [id, name, monthly, equivalent] of plans) {
+      for (const selector of [".pricing-plan-summary a", ".pricing-bottom-cta"]) {
+        const origin = `/pricing?billing=${billing}&entry=footer#plans`, state = { entry: { id, billing, selector } };
+        await act(async () => router.navigate(origin, { state }));
+        await click(`article[aria-labelledby="plan-${id}"] ${selector}`);
+        expect(window.location.pathname + window.location.search).toBe("/signup");
+        const selected = publicState.intents[router.state.location.state.publicIntentId]?.selection;
+        expect(selected).toEqual({ planId: id, planName: name, billing, priceVersion: "bonsai-public-legacy-20240118-catalog2146", currency: "USD", displayedMonthlyAmount: billing === "yearly" ? equivalent : monthly, amountMeaning: billing === "yearly" ? "annual-monthly-equivalent" : "monthly-price", derivedAnnualSubtotal: billing === "yearly" ? equivalent * 12 : null });
+        await click('.auth-header a[href="/login"]'); await click('.auth-header a[href="/signup"]');
+        await click(".auth-below > .auth-secondary");
+        expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
+        expect(router.state.location.state).toEqual(state);
+      }
     }
   });
 
@@ -188,7 +367,7 @@ describe("G04 commercial routes and connected handoffs", () => {
   it("discards handoff memory on provider remount while retaining the URL cycle", async () => {
     await navigate("/pricing?billing=monthly"); await click('.is-recommended .pricing-bottom-cta');
     await act(async () => root.unmount()); root = createRoot(container);
-    await act(async () => root.render(<App />));
+    await act(async () => root.render(<TestApp />));
     expect(container.querySelector(".plan-handoff-summary")).toBeNull();
     await traverse("back"); expect(element<HTMLInputElement>('input[value="monthly"]').checked).toBe(true);
   });

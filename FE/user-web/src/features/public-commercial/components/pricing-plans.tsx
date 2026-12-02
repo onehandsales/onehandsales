@@ -11,27 +11,27 @@ import { commercialAssets, subscriptionHandoffPath } from "../data/commercial-da
 export function PricingPlans() {
   const [search] = useSearchParams();
   const billing = readBillingCycle(search.get("billing"));
-  const { pathname, search: query, hash } = useLocation();
+  const { pathname, search: query, hash, state: returnState } = useLocation();
   const { state } = usePreviewEnvironment();
   const { start } = usePublicExperience();
   const navigate = useNavigate();
   const submitted = useRef(false);
   const destination = state.session ? subscriptionHandoffPath : "/signup";
-  // 기능 : 주기 선택을 실제 이력에 남기면서 현재 가격 영역의 스크롤을 유지한다.
+  // 기능 : 주기 선택만 실제 이력에 반영하고 출발 상태·hash·현재 가격 영역의 스크롤을 유지한다.
   function selectBilling(next: BillingCycle) {
     if (next === billing) return;
     const params = new URLSearchParams(search); params.set("billing", next);
     // 이유 : 같은 프레임의 다음 라디오/CTA가 이전 주기를 읽지 않도록 URL 반영을 즉시 완료한다.
-    void navigate({ pathname, search: `?${params.toString()}`, hash }, { preventScrollReset: true, flushSync: true });
+    void navigate({ pathname, search: `?${params.toString()}`, hash }, { state: returnState, preventScrollReset: true, flushSync: true });
   }
-  // 기능 : 중복 CTA를 막고 플랜·주기·표시 의미의 snapshot을 가입 또는 구독 인계에 전달한다.
+  // 기능 : 중복 CTA를 막고 플랜·주기·표시 의미와 출발 상태의 snapshot을 가입 또는 구독 인계에 전달한다.
   function handlePlan(event: MouseEvent<HTMLAnchorElement>, plan: PricingPlan) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (submitted.current) return;
     submitted.current = true;
     const publicIntentId = start(`pricing-${billing}-${plan.id}`, pathname, false,
-      { returnTo: pathname + query + hash, selection: createPlanSelection(plan, billing) });
+      { returnTo: pathname + query + hash, returnState, selection: createPlanSelection(plan, billing) });
     void navigate(destination, { state: { publicIntentId } });
   }
   return <>

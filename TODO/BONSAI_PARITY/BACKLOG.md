@@ -150,6 +150,8 @@
 
 ### BP-007 · 공개 웹의 자산·본문·배치
 
+- **2026-12-02 G04 하위 결과:** 기준 `aea93ed0`, [새 구현 결함 G04-D01~D04·현재 시각 잔여 V01/V02·근거/코드/완료 기준/검증](../BONSAI_FE_MOCK_PLAN/RESULTS/G04_RESULT.md#b06-g04-20261202). 원본7단계 직접 확인, billing/CTA/취소 state 및 영상 안내 수명·초점 보완, 관련7파일93/93·타입/lint 통과. [pricing](../../FE/user-web/src/pages/pricing/index.tsx)/[reviews](../../FE/user-web/src/pages/reviews/index.tsx)는 이미 구현되어 있다. G79 빈/저장 표본의 기존 인계·표시·복귀는 저장 데이터 변경 없이 유지했다. 포스터/폰트·간격/줄바꿈 등의 기존 시각 차이·native·사용자 검수는 대기다. 다음 구현 후보는 B06/G05 단독이며 BP-007/B06 전체 완료가 아니다. 아래 G02/G03 당시 다음 범위 표시는 이력이다.
+
 - **2026-12-02 G03 하위 결과:** 기준 `6f5cd8a2`, [G03-D01~D04/V01 근거·코드·완료 기준·검증·후속 절차](../BONSAI_FE_MOCK_PLAN/RESULTS/G03_RESULT.md#b06-g03-20261202). 새 구현 결함4종(관련 글 hash/state, CRM 템플릿 출발 복귀, FAQ/데모 동일 경로 재진입)과 Consulting07 잎 누락을 보완했다. 지정22PNG 대조·관련8파일91/91·타입/lint/CSS parse 통과. 페이지는 [IntroductionPage](../../FE/user-web/src/pages/introduction/index.tsx), 상세 복귀는 [useTemplateOrigin](../../FE/user-web/src/features/public-template/hooks/use-template-origin.ts). 코드/자동 검증 수행이며 기존 시각 차이와 실제 브라우저·사용자 검수는 계속 대기다. 다음 구현 후보는 B06/G04; 부모 BP-007/B06 전체 완료가 아니다.
 - **G03 추가 검토:** 기준 `0fe15eb8`, [G03-D05 근거·코드·완료 기준·2경로 재현·후속 검증](../BONSAI_FE_MOCK_PLAN/RESULTS/G03_RESULT.md#b06-g03-followup-20261202). 새 이력에서 제거된 FAQ/데모 초점이 body로 유실되는 결함을 소개 전용 hook으로 보완했다. 이번3파일43/43·타입/lint 통과, native 초점 검증은 대기. 별도 BP를 중복 생성하거나 기존 시각 차이/미확인을 완료 처리하지 않는다.
 

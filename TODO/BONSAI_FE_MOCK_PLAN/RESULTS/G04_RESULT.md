@@ -325,3 +325,130 @@ package 요구 Node>=24<25 / pnpm8.14.1을 확인했다. 기본 환경의 다른
 - [x] 기존 가격 주기/선택 snapshot·가입 취소/로그인 이력 소비 회귀를 현재 재실행했다. 플랜/구독 업무를 변경하지 않았다. [상세 판정·근거](G10_RESULT.md#g10-r4-recheck).
 
 - [ ] 시각 동일성·실제 브라우저/네트워크·미수록 원본은 대기다. 연결 G/R 전체 완료가 아니며 잔여 담당은 G10 결과8절에 기록했다.
+
+<a id="b06-g04-20261202"></a>
+## B06/G04 잔여 보완 — 2026-12-02 KST
+
+### 현재 판정·착수 기준
+
+기준 HEAD `aea93ed05a8a44c20f6937cf963f9b8927a04e82`, `main`, 착수 작업 트리 clean. 14:24:56 KST부터 B06/G04만 수행했다. 사용자 순서인 **보완·자동 검증 → 후속 실제 브라우저 → 사용자 직접 검수·보완·재확인 → 설계**를 따른다. 아래는 이번 Windows 실행이며 위 Mac/Chrome·130건·서버 기록을 현재 증거로 재사용하지 않는다. 과거 G79 미착수 문구도 당시 이력이다. 현재 G79 목 구독 구현은 존재하며 이번에는 공개 선택 인계·표시·취소·복귀만 소비했다.
+
+- **코드 반영:** 이번 발견 결함 G04-D01~D04 보완. 기존 가격·후기 콘텐츠/ID·CSS·자산·공통 헤더/폰트/Dialog/provider·G79 저장소는 보존했다.
+- **현재 자동 검증:** 관련7파일93/93, unhandled0. app 타입·변경 lint 통과. 실제 브라우저·시각 동일성·사용자 직접 검수는 **미실행/대기**다.
+- **범위:** `/pricing`, `/reviews`, BP-007/R01 해당 소비. G02/G03/G10/G11은 연결 회귀만, G79는 기존 경계만. B00 전체·G05 이후·BX·API/DB/BE·실제 인증/구독/결제/메일/플레이어·push/배포 없음.
+- **수용 기준:** billing만 바꾸며 나머지 URL/state 유지, 12 CTA의 제출 snapshot과 표시 가격 일치, 가입/로그인/로컬 안내 취소 복귀, 영상 안내의 이력·scope 수명/초점/잠금 정리, 기존 인계/다른 소개 초안/구독 데이터 보존. DOM 통과와 native 검증을 구분한다.
+
+### 직접 확인한 원본과 현재 구현 대응
+
+로컬 정본 [Pricing ANALYSIS](../../../bonsai_analysis/flows/Pricing/ANALYSIS.md), [Reviews ANALYSIS](../../../bonsai_analysis/flows/Reviews/ANALYSIS.md)의 **7개 PNG를 각각 직접 열람**했다. 아래 식별자는 각 ANALYSIS의 원본 Gummble/이미지 링크 및 로컬 PNG와 연결된다. 이번 추가 MCP·공식 웹·보관본 재조회는 하지 않았다. 지정 원본은 이미 존재하며 미수록 정책을 추측으로 확정하지 않았다.
+
+| Flow/단계 · Screen ID | 이번 관찰 및 실제 구현 대응 | 한계/분리 |
+| --- | --- | --- |
+| Pricing01 · `sc_6b53199f35cb4bc69306b8e615e55dd7` | Go to dashboard 헤더, 고객군 탐색, 두 줄 제목, Yearly/무료2개월, 21/32/66, Professional 주황 추천 → [PricingPage](../../../FE/user-web/src/pages/pricing/index.tsx), [PricingPlans](../../../FE/user-web/src/features/public-commercial/components/pricing-plans.tsx), CommercialAudiences | 로그인 성공·월간 전환 정책의 증거 아님 |
+| Pricing02 · `sc_c435c9f093d34fddabe4fa83dd022786` | 기능9/8/6개, 상위 플랜 포함 강조, Hiring Agreement Templates의 별도 보조 문구, 초록 체크, 하단 CTA 정렬 → [pricing-data](../../../FE/user-web/src/features/public-commercial/data/pricing-data.ts), PricingPlans | 현재 전체 줄바꿈·좌표/그림자 동일성은 실제 렌더 대기 |
+| Pricing03 · `sc_963ddd0939f7412cb81390d58c8cb401` | 추가 상품 제목, Team Seat/Bonsai Tax 각각 $10/month, Learn more → [PricingAddons](../../../FE/user-web/src/features/public-commercial/components/pricing-addons.tsx), 기존 SupportAndTrial | 하단 잎 일부와 전체 footer 관찰을 혼동하지 않음 |
+| Reviews01 · `sc_21f0e007e04d45edbd410a1dffdff04c` | Log in/Start free, 고객군 메뉴, 제목·500,000+·G2/Capterra4.7·CTA → [ReviewsHero](../../../FE/user-web/src/features/public-commercial/components/reviews.tsx), 공통 헤더 | 과거 홍보 수치이며 현재 서비스 지표 아님 |
+| Reviews02 · `sc_a605cb0e7e164a64b2707c0a110eafa6` | Mary Mitchell 포스터·중앙 초록 재생 버튼·아래 제목 → ReviewVideo/ReviewGrid | 정지 화면이다. 원본 재생·자막·종료/실패 동작은 미수록 |
+| Reviews03 · `sc_7d668b0699a945e98ca3ccbe29066b7a` | Kimberly/Laura/Nick, Phil/Megan/Raewyn 및 잘린 다음 행, 3열·짙은 이름/초록 직무·본문·빈 공간 → ReviewGrid/[review-content](../../../FE/user-web/src/features/public-commercial/data/review-content.json) | 잘린 행/나머지 카드를 전부 직접 관찰했다고 하지 않음 |
+| Reviews04 · `sc_a6b1e7be914645e293f35918c57e4ee9` | Alexandre/Brianna/Karissa, Omari/Jess/Ravneet 및 잘린 마지막 행 → ReviewGrid | 전체30개 순서·중간 누락 행은 아래 보관본 이력과 구분 |
+
+[source index](../../../bonsai_analysis/SOURCE_ANALYSIS_INDEX.json)의 해당7PNG SHA-256/2880×1800·두 ANALYSIS의 LF 정규화 해시가 현재 파일과 일치했다. 이는 캡처 CSS viewport/DPR 검증이 아니다. `ui_elements` 75PNG와 지정7단계의 동일 ID·SHA 일치0: 별도 중복 화면을 추가 원본 관찰로 세지 않았다. [상용 페이지 자산5개](../../../FE/user-web/public/bonsai-commercial/README.md)가 존재하고 기존 포스터 WebP도 직접 열람했다. PNG 원본과 포스터의 프레임·손 위치/크롭 차이는 유지한다. 기존 CSS의 색·폰트·간격·배치와 7화면 구성을 정적으로 대조했으며 새 픽셀 캡처·동일성 인증은 없다.
+
+**근거 네 종류:** (1) 위 Gummble7단계 관찰, (2) [R01 결과10절](R01_RESULT.md)의 공식 pricing **2024-01-18 08:27:27**, reviews **2024-01-18 08:27:51** 보관본 조회 이력, (3) 현재 로컬 목/접근성 정책, (4) 미확인을 분리한다. 과거 보완 JSON/evidence의 현재 부재를 복원하지 않았다.
+
+- Monthly 25/39/79, 후기30개·전체 목적지는 보관본 이력이다. Yearly 21/32/66은 화면의 월 환산액. 252/384/792는 12배 계산 소계이며 실제 연 청구액·세금·좌석·할인 계약이 아니다. `$`를 `USD`로 표시하는 것은 기존 목 가정이다.
+- 공개 선택 `bonsai-public-legacy-20240118-catalog2146`과 G79 `g79-starter-catalog2146`은 별도다. G79에는 기존 Starter 목 checkout이 있으며 공개 플랜 선택만으로 실행되지 않는다. Professional/Business 공개 선택을 구독 변경으로 변환하지 않는다.
+- 영상 미제공 Dialog·URL billing 기본/무효값 Yearly·취소/초점·익명/가상 로그인 분기는 기존 목 정책이다. 보관 HTML의 영상 링크 이력도 실제 재생 검증이 아니다. 헤더 표시 차이를 스크롤 인증 변화로 구현하지 않는다.
+
+### 발견·수정 및 완료 기준
+
+아래 네 항목은 **이번 새로 재현한 구현 결함**이다. 기존 BP-007 시각 잔여와 구분하며 원본에서 관찰한 저장/키보드 정책으로 표현하지 않는다. 공통 근거는 위 원본의 해당 CTA/포스터 진입과 G04/사용자 수용 기준·현재 목 계약·DOM 재현이다.
+
+| ID / 코드 | 수정 전 실제 결과 → 보완 | 완료 기준 / 현재 검증 |
+| --- | --- | --- |
+| G04-D01 · PricingPlans/selectBilling | 월/연 전환 때 query/hash는 유지하지만 location.state 유실 → navigate에 기존 state 전달 | 출발 중첩 state·hash/query·라디오 초점 보존. 회귀1개 및 이력/빠른 연속 전환 통과 |
+| G04-D02 · PricingPlans/handlePlan, Reviews/ReviewLink | 전용 CTA가 public provider에 returnState를 넘기지 않음 → 제출 시점의 returnState 전달·기존 structuredClone 소비 | 익명/owner 플랜·후기3조건의 독립 snapshot, 12 CTA의 가격/복귀, 13후기 목적지 통과 |
+| G04-D03 · [PublicPendingPage/handleCancel](../../../FE/user-web/src/pages/public-pending/index.tsx) | 유효한 인계가 있어도 취소 navigate에 state 누락 → intent.returnState로 복귀 | 직접 주입한 유효 인계의 subscription/review2조건 및 실제 생성→왕복 통과. clear의 기존 출처별 범위 유지 |
+| G04-D04 · ReviewVideo/[useReviewVideo](../../../FE/user-web/src/features/public-commercial/hooks/use-review-video.ts) | 동일 URL 새 이력·user/workspace 변경 뒤 이전 Dialog/잠금 잔존 → entry+scope 변경에 닫기. 추가 검토에서 이미 외부로 옮긴 초점을 공통 Dialog 정리가 덮는 문제도 재현 → 종료 시 살아 있는 외부 초점 보존 | 3수명 조건, 밖으로 옮긴 초점 보존, 닫힌 이전 이력 초점 미재사용, 일반 cancel/Close·이탈/history/재진입 통과. 공통 Dialog 수정 없음 |
+
+PublicPending의 변경은 해당 공유 소비자의 복귀 값 전달뿐이다. 가입 본문·인증 저장소·구독 데이터/명령·권한·결제 기능을 새로 만들지 않았다. 후기30개 ID/이름/직무/본문/순서·11직무 링크와 평점2목적지, 3플랜 기능9/8/6·가격 자산은 변경하지 않았다. `COVERAGE` F089/F110의 본문 코드가 public-pending을 가리키던 대응 오류도 실제 pricing/reviews 페이지로 정정했다.
+
+### 자동 검증·명령·실패 이력
+
+Windows PowerShell, Node **24.18.0**, pnpm **8.14.1**, Vitest **4.1.10**. 기존 의존성 사용, 설치/갱신 없음. 실제 서버/브라우저/빌드/Playwright는 실행하지 않았다. `FE/user-web`에서 `NODE_DISABLE_COMPILE_CACHE=1`로 실행했다.
+
+| 실행 | 현재 결과 |
+| --- | --- |
+| 수정 전9경계 재현 | **9실패·기존9skip**, unhandled0, 14:27:53. state/영상 수명 결함을 확인 |
+| 첫 보완 후 G04 | **18/18**, unhandled0, 14:29:10. 이후 추가 경계 검증 때문에 재실행 |
+| 외부 초점 재현 | **1실패·20skip**, unhandled0, 14:33:51. 안내는 닫히지만 외부 제어의 초점 유실 |
+| 훅 보완·확장 테스트21개 | 20통과·1실패. `waitFor is not a function`은 테스트 도구 호출 오류이며 제품 결함과 분리. `vi.waitFor`로 수정한22건은 통과했으나 React act 경고가 있어 기존 조회 대기만 act 내부의 제한시간 반복으로 정정 |
+| 보완 후 G04 확대 | **24/24**,18.40초,unhandled0. React act 경고 없음. 이어 기존 저장 데이터 보존 표본1개를 추가 |
+| 최종 관련 회귀 | **7파일93/93**,84.50초,14:38:33 시작,unhandled0. commercial25 + pricing-data2 + public-entry15 + public-header11 + introduction17 + signup9 + login14. 전체 FE 테스트 아님 |
+| 타입 | `node --permission --allow-fs-read=* node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false` exit0 |
+| lint | `node --permission --allow-fs-read=* node_modules/eslint/bin/eslint.js src/app/router/commercial-entry.test.tsx src/features/public-commercial/components/pricing-plans.tsx src/features/public-commercial/components/reviews.tsx src/features/public-commercial/hooks/use-review-video.ts src/pages/public-pending/index.tsx --no-cache` exit0 |
+| 원본·데이터 정적 검사 | Python stdin/바이트코드 저장 비활성: 위7PNG·2ANALYSIS 해시/크기, UI75 대조, 기존30개 고유 후기ID·11직무 링크 확인 |
+| 실제 브라우저/native/시각/사용자 검수 | **미실행**. DOM의 showModal/close 대체·합성 IME/클릭을 native 키보드·실제 새 탭·네트워크·시각 증거로 승격하지 않음 |
+
+Vitest는 임시 설정/스크립트 없이 PowerShell here-string을 `node --permission --allow-fs-read=* --allow-child-process --allow-worker --allow-addons --input-type=module -`의 stdin으로 전달해 `startVitest('test', files, options, viteOptions)`를 호출했다. files는 위7개 실제 테스트 경로다. `config:false, watch:false, cache:false, environment:'jsdom', include:files, setupFiles:['./vitest.setup.ts'], pool:'threads', maxWorkers:1, fileParallelism:false, reporters:['default'], coverage:{enabled:false}, experimental:{fsModuleCache:false}, deps.optimizer.client/ssr.enabled:false, diff:{truncateThreshold:12}`. worker execArgv도 같은 permission/read/child/worker/addons 옵션이며 파일 쓰기 권한을 주지 않았다. Vite는 `configFile:false, plugins:[react()], resolve.alias.@=path.resolve('src'), server.watch:null, optimizeDeps:{noDiscovery:true,include:[]}`. finally에서 `ctx.close()`했다. stdout만 사용했고 보고서/cache/trace 설정은 실행 전에 비활성임을 확인했다. Node의 child/worker/addon 권한 주의 및 오래된 Browserslist 경고는 있었으며 이를 OS 전체 파일 무쓰기 보증으로 과장하지 않는다.
+
+[commercial-entry 테스트](../../../FE/user-web/src/app/router/commercial-entry.test.tsx)는 실제 AppProviders·router·public/preview/subscription 저장소를 사용한다. G79 빈 저장소와 실제 기존 begin/verify/commit으로 **사전 준비한 저장 표본** 양쪽에서 왕복 전후 read 동등·runtime 동등·여정 중 begin/commit0을 확인했다. 사전 표본 생성은 여정의 공개 선택으로 발생한 저장과 구분한다. 12 CTA 검증은 3플랜×2주기×상하단, 가입→로그인→가입→취소의 URL/state·금액 의미를 검사했다. Ctrl-click은 native 새 탭 생성만 막은 DOM 이벤트이며 href/인계 미생성/다음 일반 클릭 가능을 확인했다. 실제 새 탭·reload는 후속이다.
+
+### 1차 — 규칙 준수 검토
+
+[FRONT 체크리스트](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md), ARCHITECTURE의 FRONTEND_USER_WEB/STATE_AND_DATA/MOCK_FIRST_DEVELOPMENT/TESTING, CONVENTION의 COMPONENT_DESIGN/COMMENT_AND_LOGGING/WEB_ACCESSIBILITY_AND_LAYOUT/FRONTEND_USER_WEB, 결정006과 상위 AGENT/PM036/UX025를 현재 범위에 적용했다. 과거 문서 전환의 TODO 접근 제외는 이번 사용자의 명시적 TODO 변경 승인 범위에 적용하지 않는다.
+
+| 규칙 | 코드 근거·검증 / N/A·한계 |
+| --- | --- |
+| 1 범위·출처·수용 기준 | G04-D01~04/위7화면표. 관찰·날짜 있는 보완·목·미확인 분리. 당시 G79 미착수를 현재 상태로 오판하지 않음 |
+| 2 page/feature/hook/import | pricing/reviews page 조립 유지, 전용 component는 표시/의도, useReviewVideo는 이력·초점 수명, public provider는 snapshot 소유. page의 feature 참조는 공개 진입점, 훅은 같은 feature 내부. shared UI 역참조·앱간 직접 import·새 의존성 없음 |
+| 3 mock/데이터 계약 | PublicPending은 선택 전달만 수행. 기존 G79 저장소 실제 읽기/명령 관찰로 구독/영수증·runtime 보존. 후기 ID/가격 정적 데이터 변경 없음. 새 CRUD seed/실 API/fallback/DB 계약 N/A |
+| 4 URL·선택 소유권 | billing은 URL, 인계는 provider 메모리, Dialog는 전용 hook. returnState를 복사한 기존 start 소비. URL에 이메일/선택 내용 추가하지 않음 |
+| 4 범위·요청 수명 | scope+location.key에 영상 수명 제한, 공통 provider의 revision 초기화 유지. 사용자/workspace/Reset/새 공급자 회귀. 정적 가격·후기에 비동기 요청/가짜 저장 오류 추가 N/A |
+| 4 snapshot·중복·취소 | PricingPlans/ReviewLink 일반 클릭 잠금 유지. 마지막 주기·독립 snapshot·12 CTA·반복 진입·13목적지·Ctrl-click 검증. 명시적 취소는 기존 sourcePath만 정리, CRM 초안 보존 |
+| 4 실패/재시도/늦은 응답 | G04 정적 데이터 저장은 N/A. 연결 signup/login 기존 단위·DOM23건에서 실패 수정·중복·조합·이탈/취소/지연 응답 확인. Query/저장 후 집계/날짜/금액 계산 변경 N/A |
+| 5 접근성·URL | PricingPlans native radio/fieldset/legend/label 유지, 버튼 type/이름·모달 제목 유지. history·직접 URL/무효 billing·초점·모달 잠금 정리 DOM 통과. 라디오 Arrow/실제 Tab·Esc·배경 inert·AT는 후속 |
+| 5 반응형·IME | CSS/헤더/폰트/viewport 정책 변경 없음. desktop/mobile 공통 메뉴 DOM 회귀 포함. 실제375px·브라우저200%·가림/긴 문구/터치·reduced motion·OS IME는 대기. 가격/후기 자체 입력 IME는 N/A, 가입 입력 합성 회귀는 수행 |
+| 6 주석·품질·보안 | 변경 component/handler·신규 hook/내부 함수·테스트 helper에 한글 책임 주석을 실제 책임과 대조. strict 타입/lint 통과. 훅은 외부 요청/listener/timer 없음, 종료 ref 폐기·DOM 연결 여부 확인. 비밀 값/API 로그 추가 없음 |
+| 6 성능 | 매 entry 변경의 동기 ref/초점 처리만 추가. 가격/후기 큰 목록 데이터·렌더 모델 불변. 별도 성능 벤치마크 N/A |
+| 7 검증·인계 | 현재 명령·실패/수정/통과·정적/DOM/native 구분. 관련7파일만 실행, 새 표본/실패 근거 없이 전체 FE 반복 없음. build/E2E 미실행은 사용자 산출물/실행 순서 제한. Admin/서버 권한/운영 배포 N/A |
+
+### 2차 — 원본·동작·연결 재검토
+
+착수 네 기준과 최종 변경을 다시 대조했다. G02/G03의 최근 URL/state·조합 잠금·entry 초점 변경은 이번 public-entry15/header11/introduction17에서 유지됐다. 가입/로그인의 취소·입력·실패·늦은 처리도 현재23건으로 확인했다. 저장된 G79 구독을 공개 Professional 선택으로 대체하거나 새 영수증을 만들지 않으며 기존 별도 가격 재확인 경계를 유지한다. 제품 코드의 수정은 가격/후기 인계·안내 수명과 공통 취소 state 전달로 제한했다.
+
+첫 구현 검토에서 외부로 옮긴 초점을 덮는 D04 추가 조건을 찾아 수정했고, 닫힌 동안의 이전 entry 초점을 새 모달에 재사용하지 않는 조건도 보완했다. 최종93건은 해당 동작 경계를 확인했고, 별도 정적 대조로 7화면 구성/텍스트·연결을 재검토했다. **해결 가능한 재현 결함4종은 코드/DOM 수준에서 해소**, 원본 시각 차이와 미확인 정책은 아래에 남긴다. 본문 미수록을 빈 기능으로 새 등록하거나 G79 전체를 미구현으로 등록하지 않는다.
+
+### 잔여·이유·다음 조건
+
+| 남은 항목 / 담당 | 이유·영향 / 필요한 조건 |
+| --- | --- |
+| G04-V01 기존 포스터 프레임·크롭 / BP-007·BP-015·R01 | 원본 정지 프레임과 기존 WebP 차이. 같은 장면의 정확 자산·사용 조건 확보 후 비교; 임의 영상/포스터 생성 안 함 |
+| G04-V02 기존 폰트·글자·간격·카드 높이/줄바꿈·그림자·색·배치 / BP-007·U23 | 촬영 CSS viewport/DPR/폰트와 현재 실제 렌더 대조 부족. 지정 화면 조건과 native375px/실제200% 검증 필요 |
+| 원본 Monthly/가입·로그인 CTA 분기/초점·키보드 정책 / U01·R01 | 정적7화면에는 실행이 없음. 해당 원본 흐름/실계정 또는 명시적 자체 정책 필요; 현재 목 정책은 보존 |
+| 후기 전체/중간 누락 행·영상/자막/플레이어 / U01·R01 | 30개 및 일부 목적지는 과거 보관본 보완, 과거 evidence 파일 부재. 현재 재조회/해시·콘텐츠 검증과 영상 자료 필요; 안내를 재생 성공으로 표시하지 않음 |
+| 실제 청구·가격·통화/국가/세금/좌석·할인·구독 정책 / U18·R18/G79 | 과거 공개 가격과 별도 G79 목 계약은 운영 정책 아님. 사용자 검수 후 요구/기능 명세 단계에서 공식 근거·정책 결정; 이번 설계 없음 |
+| 현재 native 브라우저·네트워크·시각·사용자 검수 / B01~B05·B06/G04·B14 | 이번 사용자 지시로 미실행. 실제 서버 HEAD/URL·모드 확인 후 아래 시나리오 실행, 개발 검증 후 사용자 직접 검수 별도 수행 |
+
+### 후속 브라우저·사용자 확인 절차와 수명
+
+이번 서버를 실행하지 않았으므로 **실행 origin/HEAD를 먼저 확인**한다. 아래 경로를 확인된 origin에 붙인다(기존 기본 예: `http://127.0.0.1:5173`). 이것을 현재 서버의 가동 확인으로 해석하지 않는다. 개발자의 native 검증과 사용자의 직접 검수는 각각 결과를 기록한다. 중첩 location.state는 준비된 앱 이력/허용된 메모리 자동화로 넣고 URL에 개인정보를 추가하지 않는다.
+
+| URL·역할/표본 | 조작 → 기대 결과 |
+| --- | --- |
+| Guest `/pricing?billing=monthly&keep=audit#plans` | Tab/Arrow로 월/연·back/forward, 무효 billing로 재진입 → 기본 Yearly, query/hash/state 보존, 라디오 이름/초점·표시 일치 |
+| 같은 가격 화면, Guest | 3플랜×2주기×상하단12 CTA → 가입→로그인→가입→명시적 취소 → 선택명/가격 버전/금액 의미 일치, 출발 URL/state 복귀. 빠른 전환 직후 CTA·중복 클릭도 마지막 주기/한 인계 |
+| `/crm`, `crm@example.test` 사전 초안 | 가격 CTA 왕복/취소 뒤 CRM 복귀 → 다른 소개 초안 보존. 일반 뒤로가기는 선택 유지, 명시적 취소는 해당 출처 인계 폐기 |
+| `/components` Preview controls의 `preview-a` owner, `studio-a` | 가격 선택→`/preview/subscription`→Open local subscription preview→`/app/settings/subscription`→Return to pricing selection→취소. 공개 선택과 별도 G79 재확인/표시 유지, 자동 저장/권한 변경 없음 |
+| 동일 owner, 이미 저장된 정상 구독 표본 | 같은 왕복 전후 구독/영수증ID·금액·주기 그대로. 이번 DOM 표본은 메모리 테스트 전용이며 현재 사용자 브라우저에 저장되지 않음 |
+| owner/member(`preview-b`)·workspace `studio-a-two`, Reset preview | 공개 인계/영상 안내가 열린 상태에서 문맥 변경·과거 history 복귀 → 이전 인계·안내 폐기, 현재 역할 경계 유지, 저장된 정상 업무 데이터는 단순 안내로 변경되지 않음 |
+| `/reviews?keep=audit#review-11-brianna` Guest | G2/Capterra·11직무 링크 각각→로컬 안내→취소/back/forward/재진입 →13목적지ID·출발 query/hash/state 유지. 실제 외부 페이지는 열리지 않음 |
+| `/reviews?keep=video#origin` | 포스터에 먼저 초점→안내→Tab/Shift+Tab/Esc/Close→포스터 복귀. 같은 URL 새 이력·scope 변경/이탈·back/forward→안내/잠금 해제. 다른 살아 있는 제어로 이동한 초점을 빼앗지 않음 |
+| 가격/후기 CTA Ctrl/Meta/중간 클릭·새 탭/reload | href 목적지 독립 진입, 이전 메모리 선택/이메일 재사용 없음. URL billing만 유지. 현재 DOM은 Ctrl-click+공급자 remount만 확인했으므로 실제 동작을 별도 검사 |
+| 두 화면 desktop/375px·실제 브라우저200% | 공통 메뉴 열고 닫기·같은 경로 재선택/키보드/초점, 카드/CTA/후기/푸터·Dialog 잘림/스크롤·줄바꿈·폰트/자산 비교. CSS zoom 대체 금지 |
+
+**저장 수명:** 가격/후기 정적30카드·3플랜은 코드 데이터다. billing은 URL이며 reload/new tab에도 주소값이 남는다. PublicProvider의 이메일은 pathname별, 선택은 문서 인스턴스의 고유 memoryId+sequence별 메모리 snapshot이다. 일반 history는 살아 있는 snapshot을 참조하고 명시적 취소는 해당 출처의 이메일/비청구 인계만 폐기한다. 다른 소개의 초안은 유지한다. provider remount/reload/new tab, Reset preview, 사용자/workspace 등 resetRevision 변경은 이전 공개 초안/인계를 폐기한다. 영상 open/외부초점 ref는 후기 컴포넌트·entry/scope 수명에 한정한다. localStorage/sessionStorage·실제 서버 저장을 추가하지 않았다. G79 기존 구독/영수증은 workspace별 공급자 메모리이며 사용자 전환/로그아웃만으로 삭제하지 않고 Reset/공급자 재생성에서 초기화되는 기존 정책을 유지한다.
+
+**다음 구현 후보:** B06/G05 블로그·검색·상세 단독(Blog01~04, Blog detail01~04, Searching blog01~03 및 R01 소비). 이번에 착수하지 않았다. B01/B02~B05/G02/G03/G04 native·시각·사용자 대기는 보존하며 다음 구현 차단으로 사용하지 않는다. 전체 구현·후속 브라우저·사용자 재확인 후 설계 순서를 유지한다.
+
+최종 문서·산출물 점검: 이번 추가/수정 줄의 로컬 파일·앵커 링크42개 오류0, `git diff --check` 통과. 제품5파일(신규 전용 hook1·기존 테스트1 포함)과 기존 TODO10문서만 변경했다. 기존 원본/증거/자산·정적 가격/후기 데이터·BE 파일은 변경하지 않았다. 착수14:24:56 이후 `node_modules/.vite/.vite-temp/.vitest/.cache`, 앱 `.vite/.vitest/.cache`, dist/build/coverage/test-results/playwright-report/tmp/.runtime-logs 후보에서 생성·수정 파일0을 확인했다. 기존 폴더는 그대로 보존했고 생성 후 삭제하지 않았다. Git의 LF→CRLF 예정 경고는 테스트 실패와 구분한다. 이 변경만 별도 로컬 커밋으로 남기며 원격 push/배포는 하지 않는다.

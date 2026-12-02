@@ -1,26 +1,27 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Dialog } from "@/components/ui/dialog";
 import { SignupLink, usePublicExperience } from "@/features/public-web";
 import { commercialAssets, reviewCards, reviewDestinations } from "../data/commercial-data";
+import { useReviewVideo } from "../hooks/use-review-video";
 
-// 기능 : 확인된 후기 외부 주소를 실제 외부 호출 없이 로컬 안내 화면에 인계한다.
+// 기능 : 확인된 후기 외부 주소와 복귀 상태를 실제 외부 호출 없이 로컬 안내 화면에 인계한다.
 function ReviewLink({ id, children, label, className }: { id: string; children: ReactNode; label?: string; className?: string }) {
   const { start } = usePublicExperience();
-  const { pathname, search, hash } = useLocation();
+  const { pathname, search, hash, state } = useLocation();
   const navigate = useNavigate();
   const submitted = useRef(false);
   const destination = reviewDestinations.find(item => item.id === id);
   if (!destination) return <>{children}</>;
   const path = destination.path;
-  // 기능 : 일반 클릭의 출처를 한 번만 보관하고 새 탭은 독립적인 안내로 연다.
+  // 기능 : 일반 클릭의 출처·복귀 상태를 한 번만 보관하고 새 탭은 독립적인 안내로 연다.
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (submitted.current) return;
     submitted.current = true;
-    const publicIntentId = start(`reviews-${id}`, pathname, false, { returnTo: pathname + search + hash });
+    const publicIntentId = start(`reviews-${id}`, pathname, false, { returnTo: pathname + search + hash, returnState: state });
     void navigate(path, { state: { publicIntentId } });
   }
   return <Link to={path} onClick={handleClick} aria-label={label} className={className}>{children}</Link>;
@@ -40,11 +41,11 @@ export function ReviewsHero() {
   </section>;
 }
 
-// 기능 : 원본 포스터를 보여 주고 확보하지 못한 영상은 명시적인 미제공 모달로 안내한다.
+// 기능 : 원본 포스터와 미제공 영상 안내를 표시하고 새 이력·사용자 범위에서는 이전 안내를 닫는다.
 export function ReviewVideo() {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, posterRef } = useReviewVideo();
   return <section className="review-video public-container" aria-label="Customer video">
-    <button type="button" className="review-video-poster" aria-label="Open customer video" onClick={() => setOpen(true)}>
+    <button ref={posterRef} type="button" className="review-video-poster" aria-label="Open customer video" onClick={() => setOpen(true)}>
       <img className="review-poster-image" src={commercialAssets.poster} alt="Mary Mitchell customer interview poster" width="1400" height="788" />
       <img className="review-play" src={commercialAssets.play} alt="" width="60" height="60" />
     </button>

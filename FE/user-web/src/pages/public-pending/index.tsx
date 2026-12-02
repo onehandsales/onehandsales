@@ -19,8 +19,8 @@ export function PublicPendingPage() {
   const review = pathname.startsWith("/outbound/reviews/");
   const reviewDestination = commercialPendingDestinations.find(item => item.path === pathname);
   const destination = [...publicDestinations, ...introductionPendingDestinations, ...commercialPendingDestinations].find(item => item.path.split(/[?#]/)[0] === pathname);
-  // 기능 : 명시적인 취소는 출발 페이지의 초안만 폐기하고 해당 소개로 돌아간다.
-  function handleCancel() { const returnTo = intent?.returnTo ?? (review ? "/reviews" : subscription ? "/pricing" : "/"); clear(intentId); void navigate(returnTo, { replace: true }); }
+  // 기능 : 명시적인 취소는 출발 페이지의 초안만 폐기하고 저장한 복귀 주소·상태로 돌아간다.
+  function handleCancel() { const returnTo = intent?.returnTo ?? (review ? "/reviews" : subscription ? "/pricing" : "/"); clear(intentId); void navigate(returnTo, { replace: true, state: intent?.returnState }); }
   return <section className="public-pending public-container">
     <p className="public-pending-label">{subscription ? "Local UI preview · Selection handoff" : "Local UI preview · Not implemented"}</p>
     <h1>{signup ? "Sign up" : destination?.label ?? "Public destination"}</h1>
