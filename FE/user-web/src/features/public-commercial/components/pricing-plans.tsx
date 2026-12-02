@@ -24,7 +24,7 @@ export function PricingPlans() {
     // 이유 : 같은 프레임의 다음 라디오/CTA가 이전 주기를 읽지 않도록 URL 반영을 즉시 완료한다.
     void navigate({ pathname, search: `?${params.toString()}`, hash }, { state: returnState, preventScrollReset: true, flushSync: true });
   }
-  // 기능 : 중복 CTA를 막고 플랜·주기·표시 의미와 출발 상태의 snapshot을 가입 또는 구독 인계에 전달한다.
+  // 기능 : 중복 CTA를 막고 선택 snapshot의 인계 화면 전환을 즉시 확정해 재진입에 제출 잠금이 남지 않게 한다.
   function handlePlan(event: MouseEvent<HTMLAnchorElement>, plan: PricingPlan) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -32,7 +32,7 @@ export function PricingPlans() {
     submitted.current = true;
     const publicIntentId = start(`pricing-${billing}-${plan.id}`, pathname, false,
       { returnTo: pathname + query + hash, returnState, selection: createPlanSelection(plan, billing) });
-    void navigate(destination, { state: { publicIntentId } });
+    void navigate(destination, { state: { publicIntentId }, flushSync: true });
   }
   return <>
     <section className="pricing-heading public-container">

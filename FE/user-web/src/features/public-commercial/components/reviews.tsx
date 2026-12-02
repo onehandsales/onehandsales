@@ -15,14 +15,14 @@ function ReviewLink({ id, children, label, className }: { id: string; children: 
   const destination = reviewDestinations.find(item => item.id === id);
   if (!destination) return <>{children}</>;
   const path = destination.path;
-  // 기능 : 일반 클릭의 출처·복귀 상태를 한 번만 보관하고 새 탭은 독립적인 안내로 연다.
+  // 기능 : 일반 클릭의 출처·복귀 상태와 안내 전환을 즉시 확정하고 새 탭은 독립적으로 연다.
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (submitted.current) return;
     submitted.current = true;
     const publicIntentId = start(`reviews-${id}`, pathname, false, { returnTo: pathname + search + hash, returnState: state });
-    void navigate(path, { state: { publicIntentId } });
+    void navigate(path, { state: { publicIntentId }, flushSync: true });
   }
   return <Link to={path} onClick={handleClick} aria-label={label} className={className}>{children}</Link>;
 }

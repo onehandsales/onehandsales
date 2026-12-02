@@ -452,3 +452,41 @@ Vitest는 임시 설정/스크립트 없이 PowerShell here-string을 `node --pe
 **다음 구현 후보:** B06/G05 블로그·검색·상세 단독(Blog01~04, Blog detail01~04, Searching blog01~03 및 R01 소비). 이번에 착수하지 않았다. B01/B02~B05/G02/G03/G04 native·시각·사용자 대기는 보존하며 다음 구현 차단으로 사용하지 않는다. 전체 구현·후속 브라우저·사용자 재확인 후 설계 순서를 유지한다.
 
 최종 문서·산출물 점검: 이번 추가/수정 줄의 로컬 파일·앵커 링크42개 오류0, `git diff --check` 통과. 제품5파일(신규 전용 hook1·기존 테스트1 포함)과 기존 TODO10문서만 변경했다. 기존 원본/증거/자산·정적 가격/후기 데이터·BE 파일은 변경하지 않았다. 착수14:24:56 이후 `node_modules/.vite/.vite-temp/.vitest/.cache`, 앱 `.vite/.vitest/.cache`, dist/build/coverage/test-results/playwright-report/tmp/.runtime-logs 후보에서 생성·수정 파일0을 확인했다. 기존 폴더는 그대로 보존했고 생성 후 삭제하지 않았다. Git의 LF→CRLF 예정 경고는 테스트 실패와 구분한다. 이 변경만 별도 로컬 커밋으로 남기며 원격 push/배포는 하지 않는다.
+
+<a id="b06-g04-followup-20261202"></a>
+## B06/G04 추가 검토 — 2026-12-02 KST
+
+사용자의 추가 검토 요청으로 `61e3158e3dda227adda407ded30f4765aa3059d9`(main/clean) 이후의 CTA 재진입·인계 수명·모달/초점·G79 경계를 다시 검토했다. 앞 절의 원본7단계/93건과 이 추가 실행은 별도다. 이번 새 원본·MCP·보관본 조회, 브라우저·서버·build 실행은 없으며 앞 절의 출처와 미확인을 그대로 따른다.
+
+### 새 결함 G04-D05 — 중단된 CTA 이동의 제출 잠금
+
+가격 플랜·후기 목적지 CTA를 누르고 **목적지 React 화면이 확정되기 전에 원래 화면의 새 이력 또는 실제 history.back이 먼저 반영**되면 이전 컴포넌트가 유지될 수 있었다. 당시 ref의 제출 잠금이 남아 다음 클릭이 무시됐다. 가격/후기 두 경로를 새 이력과 같은 key로 돌아오는 실제 jsdom history 조건에서 각각 재현했다. 공유 SignupLink를 쓰는 후기 hero·가격 support·후기 trial에서도 동일한 새 이력 조건을 재현했다. 이는 DOM/라우터 실행으로 확인한 현재 목 결함이며 실제 브라우저 발생 빈도나 Bonsai 정책을 확정한 것이 아니다.
+
+| 코드 / 보완 | 완료 기준·검증 |
+| --- | --- |
+| [PricingPlans.handlePlan](../../../FE/user-web/src/features/public-commercial/components/pricing-plans.tsx), [ReviewLink.handleClick](../../../FE/user-web/src/features/public-commercial/components/reviews.tsx) | 선택 snapshot을 만든 뒤 `navigate(..., {state, flushSync:true})`로 목적지 전환을 즉시 확정한다. 제출 잠금을 가진 이전 컴포넌트가 재진입까지 남지 않는다. 새 이력2·즉시 back2 재현 → 통과 |
+| [SignupLink.handleClick](../../../FE/user-web/src/features/public-web/components/public-link.tsx) | G04에서 사용하는 공통 가입 링크도 같은 전환 방식을 적용한다. 후기 hero/가격 support/후기 trial 각각 새 이력·실제 back 이후 다시 가입/취소 가능. Ctrl/Meta 등의 native 링크 분기·인계 snapshot·중복 클릭 가드는 유지 |
+
+타이머로 잠금을 임의 해제하거나 `location.key` 변경만으로 복구하지 않았다. 같은 key로 즉시 복귀하는 실패 조건도 해결해야 하기 때문이다. 가격·후기 내부 상태/외부 요청·업무 데이터·공통 Dialog·영상 훅·가격 정책을 변경하지 않았다. 공유 변경은 SignupLink 전환 옵션/책임 주석뿐이며 SignupForm 입력이나 다른 Goal 본문 전체를 재작업하지 않았다.
+
+### 실제 실행과 추가 검토
+
+- 14:50:38 새 이력 재현: **2실패·25skip**,9.83초,unhandled0.
+- 14:51:57 실제 즉시 history.back 재현: **2실패·27skip**,10.02초,unhandled0. 원래 key로 돌아왔는데 다음 CTA가 무시됐다.
+- 전용 CTA 보완 후 G04 **29/29**,21.18초,unhandled0. 이후 공통 가입 링크에도 같은 패턴이 있어 추가 검증했다.
+- 14:54:54 공유 가입3조건 재현: **3실패·29skip**,18.81초,unhandled0. 각 반복의 새 이력 단계에서 실패해 back 단계는 아직 실행되지 않았다.
+- 최종 수정 후 **4파일75/75**,40.79초,14:55:34 시작,unhandled0. commercial32(기존25+추가7) + public-entry15 + public-header11 + introduction17. 새 공유3테스트는 각2가지 복귀를 모두 실행했다. G04의 기존12 CTA·13후기 목적지·영상/초점·빈/저장 구독 표본 왕복·데이터 보존, G02/G03의 조합·복귀 state·재진입/초점 연결도 유지된다.
+- `node --permission --allow-fs-read=* node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false`: exit0.
+- `node --permission --allow-fs-read=* node_modules/eslint/bin/eslint.js src/app/router/commercial-entry.test.tsx src/features/public-commercial/components/pricing-plans.tsx src/features/public-commercial/components/reviews.tsx src/features/public-web/components/public-link.tsx --no-cache`: exit0.
+
+Vitest는 앞 절의 stdin/startVitest·fs 쓰기 권한 미부여·cache/coverage/optimizer/config 파일 로딩/보고서 비활성 설정 그대로, 대상4파일만 실행했다. 첫 재현은 testNamePattern으로 해당 조건만 실행했다. React act/flushSync 경고·unhandled 오류는 없었고 기존 Node 권한 주의/Browserslist 경고만 있었다. 앞선93건을 이번 결과로 재사용하거나 전체 FE 테스트를 반복하지 않았다.
+
+규칙 검토: page/feature/shared 책임·import는 유지하고 G04가 소비하는 공유 SignupLink만 최소 보완했다. 제출 snapshot·기존 사용자/workspace 격리·입력 수명·일반 클릭/수정 키·중복 보호를 현재32건/연결43건으로 확인했다. 변경 handler/SignupLink와 테스트에 한글 책임 주석을 실제 역할 기준으로 검토했다. strict 타입/lint 통과, 새 요청·timer/listener·CRUD/DB/API/가격 계산은 N/A다. 실제 native keyboard/IME/반응형·시각·사용자 검수는 미실행이다.
+
+동작 재검토: 처음 실패한 새 이력·같은 key history 복귀가 모두 통과하고, 일반 중복 클릭·가입 취소와 G79 실제 저장 데이터 보존도 유지된다. 동기 전환의 메뉴/intro 소비 영향은 현재 public/header/introduction43건에서 검증했다. 공통 폰트/레이아웃/자산은 변경하지 않았다. 이번 결함은 BP-007의 추가 구현 결함 D05로 연결하고 기존 시각 V01/V02·U01/U23 및 B01~B05 검증 대기는 그대로 둔다.
+
+후속 native 조건: Guest의 `/pricing?keep=interrupted#origin`, `/reviews?keep=interrupted#origin`에서 플랜/후기 목적지/hero·support·trial CTA를 누른 직후 새 이력 또는 뒤로가기로 복귀한 뒤 다시 선택한다. 두 번째 선택이 동작하고 한 번의 정상/중복 클릭은 한 인계만 만들어야 한다. 실제 빠른 입력·뒤로가기 타이밍은 후속 브라우저에서 확인한다. 일반 사용자는 CTA→뒤로→다시 선택→가입/안내 취소 순서로 검사한다. URL·목 역할/저장 수명과 나머지 수동 절차는 앞 절을 따른다.
+
+다음 구현은 **B06/G05 블로그·검색·상세 단독**이다. Blog01~04, Blog detail01~04, Searching blog01~03 및 R01 소비 범위에서 현재 구현을 대조한다. 이번 미착수이며 G04 native/시각/사용자 검수도 완료 처리하지 않는다. 전체 구현·후속 브라우저·사용자 검수/보완/재확인 후 설계 순서를 유지한다.
+
+최종 정합성: 추가/수정 줄의 로컬 링크·앵커11개 오류0, `git diff --check` 통과. 제품4파일과 기존 TODO6문서만 변경했다. 추가 검토14:49 이후 앞 절과 같은 cache/build/report/tmp 후보의 생성·수정 파일0, 기존 증거/원본/자산 보존. 이전 `61e3158e`를 재작성하지 않고 추가 로컬 커밋으로 남기며 push/배포는 하지 않는다.

@@ -93,6 +93,61 @@ async function waitForSubscription() {
 
 // 기능 : 가격·후기와 인증·구독 인계의 실제 라우터 회귀를 검증한다.
 describe("G04 commercial routes and connected handoffs", () => {
+  // 기능 : CTA 이동 직후 원래 화면으로 새 이력이 덮어써져도 이전 제출 잠금이 재진입을 막지 않는다.
+  it.each(["pricing", "reviews"])("allows a new %s handoff after an interrupted navigation", async function checkInterruptedEntry(page) {
+    const origin = `/${page}?keep=interrupted#origin`;
+    await navigate(origin);
+    const selector = page === "pricing" ? ".pricing-bottom-cta" : ".reviews-ratings a";
+    await act(async () => {
+      element(selector).click();
+      await router.navigate(origin, { state: { entry: "returned" } });
+    });
+    expect(window.location.pathname).toBe(`/${page}`);
+    const count = Object.keys(publicState.intents).length;
+    await click(selector);
+    expect(window.location.pathname).toBe(page === "pricing" ? "/signup" : "/outbound/reviews/g2");
+    expect(Object.keys(publicState.intents)).toHaveLength(count + 1);
+  });
+
+  // 기능 : 새 이력 대신 실제 뒤로가기가 먼저 도착해도 같은 키의 화면에서 다시 인계할 수 있다.
+  it.each(["pricing", "reviews"])("allows a new %s handoff after immediate history return", async function checkInterruptedHistory(page) {
+    await navigate(`/${page}?keep=history#origin`);
+    const originalKey = router.state.location.key;
+    const selector = page === "pricing" ? ".pricing-bottom-cta" : ".reviews-ratings a";
+    await act(async () => {
+      element(selector).click();
+      const changed = new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true }));
+      window.history.back(); await changed;
+    });
+    expect(router.state.location.key).toBe(originalKey);
+    await click(selector);
+    expect(window.location.pathname).toBe(page === "pricing" ? "/signup" : "/outbound/reviews/g2");
+  });
+
+  // 기능 : 가격·후기가 공유하는 가입 링크도 빠른 새 이력과 뒤로가기 이후 다시 실행할 수 있다.
+  it.each([
+    ["review hero", "/reviews", ".reviews-heading > a"],
+    ["pricing support", "/pricing", '.public-support a[href="/signup"]'],
+    ["reviews trial", "/reviews", ".public-trial-banner a"],
+  ] as const)("releases interrupted shared signup from %s", async function checkSharedSignup(_label, path, selector) {
+    for (const mode of ["new-entry", "history"]) {
+      const origin = `${path}?keep=${mode}#origin`;
+      await navigate(origin);
+      await act(async () => {
+        element(selector).click();
+        if (mode === "new-entry") await router.navigate(origin);
+        else {
+          const changed = new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true }));
+          window.history.back(); await changed;
+        }
+      });
+      await click(selector);
+      expect(window.location.pathname).toBe("/signup");
+      await click(".auth-below > .auth-secondary");
+      expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
+    }
+  });
+
   // 기능 : 주기 선택은 billing만 변경하고 출발 이력의 중첩 상태와 라디오 초점을 보존한다.
   it("preserves entry state and radio focus when changing billing", async () => {
     const state = { entry: { source: "audit", selected: ["price"] } };
