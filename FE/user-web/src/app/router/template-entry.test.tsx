@@ -1,11 +1,20 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../app";
+import { RouterProvider } from "react-router-dom";
+import { AppProviders } from "../providers/app-providers";
+import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
+import { usePublicExperience } from "@/features/public-web";
 import { router } from "./router";
 
 let container: HTMLDivElement;
 let root: Root;
+let runtime: PreviewRuntime;
+let publicState: ReturnType<typeof usePublicExperience>;
+// 기능 : 실제 앱 공급자의 실행 범위와 공개 인계를 읽어 외부 효과 없는 상태 변화를 확인한다.
+function ScopeProbe() { runtime = usePreviewEnvironment().runtime; publicState = usePublicExperience(); return null; }
+// 기능 : 제품과 같은 공급자·라우터 조립에 읽기 전용 관찰자만 추가한다.
+function TestApp() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
 const quote = "/quote-template/ecommerce-website";
 const scrollDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
 const dialogMethods = ["showModal", "close"] as const;
@@ -21,7 +30,7 @@ beforeEach(async () => {
   Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value(this: HTMLDialogElement) { this.open = false; } });
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
   await router.navigate("/templates", { replace: true });
-  await act(async () => root.render(<App />)); await settle(130);
+  await act(async () => root.render(<TestApp />)); await settle(130);
 });
 
 // 기능 : 공급자·조회 수명을 종료하고 테스트에서 대체한 브라우저 기능을 원복한다.
@@ -88,6 +97,159 @@ async function scenario(value: string) {
 
 // 기능 : 공개 템플릿 검색·상세·인계의 사용자 결과를 실제 라우터로 검증한다.
 describe("G06 template routes and connected handoffs", () => {
+  // 기능 : 이전 목록의 페이지 버튼이 새 유형·검색·출발 상태를 덮지 않는지 확인한다.
+  it("ignores detached paging after a type change and keeps route state", async () => {
+    await act(async () => router.navigate("/templates?keep=audit#catalog", { state: { from: "audit" } })); await settle(130);
+    await act(async () => {
+      const next = element(".template-pagination button:last-child");
+      element(".template-type-filters button:nth-child(6)").click(); next.click();
+    });
+    await settle(130);
+    expect(new URLSearchParams(location.search).get("type")).toBe("Quotes");
+    expect(new URLSearchParams(location.search).has("page")).toBe(false);
+    expect(router.state.location.state).toEqual({ from: "audit" });
+  });
+
+  // 기능 : 같은 이벤트 주기의 한글 조합과 Enter가 확정 전 검색이나 입력 손실을 만들지 않는다.
+  it("uses the final composition value without treating Enter as another request", async () => {
+    await navigate("/templates?type=Quotes"); await settle(130);
+    await act(async () => {
+      const field = element<HTMLInputElement>(".template-search input");
+      field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "ecommerce");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }));
+      field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    expect(new URLSearchParams(location.search).has("q")).toBe(false);
+    await settle(); await settle(130);
+    expect(new URLSearchParams(location.search).get("q")).toBe("ecommerce");
+    expect(element(".template-card").getAttribute("href")).toBe(quote);
+  });
+
+  // 기능 : 사용자·작업공간·초기화가 미확정 검색과 이메일·안내만 폐기하고 확정 URL은 유지한다.
+  it.each(["user", "workspace", "reset"])("expires template input and notices across %s changes", async function scopeChange(kind) {
+    await act(async () => runtime.setSession("preview-a"));
+    const url = "/templates?type=Quotes&q=ecommerce&keep=scope#catalog";
+    await navigate(url); await settle(130); await input("itemized");
+    // 기능 : 실제 목 실행 환경의 사용자 또는 작업공간 경계를 변경한다.
+    async function changeScope() {
+      if (kind === "user") await act(async () => runtime.setSession(runtime.getSnapshot().session?.id === "preview-a" ? "preview-b" : "preview-a"));
+      else if (kind === "reset") await act(async () => runtime.reset());
+      else {
+        const other = runtime.getSnapshot().session!.workspaces.find(item => item.id !== runtime.getSnapshot().workspaceId)!;
+        await act(async () => runtime.setWorkspace(other.id));
+      }
+    }
+    await changeScope(); await settle(); await settle(130);
+    expect(currentUrl()).toBe(url); expect(element<HTMLInputElement>(".template-search input").value).toBe("ecommerce");
+    expect(element(".template-card").getAttribute("href")).toBe(quote);
+    vi.stubGlobal("scrollY", 600); await navigate(quote); await input("old@example.test", ".template-customize input");
+    await navigate("/invoice-template"); await click(".invoice-download-card nav button");
+    await changeScope();
+    expect(container.querySelector("dialog")).toBeNull(); expect(document.body.style.overflow).not.toBe("hidden");
+    expect(Object.keys(publicState.intents)).toHaveLength(0);
+    await navigate(quote); expect(element<HTMLInputElement>(".template-customize input").value).toBe("");
+  });
+
+  // 기능 : 이동이 새 상세 이력으로 중단된 링크·이메일 제출을 다시 실행하되 정상 중복은 차단한다.
+  it.each(["link", "form"])("restarts interrupted %s handoff without reusing a stale snapshot", async function restartHandoff(kind) {
+    vi.stubGlobal("scrollY", 600); const url = quote + "?keep=handoff#quote-section-2";
+    await act(async () => router.navigate(url, { state: { audit: "entry" } }));
+    await input("first@example.test", ".template-customize input");
+    // 기능 : 대상 종류에 맞는 실제 DOM 가입 의도를 실행한다.
+    function submit() {
+      if (kind === "link") element(".template-detail-hero .public-button").click();
+      else element(".template-customize form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    }
+    await act(async () => { submit(); await router.navigate(url, { state: { audit: "new" } }); });
+    await input("second@example.test", ".template-customize input");
+    const before = Object.keys(publicState.intents).length;
+    await act(async () => {
+      const control = kind === "link" ? element(".template-detail-hero .public-button") : element(".template-customize form");
+      if (kind === "link") control.click();
+      else { control.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); control.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); }
+    });
+    expect(location.pathname).toBe("/signup"); expect(Object.keys(publicState.intents)).toHaveLength(before + 1);
+    const intent = publicState.intents[router.state.location.state.publicIntentId];
+    expect(intent).toMatchObject({ email: kind === "link" ? "" : "second@example.test", returnTo: url, returnState: { audit: "new" }, template: { id: "quote-template--ecommerce-website", type: "Quotes", format: "Bonsai", path: quote } });
+    expect(JSON.stringify(history.state)).not.toContain("@example.test");
+    await click('.auth-header a[href="/login"]'); await click('.auth-header a[href="/signup"]'); await click(".auth-below > .auth-secondary");
+    expect(currentUrl()).toBe(url); expect(router.state.location.state).toEqual({ audit: "new" });
+  });
+
+  // 기능 : 파일 앵커·목차 반복 선택은 현재 이력을 재사용하고 무관한 query와 state를 보존한다.
+  it("keeps in-page anchors separate from return history", async () => {
+    await act(async () => router.navigate("/invoice-template?keep=anchor", { state: { audit: "anchor" } }));
+    await click('.invoice-hero-actions a[href*="#download-invoice"]'); const invoiceIndex = history.state.idx;
+    await click('.invoice-hero-actions a[href*="#download-invoice"]'); expect(history.state.idx).toBe(invoiceIndex);
+    expect(router.state.location.state).toEqual({ audit: "anchor" });
+    await act(async () => router.navigate(quote + "?keep=toc", { state: { audit: "toc" } })); const quoteIndex = history.state.idx;
+    await click(".quote-reading aside a:last-child"); await click(".quote-reading aside a:first-of-type");
+    expect(history.state.idx).toBe(quoteIndex); expect(location.search).toBe("?keep=toc"); expect(router.state.location.state).toEqual({ audit: "toc" });
+  });
+
+  // 기능 : 스크롤로 사라지는 Customize 바의 초점과 관찰자 수명이 다른 상세로 새지 않게 한다.
+  it("protects focused Customize controls on scroll and cleans up on another detail", async () => {
+    vi.stubGlobal("scrollY", 600); await navigate(quote); element(".template-customize button").focus();
+    vi.stubGlobal("scrollY", 0); await act(async () => window.dispatchEvent(new Event("scroll")));
+    expect(container.querySelector(".template-customize")).toBeNull(); expect(document.activeElement).toBe(element(".template-detail-hero h1"));
+    await navigate("/invoice-template/contractor"); const heading = element(".template-detail-hero h1"); heading.focus();
+    vi.stubGlobal("scrollY", 700); await act(async () => { window.dispatchEvent(new Event("scroll")); window.dispatchEvent(new Event("resize")); });
+    expect(container.querySelector(".template-customize")).toBeNull(); expect(document.activeElement).toBe(heading);
+  });
+
+  // 기능 : 연속 유형·업종 조작이 이전 렌더의 조건으로 마지막 선택을 되돌리지 않는지 확인한다.
+  it("keeps rapid type and industry selections in the latest catalog entry", async () => {
+    await navigate("/templates?keep=audit#catalog"); await settle(130);
+    await act(async () => {
+      element(".template-type-filters button:nth-child(6)").click();
+      [...container.querySelectorAll<HTMLButtonElement>(".template-industries button")].find(button => button.textContent === "Design")!.click();
+    });
+    await settle(130);
+    expect(new URLSearchParams(location.search).get("type")).toBe("Quotes");
+    expect(new URLSearchParams(location.search).get("industry")).toBe("Design");
+    expect(currentUrl()).toContain("keep=audit"); expect(location.hash).toBe("#catalog");
+  });
+
+  // 기능 : 같은 상세의 새 이력에서 현재 위치를 다시 읽고 사라지는 바 안의 초점만 보호한다.
+  it("remeasures Customize on same-detail reentry and preserves its draft when shown again", async () => {
+    vi.stubGlobal("scrollY", 600); await navigate(quote);
+    await input("draft@example.test", ".template-customize input");
+    element(".template-customize input").focus();
+    vi.stubGlobal("scrollY", 0); await navigate(quote);
+    expect(container.querySelector(".template-customize")).toBeNull();
+    expect(document.activeElement).toBe(element(".template-detail-hero h1"));
+    vi.stubGlobal("scrollY", 600); await act(async () => window.dispatchEvent(new Event("scroll")));
+    expect(element<HTMLInputElement>(".template-customize input").value).toBe("draft@example.test");
+    const outside = element(".template-detail-hero a"); outside.focus();
+    vi.stubGlobal("scrollY", 0); await act(async () => window.dispatchEvent(new Event("resize")));
+    expect(container.querySelector(".template-customize")).toBeNull(); expect(document.activeElement).toBe(outside);
+  });
+
+  // 기능 : 실제로 누른 파일 안내 버튼으로 복귀하고 같은 URL의 새 이력에서는 안내를 폐기한다.
+  it("expires Google notice on reentry and returns focus to its actual caller", async () => {
+    const url = "/invoice-template?keep=audit#download-invoice"; await navigate(url);
+    const trigger = element(".invoice-download-card:last-child nav button:last-child");
+    await act(async () => trigger.click());
+    expect(element("dialog").textContent).toContain("Google Docs");
+    await click(".dialog__close"); expect(document.activeElement).toBe(trigger);
+    await act(async () => trigger.click()); await navigate(url);
+    expect(container.querySelector("dialog")).toBeNull(); expect(document.body.style.overflow).not.toBe("hidden");
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  // 기능 : 비교 안내의 방문 수명을 끝낼 때 사용자가 이미 선택한 외부 초점을 빼앗지 않는다.
+  it("expires software notice while preserving focus outside the dialog", async () => {
+    const url = "/invoice-template?keep=audit"; await navigate(url);
+    await click(".invoice-format-comparison button.invoice-inline-link");
+    const outside = element(".invoice-hero-actions a"); outside.focus();
+    await navigate(url);
+    expect(container.querySelector("dialog")).toBeNull(); expect(document.activeElement).toBe(outside);
+    expect(document.body.style.overflow).not.toBe("hidden");
+  });
+
   // 기능 : 유형 경로의 All 선택과 잘못된 URL 정규화가 표시 상태와 일치하는지 확인한다.
   it("selects All from a typed path and preserves unrelated query and hash", async () => {
     await navigate("/templates/quotes?entry=menu#catalog"); await settle(130);
@@ -100,6 +262,10 @@ describe("G06 template routes and connected handoffs", () => {
     await navigate("/templates?type=Invoices&industry=General&q=itemized&page=999&entry=direct#catalog"); await settle(150); await settle(150);
     expect(new URLSearchParams(location.search).has("page")).toBe(false);
     expect(element(".template-pagination").textContent).toContain("1 / 1");
+    await navigate("/templates/quotes?type=invoices&q=itemized&keep=priority#catalog"); await settle(130); await settle(130);
+    expect(element('.template-type-filters [aria-pressed="true"]').textContent).toBe("Invoices");
+    expect(element(".template-card").getAttribute("href")).toBe("/invoice-template/itemized-bill");
+    expect(new URLSearchParams(location.search).get("type")).toBe("Invoices"); expect(location.hash).toBe("#catalog");
   });
 
   // 기능 : 검색 확정 전 페이지·업종 선택이 최신 입력과 독립 필터를 함께 반영하는지 확인한다.
@@ -204,7 +370,7 @@ describe("G06 template routes and connected handoffs", () => {
     await act(async () => router.navigate(quote, { state }));
     expect(element('.template-breadcrumb a:nth-of-type(2)').getAttribute("href")).toBe("/templates");
     await navigate("/templates?type=Quotes&q=ecommerce"); await settle(130); await click(".template-card");
-    await act(async () => root.unmount()); root = createRoot(container); await act(async () => root.render(<App />));
+    await act(async () => root.unmount()); root = createRoot(container); await act(async () => root.render(<TestApp />));
     expect(element('.template-breadcrumb a:nth-of-type(2)').getAttribute("href")).toBe("/templates");
   });
 

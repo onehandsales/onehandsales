@@ -1,8 +1,9 @@
-import { useState } from "react";
+import type { MouseEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Dialog } from "@/components/ui/dialog";
-import { Check, ArrowRight, UserRoundPlus, BadgeCheck, UsersRound, BriefcaseBusiness, Settings, CircleDollarSign, Clock } from "lucide-react";
+import { Check, ArrowRight, UserRoundPlus, SquareCheck, UsersRound, BriefcaseBusiness, Settings, CircleDollarSign, Clock } from "lucide-react";
 import { SignupLink, usePublicOrigin } from "@/features/public-web";
+import { useTemplateNotice } from "../hooks/use-template-notice";
 import { InvoiceDownloads } from "./invoice-downloads";
 import { templates } from "../data/template-catalog";
 import observed from "../data/invoice-copy.json";
@@ -13,7 +14,8 @@ type CopyTitle = keyof typeof observed;
 const varieties: CopyTitle[] = ["Blank Invoice Template", "Custom Invoice Template", "Printable Invoice Template"];
 const formats: CopyTitle[] = ["Word Invoice Template", "Google Docs Invoice Template", "PDF Invoice Template", "Excel Invoice Template"];
 const related: CopyTitle[] = ["Free Work Invoice Template", "Free Retainer Invoice Template", "Free Photography Invoice Templates", "Free Graphic Design Invoice Templates", "Free Pro Forma Invoice Templates"];
-const benefits = [{ title: "Lasting Impression on Clients", Icon: BadgeCheck }, { title: "Increased Likelihood of Referrals", Icon: UsersRound }, { title: "Importance of Professionalism", Icon: BriefcaseBusiness }, { title: "Tracking when Clients View the Invoice", Icon: Settings }, { title: "Setting up Online Payments", Icon: CircleDollarSign }, { title: "Time Saved Creating an Invoice", Icon: Clock }];
+// 근거 : Invoice templates 10의 첫 장점은 배지 대신 사각 체크 아이콘이며 정확한 획·치수는 시각 검증 대기다.
+const benefits = [{ title: "Lasting Impression on Clients", Icon: SquareCheck }, { title: "Increased Likelihood of Referrals", Icon: UsersRound }, { title: "Importance of Professionalism", Icon: BriefcaseBusiness }, { title: "Tracking when Clients View the Invoice", Icon: Settings }, { title: "Setting up Online Payments", Icon: CircleDollarSign }, { title: "Time Saved Creating an Invoice", Icon: Clock }];
 
 // 기능 : 원본 본문에서 관찰한 세 링크만 로컬 상세로 연결하고 제목 링크와 구분한다.
 function InvoiceCopy({ title }: { title: CopyTitle }) {
@@ -30,14 +32,12 @@ function InvoiceCopy({ title }: { title: CopyTitle }) {
 
 // 기능 : Word 비교의 관찰된 링크를 표시하고 미확인 목적지는 로컬 안내로 구분한다.
 function InvoiceComparisonItem({ text }: { text: string }) {
-  const [open, setOpen] = useState(false);
+  const { notice: open, openNotice, closeNotice: closeBoundary } = useTemplateNotice<boolean>();
   const headingEnd = text.indexOf(":") + 1;
   const label = "invoicing software";
   const position = text.startsWith("Limited Features:") ? text.indexOf(label) : -1;
   // 기능 : 목적지 근거가 없는 링크의 로컬 안내를 연다.
-  function openBoundary() { setOpen(true); }
-  // 기능 : 청구서 위치를 유지하며 링크 버튼으로 초점을 돌려준다.
-  function closeBoundary() { setOpen(false); }
+  function openBoundary(event: MouseEvent<HTMLButtonElement>) { openNotice(true, event.currentTarget); }
   return <li><strong>{text.slice(0, headingEnd)}</strong>{position < 0 ? text.slice(headingEnd) : <>{text.slice(headingEnd, position)}<button type="button" className="invoice-inline-link" onClick={openBoundary}>{label}</button>{text.slice(position + label.length)}</>}
     {open && <Dialog title="Invoicing software" onClose={closeBoundary}><p>원본에서 링크 표시는 확인했지만 연결 목적지와 이후 화면은 확인되지 않았습니다.</p><button type="button" className="public-button" onClick={closeBoundary}>Back to invoice templates</button></Dialog>}
   </li>;

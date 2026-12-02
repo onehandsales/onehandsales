@@ -80,12 +80,13 @@ export function useTemplateSearch() {
     if (key !== "page" || !composing && draft !== query || value === "1" && key === "page") next.delete("page");
     const selectedQuery = composing ? query : draft;
     if (selectedQuery) next.set("q", selectedQuery); else next.delete("q");
-    void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { preventScrollReset: true, state: location.state });
+    // 이유 : 다음 선택 이벤트가 이전 목록의 조건을 읽지 않도록 현재 의도를 먼저 반영한다.
+    void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { flushSync: true, preventScrollReset: true, state: location.state });
   }
   // 기능 : 명시적인 검색 지우기는 조합·예약 입력·페이지를 함께 초기화한다.
   function clearSearch() {
     const next = new URLSearchParams(params); next.delete("q"); next.delete("page");
-    void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { replace: true, preventScrollReset: true, state: location.state });
+    void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { flushSync: true, replace: true, preventScrollReset: true, state: location.state });
   }
   return { type, industry, draft, setDraft, setComposing, clearSearch, select, result };
 }

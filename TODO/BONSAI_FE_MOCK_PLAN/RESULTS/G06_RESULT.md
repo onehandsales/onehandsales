@@ -1,5 +1,135 @@
 # G06 — 공개 템플릿·상세·파일 형식 실행 결과
 
+현재 판정: **B06/G06 코드 보완·자동 검증 수행 / 실제 브라우저·파일 수신/Office·시각 동일성·사용자 검수 대기**. 아래 [이번 결과](#b06-g06-20261202)와 과거 실행·실패·연속 승인 기록을 구분한다.
+
+<a id="b06-g06-20261202"></a>
+## B06/G06 잔여 보완 — 2026-12-02 KST
+
+### 1. 기준·범위
+
+착수 15:53:27 KST, main/clean, HEAD `0e40bc07210681115338cbe63fcaf0583ce36e85`. [FRONT_AGENT](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/README.md)와 상태·컴포넌트·접근성·목·테스트·주석 지침, [ENGINEERING_REVIEW_CHECKLIST](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md), G06/R01·기존 결과·BONSAI_PARITY 다섯 문서·실제 코드를 대조했다. 상위 README의 `AGENT_USAGE_RULES.md` 참조 파일은 현재 체크아웃에 없어 규칙을 추정하거나 복원하지 않았다.
+
+이번 G06 승인만 적용했다. 구현/자동 검증 → 후속 브라우저 → 사용자 직접 사용/보완/재확인 → 요구사항·기능 명세 → DB·API 설계 순서다. B01/B02~B05/G02~G05의 검증 대기는 보존한다. G07 이후/BX/계정 문서 복제·편집/BE·DB·API/외부 연동/push·배포는 미착수. 제품 변경은 public-template 내부 **6파일(새 안내 hook 포함)**, 테스트2파일이다. 공유 SignupLink/SignupForm/Dialog·기존 데이터 JSON/자산·계정 저장소·생성기는 변경하지 않았다.
+
+### 2. 직접 원본·보관본·목 정책
+
+지정 PNG **21/21**을 `view_image`로 직접 열람했다. 세 ANALYSIS의 관찰/규칙/미확인/R4와 실제 구조·문구·자산·상태를 정적으로 대조했다. 원본이 모두 있어 MCP/웹/보관본 신규 조회는 하지 않았다. PNG 모두2880×1800이며 기존 메타데이터1440×900은 실제 CSS viewport/DPR·배율 증명이 아니다. `ui_elements`는 PNG75개, Markdown 분석0개이고 지정21개와 동일 SHA256은0개다. UI75 전체를 직접 열람했다고 세지 않는다.
+
+| 원본 Flow/직접 단계 | 코드 대응·관찰 | 현재 판정 |
+| --- | --- | --- |
+| [Filtering all templates](../../../bonsai_analysis/flows/Filtering%20all%20templates/ANALYSIS.md) 01~05 | catalog/card/catalog-content/CSS: 제목·CTA·8유형·업종·돌출 썸네일/둥근 카드, All의 Task management·빈 이미지, Agreements/Quotes의 활성 pill·아이콘·문구, eCommerce 카드 | F055-O01/O02 구조·표시 정적 대응. A01 정밀 시각/검색 정책 대기 |
+| [Template detail](../../../bonsai_analysis/flows/Filtering%20all%20templates/Template%20detail/ANALYSIS.md) 01~05 | detail/quote-content: 카드 강조·단순 헤더·중앙 제목, 과거 누적수/평가/구분선, 목차3·가격 요소3·읽기 전용 이미지·Rating4.9, 펼친 FAQ3·No items found, 종이비행기/이메일 Customize | F056-O01/O02 대응. 생략 본문·빈 상태 원인·정확 자산/측정 A01 대기 |
+| [Invoice templates](../../../bonsai_analysis/flows/Invoice%20templates/ANALYSIS.md) 01~11 | public-header/invoice-template/downloads/invoice-copy: 메뉴 Contract→Invoice, hero·두 CTA·두 열 설명·생성기, 종류3·카드6·형식4, Contractor/Freelance 교차 소개, 관련5·장점6·Word Pros/Cons | F069-O01/O02/O03 대응, 사각 체크 보완. 앱 CTA/15파일/10Google 안내 구분. A01 미수록 중간/하단·Excel/파일 실행 대기 |
+
+직접 열람한 Screen ID(각 `sc_` 접두사, 표 순서):
+- F055: `f15443150bce43e5a44a761e74b0d42a`, `826656b002c84fcc984a990ae447215b`, `f8d0d8d84e874ab481ebdbbabb9e74d2`, `9aaceaacba1b49429aa15c0b6c593574`, `fc7ec8014b3e45d18c406ff267152a0a`.
+- F056: `6fe2078a11e04511ade794821209d7b9`, `f0b529d5983e420e9347fbc1fd4f1117`, `7257089466d443e2b0fc855262f2ba7b`, `dc17b07446c945b281c1f295bba5f569`, `0195208c431944b1bb900b5c48355e90`.
+- F069: `d68dbb7304bb45ac9755138b12ce3141`, `eac8d5a2e97d47c496455da557912622`, `ef526e3912f44ce29bac28e00edbae28`, `9cb41f708d1841bc9bb627e9adb69f59`, `fb22ca5fac734f0bb6636d302b61fd2c`, `c1cf0b18c5da456ba7c29ddc416eab45`, `0d63bd46b3304072b6f75589361c99b0`, `89b5c3a2a2be40109d8018d906853f1a`, `5902fc89beb849b4acb6be05de2f9f4c`, `a094d29b4d2b453c8c46ee9ccb255d9f`, `14cfb12034534421b6d0654f86236e3d`.
+
+기존 보관본은 카탈로그 **2024-01-18 08:28:13**, 견적 **2024-02-24 23:34:44**, 청구서 **2024-01-31 20:19:01 UTC** 기록을 참조했다. 이번 재수집/전체 보관 원문 검증이 아니다. 카탈로그477+소개 별칭2는 로컬 레코드 수이며 실제 Bonsai 총개수/서버 ID가 아니다. 홍보 이미지·누적수·평점·예시 금액/서명은 현재 지표나 문서 타입·권한·세금·계산·열람 추적의 근거가 아니다.
+
+검색 제목 부분 일치/대소문자 무시·단일 업종 AND·24개 페이지·200ms debounce(Enter 별도 즉시 제출 없음), query type 우선, 고정바450px, 오류/취소/초점/가입 수명은 기존 목 계약이다. 원본의 FAQ는 정적 펼침으로 유지하고 미수록 내용·동작을 만들어 사실로 처리하지 않았다.
+
+### 3. 새 발견·보완·완료 기준
+
+BP-007 하위 식별자다. 동작 결함의 수용 기준은 기존 목 계약과 FRONT_AGENT이며 캡처로 원본 초점 정책을 확정한 것이 아니다.
+
+| ID/분류 | 이전 문제·근거 | 코드·반영 | 완료 기준·검증 |
+| --- | --- | --- | --- |
+| G06-D01 구현 결함 | Quotes→Design 연속 선택에 이전 params가 덮여 유형 유실. F05503~05와 URL 소유 계약 | [use-template-search](../../../FE/user-web/src/features/public-template/hooks/use-template-search.ts): 선택/지우기의 이동을 즉시 반영 | 연속 유형/업종, 이전 Next 클릭, IME/검색·query/hash/state·뒤/앞/재시도 보존. 실패→통과 |
+| G06-D02 구현 결함 | 같은 상세 새 이력에서 scrollY0에도 고정바 잔존, 제거 시 내부 초점 보호 없음. F05603~05/목 노출 계약 | [use-template-customize](../../../FE/user-web/src/features/public-template/hooks/use-template-customize.ts)/[detail](../../../FE/user-web/src/features/public-template/components/template-detail.tsx): 방문/scope 재측정·resize·제거 전 내부 초점만 h1·listener 해제 | 재진입/scroll/resize·외부 초점·재표시 초안·다른 상세 정리 DOM 확인. native 대기 |
+| G06-D03 구현 결함 | Google 버튼을 미리 focus하지 않은 클릭의 닫기는 main으로 복귀, 새 이력에 안내 잔존 | [use-template-notice](../../../FE/user-web/src/features/public-template/hooks/use-template-notice.ts)/[downloads](../../../FE/user-web/src/features/public-template/components/invoice-downloads.tsx): 실제 호출 버튼·방문/scope 수명 | 마지막 Docs 버튼→닫기 초점, 재진입/사용자/workspace/reset 만료·잠금 해제. 외부 복사 없음 |
+| G06-D04 구현 결함 | Word 비교 software 안내가 새 이력에도 남음 | 같은 hook을 [invoice-template](../../../FE/user-web/src/features/public-template/components/invoice-template.tsx)의 두 번째 실제 소비에 적용 | 재진입 만료·사용자가 옮긴 외부 초점 보존, 기존 Escape/닫기/복귀 DOM 확인 |
+| G06-V01 시각적 차이 | Invoice10 첫 장점 사각 체크와 BadgeCheck 배지 불일치 | invoice-template의 SquareCheck로 보완 | 형태 보완, 정확한 획/치수/색/렌더는 대기. 저위험 아이콘 전용 테스트는 추가하지 않음 |
+| G06-M01 문서 대응 오류 | COVERAGE F055/F056/F069가 모두 public-pending에 연결 | 실제 pages/templates·catalog/detail/invoice로 갱신 | 세 흐름→G06/R01→실제 코드 연결. 미수록 상세 경계는 유지 |
+
+### 4. 현재 검증·실패 이력
+
+환경 Node **24.18.0**, pnpm.cmd **8.14.1**, Vitest **4.1.10**, jsdom **30.0.1**. 브라우저/서버/Office는 실행하지 않았다. 실제 앱 공급자와 BrowserRouter를 jsdom에 조립하되 showModal/close·scrollIntoView·위치값 등 미지원 API를 대체했다.
+
+| 실행 | 결과 |
+| --- | --- |
+| 재현4건 16:00 → 수정 16:02 | 유형/바 재측정/Google 초점/software 수명 4실패 → 같은4통과. 나머지12 skip |
+| template-entry25 + catalog1 + reader1, 16:05 | 23통과/4실패. 실패는 All 검색 첫 결과를 견적으로 가정한 **테스트 조건 오류**(실제 첫 항목 eCommerce Proposal). 제품 정렬을 바꾸지 않고 Quotes 조건 명시 |
+| 조건 수정·인계 재실행6건, 16:07 | 6/6 통과·21 skip. 중복2를 더하지 않음. 현재 고유27건(25DOM+2unit)에 통과 근거가 있으며 단일27/27 실행으로 표기하지 않음 |
+| path/query 우선순위 추가 확인, 16:10 | 기존1건에 `/templates/quotes?type=invoices`·정규화·실제 itemized ID 추가하여 통과. header11은 이름 필터 불일치로 skip, 아래 별도 보완 |
+| 연결3파일, 16:08 | content-entry35 + introduction-entry17 + public-entry15 = **67/67**. 기사/CRM→템플릿→가입/로그인/취소/최초 복귀·공유 입력/중단/초점 회귀 |
+| 공개 메뉴, 16:11 | public-header **11/11**, 키보드/포인터·템플릿 선택/초점·이탈 |
+| 타입/lint | noEmit/incremental false app 타입, 변경8개 TS/TSX no-cache lint 통과. 이후 아이콘/테스트 수정2개 lint도 통과 |
+| 파일15개 메모리 검사 | 존재/유일 경로·라벨/확장자/download명, Office ZIP CRC/XML/필수 엔트리, PDF header/EOF/startxref 통과. xlsx 각1worksheet·15formula태그. Google10개 원본 copy URL 표시용 데이터 확인 |
+
+고유 자동 사례 **105 = 대상27 + 연결67 + 메뉴11**. 재실행 수를 합산하지 않았다. unhandled0. Browserslist 오래된 데이터 경고는 의존성 변경 없이 보존. public-entry 기존 `requestSubmit` jsdom 경고가 있으며 native 제출 통과가 아니다. 확장 테스트 최초에는 제거된 링크를 다시 click해 Document navigation 미지원 경고가 났다. 재실행 테스트에서 인공적인 제거된 링크 클릭을 제거했고 정상 중복은 기존 공유 링크 및 현재 폼/이력 개수 검증과 구분했다.
+
+PDF 파서 fitz가 없어 첫 메모리 검사 명령은 import에서 실패했다. 설치/다운로드하지 않고 표준 라이브러리로 Office 구조와 PDF 표식을 검사했다. PDF 전체 파싱/렌더·페이지 수 정확성·내용/미리보기 일치·Office 실행/계산은 미확인이다.
+
+명령(작업 위치 FE/user-web):
+```powershell
+node --permission --allow-fs-read=* node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false
+node --permission --allow-fs-read=* node_modules/eslint/bin/eslint.js --no-cache src/features/public-template/hooks/use-template-search.ts src/features/public-template/hooks/use-template-customize.ts src/features/public-template/hooks/use-template-notice.ts src/features/public-template/components/template-detail.tsx src/features/public-template/components/invoice-downloads.tsx src/features/public-template/components/invoice-template.tsx src/features/public-template/data/template-reader.test.ts src/app/router/template-entry.test.tsx
+```
+
+Vitest는 `node --permission --allow-fs-read=* --allow-child-process --allow-worker --allow-addons --input-type=module -`의 stdin에서 startVitest를 호출했다. NODE_DISABLE_COMPILE_CACHE=1, config/watch/cache=false, jsdom, setupFiles=vitest.setup.ts, pool=threads/maxWorkers1/fileParallelism=false, worker도 동일 읽기 허용만 설정했다. experimental.fsModuleCache=false, client/ssr optimizer 비활성, coverage 비활성, default stdout reporter. Vite override는 configFile=false, 기존 react 플러그인/@→src, server.watch=null, optimizeDeps.noDiscovery=true/include=[]이다. 위7개 테스트 파일만 선정. 기본 pnpm test/tsc -b/build/server/Playwright 미실행. child/worker/addon 허용은 OS 전체 쓰기 차단을 보장하지 않으므로 자동 저장 옵션도 별도로 껐다. Python은 stdin·PYTHONDONTWRITEBYTECODE=1·BytesIO/zipfile/XML/hashlib로 읽기만 했다.
+
+파일 대응(각 ID+확장자가 download명, 현재 bytes):
+
+| 카드 ID | Excel | Word | PDF |
+| --- | --- | --- | --- |
+| invoice-template | `651d6d45788a7b11c09dfa73.xlsx` /15690 | `6528290bb7f15bde537f7b72.docx` /2030010 | `6528290bbea3a3a034d8a84c.pdf` /1886743 |
+| billing-template | `651d6d8099c76311916a8d21.xlsx` /10593 | `65282962eed2dd8a283d5c9d.docx` /227802 | `652829626cc8a59123d327fd.pdf` /33060 |
+| basic-invoice-template | `652825d0c715885d0f27245c.xlsx` /13837 | `65282999ccf5501b3cfe6e0f.docx` /228302 | `65282999f023295d09318123.pdf` /51842 |
+| sample-invoice-template | `652825d040091a6302817926.xlsx` /19482 | `652829dfddde45501055c077.docx` /417870 | `652829dfb87556319a5f1373.pdf` /477786 |
+| example-invoice-template | `652d2f2033fdac778d76ba2f.xlsx` /10905 | `652d2f2011d2571508f24344.docx` /223364 | `652d2f20c51effd744de841a.pdf` /63177 |
+
+위 파일은 FE/user-web/public/bonsai-template에 있고, 카드/원본 URL/형식은 [download-content.json](../../../FE/user-web/src/features/public-template/data/download-content.json)을 따른다. SHA256도 stdout으로 확인했으며 파일을 변경하지 않았다. 이번 HTTP/브라우저 수신·Office·외부 Google은 **0회**. 구조·수식 태그가 내용 정확성/계산 성공의 근거는 아니다.
+
+### 5. 두 차례 자체 검토
+
+**1차 — FRONT_AGENT 규칙별:** 코드·호출 경로·실패 사례로 검토했으며 주석 개수/정규식만으로 준수를 판정하지 않았다.
+
+| 규칙 | 코드·검증 근거 | 판정/N/A |
+| --- | --- | --- |
+| §1 범위/출처/시작·취소·종료 | 원본21·D01~04·G06/R01·이전 이력 구분 | G06만, 계정/외부 정책 추가 없음 |
+| §2 page/feature/shared/import·controlled | pages/templates는 기존 조립, UI 의도/refs→feature hook, 타 feature는 public index | notice는 실제2소비자만 공통화. 새 의존성/앱 간 import/순환 없음 |
+| §3 mock/adapter/ID/저장 | reader/catalog/public-provider/SignupLink/Form·정적파일 | JSON/파일/계정 저장소 불변. 신규 CRUD/API adapter/live fallback·금액/시간 변경 N/A |
+| §4 URL/폼/Query/scope | URL확정값·key+revision 초안·조건별Query·pathname 이메일 | atomic IME·선택 경합·뒤/앞·slow/read-error/abort/retry·scope3종 확인. 정적 본문/파일 저장 실패·합계 N/A |
+| §4 snapshot/중복/늦은 결과 | start 복사본/인계ID·공유 flushSync·notice entry/caller | 중단 재실행·폼 중복·복귀 state·CRM/기사 중첩·다른 초안 보존. 신규 mutation/invalidation N/A |
+| §5 직접 URL/접근성 | menu11/template25·D02 h1 tabindex/ref·D03/04 Dialog·aria/labels | DOM 통과. native Tab/IME/터치·375px/200%·스크린리더/sticky 후속 대기 |
+| §6 주석/cleanup/strict/보안 | 신규·동작 변경 hook/컴포넌트/명명 함수 한글 책임, AbortSignal/타이머·scroll/resize 해제 | 타입/lint·취소 unit, 이메일 URL/history 비노출. 별도 성능 벤치마크 N/A(새 병목 처리 없음) |
+| §7 검증/인계 | 대상27+연결67+메뉴11, 파일15구조, 실패/skip/정정과 후속 절차 | build/E2E/Office는 요청 제한으로 미실행. Admin/BE/운영 검증 N/A |
+
+**2차 — 원본·명세·연결:** F055/F056/F069의 O7/A3와 공통12기준을 최종 코드에 정적으로 대조했다. 제목/본문·카드/필터·CTA·미리보기/FAQ/평가·파일·장식/배치·상태/미수록 정책을 구분했다. COVERAGE의 잘못된 구현 연결3건을 M01로 정정했다. G02~G05 공유 가입/초점, CRM·기사 중첩, G07 진입/뒤로, G10/G11 및 G14 경계의 가상 로그인 후 같은 선택 복귀를 현재 DOM으로 확인했다. G14 전체/계정 문서 복제 검증이 아니다. 대상 코드 검토/자동 검증에서 남은 재현 결함은 없으며 아래 시각·원본·실행 잔여는 그대로다.
+
+### 6. 남은 차이·미확인·조건
+
+| ID/담당 | 이유·영향 | 다음 조건 |
+| --- | --- | --- |
+| G06-V02/BP-007 기존 시각 | 대체 폰트/아이콘 획·줄바꿈·카드 높이/crop·본문 높이·평가 배지·업종 예시 장식 위치/회전. V01 수정만으로 렌더 일치 아님 | 촬영/viewport/DPR 근거와 실제 브라우저 비교 |
+| G06-U01/U01·R01 기존 정보 부족 | 생략 견적 본문·개별 상세/중간 카드·청구서 하단/Excel/장점 하단 전체·가입/파일 이후·Google/앱ID 대응·software 목적지 | 필요한 원본/날짜 있는 자료 확보. 홍보 문구로 권한/계산 확정 금지 |
+| G06-U02/U01 기존 목 정책 | 검색/정렬/총수·교집합/24개/200ms·450px·모바일/취소/초점/FAQ 정책, 빈 이미지/No items found 원인 | 원본 실행 근거와 사용자 검수 후 결정 |
+| G06-E01/B01~B05·BP-007 실행 부족 | native 초점/IME·좁은 폭/확대·sticky/anchor 가림·새 탭/리로드 | 후속 묶음에서 아래 절차 실행; jsdom 대체 API를 native 통과로 바꾸지 않음 |
+| G06-E02/BP-007 파일 실행 부족 | 파일 수신·내용/미리보기 대응·Office 편집/재계산/현재 호환성 | 향후 파일/앱 실행 허용 조건에서 별도 확인. 이번 구조 검사와 구분 |
+
+목 가정은 영구 제품 정책으로 확정하지 않는다. 별도 중복 BP를 만들거나 기존 R/G 미확인을 완료로 바꾸지 않는다.
+
+### 7. 후속 웹 확인·목 저장 수명·다음 작업
+
+이번 가동 서버/실행 URL은 **없음**. 나중에 준비할 로컬 FE(기본 http://localhost:5173, 실제 주소는 당시 확인)에 다음 경로를 사용한다. 익명/normal부터 시작하고 /components의 기존 가상 세션/시나리오로 owner preview-a, member preview-b, 다른 workspace, slow/read-error/empty와 Reset preview를 선택한다.
+
+1. `/templates?keep=audit#catalog`: All→Quotes→Design 빠른 선택, 검색 ecommerce·조합 중 필터/지우기, 뒤/앞. `/templates/quotes?type=invoices&q=itemized&keep=audit#catalog` 직접 진입. 마지막 조건·무관 query/hash·실제 ID 유지. slow 중 변경/이탈·read-error 재시도 후 마지막 결과만 표시.
+2. `/templates?type=Quotes&q=ecommerce&keep=audit#catalog` → 상세→목차 반복→Get template→로그인→가입→취소→목록. 최초 조건/출발 state 복귀. `/crm?keep=audit#templates` 카드와 `/blog/how-to-start-a-digital-marketing-agency?keep=audit`의 계약 링크도 상세/가입 취소를 거쳐 최초 화면으로 복귀.
+3. `/quote-template/ecommerce-website?keep=audit#quote-section-2`: 본문 Customize에 template@example.test, 오류/IME/중복/중단 후 재실행. 위로 스크롤하면 내부 초점만 제목, 외부 초점 유지. 다시 표시하면 초안 유지·초점 강탈 없음. 같은 URL/뒤·앞·다른 상세에서 정리 확인.
+4. `/invoice-template?keep=audit`: Get Template는 파일 앵커, Invoice with Bonsai/Try Bonsai는 인계, 개별 링크는 상세, 생성기는 /invoice-generator. 반복 앵커 이력 불필요 누적 없음. Google10버튼/software는 안내만 열고 Escape/닫기 후 실제 누른 버튼 복귀. 재진입/사용자/workspace/Reset 시 이전 안내·입력 폐기.
+5. 이후 별도 파일 실행 허용 시5카드×3형식15개 수신명/바이트와 열기/편집/계산을 각각 확인. Google 외부 실행은 별도 범위. 375px/실제 브라우저200%/키보드에서 메뉴/필터/파일/하단바/FAQ/푸터 접근·가림을 확인하고 CSS zoom으로 대신하지 않는다.
+
+카탈로그/파일은 정적 자산이다. 확정 필터·검색·페이지는 URL에 남고 새로고침/새 탭에도 해당 URL만 유지한다. 미확정 검색/조합은 방문 key/revision 종료 때 폐기; 조회 타이머는 abort하며 실패1회는 완료된 조회에서만 소비한다. 이메일은 메모리의 pathname별 초안으로 바 숨김/재표시·일반 뒤로가기에 유지한다. 명시적 가입 취소는 출발 경로 초안/인계만 지우고 다른 공개 화면은 보존한다. 인계는 제출 snapshot+이력 ID로 분리하며 이메일은 URL/history에 넣지 않는다. 리로드/새 탭/공급자 재생성·Reset·사용자/workspace/시나리오 변경은 이전 공개 메모리/인계를 폐기한다. 만료된 상세 복귀 정보는 기본 /templates로 처리한다. 바 표시/안내는 방문 수명이며 서버 저장이 없다.
+
+최종 문서 점검: 추가/변경 로컬 참조39개 경로·대상 anchor 확인, git diff --check 통과. 원본/기존 public 자산 변경0. 착수 시각 이후 기존 node_modules/.vite·.vite-temp·.cache, dist, test-results, playwright-report, tsbuildinfo 경로의 신규/갱신 파일0을 확인했다. 기존 산출물은 제거하지 않았다. 마지막 테스트 조건 보완 뒤 app 타입을 다시 확인해 통과했다.
+
+다음 구현 후보는 **B06/G07 — 기존 청구서 생성기 잔여 보완**(R01·Using invoice generator01~05). 이번에는 생성기 본문/계산/저장이나 G07 이후를 시작하지 않았다. 전체 FE 잔여/후속 브라우저 이후의 사용자 직접 검수·보완·재확인을 개발자 테스트로 대신하지 않는다.
+
+---
+
+
 > 2026-12-02 B06/G03 연결 보완: [CRM 카드 출발 복귀 G03-D02](G03_RESULT.md#b06-g03-20261202). useTemplateOrigin에 같은 공개 scope의 정확한 `/crm` 경로를 허용하고 상세의 CRM 복귀 라벨을 구분했다.12카드 기존ID·가입 취소 후 최초 CRM 이력·초기화 fallback 및 기존 G06 DOM12건/카탈로그1건을 이번 관련8파일91/91에서 확인했다. G06 본문 재작업·전체 완료가 아니며 실제 브라우저/시각 대기는 유지한다.
 
 > 최종 상태 갱신 (2026-11-21): 아래는 각 단계 당시 기록이다. G14 인증/온보딩/선택 복귀와 G15 동일 회사 연결을 검증했고 최종 전체 개발·빌드82개씩/단위42개를 통과했다. 원본·시각·환경 대기는 유지한다. [최종 결과](G05_G15_RESULT.md).
