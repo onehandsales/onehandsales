@@ -90,6 +90,79 @@ async function scenario(value: string) {
 
 // 기능 : 청구 초안·계산·인계·취소·인증 연결의 사용자 결과를 실제 라우터에서 검증한다.
 describe("G07 invoice generator and connected handoffs", () => {
+  // 기능 : 화면 정리 effect보다 먼저 끝난 이전 제출도 바뀐 실행 문맥에 인계를 만들지 않는다.
+  it.each(["user", "workspace", "reset", "scenario"])("rejects handoff completion before the %s change is rendered", async function completionScope(kind) {
+    await act(async () => { runtime.setSession("preview-a"); runtime.setScenario("slow"); });
+    await fillInvoice(); vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }); await submit();
+    await act(async () => {
+      if (kind === "user") runtime.setSession("preview-b");
+      else if (kind === "reset") runtime.reset();
+      else if (kind === "scenario") runtime.setScenario("normal");
+      else runtime.setWorkspace(runtime.getSnapshot().session!.workspaces.find(item => item.id !== runtime.getSnapshot().workspaceId)!.id);
+      vi.advanceTimersByTime(1500);
+    });
+    vi.useRealTimers();
+    expect(location.pathname).toBe("/invoice-generator"); expect(Object.keys(publicState.intents)).toHaveLength(0);
+    expect(element<HTMLInputElement>("#invoice-client-name").value).toBe("");
+    expect(container.querySelector(".invoice-pending")).toBeNull();
+  });
+
+  // 기능 : 인증 뒤 빠른 연속 복원은 선택된 초안을 한 번만 인계한다.
+  it("restores an authenticated invoice only once on repeated activation", async function repeatedRestore() {
+    await fillInvoice(); await submit(); await settle(); await click('.auth-header a[href="/login"]');
+    await click(".auth-samples button:first-of-type"); await settle(700);
+    expect(Object.keys(publicState.intents)).toHaveLength(0);
+    const trigger = element(".auth-boundary .auth-primary");
+    await act(async () => { trigger.click(); trigger.click(); });
+    expect(location.pathname).toBe("/invoice-generator");
+    expect(Object.keys(publicState.intents)).toHaveLength(1);
+    expect(element('[data-testid="invoice-total"]').textContent).toBe("11.50");
+  });
+
+  // 기능 : 화면에 남은 이전 인증 버튼은 변경된 사용자의 초안을 복원하지 않는다.
+  it("rejects an authenticated restore after an unrendered account change", async function staleRestore() {
+    await fillInvoice(); await submit(); await settle(); await click('.auth-header a[href="/login"]');
+    await click(".auth-samples button:first-of-type"); await settle(700);
+    const trigger = element(".auth-boundary .auth-primary");
+    await act(async () => { runtime.setSession("preview-b"); trigger.click(); });
+    expect(location.pathname).toBe("/auth/continue"); expect(Object.keys(publicState.intents)).toHaveLength(0);
+    expect(container.querySelector(".invoice-handoff-summary")).toBeNull();
+    await navigate("/invoice-generator"); expect(element<HTMLInputElement>("#invoice-client-name").value).toBe("");
+  });
+
+  // 기능 : 공통 명시 복원 보완이 기존 플랜·템플릿의 선택과 목적지를 바꾸지 않는다.
+  it.each([
+    ["plan", "/pricing?billing=monthly&keep=resume#plans", ".pricing-plan:first-child .pricing-plan-summary a", "/preview/subscription"],
+    ["template", "/quote-template/ecommerce-website?keep=resume#quote-section-2", ".template-detail-hero .public-button", "/quote-template/ecommerce-website?keep=resume#quote-section-2"],
+  ])("preserves the shared %s consumer on explicit restoration", async function sharedRestore(kind, origin, selector, destination) {
+    await navigate(origin!); await click(selector!);
+    const before = publicState.intents[router.state.location.state.publicIntentId]!;
+    await click('.auth-header a[href="/login"]'); await click(".auth-samples button:first-of-type"); await settle(700);
+    const trigger = element(".auth-boundary .auth-primary"); await act(async () => { trigger.click(); trigger.click(); });
+    expect(currentUrl()).toBe(destination); expect(Object.keys(publicState.intents)).toHaveLength(1);
+    const after = Object.values(publicState.intents)[0]!;
+    expect(kind === "plan" ? after.selection : after.template).toEqual(kind === "plan" ? before.selection : before.template);
+    expect(router.state.location.state.publicIntentId).toBe(Object.keys(publicState.intents)[0]);
+    expect(after.invoice).toBeUndefined();
+  });
+
+  // 기능 : 명시 복원 직후 이동이 중단되어도 다시 선택한 복원은 실행할 수 있다.
+  it.each(["entry", "back"])("permits another explicit restore after interrupted %s navigation", async function interruptedRestore(kind) {
+    await fillInvoice(); await submit(); await settle(); await click('.auth-header a[href="/login"]');
+    await click(".auth-samples button:first-of-type"); await settle(700);
+    const returnState = router.state.location.state;
+    await act(async () => {
+      element(".auth-boundary .auth-primary").click();
+      if (kind === "entry") await router.navigate("/auth/continue", { state: returnState });
+      else {
+        const changed = new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true }));
+        window.history.back(); await changed;
+      }
+    });
+    expect(location.pathname).toBe("/auth/continue"); await click(".auth-boundary .auth-primary");
+    expect(location.pathname).toBe("/invoice-generator"); expect(element('[data-testid="invoice-total"]').textContent).toBe("11.50");
+  });
+
   // 기능 : 타이머가 가입 이동을 요청한 직후의 새 이력·뒤로가기에서도 다시 제출할 수 있다.
   it.each(["entry", "back"])("resubmits after interrupted handoff %s", async function interruptedHandoff(kind) {
     const url = "/invoice-generator?keep=interrupted#draft";

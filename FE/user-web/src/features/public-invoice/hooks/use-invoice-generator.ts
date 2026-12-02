@@ -10,7 +10,7 @@ import type { InvoiceDraft, InvoiceIssue, InvoiceLine } from "../model/invoice-d
 // 기능 : 초안 편집·항목·검증과 취소 가능한 로컬 가입 인계를 조정한다.
 export function useInvoiceGenerator() {
   const { draft, update } = useInvoiceDraftStore();
-  const { state } = usePreviewEnvironment();
+  const { state, runtime } = usePreviewEnvironment();
   const { start } = usePublicExperience();
   const navigate = useNavigate();
   const location = useLocation();
@@ -66,7 +66,7 @@ export function useInvoiceGenerator() {
   // 기능 : 완성된 항목 snapshot을 로컬 가입에 한 번만 전달하고 PDF 성공을 만들지 않는다.
   function submit(event: FormEvent<HTMLFormElement>) {
     // 1. 조합·중복 제출과 미완성 입력을 막고 첫 오류로 돌아간다.
-    event.preventDefault(); if (composing.current || submitted.current) return;
+    event.preventDefault(); if (composing.current || submitted.current || runtime.getSnapshot().revision !== state.revision) return;
     const found = validateInvoice(draft);
     // 이유 : number 입력의 불완전 지수처럼 DOM이 빈 문자열로 노출한 잘못된 편집도 인계하지 않는다.
     event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="number"]').forEach(input => { if (input.validity.badInput && !found.some(issue => issue.field === input.id)) found.push({ field: input.id, message: "Enter a valid number." }); });
@@ -80,7 +80,8 @@ export function useInvoiceGenerator() {
     const returnState: unknown = structuredClone(location.state);
     // 기능 : 취소되지 않은 제출만 성공시키고 일회 실패 뒤에는 같은 입력으로 재시도를 허용한다.
     function completeHandoff() {
-      if (token !== operation.current) return;
+      // 이유 : 문맥 변경 뒤 effect 정리가 아직 실행되지 않았어도 이전 제출을 소비하지 않는다.
+      if (token !== operation.current || runtime.getSnapshot().revision !== state.revision) return;
       if (state.scenario === "write-error" && failedRevision.current !== state.revision) {
         if (document.activeElement?.id === "invoice-cancel-handoff") focusAfterRender("invoice-download");
         failedRevision.current = state.revision; submitted.current = false; setPending(false);

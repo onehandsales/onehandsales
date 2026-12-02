@@ -1,5 +1,7 @@
 # 원본·계획·실제 구현 대응표
 
+G07 추가 검토(기준 `75747730`): [D07/D08의 지연 인계·명시 복원 경계, 이번46건·규칙/연결 검토](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#b06-g07-followup-20261202). 기존 원본7장/124건은 당시 이력이며 이번 신규 원본 열람은 없다. F134 원본 미확인·시각·브라우저·사용자 검수 대기를 유지한다.
+
 현재 G07 소비: [F134 01~05와 F069 02/04 직접 열람·현재 코드/잔여·자동 검증](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#b06-g07-20261202). F134의 잘못된 public-pending 연결을 실제 생성기 page/hook으로 정정했다. 미실행 브라우저·정밀 시각·사용자 검수와 원본 A01 미확인은 보존한다.
 
 G06 추가 검토(2026-12-02, 기준 `06062f8c`): [G06-D05·현재35건과 규칙/연결 근거](../BONSAI_FE_MOCK_PLAN/RESULTS/G06_RESULT.md#b06-g06-followup-20261202). F055/F056/F069의 화면 구성·공개 ID 대응을 별칭 URL에서도 유지하도록 pages/templates의 경로 해석을 보완했다. 이번 원본 재열람0건이며 원본 URL 정책·시각 동일성을 확정한 것은 아니다. 기존 누락/미확인과 브라우저 대기는 유지한다.
@@ -96,7 +98,7 @@ G02 추가 검토(`09c49022` 후속): C01/F082/F083-01의 이메일 입력·가�
 | [G04](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G04.md>) | 가격·후기 | [C01](<#C01>) | 월/연 가격·후기 표시·선택/취소·구독 인계 | B06/G04 원본7단계·4종 보완(직전93건), 추가 D05 재진입 잠금 수정·이번75건 / 실제 브라우저·시각·원본 미확인·사용자 검수 대기 | [추가 결과](../BONSAI_FE_MOCK_PLAN/RESULTS/G04_RESULT.md#b06-g04-followup-20261202) · [앞선 이력](../BONSAI_FE_MOCK_PLAN/RESULTS/G04_RESULT.md#b06-g04-20261202) |
 | [G05](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G05.md>) | 블로그·검색·상세 | [C01](<#C01>) | 블로그 query 검색·목록/기사·뒤로 복귀 | G05 R4 주요 구성 대조·검색/기사 복귀/가입 인계 보완·단위/DOM 검증 수행 / 엄격한 시각 동일성·실제 브라우저·미수록 원본 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G05_RESULT.md>) |
 | [G06](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G06.md>) | 공개 템플릿·상세·파일 형식 | [C01](<#C01>) | 템플릿 필터/상세·형식/선택 인계 | 2026-12-02 B06/G06: 결함4종·아이콘·대응 보완, 고유105개 자동 사례·15파일 구조 확인 / 브라우저·수신/Office·시각·사용자 검수 대기 | [현재 결과](../BONSAI_FE_MOCK_PLAN/RESULTS/G06_RESULT.md#b06-g06-20261202) · [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G06_RESULT.md>) |
-| [G07](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G07.md>) | 공개 청구서 생성기 | [C01](<#C01>) | 공개 청구 초안·계산·가입 인계·인증 후 명시 복원 | 2026-12-02 B06/G07: 결함6종·문장/배경·대응표 보완, 원본7PNG·고유124개 자동 사례(123+단건1) / 브라우저·시각·미수록·사용자 검수 대기 | [현재 결과](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#b06-g07-20261202) · [이전 이력](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#g07-r4-recheck) |
+| [G07](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G07.md>) | 공개 청구서 생성기 | [C01](<#C01>) | 공개 청구 초안·계산·가입 인계·인증 후 명시 복원 | 2026-12-02 최초 D01~D06·문장/배경·대응표·원본7PNG·고유124개, 추가 D07/D08 문맥/중복 복원 보완·이번46/46 / 브라우저·시각·미수록·사용자 검수 대기 | [추가 결과](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#b06-g07-followup-20261202) · [최초 결과](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#b06-g07-20261202) · [이전 이력](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#g07-r4-recheck) |
 | [G08](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G08.md>) | 도움말·기사·문의 | [C01](<#C01>) | 도움말 검색/컬렉션/기사·문의 로컬 입력/상태 | G08 주요 원본 대조·검색/기사/문의 복귀 보완·단위/DOM 검증 수행 / 엄격한 시각 동일성·실제 브라우저·미수록 원본 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G08_RESULT.md>) |
 | [G09](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G09.md>) | 제휴·채용·정책 안내 | [C01](<#C01>) | 제휴·채용·정책 발췌·외부 목적지 안내/복귀 | G09 주요 원본 대조·정책 발췌/출발 이력/가입 취소 보완·단위/DOM 검증 수행 / 엄격한 시각 동일성·실제 브라우저·미수록 원본 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G09_RESULT.md>) |
 | [G10](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G10.md>) | 회원가입 | [C02](<#C02>) | 가상 가입·입력 오류·검증 상태/인계 | G10 주요 원본 대조·가입 오류/처리/복귀·첫 화면 표시 보완·단위/DOM 검증 수행 / 엄격한 시각 동일성·실제 브라우저·원본 미수록 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G10_RESULT.md>) |

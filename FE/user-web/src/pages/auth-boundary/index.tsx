@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { SettingsNavigation } from "@/features/company-settings";
 import { AccountNavigation } from "@/features/company-settings";
 import "@/styles/company-settings.css";
@@ -10,21 +11,26 @@ import { subscriptionHandoffPath } from "@/features/public-commercial";
 
 // 기능 : 현재 계정·실행 이력에 귀속된 공개 선택만 복원해 실제 로컬 목적지로 연결한다.
 export function AuthContinuePage() {
-  const { state } = useMockAuth(); const { state: preview } = usePreviewEnvironment();
+  const { state } = useMockAuth(); const { state: preview, runtime } = usePreviewEnvironment();
   const location = useLocation(); const navigate = useNavigate(); const { restore } = usePublicExperience(); const { restore: restoreInvoice } = useInvoiceDraftStore();
+  // 의미 : 같은 실행 문맥·이력에서 복원 버튼을 연속 눌러도 인계를 한 번만 만든다.
+  const restoredEntry = useRef<string | null>(null);
   if (!preview.session) return <Navigate replace to="/login" />;
   const handoff = state.handoff;
   const valid = handoff?.actorId === preview.session.id && handoff.workspaceId === preview.workspaceId && handoff.revision === preview.revision && location.state?.authRevision === preview.revision && location.state?.actorId === preview.session.id;
   const intent = valid ? handoff.intent : undefined;
-  // 기능 : 인증 시 선택했던 초안만 복사하고 다른 이력의 공개 선택을 덮어쓰지 않는다.
+  // 기능 : 현재 문맥에서 인증 시 선택했던 초안만 한 번 복원하고 다른 이력의 선택을 덮어쓰지 않는다.
   function resume(original = false) {
-    if (!intent) return;
+    const entry = `${preview.revision}:${location.key}`;
+    // 이유 : 이전 화면의 이벤트가 실행돼도 문맥 변경과 중복 복원은 저장 직전에 차단한다.
+    if (!intent || runtime.getSnapshot().revision !== preview.revision || restoredEntry.current === entry) return;
+    restoredEntry.current = entry;
     const publicIntentId = restore(intent); if (intent.invoice) restoreInvoice(intent.invoice);
     const templateReturn = intent.template && intent.returnTo.split(/[?#]/)[0] === intent.template.path ? intent.returnTo : intent.template?.path;
     const invoiceReturn = intent.returnTo.split(/[?#]/)[0] === "/invoice-generator" ? intent.returnTo : "/invoice-generator";
     const to = original ? intent.returnTo : intent.selection ? subscriptionHandoffPath : templateReturn ?? (intent.invoice ? invoiceReturn : intent.returnTo);
     // 이유 : 청구서 복원은 원래 생성기의 출발 state를 유지하며 다른 공개 선택의 소비 계약은 바꾸지 않는다.
-    void navigate(to, { state: intent.invoice ? intent.returnState : { publicIntentId } });
+    void navigate(to, { state: intent.invoice ? intent.returnState : { publicIntentId }, flushSync: true });
   }
   return <section className="auth-card auth-boundary"><h1>Your local selection</h1>{intent ? <><AuthIntentSummary intent={intent} /><p>Your selected details are ready in this local preview. Plans do not change a subscription; templates are not copied to an account; invoice drafts remain editable without generating a PDF.</p><button className="auth-primary" type="button" onClick={() => resume()}>Continue with selected details</button><button className="auth-secondary" type="button" onClick={() => resume(true)}>Return to original page</button></> : <p>This selection is unavailable in the current account or browser history. Return to the public site to make a new selection.</p>}<Link to="/app">Continue to workspace preview</Link><Link to="/">Return to public site</Link></section>;
 }

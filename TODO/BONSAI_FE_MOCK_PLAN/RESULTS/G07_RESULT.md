@@ -1,5 +1,48 @@
 # G07 공개 청구서 생성기 실행 결과
 
+<a id="b06-g07-followup-20261202"></a>
+## G07 추가 검토 — 2026-12-02 KST
+
+**기준 `75747730ed2466e558a366894c33b391919b86d3`, main/clean 확인(17:29 KST).** 사용자 추가 검토 요청으로 G07의 인계·명시 복원 경계를 다시 확인했다. 아래 최초124건·원본7PNG·MCP 확인은 앞선 실행 이력이며 이번에 반복 수행한 수치가 아니다. 이번 원본 이미지 신규 열람/MCP 조회0, 실제 브라우저·외부 실행0이며 기존 V02/U01/U02/E01/E02 및 사용자 검수 대기를 유지한다.
+
+### 발견·수정
+
+| ID·분류 | 재현·원인 | 코드·보완·완료 기준 |
+| --- | --- | --- |
+| G07-D07 구현 결함 | 생성기 제출 대기 중 runtime의 user/workspace/reset/scenario가 먼저 바뀌고 React 정리 effect 전에 완료 timer가 실행되면 /signup으로 이동했다. operation token과 effect 정리만으로 아직 렌더되지 않은 문맥 변경을 막지 못함 | [useInvoiceGenerator.submit/completeHandoff](../../../FE/user-web/src/features/public-invoice/hooks/use-invoice-generator.ts): 제출 시작과 결과 소비 직전에 runtime.getSnapshot().revision을 제출 문맥과 비교. 4문맥 변경 직후 완료에서도 새 가입 이동/인계 없음·초안 초기화·pending 해제. 기존 취소·실패/재시도·동일 이력 중단/재실행 유지 |
+| G07-D08 구현 결함 | [AuthContinuePage.resume](../../../FE/user-web/src/pages/auth-boundary/index.tsx)는 렌더 때의 intent만 확인해 사용자 변경 직후 남은 버튼 이벤트가 복원을 실행했고, 연속 클릭은 public intent를2개 생성 | 명령 직전 현재 revision 재확인, revision+location.key 단위 ref로 중복 실행 차단, 이동을 flushSync로 반영. 이전 사용자의 버튼은 이동/복원하지 않음, 정상 연속 클릭은 인계1개, 새 이력/즉시 뒤로 후 명시 재선택은 실행 가능 |
+
+원본 근거는 [최초 대응](#b06-g07-20261202)의 F134 05 가입 전환 및 기존 G10/G11/G13/G14 목 인계/복원 수용 기준이다. 이 두 결함은 **현재 목 실행 경계**의 문제이며 원본 Bonsai의 권한·저장·가입 후 복원 정책을 새로 관찰한 것이 아니다. 기존 D01~D06·공개 계산·초안/행ID·복귀 state·선택별 취소를 보존했다. G07-D07/D08은 BP-007 하위 항목으로 연결하고 BP52개 총수는 유지한다.
+
+### 검토·현재 검증
+
+- **FRONT_AGENT:** ENGINEERING_REVIEW_CHECKLIST §2/4/6/7, STATE_AND_DATA §4를 적용했다. 실행 문맥은 기존 PreviewRuntime이 소유하고 hook/page가 동작 직전에 읽는다. 화면의 React state를 새 저장소로 복제하지 않았다. 초안/provider/계산 모델의 책임·import는 유지, 새 dependency/adapter/API 없음. 새 ref는 복원 실행 여부만 보유한다. 변경 함수의 한글 책임·이유 주석을 실제 제어 흐름과 대조했다.
+- **공통 소비 영향:** AuthContinuePage의 기존 복원 명령 경계만 보완했다. 청구서 복귀 state, 플랜/템플릿의 publicIntentId·선택 snapshot·목적지 계약을 유지한다. 실제 라우터/공급자로 플랜→로그인→명시 복원, 템플릿→로그인→명시 복원도 각각 연속 클릭하여 인계1개와 동일 선택을 확인했다. 구독 변경·계정 문서 복제를 추가하지 않았다.
+- **연결 재검토:** 생성기→가입→로그인/온보딩→명시 복원, A snapshot/현재 B 초안, 취소·실패·중복·이력·scope·초점과 기존 G06 진입 회귀를 G07 DOM40건에서 확인했다. 원본/시각 차이는 이번 수정에서 변경하지 않았다. 정적 계산의 읽기 요청·Query 캐시·Admin/서버 권한은 N/A이고 네트워크·native 검증은 미실행이다.
+
+| 실제 실행 | 결과 |
+| --- | --- |
+| 17:31 신규6건 재현 | 6실패/기존30skip, unhandled0. 문맥 변경 전 완료4종 모두 잘못된 /signup 이동, 연속 복원은 인계2개, 사용자 변경 직후 이전 복원 이벤트는 잘못된 생성기 이동 |
+| 17:33 동일6건 수정 후 | 6통과/30skip, unhandled0 |
+| 17:34 영향 범위2파일 | [invoice-entry](../../../FE/user-web/src/app/router/invoice-entry.test.tsx)40 + [invoice-draft](../../../FE/user-web/src/features/public-invoice/model/invoice-draft.test.ts)6 = **46/46 통과**, unhandled0. 신규10건은 위6 + 플랜/템플릿2 + 복원 이동 중단2. 기존124건과 합산하지 않음 |
+| app 타입 | `node --permission --allow-fs-read=* node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false` exit0 |
+| 변경 lint | `node --permission --allow-fs-read=* node_modules/eslint/bin/eslint.js --no-cache` + hook/page/DOM test3개, exit0 |
+| 최종 문서·산출물 검사 | 변경 참조16개 파일/anchor 모두 유효, `git diff --check` 통과. 17:29 이후 기존 `.vite/.vite-temp/.cache/.tmp/dist/test-results/playwright-report` 갱신 파일0, coverage 없음. 원본/evidence/public 제공 파일 변경0·미추적 새 파일0 |
+
+Vitest는 아래 최초 실행에 기록한 동일 stdin 방식·fs-write 미허용·cache/optimizer/fsModuleCache/coverage 비활성·default stdout reporter로 구동했다. files는 이번 두 파일이며 재현 실행만 invoice-entry와 `change is rendered|repeated activation|unrendered account` 이름 filter를 사용했다. 새 임시 config/script/보고서/브라우저/build는 만들지 않았다. 타이머 순서 재현은 테스트의 제한된 fake setTimeout/clearTimeout을 사용했고 history POP 전에는 real timer를 사용했다. 실제 브라우저 스케줄링 빈도나 발생 확률을 측정한 것으로 해석하지 않는다. Node permission·기존 caniuse-lite 경고를 보존했고 의존성을 변경하지 않았다.
+
+### 남은 조건·다음 순서
+
+현재 자동 검증 범위에서는 발견한 D07/D08을 보완했다. 전체 결함 부재·G07 전체 완료·원본 동일성·사용자 검수 완료를 선언하지 않는다. 저장 수명과 PDF/CRM 고객/계정 청구서 미생성 경계는 아래 최초 기록 그대로다.
+
+후속 브라우저에서는 /invoice-generator의 slow 제출 중 user/workspace/Reset 전환, Download→로그인→/auth/continue의 빠른 연속 복원, 복원 직후 뒤로/재선택을 확인한다. 기대 결과는 이전 문맥 인계/이동 없음, 정상 복원1건, 최신 편집·URL/state/행ID·금액 유지다. 화면 갱신 직전의 경합은 이번 자동 재현과 별도로 실제 관찰 조건을 기록한다. 320/375px·실제200%·Tab/OS IME·시각 대기는 해소하지 않는다.
+
+다음 구현은 **B06/G08 — 도움말·기사·문의** 단독 보완이다. Help Center01~02 / Help article detail01~04 / Contact Us01~02와 R01 해당 소비 범위부터 시작한다. 이번에는 G08 작업을 시작하지 않았다. 기존 브라우저 검증은 구현 보완 후 모아 진행하고 사용자 직접 사용·보완·재확인이 끝난 뒤 설계로 넘어간다.
+
+---
+
+
+
 <a id="b06-g07-20261202"></a>
 ## B06/G07 잔여 보완 — 2026-12-02 KST
 
