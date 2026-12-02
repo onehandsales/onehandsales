@@ -7,7 +7,7 @@ import { usePublicMenu } from "../hooks/use-public-menu";
 import { PublicLink, SignupLink } from "./public-link";
 import type { PublicIntentOptions } from "../data/public-context";
 
-// 기능 : 원본 유형별 추천 템플릿을 선택하고 후속 G06 목적지로 연결한다.
+// 기능 : 조합 입력을 보호하며 원본 유형별 추천 템플릿 선택과 후속 목적지를 연결한다.
 function TemplateMenu() {
   const [selected, setSelected] = useState(0);
   const group = navigation.templates[selected] ?? navigation.templates[0];
@@ -19,8 +19,9 @@ function TemplateMenu() {
     if (event.currentTarget.closest(".public-template-menu")?.contains(document.activeElement)) return;
     setSelected(index);
   }
-  // 기능 : 세로 탭의 방향키·Home·End 입력으로 선택과 초점을 함께 옮긴다.
+  // 기능 : 조합 키를 제외한 세로 탭의 방향키·Home·End로 선택과 초점을 함께 옮긴다.
   function handleKeyDown(index: number, event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
     const next = event.key === "ArrowDown" ? (index + 1) % navigation.templates.length
       : event.key === "ArrowUp" ? (index + navigation.templates.length - 1) % navigation.templates.length
       : event.key === "Home" ? 0 : event.key === "End" ? navigation.templates.length - 1 : null;

@@ -1,5 +1,7 @@
 # G02 재점검·보완 결과
 
+> 최신 B06/G02 보완·검증: [2026-12-02 기록](#b06-g02-20261202). 아래 이전 실행/실패 기록은 당시 결과로 보존한다.
+
 > 현재 결과 — 2026-11-23 KST: [G02 R4 재검토](#g02-r4-recheck), [추가 검토·같은 목적지 재선택 보완](#g02-followup-review). 메뉴 초점·후기 강조 보완 및 단위/DOM 검증 수행. 시각 동일성·실제 브라우저 상세/네트워크 검증은 대기다. 아래 과거 실행과 구분한다.
 
 > 후속 감사 수정: [G01~G15 재점검 결과](G01_G15_RECHECK_RESULT.md). 아래는 해당 단계 당시의 실행 기록이며 최신 결함 수정/검증과 구분한다.
@@ -392,3 +394,118 @@ Browserslist 데이터 노후화 경고가 있었으며 의존성/환경을 갱�
 - [ ] 엄격한 시각 동일성·실제 브라우저/네트워크·원본 미수록 정책은 대기다. 연결 G/R 전체 완료가 아니며 후속 담당은 G11 결과8절을 따른다.
 
 > G11 커밋 전 추가 검토: 공통/공유 로그아웃→빈 로그인·저장 회사명 일관성 보완, G11 14/전체211 통과. 과거208 기록과 다른 Goal 대기는 보존하며 로컬 커밋만 승인되었다. [최신 결과](G11_RESULT.md#g11-precommit-review).
+
+
+<a id="b06-g02-20261202"></a>
+
+## B06/G02 잔여 보완 — 2026-12-02 KST
+
+### 범위·현재 판정
+
+착수 HEAD `c79f77dceb60938c0db78d7a45645fa863dce3c1`, main, 작업 트리 clean. B01의 `3f2698f2`·`c79f77dc` 및 위 G02/R01 과거 이력은 보존했다. 이번 승인 범위는 **B06 중 G02만**이며 [실행 계획](../../BONSAI_PARITY/EXECUTION_PLAN.md#B06)에 착수 시 순서 변경을 반영했다. 구현·자동 검증 → 모아서 실제 브라우저 검증 → 사용자 직접 사용/보완/재확인 → 명세/설계 순서다. B01 native와 B02~B05는 대기를 유지하고 이번 착수를 막지 않는다.
+
+- 코드 반영: 아래 G02-D01~05 보완. 원본에 없는 동작은 목 접근성/인계 정책이다.
+- 자동 검증: 아래 현재 실행 결과 참조. 과거 테스트를 현재 결과로 합산하지 않는다.
+- 실제 브라우저·원본 시각 동일성·사용자 직접 검수: **모두 미실행/대기**. 환경 장애로 새로 판정한 것이 아니라 사용자 지시로 이번 실행에서 제외했다.
+- CSS·폰트·원본 자산·G03 이후 본문은 변경하지 않았다. B06/BP-007 전체 완료나 픽셀 동일성을 뜻하지 않는다.
+
+### 직접 확인한 원본·실제 코드
+
+기존 PNG를 `view_image`로 개별 열람했다. 아래 **6흐름17화면**, 모두 보관 SOURCE_ANALYSIS_INDEX의 SHA256와 일치한다. 전체 해시는 [기존 색인](../../../bonsai_analysis/SOURCE_ANALYSIS_INDEX.json)에 보존되어 있다. PNG는 2880×1800, 기존 MCP 메타데이터는 1440×900이며 촬영 viewport/DPR/배율은 미확인이다. 이번에는 MCP 추가 호출·공식 웹·실제 Bonsai 계정 관찰을 수행하지 않았다. 지정 화면이 모두 로컬에 있어 원본 존재/구성을 확인하는 데 추가 다운로드가 필요하지 않았다.
+
+| 직접 본 Flow·단계 | 기존 원본 PNG | 관찰과 구현 대응 |
+| --- | --- | --- |
+| Landing page 01 · F082 | [sc_f832f286d2d74611a3f6486b79cb36ec](<../../../bonsai_analysis/flows/Landing page/screens/01_sc_f832f286d2d74611a3f6486b79cb36ec.png>) | 정적 dashboard·phone 목업 / ProductOverview; 내부 폼은 입력 UI가 아님 |
+| Landing page 02 · F082 | [sc_337ce046f7184e07b2f841009066cf95](<../../../bonsai_analysis/flows/Landing page/screens/02_sc_337ce046f7184e07b2f841009066cf95.png>) | 3개 관리 그룹·12개 아이콘/링크 / productGroups |
+| Landing page 03 · F082 | [sc_2acfdf88f60f4638b4f3f97b6023c9cc](<../../../bonsai_analysis/flows/Landing page/screens/03_sc_2acfdf88f60f4638b4f3f97b6023c9cc.png>) | Alexandre·후기03 긴 초록 막대 / Testimonials 초기 선택 |
+| Landing page 04 · F082 | [sc_fe9ef5d8bdf049cbabad33e42a6529c1](<../../../bonsai_analysis/flows/Landing page/screens/04_sc_fe9ef5d8bdf049cbabad33e42a6529c1.png>) | Alison·후기01 긴 초록 막대 / 선택 시 인물·본문·사진 동기화 |
+| Landing page 05 · F082 | [sc_b36874f940ae40f085f0df38ee4a95cd](<../../../bonsai_analysis/flows/Landing page/screens/05_sc_b36874f940ae40f085f0df38ee4a95cd.png>) | Invoicing 활성 화살표·Banking·Accounting·Learn more / FinanceOverview |
+| Landing page 06 · F082 | [sc_b410b2592edd40b99c423c2af0f73f6f](<../../../bonsai_analysis/flows/Landing page/screens/06_sc_b410b2592edd40b99c423c2af0f73f6f.png>) | 브랜딩 중앙·문서/고객 좌우·White labelled 강조 / ClientExperience |
+| Landing page 07 · F082 | [sc_c817e4443d78499394491227920ac96b](<../../../bonsai_analysis/flows/Landing page/screens/07_sc_c817e4443d78499394491227920ac96b.png>) | 별점·4개 평판 로고·18개 칩과 부분 강조 / ReviewHighlights |
+| Landing page 08 · F082 | [sc_81b8d00c272c4f709e9a04919113069b](<../../../bonsai_analysis/flows/Landing page/screens/08_sc_81b8d00c272c4f709e9a04919113069b.png>) | 지원 이미지·Contact us·Get started·과거 체험/환불 문구 / SupportAndTrial |
+| Landing page 09 · F082 | [sc_33704472c1d54fda8c9605958d1af9d9](<../../../bonsai_analysis/flows/Landing page/screens/09_sc_33704472c1d54fda8c9605958d1af9d9.png>) | 30초·7일 배너·Start free trial now / 링크형 가입 인계 |
+| Landing page 10 · F082 | [sc_a1fa28afd409416f88fe3625082ddfac](<../../../bonsai_analysis/flows/Landing page/screens/10_sc_a1fa28afd409416f88fe3625082ddfac.png>) | 5열 푸터·8개 Templates/Comparisons 닫힌 화살표·SNS / PublicFooter |
+| Landing page 11 · F082 | [sc_f5d10f7c06c44873bf3b7048ad5e4566](<../../../bonsai_analysis/flows/Landing page/screens/11_sc_f5d10f7c06c44873bf3b7048ad5e4566.png>) | FDIC·2023 저작권·작은 법적 고지 / PublicFooter |
+| Logging in 01 · F083 | [sc_07904520440b4dc7ad7d6d31bf3a03e9](<../../../bonsai_analysis/flows/Logging in/screens/01_sc_07904520440b4dc7ad7d6d31bf3a03e9.png>) | 최상단 헤더·고객군·3줄 hero·Enter your email·3개 알림 / LandingHero |
+| Products (CRM) 01 · F091 | [sc_2ce9fd14ccb74e05977de48b5517e78c](<../../../bonsai_analysis/flows/Products (CRM)/screens/01_sc_2ce9fd14ccb74e05977de48b5517e78c.png>) | Product 5+5+5개 링크·What’s new·스케줄 홍보 / MegaMenu |
+| Industries (Consulting) 01 · F067 | [sc_b71347cc8821454593507a2b9cb4a512](<../../../bonsai_analysis/flows/Industries (Consulting)/screens/01_sc_b71347cc8821454593507a2b9cb4a512.png>) | Industries 4열·More... / MegaMenu |
+| Blog 01 · F005 | [sc_549a6fa823b74e3e8d826750df6f1f99](<../../../bonsai_analysis/flows/Blog/screens/01_sc_549a6fa823b74e3e8d826750df6f1f99.png>) | Resources Learn 2개·Tools 5개 / MegaMenu |
+| Invoice templates 01 · F069 | [sc_d68dbb7304bb45ac9755138b12ce3141](<../../../bonsai_analysis/flows/Invoice templates/screens/01_sc_d68dbb7304bb45ac9755138b12ce3141.png>) | Contract 기본 표시·7종 유형·추천12개·All/See all / TemplateMenu |
+| Invoice templates 02 · F069 | [sc_eac8d5a2e97d47c496455da557912622](<../../../bonsai_analysis/flows/Invoice templates/screens/02_sc_eac8d5a2e97d47c496455da557912622.png>) | Invoice 활성·추천11개·See all / 같은 패널 선택 변경 |
+
+원본의 주요 문구·폰트 형태·크기 관계·색·간격·배치·아이콘·선택 표시를 코드의 `landing-hero.tsx`, `landing-sections.tsx`, `landing-content.ts`, `public-assets.ts`, `navigation-content.json`, `public-header.tsx`, `public-footer.tsx`, `styles/public-web.css`와 대조했다. Gellix400/500/600/700, 정적 목업, 사진/장식, 메가메뉴·5열 푸터가 이미 있다. 자산 선언·제품 아이콘·CSS의 로컬 파일47개 모두 존재한다. 이는 로딩 성공·정확한 crop/글리프·브라우저 배치 판정이 아니다.
+
+- 지정 원본17개와 UI 요소75개의 ID/파일 해시를 비교했으며 같은 화면은 0개다. 별도 G02 UI 분석이 있다고 꾸미지 않고 위 Flow ANALYSIS와 F082의 O01~03/A01, R4-C01~C12를 소비했다.
+- `pages/public/index.tsx`가 실제 랜딩 조립이다. 기존 COVERAGE의 F082가 `public-pending`만 가리키던 대응과 G02 행의 FAQ 표현을 정정했다. 이미 구현된 랜딩을 미구현으로 다시 등록하지 않는다.
+- **FAQ:** 지정17화면에는 FAQ 문답 섹션이 보이지 않는다. Landing10의 닫힌 Templates/Comparisons 화살표는 푸터 펼침이다. G03 CRM·G08 지원 FAQ를 랜딩에 복제하지 않는다.
+- **버전 차이:** Logging in01의 placeholder는 `Enter your email`, 공개 메뉴 캡처의 배경은 `Enter your work email`. hero는 명시된 Logging in01을 채택한 기존 구현을 유지한다. 별도 버전의 문구를 혼합해 모두 동일하다고 하지 않는다.
+- 후기03→01 표시 변화는 관찰 사실이다. 수동 버튼·키보드 정책, 초기03·템플릿 초기Contract, 자동 재생 없음은 기존 목 정책이며 원본 자동 전환 원인을 확정하지 않는다.
+
+### 발견·수정과 완료 기준
+
+코드 위치는 `FE/user-web/src` 기준. 아래는 BP-007/G02 작업 중 **이번에 새로 재현한 구현 결함**이며 기존 시각 잔여와 구분한다. 10개 실패 사례는 결함5종의 조건별 재현 수이며 10개 새 기능을 뜻하지 않는다.
+
+| ID·분류 | 근거·수정 전 동작 | 반영 코드·필요 작업 | 완료 기준·현재 검증 |
+| --- | --- | --- | --- |
+| G02-D01 구현 결함 | Logging01·Landing08~09 CTA + 사용자 URL 보존 기준. header/support/trial 링크형 가입은 pathname만 인계하여 취소 시 query/hash 유실 | `components/public-link.tsx:SignupLink`에 전체 복귀 URL 전달 | `/?keep=landing#origin`의 3개 링크→signup→login→signup→취소가 같은 URL로 복귀; DOM 재현 후 통과 |
+| G02-D02 구현 결함 | 같은 CTA와 취소 목 정책. 이메일형/링크형 모두 출발 state가 취소 때 null로 유실 | `signup-form.tsx`, `public-link.tsx`, `public-provider.tsx:start`, `data/public-context.ts`, `model/public-origin.ts`, `pages/signup/index.tsx:cancelSignup`; 메모리 returnState 복사 및 소비 화면 origin 병합 | 4진입점의 query/hash/state·0값 유지, 제출 뒤 원본 객체 변경에도 snapshot 유지, 이력에는 opaque ID만 전달; DOM 통과 |
+| G02-D03 구현 결함 | hero 입력 + FRONT_AGENT 조합 보호 정책. isComposing이 종료된 229 Enter의 기본 제출을 차단하지 않음 | `components/signup-form.tsx:handleKeyDown`에 legacy229 가드 | 합성229 Enter preventDefault·화면 유지 후 명시 클릭 정상; DOM 통과, OS IME 미실행 |
+| G02-D04 구현 결함 | Product/Industries/Resources 메뉴 + FRONT_AGENT 초점 정책. 조합 Escape 또는 이미 소비된 Escape도 메뉴를 닫아 초점 이동 | `hooks/use-public-menu.ts:observeEscape/handleEscape`에 isComposing/229/defaultPrevented 가드 | 3조건에서 패널/초점 유지 후 일반Escape는 트리거 복귀; DOM 통과 |
+| G02-D05 구현 결함 | Invoice templates01~02 선택 + FRONT_AGENT 입력 보호. 조합 방향키에도 탭 선택/초점 이동 | `components/public-header.tsx:TemplateMenu/handleKeyDown`에 조합/소비 키 가드 | isComposing/229 방향키에서 선택·초점 유지, 다음 일반방향키 정상; DOM 통과 |
+
+D01~05의 코드·자동 검증 완료와 native 완료는 별개다. 원본 정적 화면만으로 Bonsai도 같은 취소·IME 정책이라고 판정하지 않는다. 실제 API/계정·업무 ID 생성·저장 명령을 추가하지 않았다. 공개 메뉴의 이미 수정된 hover/같은 경로 재선택·초점 보호를 유지했다.
+
+### 이번 자동 검증·실패 이력
+
+- Windows Node24.18.0 / pnpm8.14.1 설치, Vitest4.1.10·Vite7.3.5·TS5.9.3. 의존성 설치/변경과 서버 시작은 하지 않았다.
+- 수정 전 신규10사례 실패·기존14통과(2파일24건), 미처리0. URL 3건·state1건·Enter1건·Escape3건·탭2건으로 재현했다.
+- 수정 후 같은2파일24/24, 미처리0. 이어 제출 snapshot 격리 assertion을 추가하고 아래 소비 범위를 검증했다.
+- 최종 소비 회귀: **9파일97/97 통과, 미처리0, 122.29초**. `app/router/{public-entry,signup-entry,login-entry,company-entry,content-entry,template-entry,commercial-entry,introduction-entry}.test.tsx` 8파일과 `features/public-web/components/public-header.test.tsx` 1파일. 공유 인계의 가격/템플릿 snapshot, 기사·회사 origin, G10/G11 실패·취소·scope/늦은 결과, 공개17경로 메뉴 소비를 포함한다. 앞의24건과 합산하지 않는다.
+- app/node 타입: `node --permission --allow-fs-read=* node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false`와 `tsconfig.node.json` 모두 exit0.
+- 변경10개 TS/TSX: `node --permission --allow-fs-read=* node_modules/eslint/bin/eslint.js <변경10파일> --no-cache` exit0.
+
+DOM 실행은 PowerShell stdin으로 기존 라이브러리의 `startVitest('test', files, options, viteOverrides)`를 호출했다. `NODE_DISABLE_COMPILE_CACHE=1`, `node --permission --allow-fs-read=* --allow-child-process --allow-worker --allow-addons --input-type=module -`; worker에도 동일 Node 권한 옵션을 전달하며 `--allow-fs-write`는 부여하지 않았다. threads/maxWorkers1/fileParallelism:false, config/configFile:false, watch:false/server.watch:null, cache:false, jsdom·기존 setupFiles, coverage.enabled:false, default stdout reporter, experimental.fsModuleCache:false, deps optimizer(client/ssr) disabled, optimizeDeps noDiscovery:true/include:[], React plugin과 기존 @ alias를 사용했다. CLI 기본 설정의 config bundle·fork 임시 모듈·Vite cache·coverage/보고서 저장을 사용하지 않았다. Node child/worker/addon 허용의 주의 경고와 Browserslist 데이터7개월 경고가 있었으며, 이를 OS 전체 파일 쓰기 차단이나 제품 오류로 설명하지 않는다. build/서버/Playwright 실행·브라우저 프로필·새 캡처/로그/trace/임시 스크립트는 생성하지 않았다.
+
+### 1차 자체 검토 — 규칙별 근거
+
+[ENGINEERING_REVIEW_CHECKLIST](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)와 FRONT_AGENT의 ARCHITECTURE/FRONTEND_USER_WEB·STATE_AND_DATA·COMPONENT_DESIGN·MOCK_FIRST_DEVELOPMENT·TESTING, CONVENTION/FRONTEND_USER_WEB·COMMENT_AND_LOGGING·WEB_ACCESSIBILITY_AND_LAYOUT, DECISIONS/006 및 상위 AGENT를 적용했다. 다음 판정은 변경 범위에 한정한다.
+
+| 규칙 | 판정·코드·검증 근거 |
+| --- | --- |
+| 1 범위·출처·수용 기준 | 준수. 위17화면과 D01~05 정상/취소 기준. G03 본문·BE·BX·B00 전체 조사 없음; 원본/목 정책/과거·현재 검증 분리 |
+| 2 page/feature/hook/model·import | 준수. page는 기존 취소 조합만 변경, 메뉴 수명은 usePublicMenu, 입력은 SignupForm/Link, snapshot은 PublicProvider, 복귀 병합은 public-origin. 새 패키지·두 앱 간 import·새 범용 계층 N/A |
+| 3 mock·ID·수명 | 준수. PublicProvider→메모리 intents, AppProviders의 resetRevision 연결 유지. 실제 가입/HTTP/store CRUD 추가 없음. 업무 ID·금액·날짜 계약 변경 N/A. 새 상태는 FE 인계용으로 표시 |
+| 4 상태 소유권·snapshot·격리 | 준수. 이메일 pathname별, 인계 opaque ID별, URL은 router, returnState는 제출 순간 structuredClone. 4진입점 snapshot/취소·G10/G11 scope/실패/취소/늦은 결과 회귀. 신규 요청·Query key·합계 무효화 N/A(추가 비동기 업무 없음) |
+| 5 웹 UX·접근성 | DOM 범위 준수. 일반Escape 복귀·조합 중 무이동·direction tab·hover/focus/blur·같은 경로 재선택·mobile 환경 신호와 이력 왕복 검사. label/error·button type 유지. 실제 Tab/터치/스크린리더/확대·좁은 레이아웃·OS IME는 대기 |
+| 6 한글 책임 주석·strict·cleanup | 준수. 신규 테스트와 변경 handler/component/hook/model에 책임·이유 주석을 읽고 확인. 주석 개수 판정 아님. strict 타입·lint 통과; 기존 escape listener cleanup 유지, 새 timer/observer 없음. 별도 성능 벤치마크 N/A(전역 렌더/조회 구조 불변) |
+| 7 검증·인계 | 현재 명령/실패/통과·native 미실행·사용자 절차를 아래 분리. 신규 API·Admin·배포·운영 검증 N/A. 소비 범위 회귀는 공유 인계 변경 때문에 선정했고 전체 FE suite는 실행하지 않음 |
+
+### 2차 자체 검토 — 원본·동작·연결·상태 판정
+
+- 최초17화면·G02/R01 소비 기준과 최종 코드를 다시 대조했다. 기존 주요 섹션·메뉴/푸터 문구/목업·후기 선택 연결을 유지한다. 새로 확정할 시각 수치가 없는 상태에서 CSS를 임의 보정하지 않았다.
+- G02-D01~05는 재현→수정→재검증으로 처리했고 다음 G로 미루지 않았다. 가입 취소의 state snapshot이 기존 기사/템플릿/회사 origin 정보를 지우지 않는지 소비 회귀를 선정했다.
+- `COVERAGE`/`BACKLOG`의 G02 실제 코드 대응, FAQ 표현과 과거 B01 우선 순서가 최신 지시와 충돌하는 부분을 정정했다. B01/B02~B05·BP-007 부모·R01 미확인과 과거 실패 이력은 유지한다.
+- 정적 홍보 금액/목업을 업무 데이터로 전환하지 않았다. 실제 생성/업무 ID·고객/프로젝트/시간/금액 변경은 없으며 전체 store 보존을 새로 전수 실행했다는 뜻은 아니다.
+- 최종 문서 검사에서 새로 추가한 로컬 Markdown 참조·앵커20개 모두 유효했고 `git diff --check`가 통과했다. 기존 cache/build/coverage/test-results/report/log/tmp 후보 경로를 읽기 전용으로 확인한 결과 2026-12-02 12:00 이후 변경 파일은0개였다. 이는 해당 경로 점검 결과이며 운영체제 전체 파일 생성 여부의 증명은 아니다. 기존 원본·증거 파일은 변경하지 않았다.
+
+### 남은 차이·미확인과 후속 검증 절차
+
+[BP-007](../../BONSAI_PARITY/BACKLOG.md#BP-007) / [U01](../../BONSAI_PARITY/UNKNOWN.md#U01)에 유지한다. 원본 촬영 조건·정확한 폰트 raster/자산 변형·crop·색/간격·그림자·후기 칩 배치·작은 고지/italic·sticky top52와 실제 스크롤 위치, 캐러셀 시간·모바일·푸터 펼침 원본은 미확인이다. 공개 원본17장과 코드 대조를 실제 FE 렌더/시각 일치로 승격하지 않는다. 현재 공식 금융/체험/환불 조건도 확인하지 않았다.
+
+후속 검증은 최신 코드로 미리보기를 준비한 뒤 수행한다. 아래 `http://127.0.0.1:5173`은 **예정 주소**이며 이번 서버 실행/접속 성공 기록이 아니다. 산출물 제한을 지킬 실행 수단을 먼저 확보한다.
+
+| 순서·URL·역할/표본 | 조작 | 기대 결과·이번 상태 |
+| --- | --- | --- |
+| 1 `/?keep=landing#origin` · 익명/Normal | Product/Industries/Resources hover·클릭→Tab/Shift+Tab→밖/다른 메뉴→Escape→재진입 | 키보드 초점 유지와 트리거 복귀; 소모된/조합Escape는 무이동. DOM 일부 통과·native 대기 |
+| 2 같은 URL · 익명 | Templates→방향키/Home/End→Invoice→See all→`/invoice-template`→뒤/앞 | 선택과 추천 동기화·로컬 이동·메뉴 닫힘, 출발 query/hash 이력 복원. 일반키 DOM 통과·native 대기 |
+| 3 같은 URL · `landing@example.test` | invalid→오류 수정→IME확정→Start free 연속 클릭→`/signup`→`/login`→`/signup`→Cancel | 이메일은 입력형에서만 전달; 인계 중복 없음; 취소 후 전체 URL·출발 state 복원과 해당 초안 삭제. 4개 CTA/header/support/trial 각각 반복 |
+| 4 `/`, `/crm`, `/software/consulting`, `/pricing`, `/blog`, `/templates`, `/legal/privacy` | 공개 메뉴·CTA 연결, 후기03→01·Banking·Client CRM·푸터 펼침/SNS | 기존 선택·원본 카피 유지, SNS는 로컬 안내. 공유 제어 회귀 범위이며 각 본문 전체 재작업 아님 |
+| 5 `/login` · `alex@example.test` / `PreviewOnly123!` / 로컬 CAPTCHA | 목 로그인→`/` 재진입→Go to Dashboard | 익명 Log in/Start free와 로그인 상태 헤더 차이, `/app` 연결·현재 세션 보존. 실인증 없음; 실제 조작 대기 |
+| 6 `/signup` 직접 진입·새 탭·새로고침 및 Reset/사용자·workspace 변경 | 이전 인계/이메일 확인, 일반 뒤/앞과 명시 취소 비교 | 메모리 수명 종료 시 이전 ID로 초안 재생 없음; 단순 이력 복귀는 메모리 유지, 명시 취소는 출처 초안 정리 |
+| 7 `/` · desktop→375/320px·실제200% | 전체 섹션·푸터/메가메뉴·초점/스크롤·reduced-motion·OS IME·요청/console 확인 | 도달 불가·잘림·시각 차이/외부 요청을 각각 기록. CSS zoom 대체 금지; native/시각/사용자 검수 대기 |
+
+state 표본은 후속 자동 브라우저에서 router history의 출발 사용자 state `{audit:{tab:'landing',selection:['sample']},zero:0}`를 준비해 확인한다. 주소창 입력만으로 state가 생성되지는 않는다. 자동 회귀에서는 실제 App/router로 이 조건을 구성했다.
+
+공개 이메일은 pathname별 provider 메모리, 인계는 ID별 메모리이며 local/sessionStorage나 서버에 저장하지 않는다. 같은 문서에서 뒤/앞 이동은 살아 있는 인계를 읽는다. 새로고침·새 탭·provider 재생성·preview revision(Reset/사용자·workspace 전환 등) 변경 시 초기화된다. 명시 가입 취소는 기존 정책대로 같은 출처의 공개 이메일/일반 인계를 정리하고 다른 pathname 초안은 유지한다. 공개 청구서 인계의 선택 ID만 지우는 별도 정책도 변경하지 않았다.
+
+다음 구현 후보는 **B06/G03 고객군·업종·CRM 소개**이며 새 승인 후 진행한다. B01 브라우저 잔여와 B02~B05는 모아서 검증할 대기다. 이 문서의 개발 검토는 사용자 직접 검수 완료를 대신하지 않는다.

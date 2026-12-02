@@ -65,6 +65,37 @@ async function key(target: HTMLElement, value: string) {
 }
 
 describe("public menu focus across pointer and keyboard input", () => {
+  // 기능 : 조합 중이거나 다른 제어가 소비한 Escape가 메뉴를 닫거나 초점을 빼앗지 않는지 확인한다.
+  it.each(["composing", "legacy", "handled"])("preserves the menu on %s Escape", async function preserveComposition(kind) {
+    await pointer(trigger("Product"), "pointerover");
+    const link = element('#public-mega-menu a[href="/crm"]');
+    await focus(link);
+    const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true,
+      isComposing: kind === "composing", keyCode: kind === "legacy" ? 229 : 27 });
+    if (kind === "handled") event.preventDefault();
+    await act(async () => link.dispatchEvent(event));
+    expect(link.isConnected).toBe(true);
+    expect(document.activeElement).toBe(link);
+    await key(link, "Escape");
+    expect(document.activeElement).toBe(trigger("Product"));
+    expect(container.querySelector("#public-mega-menu")).toBeNull();
+  });
+
+  // 기능 : 입력 조합 키를 템플릿 방향 이동으로 소비하지 않고 다음 일반 방향키는 허용하는지 확인한다.
+  it.each([true, false])("ignores composition category keys (native composing: %s)", async function preserveCategory(composing) {
+    await pointer(trigger("Templates"), "pointerover");
+    const tab = element("#template-tab-0");
+    await focus(tab);
+    const event = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true,
+      isComposing: composing, keyCode: composing ? 40 : 229 });
+    await act(async () => tab.dispatchEvent(event));
+    expect(tab.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(tab);
+    expect(event.defaultPrevented).toBe(false);
+    await key(tab, "ArrowDown");
+    expect(element("#template-tab-1").getAttribute("aria-selected")).toBe("true");
+  });
+
   it("keeps a focused menu link mounted when the pointer leaves, then closes on outside focus", async () => {
     await pointer(trigger("Product"), "pointerover");
     const crm = element<HTMLAnchorElement>('#public-mega-menu a[href="/crm"]');

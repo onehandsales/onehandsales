@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FocusEvent, PointerEvent } from "react";
 import { useLocation } from "react-router-dom";
 
-// 기능 : 공개 메뉴의 hover·클릭·키보드·외부 닫기와 트리거 초점 복귀를 관리한다.
+// 기능 : 입력 조합을 방해하지 않고 공개 메뉴의 열기·닫기와 트리거 초점 복귀를 관리한다.
 export function usePublicMenu() {
   const { key: locationKey } = useLocation();
   const previousLocationKey = useRef(locationKey);
@@ -61,11 +61,11 @@ export function usePublicMenu() {
     const shouldClose = open === name && mode.current === "click";
     mode.current = "click"; trigger.current = target; setOpen(shouldClose ? null : name);
   }
-  // 기능 : 마우스로 연 메뉴도 현재 키보드 초점과 무관하게 Escape로 닫는다.
+  // 기능 : 다른 제어와 입력 조합이 소비하지 않은 Escape로 공개 메뉴를 닫는다.
   useEffect(function observeEscape() {
-    // 기능 : 열린 공개 메뉴를 닫고 해당 트리거에 키보드 초점을 돌려준다.
+    // 기능 : 조합·소비된 키는 건너뛰고 일반 Escape에서만 메뉴를 닫아 초점을 복귀한다.
     function handleEscape(event: globalThis.KeyboardEvent) {
-      if (event.key !== "Escape" || (!open && !mobileOpen)) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.key !== "Escape" || (!open && !mobileOpen)) return;
       event.preventDefault(); setOpen(null);
       if (open) trigger.current?.focus();
       else { setMobileOpen(false); root.current?.querySelector<HTMLButtonElement>(".public-mobile-toggle")?.focus(); }

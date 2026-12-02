@@ -4,10 +4,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { usePublicExperience } from "../data/public-context";
 import type { PublicIntentOptions } from "../data/public-context";
 
-// 기능 : hero 이메일을 검증하고 URL에 노출하지 않은 채 로컬 가입 경계에 인계한다.
+// 기능 : hero 이메일과 복귀 상태를 검증·고정하여 URL에 노출하지 않고 로컬 가입에 인계한다.
 export function SignupForm({ source = "hero-email", placeholder = "Enter your email", buttonLabel = "Start free", intentOptions }: { source?: string; placeholder?: string; buttonLabel?: string; intentOptions?: PublicIntentOptions }) {
   const { emails, setEmail, start } = usePublicExperience();
-  const { pathname, search, hash } = useLocation();
+  const { pathname, search, hash, state } = useLocation();
   const email = emails[pathname] ?? "";
   const id = useId();
   const [error, setError] = useState("");
@@ -15,7 +15,7 @@ export function SignupForm({ source = "hero-email", placeholder = "Enter your em
   const submitted = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
-  // 기능 : 조합 중 제출을 막고 잘못된 이메일은 보존하여 재입력하게 한다.
+  // 기능 : 조합·중복 제출을 막고 유효한 이메일과 출발 상태를 함께 인계한다.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // 1. 실제 폼 전송과 조합 중 Enter를 막아 로컬 입력을 보존한다.
     event.preventDefault();
@@ -27,7 +27,7 @@ export function SignupForm({ source = "hero-email", placeholder = "Enter your em
     // 이유 : 같은 이벤트 주기의 연속 제출도 history에 가입 화면을 두 번 쌓지 않는다.
     submitted.current = true;
     setError("");
-    const publicIntentId = start(source, pathname, true, { returnTo: pathname + search + hash, ...intentOptions });
+    const publicIntentId = start(source, pathname, true, { returnTo: pathname + search + hash, returnState: state, ...intentOptions });
     void navigate("/signup", { state: { publicIntentId } });
   }
   // 기능 : 수정한 초안을 보존하고 이전 검증 오류를 해제한다.
@@ -36,9 +36,9 @@ export function SignupForm({ source = "hero-email", placeholder = "Enter your em
   function beginComposition() { composing.current = true; }
   // 기능 : 입력 조합이 끝난 뒤 일반 제출을 다시 허용한다.
   function endComposition() { composing.current = false; }
-  // 기능 : 조합 확정 Enter가 가입 인계로 이어지지 않도록 막는다.
+  // 기능 : 조합 종료 직후의 229 이벤트를 포함해 조합 확정 Enter의 가입 인계를 막는다.
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Enter" && (composing.current || event.nativeEvent.isComposing)) event.preventDefault();
+    if (event.key === "Enter" && (composing.current || event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
   }
   return <form className="public-signup-form" noValidate onSubmit={handleSubmit}>
     <label className="sr-only" htmlFor={id}>Email address</label>

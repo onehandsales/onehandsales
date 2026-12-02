@@ -52,6 +52,43 @@ async function traverse(direction: "back" | "forward") {
 }
 
 describe("public entry and auth handoff through the application router", () => {
+  // 기능 : 랜딩의 네 가입 진입점이 인증 왕복·취소 뒤 출발 URL과 이력 상태를 보존하는지 확인한다.
+  it.each([
+    '.public-auth-links a[href="/signup"]',
+    '.public-signup-form button',
+    '.public-support a[href="/signup"]',
+    '.public-trial-banner a[href="/signup"]',
+  ])("restores the landing URL and state after cancelling %s", async function restoreLanding(selector) {
+    const path = "/?keep=landing#origin";
+    const state = { audit: { tab: "landing", selection: ["sample"] }, zero: 0 };
+    const submittedState = structuredClone(state);
+    await act(async () => router.navigate(path, { state }));
+    await input(".public-signup-form input", "landing@example.test");
+    await click(selector);
+    // 이유 : 출발 객체가 나중에 바뀌어도 제출 시점의 복귀 상태는 바뀌면 안 된다.
+    state.audit.selection.push("later");
+    expect(Object.keys(router.state.location.state)).toEqual(["publicIntentId"]);
+    expect(JSON.stringify(window.history.state)).not.toContain("landing@example.test");
+    await click('.auth-header a[href="/login"]');
+    await click('.auth-header a[href="/signup"]');
+    await click(".auth-below > .auth-secondary");
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe(path);
+    expect(router.state.location.state).toEqual(submittedState);
+    expect(element<HTMLInputElement>(".public-signup-form input").value).toBe("");
+  });
+
+  // 기능 : 조합 종료 직후의 229 Enter가 이메일 제출 기본 동작을 실행하지 않는지 확인한다.
+  it("blocks the legacy composition Enter before allowing a deliberate signup", async function guardCompositionEnd() {
+    await input(".public-signup-form input", "landing@example.test");
+    const field = element<HTMLInputElement>(".public-signup-form input");
+    const event = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true });
+    await act(async () => field.dispatchEvent(event));
+    expect(event.defaultPrevented).toBe(true);
+    expect(window.location.pathname).toBe("/");
+    await click(".public-signup-form button");
+    expect(element<HTMLInputElement>("#signup-email").value).toBe("landing@example.test");
+  });
+
   it("resolves every registered public destination without falling into the global 404", () => {
     for (const destination of publicDestinations) {
       const matches = matchRoutes(router.routes, destination.path);

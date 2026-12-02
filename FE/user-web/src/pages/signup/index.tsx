@@ -12,12 +12,12 @@ export function SignupPage() {
   const intentId: string | undefined = typeof location.state?.publicIntentId === "string" ? location.state.publicIntentId : undefined;
   return <SignupScreen key={location.key} intentId={intentId} intent={intentId ? intents[intentId] : undefined} />;
 }
-// 기능 : 관찰된 가입 입력과 로컬 소셜·오류·취소를 연결하고 가입 목적지 정보를 보존한다.
+// 기능 : 관찰된 가입 입력과 로컬 오류·취소를 연결하고 공개 출발 주소와 상태를 복원한다.
 function SignupScreen({ intentId, intent }: { intentId?: string; intent?: PublicIntent }) {
   const form = useSignup(intent); const { clear } = usePublicExperience(); const navigate = useNavigate(); const [social, setSocial] = useState(false);
   const submitButton = useRef<HTMLButtonElement>(null);
-  // 기능 : 명시적 취소에서 출발 초안 정책을 적용하고 이전 공개 페이지로 돌아간다.
-  function cancelSignup() { form.cancel(); clear(intentId); void navigate(intent?.returnTo ?? "/", { replace: true, state: publicOriginState(intent?.returnOrigin, intent?.returnOriginKind) }); }
+  // 기능 : 명시적 취소에서 출발 초안을 정리하고 공개 페이지의 전체 주소·상태로 돌아간다.
+  function cancelSignup() { form.cancel(); clear(intentId); void navigate(intent?.returnTo ?? "/", { replace: true, state: publicOriginState(intent?.returnOrigin, intent?.returnOriginKind, intent?.returnState) }); }
   // 기능 : 네이티브 전송 없이 로컬 가입 검증과 제출을 시작한다.
   function submitSignup(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void form.submit(); }
   // 기능 : 입력 조합 중 Enter로 가입이 실행되는 것을 막는다.

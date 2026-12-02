@@ -1,9 +1,12 @@
 export type PublicOrigin = Readonly<{ path: string; key: string; index: number; scope: string }>;
 
-// 기능 : 가입 취소에서 기사·템플릿·외부 안내의 출발 이력을 각 소비 화면의 필드로 복원한다.
-export function publicOriginState(origin: PublicOrigin | undefined, kind: "article" | "template" | "company" = "article") {
-  if (kind === "company") return origin ? { companyOrigin: origin.path, companyOriginKey: origin.key, companyOriginEntry: origin } : undefined;
-  return origin ? kind === "template" ? { templateOrigin: origin } : { articleOrigin: origin } : undefined;
+// 기능 : 가입 취소에서 출발 상태를 복원하고 각 소비 화면의 명시적인 복귀 정보만 덧붙인다.
+export function publicOriginState(origin: PublicOrigin | undefined, kind: "article" | "template" | "company" = "article", returnState?: unknown) {
+  if (!origin) return returnState;
+  // 이유 : 기사·템플릿·회사 화면의 기존 복귀 계약을 유지하면서 무관한 상태를 지우지 않는다.
+  const state = returnState && typeof returnState === "object" && !Array.isArray(returnState) ? returnState : {};
+  if (kind === "company") return { ...state, companyOrigin: origin.path, companyOriginKey: origin.key, companyOriginEntry: origin };
+  return kind === "template" ? { ...state, templateOrigin: origin } : { ...state, articleOrigin: origin };
 }
 
 // 기능 : 복귀 주소에 제어 문자가 포함되었는지 판별한다.
