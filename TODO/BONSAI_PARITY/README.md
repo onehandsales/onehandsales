@@ -4,6 +4,8 @@
 
 기준 코드: `60a91a992f12a7db61f3066d5aab4b9aba5634c3` (`main`, 착수 시 작업 트리 clean)
 
+후속 B01 기준: `0d6d52becd6cfd47e468fb06045b46b4af7b736d` · 2026-12-02 KST. **환경·원본·현재 자동 검증 수행, 실제 브라우저 5경로 미실행으로 B01 미완료.** 아래 초기 조사 기록과 구분하며 [G84 B01 결과](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-review-20261202)를 현재 판정으로 연결한다.
+
 ## 1. 목적과 현재 판정
 
 OneHand CRM은 고객별 요구·작업 범위 변경·추가금 합의·청구/입금의 연결을 이해하고 관리하기 위해 Bonsai 전체 기능·UX를 기준으로 개발 중이다. 청소 사업 사례는 업무 적합성을 확인할 사례이며 제품을 청소 업종으로 한정하는 결정은 아니다.
@@ -12,7 +14,7 @@ OneHand CRM은 고객별 요구·작업 범위 변경·추가금 합의·청구/
 
 사용자 직접 검수는 개발자의 테스트·자체 검토와 별도 단계다. B14의 개발 검토가 끝나면 사용자가 웹에서 업무 흐름을 직접 사용해 확인할 수 있도록 진입 URL·목 역할/데이터·사용 순서·기대 결과·알려진 제한을 제공한다. 발견 사항을 기록하고 필요한 보완·재검수를 거쳐 사용자의 확인이 끝난 뒤 설계로 넘어간다. 현재 사용자 검수는 미착수이며, 문서 작성이나 자동 테스트 통과를 사용자 확인으로 대신하지 않는다.
 
-이번 산출물은 **로컬 원본/계획/구현의 전수 색인 대조와 잔여 실행 계획**이다. G84까지의 현재 목 구현·감사/후속 수정은 존재한다. 전체 Bonsai 재현, 전체 역할×화면×상태의 동작, 원본과의 시각 동일성, 연구 R01~R22 전체, 실제 서비스 준비는 미완료다.
+초기 산출물은 **로컬 원본/계획/구현의 전수 색인 대조와 잔여 실행 계획**이다. 이후 B01 실행 기록은 아래 별도 절에 누적한다. G84까지의 현재 목 구현·감사/후속 수정은 존재한다. 전체 Bonsai 재현, 전체 역할×화면×상태의 동작, 원본과의 시각 동일성, 연구 R01~R22 전체, 실제 서비스 준비는 미완료다.
 
 최신 [G84 잔여 분류](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-remaining-scope-20261201)를 이어받는다. 이 폴더는 잔여 ID·후속 순서의 기준이고, 원본 관찰과 기존 실행 이력의 정본은 기존 ANALYSIS/G/R/RESULT 문서다. 기존 체크·실패·목 정책을 소급 완료하거나 변경하지 않는다.
 
@@ -28,6 +30,8 @@ OneHand CRM은 고객별 요구·작업 범위 변경·추가금 합의·청구/
 B/BX/BP/C/U는 이 폴더의 관리 ID다. 기존 G/R 번호를 바꾸거나 G85 이후의 구현 승인을 새로 만든 것이 아니다.
 
 ## 3. 전수 집계와 근거 수준
+
+아래 표의 '이번'은 초기 전수 조사 시점이다. 후속 B01의 새 실행 결과는 §9와 G84에 별도로 기록한다.
 
 | 대상 | 이번 확인 | 의미와 한계 |
 | --- | --- | --- |
@@ -107,3 +111,18 @@ B/BX/BP/C/U는 이 폴더의 관리 ID다. 기존 G/R 번호를 바꾸거나 G85
 - [계획 색인](../BONSAI_FE_MOCK_PLAN/COMMON/PLAN-INDEX.json), [원본 대응 영향](../BONSAI_FE_MOCK_PLAN/COMMON/SOURCE-ANALYSIS-IMPACT.md), [확장 대기](../BONSAI_FE_MOCK_PLAN/COMMON/EXPANSION-BACKLOG.md)
 - [원본 색인](../../bonsai_analysis/SOURCE_ANALYSIS_INDEX.json), [원본 검토 기준](../../bonsai_analysis/SOURCE_ANALYSIS_STANDARD.md)
 - [Kostolany 실행 계획](D:/git_repository/kostolany_project/TODO/MEDIUM_PARITY/EXECUTION_PLAN.md), [비교 프로토콜](D:/git_repository/kostolany_project/TODO/MEDIUM_PARITY/COMPARISON_PROTOCOL.md): 원본 대응·잔여 분류·작업 묶음·실행/미실행/설계 인계 분리만 참고. 모바일 완료 상태/요구사항은 가져오지 않는다.
+
+<a id="b01-20261202"></a>
+
+## 9. B01 실행 결과 — 2026-12-02 KST
+
+- **완료 판정:** 부분 수행. [BP-001](BACKLOG.md#BP-001)은 실제 브라우저 5경로 대기, [BP-017](BACKLOG.md#BP-017)은 현재 환경/과거 근거 분리를 보완했으나 무산출물 브라우저 조작 조건 미확보로 잔여 유지. 52개 관리 항목의 분류·수는 바꾸지 않았다.
+- **직접 확인:** Dashboard01, New 메뉴02, 반복 비용02, 초대13, Perks02~04의 원본7PNG와 관련 ANALYSIS/코드. 같은 screen ID의 UI3개는 흐름 PNG와 해시 동일 확인. 새 원본 정책/시각 동일성 완료는 아니다.
+- **현재 환경:** Windows Node24.18.0/pnpm8.14.1·설치 의존성 확인. Chrome은 있지만 연결 가능한 디버깅 endpoint/document session과 실행 앱 URL은 확보하지 못했다. Playwright launch/connect가 임시 폴더를 만드는 것을 설치 코드에서 확인해 실행하지 않았다. 옛 Mac 장애를 복사한 판정이 아니다.
+- **이번 검증:** Vitest forks 방식은 파일 쓰기 차단으로 수집 실패5·테스트0. 임시 코드 전달이 없는 threads 방식과 cache/report/coverage 비활성·Node 파일 쓰기 차단으로 기존 **7파일65/65·미처리0**, app tsc noEmit/noIncremental 통과. 서로 다른3회 실행이며 과거943건과 합산하지 않는다.
+- **수정·검토:** 새 제품 결함은 재현되지 않아 제품/테스트/설정을 변경하지 않았다. FRONT_AGENT 규칙별 검토와 원본·상태·연결 2차 검토를 G84에 기록했다. 문서에는 실제 브라우저 미실행, 날짜 제어/목 안내·Perks wordmark 등 기존 시각 차이, 저장 수명과 사용 절차를 추가했다.
+- **다음 작업:** B01을 계속한다. 무산출물 전용 앱/브라우저 연결에서5경로·native 키/초점·375px·실제200%를 검증해야 한다. B02 이후는 착수하지 않았다. [5경로 실제/미실행 표](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-paths-20261202), [규칙 근거](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-rules-20261202), [사용자 URL·가상 표본·저장 수명](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-manual-20261202)을 따른다.
+
+사용자 직접 검수는 미착수다. 개발 검증을 사용자 확인으로 대신하지 않는다.
+
+B01 문서 최종 검사: 변경6문서의 로컬 링크3,486개·앵커 참조2,122개 오류0, 표 열 불일치·명시 앵커 중복·인코딩/코드 블록 오류0, `git diff --check` 통과. G84의 기존 본문이 그대로 앞부분에 보존됨을 비교했다. 2차 검토에서 구현 영역 ID와 시각 잔여 BP 연결을 정정했고 기능·브라우저 완료 상태를 추가하지 않았다.

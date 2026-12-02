@@ -8,6 +8,7 @@
 
 - 출처 `기존`: G/R/RESULT/확장 대기 기록에서 승계. `세분화`: 기존 잔여를 실제 제어/코드까지 구체화. `이번`: 이번 정적 대조에서 구체화한 근거 관리/메뉴 항목. 모두 새 제품 결함을 뜻하지 않는다.
 - 초기 상태: 52개 모두 후속 처리 대기. 문서가 만들어진 것으로 기능·실행 검증이 완료되지 않는다. BC는 재발 조건부, BD는 설계 단계 인계.
+- 2026-12-02 B01 후속: BP-001/BP-017은 부분 수행·실제 브라우저/환경 조건 대기. 현재7파일65건 통과를 아래 예정 검증 전체 완료로 바꾸지 않는다. [이번 실제 결과](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-review-20261202).
 - 항목 종료: 필요한 작업의 산출물·실행 조건/결과·원본 차이·미확인·수용 범위를 이 항목과 기존 G 결과에 연결한다. `미실행`은 완료로 승격하지 않는다.
 - P1은 공통 동작/판정 기반, P2는 원본 재현 보정, P3는 자료/범위 확정 뒤의 추가 기능이다. 확장 후보의 사업 우선순위는 확정된 개발 승인과 다르다.
 - [원본 대응표](COVERAGE.md#flows)의 F/단계·screen ID·R4 요구와 [24개 구현 영역](COVERAGE.md#domains)의 실제 코드에서 근거를 찾는다. R04/R19/R22처럼 전용 원본/구현 G가 없는 항목은 미확보로 유지한다.
@@ -76,10 +77,10 @@
 
 ### BP-001 · 공통 셸·모달·권한 5경로
 
-- **분류/상태/담당:** 실제 실행 검증 부족 · 후속 대기 · [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **분류/상태/담당:** 실제 실행 검증 부족 · B01 부분 수행/실브라우저 대기 · [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
 - **코드 위치:** [components/ui/dialog.tsx](../../FE/user-web/src/components/ui/dialog.tsx), [features/bookkeeping/components/expense-create-host.tsx](../../FE/user-web/src/features/bookkeeping/components/expense-create-host.tsx), [app/router/route-boundaries.tsx](../../FE/user-web/src/app/router/route-boundaries.tsx), [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
-- **현재 동작/한계:** 키보드/초점과 별칭 복귀는 코드 및 기존 DOM 결과만 확인. 현재 실브라우저 재검증 없음.
+- **현재 동작/한계:** 2026-12-02 `0d6d52be`에서 관련7파일65건·app 타입 검사 통과. 현재 코드/DOM/store 결과이며 native 초점·375px/실제200%·5경로 종합 실행은 미확인. [경로별 결과/남은 조건](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-paths-20261202). 원본7PNG 직접 확인; 과거 G84 결과와 별도다.
 - **필요한 작업:** G84의 New→Expense, 직접 진입, /APP/ 저장·복귀, 역할/작업공간 전환, Perks 복귀를 실제 브라우저에서 수행.
 - **완료 기준·검증 방법:** 각 경로의 URL/state·활성 요소·저장 ID·역할별 접근 결과를 기록하고 재현 결함은 관련 회귀까지 통과.
 - **선행/다음:** [B01](EXECUTION_PLAN.md#B01)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
@@ -268,11 +269,11 @@
 
 ### BP-017 · 보관 근거와 현재 실행 환경의 구분
 
-- **분류/상태/담당:** 원본·정책 근거 부족 · 후속 대기 · [G00](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G00.md) [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **분류/상태/담당:** 원본·정책 근거 부족 · B01 환경 확인 수행/조작 조건 대기 · [G00](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G00.md) [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 이번 정리에서 구체화. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
 - **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
-- **현재 동작/한계:** 삭제된 과거 review 증거 경로와 Mac의 브라우저 불가 기록이 남음. 현재 Windows에서 지정 포트 listener는 관찰되지 않음.
-- **필요한 작업:** 남아 있는 결과 본문과 소스/테스트를 연결하고 후속 실행 시작 때 현재 환경을 재확인.
+- **현재 동작/한계:** 2026-12-02 Windows Node24.18.0/pnpm8.14.1·설치 도구/현재 HEAD를 확인했다. Chrome 존재, remote-debugging 인수/대상 PID listener/연결 document session 없음. Playwright launch/connect의 임시 폴더 때문에 해당 경로를 사용하지 않음. [환경·산출물 검토와 현재 명령 결과](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-env-20261202). 옛 Mac 장애를 현재 장애로 복사하지 않았다. 없는 과거 증거는 복원하지 않았다.
+- **필요한 작업:** 후속 실행 시 현재 HEAD·실행 앱 URL/모드·브라우저/목 상태를 재확인하고 산출물 제한을 지킬 조작 조건을 확보. 환경 준비와 기능 검증을 계속 분리한다.
 - **완료 기준·검증 방법:** 없는 과거 증거를 복원했다고 쓰지 않으며 옛 Mac 환경을 현재 Windows의 확정 장애로 복사하지 않음.
 - **선행/다음:** [B01](EXECUTION_PLAN.md#B01)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
 
