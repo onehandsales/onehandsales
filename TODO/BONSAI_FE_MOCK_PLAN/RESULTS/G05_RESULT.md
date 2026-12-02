@@ -1,5 +1,7 @@
 # G05 — 블로그·검색·상세 실행 결과
 
+> 추가 검토 — 2026-12-02, 기준 `30bc4c29`: 고정 가입바 제거 시 초점 유실 G05-D06 보완, 현재 관련3파일38/38·타입/lint 통과. [재현·규칙·연결 검토·후속 조작](#b06-g05-followup-20261202). 아래144사례는 앞선 실행 이력이며 브라우저·시각·사용자 검수는 대기다.
+
 > 최신 B06/G05 보완 — 2026-12-02: 기준 `c38fa69a`, 새 결함5종·관찰 문장 누락1건 보완. 지정11PNG 직접 열람·내용31사례(29+1+1 분리)/직접 연결113사례 검증. [이번 규칙/동작 검토·실패 이력·후속 웹 절차](#b06-g05-20261202). 실제 브라우저·시각 동일성·사용자 검수는 대기이며 아래는 과거 이력이다.
 
 > 현재 G05 재검토 — 2026-11-24 KST: 주요 원본/코드 대조·동작 보완·단위/DOM 검증 수행. 시각 동일성·실제 브라우저·미수록 원본 대기. [이번 결과](#g05-r4-recheck). 아래 과거 연속 작업 승인은 이번 작업에 적용하지 않는다.
@@ -429,3 +431,49 @@ Vitest는 파일을 만들지 않는 stdin JavaScript에서 `startVitest('test',
 - 신규 문서 링크59개 중 없는 로컬 대상/anchor0. 8개 주요 변경 문서의 과거 부재 참조는 HEAD33/현재33으로 증가0이며, 증거 파일은 복원·삭제하지 않았다. 현재 결과 anchor와 F005~F007 실제 pages/blog 참조를 확인했다.
 - 15:29에 기존 Vite/Vitest/cache/dist/build/coverage/test-results/playwright-report/tmp/runtime-log 후보 경로의 착수 이후 변경을 읽기 전용으로 검사해 새 항목0을 확인했다. git diff --check 통과, 원본/자산 diff0, 실행할 Git hook 없음. 생성 후 삭제로 제한을 우회하지 않았다.
 - 원본 PNG/ANALYSIS/기존 자산 변경 없음, 신규 업무 객체/네트워크 구현 없음. 브라우저·시각·사용자 직접 검수는 여전히 대기다.
+
+<a id="b06-g05-followup-20261202"></a>
+
+## B06/G05 추가 검토 — 2026-12-02
+
+### 기준과 추가 결함 G05-D06
+
+- 착수 HEAD `30bc4c29b17f3d3516ef20eff53c39bc38122678`, main/clean(15:32 KST). 사용자 추가 검토 요청에 따라 G05만 검토·수정했다. 앞선 144사례와 이번 실행 수치는 별개다.
+- **G05-D06 구현 결함:** 이메일에 초점을 둔 채 scroll·resize·같은 기사 새 이력으로 고정 가입바가 제거되면 초점이 유실됐다. 신규 DOM 4조건 중 해당 3조건 실패, 외부 초점 보존 1조건 통과로 재현했다.
+- [useArticleReading](../../../FE/user-web/src/features/public-content/hooks/use-article-reading.ts)의 위치 계산에서 가입바 안의 초점만 제거 전에 기사 제목으로 옮긴다. `preventScroll:true`를 사용하고 [ArticleDetail](../../../FE/user-web/src/features/public-content/components/article-detail.tsx)의 제목에 `tabIndex=-1`과 ref를 연결했다. 외부 초점·기존 노출 기준·이메일 저장·URL/state·목차 정책은 바꾸지 않았다.
+- 수용 기준: 세 제거 조건에서 body로 초점을 잃지 않고 제목으로 이동, 가입바 재노출 시 이메일 보존 및 자동 초점 탈취 없음, 외부 제어 초점 보존. [content-entry 테스트](../../../FE/user-web/src/app/router/content-entry.test.tsx)의 신규4조건과 기존31조건으로 확인했다.
+- 이번 직접 원본 재열람은 [Blog detail02](<../../../bonsai_analysis/flows/Blog/Blog detail/screens/02_sc_ea03e557975943e098cc09b234f20976.png>) 1장이다. 하단 이메일바·CTA가 보이는 사실만 재확인했다. 앞선 11장 직접 관찰 기록을 보존하며 이번에 11장을 다시 열람했다고 기록하지 않는다. **원본 캡처로 초점·노출 전환 정책을 확정할 수 없으며 D06은 우리 목의 접근성 보완**이다.
+
+### 규칙·연결 재검토
+
+[FRONT_AGENT 체크리스트](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)를 다시 적용했다.
+
+| 규칙 | 코드·검증 근거 | 판정·제한 |
+| --- | --- | --- |
+| 책임·import 경계 | ArticleDetail은 제어/제목 ref 연결, useArticleReading은 위치·노출·초점 전환 소유 | 기존 feature 내부 변경, 새 공통화·의존성 없음 |
+| 상태·수명·정리 | 기존 location.key effect와 scroll/resize cleanup 유지, 제거 직전 활성 요소가 가입바 내부인지 검사 | 같은 기사 이력·목차 독립성·외부 초점 회귀 통과 |
+| 폼·snapshot·scope | PublicProvider/SignupForm/SignupLink 수정 없음; 기존 중단 제출·오류/안내 수명·scope 회귀 포함 | 신규4조건에서 pathname 이메일 유지; 기존 source별 명시 취소 회귀 통과 |
+| 접근성 | 제목의 프로그램 초점만 허용, preventScroll, 외부 초점 불변, 재노출 시 초점 유지 | DOM 통과; native 키보드/스크롤/모바일·확대 미실행 |
+| 주석·타입 | 변경 hook·update·ArticleDetail에 한글 책임 주석, 본문 책임 검토·타입/lint | 주석 수로 준수 판정하지 않음 |
+| 목 데이터·요청 | catalog ID·reader·debounce·query key·업무 저장소 무변경, 취소된 reader의 일회 실패 미소비 회귀 | 새 요청·저장/합계·금액·권한 로직 N/A |
+| 영향 검증 | G05 목록/상세/검색·가입·템플릿 왕복 기존31 + 새4, catalog2, reader1 | 공유 헤더/폰트/CSS/Dialog 변경 없음; 이전113 연결 전체를 반복하지 않음 |
+
+원본·G05/R01·BP-007·최종 코드의 두 번째 대조에서 노출 수치나 미수록 본문을 새 원본 사실로 추가하지 않았다. 최근 가입/조합 입력/메뉴·초점 보완 코드는 유지하고 이번 영향 범위의 회귀를 확인했다. 원본 분석·기존 증거·G06 제품 코드는 수정하지 않았다. 기존 V01/V02, U01, B01/B02~B05/G02~G05의 브라우저·시각·사용자 검수 대기는 유지한다.
+
+### 이번 실행 결과
+
+- 초기 선택 실행의 도구 출력이 소실되어 그 실행은 판정 수치에서 제외했다. 출력 회수 가능한 재실행은 15:36:50, 신규4조건 중 **3실패/1통과**, 미처리0이었다.
+- 수정 후 15:38:04, **3파일 38/38 통과**, 미처리0, 40.59초: content-entry35 + article-catalog2 + article-reader1. 앞선144건이나 실패 재현4건을 합산하지 않는다.
+- 앱 타입 통과: `node --permission --allow-fs-read=* node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false`.
+- 변경3파일 lint 통과: `node --permission --allow-fs-read=* node_modules/eslint/bin/eslint.js --no-cache src/features/public-content/hooks/use-article-reading.ts src/features/public-content/components/article-detail.tsx src/app/router/content-entry.test.tsx`.
+- Vitest는 앞 절의 stdin `startVitest` 설정을 사용하고 파일 목록만 위3개로 지정했다. config/cache/coverage/fsModuleCache/dependency optimizer 비활성, Node main/worker fs-write 미허용, `NODE_DISABLE_COMPILE_CACHE=1`, 결과 stdout. Browserslist 오래된 데이터·Node child/worker/addons 허용 경고는 남았으며 의존성을 갱신하지 않았다.
+- 앱 서버·실제 브라우저·build·스크린샷·trace·보고서·임시 스크립트는 실행/생성하지 않았다. 기존 실행 중 프로세스는 보존했다. 실제 레이아웃 대신 DOMRect를 공급한 검증이므로 실제 스크롤 위치·가림·확대를 통과로 올리지 않는다.
+- 최종 문서 점검: 새 로컬 링크/anchor12개 누락0, git diff --check 통과, 원본/자산 diff0. 15:41에 기존 Vite/Vitest/cache/dist/build/coverage/test-results/playwright-report/tmp/runtime-log 후보 경로의 착수 후 변경0을 읽기 전용으로 확인했다. 활성 Git hook과 core.hooksPath 설정은 없었다. 생성 후 삭제 방식은 사용하지 않았다.
+
+### 후속 실제 확인과 다음 작업
+
+- 후속 서버의 코드/포트 확인 뒤 `/blog/how-to-start-a-digital-marketing-agency?keep=focus#find-your-niche`에서 익명/normal로 진입한다. 본문에서 고정바를 표시하고 `retain@example.test` 입력·초점 → 위로 스크롤/창 크기 변경으로 고정바 숨김 → 제목 초점, 갑작스러운 스크롤 이동 없음 확인 → 다시 본문으로 이동 → 이메일 유지·초점 탈취 없음 확인. 외부 링크에 초점을 둔 상태에서도 반복하여 외부 초점 보존을 확인한다.
+- 같은 기사 새 이력 조건도 후속 브라우저에서 확인한다. UI/이력 조작 수단과 실제 시작 위치를 기록하고 단순 화면 reload로 같은 이력 검증을 대신하지 않는다. 375px·실제200%와 다음 Tab 위치/화면 가림도 대기다.
+- 이메일은 기존 pathname별 메모리 수명을 유지한다. 고정바 숨김 자체는 초기화 조건이 아니며 reload·새 탭·Reset preview·사용자/workspace 변경 및 명시 가입 취소의 기존 정책은 앞 절을 따른다.
+- 다음은 **B06/G06 — 공개 템플릿·상세·파일 형식 단독**: Filtering all templates01~05, Template detail01~05, Invoice templates01~11과 현재 목록/필터/상세/파일·가입/복귀를 대조한다. 이번에는 다음 범위 안내만 했으며 G06 보완에 착수하지 않았다.
+- **추가 코드 보완·자동 검증 수행 / 실제 브라우저 미실행 / 원본 시각 동일성 미완료 / 사용자 직접 검수 미실행.** 사용자 검수·보완·재확인 뒤 설계로 진행하는 순서를 유지한다.

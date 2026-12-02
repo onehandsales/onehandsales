@@ -184,6 +184,37 @@ describe("G05 content routes and connected handoffs", () => {
     expect(container.querySelector('.article-toc [aria-current="location"]') === null).toBe(true);
   });
 
+  // 기능 : 위치 재계산으로 가입바가 제거되면 그 안의 초점만 기사 제목으로 옮기고 이메일 초안은 보존한다.
+  it.each(["scroll", "resize", "history"])("preserves focused signup context when the bar disappears on %s", async function disappearingSignup(kind) {
+    let top = 100;
+    // 기능 : 실제 렌더 대신 본문 위치만 공급해 제어 제거의 초점 경계를 검사한다.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function position() { return new DOMRect(0, top, 100, 100); });
+    await navigate(articlePath + "?keep=focus#find-your-niche");
+    await input("retain@example.test", ".article-signup input");
+    element(".article-signup input").focus();
+    top = 900;
+    if (kind === "history") await navigate(articlePath + "?keep=focus#find-your-niche");
+    else await act(async () => window.dispatchEvent(new Event(kind)));
+    expect(container.querySelector(".article-signup") === null).toBe(true);
+    expect(document.activeElement === element(".article-heading h1")).toBe(true);
+    expect(publicState.emails[articlePath]).toBe("retain@example.test");
+    expect(currentUrl()).toBe(articlePath + "?keep=focus#find-your-niche");
+    top = 100; await act(async () => window.dispatchEvent(new Event("scroll")));
+    expect(element<HTMLInputElement>(".article-signup input").value).toBe("retain@example.test");
+    expect(document.activeElement === element(".article-heading h1")).toBe(true);
+  });
+
+  // 기능 : 가입바 밖에서 사용자가 선택한 초점은 가입바가 사라져도 이동시키지 않는다.
+  it("does not steal outside focus when the signup bar disappears", async () => {
+    let top = 100;
+    // 기능 : 본문 위치만 공급하고 실제 링크 초점은 그대로 사용한다.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function position() { return new DOMRect(0, top, 100, 100); });
+    await navigate(articlePath); const target = element(".article-back"); target.focus();
+    top = 900; await act(async () => window.dispatchEvent(new Event("scroll")));
+    expect(container.querySelector(".article-signup") === null).toBe(true);
+    expect(document.activeElement === target).toBe(true);
+  });
+
   // 기능 : 같은 이벤트 묶음의 조합 시작·입력·종료와 Enter가 최종 검색을 한 번만 확정한다.
   it("keeps one final search after consecutive composition and Enter events", async () => {
     await act(async () => {

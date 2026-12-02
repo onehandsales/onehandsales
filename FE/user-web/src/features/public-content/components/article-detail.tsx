@@ -11,17 +11,17 @@ import { ArticleParagraph } from "./article-paragraph";
 // 기능 : 기사 상하단의 관찰된 가입 문구를 같은 로컬 가입 인계에 연결한다.
 function ArticleBanner({ intentOptions }: { intentOptions: PublicIntentOptions }) { return <aside className="article-banner"><p>Integrate your proposals, contracts, invoices,<br />and more with Bonsai.</p><SignupLink source="blog-article-banner" intentOptions={intentOptions}>Try it free</SignupLink></aside>; }
 
-// 기능 : 확인된 기사 메타데이터와 본문 일부·목차·가입 CTA를 재현하고 미수록 본문을 구분한다.
+// 기능 : 확인된 기사 일부·목차·가입 CTA를 표시하고 미수록 본문과 가입바 제거 시 초점 복귀 지점을 연결한다.
 export function ArticleDetail({ slug }: { slug: string }) {
   const location = useLocation();
   const { scope } = usePublicExperience();
   const intentOptions = { returnTo: location.pathname + location.search + location.hash, returnOrigin: readPublicOrigin(location.state?.articleOrigin, scope) };
   const article = allArticles.find(item => item.id === slug);
-  const { active, showSignup } = useArticleReading();
+  const { active, showSignup, headingRef, signupRef } = useArticleReading();
   if (!article) return <section className="article-unavailable"><ArticleBackLink /><h1>Article not available</h1><p>This article is not included in the confirmed preview content.</p></section>;
   if (!article.hasObservedDetail) return <section className="article-unavailable"><ArticleBackLink /><p>{article.category}</p><h1>{article.title}</h1><p>{article.author}</p><img src={article.image} alt="" /><p>{article.summary}</p><p className="article-evidence-note">이 글의 목록 정보는 확인됐지만, 상세 본문은 이번 시안에 수록되지 않았습니다.</p></section>;
   return <article className="article-page">
-    <header className="article-heading"><ArticleBackLink /><h1>{article.title}</h1><p className="article-tags"><Link to="/blog?category=Start+a+business">#Start a business</Link><PublicLink href="/software/agencies">#Agencies</PublicLink></p><p className="article-read-time">8 minute read</p><ArticleBanner intentOptions={intentOptions} />
+    <header className="article-heading"><ArticleBackLink /><h1 ref={headingRef} tabIndex={-1}>{article.title}</h1><p className="article-tags"><Link to="/blog?category=Start+a+business">#Start a business</Link><PublicLink href="/software/agencies">#Agencies</PublicLink></p><p className="article-read-time">8 minute read</p><ArticleBanner intentOptions={intentOptions} />
       <div className="article-byline"><p><img src={article.portrait} alt="" />{article.author}</p><p>Updated on: &nbsp;December 11, 2022</p></div>
     </header>
     <div className="article-columns">
@@ -33,6 +33,6 @@ export function ArticleDetail({ slug }: { slug: string }) {
       </div>
       <aside className={`article-recommended ${active && active !== "personal-foundation" && active !== "next-level" ? "is-visible" : ""}`} aria-label="Recommended articles">{recommendedArticles.map(item => <ArticleCard key={item.id} article={item} />)}</aside>
     </div>
-    {showSignup && <aside className="article-signup"><p>Integrate your proposals, contracts, invoices, and more<br />with Bonsai.</p><SignupForm source="blog-sticky-email" buttonLabel="Get started" intentOptions={intentOptions} /></aside>}
+    {showSignup && <aside ref={signupRef} className="article-signup"><p>Integrate your proposals, contracts, invoices, and more<br />with Bonsai.</p><SignupForm source="blog-sticky-email" buttonLabel="Get started" intentOptions={intentOptions} /></aside>}
   </article>;
 }
