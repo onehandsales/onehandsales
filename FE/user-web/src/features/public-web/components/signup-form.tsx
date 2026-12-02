@@ -1,13 +1,13 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, ChangeEvent, KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { usePublicExperience } from "../data/public-context";
 import type { PublicIntentOptions } from "../data/public-context";
 
-// 기능 : hero 이메일과 복귀 상태를 검증·고정하여 URL에 노출하지 않고 로컬 가입에 인계한다.
+// 기능 : 현재 공개 이력의 이메일·조합 입력을 검증하고 복귀 상태와 함께 로컬 가입에 인계한다.
 export function SignupForm({ source = "hero-email", placeholder = "Enter your email", buttonLabel = "Start free", intentOptions }: { source?: string; placeholder?: string; buttonLabel?: string; intentOptions?: PublicIntentOptions }) {
-  const { emails, setEmail, start } = usePublicExperience();
-  const { pathname, search, hash, state } = useLocation();
+  const { scope, emails, setEmail, start } = usePublicExperience();
+  const { key: locationKey, pathname, search, hash, state } = useLocation();
   const email = emails[pathname] ?? "";
   const id = useId();
   const [error, setError] = useState("");
@@ -15,6 +15,8 @@ export function SignupForm({ source = "hero-email", placeholder = "Enter your em
   const submitted = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+  // 기능 : 같은 경로의 새 이력이나 실행 범위에서는 종료 이벤트가 누락된 이전 조합 잠금을 폐기한다.
+  useEffect(function releasePreviousComposition() { composing.current = false; }, [locationKey, scope]);
   // 기능 : 조합·중복 제출을 막고 유효한 이메일과 출발 상태를 함께 인계한다.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // 1. 실제 폼 전송과 조합 중 Enter를 막아 로컬 입력을 보존한다.

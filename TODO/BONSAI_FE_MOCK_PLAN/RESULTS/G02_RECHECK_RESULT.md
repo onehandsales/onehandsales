@@ -1,6 +1,6 @@
 # G02 재점검·보완 결과
 
-> 최신 B06/G02 보완·검증: [2026-12-02 기록](#b06-g02-20261202). 아래 이전 실행/실패 기록은 당시 결과로 보존한다.
+> 최신 B06/G02 보완·검증: [2026-12-02 추가 검토](#b06-g02-followup-20261202), [최초 보완](#b06-g02-20261202). 아래 이전 실행/실패 기록은 당시 결과로 보존한다.
 
 > 현재 결과 — 2026-11-23 KST: [G02 R4 재검토](#g02-r4-recheck), [추가 검토·같은 목적지 재선택 보완](#g02-followup-review). 메뉴 초점·후기 강조 보완 및 단위/DOM 검증 수행. 시각 동일성·실제 브라우저 상세/네트워크 검증은 대기다. 아래 과거 실행과 구분한다.
 
@@ -468,7 +468,7 @@ DOM 실행은 PowerShell stdin으로 기존 라이브러리의 `startVitest('tes
 
 ### 1차 자체 검토 — 규칙별 근거
 
-[ENGINEERING_REVIEW_CHECKLIST](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)와 FRONT_AGENT의 ARCHITECTURE/FRONTEND_USER_WEB·STATE_AND_DATA·COMPONENT_DESIGN·MOCK_FIRST_DEVELOPMENT·TESTING, CONVENTION/FRONTEND_USER_WEB·COMMENT_AND_LOGGING·WEB_ACCESSIBILITY_AND_LAYOUT, DECISIONS/006 및 상위 AGENT를 적용했다. 다음 판정은 변경 범위에 한정한다.
+[ENGINEERING_REVIEW_CHECKLIST](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)와 FRONT_AGENT의 ARCHITECTURE/FRONTEND_USER_WEB·STATE_AND_DATA·MOCK_FIRST_DEVELOPMENT·TESTING, CONVENTION/COMPONENT_DESIGN·FRONTEND_USER_WEB·COMMENT_AND_LOGGING·WEB_ACCESSIBILITY_AND_LAYOUT, DECISIONS/006 및 상위 AGENT를 적용했다. 다음 판정은 변경 범위에 한정한다.
 
 | 규칙 | 판정·코드·검증 근거 |
 | --- | --- |
@@ -509,3 +509,38 @@ state 표본은 후속 자동 브라우저에서 router history의 출발 사용
 공개 이메일은 pathname별 provider 메모리, 인계는 ID별 메모리이며 local/sessionStorage나 서버에 저장하지 않는다. 같은 문서에서 뒤/앞 이동은 살아 있는 인계를 읽는다. 새로고침·새 탭·provider 재생성·preview revision(Reset/사용자·workspace 전환 등) 변경 시 초기화된다. 명시 가입 취소는 기존 정책대로 같은 출처의 공개 이메일/일반 인계를 정리하고 다른 pathname 초안은 유지한다. 공개 청구서 인계의 선택 ID만 지우는 별도 정책도 변경하지 않았다.
 
 다음 구현 후보는 **B06/G03 고객군·업종·CRM 소개**이며 새 승인 후 진행한다. B01 브라우저 잔여와 B02~B05는 모아서 검증할 대기다. 이 문서의 개발 검토는 사용자 직접 검수 완료를 대신하지 않는다.
+
+<a id="b06-g02-followup-20261202"></a>
+
+## B06/G02 추가 검토 — 2026-12-02 KST
+
+기준 커밋 `09c490228f1be8a10f485e3b0f7082bf763efc67`, 착수 Git clean. 사용자 추가 검토 요청에 따라 직전 수정과 공개 입력·이력 수명을 다시 확인했다. 위97건은 이전 실행 이력으로 보존한다. G03 이후·B00 전체·실제 API·BE·원격 작업은 수행하지 않았다.
+
+### 새로 확인한 G02-D06 — 재진입 후 조합 잠금 잔존
+
+- **분류:** 구현 결함. `compositionstart` 뒤 종료 이벤트가 도착하지 않은 상태에서 같은 랜딩 경로의 새 이력으로 이동하면, 마운트가 유지되는 `SignupForm`의 `composing.current`가 true로 남아 이후 명시적인 가입도 차단됐다.
+- **원본·정책:** [Logging in01](<../../../bonsai_analysis/flows/Logging in/screens/01_sc_07904520440b4dc7ad7d6d31bf3a03e9.png>)을 이번에 다시 직접 보고 hero 이메일·Start free 진입점을 확인했다. 이 정적 원본은 IME/이력 정책을 설명하지 않는다. 복구 기준은 기존 목의 pathname별 이메일 보존과 FRONT_AGENT의 조합 입력·재진입 규칙이다. OS에서 종료 이벤트가 누락되는 조건·빈도는 아직 검증하지 않았다.
+- **수정 코드:** [signup-form.tsx](../../../FE/user-web/src/features/public-web/components/signup-form.tsx)의 `releasePreviousComposition`은 `locationKey` 또는 공개 `scope`가 달라질 때 이전 조합 잠금만 해제한다. provider 이메일·인계 snapshot·query/hash/state·중복 제출 방지는 그대로 둔다. CSS·폰트·자산·페이지 본문 변경 없음.
+- **재현·완료 기준:** 익명 `/`에서 `reentry@example.test` 입력→합성 compositionstart→같은 `/` 또는 `/?keep=reentry#origin`으로 새 이력 이동→Start free. 이동 뒤 이메일을 보존하고 가입 이력을 한 번만 추가하며 Cancel은 새 출발 URL로 복귀해야 한다. 수정 전 두 조건 모두 `/signup`으로 이동하지 못했고 수정 후 모두 통과했다. 실제 OS IME와 scope 전환 중 조합의 브라우저 조작은 후속 검증이다.
+
+### 이번 실행 검증
+
+- 신규 재현만 선택: `public-entry.test.tsx`, **2실패·13미실행**, 미처리0, 7.97초. 기능 실패는 `/signup` 기대에 `/` 잔류였다.
+- 수정 후 `public-entry.test.tsx` 전체 **15/15**, 미처리0, 12.26초. 기존 active composition 차단·229 Enter·중복 제출·4 CTA state snapshot·취소·공개 메뉴/이력 연결도 포함한다.
+- 공유 폼 직접 소비 회귀: `introduction-entry.test.tsx` 7, `content-entry.test.tsx` 13, `template-entry.test.tsx` 12, **3파일32/32**, 미처리0, 47.06초. 이번 수정 후 서로 다른4파일 합계47건이며 앞선97건과 합산하지 않는다. 소개/기사/템플릿 본문을 다시 구현한 것이 아니다.
+- `NODE_DISABLE_COMPILE_CACHE=1`에서 `node --permission --allow-fs-read=* node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false`와 `node --permission --allow-fs-read=* node_modules/eslint/bin/eslint.js src/features/public-web/components/signup-form.tsx src/app/router/public-entry.test.tsx --no-cache` 각각 exit0. node 설정·번들 설정은 변경하지 않아 이번 node 타입/build는 재실행하지 않았다.
+- 위 최초 보완과 같은 stdin `startVitest` 무파일 실행을 사용했다. 최초 호출은 testNamePattern `interrupted composition and re-entry`, 다음은 해당1파일, 마지막은 위3파일만 지정했다. config/cache/optimizer/fsModuleCache/coverage/watch 비활성화·stdout reporter·읽기 권한·threads1 설정을 유지했다. 경고는 기존 Node child/worker/addon 및 Browserslist 경고였고 미처리 오류는0이다. 새 캡처/임시 스크립트/보고서/서버/브라우저 실행 없음.
+- 마지막 문서 검사에서 변경 줄의 로컬 참조·앵커12개 오류0, `git diff --check` 통과. 기존 cache/build/coverage/test-results/report/log/tmp 후보 경로에서 2026-12-02 13:00 이후 변경 파일0개를 읽기 전용으로 확인했다. 운영체제 전체의 쓰기 여부를 검사했다는 뜻은 아니다.
+
+### 추가 검토 판정과 남은 확인
+
+| 기준 | 근거·판정 |
+| --- | --- |
+| 책임·import·상태 소유권 | 준수. SignupForm 내부의 조합 ref 수명만 변경. URL은 router, 이메일/인계는 PublicProvider, 실제 업무 저장은 기존 store에 유지. 새 계층·의존성·API N/A |
+| 입력·접근성·수명 | DOM 범위 준수. 새 이력에서만 조합 잠금 폐기; 일반 렌더/입력은 effect 의존성을 바꾸지 않아 진행 중 조합 차단 유지. 새 timer/listener/요청이 없어 취소·cleanup 추가 N/A. 실제 IME·확대·시각 검증은 대기 |
+| 주석·품질·회귀 | 변경 컴포넌트·effect·새 테스트의 한글 책임 주석을 코드와 대조. 타입/변경 lint 및4파일47건 통과. 메모리 데이터·보존/취소 계약 변경 없음 |
+| 원본·문서·범위 | Logging01만 이번에 재열람; 앞의17장 직접 확인은 이전 실행으로 구분. 규칙 문서의 COMPONENT_DESIGN 소속을 실제 CONVENTION 경로로 정정. B01/B02~B05·BP-007 부모·시각·사용자 검수 미완료 유지 |
+
+후속 브라우저에서는 예정 주소 `http://127.0.0.1:5173/`에서 익명으로 이메일 편집 중 로고 재선택·동일 경로 뒤/앞·query/hash 이동 후 재입력→Start free→Cancel을 확인한다. 이메일 인계와 새 출발 주소 복귀가 기대 결과다. 실제 조합 종료 이벤트 순서와 focus를 관찰하며, 합성 이벤트 통과를 OS IME 통과로 바꾸지 않는다. preview 사용자/workspace 변경의 기존 초기화 절차와 이 조합 조건도 함께 확인한다. 위 기존 후속 검증 표·메모리 수명·사용자 직접 검수 대기는 계속 유효하다.
+
+다음 구현은 **B06/G03 — 고객군·업종·CRM 소개의 잔여 보완**이다. 원본은 Freelancers01~04(이름과 Small business 실제 화면의 차이 유지), Industries(Consulting)01~08, Products(CRM)01~10이며 G03 명세·R01 소비 범위부터 대조한다. 이번에는 다음 범위 안내만 했고 착수하지 않았다.

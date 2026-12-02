@@ -52,6 +52,23 @@ async function traverse(direction: "back" | "forward") {
 }
 
 describe("public entry and auth handoff through the application router", () => {
+  // 기능 : 같은 랜딩 경로의 새 이력에서는 이전 조합 잠금만 폐기하고 이메일 초안과 새 복귀 주소를 보존한다.
+  it.each(["/", "/?keep=reentry#origin"])("allows signup after interrupted composition and re-entry to %s", async function reopenComposition(path) {
+    await input(".public-signup-form input", "reentry@example.test");
+    await act(async () => element(".public-signup-form input").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+    const previousKey = router.state.location.key;
+    await navigate(path);
+    expect(router.state.location.key).not.toBe(previousKey);
+    expect(element<HTMLInputElement>(".public-signup-form input").value).toBe("reentry@example.test");
+    const length = window.history.length;
+    await click(".public-signup-form button");
+    expect(window.location.pathname).toBe("/signup");
+    expect(window.history.length).toBe(length + 1);
+    expect(element<HTMLInputElement>("#signup-email").value).toBe("reentry@example.test");
+    await click(".auth-below > .auth-secondary");
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe(path);
+  });
+
   // 기능 : 랜딩의 네 가입 진입점이 인증 왕복·취소 뒤 출발 URL과 이력 상태를 보존하는지 확인한다.
   it.each([
     '.public-auth-links a[href="/signup"]',
