@@ -1,5 +1,150 @@
 # G07 공개 청구서 생성기 실행 결과
 
+<a id="b06-g07-20261202"></a>
+## B06/G07 잔여 보완 — 2026-12-02 KST
+
+**현재 판정: 구현 보완·자동 검증 수행 / 실제 브라우저·원본 시각 동일성·사용자 직접 검수 대기.** BP-007/B06 또는 G07 전체 완료가 아니다. 아래 2026-11-21/24의 현재·최신 표시, 166건·캡처·build/네트워크 기록은 당시 이력으로 보존하며 이번 수치로 재사용하지 않는다.
+
+### 1. 범위·기준·환경
+
+- 착수 HEAD `0d1a3894d84be7a011ca5bdba77791bf786e1086`, main/clean, 16:52:31 KST. G06 `06062f8c`·`0d1a3894`의 검색·Customize/안내·별칭/복귀 보완을 확인했다. G02~G05의 가입 인계·IME·제출 잠금·초점 보완을 유지한다.
+- 승인: G07 생성기와 G06 진입, G10/G11/G13/G14 기존 인계 소비·취소·명시 복원만. 기존 생성기와 인증 후 복원을 미구현으로 다시 등록하지 않았다. 구현/자동 → 후속 브라우저 → 사용자 사용·보완·재확인 → 설계 순서는 [실행 계획](../../BONSAI_PARITY/EXECUTION_PLAN.md)을 따른다.
+- Windows PowerShell, Node24.18.0, pnpm.cmd8.14.1, Vitest4.1.10/jsdom30.0.1. 이번 서버/탭을 실행하거나 재사용하지 않았으며 실행 URL의 접속 성공·네트워크0·console0을 주장하지 않는다.
+- `AGENT/README.md`, SOFTWARE_AGENT 상위 지침, FRONT_AGENT의 README·ARCHITECTURE(STATE_AND_DATA/TESTING/MOCK_FIRST_DEVELOPMENT 등)·CONVENTION·ENGINEERING_REVIEW_CHECKLIST를 적용했다. 기존 AGENT_USAGE_RULES.md 누락은 신규 규칙으로 추측하지 않았다.
+- 새 의존성·서비스·계정 청구서/고객/PDF 기능은 추가하지 않았다. 실제 다운로드·Office·브라우저·BE·DB·API·외부 인증/메일/결제·push/배포는 미실행이다.
+
+### 2. 직접 확인한 원본과 현재 대응
+
+이번 직접 이미지 열람은 **기존 PNG 7장**이다. 모두 2880×1800이며 CSS viewport/DPR·브라우저 확대는 확인하지 않았다. UI 요소 폴더75PNG와 이7장의 동일 screen ID/파일 SHA256 교집합은0, 별도 UI Markdown 분석은 없었다. UI75 전체 시각 재검토로 해석하지 않는다.
+
+| Flow·단계 / Screen ID | 직접 열람 | 확인 사실과 코드 대응 |
+| --- | --- | --- |
+| Using invoice generator01 / sc_b1b6a664a9bd4989b0250ed10b1bc18e | [PNG](<../../../bonsai_analysis/flows/Using invoice generator/screens/01_sc_b1b6a664a9bd4989b0250ed10b1bc18e.png>) | 헤더·고객군·제목·회색 패널·빈 고객/행·0합계·기한. [생성기](../../../FE/user-web/src/features/public-invoice/components/invoice-generator.tsx), [행](../../../FE/user-web/src/features/public-invoice/components/invoice-items.tsx), [CSS](../../../FE/user-web/src/styles/invoice-generator.css) |
+| 02 / sc_52707e230d0b4795928f1d906838bf74 | [PNG](<../../../bonsai_analysis/flows/Using invoice generator/screens/02_sc_52707e230d0b4795928f1d906838bf74.png>) | Jane Studio·주소 입력과 빈 항목·0합계. CRM 고객 저장 증거가 아님 |
+| 03 / sc_8215ecb188434108956b1e25f408c5ce | [PNG](<../../../bonsai_analysis/flows/Using invoice generator/screens/03_sc_8215ecb188434108956b1e25f408c5ce.png>) | Poster Design / 1×10, 10.00+1.50=11.50, 15/02/2024, Add Item/Download Invoice. 하단 첫 문장 전체가 보임 |
+| 04 / sc_14f6d99be9f242d086fa899d0b1c04a6 | [PNG](<../../../bonsai_analysis/flows/Using invoice generator/screens/04_sc_14f6d99be9f242d086fa899d0b1c04a6.png>) | 둘째 빈 항목도 회색 배경, 합계11.50 유지, 각 Remove 존재. 실제 삭제 결과는 미수록 |
+| 05 / sc_fb989694d5964b2aa7081a4902cbbd29 | [PNG](<../../../bonsai_analysis/flows/Using invoice generator/screens/05_sc_fb989694d5964b2aa7081a4902cbbd29.png>) | 빈 Work Email·Full Name·Password·CAPTCHA·가입 화면. [가입 소비](../../../FE/user-web/src/pages/signup/index.tsx)는 기존 목 구현. PDF 수신·자동 초안 전달/복원은 관찰 사실 아님 |
+| Invoice templates02 / sc_eac8d5a2e97d47c496455da557912622 | [PNG](<../../../bonsai_analysis/flows/Invoice templates/screens/02_sc_eac8d5a2e97d47c496455da557912622.png>) | 공개 Templates 메뉴의 Online Invoice Generator 연결 |
+| Invoice templates04 / sc_9cb41f708d1841bc9bb627e9adb69f59 | [PNG](<../../../bonsai_analysis/flows/Invoice templates/screens/04_sc_9cb41f708d1841bc9bb627e9adb69f59.png>) | 소개 본문의 Try our Online Invoice Generator 진입 |
+
+[생성기 ANALYSIS](<../../../bonsai_analysis/flows/Using invoice generator/ANALYSIS.md>)와 [Invoice templates ANALYSIS](<../../../bonsai_analysis/flows/Invoice templates/ANALYSIS.md>), R01/G07 명세를 소비했다. Gummble `gummble_get_flow_screens`로 F134 `1a82151c-9539-4a12-8a4d-706c8557370b` 5개 screen ID·순서를 재확인했다. 이미지가 응답에 포함되어도 새 파일을 저장하지 않았고 추가 직접 열람 수로 합산하지 않았다. 새 촬영일/제품 버전/실행 정책 확인이 아니다.
+
+**원본 / 보관본 / 목 정책 구분**
+
+- 03~04의 표시 표본과 05의 가입 화면은 직접 관찰이다. 원본 기한2024-02-15와 과거 표기를 유지했다.
+- [기존 R01 §13](R01_RESULT.md#13-2026-11-21-g07-소비-범위-보완-구현-전)의 보관본 날짜는 2024-01-18 08:26:54 UTC(요청일2024-02-03)다. 기존 기록의 CSS·quantity×price·고정0.15·toFixed(2)·가입 href는 날짜 있는 보완 근거이며 이번 재조회나 현행 정책이 아니다.
+- 기존 목 계약: 수량3자리/단가2자리, 각0~1,000,000, 최대100편집 행, 고객 정보 선택 입력, 최소1완성 항목, 완전 빈 행은 편집에 유지·제출에서 제외. 부호/지수/정밀도 초과는 거부하고 공백 trim·`1.`은 기존 계약대로 허용한다.
+- BigInt로 행별 반올림 → 소계 → 15% 세금 반올림 → 총액. 통화 기호·실제 세금/과금/좌석 정책은 확정하지 않는다. 잘못된 숫자는 행 금액null·제출 오류이며 유효 행의 부분 합계만 표시하는 기존 목 경계다. DOM number의 불완전 입력은 badInput 검사를 보존했다.
+- 날짜는 YYYY-MM-DD 문자열·UTC 정오 달력 검사(1900-01-01~9999-12-31), 실제 기한 정책 아님. native 날짜 표시/OS IME/브라우저의 숫자 편집 중간 상태는 후속 검증이다.
+- 가입 후 명시 복원, 오류·재시도·취소·초점·새 메모리 초기화는 기존 목 계약/접근성 처리다. 실제 문서/PDF/CRM 자동 생성 근거로 쓰지 않는다.
+
+### 3. 이번 발견·수정과 완료 기준
+
+모두 BP-007 하위 발견이며 기존52개 관리 항목을 중복 증가시키지 않는다. 다음 D항목의 완료는 코드·자동 검증 범위에 한하며 native 확인은 E01에 남는다.
+
+| ID·분류 | 원본·관련 코드 / 이전 동작 | 보완·완료 기준·검증 |
+| --- | --- | --- |
+| G07-D01 구현 결함 | 05 연결의 기존 목 복귀. [useInvoiceGenerator](../../../FE/user-web/src/features/public-invoice/hooks/use-invoice-generator.ts)에서 returnState 미전달, [AuthContinuePage.resume](../../../FE/user-web/src/pages/auth-boundary/index.tsx)에서 state를 인계ID만으로 대체 | 제출 시 returnTo/returnState deep snapshot; 청구서 명시 복원은 원래 state 유지. 가입→로그인→가입→취소 및 로그인→명시 복원에서 URL·중첩 state 일치, 제출 뒤 외부 객체 변경에도 원본 state 유지 DOM 통과. 다른 플랜/템플릿 소비 방식은 유지 |
+| G07-D02 구현 결함 | 01 레이아웃의 로컬 별칭 경계. [page](../../../FE/user-web/src/pages/invoice-generator/index.tsx), [PublicLayout](../../../FE/user-web/src/app/layouts/public-layout.tsx): 라우터는 대소문자/끝슬래시 허용하지만 셸은 exact path여서 잘못 분류 | 이 page에서만 canonical /invoice-generator로 replace, query/hash/state 보존. 두 별칭의 실제 폼/공통 셸·제출/취소 경로 DOM 통과. 다른 공개 경로 일괄 정규화 없음 |
+| G07-D03 구현 결함 | 04의 Add/Remove에 대한 목 초점 정책. hook의 무조건 RAF가 새로 선택한 외부 초점을 빼앗고 연속 삭제 때 이미 삭제된 이웃을 찾음 | 조작 당시 활성 요소·location.key/revision을 고정하고 DOM commit 후 유효 대상에만 복구. 빠른 삭제 시 Add Item 대체 목적지. 외부 초점·다른 행ID/값·합계 보존 DOM 통과 |
+| G07-D04 구현 결함 | 05의 목 준비/실패 처리. Cancel 제거 시 body로 초점 유실, write-error로 Cancel 사라질 때도 동일 | 취소 또는 실제 실패 시 해당 초점만 Download Invoice로 복구. 이미 이동한 외부 초점 보존. 입력 유지·실패 후 재시도·취소된 처리의 실패 미소비·중복 인계 방지 DOM 통과 |
+| G07-D05 구현 결함 | 05의 목 내비게이션 경계. timer에서 signup 이동 직후 history.back이면 가입 렌더가 생략되어 pending/submitted 잔존 | 기존 공통 SignupLink/Form과 같은 flushSync 이동 적용. 새 이력/즉시 뒤로 뒤 다시 제출 가능, 정상 연속 제출당 인계1건 DOM 통과 |
+| G07-D06 구현 결함 | 04 Remove의 목 오류 계약. removeLine이 모든 issues를 지워 남은 부분 입력 행까지 정상으로 표시 | 삭제된 행에 귀속된 오류만 제거. 남은 행의 두 오류·aria 연결/ID/값 보존 DOM 통과 |
+| G07-O01 구현 누락 | 03 하단에 완전히 보이는 첫 문장이 기존 본문에 없었음 | “Creating invoices doesn’t need to be tedious and time-consuming!”만 전사. 잘린 다음 문장은 작성하지 않음. 두 번째 검토에서 공통 p margin reset보다 구체적인 selector로 간격 보완. 실제 간격·줄바꿈 동일성은 V02 |
+| G07-V01 시각적 차이 | 04의 둘째 빈 행은 회색인데 CSS tbody 짝수 행은 녹색 | tbody stripe 제거, tfoot 세금/날짜 줄 스타일은 보존. 원본/최종 CSS 정적 대조. 렌더 동일성은 V02/E01 |
+| G07-M01 대응표 오판 | [F134](../../BONSAI_PARITY/COVERAGE.md#F134)가 public-pending을 구현 위치로 연결 | 실제 page/hook·BP-007 연결로 정정. PDF 미확인 BP-016은 유지 |
+
+### 4. 두 차례 자체 검토
+
+**1차 — FRONT_AGENT 규칙 검토**
+
+| 규칙·판정 | 코드와 근거 |
+| --- | --- |
+| 범위·출처 준수 | 위7PNG/기존 보관본/목 계약을 분리. 실제 서비스 정책이나 신규 업무 기능 없음 |
+| 책임·import 준수 | page는 주소 정리/조립, InvoiceGenerator/Items는 표시/입력, hook은 오류·준비·인계 수명, invoice-draft는 순수 계산, InvoiceProvider는 단일 초안. 새 cross-app import·의존성 없음 |
+| 상태 소유권 준수 | URL은 Router, draft는 [InvoiceProvider](../../../FE/user-web/src/features/public-invoice/components/invoice-provider.tsx), issues/pending은 hook, 합계는 모델 도출, 선택 snapshot은 [PublicProvider](../../../FE/user-web/src/features/public-web/components/public-provider.tsx). Query/cache key·읽기 재시도 N/A: 이 생성기는 조회 원본을 새로 만들지 않음 |
+| scope·요청 수명 준수 | revision/location.key cleanup, timer 취소·operation token·composing/submitted 정리. 화면 유지 중 user/workspace/reset·같은 경로 새 이력·이탈 DOM 통과. layout 초점 요청은 key/revision 재확인 후 한 번 소비 |
+| 제출·실패/취소 준수 | 고객/기한/행/금액 문자열과 복귀 state를 제출 때 clone. 성공에서만 public intent 생성, 취소 시 일회 실패 미소비, 실패 재실행/정상 중복 방지. 늦은 준비가 새 화면을 이동시키지 않음 |
+| 접근성 부분 검증 | label/table header/행별 이름/aria 오류/첫 오류 초점/삭제·실패·취소 초점 DOM 확인. user 선택 초점 보존. 실제 Tab·native IME·스크린리더·확대/반응형은 E01이며 준수 완료로 쓰지 않음 |
+| 주석·정리 준수 | 변경 page/hook/컴포넌트/resume 책임 주석과 신규 focus helper/layout effect/테스트의 한글 책임·이유 주석을 코드 흐름과 대조. RAF 의존 제거, timer cleanup 보존. 개수/정규식만으로 판정하지 않음 |
+| 목/보안 경계 준수 | 고객명·주소·행·이메일을 URL에 넣지 않고 auth history에는 ID만 전달. 새 API/파일 생성 호출 없음. Admin 권한/서버 트랜잭션 N/A. 실브라우저 네트워크 관찰은 미실행 |
+| 검증 선정 준수 | 계산·폼·주소·scope·공통 auth 소비에 맞춰 아래8파일과 타입/변경 lint. 새 build/Playwright 실행 없음. 실제 브라우저 생략은 이번 사용자 승인 순서에 따름 |
+
+**2차 — 원본·명세·연결 검토**
+
+G07/R01·G02~G06 최근 이력·최종 코드와 01~05/진입2장의 관찰을 다시 대조했다. 입력 → 행/계산 → 제출 또는 취소 → 가입/로그인 → 현재 초안 복귀/명시 snapshot 복원의 전체 목 흐름을 확인했다. 새 이력/즉시 뒤로, A제출→뒤로B편집→앞으로A표시, 다른 인계 취소, 재생성/Reset을 검증했다. 공유 메뉴11·공개 진입15·템플릿29·가입9·로그인14·온보딩10 사례로 연결을 확인했고 G06 본문/파일 제공·SignupLink/Form은 수정하지 않았다. 기존 내부 업무 store/API는 연결하지 않았으며 같은 공개 행ID/금액을 보존했다. 코드 참조·문서 상태·완료 범위를 재점검했고 G07-M01과 새 문장의 CSS 우선순위 문제를 보완했다.
+
+### 5. 이번 자동 실행·실패 이력
+
+[DOM](../../../FE/user-web/src/app/router/invoice-entry.test.tsx)과 [계산](../../../FE/user-web/src/features/public-invoice/model/invoice-draft.test.ts)에 회귀를 추가했다. jsdom에서는 matchMedia/scroll/IntersectionObserver 등 미지원 기능을 대체한다. 실제 Tab/OS IME/스크롤 결과가 아니다.
+
+| 실행 | 실제 결과 |
+| --- | --- |
+| 16:55 신규 재현6건 | 6실패/11skip: state2·별칭1·외부 초점2·취소 초점1. 수정 후17:03 동일6건 통과 |
+| 17:05 추가10건 | 1통과/9실패/17skip. 가상 타이머가 jsdom history POP을 가둬1 timeout·후속8건 DOM 실패. harness에서 POP 전에 real timer로 복구; 제품 결함으로9건 집계하지 않음 |
+| 17:06 추가11건 | 8통과/3실패/17skip: 즉시 뒤로 pending·실패 초점·남은 행 오류를 재현. 수정 후17:08 동일11건 통과 |
+| 17:10 관련8파일124건 | **123통과/1실패**, unhandled0. invoice-entry30, 계산6, header11, public-entry15, template-entry29, signup9, login14 통과; onboarding10 중9통과·기존 다단계1건5000ms timeout |
+| 17:13 timeout 단건 | 같은 제품/테스트 코드에서 해당1건만 testTimeout15000으로 실행하여 **1통과/9skip(5389ms)**, unhandled0. 최초 timeout은 보존. 전체 재실행 없음 |
+| 현재 고유 자동 사례 | **124개 확인(123+단건1)**. 이를 한 번의124/124 실행으로 쓰거나 과거166건과 합산하지 않음 |
+| 타입 | `node --permission --allow-fs-read=* node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false` exit0 |
+| 변경 lint | `node --permission --allow-fs-read=* node_modules/eslint/bin/eslint.js --no-cache` + 변경 TS/TSX6개, exit0 |
+| 최종 정적 검토 | 변경 CSS는 stdin/PostCSS parse 61rules 통과, hook 주석/cleanup 명명 후 대상 lint exit0. 새 문서 참조47개 파일/anchor 모두 유효, `git diff --check` 통과 |
+| 산출물·범위 | 착수16:52:31 이후 기존 `.vite/.vite-temp/.cache/.tmp/dist/test-results/playwright-report`의 갱신 파일0, coverage 폴더 없음. 원본·evidence·public 제공 파일의 Git 변경0, 새 미추적 파일0. 검증 파일을 생성 후 삭제한 작업 없음 |
+
+실행 위치는 FE/user-web, `NODE_DISABLE_COMPILE_CACHE=1`. Vitest는 임시 config/script 없이 PowerShell here-string을 아래 Node stdin에 공급했다.
+
+```text
+node --permission --allow-fs-read=* --allow-child-process --allow-worker --allow-addons --input-type=module -
+startVitest('test', files, {
+  config:false, watch:false, cache:false, environment:'jsdom',
+  include:files, setupFiles:['./vitest.setup.ts'],
+  pool:'threads', maxWorkers:1, fileParallelism:false,
+  execArgv:['--permission','--allow-fs-read=*','--allow-child-process','--allow-worker','--allow-addons'],
+  diff:{truncateThreshold:12}, reporters:['default'], coverage:{enabled:false},
+  experimental:{fsModuleCache:false},
+  deps:{optimizer:{client:{enabled:false},ssr:{enabled:false}}}
+}, {
+  configFile:false, plugins:[react()],
+  resolve:{alias:{'@':path.resolve('src')}},
+  server:{watch:null}, optimizeDeps:{noDiscovery:true,include:[]}
+});
+```
+
+실제 import는 `node:path`, `vitest/node`, `@vitejs/plugin-react`; 반환 context는 finally에서 close하고 unhandled 개수를 stdout에 출력했다. files는 위8파일이며 17:13 실행만 onboarding-entry 및 해당 이름 filter/testTimeout15000을 적용했다. 기본 config의 캐시·coverage/report·optimizer 생성을 차단하고 Node/worker에 fs-write 권한을 부여하지 않았다. child-process/addons 허용은 도구 구동용이며 OS 전체 쓰기 차단을 보장한다는 의미가 아니다.
+
+주의/실패 기록: PowerShell `pnpm --version`은 실행 정책으로 거부되어 `pnpm.cmd --version`으로 확인했다. 읽기 경로·patch 문맥 불일치는 정확한 파일 위치를 찾아 재실행했고 잘못된 경로에 파일을 만들지 않았다. 기존 caniuse-lite 노후 알림·Node permission 경고·jsdom requestSubmit 미지원 메시지는 관찰한 도구 한계이며 native 성공이나 console0으로 쓰지 않는다. 앱·테스트 deps/config를 변경하지 않았다.
+
+### 6. 미확인·후속 브라우저·사용자 확인
+
+| ID·분류 | 이유·영향 | 필요한 다음 조건 |
+| --- | --- | --- |
+| G07-V02 시각적 차이/정밀 검증 대기 | 기존 접근성 목 색상(Remove/Add/날짜), 폰트·글자폭·회색/테두리·간격·본문 첫 문장 줄바꿈/여백, 브라우저별 date/number 제어. 이번 CSS 수정은 전체 동일성 증거 아님 | 원본과 조건을 맞춘 실제 렌더·폰트 로드·viewport/DPR 확인 후 차이별 판정 |
+| G07-U01 원본 근거 부족 | 03에서 다음 문장은 잘렸고 하단 본문·푸터 미수록. 공통 푸터는 기존 목 연결일 뿐 생성기 하단 직접 관찰 아님 | 필요한 원본 단계/날짜 있는 보관본 추가 확보; 미수록 문장·자산 추측 금지 |
+| G07-U02 정책 근거 부족 | 필수값·빈 행·삭제 결과·정밀도·세금/통화·기한·최대행·오류/재시도·인증 후 자동 복원 미확인 | 원본/공식 문서·실계정 결과를 후속 설계 전 구분 확인. 지금의 계산/복원 계약은 FE 목 |
+| G07-E01 실제 실행 검증 부족 | 사용자 지시로 브라우저 실행 안 함. 실제 키보드/IME·초점·스크롤·반응형·URL reload/new tab 미확인 | 제한에 맞는 서버·브라우저 조건과 기준 코드 확인 후 아래 절차 실행 |
+| G07-E02 수용한 현재 목 경계 | PDF 생성/수신·CRM 고객·계정 청구서·외부 발송 미구현이며 이번 승인 제외. 05는 PDF 성공 근거 아님 | [BP-016](../../BONSAI_PARITY/BACKLOG.md#BP-016)/[BP-050](../../BONSAI_PARITY/BACKLOG.md#BP-050), 공식 결과/별도 승인 필요. 생성기 전체 미구현으로 등록하지 않음 |
+
+**나중에 웹에서 확인할 순서** — base URL은 그때 준비한 FE 주소를 사용한다. 이번 접속 URL을 제공/실행한 것으로 쓰지 않는다. 기본 익명, 비교 표본은 /components의 가상 preview-a(owner), preview-b와 해당 workspace를 사용한다.
+
+| 순서·URL·표본 | 조작 | 기대 결과 / 이번 근거 |
+| --- | --- | --- |
+| 1. /invoice-template?keep=g07#download-invoice | Templates→Invoices→Online Invoice Generator, 본문 생성기 CTA, 뒤로/앞으로 | 실제 생성기 진입·소개 URL 복귀. 메뉴 키보드/Escape·초점은 실제 브라우저 후속; 링크/DOM 회귀 통과 |
+| 2. /invoice-generator?keep=g07#draft, /INVOICE-GENERATOR/, /invoice-generator/ | Jane Studio, 주소, Poster Design / 1 / 10 / 2024-02-15 입력; 빈 행 추가 | 10.00/1.50/11.50 유지; 별칭은 정식 주소+query/hash/state 보존. row stripe·panel·date 실제 렌더 확인 필요 |
+| 3. 같은 폼 | 부분 행·음수/지수/정밀도 초과·기한 오류, 수정·삭제·연속 추가/삭제 | 첫 오류 초점/aria, 남은 행ID/오류/값 유지, 100행 제한, 다른 제어에 옮긴 초점 보존. DOM/계산 통과, native number/IME 대기 |
+| 4. /components 시나리오 write-error 또는 slow 후 생성기 | Download 연속 클릭·실패/재시도·Cancel·대기 중 편집/이탈·새 이력 | 실패 입력 보존, 취소는 실패 소비/인계 생성 없음, 늦은 이동 없음, Cancel 제거 후 초점 복구. DOM 통과 |
+| 5. 생성기→Download→signup→login→signup→취소 | A=단가10 제출→뒤로B=20편집→앞으로A 확인, 명시 Back to invoice | 과거 인계A=11.50, 현재 편집B=23.00. 취소는 해당 인계만 지우고 현재 편집·복귀 state 유지. Work Email은 빈 값, URL에 입력 없음 |
+| 6. Download→login의 가상 표본, 또는 가상 가입/온보딩 | /auth/continue에서 Continue with selected details 명시 선택, 복원 후 편집→뒤/앞 | 선택 snapshot의 같은 행ID/날짜/금액/URL/state 복원. 이력 이동만으로 최신 편집을 다시 덮지 않음. 자동 업무 문서/PDF 생성 없음 |
+| 7. 준비 중 user/workspace/Reset, 새로고침·새 탭 | /components 가상 문맥/Reset 및 탭 재생성으로 비교 | 이전 초안·인계·타이머 폐기, 새 문서에서 오래된 history ID 재사용 불가. 화면 유지 중 scope 변경은 DOM으로 검증; native 탭/리로드는 후속 |
+| 8. 320/375px·실제200% 확대 | 긴 한글/주소/설명·큰 금액·다수행·Tab/Shift+Tab·OS IME | 모든 입력/Remove/Add/Download 접근, 가림/넘침/초점 점검. 전부 이번 미실행이며 CSS zoom으로 대체하지 않음 |
+
+**저장 수명:** InvoiceProvider/PublicProvider의 현재 탭 메모리만 사용한다. 같은 provider/scope의 일반 route·history 이동은 현재 초안을 유지하고, 오류/pending/composition은 이력 key 변경 때 정리한다. 초기 행은 line-1, 추가 행은 UUID이며 삭제해도 나머지 ID는 보존한다. 초기 mount/reset 때 초안ID는 public-invoice-{revision}; 계정 청구서ID가 아니다. snapshot은 제출 시 완전 빈 행을 제외한 deep copy, history에는 opaque intent ID만 있다. 가입 취소는 해당 청구서 인계만 삭제하며 다른 청구서·공개 이메일·플랜·템플릿을 일괄 초기화하지 않는다. 사용자/workspace/시나리오 변경과 Reset preview는 revision을 바꾸어 초안/인계를 폐기한다. 가상 인증은 선택 snapshot만 별도 인증 수명으로 넘기고 명시 복원 시 현재 scope에 복사한다. 새로고침·새 탭·provider 재생성은 메모리를 잃는다. 영속 저장/localStorage·서버 저장 보장은 없다.
+
+**다음 후보:** B06/G08 도움말·기사·문의의 기존 구현 잔여 보완, R01의 Help Center01~02 / Help article detail01~04 / Contact Us01~02 범위. 이번 미착수다. B01/B02~B05/G02~G06 브라우저·시각·수신/Office 대기와 G07-E01을 보존하며 사용자 직접 검수는 개발자 검증으로 대체하지 않는다.
+
+---
+
+
+
 > 현재 G07 — 2026-11-24 KST: **부분 완료**. 생성기5단계·연결11PNG를 확인하고 초안/가입 복귀를 보완했다. 단위/DOM166/166·타입/lint·메모리 build 통과. 시각 동일성·실제 브라우저/네트워크는 대기다. 과거 이력·다른 G/R 상태를 보존한다. [범위·체크·잔여](G07_RESULT.md#g07-r4-recheck).
 
 > 최종 상태 갱신 (2026-11-21): 아래는 각 단계 당시 기록이다. G14 인증/온보딩/선택 복귀와 G15 동일 회사 연결을 검증했고 최종 전체 개발·빌드82개씩/단위42개를 통과했다. 원본·시각·환경 대기는 유지한다. [최종 결과](G05_G15_RESULT.md).

@@ -20,7 +20,7 @@ export function InvoiceGenerator() {
     <div className="invoice-add-row"><button id="invoice-add-item" type="button" disabled={draft.items.length >= invoiceMaxLines} onClick={form.addLine}>Add Item</button></div>
     {issues.length > 0 && <ul id="invoice-issues" className="invoice-errors" role="alert">{issues.map(issue => <li key={issue.field}>{issue.message}</li>)}</ul>}
     {form.failure && <p className="invoice-errors" role="alert">{form.failure}</p>}
-    {form.pending && <p role="status" className="invoice-pending">Preparing preview… <button type="button" onClick={form.cancelPending}>Cancel</button></p>}
-    <button type="submit" className="public-button invoice-download" disabled={form.pending}>{form.pending ? "Please wait…" : "Download Invoice"}</button>
-  </form></div>;
+    {form.pending && <p role="status" className="invoice-pending">Preparing preview… <button id="invoice-cancel-handoff" type="button" onClick={form.cancelHandoff}>Cancel</button></p>}
+    <button id="invoice-download" type="submit" className="public-button invoice-download" disabled={form.pending}>{form.pending ? "Please wait…" : "Download Invoice"}</button>
+  </form><p className="invoice-generator-intro">Creating invoices doesn’t need to be tedious and time-consuming!</p></div>;
 }

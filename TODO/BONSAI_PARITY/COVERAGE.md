@@ -1,5 +1,7 @@
 # 원본·계획·실제 구현 대응표
 
+현재 G07 소비: [F134 01~05와 F069 02/04 직접 열람·현재 코드/잔여·자동 검증](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#b06-g07-20261202). F134의 잘못된 public-pending 연결을 실제 생성기 page/hook으로 정정했다. 미실행 브라우저·정밀 시각·사용자 검수와 원본 A01 미확인은 보존한다.
+
 G06 추가 검토(2026-12-02, 기준 `06062f8c`): [G06-D05·현재35건과 규칙/연결 근거](../BONSAI_FE_MOCK_PLAN/RESULTS/G06_RESULT.md#b06-g06-followup-20261202). F055/F056/F069의 화면 구성·공개 ID 대응을 별칭 URL에서도 유지하도록 pages/templates의 경로 해석을 보완했다. 이번 원본 재열람0건이며 원본 URL 정책·시각 동일성을 확정한 것은 아니다. 기존 누락/미확인과 브라우저 대기는 유지한다.
 
 2026-12-02 **B06/G06**: [F055/F056/F069 지정21단계·최종 코드·규칙/연결·검증/잔여](../BONSAI_FE_MOCK_PLAN/RESULTS/G06_RESULT.md#b06-g06-20261202). 기존 구현의 검색/바/안내 결함4종·아이콘을 보완했으며 아래 세 Flow의 public-pending 오연결을 실제 templates 조립/컴포넌트로 정정했다(G06-M01). 자동105개 고유 사례·15파일 정적 구조와 브라우저/수신/Office/시각/사용자 대기를 구분한다. 원본 분석 전체 또는 B06 전체 완료가 아니다.
@@ -94,7 +96,7 @@ G02 추가 검토(`09c49022` 후속): C01/F082/F083-01의 이메일 입력·가�
 | [G04](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G04.md>) | 가격·후기 | [C01](<#C01>) | 월/연 가격·후기 표시·선택/취소·구독 인계 | B06/G04 원본7단계·4종 보완(직전93건), 추가 D05 재진입 잠금 수정·이번75건 / 실제 브라우저·시각·원본 미확인·사용자 검수 대기 | [추가 결과](../BONSAI_FE_MOCK_PLAN/RESULTS/G04_RESULT.md#b06-g04-followup-20261202) · [앞선 이력](../BONSAI_FE_MOCK_PLAN/RESULTS/G04_RESULT.md#b06-g04-20261202) |
 | [G05](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G05.md>) | 블로그·검색·상세 | [C01](<#C01>) | 블로그 query 검색·목록/기사·뒤로 복귀 | G05 R4 주요 구성 대조·검색/기사 복귀/가입 인계 보완·단위/DOM 검증 수행 / 엄격한 시각 동일성·실제 브라우저·미수록 원본 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G05_RESULT.md>) |
 | [G06](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G06.md>) | 공개 템플릿·상세·파일 형식 | [C01](<#C01>) | 템플릿 필터/상세·형식/선택 인계 | 2026-12-02 B06/G06: 결함4종·아이콘·대응 보완, 고유105개 자동 사례·15파일 구조 확인 / 브라우저·수신/Office·시각·사용자 검수 대기 | [현재 결과](../BONSAI_FE_MOCK_PLAN/RESULTS/G06_RESULT.md#b06-g06-20261202) · [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G06_RESULT.md>) |
-| [G07](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G07.md>) | 공개 청구서 생성기 | [C01](<#C01>) | 공개 청구서 초안/항목·미리보기·가입 후 초안 인계 | G07 주요 원본 대조·초안/가입 복귀 보완·단위/DOM 검증 수행 / 엄격한 시각 동일성·실제 브라우저·미수록 원본 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G07_RESULT.md>) |
+| [G07](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G07.md>) | 공개 청구서 생성기 | [C01](<#C01>) | 공개 청구 초안·계산·가입 인계·인증 후 명시 복원 | 2026-12-02 B06/G07: 결함6종·문장/배경·대응표 보완, 원본7PNG·고유124개 자동 사례(123+단건1) / 브라우저·시각·미수록·사용자 검수 대기 | [현재 결과](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#b06-g07-20261202) · [이전 이력](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#g07-r4-recheck) |
 | [G08](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G08.md>) | 도움말·기사·문의 | [C01](<#C01>) | 도움말 검색/컬렉션/기사·문의 로컬 입력/상태 | G08 주요 원본 대조·검색/기사/문의 복귀 보완·단위/DOM 검증 수행 / 엄격한 시각 동일성·실제 브라우저·미수록 원본 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G08_RESULT.md>) |
 | [G09](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G09.md>) | 제휴·채용·정책 안내 | [C01](<#C01>) | 제휴·채용·정책 발췌·외부 목적지 안내/복귀 | G09 주요 원본 대조·정책 발췌/출발 이력/가입 취소 보완·단위/DOM 검증 수행 / 엄격한 시각 동일성·실제 브라우저·미수록 원본 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G09_RESULT.md>) |
 | [G10](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G10.md>) | 회원가입 | [C02](<#C02>) | 가상 가입·입력 오류·검증 상태/인계 | G10 주요 원본 대조·가입 오류/처리/복귀·첫 화면 표시 보완·단위/DOM 검증 수행 / 엄격한 시각 동일성·실제 브라우저·원본 미수록 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G10_RESULT.md>) |
@@ -345,7 +347,7 @@ R 전체 완료는 모두 미완료다. consumers는 구현 소비 관계이며 
 | <a id="F131"></a>F131 [Tasks/Editing a template task](<../../bonsai_analysis/flows/Tasks/Editing a template task/ANALYSIS.md>)<br>`91a75fcf-9857-41ff-85c2-c2de0bae87d9` | 8 · G30 1~8 | R06 | [C07](<#C07>)<br>[features/task-template/data/create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) | [O/A 전체](<#F131-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
 | <a id="F132"></a>F132 [Terms & Conditions](<../../bonsai_analysis/flows/Terms & Conditions/ANALYSIS.md>)<br>`912b4b75-77bb-43fa-b86f-d85c6117841a` | 1 · G09 1~1 | R01 | [C01](<#C01>)<br>[pages/public-pending/index.tsx](<../../FE/user-web/src/pages/public-pending/index.tsx>) | [O/A 전체](<#F132-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
 | <a id="F133"></a>F133 [Time Tracking](<../../bonsai_analysis/flows/Time Tracking/ANALYSIS.md>)<br>`525f8723-dca6-4932-ac6e-d159249090be` | 6 · G34 1~6 | R07 | [C08](<#C08>)<br>[features/time-tracking/data/create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) | [O/A 전체](<#F133-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
-| <a id="F134"></a>F134 [Using invoice generator](<../../bonsai_analysis/flows/Using invoice generator/ANALYSIS.md>)<br>`1a82151c-9539-4a12-8a4d-706c8557370b` | 5 · G07 1~5 | R01 | [C01](<#C01>)<br>[pages/public-pending/index.tsx](<../../FE/user-web/src/pages/public-pending/index.tsx>) | [O/A 전체](<#F134-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
+| <a id="F134"></a>F134 [Using invoice generator](<../../bonsai_analysis/flows/Using invoice generator/ANALYSIS.md>)<br>`1a82151c-9539-4a12-8a4d-706c8557370b` | 5 · G07 1~5 | R01 | [C01](<#C01>)<br>[pages/invoice-generator/index.tsx](../../FE/user-web/src/pages/invoice-generator/index.tsx) · [useInvoiceGenerator](../../FE/user-web/src/features/public-invoice/hooks/use-invoice-generator.ts) | [O/A 전체](<#F134-requirements>) · [BP-007](BACKLOG.md#BP-007) · [BP-016](<BACKLOG.md#BP-016>) |
 
 <a id="ui-elements"></a>
 
@@ -1722,6 +1724,8 @@ R 전체 완료는 모두 미완료다. consumers는 구현 소비 관계이며 
 <a id="F134-requirements"></a>
 
 ### F134 · Using invoice generator
+
+2026-12-02 B06/G07: 01~05와 진입 F069 02/04를 직접 열람했다. [현재 원본/보관본/목 구분·D01~D06/O01/V01/M01·자동 검증·후속 조건](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#b06-g07-20261202). 실제 생성기/가입/명시 복원은 이미 구현되어 있으며 별칭·state·초점·제출 잠금·오류 잔여를 보완했다. 03의 첫 문장만 전사하고04의 둘째 회색 행을 반영했다. A01의 PDF·정책·원본 자동 전달/복원과 시각·브라우저 미확인은 유지한다.
 
 - 근거: [ANALYSIS](<../../bonsai_analysis/flows/Using invoice generator/ANALYSIS.md>) / [흐름·코드](<#F134>) / [BP-016](<BACKLOG.md#BP-016>) / [U01](<UNKNOWN.md#U01>).
 - [R4-F134-O01](<../BONSAI_FE_MOCK_PLAN/COMMON/SOURCE-ANALYSIS-IMPACT.md#r4-f134-o01>): 공개 Invoice Generator는 회색 둥근 패널, 고객 입력과 항목 표 사이의 큰 공백, 녹색 합계 행과 작은 Remove / Add Item 버튼을 사용한다.

@@ -23,7 +23,8 @@ export function AuthContinuePage() {
     const templateReturn = intent.template && intent.returnTo.split(/[?#]/)[0] === intent.template.path ? intent.returnTo : intent.template?.path;
     const invoiceReturn = intent.returnTo.split(/[?#]/)[0] === "/invoice-generator" ? intent.returnTo : "/invoice-generator";
     const to = original ? intent.returnTo : intent.selection ? subscriptionHandoffPath : templateReturn ?? (intent.invoice ? invoiceReturn : intent.returnTo);
-    void navigate(to, { state: { publicIntentId } });
+    // 이유 : 청구서 복원은 원래 생성기의 출발 state를 유지하며 다른 공개 선택의 소비 계약은 바꾸지 않는다.
+    void navigate(to, { state: intent.invoice ? intent.returnState : { publicIntentId } });
   }
   return <section className="auth-card auth-boundary"><h1>Your local selection</h1>{intent ? <><AuthIntentSummary intent={intent} /><p>Your selected details are ready in this local preview. Plans do not change a subscription; templates are not copied to an account; invoice drafts remain editable without generating a PDF.</p><button className="auth-primary" type="button" onClick={() => resume()}>Continue with selected details</button><button className="auth-secondary" type="button" onClick={() => resume(true)}>Return to original page</button></> : <p>This selection is unavailable in the current account or browser history. Return to the public site to make a new selection.</p>}<Link to="/app">Continue to workspace preview</Link><Link to="/">Return to public site</Link></section>;
 }

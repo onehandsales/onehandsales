@@ -1,11 +1,20 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../app";
+import { RouterProvider } from "react-router-dom";
+import { AppProviders } from "../providers/app-providers";
+import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
+import { usePublicExperience } from "@/features/public-web";
 import { router } from "./router";
 
 let container: HTMLDivElement;
 let root: Root;
+let runtime: PreviewRuntime;
+let publicState: ReturnType<typeof usePublicExperience>;
+// 기능 : 실제 공급자의 문맥 변경과 메모리 인계 수를 관찰한다.
+function ScopeProbe() { runtime = usePreviewEnvironment().runtime; publicState = usePublicExperience(); return null; }
+// 기능 : 앱과 같은 공급자·라우터 조립에 테스트 관찰자만 추가한다.
+function TestApp() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
 const scrollDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
 
 // 기능 : 실제 앱·라우터를 연결하고 jsdom에 없는 레이아웃 기능만 대체한다.
@@ -16,12 +25,12 @@ beforeEach(async () => {
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value() {} });
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
   await router.navigate("/invoice-generator", { replace: true });
-  await act(async () => root.render(<App />));
+  await act(async () => root.render(<TestApp />));
 });
 
 // 기능 : 메모리 목·타이머 수명을 종료하고 브라우저 기능 대체를 복원한다.
 afterEach(async () => {
-  await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); vi.restoreAllMocks();
+  vi.useRealTimers(); await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); vi.restoreAllMocks();
   if (scrollDescriptor) Object.defineProperty(HTMLElement.prototype, "scrollIntoView", scrollDescriptor);
   else Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
 });
@@ -81,6 +90,155 @@ async function scenario(value: string) {
 
 // 기능 : 청구 초안·계산·인계·취소·인증 연결의 사용자 결과를 실제 라우터에서 검증한다.
 describe("G07 invoice generator and connected handoffs", () => {
+  // 기능 : 타이머가 가입 이동을 요청한 직후의 새 이력·뒤로가기에서도 다시 제출할 수 있다.
+  it.each(["entry", "back"])("resubmits after interrupted handoff %s", async function interruptedHandoff(kind) {
+    const url = "/invoice-generator?keep=interrupted#draft";
+    await navigate(url); await fillInvoice(); vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await submit(2);
+    await act(async () => {
+      vi.advanceTimersByTime(80);
+      if (kind === "entry") await router.navigate(url);
+      else {
+        // 이유 : jsdom의 실제 history POP은 가상 타이머에 가두지 않는다.
+        vi.useRealTimers();
+        const changed = new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true }));
+        window.history.back(); await changed;
+      }
+    });
+    vi.useRealTimers(); expect(currentUrl()).toBe(url);
+    expect(container.querySelector(".invoice-pending")).toBeNull();
+    expect(Object.keys(publicState.intents)).toHaveLength(1);
+    await submit(2); await settle(); expect(location.pathname).toBe("/signup");
+    expect(Object.keys(publicState.intents)).toHaveLength(2);
+  });
+
+  // 기능 : 일회 실패가 준비 취소 버튼을 제거해도 초점을 잃지 않고 선택한 다른 제어는 유지한다.
+  it.each(["cancel", "outside"])("preserves focus after a failed handoff from %s", async function failedFocus(kind) {
+    await scenario("write-error"); await fillInvoice(); await submit();
+    const target = element(kind === "cancel" ? ".invoice-pending button" : "#invoice-client-name"); target.focus();
+    await settle(); expect(document.activeElement).toBe(element(kind === "cancel" ? ".invoice-download" : "#invoice-client-name"));
+    expect(Object.keys(publicState.intents)).toHaveLength(0);
+  });
+
+  // 기능 : 완료 전 취소한 처리는 일회 실패를 소비하지 않고 재시도만 한 개의 인계를 만든다.
+  it("does not consume the one-shot failure on cancellation", async () => {
+    await scenario("write-error"); await fillInvoice(); await submit(); await click(".invoice-pending button"); await settle();
+    expect(Object.keys(publicState.intents)).toHaveLength(0);
+    await submit(2); await settle(); expect(element('.invoice-generator [role="alert"]').textContent).toContain("Please try again");
+    expect(Object.keys(publicState.intents)).toHaveLength(0);
+    await submit(2); await settle(); expect(Object.keys(publicState.intents)).toHaveLength(1);
+  });
+
+  // 기능 : 화면을 유지한 사용자·작업공간·초기화가 이전 초안과 지연된 가입 이동을 버린다.
+  it.each(["user", "workspace", "reset"])("cancels mounted preparation across %s changes", async function pendingScope(kind) {
+    await act(async () => { runtime.setSession("preview-a"); runtime.setScenario("slow"); });
+    await fillInvoice(); await submit();
+    if (kind === "user") await act(async () => runtime.setSession("preview-b"));
+    else if (kind === "reset") await act(async () => runtime.reset());
+    else {
+      const other = runtime.getSnapshot().session!.workspaces.find(item => item.id !== runtime.getSnapshot().workspaceId)!;
+      await act(async () => runtime.setWorkspace(other.id));
+    }
+    await settle(1550);
+    expect(location.pathname).toBe("/invoice-generator"); expect(container.querySelector(".invoice-pending")).toBeNull();
+    expect(element<HTMLInputElement>("#invoice-client-name").value).toBe(""); expect(Object.keys(publicState.intents)).toHaveLength(0);
+    expect(element('[data-testid="invoice-total"]').textContent).toBe("0");
+  });
+
+  // 기능 : 같은 이벤트에서 여러 행을 삭제해도 남은 ID·값과 유효한 초점 대상을 보존한다.
+  it("handles rapid row removal without focusing a deleted neighbor", async () => {
+    await fillInvoice(); await click("#invoice-add-item"); await click("#invoice-add-item"); await settle();
+    const first = element('tbody tr:first-child').getAttribute("data-line-id");
+    const second = element('button[aria-label="Remove item 2"]'); const third = element('button[aria-label="Remove item 3"]');
+    third.focus(); await act(async () => { second.click(); third.click(); }); await settle();
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(1);
+    expect(element('tbody tr').getAttribute("data-line-id")).toBe(first);
+    expect(element('[data-testid="invoice-total"]').textContent).toBe("11.50");
+    expect(document.activeElement).toBe(element("#invoice-add-item"));
+  });
+
+  // 기능 : 행을 제거해도 다른 행의 미해결 오류와 입력 연결은 유지한다.
+  it("preserves validation errors belonging to the remaining row", async () => {
+    await input('tbody tr:first-child input[id$="-description"]', "First partial"); await click("#invoice-add-item");
+    await input('tbody tr:nth-child(2) input[id$="-description"]', "Remaining partial"); await submit();
+    const quantity = element('tbody tr:nth-child(2) input[id$="-quantity"]');
+    expect(quantity.getAttribute("aria-invalid")).toBe("true"); await click('button[aria-label="Remove item 1"]');
+    expect(quantity.isConnected).toBe(true); expect(quantity.getAttribute("aria-invalid")).toBe("true");
+    expect(quantity.getAttribute("aria-describedby")).toBe("invoice-issues");
+    expect(element("#invoice-issues").children).toHaveLength(2);
+  });
+
+  // 기능 : 연속 행 추가가 최대 개수와 고유 ID를 지키고 기존 금액을 바꾸지 않는다.
+  it("bounds rapid additions to one hundred stable rows", async () => {
+    await fillInvoice(); const firstId = element('tbody tr').getAttribute("data-line-id");
+    await act(async () => { for (let index = 0; index < 105; index++) element("#invoice-add-item").click(); });
+    const rows = [...container.querySelectorAll('tbody tr')];
+    expect(rows).toHaveLength(100); expect(new Set(rows.map(row => row.getAttribute("data-line-id"))).size).toBe(100);
+    expect(rows[0]?.getAttribute("data-line-id")).toBe(firstId); expect(element<HTMLButtonElement>("#invoice-add-item").disabled).toBe(true);
+    expect(element('[data-testid="invoice-total"]').textContent).toBe("11.50");
+    await submit(); await settle(); expect(element(".invoice-handoff-summary").querySelectorAll("li")).toHaveLength(1);
+  });
+
+  // 기능 : 제출 뒤 출발 객체가 바뀌어도 복귀에는 제출 시점의 state만 사용한다.
+  it("freezes return state before the handoff timer completes", async () => {
+    const state = { nested: { entry: "original" } };
+    await navigate("/invoice-generator?keep=snapshot#draft", state); await fillInvoice(); await submit();
+    state.nested.entry = "changed"; await settle(); await click(".auth-below > .auth-secondary");
+    expect(router.state.location.state).toEqual({ nested: { entry: "original" } });
+  });
+
+  // 기능 : 준비 취소 뒤 예약된 복귀가 사용자가 새로 선택한 초점을 덮지 않는다.
+  it("keeps external focus selected after preparation cancellation", async () => {
+    await scenario("slow"); await fillInvoice(); await submit();
+    const trigger = element(".invoice-pending button"); const outside = element("#invoice-client-name"); trigger.focus();
+    await act(async () => { trigger.click(); outside.focus(); }); await settle(); expect(document.activeElement).toBe(outside);
+  });
+  // 기능 : 생성기에서 고정한 복귀 state가 가입 취소와 인증 후 명시 복원에서 유지되는지 확인한다.
+  it.each(["cancel", "login"])("preserves nested return state through %s handoff", async function returnState(mode) {
+    const url = "/invoice-generator?keep=state#draft";
+    const state = { audit: "generator", nested: { entry: "invoice-template" } };
+    await navigate(url, state); await fillInvoice(); await submit(); await settle();
+    await click('.auth-header a[href="/login"]');
+    if (mode === "cancel") {
+      await click('.auth-header a[href="/signup"]'); await click(".auth-below > .auth-secondary");
+      expect(router.state.location.state).toEqual(state);
+    } else {
+      await click(".auth-samples button:first-of-type"); await settle(700);
+      await click(".auth-boundary .auth-primary");
+      expect(router.state.location.state).toEqual(state);
+    }
+    expect(currentUrl()).toBe(url); expect(element('[data-testid="invoice-total"]').textContent).toBe("11.50");
+  });
+
+  // 기능 : 라우터가 허용한 별칭에서도 생성기 레이아웃과 정식 인계 주소를 사용한다.
+  it("keeps generator aliases on the canonical layout and return path", async () => {
+    for (const alias of ["/invoice-generator/", "/INVOICE-GENERATOR/"]) {
+      await navigate(alias + "?keep=alias#draft", { audit: "alias" });
+      expect(container.querySelector(".public-content .invoice-generator")).not.toBeNull();
+      expect(currentUrl()).toBe("/invoice-generator?keep=alias#draft");
+      await fillInvoice(); await submit(); await settle(); await click(".auth-below > .auth-secondary");
+      expect(currentUrl()).toBe("/invoice-generator?keep=alias#draft"); expect(router.state.location.state).toEqual({ audit: "alias" });
+    }
+  });
+
+  // 기능 : 행 조작 뒤 예약된 초점이 사용자가 이미 옮긴 외부 입력을 빼앗지 않는다.
+  it.each(["add", "remove"])("preserves chosen outside focus after row %s", async function rowFocus(kind) {
+    await click("#invoice-add-item"); await settle();
+    const trigger = element(kind === "add" ? "#invoice-add-item" : 'button[aria-label="Remove item 1"]');
+    const outside = element("#invoice-client-name"); trigger.focus();
+    await act(async () => { trigger.click(); outside.focus(); }); await settle();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  // 기능 : 준비 취소 버튼이 제거될 때 입력을 보존하고 활성 Download Invoice로 초점을 돌린다.
+  it("restores focus after cancelling preparation", async () => {
+    await scenario("slow"); await fillInvoice(); await submit();
+    element(".invoice-pending button").focus(); await click(".invoice-pending button"); await settle();
+    expect(document.activeElement).toBe(element(".invoice-download"));
+    expect(container.querySelector(".invoice-pending")).toBeNull();
+    expect(element('[data-testid="invoice-total"]').textContent).toBe("11.50");
+  });
+
   // 기능 : 공개 소개 진입과 뒤로·앞으로에서 편집 상태가 살아 있고 행 삭제가 다른 행을 보존하는지 확인한다.
   it("keeps stable rows and totals through introduction history and row removal", async () => {
     const origin = "/invoice-template?entry=g07#download-invoice";
@@ -223,7 +381,7 @@ describe("G07 invoice generator and connected handoffs", () => {
     await navigate("/signup"); expect(container.querySelector(".invoice-handoff-summary")).toBeNull();
     expect(element('label[for="signup-email"]').textContent).toBe("Email");
     await navigate("/signup", state); expect(element(".invoice-handoff-summary").textContent).toContain("11.50");
-    await act(async () => root.unmount()); root = createRoot(container); await act(async () => root.render(<App />));
+    await act(async () => root.unmount()); root = createRoot(container); await act(async () => root.render(<TestApp />));
     expect(container.querySelector(".invoice-handoff-summary")).toBeNull();
     await navigate("/invoice-generator"); expect(element('[data-testid="invoice-total"]').textContent).toBe("0");
   });
