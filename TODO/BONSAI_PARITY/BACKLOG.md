@@ -1,0 +1,713 @@
+# 잔여 백로그
+
+기준: 2026-12-02 · `60a91a99` · [범위와 조사 한계](README.md)
+
+## 1. 사용 규칙
+
+52개 관리 항목은 여섯 분류로 관리한다. 신규 확정 구현 결함은 0건이며, 미실행으로 결함이 없음을 증명한 것은 아니다. `구현 누락`은 현재 전체 목표 대비 안내/비활성 경계이고 기존 승인 G의 결함 판정과 다르다. `수용한 차이 또는 별도 확장` 중 BP-050/051은 현 단계 경계, 나머지는 주로 자료·범위 배정이 필요한 확장이다. 영구 제외/영구 수용은 결정하지 않았다.
+
+- 출처 `기존`: G/R/RESULT/확장 대기 기록에서 승계. `세분화`: 기존 잔여를 실제 제어/코드까지 구체화. `이번`: 이번 정적 대조에서 구체화한 근거 관리/메뉴 항목. 모두 새 제품 결함을 뜻하지 않는다.
+- 초기 상태: 52개 모두 후속 처리 대기. 문서가 만들어진 것으로 기능·실행 검증이 완료되지 않는다. BC는 재발 조건부, BD는 설계 단계 인계.
+- 항목 종료: 필요한 작업의 산출물·실행 조건/결과·원본 차이·미확인·수용 범위를 이 항목과 기존 G 결과에 연결한다. `미실행`은 완료로 승격하지 않는다.
+- P1은 공통 동작/판정 기반, P2는 원본 재현 보정, P3는 자료/범위 확정 뒤의 추가 기능이다. 확장 후보의 사업 우선순위는 확정된 개발 승인과 다르다.
+- [원본 대응표](COVERAGE.md#flows)의 F/단계·screen ID·R4 요구와 [24개 구현 영역](COVERAGE.md#domains)의 실제 코드에서 근거를 찾는다. R04/R19/R22처럼 전용 원본/구현 G가 없는 항목은 미확보로 유지한다.
+- 아래 검증은 **앞으로 수행할 방법**이다. 이번에 수행한 제품 테스트가 아니다. 기존 test 파일 존재/과거 통과는 [README의 근거 수준](README.md)에 따른다.
+
+## 2. 전체 목록
+
+| ID | 분류 | 항목 | 출처 | 우선순위 | 실행/대기 단위 |
+| --- | --- | --- | --- | --- | --- |
+| [BP-001](#BP-001) | 실제 실행 검증 부족 | 공통 셸·모달·권한 5경로 | 기존 | P1 | [B01](EXECUTION_PLAN.md#B01) |
+| [BP-002](#BP-002) | 실제 실행 검증 부족 | 좁은 화면·확대·스크롤 | 기존 | P1 | [B02](EXECUTION_PLAN.md#B02) |
+| [BP-003](#BP-003) | 실제 실행 검증 부족 | OS IME·파일·Clipboard·읽기 도구 | 기존 | P1 | [B03](EXECUTION_PLAN.md#B03) |
+| [BP-004](#BP-004) | 실제 실행 검증 부족 | 업무 연결 A~G 사용자 여정 | 기존 | P1 | [B04](EXECUTION_PLAN.md#B04) |
+| [BP-005](#BP-005) | 실제 실행 검증 부족 | 브라우저 엔진·외부 요청·접근성 | 기존 | P1 | [B05](EXECUTION_PLAN.md#B05) |
+| [BP-006](#BP-006) | 실제 실행 검증 부족 | 간헐 실패 원인 | 기존 | P1 | [BC](EXECUTION_PLAN.md#BC) |
+| [BP-007](#BP-007) | 시각적 차이 | 공개 웹의 자산·본문·배치 | 기존 | P2 | [B06](EXECUTION_PLAN.md#B06) |
+| [BP-008](#BP-008) | 시각적 차이 | 인증·셸·회사/브랜딩 화면 | 기존 | P2 | [B07](EXECUTION_PLAN.md#B07) |
+| [BP-009](#BP-009) | 시각적 차이 | 고객·프로젝트·검색의 목록/상세 | 기존 | P2 | [B08](EXECUTION_PLAN.md#B08) |
+| [BP-010](#BP-010) | 시각적 차이 | 작업·템플릿 패널 | 기존 | P2 | [B09](EXECUTION_PLAN.md#B09) |
+| [BP-011](#BP-011) | 시각적 차이 | 시간·대시보드·장부 그래프/표 | 기존 | P2 | [B10](EXECUTION_PLAN.md#B10) |
+| [BP-012](#BP-012) | 시각적 차이 | 서비스·제안/규칙·계약·청구 문서 | 기존 | P2 | [B11](EXECUTION_PLAN.md#B11) |
+| [BP-013](#BP-013) | 시각적 차이 | 폼·예약의 편집/공개 화면 | 기존 | P2 | [B12](EXECUTION_PLAN.md#B12) |
+| [BP-014](#BP-014) | 시각적 차이 | 설정·포털·CSV·구독·추천·혜택 | 기존 | P2 | [B13](EXECUTION_PLAN.md#B13) |
+| [BP-015](#BP-015) | 원본·정책 근거 부족 | 원본 버전·촬영 조건·폰트/자산 | 기존 | P1 | [B00](EXECUTION_PLAN.md#B00) |
+| [BP-016](#BP-016) | 원본·정책 근거 부족 | R4 세부 요소·행동의 수용 판정 | 기존을 세분화 | P1 | [B00](EXECUTION_PLAN.md#B00) |
+| [BP-017](#BP-017) | 원본·정책 근거 부족 | 보관 근거와 현재 실행 환경의 구분 | 이번 정리에서 구체화 | P1 | [B01](EXECUTION_PLAN.md#B01) |
+| [BP-018](#BP-018) | 구현 누락 | 공개 목적지·콘텐츠/전체 카탈로그 | 기존 | P3/범위 대기 | [BX-PUBLIC](EXECUTION_PLAN.md#BX-PUBLIC) |
+| [BP-019](#BP-019) | 수용한 차이 또는 별도 확장 | 전체 역할·초대 재발송·가입 멤버/Owner 관리 | 기존 | P3/범위 대기 | [BX-TEAM](EXECUTION_PLAN.md#BX-TEAM) |
+| [BP-020](#BP-020) | 수용한 차이 또는 별도 확장 | 다중 연락처·고객 메모·lifecycle | 기존 | P3/범위 대기 | [BX-CLIENT](EXECUTION_PLAN.md#BX-CLIENT) |
+| [BP-021](#BP-021) | 수용한 차이 또는 별도 확장 | Deals 전용 흐름 | 기존 | P2 후보 | [BX-DEALS](EXECUTION_PLAN.md#BX-DEALS) |
+| [BP-022](#BP-022) | 수용한 차이 또는 별도 확장 | 견적 작성·수정·수락 | 기존 | P2 후보 | [BX-ESTIMATE](EXECUTION_PLAN.md#BX-ESTIMATE) |
+| [BP-023](#BP-023) | 수용한 차이 또는 별도 확장 | 거래 매출 예측 | 기존 | P3/범위 대기 | [BX-FORECAST](EXECUTION_PLAN.md#BX-FORECAST) |
+| [BP-024](#BP-024) | 수용한 차이 또는 별도 확장 | 프로젝트 lifecycle·팀/파일/리마인더 | 기존 | P3/범위 대기 | [BX-PROJECT](EXECUTION_PLAN.md#BX-PROJECT) |
+| [BP-025](#BP-025) | 수용한 차이 또는 별도 확장 | 프로젝트 예산·원가·수익성 | 기존 | P3/범위 대기 | [BX-BUDGET](EXECUTION_PLAN.md#BX-BUDGET) |
+| [BP-026](#BP-026) | 구현 누락 | 작업 추가 제어·반복/파일/의존성 | 기존을 세분화 | P3/범위 대기 | [BX-TASK](EXECUTION_PLAN.md#BX-TASK) |
+| [BP-027](#BP-027) | 수용한 차이 또는 별도 확장 | 시간 편집·삭제·승인·고객 시간표 | 기존 | P3/범위 대기 | [BX-TIME](EXECUTION_PLAN.md#BX-TIME) |
+| [BP-028](#BP-028) | 구현 누락 | 서비스 분류 관리 | 기존 | P3/범위 대기 | [BX-SERVICE](EXECUTION_PLAN.md#BX-SERVICE) |
+| [BP-029](#BP-029) | 원본·정책 근거 부족 | 제안서 편집 범위·미관찰 테마/URL 공유 | 기존을 세분화 | P3/범위 대기 | [BX-DOCUMENT](EXECUTION_PLAN.md#BX-DOCUMENT) |
+| [BP-030](#BP-030) | 구현 누락 | 계약의 조항·자유 본문 편집 | 기존 | P3/범위 대기 | [BX-CONTRACT](EXECUTION_PLAN.md#BX-CONTRACT) |
+| [BP-031](#BP-031) | 수용한 차이 또는 별도 확장 | 수신자 문서 수락·서명·공유 lifecycle | 기존 | P3/범위 대기 | [BX-RECIPIENT](EXECUTION_PLAN.md#BX-RECIPIENT) |
+| [BP-032](#BP-032) | 수용한 차이 또는 별도 확장 | 폼 전체 카탈로그·고급 타입/버전 | 기존 | P3/범위 대기 | [BX-FORM](EXECUTION_PLAN.md#BX-FORM) |
+| [BP-033](#BP-033) | 수용한 차이 또는 별도 확장 | 예약 확정·변경·취소·충돌 | 기존 | P3/범위 대기 | [BX-BOOKING](EXECUTION_PLAN.md#BX-BOOKING) |
+| [BP-034](#BP-034) | 수용한 차이 또는 별도 확장 | 자동화 전역 관리·실행·재시도 | 기존 | P3/범위 대기 | [BX-AUTOMATION](EXECUTION_PLAN.md#BX-AUTOMATION) |
+| [BP-035](#BP-035) | 구현 누락 | 청구서 보조 메뉴 | 이번에 코드 경계를 세분화 | P3/범위 대기 | [BX-INVOICE](EXECUTION_PLAN.md#BX-INVOICE) |
+| [BP-036](#BP-036) | 수용한 차이 또는 별도 확장 | 고객 결제·환불·입금/청구 취소 | 기존 | P3/범위 대기 | [BX-PAYMENT](EXECUTION_PLAN.md#BX-PAYMENT) |
+| [BP-037](#BP-037) | 수용한 차이 또는 별도 확장 | 반복 청구 회차·자동 결제·리테이너 | 기존 | P3/범위 대기 | [BX-RECURRING](EXECUTION_PLAN.md#BX-RECURRING) |
+| [BP-038](#BP-038) | 수용한 차이 또는 별도 확장 | 비용/분류 추가 lifecycle·반복 발생·재청구 | 기존 | P3/범위 대기 | [BX-LEDGER](EXECUTION_PLAN.md#BX-LEDGER) |
+| [BP-039](#BP-039) | 구현 누락 | 다른 도메인 가져오기 | 기존을 세분화 | P3/범위 대기 | [BX-IMPORT](EXECUTION_PLAN.md#BX-IMPORT) |
+| [BP-040](#BP-040) | 수용한 차이 또는 별도 확장 | 은행 연결 성공·동기화·조정 | 기존 | P3/범위 대기 | [BX-BANK](EXECUTION_PLAN.md#BX-BANK) |
+| [BP-041](#BP-041) | 수용한 차이 또는 별도 확장 | 고객 포털 실제 사용 | 기존 | P3/범위 대기 | [BX-PORTAL](EXECUTION_PLAN.md#BX-PORTAL) |
+| [BP-042](#BP-042) | 수용한 차이 또는 별도 확장 | 보안/복구·실제 모드 전환 | 기존 | P3/범위 대기 | [BX-ACCOUNT](EXECUTION_PLAN.md#BX-ACCOUNT) |
+| [BP-043](#BP-043) | 수용한 차이 또는 별도 확장 | 구독 변경·유지 제안·철회/만료·좌석 | 기존 | P3/범위 대기 | [BX-SUBSCRIPTION](EXECUTION_PLAN.md#BX-SUBSCRIPTION) |
+| [BP-044](#BP-044) | 수용한 차이 또는 별도 확장 | 인력 배정·업무량·휴가 | 기존 | P3/범위 대기 | [BX-RESOURCE](EXECUTION_PLAN.md#BX-RESOURCE) |
+| [BP-045](#BP-045) | 수용한 차이 또는 별도 확장 | 저장/공유 뷰·다른 객체 필드·검색 확장 | 기존 | P3/범위 대기 | [BX-VIEW](EXECUTION_PLAN.md#BX-VIEW) |
+| [BP-046](#BP-046) | 수용한 차이 또는 별도 확장 | 알림함·직접 메일·전용 보고서 | 기존 | P3/범위 대기 | [BX-REPORT](EXECUTION_PLAN.md#BX-REPORT) |
+| [BP-047](#BP-047) | 수용한 차이 또는 별도 확장 | 외부 연동 UI·키·MCP·AI | 기존 | P3/범위 대기 | [BX-INTEGRATION](EXECUTION_PLAN.md#BX-INTEGRATION) |
+| [BP-048](#BP-048) | 수용한 차이 또는 별도 확장 | 추천 발송·귀속·전환·보상 | 기존 | P3/범위 대기 | [BX-REFERRAL](EXECUTION_PLAN.md#BX-REFERRAL) |
+| [BP-049](#BP-049) | 수용한 차이 또는 별도 확장 | Perks 자격·목적지·신청/혜택 적용 | 기존 | P3/범위 대기 | [BX-PERKS](EXECUTION_PLAN.md#BX-PERKS) |
+| [BP-050](#BP-050) | 수용한 차이 또는 별도 확장 | 파일 수신·외부 발송의 현 목 경계 | 기존 | P3/범위 대기 | [BX-FILE](EXECUTION_PLAN.md#BX-FILE) |
+| [BP-051](#BP-051) | 수용한 차이 또는 별도 확장 | 실제 API·영속성·외부 인증/결제 | 기존 | P3/범위 대기 | [BD](EXECUTION_PLAN.md#BD) |
+| [BP-052](#BP-052) | 원본·정책 근거 부족 | 고객별 요구·추가 범위·금액·세금의 업무 적합성 | 사용자 목적에서 추가 | P2 후보 | [BD](EXECUTION_PLAN.md#BD) |
+
+## 3. 항목별 실행 계약
+
+<a id="BP-001"></a>
+
+### BP-001 · 공통 셸·모달·권한 5경로
+
+- **분류/상태/담당:** 실제 실행 검증 부족 · 후속 대기 · [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [components/ui/dialog.tsx](../../FE/user-web/src/components/ui/dialog.tsx), [features/bookkeeping/components/expense-create-host.tsx](../../FE/user-web/src/features/bookkeeping/components/expense-create-host.tsx), [app/router/route-boundaries.tsx](../../FE/user-web/src/app/router/route-boundaries.tsx), [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
+- **현재 동작/한계:** 키보드/초점과 별칭 복귀는 코드 및 기존 DOM 결과만 확인. 현재 실브라우저 재검증 없음.
+- **필요한 작업:** G84의 New→Expense, 직접 진입, /APP/ 저장·복귀, 역할/작업공간 전환, Perks 복귀를 실제 브라우저에서 수행.
+- **완료 기준·검증 방법:** 각 경로의 URL/state·활성 요소·저장 ID·역할별 접근 결과를 기록하고 재현 결함은 관련 회귀까지 통과.
+- **선행/다음:** [B01](EXECUTION_PLAN.md#B01)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-002"></a>
+
+### BP-002 · 좁은 화면·확대·스크롤
+
+- **분류/상태/담당:** 실제 실행 검증 부족 · 후속 대기 · [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
+- **현재 동작/한계:** 반응형 CSS 존재와 과거 일부 캡처는 전 화면 실행 증거가 아님.
+- **필요한 작업:** 1440/768/375/320px와 브라우저 200% 확대에서 긴 한글/영문·금액·표·모달·하단 CTA를 확인.
+- **완료 기준·검증 방법:** 페이지 넘침/필요한 표 스크롤을 구분하고 도달 불가·잘림을 화면/조건별 판정.
+- **선행/다음:** [B02](EXECUTION_PLAN.md#B02)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-003"></a>
+
+### BP-003 · OS IME·파일·Clipboard·읽기 도구
+
+- **분류/상태/담당:** 실제 실행 검증 부족 · 후속 대기 · [G64](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G64.md) [G73](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G73.md) [G74](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G74.md) [G78](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G78.md) [G81](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G81.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C00](COVERAGE.md#C00) [C15](COVERAGE.md#C15) [C18](COVERAGE.md#C18) [C19](COVERAGE.md#C19) [C20](COVERAGE.md#C20) [C22](COVERAGE.md#C22)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx), [features/bookkeeping/data/create-bookkeeping-store.ts](../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts), [features/client-portal/data/create-portal-store.ts](../../FE/user-web/src/features/client-portal/data/create-portal-store.ts), [features/account-settings/data/create-profile-store.ts](../../FE/user-web/src/features/account-settings/data/create-profile-store.ts), [features/bookkeeping/data/expense-import-commands.ts](../../FE/user-web/src/features/bookkeeping/data/expense-import-commands.ts), [features/referral/hooks/use-referral.ts](../../FE/user-web/src/features/referral/hooks/use-referral.ts).
+- **현재 동작/한계:** 합성 IME·메모리 File·Clipboard 대체 검증과 OS 동작을 구분해야 함.
+- **필요한 작업:** 가상 파일 선택/교체/취소, 조합 Enter/Escape, 복사 허용/거부/미지원과 스크린리더 안내를 확인.
+- **완료 기준·검증 방법:** 실제 입력 환경·권한·취소 결과를 기록. 기존 개인 파일/클립보드 내용은 조사하지 않음.
+- **선행/다음:** [B03](EXECUTION_PLAN.md#B03)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-004"></a>
+
+### BP-004 · 업무 연결 A~G 사용자 여정
+
+- **분류/상태/담당:** 실제 실행 검증 부족 · 후속 대기 · [G83](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G83.md) [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
+- **현재 동작/한계:** 연결 테스트와 저장소 명령이 존재. 모든 역할×상태×진입점의 실행은 미확인.
+- **필요한 작업:** EXECUTION_PLAN의 A~G를 각각 생성 ID·snapshot·입금·금액·시간 보존 사례로 수행.
+- **완료 기준·검증 방법:** 저장 전 취소와 저장 후 조회 취소/실패를 나누고 중복 요청·늦은 응답·다른 업무 불변을 기록.
+- **선행/다음:** [B04](EXECUTION_PLAN.md#B04)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-005"></a>
+
+### BP-005 · 브라우저 엔진·외부 요청·접근성
+
+- **분류/상태/담당:** 실제 실행 검증 부족 · 후속 대기 · [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
+- **현재 동작/한계:** 이번에 엔진별 렌더/네트워크/접근성 실행 없음.
+- **필요한 작업:** 현재 Windows 기준 연결 환경을 확인하고 Chrome 계열 뒤 다른 엔진·터치·읽기 도구의 지원 범위를 점검.
+- **완료 기준·검증 방법:** 실행한 엔진/도구/요청만 보고. 자동 검사 통과를 전체 접근성 준수로 확대하지 않음.
+- **선행/다음:** [B05](EXECUTION_PLAN.md#B05)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-006"></a>
+
+### BP-006 · 간헐 실패 원인
+
+- **분류/상태/담당:** 실제 실행 검증 부족 · 후속 대기 · [G77](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G77.md) [G78](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G78.md) [G79](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G79.md) [G80](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G80.md) [G81](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G81.md) [G82](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G82.md) [G83](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G83.md) [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
+- **현재 동작/한계:** 최신 전체943 통과와 이전 포털/초대/시간·대기 실패 이력이 공존. 최초 원인 일부 미확정.
+- **필요한 작업:** 후속 실행에서 재발하면 실제 준비 상태·시계·부하·정리 순서를 조사.
+- **완료 기준·검증 방법:** 재현→원인 근거→관련 수정/검증으로 종료. 재발하지 않으면 원인 미확정 유지, 반복 전체 suite 실행 금지.
+- **선행/다음:** [BC](EXECUTION_PLAN.md#BC)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-007"></a>
+
+### BP-007 · 공개 웹의 자산·본문·배치
+
+- **분류/상태/담당:** 시각적 차이 · 후속 대기 · [R01](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R01.md) [G02](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G02.md) [G03](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G03.md) [G04](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G04.md) [G05](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G05.md) [G06](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G06.md) [G07](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G07.md) [G08](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G08.md) [G09](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G09.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C01](COVERAGE.md#C01)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [pages/public-pending/index.tsx](../../FE/user-web/src/pages/public-pending/index.tsx).
+- **현재 동작/한계:** 부분 자산/본문과 CSS 대체가 존재하며 원본 동일성 미완료.
+- **필요한 작업:** 원본에 보이는 헤더/hero/카드/본문/FAQ/목차/푸터·영상 포스터를 흐름별 비교.
+- **완료 기준·검증 방법:** 같은 viewport·스크롤·표본 조건에서 차이를 수치/원본 요소별 판정; 미수록 본문은 추정 복원하지 않음.
+- **선행/다음:** [B06](EXECUTION_PLAN.md#B06)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-008"></a>
+
+### BP-008 · 인증·셸·회사/브랜딩 화면
+
+- **분류/상태/담당:** 시각적 차이 · 후속 대기 · [G10](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G10.md) [G11](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G11.md) [G12](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G12.md) [G13](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G13.md) [G14](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G14.md) [G15](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G15.md) [G16](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G16.md) [G17](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G17.md) [G18](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G18.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C00](COVERAGE.md#C00) [C02](COVERAGE.md#C02) [C03](COVERAGE.md#C03)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx), [features/mock-auth/data/create-auth-store.ts](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts), [features/company-setup/data/create-company-store.ts](../../FE/user-web/src/features/company-setup/data/create-company-store.ts).
+- **현재 동작/한계:** 가상 인증·공통 제어·폰트/아이콘 대체와 원본의 차이 잔존.
+- **필요한 작업:** 인증 폼/강도/로딩·초대 모달·셸·로고/브랜딩·두 404 변형을 대조.
+- **완료 기준·검증 방법:** 역할별 셸·단계별 오류와 조건부 높이를 보존하며 각 원본 변형의 미확인 항목을 남김.
+- **선행/다음:** [B07](EXECUTION_PLAN.md#B07)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-009"></a>
+
+### BP-009 · 고객·프로젝트·검색의 목록/상세
+
+- **분류/상태/담당:** 시각적 차이 · 후속 대기 · [G19](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G19.md) [G20](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G20.md) [G21](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G21.md) [G22](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G22.md) [G23](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G23.md) [G24](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G24.md) [G71](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G71.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C04](COVERAGE.md#C04) [C05](COVERAGE.md#C05) [C16](COVERAGE.md#C16)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/clients/data/create-client-store.ts](../../FE/user-web/src/features/clients/data/create-client-store.ts), [pages/projects/index.tsx](../../FE/user-web/src/pages/projects/index.tsx), [features/global-search/data/create-search-store.ts](../../FE/user-web/src/features/global-search/data/create-search-store.ts).
+- **현재 동작/한계:** 카드/보드/표/필드·달력/검색 패널의 정밀 치수·색·동작 근거 미완료.
+- **필요한 작업:** 모달 두 진입점, 보드/표·태그·상세6탭·검색 목록/팝오버를 대조.
+- **완료 기준·검증 방법:** 동명 객체는 ID로 구별하고 보기/필터/스크롤을 보존한 상태에서 원본 차이를 판정.
+- **선행/다음:** [B08](EXECUTION_PLAN.md#B08)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-010"></a>
+
+### BP-010 · 작업·템플릿 패널
+
+- **분류/상태/담당:** 시각적 차이 · 후속 대기 · [R06](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R06.md) [G25](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G25.md) [G26](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G26.md) [G27](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G27.md) [G28](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G28.md) [G29](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G29.md) [G30](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G30.md) [G31](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G31.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C06](COVERAGE.md#C06) [C07](COVERAGE.md#C07)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/tasks/data/create-task-store.ts](../../FE/user-web/src/features/tasks/data/create-task-store.ts), [features/task-template/data/create-template-store.ts](../../FE/user-web/src/features/task-template/data/create-template-store.ts).
+- **현재 동작/한계:** 원본 패널/상태 팔레트/하위·댓글·파일 표본과 정밀 동일성 미완료.
+- **필요한 작업:** 패널 폭·내부 스크롤·완료/보관/삭제·상태 메뉴·템플릿 파일/복사 표시를 대조.
+- **완료 기준·검증 방법:** 원본/복사본·부모/하위 ID를 유지하고 상태별 요소/키보드 접근을 개별 판정.
+- **선행/다음:** [B09](EXECUTION_PLAN.md#B09)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-011"></a>
+
+### BP-011 · 시간·대시보드·장부 그래프/표
+
+- **분류/상태/담당:** 시각적 차이 · 후속 대기 · [R05](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R05.md) [R07](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R07.md) [R15](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R15.md) [G32](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G32.md) [G33](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G33.md) [G34](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G34.md) [G63](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G63.md) [G64](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G64.md) [G65](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G65.md) [G66](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G66.md) [G67](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G67.md) [G68](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G68.md) [G69](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G69.md) [G70](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G70.md) [G72](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G72.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C08](COVERAGE.md#C08) [C15](COVERAGE.md#C15) [C17](COVERAGE.md#C17)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/time-tracking/data/create-time-store.ts](../../FE/user-web/src/features/time-tracking/data/create-time-store.ts), [features/bookkeeping/data/create-bookkeeping-store.ts](../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts), [features/dashboard/data/create-dashboard-store.ts](../../FE/user-web/src/features/dashboard/data/create-dashboard-store.ts).
+- **현재 동작/한계:** 원시 값과 화면 표시의 의미가 다르고 일부 차트/삽화/색상은 대체.
+- **필요한 작업:** 초7/3600·minor 금액·필터/기간/통화와 분리해 그래프·축·툴팁·표·반복 비용/첨부를 비교.
+- **완료 기준·검증 방법:** 시각 맞춤 때문에 실제 저장 값·receipt 합계·초를 변경하지 않음. 산식 근거는 U05/U07/U15.
+- **선행/다음:** [B10](EXECUTION_PLAN.md#B10)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-012"></a>
+
+### BP-012 · 서비스·제안/규칙·계약·청구 문서
+
+- **분류/상태/담당:** 시각적 차이 · 후속 대기 · [R08](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R08.md) [R09](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R09.md) [R12](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R12.md) [R13](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R13.md) [G35](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md) [G36](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G36.md) [G37](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G37.md) [G38](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G38.md) [G39](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G39.md) [G40](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G40.md) [G41](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G41.md) [G42](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G42.md) [G43](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G43.md) [G54](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G54.md) [G55](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G55.md) [G56](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G56.md) [G57](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G57.md) [G58](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G58.md) [G59](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G59.md) [G60](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G60.md) [G61](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G61.md) [G62](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G62.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C09](COVERAGE.md#C09) [C10](COVERAGE.md#C10) [C11](COVERAGE.md#C11) [C14](COVERAGE.md#C14)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/services/data/create-service-store.ts](../../FE/user-web/src/features/services/data/create-service-store.ts), [features/proposals/data/create-proposal-store.ts](../../FE/user-web/src/features/proposals/data/create-proposal-store.ts), [features/contracts/data/create-contract-store.ts](../../FE/user-web/src/features/contracts/data/create-contract-store.ts), [features/invoices/data/create-invoice-store.ts](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts).
+- **현재 동작/한계:** 문서 폭/폰트/헤더/테마·투어·서명·수납 UI 차이가 남음. G54 규칙 모달도 제안서의 시각 검토 대상이며 규칙 실행 엔진은 BP-034로 분리한다.
+- **필요한 작업:** 공개 표본과 계정 문서, 작성자 서명/고객 서명, 편집/미리보기의 차이를 유지하며 비교. G54의 트리거·예약 유형 선택·저장/취소·오류 상태를 포함한다.
+- **완료 기준·검증 방법:** 각 테마·문서 상태의 보이는 요소와 미수록 본문을 분리. 실제 법적 효력/결제 완료로 해석하지 않음.
+- **선행/다음:** [B11](EXECUTION_PLAN.md#B11)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-013"></a>
+
+### BP-013 · 폼·예약의 편집/공개 화면
+
+- **분류/상태/담당:** 시각적 차이 · 후속 대기 · [R10](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R10.md) [R11](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R11.md) [G44](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G44.md) [G45](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G45.md) [G46](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G46.md) [G47](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G47.md) [G48](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G48.md) [G49](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G49.md) [G50](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G50.md) [G51](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G51.md) [G52](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G52.md) [G53](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G53.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C12](COVERAGE.md#C12) [C13](COVERAGE.md#C13)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/forms/data/create-form-store.ts](../../FE/user-web/src/features/forms/data/create-form-store.ts), [features/scheduling/data/create-scheduling-store.ts](../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts).
+- **현재 동작/한계:** 템플릿 표본·문항/공개 폼·달력/슬롯·브랜딩의 원본 정밀 비교 미완료.
+- **필요한 작업:** 편집기/게시 snapshot/응답, 유형 관리/공개 슬롯과 로딩/빈 상태를 비교.
+- **완료 기준·검증 방법:** 공개/관리자 제어를 혼동하지 않고 캡처에 없는 완료 화면은 U10/U11로 유지.
+- **선행/다음:** [B12](EXECUTION_PLAN.md#B12)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-014"></a>
+
+### BP-014 · 설정·포털·CSV·구독·추천·혜택
+
+- **분류/상태/담당:** 시각적 차이 · 후속 대기 · [G73](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G73.md) [G74](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G74.md) [G75](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G75.md) [G76](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G76.md) [G77](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G77.md) [G78](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G78.md) [G79](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G79.md) [G80](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G80.md) [G81](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G81.md) [G82](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G82.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C18](COVERAGE.md#C18) [C19](COVERAGE.md#C19) [C20](COVERAGE.md#C20) [C21](COVERAGE.md#C21) [C22](COVERAGE.md#C22) [C23](COVERAGE.md#C23)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/client-portal/data/create-portal-store.ts](../../FE/user-web/src/features/client-portal/data/create-portal-store.ts), [features/account-settings/data/create-profile-store.ts](../../FE/user-web/src/features/account-settings/data/create-profile-store.ts), [features/bookkeeping/data/expense-import-commands.ts](../../FE/user-web/src/features/bookkeeping/data/expense-import-commands.ts), [features/product-subscription/data/create-subscription-store.ts](../../FE/user-web/src/features/product-subscription/data/create-subscription-store.ts), [features/referral/hooks/use-referral.ts](../../FE/user-web/src/features/referral/hooks/use-referral.ts), [features/perks/data/perks-source.ts](../../FE/user-web/src/features/perks/data/perks-source.ts).
+- **현재 동작/한계:** 과거 자산/폰트, 가상 카드·CAPTCHA, Perks 로고 글자 대체 등 차이 있음.
+- **필요한 작업:** 설정 카드·CSV 인라인 매핑/17행 오류·구독 전면 단계·추천 독립 셸·Perks5카드6CTA를 비교.
+- **완료 기준·검증 방법:** 본문/순서/높이/스크롤·초점을 기록하고 외부 위젯 대체는 현 단계 차이로 명시.
+- **선행/다음:** [B13](EXECUTION_PLAN.md#B13)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-015"></a>
+
+### BP-015 · 원본 버전·촬영 조건·폰트/자산
+
+- **분류/상태/담당:** 원본·정책 근거 부족 · 후속 대기 · [G00](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G00.md) [R01](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R01.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C00](COVERAGE.md#C00) [C01](COVERAGE.md#C01) [C03](COVERAGE.md#C03)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx), [pages/public-pending/index.tsx](../../FE/user-web/src/pages/public-pending/index.tsx), [features/company-setup/data/create-company-store.ts](../../FE/user-web/src/features/company-setup/data/create-company-store.ts).
+- **현재 동작/한계:** catalog2146, PNG2880×1800은 확인. 실제 CSS viewport/DPR/제품 빌드·전체 원본 폰트는 미확정.
+- **필요한 작업:** 버전·역할·언어·표본·촬영조건을 고정하고 필요한 자산/서체 출처를 확인.
+- **완료 기준·검증 방법:** 확인 근거·미확인을 기록해 시각 비교의 기준을 고정. 현재 공식 화면을 과거 캡처와 섞지 않음.
+- **선행/다음:** [B00](EXECUTION_PLAN.md#B00)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-016"></a>
+
+### BP-016 · R4 세부 요소·행동의 수용 판정
+
+- **분류/상태/담당:** 원본·정책 근거 부족 · 후속 대기 · [G00](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G00.md) [G83](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G83.md) [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존을 세분화. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
+- **현재 동작/한계:** 318관찰·137남은 분석은 과거 원본 검토 기록. Goal 요약 갱신만으로 개별 요구 대조가 완료되지 않음.
+- **필요한 작업:** COVERAGE의 F별 R4 항목을 실제 제어/코드/검증과 연결하고 UI75의 변형도 같은 항목에 연결.
+- **완료 기준·검증 방법:** 각 O/A 항목은 반영/차이/미확인/범위대기 중 하나와 근거·담당을 가짐. 연결된 것만으로 완료 표시하지 않음.
+- **선행/다음:** [B00](EXECUTION_PLAN.md#B00)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-017"></a>
+
+### BP-017 · 보관 근거와 현재 실행 환경의 구분
+
+- **분류/상태/담당:** 원본·정책 근거 부족 · 후속 대기 · [G00](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G00.md) [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 이번 정리에서 구체화. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
+- **현재 동작/한계:** 삭제된 과거 review 증거 경로와 Mac의 브라우저 불가 기록이 남음. 현재 Windows에서 지정 포트 listener는 관찰되지 않음.
+- **필요한 작업:** 남아 있는 결과 본문과 소스/테스트를 연결하고 후속 실행 시작 때 현재 환경을 재확인.
+- **완료 기준·검증 방법:** 없는 과거 증거를 복원했다고 쓰지 않으며 옛 Mac 환경을 현재 Windows의 확정 장애로 복사하지 않음.
+- **선행/다음:** [B01](EXECUTION_PLAN.md#B01)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-018"></a>
+
+### BP-018 · 공개 목적지·콘텐츠/전체 카탈로그
+
+- **분류/상태/담당:** 구현 누락 · 후속 대기 · [R01](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R01.md) [G03](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G03.md) [G04](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G04.md) [G05](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G05.md) [G06](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G06.md) [G08](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G08.md) [G09](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G09.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C01](COVERAGE.md#C01)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [pages/public-pending/index.tsx](../../FE/user-web/src/pages/public-pending/index.tsx).
+- **현재 동작/한계:** 일부 업종/제품 목적지·page2/미수록 기사·템플릿·후기/영상은 표본 또는 안내 경계.
+- **필요한 작업:** 현재 public destination 목록과 실제 page/catalog를 항목별 분리하고 확보한 원본부터 목 화면을 배정.
+- **완료 기준·검증 방법:** 모든 메뉴/목록 항목의 실제 도착·취소·재진입을 명시. 원본 없는 본문/영상/법률 문구는 U01 유지.
+- **선행/다음:** [BX-PUBLIC](EXECUTION_PLAN.md#BX-PUBLIC)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-019"></a>
+
+### BP-019 · 전체 역할·초대 재발송·가입 멤버/Owner 관리
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R02](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R02.md) [G17](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G17.md) [G18](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G18.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C02](COVERAGE.md#C02)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/mock-auth/data/create-auth-store.ts](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts).
+- **현재 동작/한계:** 초대·대기 초대 제거·수락/제한 접근 구현. Resend·가입 멤버 제거·소유권 이전의 전체 정책은 없음.
+- **필요한 작업:** 역할표와 상태 전이를 조사한 뒤 재발송·가입 멤버 제거·이전 작업을 따로 배정.
+- **완료 기준·검증 방법:** owner/member/제한 초대 기존 접근을 보존하고 만료·오계정·권한 회수/취소·ID 재조회를 검증.
+- **선행/다음:** [BX-TEAM](EXECUTION_PLAN.md#BX-TEAM)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-020"></a>
+
+### BP-020 · 다중 연락처·고객 메모·lifecycle
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R03](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R03.md) [G19](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G19.md) [G20](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G20.md) [G21](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G21.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C04](COVERAGE.md#C04)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/clients/data/create-client-store.ts](../../FE/user-web/src/features/clients/data/create-client-store.ts).
+- **현재 동작/한계:** 고객과 필드/이미지·프로젝트 연결 존재. 다중 연락처/대표 변경·메모/보관·삭제 전체는 미구현.
+- **필요한 작업:** 회사/연락처·기본 연락처·문서 수신자·고객 상태의 근거를 확보해 독립 목 흐름으로 배정.
+- **완료 기준·검증 방법:** 삭제/보관 전후 프로젝트·문서·포털의 가시성/참조를 검증. 필드 편집 구현을 재작성하지 않음.
+- **선행/다음:** [BX-CLIENT](EXECUTION_PLAN.md#BX-CLIENT)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-021"></a>
+
+### BP-021 · Deals 전용 흐름
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R04](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R04.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C04](COVERAGE.md#C04) [C05](COVERAGE.md#C05)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/clients/data/create-client-store.ts](../../FE/user-web/src/features/clients/data/create-client-store.ts), [pages/projects/index.tsx](../../FE/user-web/src/pages/projects/index.tsx).
+- **현재 동작/한계:** 전용 구현 Goal/라우트/저장 명령 미배정. 프로젝트 보드는 거래 구현 증거가 아님.
+- **필요한 작업:** 생성·상세·단계·담당·확률·Won/Lost 근거와 후속 작업을 확보.
+- **완료 기준·검증 방법:** 거래 ID/상태와 프로젝트 ID/상태를 구별하는 실행 명세를 배정 후 목 구현·검증.
+- **선행/다음:** [BX-DEALS](EXECUTION_PLAN.md#BX-DEALS)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-022"></a>
+
+### BP-022 · 견적 작성·수정·수락
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R04](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R04.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C09](COVERAGE.md#C09) [C11](COVERAGE.md#C11) [C14](COVERAGE.md#C14)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/services/data/create-service-store.ts](../../FE/user-web/src/features/services/data/create-service-store.ts), [features/contracts/data/create-contract-store.ts](../../FE/user-web/src/features/contracts/data/create-contract-store.ts), [features/invoices/data/create-invoice-store.ts](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts).
+- **현재 동작/한계:** 서비스 단가·청구서·제안서 존재는 견적 버전/수락 구현과 다름.
+- **필요한 작업:** 항목·수량·할인·세금·수정본·수락 및 문서/프로젝트 인계를 조사.
+- **완료 기준·검증 방법:** 원본/수정본/합의본 식별과 금액·추가 범위 보존을 명세화해 배정. 우리 업무 사례는 U24.
+- **선행/다음:** [BX-ESTIMATE](EXECUTION_PLAN.md#BX-ESTIMATE)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-023"></a>
+
+### BP-023 · 거래 매출 예측
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R04](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R04.md) [R21](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R21.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C17](COVERAGE.md#C17)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/dashboard/data/create-dashboard-store.ts](../../FE/user-web/src/features/dashboard/data/create-dashboard-store.ts).
+- **현재 동작/한계:** 장부 손익/대시보드 집계는 확률 기반 예측 구현이 아님.
+- **필요한 작업:** 예측 대상·금액·확률·예정일·단계 제외 규칙과 전용 화면을 확보.
+- **완료 기준·검증 방법:** 실현 입금/미수/예측을 분리한 계산 표본과 표시 수용 기준을 배정.
+- **선행/다음:** [BX-FORECAST](EXECUTION_PLAN.md#BX-FORECAST)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-024"></a>
+
+### BP-024 · 프로젝트 lifecycle·팀/파일/리마인더
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R05](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R05.md) [G24](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G24.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C05](COVERAGE.md#C05)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [pages/projects/index.tsx](../../FE/user-web/src/pages/projects/index.tsx).
+- **현재 동작/한계:** 이름/설정·업무 탭 연결 존재. 완료/보관/삭제/복원·직접 팀 관리·파일/발송은 별도 경계.
+- **필요한 작업:** 기존 상세의 안내 제어를 열거하고 각 후속 동작/영향을 조사해 분리 배정.
+- **완료 기준·검증 방법:** 문서·작업·시간·청구 ID와 과거 값 보존, 접근·복구·취소 영향을 검증.
+- **선행/다음:** [BX-PROJECT](EXECUTION_PLAN.md#BX-PROJECT)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-025"></a>
+
+### BP-025 · 프로젝트 예산·원가·수익성
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R05](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R05.md) [R15](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R15.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C05](COVERAGE.md#C05) [C15](COVERAGE.md#C15) [C17](COVERAGE.md#C17)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [pages/projects/index.tsx](../../FE/user-web/src/pages/projects/index.tsx), [features/bookkeeping/data/create-bookkeeping-store.ts](../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts), [features/dashboard/data/create-dashboard-store.ts](../../FE/user-web/src/features/dashboard/data/create-dashboard-store.ts).
+- **현재 동작/한계:** 원시 시간·서비스/청구·장부 요약은 구현. 예산/원가 요율·수익성 상세 정책 미확정.
+- **필요한 작업:** 계획/실적·원가/청구·비용 재청구의 대상/기간/통화를 분리해 조사.
+- **완료 기준·검증 방법:** 혼합 통화 합산 금지·기록 당시 요율 보존·세금/비용 포함 기준을 명시한 목 계산 사례를 배정.
+- **선행/다음:** [BX-BUDGET](EXECUTION_PLAN.md#BX-BUDGET)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-026"></a>
+
+### BP-026 · 작업 추가 제어·반복/파일/의존성
+
+- **분류/상태/담당:** 구현 누락 · 후속 대기 · [R06](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R06.md) [G25](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G25.md) [G26](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G26.md) [G27](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G27.md) [G28](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G28.md) [G29](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G29.md) [G30](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G30.md) [G31](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G31.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C06](COVERAGE.md#C06) [C07](COVERAGE.md#C07)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존을 세분화. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/tasks/components/task-status-settings.tsx](../../FE/user-web/src/features/tasks/components/task-status-settings.tsx), [features/tasks/components/task-actions.tsx](../../FE/user-web/src/features/tasks/components/task-actions.tsx), [features/tasks/components/task-panel.tsx](../../FE/user-web/src/features/tasks/components/task-panel.tsx), [features/tasks/data/create-task-store.ts](../../FE/user-web/src/features/tasks/data/create-task-store.ts), [features/task-template/data/create-template-store.ts](../../FE/user-web/src/features/task-template/data/create-template-store.ts).
+- **현재 동작/한계:** 상태 이름/색/순서·하위·댓글·완료·보관/삭제·템플릿 복사 구현. Add Status·following·일반 파일·반복/Gantt는 안내/미배정.
+- **필요한 작업:** 상태 추가/삭제, 댓글 수정/삭제, 일반 첨부, 반복, 의존성을 별도 소단위로 나누고 원본/공개 범위를 조사.
+- **완료 기준·검증 방법:** 기존 상태 ID·템플릿 표본 첨부 복사와 혼동하지 않음. 각 추가 동작의 실패/취소·연관 시간 보존을 검증.
+- **선행/다음:** [BX-TASK](EXECUTION_PLAN.md#BX-TASK)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-027"></a>
+
+### BP-027 · 시간 편집·삭제·승인·고객 시간표
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R07](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R07.md) [G32](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G32.md) [G33](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G33.md) [G34](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G34.md) [G59](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G59.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C08](COVERAGE.md#C08) [C14](COVERAGE.md#C14)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/time-tracking/data/create-time-store.ts](../../FE/user-web/src/features/time-tracking/data/create-time-store.ts), [features/invoices/data/create-invoice-store.ts](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts).
+- **현재 동작/한계:** 시간 생성/타이머/청구 초안 편입 구현. 시간 수정/삭제는 읽기 안내; 승인/고객 제출 미배정.
+- **필요한 작업:** 시간 변경과 이미 편입/발송된 문서·대리 입력·승인/반려 정책을 조사.
+- **완료 기준·검증 방법:** 원시 초·표시 반올림·Billed/Paid를 분리하고 수정 전후 snapshot과 중복 청구를 검증.
+- **선행/다음:** [BX-TIME](EXECUTION_PLAN.md#BX-TIME)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-028"></a>
+
+### BP-028 · 서비스 분류 관리
+
+- **분류/상태/담당:** 구현 누락 · 후속 대기 · [R08](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R08.md) [G35](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md) [G58](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G58.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C09](COVERAGE.md#C09)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/services/components/service-workspace.tsx](../../FE/user-web/src/features/services/components/service-workspace.tsx), [features/services/data/create-service-store.ts](../../FE/user-web/src/features/services/data/create-service-store.ts).
+- **현재 동작/한계:** 서비스 직접 CRUD/템플릿 복사는 있음. New Category/분류 관리 버튼은 비활성.
+- **필요한 작업:** 분류 생성·편집·삭제와 사용 중 분류/서비스 삭제 정책을 조사해 배정.
+- **완료 기준·검증 방법:** 동명 분류 ID·검색/필터·문서 복사 가격 독립성을 보존하며 CRUD/취소/실패를 검증.
+- **선행/다음:** [BX-SERVICE](EXECUTION_PLAN.md#BX-SERVICE)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-029"></a>
+
+### BP-029 · 제안서 편집 범위·미관찰 테마/URL 공유
+
+- **분류/상태/담당:** 원본·정책 근거 부족 · 후속 대기 · [R09](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R09.md) [G36](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G36.md) [G37](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G37.md) [G38](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G38.md) [G39](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G39.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C10](COVERAGE.md#C10)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존을 세분화. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/proposals/components/proposal-send.tsx](../../FE/user-web/src/features/proposals/components/proposal-send.tsx), [features/proposals/data/create-proposal-store.ts](../../FE/user-web/src/features/proposals/data/create-proposal-store.ts).
+- **현재 동작/한계:** 스타일·만료·발송·내부 수락/보관 존재. 미관찰 테마 적용·URL 탭과 전체 문서 편집은 근거/범위 부족.
+- **필요한 작업:** 관찰된 테마와 카드만 존재하는 테마, 문서 본문/패키지 편집, URL 공유의 실제 동작을 구분해 조사.
+- **완료 기준·검증 방법:** 기존 New Package Title을 새 패키지 입력으로 오인하지 않음. 추가 편집/링크 작업마다 별도 수용 기준을 배정.
+- **선행/다음:** [BX-DOCUMENT](EXECUTION_PLAN.md#BX-DOCUMENT)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-030"></a>
+
+### BP-030 · 계약의 조항·자유 본문 편집
+
+- **분류/상태/담당:** 구현 누락 · 후속 대기 · [R09](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R09.md) [G40](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G40.md) [G41](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G41.md) [G42](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G42.md) [G43](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G43.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C11](COVERAGE.md#C11)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/contracts/components/contract-conversion.tsx](../../FE/user-web/src/features/contracts/components/contract-conversion.tsx), [features/contracts/components/contract-tour.tsx](../../FE/user-web/src/features/contracts/components/contract-tour.tsx), [features/contracts/data/create-contract-store.ts](../../FE/user-web/src/features/contracts/data/create-contract-store.ts).
+- **현재 동작/한계:** 타입 전환과 작성자 서명은 저장됨. Fully Editable의 본문 도구·기록된 필드 편집은 안내로 제한.
+- **필요한 작업:** 구형 계약 본문/조항과 전환 후 편집·미리보기·저장/취소 범위를 확보해 배정.
+- **완료 기준·검증 방법:** Drafted 전환을 편집/서명 완료로 간주하지 않음. 본문/구조 필드·서명 snapshot 변화 규칙을 검증.
+- **선행/다음:** [BX-CONTRACT](EXECUTION_PLAN.md#BX-CONTRACT)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-031"></a>
+
+### BP-031 · 수신자 문서 수락·서명·공유 lifecycle
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R09](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R09.md) [R13](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R13.md) [R17](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R17.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C10](COVERAGE.md#C10) [C11](COVERAGE.md#C11) [C14](COVERAGE.md#C14) [C18](COVERAGE.md#C18)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/proposals/data/create-proposal-store.ts](../../FE/user-web/src/features/proposals/data/create-proposal-store.ts), [features/contracts/data/create-contract-store.ts](../../FE/user-web/src/features/contracts/data/create-contract-store.ts), [features/invoices/data/create-invoice-store.ts](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts), [features/client-portal/data/create-portal-store.ts](../../FE/user-web/src/features/client-portal/data/create-portal-store.ts).
+- **현재 동작/한계:** 내부 수락·작성자 서명·읽기 미리보기 구현. 고객의 접근/거절·수락·서명은 미구현.
+- **필요한 작업:** 과거 문서/신규 Builder 버전을 먼저 선택하고 공유 접근·만료·재발송·공동 서명을 조사.
+- **완료 기준·검증 방법:** 수신자 식별·권한·문서 revision·양측 서명·철회 시나리오를 별도 목 범위로 배정.
+- **선행/다음:** [BX-RECIPIENT](EXECUTION_PLAN.md#BX-RECIPIENT)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-032"></a>
+
+### BP-032 · 폼 전체 카탈로그·고급 타입/버전
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R10](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R10.md) [G44](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G44.md) [G45](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G45.md) [G46](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G46.md) [G47](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G47.md) [G48](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G48.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C12](COVERAGE.md#C12)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/forms/data/create-form-store.ts](../../FE/user-web/src/features/forms/data/create-form-store.ts).
+- **현재 동작/한계:** 관찰 템플릿·13기본 타입·게시/응답 snapshot·응답 삭제는 구현.
+- **필요한 작업:** 미수록 템플릿/타입 옵션·조건부 로직·파일/링크 lifecycle·버전 복원을 조사.
+- **완료 기준·검증 방법:** 현재 질문과 제출 당시 질문을 분리하고 편집/게시/응답/삭제의 영향·실패/재시도를 검증.
+- **선행/다음:** [BX-FORM](EXECUTION_PLAN.md#BX-FORM)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-033"></a>
+
+### BP-033 · 예약 확정·변경·취소·충돌
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R11](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R11.md) [G49](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G49.md) [G50](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G50.md) [G51](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G51.md) [G52](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G52.md) [G53](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G53.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C13](COVERAGE.md#C13)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/scheduling/data/create-scheduling-store.ts](../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts).
+- **현재 동작/한계:** 유형/가용성·공개 날짜/슬롯까지. 선택이 예약 생성으로 이어지지 않고 유형 삭제도 안내.
+- **필요한 작업:** 예약자/질문→확정→목록·변경/취소/슬롯 복구와 시간대/DST/충돌 근거를 확보.
+- **완료 기준·검증 방법:** 유형 ID와 발생 예약 ID를 분리해 중복·동시 예약·취소 후 복구를 검증. 외부 캘린더 실행은 별도.
+- **선행/다음:** [BX-BOOKING](EXECUTION_PLAN.md#BX-BOOKING)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-034"></a>
+
+### BP-034 · 자동화 전역 관리·실행·재시도
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R12](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R12.md) [G54](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G54.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C10](COVERAGE.md#C10) [C13](COVERAGE.md#C13)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/proposals/data/create-proposal-store.ts](../../FE/user-web/src/features/proposals/data/create-proposal-store.ts), [features/scheduling/data/create-scheduling-store.ts](../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts).
+- **현재 동작/한계:** 제안서별 예약 안내 규칙과 리마인더 저장 존재. 규칙 저장은 실행 증거가 아님.
+- **필요한 작업:** 전역/문서별 규칙·버전·끄기/삭제와 이벤트/실행 이력을 조사.
+- **완료 기준·검증 방법:** 규칙 ID·이벤트 ID·실행 ID를 분리해 중복/취소·오류·재시도와 과거 입력 보존을 검증.
+- **선행/다음:** [BX-AUTOMATION](EXECUTION_PLAN.md#BX-AUTOMATION)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-035"></a>
+
+### BP-035 · 청구서 보조 메뉴
+
+- **분류/상태/담당:** 구현 누락 · 후속 대기 · [R13](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R13.md) [G55](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G55.md) [G62](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G62.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C14](COVERAGE.md#C14)에 연결된 F/단계/ANALYSIS 및 위 G/R. 이번에 코드 경계를 세분화. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/invoices/components/invoice-record-payment.tsx](../../FE/user-web/src/features/invoices/components/invoice-record-payment.tsx), [features/invoices/data/create-invoice-store.ts](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts).
+- **현재 동작/한계:** Record Payment 메뉴의 Duplicate/Invoice Settings/Manage Reminders/Delete는 비활성. 기본값/표시 설정은 다른 기존 진입점에서 구현됨.
+- **필요한 작업:** 각 메뉴의 중복 기능/진입 연결·새 동작을 분리하고 복제/삭제/리마인더 범위를 조사.
+- **완료 기준·검증 방법:** 설정 전체를 미구현으로 등록하지 않음. 각 항목은 연결/별도 확장/수용 차이로 판정하고 필요한 경우 동일 ID의 진입·복귀를 검증.
+- **선행/다음:** [BX-INVOICE](EXECUTION_PLAN.md#BX-INVOICE)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-036"></a>
+
+### BP-036 · 고객 결제·환불·입금/청구 취소
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R13](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R13.md) [G60](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G60.md) [G62](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G62.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C14](COVERAGE.md#C14) [C15](COVERAGE.md#C15)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/invoices/data/create-invoice-store.ts](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts), [features/bookkeeping/data/create-bookkeeping-store.ts](../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts).
+- **현재 동작/한계:** 관리자 수동 부분납/완납·잔액·receipt 장부 투영은 구현. 고객 결제/환불·입금 취소는 없음.
+- **필요한 작업:** 온라인 수금과 수동 입금·잔액·취소/환불의 발생 기록·통지 경계를 조사.
+- **완료 기준·검증 방법:** 실제 과금 없는 목 흐름으로 중복 입금·잔액·장부 반영/취소를 분리 검증. 원본 차단 모달을 일반 수동입금 차단으로 확대하지 않음.
+- **선행/다음:** [BX-PAYMENT](EXECUTION_PLAN.md#BX-PAYMENT)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-037"></a>
+
+### BP-037 · 반복 청구 회차·자동 결제·리테이너
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R14](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R14.md) [G57](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G57.md) [G61](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G61.md) [G62](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G62.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C14](COVERAGE.md#C14)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/invoices/data/create-invoice-store.ts](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts).
+- **현재 동작/한계:** 단일/반복/구독 초안 및 발송 의도는 있음. 회차 생성·동의·자동 수금·리테이너 미구현.
+- **필요한 작업:** 시리즈/회차·월말/종료/중단·동의·실패 재시도·선수 잔액/차감을 조사.
+- **완료 기준·검증 방법:** 제품 자체 구독 G79와 고객 반복 청구를 분리하고 기존 회차/receipt 불변 사례를 배정.
+- **선행/다음:** [BX-RECURRING](EXECUTION_PLAN.md#BX-RECURRING)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-038"></a>
+
+### BP-038 · 비용/분류 추가 lifecycle·반복 발생·재청구
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R15](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R15.md) [G63](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G63.md) [G64](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G64.md) [G65](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G65.md) [G66](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G66.md) [G67](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G67.md) [G69](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G69.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C15](COVERAGE.md#C15)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/bookkeeping/data/create-bookkeeping-store.ts](../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts).
+- **현재 동작/한계:** 분류 생성·최초 비용/반복 설정·bulk/filter·수기 수입 삭제 구현. 분류 수정/삭제·반복 발생/중단·재청구 별도.
+- **필요한 작업:** 비용 개별 편집/삭제·분류 제거·반복 회차·청구 가능 비용 편입 정책을 조사.
+- **완료 기준·검증 방법:** 개인/사업·통화·기간·receipt 투영·준비된 export snapshot을 보존하며 재청구 중복을 검증.
+- **선행/다음:** [BX-LEDGER](EXECUTION_PLAN.md#BX-LEDGER)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-039"></a>
+
+### BP-039 · 다른 도메인 가져오기
+
+- **분류/상태/담당:** 구현 누락 · 후속 대기 · [R16](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R16.md) [G78](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G78.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C20](COVERAGE.md#C20)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존을 세분화. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/bookkeeping/components/expense-import-panel.tsx](../../FE/user-web/src/features/bookkeeping/components/expense-import-panel.tsx), [features/bookkeeping/data/expense-import-commands.ts](../../FE/user-web/src/features/bookkeeping/data/expense-import-commands.ts).
+- **현재 동작/한계:** Expenses 정상 원자 저장/오류 수정/재조회 구현. Clients/Paid Invoices/Time Entries 선택은 미지원 안내.
+- **필요한 작업:** 세 가져오기를 각각 원본 열/기존 객체 매칭·원자성/중복·오류 기준으로 분리 조사.
+- **완료 기준·검증 방법:** CSV Expenses를 다시 만들지 않음. 새 도메인은 저장 ID·취소·행 오류·연결 데이터 영향이 정해진 뒤 배정.
+- **선행/다음:** [BX-IMPORT](EXECUTION_PLAN.md#BX-IMPORT)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-040"></a>
+
+### BP-040 · 은행 연결 성공·동기화·조정
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R16](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R16.md) [G70](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G70.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C15](COVERAGE.md#C15)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/bookkeeping/data/create-bookkeeping-store.ts](../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts).
+- **현재 동작/한계:** Plaid 소개/취소/실패·미연결 상태만. 인증 성공/거래 동기화 없음.
+- **필요한 작업:** 연결/계정/가져온 거래·중복 조정·재연결/해제의 원본을 확보.
+- **완료 기준·검증 방법:** CSV 비용/수동 입금과 은행 거래를 분리하고 중복·오류 복구를 목으로 검증. 실제 은행 연결 제외.
+- **선행/다음:** [BX-BANK](EXECUTION_PLAN.md#BX-BANK)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-041"></a>
+
+### BP-041 · 고객 포털 실제 사용
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R17](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R17.md) [G73](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G73.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C18](COVERAGE.md#C18)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/client-portal/data/create-portal-store.ts](../../FE/user-web/src/features/client-portal/data/create-portal-store.ts).
+- **현재 동작/한계:** 관리자 Enabled·브랜딩/헤더·읽기 미리보기 구현. 고객 세션·문서/파일/댓글/지급 사용 없음.
+- **필요한 작업:** 전역/고객/연락처 접근 우선순위·링크/로그인/만료·목록/상세를 조사.
+- **완료 기준·검증 방법:** 관리자 Enabled를 접근 인증으로 쓰지 않으며 고객/협업자/관리자 역할별 가시성을 별도 검증.
+- **선행/다음:** [BX-PORTAL](EXECUTION_PLAN.md#BX-PORTAL)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-042"></a>
+
+### BP-042 · 보안/복구·실제 모드 전환
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R18](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R18.md) [G74](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G74.md) [G75](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G75.md) [G76](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G76.md) [G77](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G77.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C19](COVERAGE.md#C19) [C02](COVERAGE.md#C02)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/account-settings/data/create-profile-store.ts](../../FE/user-web/src/features/account-settings/data/create-profile-store.ts), [features/mock-auth/data/create-auth-store.ts](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts).
+- **현재 동작/한계:** 본인 프로필·선호·삭제 확인·Contractor/Business 게이트 구현. 영구 삭제/모드 활성·보안 전체는 미구현.
+- **필요한 작업:** 이메일 변경/2FA·복구·삭제 보존/복원·모드 전환의 실제 제품 정책을 조사.
+- **완료 기준·검증 방법:** 기존 프로필 저장과 가상 로그인 복귀를 보존하고 보안/권한 영향은 설계 질문으로 넘김.
+- **선행/다음:** [BX-ACCOUNT](EXECUTION_PLAN.md#BX-ACCOUNT)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-043"></a>
+
+### BP-043 · 구독 변경·유지 제안·철회/만료·좌석
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R18](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R18.md) [G79](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G79.md) [G80](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G80.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C21](COVERAGE.md#C21)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/product-subscription/data/create-subscription-store.ts](../../FE/user-web/src/features/product-subscription/data/create-subscription-store.ts).
+- **현재 동작/한계:** Starter 가입/영수증·기간말 예약·독립 피드백 구현. Pause/할인·철회·만료·다른 플랜/좌석/환불은 안내/미구현.
+- **필요한 작업:** 목 가격표 버전·일할 계산·좌석/추가 상품·기간말/철회·유지 제안 조건을 조사.
+- **완료 기준·검증 방법:** 가입/해지/피드백의 독립 기록을 보존하고 각 추가 전이를 가상 카드/목 범위로 배정.
+- **선행/다음:** [BX-SUBSCRIPTION](EXECUTION_PLAN.md#BX-SUBSCRIPTION)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-044"></a>
+
+### BP-044 · 인력 배정·업무량·휴가
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R19](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R19.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C05](COVERAGE.md#C05) [C08](COVERAGE.md#C08) [C13](COVERAGE.md#C13)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [pages/projects/index.tsx](../../FE/user-web/src/pages/projects/index.tsx), [features/time-tracking/data/create-time-store.ts](../../FE/user-web/src/features/time-tracking/data/create-time-store.ts), [features/scheduling/data/create-scheduling-store.ts](../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts).
+- **현재 동작/한계:** 전용 구현 G/라우트/저장 명령 미배정. 예약 가용 시간은 직원 근무/휴가 구현이 아님.
+- **필요한 작업:** Staffing→Workload→Time Off를 독립 흐름으로 확보·배정.
+- **완료 기준·검증 방법:** 멤버/프로젝트·용량·할당·휴가의 단위와 초과 배정/충돌/권한을 목 수용 기준으로 연결.
+- **선행/다음:** [BX-RESOURCE](EXECUTION_PLAN.md#BX-RESOURCE)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-045"></a>
+
+### BP-045 · 저장/공유 뷰·다른 객체 필드·검색 확장
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R20](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R20.md) [G20](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G20.md) [G22](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G22.md) [G23](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G23.md) [G66](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G66.md) [G71](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G71.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C04](COVERAGE.md#C04) [C05](COVERAGE.md#C05) [C16](COVERAGE.md#C16)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/clients/data/create-client-store.ts](../../FE/user-web/src/features/clients/data/create-client-store.ts), [pages/projects/index.tsx](../../FE/user-web/src/pages/projects/index.tsx), [features/global-search/data/create-search-store.ts](../../FE/user-web/src/features/global-search/data/create-search-store.ts).
+- **현재 동작/한계:** 고객 필드·보드/표·태그·비용 URL 필터·종류+ID 검색/최근은 구현.
+- **필요한 작업:** 정의/값·보기 소유권·필터/열/정렬/선택 수명·검색 대상 확장을 조사.
+- **완료 기준·검증 방법:** 기존 필드·URL 필터를 누락으로 등록하지 않음. 개인/공유·권한 변경·삭제 객체·동명 ID 사례를 배정.
+- **선행/다음:** [BX-VIEW](EXECUTION_PLAN.md#BX-VIEW)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-046"></a>
+
+### BP-046 · 알림함·직접 메일·전용 보고서
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R21](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R21.md) [G72](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G72.md) [G75](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G75.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C17](COVERAGE.md#C17) [C19](COVERAGE.md#C19)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/dashboard/data/create-dashboard-store.ts](../../FE/user-web/src/features/dashboard/data/create-dashboard-store.ts), [features/account-settings/data/create-profile-store.ts](../../FE/user-web/src/features/account-settings/data/create-profile-store.ts).
+- **현재 동작/한계:** 읽기 활동·개인 알림 선호·요약 집계 구현. 알림함 읽음·직접 메일·보고서 전달 엔진 미구현.
+- **필요한 작업:** 과거 활동과 현재 상태·정렬/추가 로딩·발송/읽음·보고서 산식을 조사.
+- **완료 기준·검증 방법:** 선호 저장을 발송 성공으로 표시하지 않고 활동 조회의 무변경·권한·중복을 보존.
+- **선행/다음:** [BX-REPORT](EXECUTION_PLAN.md#BX-REPORT)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-047"></a>
+
+### BP-047 · 외부 연동 UI·키·MCP·AI
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R22](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R22.md) [G49](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G49.md) [G56](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G56.md) [G70](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G70.md) [G78](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G78.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C13](COVERAGE.md#C13) [C14](COVERAGE.md#C14) [C15](COVERAGE.md#C15) [C20](COVERAGE.md#C20)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/scheduling/data/create-scheduling-store.ts](../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts), [features/invoices/data/create-invoice-store.ts](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts), [features/bookkeeping/data/create-bookkeeping-store.ts](../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts), [features/bookkeeping/data/expense-import-commands.ts](../../FE/user-web/src/features/bookkeeping/data/expense-import-commands.ts).
+- **현재 동작/한계:** 연동 카드·목 연결/게이트는 있으나 카드별 설정/해제·키/AI 검토·적용 전용 흐름 없음.
+- **필요한 작업:** 연동별 설정, 공개 API 키/MCP, AI 입력→검토→적용/취소를 서로 다른 목 작업으로 배정.
+- **완료 기준·검증 방법:** 실제 키 발급/발송/호출은 실행하지 않고 외부 연결의 상태·실패·해제와 적용 전 확인을 명세.
+- **선행/다음:** [BX-INTEGRATION](EXECUTION_PLAN.md#BX-INTEGRATION)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-048"></a>
+
+### BP-048 · 추천 발송·귀속·전환·보상
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [G81](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G81.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C22](COVERAGE.md#C22)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 [U01 보조 인계](UNKNOWN.md#U01-referral)를 먼저 처리한다. 기존 소비 R 배정은 변경하지 않는다.
+- **코드 위치:** [features/referral/hooks/use-referral.ts](../../FE/user-web/src/features/referral/hooks/use-referral.ts).
+- **현재 동작/한계:** 링크 표시/실제 Clipboard 쓰기·0현황은 구현. 이메일/소셜·추천 가입 귀속/보상 없음.
+- **필요한 작업:** 초대/전환/자기추천·중복·보상·통계 기준을 조사.
+- **완료 기준·검증 방법:** 링크 복사만으로 초대/보상/구독을 변경하지 않음. 추가 기능을 각 저장/외부 효과별로 배정.
+- **선행/다음:** [BX-REFERRAL](EXECUTION_PLAN.md#BX-REFERRAL)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-049"></a>
+
+### BP-049 · Perks 자격·목적지·신청/혜택 적용
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R01](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R01.md) [G82](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G82.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C23](COVERAGE.md#C23)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/perks/data/perks-source.ts](../../FE/user-web/src/features/perks/data/perks-source.ts).
+- **현재 동작/한계:** 과거5카드/6CTA 안내는 구현. 정확한 과거 신청 목적지/현재 자격 일부 미확인.
+- **필요한 작업:** 제휴별 과거/현재 혜택·쿠폰·신청/승인·정산과 공식 목적지를 조사.
+- **완료 기준·검증 방법:** 참고 홈페이지를 신청 성공 경로로 쓰지 않음. 원본 안내 보완과 실제 제휴 실행을 분리.
+- **선행/다음:** [BX-PERKS](EXECUTION_PLAN.md#BX-PERKS)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-050"></a>
+
+### BP-050 · 파일 수신·외부 발송의 현 목 경계
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [R01](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R01.md) [R09](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R09.md) [R13](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R13.md) [R16](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R16.md) [G06](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G06.md) [G07](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G07.md) [G38](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G38.md) [G47](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G47.md) [G60](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G60.md) [G68](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G68.md) [G78](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G78.md) [G79](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G79.md). 자료·범위 확인 후 개별 목 구현 배정; 이번 구현 승인 아님.
+- **원본·계획 근거:** [C01](COVERAGE.md#C01) [C10](COVERAGE.md#C10) [C12](COVERAGE.md#C12) [C14](COVERAGE.md#C14) [C15](COVERAGE.md#C15) [C20](COVERAGE.md#C20) [C21](COVERAGE.md#C21)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/invoices/components/invoice-preview-panels.tsx](../../FE/user-web/src/features/invoices/components/invoice-preview-panels.tsx), [features/bookkeeping/data/expense-export-commands.ts](../../FE/user-web/src/features/bookkeeping/data/expense-export-commands.ts), [pages/public-pending/index.tsx](../../FE/user-web/src/pages/public-pending/index.tsx), [features/proposals/data/create-proposal-store.ts](../../FE/user-web/src/features/proposals/data/create-proposal-store.ts), [features/forms/data/create-form-store.ts](../../FE/user-web/src/features/forms/data/create-form-store.ts), [features/invoices/data/create-invoice-store.ts](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts), [features/bookkeeping/data/create-bookkeeping-store.ts](../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts), [features/bookkeeping/data/expense-import-commands.ts](../../FE/user-web/src/features/bookkeeping/data/expense-import-commands.ts), [features/product-subscription/data/create-subscription-store.ts](../../FE/user-web/src/features/product-subscription/data/create-subscription-store.ts).
+- **현재 동작/한계:** 문서/PDF 읽기 표시·CSV 준비 snapshot·목 발송은 실제 다운로드/전달 성공이 아님.
+- **필요한 작업:** 원본 파일 형식/내용·다운로드 실패/취소와 메일 전달 lifecycle을 설계 입력으로 분리.
+- **완료 기준·검증 방법:** 현 단계는 차이를 명시하고 유지. 로컬 파일 수신까지 구현할 후속 범위와 실제 외부 효과를 별도 판정.
+- **선행/다음:** [BX-FILE](EXECUTION_PLAN.md#BX-FILE)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-051"></a>
+
+### BP-051 · 실제 API·영속성·외부 인증/결제
+
+- **분류/상태/담당:** 수용한 차이 또는 별도 확장 · 후속 대기 · [G01](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G01.md) [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 설계 단계의 입력으로만 인계.
+- **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
+- **현재 동작/한계:** 인증 포함 로컬 목·메모리 수명. 실제 운영 데이터/BE/API 연결 없음.
+- **필요한 작업:** 현재 가정(권한·중복·취소·금액·초·snapshot·Reset)을 설계 입력으로 넘김.
+- **완료 기준·검증 방법:** 현재 FE 완료와 운영 준비를 구분. 실제 연동은 요구사항→기능 명세→DB→API 후 별도 작업.
+- **선행/다음:** [BD](EXECUTION_PLAN.md#BD)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+<a id="BP-052"></a>
+
+### BP-052 · 고객별 요구·추가 범위·금액·세금의 업무 적합성
+
+- **분류/상태/담당:** 원본·정책 근거 부족 · 후속 대기 · [R04](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R04.md) [R05](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R05.md) [R09](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R09.md) [R13](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R13.md) [R15](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R15.md). 설계 단계의 입력으로만 인계.
+- **원본·계획 근거:** [C04](COVERAGE.md#C04) [C05](COVERAGE.md#C05) [C11](COVERAGE.md#C11) [C14](COVERAGE.md#C14) [C15](COVERAGE.md#C15)에 연결된 F/단계/ANALYSIS 및 위 G/R. 사용자 목적에서 추가. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
+- **코드 위치:** [features/clients/data/create-client-store.ts](../../FE/user-web/src/features/clients/data/create-client-store.ts), [pages/projects/index.tsx](../../FE/user-web/src/pages/projects/index.tsx), [features/contracts/data/create-contract-store.ts](../../FE/user-web/src/features/contracts/data/create-contract-store.ts), [features/invoices/data/create-invoice-store.ts](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts), [features/bookkeeping/data/create-bookkeeping-store.ts](../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts).
+- **현재 동작/한계:** 청소 사례가 제품 동기이나, 추가 구역 합의/증빙·추가금/세금 처리의 자체 정책은 미정.
+- **필요한 작업:** 요청→견적/계약→작업 중 추가→합의→청구/입금을 시나리오로 정리하고 필요한 근거/데이터 질문을 연결.
+- **완료 기준·검증 방법:** 청소 전용으로 범위를 제한하지 않음. 세금 포함/별도·합의 이력을 법률/회계 정책으로 임의 확정하지 않고 U24로 인계.
+- **선행/다음:** [BD](EXECUTION_PLAN.md#BD)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
+
+## 4. 기능 구현으로 다시 등록하지 않는 항목
+
+| 기존 구현 | 확인 위치 | 남아 있는 범위 |
+| --- | --- | --- |
+| 프로젝트 문서·청구 탭 연결 | pages/projects → ProjectProposals/ProjectContracts/ProjectInvoices | 역할/이력·시각 실검증, 새 lifecycle |
+| 서비스 직접 CRUD·템플릿 복사 | create-service-store의 save/copy/remove | 분류 관리/원본 전파 정책 |
+| 작업 상태 이름/색/순서·완료와 보관/삭제 | create-task-store의 saveStatuses/complete/remove | 정의 추가/삭제·반복 등 BP-026 |
+| 기본13문항·게시 snapshot·공개 응답 | create-form-store | 전체 카탈로그·고급 타입/버전 |
+| 목 발송·예약 취소·수동 부분납/완납 | invoices store 및 delivery/receipt 처리 | 고객 수금/환불·회차 실행 |
+| 분류 생성·비용 최초 생성·일괄 편집·필터 | bookkeeping store/commands | 개별 lifecycle·반복 발생·재청구 |
+| Expenses CSV 정상 원자 저장·ID 재조회 | expense-import-commands | 원본 정책·다른 도메인·실파일 수신 |
+| 제품 구독/영수증·기간 말 예약·별도 피드백 | product-subscription store/commands | 변경·철회/만료·유지 제안/좌석 |
+| 추천 Clipboard 쓰기·Perks CTA 안내 | referral/perks | 발송·귀속·보상·신청/혜택 실행 |
+
+기존 구현의 구체 데이터·오류·취소 계약은 [COVERAGE](COVERAGE.md) 및 원래 G 결과를 따른다.
