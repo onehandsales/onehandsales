@@ -513,3 +513,57 @@ Vitest는 임시 스크립트 없이 PowerShell here-string→`node --input-type
 남은 원본은 R01/U01, 시각은 BP-007/B06 G03, 실제 입력·기기·접근성은 B02/B03/B05 및 G03 연결 검증 담당이다. 원본에 없는 실제 CTA 파라미터·데모 완료·FAQ 정책은 추가 촬영/계정 관찰 또는 명시적 자체 정책 결정이 필요하다. 다음 구현 후보는 **B06/G04 가격·후기**이며 이번에 시작하지 않았다. 사용자 직접 검수와 재확인이 끝나야 설계 단계로 넘어간다.
 
 최종 검토: 새로 추가·수정된 문서 줄의 로컬 링크/anchor45개 오류0, 미완성 기록 표식0, `git diff --check` 통과. 수정 범위는 FE8파일(테스트1 포함)+기존 TODO11문서다. 지정 원본 PNG와 공통 public-web/auth/mock 저장소는 diff0이다. 착수13:42:58 KST 이후 검사한 Vite/Vitest cache·dist/build·coverage·test-results·playwright-report·로그/tmp 후보에서 생성/갱신 파일0, 기존 원본 PNG 갱신0을 확인했다. 자동 브라우저/서버/빌드를 시작하지 않았고 실행 증거·임시 파일을 생성 후 삭제하는 처리는 없다. 1차 책임·상태·접근성 규칙 검토와 2차 원본/연결·문서 판정 검토를 마쳤으며 후속 브라우저/시각/사용자 검수 미완료를 유지한다. G03만 별도 로컬 커밋으로 인계하고 원격 push/배포는 하지 않는다.
+
+<a id="b06-g03-followup-20261202"></a>
+
+## B06/G03 추가 검토 — 2026-12-02 KST
+
+### 기준과 발견·보완
+
+- 기준 HEAD `0fe15eb8ab793bc1dbf448207197c9b5caecd27f`, main/clean. 사용자의 추가 검토 요청에 따라 G03의 직전 변경과 필요한 연결만 다시 검토했다. 직전22PNG 열람·91건 검증은 위 이력이며 이번 실행 수에 합산하지 않는다.
+- **G03-D05 / 구현 결함:** 같은 소개의 새 history entry에서 FAQ 또는 데모 안에 있던 초점이 `body`로 유실된다. 직전 D03/D04가 FAQ/demo를 초기화하려고 하위 DOM을 재생성하지만 공통 RouteFrame의 본문 초점 effect는 pathname 변경 때만 실행하는 것이 원인이다. 기존 데모 테스트는 호출 버튼에 실제로 초점을 주지 않아 이 경계를 놓쳤다.
+- 수정: [useIntroductionEntry](../../../FE/user-web/src/features/public-introduction/hooks/use-introduction-entry.ts)가 소개 내부 초점을 기억하고 entry key/scope 변경 뒤 **기존 요소가 제거되고 현재 초점이 body인 경우에만** 본문으로 복구한다. [IntroductionPage](../../../FE/user-web/src/pages/introduction/index.tsx)는 feature 공개 API로 화면 수명과 초점 처리를 조립한다. 이미 살아 있는 헤더 제어·관련 글 제목의 초점은 유지한다. 공통 RouteFrame/Dialog/PublicProvider는 변경하지 않았다.
+- 근거는 [기존 G03 재진입·초점 기준](../COMMON/GOAL-SPECS/G03.md), [엔지니어링 체크리스트](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md), 현재 DOM 재현이다. 원본 연결은 Freelancers01의 데모 진입, Consulting02의 입력, CRM09~10의 FAQ이며, **정적 원본에서 관찰한 초점 정책으로 주장하지 않는다.** 이번에는 원본 PNG나 보관본을 새로 열지 않았고 앞선22단계의 출처·한계를 참조했다. 시각/콘텐츠 변경과 추가 원본 조사 없음.
+- 완료 기준: 제거된 초점만 복구, 일반 재진입의 이메일 초안 보존, 사용자/workspace 변경의 초안 폐기, 데모 닫기·스크롤 잠금 복구, 페이지 이동 제목/메뉴 인계의 초점 보존. DOM에서 확인했으며 native 브라우저 판정은 후속 대기다.
+
+### 이번 자동 검증과 실제 결과
+
+테스트는 기존 [introduction-entry](../../../FE/user-web/src/app/router/introduction-entry.test.tsx)에 실제 focus와 history 이동 assertion을 보완했다. 새로운 임시 테스트 파일·스크립트는 만들지 않았다.
+
+| 실행 / 시작·조작 | 기대 / 실제 결과 |
+| --- | --- |
+| 첫 재현: CRM FAQ에 focus 후 같은 `/crm`로 이동, 기존 데모 테스트에 초점 assertion만 추가 | FAQ1실패·데모1통과·14skip, unhandled0. 데모는 시작 초점이 본문이라 결함을 충분히 재현하지 못했음을 확인 |
+| 데모 시작 조건 보완: Book a demo 버튼에 focus→열기→같은 경로 새 이력 | **2실패·14skip**, unhandled0. FAQ와 데모 모두 예상 main과 달리 실제 body. 이 실패 이력을 보존 |
+| 수정 후 G03 전체 | **17/17**,17.73초, unhandled0. FAQ/데모 재진입 초점, Consulting 입력 상태에서 새 이력 및 실제 jsdom history back/forward, actor 변경 후 본문, workspace 변경 때 살아 있는 헤더 초점 보존 통과 |
+| G03의 기존 연결 회귀(위17건에 포함) | 관련 글 페이지 이동 제목 초점·query/hash/state,12개 template ID·가입 취소/CRM 복귀, 가입 snapshot/IME 합성 이벤트/중복 제출, 일반 데모 cancel/Close 초점·overflow 통과 |
+| 공개 메뉴·G02 가입 영향 회귀 | public-entry15 + public-header11 = **2파일26/26**,18.59초, unhandled0. 현재 CRM을 메뉴에서 재선택하는 desktop/mobile DOM 및 G02 조합·가입/취소 인계 포함 |
+| 타입 | `node --permission --allow-fs-read=* node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false` exit0 |
+| lint | `node --permission --allow-fs-read=* node_modules/eslint/bin/eslint.js src/features/public-introduction/hooks/use-introduction-entry.ts src/features/public-introduction/index.ts src/pages/introduction/index.tsx src/app/router/introduction-entry.test.tsx --no-cache` exit0 |
+| 실제 브라우저·native IME/Tab/AT·시각·사용자 검수 | **미실행**. 변경된 검증 순서를 유지. jsdom native Dialog 메서드 대체를 실제 브라우저 증거로 취급하지 않음 |
+
+최종 코드에서 중복 없는 관련3파일43건 통과다. 이번에는 전체 FE 또는 앞선8파일91건을 반복하지 않았다. 위 Vitest 실행은 앞선 절과 동일한 stdin `startVitest`/React plugin/alias, 파일 쓰기 권한 미부여, cache/coverage/optimizer/fsModuleCache/watch/config loading 비활성, default stdout reporter, 종료 `ctx.close()` 설정을 사용했다. 재현의 DOM diff만 `diff:{truncateThreshold:12}`로 stdout 출력을 제한했다. `NODE_DISABLE_COMPILE_CACHE=1`; 실행 디렉터리는 `FE/user-web`이다. Node 권한 주의 및 Browserslist 오래된 데이터 경고는 동일하며 의존성/정책을 변경하지 않았다. 브라우저·서버·build를 시작하지 않았다.
+
+### 1차 규칙 검토와 2차 연결 검토
+
+| 체크리스트 | 이번 준수 근거 / N/A·한계 |
+| --- | --- |
+|1 범위·출처 | D05는 DOM 재현 및 목 접근성 계약. 기존 원본22단계의 정책 미확인과 구분. G04 이후 미착수 |
+|2 구조·책임 | page는 조립, introduction hook은 entry/초점 수명, public-web은 이메일/intent 소유. feature 공개 export를 통해 호출하며 공통 UI의 역참조 없음. 신규 라이브러리·다른 앱 수정 N/A |
+|3 데이터·목 경계 | 신규 hook은 DOM ref만 보관. provider/store/adapter/실제 API·업무 ID/저장 데이터 변경 없음. 세 소개 초안/12 template ID 연결은 현재17건에 포함. 신규 CRUD/실인증/DB 계약 N/A |
+|4 상태·비동기 | location key + 기존 public scope 유지. 일반 이력은 이메일 보존, actor/workspace 변경은 기존 공급자 초기화. 초점 ref는 진입 전환 후 폐기. 신규 요청·지연 처리·저장 재시도·Query/금액·날짜 규칙 N/A. 기존 가입 snapshot/중복 방지 회귀 통과 |
+|5 접근성 | 제거된 요소 + body일 때만 main focus, `preventScroll:true`. 살아 있는 헤더·페이지 제목을 덮지 않음. FAQ/데모/입력의 재진입·history·scope·일반 닫기 자동 검증. native Tab/AT·반응형/확대는 대기 |
+|6 주석·품질 | 변경 page와 신규 hook/내부 함수, 추가·변경 테스트에 한글 책임 주석. strict 타입·lint 통과. effect는 동기 실행이며 새 listener/timer/observer 없음. ref 수명은 해당 page에 제한; 비밀 값/URL/API 추가 없음. 성능 부하 계측은 작은 초점 처리 변경에 N/A |
+|7 검증·인계 | 실패2경로→수정→17건 및 영향26건 구분. build/E2E는 산출물 제한과 브라우저 후속 지시로 미실행. Admin/서버 권한 수정 N/A. 기존 결과와 아래 사용자 절차 유지 |
+
+2차 검토: 초기 D05 조건과 최종 코드를 다시 대조했다. 관련 글의 제목 초점과 공통 메뉴의 현재 페이지 재선택이 이번 복구 effect와 충돌하지 않는다. CRM 템플릿 상세·가입 취소 및 G02 입력 전달/IME 재진입은 현재 연결 테스트에서 유지된다. 별도 공통 Dialog/라우터 변경, 시각·자산/본문 변경, 업무 저장소 수정은 없다. 코드 반영·43건 자동 검증과 브라우저/시각/사용자 미완료를 문서에서 분리한다. R01/G06 정책·코드에는 새 영향이 없어 문서 변경을 확대하지 않았다.
+
+### 후속 검증과 다음 작업
+
+- `/crm` Guest: FAQ 버튼을 Tab/Enter로 열고 같은 CRM 이력으로 재진입했을 때 열림 초기화·본문 초점 확인. 소개 이메일 초안은 일반 이동에서 유지된다.
+- `/software/small-businesses`: Book a demo 버튼에 **먼저 초점을 둔 상태**로 열기→같은 경로 재진입 후 모달/잠금 해제·본문 초점 확인. 일반 Escape/Close는 살아 있는 호출 버튼으로 복귀해야 한다.
+- `/software/consulting?entry=first`→`?entry=second`와 뒤로/앞으로: `consulting@example.test` 입력에 초점을 둔 상태에서 이동하면 제거된 입력의 초점은 본문으로 복구하며 초안은 보존된다. 관련 글 페이지 이동 제목이나 살아 있는 외부 제어 초점을 빼앗지 않아야 한다.
+- 위 시나리오의 동일 URL 새 이력·actor/workspace 전환은 후속 브라우저 자동 조작과 사용자 수동 검수를 구분해 확인한다. 현재 서버를 시작하지 않았으므로 origin/실행 HEAD를 먼저 확인해야 한다. 저장 수명·초기화 조건은 앞 절과 동일하며 실제 예약·메일·영속 저장은 없다.
+- 다음 구현 후보: **B06/G04 가격·후기만**. `/pricing`·`/reviews`, Pricing01~03/Reviews01~04 및 G04/R01 소비 범위 기준으로 주기·플랜 선택/가입 복귀와 후기·영상 안내를 대조한다. 현재 가격 정책으로 바꾸는 작업이 아니다. 이번에 착수하지 않았다.
+- B01/B02~B05/G02/G03 실제 브라우저·원본 시각·사용자 검수와 U01 원본 부족은 유지한다. 전체 보완→후속 브라우저→사용자 검수·재확인 후 설계 순서를 유지한다.
+
+최종 문서 검토: 이번 추가/수정 줄의 로컬 링크·anchor13개 오류0, `git diff --check` 통과. FE4파일(신규 hook1·테스트1 포함)과 기존 TODO6문서만 변경했다. 기존 원본과 공통 Dialog/RouteFrame/public-web/업무 저장소는 변경하지 않았다. 14:08 KST 이후 확인한 `node_modules/.vite/.vite-temp/.vitest/.cache`, 앱 `.vite/.vitest/.cache`, dist/build/coverage/test-results/playwright-report 후보의 생성·갱신 파일0. 기존 폴더는 보존했으며 생성 후 삭제 방식도 사용하지 않았다. Git의 기존 LF→CRLF 예정 경고는 내용 결함이나 테스트 실패로 분류하지 않는다. 추가 보완을 별도 로컬 커밋으로 남기며 원격 push/배포는 하지 않는다.

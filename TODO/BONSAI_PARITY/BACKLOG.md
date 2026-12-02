@@ -151,6 +151,7 @@
 ### BP-007 · 공개 웹의 자산·본문·배치
 
 - **2026-12-02 G03 하위 결과:** 기준 `6f5cd8a2`, [G03-D01~D04/V01 근거·코드·완료 기준·검증·후속 절차](../BONSAI_FE_MOCK_PLAN/RESULTS/G03_RESULT.md#b06-g03-20261202). 새 구현 결함4종(관련 글 hash/state, CRM 템플릿 출발 복귀, FAQ/데모 동일 경로 재진입)과 Consulting07 잎 누락을 보완했다. 지정22PNG 대조·관련8파일91/91·타입/lint/CSS parse 통과. 페이지는 [IntroductionPage](../../FE/user-web/src/pages/introduction/index.tsx), 상세 복귀는 [useTemplateOrigin](../../FE/user-web/src/features/public-template/hooks/use-template-origin.ts). 코드/자동 검증 수행이며 기존 시각 차이와 실제 브라우저·사용자 검수는 계속 대기다. 다음 구현 후보는 B06/G04; 부모 BP-007/B06 전체 완료가 아니다.
+- **G03 추가 검토:** 기준 `0fe15eb8`, [G03-D05 근거·코드·완료 기준·2경로 재현·후속 검증](../BONSAI_FE_MOCK_PLAN/RESULTS/G03_RESULT.md#b06-g03-followup-20261202). 새 이력에서 제거된 FAQ/데모 초점이 body로 유실되는 결함을 소개 전용 hook으로 보완했다. 이번3파일43/43·타입/lint 통과, native 초점 검증은 대기. 별도 BP를 중복 생성하거나 기존 시각 차이/미확인을 완료 처리하지 않는다.
 
 - **분류/상태/담당:** 시각적 차이 · 후속 대기 · [R01](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R01.md) [G02](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G02.md) [G03](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G03.md) [G04](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G04.md) [G05](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G05.md) [G06](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G06.md) [G07](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G07.md) [G08](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G08.md) [G09](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G09.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C01](COVERAGE.md#C01)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.

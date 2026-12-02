@@ -117,15 +117,20 @@ describe("G03 introduction routes and connected handoffs", () => {
   // 기능 : 사용자·작업공간 변경이 소개 초안·FAQ·데모를 폐기하고 로그인 표시는 세션만 따르는지 검증한다.
   it("isolates transient introduction state across user and workspace changes", async () => {
     await navigate("/crm"); await input("crm@example.test"); await click("#crm-faq-1-question");
+    await act(async () => element("#crm-faq-1-question").focus());
     await act(async () => runtime.setSession("preview-a"));
     expect(element<HTMLInputElement>(".intro-hero input").value).toBe("");
     expect(element("#crm-faq-1-answer").hidden).toBe(true);
     expect(element(".public-auth-links").textContent).toContain("Go to dashboard");
+    expect(document.activeElement).toBe(element("#main-content"));
     await input("owner@example.test"); await click("#crm-faq-2-question");
     const nextWorkspace = runtime.getSnapshot().session!.workspaces.find(item => item.id !== runtime.getSnapshot().workspaceId)!.id;
+    const headerControl = element("#public-navigation button");
+    await act(async () => headerControl.focus());
     await act(async () => runtime.setWorkspace(nextWorkspace));
     expect(element<HTMLInputElement>(".intro-hero input").value).toBe("");
     expect(element("#crm-faq-2-answer").hidden).toBe(true);
+    expect(document.activeElement).toBe(headerControl);
     await navigate("/software/small-businesses"); await click(".intro-outline");
     const intents = Object.keys(publicState.intents);
     await act(async () => runtime.setSession("preview-b"));
@@ -197,24 +202,42 @@ describe("G03 introduction routes and connected handoffs", () => {
     expect(router.state.location.state).toEqual(state);
   });
 
-  // 기능 : 같은 소개 경로를 새 이력으로 선택하면 이전 FAQ 열림만 폐기하고 이메일 초안은 유지한다.
+  // 기능 : 같은 소개 경로의 새 이력은 FAQ를 초기화하고 이메일 초안과 유효한 본문 초점을 유지한다.
   it("resets FAQ on same-path reentry while retaining the CRM email draft", async () => {
     await navigate("/crm"); await input("crm@example.test");
     await click("#crm-faq-1-question");
+    await act(async () => element("#crm-faq-1-question").focus());
     await navigate("/crm");
     expect(container.querySelectorAll('.intro-faq [aria-expanded="true"]')).toHaveLength(0);
     expect(element<HTMLInputElement>(".intro-hero input").value).toBe("crm@example.test");
+    expect(document.activeElement).toBe(element("#main-content"));
   });
 
-  // 기능 : 같은 소개의 새 이력은 이전 데모 안내와 스크롤 잠금을 폐기한다.
+  // 기능 : 같은 소개의 새 이력은 데모·스크롤 잠금을 폐기하고 제거된 모달 초점을 본문으로 복구한다.
   it("closes the demo on same-path reentry and permits reopening", async () => {
     const previousOverflow = document.body.style.overflow;
+    await act(async () => element(".intro-outline").focus());
     await click(".intro-outline");
     await navigate("/software/small-businesses");
     expect(container.querySelector("dialog")).toBeNull();
     expect(document.body.style.overflow).toBe(previousOverflow);
+    expect(document.activeElement).toBe(element("#main-content"));
     await click(".intro-outline"); expect(element("dialog").textContent).toContain("Book a demo");
     await click(".dialog__close");
+  });
+
+  // 기능 : 실제 뒤로·앞으로 이동이 제거한 소개 입력의 초점을 복구하되 일반 초안은 보존한다.
+  it("recovers input focus through same-path history without clearing the draft", async () => {
+    await navigate("/software/consulting?entry=first"); await input("consulting@example.test");
+    await act(async () => element(".intro-hero input").focus());
+    await navigate("/software/consulting?entry=second");
+    expect(document.activeElement).toBe(element("#main-content"));
+    for (const direction of ["back", "forward"] as const) {
+      await act(async () => element(".intro-hero input").focus());
+      await traverse(direction);
+      expect(document.activeElement).toBe(element("#main-content"));
+      expect(element<HTMLInputElement>(".intro-hero input").value).toBe("consulting@example.test");
+    }
   });
 
   // 기능 : 관련 글 페이지 이동과 이력 복귀가 다른 query·미수록 안내·초점을 보존하는지 검증한다.

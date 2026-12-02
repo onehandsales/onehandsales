@@ -1,18 +1,16 @@
 import { IntroductionHero, IntroductionOverview, IntroductionTestimonial, IntroductionBanners,
-  IntroductionTiles, CrmTemplates, CrmFaq, RelatedArticles, introductionContent } from "@/features/public-introduction";
+  IntroductionTiles, CrmTemplates, CrmFaq, RelatedArticles, introductionContent, useIntroductionEntry } from "@/features/public-introduction";
 import type { IntroductionId } from "@/features/public-introduction";
-import { useLocation } from "react-router-dom";
-import { SupportAndTrial, usePublicExperience } from "@/features/public-web";
+import { SupportAndTrial } from "@/features/public-web";
 import "@/styles/public-introduction.css";
 
-// 기능 : 세 소개를 조립하고 이력·사용자 범위가 바뀌면 이전 화면의 일시적인 제어 상태를 폐기한다.
+// 기능 : 세 소개를 조립하고 화면 진입 수명과 유실 초점 복구를 소개 전용 hook에 위임한다.
 export function IntroductionPage({ id }: { id: IntroductionId }) {
-  const { key } = useLocation();
-  const { scope } = usePublicExperience();
+  const { entryKey, rememberFocus } = useIntroductionEntry();
   const page = introductionContent[id];
   const crm = id === "crm";
   // 이유 : FAQ·데모·검증 오류는 화면 진입에 속하며 이메일 초안은 상위 공개 공급자의 경로별 수명을 따른다.
-  return <div key={`${scope}:${key}`} className={`intro-page intro-page-${id}`}>
+  return <div key={entryKey} className={`intro-page intro-page-${id}`} onFocusCapture={rememberFocus}>
     <IntroductionHero page={page} /><IntroductionOverview page={page} />
     {!crm && <IntroductionTestimonial page={page} />}
     <IntroductionBanners page={page} />
