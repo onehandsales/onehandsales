@@ -1,5 +1,76 @@
 # G06 — 공개 템플릿·상세·파일 형식 실행 결과
 
+<a id="b06-g06-followup-20261202"></a>
+## B06/G06 추가 검토 — 2026-12-02 KST
+
+기준 `06062f8c02c65279b1af9c75e34be2d49688ac24`, main/clean, 착수16:30:47 KST. 사용자 추가 검토 요청에 따라 G06의 코드·FRONT_AGENT·G06/R01 결과·BONSAI_PARITY를 다시 대조했다. 현재 판정은 **추가 결함1종 수정·자동 검증 수행 / 브라우저·수신/Office·시각·사용자 검수 대기**다. 아래 최초 실행의 원본21장·고유105건·파일15개 검사는 이전 실행 기록이며 이번에 재수행한 것으로 세지 않는다.
+
+### 발견·수정: G06-D05 · 구현 결함
+
+- **조건/이전 동작:** React Router가 허용하는 `/invoice-template/`, `/quote-template/ecommerce-website/` 등으로 직접 진입하면 page의 정확한 문자열 비교가 실패했다. 청구서 본문·관찰된 견적 대신 일반 미수록 상세가 나오고 fallback 경로에서 공개 선택 ID를 다시 만들 수 있었다. 대문자 별칭과 `/TEMPLATES/not-a-category/`도 동일한 분기 위험이 있었다.
+- **근거:** [현재 라우터](../../../FE/user-web/src/app/router/router.tsx)의 기존 G06 경로와 [page](../../../FE/user-web/src/pages/templates/index.tsx)의 분기·fallback, [재현 DOM](../../../FE/user-web/src/app/router/template-entry.test.tsx). 기존 F055/F056/F069 대응과 URL/공개 ID 계약에 관한 결함이다. 이번 PNG/MCP 추가 열람은 **0건**이며 원본의 URL 정규화 정책을 관찰했다고 주장하지 않는다.
+- **수정:** page 조립 경계에서 이미 등록된 경로만 찾아 정식 경로로 `Navigate replace`한다. 저장된 공개 ID/경로 자체는 바꾸지 않고 query·hash·중첩 state를 전달한다. 알 수 없는 유형은 기존 카탈로그 부재 안내로, 없는 상세는 기존404로 유지한다. 검색·가입·안내 hook, 공통 Dialog/SignupLink/SignupForm, 원본 자산·제공 파일·계정 데이터·G07 본문은 변경하지 않았다.
+- **수용 기준:** 끝 슬래시/대소문자 별칭에서도 실제 청구서·견적·기존 메타데이터 상세, 동일 ID의 가입 snapshot, 취소 복귀와 URL/state가 유지된다. 정규화 때문에 history 항목을 추가하지 않는다. 카탈로그는 query type 우선 및 All을 유지하고 미등록 경로에서 임의 선택을 생성하지 않는다. 아래 자동 검증 통과, native 판정은 대기다.
+
+### 이번 검증과 실패 이력
+
+Node24.18.0/Vitest4.1.10/jsdom30.0.1, 실제 앱 공급자·BrowserRouter의 DOM 검증이다. 기존 Dialog/스크롤 등 jsdom 대체가 유지되므로 네이티브 브라우저 검증이 아니다.
+
+| 실행 | 실제 결과 |
+| --- | --- |
+| 16:38 별칭3사례 재현 | 3실패/27skip. 청구서·견적의 본문 선택 실패, 메타데이터 상세의 비정규 주소 유지 확인 |
+| 16:39 page 보완 후 동일3사례 | 3통과/27skip. 각 사례에서 끝 슬래시·대문자 두 별칭, 가입 ID·취소 URL/state 확인 |
+| 16:40 변경 영향 실행 | template-entry29 + introduction-entry 중 CRM/초기화4 + content-entry 중 기사→템플릿2 = **35통과**, 48skip. reader/catalog unit2는 이름 필터로 미실행, 통과 수에 제외. unhandled0 |
+| app 타입 최초→수정 | `TS18048 path is possibly undefined` 1건. 공개 목적지 split 결과의 기본값을 기존 router와 동일하게 보완한 뒤 통과 |
+| 최종 별칭4건, 16:42 | **4통과/25skip**, 35건과 중복이므로 더하지 않음. 정상3경로 외 카탈로그/없는 유형/없는 상세 경계 포함 |
+| lint | 변경 page·DOM 파일 no-cache 통과, 타입 보완 후 page 재검사 통과 |
+
+이번 고유 자동 사례는 **35건**이다. 최초105건과 합산해 이번 실행 수로 표시하지 않는다. Browserslist 오래된 데이터 및 Node permission의 addons/child-process/worker 주의 경고는 보존했고 의존성을 갱신하지 않았다.
+
+최종 문서 검토: 추가 로컬 참조12개 파일/명시 anchor 연결 및 `git diff --check` 통과. 변경은 제품 page1·DOM 테스트1·기존 문서7개다. 확인한 `.vite/.vite-temp/.cache/.tmp/dist/test-results/playwright-report`의 착수 이후 생성·수정 파일0개, coverage 부재. `bonsai_analysis`·기존 제공 자산 diff0, 새 임시/보고서 파일 없음. 기존 파일을 삭제해 제한을 우회하지 않았다.
+
+실제 명령은 `FE/user-web`에서 `NODE_DISABLE_COMPILE_CACHE=1`, Node stdin의 `startVitest`를 사용했다. 아래 최초 실행의 무산출물 옵션(`config:false/configFile:false/cache:false`, coverage·optimizer·fsModuleCache 비활성, React 플러그인 인라인, reporter default/stdout, threads1, fs-write 미허용)을 그대로 적용했다. 임시 설정·스크립트를 저장하지 않았다.
+
+- 대상 파일: `src/app/router/{template-entry,introduction-entry,content-entry}.test.tsx`, `src/features/public-template/data/{template-catalog,template-reader}.test.ts`.
+- 35건 실행 이름 필터: `G06 template routes|connects every CRM form card|returns from a CRM template|separates CRM template detail|rejects stale signup and template|inline article and template|through template cancellation`.
+- 최종4건: `template-entry.test.tsx`만 지정, 이름 필터 `URL aliases`.
+- 타입: `node --permission --allow-fs-read=* node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false`.
+- lint: `node --permission --allow-fs-read=* node_modules/eslint/bin/eslint.js --no-cache src/pages/templates/index.tsx src/app/router/template-entry.test.tsx` (타입 보완 후 page만 추가).
+- 실행 진입: `node --permission --allow-fs-read=* --allow-child-process --allow-worker --allow-addons --input-type=module -`. worker에도 같은 permission 인자를 사용했다.
+
+### 규칙·연결 재검토
+
+[ENGINEERING_REVIEW_CHECKLIST](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)와 [컴포넌트 책임](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/CONVENTION/COMPONENT_DESIGN.md)을 기준으로 다음을 확인했다. 주석 패턴 개수로 판정하지 않았다.
+
+| 규칙 | 코드·검증 근거 / 판정 |
+| --- | --- |
+| 범위·출처 | G06-D05는 라우터/현재 코드/재현 근거. 원본의 업무 정책·시각 차이를 새로 확정하지 않음. 준수 |
+| page/feature/import | pages/templates에서 URL 해석·Navigate·기존 feature 공개 export만 조합. 공유 hook/store·새 의존성 없음. 준수 |
+| URL·선택 상태 | 비교용 문자열만 소문자화하며 실제 경로/ID는 등록값 사용. query/hash/state 보존·replace·type query 우선·없는 경로 사례 통과 |
+| 사용자/workspace·요청 수명 | 새로운 요청/전역 상태 없음. 기존 template-entry의 사용자/workspace/reset·slow/read-error·IME·재진입 사례 통과. 서버 권한 검증은 N/A(공개 목 경로) |
+| 제출 snapshot·중복/취소 | 공유 인계 코드 불변. 별칭6개에서 기존 ID/path·returnState와 취소 복귀 확인. 기존 interrupted link/form·중복 제출·CRM/기사 중첩 복귀도 통과 |
+| 접근성·정리 | 구조·주석·listener 소유권 유지. 기존 안내 닫기/재진입·외부 초점·Customize 제거/재표시 DOM 통과. 실제 초점/스크롤/키보드·375px·200%는 미검증 |
+| 한글 책임 주석·타입 | TemplatesPage 책임과 별칭/없는 분류 처리 이유를 설명. 추가 테스트도 한글 책임 주석 포함. strict 오류 수정 후 타입/lint 통과 |
+| 목 데이터·보안 | 공개 선택만 유지, URL 이메일 추가 없음. 파일 생성/외부 복사/실제 API·계정 문서 저장은 N/A(이번 변경 없음) |
+| 검증 선정 | page의 경로·가입/취소·연결 회귀로 제한. 전체 FE suite/build/E2E/다운로드/Office 미실행. 기존 자산·증거·실패 기록 보존 |
+
+2차 검토에서 등록 경로와 실제 page 분기, 정규화 replace의 종료 조건, 기존 ID/기본 query/출발 state, 잘못된 분류·없는 상세의 구분, G02~G05 공유 인계와 G06 안내·초점·검색 수명을 다시 확인했다. 조사한 범위에서 추가 재현 결함은 없었으며 아래 미확인을 완료 처리하지 않았다.
+
+### 후속 브라우저·사용자 확인 / 다음 순서
+
+이번에는 실행하지 않았다. 기존 G06-E01/E02·V02/U01/U02에 다음을 추가한다.
+
+1. 익명 목에서 `/invoice-template/?keep=audit#download-invoice` → 청구서 본문/파일 영역 → Invoice with Bonsai → 취소. 정식 `/invoice-template`, 같은 query/hash, Invoice Template 선택과 복귀 확인. **파일 링크 다운로드는 별도 수신 검증 때만** 실행한다.
+2. `/QUOTE-TEMPLATE/ECOMMERCE-WEBSITE/?keep=audit#quote-section-2` → 실제 견적·단순 헤더·목차 → Get template/Customize → 가입·로그인·취소. 기존 공개 ID `quote-template--ecommerce-website`, 정식 주소·출발 상태와 이메일 수명 확인. 정규화 직후 hash 스크롤/초점은 특히 native 확인한다.
+3. `/A/FREELANCE-INVOICE-TEMPLATE/` → 관찰된 메타데이터와 미수록 본문 안내 → Get template·취소. `a--freelance-invoice-template` 유지. `/TEMPLATES/QUOTES/?type=invoices`는 Invoices이며 없는 유형/상세는 각각 부재 안내/404다.
+4. CRM 카드·기사→카탈로그→상세·가입 취소의 최초 출발 이력/사용자 state 복귀, 뒤/앞 이동·새 탭·새로고침을 함께 확인한다. 자동 DOM 검증은 사용자 직접 검수 완료가 아니다.
+
+목 데이터 수명은 변경하지 않았다. 검색 확정값은 URL, 미확정 입력은 이력/실행 범위, 이메일은 공개 provider의 정식 pathname별 메모리, 선택은 제출 snapshot이다. 명시 취소는 해당 인계를 정리하며 새로고침/새 탭/provider 재생성·사용자/workspace/Reset preview는 기존 정책대로 오래된 인계를 만료한다.
+
+**다음 작업은 B06/G07 — 기존 공개 청구서 생성기 `/invoice-generator` 잔여 보완**이다. [G07](../COMMON/GOAL-SPECS/G07.md)·R01·Using invoice generator01~05와 현재 구현을 먼저 대조하고 초안/행·계산·다운로드→가입 인계·취소/복귀의 기존 경계를 검토한다. 이번 G06 추가 검토에서 G07 구현은 시작하지 않았다. 전체 보완 → 별도 브라우저/파일 검증 → 사용자 사용/보완/재확인 → 요구사항·기능·DB·API 설계 순서를 유지한다.
+
+
+
 현재 판정: **B06/G06 코드 보완·자동 검증 수행 / 실제 브라우저·파일 수신/Office·시각 동일성·사용자 검수 대기**. 아래 [이번 결과](#b06-g06-20261202)와 과거 실행·실패·연속 승인 기록을 구분한다.
 
 <a id="b06-g06-20261202"></a>

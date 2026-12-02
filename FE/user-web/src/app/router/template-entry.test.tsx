@@ -97,6 +97,47 @@ async function scenario(value: string) {
 
 // 기능 : 공개 템플릿 검색·상세·인계의 사용자 결과를 실제 라우터로 검증한다.
 describe("G06 template routes and connected handoffs", () => {
+  // 기능 : 라우터가 허용하는 끝 슬래시·대소문자 별칭에서도 실제 공개 ID와 복귀 상태를 보존한다.
+  it.each([
+    { path: "/invoice-template", selector: ".invoice-template", cta: ".invoice-hero-actions a[href='/signup']", id: "invoice-template" },
+    { path: quote, selector: ".is-observed-quote", cta: ".template-detail-hero a[href='/signup']", id: "quote-template--ecommerce-website" },
+    { path: "/a/freelance-invoice-template", selector: ".is-metadata-detail", cta: ".template-detail-hero a[href='/signup']", id: "a--freelance-invoice-template" },
+  ])("preserves the registered template at URL aliases for $path", async function templateAliases({ path, selector, cta, id }) {
+    for (const alias of [path + "/", path.toUpperCase() + "/"]) {
+      const state = { audit: "alias", nested: { preserved: true } };
+      const index = history.state.idx;
+      await act(async () => router.navigate(alias + "?keep=alias#entry", { state }));
+      expect(container.querySelector(selector)).not.toBeNull();
+      expect(location.pathname).toBe(path);
+      expect(location.search + location.hash).toBe("?keep=alias#entry");
+      expect(router.state.location.state).toEqual(state);
+      expect(history.state.idx).toBe(index + 1);
+      await click(cta);
+      expect(publicState.intents[router.state.location.state.publicIntentId]).toMatchObject({ template: { id, path }, returnTo: path + "?keep=alias#entry", returnState: state });
+      await click(".auth-below > .auth-secondary");
+      expect(currentUrl()).toBe(path + "?keep=alias#entry");
+      expect(router.state.location.state).toEqual(state);
+    }
+  });
+
+  // 기능 : 분류 별칭의 명시적 query 우선순위와 없는 분류·없는 상세의 안내 경계를 유지한다.
+  it("keeps catalog filters and unavailable paths distinct at URL aliases", async () => {
+    const state = { audit: "catalog-alias" };
+    await act(async () => router.navigate("/TEMPLATES/QUOTES/?type=invoices&keep=alias#catalog", { state })); await settle(130);
+    expect(currentUrl()).toBe("/templates/quotes?type=Invoices&keep=alias#catalog");
+    expect(element(".template-type-filters [aria-pressed=true]").textContent).toBe("Invoices");
+    expect(router.state.location.state).toEqual(state);
+    await navigate("/TEMPLATES/"); await settle(130);
+    expect(location.pathname).toBe("/templates"); expect(element(".template-type-filters [aria-pressed=true]").textContent).toBe("All");
+    const before = Object.keys(publicState.intents).length;
+    await navigate("/TEMPLATES/not-a-category/");
+    expect(element(".template-unavailable h1").textContent).toBe("Template category unavailable");
+    expect(container.querySelector(".template-detail")).toBeNull();
+    await navigate("/QUOTE-TEMPLATE/not-in-catalog/");
+    expect(element(".not-found-code").textContent).toBe("404");
+    expect(Object.keys(publicState.intents)).toHaveLength(before);
+  });
+
   // 기능 : 이전 목록의 페이지 버튼이 새 유형·검색·출발 상태를 덮지 않는지 확인한다.
   it("ignores detached paging after a type change and keeps route state", async () => {
     await act(async () => router.navigate("/templates?keep=audit#catalog", { state: { from: "audit" } })); await settle(130);
