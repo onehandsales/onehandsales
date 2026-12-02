@@ -150,6 +150,8 @@
 
 ### BP-007 · 공개 웹의 자산·본문·배치
 
+- **2026-12-02 G05 하위 결과:** 기준 `c38fa69a`, [G05-D01~D05 구현 결함·O01 관찰 문장 누락·M01 문서 충돌·원본/코드/수용 기준/검증](../BONSAI_FE_MOCK_PLAN/RESULTS/G05_RESULT.md#b06-g05-20261202). 가입 중단/오류 수명·기사 안내/읽는 위치·분류/페이지 경합을 보완하고 Detail04의 보이는 끝부분만 전사했다. 지정11PNG 직접 열람; 내용31(29+1+1 분리)·연결113 자동 사례 확인. 실제 코드는 [pages/blog](../../FE/user-web/src/pages/blog/index.tsx)/[public-content](../../FE/user-web/src/features/public-content/index.ts)이며 기존 구현을 미구현으로 다시 등록하지 않는다. 같은 높이 저자 정렬을 유지하고 F005-O02 소비만 정정했다. 기존 시각 V01/V02·미수록/정책·native·사용자 검수는 대기, BP-007/B06 전체 완료가 아니다. 다음 후보는 **B06/G06 단독**이며 이번 미착수.
+
 - **G04 추가 검토:** 기준 `61e3158e`, 새 결함 **G04-D05**(CTA 이동 중단 뒤 제출 잠금 잔존). [원인·전용/공유 코드·실패·완료 기준·현재75건·후속 브라우저](../BONSAI_FE_MOCK_PLAN/RESULTS/G04_RESULT.md#b06-g04-followup-20261202). 새 이력/실제 history.back 뒤 다시 선택 가능하도록 보완했다. 이전4종/93건 및 시각 V01/V02 이력은 보존하고 native·사용자 검수 대기를 유지한다.
 
 - **2026-12-02 G04 하위 결과:** 기준 `aea93ed0`, [새 구현 결함 G04-D01~D04·현재 시각 잔여 V01/V02·근거/코드/완료 기준/검증](../BONSAI_FE_MOCK_PLAN/RESULTS/G04_RESULT.md#b06-g04-20261202). 원본7단계 직접 확인, billing/CTA/취소 state 및 영상 안내 수명·초점 보완, 관련7파일93/93·타입/lint 통과. [pricing](../../FE/user-web/src/pages/pricing/index.tsx)/[reviews](../../FE/user-web/src/pages/reviews/index.tsx)는 이미 구현되어 있다. G79 빈/저장 표본의 기존 인계·표시·복귀는 저장 데이터 변경 없이 유지했다. 포스터/폰트·간격/줄바꿈 등의 기존 시각 차이·native·사용자 검수는 대기다. 다음 구현 후보는 B06/G05 단독이며 BP-007/B06 전체 완료가 아니다. 아래 G02/G03 당시 다음 범위 표시는 이력이다.

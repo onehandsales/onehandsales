@@ -15,8 +15,8 @@ export function SignupForm({ source = "hero-email", placeholder = "Enter your em
   const submitted = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
-  // 기능 : 같은 경로의 새 이력이나 실행 범위에서는 종료 이벤트가 누락된 이전 조합 잠금을 폐기한다.
-  useEffect(function releasePreviousComposition() { composing.current = false; }, [locationKey, scope]);
+  // 기능 : 같은 경로의 새 이력이나 실행 범위에서는 이전 조합 잠금과 검증 오류를 폐기하고 이메일 초안은 공급자 정책을 따른다.
+  useEffect(function releasePreviousInputState() { composing.current = false; setError(""); }, [locationKey, scope]);
   // 기능 : 조합·중복 제출을 막고 유효한 이메일과 출발 상태를 함께 인계한다.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // 1. 실제 폼 전송과 조합 중 Enter를 막아 로컬 입력을 보존한다.
@@ -30,7 +30,8 @@ export function SignupForm({ source = "hero-email", placeholder = "Enter your em
     submitted.current = true;
     setError("");
     const publicIntentId = start(source, pathname, true, { returnTo: pathname + search + hash, returnState: state, ...intentOptions });
-    void navigate("/signup", { state: { publicIntentId } });
+    // 이유 : 직후 새 이력이나 뒤로가기가 들어와도 이전 제출 잠금이 남지 않도록 가입 이동을 먼저 반영한다.
+    void navigate("/signup", { state: { publicIntentId }, flushSync: true });
   }
   // 기능 : 수정한 초안을 보존하고 이전 검증 오류를 해제한다.
   function handleChange(event: ChangeEvent<HTMLInputElement>) { setEmail(pathname, event.currentTarget.value); setError(""); }

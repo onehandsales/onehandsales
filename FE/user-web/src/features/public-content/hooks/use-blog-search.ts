@@ -71,10 +71,10 @@ export function useBlogSearch() {
     }
     if (next.toString() !== params.toString()) void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { replace: true, preventScrollReset: true, state: location.state });
   }, [category, composing, draft, query, page, result.data?.page, params, navigate, location]);
-  // 기능 : 새 의도의 확정 검색어·페이지를 기록하며 다른 query·hash·출발 상태를 유지한다.
+  // 기능 : 선택 의도를 즉시 반영해 이전 목록의 클릭 경합을 차단하고 다른 query·hash·출발 상태를 유지한다.
   function commitSelection(next: URLSearchParams, value: string, replace = false) {
     if (value) next.set("q", value); else next.delete("q");
-    void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { replace, preventScrollReset: true, state: location.state });
+    void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { replace, preventScrollReset: true, state: location.state, flushSync: true });
   }
   // 기능 : 분류 변경은 첫 페이지로 이동하며 조합 중 글자 대신 마지막 확정 검색어를 사용한다.
   function selectCategory(value: BlogCategory) {

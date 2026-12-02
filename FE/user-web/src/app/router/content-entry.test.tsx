@@ -1,11 +1,20 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../app";
+import { RouterProvider } from "react-router-dom";
+import { AppProviders } from "../providers/app-providers";
+import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
+import { usePublicExperience } from "@/features/public-web";
 import { router } from "./router";
 
 let container: HTMLDivElement;
 let root: Root;
+let runtime: PreviewRuntime;
+let publicState: ReturnType<typeof usePublicExperience>;
+// 기능 : 앱 공급자의 실제 실행 범위와 공개 인계를 관찰한다.
+function ScopeProbe() { runtime = usePreviewEnvironment().runtime; publicState = usePublicExperience(); return null; }
+// 기능 : 실제 앱 조립에 관찰자만 추가하고 라우팅·저장소는 대체하지 않는다.
+function TestApp() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
 const originalScroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
 const dialogMethods = ["showModal", "close"] as const;
 const originalDialog = dialogMethods.map(name => Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, name));
@@ -21,7 +30,7 @@ beforeEach(async () => {
   Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value(this: HTMLDialogElement) { this.open = false; } });
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
   await router.navigate("/blog", { replace: true });
-  await act(async () => root.render(<App />));
+  await act(async () => root.render(<TestApp />));
   await settle(130);
 });
 
@@ -89,6 +98,139 @@ async function scenario(value: string) {
 
 // 기능 : 검색 경합과 기사·가입·소개 연결의 실제 라우터 회귀를 검증한다.
 describe("G05 content routes and connected handoffs", () => {
+  // 기능 : 가입 제출 직후 다른 이동이 끼어들어도 이전 폼의 제출 잠금이 재진입을 막지 않는다.
+  it.each(["entry", "back"])("resubmits sticky email after interrupted %s navigation", async function interruptedSubmit(kind) {
+    await navigate(articlePath + "?keep=handoff#find-your-niche");
+    await input("article@example.test", ".article-signup input");
+    await act(async () => {
+      element(".article-signup form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      if (kind === "entry") await router.navigate(articlePath + "?keep=handoff#find-your-niche");
+      else {
+        const changed = new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true }));
+        window.history.back(); await changed;
+      }
+    });
+    expect(window.location.pathname).toBe(articlePath);
+    await act(async () => element(".article-signup form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    expect(window.location.pathname).toBe("/signup");
+    expect(element<HTMLInputElement>("#signup-email").value).toBe("article@example.test");
+  });
+
+  // 기능 : 공통 폼 보완이 랜딩·소개·기존 템플릿의 중단된 제출에서도 동일하게 작동한다.
+  it.each(["/", "/software/consulting", "/crm", "/quote-template/ecommerce-website"])("preserves the shared email consumer after interrupted entry at %s", async function sharedForm(path) {
+    // 이유 : 기존 템플릿 이메일 바의 목 노출 조건만 공급하며 실제 스크롤 검증으로 계산하지 않는다.
+    if (path.startsWith("/quote-template/")) vi.stubGlobal("scrollY", 600);
+    await navigate(path); await input("shared@example.test", ".public-signup-form input");
+    await act(async () => {
+      element(".public-signup-form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await router.navigate(path);
+    });
+    expect(window.location.pathname).toBe(path);
+    await act(async () => element(".public-signup-form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    expect(window.location.pathname).toBe("/signup");
+    expect(element<HTMLInputElement>("#signup-email").value).toBe("shared@example.test");
+  });
+
+  // 기능 : 같은 기사 새 이력과 사용자·작업공간 전환은 안내·입력 오류를 정리하고 호출 제어를 보존한다.
+  it.each(["history", "user", "workspace"])("discards article notice and validation across %s changes", async function articleLifetime(kind) {
+    await act(async () => runtime.setSession("preview-a"));
+    await navigate(articlePath);
+    await input("invalid", ".article-signup input");
+    await act(async () => element(".article-signup form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    const overflow = document.body.style.overflow;
+    element(".article-source-link").focus(); await click(".article-source-link");
+    const before = Object.keys(publicState.intents).length;
+    if (kind === "history") await navigate(articlePath);
+    else if (kind === "user") await act(async () => runtime.setSession("preview-b"));
+    else {
+      const other = runtime.getSnapshot().session!.workspaces.find(item => item.id !== runtime.getSnapshot().workspaceId)!;
+      await act(async () => runtime.setWorkspace(other.id));
+    }
+    expect(container.querySelector("dialog") === null).toBe(true);
+    expect(document.body.style.overflow).toBe(overflow);
+    expect(container.querySelector('.article-signup [role="alert"]') === null).toBe(true);
+    expect(document.activeElement === document.body).toBe(false);
+    expect(Object.keys(publicState.intents)).toHaveLength(before);
+    expect(element<HTMLInputElement>(".article-signup input").value).toBe(kind === "history" ? "invalid" : "");
+    await click(".article-source-link"); await click(".dialog__close");
+  });
+
+  // 기능 : 범위 전환 전에 옮긴 외부 초점을 안내 정리가 이전 호출 요소로 빼앗지 않는다.
+  it("preserves outside focus when an article notice expires", async () => {
+    await navigate(articlePath); element(".article-source-link").focus(); await click(".article-source-link");
+    const target = element(".article-back"); target.focus();
+    await act(async () => runtime.setSession("preview-b"));
+    expect(container.querySelector("dialog") === null).toBe(true);
+    expect(document.activeElement === target).toBe(true);
+  });
+
+  // 기능 : 클릭이 버튼을 자동 포커스하지 않는 환경에서도 안내의 실제 호출 제어로 복귀한다.
+  it("returns to the notice trigger when clicking did not focus it", async () => {
+    await navigate(articlePath);
+    const trigger = element(".article-source-link");
+    await click(".article-source-link"); await click(".dialog__close");
+    expect(document.activeElement === trigger).toBe(true);
+  });
+
+  // 기능 : 같은 기사 재진입은 스크롤 이벤트 없이도 새 위치에서 목차·가입바를 다시 계산한다.
+  it("remeasures reading position on same article reentry", async () => {
+    let top = 100;
+    // 기능 : 레이아웃 측정값만 바꾸어 이전 읽기 상태의 잔존을 검증한다.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function position() { return new DOMRect(0, top, 100, 100); });
+    await navigate(articlePath); expect(container.querySelector(".article-signup") !== null).toBe(true);
+    top = 900;
+    await navigate(articlePath);
+    expect(container.querySelector(".article-signup") === null).toBe(true);
+    expect(container.querySelector('.article-toc [aria-current="location"]') === null).toBe(true);
+  });
+
+  // 기능 : 같은 이벤트 묶음의 조합 시작·입력·종료와 Enter가 최종 검색을 한 번만 확정한다.
+  it("keeps one final search after consecutive composition and Enter events", async () => {
+    await act(async () => {
+      const field = element<HTMLInputElement>(".blog-search");
+      field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "marketing");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }));
+      field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    expect(window.location.search).toBe("");
+    await settle(); await settle(130);
+    expect(new URLSearchParams(window.location.search).get("q")).toBe("marketing");
+    expect(container.querySelectorAll(".blog-grid article")).toHaveLength(1);
+  });
+
+  // 기능 : 분류 변경 직후 이전 목록의 페이지 클릭이 새 분류를 되돌리지 않는지 확인한다.
+  it("keeps the new category when an old page control is clicked immediately", async () => {
+    await act(async () => router.navigate("/blog?keep=rapid#articles", { state: { source: "audit" } }));
+    await settle(130);
+    await act(async () => {
+      const next = element(".blog-pagination button");
+      element(".blog-categories button:last-child").click(); next.click();
+    });
+    await settle(150);
+    expect(new URLSearchParams(window.location.search).get("category")).toBe("Tools");
+    expect(window.location.search).toContain("keep=rapid"); expect(window.location.hash).toBe("#articles");
+    expect(router.state.location.state).toEqual({ source: "audit" });
+  });
+
+  // 기능 : 사용자·작업공간·초기화는 이전 검색 예약을 버리되 현재 URL의 확정 검색어는 보존한다.
+  it.each(["user", "workspace", "reset"])("discards pending search across %s changes", async function searchScope(kind) {
+    await act(async () => runtime.setSession("preview-a"));
+    await navigate("/blog?q=marketing&keep=scope#articles"); await settle(130);
+    await input("photography");
+    if (kind === "user") await act(async () => runtime.setSession("preview-b"));
+    else if (kind === "reset") await act(async () => runtime.reset());
+    else {
+      const other = runtime.getSnapshot().session!.workspaces.find(item => item.id !== runtime.getSnapshot().workspaceId)!;
+      await act(async () => runtime.setWorkspace(other.id));
+    }
+    await settle(); await settle(130);
+    expect(currentUrl()).toBe("/blog?q=marketing&keep=scope#articles");
+    expect(element<HTMLInputElement>(".blog-search").value).toBe("marketing");
+    expect(element(".blog-grid h2").textContent).toContain("digital marketing agency");
+  });
   // 기능 : 분류·검색·초기화·페이지 변경이 다른 URL 조건을 보존하는지 확인한다.
   it("keeps unrelated query and hash through category, search, clear and pages", async () => {
     await navigate("/blog?entry=footer#articles");
@@ -185,7 +327,7 @@ describe("G05 content routes and connected handoffs", () => {
     expect(element(".article-unavailable h1").textContent).toBe("Article not available");
     expect(element<HTMLAnchorElement>(".article-back").getAttribute("href")).toBe("/blog");
     await navigate("/software/small-businesses?entry=menu#related-content"); await click(".intro-article-grid a");
-    await act(async () => root.unmount()); root = createRoot(container); await act(async () => root.render(<App />));
+    await act(async () => root.unmount()); root = createRoot(container); await act(async () => root.render(<TestApp />));
     expect(element<HTMLAnchorElement>(".article-back").getAttribute("href")).toBe("/blog");
   });
 
@@ -262,6 +404,28 @@ describe("G05 content routes and connected handoffs", () => {
     const trigger = element(".article-source-link"); trigger.focus(); await click(".article-source-link");
     expect(element("dialog").textContent).toContain("연결 목적지와 이후 화면은 확인되지 않았습니다");
     await click(".dialog__close"); expect(document.activeElement).toBe(trigger); expect(currentUrl()).toBe(origin);
+  });
+
+  // 기능 : 기사에서 시작한 템플릿 가입·취소·복귀가 두 종류 출발 정보와 원래 목록 state를 섞지 않는다.
+  it("returns through template cancellation to the article and its exact list state", async () => {
+    const list = "/blog?q=marketing&keep=nested#articles";
+    const state = { audit: { source: "nested-list", values: [1, 2] } };
+    await act(async () => router.navigate(list, { state })); await settle(130); await click(".blog-card > a");
+    const articleState = structuredClone(router.state.location.state);
+    await click('.article-intro a[href="/templates/contracts"]'); await settle(130);
+    const catalog = currentUrl(); await click(".template-card");
+    const detail = currentUrl(); const templateState = structuredClone(router.state.location.state);
+    expect(templateState.templateOrigin.path).toBe(catalog); expect(templateState.articleOrigin).toBeUndefined();
+    await click(".template-detail-hero a"); await click('.auth-header a[href="/login"]'); await traverse("back");
+    await click(".auth-below > .auth-secondary");
+    expect(currentUrl()).toBe(detail); expect(router.state.location.state).toEqual(templateState);
+    await act(async () => {
+      const changed = new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true }));
+      element(".template-metadata > a").click(); await changed;
+    });
+    expect(currentUrl()).toBe(catalog); await traverse("back");
+    expect(window.location.pathname).toBe(articlePath); expect(router.state.location.state).toEqual(articleState);
+    await returnToOrigin(); expect(currentUrl()).toBe(list); expect(router.state.location.state).toEqual(state);
   });
 
   // 기능 : 목차의 hash 선택과 실제 읽는 위치를 분리하고 이탈 시 리스너가 정리되는지 확인한다.

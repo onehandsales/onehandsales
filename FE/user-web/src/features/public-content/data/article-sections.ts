@@ -7,5 +7,6 @@ export const articleSections = [
   { id: "get-social", title: "5. Get social", paragraphs: [], partial: true },
   { id: "lead-generation", title: "6. Focus on lead generation", paragraphs: [], partial: true },
   { id: "business-model", title: "7. Set your business model", paragraphs: [], partial: true },
-  { id: "next-level", title: "Take your agency to the next level", paragraphs: [], partial: true },
+  // 근거 : Blog detail 04의 화면 상단에 보이는 끝부분만 전사하며 앞 문장·미수록 본문은 복원하지 않는다.
+  { id: "next-level", title: "Take your agency to the next level", paragraphs: ["trusted business in your niche. With such solid foundations, the future is surely a bright one."], partial: true },
 ];

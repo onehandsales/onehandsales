@@ -1,5 +1,7 @@
 # 원본·계획·실제 구현 대응표
 
+B06/G05(2026-12-02, 기준 `c38fa69a`): F005~F007의 3흐름11PNG를 직접 대조하고 실제 pages/blog/public-content 대응을 갱신했다. [새 결함5종/누락1건·자동 검증·시각/정책/브라우저 잔여](../BONSAI_FE_MOCK_PLAN/RESULTS/G05_RESULT.md#b06-g05-20261202). F005-O02의 저자 행은 같은 높이로 소비 판정을 정정하며 과거 원문은 보존한다. 아래 전체 흐름/요소 완료 판정은 변경하지 않는다.
+
 기준: 2026-12-02 · `60a91a99` · [조사 범위/한계](README.md)
 
 후속 B01 (`0d6d52be`, 2026-12-02): C00 공통 셸·C02 초대·C05 프로젝트 접근·C15 비용·C17 대시보드 진입·C23 혜택과 F002-13/F003-02/F010-02/F038-01/F088-02~04의 관련 코드·원본을 재대조했다. C16 검색은 기존 연결 회귀의 일부만 실행했다. [G84 B01 결과](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-review-20261202)의 현재7파일65건 통과와 실제 브라우저5경로 미실행을 구분한다. 이 결과로 아래 전체 영역·Flow·O/A·R 상태를 완료로 변경하지 않는다.
@@ -208,9 +210,9 @@ R 전체 완료는 모두 미완료다. consumers는 구현 소비 관계이며 
 | <a id="F002"></a>F002 [Accepting an invitation](<../../bonsai_analysis/flows/Accepting an invitation/ANALYSIS.md>)<br>`08d7796f-33e4-4742-9a98-04c919916456` | 13 · G18 1~13 | R02 | [C02](<#C02>)<br>[features/mock-auth/data/create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) | [O/A 전체](<#F002-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
 | <a id="F003"></a>F003 [Adding a new client](<../../bonsai_analysis/flows/Adding a new client/ANALYSIS.md>)<br>`a5f7a722-8a0c-4528-966a-903e7e0873fb` | 7 · G19 1~7 | R03 | [C04](<#C04>)<br>[features/clients/data/create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) | [O/A 전체](<#F003-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
 | <a id="F004"></a>F004 [Affiliate Program](<../../bonsai_analysis/flows/Affiliate Program/ANALYSIS.md>)<br>`fcb41661-2520-40ac-842c-b463a7891093` | 4 · G09 1~4 | R01 | [C01](<#C01>)<br>[pages/public-pending/index.tsx](<../../FE/user-web/src/pages/public-pending/index.tsx>) | [O/A 전체](<#F004-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
-| <a id="F005"></a>F005 [Blog](<../../bonsai_analysis/flows/Blog/ANALYSIS.md>)<br>`be5bc5f4-c2fa-4ea2-a923-0250d6302fcb` | 4 · G05 1~4 | R01 | [C01](<#C01>)<br>[pages/public-pending/index.tsx](<../../FE/user-web/src/pages/public-pending/index.tsx>) | [O/A 전체](<#F005-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
-| <a id="F006"></a>F006 [Blog/Blog detail](<../../bonsai_analysis/flows/Blog/Blog detail/ANALYSIS.md>)<br>`7b469aed-f69f-4f73-af50-9b1adb7aa052` | 4 · G05 1~4 | R01 | [C01](<#C01>)<br>[pages/public-pending/index.tsx](<../../FE/user-web/src/pages/public-pending/index.tsx>) | [O/A 전체](<#F006-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
-| <a id="F007"></a>F007 [Blog/Searching blog](<../../bonsai_analysis/flows/Blog/Searching blog/ANALYSIS.md>)<br>`d9c648a4-1d8f-47a7-b53e-ea08055e1e7e` | 3 · G05 1~3 | R01 | [C01](<#C01>)<br>[pages/public-pending/index.tsx](<../../FE/user-web/src/pages/public-pending/index.tsx>) | [O/A 전체](<#F007-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
+| <a id="F005"></a>F005 [Blog](<../../bonsai_analysis/flows/Blog/ANALYSIS.md>)<br>`be5bc5f4-c2fa-4ea2-a923-0250d6302fcb` | 4 · G05 1~4 | R01 | [C01](<#C01>)<br>[pages/blog/index.tsx](<../../FE/user-web/src/pages/blog/index.tsx>) | [O/A 전체](<#F005-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
+| <a id="F006"></a>F006 [Blog/Blog detail](<../../bonsai_analysis/flows/Blog/Blog detail/ANALYSIS.md>)<br>`7b469aed-f69f-4f73-af50-9b1adb7aa052` | 4 · G05 1~4 | R01 | [C01](<#C01>)<br>[pages/blog/index.tsx](<../../FE/user-web/src/pages/blog/index.tsx>) | [O/A 전체](<#F006-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
+| <a id="F007"></a>F007 [Blog/Searching blog](<../../bonsai_analysis/flows/Blog/Searching blog/ANALYSIS.md>)<br>`d9c648a4-1d8f-47a7-b53e-ea08055e1e7e` | 3 · G05 1~3 | R01 | [C01](<#C01>)<br>[pages/blog/index.tsx](<../../FE/user-web/src/pages/blog/index.tsx>) | [O/A 전체](<#F007-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
 | <a id="F008"></a>F008 [Bookkeeping](<../../bonsai_analysis/flows/Bookkeeping/ANALYSIS.md>)<br>`05c04967-f1be-4b73-b6e5-af6199228187` | 7 · G63 1~7 | R15 | [C15](<#C15>)<br>[features/bookkeeping/data/create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) | [O/A 전체](<#F008-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
 | <a id="F009"></a>F009 [Bookkeeping/Adding a bookkeeping category](<../../bonsai_analysis/flows/Bookkeeping/Adding a bookkeeping category/ANALYSIS.md>)<br>`3a74090f-e360-4fb9-9b79-c1ca197708ba` | 6 · G63 1~6 | R15 | [C15](<#C15>)<br>[features/bookkeeping/data/create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) | [O/A 전체](<#F009-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
 | <a id="F010"></a>F010 [Bookkeeping/Adding a recurring expense](<../../bonsai_analysis/flows/Bookkeeping/Adding a recurring expense/ANALYSIS.md>)<br>`f01f87a5-8396-4774-8387-e11c5e0afe03` | 11 · G64 1~11 | R15 | [C15](<#C15>)<br>[features/bookkeeping/data/create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) | [O/A 전체](<#F010-requirements>) · [BP-016](<BACKLOG.md#BP-016>) |
@@ -498,6 +500,8 @@ R 전체 완료는 모두 미완료다. consumers는 구현 소비 관계이며 
 
 ### F005 · Blog
 
+2026-12-02 소비 정정: Blog01~04를 직접 열람했다. **04의 첫3카드 Brian Hughes 저자 행은 같은 높이**다. 아래 F005-O02 인용은 과거 분석 원문이며 현재 재현 판단에 그대로 적용하지 않는다. 기존 flex/margin-top:auto를 유지한다. [이미지·코드·정정 근거/한계](../BONSAI_FE_MOCK_PLAN/RESULTS/G05_RESULT.md#b06-g05-20261202). 실제 구현은 pages/blog + public-content/BlogList이다.
+
 - 근거: [ANALYSIS](<../../bonsai_analysis/flows/Blog/ANALYSIS.md>) / [흐름·코드](<#F005>) / [BP-016](<BACKLOG.md#BP-016>) / [U01](<UNKNOWN.md#U01>).
 - [R4-F005-O01](<../BONSAI_FE_MOCK_PLAN/COMMON/SOURCE-ANALYSIS-IMPACT.md#r4-f005-o01>): 01 메가 메뉴는 화면 폭을 차지하는 흰 레이어·하단 그림자이며 배경 hero 상단을 덮는다. 02~03 검색은 중앙의 둥근 긴 입력, 카테고리는 8개 가로 링크, 글은 3열이다.
 - [R4-F005-O02](<../BONSAI_FE_MOCK_PLAN/COMMON/SOURCE-ANALYSIS-IMPACT.md#r4-f005-o02>): 04 세 카드의 본문 길이에 따라 저자 행의 세로 위치가 다르다. 저자 사진은 작은 사각형이고 이름은 녹색이다. 카드 전체의 테두리는 보이지 않으며 이미지는 둥근 모서리다.
@@ -507,6 +511,8 @@ R 전체 완료는 모두 미완료다. consumers는 구현 소비 관계이며 
 
 ### F006 · Blog/Blog detail
 
+2026-12-02: Detail01~04 직접 열람. [ArticleDetail/수명·가입/마지막 문장 보완·검증/잔여](../BONSAI_FE_MOCK_PLAN/RESULTS/G05_RESULT.md#b06-g05-20261202). 본문 전체/정확 sticky·실제 시각 동일성은 대기다.
+
 - 근거: [ANALYSIS](<../../bonsai_analysis/flows/Blog/Blog detail/ANALYSIS.md>) / [흐름·코드](<#F006>) / [BP-016](<BACKLOG.md#BP-016>) / [U01](<UNKNOWN.md#U01>).
 - [R4-F006-O01](<../BONSAI_FE_MOCK_PLAN/COMMON/SOURCE-ANALYSIS-IMPACT.md#r4-f006-o01>): 01 상단 가입 배너는 짙은 녹색 바탕, Try it free는 녹색 pill이다. 저자/업데이트 행 아래 가는 구분선, 목차는 본문 왼쪽 별도 열이다.
 - [R4-F006-O02](<../BONSAI_FE_MOCK_PLAN/COMMON/SOURCE-ANALYSIS-IMPACT.md#r4-f006-o02>): 02~04 헤더와 하단 흰 가입바에 그림자가 있고 하단 바에는 왼쪽 두 줄 문구·오른쪽 이메일+CTA 복합 pill이 있다. 03 중앙 사진과 오른쪽 추천 카드 2개, 04 파란 SoftwareWorld 배지·출처 문구·반복 CTA가 있다.
@@ -515,6 +521,8 @@ R 전체 완료는 모두 미완료다. consumers는 구현 소비 관계이며 
 <a id="F007-requirements"></a>
 
 ### F007 · Blog/Searching blog
+
+2026-12-02: Searching01~03 직접 열람. [useBlogSearch/reader·분류 경합 보완·현재 검증](../BONSAI_FE_MOCK_PLAN/RESULTS/G05_RESULT.md#b06-g05-20261202). Search01 원인은 미확인, 원래 debounce/검색필드/페이지 정책은 A01/U01 대기다.
 
 - 근거: [ANALYSIS](<../../bonsai_analysis/flows/Blog/Searching blog/ANALYSIS.md>) / [흐름·코드](<#F007>) / [BP-016](<BACKLOG.md#BP-016>) / [U01](<UNKNOWN.md#U01>).
 - [R4-F007-O01](<../BONSAI_FE_MOCK_PLAN/COMMON/SOURCE-ANALYSIS-IMPACT.md#r4-f007-o01>): 01 글 이미지와 저자 썸네일 자리는 비어 있고 카드 텍스트는 희미하지만 분류·검색은 정상이다. 02 선택 pill은 진한 녹색/흰 글자, 03 검색 입력 바탕도 옅은 녹색으로 보인다.
