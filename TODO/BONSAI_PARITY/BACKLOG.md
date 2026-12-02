@@ -4,7 +4,7 @@
 
 ## 1. 사용 규칙
 
-52개 관리 항목은 여섯 분류로 관리한다. 신규 확정 구현 결함은 0건이며, 미실행으로 결함이 없음을 증명한 것은 아니다. `구현 누락`은 현재 전체 목표 대비 안내/비활성 경계이고 기존 승인 G의 결함 판정과 다르다. `수용한 차이 또는 별도 확장` 중 BP-050/051은 현 단계 경계, 나머지는 주로 자료·범위 배정이 필요한 확장이다. 영구 제외/영구 수용은 결정하지 않았다.
+52개 관리 항목은 여섯 분류로 관리한다. 초기 전수 조사에서 신규 확정 구현 결함은0건이었다. 이후 B01-D01을 재현·수정해 BP-001의 native 확인에 연결했으며 관리 항목 수는 유지한다. 미실행으로 결함이 없음을 증명한 것은 아니다. `구현 누락`은 현재 전체 목표 대비 안내/비활성 경계이고 기존 승인 G의 결함 판정과 다르다. `수용한 차이 또는 별도 확장` 중 BP-050/051은 현 단계 경계, 나머지는 주로 자료·범위 배정이 필요한 확장이다. 영구 제외/영구 수용은 결정하지 않았다.
 
 - 출처 `기존`: G/R/RESULT/확장 대기 기록에서 승계. `세분화`: 기존 잔여를 실제 제어/코드까지 구체화. `이번`: 이번 정적 대조에서 구체화한 근거 관리/메뉴 항목. 모두 새 제품 결함을 뜻하지 않는다.
 - 초기 상태: 52개 모두 후속 처리 대기. 문서가 만들어진 것으로 기능·실행 검증이 완료되지 않는다. BC는 재발 조건부, BD는 설계 단계 인계.
@@ -81,6 +81,7 @@
 - **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
 - **코드 위치:** [components/ui/dialog.tsx](../../FE/user-web/src/components/ui/dialog.tsx), [features/bookkeeping/components/expense-create-host.tsx](../../FE/user-web/src/features/bookkeeping/components/expense-create-host.tsx), [app/router/route-boundaries.tsx](../../FE/user-web/src/app/router/route-boundaries.tsx), [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
 - **현재 동작/한계:** 2026-12-02 `0d6d52be`에서 관련7파일65건·app 타입 검사 통과. 현재 코드/DOM/store 결과이며 native 초점·375px/실제200%·5경로 종합 실행은 미확인. [경로별 결과/남은 조건](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-paths-20261202). 원본7PNG 직접 확인; 과거 G84 결과와 별도다.
+- **추가 재현·수정 B01-D01:** `3f2698f2` 추가 검토에서 잠긴 비용 입력 내부의 프로젝트 조회 재시도 차단을 재현했다. 재시도 제어를 fieldset 밖으로 분리하고 초점을 보완했다. 신규4건 포함 관련4파일19건·app/node 타입·변경 파일 lint 통과. 저장 후 재조회 실패의 재시도/닫기도 실제 비용ID1건 보존 확인. [원본/코드·재현/수정·완료 기준·검증 기록](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-additional-review-20261202). 해당 오류 복구의 native 확인은 B01-2/3에 남음.
 - **필요한 작업:** G84의 New→Expense, 직접 진입, /APP/ 저장·복귀, 역할/작업공간 전환, Perks 복귀를 실제 브라우저에서 수행.
 - **완료 기준·검증 방법:** 각 경로의 URL/state·활성 요소·저장 ID·역할별 접근 결과를 기록하고 재현 결함은 관련 회귀까지 통과.
 - **선행/다음:** [B01](EXECUTION_PLAN.md#B01)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
