@@ -1,11 +1,22 @@
-import { act } from "react";
+import { act, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../app";
+import { RouterProvider } from "react-router-dom";
+import { AppProviders } from "../providers/app-providers";
+import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
+import { useMockAuth, type AuthStore } from "@/features/mock-auth";
+import { usePublicExperience } from "@/features/public-web";
 import { router } from "./router";
 
 let container: HTMLDivElement;
 let root: Root;
+let runtime: PreviewRuntime;
+let auth: AuthStore;
+let publicState: ReturnType<typeof usePublicExperience>;
+// 기능 : 실제 공급자의 범위·인증 변경을 렌더 정리 전에도 재현한다.
+function ScopeProbe() { runtime = usePreviewEnvironment().runtime; auth = useMockAuth().store; publicState = usePublicExperience(); return null; }
+// 기능 : 실제 앱 공급자와 라우터에 읽기용 검증 관찰자만 조립한다.
+function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
 const password = "SampleOnly123!";
 const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
@@ -71,6 +82,185 @@ async function newProvider() { await act(async () => root.unmount()); root = cre
 
 // 기능 : 가입 입력·오류·진행·취소와 직접 연결된 공개 인계 및 첫 사업 설정을 검증한다.
 describe("G10 signup journeys", () => {
+  // 기능 : 같은 공개 출처의 이전 가입 취소가 새 이메일 초안이나 다른 이력의 인계를 지우지 않는다.
+  it("cancels only the selected handoff and preserves a newer draft from the same source", async () => {
+    await navigate("/?keep=A#start", { from: "A" }); await input(".public-signup-form input", "first@example.test"); await click(".public-signup-form button");
+    const first = router.state.location.state;
+    await navigate("/?keep=B#start", { from: "B" }); await input(".public-signup-form input", "second@example.test"); await click(".public-signup-form button");
+    const second = router.state.location.state;
+    await navigate("/signup", first); await click(".auth-below > .auth-secondary");
+    expect(location.pathname + location.search + location.hash).toBe("/?keep=A#start");
+    expect(router.state.location.state).toEqual({ from: "A" });
+    expect(element<HTMLInputElement>(".public-signup-form input").value).toBe("second@example.test");
+    expect(publicState.intents[first.publicIntentId]).toBeUndefined();
+    expect(publicState.intents[second.publicIntentId]?.email).toBe("second@example.test");
+    await navigate("/signup", second); await click(".auth-below > .auth-secondary");
+    expect(element<HTMLInputElement>(".public-signup-form input").value).toBe("");
+  });
+  // 기능 : 가입 인계 뒤 다시 편집한 이메일과 이메일 없는 링크형 가입은 취소 권한을 공유하지 않는다.
+  it("preserves an edited draft and a link-unrelated email on explicit cancellation", async () => {
+    await navigate("/"); await input(".public-signup-form input", "same@example.test"); await click(".public-signup-form button");
+    const first = router.state.location.state;
+    await navigate("/"); await input(".public-signup-form input", "edited@example.test"); await input(".public-signup-form input", "same@example.test");
+    await navigate("/signup", first); await click(".auth-below > .auth-secondary");
+    expect(element<HTMLInputElement>(".public-signup-form input").value).toBe("same@example.test");
+    await click('.public-auth-links a[href="/signup"]'); await click(".auth-below > .auth-secondary");
+    expect(element<HTMLInputElement>(".public-signup-form input").value).toBe("same@example.test");
+  });
+  // 기능 : 가입 성공 자체의 범위 변경 뒤에도 선택한 공개 플랜만 같은 가상 계정의 첫 설정에 전달한다.
+  it.each(["normal", "verify-email"])("keeps the selected plan across %s signup success", async mode => {
+    await navigate("/pricing?billing=monthly&keep=signup#plans", { selectedFrom: "pricing" });
+    await click('.pricing-plan:last-child .pricing-bottom-cta');
+    const id = router.state.location.state.publicIntentId;
+    const selected = structuredClone(publicState.intents[id]);
+    await fill("plan-join@example.test", "Joe Doe"); await scenario(mode);
+    await click('.auth-signup button[type="submit"]'); await settle();
+    if (mode === "verify-email") {
+      expect(auth.getSnapshot().emailChallenge?.intent).toEqual(selected);
+      await click(".auth-boundary .auth-primary"); await settle();
+    }
+    expect(location.pathname).toBe("/onboarding");
+    expect(auth.getSnapshot().handoff?.intent).toEqual(selected);
+    expect(auth.getSnapshot().handoff?.actorId).toBe(runtime.getSnapshot().session?.id);
+    expect(publicState.intents).toEqual({});
+    expect(element(".setup-form h1").textContent).toBe("Welcome, Joe.");
+  });
+  // 기능 : 포인터가 이전 입력에 초점을 둔 경우에도 Google 안내 취소는 호출 버튼으로 복귀한다.
+  it("returns Google dialog focus to its trigger without stealing an external selection", async () => {
+    await act(async () => element("#signup-email").focus()); await click(".auth-social");
+    await act(async () => element("dialog").dispatchEvent(new Event("cancel", { cancelable: true })));
+    expect(document.activeElement).toBe(element(".auth-social"));
+    await click(".auth-social"); const outside = element(".auth-header p a");
+    await act(async () => { outside.focus(); element(".dialog__close").click(); });
+    expect(document.activeElement).toBe(outside); expect(document.body.style.overflow).not.toBe("hidden");
+  });
+  // 기능 : 개발 환경의 효과 재연결 뒤에도 입력·취소·정상 가입을 실행할 수 있다.
+  it("keeps signup usable after StrictMode reconnects effects", async () => {
+    await act(async () => root.unmount()); root = createRoot(container);
+    await act(async () => root.render(<StrictMode><App /></StrictMode>));
+    await fill("strict@example.test"); await click('.auth-signup button[type="submit"]'); await settle();
+    expect(location.pathname).toBe("/onboarding");
+  });
+  // 기능 : 허용된 가입 별칭에서도 로그인 연결과 기존 출발 상태를 보존한다.
+  it("renders the signup header for an accepted alias without changing its URL or state", async () => {
+    await navigate("/SIGNUP/?keep=audit#origin", { sentinel: "G10" });
+    expect(element(".auth-header").textContent).toContain("Already have an account?");
+    expect(element<HTMLAnchorElement>(".auth-header p a").pathname).toBe("/login");
+    expect(router.state.location.state).toEqual({ sentinel: "G10" });
+    expect(location.pathname + location.search + location.hash).toBe("/SIGNUP/?keep=audit#origin");
+  });
+  // 기능 : 범위 변경은 조합·비밀번호 표시·Google 안내를 폐기하며 새 입력 제출은 허용한다.
+  it("clears scope-bound Google, password visibility and IME state before a fresh signup", async () => {
+    await fill(); await click('.auth-password button[aria-label="Show password"]');
+    await act(async () => element("#signup-name").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+    await click(".auth-social");
+    await act(async () => runtime.reset());
+    expect(container.querySelector("dialog")).toBeNull();
+    expect(element<HTMLInputElement>(".auth-password input").type).toBe("password");
+    expect(element<HTMLInputElement>("#signup-email").value).toBe("");
+    await fill("fresh-scope@example.test"); await click('.auth-signup button[type="submit"]'); await settle();
+    expect(location.pathname).toBe("/onboarding");
+  });
+  // 기능 : 라우터 이동 직후 아직 남은 취소 버튼은 새 화면과 공개 인계를 바꾸지 않는다.
+  it("ignores stale cancel and submit events immediately after router navigation", async () => {
+    await fill(); const cancel = element(".auth-below > .auth-secondary"); const form = element(".auth-signup form");
+    await act(async () => {
+      const moving = router.navigate("/signup?fresh=1#new", { state: { sentinel: "new" } });
+      cancel.click(); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await moving;
+    });
+    await settle();
+    expect(location.pathname + location.search + location.hash).toBe("/signup?fresh=1#new");
+    expect(router.state.location.state).toEqual({ sentinel: "new" });
+    expect(runtime.getSnapshot().session).toBeNull();
+  });
+  // 기능 : 사용자 변경 직후 남은 Google 계속 버튼이 새 범위의 가입을 시작하지 못하게 한다.
+  it("ignores old Google continuation before scope-change cleanup", async () => {
+    await click(".auth-social"); const proceed = element("dialog .auth-primary");
+    await act(async () => { runtime.setSession("preview-b"); proceed.click(); });
+    await settle();
+    expect(runtime.getSnapshot().session?.id).toBe("preview-b");
+    expect(location.pathname).toBe("/signup");
+    expect(container.querySelector("dialog")).toBeNull();
+  });
+  // 기능 : 실패로 진행 화면이 사라져도 사용자가 옮긴 외부 제어의 초점은 유지한다.
+  it("does not steal external focus when the progress overlay ends", async () => {
+    await fill(); await scenario("fail-once"); await click('.auth-signup button[type="submit"]');
+    const outside = element<HTMLAnchorElement>(".auth-header p a");
+    await act(async () => outside.focus()); await settle();
+    expect(element(".auth-error-box").textContent).toContain("failed");
+    expect(document.activeElement).toBe(outside);
+  });
+  // 기능 : 취소한 일회 실패 가입은 실패 표본을 소비하지 않아 다음 제출에서 그대로 관찰된다.
+  it("does not consume the one-shot failure when an attempt is cancelled", async () => {
+    await fill(); await scenario("fail-once"); await click('.auth-signup button[type="submit"]');
+    await click(".auth-progress button"); await settle();
+    await click('.auth-signup button[type="submit"]'); await settle();
+    expect(element(".auth-error-box").textContent).toContain("failed");
+    expect(runtime.getSnapshot().session).toBeNull();
+  });
+  // 기능 : 인증 시나리오를 바꾸면 이전 Google 안내와 조작을 폐기하고 새 시나리오에서 다시 실행한다.
+  it("rejects old Google events immediately after changing the authentication scenario", async () => {
+    await click(".auth-social"); const proceed = element("dialog .auth-primary");
+    await act(async () => { auth.setScenario("slow"); proceed.click(); });
+    expect(container.querySelector("dialog")).toBeNull();
+    expect(container.querySelector(".auth-progress")).toBeNull();
+    await scenario("normal"); await click(".auth-social"); await click("dialog .auth-primary"); await settle();
+    expect(location.pathname).toBe("/onboarding");
+  });
+  // 기능 : 가입 제출 직후 주소가 바뀌면 계정을 저장하거나 실패 표본을 소비하지 않는다.
+  it("aborts a submitted signup when navigation wins before React cleanup", async () => {
+    await fill(); await scenario("fail-once");
+    await act(async () => {
+      element(".auth-signup form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await router.navigate("/signup?next=1");
+    });
+    await settle(); expect(runtime.getSnapshot().session).toBeNull();
+    await fill(); await click('.auth-signup button[type="submit"]'); await settle();
+    expect(element(".auth-error-box").textContent).toContain("failed");
+    await click('.auth-signup button[type="submit"]'); await settle(); expect(location.pathname).toBe("/onboarding");
+  });
+  // 기능 : 이메일 확인 화면의 오래된 버튼은 새 이력으로 이동한 후 계정을 활성화하지 않는다.
+  it("rejects an old verification event before its route cleanup", async () => {
+    await fill(); await scenario("verify-email"); await click('.auth-signup button[type="submit"]'); await settle();
+    const confirm = element(".auth-boundary .auth-primary");
+    const accountId = auth.getSnapshot().emailChallenge!.actorId;
+    await act(async () => {
+      const moving = router.navigate("/verify-email?new=1"); confirm.click(); await moving;
+    });
+    await settle();
+    expect(location.pathname + location.search).toBe("/verify-email?new=1");
+    expect(auth.getAccount(accountId)?.verified).toBe(false);
+    expect(runtime.getSnapshot().session).toBeNull();
+    await click(".auth-boundary .auth-primary"); await settle(); expect(location.pathname).toBe("/onboarding");
+  });
+  // 기능 : 범위 변경 직후 남은 폼·취소 이벤트는 새 사용자·작업공간·Reset 상태를 건드리지 않는다.
+  it.each(["actor", "workspace", "reset"] as const)("rejects old form events immediately after %s changes", async kind => {
+    await act(async () => runtime.setSession("preview-a")); await fill();
+    const form = element(".auth-signup form"); const cancel = element(".auth-below > .auth-secondary");
+    await act(async () => {
+      if (kind === "actor") runtime.setSession("preview-b");
+      else if (kind === "workspace") runtime.setWorkspace(runtime.getSnapshot().session!.workspaces[1]!.id);
+      else runtime.reset();
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); cancel.click();
+    });
+    const expected = runtime.getSnapshot(); await settle();
+    expect(runtime.getSnapshot()).toBe(expected); expect(location.pathname).toBe("/signup");
+    expect(container.querySelector(".auth-progress")).toBeNull();
+    expect(element<HTMLInputElement>(".auth-password input").value).toBe("");
+  });
+  // 기능 : 조합 종료 직후 keyCode229의 Enter는 제출하지 않고 다음 일반 제출은 허용한다.
+  it("blocks IME completion Enter while allowing the next explicit submission", async () => {
+    await fill("completion@example.test");
+    await act(async () => {
+      const name = element("#signup-name");
+      name.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      name.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+      const event = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true });
+      name.dispatchEvent(event); expect(event.defaultPrevented).toBe(true);
+    });
+    expect(container.querySelector(".auth-progress")).toBeNull();
+    await click('.auth-signup button[type="submit"]'); await settle(); expect(location.pathname).toBe("/onboarding");
+  });
   // 기능 : 검증 오류와 비밀번호의 약함·길이·수정 상태를 분리하고 해결한 CAPTCHA 오류를 지운다.
   it("clears corrected errors and keeps password strength distinct from the length tooltip", async () => {
     await click('.auth-signup button[type="submit"]');

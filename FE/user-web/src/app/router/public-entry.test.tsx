@@ -91,7 +91,8 @@ describe("public entry and auth handoff through the application router", () => {
     await click(".auth-below > .auth-secondary");
     expect(window.location.pathname + window.location.search + window.location.hash).toBe(path);
     expect(router.state.location.state).toEqual(submittedState);
-    expect(element<HTMLInputElement>(".public-signup-form input").value).toBe("");
+    // 이유 : 이메일형 제출만 자신의 미편집 초안을 지우며 링크형 인계 취소는 별도 이메일을 유지한다.
+    expect(element<HTMLInputElement>(".public-signup-form input").value).toBe(selector === ".public-signup-form button" ? "" : "landing@example.test");
   });
 
   // 기능 : 조합 종료 직후의 229 Enter가 이메일 제출 기본 동작을 실행하지 않는지 확인한다.

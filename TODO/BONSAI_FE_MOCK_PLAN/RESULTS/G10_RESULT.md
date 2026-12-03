@@ -1,5 +1,159 @@
 # G10 회원가입 실행 결과
 
+<a id="b07-g10-20261203"></a>
+## B07/G10 잔여 보완 — 2026-12-03 KST
+
+### 범위·기준·현재 판정
+
+- 착수 `main`, HEAD `019859b824f8d744dc6105c6466da20aaaea8654`, 작업 트리 clean. G14의 `7761317f/019859b8` 이후 실제 코드가 기준이다.
+- 승인 범위: 가입과 공개 인계·로그인/정책 왕복·메일 확인·온보딩 첫 화면의 직접 연결. 구현/자동 검증을 먼저 하고 실제 브라우저 → 사용자 직접 검수/보완·재확인 → 요구사항·기능·DB·API 설계를 따로 진행한다.
+- **구현 결함 6종 보완, 자동 검증 및 두 차례 자체 검토 수행. 실제 브라우저·시각 동일성·사용자 직접 검수는 미실행·대기. G10/B07/BP-008 전체 완료 아님.**
+- 기존 가입·로그인·메일 도전·온보딩·인증 후 선택 복원은 구현되어 있다. 과거 G11/G13 미착수 표시는 당시 기록으로 보존한다. 새 가입/OAuth/CAPTCHA/메일/동의/계정 업무 기능을 만들지 않았다.
+- `AGENT/README.md`, SOFTWARE_AGENT/FRONT_AGENT의 현재 지침과 ARCHITECTURE·CONVENTION·체크리스트·UX/UI 결정, G10/R02·G01~G15 재점검, G02~G09/G14 후속 기록을 대조했다. 루트 AGENTS.md 및 상위 문서가 가리키는 AGENT_USAGE_RULES.md는 현재 없으며 존재한다고 가정하지 않았다. 세션 백업 상태는 수정하지 않았다.
+
+### 직접 확인한 원본과 코드 대응
+
+이번 **기존 PNG 13파일 직접 열람 = 12개 고유 화면**. Onboarding 10과 Completing account setup 01은 같은 Screen ID이며 SHA-256 `a3f39fe0e3cbdd6aa6f121a4afec65cf1bd08b72b34544ba1446d490d3bed94a`도 같다. 로컬 원본으로 지정 범위를 확인했으므로 새 MCP/공식 문서/보관 HTML 조회나 원본 생성은 하지 않았다. 과거 Latest/2146은 당시 메타데이터이며 이번 현재 Bonsai 버전 확인이 아니다. `ui_elements`의 기존 75파일 목록에서 해당 가입 Screen ID의 별도 요소 파일은 확인되지 않아 Flow 원본과 ANALYSIS 요소 기록, 기존 인증 자산을 대조했다.
+
+| 직접 열람 | Screen ID / 관찰 | 실제 구현·한계 |
+| --- | --- | --- |
+| [Onboarding 01~02](../../../bonsai_analysis/flows/Onboarding/ANALYSIS.md) | `sc_07904520440b4dc7ad7d6d31bf3a03e9`, `sc_e0a408a1e1dd4ea39f54dcef37d2bbf7`: 랜딩 빈 이메일→입력 | Public SignupForm/Provider. 메모리 ID 인계는 목 계약, 원본 URL·쿠키 정책 미확인 |
+| Onboarding 03~04 | `sc_fd0ce8c1c52e47f3a5bc0dd15d3a3838`, `sc_75b60a729ef7491186049534632edfe4`: 선입력 Email, Jane Smith 예시→Full Name 입력 | SignupPage, AuthLayout, PasswordField. 이름 분리·원문 비밀번호 추정 안 함 |
+| Onboarding 05~06 | `sc_3381bd3528ea401e94549c86a8f80af8`, `sc_2adb02c3443f4da292d72c200694c1c9`: Too Weak와 10자 길이 오류 말풍선, 입력 유지 | auth-validation/auth-controls. 최소10자 관찰과 3종류 강도·blur/submit 목 가정 구별 |
+| Onboarding 07~08 | `sc_ca23a435daac40318703fcf7360a09d2`, `sc_de06dffb50094b20bee94b68be710837`: 재입력→Strong·CAPTCHA 체크 | PasswordField/LocalCaptcha. 외부 검증·알고리즘 확인 아님 |
+| Onboarding 09 | `sc_817952152d2a4b62b44bf1a21bf44509`: 배경 입력을 남기는 흰 처리 오버레이·식물·Hold tight! | SignupProgress. 취소 버튼·지연/실패/재시도는 목 접근성 계약, 서버 생성 증거 아님 |
+| Onboarding 10 / [Completing account setup 01](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/ANALYSIS.md>) | `sc_33b333fba9d34edbbd66ddfadf29dcb4`: Welcome, Joe·첫 진행점·빈 업종·연한 Next·우측 사진 | 기존 OnboardingPage 첫 화면. 전체 설문·회사 생성 완료로 확대하지 않음 |
+| [Logging in 02](<../../../bonsai_analysis/flows/Logging in/ANALYSIS.md>) | `sc_9d353458318e43e7b25ebbf88fefeaa9`: 별도 로그인 레이아웃·입력·소셜 | AuthLayout/기존 LoginPage 연결 회귀만 |
+| [Terms & Conditions 01](<../../../bonsai_analysis/flows/Terms & Conditions/ANALYSIS.md>) | `sc_8e3f3ec3993e4051a54ef9fd80ff3e50`: 약관 상단·Last Updated June 30, 2020 | 기존 G09 발췌. 적용 동의 버전·실제 약관 아님 |
+
+파일 위치는 해당 ANALYSIS의 번호/Screen ID와 `screens/번호_ScreenID.png`로 연결된다. 로고·Google 그림·장식·회색 마스킹 예시·강도/오류·버튼·처리 화면의 기존 구현을 확인했다. 원본 폰트·CSS/DPR·정밀 간격, eye 아이콘, CAPTCHA 배지/체크, 대비 보정색과 식물 애니메이션의 차이는 이번 DOM 검증으로 해소되지 않는다. 임의 본문·색상/치수 변경은 하지 않았다.
+
+### 발견·보완·완료 기준
+
+아래는 BP-008의 G10 하위 발견이며 새 BP 중복 등록이 아니다. 원본은 위 화면 구성 근거, 이벤트 수명/초점/취소 기준은 사용자 요청과 FRONT_AGENT의 목 접근성·상태 규칙이다. 원본 캡처에서 관찰한 비동기 정책으로 소급하지 않는다.
+
+| ID·분류 | 재현된 이전 동작 → 수정 | 코드 위치 | 완료 기준·검증 |
+| --- | --- | --- | --- |
+| G10-D01 구현 결함 | `/SIGNUP/`에서 가입 본문인데 헤더가 Sign up으로 자기 화면을 가리킴 → 가입 화면 판별만 별칭 대응 | [AuthLayout](../../../FE/user-web/src/app/layouts/auth-layout.tsx) | 주소/query/hash/state·ID는 변경하지 않고 Log in 표시. 별칭 DOM 최초 실패→통과 |
+| G10-D02 구현 결함 | Reset 뒤 Google 안내·비밀번호 표시·조합 상태 잔존 → 범위별 안내와 표시/조합 상태 정리, 동기 guard, 실제 Google trigger 초점 기록 | [SignupPage](../../../FE/user-web/src/pages/signup/index.tsx), [useSignup](../../../FE/user-web/src/features/mock-auth/hooks/use-signup.ts) | Reset/actor/workspace/인증 시나리오의 이전 이벤트 무효, 새 가입 가능. Escape 복귀·외부 초점 보존·StrictMode 검증 |
+| G10-D03 구현 결함 | 새 가입 이력으로 이동 직후 이전 Cancel이 홈으로 덮어씀 → 실제 라우터 읽기/구독 포트로 이전 제출·취소·요청 무효화 | [useAuthEntry](../../../FE/user-web/src/features/mock-auth/hooks/use-auth-entry.ts), useSignup, [router](../../../FE/user-web/src/app/router/router.tsx) | effect 정리 전 차단, 취소 실패 표본 미소비, 정상 자체 성공 revision만 허용. 새 이력/범위·중복/실패/재시도·성공 인계 DOM/store |
+| G10-D04 구현 결함 | 실패 때 진행 화면이 없어지면서 사용자가 옮긴 로그인 링크 초점을 제출 버튼이 빼앗음 → 진행 취소/body 유실 시에만 복원 | [SignupProgress](../../../FE/user-web/src/features/mock-auth/components/auth-controls.tsx) | 취소→제출 복귀와 외부 초점 유지 모두 DOM 통과. 공통 Dialog/AuthPendingCancel은 변경 안 함 |
+| G10-D05 구현 결함 | 이메일 확인의 새 이력 진입 직후 이전 Confirm이 계정을 활성화하고 온보딩 이동 → 선택 도전/현재 방문·범위 검사와 요청 취소 | [useEmailVerification](../../../FE/user-web/src/features/mock-auth/hooks/use-email-verification.ts), [EmailVerificationPage](../../../FE/user-web/src/pages/auth-handoff/index.tsx) | 이전 Confirm/Expire/Cancel 무효, 새 확인은 같은 actor로 성공. 계정 확인은 기존 단일 revision 전환 계약을 검사; 실제 메일 아님 |
+| G10-D06 구현 결함·목 계약 보완 | 같은 출처 A 취소가 새 B 인계/이메일까지 삭제 → 선택 ID만 삭제, 해당 제출 뒤 미편집 이메일만 정리 | [PublicProvider](../../../FE/user-web/src/features/public-web/components/public-provider.tsx) | A/B snapshot·새 편집·링크형 비이메일·청구서 격리. 기존 source 전체 삭제 기대 5사례를 현 요청의 보존 기준으로 수정하고 재검증 |
+
+D06은 **이전 목 취소 정책을 현재 요청에 맞게 좁힌 변경**이다. 과거 G02/G03/G10 기록의 “같은 출처 초안 전체 정리”는 이력으로 남긴다. 오래된 인계의 취소가 최신 초안을 지우지 않아야 한다는 이번 수용 기준에 맞춰 `public-entry` 3사례와 `introduction-entry` 2사례의 기대값을 변경했다. 원본 Bonsai 취소 정책을 알아낸 것이 아니며, 실패를 숨기려고 검증을 삭제하지 않았다. 인계 저장 방식·기존 SignupLink/SignupForm의 snapshot/중복/중단 재실행은 보존했다.
+
+### 1차 자체 검토 — FRONT_AGENT 규칙
+
+[체크리스트](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)의 각 구분을 변경 코드와 검증에 연결했다.
+
+| 규칙 | 코드/판정·근거 |
+| --- | --- |
+| 범위·출처 | 위 원본13파일/12화면, 관찰·목·미확인 구분. G10 직접 연결만 수정, 나머지 Goal 개별 보완 미착수 |
+| page/feature/import | SignupPage/EmailVerificationPage는 입력·표시·탐색 의도; useSignup/useEmailVerification은 요청; useAuthEntry는 방문 수명; 기존 createAuthStore는 계정 저장. app/router에서 읽기 포트만 주입, feature→app import 없음. 새 라이브러리 없음 |
+| 상태 소유 | URL/이력 router, 폼·비밀번호 hook, 안내 page, 이메일/인계 PublicProvider, 계정 AuthStore. emailOwners는 메모리의 취소 권한만 기록하며 업무 객체/서버 ID가 아님 |
+| scope/요청/늦은 응답 | 실제 entry key·runtime revision·auth scenario를 조작 시 비교하고 구독 즉시 Abort. 정상 등록의 committedRevision/actor와 메일 확인 단일 세션 전환은 외부 변경과 구분. StrictMode 재연결은 새 신호만 제공 |
+| snapshot·중복·실패/취소 | 기존 store의 깊은 복사·digest·commit 전 중복 검사·AbortSignal 유지. normal/slow/fail-once/verify-email, 취소 실패 표본 미소비, 같은 경로 새 이력·actor/workspace/Reset DOM 검사 |
+| 정리 | 이력/runtime/store 구독 해제와 수명 신호 abort, 화면 제거 시 수동 요청 abort. 신규 timer/listener/observer 예약 없음; 목 지연은 기존 abortableDelay 사용 |
+| 접근성 | label/aria-invalid/describedby/fieldset/inert/status, 오류 첫 초점, 합성 IME/229, Google Escape/trigger·외부 초점, 진행 취소/실패 초점 DOM. 실제 Tab·OS IME·native dialog·반응형은 대기 |
+| 한글 책임 주석 | 신규/변경 hook·page·helper와 effect의 역할을 직접 읽고 확인. 비동기 제출의 번호 주석은 snapshot→취소 신호→자체 성공 판정의 이유를 설명. 주석 수로 판정하지 않음 |
+| 목·비밀 | 가상 계정은 메모리, 원문 비밀번호는 폼/처리 수명뿐이고 저장소에는 digest. URL/history/storage 비밀 미포함 기존 검사 유지. 실제 API/메일/OAuth/CAPTCHA 없음은 정적 확인이며 브라우저 요청0건 관찰 아님 |
+| N/A | 새 query/cache·집계/금액·서버 캐시 무효화·Admin/live adapter·새 dependency·실제 동의/HTTP 권한 정책은 변경 대상 없음. build/E2E는 산출물/이번 브라우저 제한으로 미실행 |
+| 검증 선정 | 가입/store, 로그인/온보딩 직접 소비, 공개 인계 변경의 기존 소비자만 선정. 전체 FE 테스트 아님 |
+
+### 2차 자체 검토 — 원본·명세·최종 연결
+
+- 원본 03~09의 입력/상태 표현과 현재 컴포넌트·CSS/로컬 자산을 다시 대조했다. 10/후속01 중복, 최소10자 관찰과 목 3종 강도, 원본에 없는 Google/메일 도전·취소를 구분했다.
+- 정상 가입 자체 revision 변경 때문에 선택 인계를 잃지 않는지 **normal/verify-email 각각 Business monthly 선택→첫 설정**에서 검증했다. 새 account ID와 handoff actor가 같고 다른 공개 인계는 전역 범위 초기화대로 폐기된다. 전체 초기화를 해제하지 않았다.
+- G02~G06의 링크/이메일 snapshot·중단 재실행·소개 격리·템플릿 및 기사/정책 복귀, G07 청구서 명시 복원·늦은 처리, G08 인증 취소, G09 정책/외부 안내, G14 영향 경계를 선정 회귀했다. 공통 Dialog·RouteFrame·업무 저장소·ID 생성 정책은 변경하지 않았다.
+- 기존 연결 검증의 G13 한 사례는 5초 한도 초과였다. 실패 이력을 보존하고 동일 사례를 15초 한도로 다시 확인했다. 새 설문 기능을 수정하지 않았다.
+- 문서의 과거 체크/네트워크/빌드·브라우저 성공 기록을 삭제하거나 이번 결과로 재사용하지 않았다. 코드·자동·브라우저·시각·사용자 검수 상태를 분리했다.
+
+### 현재 실행 기록·실패 이력
+
+Windows Node `v24.18.0`, `pnpm.cmd --version` `8.14.1`, 기존 설치 Vitest `4.1.10`. `pnpm`은 PowerShell 실행 정책으로 차단되어 `pnpm.cmd`로 버전만 확인했다. 의존성 설치/업데이트·서버 실행 없음. 일부 조회의 경로/glob 오류는 올바른 현재 경로로 재조회했다.
+
+| 실행 | 실제 결과 |
+| --- | --- |
+| 최초 신규 가입 회귀 포함15 | **11 통과/4 실패**: D01~D04 재현 |
+| 첫 이력 감시 수정 검증 | 반복 렌더로 종료되지 않아 중단. 라우터 변경 중 setState 재시작을 없애고 동일 이력으로 돌아올 때만 새 수명을 생성하도록 보완 |
+| 보완 뒤15 | **15/15 통과** |
+| 신규 시나리오/이동/메일 확인3 | **2 통과/1 실패**: D05 이전 Confirm의 온보딩 이동 재현 |
+| StrictMode 포함 signup19 + store6 | **25/25 통과** |
+| D06 신규 선택 인계 취소 | **1 실패**: 두 번째 이메일이 빈 값이 됨 |
+| 가입/store/login/onboarding 4파일 | **52 통과/1 timeout**: G13 기존 저장회사→대시보드 사례의 5초 한도. 타입 초기 unused probe 및 memo dependency 경고도 보완 |
+| D06 보완·범위/IME 포함 signup25 + store6 | **31/31 통과**, 12:28:54 시작, 38.57초 |
+| 플랜 normal/verify-email 인계·Google 초점 추가3 | **3/3 통과**(나머지25 미선정), 12:31:43 시작, 11.19초. 앞선31과 합쳐 가입/store 고유34사례 |
+| 공개/직접 연결 선정10파일 | **172 통과/5 실패/79 미선정**, 12:29:04 시작, 153.27초. 실패5는 D06의 과거 전체 삭제 기대와 현재 보존 계약 충돌; G13 timeout 동일 사례는 15초로 통과 |
+| 기대 갱신 public-entry + introduction-entry | **32/32 통과**, 12:33:00 시작, 22.75초. 나머지8파일145 통과와 합쳐 선정 연결 고유177사례; 전체256 실행 통과로 표기하지 않음 |
+| 타입·변경 lint·diff/문서 링크·산출물 | 아래 최종 확정 기록을 따른다 |
+
+로그인10사례와 온보딩9사례는 위 4파일 실행에서 통과한 별도 결과이며 고유177과 단순 합산하지 않는다. stdout의 오래된 Browserslist 알림과 jsdom `HTMLFormElement.requestSubmit()` 미구현 알림도 남았다. 후자는 실제 브라우저 폼 실패나 외부 실행 성공으로 해석하지 않는다.
+
+검증은 [G14의 stdin 실행 방식](G14_RESULT.md#b07-g14-20261203)을 그대로 적용했다. 설치 코드의 fsModuleCache/optimizer 동작을 먼저 확인하고 `config:false/configFile:false, cache:false, experimental.fsModuleCache:false, deps.optimizer.client/ssr.enabled:false, coverage.enabled:false, optimizeDeps.noDiscovery:true, server.watch:null`, `NODE_DISABLE_COMPILE_CACHE=1/JITI_CACHE=false/JITI_FS_CACHE=false`로 표준출력만 사용했다. 임시 config bundling·JSON/HTML report·coverage·스크린샷/trace·브라우저 프로필을 만들지 않았다.
+
+- 핵심 filters: `src/app/router/signup-entry.test.tsx`, `src/features/mock-auth/data/create-auth-store.test.ts`.
+- 추가3의 testNamePattern: `selected plan across|returns Google dialog`.
+- 연결 filters: `src/app/router/{public,introduction,commercial,content,template,invoice,company,help,app-shell,onboarding}-entry.test.tsx`(설명용 집합 표기; 실제 호출은10개 경로 배열).
+- 연결 testNamePattern: `signup|handoff|intent|auth|template snapshots|pathname drafts|CRM and consulting drafts|shared email consumer|registration|saved company to the initial dashboard|mobile.*before|external focus`, testTimeout15000. describe 이름에 일치한 사례도 포함한다.
+- 타입: `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false`. 기본 `tsc -b`/build는 실행하지 않았다.
+- lint: `node node_modules/eslint/bin/eslint.js` 뒤 변경 TS/TSX 명시 목록, cache 옵션 없음.
+
+### 최종 확정 — 같은 G10 로컬 커밋에 포함
+
+- 최종 앱 타입 검사 exit0, 변경 TS/TSX **13파일 lint exit0·경고0**, `git diff --check` 통과. 체크리스트/원본·동작 두 검토에서 나온 보완과 실패·재검증 기록을 위에 반영했다.
+- 신규/갱신 문서 링크 **34개**를 파일/명시 anchor로 읽기 검증하여 끊어진 참조0. 과거 사라진 evidence 링크는 복원하거나 이번 근거로 재사용하지 않았다.
+- 첫 테스트 시작12:18 이후 `.vite/.vite-temp/.cache/.tmp/dist/test-results/playwright-report`의 새·수정 파일0, `.experimental-vitest-cache/coverage` 미생성. TEMP의 해당 시간대 playwright/chromium/vite/vitest/jiti 항목 없음. 기존 산출물은 보존했다.
+- 실제 브라우저·네트워크·메일/OAuth/CAPTCHA·다운로드·서버 저장·시각 동일성·사용자 검수는 미실행. 로컬 Git 커밋만 수행하며 원격 push/배포 없음. 커밋 ID는 최종 보고 및 `git log -1 -- TODO/BONSAI_FE_MOCK_PLAN/RESULTS/G10_RESULT.md`로 확인한다.
+
+### 남은 분류·조사 한계
+
+| 분류·연결 | 현재 상태·영향·다음 조건 |
+| --- | --- |
+| 구현 누락 | 이번 주대상에 기존 가입/메일/온보딩을 미구현으로 새 등록하지 않음 |
+| 구현 결함 | D01~D06 코드/자동 보완. 브라우저 단계의 재현 확인은 아래 E01에 남김 |
+| G10-V01 시각 차이 / BP-008 | 원본 정확 폰트·eye·CAPTCHA·색/수px 간격·애니메이션·모바일 근거 잔여. 현재 CSS는 근사, 동일 재현 완료 아님. 후속 동일 조건 직접 비교 필요 |
+| G10-E01 실행 검증 부족 | 실제 브라우저/native dialog·Tab·OS IME·320/375px·실제200%·실스크롤/가림·네트워크·사용자 직접 검수 미실행. DOM과 CSS zoom으로 대체하지 않음 |
+| G10-U01 근거 부족 / U02 | 이메일 전달 수단·강도 전체 알고리즘/검사 시점·Google 연결/중복 계정·메일 만료·가입 뒤 원본 복원·국가 기본값·동의 버전 미확인. 향후 승인된 원본/공식 근거 확인, 현재 설계 확정 안 함 |
+| G10-M01 수용한 목 경계 | 로컬 CAPTCHA, Google 표본, 메모리 계정/메일 도전, 취소·실패·격리·초점 보완. D06 새 취소 계약도 목 정책. 서버 계정/약관 동의/체험 활성화/결제/청구서/PDF/문서 복제 결과가 아님 |
+
+B01/B02~B05/B06/G14의 브라우저·시각·근거 대기, G06 파일 수신/Office 대기, R02 전체 질문과 BX를 유지한다.
+
+### 저장 수명·초기화·업무 영향
+
+| 상태 | 현재 수명 |
+| --- | --- |
+| 가입 폼·비밀번호·CAPTCHA | 가입 방문 key별 메모리. 약관/로그인 왕복·새 이력·새 문서에는 개인 폼 재생성, 선택 intent의 이메일만 재주입. actor/workspace/Preview scenario/Reset revision은 초기화. 인증 scenario 변경은 요청/안내 취소, 기존 입력은 유지. 진행 취소/실패는 재시도 입력 유지 |
+| 비밀번호 표시·Google 안내·조합 | 표시 상태는 revision/key별, Google 안내는 entry/revision/auth scenario 수명. 조합은 방문/범위 초기화. raw 비밀번호는 폼/진행 Promise 수명뿐, 영속 storage 없음 |
+| 진행 요청 | manual cancel과 entry 수명 AbortSignal을 합침. 이탈·범위/인증 scenario 변경에서 취소, 취소된 fail-once는 실패를 소비하지 않음. 자체 가입 성공 commit은 현재 actor/revision일 때만 다음 화면 이동 |
+| 공개 이메일·intent | PublicProvider 방문 메모리, ID는 문서 UUID+sequence. 일반 뒤로/앞으로 snapshot 유지. 명시 취소는 해당 ID만 제거하고 해당 이메일 제출 후 미편집 초안만 초기화. 새 수정/새 인계·이메일 없는 링크·청구서 인계의 초안은 별도 |
+| 새로고침·새 탭·provider 재생성 | 인계/폼/계정 메모리 소멸, 이전 history의 ID가 있어도 새 문서 인계로 재사용 안 됨 |
+| 가상 계정 | AuthStore 내부 digest/계정. 완료 계정은 단순 로그아웃 후 같은 provider에서 유지; Reset/새 문서/provider 재생성은 seed. 미확인 계정은 이메일 도전 취소·범위 변경에서 제거. 계정 생성/이메일 확인은 로컬 표본뿐 |
+| 가입 성공 인계·청구서 | 선택 snapshot만 새 actor/workspace/revision에 복사. 기존 공개 초안 전역 초기화 유지. G07 선택 snapshot의 명시 복원은 그대로이며 현재 생성기 초안 복귀와 구별 |
+| 업무 데이터 | 고객/프로젝트/문서/비용 ID나 저장소를 수정하지 않음. 선택 안내만으로 PDF·CRM 고객·계정 청구서·구독·결제·계정 템플릿 생성 없음. 정상 업무 데이터 보존은 변경 범위와 연결 회귀 근거이지 전 업무 전수 브라우저 검증이 아님 |
+
+### 후속 웹 검증·사용자 직접 검수 표본
+
+현재 서버/브라우저는 실행하지 않았다. 이후 실행 환경을 확인한 뒤 기본 개발 origin이 같다면 `http://127.0.0.1:5173`에 아래 경로를 붙인다. 표본은 가짜 정보만 사용하고 각 독립 성공 사례는 Reset preview로 초기화한다.
+
+| URL·시작 조건 | 조작 | 기대 결과 |
+| --- | --- | --- |
+| `/signup`, 익명, Normal | 빈 제출→오류 수정, `join@example.test`/Joe Doe/`SampleOnly123!`/로컬 체크→연속 제출 | 첫 오류 초점, 단일 가상 가입, Welcome Joe 첫 업종 화면·빈 선택, 실제 메일 없음 |
+| `/SIGNUP/?keep=audit#origin` | 직접 진입→로그인→가입 | 가입용 헤더와 로컬 로그인 연결. 임의 URL을 정규화하지 않음; 인증 링크는 기존 safe returnTo 인계 계약 |
+| `/?keep=A#origin` 및 같은 출처 B | A 이메일 가입→뒤로→새 B 입력/제출→A 이력 취소→B 재진입 | A의 URL/state로 복귀, B 이메일/선택 보존. B 자기 미편집 초안 취소만 정리 |
+| `/pricing?billing=monthly&keep=signup#plans` | Business CTA→가입→로그인/가입→취소; 별도 Normal/verify-email 성공 | 선택/가격 의미/출발 state 보존, 성공 후 선택 handoff의 actor 일치. 구독/결제 실행 없음 |
+| `/quote-template/ecommerce-website`, `/invoice-generator` | Get template/Customize 또는 유효 청구서 Download Invoice→가입/로그인 왕복·취소 | 선택 타입/형식/이메일 및 Work Email 구분, 청구서 Back은 현재 초안, 인증 후 명시 복원은 선택 snapshot |
+| `/signup`, slow/fail-once | 진행 취소/재시도, 로그인으로 이탈, 같은 경로 새 이력, Preview actor/workspace/Reset | 늦은 가입/이동 없음, 취소한 실패 표본은 다음 실제 시도에서 한 번 실패, 정상 재시도 가능 |
+| `/signup`, Google | 안내→Escape/닫기→재열기→외부 제어 초점→닫기; Continue | 호출 버튼 복귀·외부 초점 유지, 단순 열기로 계정 없음, Continue만 Google Preview 표본 |
+| `/signup`, verify-email | 가입→도전 만료/취소·재가입→확인, 지연 확인 중 이력/범위 변경 | 선택한 동일 actor만 확인, 오래된 Confirm/Expire/Cancel 차단, 실제 인증 메일 없음 |
+| 가입→약관→Privacy/외부 안내→이력 복귀 | 뒤로/앞으로, 명시 취소 | 원본 공개 URL/state/snapshot 보존, 개인 폼 재생성, 동의/개인정보 요청 저장 없음 |
+| 위 전체 · 320/375px·실제 브라우저200% | 긴 이름/이메일, OS IME 확정 Enter, Tab/Shift+Tab/Escape, 오류·진행·Google 상태 | 조작 가능·가림/가로 넘침·초점 유실 확인. 실제 확대는 CSS zoom으로 대체하지 않음 |
+
+다음 구현 후보는 [B07](../../BONSAI_PARITY/EXECUTION_PLAN.md#B07)의 **G11 로그인·로그아웃 단독 잔여 보완**이다. 이번에 시작하지 않았다. G10/기존 묶음의 후속 브라우저와 사용자 검수는 별도 유지한다.
+
+
+> 최신 B07/G10 — 2026-12-03: 기준 `019859b8`, 구현 결함6종·공개 인계 취소 범위를 보완했다. [원본13파일/12화면·현재 실행·두 차례 검토·수명·후속 웹 표본](#b07-g10-20261203). 실제 브라우저·원본 시각 동일성·사용자 검수는 대기이며 아래 과거 현재/완료/수치는 당시 이력이다.
+
 > 현재 G10 — 2026-11-24 KST: **부분 완료**. 가입 동작/표시 보완·단위/DOM197/197·타입/lint·메모리build 통과. 시각 동일성·실제 브라우저/네트워크·원본 미수록 대기. [현재 범위·체크·잔여](#g10-r4-recheck).
 
 

@@ -49,10 +49,12 @@ export function SignupProgress({ onCancel, returnFocusRef }: { onCancel: () => v
   // 기능 : 가려진 제출 폼 대신 취소에 초점을 두고 종료 후 살아 있는 가입 제출로 돌려준다.
   useEffect(function focusProgress() {
     const target = returnFocusRef.current;
-    cancelButton.current?.focus({ preventScroll: true });
-    // 기능 : 취소나 실패 후 폼이 살아 있을 때만 비활성이 해제된 가입 제출에 초점을 복원한다.
+    const cancellation = cancelButton.current;
+    cancellation?.focus({ preventScroll: true });
+    // 기능 : 취소·실패 후 유실된 초점만 가입 제출에 복원하고 사용자가 옮긴 외부 초점은 보존한다.
     return function restoreFocus() {
-      if (target?.isConnected && !target.matches(":disabled") && !target.closest("[inert]")) target.focus({ preventScroll: true });
+      const active = document.activeElement;
+      if ((active === document.body || active === cancellation) && target?.isConnected && !target.matches(":disabled") && !target.closest("[inert]")) target.focus({ preventScroll: true });
     };
   }, [returnFocusRef]);
   return <div className="auth-progress"><img src="/bonsai-auth/plant.png" alt="" width="128" height="220" /><p role="status">Hold tight!<br />Your bonsai is being planted...</p><button ref={cancelButton} type="button" onClick={onCancel}>Cancel this attempt</button></div>;

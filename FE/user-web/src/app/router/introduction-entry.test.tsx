@@ -111,7 +111,8 @@ describe("G03 introduction routes and connected handoffs", () => {
     await click(".auth-below > .auth-secondary");
     expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
     expect(router.state.location.state).toEqual(state);
-    expect(element<HTMLInputElement>(".intro-hero input").value).toBe("");
+    // 이유 : G10의 선택 인계 취소는 제출 뒤 별도로 편집된 최신 초안을 지우지 않는다.
+    expect(element<HTMLInputElement>(".intro-hero input").value).toBe("later@example.test");
   });
 
   // 기능 : 사용자·작업공간 변경이 소개 초안·FAQ·데모를 폐기하고 로그인 표시는 세션만 따르는지 검증한다.

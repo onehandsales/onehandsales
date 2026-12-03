@@ -1,5 +1,7 @@
 # 원본·계획·실제 구현 대응표
 
+**2026-12-03 B07/G10 보완:** 기준 `019859b8`(main/착수 clean). [가입 결함6종·공개 인계 취소 범위·원본13파일/12화면·자동 검증·두 차례 검토·후속 웹 표본](../BONSAI_FE_MOCK_PLAN/RESULTS/G10_RESULT.md#b07-g10-20261203). 코드/자동 검증과 실제 브라우저·시각 동일성·사용자 검수를 분리하며 후자는 대기다. B01/B02~B05/B06/G14 및 G06 파일/Office 대기를 보존한다. 다음 구현 후보는 **B07/G11 로그인·로그아웃 단독**, 이번 미착수다. 아래 과거 현재/다음 표기는 당시 이력이다.
+
 **G14 추가 검토(2026-12-03, 기준 `7761317f`):** [G14-D07 — 모바일 메뉴의 반영 전 열기/폭 전환 경합 보완·현재32건·규칙·후속 표본](../BONSAI_FE_MOCK_PLAN/RESULTS/G14_RESULT.md#b07-g14-followup-20261203). 타입/변경 lint 통과. 아래134건은 직전 실행이며 실제 브라우저·원본 시각·사용자 검수 대기는 유지한다. 다음 후보는 **B07/G10 단독**, 이번 미착수다.
 
 **2026-12-03 B07/G14 보완(기준 `b8b7b330`, main/착수 clean):** [원본5단계·결함6종/축소 아이콘·규칙/연결 두 차례 검토·현재134건·후속 웹 표본/수명](../BONSAI_FE_MOCK_PLAN/RESULTS/G14_RESULT.md#b07-g14-20261203). 코드/자동 검증과 타입·변경 lint 통과. 실제 브라우저·원본 시각 동일성·사용자 검수는 미실행·대기이며 G14/B07/BP-008 전체 완료가 아니다. B01/B02~B05/B06 및 G06 파일/Office 대기를 보존한다. 다음 구현 후보는 **B07/G10 회원가입 단독**, 이번 미착수다. 아래 과거 현재/다음/테스트 수는 당시 이력이다.
@@ -113,7 +115,7 @@ G02 추가 검토(`09c49022` 후속): C01/F082/F083-01의 이메일 입력·가�
 | [G07](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G07.md>) | 공개 청구서 생성기 | [C01](<#C01>) | 공개 청구 초안·계산·가입 인계·인증 후 명시 복원 | 2026-12-02 최초 D01~D06·문장/배경·대응표·원본7PNG·고유124개, 추가 D07/D08 문맥/중복 복원 보완·이번46/46 / 브라우저·시각·미수록·사용자 검수 대기 | [추가 결과](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#b06-g07-followup-20261202) · [최초 결과](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#b06-g07-20261202) · [이전 이력](../BONSAI_FE_MOCK_PLAN/RESULTS/G07_RESULT.md#g07-r4-recheck) |
 | [G08](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G08.md>) | 도움말·기사·문의 | [C01](<#C01>) | 도움말 검색/컬렉션/기사·문의 로컬 입력/상태 | G08 주요 원본 대조·검색/기사/문의 복귀 보완·단위/DOM 검증 수행 / 엄격한 시각 동일성·실제 브라우저·미수록 원본 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G08_RESULT.md>) |
 | [G09](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G09.md>) | 제휴·채용·정책 안내 | [C01](<#C01>) | 제휴·채용·정책 발췌·외부 목적지 안내/복귀 | B06/G09 별칭·CTA/복귀·이력/scope·G81 연결 보완 및 자동 검증 수행 / 실제 브라우저·시각·원본·사용자 검수 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G09_RESULT.md>) |
-| [G10](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G10.md>) | 회원가입 | [C02](<#C02>) | 가상 가입·입력 오류·검증 상태/인계 | G10 주요 원본 대조·가입 오류/처리/복귀·첫 화면 표시 보완·단위/DOM 검증 수행 / 엄격한 시각 동일성·실제 브라우저·원본 미수록 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G10_RESULT.md>) |
+| [G10](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G10.md>) | 회원가입 | [C02](<#C02>) | 가상 가입·입력 오류·검증 상태/인계 | B07 원본13파일/12화면 대조, D01~D06 코드/자동 보완. 실제 브라우저·시각 동일성·미수록 정책·사용자 검수 대기 | [현재 보완/과거 이력](<../BONSAI_FE_MOCK_PLAN/RESULTS/G10_RESULT.md#b07-g10-20261203>) |
 | [G11](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G11.md>) | 로그인·로그아웃 | [C02](<#C02>) | 가상 로그인·로그아웃·추가 확인·보호 URL 복구 | G11 로그인/로그아웃 오류·취소·복귀·메뉴 제목 보완 및 단위/DOM 검증 / 원본 동일성·실제 브라우저·미수록 정책 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G11_RESULT.md>) |
 | [G12](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G12.md>) | 비밀번호 재설정 | [C02](<#C02>) | 재설정 요청/토큰·새 비밀번호·오류/만료·복귀 | G12 R4 보완·커밋 전 이력 변경 경합 수정 및 단위/DOM 검증 / 원본 동일성·실제 브라우저·미수록 정책 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G12_RESULT.md>) |
 | [G13](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G13.md>) | 사업 설정 온보딩 | [C02](<#C02>) | 온보딩 설문·중단/재진입·회사 설정 | G13 R4 대조·동작/표시 보완·단위/DOM 검증 수행 / 원본 동일성·실제 브라우저·미수록 정책 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/../RESULTS/G13_RESULT.md>) |

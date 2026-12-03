@@ -4,6 +4,8 @@ export type { AuthStore, AuthAccount, AuthScenario } from "./model/auth-types";
 export { AuthTools, LocalCaptcha, PasswordField, SignupProgress } from "./components/auth-controls";
 export { AuthIntentSummary } from "./components/auth-intent-summary";
 export { useSignup } from "./hooks/use-signup";
+export { useAuthEntry, type AuthEntrySource } from "./hooks/use-auth-entry";
+export { useEmailVerification } from "./hooks/use-email-verification";
 export { useLogin } from "./hooks/use-login";
 export { AuthNotice } from "./components/auth-notice";
 export { LoginChangelog } from "./components/login-changelog";
