@@ -1,5 +1,67 @@
 # G20 — 고객 필드·이미지 실행 결과
 
+<a id="b08-g20-20261203"></a>
+## B08 G20 재대조·보완 — 2026-12-03 KST
+
+기준 `4e540512`(G19, main/착수 clean). G19와 독립 구현·검토·커밋이며 B07~B13 순차 승인에 따른 G19~G20 묶음의 두 번째 Goal이다. 코드·자동 검증 반영, 브라우저·시각 동일성·사용자 검수는 대기다.
+
+### 수용 기준·출처
+
+필드 정의 ID/이름과 고객별 값을 분리하고 같은 고객 ID의 이미지 선택 → 미리보기 → 저장/취소 → 목록/상세에 연결한다. 같은 주소 새 이력·사용자/workspace/시나리오/Reset 변경은 편집/읽기/진행 요청을 폐기하고 이미 저장한 고객/정의/값은 유지해야 한다.
+
+기존 로컬 PNG **Clients/Adding a client field 01~04**(87c1f8ab-d786-4b2c-9861-d75e5813e639), **Clients/Uploading a client image 01~03**(44e00e8a-aa9f-41f1-b9bc-682789c80985) **7단계를 직접 열람**했다. G19 공통 준비에서 열람한 결과를 이번 G20 대조에 사용하며 과거 실행 결과로 대체하지 않는다. 01 중복2화면은 G19와 공유하는 동일 Screen ID다. 분석/기존 UI 요소/Goal/R03/R20을 함께 확인했다. 새 캡처·비교 이미지·보관본을 생성하지 않았다.
+
+- 관찰: 3 Fields → 첫 빈 편집 행과 4 Fields → Email 이름 → 저장된 행의 Edit/Delete. Email은 필드 정의명이며 기본 연락처 이메일 값이 아니다. 이니셜/X → Update Image 오버레이 → 사진/업데이트 성공 안내.
+- 파일 선택창·크롭·원본 인물 파일·실제 저장 요청은 수록되지 않았다. 2MB PNG/JPEG/WebP 한도·명시적 Save/Cancel·삭제 확인·중복명/필드값 검증·재시도·권한은 기존 목 계약이다.
+- 과거 공식 자료/보관본 기록을 이번 직접 조회로 계산하지 않는다. Upgrade/Tasks 표시 차이를 필드 추가의 효과로 해석하지 않는다. 원본 사진·JS 이니셜 규칙·폰트/간격·픽셀 동일성은 미완이다.
+
+### 발견·수정
+
+| 항목 | 분류·원인·보완 |
+| --- | --- |
+| G20-D01 | 구현 결함: 라우터 이동 후 React 정리 전의 필드 저장이 원본을 변경하거나 일회 실패를 소비했다. useClientAction이 G19의 실제 방문/runtime/store 문맥 수명을 사용하고 저장 신호·성공/실패/취소를 같은 현재성 검사로 묶는다. |
+| G20-D02 | 구현 결함: 필드 정의/값 저장 완료가 외부로 옮겨진 초점을 다시 가져왔다. 완료/취소 직전 편집기의 초점 소유 여부를 기록하고 제거되어 body로 유실된 경우만 해당 Edit/Add로 복귀한다. 삭제 완료도 외부 초점을 보존한다. |
+| G20-D03 | 구현 수명 보완: 이미지 디코딩은 unmount 정리에만 의존했고 닫기 직후 저장/읽기 취소도 정리 시점에 의존했다. useClientImageDraft에 방문 결합 신호/현재성 검사를 적용하고 명시적 닫기에서 저장·읽기·재시도 파일 참조를 즉시 정리한다. 늦은 bitmap은 close하며 초안에 반영하지 않는다. |
+| G20-D04 | 구현 수명 보완: 필드 편집·삭제 확인·이미지 안내의 이전 이벤트를 현재 방문에서만 허용한다. 경로/범위 변경 뒤 이전 native cancel·선택·완료가 새 편집에 적용되지 않는다. |
+
+실제 수정 범위는 clients 편집 컴포넌트3개와 action/image hook2개 및 DOM 테스트다. client-edits/store의 정의 ID·revision/tombstone·고객별 값/이미지 속성 갱신 정책은 변경하지 않았다. G19 AppShell/Query guard와 기존 공통 Dialog/useObjectUrl을 소비하며 다른 Goal 본문을 재구현하지 않았다.
+
+### 실행·실패 이력
+
+- 최초 신규3건: **3실패/10skip**,13.71초. 2건은 이동 직후 저장/일회 실패 소비 결함, 1건은 테스트의 잘못된 AccountMenu 선택자다.
+- 선택자를 실제 `.auth-account > button`으로 고친 외부 초점 검사 **1실패/12skip**,10.34초: 실제 Add New Field 초점 탈취를 재현했다.
+- 보완 후 신규3건 **3통과/10skip**,15.44초.
+- 이미지 이동/제거 취소·범위 변경/늦은 decode와 삭제 완료 외부 초점을 추가한 최종 **3파일34/34**,107.45초. client-edit-entry15(StrictMode), client-edits3, client-entry16(StrictMode). 같은 검사의 재실행을 고유 개수에 중복 합산하지 않는다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`, `node node_modules/eslint/bin/eslint.js --no-cache <변경 src 파일>`, `git diff --check` 통과.
+- 검증은 Node stdin `startVitest`이며 [G19 실행 설정](G19_RESULT.md#b08-g19-20261203)의 cache/config/coverage/optimizer/fsModuleCache 비활성·단일 worker·jsdom을 사용했다. 이번 대상은 `src/app/router/client-edit-entry.test.tsx`, `src/features/clients/data/client-edits.test.ts`, `src/app/router/client-entry.test.tsx`다.
+- Node File/Blob 메모리 표본, 대체 createImageBitmap/Object URL/showModal을 사용했다. bitmap.close와 URL 해제·실제 앱/store 연결을 확인했으며 픽셀 디코딩·OS 파일창·native dialog·업로드 성공 검증은 아니다. Browserslist 자료 경고는 기존 상태로 유지한다. 실제 브라우저/네트워크/build/다운로드는 실행하지 않았다.
+
+### 규칙 및 최종 연결 검토
+
+| FRONT_AGENT 항목 | 코드/검증 근거 |
+| --- | --- |
+| 책임·import | ClientFieldDefinitions/Values/ImageControl은 제어·초점, useClientAction/ImageDraft는 요청·파일 초안, client-edits/store는 저장 ID/버전/권한을 소유한다. 라우터 구현 직접 import·새 의존성·Admin/BE 변경 N/A. |
+| 상태·snapshot | URL/방문은 G19 entry, 정의 이름·값·파일은 편집기 초안, 저장값은 workspace store. store.edit의 command 복사/최신 revision 확인을 유지하고 저장 후 기존 Query version으로 반영한다. |
+| 요청·중복·격리 | 요청 ref와 AbortSignal.any, entry.isCurrent로 정상 재시도·중복·이탈·scope 변경을 처리한다. 정상 store publish는 contextRevision을 바꾸지 않아 저장 성공을 오인 취소하지 않는다. 34건에서 동일 ID/부분 변경/취소/재시도 확인. |
+| 정리 | 요청 controller·entry 구독은 종료 시 해제, 이미지 마지막 파일은 명시 취소/종료 시 폐기, 늦은 bitmap.close·Object URL 해제를 확인했다. FileReader는 현재 사용하지 않아 N/A. |
+| 접근성·IME | 기존 label/aria-describedby/조합 ref·native/229·편집 종료 초점을 유지했다. 외부 초점 보존을 추가했고 실제 Tab/OS IME·320/375px·200%는 후속 검증이다. |
+| 한글 책임 주석 | 변경 action/image hook·start/cancel/save/remove/close 함수의 책임과 한 줄 한글 주석을 코드별 검토했다. 주석 수로 판정하지 않는다. |
+| 목/검증 경계 | 메모리 Blob/현재 고객만 수정하며 API·실제 업로드·메일 없음. 서버권한·이미지 보안/정책 설계는 N/A. 변경 소비자만 검증하고 전체 FE/build는 실행하지 않았다. |
+
+2차로 Goal/R03/R20·원본7단계·최종 코드·동일 고객 연결을 재대조했다. 생성 → 정의 → 값 → 이미지 실패/재시도 → 목록/상세 → 제거/정의 이름 변경·삭제에서 연락처 이메일/다른 고객 값은 유지한다. 해결 가능한 현재 대상 결함은 수정 후 검증했고 미확인 정책을 완료로 바꾸지 않았다.
+
+### 남은 차이·후속 조건·저장 수명
+
+- **G20-V01:** 인물 원본/JS 이니셜 규칙·정확한 폰트/픽셀/행 간격·정적 화면에 없는 Cancel/확인 Dialog 차이 유지. 원본 자산/촬영 조건 확보와 실제 렌더 대조가 필요하다.
+- **G20-E01:** 이번 브라우저 금지로 파일창·실제 decode·Tab·OS IME·scroll/반응형/확대·network는 미실행. 후속 허용 환경에서 검증한다. 자동34건을 시각/사용자 검수로 쓰지 않는다.
+- **G20-U01/M01:** 필드 타입·문서 프리필·삭제/다중 연락처/파일 한도 정책은 기존 R03/R20/U03/U20·BP-020/BP-052 잔여와 목 가정으로 유지한다. 미수록 기능을 추가하지 않는다.
+- 웹 표본: 서버 포트는 후속 실행 때 확인. Alex(owner, studio-a)로 `/app/clients?tab=settings&keep=audit#origin`에서 Email 정의 생성(3 saved/1 unsaved 구분) → `/app/clients/studio-a%3Aclient-doe`에서 Email 값 → 기본 연락처 이메일과 분리 → 이름 변경 후 같은 값/ID → 다른 Sample 고객과 격리 → 삭제 확인/취소.
+- 같은 상세의 Update client image → 사용자가 준비한 PNG/JPEG/WebP → 미리보기만 확인 후 Cancel → 다시 선택/Save → 목록/상세 동일 이미지. Write error once/Slow에서 저장 실패·재시도·저장 중 닫기/이탈·사용자 전환을 확인한다. 저장 전 파일/늦은 이미지가 남지 않아야 한다.
+- 저장 중 AccountMenu 등 외부 제어로 초점을 옮긴 경우 완료가 이를 빼앗지 않아야 한다. 편집 안에 초점이 있었으면 제거 뒤 기존 Edit/Add로 돌아간다. 범위 변경/같은 URL 새 이력은 이전 편집을 폐기한다.
+- 정의/고객별 값/Blob은 provider 메모리·workspace별 원본으로 동일 탭 재로그인에서 유지, Reset/새 문서/provider 재생성에 초기화한다. 편집 초안/오류/읽기/안내는 방문·scope·시나리오 이탈에 폐기, 실패 때 초안은 유지한다. Object URL은 표시 수명에만 존재하고 교체/이탈에 revoke된다. 서버 업로드·영속 파일·CRM 외부 데이터 생성은 없다.
+- 다음은 G19~G20 묶음 연결 검토 후 B08 **G21~G24**다. B08/BP-009 전체 완료가 아니다.
+
+
 > 2026-11-27 현재 결과: [G20 R4 재검토](#g20-r4-recheck) · [G19–G20 최종 연결 검토](G20_RESULT.md#g19-g20-final-review). 아래 최초 기록과 이번 검증을 구분한다.
 
 과거 연결 검증: [G27](G27_RESULT.md)에서 단위87·전체 개발/빌드143개씩과 G18~G27 단일 사용자 흐름을 확인했다. 프로젝트/작업/하위/댓글 연결 대기는 이 범위에서 해소했다. 아래는 해당 Goal 당시 실행 기록이며 원본·시각·환경 대기는 유지한다.

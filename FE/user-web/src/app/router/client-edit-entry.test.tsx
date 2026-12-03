@@ -2,8 +2,9 @@ import { act } from "react";
 import { File } from "node:buffer";
 import { describe, expect, it, vi } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
+import { router } from "@/app/router/router";
 
-const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/clients?tab=settings");
+const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/clients?tab=settings", true);
 const detail = "/app/clients/studio-a%3Aclient-doe";
 const fieldInput = '.client-definition-edit input';
 // 기능 : 실제 제어 입력의 조합 시작과 Escape 기본 취소를 확인한다.
@@ -32,6 +33,53 @@ function imageEnvironment() {
 }
 // 기능 : URL 수명과 필드·이미지 편집의 취소 및 재진입을 실제 앱에 연결한다.
 describe("G20 client editing journeys", () => {
+  // 기능 : 실제 이동 직후 React 정리 전에도 이전 정의 저장을 취소하여 일회 실패를 보존한다.
+  it("G20 batch aborts pending definitions before route cleanup and preserves failure", async () => {
+    await choose(".client-tools select", "write-error"); await settle();
+    await click(".client-fields-section .client-primary"); await input(fieldInput, "Abandoned field"); await click('.client-definition-edit button[type="submit"]');
+    await act(async () => { await router.navigate("/app/clients?tab=settings&visit=new"); await new Promise(resolve => setTimeout(resolve, 250)); }); await settle();
+    await click(".client-fields-section .client-primary"); await input(fieldInput, "Current field"); await click('.client-definition-edit button[type="submit"]'); await settle();
+    expect(element('.client-fields-section [role="alert"]').textContent).toContain("Unable to save");
+    await click('.client-definition-edit button[type="submit"]'); await settle(); await settle();
+    expect(element(".client-fields-section").textContent).toContain("Current field"); expect(element(".client-fields-section").textContent).not.toContain("Abandoned field");
+  });
+  // 기능 : 고객 값의 지연 저장이 이동 정리 전 완료되어도 이전 방문의 값은 저장되지 않는다.
+  it("G20 batch aborts value writes immediately on route changes", async () => {
+    await navigate(detail); await settle(); await click('[aria-label="Edit value Phone Number"]'); await input('.client-value-form input', "Stale value"); await click('.client-value-form button[type="submit"]');
+    await act(async () => { await router.navigate(detail + "?visit=next"); await new Promise(resolve => setTimeout(resolve, 250)); }); await settle();
+    expect(document.querySelector('.client-field-value')).toBeNull();
+  });
+  // 기능 : 저장 중 외부로 옮긴 초점은 정의·값 편집의 완료 후에도 빼앗지 않는다.
+  it("G20 batch preserves outside focus on editor completion", async () => {
+    await click(".client-fields-section .client-primary"); await input(fieldInput, "Focus field"); await click('.client-definition-edit button[type="submit"]');
+    const outside = element<HTMLButtonElement>('.auth-account > button'); outside.focus(); await settle(); await settle(); expect(document.activeElement).toBe(outside);
+    await navigate(detail); await settle(); await click('[aria-label="Edit value Website"]'); await input('.client-value-form input', "example.test"); await click('.client-value-form button[type="submit"]'); outside.focus(); await settle(); await settle(); expect(document.activeElement).toBe(outside);
+    await navigate('/app/clients?tab=settings'); await settle(); await click('[aria-label="Delete field Focus field"]'); await click('dialog .client-primary'); outside.focus(); await settle(); await settle(); expect(document.activeElement).toBe(outside); expect(document.querySelector('[aria-label="Edit field Focus field"]')).toBeNull();
+  });
+  // 기능 : 이미지 저장과 제거도 이동·명시 취소 즉시 중단하고 기존 이미지와 URL 수명을 보존한다.
+  it("G20 batch cancels image writes before cleanup and retries a fresh editor", async () => {
+    const media = imageEnvironment(); await navigate(detail); await settle(); await click('[aria-label="Update client image"]');
+    await selectImage(new File(['first'], 'first.png', { type: 'image/png' })); await click('dialog .client-primary');
+    await act(async () => { await router.navigate(detail + '?visit=second'); await new Promise(resolve => setTimeout(resolve, 250)); }); await settle();
+    expect(document.querySelector('.client-large-avatar img')).toBeNull(); expect(media.active.size).toBe(0);
+    await click('[aria-label="Update client image"]'); await selectImage(new File(['saved'], 'saved.png', { type: 'image/png' })); await click('dialog .client-primary'); await settle(); await settle();
+    expect(element('.client-large-avatar img')).toBeTruthy(); await click('[aria-label="Remove client image"]'); await click('dialog .client-primary');
+    await act(async () => { element('dialog .dialog__close').click(); await new Promise(resolve => setTimeout(resolve, 250)); }); await settle();
+    expect(element('.client-large-avatar img')).toBeTruthy(); await navigate('/app/clients?tab=settings'); await settle(); expect(media.active.size).toBe(0);
+  });
+  // 기능 : 범위 전환 직후 이전 이미지 이벤트와 디코딩 완료가 새 사용자의 초안에 적용되지 않는다.
+  it("G20 batch drops image decoding and stale events across actor switches", async () => {
+    const media = imageEnvironment(); let finish!: (value: { close: () => void }) => void;
+    media.decode.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    await navigate(detail); await settle(); await click('[aria-label="Update client image"]'); await selectImage(new File(['late'], 'late.png', { type: 'image/png' }));
+    const oldFile = element<HTMLInputElement>('[aria-label="Choose client image"]'); const oldDialog = element('dialog'); const close = vi.fn();
+    await act(async () => {
+      const actor = element<HTMLSelectElement>('.preview-tools label:first-of-type select'); actor.value = 'preview-b'; actor.dispatchEvent(new Event('change', { bubbles: true }));
+      oldFile.dispatchEvent(new Event('change', { bubbles: true })); oldDialog.dispatchEvent(new Event('cancel', { bubbles: true, cancelable: true })); finish({ close });
+    }); await settle(); expect(close).toHaveBeenCalledOnce(); expect(media.decode).toHaveBeenCalledOnce(); expect(media.active.size).toBe(0); expect(document.querySelector('dialog')).toBeNull();
+    await choose('.preview-tools label:first-of-type select', 'preview-a'); await navigate(detail); await settle();
+    expect(document.querySelector('.client-large-avatar img')).toBeNull(); await click('[aria-label="Update client image"]'); await selectImage(new File(['current'], 'current.png', { type: 'image/png' })); expect(element('.client-image-filename').textContent).toBe('current.png');
+  });
   // 기능 : 조합 취소 키는 정의 편집을 닫지 않는다.
   it("keeps a field definition open during composing Escape", async () => {
     await click(".client-fields-section .client-primary");
