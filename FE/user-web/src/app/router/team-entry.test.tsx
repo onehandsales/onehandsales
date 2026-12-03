@@ -1,8 +1,9 @@
 import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
+import { router } from "./router";
 
-const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/settings/team");
+const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/settings/team", true);
 const scenario = ".team-tools label:first-of-type select";
 // 기능 : 실제 초대 폼에서 이메일·역할·프로젝트를 선택한다.
 async function fillInvite(email = "new@example.test") {
@@ -14,6 +15,104 @@ async function fillInvite(email = "new@example.test") {
 async function remove(email: string) { await click(`[aria-label="Actions for ${email}"]`); await click('.team-row-menu [role="menuitem"]:last-child'); }
 // 기능 : 실제 앱의 초대·제거·대시보드 연결을 같은 저장소로 검증한다.
 describe("G17 team journeys", () => {
+  // 기능 : 초대 진입과 닫기는 무관한 검색·앵커·출발 상태를 보존한다.
+  it("G17 batch preserves entry URL and state while opening and closing invitations", async () => {
+    await act(async () => { await router.navigate("/app/settings/team?keep=audit#origin", { state: { source: "company", nested: { id: "Case-ID" } } }); });
+    await click(".team-heading a");
+    expect(router.state.location.hash).toBe("#origin");
+    expect(router.state.location.state).toEqual({ source: "company", nested: { id: "Case-ID" } });
+    await click("dialog .dialog__close");
+    expect(router.state.location.search).toBe("?keep=audit");
+    expect(router.state.location.hash).toBe("#origin");
+    expect(router.state.location.state).toEqual({ source: "company", nested: { id: "Case-ID" } });
+  });
+  // 기능 : 렌더 정리 전 다른 방문에서 실행한 이전 폼은 초대를 생성하지 않는다.
+  it("G17 batch rejects stale submission immediately after router navigation", async () => {
+    await click(".team-heading a"); await fillInvite("stale@example.test");
+    const form = element("#team-invite-form");
+    await act(async () => {
+      void router.navigate("/app/settings/team?visit=next");
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await new Promise(resolve => setTimeout(resolve, 450));
+    });
+    await settle();
+    expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(2);
+    expect(document.querySelector(".team-notice")).toBeNull();
+  });
+  // 기능 : 한 렌더 사이의 연속 프로젝트 선택은 앞선 선택을 덮지 않는다.
+  it("G17 batch combines rapid project selections", async () => {
+    await click(".team-heading a"); await input('#team-invite-form input[type="email"]', "multi@example.test");
+    await choose("#team-invite-form select", "Collaborator"); await click(".team-project-trigger");
+    await act(async () => {
+      element<HTMLInputElement>(".team-project-options label:nth-of-type(1) input").click();
+      element<HTMLInputElement>(".team-project-options label:nth-of-type(2) input").click();
+    });
+    expect(document.querySelectorAll(".team-project-chip")).toHaveLength(2);
+  });
+  // 기능 : 조합 종료 키를 차단하고 새 방문에서 조합·잠금을 폐기해 실패 후 재실행한다.
+  it("G17 batch keeps one-shot failure after cancelled work and resets IME per entry", async () => {
+    await choose(scenario, "invite-error"); await click(".team-heading a"); await fillInvite();
+    const email = element<HTMLInputElement>('#team-invite-form input[type="email"]');
+    await act(async () => {
+      email.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      element("#team-invite-form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      email.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+      const key = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true }); email.dispatchEvent(key); expect(key.defaultPrevented).toBe(true);
+    });
+    await click('[form="team-invite-form"]');
+    await act(async () => { void router.navigate("/app/settings/team?invite=1&retry=1"); await new Promise(resolve => setTimeout(resolve, 450)); });
+    await fillInvite(); await click('[form="team-invite-form"]'); await settle();
+    expect(element("#team-invite-error").textContent).toContain("selections are still here");
+    await click('[form="team-invite-form"]'); await settle(); await settle();
+    expect(document.querySelectorAll('[data-team-id="studio-a:invite-new-1"]')).toHaveLength(1);
+  });
+  // 기능 : 호출 제어 제거 시 초점을 복구하고 외부로 옮긴 초점은 닫기가 빼앗지 않는다.
+  it("G17 batch restores removed project focus and preserves external close focus", async () => {
+    await click(".team-heading a"); await fillInvite();
+    await act(async () => element(".team-project-chip button").focus()); await click(".team-project-chip button");
+    expect(document.activeElement).toBe(element(".team-project-trigger"));
+    const outside = element<HTMLButtonElement>(".auth-account > button");
+    await act(async () => outside.focus()); await click("dialog .dialog__close");
+    expect(document.activeElement).toBe(outside);
+  });
+  // 기능 : 범위 변경 직후 이전 조작은 새 사용자에게 초대나 안내를 만들지 않는다.
+  it("G17 batch rejects stale events immediately after actor change", async () => {
+    await click(".team-heading a"); await fillInvite("stale@example.test");
+    const form = element("#team-invite-form");
+    await act(async () => {
+      const actor = element<HTMLSelectElement>(".preview-tools label:first-of-type select"); actor.value = "preview-b"; actor.dispatchEvent(new Event("change", { bubbles: true }));
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await new Promise(resolve => setTimeout(resolve, 450));
+    }); await settle();
+    expect(document.querySelector(".team-invite-dialog")).toBeNull();
+    expect(document.body.textContent).not.toContain("stale@example.test");
+    expect(document.querySelector(".team-notice")).toBeNull();
+  });
+  // 기능 : 이탈로 취소한 조회는 일회 오류를 소비하지 않고 현재 방문의 재시도로 복구한다.
+  it("G17 batch does not consume a failed read after leaving the entry", async () => {
+    await choose(scenario, "read-error");
+    await act(async () => { void router.navigate("/app/settings/company"); await new Promise(resolve => setTimeout(resolve, 200)); });
+    await navigate("/app/settings/team"); await settle();
+    expect(element(".team-read-state [type=button]").textContent).toBe("Retry team");
+    await click(".team-read-state [type=button]"); await settle();
+    expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(2);
+  });
+  // 기능 : 같은 이력으로 즉시 돌아와도 이전 조합과 요청을 되살리지 않고 새 초대로 실행한다.
+  it("G17 batch permits retry after an interrupted navigation back to the same entry", async () => {
+    await click(".team-heading a"); await fillInvite();
+    await act(async () => {
+      element('#team-invite-form input[type="email"]').dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      await router.navigate("/app/settings/team?visit=interrupted"); await router.navigate(-1);
+    });
+    await fillInvite("retry@example.test"); await click('[form="team-invite-form"]'); await settle(); await settle();
+    expect(element('[data-team-id="studio-a:invite-new-1"]').textContent).toContain("retry@example.test");
+  });
+  // 기능 : 새 방문에서 사라진 행 안내의 초점은 본문으로 복구하며 외부 초점은 보존한다.
+  it("G17 batch recovers focus when navigation removes a local notice", async () => {
+    await click('[aria-label="Actions for jane@example.test"]'); await click('.team-row-menu [role="menuitem"]:first-child');
+    await navigate("/app/settings/team?visit=notice"); await settle();
+    expect(document.querySelector("dialog")).toBeNull(); expect(document.activeElement).toBe(element("#main-content"));
+  });
   // 기능 : 입력·선택·실패·중복 제출 이후에도 하나의 Pending 행만 생성하는지 확인한다.
   it("keeps project controls and failed invitation retry connected to one Pending row", async () => {
     await choose(scenario, "invite-error"); await click(".team-heading a");
@@ -56,7 +155,7 @@ describe("G17 team journeys", () => {
     expect(element('[data-team-id="studio-a:member-jon"]').textContent).toContain("Feb 8, 2024");
     expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(4); expect(document.activeElement).toBe(element(".team-heading a"));
     expect(element(".team-notice").textContent).toContain("Team member removed.");
-    await navigate("/app/settings/team?visit=after-removal"); expect(document.querySelector(".team-notice")).toBeNull();
+    await navigate("/app/settings/team?visit=after-removal"); await settle(); expect(document.querySelector(".team-notice")).toBeNull();
     await remove("jon2@example.test"); expect(element("dialog h2").textContent).toBe("Remove joined member");
     await click("dialog .dialog__close"); expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(4);
     await choose(scenario, "slow"); await settle(1600); await remove("smith@example.test"); await click(".team-danger");

@@ -5,7 +5,7 @@ export type TeamProject = { id: string; name: string };
 export type InviteDraft = { email: string; role: InviteRole | ""; projectIds: string[] };
 export type TeamScenario = "normal" | "slow" | "read-error" | "invite-error" | "remove-error" | "empty" | "denied" | "expired";
 export type TeamFixture = "inviting" | "removing";
-export type TeamState = { version: number; scenario: TeamScenario };
+export type TeamState = { version: number; contextRevision: number; scenario: TeamScenario };
 export type TeamStore = {
   subscribe: (listener: () => void) => () => void; getSnapshot: () => TeamState; connect: () => () => void;
   setScenario: (value: TeamScenario) => void; setFixture: (scope: PreviewScope, value: TeamFixture) => void; fixture: (workspaceId: string) => TeamFixture;

@@ -1,6 +1,8 @@
 export { createTeamStore } from "./data/create-team-store";
 export { TeamContext } from "./data/team-context";
 export { useTeam } from "./hooks/use-team";
+export { TeamEntryContext } from "./model/team-entry-context";
+export { useTeamEntry } from "./hooks/use-team-entry";
 export { InviteDialog } from "./components/invite-dialog";
 export { RemoveDialog } from "./components/remove-dialog";
 export { TeamTable } from "./components/team-table";

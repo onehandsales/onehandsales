@@ -241,3 +241,57 @@ python3 /tmp/onehandsales-g17/summarize.py
 ### G14–G18 최종 검토 추가 보완 — 2026-11-27 KST
 
 초대/제거 성공 안내가 새 이력에 남는 두 실패를 재현하고, 현재 초대 닫기 이동에만 새 안내를 전달하도록 수정했다. 최종 G17/G18 DOM8/8·app 타입·대상 lint·메모리build 통과. 전체256/256은 이 수정 전 결과로 구분한다. [최종 4항목 대조·검증·잔여](G18_RESULT.md#g14-g18-final-review). 원본 동일성·실제 브라우저·미수록 정책은 계속 대기다.
+
+<a id="b07-g17-20261203"></a>
+## B07/G17 묶음 순차 보완 — 2026-12-03
+
+기준 HEAD `e18c7711`, main/착수 clean. [최신 묶음 승인](../../BONSAI_PARITY/EXECUTION_PLAN.md#batch-operation-20261203)에 따라 G17을 독립 검토·커밋하고 G18로 진행한다. 기존 결과/실패/브라우저 체크는 당시 이력이며 이번 결과로 재사용하지 않았다.
+
+### 범위·수용 기준·직접 원본
+
+FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST와 상태·컴포넌트·접근성·주석·목/테스트 지침, PARITY 다섯 문서/BP-008, G17/G18 명세·최신 RESULT·R02 소비, 현재 team/AppShell/초기 대시보드/수락 저장소 및 아래 ANALYSIS/UI 연결을 대조했다. 수용 기준은 현재 소유자의 초대→Pending→정확한 ID 제거, 취소/실패/재시도/이력·범위 변경의 저장 방지, URL/state·초점 보존, 기존 수락·대시보드 연결이다.
+
+- **직접 열람 9단계/9 PNG**: F068 Inviting a member 01~05(`646bd9c2-add0-414c-8b98-89489f2c43b5`), F123 Settings/Removing a user 01~04(`c615a678-2203-45d5-bcc0-235f6b325516`), 기존 `bonsai_analysis/flows/.../screens`를 읽기 전용으로 열람했다. 원본 자료가 모두 있어 추가 MCP 조회/새 증거 저장은 하지 않았다.
+- 관찰: F068 02 이메일/Role/Projects·Select·연한 CTA, 03 이메일 입력, 04 Collaborator/Design Project chip/개별·전체 제거/초록 CTA, 05 Pending/1 Project/Invite sent. F123 01 5행·동명 다른 이메일·Joined/Pending, 02 Resend/Remove, 03 대상 이메일/붉은 Remove, 04 해당 행만 제거된 4행/성공 안내.
+- 원본과 목 구분: 역할 전체·프로젝트 필수·키보드/초점·오류/재시도·지연/중복 정책은 캡처로 확정하지 않는다. Partner=All Projects, owner 쓰기 경계, 지연/실패 표본은 기존 목 계약이다. 실제 메일·토큰·좌석·권한 회수·재발송/Joined 제거는 구현하지 않았다. 이번 날짜 있는 보관본을 새로 열람하지 않았다.
+- 영향: 팀 방문 읽기 포트를 AppShell에서 주입하고 team hooks/UI에만 적용. 기존 회사 저장/브랜드·인증·공개 인계·업무 ID/데이터 모델을 바꾸지 않았다. 공통 Dialog 자체 변경 없음. G18이 공유하는 useTeamAction의 기존 무인자 성공 계약은 유지했다.
+
+### 발견·수정·재검토
+
+| 구분 | 근거와 보완 | 코드/수용 확인 |
+| --- | --- | --- |
+| G17-D01 구현 결함 | 초대 진입에서 hash/state 유실을 현재 실패로 재현. 초대 열기와 닫기는 invite만 변경하고 pathname·나머지 query/hash/state 유지 | pages/team-settings, URL/state DOM |
+| G17-D02 구현 결함 | 실제 라우터 이동 직후 이전 submit이 Pending을 생성하는 실패 재현. 조회/제출·메뉴·도구·닫기를 실제 이력/preview revision/team contextRevision으로 검사하고 즉시 AbortSignal로 취소 | use-team-entry/use-team/use-team-action, AppShell 포트. 새 방문/actor·시나리오·동일 fixture 교체는 무효화, 정상 저장 version 증가는 무효화하지 않음 |
+| G17-D03 구현 결함/접근성 | Enter keyCode229 차단, 현재 폼의 오류 입력 연결, 제거한 chip 초점 복구, 모달 닫기의 외부 초점 보존. 프로젝트 갱신은 최신 ID 배열에 적용 | InviteDialog/ProjectPicker/RemoveDialog. 빠른 두 선택은 수정 전에도 통과했으며 새 결함 재현으로 주장하지 않음 |
+| G17-D04 최종 검토 결함 | 같은 URL 새 이력에서 안내와 호출 행이 함께 제거되며 body로 초점 유실을 추가 실패 재현. 소유하던 실제 DOM 제어가 제거되고 현재 초점이 body일 때만 본문 복구 | TeamSettingsPage의 focus capture/effect; 이미 외부에 있는 초점 보존 |
+| 기존 기능 보존 | 정확한 대기 ID 제거·동명 Joined 보존·재시도/중복 방지·팀 실제 조회 기반 대시보드·초대 수락 연결 | 저장소 및 G18 직접 회귀. 초기 데이터·가입 ID·프로젝트 ID 변경 없음 |
+
+1차 규칙 검토:
+- 책임/import: page는 URL/모달 조립, hook은 방문·조회·요청 수명, store는 ID/권한/저장. feature가 app router를 import하지 않고 `TeamEntryContext` 읽기 포트만 받는다. 신규 패키지/다른 앱 import N/A(없음).
+- 상태: URL invite는 page, 이메일/role/projectIds는 모달, 저장 행은 store. contextRevision은 시나리오/fixture/scope 무효화용이며 일반 version/저장 성공과 구분한다. Query key N/A(이 기능은 AbortSignal 기반 직접 목 reader).
+- 요청: store의 제출 snapshot/owner·workspace 검사 유지. hook에서 실제 이동·범위 변경 즉시 취소, 일회 실패 미소비, 요청 ref 중복 잠금, StrictMode 재연결 확인. 금액/시간 계산 N/A.
+- 접근성: label/표 header/menu 이름/aria-busy·오류 연결/합성 IME229/소유 초점 확인. 폼·제어·hook의 변경 책임에 한 줄 한글 `// 기능 :` 주석을 읽고 검토했다. 실제 Tab/IME/native 모달/좁은 폭·확대는 미실행.
+- 정리/목 경계: entry 구독 해제/controller abort, 메뉴 pointer listener 정리, DOM 초점 복구는 예약 timer 없이 현재 effect에서만 수행. 파일/object URL N/A. 개인정보를 URL/log에 추가하지 않으며 실제 API/메일 호출을 추가하지 않음. 정적 확인을 네트워크0건 관찰로 표현하지 않는다.
+
+2차 원본/최종 연결 검토: 9원본 구성·역할/ID·Pending/Joined·모달·CTA·기존 시각 잔여와 최종 코드를 다시 대조했다. D04 추가 재현·수정 후 영향 초점 검증을 수행했다. G15/G16 회사/브랜드 저장 및 G13 팀 제안과 실제 Pending 구분, G18 기존 정상 수락과 제한 접근을 보존했다. 해결 가능한 추가 대상 결함은 최종 검토에서 발견하지 않았으며 아래 미실행/근거 부족은 완료로 바꾸지 않는다.
+
+### 현재 검증·실패 이력
+
+자동 검증은 기존 Node/Vitest 의존성의 stdin 메모리 실행. `NODE_DISABLE_COMPILE_CACHE=1`, `JITI_CACHE=false`, `JITI_FS_CACHE=false`; `startVitest`의 config/cache/coverage/fsModuleCache/optimizer 비활성, threads/maxWorkers1, React plugin·jsdom·기존 setup. 실행 전 이 방법이 파일 보고서/캐시/build를 만들지 않는 설정임을 확인했다. 실제 브라우저/build/파일 다운로드 실행 없음.
+
+- 최초 G17 신규3: **2실패/1통과**(D01/D02 재현). 보완 후 전체7: **6통과/1실패**. 후자는 같은 방문 재조회 중 목록 로딩에 대한 기존 테스트 대기 누락으로, 실제 reader 완료를 기다리도록 수정했다.
+- 대상 4파일 **25/25**: team-entry11, team-store5, invitation-entry4, invitations5. G18은 공유 hook/store 회귀이며 G18 개별 잔여 보완 완료가 아니다.
+- 후속 3파일 선택 **11통과/51제외**: G17 batch8(신규 즉시 이력 복귀1 포함), G13 초기 대시보드2, G14 메뉴1. 앞선 중복 사례를 더하지 않는다.
+- 최종 D04 단건 실패를 재현하고 수정한 뒤 초점 관련 **3통과/10제외**. 이번 고유 자동 사례는 **30건**(앞선25 + 즉시 이력 복귀1 + 직접 소비3 + D04 1)이며 중복 재실행은 합산하지 않았다.
+- 타입 `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`; 변경 범위 `node node_modules/eslint/bin/eslint.js src/features/team src/pages/team-settings/index.tsx src/app/layouts/app-shell.tsx src/app/router/team-entry.test.tsx --no-cache`; `git diff --check`.
+- 개발 중 타입검사 한 차례는 도구 guard를 연결하기 전 unused entry로 실패했고 연결 후 통과했다. 문서 검색 한 차례 PowerShell brace expansion 구문 오류는 실행 전에 끝났으며 자료/제품 변경 없음. Browserslist 자료 오래됨 경고는 기존 환경이며 의존성 변경하지 않음.
+
+### 잔여·후속 웹 절차·저장 수명
+
+- **G17-V01 시각 차이/BP-008**: 원본 대비 가상 이름/이메일/이니셜 폭·줄바꿈, 내부 폰트/아이콘/치수, 공통 셸, 원본02 미노출 X와 접근 가능한 목 닫기 X 차이 유지. 작은 차이도 동일 재현 완료로 표시하지 않음. 비교 가능한 실제 브라우저와 원본 폰트/치수 근거가 필요하다.
+- **G17-E01 실행 부족**: 실제 브라우저·native Dialog/Tab·OS IME·스크롤·320/375px·200%·네트워크·사용자 직접 검수 미실행. 후속 통합 브라우저 단계에서 확인한다. DOM은 해당 증거를 대신하지 않는다.
+- **G17-U01 원본 부족/R02**: 전체 역할/권한표·프로젝트 필수·실제 중복/만료/재발송·Joined 제거·메일/토큰/과금 정책은 미수록. 필요한 추가 원본 또는 제품 결정이 있어야 확정할 수 있다. 임의 기능 추가 없음.
+- **G17-M01 수용한 목 차이**: 메모리 저장·가상 표본·오류/지연/접근성 정책. 실제 메일/초대 수신·서버 권한 회수/저장 없음.
+- 웹: 후속 서버의 `/app/settings/team?keep=audit#origin`에서 Alex owner(`preview-a`/studio-a). Invite Member → `new@example.test`/Collaborator/Design Project → 취소하면 행·ID 생성 없음/출발 보존. 다시 제출하면 Pending1건, 실패 표본은 같은 입력 재시도. Removing fixture는 명시적으로 해당 workspace 팀을 초기화하므로 별도 검증 문맥에서만 선택; `jon@example.test` 제거 후 `jon2@example.test` Joined 보존. Slow 처리 중 새 이력/actor 변경은 저장 없음. member는 읽기만, 제한 초대는 기존 경계. URL port는 이번 서버 미실행으로 확정하지 않았다.
+- 저장 수명: 폼/IME/선택/안내는 모달·방문 수명, 요청은 entry/scope/scenario/fixture 변화·닫기·이탈에 abort. 성공 팀 행은 provider 메모리/workspace별로 로그아웃·동일 계정 재로그인에 유지; Reset/provider 재생성/새 문서는 초기화. 명시 fixture 교체는 해당 workspace 팀만 재설정. 임시 쿼리 캐시·메일 영속 저장 없음. UI scope 초기화가 정상 업무 데이터를 지우지 않는다.
+- 다음: 같은 묶음 **G18 초대 수락·접근 권한**을 별도 구현·검토·커밋한다. BP-008/B07 전체 완료 아님.

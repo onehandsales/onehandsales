@@ -9,9 +9,9 @@ import { INVITATION_WORKSPACE_ID } from "@/mocks/invitation-seed";
 export function createTeamStore(preview: PreviewRuntime): TeamStore {
   let projectSource: Parameters<TeamStore["connectProjects"]>[0] | null = null;
   const teams = new Map<string, TeamRow[]>(); const fixtures = new Map<string, TeamFixture>(); const listeners = new Set<() => void>();
-  let state: TeamState = { version: 0, scenario: "normal" }; let previous = preview.getSnapshot(); let generation = 0; let counter = 0; let fail = false;
+  let state: TeamState = { version: 0, contextRevision: 0, scenario: "normal" }; let previous = preview.getSnapshot(); let generation = 0; let counter = 0; let fail = false;
   // 기능 : 구독 화면에 새 불변 스냅샷을 전달한다.
-  function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
+  function publish() { state = { ...state, version: state.version + 1, contextRevision: generation }; listeners.forEach(listener => listener()); }
   // 기능 : 현재 세션과 작업공간 밖에서 시작한 지연 작업을 거부한다.
   function assertScope(scope: PreviewScope) { const now = preview.getSnapshot(); if (now.revision !== scope.revision || now.session?.id !== scope.actorId || now.workspaceId !== scope.workspaceId) throw new DOMException("Team scope changed", "AbortError"); }
   // 기능 : 원본 구성이 다른 두 시나리오를 작업공간별로 구분한다.
