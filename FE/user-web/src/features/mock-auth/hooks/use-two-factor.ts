@@ -21,8 +21,8 @@ export function useTwoFactor(source: AuthEntrySource) {
   useEffect(function resetChallenge() { request.current = null; composing.current = false; setCode(""); setError(""); setPending(false); }, [challenge?.id, entry.lifetime]);
   // 기능 : 공급자나 화면 제거 뒤의 확인 결과를 폐기한다.
   useEffect(function disposeFactor() { return function abortOnLeave() { request.current?.abort(); }; }, []);
-  // 기능 : 렌더 정리 전에도 이전 도전의 이벤트가 새 도전을 조작하지 못하게 한다.
-  function isCurrentChallenge() { return entry.isCurrent() && !!challenge && store.getSnapshot().twoFactor === challenge; }
+  // 기능 : 도전 부재도 현재 표시와 일치할 때만 허용하여 이전 취소가 새 도전을 폐기하지 못하게 한다.
+  function isCurrentChallenge() { return entry.isCurrent() && store.getSnapshot().twoFactor === challenge; }
   // 기능 : 현재 도전의 진행 확인만 중단하고 입력을 보존한다.
   function cancelRequest() { if (!isCurrentChallenge()) return; request.current?.abort(); request.current = null; setPending(false); }
   // 기능 : 코드 수정은 이전 확인을 취소하고 기존 숫자 입력 계약을 유지한다.

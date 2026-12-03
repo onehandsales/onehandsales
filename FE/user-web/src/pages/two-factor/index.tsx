@@ -18,8 +18,8 @@ function TwoFactorScreen({ entrySource }: { entrySource: AuthEntrySource }) {
   function guardComposition(event: KeyboardEvent<HTMLFormElement>) { if (event.key === "Enter" && (event.nativeEvent.isComposing || form.composing.current || event.keyCode === 229)) event.preventDefault(); }
   // 기능 : 네이티브 전송 대신 현재 도전의 로컬 확인을 요청한다.
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void form.submit(); }
-  // 기능 : 오래된 취소 링크를 거부하되 현재 방문의 수정 키·새 탭 동작은 유지한다.
-  function guardCancel(event: MouseEvent<HTMLAnchorElement>) { if (!form.entry.isCurrent()) event.preventDefault(); }
+  // 기능 : 이전 도전의 취소는 거부하고 현재 도전 또는 도전 부재 화면의 정상 복귀는 유지한다.
+  function guardCancel(event: MouseEvent<HTMLAnchorElement>) { if (!form.isCurrentChallenge()) event.preventDefault(); }
   return <section className="auth-card auth-boundary"><h1>Two-factor login · local preview</h1><p>This branch is not shown in the reference flow. No email or SMS is sent. Sample code: <strong>123456</strong>.</p>
     {challenge ? <><p>Sample code: {challenge.status}</p><AuthIntentSummary intent={challenge.intent} /><form aria-busy={form.pending} onCompositionStart={beginComposition} onCompositionEnd={endComposition} onKeyDown={guardComposition} onSubmit={submit}><label htmlFor="factor-code">Sample verification code</label><input ref={form.input} className="auth-factor-code" id="factor-code" inputMode="numeric" autoComplete="off" maxLength={6} value={form.code} disabled={form.pending || challenge.status !== "valid"} onChange={event => form.edit(event.target.value)} aria-invalid={!!form.error} aria-describedby={form.error ? "factor-error" : undefined} />{form.error && <p id="factor-error" role="alert" className="auth-error">{form.error}</p>}<button className="auth-primary" type="submit" disabled={form.pending || challenge.status !== "valid"}>Verify sample code</button></form>
       <button ref={form.renewButton} type="button" onClick={form.renew}>Request another local code</button><button type="button" onClick={form.expire}>Expire sample code</button></> : <p>This local challenge is unavailable. A refresh clears it.</p>}

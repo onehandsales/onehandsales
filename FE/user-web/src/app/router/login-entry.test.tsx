@@ -83,6 +83,26 @@ async function choose(selector: string, value: string) {
 async function newProvider() { await act(async () => root.unmount()); root = createRoot(container); await act(async () => root.render(<App />)); }
 // 기능 : 로그인 오류·취소·복귀·로그아웃 경계를 실제 앱 라우터로 검증한다.
 describe("G11 login and logout journeys", () => {
+  // 기능 : 재발급 직후 이전 도전의 취소 링크가 새 도전을 폐기하지 않으며 현재 취소는 복귀 정보를 유지한다.
+  it("G11 followup rejects an old factor cancel after renewal and preserves current cancellation", async () => {
+    const target = "/APP/clients/?keep=factor#origin";
+    await navigate("/login?returnTo=" + encodeURIComponent(target), { retained: "factor-source" });
+    await fill(); await scenario("two-factor"); await click('.auth-login button[type="submit"]'); await settle();
+    const cancel = element<HTMLAnchorElement>('.auth-boundary a[href^="/login"]');
+    const previousId = auth.getSnapshot().twoFactor?.id;
+    await act(async () => { auth.renewFactor(); cancel.click(); });
+    expect(location.pathname).toBe("/two-factor");
+    expect(auth.getSnapshot().twoFactor?.id).toBeDefined();
+    expect(auth.getSnapshot().twoFactor?.id).not.toBe(previousId);
+    await click('.auth-boundary a[href^="/login"]');
+    expect(location.pathname).toBe("/login");
+    expect(new URLSearchParams(location.search).get("returnTo")).toBe(target);
+    expect(router.state.location.state).toEqual({ retained: "factor-source" });
+    expect(auth.getSnapshot().twoFactor).toBeNull();
+    expect(runtime.getSnapshot().session).toBeNull();
+    await navigate("/two-factor"); await click('.auth-boundary a[href^="/login"]');
+    expect(location.pathname).toBe("/login");
+  });
   // 기능 : 라우터가 허용한 별칭에서도 로그인 전용 헤더와 진행 중 추가 확인을 유지한다.
   it("G11 revision keeps login and factor aliases in their authentication boundary", async () => {
     await navigate("/LOGIN/?keep=a#origin");

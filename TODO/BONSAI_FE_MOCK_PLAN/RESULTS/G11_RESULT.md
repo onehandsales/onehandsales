@@ -1,5 +1,41 @@
 # G11 로그인·로그아웃 실행 결과
 
+<a id="b07-g11-followup-20261203"></a>
+## B07/G11 추가 검토 — 2026-12-03 KST
+
+- 기준 HEAD **f49fe46f13b702ed384fab1ebded823220078f72**, main/착수 clean. 사용자 추가 검토 요청에 따라 기존 G11만 다시 점검했다. **G11-D03의 취소 경계 누락 1건을 재현·수정, 이번 DOM/단위 44/44와 타입·변경 lint 통과.** 아래 150건은 직전 작업의 고유 사례 수이며 이번 결과와 합산하지 않는다.
+- 코드 반영·자동 검증만 확인했다. 실제 브라우저·원본 시각 동일성·사용자 직접 검수는 계속 미실행이다. G11/B07/BP-008 전체 완료가 아니며 기존 B01/B02~B05/B06/G14/G10·파일/Office 대기를 보존한다.
+
+### 발견·수정·규칙 검토
+
+| 항목 | 근거·결과 |
+| --- | --- |
+| G11-D03 추가 취소 경계 / 구현 결함 | 현재 이력·범위는 같지만 도전이 재발급된 직후, 렌더 정리 전 이전 Cancel 이벤트가 /login으로 이동하며 새 도전까지 폐기했다. 신규 DOM에서 기대 /two-factor, 실제 /login으로 실패를 재현했다. 기존 D03의 확인/만료 가드에 취소가 빠진 것으로 연결하며 별도 BP를 중복 등록하지 않는다. |
+| 수정·완료 기준 | [useTwoFactor](../../../FE/user-web/src/features/mock-auth/hooks/use-two-factor.ts)의 현재 도전 snapshot 비교를 [TwoFactorScreen](../../../FE/user-web/src/pages/two-factor/index.tsx)의 취소에도 적용했다. 이전 도전의 취소는 이동·새 도전 삭제를 하지 않는다. 현재 도전의 취소는 기존 returnTo/query/hash/state와 로그인 복귀를 유지한다. 도전 부재 화면도 저장소와 표시가 일치하면 정상 복귀할 수 있다. |
+| 책임·import·주석 | 도전/범위 판정은 기존 feature hook, page는 Link 이벤트 가드만 담당한다. import/공통 provider/store/라우터 계약 변경 없음. 변경 함수와 회귀 사례에 한 줄 한글 책임 주석을 작성했고 조건의 실제 의미와 대조했다. |
+| 상태·요청 수명 | 이력/revision/scenario의 기존 useAuthEntry 검사를 유지하고 도전 snapshot 일치 조건을 추가했다. 새 요청·타이머·저장소 없음. 기존 submit의 도전 존재/valid 검사와 취소 신호는 유지된다. 도전 부재를 허용하는 것은 정상 복귀이며 확인 성공을 허용하는 조건이 아니다. |
+| 접근성·목 경계 | 현재 Link의 이름/키보드·수정 키 동작과 DOM 초점 회귀 유지. 새 UI/스타일·실제 인증/2FA/메일/서버 저장·계정/업무 ID 변경 없음. 네이티브 Tab/OS IME/스크롤·320/375px·실제200%는 미실행이며 DOM 대체로 완료 처리하지 않는다. |
+| N/A | 이번 변경에는 조회 key/캐시·파일·금액/날짜 계산·새 요청/실패 정책·성능/의존성 추가·Admin/BE/API가 없다. build/E2E는 승인·무산출물 제한에 따라 미실행이다. |
+
+### 이번 실행과 2차 연결 검토
+
+- 14:11:25 KST: 신규 재현 **1실패/35미선정**, 9.45초. 실패 이력을 보존한다.
+- 14:12:14 KST: 수정 뒤 **2파일44/44**, 57.90초. [login-entry DOM36](../../../FE/user-web/src/app/router/login-entry.test.tsx) + [login store 단위8](../../../FE/user-web/src/features/mock-auth/data/login.test.ts). 새 사례에서 이전 취소 거부·새 도전 ID 보존·현재 취소의 /APP/clients/?keep=factor#origin 및 state 보존·세션 미생성·도전 없는 직접 진입 복귀를 확인했다.
+- 기존 로그인/로그아웃·2FA 재발급/만료/실패/취소·scope/이력 변경·중복/재시도·공개 인계·회사명·공통/공유 로그아웃·StrictMode 안내/초점·복구 진입 회귀도 같은 44건에 포함된다. 전체 FE나 G12 개별 보완 검증으로 확대하지 않는다.
+- Node stdin startVitest로 두 파일만 지정했다. config:false/configFile:false·cache:false·coverage:false·experimental.fsModuleCache:false·optimizer 비활성·threads 1·기존 jsdom/setup·React plugin/alias를 메모리에 전달했다. NODE_DISABLE_COMPILE_CACHE=1/JITI_CACHE=false/JITI_FS_CACHE=false. 실제 설정 파일 번들·임시 runner·브라우저·서버 실행 없음.
+- 타입: node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false — 종료0.
+- lint: node node_modules/eslint/bin/eslint.js --no-cache src/features/mock-auth/hooks/use-two-factor.ts src/pages/two-factor/index.tsx src/app/router/login-entry.test.tsx — 종료0, 경고0.
+- stdout의 기존 Browserslist 데이터 경고는 패키지 업데이트 없이 유지했다. Git LF/CRLF 안내는 코드 오류와 구분한다.
+- 원본7단계는 [직전 직접 열람 기록](#b07-g11-20261203)을 참조했다. 이번 PNG 재열람·MCP/보관본/공식 자료 재조회는 하지 않았다. 2FA는 원본 미수록 목 기능이며 이번 변경을 Bonsai 인증 정책의 새 근거로 사용하지 않는다.
+- 첫 규칙 검토 후 최종 코드와 G11/R02·기존 결과·BP-008/실행 순서를 다시 대조했다. 현재 범위에서 추가 확인된 결함은 해소했고, 미수록 정책/시각/실행 부족을 완료로 바꾸지 않았다.
+- 추가 Markdown 참조13개는 파일·명시 anchor 확인을 통과했고 git diff --check도 통과했다. 이번 착수 14:09:53 KST 이후 확인한 Vite/cache/build/coverage/test-results/playwright-report 경로의 변경 파일0개, TEMP의 관련 신규 폴더 없음. 기존 증거·제공 파일·세션 백업 변경 없음. 로컬 커밋 해시는 Git 이력과 최종 보고에서 확인한다.
+
+### 후속 조건·저장 수명·다음 작업
+
+- 후속 웹 표본: /login에서 Alex / Local two-factor login → /two-factor에서 재발급 → 현재 Cancel and return to login. 새 도전은 이전 이벤트 때문에 사라지지 않고 현재 취소에서만 폐기되며, 출발 returnTo/query/hash/state가 로그인에 유지되어야 한다. /two-factor 직접 진입의 도전 부재 안내에서도 로그인 복귀가 가능해야 한다. 동기 렌더 전 오래된 이벤트 경합은 이번 DOM 사례이며 실제 브라우저에서 재현했다고 기록하지 않는다.
+- 저장 수명은 변경하지 않았다. 폼은 방문별 메모리, 도전은 메모리 snapshot으로 재발급/만료/취소·이탈/범위 변경/새 문서에서 기존 정책에 따라 무효화된다. 정상 저장된 계정·회사/업무 데이터는 이 수정으로 변경하지 않으며 로그아웃과 Reset을 구분한다. 실제 OAuth/2FA/메일·서버 세션·업무 저장 없음.
+- 다음 후보는 [EXECUTION_PLAN B07](../../BONSAI_PARITY/EXECUTION_PLAN.md#B07)의 **G12 비밀번호 재설정 단독**: R02와 Logging in/Resetting password01~10, /password/reset·/password/new·빈 로그인 복귀를 현재 구현과 대조한다. 이번 G12 이후 개별 잔여 보완은 시작하지 않았다.
+
 <a id="b07-g11-20261203"></a>
 ## B07/G11 잔여 보완 — 2026-12-03 KST
 
