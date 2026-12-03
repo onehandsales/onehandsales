@@ -224,3 +224,7 @@ FRONT_AGENT 및 ENGINEERING_REVIEW_CHECKLIST의 책임·상태·접근성·주�
 후속 웹 origin에서 `/app/settings/company?keep=audit#draft`: owner `preview-a` → 주소 하위 Save → Discard → 재입력/전체 Save → AccountMenu 회사명과 `/u/studio-a` 확인. Enabled/Disabled는 전체 Save 이후 공개 프로필에 반영되고 `/share/sample`과 분리된다. 국가/통화/이름을 바꿔도 company-studio-a는 유지한다. `/app` Add Details에서 주소 Escape/모달 닫기, 로고 교체/제거/실패, slow/save-error/read-error의 취소·재시도·초점을 확인한다. member `preview-b`는 읽기 전용이며 이전 owner 이벤트가 저장하지 않아야 한다. G16 `/app/settings/branding`에서 같은 로고와 별도 브랜드 저장값이 보존되어야 한다.
 
 회사 저장값과 로고 File은 provider 방문 메모리다. 일반 로그아웃 뒤 같은 계정 재로그인에서는 저장값이 유지되지만 UI 초안/요청은 scope 변경으로 폐기한다. 같은 회사 페이지의 새 이력에서는 기존 편집 초안을 유지하고 조합·오류·진행은 초기화한다. Discard는 현재 저장값을 다시 읽는다. Reset/provider 재생성/새 문서는 fixture로 초기화한다. object URL은 파일 교체·제거·unmount 때 revoke한다. 실제 회사/메일/초대/PDF/서버 데이터는 생성하지 않는다.
+
+### G15~G16 묶음 종료 연결 검토 — 2026-12-03
+
+Goal별 커밋 G15 `b28b2bd7`, G16 `2a51034a`. 각 커밋 뒤 실제 AppShell 포트 소비, 회사/브랜드 필드 병합과 logo revision, 기존 문서 snapshot 호출, scope/이력/취소/초점 연결을 다시 검토했다. 이번 G15 48건과 G16 34건은 일부가 겹치므로 합산한 고유 수로 표현하지 않는다. 추가 실행을 요구하는 새 코드 변경이나 실패는 없었으며 전체 FE 테스트를 반복하지 않았다. 원본 범위는 회사8·로고4·공개 프로필3·브랜딩6단계, 중복 화면을 구분한다. 해결 가능한 발견 결함은 반영했으나 원본 근거/정밀 시각/실제 브라우저/사용자 검수는 대기다. 다음 승인 묶음 G17~G18로 순차 진행한다.
