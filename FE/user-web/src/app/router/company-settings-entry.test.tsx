@@ -1,10 +1,68 @@
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
+import { router } from "./router";
 
-const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/settings/company");
+const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/settings/company", true);
 // 기능 : 실제 회사 폼에서 하위 초안·전체 저장·공개 접근·파일 수명을 검증한다.
 describe("G15 company settings journeys", () => {
+  // 기능 : 진행 취소 후 제거된 취소 버튼의 초점을 복귀시키고 입력 보존과 재실행을 확인한다.
+  it("G15 batch restores cancel focus without losing the draft", async () => {
+    await choose(".company-tools select", "slow"); await input('[aria-label="Company Name"]', "Cancel draft"); await click(".company-save");
+    await act(async () => element('[data-company-cancel="true"]').focus()); await click('[data-company-cancel="true"]');
+    expect(document.activeElement).toBe(element(".company-save")); expect(element<HTMLInputElement>('[aria-label="Company Name"]').value).toBe("Cancel draft");
+    await choose(".company-tools select", "normal"); await click(".company-save"); await settle(); expect(document.body.querySelector(".company-save-notice")).not.toBeNull();
+  });
+  // 기능 : 실제 범위 변경 직후 이전 입력·저장·파일 이벤트가 다음 회사에 적용되지 않음을 확인한다.
+  it("G15 batch rejects old events before scope cleanup", async () => {
+    const form = element("#company-settings-form"); const fileInput = element<HTMLInputElement>('input[type="file"]');
+    const decode = vi.fn(async () => ({ close: vi.fn() })); vi.stubGlobal("createImageBitmap", decode);
+    await act(async () => {
+      const actor = element<HTMLSelectElement>('.preview-tools label:first-of-type select'); actor.value = "preview-b"; actor.dispatchEvent(new Event("change", { bubbles: true }));
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      Object.defineProperty(fileInput, "files", { configurable: true, value: [new File(["x"], "old.png", { type: "image/png" })] }); fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+      await new Promise(resolve => setTimeout(resolve, 450));
+    }); await settle();
+    expect(decode).not.toHaveBeenCalled(); expect(element<HTMLInputElement>('[aria-label="Company Name"]').value).toBe("Studio B");
+    expect(element<HTMLButtonElement>(".company-save").disabled).toBe(true);
+  });
+  // 기능 : 취소된 이전 방문의 저장은 일회 실패를 소비하지 않고 새 방문에서 정상 재시도한다.
+  it("G15 batch keeps failure after interrupted save and restores URL state", async () => {
+    await choose(".company-tools select", "save-error"); await input('[aria-label="Company Name"]', "Retry company");
+    await click(".company-save"); await act(async () => { await router.navigate("/app/settings/company?keep=audit#draft", { state: { audit: "G15" } }); }); await settle();
+    await click(".company-save"); await settle(); expect(element(".company-error").textContent).toContain("changes are still here");
+    expect(document.activeElement).toBe(element(".company-error"));
+    await click(".company-save"); await settle(); expect(document.body.querySelector(".company-save-notice")).not.toBeNull();
+    expect(router.state.location).toMatchObject({ search: "?keep=audit", hash: "#draft", state: { audit: "G15" } });
+  });
+  // 기능 : 조합 종료의 229 키는 제출하지 않고 정상 다음 제출을 허용한다.
+  it("G15 batch blocks trailing IME enter and permits another submit", async () => {
+    const name = element<HTMLInputElement>('[aria-label="Company Name"]');
+    await act(async () => { name.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); name.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })); const key = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true }); name.dispatchEvent(key); expect(key.defaultPrevented).toBe(true); });
+    await click(".company-save"); await settle(); expect(document.body.querySelector(".company-save-notice")).not.toBeNull();
+  });
+  // 기능 : 실제 이력 이동 직후 남아 있는 이전 제출이 회사 저장을 실행하지 못하게 한다.
+  it("G15 batch rejects submission immediately after navigation", async () => {
+    await input('[aria-label="Company Name"]', "Stale company");
+    const form = element("#company-settings-form");
+    await act(async () => { void router.navigate("/app/settings/company?visit=new"); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 450)); });
+    await click(".company-edit-actions button"); await settle();
+    expect(element<HTMLInputElement>('[aria-label="Company Name"]').value).toBe("Studio A");
+  });
+  // 기능 : 같은 주소의 새 방문은 이전 조합을 폐기해 보존한 초안을 다시 저장할 수 있게 한다.
+  it("G15 batch clears composition on a new entry", async () => {
+    await input('[aria-label="Company Name"]', "New entry company");
+    await act(async () => element('[aria-label="Company Name"]').dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+    await navigate("/app/settings/company?visit=new"); await click(".company-save"); await settle();
+    expect(document.body.querySelector(".company-save-notice")).not.toBeNull();
+  });
+  // 기능 : 주소 취소는 사용자가 외부로 옮긴 초점을 빼앗지 않는다.
+  it("G15 batch preserves external focus when closing an address", async () => {
+    await click(".company-address-summary");
+    const external = element<HTMLAnchorElement>('.company-edit-actions a');
+    await act(async () => external.focus()); await click(".company-address-actions button:first-child");
+    expect(document.activeElement).toBe(external);
+  });
   // 기능 : 주소 저장은 부모 초안만 바꾸며 전체 취소와 저장이 통화 및 중복 주소를 보존하는지 확인한다.
   it("separates address draft, discard and company save without currency conversion", async () => {
     await click(".company-address-summary"); expect(element<HTMLButtonElement>(".company-save").disabled).toBe(true);
@@ -56,6 +114,7 @@ describe("G15 company settings journeys", () => {
     expect(decode).not.toHaveBeenCalled(); expect(create).not.toHaveBeenCalled();
     await choose(".company-tools select", "normal"); await pick(); expect(element('[role="status"].sr-only').textContent).toBe("Reading image…"); await settle();
     expect(element<HTMLImageElement>('[alt="Company logo preview"]').src).toBe("blob:g15-preview");
-    await click('[aria-label="Remove company logo"]'); expect(revoke).toHaveBeenCalledWith("blob:g15-preview");
+    await act(async () => element('[aria-label="Remove company logo"]').focus()); await click('[aria-label="Remove company logo"]'); expect(revoke).toHaveBeenCalledWith("blob:g15-preview");
+    expect(document.activeElement).toBe(element('.company-logo-tile > button'));
   });
 });
