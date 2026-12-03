@@ -34,11 +34,12 @@ export function AuthTools() {
 // 기능 : 진행 중 인증의 취소에 초점을 두고 취소·실패 뒤 유실된 초점만 제출 버튼으로 돌려준다.
 export function AuthPendingCancel({ onCancel, returnFocusRef, className, children }: { onCancel: () => void; returnFocusRef: RefObject<HTMLButtonElement | null>; className: string; children: string }) {
   const cancelButton = useRef<HTMLButtonElement>(null);
-  // 기능 : 취소 버튼의 수명에만 초점 이동·복원을 연결한다.
+  // 기능 : 폼에 남은 초점만 취소 버튼으로 옮기고 외부 초점을 보존하며 종료 시 복원한다.
   useEffect(function focusCancellation() {
     const target = returnFocusRef.current;
     const cancellation = cancelButton.current;
-    cancellation?.focus({ preventScroll: true });
+    const active = document.activeElement;
+    if (active === document.body || active === target || active === cancellation || active?.matches("#main-content") || target?.form?.contains(active)) cancellation?.focus({ preventScroll: true });
     // 기능 : 사용자가 옮긴 외부 초점을 보존하고 살아 있는 제출 제어에만 유실된 초점을 복원한다.
     return function restoreFocus() { const active = document.activeElement; if ((active === document.body || active === cancellation) && target?.isConnected && !target.matches(":disabled") && !target.closest("[inert]")) target.focus({ preventScroll: true }); };
   }, [returnFocusRef]);

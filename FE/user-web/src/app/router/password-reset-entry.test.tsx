@@ -1,11 +1,20 @@
-import { act } from "react";
+import { act, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../app";
+import { RouterProvider } from "react-router-dom";
+import { AppProviders } from "../providers/app-providers";
+import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
+import { useMockAuth, type AuthStore } from "@/features/mock-auth";
 import { router } from "./router";
 
 let container: HTMLDivElement;
 let root: Root;
+let runtime: PreviewRuntime;
+let auth: AuthStore;
+// 기능 : 실제 공급자의 도전·범위를 렌더 정리 전에도 관찰하여 오래된 이벤트를 재현한다.
+function ScopeProbe() { runtime = usePreviewEnvironment().runtime; auth = useMockAuth().store; return null; }
+// 기능 : 실제 앱과 같은 공급자·라우터에 읽기 전용 검증 관찰자만 조립한다.
+function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
 const oldPassword = "PreviewOnly123!";
 const newPassword = "Replacement123!";
 const destination = "/app/clients?from=reset#list";
@@ -61,6 +70,169 @@ async function traverse(direction: "back" | "forward") {
 }
 
 describe("G12 password reset journeys", () => {
+  // 기능 : 렌더 전 조합 시작·입력·종료와 완료 Enter를 구분하고 새 방문에서 조합 잠금을 해제한다.
+  it("G12 revision guards request composition and retries after a fresh entry", async () => {
+    await navigate("/password/reset" + query); await input("#reset-email", "alex@example.test"); await click(".auth-captcha input");
+    const request = vi.spyOn(auth, "requestReset"); const email = element("#reset-email");
+    await act(async () => {
+      email.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      element(".auth-reset form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      email.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+      const enter = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: "Enter", keyCode: 229 }); email.dispatchEvent(enter); expect(enter.defaultPrevented).toBe(true);
+      email.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    });
+    expect(request).not.toHaveBeenCalled(); await navigate("/password/reset?fresh=1");
+    await click('.auth-reset button[type="submit"]'); await settle(); expect(request).toHaveBeenCalledTimes(1);
+  });
+  // 기능 : 제출 직후 비활성 렌더 전 편집도 이전 snapshot 요청을 취소하고 새 입력을 보존한다.
+  it("G12 revision cancels a request edited before the pending render", async () => {
+    await navigate("/password/reset"); await input("#reset-email", "alex@example.test"); await click(".auth-captcha input");
+    const request = vi.spyOn(auth, "requestReset"); const field = element<HTMLInputElement>("#reset-email");
+    await act(async () => {
+      element('.auth-reset button[type="submit"]').click();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, "blair@example.test"); field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const first = request.mock.calls[0]; if (!first) throw new Error("Missing request attempt");
+    expect(first[3].aborted).toBe(true); expect(field.value).toBe("blair@example.test");
+    await click('.auth-reset button[type="submit"]'); await settle(); expect(auth.getSnapshot().resetChallenge?.actorId).toBe("preview-b");
+  });
+  // 기능 : 다른 계정의 새 도전은 기존 비밀 초안을 폐기하고 잘못된 ID는 입력 화면을 열지 않는다.
+  it("G12 revision rejects malformed link IDs and clears the draft on account replacement", async () => {
+    await openReset(); await input("#new-password", newPassword);
+    let id = ""; await act(async () => { id = (await auth.requestReset("blair@example.test", true, runtime.getSnapshot().revision, new AbortController().signal)).id; });
+    await navigate("/password/new", { resetChallengeId: id }); expect(element<HTMLInputElement>("#new-password").value).toBe("");
+    for (const invalid of ["constructor", "__proto__", "toString", 1, { nested: id }]) {
+      await navigate("/password/new", { resetChallengeId: invalid }); expect(container.querySelector("#new-password")).toBeNull();
+    }
+  });
+  // 기능 : 저장 직후 공급자가 제거되면 이전 완료 Promise가 새 문서를 로그인으로 이동시키지 않는다.
+  it("G12 revision ignores completion after its provider is removed", async () => {
+    await openReset(); await input("#new-password", newPassword); const state = router.state.location.state;
+    const release = auth.subscribe(() => { if (auth.getSnapshot().resetChallenge?.status === "used") { release(); root.unmount(); } });
+    await click('.auth-reset button[type="submit"]'); await settle();
+    expect(location.pathname).toBe("/password/new"); root = createRoot(container); await act(async () => root.render(<App />));
+    await navigate("/password/new", state); expect(container.querySelector("#new-password")).toBeNull(); expect(runtime.getSnapshot().session).toBeNull();
+  });
+  // 기능 : 범위 변경 직후 이전 폼과 대기 처리가 새 사용자에게 요청이나 저장을 남기지 않는다.
+  it.each(["actor", "workspace", "reset", "scenario"])("G12 revision rejects reset events immediately after %s changes", async mode => {
+    if (mode === "workspace") await act(async () => runtime.setSession("preview-a"));
+    await navigate("/password/reset" + query); await input("#reset-email", "alex@example.test"); await click(".auth-captcha input");
+    const form = element(".auth-reset form"); const request = vi.spyOn(auth, "requestReset");
+    await act(async () => {
+      if (mode === "actor") runtime.setSession("preview-b");
+      else if (mode === "workspace") runtime.setWorkspace("studio-a");
+      else if (mode === "reset") runtime.reset();
+      else auth.setScenario("slow");
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(request).not.toHaveBeenCalled(); expect(auth.getSnapshot().resetChallenge).toBeNull();
+    if (mode !== "scenario") expect(element<HTMLInputElement>("#reset-email").value).toBe("");
+  });
+  // 기능 : 진행 저장은 실제 범위 알림에서 바로 중단되고 이전 취소·제출은 새 범위를 건드리지 않는다.
+  it.each(["actor", "workspace", "reset", "scenario"])("G12 revision aborts saving immediately after %s changes", async mode => {
+    if (mode === "workspace") await act(async () => runtime.setSession("preview-a"));
+    await openReset(); await input("#new-password", newPassword); await scenario("slow");
+    const save = vi.spyOn(auth, "resetPassword"); await click('.auth-reset button[type="submit"]');
+    const form = element(".auth-reset form"); const cancel = element(".auth-reset-cancel");
+    const attempt = save.mock.calls[0]; if (!attempt) throw new Error("Missing save attempt");
+    await act(async () => {
+      if (mode === "actor") runtime.setSession("preview-b");
+      else if (mode === "workspace") runtime.setWorkspace("studio-a");
+      else if (mode === "reset") runtime.reset();
+      else auth.setScenario("normal");
+      expect(attempt[3].aborted).toBe(true); cancel.click(); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(save).toHaveBeenCalledTimes(1); expect(location.pathname).toBe("/password/new");
+    expect(auth.getSnapshot().resetChallenge?.status).not.toBe("used");
+  });
+  // 기능 : 이전 요청 안내의 링크와 재요청 제어가 새 도전의 이력이나 상태를 폐기하지 않는다.
+  it("G12 revision rejects obsolete Open and Prepare controls after a replacement", async () => {
+    await openReset(); await navigate("/password/reset" + query);
+    const open = element('a[href^="/password/new"]'); const restart = element(".auth-reset-controls > button"); const cancel = vi.spyOn(auth, "cancelReset");
+    await act(async () => { const replacing = auth.requestReset("blair@example.test", true, runtime.getSnapshot().revision, new AbortController().signal); open.click(); restart.click(); await replacing; });
+    expect(cancel).not.toHaveBeenCalled(); expect(location.pathname).toBe("/password/reset"); expect(auth.getSnapshot().resetChallenge?.actorId).toBe("preview-b");
+  });
+  // 기능 : 이동 렌더 전 즉시 뒤로가기도 이전 요청을 취소하되 다시 제출할 수 있게 한다.
+  it("G12 revision restarts after an interrupted navigation without reviving the old request", async () => {
+    await navigate("/password/reset" + query); await input("#reset-email", "alex@example.test"); await click(".auth-captcha input"); await scenario("slow");
+    const request = vi.spyOn(auth, "requestReset"); await click('.auth-reset button[type="submit"]'); const first = request.mock.calls[0]; if (!first) throw new Error("Missing request attempt");
+    await act(async () => { await router.navigate("/password/reset?next=1"); }); await traverse("back");
+    expect(first[3].aborted).toBe(true); expect(element<HTMLInputElement>("#reset-email").value).toBe("alex@example.test");
+    await scenario("normal"); await click('.auth-reset button[type="submit"]'); await settle(); expect(request).toHaveBeenCalledTimes(2); expect(container.querySelector('a[href^="/password/new"]')).not.toBeNull();
+  });
+  // 기능 : 저장은 완료됐어도 사용자가 이미 다른 이력으로 이동했다면 늦은 로그인 이동을 차단한다.
+  it("G12 revision does not redirect a different entry after a committed save", async () => {
+    await openReset(); await input("#new-password", newPassword);
+    const release = auth.subscribe(() => { if (auth.getSnapshot().resetChallenge?.status === "used") void router.navigate("/password/new?after=commit", { state: router.state.location.state }); });
+    await click('.auth-reset button[type="submit"]'); await settle(); release();
+    expect(location.pathname + location.search).toBe("/password/new?after=commit"); expect(auth.getSnapshot().resetChallenge?.status).toBe("used");
+    await navigate("/login"); await login(newPassword); expect(runtime.getSnapshot().session?.id).toBe("preview-a");
+  });
+  // 기능 : StrictMode 재연결에서도 현재 링크만 저장하고 빈 로그인 성공 안내는 한 번 표시한다.
+  it("G12 revision preserves the normal reset success through StrictMode", async () => {
+    await act(async () => root.unmount()); root = createRoot(container); await act(async () => root.render(<StrictMode><App /></StrictMode>));
+    await openReset(); await input("#new-password", newPassword); await click('.auth-reset button[type="submit"]'); await settle();
+    expect(location.pathname).toBe("/login"); expect(element<HTMLInputElement>("#login-email").value).toBe(""); expect(runtime.getSnapshot().session).toBeNull();
+    expect(container.textContent).toContain("Your new password has been set successfully.");
+    await navigate("/login?new=visit"); expect(container.textContent).not.toContain("Your new password has been set successfully.");
+  });
+  // 기능 : 제거되는 만료 버튼의 초점만 링크 상태 안내로 복원하고 외부 초점은 보존한다.
+  it.each([false, true])("G12 revision handles removed expiry focus with external focus %s", async outside => {
+    await openReset(); const expire = element(".auth-reset-controls > button"); const external = element(".auth-reset-verification");
+    await act(async () => { (outside ? external : expire).focus(); expire.click(); });
+    expect(document.activeElement).toBe(outside ? external : element("[data-reset-unavailable]"));
+  });
+  // 기능 : 라우터가 허용한 별칭에서도 복구 헤더·제목·동일 도전과 별도 인증 안내를 유지한다.
+  it("G12 revision preserves reset aliases and their current challenge", async () => {
+    await openReset(); const state = router.state.location.state; const id = auth.getSnapshot().resetChallenge?.id;
+    await navigate("/PASSWORD/NEW/" + query, state);
+    expect(auth.getSnapshot().resetChallenge?.id).toBe(id);
+    expect(container.querySelector(".auth-layout--reset")).not.toBeNull();
+    expect(document.title).toContain("New Password");
+    await navigate("/PASSWORD/RESET/" + query); expect(document.title).toContain("Reset Your Password");
+    await navigate("/VERIFY-EMAIL/REQUEST/" + query);
+    expect(element("h1").textContent).toBe("Resend Verification Email");
+    expect(container.textContent).not.toContain("next G12 task");
+  });
+  // 기능 : 실제 이력 이동 직후 이전 요청 이벤트가 새 도전 생성을 시작하지 못하게 한다.
+  it("G12 revision rejects request events before route cleanup", async () => {
+    await navigate("/password/reset" + query); await input("#reset-email", "alex@example.test"); await click(".auth-captcha input");
+    const form = element(".auth-reset form"); const request = vi.spyOn(auth, "requestReset");
+    await act(async () => { const moving = router.navigate("/password/reset?visit=next"); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await moving; });
+    expect(request).not.toHaveBeenCalled();
+  });
+  // 기능 : 링크 교체 직후 이전 만료 버튼은 새 도전을 만료시키지 않는다.
+  it("G12 revision rejects old expiry after challenge replacement", async () => {
+    await openReset(); const expire = element(".auth-reset-controls > button"); const expiry = vi.spyOn(auth, "expireReset");
+    const release = auth.subscribe(() => { if (auth.getSnapshot().resetChallenge?.actorId === "preview-b") expire.click(); });
+    await act(async () => { await auth.requestReset("blair@example.test", true, runtime.getSnapshot().revision, new AbortController().signal); }); release();
+    expect(expiry).not.toHaveBeenCalled(); expect(auth.getSnapshot().resetChallenge?.actorId).toBe("preview-b");
+  });
+  // 기능 : 새 이력은 조합 잠금만 정리하고 같은 링크의 비밀번호 초안은 보존한다.
+  it("G12 revision clears composition on a new entry without discarding the same-link draft", async () => {
+    await openReset(); const state = router.state.location.state; await input("#new-password", newPassword);
+    await act(async () => element("#new-password").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+    await navigate("/password/new?visit=next", state);
+    expect(element<HTMLInputElement>("#new-password").value).toBe(newPassword);
+    const save = vi.spyOn(auth, "resetPassword"); await click('.auth-reset button[type="submit"]');
+    expect(save).toHaveBeenCalledTimes(1); await settle(); expect(location.pathname).toBe("/login");
+  });
+  // 기능 : 도전 만료는 진행 저장을 즉시 중단하여 일회 실패를 소비하지 않는다.
+  it("G12 revision aborts expired saving before consuming a one-time failure", async () => {
+    await openReset(); await input("#new-password", newPassword); await scenario("fail-once");
+    const save = vi.spyOn(auth, "resetPassword"); await click('.auth-reset button[type="submit"]');
+    const attempt = save.mock.calls[0]; if (!attempt) throw new Error("Missing save attempt");
+    await act(async () => { auth.expireReset(); expect(attempt[3].aborted).toBe(true); });
+    await settle();
+    await act(async () => { await expect(auth.requestReset("alex@example.test", true, runtime.getSnapshot().revision, new AbortController().signal)).rejects.toThrow("failed"); });
+  });
+  // 기능 : 약함 오류 처리 중 외부 제어로 이동한 초점은 입력으로 빼앗지 않는다.
+  it("G12 revision preserves moved focus after weak-password rejection", async () => {
+    await openReset(); await input("#new-password", "weak"); const elsewhere = element(".auth-reset-verification");
+    await act(async () => { element('.auth-reset button[type="submit"]').click(); elsewhere.focus(); });
+    expect(element<HTMLInputElement>("#new-password").value).toBe("");
+    expect(document.activeElement).toBe(elsewhere);
+  });
   // 기능 : 같은 요청 화면의 이력이 바뀌면 이전 복귀 문맥에서 시작한 발송 안내를 반영하지 않는다.
   it("cancels a pending reset request when the same route receives a new history entry", async () => {
     await navigate("/password/reset" + query); await input("#reset-email", "alex@example.test"); await click(".auth-captcha input");

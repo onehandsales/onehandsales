@@ -34,9 +34,9 @@ export function AuthContinuePage() {
   }
   return <section className="auth-card auth-boundary"><h1>Your local selection</h1>{intent ? <><AuthIntentSummary intent={intent} /><p>Your selected details are ready in this local preview. Plans do not change a subscription; templates are not copied to an account; invoice drafts remain editable without generating a PDF.</p><button className="auth-primary" type="button" onClick={() => resume()}>Continue with selected details</button><button className="auth-secondary" type="button" onClick={() => resume(true)}>Return to original page</button></> : <p>This selection is unavailable in the current account or browser history. Return to the public site to make a new selection.</p>}<Link to="/app">Continue to workspace preview</Link><Link to="/">Return to public site</Link></section>;
 }
-// 기능 : 아직 구현하지 않은 후속 화면을 실제 처리 성공과 구분해 로컬 복귀 경계를 제공한다.
+// 기능 : 인증 메일 안내를 비밀번호 복구와 구분하고 실제 발송 없는 로그인 복귀를 제공한다.
 export function AuthFuturePage() {
-  const location = useLocation(); const verification = location.pathname === "/verify-email/request";
+  const location = useLocation(); const verification = /^\/verify-email\/request\/*$/i.test(location.pathname);
   return <section className="auth-card auth-boundary"><h1>{verification ? "Resend Verification Email" : "Password reset"}</h1><p>{verification ? "Email verification is separate from password recovery. No real email is sent. Use the local verification scenario when creating a sample account." : "The password recovery flow is the next G12 task. No reset request has been sent."}</p><Link to={"/login" + authReturnQuery(location.search)} state={location.state}>Return to login</Link>{verification && <Link to={"/signup" + authReturnQuery(location.search)} state={location.state}>Create a sample account</Link>}</section>;
 }
 // 기능 : 구현된 Client Mode와 분리하여 아직 미지원인 계정 메뉴 목적지만 가상 인계로 표시한다.

@@ -1,5 +1,151 @@
 # G12 비밀번호 재설정 실행 결과
 
+<a id="b07-g12-20261203"></a>
+## B07/G12 잔여 보완 — 2026-12-03 KST
+
+**현재 판정: 코드 보완·관련 자동 검증 완료, 실제 브라우저·원본 시각 동일성·사용자 직접 검수 대기.** B07/BP-008 전체 완료가 아니다. 기준 HEAD는 `c4960f3d49b6370c939b0eac461e3831be732b95`, main/착수 clean이며 14:27 KST에 시작했다. 아래 2026-11-21/24의 체크·전체 테스트·브라우저/네트워크·실패·push/다음 Goal 기록은 당시 이력이다. 이번에는 이를 현재 결과로 재사용하지 않았다.
+
+승인 범위는 G12 요청·가상 링크·새 암호·빈 로그인·직접 인증/공개 선택 복귀다. 구현/자동 검증 → 별도 실제 브라우저 → 사용자 직접 검수·보완/재확인 → 요구사항·기능 명세·DB/API 설계 순서다. B01/B02~B05/B06/G14/G10/G11과 G06 파일 수신/Office 대기를 보존한다. G13 이후 개별 보완, 실제 인증·메일·외부 서비스·BE/DB/API·push/배포·세션 백업 변경은 수행하지 않았다.
+
+### 직접 원본 확인과 출처
+
+[Resetting password ANALYSIS](<../../../bonsai_analysis/flows/Logging in/Resetting password/ANALYSIS.md>)와 기존 로컬 PNG **01~10 모두**를 image viewer로 직접 열람했다. 이번 신규 Gummble/공식 문서/보관본 조회는 없다. 과거 R02 조회와 HTML403/미확인 이력을 보존한다.
+
+| 단계·Screen ID | 이번 직접 관찰 | 코드 대응/근거 한계 |
+|---|---|---|
+| 01 · sc_9d353458318e43e7b25ebbf88fefeaa9 | 빈 로그인·unchecked CAPTCHA·Reset Password/Resend Verification Email·기존 Changelog | 로그인 진입이며 삭제/재설정 성공 아님 |
+| 02 · sc_682da57b2dd148c6b455af1a8aa229fc | Reset Your Password·이메일·체크·발송 버튼·별도 인증 메일 링크 | reset page/기존 auth.css, 실제 CAPTCHA 아님 |
+| 03 · sc_7ac8efa85ddf46ffb99647670f126feb | 이메일 입력 상태 | 전달·계정 존재 정책은 미확인 |
+| 04 · sc_85c7828ac6694af5abfedb3f9fd93a6a | CAPTCHA 체크 상태 | 검증 서버 성공 근거 아님 |
+| 05 · sc_f633b6435614448fb79dc464ccae4c43 | 회색 3문단 발송 안내로 폼 대체·인증 메일 링크 유지 | 실제 발송/수신·메일함·토큰은 미수록 |
+| 06 · sc_d23a8b46d69c4fe590dfd6013a244521 | New Password 한 칸·Save New Password | 확인 암호 입력을 추가하지 않음 |
+| 07 · sc_938a3faee974462c9a77a24ab1996464 | 마스킹된 입력 | 값·정확한 길이/조합은 추정하지 않음 |
+| 08 · sc_aab3fabd62024fc584f9c87adb63ba16 | Whoops! 빨강·Password is too weak 검정·빈 입력 | 약함 오류 시 비우는 기존 구현 보존 |
+| 09 · sc_c81516b8daf84d66bb0657f853d44d2e | 재입력 중 이전 강도 오류 유지 | 전체 오류 해제 정책을 확정하지 않음 |
+| 10 · sc_46468ed1fd3f4a0992bef64f1c651449 | 빈 Email/Password·unchecked·성공 안내·다른 Changelog 발췌 | 자동 로그인/서버 저장/다중 기기 종료 증거 아님 |
+
+PNG는 `screens/NN_sc_ID.png`에 있다. 01과 Logging in02는 SHA256 `7E2B5926…B68C4FD`로 동일하다. 10과 [연결 UI 요소](../../../bonsai_analysis/ui_elements/bonsai-sc_46468ed1fd3f4a0992bef64f1c651449.png)도 `1847F266…A8`로 동일하다. 10개 단계 열람과 중복 이미지의 해시 대조를 별도 새 화면 관찰로 더하지 않았다. 원본 PNG 2880×1800은 실제 CSS viewport/DPR 확정이 아니다.
+
+### BP-008 하위 발견·수정·완료 기준
+
+새 BP를 중복 등록하지 않고 기존 G12/R02·[F084](../../BONSAI_PARITY/COVERAGE.md#F084)·[U02](../../BONSAI_PARITY/UNKNOWN.md#U02)에 연결한다. **신규 기능 누락 없음 / 구현 결함 보완 / 기존 시각 차이·실행 검증 부족·근거 부족 유지 / 수용한 목 차이 유지**로 분류한다.
+
+| ID/분류 | 이전 문제·근거 | 변경 코드·현재 동작 | 완료 기준·검증 |
+|---|---|---|---|
+| G12-D01 구현 결함 | 허용된 /PASSWORD/NEW/가 복구 영역 이탈로 판정되어 도전이 폐기됨. 헤더·제목·인증 메일 별칭도 불일치 | [AuthLayout](../../../FE/user-web/src/app/layouts/auth-layout.tsx), [RouteFrame](../../../FE/user-web/src/app/layouts/route-frame.tsx), [AuthFuturePage](../../../FE/user-web/src/pages/auth-boundary/index.tsx): 해당 경로만 대소문자/끝 슬래시 수용. URL·ID를 변경하지 않음 | 원본01/02/06 대응 화면·도전 유지. aliases DOM 회귀. 별칭 자체는 목 라우팅 정책 |
+| G12-D02 구현 결함 | 실제 이력/범위 이동 직후 이전 제출이 호출됨. 같은 방문의 늦은 취소/편집도 요청 소유권 필요 | [useResetRequest](../../../FE/user-web/src/features/mock-auth/hooks/use-reset-request.ts), [useNewPassword](../../../FE/user-web/src/features/mock-auth/hooks/use-new-password.ts), [pages](../../../FE/user-web/src/pages/password-reset/index.tsx), [router](../../../FE/user-web/src/app/router/router.tsx): 읽기 전용 AuthEntrySource·기존 useAuthEntry 재사용, AbortSignal 결합·요청 식별·링크 guard | 실제 라우터/actor/workspace/Reset/시나리오 알림 직후 stale 호출 차단, 취소 후 재실행. DOM8범위 조합·이력/편집/취소 검사 |
+| G12-D03 구현 결함 | 같은 링크 새 이력에서 조합 ref가 남아 유효 제출을 막음 | 두 hook의 새 방문 조합/진행 정리와 페이지의 현재 도전 조합 이벤트. 비밀번호는 같은 링크/사용자/유효 상태일 때 유지하고 다른 링크/계정/상태에서는 비움 | composition·229·새 이력 후 재실행·교체·잘못된 ID DOM. 08/09 표시와 기존 같은 링크 초안 계약 보존 |
+| G12-D04 구현 결함 | 링크 만료 시 저장 신호는 React 효과까지 살아 있어 일회 실패 소비 경계가 지연됨 | useNewPassword의 도전 구독으로 교체/만료 즉시 abort; Expire/Open/Prepare/Cancel은 현재 도전과 방문을 검사 | 만료 직후 signal 중단·다음 요청의 fail-once 유지·링크 교체·stale 제어·store7 회귀 |
+| G12-D05 구현 결함 | 약함 오류와 진행 취소 버튼 등장 시 이미 외부 링크로 옮긴 초점을 빼앗음. 만료 버튼 제거 후 초점 유실 | [AuthPendingCancel](../../../FE/user-web/src/features/mock-auth/components/auth-controls.tsx)·두 hook: 폼/제거된 제어에서만 초점 회복. unavailable 상태에 프로그램 초점 제공 | 외부 초점 보존·기본 첫 오류·정상 취소 복귀·만료 초점 DOM. 원본08/09의 오류 형태와 키보드 목 처리를 구분 |
+| G12-D06 구현 결함 | 저장 완료 검사에 실제 이력/공급자 수명이 없어 완료 직전 이동 후 늦은 로그인 이동 가능 | useNewPassword의 mounted/수동취소/isSameEntry/반환 revision/used ID 검사. 저장 자체 세션 해제는 허용 | commit 직후 다른 이력·provider 제거 뒤 이동 차단, StrictMode·기존 세션/설정 미완료 계정 정상 성공·같은 ID 재로그인 검사 |
+
+원본은 요청·오류·성공 화면의 근거다. D02~D06의 취소·동기 경합·IME·초점·도전 수명은 현재 목 계약/접근성 보완이며 Bonsai 서버 정책으로 소급하지 않는다. 기존 계산·강도·store 데이터 모델·업무 ID/문서·공개 인계 생성 정책은 바꾸지 않았다.
+
+### 자동 검증과 실제 실행 기록
+
+Windows / Node **24.18.0**, pnpm.cmd **8.14.1**, Vitest **4.1.10**, jsdom. 앱 서버·실제 브라우저를 실행하지 않았다. 실제 포트/URL 가용성도 이번 확인하지 않았다.
+
+- 최초 신규6건: **5실패/1통과**(별칭/이동 직후 요청/IME/즉시 만료/외부 초점). 수정 후17건 중16통과/초점1실패. AuthPendingCancel 등장 시점까지 보완 후 해당1건 통과.
+- 확장 첫 관련 실행: DOM31+store7=38통과. 테스트에서 제거된 링크를 다시 클릭하여 jsdom의 다른 Document navigation 미지원 경고1회가 발생했다. 조작을 실제 이력/도전 변경 직후, 제거 전으로 옮겼고 최종에는 해당 경고 없음. 실제 외부 이동 관찰로 해석하지 않는다.
+- 추가 경계24건 선택 실행 통과. 새 테스트의 optional mock call 접근 TypeScript2오류는 명시적 존재 검증으로 수정했다.
+- **최종 G12 DOM35 + reset store7 =42/42**(14:45:55 실행,57.59s).
+- **로그인/가입 DOM + login/create-auth-store 단위4파일86/86**(14:43:32,93.95s): AuthPendingCancel 직접 소비 로그인/로그아웃·StrictMode/2FA·G10 선택/성공 전환·현재 store 유지.
+- **직접 연결5파일9/9**, 나머지148건 미선택(14:46:27,31.27s): 생성기 선택 복원·가입/온보딩 연결, 도움말 인증 복귀, 앱 별칭/404, 플랜/템플릿 공개 선택 연결.
+- 이번 고유 자동 검증 **137건**(42+86+9). 앞선 실패 재실행을 더하지 않음. 타입 `tsc -p tsconfig.app.json --noEmit --incremental false --pretty false` 및 변경9파일 `eslint --no-cache` 통과. `git diff --check` 통과.
+- pnpm.ps1은 PowerShell 실행 정책으로 버전 조회 실패했고 pnpm.cmd로 확인했다. 경로 오기·출력 잘림으로 놓친 첫 테스트 결과는 수치에 사용하지 않았다. Browserslist 데이터 노후 경고는 의존성 갱신 승인 범위 밖이며 기존 상태를 보존했다.
+
+검증은 PowerShell stdin에서 Node 모듈 API로 실행했다. 사전 확인한 Vitest/Vite 캐시·리포터·coverage·dependency optimizer·설정 번들링을 끈다. 환경 `NODE_DISABLE_COMPILE_CACHE=1`, `JITI_CACHE=false`, `JITI_FS_CACHE=false`; 아래 설정을 사용한 `node --input-type=module` stdin이며 임시 스크립트로 저장하지 않았다.
+
+~~~js
+import path from 'node:path';
+import react from '@vitejs/plugin-react';
+import { startVitest } from 'vitest/node';
+const ctx = await startVitest('test', [
+  'src/app/router/password-reset-entry.test.tsx',
+  'src/features/mock-auth/data/reset.test.ts'
+], {
+  config: false, run: true, cache: false, pool: 'threads', maxWorkers: 1,
+  execArgv: [], environment: 'jsdom', setupFiles: ['./vitest.setup.ts'],
+  include: ['src/**/*.test.{ts,tsx}'], coverage: { enabled: false },
+  experimental: { fsModuleCache: false },
+  deps: { optimizer: { client: { enabled: false }, ssr: { enabled: false } } }
+}, {
+  configFile: false, plugins: [react()],
+  resolve: { alias: { '@': path.resolve('src') } },
+  optimizeDeps: { noDiscovery: true, include: [] }, server: { watch: null }
+});
+await ctx.close();
+~~~
+
+회귀 실행도 같은 설정에 login-entry/signup-entry/login.test/create-auth-store.test를 사용했다. 직접 연결 실행은 invoice-entry/help-entry/app-shell-entry/commercial-entry/template-entry 파일과 `restores only the selected invoice|carries the selected invoice|returns from auth to the original support|connects support and My Account|marks dashboard aliases|titles both 404|keeps older plan snapshots|preserves.*(signup|login)|selected template` 이름 조건을 사용했다. 기존 캐시/출력 후보 경로와 TEMP의 관련 도구 경로를 시작 시각 이후 수정 시간으로 점검한 결과 새 항목은 없었다. 기존 파일을 생성 후 삭제하거나 evidence를 복원하지 않았다. 타입/DOM/정적 확인을 실제 네트워크0건·메일/서버 성공·시각 동일성으로 표현하지 않는다.
+
+### 1차 자체 검토 — FRONT_AGENT 준수
+
+[ENGINEERING_REVIEW_CHECKLIST](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)와 상위 지침/상태·목·테스트·주석·접근성 기준을 변경9파일의 실제 책임/호출 경로에 적용했다.
+
+| 규칙 | 코드 근거·검토 결과 |
+|---|---|
+| 범위/출처 | 위10PNG·F084/R02와 목 정책 분리. G12/직접 소비만 변경. 신규 의존성·업무 기능 없음 |
+| page/feature/store/import | pages는 폼·링크 조립, hooks는 초안/요청/도전 수명, 기존 auth store는 digest/계정 변경. router가 AuthEntrySource를 주입하며 feature에서 app router를 역참조하지 않음 |
+| 상태 소유권 | URL/state는 router, 이메일/암호/오류/IME는 hook, 도전/credential은 auth store, 인계는 기존 PublicProvider. 계산값/조회 Query/캐시·금액·날짜 변경 N/A: 정적 인증 폼과 기존 목 명령뿐 |
+| 범위/요청/성공 | 실제 router/runtime/store 구독으로 렌더 전 abort. 같은 링크 초안 보존과 새 방문 진행 취소 분리. 제출 입력/ID/복귀는 closure snapshot. 정상 saved used/세션 해제만 반환 revision으로 허용. DOM scope8/일회 실패/직후 이동·provider/StrictMode로 확인 |
+| 취소/중복/정리 | controller 식별, cancel 소유권, 도전 구독 release, entry cleanup·AbortSignal 지연 종료. 새 검색 debounce/observer/listener/영속 저장소 없음. 이전 취소가 새 요청을 지우지 않게 함 |
+| 접근성 | label/aria-invalid/describedby/상태/fieldset 유지. 조합·229·오류/취소/만료 초점 자동 확인. 공통 취소 버튼은 외부 초점 보존. 실제 Tab·OS IME·폭·확대·스크롤·touch/reduced motion은 미실행 |
+| 주석/타입/개인정보 | 변경된 named component/hook/handler/effect에 한 줄 한글 기능 책임 주석. 실제 수명/성공 분기를 검토했으며 정규식 개수로 판정하지 않음. strict 타입/noEmit/변경 lint 통과. 원문은 hook/진행 closure, store는 기존 메모리 digest. 실제 보안 암호 저장 설계 아님 |
+| 데이터/권한/외부 | auth store·seed/업무 store 수정 없음. 계정/회사/선택 ID 보존 회귀. 신규 CRUD/합계 캐시 무효화·Admin/서버 권한 검증 N/A. 외부 인증·메일·CAPTCHA·API 연결 없음(정적 확인) |
+| 검증/산출물 | 영향받는 인증·인계·셸 소비자만137건. build/E2E/브라우저는 승인 제한으로 미실행. 보고서는 기존 Goal/RESULT/parity/R02에만 반영 |
+
+### 2차 자체 검토 — 원본·최종 코드·연결
+
+- 네 기준(현행 FRONT_AGENT, parity/G12/R02/과거 회귀, 실제 FE, F084 원본)을 다시 대조했다. 강도 오류 후 빈 입력→재입력 중 오류 유지→빈 로그인은 보존하며 추가 confirmation 필드/실메일/자동 로그인을 만들지 않았다.
+- 요청/저장의 새 이력·범위 즉시 무효화와 같은 링크 초안 보존을 분리했다. 만료/교체 시 이전 실패를 소비하지 않고 다른 계정의 링크/credential을 변경하지 않는 경계를 검증했다.
+- 저장 완료와 직후 이동·공급자 제거 경합을 추가 확인했다. 자체 정상 세션 해제/미완료 계정 재로그인과 선택 인계 소비는 유지한다.
+- 공통 취소 버튼의 등장 시점 외부 초점 탈취까지 해결했다. 기존 Dialog 자체는 변경하지 않았고 G14 외부 초점 처리·G11 새 도전 취소 guard·G10 인계 취소/잘못된 ID 거부는 보존한다.
+- 기존 실패·225건·브라우저/네트워크 표시를 지우거나 이번 결과로 재사용하지 않았다. 아래 잔여는 미확인을 완료나 결함으로 단정하지 않는다.
+
+### 저장 수명·목 처리 경계
+
+| 데이터 | 유지/폐기 계약 |
+|---|---|
+| 요청 이메일·CAPTCHA·오류 | mounted hook 메모리. 같은 요청 화면의 새 이력은 이메일/체크 유지, 진행/IME 취소. actor/workspace/preview revision 변화는 초기화. 실패/진행 취소는 입력 유지. 복구 이탈 뒤 hook은 폐기 |
+| 새 비밀번호 | hook/진행 closure만. 같은 링크·계정·유효 상태에서 새 이력/returnTo 변경은 입력 유지하면서 저장 취소. 다른 링크/상태/사용자·이탈·provider 재생성은 폐기. 강도 오류는 비우고 오류 유지, 일반 실패/취소는 보존 |
+| 요청/도전 | 350ms/slow1500ms 취소 가능한 목 지연. valid/expired/used 메모리. 새 유효 요청 시작/Prepare가 이전 링크를 폐기하며 실패/취소 뒤 부활하지 않음. unknown 이메일은 actorId 없는 일반 안내만. 새 탭/새로고침/provider에 유효 도전 없음 |
+| 도전 영역 이탈 | /password/reset↔new/별칭 내부는 유지. 로그인/인증 메일 안내 등 영역 이탈은 미사용 도전 폐기. used 상태도 다시 사용할 수 없음. 원본 TTL/토큰 규칙 아님 |
+| credential·계정 | 기존 메모리 SHA-256 비교값, 같은 계정만 변경. 익명 성공은 불필요한 revision 증가/자동 로그인 없음. 기존 로컬 세션이 있으면 해제. 로그아웃/만료는 저장된 계정·회사/업무 데이터를 Reset처럼 지우지 않음. Reset/새 provider·새 문서는 seed로 복원 |
+| 공개 선택·복귀 | 이력에는 ID, 별도 메모리에 선택 snapshot. 익명 reset 성공은 기존 선택을 유지하며 resetCompleted가 빈 로그인 입력을 보장. 로그인 성공은 선택한 인계만 새 범위로 전달. 외부 scope/Reset/새 문서는 오래된 인계를 거부. 다른 인계 취소/청구서 명시 복원 정책 변경 없음 |
+| URL/state | 기존 authReturnQuery는 안전한 내부 returnTo만 다음 auth query로 전달하며 무관한 최상위 query/hash는 복사하지 않는다. returnTo 안의 객체 ID 대소문자/인코딩/query/hash는 유지. state는 기존 publicIntentId/중첩 복귀를 유지한다. 안전하지 않은 returnTo는 /app이고 원래 query/hash 복원을 약속하지 않음 |
+| 성공 안내 | AuthNotice의 현재 방문 수명·닫기/새 이력/StrictMode 계약 유지. resetCompleted는 빈 폼과 선택 요약을 분리. 실제 다른 기기/서버 세션 종료 없음 |
+
+실제 재설정 메일·보안 토큰·서버 credential/세션·CAPTCHA·OAuth·메일 앱·PDF·CRM 고객·계정 청구서·구독·결제·계정 템플릿을 생성하지 않는다. 기존 업무 데이터 소유 store는 변경하지 않았다. 같은 가상 계정 재로그인/회사명 연결은 관련 회귀로 확인했으며 모든 업무 데이터 전체 검증을 뜻하지 않는다.
+
+### 남은 잔여와 후속 웹 검수 표본
+
+| ID/분류 | 이유·영향·다음 조건 |
+|---|---|
+| G12-V01 시각 차이 | 기존 폰트/로고/CAPTCHA 대체·체크/배지·색/대비·목 안내/취소 도구·조건부 높이·Changelog/토스트 간격 잔여. 별칭 레이아웃 결함만 수정했고 신규 픽셀 측정/비교는 하지 않음. 동일 viewport·실제 렌더를 별도 대조해야 함 |
+| G12-E01 실행 검증 부족 | 실제 브라우저·Tab/OS IME·320/375px·200%·스크롤·뒤로/앞으로·새 탭·network 미실행. native 환경/산출물 제한을 만족하는 실행 수단에서 후속 검증. jsdom/해시/타입을 대체 증거로 쓰지 않음 |
+| G12-U01 원본 근거 부족 | 메일함/링크·TTL/재발송/소셜 복구·전체 강도·오류 해제·다중 기기/서버 저장 정책 미수록. 필요한 공식 근거/실계정 관찰과 채택 정책 결정은 사용자 검수 이후 설계 질문으로 인계 |
+| G12-M01 수용한 목 차이 | sample 계정·로컬 체크·Open/Prepare/Expire·fail-once/slow·10자+3문자군/128상한·방문 메모리·guard·접근성. 실제 Bonsai 또는 운영 정책으로 확정하지 않음 |
+
+아래 URL은 로컬 개발 서버가 준비된 후 사용할 **예정 표본**이며 이번 실행 URL 관찰이 아니다. 기존 기본 포트가5173이면 `http://127.0.0.1:5173`를 앞에 붙인다.
+
+| 역할·URL/표본 | 사용 순서 | 기대 결과 |
+|---|---|---|
+| 익명 /login?returnTo=%2Fapp%2Fclients%3Ffrom%3Dreset%23list | Reset Password → alex@example.test → local check → Send → Open local reset link | 일반 발송 표시와 로컬 안내 구분, 이메일/암호가 URL에 없음 |
+| 같은 링크 /password/new(위 링크로 진입) | weak 제출 → 다시 입력 → Replacement123! 저장 | 입력 비움/Whoops!, 재입력 중 오류 유지, 성공 후 빈 로그인·unchecked·성공 안내. 자동 로그인 없음 |
+| 동일 Alex | PreviewOnly123! 로그인 시도 → Replacement123! 재시도 | 이전 암호 실패, 새 암호로 같은 preview-a/원래 clients query/hash 복귀 |
+| fail-once/slow | 요청·저장 실패/취소·뒤로가기·같은 경로 새 이력·범위 변경·재실행 | 입력 보존 계약과 요청 폐기, 취소된 일회 실패 유지, 새 화면으로 늦은 이동 없음 |
+| 링크 교체/만료 | Expire → Request a new local link → Prepare another local request → 다른 표본 요청 | 이전 링크 거부, 새 계정 비밀 초안 없음, 초점은 상태/새 입력으로 복구하고 외부 초점은 유지 |
+| unknown@example.test·직접 /password/new | 요청 후 안내, 별도 direct/expired/used 진입 | 없는 계정/유효 링크 생성 없음. unavailable 안내와 재요청 경로 |
+| /PASSWORD/RESET/·/PASSWORD/NEW/·/VERIFY-EMAIL/REQUEST/ | 같은 링크 state로 별칭 이동·인증 메일 안내 왕복 | 올바른 헤더/제목·내부 도전 유지, 인증 메일 안내 이탈은 미사용 도전 폐기 |
+| 공개 이메일/플랜/템플릿/청구서 인계 | 가입→로그인→복구→성공→로그인/선택 복원 또는 명시 취소 | 선택 요약과 빈 입력 분리, 선택한 인계만 사용, 청구서 현재 초안과 선택 snapshot 구분 |
+| 로그인 상태·설정 미완료 계정 | 로컬 복구 완료 후 새 암호 재로그인 | 성공 시 현재 로컬 세션 해제, 동일 계정/기존 온보딩 경계 유지 |
+| 전체 표본의 키보드/모바일 | Tab/Shift+Tab·한국어 IME·외부 초점 이동·320/375px·브라우저 실제200% | 오류/취소/제거 제어 초점·배경 조작·가림·긴 입력을 후속 실제 확인 |
+
+이번 사용자 직접 검수는 미실행이다. 다음 후보는 [EXECUTION_PLAN B07](../../BONSAI_PARITY/EXECUTION_PLAN.md#B07)의 **G13 — 사업 설정 온보딩 단독 보완**이며 이번 시작하지 않았다. G12 보완을 G13 또는 B07 전체 승인/완료로 확대하지 않는다.
+
+---
+
 > 현재 G12 — 2026-11-24 KST: **부분 완료**. 원본10PNG/MCP·현재 복구 코드를 대조하고 오류·취소 초점·인증 메일 복귀·링크 초안/저장 경합·표본색을 보완했다. 전체223/223·타입/lint·메모리build 통과. 원본 동일성·실제 브라우저/network·미수록 정책은 대기다. 커밋/다음 Goal 착수 없음. [범위·체크·잔여](G12_RESULT.md#g12-r4-recheck).
 
 
