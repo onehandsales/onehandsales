@@ -23,11 +23,12 @@ export function Dialog({ title, description, children, footer, onClose, classNam
     const unlockScroll = lockPageScroll(document.body);
     // 이유 : 제목을 먼저 읽은 후 입력으로 이동하게 하며 정적 캡처에 없는 접근성 보완이다.
     dialog.querySelector<HTMLElement>("[data-dialog-heading]")?.focus();
-    // 기능 : 종료 시 이전 스크롤과 살아 있는 원래 초점을 복원한다.
+    // 기능 : 종료 시 스크롤을 풀고 외부로 옮겨진 초점을 보존하며 유실된 초점만 호출 요소로 복구한다.
     return function restorePage() {
       dialog.close();
       unlockScroll();
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+      const active = document.activeElement;
+      if ((active === document.body || active === dialog || dialog.contains(active)) && previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
     };
   }, []);
 

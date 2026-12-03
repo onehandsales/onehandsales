@@ -1,5 +1,7 @@
 # G14 앱 셸·사이드바·404 및 공개 인증 왕복
 
+> 최신 B07/G14 보완 — 2026-12-03: 기준 `b8b7b330`, G14 단독. 원본5단계 직접 대조·셸 탐색/초점/404 보완과 자동 검증을 수행한다. 실제 브라우저·원본 시각 동일성·사용자 검수는 대기이며 G14/B07/BP-008 전체 완료가 아니다. [현재 결과·규칙·검증·후속 표본](#b07-g14-20261203). 아래 완료·다음 Goal·push·테스트 수는 당시 이력이다.
+
 > 최종 상태 갱신 (2026-11-21): 아래는 각 단계 당시 기록이다. G14 인증/온보딩/선택 복귀와 G15 동일 회사 연결을 검증했고 최종 전체 개발·빌드82개씩/단위42개를 통과했다. 원본·시각·환경 대기는 유지한다. [최종 결과](G05_G15_RESULT.md).
 
 2026-11-21 KST. **목 구현·두 차례 검토·수정·현재 가능한 관련 회귀를 완료했다.** 개발/빌드 각41개, 단위38개 통과. 미수록 원본·잔여 시각·추가 환경은 대기이며 G15로 순서대로 이어간다.
@@ -204,3 +206,155 @@ G13 이력 복귀/query/hash와 새 대시보드 이동의 경계 및 기존 공
 - 미수행 검증: 연결된 문서/브라우저 세션과 실행 중 미리보기 서버가 없어 실제 브라우저 E2E·네트워크·콘솔·네이티브 모달 잠금·좁은 화면 렌더링/OS IME/보조기술을 확인하지 못했다. jsdom의 media/modal 대체는 해당 검증의 대체 증거가 아니다.
 - 미확인 원본: F001/A01·A02와 F053/A01의 실제 폰트/촬영 조건·정밀 간격/아이콘·홈/신고 정책·펼침/hover/새로고침 영속성. 엄격한 픽셀 동일성은 통과 처리하지 않았다. 기존 404 아이콘/글꼴·사이드바 아이콘의 시각 잔여도 유지하며 전체 동일 재현 완료가 아니다.
 - 승인 범위: 이 Goal의 로컬 커밋 후 G15로 계속한다. push·배포 없음.
+
+
+<a id="b07-g14-20261203"></a>
+## B07/G14 잔여 보완 — 2026-12-03 KST
+
+### 기준·범위·현재 판정
+
+착수 **11:05:51 KST**, `main`, HEAD **b8b7b330ced06d6a2cb2162e1dd6d6319017db52**, 작업 트리 clean. G14 단독 승인과 구현/자동 검증 우선 순서를 착수 시 [EXECUTION_PLAN](../../BONSAI_PARITY/EXECUTION_PLAN.md)에 반영했다. G14에는 별도 선행 R이 없으며 R01/R02는 기존 공개 CTA·인증 복귀 경계만 참고했다. 기존 G14/R4, G01~G15 재점검, G83/G84/B01, G07~G09의 최신 연결 기록을 현재 코드와 구분해 읽었다.
+
+완료 기준은 기존 셸과 두 404를 유지하면서 현재 방문/범위의 탐색만 허용하고, 별칭의 선택 표시·모바일 종료·폭 변경·초점·안전한 홈 복구를 자동 검증하는 것이다. 공통 Dialog/RouteFrame 변경에 실제로 영향받는 인증·비용·도움말·공개 인계·추천/제휴를 회귀한다. 대시보드 데이터·생성/검색/타이머 본문·다른 Goal 개별 보완은 제외한다.
+
+**코드 보완과 자동 검증 / 실제 브라우저 / 원본 시각 동일성 / 사용자 직접 검수는 별도 상태다.** 뒤의 세 항목은 미실행·대기다. B01의 5경로·B02~B05·B06/G02~G09·G06 파일 수신/Office 대기를 유지한다. 이 결과는 B07/BP-008 전체 완료나 실제 권한/서버 저장 증거가 아니다.
+
+### 이번 직접 확인한 원본과 대응
+
+Gummble `get_flow_screens_batch(include_images:false)`로 두 흐름의 순서·5개 screen ID를 재조회하고, 기존 PNG **5/5장을 각각 직접 열람**했다. 새 이미지·비교 시트·보관 HTML을 만들지 않았다. MCP 명목 1440×900과 PNG 2880×1800은 구분하며 실제 DPR/브라우저/배율/촬영일은 미확인이다. 날짜 있는 새 보관본·공식 정책 자료를 이번에 추가 확보하지 않았다.
+
+| Flow·단계 / 직접 본 screen ID | 관찰·현재 대응 | 한계·목 정책 |
+| --- | --- | --- |
+| [404 01](<../../../bonsai_analysis/flows/404/screens/01_sc_b625cb20b5c242978c1f398163b870d1.png>) `sc_b625cb20b5c242978c1f398163b870d1` | 녹색 전체 배경·좌측404/2줄 제목/구분선/설명·두 outline pill. `NotFoundPage`의 문구와 구조 유지 | GO TO HOMEPAGE→`/`, REPORT A PROBLEM→`/support`는 기존 로컬 매핑. 원본 목적지·신고 성공·HTTP 상태 미확인 |
+| [404 02](<../../../bonsai_analysis/flows/404/screens/02_sc_4cd87d1434ce4f66b7f8e77bafe39d29.png>) `sc_4cd87d1434ce4f66b7f8e77bafe39d29` | 흰 배경·중앙 문서 경고·Page Not Found·2줄 설명·Go Home. `AppNotFoundPage` 유지 | `/app/*` 인증/설정/초대 경계 뒤 표시·`/app` 복구는 목 정책. 두 캡처의 순차 클릭/도메인 차이를 확정하지 않음 |
+| [Hiding sidebar 01](<../../../bonsai_analysis/flows/Dashboard/Hiding sidebar/screens/01_sc_a333622d5e8c45e0b19ff4c249dc0aca.png>) `sc_a333622d5e8c45e0b19ff4c249dc0aca` | 로고·12개 주 메뉴·Tools/Finances·하단 초대/선물·Search/Track Time/New. navigation/sidebar 조립 유지 | 02의 날짜·프로젝트·집계·Upgrade Now 차이를 접힘의 효과로 구현하지 않음 |
+| [Hiding sidebar 02](<../../../bonsai_analysis/flows/Dashboard/Hiding sidebar/screens/02_sc_d177f0ef742b46daa0c1a96e7df49192.png>) `sc_d177f0ef742b46daa0c1a96e7df49192` | 로고 우측 왼쪽 화살표+선 형태 제어. 사각 패널 모양 대체 아이콘을 관찰된 형태의 inline SVG로 보정 | 선 두께·정밀 위치·hover 조건 확정 아님 |
+| [Hiding sidebar 03](<../../../bonsai_analysis/flows/Dashboard/Hiding sidebar/screens/03_sc_afe21c01937c42ff92a872cf1a0b07c2.png>) `sc_afe21c01937c42ff92a872cf1a0b07c2` | 좁은 레일·심볼/아이콘·그룹 구분선·하단 아이콘 유지, 본문/상단 Search 영역 확장 | 기존 CSS 200↔60px는 정규화 추정이며 원본 확정 CSS가 아님. 다시 펼침/tooltip/모바일/초점/영속화는 미수록 |
+
+[404 ANALYSIS](../../../bonsai_analysis/flows/404/ANALYSIS.md), [Hiding sidebar ANALYSIS](<../../../bonsai_analysis/flows/Dashboard/Hiding sidebar/ANALYSIS.md>)와 [F001/F053·UI 요소 대응](../../BONSAI_PARITY/COVERAGE.md#F053)을 대조했다. UI 요소 `bonsai-sc_afe21c01937c42ff92a872cf1a0b07c2.png`와 직접 열람한03의 SHA-256은 둘 다 `D0AF553B444CD3C7219EDBEFBFA0157865D45C84111CC6870CB02608DB561EAD`다. 같은 화면의 대응 확인이며 추가 화면 관찰/시각 일치 증거로 세지 않는다.
+
+### 발견·보완·수용 기준
+
+아래는 [BP-008](../../BONSAI_PARITY/BACKLOG.md#BP-008)의 G14 하위 발견이다. 새 업무 기능이나 중복 BP를 만들지 않는다. 기존 브라우저·시각·근거 잔여와 이번 결함을 구분한다.
+
+| ID·분류 | 기존 동작·원인 / 보완 | 근거 코드·완료 기준·검증 |
+| --- | --- | --- |
+| G14-D01 구현 결함 | `/APP/`, `/app/`는 Dashboard를 표시하지만 `NavLink end` 선택 표시가 없음. 메뉴 비교에만 대소문자/끝 슬래시를 허용 | [sidebar](../../../FE/user-web/src/features/app-shell/sidebar.tsx). Dashboard 및 상세의 상위 메뉴 `aria-current=page`; 실제 pathname/query/hash/state·객체 ID는 변경하지 않음. 별칭·프로젝트 대소문자 DOM |
+| G14-D02 구현 결함 | runtime/라우터 확정 뒤 React 정리 전의 이전 링크·토글이 실행되며 연속 메뉴 클릭이 이력을 중복 생성. 현재 revision/라우터 key/마운트 확인을 추가 | [useWorkspaceNavigation](../../../FE/user-web/src/features/app-shell/use-workspace-navigation.ts), [AppShell](../../../FE/user-web/src/app/layouts/app-shell.tsx), [router](../../../FE/user-web/src/app/router/router.tsx). 사용자/workspace/시나리오/Reset 직후와 실제 이동 직후 이전 이벤트 거부, 새 방문 정상 재실행·수정 키 기본 링크 유지. 역할/범위/이력 DOM |
+| G14-D03 구현 결함 | 열린 모바일 메뉴에서 좁음→넓음→좁음이 같은 처리에 겹치면 숨겨진 데스크톱 버튼으로 초점 이동. 최종 폭과 현재 초점 소유권으로 결정 | navigation hook. 취소/Escape→보이는 진입점, 메뉴/POP 이동→본문, 새 방문/폭 변경→모달 정리. 최종 폭·외부 초점·같은 경로·POP DOM |
+| G14-D04 구현 결함 | Dialog 종료가 이미 다른 제어로 이동한 초점을 무조건 호출자로 되돌림. 모달 내부/유실 초점만 복구 | [Dialog](../../../FE/user-web/src/components/ui/dialog.tsx). 일반 취소 복귀와 외부 초점 보존을 동시에 유지하고 잠금 해제. 공통 Dialog4건 및 비용/도움말/인증 연결 회귀; native 관찰은 미실행 |
+| G14-D05 구현 결함 | 접힌 버튼에 초점이 있는 상태에서 workspace 변경으로 펼쳐지면 제거된 버튼의 초점이 body로 유실. 범위 통지에서 제거될 제어를 기억하고 같은 새 범위의 보이는 제어로만 복구 | navigation hook의 `watchScope`/`settleNavigation`. 남아 있는 링크·외부 제어의 초점은 유지, unmount 시 의도 폐기. workspace·빠른 토글·외부 초점 DOM |
+| G14-D06 구현 결함 | 공개/내부404 제목이 일반 사이트/Workspace로 남음. 404 매치와 실제 렌더 화면을 확인해 제목·재진입 초점을 구분 | [RouteFrame](../../../FE/user-web/src/app/layouts/route-frame.tsx), router handle. 404일 때 Page Not Found, 인증/온보딩/초대 제한 선행 유지. 구현 중 발견한 제한 화면 오표시와 같은 URL의 범위 전환 제목도 보완·재검증 |
+| G14-V01 시각적 차이 | 축소 제어가 원본의 화살표/선 대신 테두리 있는 패널 아이콘이었음. 관찰된 구조의 SVG 보정 | sidebar. 새 raster/자산 파일 없음. 다른 Lucide 메뉴 아이콘·서체/간격/정밀 렌더 차이는 미해소 잔여; 동일성 완료 아님 |
+
+[현재 DOM 사례](../../../FE/user-web/src/app/router/app-shell-entry.test.tsx)와 [Dialog 사례](../../../FE/user-web/src/components/ui/dialog.test.tsx)에 재현·회귀를 남겼다. 접힘만으로 PreviewRuntime·업무 store를 갱신하지 않는다. 업무 ID/금액/선택/진행 요청의 구현은 수정하지 않았으며 기존 비용 저장/상세·초대 배정 접근·공개 청구서 snapshot/복원을 관련 회귀로 확인한다. 보존을 모든 업무의 전수 검증으로 확대하지 않는다.
+
+### 1차 자체 검토 — FRONT_AGENT 규칙
+
+[ENGINEERING_REVIEW_CHECKLIST](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)의 각 영역을 코드와 실행 결과로 대조했다. 주석 수/정규식으로 판정하지 않았다.
+
+| 규칙 | 준수 근거·검증 / N/A |
+| --- | --- |
+| 1 범위·출처 | 위5단계와 원본/목/미확인 구분. G14 단독, 기존 결과 보존. source PNG·분석·예전 evidence 재생성 없음 |
+| 2 구조·컴포넌트 | app router가 읽기 전용 `getEntryKey`를 주입, AppShell은 조립, feature hook은 접힘/메뉴/초점 수명, sidebar는 표시. feature→app 역참조·shared→feature import·새 의존성 없음. Dialog는 공통 DOM 책임 유지 |
+| 3 데이터·mock | runtime은 읽기/구독만; shell의 UI 조작은 업무 command/캐시/ID를 바꾸지 않음. WorkspaceContentScope와 각 host의 key 유지. 신규 adapter/서버 저장/FE API 계약은 N/A |
+| 4 상태·수명 | URL/key는 router, revision은 runtime, 접힘/열림은 hook, 초점 의도는 ref. 라우터/범위의 실제 값으로 effect 정리 전 이벤트 차단. 이전 모바일 방문이 POP으로 다시 열리지 않도록 정리 |
+| 4 비동기·제출 | 정적 메뉴/404의 저장 snapshot·IME·조회 실패/재시도는 N/A이며 새 요청/오류를 만들지 않음. 연결된 비용/인증/청구서/평가의 기존 실패/취소/늦은 응답은 해당 회귀로만 소비 |
+| 5 접근성·반응형 | 아이콘 이름/aria-expanded/current, 모달 취소·이동·외부 초점·최종 폭·초점 유실 보완. 실제 Tab/OS IME/320·375px/200%·native dialog/inert/스크롤은 미실행. jsdom 대체를 native 통과로 표현하지 않음 |
+| 6 주석·품질·보안 | 새 hook/handler/구독/정리와 변경 컴포넌트의 한 줄 한글 책임 주석. 현재 범위 이력만 소비·구독 해제·타이머/전역 영속성 추가 없음. 타입/변경 lint. UI 메뉴를 서버 권한 근거로 삼지 않음 |
+| 7 검증·인계 | 아래 실제 명령/결과 및 후속 URL·역할 표. 공통 영향의 기존 소비자만 선정. build/브라우저/전체 FE 반복은 미실행. Admin/배포/실서버 권한은 N/A |
+
+### 2차 자체 검토 — 원본·명세·연결
+
+처음 확인한 FRONT_AGENT·G14/BP-008/G84 기록·FE 코드·원본5단계를 최종 diff와 다시 대조했다. 새 hook에 업무 상태를 넣지 않았고, 기존 runtime/WorkspaceContentScope/provider 계층을 유지했다. companyHistory의 실제 라우터 추적과 G09 같은 문서 초점, ReferralAffiliateReturn을 변경하지 않는다. RouteFrame의 새 이력/범위 초점 효과는 404 매치에 한정하여 다른 회사 문서의 읽는 위치를 강제 초기화하지 않는다.
+
+대조 중 범위 초기화의 제거된 접힘 버튼 초점과 404 제목/권한 경계 문제를 추가 사례로 확인해 보완했다. 같은 경로 메뉴 선택은 React Router의 기존 replace 동작이며 불필요한 PUSH를 요구하지 않는다. 다른 메뉴 연속 클릭은 한 번만 이동한다. 기존 프로젝트 ID 대소문자/인코딩은 그대로 전달한다. 메뉴의 새 목적지는 기존 canonical 링크로 시작하며 무관한 생성 query를 복사하지 않는다. 일반 뒤로/앞으로는 원래 URL/state를 보존한다.
+
+공개·인증·도움말·Referral·Perks·404의 셸 경계, 제한 초대의 허용 목록/실제 데이터 차단, 비용의 취소/저장·상세/재시도, G07 명시 복원·G08 평가/인증 취소·G09 이력/추천 연결을 영향 범위로 선정했다. RouteFailure는 렌더 오류의 별도 복구이며 일반404/없는 객체ID/권한 제한/조회 오류와 합치지 않았다. HTTP404·실제 문의 접수는 구현하거나 검증하지 않았다.
+
+### 이번 실행·실패 이력
+
+- stdin Vitest API 사용 전 설치된 캐시 경로와 옵션을 확인했다. `config:false`, `configFile:false`, `cache:false`, `experimental.fsModuleCache:false`, client/ssr optimizer off, coverage off, 기본 stdout reporter, threads1, `server.watch:null`. Node compile/JITI cache off. 임시 스크립트/스크린샷/trace/report/build/브라우저 profile을 만들지 않는다.
+- 11:11 최초11건 **4통과/7실패**. Reset이 세션을 지우는 기존 계약과 같은 목적지 Link의 replace 계약을 두 테스트 기대값에 반영했다. 11:12 다시11건 **4통과/7실패**, 이번에는 실제 메뉴 이동 중복·범위/이력·별칭·초점·제목 결함을 재현했다. 테스트 가정 오류와 제품 결함을 구분한다.
+- 11:14 보완 후 셸11+Dialog2 **13/13**. 11:17 추가16건 **14통과/2실패**(scope 제거 초점, 보완 중404/권한 제목). 수정 후11:18 셸16+Dialog2 **18/18**. 11:19 같은 URL의 범위 전환까지 확장한17건 **16통과/1실패**를 확인해 404 매치의 revision 변경 처리까지 보완했다. 실패를 이전 통과로 덮지 않는다.
+- 최종 회귀·명령·산출물 점검 결과는 아래 실행 확정 절에 기록한다. 과거 G14 240건·G84 943건·G09 224/25건은 이번 결과에 더하지 않는다.
+
+### 후속 실제 웹 검증 표본 — 이번 미실행
+
+URL은 추후 동일 코드로 준비한 로컬 앱의 경로다. 이번에는 서버·브라우저를 실행하지 않았으므로 실행 중 URL/포트를 확인했다고 보고하지 않는다. `/components`의 Preview controls에서 `Alex (preview)` / `Studio A` / `Normal`을 선택한 뒤 시작한다. `Blair (preview)`는 member이며 제한 초대와 다르다.
+
+| URL·역할/표본 | 조작 | 기대 결과·확인 한계 |
+| --- | --- | --- |
+| `/app?keep=audit#origin`, owner | 접기↔펼치기·연속 토글→Clients→뒤로/앞으로→같은 경로 | 메뉴 이름/선택·본문 폭, 내부 이동 접힘 보존, 원래 query/hash/state 복귀. 원본과 서체/간격/아이콘 대조 |
+| `/APP/`, `/app/`, `/app/projects/studio-invitation%3Ateam-project-2`, owner | 직접 진입·상위 메뉴 확인 | Dashboard/Projects 현재 표시. 별칭 비교와 ID 변경을 구분; 실제 ID/URL 유지 |
+| 위 앱, 375px·320px와 실제200% | Workspace menu→Tab/Shift+Tab/Escape·Close·같은/다른 메뉴·빠른 폭 왕복 | native 초점 순환/배경 비활성/잠금 해제, 최종 폭의 보이는 버튼 또는 새 본문, 다른 제어 초점 보존. CSS zoom으로 대체 불가 |
+| `/app`, owner→Second workspace/member/Reset | 접힌 제어·모바일 메뉴에서 변경→재진입 | 새 범위 펼침/닫힘, 과거 이벤트/초점/모달 없음. Reset은 로그아웃과 seed 초기화를 포함하며 저장 데이터 보존 조작과 다름 |
+| `/unknown-g14?create=expense#origin`, `/app/unknown-g14?create=expense#origin` | 공개/내부404→홈·문의→뒤로·새 이력 | 두 디자인·문서 제목·본문 초점, 홈은 위험한 create/task를 전달하지 않음. 문의는 `/support`, 신고/메일 없음 |
+| 내부404, anonymous/설정 미완료/제한 초대 | 보호 URL 직접 진입→인증 또는 제한 처리 | login→필요시onboarding이 먼저, 제한 초대는 Access restricted; 404/객체부재/조회오류 구분. SPA 화면과 HTTP응답은 별개 |
+| owner `Joe Studio`→`/app/settings/team`→기존 Jon 초대 | 기존 초대 수락 후 배정 project2/미배정project1·관리 URL | 실제 배정 ID·권한/명령 경계·query/hash/state 보존. 초대 표본 경로 `/invite/studio-invitation/studio-invitation%3Ainvite-jon` |
+| `/app`→Invite Team·추천→Affiliate/안내→복귀·Perks·Help | 기존 진입점·모바일/데스크톱 복귀 | Team의 기존 초대 진입·추천 호출 요소 초점·독립 셸 정리. 가입 인계·기존 코드/데이터를 변경하지 않음 |
+| B01의 New→Expense 등5경로 | 별도 후속 B01 절차 | 이번 자동 회귀를 실제 브라우저5경로 완료로 사용하지 않음 |
+
+### 저장 수명·미확인·다음 후보
+
+- 접힘: AppShell 인스턴스 메모리. 내부 이동/같은 경로/POP에는 유지, 셸 이탈·사용자/workspace/시나리오 revision·Reset·provider 재생성·새 문서/새 탭에서 초기 펼침. localStorage 영속성 없음.
+- 모바일 메뉴: 현재 revision과 location.key에만 열림. 취소·폭 전환·이동/새 이력·scope·이탈 때 닫고 뒤로/앞으로로 재사용하지 않는다. focus intent는 해당 전환 후 소비·unmount 때 폐기, scope/matchMedia 구독은 정리. 새 타이머/observer 없음.
+- RouteFrame의 기존 ScrollRestoration은 `onehand.preview.scroll` sessionStorage를 쓰지만 접힘/업무 데이터 저장소가 아니다. 브라우저 실제 스크롤 복원은 미확인. 기존 회사 출발 이력과 공개 인계는 해당 provider/runtime 범위 메모리이며 이번 수명 정책을 바꾸지 않았다.
+- 정상 업무 데이터는 각 기존 mock store의 저장 수명을 따른다. 단순 접힘/모바일 메뉴는 저장 데이터를 변경하지 않음. scope 변경은 기존 초안/요청을 폐기하고, Reset은 기존 seed 초기화 계약을 유지한다. 공개 이메일/플랜/템플릿/청구서 인계도 기존 격리/명시 복원 그대로다.
+- 남은 시각 차이: 원본 앱 폰트 확정 부족, Lucide 메뉴 아이콘/선·선택 색/정밀 간격, 404 서체/줄바꿈/배치와 실제 viewport 렌더. source PNG 직접 열람은 FE 브라우저 시각 동일성 확인이 아니다. 후속 G14/B07·BP-008 및 공통 BP-015/016/017에서 확인한다.
+- 원본 근거 부족: 두404의 실제URL/도메인/HTTP/CTA 목적지, 사이드바 다시 펼침/hover tooltip/키보드/모바일/저장 정책·촬영 조건. [U23](../../BONSAI_PARITY/UNKNOWN.md#U23)에 연결해 Bonsai 원본 동작으로 확정하지 않는다. 역할/HTTP/세션 정책은 이후 설계 질문이며 이번 설계를 시작하지 않는다.
+- 실제 API/인증·문의/신고·메일·다운로드·업무 저장 기능을 추가하지 않았다. 정적 외부 호출 없음 확인은 브라우저 네트워크0건 관찰과 다르다.
+- 다음 구현 후보는 [B07](../../BONSAI_PARITY/EXECUTION_PLAN.md#B07)의 **G10 단독 가입 잔여**다. G11~G13·G15~G18은 이후 개별 범위이며 이번 미착수다. G14/B01/B06 검증·근거 잔여를 보존한 채 구현→후속 실제 브라우저→사용자 직접 검수/보완/재확인→요구사항·기능 명세→DB·API 설계 순서를 유지한다.
+
+### 실행 확정·인계 — 2026-12-03
+
+| 실제 실행 | 이번 결과 |
+| --- | --- |
+| Windows Node `v24.18.0`, `pnpm.cmd --version` | `8.14.1`; 기존 설치 사용, 의존성 변경 없음 |
+| stdin Vitest, 아래10파일 | **134/134 통과**, 172.74초(11:20:49 시작), 미처리 오류 보고 없음. 전체 FE suite 아님 |
+| `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false` | exit0·출력 오류 없음 |
+| `node node_modules/eslint/bin/eslint.js` + 변경 TS/TSX8파일 | exit0·출력 오류 없음, cache 사용 안 함 |
+| `git diff --check` | 통과 |
+| 금지 산출물 | 착수 이후 `.vite`/`.vite-temp`/`.cache`/dist/test-results/playwright-report의 새·수정 파일0. experimental cache/coverage 미생성. TEMP의 해당 시간대 playwright/chromium/vite/vitest/jiti 항목 없음. 기존 파일 보존 |
+| 브라우저·네트워크·native modal·실제 viewport/200%·시각·사용자 검수 | **미실행**. 서버/브라우저/외부 서비스·다운로드 실행 안 함 |
+
+Vitest stdout에 Browserslist의 오래된 데이터 알림 및 jsdom `Not implemented: navigation to another Document` 알림이 있었다. 테스트 실패/실제 외부 문서 이동 성공으로 해석하지 않으며, 의존성 갱신·브라우저 실행으로 범위를 확대하지 않았다.
+
+재현 가능한 실행 방식은 `FE/user-web`에서 PowerShell stdin이다. 기본 config bundling과 파일 report를 사용하지 않는다.
+
+```powershell
+$env:NODE_DISABLE_COMPILE_CACHE='1'
+$env:JITI_CACHE='false'
+$env:JITI_FS_CACHE='false'
+@'
+import path from 'node:path';
+import react from '@vitejs/plugin-react';
+import { startVitest } from 'vitest/node';
+const filters = [
+ 'src/app/router/app-shell-entry.test.tsx', 'src/components/ui/dialog.test.tsx',
+ 'src/app/router/expense-create-entry.test.tsx', 'src/app/router/accessibility-audit.test.tsx',
+ 'src/app/router/workflow-connections.test.tsx', 'src/app/router/company-entry.test.tsx',
+ 'src/app/router/help-entry.test.tsx', 'src/app/router/invoice-draft-entry.test.tsx',
+ 'src/app/router/login-entry.test.tsx', 'src/app/router/invitation-entry.test.tsx'
+];
+const ctx = await startVitest('test', filters, {
+ config: false, run: true, cache: false, pool: 'threads', maxWorkers: 1,
+ execArgv: [], environment: 'jsdom', setupFiles: ['./vitest.setup.ts'],
+ include: ['src/**/*.test.{ts,tsx}'], coverage: { enabled: false },
+ experimental: { fsModuleCache: false },
+ deps: { optimizer: { client: { enabled: false }, ssr: { enabled: false } } }
+}, {
+ configFile: false, plugins: [react()],
+ resolve: { alias: { '@': path.resolve('src') } },
+ optimizeDeps: { noDiscovery: true, include: [] }, server: { watch: null }
+});
+await ctx.close();
+'@ | node --input-type=module
+node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false
+node node_modules/eslint/bin/eslint.js src/app/layouts/app-shell.tsx src/app/layouts/route-frame.tsx src/app/router/router.tsx src/features/app-shell/sidebar.tsx src/features/app-shell/use-workspace-navigation.ts src/components/ui/dialog.tsx src/components/ui/dialog.test.tsx src/app/router/app-shell-entry.test.tsx
+```
+
+변경 테스트는 셸18건(기존4+신규14)·Dialog4건(기존2+신규2)이다. 나머지는 기존 직접 연결 회귀를 실행했으며 과거 통과를 재사용하지 않았다. 코드·문서의 최종 참조/범위 검토 뒤 별도 로컬 커밋으로 남기며 커밋 메시지는 전체 G14 완료로 표현하지 않는다.
+
+
+최종 문서/범위 확인: 변경9문서의 로컬 참조3,737개·앵커 참조2,309개를 검사했다. 새 끊어진 경로/앵커0, 중복 명시 앵커0. 과거 G01~G15 재점검의 증거 경로7개는 착수 HEAD에도 없었음을 별도 비교했고 복원/삭제하지 않고 해당 문서에 한계를 표시했다. 기존 문서 줄은 보존되었으며 EXECUTION_PLAN의 B07 행만 현재 상태/다음 후보로 갱신했다. 마지막 cleanup 함수 명명/한글 주석 보완은 동작을 바꾸지 않으며 해당 hook lint를 추가 통과했다. 금지 산출물·세션 백업·기존 제공/증거 파일은 변경 목록에 없다.

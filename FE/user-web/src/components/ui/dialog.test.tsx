@@ -26,6 +26,18 @@ async function tab(target: HTMLElement, shiftKey = false) {
   await act(async () => target.dispatchEvent(event)); return event;
 }
 describe("G84 modal sequential focus boundaries", () => {
+  // 기능 : 닫힌 모달 안의 초점은 호출자로 돌리되 이미 다른 제어를 선택했다면 그대로 둔다.
+  it.each([false, true])("restores only dialog-owned focus when external focus is %s", async external => {
+    // 기능 : 모달 종료 전후에도 호출자와 별도 제어의 DOM 수명을 유지한다.
+    function screen(open: boolean) { return <><button id="trigger">Open</button><button id="outside">Other control</button>{open && <Dialog title="Focus lifetime" onClose={() => {}}><button>Inside</button></Dialog>}</>; }
+    await act(async () => root.render(screen(false)));
+    const trigger = host.querySelector<HTMLButtonElement>("#trigger")!, outside = host.querySelector<HTMLButtonElement>("#outside")!;
+    trigger.focus(); await act(async () => root.render(screen(true)));
+    if (external) outside.focus();
+    await act(async () => root.render(screen(false)));
+    expect(document.activeElement === (external ? outside : trigger)).toBe(true);
+    expect(document.body.style.overflow).not.toBe("hidden");
+  });
   // 기능 : 포인터 전용 선택지와 inert 요소를 마지막 Tab 위치로 잘못 사용하지 않는다.
   it("skips negative tab stops and inert controls when wrapping", async () => {
     await act(async () => root.render(<Dialog title="Header options" onClose={() => {}}><button id="last">Save</button><button tabIndex={-1}>Pointer option</button><div inert><button>Inactive option</button></div></Dialog>));

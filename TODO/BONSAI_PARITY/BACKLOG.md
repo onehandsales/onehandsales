@@ -1,5 +1,7 @@
 # 잔여 백로그
 
+**2026-12-03 B07/G14 보완(기준 `b8b7b330`, main/착수 clean):** [원본5단계·결함6종/축소 아이콘·규칙/연결 두 차례 검토·현재134건·후속 웹 표본/수명](../BONSAI_FE_MOCK_PLAN/RESULTS/G14_RESULT.md#b07-g14-20261203). 코드/자동 검증과 타입·변경 lint 통과. 실제 브라우저·원본 시각 동일성·사용자 검수는 미실행·대기이며 G14/B07/BP-008 전체 완료가 아니다. B01/B02~B05/B06 및 G06 파일/Office 대기를 보존한다. 다음 구현 후보는 **B07/G10 회원가입 단독**, 이번 미착수다. 아래 과거 현재/다음/테스트 수는 당시 이력이다.
+
 **G09 추가 검토(2026-12-03, 기준 `ec5e33a6`):** [D06 같은 문서 재진입 초점·D07 추천→제휴 진입의 오래된 이벤트/중복 실행 보완·검증·규칙·후속 표본](../BONSAI_FE_MOCK_PLAN/RESULTS/G09_RESULT.md#b06-g09-followup-20261203). 이번25건·타입/변경 lint 통과. 기존224건은 직전 이력이다. G09/B06/BP-007 전체 완료가 아니며 브라우저·시각·사용자 검수 대기를 유지한다. 다음 후보 B07/G14 공통 셸·404는 이번 미착수다.
 
 **2026-12-03 B06/G09 보완(기준 `bb58ed77`, main/착수 clean):** 지정11PNG 직접 열람·Gummble4흐름11단계 확인. 별칭 문서/스타일·CTA/복귀 중복·이력 확정 시점/범위 변경·G81 복귀를 보완했다. [결함5종·문서 정정·규칙/연결 두 차례 검토·현재 검증·후속 웹 표본/저장 수명](../BONSAI_FE_MOCK_PLAN/RESULTS/G09_RESULT.md#b06-g09-20261203). 실제 브라우저·시각 동일성·사용자 검수는 대기이며 B06/BP-007 전체 완료가 아니다. 다음 구현 후보는 B07의 G14 공통 셸/404 단독 범위 확정부터이며 이번 미착수다. 아래 현재/다음/테스트 수는 당시 이력으로 보존한다.
@@ -198,6 +200,8 @@
 <a id="BP-008"></a>
 
 ### BP-008 · 인증·셸·회사/브랜딩 화면
+
+- **G14 이번 하위 발견(2026-12-03):** [G14-D01~D06 구현 결함 보완·G14-V01 시각 보정](../BONSAI_FE_MOCK_PLAN/RESULTS/G14_RESULT.md#b07-g14-20261203). 별칭 선택·이력/범위 직후 이벤트·모바일 폭/초점·Dialog 외부 초점·범위 초기화 초점·404 제목/권한 경계를 코드/자동134건으로 확인했다. 새 BP 중복 등록 없음. **구현 누락 신규 없음 / 구현 결함 수정·자동 검증 / 시각 차이 일부 보정·잔여 / 실행 검증 부족 유지 / 원본 근거 부족 U23 / 수용한 목 차이 유지**로 구분한다. 기존 아래 분류는 이 묶음의 주분류이며 G10~G13/G15~G18은 이번 개별 보완 미착수다. 원본·코드·현재 동작·필요 작업·완료 기준·검증/후속 표본은 연결 RESULT의 표를 따른다.
 
 - **분류/상태/담당:** 시각적 차이 · 후속 대기 · [G10](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G10.md) [G11](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G11.md) [G12](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G12.md) [G13](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G13.md) [G14](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G14.md) [G15](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G15.md) [G16](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G16.md) [G17](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G17.md) [G18](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G18.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C00](COVERAGE.md#C00) [C02](COVERAGE.md#C02) [C03](COVERAGE.md#C03)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
