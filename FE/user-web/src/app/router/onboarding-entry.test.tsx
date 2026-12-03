@@ -1,11 +1,22 @@
-import { act } from "react";
+import { act, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../app";
+import { RouterProvider } from "react-router-dom";
+import { AppProviders } from "../providers/app-providers";
+import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
+import { useCompanySetup, type CompanyStore } from "@/features/company-setup";
+import { useMockAuth, type AuthStore } from "@/features/mock-auth";
 import { router } from "./router";
 
 let container: HTMLDivElement;
 let root: Root;
+let runtime: PreviewRuntime;
+let company: CompanyStore;
+let auth: AuthStore;
+// 기능 : 실제 저장소와 실행 범위를 관찰해 렌더 정리 전의 오래된 이벤트를 재현한다.
+function ScopeProbe() { runtime = usePreviewEnvironment().runtime; company = useCompanySetup().store; auth = useMockAuth().store; return null; }
+// 기능 : 실제 앱 공급자와 라우터에 검증 관찰자만 조립한다.
+function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
 const password = "PreviewOnly123!";
 const destination = "/app?from=setup#summary";
 const query = "?returnTo=" + encodeURIComponent(destination);
@@ -81,6 +92,128 @@ async function reachTeam() {
 async function reachFinal() { await reachTeam(); await input('.setup-invites input', "sample@example.test"); await click(".setup-next"); }
 
 describe("G13 local business setup journeys", () => {
+  // 기능 : 저장 중 이동과 실행 범위 변경은 React 정리 전에 요청을 중단한다.
+  it.each(["entry", "actor", "workspace", "reset", "scenario"])("G13 revision aborts a pending save immediately on %s", async mode => {
+    await register(); await reachFinal(); await select(".setup-local select", "slow"); await click(".setup-next");
+    const workspace = runtime.getSnapshot().workspaceId!; const actor = runtime.getSnapshot().session!.id;
+    await act(async () => {
+      if (mode === "entry") void router.navigate("/onboarding?step=4&visit=new");
+      else if (mode === "actor") runtime.setSession("preview-a");
+      else if (mode === "workspace") runtime.setWorkspace(workspace);
+      else if (mode === "reset") runtime.reset();
+      else company.setScenario("normal");
+      await new Promise(resolve => setTimeout(resolve, 1650));
+    });
+    expect(company.company(workspace)).toBeUndefined();
+    expect(auth.getAccount(actor)?.setupComplete ?? false).toBe(false);
+  });
+  // 기능 : 같은 렌더의 여러 입력 이벤트도 최신 답변에 누적하고 확정 Enter는 제출과 구분한다.
+  it("G13 revision merges rapid answers and guards composition-end Enter", async () => {
+    await register(); await reachTeam();
+    await act(async () => {
+      for (const [index, value] of ["ONE@example.test", "two@example.test"].entries()) {
+        const field = element<HTMLInputElement>(`.setup-invites input:nth-child(${index + 1})`);
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, value);
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+    expect(element<HTMLInputElement>(".setup-invites input:nth-child(1)").value).toBe("ONE@example.test");
+    expect(element<HTMLInputElement>(".setup-invites input:nth-child(2)").value).toBe("two@example.test");
+    await act(async () => {
+      const field = element(".setup-invites input"); field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      element(".setup-form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+      const enter = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true }); field.dispatchEvent(enter); expect(enter.defaultPrevented).toBe(true);
+    });
+    expect(container.querySelector(".setup-invites")).not.toBeNull(); await click(".setup-next");
+    await act(async () => { element(".setup-purposes label:nth-child(3) input").click(); element(".setup-purposes label:nth-child(4) input").click(); element(".setup-purposes label:nth-child(5) input").click(); });
+    expect(container.querySelectorAll(".setup-purposes input:checked")).toHaveLength(4);
+    await click(".setup-next"); await settle();
+    expect(company.company(runtime.getSnapshot().workspaceId!)?.invites).toEqual(["one@example.test", "two@example.test"]);
+  });
+  // 기능 : 선택한 공개 플랜은 설문과 회사 저장을 거쳐 명시적인 원래 선택 검토에 남는다.
+  it("G13 revision retains a selected public plan through setup and explicit review", async () => {
+    await navigate("/pricing?billing=monthly&keep=setup#plans", { selectedFrom: "pricing" });
+    await click(".pricing-plan:last-child .pricing-bottom-cta"); await register();
+    const handoff = structuredClone(auth.getSnapshot().handoff); expect(handoff?.intent.selection).toMatchObject({ planId: "business", billing: "monthly", currency: "USD" });
+    await reachFinal(); await click(".setup-next"); await settle(); await settle(1100);
+    expect(auth.getSnapshot().handoff).toEqual(handoff); expect(container.textContent).toContain("Review your original selection");
+    await click('a[href="/auth/continue"]'); expect(location.pathname).toBe("/auth/continue"); expect(auth.getSnapshot().handoff).toEqual(handoff);
+    await click(".auth-boundary .auth-primary"); expect(location.pathname).toBe("/preview/subscription");
+    expect(auth.getSnapshot().handoff).toEqual(handoff);
+  });
+  // 기능 : 중단된 이력 이동 뒤에는 취소한 저장을 되살리지 않고 새 제출만 실행한다.
+  it("G13 revision retries after an interrupted same-entry navigation", async () => {
+    await register(); await reachFinal(); await select(".setup-local select", "slow"); await click(".setup-next");
+    await act(async () => { await router.navigate("/onboarding?step=4&interrupted=1"); const popped = new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true })); window.history.back(); await popped; });
+    await settle(1650); expect(location.pathname).toBe("/onboarding"); expect(element(".setup-form").getAttribute("aria-busy")).toBe("false");
+    await select(".setup-local select", "normal"); await click(".setup-next"); await settle(); expect(location.pathname).toBe("/app");
+  });
+  // 기능 : 이전 저장의 취소 핸들러를 재호출해도 새 저장 요청은 취소되지 않는다.
+  it("G13 revision rejects an old cancel handler after retry", async () => {
+    await register(); await reachFinal(); await select(".setup-local select", "slow"); await click(".setup-next");
+    const cancel = element(".setup-cancel"); const propsKey = Object.keys(cancel).find(key => key.startsWith("__reactProps"))!;
+    const oldCancel = (Reflect.get(cancel, propsKey) as { onClick: () => void }).onClick;
+    await click(".setup-cancel"); await click(".setup-next");
+    await act(async () => oldCancel()); await settle(1650);
+    expect(location.pathname).toBe("/app");
+  });
+  // 기능 : 업종 선택 직후 사용자가 외부로 초점을 옮기면 회사명 초점 예약을 폐기한다.
+  it("G13 revision preserves external focus after an industry choice", async () => {
+    await register(); await click('[role="combobox"]'); const outside = element('.setup-local a[href="/"]');
+    await act(async () => { element('[role="combobox"]').focus(); [...container.querySelectorAll<HTMLElement>('[role="option"]')].find(item => item.textContent === "Design")!.click(); outside.focus(); });
+    expect(element("#business-name")).not.toBeNull(); expect(document.activeElement).toBe(outside);
+  });
+  // 기능 : 보호 화면의 설정 경계가 목적지 state를 설문과 완료까지 유지한다.
+  it("G13 revision retains protected destination state through setup", async () => {
+    await register(); const target = "/APP/settings/profile?keep=Case#profile"; const state = { keep: { origin: "help" } };
+    await navigate(target, state); expect(location.pathname).toBe("/onboarding"); expect(router.state.location.state).toEqual(state);
+    await reachFinal(); await click(".setup-next"); await settle();
+    expect(location.pathname + location.search + location.hash).toBe(target); expect(router.state.location.state).toEqual(state);
+  });
+  // 기능 : 라우터 이동 직후 이전 폼 제출이 새 방문의 회사를 저장하지 못하게 한다.
+  it("G13 revision rejects submit immediately after route navigation", async () => {
+    await register(); await reachFinal();
+    const finish = vi.spyOn(company, "finish"); const form = element(".setup-form");
+    await act(async () => { const moving = router.navigate("/onboarding?step=4&visit=new"); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await moving; });
+    expect(finish).not.toHaveBeenCalled(); await settle(); expect(location.pathname).toBe("/onboarding");
+    await click(".setup-next"); await settle(); expect(location.pathname).toBe("/app");
+  });
+  // 기능 : 사용자 변경 직후 이전 세션 종료 버튼이 새 사용자를 로그아웃시키지 못하게 한다.
+  it("G13 revision rejects stale end-session and next events after scope changes", async () => {
+    await register(); await reachFinal(); const end = element(".setup-local > button"); const form = element(".setup-form"); const finish = vi.spyOn(company, "finish");
+    await act(async () => { runtime.setSession("preview-a"); end.click(); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+    expect(runtime.getSnapshot().session?.id).toBe("preview-a"); expect(finish).not.toHaveBeenCalled();
+  });
+  // 기능 : 같은 주소의 새 방문은 업종 검색과 조합 잠금만 정리하고 설문 답변은 유지한다.
+  it("G13 revision clears transient composition on reentry and preserves answers", async () => {
+    await register(); await reachFinal(); await navigate("/onboarding" + query + "&step=0");
+    const name = element("#business-name");
+    await act(async () => name.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+    await navigate("/ONBOARDING/" + query + "&step=0&visit=new");
+    expect(document.title).toContain("Business setup"); expect(element<HTMLInputElement>("#business-name").value).toBe("Joe Studio");
+    await click(".setup-next"); expect(container.querySelector("#business-type")).not.toBeNull();
+  });
+  // 기능 : 취소·실패 후 이미 외부 제어로 옮긴 초점을 다시 빼앗지 않는다.
+  it.each(["cancel", "failure"])("G13 revision preserves external focus after %s", async mode => {
+    await register(); await reachFinal(); await select(".setup-local select", mode === "cancel" ? "slow" : "fail-once"); await click(".setup-next");
+    const outside = element('.setup-local a[href="/"]');
+    await act(async () => { outside.focus(); if (mode === "cancel") element(".setup-cancel").click(); });
+    await settle(); expect(document.activeElement).toBe(outside);
+  });
+  // 기능 : 완료 목적지의 중첩 출발 상태를 보존하며 대시보드 이외에는 초기 로딩을 전달하지 않는다.
+  it("G13 revision keeps completion state without dashboard markers on another destination", async () => {
+    await register(); await reachFinal(); const target = "/app/settings/profile?keep=Case#profile";
+    const state = { publicIntentId: "missing-intent", helpOrigin: "/support?keep=1#faq", helpReturnState: { source: "original" } };
+    await navigate("/onboarding?step=4&returnTo=" + encodeURIComponent(target), state);
+    await click(".setup-next"); await settle();
+    expect(location.pathname + location.search + location.hash).toBe(target); expect(router.state.location.state).toEqual(state);
+  });
+  // 기능 : StrictMode 재연결 이후에도 최종 저장을 정상적으로 다시 실행한다.
+  it("G13 revision completes setup under StrictMode", async () => {
+    await act(async () => root.render(<StrictMode><App /></StrictMode>)); await register(); await reachFinal(); await click(".setup-next"); await settle();
+    expect(location.pathname).toBe("/app"); expect(runtime.getSnapshot().session?.name).toBe("Joe Doe");
+  });
   // 기능 : 조합 중 Enter가 검색 옵션 선택이나 다음 단계 제출로 해석되지 않게 한다.
   it("does not select an industry during synthetic composition", async () => {
     await register(); await click('[role="combobox"]');

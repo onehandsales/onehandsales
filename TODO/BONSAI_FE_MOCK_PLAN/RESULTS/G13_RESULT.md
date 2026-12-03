@@ -1,5 +1,165 @@
 # G13 사업 설정 온보딩 실행 결과
 
+<a id="b07-g13-20261203"></a>
+
+## B07/G13 잔여 보완 — 2026-12-03 KST
+
+**판정: 코드 보완·자동 검증 완료 / 실제 브라우저·원본 시각 동일성·사용자 직접 검수 대기.** B07/BP-008 전체 완료가 아니다. 기준은 `6335047b538cb0afdf55da34eedb5d18df8dbd4d`(main, 착수 clean)이며 이번 승인만 적용했다. 아래 2026-11-21/24 결과·네트워크/브라우저 체크·실패/커밋/push 기록은 당시 이력으로 보존한다.
+
+### 범위·완료 기준·실제 영향
+
+- 승인: /onboarding 질문·초안·현재 방문의 로컬 회사 저장·완료 목적지·초기 대시보드와 기존 인증/공개 인계의 직접 연결. G15 이후 개별 보완·미수록 설문·실서비스·설계·원격 push·배포·세션 백업은 제외했다.
+- 기준: [FRONT_AGENT](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/README.md), [리뷰 체크리스트](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md), [G13](../COMMON/GOAL-SPECS/G13.md), [R02](../COMMON/RESEARCH-GOALS/R02.md), [기존 재점검](G01_G15_RECHECK_RESULT.md), [B07](../../BONSAI_PARITY/EXECUTION_PLAN.md#B07), [원본 분석](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/ANALYSIS.md>).
+- 완료 기준: 현재 이력/사용자/작업공간의 이벤트만 처리, 단계/답변/복귀 문맥 유지, 실패·취소 후 재실행, 같은 회사 ID 보존 및 재제출 덮어쓰기 거부, 정상 인증 인계 유지. 원본에 없는 질문/메일/권한/환산 효과는 만들지 않는다.
+- 영향: app은 실제 라우터 읽기/구독 포트를 주입하고 page는 조립/링크 의도를 처리한다. company-setup hook은 방문·폼·저장 수명, store는 동일 회사 commit을 소유한다. 공유 변경은 onboarding 문서 제목과 설정 미완료 보호 경계의 state 전달뿐이다. Dialog·인증 store·SignupLink/Form·청구서·대시보드 계산/업무 저장소는 수정하지 않았다.
+- 상위 README가 참조한 `AGENT/AGENT_USAGE_RULES.md`는 현재 파일/검색 결과가 없었다. 존재하는 상위/FRONT_AGENT 지침과 최신 사용자 승인을 적용했으며 없는 지침·증거를 재생성하지 않았다.
+
+### 이번 직접 원본 확인
+
+로컬 Gummble 보관 원본 **16/16 PNG를 화면으로 직접 열람**했다. 이번에 새로운 Gummble 조회·현재 공식 사이트·실계정 관찰은 하지 않았다. 기존 로컬 자료로 지정 범위를 확인할 수 있어 추가 조회가 필요하지 않았다. 날짜가 있는 별도 HTML 보관본을 이번 근거로 추가하지 않았다. 기존 화면 ID·순서와 2880×1800 PNG 크기를 확인했다. 이 크기를 CSS viewport/DPR로 확정하지 않는다.
+
+| 단계 | 직접 관찰 범위 |
+| --- | --- |
+| [01](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/01_sc_33b333fba9d34edbbd66ddfadf29dcb4.png>) | 인사·5개 진행 표시·빈 업종·우측 사진/과거 평점 |
+| [02](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/02_sc_f1b9643dfd4b420e865bbd7f26b6f2b1.png>) | 업종 목록 첫 구간·Accounting / Auditing 강조 |
+| [03](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/03_sc_f53d0cb8a35c4c598710fef5aa7e4b1b.png>) | 업종 목록 스크롤·Design 강조 |
+| [04](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/04_sc_aee7229a31504349bca366b57683d09d.png>) | Design 확정·회사명 입력·Malaysia |
+| [05](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/05_sc_ca3a704790554cda93aaed9d21fa8780.png>) | Joe Studio 입력·Next 표시 |
+| [06](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/06_sc_78103903d92d4ab796d6412ba804cc90.png>) | 사업 형태/매출 미선택·MYR |
+| [07](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/07_sc_cff7a978591444b9974c2d54fd50762e.png>) | Registered 선택·매출 미선택 |
+| [08](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/08_sc_91aafda2760f434084cdfd0ce6e9c365.png>) | Unregistered·RM0 - RM50,000 선택 |
+| [09](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/09_sc_b2c655c6a1c54534b43a1112ef93fb2d.png>) | 팀 이메일 3칸·빈 상태 |
+| [10](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/10_sc_732c37475b694d9e8e068e9330b1974b.png>) | 첫 번째 팀 이메일 입력 |
+| [11](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/11_sc_7f05cc123c5f4b0bab3f31a6e9141492.png>) | 사용 목적 7개 중 Client billing 선택 |
+| [12](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/12_sc_e3d22238252b433d99746f13a11b29db.png>) | 목적 4개 선택·연한 Next/상단 진행 표시 |
+| [13](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/13_sc_64d7275eaa3a48cab57c9f3584c18b7a.png>) | 대시보드 진입·점 로딩·과거 날짜/체험/통화 |
+| [14](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/14_sc_7c8264e8239e464abd4219d7b9828199.png>) | 회사 설정 안내·팀 완료 표시·빈 타임라인 연결 |
+| [15](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/15_sc_009f5dc2c0194960ada61dac094422c3.png>) | 빈 타임라인/활동·USD 손익/0 표시 |
+| [16](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/16_sc_4a22967ce5a64ba59d6fa95b98316852.png>) | 빈 작업과 흐린 예시 그림·시간/금액 0 표시 |
+
+- 01과 부모 Onboarding 10은 SHA-256 `a3f39fe0e3cbdd6aa6f121a4afec65cf1bd08b72b34544ba1446d490d3bed94a`로 동일하다. 01을 열람한 것을 별도 신규 화면 두 개로 계산하지 않았다.
+- UI 요소 보관본 03/05/12/13/14는 해당 flow PNG와 바이트 동일함을 메모리 비교했다. 중복 화면으로 추가 집계하지 않았다.
+- 기존 [사진·배지·장식 출처](../../../FE/user-web/public/bonsai-auth/setup-sources.json)를 확인했다. 자산을 새로 추출/변경하지 않았다.
+- 13~16은 종료/초기 표시 연결만 확인했다. 원본의 7일 체험·평점·500,000+·February 1st는 과거 화면이다. 기존 최신 대시보드는 UTC 시각·범위별 실제 목 조회를 사용한다. 이전 결과의 고정 날짜/고정 0/G14·G15 미구현 설명은 현재 판정으로 재사용하지 않는다.
+- 14의 Invite your team 완료 표시는 발송/수락 증거가 아니다. 현재 체크리스트는 실제 로컬 팀 행을 읽으며, 설문의 이메일 제안만으로 완료 처리하지 않는다.
+
+### 발견·보완과 잔여 분류
+
+모두 기존 BP-008 아래에 연결한다. 기존 설문·회사 저장·인계 기능을 신규 누락으로 등록하지 않았으며 신규 구현 누락 판정은 없다.
+
+| ID / 분류 | 근거·기존 동작 | 보완 코드 / 현재 동작·완료 기준 | 검증 |
+| --- | --- | --- | --- |
+| G13-D01 구현 결함 | 01~12의 입력/진행과 기존 목 수명 계약. 라우터 이동 직후 이전 폼이 finish를 호출하고, actor 변경 직후 이전 End local session이 새 사용자를 종료함을 재현 | [use-setup-entry](../../../FE/user-web/src/features/company-setup/hooks/use-setup-entry.ts), [use-onboarding](../../../FE/user-web/src/features/company-setup/hooks/use-onboarding.ts), [page](../../../FE/user-web/src/pages/onboarding/index.tsx). 실제 라우터/런타임/회사 시나리오를 구독하고 요청 신호 결합. 이전 Next/Back/편집/Pause/종료/시나리오/취소를 차단. 취소는 자신이 표시한 요청만 소유 | 이동 직후 submit 호출 0, actor/동일 workspace 재선택/Reset/시나리오 직후 지연 commit 없음, 중단된 이동 후 재실행, 이전 Cancel로 새 요청 취소 불가, StrictMode |
+| G13-D02 구현 결함·정적 경합 보완 | 09~12의 여러 이메일/목적. 기존 callback은 렌더 당시 배열로 전체 배열을 교체해 연속 입력의 최신 값을 잃을 여지가 있었음; 이 항목의 수정 전 red 실행은 하지 않음 | [SetupFields](../../../FE/user-web/src/features/company-setup/components/setup-fields.tsx)의 editInvite/editPurpose와 hook의 함수형 edit가 최신 저장소 답변에 병합. 이메일 순서·다른 칸·목적 집합 보존 | 연속 두 이메일/목적 3개 추가·마지막 저장 값과 이메일 정규화 |
+| G13-D03 구현 결함 | 01~08과 기존 재진입 계약. 기존 composing ref에 방문 초기화가 없고 별칭 /ONBOARDING/의 문서 제목은 일반 제목. 원본 키보드 정책으로 확정하지 않음 | 방문/단계별 질문 UI 수명, IME ref 정리, [IndustryPicker](../../../FE/user-web/src/features/company-setup/components/industry-picker.tsx) 현재 방문 가드, [RouteFrame](../../../FE/user-web/src/app/layouts/route-frame.tsx) Business setup 제목. 초안은 유지하고 목록/조합만 정리 | 새 이력·대소문자/끝 슬래시·step0 재진입·조합 중 제출/종료229·다음 명시적 제출 |
+| G13-D04 구현 결함 | 04 회사명 등장과 기존 접근성 계약. 취소/실패 effect가 외부 Pause 링크의 초점을 빼앗는 두 경우 재현 | hook의 폼 초점 소유 판정과 SetupFields/IndustryPicker의 현재 방문·외부 초점 확인. 회사명 연결·오류 칸·Cancel/Next 정상 초점 유지 | 외부 초점의 취소/실패/업종 선택 보존, 기본 회사명/오류/취소 초점. 실제 브라우저 순서는 E01 |
+| G13-D05 구현 결함 | 13~16 종료 연결 및 기존 목 returnTo/state 계약. 완료가 모든 목적지에 setupJustCompleted만 전달해 중첩 state를 잃음; 설정 미완료 보호 경계도 state 누락 | hook의 returnState/완료 목적지 분기, [WorkspaceBoundary](../../../FE/user-web/src/app/router/route-boundaries.tsx). 유효 returnTo의 query/hash/객체 ID와 state 유지, 대시보드에만 초기 표시 추가. 잘못된 주소 fallback은 state 재생하지 않음 | profile 목적지/중첩 help state, 보호 별칭에서 설문→같은 URL/state, 기존 /app 최초 로딩/같은 경로 재진입 |
+| G13-D06 구현 결함 | 13~14 로컬 저장 완료 연결. 이미 완료한 설문을 다시 finish하면 settingsSeed가 회사명/설정 revision/브랜딩을 초기화함을 store에서 재현 | [create-company-store](../../../FE/user-web/src/features/company-setup/data/create-company-store.ts) finish의 완료 회사 거부. 기존 company/workspace/actor ID와 설정 유지, 정상 첫 저장→auth.completeSetup 순서 보존 | 저장→회사명 편집→설문 재제출 AbortError 및 객체 전체 보존, 중복 제출/취소/실패/범위 변경, member 실제 명령 거부 |
+| G13-V01 시각적 차이·대기 | 전체16단계. 원본 캡처와 현재 CSS/자산/구성은 대조했지만 렌더 대조 없음 | 기존 native select 화살표·Lucide 목적 아이콘·미수록/로컬 도구 안내가 원본과 다름. 정확한 폰트 metrics·색·간격·줄바꿈·그림 크기/가림은 후속 동일 조건 비교 필요. 이번 시각 동일성 완료 아님 | 브라우저 확대/viewport 기준 확보 후 수치/자산별 비교; 작은 차이도 유지 |
+| G13-E01 실제 실행 검증 부족 | DOM은 실제 Tab/OS IME/레이아웃 엔진/네트워크를 관찰하지 않음 | 아래 후속 표본을 실제 브라우저에서 수행. 개발자 검증 이후 사용자 직접 사용·수정·재확인 별도 | 아래 수동 시나리오·사용자 재확인 |
+| G13-U01 원본·정책 근거 부족 | 세 번째 질문·전체 선택지·검색/건너뛰기/권한·국가/MYR/USD·초대·목적 효과·중단 복구 미수록 | [U02](../../BONSAI_PARITY/UNKNOWN.md#U02), BP-019/BP-016과 연결. 동일 버전 자료/허용된 실계정 근거 확보 후 채택 정책 결정 | 임의 설문·통화 환산·실제 초대를 만들지 않고 근거/목 가정 분리 |
+| G13-M01 수용한 목 차이 | 캡처로 키보드·저장소·검증·취소·초대 정책을 확정할 수 없음 | 메모리 초안/회사·명시적 Pause·미수록 안내·회사명120/이메일256·기본 Malaysia/MYR·목적 기본/최소1·빈 팀 허용·가상 실패/지연·초기1초 표시 유지 | 자동 검증은 이 목 계약의 검증이며 실제 Bonsai/서버 정책이 아님 |
+
+### 실제 자동 검증과 실패 이력
+
+Windows Node **24.18.0**, 설치된 Vitest **4.1.10**/React jsdom 환경. 서버/브라우저/메일/다운로드/Office는 실행하지 않았다.
+
+- **최종 고유 79건 통과**: G13 DOM28 + company store6 =34; AppShell·공개 invoice-draft·company-settings store·branding store 4파일32; signup/login/password-reset 직접 연결 선별 3파일13(101 skipped). 서로 다른 9파일의 고유 사례이며 이전 Goal 테스트 수를 재사용하지 않았다.
+- 타입: `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false` 통과.
+- 변경 lint: `node node_modules/eslint/bin/eslint.js src/features/company-setup src/pages/onboarding/index.tsx src/app/router/onboarding-entry.test.tsx src/app/router/router.tsx src/app/router/route-boundaries.tsx src/app/layouts/route-frame.tsx --no-cache` 통과, 최종 경고 0.
+- Vitest는 아래 Node stdin 프로그램을 사용했다. 코드/결과는 표준출력만 사용하고 검증용 스크립트 파일을 만들지 않았다. 첫 G13 재현은 `testNamePattern: 'G13 revision'`, 최종 G13/직접 소비자 전체에는 이 필터를 제거했다. 인증 선별은 `keeps the selected plan|handles a new provider|keeps the saved company title|preserves returnTo|transfers only the selected|G12 followup`이다.
+
+```js
+import path from 'node:path';
+import react from '@vitejs/plugin-react';
+import { startVitest } from 'vitest/node';
+const files = [
+  'src/app/router/onboarding-entry.test.tsx',
+  'src/features/company-setup/data/company-store.test.ts'
+];
+const ctx = await startVitest('test', files, {
+  config: false, run: true, cache: false, pool: 'threads',
+  maxWorkers: 1, testTimeout: 10000, execArgv: [],
+  environment: 'jsdom', setupFiles: ['./vitest.setup.ts'],
+  include: ['src/**/*.test.{ts,tsx}'], coverage: { enabled: false },
+  experimental: { fsModuleCache: false },
+  deps: { optimizer: { client: { enabled: false }, ssr: { enabled: false } } }
+}, {
+  configFile: false, plugins: [react()],
+  resolve: { alias: { '@': path.resolve('src') } },
+  optimizeDeps: { noDiscovery: true, include: [] }, server: { watch: null }
+});
+await ctx.close();
+```
+
+실행 전 PowerShell에서 `NODE_DISABLE_COMPILE_CACHE=1`, `JITI_CACHE=false`, `JITI_FS_CACHE=false`를 설정하고 stdin을 `node --input-type=module`에 전달했다. 설치된 runner의 cache/optimizer/fsModuleCache 경로를 확인했다. build/coverage/HTML/JSON reporter/Vite config 번들링은 사용하지 않았다. 기존 .vite/.vite-temp 디렉터리의 과거 수정 시각을 확인했고 변경·삭제하지 않았다. TEMP 전체는 다른 프로젝트 활동이 함께 있어 무변경 증거로 사용하지 않는다.
+
+실패/보완 이력:
+1. 최초8건 중7실패/1통과: D01·D04·D05·D06 재현과 테스트의 step 없는 URL 가정 오류1건. 기존 목은 PUSH에서 마지막 단계, POP의 step 없는 이력에서 첫 단계다. 테스트를 명시 step0으로 수정했다.
+2. 보완 후 해당8건 통과. 범위 전체22건에서 업종 초점2건 회귀/긴 연결1건 5초 timeout: body/main/비대화형 질문 초점은 회사명 연결 허용, 이미 선택한 외부 제어는 보존하도록 수정. 실제 순차 지연이 포함된 사례에 runner timeout10초 적용.
+3. 확장30건 중29통과/1실패는 새 테스트가 존재하지 않는 selection.kind를 가정한 오류였다. 기존 planId/billing/currency 계약을 확인해 고쳤다. 제품의 플랜 정책을 바꾸지 않았다.
+4. 추가 경합20건 통과 후 최종 G13 전체34건 통과. 직접 소비자32건/인증 선별13건 통과. 초기 lint 의존성 경고4건도 실제 방문 객체/함수의 참조 안정성과 올바른 effect 의존성으로 해소했다.
+5. 검색 명령의 PowerShell glob/brace와 잘못된 .tsx 경로 조회 실패는 read-only 조사 오류였다. 실제 경로/명령으로 다시 확인했으며 제품 결함·검증 통과로 집계하지 않았다.
+6. Browserslist의 caniuse-lite 7개월 경고는 남았다. 업데이트/설치를 하지 않았으며 테스트 실패는 아니다.
+
+### 1차 자체 검토 — FRONT_AGENT 준수
+
+| 체크리스트 범주 | 코드·검증 근거 / N/A |
+| --- | --- |
+| 1 범위·출처·수용 기준 | 위16PNG/단계표, D01~D06 정상·실패·취소·복귀 기준. B07/G13만 변경. 현재 사이트/실계정·정책 확정 N/A |
+| 2 page/feature/hook/store·import | router의 읽기 전용 포트→OnboardingPage→feature 공개 API. useSetupEntry가 app을 역참조하지 않음. SetupFields 표시/의도, useOnboarding 이력/요청, store commit. 신규 패키지/다른 앱 변경 N/A. 기존 store의 settings/branding 내부 모델 의존은 이번에 추가하지 않음 |
+| 3 데이터·mock·ID | 회사 Map의 기존 ID 유지, 첫 commit→setupComplete, 완료 회사 재제출 거부. 실제 팀 제안만 저장하고 멤버/메일 없음. 기존 회사 settings/branding·청구서·셸 직접 회귀32. live/API/서버 영속성 N/A |
+| 4 상태·비동기·성공 전환 | URL step/returnTo, store 답변/회사, UI 검색·조합·오류/초점, auth handoff 분리. 실제 라우터/revision/scenario 구독과 AbortSignal.any, 요청 identity, 마지막 저장 snapshot. 정상 completeSetup은 runtime revision을 바꾸지 않음. company store의 일회 실패 취소 보존/중복/권한 검증 |
+| 4 조회 캐시/합계 | 설문에 새 조회 캐시·합계 없음(N/A). dashboard 기존 범위 조회를 수정하지 않음. 저장 publish로 같은 회사 소비자 갱신, 다른 업무 캐시 무효화 없음 |
+| 5 URL·접근성 | 별칭 제목·유효 단계/복귀·안전 fallback, combobox/listbox 이름/선택/active descendant, 입력 label·team aria-invalid/describedby, 진행 aria-busy/status, 폼/외부 초점 구분. 관련 DOM34. 모달 신규 구현 N/A, 기존 셸 회귀만. 네이티브 Tab/터치/OS IME/반응형/확대/reduced motion 실행 E01 |
+| 6 주석·품질·정보 경계 | 신규/동작 변경 함수·hook·컴포넌트의 한 줄 한글 기능 주석, next의 검증/저장 두 단계 이유. 구독/abort/포인터 listener 정리. 동작 영향이 있는 콜백을 이름 있는 함수로 분리. 회사/팀 입력을 URL/로그에 추가하지 않음. 성능 벤치마크 N/A(고정12옵션/3입력/7목적, 새 대량 처리 없음) |
+| 7 검증·인계 | 관련79건·타입·lint·현재 소스/참조 검토. 브라우저·build·HTTP/네트워크0건 관찰 없음. Admin/배포/실계정 운영 N/A. 실행/원본/사용자 검수 상태 구분 |
+
+### 2차 자체 검토 — 원본·명세·코드·연결
+
+- G13/R02/기존 G01~G15 재점검의 Pause 정책을 재대조했다. Pause→history POP은 원래 이력의 returnTo, Pause→Go to dashboard는 새 목적지 /app이다. step0 및 1~4와 내부 0~4/화면1~5를 구분했다.
+- 기존 G10/G11 성공 인계와 G12 직접 복귀/초점 선별13건, G07 invoice-draft/셸/회사 저장 소비32건으로 연결을 확인했다. 인증 store나 인계 정책을 바꿔 성공을 허용하는 우회는 없다.
+- 마지막 답변 snapshot·취소/실패·이력 이동·scope 직후·중단 후 재실행·StrictMode·오래된 취소를 다시 대조했다. 정적 경합 보완과 실제 red 재현을 위 표에 구분했다.
+- 현재 대시보드의 회사/작업/시간·금액 원본은 그대로다. 신규 workspace에 표본 작업을 주입하지 않고 현재 목 빈 작업을 검증했다. 팀 제안과 팀 행은 분리하며 MYR/USD 환산 없음. 이미 저장된 회사/다른 workspace/계정 데이터를 지우지 않았다.
+- 소스별 동작, 현재 코드의 타입/lint, 문서 분류/링크/실행 순서를 검토했다. 시각 동일성·원본 정책·브라우저·사용자 검수는 미완료로 유지한다.
+
+### 후속 실제 웹 검증 표본 — 이번 미실행
+
+서버를 실행하지 않아 현재 접속 가능한 포트는 확인하지 않았다. 아래 경로를 후속 검증 시 실행한 FE의 기준 URL에 붙인다. 최초 새 문서/Reset으로 익명 시작, 가상 이메일 `setup@example.test`, 이름 Joe Doe, 비밀번호 `PreviewOnly123!`와 로컬 체크를 사용한다(실제 계정 아님).
+
+| URL/역할·순서 | 기대 결과 / 브라우저에서 확인할 것 |
+| --- | --- |
+| /signup?returnTo=%2Fapp%3Ffrom%3Dsetup%23summary → 가입 → /onboarding | 같은 가상 owner, Welcome Joe, 업종12항목. 목록 키보드/검색/닫기·한글 조합/229 후 Next; Design 선택 후 회사명 초점 |
+| /onboarding?step=0&keep=audit#business 및 /ONBOARDING/?step=0 | 같은 답변·올바른 제목. 새 방문에서 열린 목록/조합 잠금 폐기. step=9·미방문4는 허용 단계로 보정; query/hash/state 유지 |
+| Design/Joe Studio/Malaysia → Registered→Unregistered/MYR/RM0-RM50,000 → 미수록 안내 → 팀 | 질문 창작 없음, 앞 단계 값 보존. 팀3칸의 잘못된/대소문자 중복 이메일 오류 칸·초점, 수정/빈 입력 진행. 실제 초대/메일 없음 |
+| 팀 sample@example.test → 목적1/3/4/5 → Back/Next/Pause | 여러 선택 누락 없음. Pause 뒤 일반 뒤로는 원래 단계·목적지, 랜딩 Go to dashboard는 새 /app 목적지. 빠른 Next/Back으로 질문 건너뛰지 않음 |
+| 최종 단계 Local setup scenarios: Slow/Fail once | Cancel saving/실패 뒤 답변 유지·재제출; 외부 링크에 옮긴 초점 유지. 저장 중 같은 경로 새 이력·계정/Reset 변경은 늦은 저장/강제 이동 없음 |
+| 보호 /APP/settings/profile?keep=Case#profile → 설문 완료 | 정확한 목적지/출발 state 유지. 여기에는 대시보드 초기 로딩 상태를 주지 않음. 허용 프로젝트 ID의 대소문자/인코딩은 주소 정규화로 바꾸지 않음 |
+| /app?from=setup#summary → Local setup summary → 회사 상세/팀 → 로그아웃/재로그인 | 초기 표시1초 뒤 현재 목 조회. 동일 company/workspace/actor ID·MYR/설문값. 팀 제안만 저장, Pending 초대/임의 작업 없음. 회사 편집 뒤 과거 설문으로 덮어쓰지 않음 |
+| /pricing?billing=monthly&keep=setup#plans → Business 하단 CTA → 가입/설문 → Review your original selection | 같은 선택 snapshot을 /auth/continue에서 명시 검토 → /preview/subscription. 구독/결제 생성 없음. 청구서도 기존 명시 복원 경계 유지 |
+| owner/member/제한 초대·새 문서·Reset | owner 저장만 허용, member 명령 거부, 기존 보호/초대 경계 유지. 새 문서에서는 이전 계정/답변/인계 재사용 없음 |
+| 각 단계 320/375px·실제 확대200%·긴 회사명/이메일·목록 스크롤 | 헤더/목록/오류/Next 가림·수평 넘침·실제 Tab/초점·OS IME·비주얼을 직접 확인. DOM/CSS zoom으로 대체하지 않음 |
+
+### 저장 수명과 실제 효과 경계
+
+| 대상/행동 | 현재 목 계약 |
+| --- | --- |
+| 업종 검색·활성 옵션·열림 | 현재 방문/단계 UI만. 확정 industry와 구분; 방문/단계/회사 시나리오/범위 교체 시 초기화 |
+| 설문 초안 | 앱의 company store 메모리. Back/Next/이력/Pause/동일 사용자 새 방문·회사 시나리오 선택에는 유지. step 없는 PUSH는 마지막 초안 단계, POP은0. 답변 변경 시 이전 진행 저장 취소 |
+| 진행 요청·오류·조합·초점 | 방문/회사 시나리오/범위와 연결. 이동·범위 변경 즉시 abort, Cancel은 현재 요청만. 새 방문에 이전 오류/잠금 이전 안 함 |
+| 저장된 회사·팀 이메일 제안 | 최종 Next에서만 같은 company-workspace ID로 복사. 저장→auth.setupComplete; revision 변화 없음. 일반 로그아웃·workspace/actor 변경은 정상 회사 보존, 초안 폐기. 제안은 실제 초대/계정/권한 아님 |
+| 공개 선택 | 인증 성공이 선택한 snapshot을 auth.handoff로 옮김. 설문/로컬 저장으로 다른 선택 생성/소비하지 않음. /auth/continue에서 명시 복원. runtime 범위/Reset/새 공급자/문서에서 이전 인계 폐기 |
+| Pause vs End local session | Pause는 이동만, 회사/설문 유지. End local session은 가상 세션 종료 및 초안/인계 정리; 가상 계정/정상 회사는 같은 공급자 안에 남아 재로그인 가능 |
+| 전역 preview 시나리오·workspace 재선택 | revision 증가로 초안·진행·인계 폐기. 회사 시나리오 Normal/Slow/Fail once는 답변 유지와 진행만 무효화하므로 둘을 구분 |
+| Reset·전체 provider 재생성·새로고침·새 탭 | 계정/회사/업무가 해당 공급자의 초기 seed로 시작. localStorage 영속성 추가 없음. RouteFrame의 기존 스크롤 sessionStorage는 설문/회사 저장소가 아님 |
+| 외부 효과 | 실제 회사 생성·팀 초대·메일·인증·서버 저장·PDF·고객·청구서·결제 없음. 코드/DOM에서 목 경계를 확인했으며 브라우저 네트워크0건 관찰로 표현하지 않음 |
+
+**다음 후보: B07/G15 회사 설정 단독.** 이번에는 시작하지 않았다. B01/B02~B05/B06/G14/G10~G12/G06 파일·Office와 이번 G13-V01/E01/U01은 보존한다. 전체 구현·후속 브라우저 후 사용자 사용 검수→발견 보완·재확인→요구사항/기능 명세→DB/API 설계 순서를 유지한다.
+
+---
+
+
+
 > G13 커밋 전 추가 검토 — 2026-11-24 KST: 초기 대시보드에서 같은 경로로 이동할 때 로딩이 남는 결함을 재현·수정했다. G13 DOM10/company store4=14/14, 최종 전체36파일236/236·타입/lint·메모리build 통과. 원본 동일성·실제 브라우저·원본 미수록 대기와 과거 이력을 보존하며 사용자 후속 요청으로 커밋·origin/main push를 승인받았다. 배포·다음 Goal 착수 없음. [추가 검토 결과](G13_RESULT.md#g13-precommit-review).
 
 > 최초 G13 재검토 이력 — 2026-11-24 KST: **부분 완료**. 원본16PNG·MCP/코드 대조, 이력/저장 경합·입력/초점·신규 작업공간 빈 상태 보완. 전체234/234 후 최신 G13 DOM9/store4=13/13·타입/lint·메모리build 통과. 원본 동일성·실제 브라우저/network·미수록 정책 대기. 커밋·push·배포 없음. [최신 결과·체크·잔여](G13_RESULT.md#g13-r4-recheck).

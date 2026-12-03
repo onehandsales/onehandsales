@@ -38,6 +38,8 @@ export function createCompanyStore(preview: PreviewRuntime, auth: AuthStore): Co
   // 기능 : 입력·실행 차수·취소를 검사한 뒤 같은 회사와 가입 완료 상태를 한 번 확정한다.
   async function finish(scope: PreviewScope, signal: AbortSignal) {
     assertScope(scope); if (preview.getSnapshot().session?.role !== "owner") throw new Error("Only the local owner can complete setup.");
+    // 이유 : 완료한 회사의 설정·브랜딩은 과거 설문 재제출로 초기화하지 않는다.
+    if (companies.get(scope.workspaceId)?.setupComplete) throw new DOMException("Company setup already completed", "AbortError");
     const key = scope.actorId + "/" + scope.workspaceId; const submitted = drafts.get(key); const draftValue = draft(scope); const submittedGeneration = generation;
     for (const step of [0, 1, 3, 4] as SetupStep[]) { const error = setupError(draftValue, step); if (error) throw new Error(error); }
     await authDelay(state.scenario === "slow" ? 1500 : 350, signal); signal.throwIfAborted(); assertScope(scope);

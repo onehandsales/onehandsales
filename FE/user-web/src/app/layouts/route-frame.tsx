@@ -45,7 +45,7 @@ export function RouteFrame({ companyHistoryRouter }: { companyHistoryRouter: Com
   useEffect(function focusRouteContent() {
     const internal = workspaceTitle(pathname);
     const companyTitle = companyRoutes.find(route => route.path === companyPath(pathname))?.title;
-    const authTitle = /^\/login\/*$/i.test(pathname) ? "Log in" : /^\/two-factor\/*$/i.test(pathname) ? "Two-factor login" : /^\/password\/reset\/*$/i.test(pathname) ? "Reset Your Password" : /^\/password\/new\/*$/i.test(pathname) ? "New Password" : /^\/verify-email\/request\/*$/i.test(pathname) ? "Resend Verification Email" : undefined;
+    const authTitle = /^\/onboarding\/*$/i.test(pathname) ? "Business setup" : /^\/login\/*$/i.test(pathname) ? "Log in" : /^\/two-factor\/*$/i.test(pathname) ? "Two-factor login" : /^\/password\/reset\/*$/i.test(pathname) ? "Reset Your Password" : /^\/password\/new\/*$/i.test(pathname) ? "New Password" : /^\/verify-email\/request\/*$/i.test(pathname) ? "Resend Verification Email" : undefined;
     // 이유 : 인증·초대 경계가 대신 표시되면 와일드카드 경로라도 404 제목으로 확정하지 않는다.
     const renderedNotFound = notFound && document.getElementById("main-content")?.matches(".public-not-found, .app-not-found");
     document.title = renderedNotFound ? "Page Not Found | Bonsai" : internal ? `${internal} | Bonsai` : `${authTitle ?? companyTitle ?? [...introductionRoutes, ...commercialRoutes, ...contentRoutes, ...templateRoutes, { path: "/invoice-generator", title: "Invoice Generator" }, { path: "/help", title: "Help Center" }, { path: "/support", title: "Contact Us" }].find(route => route.path === pathname)?.title ?? "OneHand CRM"} · Bonsai UI preview`;

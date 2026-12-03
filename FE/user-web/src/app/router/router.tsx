@@ -62,7 +62,7 @@ import { WorkspaceAlias, WorkspaceBoundary, WorkspaceContentScope, SharedBoundar
 // 기능 : React 반영 전 확정된 현재 이력 키를 도움말 저장과 셸 탐색 경계에 공급한다.
 function readRouteEntryKey(): string { return router.state.location.key; }
 
-// 의미 : 가입과 직접 연결된 이메일 확인에 실제 이력의 읽기·구독 경계만 공급한다.
+// 의미 : 인증과 직접 연결된 사업 설정에 실제 이력의 읽기·구독 경계만 공급한다.
 const authEntrySource: AuthEntrySource = {
   getKey: readRouteEntryKey,
   // 기능 : 인증 화면이 React 정리 전에도 이전 방문의 요청을 중단하게 한다.
@@ -87,7 +87,7 @@ export const router = createBrowserRouter([{
     { path: "/invite/:workspaceId/:invitationId", element: <InvitationPage /> },
     { path: "/app/invitations/:workspaceId/:invitationId", element: <InvitationPage /> },
     { path: "/u/:slug", element: <PublicProfilePage /> },
-    { path: "/onboarding", element: <OnboardingPage /> },
+    { path: "/onboarding", element: <OnboardingPage entrySource={authEntrySource} /> },
     { element: <AuthLayout />, children: [{ path: "/auth/continue", element: <AuthContinuePage /> }, { path: "/password/reset", element: <ResetRequestPage entrySource={authEntrySource} /> }, { path: "/password/new", element: <NewPasswordPage entrySource={authEntrySource} /> }, { path: "/verify-email/request", element: <AuthFuturePage /> }, { path: "/signup", element: <SignupPage entrySource={authEntrySource} /> }, { path: "/login", element: <LoginPage entrySource={authEntrySource} /> }, { path: "/two-factor", element: <TwoFactorPage entrySource={authEntrySource} /> }, { path: "/verify-email", element: <EmailVerificationPage entrySource={authEntrySource} /> }] },
     { element: <QueryScope><HelpLayout getEntryKey={readRouteEntryKey} /></QueryScope>, children: [
       { path: "/help", element: <HelpPage /> }, { path: "/help/collections/:collectionId", element: <HelpPage /> }, { path: "/help/articles/:articleId", element: <HelpPage /> },

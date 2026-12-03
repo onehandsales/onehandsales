@@ -1,5 +1,6 @@
 export { useCompanySetup } from "./data/company-context";
 export { useOnboarding } from "./hooks/use-onboarding";
+export type { SetupEntrySource } from "./hooks/use-setup-entry";
 export { SetupFields } from "./components/setup-fields";
 export { setupError } from "./model/company-types";
 export type { CompanyScenario, SetupStep } from "./model/company-types";

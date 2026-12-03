@@ -4,60 +4,79 @@ import { previewReturnPath, usePreviewEnvironment } from "@/features/preview";
 import { useCompanySetup } from "../data/company-context";
 import { setupError } from "../model/company-types";
 import type { SetupDraft, SetupStep } from "../model/company-types";
+import { useSetupEntry, type SetupEntrySource } from "./use-setup-entry";
 
-// 기능 : 단계별 초안·브라우저 이력·검증·취소 가능한 최종 저장을 현재 인증 범위에 묶는다.
-export function useOnboarding() {
-  const { state: preview } = usePreviewEnvironment(); const { store, state } = useCompanySetup(); const navigate = useNavigate(); const location = useLocation(); const [params] = useSearchParams();
-  const navigationType = useNavigationType();
+export type SetupEdit = Partial<SetupDraft> | ((draft: SetupDraft) => Partial<SetupDraft>);
+
+// 기능 : 단계별 초안과 이력을 보존하며 현재 방문의 최종 저장과 명시적 복귀만 허용한다.
+export function useOnboarding(source: SetupEntrySource) {
+  const { state: preview, runtime } = usePreviewEnvironment(); const { store } = useCompanySetup(); const navigate = useNavigate(); const location = useLocation(); const [params] = useSearchParams();
+  const entry = useSetupEntry(source); const navigationType = useNavigationType();
   const actorId = preview.session?.id; const workspaceId = preview.workspaceId; const revision = preview.revision;
   const scope = useMemo(() => actorId && workspaceId ? { actorId, workspaceId, revision } : null, [actorId, workspaceId, revision]);
   const returnTo = previewReturnPath(params.get("returnTo"));
-  const draft = scope ? store.draft(scope) : null;
+  const returnState = !params.get("returnTo") || params.get("returnTo") === returnTo ? location.state : null;
+  const draft = scope && runtime.getSnapshot().revision === revision ? store.draft(scope) : null;
   const firstInvalid = draft ? ([0, 1, 3, 4] as SetupStep[]).find(value => !!setupError(draft, value)) ?? 4 : 0;
   const allowed = Math.min(draft?.furthest ?? 0, firstInvalid);
   const rawStep = params.get("step"); const requested = rawStep !== null && /^[0-4]$/.test(rawStep) ? Number(rawStep) : rawStep === null && navigationType === "POP" ? 0 : draft?.step ?? 0;
   const step = Math.min(requested, allowed) as SetupStep; const storedStep = draft?.step;
-  const [error, setError] = useState(""); const [pending, setPending] = useState(false); const request = useRef<AbortController | null>(null); const composing = useRef(false);
-  const restoreSubmitFocus = useRef(false);
-  // 기능 : 입력을 남긴 채 현재 저장만 취소한다.
-  function cancel(restoreFocus = false) { restoreSubmitFocus.current = restoreFocus; request.current?.abort(); request.current = null; setPending(false); }
-  // 기능 : 단계 이동·실행 문맥·시나리오 변경 또는 이탈에서 늦은 완료를 무효화한다.
-  useEffect(function cancelPrevious() { request.current?.abort(); request.current = null; setPending(false); setError(""); return function abortOnLeave() { request.current?.abort(); }; }, [preview.revision, state.scenario, step, location.key]);
-  // 기능 : 방문 가능한 단계와 URL을 일치시키고 이력 복귀의 현재 단계를 같은 초안에 기록한다.
+  const [error, setError] = useState(""); const [pending, setPending] = useState(false);
+  const request = useRef<AbortController | null>(null); const composing = useRef(false); const restoreSubmitFocus = useRef(false);
+  const renderedRequest = request.current;
+  // 기능 : 폼이 소유한 초점만 이동시키고 사용자가 이미 선택한 외부 제어는 보존한다.
+  function ownsFocus() { const active = document.activeElement; return active === document.body || active?.id === "main-content" || !!active?.closest(".setup-form"); }
+  // 기능 : 현재 요청을 중단하고 제출 잠금을 풀되 설문 답변은 유지한다.
+  function stopRequest() { request.current?.abort(); request.current = null; setPending(false); }
+  // 기능 : 현재 취소 버튼이 소유한 요청만 취소하고 필요한 초점 복원을 예약한다.
+  function cancel(restoreFocus = false) { if (!entry.isCurrent() || request.current !== renderedRequest) return; restoreSubmitFocus.current = restoreFocus && ownsFocus(); stopRequest(); }
+  // 기능 : 새 방문은 저장·오류·조합 상태만 정리하고 동일 사용자 설문 초안을 유지한다.
+  useEffect(function cancelPrevious() { request.current?.abort(); request.current = null; composing.current = false; restoreSubmitFocus.current = false; setPending(false); setError(""); return function abortOnLeave() { request.current?.abort(); }; }, [entry.lifetime]);
+  // 기능 : 방문 가능한 단계와 URL을 일치시키며 유효한 query·hash·state를 보존한다.
   useEffect(function synchronizeStep() {
-    if (!scope) return;
+    if (!scope || !entry.isCurrent()) return;
     if (storedStep !== step) store.edit(scope, { step });
     const query = new URLSearchParams(params); if (step) query.set("step", String(step)); else query.delete("step");
     if (query.toString() !== params.toString()) void navigate({ pathname: location.pathname, search: query.size ? "?" + query : "", hash: location.hash }, { replace: true, state: location.state });
-  }, [scope, storedStep, step, store, params, location.pathname, location.hash, location.state, navigate]);
-  // 기능 : 단계 전환 뒤 새 질문 제목을 키보드와 읽기 도구에 알린다.
-  useEffect(function focusStep() { document.querySelector<HTMLElement>(".setup-form h1")?.focus(); }, [step]);
-  // 기능 : 비활성 폼 대신 취소 버튼에 초점을 주고 취소 후 제출 위치로 복원한다.
+  }, [scope, entry, storedStep, step, store, params, location.pathname, location.hash, location.state, navigate]);
+  // 기능 : 단계나 방문이 바뀌면 사라진 설문 제어의 초점을 새 질문으로 연결한다.
+  useEffect(function focusStep() { if (entry.isCurrent() && ownsFocus()) document.querySelector<HTMLElement>(".setup-form h1")?.focus(); }, [step, entry]);
+  // 기능 : 저장 중 취소 제어와 취소 후 제출 제어에 폼 내부 초점만 연결한다.
   useEffect(function focusPendingControl() {
+    if (!entry.isCurrent() || !ownsFocus()) { restoreSubmitFocus.current = false; return; }
     if (pending) document.querySelector<HTMLButtonElement>(".setup-cancel")?.focus();
     else if (restoreSubmitFocus.current) { restoreSubmitFocus.current = false; document.querySelector<HTMLButtonElement>(".setup-next")?.focus(); }
-  }, [pending]);
-  // 기능 : 제출 오류 안내를 읽을 수 있도록 초점을 이동한다.
-  useEffect(function focusFailure() { if (error && !pending) (document.querySelector<HTMLElement>(".setup-form [aria-invalid=true]") ?? document.getElementById("setup-error"))?.focus(); }, [error, pending]);
-  // 기능 : 필드 수정은 이전 요청을 취소하고 같은 단계의 다른 답변을 보존한다.
-  function edit(patch: Partial<SetupDraft>) { cancel(); setError(""); if (scope) store.edit(scope, patch); }
-  // 기능 : 완료한 단계까지만 실제 URL 이력으로 왕복하며 초안의 나머지 값을 유지한다.
+  }, [pending, entry]);
+  // 기능 : 현재 폼의 오류를 읽을 수 있게 하되 외부로 옮겨진 초점은 유지한다.
+  useEffect(function focusFailure() { if (error && !pending && entry.isCurrent() && ownsFocus()) (document.querySelector<HTMLElement>(".setup-form [aria-invalid=true]") ?? document.getElementById("setup-error"))?.focus(); }, [error, pending, entry]);
+  // 기능 : 최신 저장소 초안에 변경을 합쳐 연속 선택과 팀 이메일 편집의 이전 값을 보존한다.
+  function edit(patch: SetupEdit) { if (!scope || !entry.isCurrent()) return; stopRequest(); setError(""); store.edit(scope, typeof patch === "function" ? patch(store.draft(scope)) : patch); }
+  // 기능 : 현재 방문에서만 단계 이동을 확정하고 같은 클릭의 중복 이동을 거부한다.
   function go(next: SetupStep) {
-    if (!scope || !draft) return;
-    cancel(); store.edit(scope, { step: next, furthest: Math.max(draft.furthest, next) as SetupStep });
+    if (!scope || !entry.isCurrent()) return;
+    stopRequest(); const latest = store.draft(scope); store.edit(scope, { step: next, furthest: Math.max(latest.furthest, next) as SetupStep });
     const query = new URLSearchParams(params); if (next) query.set("step", String(next)); else query.delete("step");
     if (returnTo !== "/app") query.set("returnTo", returnTo); else query.delete("returnTo");
-    void navigate({ pathname: "/onboarding", search: query.size ? "?" + query : "", hash: location.hash }, { state: location.state });
+    void navigate({ pathname: location.pathname, search: query.size ? "?" + query : "", hash: location.hash }, { state: returnState });
   }
-  // 기능 : 마지막 관찰 단계에서만 회사 저장을 확정하고 초기 대시보드로 이동한다.
+  // 기능 : 현재 방문의 전체 답변을 한 번 저장하고 대시보드 진입에만 초기 표시 상태를 전달한다.
   async function next() {
-    if (!scope || !draft || request.current || composing.current) return;
-    const message = setupError(draft, step); if (message) { setError(message); return; }
+    // 1. 렌더 이후 바뀐 이력과 범위를 확인하고 최신 답변으로 현재 단계를 검증한다.
+    if (!scope || !entry.isCurrent() || request.current || composing.current) return;
+    const latest = store.draft(scope); const message = setupError(latest, step); if (message) { setError(message); return; }
     if (step < 4) { go((step + 1) as SetupStep); return; }
+    // 2. 저장 자체의 신호와 방문 수명을 결합하여 정리 전 이탈도 저장소에 전달한다.
     const controller = new AbortController(); request.current = controller; let completed = false; setPending(true); setError("");
-    try { await store.finish(scope, controller.signal); if (!controller.signal.aborted) { completed = true; void navigate(returnTo, { replace: true, state: { setupJustCompleted: true } }); } }
-    catch (failure) { if (!controller.signal.aborted && !(failure instanceof DOMException && failure.name === "AbortError")) setError(failure instanceof Error ? failure.message : "Unable to save setup."); }
+    const signal = AbortSignal.any([controller.signal, entry.lifetime.controller.signal]);
+    try {
+      await store.finish(scope, signal);
+      if (!signal.aborted && entry.isCurrent()) {
+        completed = true;
+        const dashboard = /^\/app\/*(?:[?#]|$)/i.test(returnTo);
+        void navigate(returnTo, { replace: true, state: dashboard ? { ...returnState, setupJustCompleted: true } : returnState });
+      }
+    } catch (failure) { if (!signal.aborted && entry.isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setError(failure instanceof Error ? failure.message : "Unable to save setup."); }
     finally { if (request.current === controller) { request.current = null; if (!completed) setPending(false); } }
   }
-  return { draft, step, scope, returnTo, error, pending, composing, edit, go, next, cancel };
+  return { draft, step, scope, returnTo, returnState, error, pending, composing, edit, go, next, cancel, entry };
 }
