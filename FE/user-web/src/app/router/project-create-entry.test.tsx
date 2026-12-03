@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { router } from "@/app/router/router";
 import { setupPreviewApp } from "@/test/preview-app";
 
-const { element, navigate, click, choose, input, settle, waitFor } = setupPreviewApp("/app/projects");
+const { element, navigate, click, choose, input, settle, waitFor } = setupPreviewApp("/app/projects", true);
 const submit = '[form="new-project-form"]';
 // 기능 : 프로젝트 고객 선택에서 실제 기본 연락처 행을 선택한다.
 async function selectClient(index = 0) { await click(".project-client-trigger"); await click(`.project-client-menu [role="option"]:nth-child(${index + 1})`); }
@@ -11,6 +11,91 @@ async function selectClient(index = 0) { await click(".project-client-trigger");
 async function key(value: string) { const event = new KeyboardEvent("keydown", { key: value, isComposing: true, bubbles: true, cancelable: true }); await act(async () => element(".project-title-field input").dispatchEvent(event)); return event; }
 // 기능 : 두 생성 경로·실패/취소·이력과 고객 연결을 실제 앱에서 검증한다.
 describe("G21 project creation", () => {
+  // 기능 : 부모 프로젝트 시나리오 교체 직후 하위 고객 요청이 늦게 저장되지 않는지 확인한다.
+  it("G21 batch cancels nested client work when the parent context changes", async () => {
+    await click(".project-list-tools a"); await settle(); await click(".project-client-trigger"); await click(".project-new-client");
+    await input('#new-client-form input[name="contactName"]', "Aborted child"); await input('#new-client-form input[name="email"]', "child@example.test");
+    await click('[form="new-client-form"]');
+    await act(async () => {
+      const scenario = element<HTMLSelectElement>('[aria-label="Project scenario"]'); scenario.value = "write-error"; scenario.dispatchEvent(new Event("change", { bubbles: true }));
+      await new Promise(resolve => setTimeout(resolve, 250));
+    });
+    await navigate("/app/clients"); await settle();
+    expect(document.querySelectorAll(".client-table tbody tr")).toHaveLength(2);
+    expect(element(".client-table").textContent).not.toContain("Aborted child");
+  });
+  // 기능 : 생성 폼의 고객 준비 조회를 취소한 뒤 재시도에서도 같은 모달과 초점을 유지한다.
+  it("G21 batch preserves read failure and dialog focus through retry", async () => {
+    await navigate("/app/clients"); await settle(); await choose(".client-tools select", "read-error");
+    await act(async () => { await router.navigate("/help"); await new Promise(resolve => setTimeout(resolve, 250)); });
+    await navigate("/app?create=project"); await settle();
+    const dialog = element(".project-dialog"); const close = element(".project-dialog .dialog__close");
+    expect(dialog.textContent).toContain("Unable to load clients");
+    const retry = Array.from(dialog.querySelectorAll<HTMLButtonElement>("button")).find(button => button.textContent === "Retry project form")!;
+    await act(async () => retry.click()); close.focus(); await settle();
+    expect(element(".project-dialog")).toBe(dialog); expect(document.activeElement).toBe(close);
+    expect(element<HTMLInputElement>(".project-title-field input").value).toBe("");
+  });
+  // 기능 : 사용자 변경과 즉시 이력 복귀가 이전 조합·제출 잠금을 다음 생성에 남기지 않는다.
+  it("G21 batch isolates actor changes and interrupted navigation", async () => {
+    await click(".project-list-tools a"); await settle(); await selectClient(); await input(".project-title-field input", "Old actor project");
+    const form = element("#new-project-form");
+    await act(async () => {
+      const actor = element<HTMLSelectElement>(".preview-tools label:first-of-type select"); actor.value = "preview-b"; actor.dispatchEvent(new Event("change", { bubbles: true }));
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 250));
+    });
+    await choose(".preview-tools label:first-of-type select", "preview-a"); await navigate("/app/projects?create=project"); await settle();
+    await act(async () => { element(".project-title-field input").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); await router.navigate("/app/projects?interrupted=true"); await router.navigate(-1); });
+    await settle(); await selectClient(); await input(".project-title-field input", "Fresh project"); await click(submit); await settle(); await settle();
+    expect(element('[data-project-id="studio-a:project-new-1"]').textContent).toContain("Fresh project");
+    expect(element(".project-board").textContent).not.toContain("Old actor project");
+  });
+  // 기능 : 프로젝트 하위에서 저장한 고객 ID를 그대로 선택하며 고객 취소와 프로젝트 취소를 분리한다.
+  it("G21 batch creates one nested client and preserves the project draft", async () => {
+    await click(".project-list-tools a"); await settle(); await input(".project-title-field input", "Nested project");
+    await click(".project-client-trigger"); await click(".project-new-client");
+    await input('#new-client-form input[name="contactName"]', "Nested Contact"); await input('#new-client-form input[name="email"]', "nested@example.test");
+    await click('[form="new-client-form"]'); await click('[form="new-client-form"]'); await settle();
+    expect(element<HTMLInputElement>(".project-title-field input").value).toBe("Nested project");
+    expect(element(".project-client-trigger").textContent).toContain("Nested Contact");
+    await click(submit); await settle(); await settle();
+    await click('[data-project-id="studio-a:project-new-1"] a'); await settle();
+    expect(element(".project-context-row > a").getAttribute("href")).toContain("studio-a%3Aclient-new-1");
+    await click(".project-context-row > a"); await settle(); expect(element(".client-project-list").textContent).toContain("Nested project");
+  });
+  // 기능 : 준비 완료가 같은 모달과 사용자가 선택한 닫기 초점을 유지하는지 확인한다.
+  it("G21 batch preserves the preparation dialog and close focus", async () => {
+    await navigate("/app/settings/profile"); await settle();
+    await navigate("/app?create=project&keep=audit#origin");
+    const dialog = element("dialog"); const close = element("dialog .dialog__close"); close.focus();
+    await settle();
+    expect(element("dialog")).toBe(dialog); expect(document.activeElement).toBe(close);
+    expect(element<HTMLInputElement>(".project-title-field input").value).toBe("");
+  });
+  // 기능 : 실제 이동 직후 이전 화면의 제출과 닫기가 새 방문이나 저장 원본을 바꾸지 않는지 확인한다.
+  it("G21 batch rejects stale submit and close before route cleanup", async () => {
+    await click(".project-list-tools a"); await settle(); await selectClient(); await input(".project-title-field input", "Stale project");
+    const form = element("#new-project-form"); const close = element(".project-dialog .dialog__close");
+    await act(async () => {
+      await router.navigate("/app/projects?keep=new#visit", { state: { retained: "new" } });
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); close.click();
+      await new Promise(resolve => setTimeout(resolve, 250));
+    });
+    expect(router.state.location.search).toBe("?keep=new"); expect(router.state.location.hash).toBe("#visit");
+    expect(router.state.location.state).toEqual({ retained: "new" });
+    await settle(); expect(document.querySelector('[data-project-id="studio-a:project-new-1"]')).toBeNull();
+  });
+  // 기능 : 떠난 방문의 요청이 실패를 소비하지 않고 새 방문의 첫 제출에서만 일회 오류를 내는지 확인한다.
+  it("G21 batch aborts pending writes before cleanup without consuming failure", async () => {
+    await choose('[aria-label="Project scenario"]', "write-error"); await click(".project-list-tools a"); await settle();
+    await selectClient(); await input(".project-title-field input", "Cancelled write"); await click(submit);
+    await act(async () => { await router.navigate("/app/projects?visit=new"); await new Promise(resolve => setTimeout(resolve, 250)); });
+    await settle(); await click(".project-list-tools a"); await settle(); await selectClient(); await input(".project-title-field input", "Retry project");
+    await click(submit); await settle();
+    expect(element('#new-project-form [role="alert"]').textContent).toContain("Unable to create");
+    await click(submit); await settle(); await settle();
+    expect(element('[data-project-id="studio-a:project-new-1"]').textContent).toContain("Retry project");
+  });
   // 기능 : 생성 모달 취소는 원래 query·hash·상태를 보존한다.
   it("preserves navigation context when cancelling from either entry", async () => {
     for (const path of ["/app/projects?keep=1#board", "/app/clients/studio-a%3Aclient-doe?keep=1#projects"]) {

@@ -12,6 +12,17 @@ function scope(runtime: ReturnType<typeof createPreviewRuntime>) { const state =
 function signal() { return new AbortController().signal; }
 const draft: ProjectDraft = { name: "Same project", clientId: "studio-a:client-doe", origin: "client", stage: "In Progress" };
 describe("G21 shared project creation", () => {
+  // 기능 : 취소한 조회는 일회 실패를 소비하지 않고 정상 저장만 원본 버전을 올리며 실행 문맥은 유지한다.
+  it("G21 batch preserves read failure and separates saved version from execution context", async () => {
+    const { runtime, projects } = setup(); const s = scope(runtime); projects.setScenario("read-error");
+    const request = new AbortController(); const reading = projects.read(s, request.signal); request.abort();
+    await expect(reading).rejects.toMatchObject({ name: "AbortError" });
+    await expect(projects.read(s, signal())).rejects.toThrow("Unable to load projects");
+    expect(await projects.read(s, signal())).toHaveLength(3);
+    projects.setScenario("normal"); const before = projects.getSnapshot(); await projects.create(s, draft, "context", signal());
+    expect(projects.getSnapshot().version).toBeGreaterThan(before.version); expect(projects.getSnapshot().contextRevision).toBe(before.contextRevision);
+    projects.setScenario("normal"); expect(projects.getSnapshot().contextRevision).toBeGreaterThan(before.contextRevision);
+  });
   it("keeps G17 IDs, creates once per submission with explicit initial stage and shares new IDs with invitations", async () => {
     const { runtime, projects, team } = setup(); expect(projects.projects("studio-a").map(p => p.id)).toContain("studio-a:team-project-2"); const s = scope(runtime);
     const [first, duplicate] = await Promise.all([projects.create(s, draft, "one", signal()), projects.create(s, draft, "one", signal())]); expect(first.id).toBe(duplicate.id); expect(first.stage).toBe("New Lead"); expect(first.memberIds).toEqual(["studio-a:member-owner"]); expect(first.created.name).toBe(draft.name);

@@ -20,3 +20,5 @@ export { projectDuration, projectTimeSummary } from "./model/project-settings";
 export { ProjectTimePanel } from "./components/project-time-panel";
 export { ProjectActivity } from "./components/project-activity";
 export { useProjectMembers } from "./hooks/use-project-members";
+
+export { ProjectEntryContext } from "./model/project-entry-context";

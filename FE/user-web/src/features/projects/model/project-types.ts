@@ -16,7 +16,7 @@ export function projectDraftIssue(draft: ProjectDraft): { field: "name" | "clien
   if (!draft.clientId) return { field: "clientId", message: "Select an existing client from this workspace." };
   return null;
 }
-export type ProjectState = { version: number; scenario: Scenario };
+export type ProjectState = { contextRevision: number; version: number; scenario: Scenario };
 export type ProjectTag = { id: string; name: string; color: string; revision: number };
 export type ProjectView = Project & { clientName: string; tags: ProjectTag[] };
 export type ProjectStore = {

@@ -7,7 +7,7 @@ import { TemplateApplyHost } from "@/features/task-template";
 import "@/styles/task-templates.css";
 import { TaskHost, TaskFeedback, TaskBatchFeedback } from "@/features/tasks";
 import "@/styles/tasks.css";
-import { ProjectCreateHost } from "@/features/projects";
+import { ProjectCreateHost, ProjectEntryContext } from "@/features/projects";
 import "@/styles/projects.css";
 import { CreateMenu } from "@/features/app-shell/create-menu";
 import { ClientCreateHost, ClientEntryContext } from "@/features/clients";
@@ -35,7 +35,7 @@ export function AppShell({ getEntryKey, entrySource }: { getEntryKey: () => stri
   const { state: preview } = usePreviewEnvironment(); const invited = !!invitationAccess(preview);
   const { store: companies } = useCompanySetup();
   const { collapsed, mobileOpen, desktopSidebar, mobileTrigger, toggleSidebar, openMobile, closeMobile, guardNavigation } = useWorkspaceNavigation(getEntryKey);
-  return <ClientEntryContext.Provider value={entrySource}><TeamEntryContext.Provider value={entrySource}><CompanyEntryContext.Provider value={entrySource}><div className={`app-shell${collapsed ? " has-collapsed-sidebar" : ""}${invited ? " is-invited" : ""}`}>
+  return <ProjectEntryContext.Provider value={entrySource}><ClientEntryContext.Provider value={entrySource}><TeamEntryContext.Provider value={entrySource}><CompanyEntryContext.Provider value={entrySource}><div className={`app-shell${collapsed ? " has-collapsed-sidebar" : ""}${invited ? " is-invited" : ""}`}>
     <aside onClickCapture={guardNavigation} ref={desktopSidebar} className="app-sidebar-desktop"><AppSidebar collapsed={collapsed} onToggle={toggleSidebar} /></aside>
     <header className="app-toolbar"><button type="button" className="app-mobile-toggle" ref={mobileTrigger} aria-label="Open workspace menu" aria-expanded={mobileOpen} onClick={openMobile}><Menu size={22} aria-hidden="true" /></button><QueryScope key={preview.revision + ":search"}><GlobalSearch /></QueryScope><div className="app-toolbar-actions">{!invited && <Link className="app-upgrade" to="/app/pending/subscription">Upgrade Now</Link>}<QueryScope key={preview.revision + ":time"}><TimerTracker /></QueryScope>{!invited && <CreateMenu />}<AccountMenu entrySource={entrySource} compact workspaceName={companies.company(preview.workspaceId ?? "")?.name} /></div></header>
     <main id="main-content" className="app-main" tabIndex={-1}><SearchReturn /><DashboardReturn /><ReferralReturnFocus /><Outlet /></main>
@@ -48,5 +48,5 @@ export function AppShell({ getEntryKey, entrySource }: { getEntryKey: () => stri
     {params.get("timeEntry") === "new" && <QueryScope key={preview.revision + ":manual-time:" + location.key}><TimeEntryHost /></QueryScope>}
     <TaskFeedback /><TaskBatchFeedback /><TimeFeedback />
     {mobileOpen && <Dialog className="workspace-menu-dialog" title="Workspace menu" onClose={closeMobile}><div onClickCapture={guardNavigation}><AppSidebar mobile /></div></Dialog>}
-  </div></CompanyEntryContext.Provider></TeamEntryContext.Provider></ClientEntryContext.Provider>;
+  </div></CompanyEntryContext.Provider></TeamEntryContext.Provider></ClientEntryContext.Provider></ProjectEntryContext.Provider>;
 }
