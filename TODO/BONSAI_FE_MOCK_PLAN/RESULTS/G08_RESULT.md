@@ -1,5 +1,7 @@
 # G08 도움말·기사·문의 실행 결과
 
+> 현재 판정 — **2026-12-03 B06/G08**: 기준 `4641fa631ec328294b465d6f012af71f9723ec75`(main, 착수 clean). 지정8원본 직접 대조와 검색·평가·복귀·안내의 코드 보완/자동 검증을 진행했다. **실제 브라우저·원본 시각 동일성·사용자 검수는 대기**다. [이번 발견·검증·두 차례 검토·후속 절차](#b06-g08-20261203). 아래 과거 “현재”·브라우저/네트워크 체크는 각각 당시 이력이다.
+
 > 현재 G08 — 2026-11-24 KST: **부분 완료**. 원본8단계·연결2PNG를 확인하고 검색/기사/문의 복귀를 보완했다. 단위/DOM179/179·타입/lint·메모리build 통과. 시각 동일성·실제 브라우저/네트워크는 대기다. 과거 이력·다른 G/R 상태를 보존한다. [범위·체크·잔여](G08_RESULT.md#g08-r4-recheck).
 
 
@@ -255,3 +257,121 @@ START-CHECKLIST 적용: [x] 착수 Git/선행/규칙·원본·범위, [x] 진행
 - [x] 문의 화면에서 공통 푸터 소셜 왕복을 DOM 확인했고 기존13회귀도 통과했다. G08의 시각 동일성·실제 브라우저/네트워크 대기를 유지한다. [상세 판정·근거](G09_RESULT.md#g09-r4-recheck).
 
 - [ ] 엄격한 시각 동일성·실제 브라우저/네트워크·미수록 원본은 대기다. 연결 G/R 전체 완료가 아니며 잔여 담당은 G09 결과8절에 기록했다.
+
+<a id="b06-g08-20261203"></a>
+## 2026-12-03 · B06/G08 잔여 보완
+
+### 기준·경계와 완료 판정
+
+- 착수 HEAD `4641fa631ec328294b465d6f012af71f9723ec75`, main/clean. `3dc8a73f`는 보존할 G07 선행 수정이며 이번 HEAD가 아니다. 처음 [실행 계획](../../BONSAI_PARITY/EXECUTION_PLAN.md)에 G08 단독 승인·자동 검증 우선 순서를 반영했다.
+- [G08 명세](../COMMON/GOAL-SPECS/G08.md), [R01 §14](R01_RESULT.md), 기존 G01~G15/G08 재점검과 G02~G07 후속 기록을 현재 코드와 대조했다. 기존 검색·분류·기사·평가·문의 안내·G16 브랜딩/고객 포털은 이미 구현되어 있으므로 미구현으로 다시 등록하지 않는다.
+- 범위: public-help, help/support 페이지, 전용 레이아웃, 직접 연결된 인증 레이아웃의 복귀 링크. 공통 Dialog/PublicProvider/SignupLink/SignupForm/InvoiceProvider·계산/명시 복원은 수정하지 않았다.
+- 수용 기준: 현재 검색과 입력 초안/중첩 복귀 구분, 마지막 평가만 현재 기사·범위에 저장, 취소/새 이력/범위 변경의 지연 처리 차단, 제거된 제어의 초점 복구, 원본과 목 정책을 분리한 문서화. 이 기준의 자동 검증과 실제 브라우저/시각/사용자 검수는 별개다.
+- 진행 중 별도 `codex_session/01a2341c-7806-7c50-b86c-1866d6fc61dc/` 삭제 변경5개가 나타났다. 이번 작업에서 해당 파일을 쓰거나 삭제·복원하지 않았으며 커밋 대상에서 제외한다. 착수 clean과 종료 작업 트리 상태를 구분한다.
+
+### 이번에 직접 확인한 원본과 출처의 한계
+
+| 원본 | 직접 열람한 화면 ID | 현재 대응/판정 |
+| --- | --- | --- |
+| [Help Center 01~02](<../../../bonsai_analysis/flows/Help Center/ANALYSIS.md>) | `sc_5d4f0991488547c6bd0735f4e074318c`, `sc_979e0c1be7934cd6a079e9914cec68dd` | 전용 잎 헤더/로고/English/검색, 인기3열·분류2열·과거 수량, 하단 로고·2024·3링크. help-header/index/footer와 로컬 자산·스타일 대응 확인 |
+| [Help article detail 01~04](<../../../bonsai_analysis/flows/Help Center/Help article detail/ANALYSIS.md>) | `sc_2230bb5f099d482fb1f0ba9741d4b7e8`, `sc_e20cb01482774429b6136ac17d2039d7`, `sc_2c564244ef024e9cb6b56810d545b154`, `sc_e244e36695a94b13b56282b9633d1d00` | 01 인기 항목 강조, 02 breadcrumb/제목/부제/상대 날짜/영상 포스터/목차, 03 설명·설정 이미지, 04 관련5개·회색 평가3개. 본문·이미지는 읽기 전용 |
+| [Contact Us 01~02](<../../../bonsai_analysis/flows/Contact Us/ANALYSIS.md>) | `sc_1250ed72609c423c8539fbde3958ed39`, `sc_e60b45e987414533b5fbfd7538eb68a7` | 공개 헤더/고객군·지원3채널·FAQ10링크·잎 장식. 접수 폼/답변/접수 성공을 만들지 않음 |
+
+8개 기존 PNG를 각각 직접 열람했다. Gummble `gummble_get_flow_screens_batch(include_images:false)`로 위3 flow의8개 ID/순서가 일치함을 다시 확인했다. 원본 PNG 2880×1800, MCP 1440×900 메타데이터이며 viewport·DPR·배율·촬영일은 미확인이다. `ui_elements`의 기존75PNG/Markdown0개를 조회하고 SHA-256으로 대상8원본과 같은 바이트 자료가 없음을 확인했다. 별도8개 UI 분석을 봤다고 기록하지 않는다. 새 증거 파일은 저장하지 않았다.
+
+기존 보관 근거(도움말 홈2024-02-25, 문의2024-01-18, 옛 기사 URL2024-04-19, CSS2024-02-22와 헤더 대체 자산2023-10-10)는 기존 R01/RESULT 및 현재 content/자산 출처 기록이다. 이번에는 보관본·공식 정책을 재조회하지 않았다. 14분류/15기사 참조·FAQ 목적지를 모두 Gummble 직접 관찰로 소급하지 않는다. 2024 표기·상대 업데이트 날짜·Business Plan Features는 현재 서비스/플랜/촬영일의 증거가 아니다.
+
+### 발견·수정과 완료 기준
+
+아래 D는 이번에 발견한 구현 결함으로 부모 [BP-007](../../BONSAI_PARITY/BACKLOG.md#BP-007)에 연결한다. 기존 시각/근거 잔여를 중복 BP로 만들지 않는다.
+
+| ID | 근거·기존 동작 | 보완 코드·현재 동작 | 완료 기준·검증 |
+| --- | --- | --- | --- |
+| G08-D01 | F065 검색 입력 + 기존 명시 제출 계약. 검색이 keep/hash/state를 버리고 새 이력에도 조합 상태가 남음 | [use-help-search-form](../../../FE/user-web/src/features/public-help/hooks/use-help-search-form.ts), [help-header](../../../FE/user-web/src/features/public-help/components/help-header.tsx): URL 소유 q만 갱신, 입력 ref·flushSync, 방문/범위별 초안·조합 정리 | 무관한 조건·중첩 복귀 보존, 연속 조합/제출 후 새 입력 유지, 중복 이력 없음. DOM 검색·IME·POP 사례 |
+| G08-D02 | F065 분류/F066 breadcrumb·관련 링크. 분류 이동에서 문맥 유실, 도움말 별칭의 hero/분류 검색 불일치, 없는 분류와 미수록 설명 혼동 | [help-index](../../../FE/user-web/src/features/public-help/components/help-index.tsx), [help-article](../../../FE/user-web/src/features/public-help/components/help-article.tsx), [help-navigation](../../../FE/user-web/src/features/public-help/data/help-navigation.ts), [HelpPage](../../../FE/user-web/src/pages/help/index.tsx), [SupportPage](../../../FE/user-web/src/pages/support/index.tsx): query/hash/state 보존·가까운 helpOrigin 우선·안전한 내부 복귀, G08 고정 경로만 정규화 | ID 대소문자/실제 목적지 보존, 목록→관련→부모→목록·문의·포털 복귀, 외부/제어 문자/경로 우회 거부. DOM·URL 단위·포털 직접 연결 회귀 |
+| G08-D03 | F066 세 평가 + 기존 방문 메모리 계약. 같은 기사 새 이력에서 pending이 저장되고 effect 정리 전 오래된 명령 실행 가능; 취소/재시도 제어 제거 초점 유실 | [use-help-feedback](../../../FE/user-web/src/features/public-help/hooks/use-help-feedback.ts), [help-provider](../../../FE/user-web/src/features/public-help/components/help-provider.tsx), [help-feedback](../../../FE/user-web/src/features/public-help/components/help-feedback.tsx): entry/token/runtime revision 확인, 저장 경계 재확인, 성공 값·pending 분리, 초점 복구 | 중복/최신 선택/실패 재시도/취소/새 이력/범위 변경에서 올바른 ID·값 유지. 정리 전 user/workspace/Reset 단위 spy, DOM 평가 경합·초점 |
+| G08-D04 | F024 문의/F065 헤더·푸터/F066 영상·설정 이미지 + 로컬 안내 계약. 문의 안내가 scope 변경 후 잔존, 실제 클릭 버튼과 복귀 초점 불일치, help provider 교체 때 body 초점 | [use-help-notice](../../../FE/user-web/src/features/public-help/hooks/use-help-notice.ts), [use-help-scope-focus](../../../FE/user-web/src/features/public-help/hooks/use-help-scope-focus.ts), [HelpLayout](../../../FE/user-web/src/app/layouts/help-layout.tsx): 안내 수명·실제 호출 버튼·이미 옮긴 외부 초점·제거된 제어의 본문 fallback | 새 이력/Reset/user/workspace에서 안내 폐기, Escape/Back/닫기와 외부 초점 보존. DOM 3범위 및 열기·닫기·재진입 |
+| G08-D05 | F066 목차와 기존 replace 계약. 재진입 때 위치 관찰이 갱신되지 않고 수정 키 링크도 현재 창 scroll을 실행; 제목 초점 없음 | [use-help-reading](../../../FE/user-web/src/features/public-help/hooks/use-help-reading.ts), [portal-article-body](../../../FE/user-web/src/features/public-help/components/portal-article-body.tsx): entry별 관찰·정리, 직접 hash, 일반 클릭만 replace/제목 초점, 수정 키는 native 링크 | 이력 수 증가 없음·query/state 유지·제목 초점·수정 키 외부 초점 유지. DOM은 실제 scroll 좌표/sticky를 입증하지 않음 |
+| G08-D06 | F024 앱 링크/F065 My Account·푸터 + 기존 가상 인증. 명시 복귀가 landing으로 가고 도움말/문의 출발 state가 앱 인증 경계에서 유실 | [help-app-link](../../../FE/user-web/src/features/public-help/components/help-app-link.tsx), [help-outbound](../../../FE/user-web/src/features/public-help/components/help-outbound.tsx), [AuthLayout](../../../FE/user-web/src/app/layouts/auth-layout.tsx): 익명은 기존 login returnTo=/app, 로그인 상태는 앱; helpAuthOrigin/helpAuthReturnState를 일반 공개 인계와 별도 보존 | 문의→안내→login→signup→login→명시 복귀에서 최초 URL/state, 일반 back/forward 및 가상 로그인 성공은 기존 앱. 수정 키/새 탭에는 메모리 state 인계를 보장하지 않음 |
+| G08-DOC01 | COVERAGE F024/F065/F066이 실제 구현 대신 public-pending을 가리킴 | [COVERAGE](../../BONSAI_PARITY/COVERAGE.md)의 해당3행을 support/help/기사 코드로 수정 | 실제 코드 위치·BP-007 결과와 일치. 기존 원본 요구/실패 이력 보존 |
+
+본문·정적 자산·스타일을 무리하게 다시 만들지 않았다. 미수록 본문/영상/지원 결과를 새 누락으로 확정하지 않았고 관찰할 수 없는 시각 동일성을 선언하지 않는다.
+
+### 자동 검증과 실행 이력
+
+- 환경: Windows PowerShell, Node24.18.0/pnpm8.14.1, 설치된 Vitest4.1.10. 의존성 설치/갱신 없음.
+- 캐시 생성 확인 후 `NODE_DISABLE_COMPILE_CACHE=1`, `JITI_CACHE=false`, `JITI_FS_CACHE=false`. stdin Node ESM에서 `startVitest`를 호출하고 config/configFile=false, cache=false, fsModuleCache=false, optimizer client/ssr=false, optimizeDeps noDiscovery=true, watch=null, coverage=false, threads/maxWorkers=1/execArgv=[]/jsdom/setupFiles=vitest.setup.ts로 실행했다. 기존 source test만 사용, 임시 스크립트/보고서/로그 저장 없음. 자동 저장되는 기본 CLI/build/e2e는 실행하지 않았다.
+- 타입: `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false`.
+- lint: `node node_modules/eslint/bin/eslint.js <변경·신규 ts/tsx 파일>`; cache 옵션 없음.
+- 최초 재현: help-entry26개 중 기존13 통과·신규13 실패. 수정 후25/26, 나머지1은 없는 분류 안내를 구분한 의도적 문구 변경에 맞춰 기대값을 수정했다. 이후 help-entry30 + help-state5 = **35/35 통과**. 최종 유효 자동 사례는 **고유229건 통과**(G08 37 + 연결191 + 포털 직접 연결1)이며 아래 실행 단위로 구분한다.
+- 중간 타입 검사에서 safeHelpOrigin의 split 결과 undefined 가능성을 발견해 방어했다. 최초 lint 실행은 git 경로 prefix 때문에 파일을 찾지 못해 미실행, `git diff --relative`로 바로잡아 수행했다. stdout 자료 읽기의 CP949 오류/없는 경로 조회는 검사 결과로 세지 않았고 UTF-8·실제 경로로 보완했다.
+- Browserslist caniuse-lite 7개월 경고는 의존성 갱신 없이 기록만 유지한다. 서버/브라우저를 켜지 않았고 정적 외부 호출 부재를 네트워크0건 관찰이라고 표현하지 않는다.
+
+| 실행 단위 | 현재 결과·범위 |
+| --- | --- |
+| `startVitest` filter `src/app/router/help-entry.test.tsx`, `src/features/public-help/hooks/help-state.test.tsx` | 최종 **31+5=36/36**. 마지막 D03 재진입 초점 보완 후 실행 |
+| 같은 무산출물 runner의 `src/app/router/{public,introduction,commercial,content,template,invoice,signup,login}-entry.test.tsx` 8개 명시 filter | **191/191**, 175.41초. AuthLayout 소비/기존 가입 인계·G02~G07 최근 경계 회귀. 이후 도움말 평가 hook의 단독 추가 보완에는 위36건을 재실행 |
+| `src/app/router/portal-settings-entry.test.tsx`, `testNamePattern: /uses only protected admin links/` | **1/1**, 관련 없는8개는 필터로 제외. 기존 portal→help→portal URL/state 연결 포함, 포털 기능 확대 없음 |
+| 최종 앱 안내 연결 선택 재검증: help-entry, `testNamePattern: /Continue\|auth to the original\|connects support and My Account/` | **3/3**(29필터 제외): 새로운 중복 Continue/복귀 후 재실행1개 + 기존 인증 연결2개. G08 고유 사례는36+1=37이며 실행 횟수를 중복 합산하지 않음 |
+| 위 타입 명령·변경/신규 TS·TSX lint | 마지막 실행 exit0/exit0. `--noEmit --incremental false`, cache/report 미사용 |
+| 원본 직접 열람·Gummble metadata·UI 인벤토리 | 지정8PNG·3흐름8단계 확인, UI75 중 동일 바이트0개. 현재 페이지 raster·네트워크 관찰과 구분 |
+| 실제 브라우저/네트워크/native IME/확대·시각 동일성·사용자 검수 | **미실행/대기**, 자동 성공으로 대체하지 않음 |
+
+연결 회귀 stdout의 jsdom `HTMLFormElement.requestSubmit() not implemented` 진단1회는 시험이 사용하는 브라우저 대체 환경의 한계이며191건 assertion은 통과했다. 실제 native 제출 성공/실패를 이 결과로 확정하지 않는다. 기존 .vite(29파일, 최근11-23), .vite-temp(0파일), .cache(10파일, 최근11-11), dist(324파일, 최근11-23), test-results(11파일, 최근11-23), playwright-report(1파일, 최근11-12)의 기존 파일 시각도 확인했다. 이번 검증으로 이곳에 신규 출력은 생기지 않았고 기존 파일은 삭제·복원하지 않았다.
+
+### 자체 검토 1 — FRONT_AGENT 규칙
+
+[ENGINEERING_REVIEW_CHECKLIST](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)의 항목을 실제 실행 경로에서 대조했다.
+
+| 규칙 | 코드/검증 근거와 판정 |
+| --- | --- |
+| 1 범위·출처 | 위8원본/보관 시점/목 계약/미확인을 분리. B06/G08 단독, 기존 명시 검색 유지·debounce 미추가. 실제 지원/권한/DB 정책 확정 없음 |
+| 2 책임·import | HelpPage/SupportPage/AuthLayout은 조립·경로, feature UI는 표시/의도, 검색·평가·notice·reading hook은 수명, reader/provider는 조회·저장. 안내 hook은 data 타입에만 의존, page는 public-help 공개 API 소비. 반복4곳 안내만 묶음; 새 패키지/두 앱 교차 import N/A, 신규 의존성 비용 평가 N/A |
+| 3 데이터·목 경계 | 기존 help-content의15 ID/14분류/목 본문·고정 날짜·평가 provider 유지. 실제 API fallback 없음. 고객/프로젝트/청구서 생성·편집·계산·null/0/부분 집계·세금/통화/날짜 계약 변경은 N/A, 연결 회귀로 기존 인계/ID 보존 확인 |
+| 4 상태·비동기 | URL(q/lang/collection)·검색 초안·읽는 위치·평가 성공/pending·안내를 구분. Query key revision/scenario/collection/q/locale, AbortSignal, 평가 entry/token/runtime guard. 제출 snapshot id/value/revision과 취소된 일회 오류 미소비 확인 |
+| 5 접근성 | 입력 label/조합 키229, 상태 aria, 평가 이름/pressed, 호출 버튼·제목·제거된 제어 초점, 수정 키 링크 보존. Dialog native·scroll lock은 기존 공통 구현 유지. DOM 확인과 실제 Tab/IME/가림/320·375px/200% 확대 대기를 분리 |
+| 6 주석·품질·보안 | 신규·동작 변경 named 함수/hook/컴포넌트에 한 줄 한글 `// 기능 :` 책임 주석을 실제 책임과 대조. 타이머/구독/scroll·resize 정리, strict 타입, 내부 복귀 검증. 불필요한 개인정보 URL/로그 없음. 주석 개수/정규식만으로 판정하지 않음 |
+| 7 검증·인계 | 대상 DOM/reader·URL/지연 명령 단위, 타입·변경 lint와 AuthLayout 소비 회귀 선택. build/실제 브라우저/네트워크/Office/외부 실행은 사용자 제한으로 미실행. Admin 권한 변경 N/A·기존 포털 직접 연결만 회귀 |
+
+### 자체 검토 2 — 원본·명세·연결
+
+처음의 규칙·현재 Goal/R01·최종 코드·8원본을 다시 대조한다. 검색 → 분류 → 기사 → 목차/관련 → 부모 → 문의, 평가 → 실패/재시도/취소 → 새 이력/범위, 문의 안내 → 인증 → 명시 복귀/가상 앱의 전체 연결을 자동 검증과 정적 호출 경로에서 확인한다. 공통 가입 snapshot/IME/중단 후 재실행 및 G07 지연 처리·명시 복원은 기존 소비자 회귀로 보호한다. 별도 CSS·공통 Dialog·폰트·업무 store 변경은 없다. 추가 단건 검증으로 평가 pending 상태의 같은 기사 재진입에서 취소 버튼 초점이 body로 유실됨을 재현했다(1실패/30필터 제외). G08-D03에 포함해 마지막 저장값 참조 갱신 순서와 DOM 제거 후 초점 예약 수명을 보완했다. 최종 G08 36/36 재검증으로 성공 직후 새 이력의 값 보존·pending 재진입 초점·외부 초점 보존을 확인했다. 마지막 연결 점검에서는 앱 안내의 일반 클릭을 즉시 이력에 확정해 연속 Continue로 이력이 중복되지 않게 했고, 수정 키 링크·뒤로 복귀 후 재실행은 유지했다. 해당3개 연결 사례를 선택 재검증했다. 이미 통과한 무관한 전체 회귀는 반복하지 않았다.
+
+### 유지하는 잔여·가정·다음 조건
+
+| ID/분류 | 이유·영향 | 후속 담당·필요 조건 |
+| --- | --- | --- |
+| G08-V01 / 기존 시각 차이 | Inter 도움말 vs Gellix 공개 화면, 대비 보완 #397d24, 미수록 안내/로컬 상태 문단 때문에 원본과 차이. 폰트 굵기·간격·줄바꿈·crop·목차/sticky·전체 raster는 현재 렌더 대조 미실행 | BP-007/G08, 후속 실제 브라우저 및 원본 촬영 조건. 작은 차이도 동일 완료로 처리하지 않음 |
+| G08-E01 / 실제 실행 검증 부족 | native Tab/Shift+Tab/Escape·배경 inert·스크롤 잠금·OS IME·직접 hash/가림·좁은 화면·200% 확대·실제 네트워크 관찰 없음 | 후속 브라우저 묶음에서 아래 표대로 실행. CSS zoom/DOM을 대체 증거로 사용하지 않음 |
+| G08-U01 / 원본·정책 근거 부족 | 검색 대상/언어 목록·중간 본문/다른 기사·목차 정책·평가 저장/재평가·영상/자막·강조 hover/focus·지원 운영 미수록 | R01/U01/G08, 해당 원본/실계정 또는 날짜별 공식 근거 필요. 현재 정책으로 소급 금지 |
+| G08-M01 / 수용한 목 차이 | 명시 검색·영어만·방문 메모리 평가·로컬 안내·접근성 초점·인증 명시 복귀는 목/접근성 계약 | 유지. 사용자 검수 이후 요구사항→기능→DB→API 설계에서 확정, 이번 서버 설계 없음 |
+
+실제 지원 접수·티켓·메일·채팅·외부 Feature Requests/영상 재생·서버 평가 저장은 하지 않는다. 포털 설명 이미지로 토큰 수명/권한/DB 정책을 확정하지 않는다. 기존 G/R 미확인과 B01/B02~B05/G02~G07 대기는 그대로다.
+
+### 후속 브라우저·사용자 검수 표본
+
+개발 URL 기본값은 package.json 기준 `http://localhost:5173`이며 **이번 서버 시작/접속 확인은 하지 않았다**. 실제 검증 시 실행 중 코드 커밋/포트를 확인한다. /components의 기존 가상 역할·workspace·시나리오 도구를 사용하며 실제 계정을 넣지 않는다.
+
+| URL·역할/조건 | 사용 순서 | 기대 결과 |
+| --- | --- | --- |
+| `/help?keep=audit#origin`, 익명 normal | 공개 Resources/직접 진입 → 검색 portal → 미제출 추가 입력 → 분류/기사/관련/복귀 → back/forward | URL 확정 검색과 초안 구분, 중첩 URL/state 보존·최근 입력 유지. 새 이력은 URL 기준 초안 |
+| `/HELP/collections/96965/?keep=audit#results` | 별칭 진입 → 한글 조합/Enter229 → 영어 선택, lang=ko 직접 진입 후 View English content | /help/collections/96965 정규 경로·query/hash/state 유지, English만 제공·IME 중 제출 방지 |
+| `/help`, read-error/slow/empty | 명시 검색 → 빠른 다른 검색/이탈/Reset → retry | 로딩/빈 자료/무결과/오류 구분, 오래된 결과 없음·취소로 일회 실패 소비 없음 |
+| `/help/articles/4409019?keep=article#portal-branding` | 직접 hash → 목차 반복·수정 키 → 관련/부모 → 영상/Branding 안내 열기·닫기·뒤로/재진입 | 실제 scroll·가림·제목/호출자 초점 확인, 이력 과다 증가 없음·외부 재생/설정 변경 없음 |
+| 같은 기사, normal/write-error/slow | 평가3개 빠른 선택 → 중복 → 실패/재시도/취소 → 같은 경로 새 이력 → user/workspace/Reset 변경 | 마지막 성공과 pending 구분, 취소/범위 변경 뒤 늦은 저장 없음, 사라진 제어 초점 복구 |
+| `/support?keep=origin#questions`, 익명→Alex | FAQ→기사→관련→부모→문의; Email 안내; 앱 안내→로그인→가입→로그인→명시 복귀; 재진입 후 Alex 로그인 | 처음 문의 URL/state로 복귀, 이메일/채팅 실행 없음, 가상 로그인 성공은 기존 /app |
+| `/app/clients?tab=portal&visit=g08#settings`, Alex/studio-a | Find out more → 기사/관련 → 부모 → 포털 | 같은 portal query/hash/state·호출 버튼 복귀, 저장된 포털 설정 유지 |
+| 위 화면 320/375px와 실제 브라우저 확대200% | 전용/공개 헤더·긴 검색·카드·기사·목차·평가·안내 순차 키보드 탐색 | 가로 넘침/가림·초점 순서·실제 스크롤 잠금·모달 순환과 원본 시각 차이 기록. 미실행 대기 |
+
+### 저장 수명·초기화
+
+- 검색 q/lang/분류는 URL, 미제출 초안/조합은 도움말 방문 상태다. 새 이력·POP은 확정 URL로 복원, user/workspace/Reset(revision)·도움말 이탈/새 provider/새 문서는 미제출 초안을 폐기한다.
+- 조회는 QueryScope 메모리 캐시, key에 revision/scenario/collection/q/locale, staleTime Infinity. 분류/검색 전환은 이전 요청 AbortSignal 취소; revision 변경은 다른 key로 격리한다. 오래된 캐시 항목 자체를 전역 삭제하지 않으며 비활성 기본 GC와 도움말 QueryScope 이탈 clear를 따른다. 새 문서에는 캐시가 없다.
+- 평가는 HelpProvider의 기사 ID별 마지막 성공 값이다. 같은 도움말 레이아웃의 기사/관련 왕복에서는 유지, 새 이력은 pending만 취소. 도움말 이탈·revision 변경·provider 재생성·새로고침/새 탭은 초기화한다. 실제 서버/localStorage 저장이 아니다.
+- 안내/예약 초점은 현재 entry·revision에 한정하며 닫기·새 이력·이탈·범위 변경 때 폐기한다. 지원/기사 복귀는 history state의 helpOrigin/supportOrigin/helpReturnState, 인증 복귀는 별도 helpAuthOrigin/helpAuthReturnState다. URL 문자열에는 입력/평가를 추가하지 않는다.
+- history state는 브라우저 이력 자료이므로 같은 탭 새로고침에서 복귀 주소가 남을 수 있다. 새 탭 링크/직접 URL은 메모리 state가 없으며 안전한 fallback을 쓴다. 남은 복귀 주소는 평가/이메일/업무 인계 snapshot을 복원하지 않는다.
+
+다음 구현 후보는 **B06/G09 — 제휴·채용·정책 안내**, R01 해당 소비 범위다. 이번에는 시작하지 않았다. 전체 구현/후속 브라우저 이후 사용자 직접 사용 → 발견 보완/재확인 → 요구사항 명세 → 기능 명세 → DB → API 순서를 유지한다.
+
+
+최종 문서 검토: 새로 연결한 상대 링크58개가 존재하고 G08 결과 anchor가 맞음을 확인했다. COVERAGE의 F024/F065/F066 실제 코드3행과 결과 상태를 정정했으며 기존 원본·실패·브라우저 이력은 삭제하지 않았다. `git diff --check` 통과. 제품 소스/정식 테스트·위8개 기존 문서만 로컬 커밋 대상으로 선정하며, 증거·제공 파일·세션 백업 삭제 변경은 포함하지 않는다.

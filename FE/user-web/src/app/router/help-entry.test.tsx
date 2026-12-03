@@ -1,11 +1,18 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../app";
+import { RouterProvider } from "react-router-dom";
+import { AppProviders } from "../providers/app-providers";
+import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
 import { router } from "./router";
 
 let container: HTMLDivElement;
 let root: Root;
+let runtime: PreviewRuntime;
+// 기능 : 실제 실행 문맥을 관찰해 화면 이탈 없이 사용자·작업공간 경계를 검증한다.
+function ScopeProbe() { runtime = usePreviewEnvironment().runtime; return null; }
+// 기능 : 제품과 동일한 공급자·라우터에 실행 문맥 관찰자만 추가한다.
+function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
 const article = "/help/articles/4409019";
 const searchField = '.help-search input';
 const scrollDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
@@ -28,6 +35,7 @@ beforeEach(async () => {
 
 // 기능 : 목 공급자와 타이머 수명을 종료하고 화면 기능 대체를 복원한다.
 afterEach(async () => {
+  vi.useRealTimers();
   await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); vi.restoreAllMocks();
   if (scrollDescriptor) Object.defineProperty(HTMLElement.prototype, "scrollIntoView", scrollDescriptor);
   else Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
@@ -36,6 +44,152 @@ afterEach(async () => {
     const descriptor = dialogDescriptors[index];
     if (descriptor) Object.defineProperty(HTMLDialogElement.prototype, name, descriptor);
     else Reflect.deleteProperty(HTMLDialogElement.prototype, name);
+  });
+});
+
+// 기능 : G08 잔여의 검색·이력·안내·평가 경합을 실제 라우터에서 재현한다.
+describe("B06 G08 residual boundaries", () => {
+  // 기능 : 검색이 소유하지 않는 query·hash·중첩 복귀 상태를 보존하는지 확인한다.
+  it("preserves unrelated URL and return state when submitting search", async () => {
+    const state = { supportOrigin: "/support?keep=origin#faq", helpReturnState: { keep: "parent" } };
+    await navigate("/help/collections/96965?keep=audit&lang=en#results", state);
+    await input("portal"); await submit();
+    expect(new URLSearchParams(location.search).get("keep")).toBe("audit");
+    expect(location.hash).toBe("#results"); expect(router.state.location.state).toEqual(state);
+    await settle(); await click(".help-result-list a"); await click(".help-back");
+    expect(router.state.location.state).toEqual(state);
+  });
+  // 기능 : 같은 이벤트 묶음의 조합·제출·추가 입력이 마지막 초안과 URL을 각각 유지하는지 확인한다.
+  it("preserves typing immediately after search and synchronous composition", async () => {
+    const field = element<HTMLInputElement>(searchField);
+    await act(async () => {
+      field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "portal");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      element(".help-search").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      expect(location.search).toBe("");
+      field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+      element(".help-search").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "new draft");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(location.search).toBe("?q=portal"); expect(field.value).toBe("new draft");
+  });
+  // 기능 : 문의에서 로그인·가입을 거친 명시 복귀가 출발 URL과 중첩 상태를 보존하는지 확인한다.
+  it("returns from auth to the original support entry without altering other intents", async () => {
+    const origin = "/support?keep=chat#channels"; const state = { marker: "original" };
+    await navigate(origin, state); await click(".support-channels article:nth-child(2) button"); await click('dialog a[href^="/login"]');
+    await click('.auth-header a[href^="/signup"]'); await click('.auth-header a[href^="/login"]');
+    await click(".auth-local-notice a");
+    expect(currentUrl()).toBe(origin); expect(router.state.location.state).toEqual(state);
+    expect(container.querySelector("dialog")).toBeNull();
+  });
+  // 기능 : 앱 안내의 연속 클릭은 이력 하나만 만들고 복귀 후 다시 실행할 수 있는지 확인한다.
+  it("deduplicates Continue and allows another attempt after returning", async () => {
+    await navigate("/support?keep=double#chat"); await click(".support-channels article:nth-child(2) button");
+    const proceed = element('dialog a[href^="/login"]'); const before = window.history.length;
+    await act(async () => { proceed.click(); proceed.click(); });
+    expect(window.history.length).toBe(before + 1); expect(location.pathname).toBe("/login");
+    await traverse("back"); await click(".support-channels article:nth-child(2) button"); await click('dialog a[href^="/login"]');
+    expect(location.pathname).toBe("/login");
+  });
+  // 기능 : 평가 취소는 일회 실패를 소비하지 않고 실패 재시도 후 제거된 제어의 초점을 복구한다.
+  it("retains the first write failure after cancellation and focuses the reaction after retry", async () => {
+    await scenario("write-error", article); vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await click('.help-feedback button[aria-label="Helpful"]'); await click('.help-feedback [role="status"] button');
+    await click('.help-feedback button[aria-label="Helpful"]'); await act(async () => vi.advanceTimersByTime(100));
+    const retry = element('.help-feedback [role="alert"] button'); retry.focus(); await act(async () => retry.click());
+    expect(document.activeElement).toBe(element('.help-feedback button[aria-label="Helpful"]'));
+    await act(async () => vi.advanceTimersByTime(100)); expect(element('.help-feedback [role="status"]').textContent).toContain("saved");
+  });
+  // 기능 : 목차는 기존 이력·복귀 상태를 유지하고 일반 클릭만 제목 초점을 이동한다.
+  it("focuses TOC headings without growing history or changing modified-link behavior", async () => {
+    const state = { supportOrigin: "/support?source=toc#faq" }; await navigate(article + "?keep=toc", state);
+    const length = window.history.length; const link = element<HTMLAnchorElement>('.help-toc a[href$="#portal-branding"]');
+    await act(async () => link.click()); expect(document.activeElement).toBe(element("#portal-branding h2"));
+    await act(async () => link.click()); expect(window.history.length).toBe(length); expect(router.state.location.state).toEqual(state);
+    element(searchField).focus();
+    const modified = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
+    // 기능 : jsdom의 실제 새 문서 이동만 막고 제품 처리 직후 기본 동작 허용 여부를 관찰한다.
+    let allowed = false; const capture = (event: Event) => { allowed = !event.defaultPrevented; event.preventDefault(); };
+    document.addEventListener("click", capture, { once: true });
+    await act(async () => link.dispatchEvent(modified));
+    expect(allowed).toBe(true); expect(document.activeElement).toBe(element(searchField));
+  });
+  // 기능 : 같은 도움말의 새 방문에서 끝나지 않은 조합 입력을 폐기하는지 확인한다.
+  it("clears abandoned composition on a same-path new history entry", async () => {
+    await act(async () => element(searchField).dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+    await navigate("/help?keep=new"); await input("portal"); await submit();
+    expect(new URLSearchParams(location.search).get("q")).toBe("portal");
+  });
+  // 기능 : 라우터가 허용한 별칭에서도 실제 화면을 정규 경로와 동일하게 소비하는지 확인한다.
+  it.each(["/HELP/", "/HELP/collections/96965/", "/SUPPORT/"])("normalizes %s without losing URL state", async path => {
+    const state = { keep: "alias" }; await navigate(path + "?keep=alias#origin", state); await settle();
+    expect(location.pathname).toBe(path.replace(/\/+$/, "").replace(/^\/HELP/, "/help").replace(/^\/SUPPORT/, "/support"));
+    expect(location.search).toBe("?keep=alias"); expect(location.hash).toBe("#origin"); expect(router.state.location.state).toEqual(state);
+    if (path === "/HELP/") expect(element(".help-header h1").textContent).toContain("FAQ:");
+  });
+  // 기능 : 분류 진입·기사 왕복에서 검색 외 조건과 문의 출발 정보를 유지하는지 확인한다.
+  it("preserves collection navigation and nested support origin", async () => {
+    const state = { supportOrigin: "/support?keep=parent#questions", helpReturnState: { marker: "root" } };
+    await navigate("/help?keep=collection#origin", state); await settle();
+    await click('.help-collection[href="/help/collections/96965?keep=collection#origin"]'); await settle();
+    await click(".help-result-list a"); await click(".help-back");
+    expect(currentUrl()).toBe("/help/collections/96965?keep=collection#origin");
+    expect(router.state.location.state).toEqual(state);
+  });
+  // 기능 : 같은 기사 새 방문이 진행 중 평가를 취소하고 마지막 성공 값을 유지하는지 확인한다.
+  it("cancels pending feedback on same-article reentry", async () => {
+    await navigate(article); await click('.help-feedback button[aria-label="Not helpful"]'); await settle();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await click('.help-feedback button[aria-label="Helpful"]'); await navigate(article + "?entry=new");
+    await act(async () => vi.advanceTimersByTime(200));
+    expect(element('.help-feedback button[aria-label="Not helpful"]').getAttribute("aria-pressed")).toBe("true");
+    expect(element('.help-feedback button[aria-label="Helpful"]').getAttribute("aria-pressed")).toBe("false");
+  });
+  // 기능 : 성공 직후 같은 묶음의 새 방문에서도 저장 값을 유지하고 진행 버튼 제거의 초점을 복구한다.
+  it("keeps a just-saved reaction across batched navigation and restores pending focus on reentry", async () => {
+    await navigate(article); vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await click('.help-feedback button[aria-label="Helpful"]');
+    await act(async () => { vi.advanceTimersByTime(100); await router.navigate(article + "?entry=after-save"); });
+    expect(element('.help-feedback button[aria-label="Helpful"]').getAttribute("aria-pressed")).toBe("true");
+    await click('.help-feedback button[aria-label="Not helpful"]'); element('.help-feedback [role="status"] button').focus();
+    await navigate(article + "?entry=cancelled");
+    expect(document.activeElement).toBe(element('.help-feedback button[aria-label="Not helpful"]'));
+    expect(element('.help-feedback button[aria-label="Helpful"]').getAttribute("aria-pressed")).toBe("true");
+  });
+  // 기능 : 평가 취소로 제거된 버튼의 초점이 평가 선택으로 복구되는지 확인한다.
+  it("restores focus after cancelling feedback without stealing another focus", async () => {
+    await navigate(article); vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await click('.help-feedback button[aria-label="Helpful"]');
+    const cancel = element('.help-feedback [role="status"] button'); cancel.focus(); await act(async () => cancel.click());
+    expect(document.activeElement).toBe(element('.help-feedback button[aria-label="Helpful"]'));
+    await click('.help-feedback button[aria-label="Helpful"]'); element(searchField).focus();
+    await act(async () => vi.advanceTimersByTime(100)); expect(document.activeElement).toBe(element(searchField));
+  });
+  // 기능 : 상태 변경으로 지원 안내를 폐기하고 살아 있는 실제 호출 요소에 초점을 복구하는지 확인한다.
+  it.each(["reset", "user", "workspace"])("expires support notices on %s", async kind => {
+    await act(async () => runtime.setSession("preview-a")); await navigate("/support");
+    const trigger = element(".support-channels article:first-child button"); trigger.focus(); await act(async () => trigger.click());
+    await act(async () => {
+      if (kind === "reset") runtime.reset();
+      else if (kind === "user") runtime.setSession("preview-b");
+      else runtime.setWorkspace(runtime.getSnapshot().session!.workspaces.find(item => item.id !== runtime.getSnapshot().workspaceId)!.id);
+    });
+    expect(container.querySelector("dialog")).toBeNull(); expect(document.activeElement).toBe(trigger);
+  });
+  // 기능 : 클릭 자체로 초점을 주지 않는 환경에서도 안내를 연 버튼으로 복귀하는지 확인한다.
+  it("returns to the actual notice trigger and preserves deliberate outside focus", async () => {
+    await navigate(article); element(searchField).focus(); await click(".help-video-poster"); await click(".dialog__close");
+    expect(document.activeElement).toBe(element(".help-video-poster"));
+    await click(".help-video-poster"); element(searchField).focus(); await navigate(article + "?entry=new");
+    expect(container.querySelector("dialog")).toBeNull(); expect(document.activeElement).toBe(element(searchField));
+  });
+  // 기능 : 도움말 provider 교체로 제거된 안내 호출자의 초점이 새 본문으로 복구되는지 확인한다.
+  it("restores a logical focus after resetting an open help notice", async () => {
+    await navigate(article); element(".help-video-poster").focus(); await click(".help-video-poster");
+    await act(async () => runtime.reset());
+    expect(container.querySelector("dialog")).toBeNull(); expect(document.activeElement).not.toBe(document.body);
   });
 });
 
@@ -185,7 +339,7 @@ describe("G08 help, article and support journeys", () => {
     await click('.help-index [role="alert"] button'); await settle();
     expect(currentUrl()).toBe(url); expect(container.querySelectorAll(".help-result-list a")).toHaveLength(1);
     await scenario("empty"); await settle(); expect(element(".help-index").textContent).toContain("No help articles available");
-    await scenario("normal", "/help/collections/unknown"); await settle(); expect(element(".help-index h1").textContent).toBe("Collection not included");
+    await scenario("normal", "/help/collections/unknown"); await settle(); expect(element(".help-index h1").textContent).toBe("Collection not found");
     await navigate("/help/articles/not-included"); expect(element(".help-index h1").textContent).toBe("Article not found");
   });
 
@@ -233,9 +387,9 @@ describe("G08 help, article and support journeys", () => {
   // 기능 : 문의에서 미인증 앱 진입·뒤로 복귀·가상 로그인 후 앱 진입을 실제 라우터로 확인한다.
   it("connects support and My Account to local authentication and preserves browser return", async () => {
     const origin = "/support?entry=chat#channels"; await navigate(origin);
-    await click(".support-channels article:nth-child(2) button"); await click('dialog a[href="/app"]');
+    await click(".support-channels article:nth-child(2) button"); await click('dialog a[href^="/login"]');
     expect(currentUrl()).toBe("/login?returnTo=%2Fapp"); await traverse("back"); expect(currentUrl()).toBe(origin);
-    await navigate("/help?entry=account#top"); await settle(); await click('.help-topbar a[href="/app"]');
+    await navigate("/help?entry=account#top"); await settle(); await click('.help-topbar a[href^="/login"]');
     expect(location.pathname).toBe("/login"); await click(".auth-samples button:first-of-type"); await settle(750);
     expect(location.pathname).toBe("/app"); await traverse("back"); expect(currentUrl()).toBe("/help?entry=account#top");
     await click('.help-footer a[href="/app"]'); expect(location.pathname).toBe("/app");

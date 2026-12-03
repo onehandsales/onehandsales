@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+export type HelpOutboundKind = "email" | "feature" | "app" | "video" | "branding";
 export type HelpReaction = "negative" | "neutral" | "positive";
 type HelpContextValue = { reactions: Record<string, HelpReaction>; save: (id: string, value: HelpReaction) => void };
 export const HelpContext = createContext<HelpContextValue | null>(null);
