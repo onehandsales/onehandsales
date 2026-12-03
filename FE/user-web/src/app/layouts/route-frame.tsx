@@ -40,14 +40,15 @@ export function RouteFrame({ companyHistoryRouter }: { companyHistoryRouter: Com
   const recoveryRevision = notFound ? preview.revision : null;
   const { store: auth } = useMockAuth();
   // 기능 : 실제 경로 이탈 때만 미활성 이메일 도전을 폐기해 StrictMode 효과 재연결과 구분한다.
-  useEffect(function releaseEmailChallenge() { if (pathname !== "/verify-email" && auth.getSnapshot().emailChallenge) auth.cancelEmailChallenge(); if (pathname !== "/two-factor" && auth.getSnapshot().twoFactor) auth.cancelFactor(); if (!pathname.startsWith("/password/") && auth.getSnapshot().resetChallenge?.status !== "used" && auth.getSnapshot().resetChallenge) auth.cancelReset(); }, [pathname, auth]);
+  useEffect(function releaseEmailChallenge() { if (pathname !== "/verify-email" && auth.getSnapshot().emailChallenge) auth.cancelEmailChallenge(); if (!/^\/two-factor\/*$/i.test(pathname) && auth.getSnapshot().twoFactor) auth.cancelFactor(); if (!pathname.startsWith("/password/") && auth.getSnapshot().resetChallenge?.status !== "used" && auth.getSnapshot().resetChallenge) auth.cancelReset(); }, [pathname, auth]);
   // 기능 : 경로 제목을 갱신하고 열린 모달의 초점을 보존하며 일반 페이지에서만 본문으로 이동한다.
   useEffect(function focusRouteContent() {
     const internal = workspaceTitle(pathname);
     const companyTitle = companyRoutes.find(route => route.path === companyPath(pathname))?.title;
+    const authTitle = /^\/login\/*$/i.test(pathname) ? "Log in" : /^\/two-factor\/*$/i.test(pathname) ? "Two-factor login" : undefined;
     // 이유 : 인증·초대 경계가 대신 표시되면 와일드카드 경로라도 404 제목으로 확정하지 않는다.
     const renderedNotFound = notFound && document.getElementById("main-content")?.matches(".public-not-found, .app-not-found");
-    document.title = renderedNotFound ? "Page Not Found | Bonsai" : internal ? `${internal} | Bonsai` : `${companyTitle ?? [...introductionRoutes, ...commercialRoutes, ...contentRoutes, ...templateRoutes, { path: "/invoice-generator", title: "Invoice Generator" }, { path: "/help", title: "Help Center" }, { path: "/support", title: "Contact Us" }].find(route => route.path === pathname)?.title ?? "OneHand CRM"} · Bonsai UI preview`;
+    document.title = renderedNotFound ? "Page Not Found | Bonsai" : internal ? `${internal} | Bonsai` : `${authTitle ?? companyTitle ?? [...introductionRoutes, ...commercialRoutes, ...contentRoutes, ...templateRoutes, { path: "/invoice-generator", title: "Invoice Generator" }, { path: "/help", title: "Help Center" }, { path: "/support", title: "Contact Us" }].find(route => route.path === pathname)?.title ?? "OneHand CRM"} · Bonsai UI preview`;
     if (!document.querySelector("dialog[open]")) document.querySelector<HTMLElement>("#main-content")?.focus({ preventScroll: true });
   }, [pathname, notFound, recoveryEntry, recoveryRevision]);
   return <><a className="skip-link" href="#main-content">Skip to content</a><Outlet /><ScrollRestoration storageKey="onehand.preview.scroll" getKey={scrollHistoryKey} /></>;

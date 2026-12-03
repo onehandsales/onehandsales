@@ -1,9 +1,11 @@
-// 기능 : 정규화 후에도 내부 앱 경계에 남는 상대 URL만 인증 후 복귀에 사용한다.
+// 기능 : 허용된 앱 별칭과 객체 ID를 보존하고 외부·탈출·잘못된 인코딩의 복귀 주소를 거부한다.
 export function previewReturnPath(value: string | null) {
-  if (!value || !value.startsWith("/app") || value.includes("\\")) return "/app";
+  if (!value || !/^\/app(?:[/?#]|$)/i.test(value) || value.includes("\\")) return "/app";
   try {
     const parsed = new URL(value, "https://preview.invalid");
-    if (parsed.origin !== "https://preview.invalid" || !(parsed.pathname === "/app" || parsed.pathname.startsWith("/app/"))) return "/app";
+    if (parsed.origin !== "https://preview.invalid" || !/^\/app(?:\/|$)/i.test(parsed.pathname)) return "/app";
+    // 이유 : 디코딩은 형식 검사에만 사용하며 ID의 대소문자나 이스케이프 표기를 덮어쓰지 않는다.
+    decodeURIComponent(parsed.pathname);
     return parsed.pathname + parsed.search + parsed.hash;
   } catch { return "/app"; }
 }

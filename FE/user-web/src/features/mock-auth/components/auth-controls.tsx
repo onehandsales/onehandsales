@@ -31,15 +31,16 @@ export function AuthTools() {
     <option value="normal">Normal</option><option value="slow">Slow local response</option><option value="fail-once">Fail once, then retry</option><option value="verify-email">Local email verification</option><option value="two-factor">Local two-factor login</option></select></label>
     <p>These branches are mock assumptions. No CAPTCHA, OAuth or email service is contacted.</p><Link to="/components">Open preview controls</Link></details>;
 }
-// 기능 : 진행 중 인증의 취소에 초점을 두고 취소·실패 후 제출 버튼으로 돌려준다.
+// 기능 : 진행 중 인증의 취소에 초점을 두고 취소·실패 뒤 유실된 초점만 제출 버튼으로 돌려준다.
 export function AuthPendingCancel({ onCancel, returnFocusRef, className, children }: { onCancel: () => void; returnFocusRef: RefObject<HTMLButtonElement | null>; className: string; children: string }) {
   const cancelButton = useRef<HTMLButtonElement>(null);
   // 기능 : 취소 버튼의 수명에만 초점 이동·복원을 연결한다.
   useEffect(function focusCancellation() {
     const target = returnFocusRef.current;
-    cancelButton.current?.focus({ preventScroll: true });
-    // 기능 : 이동으로 사라진 제출이나 아직 비활성인 제출에는 초점을 돌리지 않는다.
-    return function restoreFocus() { if (target?.isConnected && !target.matches(":disabled") && !target.closest("[inert]")) target.focus({ preventScroll: true }); };
+    const cancellation = cancelButton.current;
+    cancellation?.focus({ preventScroll: true });
+    // 기능 : 사용자가 옮긴 외부 초점을 보존하고 살아 있는 제출 제어에만 유실된 초점을 복원한다.
+    return function restoreFocus() { const active = document.activeElement; if ((active === document.body || active === cancellation) && target?.isConnected && !target.matches(":disabled") && !target.closest("[inert]")) target.focus({ preventScroll: true }); };
   }, [returnFocusRef]);
   return <button ref={cancelButton} type="button" className={className} onClick={onCancel}>{children}</button>;
 }

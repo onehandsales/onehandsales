@@ -7,6 +7,7 @@ export { useSignup } from "./hooks/use-signup";
 export { useAuthEntry, type AuthEntrySource } from "./hooks/use-auth-entry";
 export { useEmailVerification } from "./hooks/use-email-verification";
 export { useLogin } from "./hooks/use-login";
+export { useTwoFactor } from "./hooks/use-two-factor";
 export { AuthNotice } from "./components/auth-notice";
 export { LoginChangelog } from "./components/login-changelog";
 export { AuthPendingCancel } from "./components/auth-controls";

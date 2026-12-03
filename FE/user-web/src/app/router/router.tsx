@@ -88,7 +88,7 @@ export const router = createBrowserRouter([{
     { path: "/app/invitations/:workspaceId/:invitationId", element: <InvitationPage /> },
     { path: "/u/:slug", element: <PublicProfilePage /> },
     { path: "/onboarding", element: <OnboardingPage /> },
-    { element: <AuthLayout />, children: [{ path: "/auth/continue", element: <AuthContinuePage /> }, { path: "/password/reset", element: <ResetRequestPage /> }, { path: "/password/new", element: <NewPasswordPage /> }, { path: "/verify-email/request", element: <AuthFuturePage /> }, { path: "/signup", element: <SignupPage entrySource={authEntrySource} /> }, { path: "/login", element: <LoginPage /> }, { path: "/two-factor", element: <TwoFactorPage /> }, { path: "/verify-email", element: <EmailVerificationPage entrySource={authEntrySource} /> }] },
+    { element: <AuthLayout />, children: [{ path: "/auth/continue", element: <AuthContinuePage /> }, { path: "/password/reset", element: <ResetRequestPage /> }, { path: "/password/new", element: <NewPasswordPage /> }, { path: "/verify-email/request", element: <AuthFuturePage /> }, { path: "/signup", element: <SignupPage entrySource={authEntrySource} /> }, { path: "/login", element: <LoginPage entrySource={authEntrySource} /> }, { path: "/two-factor", element: <TwoFactorPage entrySource={authEntrySource} /> }, { path: "/verify-email", element: <EmailVerificationPage entrySource={authEntrySource} /> }] },
     { element: <QueryScope><HelpLayout getEntryKey={readRouteEntryKey} /></QueryScope>, children: [
       { path: "/help", element: <HelpPage /> }, { path: "/help/collections/:collectionId", element: <HelpPage /> }, { path: "/help/articles/:articleId", element: <HelpPage /> },
     ] },
@@ -109,7 +109,7 @@ export const router = createBrowserRouter([{
     { element: <WorkspaceBoundary />, children: [
       { element: <WorkspaceContentScope />, children: [{ path: "/app/perks", element: <PerksPage /> }, { path: "/app/pending/perks", element: <PerksRedirect /> }] },
       { element: <WorkspaceContentScope />, children: [{ path: "/app/referral", element: <ReferralPage /> }, { path: "/app/pending/referral", element: <ReferralRedirect /> }] },
-      { element: <AppShell getEntryKey={readRouteEntryKey} />, children: [
+      { element: <AppShell getEntryKey={readRouteEntryKey} entrySource={authEntrySource} />, children: [
       { element: <WorkspaceContentScope />, children: [
       { path: "/app/bookkeeping", element: <BookkeepingPage /> }, { path: "/app/pending/bookkeeping", element: <BookkeepingRedirect /> },
       { path: "/app/pending/expenses", element: <BookkeepingRedirect expenses /> },
@@ -135,7 +135,7 @@ export const router = createBrowserRouter([{
       ] },
       { path: "/app/*", handle: { notFound: true }, element: <AppNotFoundPage /> },
     ] },
-    { element: <PreviewFrame />, children: [
+    { element: <PreviewFrame entrySource={authEntrySource} />, children: [
     { element: <SharedBoundary />, children: [{ path: "/share/:shareId", element: <SharedPage /> }] },
     { path: "/components", element: <ComponentsPage /> },
     ] },

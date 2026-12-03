@@ -11,6 +11,16 @@ const input = () => ({ email: "alex@example.test", password: "PreviewOnly123!", 
 const signal = () => new AbortController().signal;
 
 describe("local login, factors and logout boundaries", () => {
+  // 기능 : 허용된 앱 별칭의 복귀는 객체 ID의 원문 대소문자·인코딩을 보존한다.
+  it("G11 revision preserves app aliases without rewriting object identifiers", () => {
+    const path = "/APP/projects/Project%2FCase?keep=a#origin";
+    expect(previewReturnPath(path)).toBe(path);
+    expect(authReturnQuery("?returnTo=" + encodeURIComponent(path))).toBe("?returnTo=" + encodeURIComponent(path));
+  });
+  // 기능 : 잘못된 인코딩의 보호 목적지는 복귀 대상으로 전달하지 않는다.
+  it("G11 revision falls back safely for malformed path encodings", () => {
+    for (const path of ["/app/%ZZ", "/app/%E0%A4%A", "/app/%FF", "/APP/../login", "/APPLICATION"]) expect(previewReturnPath(path)).toBe("/app");
+  });
   it("accepts only a valid sample credential and preserves the safe internal destination", async () => {
     const { auth, preview } = setup(); await expect(auth.login({ ...input(), password: "WrongSample123!" }, 0, signal())).rejects.toThrow("incorrect"); expect(preview.getSnapshot().session).toBeNull();
     const result = await auth.login(input(), 0, signal()); expect(result.account.id).toBe("preview-a"); expect(result.returnTo).toBe(input().returnTo); expect(result.committedRevision).toBe(preview.getSnapshot().revision);

@@ -22,20 +22,20 @@ import { Menu } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { PreviewTools } from "@/features/preview";
 import { usePreviewEnvironment } from "@/features/preview";
-import { AccountMenu } from "@/features/mock-auth";
+import { AccountMenu, type AuthEntrySource } from "@/features/mock-auth";
 import { useCompanySetup } from "@/features/company-setup";
 import { AppSidebar } from "@/features/app-shell/sidebar";
 import "@/styles/app-shell.css";
 
 // 기능 : 내부 메뉴·모바일 모달·전역 생성과 추천 화면의 복귀 초점을 공통 접근 문맥에 연결한다.
-export function AppShell({ getEntryKey }: { getEntryKey: () => string }) {
+export function AppShell({ getEntryKey, entrySource }: { getEntryKey: () => string; entrySource: AuthEntrySource }) {
   const location = useLocation(); const [params] = useSearchParams();
   const { state: preview } = usePreviewEnvironment(); const invited = !!invitationAccess(preview);
   const { store: companies } = useCompanySetup();
   const { collapsed, mobileOpen, desktopSidebar, mobileTrigger, toggleSidebar, openMobile, closeMobile, guardNavigation } = useWorkspaceNavigation(getEntryKey);
   return <div className={`app-shell${collapsed ? " has-collapsed-sidebar" : ""}${invited ? " is-invited" : ""}`}>
     <aside onClickCapture={guardNavigation} ref={desktopSidebar} className="app-sidebar-desktop"><AppSidebar collapsed={collapsed} onToggle={toggleSidebar} /></aside>
-    <header className="app-toolbar"><button type="button" className="app-mobile-toggle" ref={mobileTrigger} aria-label="Open workspace menu" aria-expanded={mobileOpen} onClick={openMobile}><Menu size={22} aria-hidden="true" /></button><QueryScope key={preview.revision + ":search"}><GlobalSearch /></QueryScope><div className="app-toolbar-actions">{!invited && <Link className="app-upgrade" to="/app/pending/subscription">Upgrade Now</Link>}<QueryScope key={preview.revision + ":time"}><TimerTracker /></QueryScope>{!invited && <CreateMenu />}<AccountMenu compact workspaceName={companies.company(preview.workspaceId ?? "")?.name} /></div></header>
+    <header className="app-toolbar"><button type="button" className="app-mobile-toggle" ref={mobileTrigger} aria-label="Open workspace menu" aria-expanded={mobileOpen} onClick={openMobile}><Menu size={22} aria-hidden="true" /></button><QueryScope key={preview.revision + ":search"}><GlobalSearch /></QueryScope><div className="app-toolbar-actions">{!invited && <Link className="app-upgrade" to="/app/pending/subscription">Upgrade Now</Link>}<QueryScope key={preview.revision + ":time"}><TimerTracker /></QueryScope>{!invited && <CreateMenu />}<AccountMenu entrySource={entrySource} compact workspaceName={companies.company(preview.workspaceId ?? "")?.name} /></div></header>
     <main id="main-content" className="app-main" tabIndex={-1}><SearchReturn /><DashboardReturn /><ReferralReturnFocus /><Outlet /></main>
     <footer className="app-local-tools"><Link to="/app/preview">Foundation verification</Link><Link to="/">Public site</Link><Link to="/share/sample">Shared preview</Link><PreviewTools /><TimeTools /></footer>
     {!invited && params.get("create") === "client" && <QueryScope key={preview.revision + ":" + location.key}><ClientCreateHost /></QueryScope>}

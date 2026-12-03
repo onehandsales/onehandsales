@@ -1,11 +1,20 @@
-import { act } from "react";
+import { act, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../app";
+import { RouterProvider } from "react-router-dom";
+import { AppProviders } from "../providers/app-providers";
+import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
+import { useMockAuth, type AuthStore } from "@/features/mock-auth";
 import { router } from "./router";
 
 let container: HTMLDivElement;
 let root: Root;
+let runtime: PreviewRuntime;
+let auth: AuthStore;
+// 기능 : 실제 공급자의 변경을 렌더 정리 전에 재현하고 세션·도전 결과를 관찰한다.
+function ScopeProbe() { runtime = usePreviewEnvironment().runtime; auth = useMockAuth().store; return null; }
+// 기능 : 실제 앱 공급자와 라우터에 검증용 관찰자만 조립한다.
+function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
 const password = "PreviewOnly123!";
 const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
@@ -74,6 +83,150 @@ async function choose(selector: string, value: string) {
 async function newProvider() { await act(async () => root.unmount()); root = createRoot(container); await act(async () => root.render(<App />)); }
 // 기능 : 로그인 오류·취소·복귀·로그아웃 경계를 실제 앱 라우터로 검증한다.
 describe("G11 login and logout journeys", () => {
+  // 기능 : 라우터가 허용한 별칭에서도 로그인 전용 헤더와 진행 중 추가 확인을 유지한다.
+  it("G11 revision keeps login and factor aliases in their authentication boundary", async () => {
+    await navigate("/LOGIN/?keep=a#origin");
+    expect(container.querySelector('.auth-layout--login nav[aria-label="Authentication"]')).not.toBeNull();
+    await fill(); await scenario("two-factor"); await click('.auth-login button[type="submit"]'); await settle();
+    const challenge = auth.getSnapshot().twoFactor?.id;
+    await navigate("/TWO-FACTOR/?keep=a#origin");
+    expect(auth.getSnapshot().twoFactor?.id).toBe(challenge);
+    expect(element("#factor-code")).toBeTruthy();
+  });
+  // 기능 : 보호 화면의 대소문자·끝 슬래시 별칭도 로그인 뒤 같은 주소로 복귀한다.
+  it("G11 revision returns to the exact protected alias after login", async () => {
+    const target = "/APP/clients/?keep=alias#origin";
+    await navigate(target); expect(location.pathname).toBe("/login");
+    await fill(); await click('.auth-login button[type="submit"]'); await settle();
+    expect(location.pathname + location.search + location.hash).toBe(target);
+  });
+  // 기능 : 새 이력으로 이동한 직후 아직 남은 이전 제출 이벤트는 저장소를 호출하지 않는다.
+  it("G11 revision rejects login events immediately after router movement", async () => {
+    await fill(); const form = element(".auth-login form"); const login = vi.spyOn(auth, "login");
+    await act(async () => { const moving = router.navigate("/login?entry=new"); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await moving; });
+    expect(login).not.toHaveBeenCalled(); await settle(); expect(runtime.getSnapshot().session).toBeNull();
+    await fill(); await click('.auth-login button[type="submit"]'); await settle(); expect(location.pathname).toBe("/app");
+  });
+  // 기능 : 범위 변경 전 소셜 이벤트를 거부하고 닫힌 안내와 조합 상태를 다음 방문에 남기지 않는다.
+  it("G11 revision clears social and composition lifetime on scope changes", async () => {
+    await click(".login-socials button:first-child"); const button = element("dialog .auth-primary"); const login = vi.spyOn(auth, "login");
+    await act(async () => { runtime.reset(); button.click(); });
+    expect(login).not.toHaveBeenCalled(); expect(container.querySelector("dialog")).toBeNull();
+    await act(async () => element("#login-email").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+    await act(async () => runtime.reset());
+    await fill(); await click('.auth-login button[type="submit"]'); await settle(); expect(location.pathname).toBe("/app");
+  });
+  // 기능 : 로그인 실패 정리가 사용자가 옮긴 다른 제어의 초점을 빼앗지 않는다.
+  it("G11 revision preserves external focus when a pending login fails", async () => {
+    await fill("alex@example.test", "WrongPassword123!"); await click('.auth-login button[type="submit"]');
+    const other = element('.login-recovery a[href^="/password/reset"]'); await act(async () => other.focus()); await settle();
+    expect(element('[role="alert"]').textContent).toContain("incorrect"); expect(document.activeElement).toBe(other);
+  });
+  // 기능 : 새 도전이나 새 이력으로 바뀐 직후 이전 화면의 확인·만료 명령을 차단한다.
+  it("G11 revision rejects stale factor controls before render cleanup", async () => {
+    await fill(); await scenario("two-factor"); await click('.auth-login button[type="submit"]'); await settle();
+    const expire = element(".auth-boundary > button:last-of-type");
+    await act(async () => { auth.renewFactor(); expire.click(); });
+    expect(auth.getSnapshot().twoFactor?.status).toBe("valid");
+    await input("#factor-code", "123456"); const form = element(".auth-boundary form"); const verify = vi.spyOn(auth, "verifyFactor");
+    await act(async () => { const moving = router.navigate("/two-factor?entry=new"); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await moving; });
+    expect(verify).not.toHaveBeenCalled(); expect(element<HTMLInputElement>("#factor-code").value).toBe("");
+  });
+  // 기능 : 이전 메뉴의 로그아웃과 만료 이벤트가 새 방문·새 계정에 적용되지 않는다.
+  it("G11 revision rejects old account commands immediately after navigation or reset", async () => {
+    await fill(); await click('.auth-login button[type="submit"]'); await settle(); await click(".auth-account > button");
+    const logout = element('nav[aria-label="Account menu"] button'); const logoutCall = vi.spyOn(auth, "logout");
+    await act(async () => { const moving = router.navigate("/app?entry=new"); logout.click(); await moving; });
+    expect(logoutCall).not.toHaveBeenCalled();
+    await click(".auth-account > button"); const expire = element(".auth-account details:not(.auth-tools) button"); const expireCall = vi.spyOn(auth, "expireSession");
+    await act(async () => { runtime.reset(); expire.click(); });
+    expect(expireCall).not.toHaveBeenCalled();
+  });
+  // 기능 : 성공 안내는 발생 직후 로그인 방문에만 표시하고 재방문에 재사용하지 않는다.
+  it("G11 revision expires notices on a new login visit", async () => {
+    await fill(); await click('.auth-login button[type="submit"]'); await settle(); await click(".auth-account > button");
+    await click('nav[aria-label="Account menu"] button'); await settle();
+    expect(container.textContent).toContain("Signed out successfully.");
+    await navigate("/login?visit=another"); expect(container.querySelector(".auth-notice")).toBeNull();
+  });
+  // 기능 : 개발 모드 효과 재연결에서도 정상 성공 안내는 유지하고 실제 새 방문에서만 소진한다.
+  it("G11 revision consumes a notice correctly under StrictMode", async () => {
+    await act(async () => root.unmount()); root = createRoot(container); await act(async () => root.render(<StrictMode><App /></StrictMode>));
+    await fill(); await click('.auth-login button[type="submit"]'); await settle(); await click(".auth-account > button");
+    await click('nav[aria-label="Account menu"] button'); await settle(); expect(container.textContent).toContain("Signed out successfully.");
+    await navigate("/login?visit=strict"); expect(container.querySelector(".auth-notice")).toBeNull();
+  });
+  // 기능 : 이력 이동은 정리 전 요청을 중단하며 취소된 로그인은 일회 실패를 소비하지 않는다.
+  it("G11 revision aborts a pending request before cleanup without consuming failure", async () => {
+    await fill(); await scenario("fail-once"); const login = vi.spyOn(auth, "login"); await click('.auth-login button[type="submit"]');
+    const attempt = login.mock.calls[0]; if (!attempt) throw new Error("Login request was not started"); const signal = attempt[2];
+    await act(async () => { const moving = router.navigate("/login?visit=next"); expect(signal.aborted).toBe(true); await moving; });
+    await fill(); await click('.auth-login button[type="submit"]'); await settle();
+    expect(element('[role="alert"]').textContent).toContain("failed"); expect(runtime.getSnapshot().session).toBeNull();
+    await click('.auth-login button[type="submit"]'); await settle(); expect(runtime.getSnapshot().session?.id).toBe("preview-a");
+  });
+  // 기능 : 즉시 이동·복귀 후 이전 잠금은 해제되며 정상 제출의 중복 호출은 하나로 제한한다.
+  it("G11 revision permits retry after an interrupted same-entry journey", async () => {
+    await fill(); await scenario("slow"); await click('.auth-login button[type="submit"]');
+    await act(async () => { await router.navigate("/login?interrupted=yes"); await router.navigate(-1); });
+    await scenario("normal"); await fill(); const login = vi.spyOn(auth, "login");
+    await act(async () => { const form = element(".auth-login form"); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+    expect(login.mock.calls.length).toBe(1); await settle(); expect(location.pathname).toBe("/app");
+  });
+  // 기능 : 잘못된 공개 인계 ID는 기본 객체 속성이나 다른 선택으로 사용하지 않는다.
+  it.each(["constructor", "__proto__", "toString", "missing"])("G11 revision rejects inherited or missing intent %s", async id => {
+    await navigate("/login?keep=unrelated#origin", { publicIntentId: id, retained: "state" });
+    expect(container.querySelector(".auth-intent")).toBeNull();
+    await fill(); await click('.auth-login button[type="submit"]'); await settle(); expect(location.pathname).toBe("/app");
+    expect(auth.getSnapshot().handoff).toBeNull();
+  });
+  // 기능 : 외부 범위 변경 직후 이전 표본 로그인 명령을 거부하고 새 세션을 보존한다.
+  it.each(["actor", "workspace", "scenario"])("G11 revision blocks stale sample login after %s change", async kind => {
+    await act(async () => runtime.setSession("preview-a"));
+    const button = element(".auth-samples button"); const login = vi.spyOn(auth, "login");
+    await act(async () => {
+      if (kind === "actor") runtime.setSession("preview-b");
+      else if (kind === "workspace") runtime.setWorkspace("studio-a-two");
+      else auth.setScenario("slow");
+      button.click();
+    });
+    expect(login.mock.calls.length).toBe(0);
+    expect(runtime.getSnapshot().session?.id).toBe(kind === "actor" ? "preview-b" : "preview-a");
+  });
+  // 기능 : 지연 추가 확인 중 명시적 취소는 세션과 선택 소비를 발생시키지 않는다.
+  it("G11 revision cancels pending factor confirmation and preserves failure for retry", async () => {
+    await fill(); await scenario("two-factor"); await click('.auth-login button[type="submit"]'); await settle();
+    await scenario("fail-once"); await input("#factor-code", "123456"); const verify = vi.spyOn(auth, "verifyFactor");
+    await click('.auth-boundary button[type="submit"]'); const attempt = verify.mock.calls[0]; if (!attempt) throw new Error("Factor request was not started"); const signal = attempt[2];
+    await click(".auth-boundary > button:first-of-type"); expect(signal.aborted).toBe(true);
+    await input("#factor-code", "123456"); await click('.auth-boundary button[type="submit"]'); await settle();
+    expect(element('[role="alert"]').textContent).toContain("failed"); expect(runtime.getSnapshot().session).toBeNull();
+    await scenario("slow"); await click('.auth-boundary button[type="submit"]'); await click('.auth-boundary a[href^="/login"]'); await settle(1650);
+    expect(runtime.getSnapshot().session).toBeNull(); expect(auth.getSnapshot().twoFactor).toBeNull(); expect(location.pathname).toBe("/login");
+  });
+  // 기능 : 추가 확인의 오류는 입력과 연결되고 세 번 실패해 만료되면 재발급 제어로 복구한다.
+  it("G11 revision restores factor error focus without stealing moved focus", async () => {
+    await fill(); await scenario("two-factor"); await click('.auth-login button[type="submit"]'); await settle();
+    await input("#factor-code", "000000");
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      await act(async () => element('.auth-boundary button[type="submit"]').focus());
+      await click('.auth-boundary button[type="submit"]'); await settle();
+      expect(element("#factor-code").getAttribute("aria-describedby")).toBe("factor-error");
+      expect(document.activeElement).toBe(element(attempt === 3 ? ".auth-boundary > button:first-of-type" : "#factor-code"));
+    }
+    await click(".auth-boundary > button:first-of-type"); await input("#factor-code", "000000"); await click('.auth-boundary button[type="submit"]');
+    const elsewhere = element('.auth-boundary a[href^="/login"]'); await act(async () => elsewhere.focus()); await settle(); expect(document.activeElement).toBe(elsewhere);
+  });
+  // 기능 : 안내 수명을 구분하고 사용자가 옮긴 외부 초점을 닫기 과정에서 보존한다.
+  it("G11 revision isolates social and changelog dialogs and local expiry notices", async () => {
+    await click(".login-socials button:last-child"); const external = element("#login-email"); await act(async () => external.focus());
+    await click('dialog [aria-label="Close dialog"]'); expect(document.activeElement).toBe(external);
+    await click(".login-changelog > button"); expect(container.querySelector("dialog")).not.toBeNull();
+    await act(async () => runtime.reset()); expect(container.querySelector("dialog")).toBeNull(); expect(document.body.style.overflow).not.toBe("hidden");
+    await fill(); await click('.auth-login button[type="submit"]'); await settle(); await click(".auth-account > button");
+    await click(".auth-account details:not(.auth-tools) button"); expect(location.pathname).toBe("/login"); expect(container.textContent).toContain("local session expired");
+    await navigate("/"); await navigate("/login"); expect(container.querySelector(".auth-notice")).toBeNull();
+  });
   // 기능 : 잘못된 필드의 오류와 초점을 연결하고 수정한 CAPTCHA 오류만 해제한다.
   it("connects field errors and clears corrected or expired local checks", async () => {
     await click('.auth-login button[type="submit"]');
