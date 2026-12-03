@@ -1,7 +1,9 @@
 import { consumeReferralFocus, peekReferralFocus, requestReferralFocus, type FocusIntent } from "../model/referral-navigation";
 import { useEffect, type ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { previewReturnPath, usePreviewEnvironment } from "@/features/preview";
+import { usePublicExperience } from "@/features/public-web";
+import { companyPath, useCompanyNavigationGuard } from "@/features/public-company";
 // 기능 : 복귀 렌더 뒤 보이는 진입점에 한 번만 초점을 돌리며 사용자 이동·다른 문맥을 보존한다.
 export function ReferralReturnFocus({ ready = true }: { ready?: boolean }) {
   const location = useLocation(), { runtime, state } = usePreviewEnvironment();
@@ -35,10 +37,17 @@ export function ReferralLink({ children, title }: { children: ReactNode; title?:
 // 기능 : 기존 Affiliate 공개 화면에서 같은 사용자·작업공간의 추천 화면으로만 돌아간다.
 export function ReferralAffiliateReturn() {
   const location = useLocation(), { state } = usePreviewEnvironment(), entry = location.state?.referralAffiliate;
-  if (location.pathname !== "/affiliates" || entry?.actorId !== state.session?.id || entry?.workspaceId !== state.workspaceId || entry?.pathname !== "/app/referral" || typeof entry.search !== "string" || typeof entry.hash !== "string") return null;
+  const { scope } = usePublicExperience(), navigate = useNavigate(), claimNavigation = useCompanyNavigationGuard();
+  if (companyPath(location.pathname) !== "/affiliates" || entry?.scope !== scope || entry?.actorId !== state.session?.id || entry?.workspaceId !== state.workspaceId || entry?.pathname !== "/app/referral" || typeof entry.search !== "string" || typeof entry.hash !== "string") return null;
   const url = entry.pathname + entry.search + entry.hash;
   if (previewReturnPath(url) !== url) return null;
   // 기능 : 공개 안내를 읽고 돌아갈 때 추천 화면의 실제 Learn More 링크로 초점을 예약한다.
-  function back() { requestReferralFocus(state, url, "affiliate"); }
+  function back(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (!claimNavigation()) return;
+    requestReferralFocus(state, url, "affiliate");
+    void navigate(url, { state: entry.state, flushSync: true });
+  }
   return <Link className="referral-affiliate-return" to={url} state={entry.state} onClick={back}>Back to referral link</Link>;
 }

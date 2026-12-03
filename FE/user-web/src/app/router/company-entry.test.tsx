@@ -1,11 +1,18 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../app";
+import { RouterProvider } from "react-router-dom";
+import { AppProviders } from "../providers/app-providers";
+import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
 import { router } from "./router";
 
 let container: HTMLDivElement;
 let root: Root;
+let runtime: PreviewRuntime;
+// 기능 : 실제 실행 문맥을 관찰해 화면 정리 전 범위 변경을 검증한다.
+function ScopeProbe() { runtime = usePreviewEnvironment().runtime; return null; }
+// 기능 : 제품과 동일한 공급자·라우터에 실행 문맥 관찰자만 추가한다.
+function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
 
 // 기능 : 실제 앱·라우터·메모리 공급자를 조립하고 jsdom의 미지원 화면 측정만 대체한다.
 beforeEach(async () => {
@@ -38,7 +45,7 @@ async function traverse(direction: "back" | "forward") {
 // 기능 : 복귀 버튼이 시작한 실제 이력 이동과 렌더링을 기다린다.
 async function returnToSource() { await click(".company-outbound button"); await settle(); }
 // 기능 : 로컬 비동기 상태와 POP 렌더링이 반영될 시간을 제공한다.
-async function settle() { await act(async () => { await new Promise(resolve => setTimeout(resolve, 130)); }); }
+async function settle(milliseconds = 130) { await act(async () => { await new Promise(resolve => setTimeout(resolve, milliseconds)); }); }
 // 기능 : 복귀 결과에 검색 조건과 문서 위치가 함께 남는지 비교한다.
 function currentUrl() { return location.pathname + location.search + location.hash; }
 // 기능 : 제어 입력의 네이티브 변경 이벤트를 전달한다.
@@ -53,6 +60,145 @@ async function input(selector: string, value: string) {
 
 // 기능 : 공개 회사 소개와 정책 읽기·로컬 목적지·직접 연결된 인증 복귀를 검증한다.
 describe("G09 company and historical policy journeys", () => {
+  // 기능 : 라우터가 허용한 주소 변형에서도 원래 문서와 스타일·제목을 선택하고 식별자는 변조하지 않는다.
+  it("renders company aliases with the right document and preserves destination ID case", async () => {
+    for (const [path, selector, title] of [["/AFFILIATES/", ".affiliate-content", "Affiliate Program"], ["/CAREERS/", ".careers-content", "Careers"], ["/LEGAL/PRIVACY/", ".is-privacy", "Privacy"], ["/LEGAL/TERMS/", ".is-terms", "Terms & Conditions"], ["/OUTBOUND/careers/", ".company-outbound", "Open positions"]]) {
+      await navigate(path + "?keep=alias#source", { alias: path });
+      expect(container.querySelector(selector!)).not.toBeNull();
+      expect(container.querySelector(".public-company")).not.toBeNull();
+      expect(document.title).toContain(title);
+      expect(currentUrl()).toBe(path + "?keep=alias#source");
+    }
+    await navigate("/outbound/CAREERS");
+    expect(container.textContent).not.toContain("https://bonsai.crew.work/jobs");
+  });
+
+  // 기능 : 같은 CTA의 연속 이벤트는 안내 이력을 하나만 만들고 복귀 후 다시 실행할 수 있다.
+  it("creates one outbound entry for repeated CTA activation", async () => {
+    const index = window.history.state.idx;
+    await act(async () => { const link = element(".affiliate-hero a"); link.click(); link.click(); });
+    expect(window.history.state.idx).toBe(index + 1);
+    await returnToSource(); expect(location.pathname).toBe("/affiliates");
+    await click(".affiliate-hero a"); expect(location.pathname).toBe("/outbound/affiliate-application");
+  });
+
+  // 기능 : 공통 푸터의 소셜 안내도 연속 클릭에서 이력을 하나만 만들고 다른 소비 화면으로 복귀한다.
+  it("deduplicates social footer navigation without changing the source state", async () => {
+    await navigate("/support?keep=footer#channels", { keep: "social" }); const index = window.history.state.idx;
+    await act(async () => { const link = element('.public-footer a[href="/outbound/linkedin"]'); link.click(); link.click(); });
+    expect(window.history.state.idx).toBe(index + 1);
+    const source = router.state.location.state;
+    await click('.public-footer a[href="/outbound/linkedin"]');
+    expect(window.history.state.idx).toBe(index + 1); expect(router.state.location.state).toEqual(source);
+    await click('.public-footer a[href="/outbound/twitter"]'); expect(location.pathname).toBe("/outbound/twitter");
+    await returnToSource(); expect(location.pathname).toBe("/outbound/linkedin");
+    await returnToSource(); expect(currentUrl()).toBe("/support?keep=footer#channels"); expect(router.state.location.state).toEqual({ keep: "social" });
+  });
+
+  // 기능 : 오래된 CTA는 이동하지 않고 수정 키와 외부에서 취소한 클릭은 이력·잠금을 소비하지 않는다.
+  it("preserves modified links and rejects obsolete CTA events", async () => {
+    const link = element<HTMLAnchorElement>(".affiliate-hero a");
+    const index = window.history.state.idx;
+    for (const modifier of ["ctrlKey", "metaKey", "shiftKey", "altKey"]) {
+      let preventedByComponent = true;
+      // 기능 : 브라우저 새 문서는 열지 않고 컴포넌트의 수정 키 기본 동작 보존 여부만 관찰한다.
+      const intercept = (event: MouseEvent) => { preventedByComponent = event.defaultPrevented; event.preventDefault(); };
+      document.addEventListener("click", intercept, { once: true });
+      await act(async () => link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, [modifier]: true })));
+      expect(preventedByComponent).toBe(false); expect(window.history.state.idx).toBe(index);
+    }
+    const cancelled = new MouseEvent("click", { bubbles: true, cancelable: true }); cancelled.preventDefault();
+    await act(async () => link.dispatchEvent(cancelled)); expect(window.history.state.idx).toBe(index);
+    await act(async () => { runtime.reset(); link.click(); }); expect(location.pathname).toBe("/affiliates");
+    await click(".affiliate-hero a"); expect(location.pathname).toBe("/outbound/affiliate-application");
+    for (const change of [() => runtime.setSession("preview-a"), () => runtime.setWorkspace("studio-a-two"), () => runtime.reset()]) {
+      await navigate("/support?keep=scope#channels"); const social = element('.public-footer a[href="/outbound/linkedin"]');
+      await act(async () => { change(); social.click(); });
+      expect(currentUrl()).toBe("/support?keep=scope#channels");
+      await click('.public-footer a[href="/outbound/linkedin"]'); expect(location.pathname).toBe("/outbound/linkedin");
+    }
+  });
+
+  // 기능 : 위조 주소·키·위치·범위는 모두 고정 기본 주소로만 돌아가며 무관한 이력 상태를 복원하지 않는다.
+  it("falls back safely for malformed origin records", async () => {
+    await navigate("/careers?private=old#source", { private: "old" }); await click(".careers-copy a");
+    const original = router.state.location.state.companyOriginEntry;
+    for (const patch of [{ path: "https://outside.invalid" }, { path: "//outside.invalid" }, { path: "/\\outside.invalid" }, { key: "wrong-key" }, { index: -1 }, { index: original.index + 99 }, { scope: "expired" }]) {
+      await navigate("/outbound/careers", { companyOriginEntry: { ...original, ...patch } });
+      await returnToSource(); expect(currentUrl()).toBe("/careers"); expect(router.state.location.state).toBeNull();
+    }
+  });
+
+  // 기능 : 여러 중간 이력을 건너뛰는 복귀 명령도 중복 클릭으로 두 번 실행하지 않는다.
+  it("issues only one history traversal for rapid return clicks", async () => {
+    await navigate("/careers?entry=once"); await click(".careers-copy a"); const state = router.state.location.state;
+    await navigate("/legal/privacy"); await navigate("/outbound/careers", state);
+    const go = vi.spyOn(window.history, "go");
+    await act(async () => { const button = element(".company-outbound button"); button.click(); button.click(); });
+    await settle(); expect(go).toHaveBeenCalledTimes(1); expect(currentUrl()).toBe("/careers?entry=once");
+  });
+
+  // 기능 : 라우터 확정 직후 이전 화면의 버튼은 새 방문을 되돌리지 않는다.
+  it("rejects stale return events after router navigation before React cleanup", async () => {
+    await click(".affiliate-hero a"); const button = element(".company-outbound button");
+    await act(async () => { void router.navigate("/careers?entry=new"); button.click(); });
+    await settle(); expect(currentUrl()).toBe("/careers?entry=new");
+  });
+
+  // 기능 : 사용자·작업공간·초기화 변경 직후에는 이전 복귀 버튼이 이력을 소비하지 않는다.
+  it("rejects stale return events immediately after runtime changes", async () => {
+    for (const change of [() => runtime.setSession("preview-a"), () => runtime.setWorkspace("studio-a-two"), () => runtime.reset()]) {
+      await navigate("/careers?entry=scope"); await click(".careers-copy a"); const button = element(".company-outbound button");
+      await act(async () => { change(); button.click(); }); await settle();
+      expect(location.pathname).toBe("/outbound/careers");
+      await returnToSource(); expect(currentUrl()).toBe("/careers");
+    }
+  });
+
+  // 기능 : 화면에 그려지지 않은 출발 이력 교체와 앞으로 이력 분기도 실제 라우터 상태로 검증한다.
+  it("rejects replaced and branched origins even when intermediate renders are skipped", async () => {
+    await navigate("/careers?source=original"); await click(".careers-copy a"); const state = router.state.location.state;
+    await traverse("back");
+    await act(async () => { void router.navigate("/reviews?replacement=batched", { replace: true }); void router.navigate("/outbound/careers", { state }); });
+    await returnToSource(); expect(currentUrl()).toBe("/careers");
+    await navigate("/affiliates?branch=old"); await click(".affiliate-hero a"); const branchState = router.state.location.state;
+    await traverse("back"); await traverse("back");
+    await act(async () => { void router.navigate("/legal/privacy"); void router.navigate("/outbound/affiliate-application", { state: branchState }); });
+    await returnToSource(); expect(currentUrl()).toBe("/affiliates");
+  });
+
+  // 기능 : 가입 중 여러 정책과 쿠키 안내를 읽어도 원래 인계와 다른 화면의 이메일 초안을 보존한다.
+  it("preserves signup intent across nested policies and outbound history", async () => {
+    await navigate("/"); await input(".public-signup-form input", "unrelated@example.test");
+    const source = "/CAREERS/?keep=signup#values", sourceState = { keep: ["original"] };
+    await navigate(source, sourceState); await click('.public-auth-links a[href="/signup"]');
+    const intent = router.state.location.state;
+    await click('.auth-terms a'); await click('.policy-links a[href="/legal/privacy"]');
+    await click('.privacy-bottom a'); await returnToSource();
+    await traverse("back"); await traverse("back");
+    expect(location.pathname).toBe("/signup"); expect(router.state.location.state).toEqual(intent);
+    await click('.auth-header a[href="/login"]'); await click('.auth-header a[href="/signup"]');
+    await click(".auth-below > .auth-secondary"); expect(currentUrl()).toBe(source); expect(router.state.location.state).toEqual(sourceState);
+    await navigate("/"); expect(element<HTMLInputElement>(".public-signup-form input").value).toBe("unrelated@example.test");
+  });
+
+  // 기능 : 추천에서 제휴·외부 안내를 왕복한 뒤 같은 호출 요소로 돌아가며 이전 범위 복귀는 거부한다.
+  it("preserves referral return and rejects stale referral links after scope changes", async () => {
+    await act(async () => runtime.setSession("preview-a"));
+    const url = "/app/referral?keep=original#link", sourceState = { keep: "referral" };
+    await navigate(url, sourceState); await settle(300); const referralId = element('[data-referral-id]').getAttribute('data-referral-id');
+    await click('[data-referral-affiliate]'); const origin = router.state.location.state;
+    await click('.affiliate-hero a'); await returnToSource();
+    await click('.referral-affiliate-return'); await settle(300);
+    expect(currentUrl()).toBe(url); expect(router.state.location.state).toEqual(sourceState);
+    expect(document.activeElement).toBe(element('[data-referral-affiliate]'));
+    expect(element('[data-referral-id]').getAttribute('data-referral-id')).toBe(referralId);
+    await click('[data-referral-affiliate]'); const staleLink = element('.referral-affiliate-return');
+    await act(async () => { runtime.setWorkspace("studio-a-two"); staleLink.click(); }); await settle();
+    expect(location.pathname).toBe("/affiliates");
+    await act(async () => runtime.setWorkspace("studio-a")); await navigate("/affiliates", origin);
+    expect(container.querySelector('.referral-affiliate-return')).toBeNull();
+  });
   // 기능 : 정적 소개를 실제 폼이나 지급 상태로 바꾸지 않고 관찰된 카드와 서로 다른 사진을 유지한다.
   it("keeps affiliate illustrations and career benefits as static historical content", async () => {
     expect(container.querySelectorAll(".affiliate-benefits article")).toHaveLength(6);

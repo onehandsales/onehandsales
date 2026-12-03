@@ -4,13 +4,28 @@ import { localPublicPath } from "../model/public-destinations";
 import { usePublicExperience } from "../data/public-context";
 import type { PublicIntentOptions } from "../data/public-context";
 import { usePublicOrigin } from "../hooks/use-public-origin";
+import { usePreviewEnvironment } from "@/features/preview";
 
-// 기능 : 공개 링크를 로컬 목적지로 연결하고 소셜 안내에는 전체 출발 이력과 메모리 수명을 전달한다.
-export function PublicLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+// 기능 : 소셜 안내 링크만 실행 문맥과 출발 이력을 검사하고 일반 공개 메뉴의 의존성과 분리한다.
+function SocialDestinationLink({ path, children, className }: { path: string; children: ReactNode; className?: string }) {
   const origin = usePublicOrigin();
+  const { pathname } = useLocation();
+  const { runtime, state } = usePreviewEnvironment();
+  // 기능 : 소셜 안내의 중복 진입과 이동·범위 변경 직후의 이전 이벤트를 막고 수정 키 동작은 보존한다.
+  function guardSocialNavigation(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const source = pathname.replace(/^\/outbound\//i, "/outbound/").replace(/\/+$/, "");
+    if (source === path || runtime.getSnapshot().revision !== state.revision || (origin && (window.history.state?.key ?? "default") !== origin.key)) event.preventDefault();
+  }
+  return <Link to={path} state={{ companyOrigin: origin?.path, companyOriginKey: origin?.key, companyOriginEntry: origin }} className={className} onClick={guardSocialNavigation}>{children}</Link>;
+}
+
+// 기능 : 일반 공개 메뉴는 기본 로컬 링크로 연결하고 소셜 안내에만 출발 이력·범위 보호를 적용한다.
+export function PublicLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   const path = localPublicPath(href);
-  const social = path === "/outbound/linkedin" || path === "/outbound/twitter";
-  return <Link to={path} state={social ? { companyOrigin: origin?.path, companyOriginKey: origin?.key, companyOriginEntry: origin } : undefined} className={className}>{children}</Link>;
+  return path === "/outbound/linkedin" || path === "/outbound/twitter"
+    ? <SocialDestinationLink path={path} className={className}>{children}</SocialDestinationLink>
+    : <Link to={path} className={className}>{children}</Link>;
 }
 
 // 기능 : 가입 CTA의 출처·복귀 상태를 한 번 인계하고 즉시 화면을 전환해 재진입 잠금을 남기지 않는다.

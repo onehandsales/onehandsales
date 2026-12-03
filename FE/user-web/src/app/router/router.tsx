@@ -35,7 +35,7 @@ import { RouteFrame } from "../layouts/route-frame";
 import { HelpLayout } from "../layouts/help-layout";
 import { HelpPage } from "@/pages/help";
 import { CompanyPage } from "@/pages/company";
-import { companyRoutes } from "@/features/public-company";
+import { companyRoutes, type CompanyHistoryRouter } from "@/features/public-company";
 import { SupportPage } from "@/pages/support";
 import { PublicLayout } from "../layouts/public-layout";
 import { QueryScope } from "../providers/query-scope";
@@ -61,8 +61,18 @@ import { WorkspaceAlias, WorkspaceBoundary, WorkspaceContentScope, SharedBoundar
 // 기능 : React 화면 반영 전에도 라우터가 확정한 현재 이력 키를 도움말 저장 경계에 공급한다.
 function readHelpEntryKey(): string { return router.state.location.key; }
 
+// 의미 : 회사 이력 추적에는 라우터의 읽기·구독 포트만 주입하며 feature에서 앱을 역참조하지 않는다.
+const companyHistoryRouter: CompanyHistoryRouter = {
+  // 기능 : 화면 반영 전 확정된 주소와 키를 제공한다.
+  getLocation: () => router.state.location,
+  // 기능 : 방문·교체·뒤로 이동의 종류를 제공한다.
+  getAction: () => router.state.historyAction,
+  // 기능 : 이력 추적 소유자가 라우터 구독을 등록하고 해제하게 한다.
+  subscribe: (listener: () => void) => router.subscribe(listener),
+};
+
 export const router = createBrowserRouter([{
-  element: <RouteFrame />, errorElement: <RouteFailure />, children: [
+  element: <RouteFrame companyHistoryRouter={companyHistoryRouter} />, errorElement: <RouteFailure />, children: [
     { path: "/referral/:code", element: <ReferralLandingPage /> },
     { path: "/book/:workspaceId/:eventTypeId/:slug?", element: <PublicBookingPage /> },
     { path: "/f/:workspaceId/:formId", element: <PublicFormPage /> },

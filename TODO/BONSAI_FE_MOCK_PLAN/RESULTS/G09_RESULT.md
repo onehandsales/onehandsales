@@ -1,5 +1,7 @@
 # G09 제휴·채용·정책 안내 실행 결과
 
+> 2026-12-03 B06/G09: 기준 `bb58ed77`, 이번 코드·자동 검증·두 차례 검토는 [현재 기록](#b06-g09-20261203)을 따른다. 과거 브라우저/보관본 기록은 당시 이력으로 보존하며 이번 브라우저·시각 동일성·사용자 검수는 대기다.
+
 > 현재 G09 — 2026-11-24 KST: **부분 완료**. 원본11단계·연결5PNG를 확인하고 정책 발췌/출발 이력/가입 취소를 보완했다. 단위/DOM188/188·타입/lint·메모리build 통과. 시각 동일성·실제 브라우저/네트워크·전체 정책 근거는 대기다. 과거 이력과 다른 G/R 상태를 보존한다. [범위·체크·잔여](G09_RESULT.md#g09-r4-recheck).
 
 
@@ -290,3 +292,129 @@ START-CHECKLIST 적용: [x] 시작 Git/실코드/선행·규칙·원본 확인, 
 - [x] Terms 링크→과거 약관 발췌→뒤로→가입 취소와 회사 중첩 출발 회귀를 재실행했다. 가입 적용 버전/전체 정책은 미확정이다. [상세 판정·근거](G10_RESULT.md#g10-r4-recheck).
 
 - [ ] 시각 동일성·실제 브라우저/네트워크·미수록 원본은 대기다. 연결 G/R 전체 완료가 아니며 잔여 담당은 G10 결과8절에 기록했다.
+
+
+<a id="b06-g09-20261203"></a>
+## B06/G09 잔여 보완 — 2026-12-03 KST
+
+### 범위·판정·현재성
+
+- 착수: `bb58ed77ff76b119636ed019460546cad4a2e4c6`, main/clean. 현재 승인 G09만 수행한다. 기존 G08 `5d9cae46`/`bb58ed77`, G07 `3dc8a73f`와 G02~G06의 인계·IME·초점 보완을 유지한다.
+- 대상은 `/affiliates`, `/careers`, `/legal/privacy`, `/legal/terms`, 기존 outbound7개 및 푸터·가입 정책·G81 제휴 왕복이다. 기존 소개/정책/안내를 새 기능으로 등록하지 않았다. G09의 과거 대화번호 G82와 현행 Perks G82는 다르다.
+- 구현·자동 검증 → 후속 실제 브라우저 → 사용자 직접 사용·보완/재확인 → 요구사항/기능 명세 → DB/API 설계 순서다. B01/B02~B05/G02~G08 대기를 보존한다. B06/BP-007 전체 완료가 아니다.
+- `AGENT/README`의 과거 TODO 제외보다 이번 명시적 문서 갱신 요청을 적용했다. 참조된 AGENT_USAGE_RULES.md는 현재 없다. 기존 evidence/g09 자료도 없으며 복원/재생성하지 않았다. 세션 백업 및 삭제 이력은 수정하지 않는다.
+
+### 이번 직접 원본 확인
+
+Gummble MCP `gummble_get_flow_screens_batch(include_images:false)`로 Bonsai Web `c1026782-09a7-45fb-b2d0-7cc1909bf1f4`의 4흐름11단계 ID·순서를 새로 확인했다. 실제 화면은 아래 기존 PNG11개를 `view_image`로 직접 열람했다. 각 ANALYSIS의 단계·5절·8절과 G09/R01 §15를 대조했다. PNG는2880×1800, MCP 메타데이터는1440×900이며 CSS viewport/DPR/촬영일은 미확인이다. ui_elements75PNG에는 이11개의 동일 ID/바이트 해시가 없고 별도 요소 원본 완료로 합산하지 않는다.
+
+| 흐름·단계 | 직접 열람한 원본 | 관찰·코드 대응 |
+| --- | --- | --- |
+| Affiliate Program 01 | [PNG](<../../../bonsai_analysis/flows/Affiliate Program/screens/01_sc_277957a51da546839a56826df24b84f9.png>) · [분석](<../../../bonsai_analysis/flows/Affiliate Program/ANALYSIS.md>) | hero/인물·잎·등고선·Apply now → AffiliateContent |
+| Affiliate Program 02 | [PNG](<../../../bonsai_analysis/flows/Affiliate Program/screens/02_sc_29f3c01990d545efb7c6b3f03fdb3022.png>) · [분석](<../../../bonsai_analysis/flows/Affiliate Program/ANALYSIS.md>) | 3단계/정적 정보 삽화·200%/30% → steps/illustration |
+| Affiliate Program 03 | [PNG](<../../../bonsai_analysis/flows/Affiliate Program/screens/03_sc_55853ebfc2fa4f928d98bfb0653248a3.png>) · [분석](<../../../bonsai_analysis/flows/Affiliate Program/ANALYSIS.md>) | 혜택6개·각 아이콘·고정 금액표 → CompanyCards |
+| Affiliate Program 04 | [PNG](<../../../bonsai_analysis/flows/Affiliate Program/screens/04_sc_6a6de983773e41c1a0256eede9bab7d3.png>) · [분석](<../../../bonsai_analysis/flows/Affiliate Program/ANALYSIS.md>) | 짙은 CTA·Get started/Contact us·푸터 → affiliate-join |
+| Careers 01 | [PNG](<../../../bonsai_analysis/flows/Careers/screens/01_sc_940e5dee011842659690d4e44065c887.png>) · [분석](<../../../bonsai_analysis/flows/Careers/ANALYSIS.md>) | hero·2×2+가로5사진·공고 CTA → CareersContent |
+| Careers 02 | [PNG](<../../../bonsai_analysis/flows/Careers/screens/02_sc_81bf76ea44ca456a8a007cb664731e63.png>) · [분석](<../../../bonsai_analysis/flows/Careers/ANALYSIS.md>) | 혜택6개·3×2카드 → careers-benefits |
+| Careers 03 | [PNG](<../../../bonsai_analysis/flows/Careers/screens/03_sc_185aaa7cf41444079dac8bd5a7e2abec.png>) · [분석](<../../../bonsai_analysis/flows/Careers/ANALYSIS.md>) | 실내 단체사진·Our values → careers-group |
+| Careers 04 | [PNG](<../../../bonsai_analysis/flows/Careers/screens/04_sc_fe38c840e2314d3abc53eec53932096c.png>) · [분석](<../../../bonsai_analysis/flows/Careers/ANALYSIS.md>) | Focus/Speed/Ownership·야외 단체사진 → careers-values |
+| Privacy 01 | [PNG](<../../../bonsai_analysis/flows/Privacy/screens/01_sc_6a35837e86c94e809eab079f134064bb.png>) · [분석](<../../../bonsai_analysis/flows/Privacy/ANALYSIS.md>) | 좁은 본문 열·Data Collected·잘린 Google 문단 → LegalContent |
+| Privacy 02 | [PNG](<../../../bonsai_analysis/flows/Privacy/screens/02_sc_5430fa1bd57a4c1a860e4c1481ccf3ac.png>) · [분석](<../../../bonsai_analysis/flows/Privacy/ANALYSIS.md>) | Cookie Policy·요청5목록·변경/연락처 → PrivacyBottom |
+| Terms & Conditions 01 | [PNG](<../../../bonsai_analysis/flows/Terms & Conditions/screens/01_sc_8e3f3ec3993e4051a54ef9fd80ff3e50.png>) · [분석](<../../../bonsai_analysis/flows/Terms & Conditions/ANALYSIS.md>) | 제목·June 30, 2020·Services/Accounts 발췌 → LegalContent |
+
+- **관찰 사실:** 사진·삽화는 정적이며 신청/지원/지급 성공이 아니다. 200%/30% 설명과 $50/$65/$75/$115/$150/$200 표는 각각 보존했다. Privacy의 상단7블록·하단5요청 항목과 Cookie Policy 단일 링크, Terms9블록 순서를 기존 코드와 확인했다. 잘린 부분은 이어 쓰지 않았다.
+- **과거 보관 근거:** R01 §15의 실제 반환2024-01-18/요청2024-02-03 HTML·외부 주소/target·추가 사진5개는 과거 기록이다. 이번 HTML/현행 외부 정책 재조회는0이며 확보를 새로 인증하지 않는다. Terms의2020-06-30은 표시된 갱신일이며 효력일/촬영일/가입 동의 버전이 아니다.
+- **현재 자산:** bonsai-company39파일, JSON30고유 참조 모두 존재. 14사진 중 캡처에 보이는9개와 보관본 보완5개, 서로 다른 단체사진2개를 구분했다. 파일 생성·변경·삭제 없음. 사진 인물/조직/촬영 시점은 해석하지 않았다.
+- **현재 목 정책:** 앱 내 안내와 이력 복귀·중복 클릭 보호·범위 격리·접근성은 로컬 계약이며 원본의 동작 관찰로 소급하지 않는다. 정책 발췌는 이 서비스의 실제 법적 문서가 아니라는 기존 표시를 유지한다.
+
+### 발견·보완·수용 기준
+
+모든 D항목은 BP-007 하위의 **이번 구현 결함**이다. 새 BP나 이미 있는 기능의 미구현 항목을 만들지 않는다. 원본 연결은 위11단계의 CTA/페이지이며, 원본에 없는 이력 정책은 기존 목 계약이다.
+
+| ID | 재현한 이전 동작 | 관련 코드·작업 | 완료 기준·검증 |
+| --- | --- | --- | --- |
+| G09-D01 | `/AFFILIATES/` 등이 Terms로 분기되고 회사 CSS/문서 제목도 누락 | [company-path](../../../FE/user-web/src/features/public-company/model/company-path.ts), [CompanyPage](../../../FE/user-web/src/pages/company/index.tsx), [PublicLayout](../../../FE/user-web/src/app/layouts/public-layout.tsx), [RouteFrame](../../../FE/user-web/src/app/layouts/route-frame.tsx): G09 정적 부분만 해석, outbound ID 대소문자 보존 | 4화면+outbound 별칭의 실제 화면/CSS/제목·원래 query/hash/state 유지, 대문자 ID를 다른 ID로 바꾸지 않음; DOM aliases |
+| G09-D02 | 같은 CTA·푸터 소셜 링크 연속 클릭이 이력을2개 생성 | [CompanyOutboundLink](../../../FE/user-web/src/features/public-company/components/company-outbound.tsx), [PublicLink](../../../FE/user-web/src/features/public-web/components/public-link.tsx): 현재 방문만 한 번 이동, 같은 안내 재선택은 출발 정보를 덮지 않음; runtime revision 즉시 검사 | 이력 증가1, 복귀 후 재실행, 수정 키·취소된 클릭 보존; 사용자/workspace/Reset 직후 소셜 이벤트 거부; repeated CTA/social footer/modified links |
+| G09-D03 | Back to source 연속 클릭에서 history.go 두 번 호출 | [CompanyOutbound](../../../FE/user-web/src/features/public-company/components/company-outbound.tsx), [이동 guard](../../../FE/user-web/src/features/public-company/model/company-history.ts): 확정 이동까지 잠금 | 중간 이력을 포함해 정확한 원래 key/state로 한 번 복귀; rapid return clicks |
+| G09-D04 | 라우터 이동 직후·runtime 변경 직후 이전 버튼이 새 화면을 원래 출발지로 이동 | [company-history](../../../FE/user-web/src/features/public-company/model/company-history.ts), [라우터 읽기/구독 주입](../../../FE/user-web/src/app/router/router.tsx): 실제 라우터 확정 시점의 이력 기록, 현재 key/runtime revision 검사, 즉시 scope 폐기 | effect 정리 전 오래된 이벤트 거부, 렌더 생략된 replace/forward 분기 기록, 새로운 현재 버튼 fallback, malformed origin 거부; stale return/intermediate renders/malformed origin |
+| G09-D05 | G81 복귀 링크가 작업공간 변경 직후 이전 추천 URL로 이동; 같은 actor/workspace 복귀 시 오래된 entry 재사용 가능 | [ReferralPanel](../../../FE/user-web/src/features/referral/components/referral-panel.tsx) 인계 scope, [ReferralAffiliateReturn](../../../FE/user-web/src/features/referral/components/referral-navigation.tsx) 같은 scope·현재 방문 검사 | 추천→제휴→안내→추천의 ID/URL/state/실제 Learn More 초점 유지; 변경 직후 이벤트 거부 및 과거 scope 링크 미표시 |
+| G09-DOC01 | COVERAGE F004/F018/F090/F132가 기존 구현 대신 public-pending을 가리킴 | [COVERAGE](../../BONSAI_PARITY/COVERAGE.md) 실제 company 페이지로 정정 | 원본·G09·실제 구현 대응, 과거 기록 보존 |
+
+G09-D04의 이력 모델은 기존 단일 RouteFrame이 소유한다. feature는 앱을 import하지 않고 읽기·구독 포트만 주입받는다. PUSH의 앞으로 분기 제거, REPLACE의 동일 index 갱신, POP 보존을 처리한다. runtime 및 router 구독은 effect cleanup에서 해제하며 provider 재생성에 이전 기록이 남지 않는다.
+
+### 자동 검증·실패 이력
+
+**이번 자동 검증은 중복 없이12파일224사례 통과**다: G09 company20 + 기존 G81 직접 연결3 + 공통 소비자10파일201. 이는 여러 대상 실행의 합집합이며224건을 마지막 한 명령으로 실행한 결과가 아니다. 마지막 소셜 범위/일반 헤더 수정 뒤 영향3파일46건을 다시 통과했고, 이46건은224에 중복 가산하지 않는다. 과거188/229/42건을 현재 통과 수로 재사용하지 않는다.
+
+| 실행 범위·시점 | 실제 결과 |
+| --- | --- |
+| company-entry 기존/신규 결함·직접 연결 | 최종20/20 통과(후기3파일46건 실행에 포함) |
+| referral.test의 `/modified links\|malformed origin\|Affiliate/` 선택 실행 중 기존 Affiliate3건 |3/3 통과. 같은 실행의 company2건과 합쳐5통과/36미선택; G81 전체 실행 아님 |
+| public-entry15 + public-header11 + introduction-entry/commercial-entry/content-entry/template-entry/signup-entry/login-entry/invoice-draft-entry/help-entry |10파일201/201 통과. 관련 기능·공통 소비자만 선정 |
+| 최종 PublicLink 변경 후 company-entry20/public-entry15/public-header11 |3파일46/46 통과,39.38초. 변경·실패가 발생한 영향 범위의 재실행 |
+| app 타입 검사/변경·신규12 TS·TSX lint |각 exit0. emit/incremental/cache 없음 |
+| 문서·변경·산출물 |추가/변경 로컬 링크74개·anchor 오류0, `git diff --check` 통과. 결과/Goal/R01/계획의 과거 행 보존 확인. COVERAGE는 잘못된 실제 코드 대응4행/현재G09행만 정정. 기존 cache/build/test-results/report 폴더의 이번 생성·갱신0; 기존 파일 삭제 없음 |
+
+- 최초 신규5건 모두 실패: 별칭 null, CTA idx+2, go2회, 이동 직후/문맥 변경 직후 오래된 복귀. 보완 뒤 기존9건 포함14/14 통과.
+- 추가3건: 중간 렌더 생략 이력 검증1통과; 정책 검증의 존재하지 않는 `.auth-signin-link` 테스트 selector1실패(실제 `.auth-header`로 정정); G81 오래된 복귀1실패 후 보완. 소셜 목적지 중복1건도 별도 재현 실패 후 수정.
+- 최종 검토에서 소셜 링크의 범위 변경 직후 이벤트1실패를 추가 재현했다. runtime 검사 도입 중 일반 헤더에 PreviewProvider 의존성을 추가하여 헤더11건 회귀 실패가 발생했다. 소셜 안내 전용 컴포넌트로 검사를 분리하고 일반 공개 메뉴의 기존 의존성/Link 계약을 보존했다. 분리 후3파일46/46을 재통과했다. 이 실패 이력은 성공 결과로 덮지 않는다.
+- 보완 뒤 company18/18 통과. 이후 수정 키/위조 origin2건과 기존 G81 Affiliate 연결3건 선택 검증5/5 통과(36건 미선택). 미선택은 통과로 세지 않는다.
+- 사용 도구: Node24.18.0, pnpm.cmd8.14.1, Vitest4.1.10/jsdom. `pnpm --version`은 PowerShell 실행정책으로 실패하여 `pnpm.cmd --version`으로 확인했다. 정책/설치 변경 없음. Browserslist 데이터 연령 경고는 보존하고 패키지를 업데이트하지 않았다. 공통 공개 검증의 `HTMLFormElement.requestSubmit()` jsdom 미지원 stderr도 남았다. assertion 실패는 없지만 native form 제출 성공의 근거로 쓰지 않는다.
+- 실행은 기존 RESULT의 메모리 runner와 동일한 `node --input-type=module` stdin 방식이다. `startVitest` config:false/run:true/cache:false, threads/maxWorkers:1/execArgv:[], environment:jsdom/setupFiles:vitest.setup.ts, coverage:false, experimental.fsModuleCache:false, client/ssr optimizer:false. Vite configFile:false/react/alias, optimizeDeps.noDiscovery:true/include:[], server.watch:null. NODE_DISABLE_COMPILE_CACHE=1, JITI_CACHE=false, JITI_FS_CACHE=false. 기본 Vite 설정 bundling·빌드·리포터·브라우저는 실행하지 않았다.
+- 대상 필터는 `src/app/router/`의 `company-entry.test.tsx`, `public-entry.test.tsx`, `introduction-entry.test.tsx`, `commercial-entry.test.tsx`, `content-entry.test.tsx`, `template-entry.test.tsx`, `signup-entry.test.tsx`, `login-entry.test.tsx`, `invoice-draft-entry.test.tsx`, `help-entry.test.tsx`와 `src/features/public-web/components/public-header.test.tsx`, `src/pages/referral/referral.test.tsx`다. G81은 위 testNamePattern으로 직접 연결만 실행했다.
+- 타입: `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false`. lint: 변경/신규 TS·TSX 명시 목록에 `node node_modules/eslint/bin/eslint.js`(cache 옵션 없음). `tsc -b`, build, Playwright는 제외한다.
+- jsdom은 matchMedia/scrollTo/IntersectionObserver 등의 미지원 측정만 대체했다. 합성 클릭·history POP·DOM focus 결과이며 실제 native Tab/scroll/zoom/네트워크 관찰이 아니다.
+
+### 1차 자체 검토 — FRONT_AGENT 규칙
+
+| 체크리스트 | 적용 근거·검토 결과 |
+| --- | --- |
+| 1 범위/출처 | 지정11PNG·ANALYSIS/R01/G09·위 관찰/보관/목 분리. 보상/법률/채용 정책 추론 및 새 업무 기능 없음 |
+| 2 책임/import | pages/company는 URL 해석·조립, public-company 모델은 이력/guard, 컴포넌트는 링크/안내. app/router가 읽기·구독 port를 조립한다. referral은 feature 공개 API만 사용. PublicLink 일반 메뉴는 기본 Link를 유지하고 SocialDestinationLink에만 실행 문맥 의존성을 둠. 신규 의존성·BE/Admin 변경 N/A |
+| 3 데이터/mock | 본문 JSON·기존39자산 보존. 가입/추천 원본 저장소와 ID를 교체하지 않음. provider 재생성/Reset fallback DOM 확인. 실제 HTTP fallback/신청/동의/정산 없음 |
+| 4 상태/수명 | URL·history key/index·scope의 소유자를 분리. 실제 router/runtime를 이벤트 때 검사. navigation listener/구독 정리, 중복 실행·중단 뒤 재진입 검증. 정적 페이지의 저장/조회 Query key·합계·실패·IME는 N/A; 연결 가입·생성기의 기존 회귀만 소비 |
+| 5 UX/접근성 | 실제 a/button, 수정 키 보존·문서 제목·main 초점·G81 호출 요소 복귀 DOM 검증. G09 안내는 독립 페이지이므로 새 Dialog/Escape/focus trap N/A. 기존 공통 헤더/Dialog를 재구현하지 않음. native·반응형/배율·스크롤은 후속 |
+| 6 주석/품질/보안 | 신규/동작 변경 함수·hook·컴포넌트에 한 줄 한글 `// 기능 :` 책임 주석. 이를 선언과 실제 소유권/정리 코드로 확인했으며 개수 검사로 판정하지 않음. 타입 우회·민감 값 URL/로그 추가 없음. malformed origin은 관찰된 entry와 고정 fallback으로 제한 |
+| 7 검증/인계 | 새 결함 경계 DOM 및 공통 소비자만 선택. 타입/lint/문서 참조 검사. 실제 브라우저·시각·사용자 검수와 테스트를 별개 상태로 유지 |
+
+### 2차 자체 검토 — 원본·명세·동작·연결
+
+- 위4기준과 최종 diff를 다시 대조했다. 제휴3단계/6혜택·각 CTA 목적지, 채용6혜택/3가치/사진, 정책 요청5항목/날짜/미수록 구간은 유지한다. 새로운 본문·영상·서버 정책 없음.
+- 주소 변형의 문서·테마·제목, 7목적지/invalid ID, 원래 이력 복귀와 fallback, replace/forward 분기·중간 화면, 중복 클릭·정리 전 오래된 이벤트·scope 변경을 대조했다.
+- 가입→Terms→Privacy→Cookie 안내→정책/가입→로그인→가입→취소의 중첩 복귀와 무관한 이메일 보존을 확인했다. G81의 기존 추천 ID/URL/state/초점과 workspace 변경 차단을 직접 연결 테스트로 확인했다.
+- SignupLink/SignupForm의 snapshot/IME/중단 후 재실행 로직, G07 복원/계산, G08 평가/검색 로직은 수정하지 않았다. 공통 RouteFrame/PublicLayout/PublicLink의 영향을 받는 소비자만 회귀했다. 최종 검토의 같은 소셜 안내 재선택·다른 소셜 안내 왕복·scope 즉시 변경과 일반 헤더 의존성 분리를 추가 검증했다.
+- 부모 BP-007/B06, 원본 부족 및 실제 브라우저/시각/사용자 대기를 올리지 않는다. 기존 실패/과거 브라우저 표시와 사라진 evidence 링크는 삭제/복원하지 않는다.
+
+### 남은 차이·이유·다음 조건
+
+| ID·분류 | 상태·이유·영향·해소 조건 |
+| --- | --- |
+| G09-V01 · 기존 시각 차이 | 본문 줄바꿈·폰트 렌더링·사진 crop·그림 크기/잎 겹침·간격과 원본 hover/모바일 미확인. CSS의 hero428×642·본문770px·카드3열16gap·기존 대비색/고지 추가는 구현 수치이며 원본 CSS 확정값 아님. 같은 조건의 후속 브라우저/원본 비교 필요 |
+| G09-E01 · 실행 검증 부족 | 실제 브라우저/시각/Tab/스크롤/320·375px/실제200% 확대/새탭/reload/네트워크·사용자 직접 검수 미실행. 이번 순서 변경으로 후속 묶음에 남긴다. DOM/CSS zoom으로 완료 처리하지 않음 |
+| G09-U01 · 원본 근거 부족 | 과거 보관HTML/evidence 현재 없음. 추가사진5개·원본 외부target/전체정책을 이번 재확보했다고 볼 수 없음. 필요한 보관 원본을 별도 승인 범위에서 조회하고 날짜/내용 버전을 검증해야 함 |
+| G09-U02 · 원본/정책 부족 | 비율/고정 보상 관계·귀속/승인/환불/세금, 실제 채용 단계, Privacy중간/Terms하단·전체/언어·효력일/가입버전·원본 키보드/복귀 정책 미확인. U01/R01과 기존 G09 질문으로 연결; 사용자 검수 후 설계 단계에 별도 결정 |
+| G09-M01 · 수용한 목 차이 | 로컬 outbound 설명/고정 fallback, 역사적 발췌 고지/접근성 대비·underline, 외부 실행 없음은 현 목 단계의 경계. 영구 제품 제외나 원본 동일성 인증은 아님 |
+
+### 후속 브라우저·사용자 검수 표본
+
+서버는 이번에 실행/확인하지 않았다. 이후 승인된 현재 코드 미리보기의 origin에 아래 경로를 붙인다(기존 개발 기본값 예: `http://localhost:5173`). 실제 실행 환경/코드 버전과 산출물 제한을 그때 확인한다.
+
+| 시작 조건/URL | 조작 | 기대 결과 |
+| --- | --- | --- |
+| 익명 `/AFFILIATES/?keep=audit#steps` | hero/중간 Apply now·Get started·Contact us, 연속 클릭·Back to source·앞으로·재진입 | 올바른 제휴 화면/스타일·신청과문의 ID 분리; 한 이력·원래 URL/state 복귀, 신청 없음 |
+| 익명 `/CAREERS/?keep=audit#values` | View open positions→안내, 중간 페이지 방문 후 안내 재진입/복귀 | careers ID 유지, 존재하는 source key로 복귀; 사라진 source는 `/careers` 새 fallback, 과거 query/hash/state 복원 안 함 |
+| 익명 `/LEGAL/PRIVACY/?keep=audit#reading` 및 `/LEGAL/TERMS/` | 본문/5목록·Cookie Policy·연락처·교차 정책 | 올바른 발췌와 날짜/미수록 고지, 쿠키/메일/동의 생성 없음 |
+| 회사 화면→Start free | 가입→정책→다른정책→외부안내→뒤로 복귀→로그인→가입→명시취소 | 기존 인계/선택·출발 URL/state 보존, 다른 소개 이메일 영향 없음; 일반 뒤로와 명시취소는 기존 계약 차이 유지 |
+| `/outbound/careers`, `/outbound/CAREERS`, `/outbound/not-a-destination` 직접진입 | Back to source/landing, 새탭/reload | 올바른 ID만 안내; 없는/대문자 ID를 자동변조하지 않음. 직접진입은 고정 fallback, 새문서 과거 key 불신 |
+| Alex/owner·Studio A, `/app/referral?keep=audit#link` | Learn More→제휴→안내→제휴→Back to referral link; 사용자/Studio A Second/Reset 변경·왕복 | 추천 ID/state 유지, 실제 Learn More 초점; 이전 범위의 복귀 링크 소멸/오래된 이벤트 거부, 보상/복사 데이터 변경 없음 |
+| `/blog`, `/templates`, `/support` 푸터 | LinkedIn/Twitter 클릭·복귀·수정키/새탭 | 로컬 안내와 기본링크 구분, 출발 검색/hash/state 유지, 외부 소셜 미실행 |
+| 위 화면320/375px·실제 브라우저 확대200% | Tab/Shift+Tab·메뉴·CTA·정책/긴주소·하단푸터·스크롤왕복 | 요소 가림/수평넘침/사진crop/읽던 위치/main·호출요소 초점을 확인; 미확인은 완료 처리하지 않음 |
+
+### 저장 수명·부작용 경계·다음 작업
+
+- 본문/자산/목적지 카탈로그는 정적이다. 안내 페이지에 별도 저장·요청·모달 상태가 없다. 회사 이력 map은 단일 RouteFrame의 탭 메모리이며 실제 router key/index/path와 public scope가 일치할 때만 사용한다. provider 재생성/새로고침/새탭·사용자/workspace/시나리오/Reset에서 과거 출발 기록을 폐기한다.
+- companyOrigin/companyOriginKey는 기존 호환 표시 정보, companyOriginEntry의 path/key/index/scope와 관찰 map이 복귀 검증 근거다. 원래 entry로 POP하면 그 entry의 query/hash/state를 유지한다. 유효하지 않으면 목적지별 고정 origin으로 replace하여 옛 query/hash/state는 복구하지 않는다. 직접 URL에는 메모리 인계를 만들지 않는다.
+- 공개 이메일은 출처별 메모리, 가입 선택은 이력별 ID→snapshot이며 URL에 입력값을 추가하지 않는다. 일반 뒤로는 인계를 유지하고 명시 취소는 해당 출처의 기존 정리 계약을 따른다. 청구서는 선택한 인계만 정리한다. provider/범위 초기화 후 오래된 ID는 사용하지 않는다.
+- G81 복귀에는 public scope를 추가해 같은 actor/workspace로 돌아와도 이전 수명의 링크를 재사용하지 않는다. 추천 데이터 자체는 변경하지 않는다. ScrollRestoration의 기존 sessionStorage 저장과 회사 이력/공개 인계 메모리는 별개다.
+- 실제 제휴/채용 신청·승인·보상·메일/소셜 실행·쿠키 변경·정책 동의·개인정보 요청·서버 저장 없음(코드/DOM 경계). 실제 브라우저 네트워크0건 관찰을 의미하지 않는다.
+- 다음 구현 후보는 [EXECUTION_PLAN B07](../../BONSAI_PARITY/EXECUTION_PLAN.md#B07)의 **G14 공통 셸/404 관련 잔여부터 단독 범위 확정**, 이후 G10~G13→G15~G18이다. 이번에는 시작하지 않았다. B06의 브라우저·시각·원본 근거 및 G06 파일수신/Office 대기는 별도 검증 묶음으로 유지한다.

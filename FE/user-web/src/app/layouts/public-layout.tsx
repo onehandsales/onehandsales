@@ -4,7 +4,7 @@ import { PublicFooter, PublicHeader, usePublicExperience } from "@/features/publ
 import type { PublicIntentOptions } from "@/features/public-web";
 import { usePreviewEnvironment } from "@/features/preview";
 import { templateRoutes, TemplateDetailHeader, quotePath } from "@/features/public-template";
-import { companyRoutes, readCompanyOrigin } from "@/features/public-company";
+import { companyPath, readCompanyOrigin } from "@/features/public-company";
 import "@/styles/public-web.css";
 
 // 기능 : 공개 레이아웃·스크롤 헤더를 조립하고 회사 화면의 전체 URL과 외부 안내 복귀를 가입에 인계한다.
@@ -13,7 +13,7 @@ export function PublicLayout() {
   const { scope } = usePublicExperience();
   const { state } = usePreviewEnvironment();
   const introduction = ["/crm", "/software/consulting", "/software/small-businesses"].includes(pathname);
-  const company = companyRoutes.some(route => route.path === pathname);
+  const company = companyPath(pathname);
   const signupIntentOptions: PublicIntentOptions | undefined = company ? { returnTo: pathname + location.search + location.hash, returnOrigin: readCompanyOrigin(location.state?.companyOriginEntry, scope), returnOriginKind: "company" } : undefined;
   const commercial = ["/pricing", "/reviews"].includes(pathname);
   const content = pathname === "/blog" || pathname.startsWith("/blog/") || pathname === "/invoice-generator";
@@ -26,5 +26,5 @@ export function PublicLayout() {
     updateScroll(); window.addEventListener("scroll", updateScroll, { passive: true });
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
-  return <div className={`public-web ${introduction ? "public-introduction" : ""} ${commercial ? "public-commercial" : ""} ${company ? "public-company" : ""} ${pathname === "/careers" ? "is-careers" : ""} ${pathname === "/affiliates" ? "is-affiliate" : ""} ${content ? "public-content" : ""} ${template ? "public-template" : ""} ${pathname === "/pricing" ? "is-pricing" : ""} ${pathname === "/software/small-businesses" ? "is-small-business" : ""}`}>{pathname === quotePath ? <TemplateDetailHeader /> : <PublicHeader key={pathname} scrolled={scrolled} signedIn={Boolean(state.session)} signupIntentOptions={signupIntentOptions} />}<main id="main-content" tabIndex={-1}><Outlet /></main><PublicFooter /></div>;
+  return <div className={`public-web ${introduction ? "public-introduction" : ""} ${commercial ? "public-commercial" : ""} ${company ? "public-company" : ""} ${company === "/careers" ? "is-careers" : ""} ${company === "/affiliates" ? "is-affiliate" : ""} ${content ? "public-content" : ""} ${template ? "public-template" : ""} ${pathname === "/pricing" ? "is-pricing" : ""} ${pathname === "/software/small-businesses" ? "is-small-business" : ""}`}>{pathname === quotePath ? <TemplateDetailHeader /> : <PublicHeader key={pathname} scrolled={scrolled} signedIn={Boolean(state.session)} signupIntentOptions={signupIntentOptions} />}<main id="main-content" tabIndex={-1}><Outlet /></main><PublicFooter /></div>;
 }
