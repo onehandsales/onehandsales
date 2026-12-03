@@ -247,3 +247,48 @@ G16 명세·실행 순서표·PLAN-INDEX·계획 README/Goal 색인/FE TODO·Use
 - A01 원본 미확인: 사진 전체·crop·폰트·정밀 겹침/간격, Desk/Custom 결과·크기 목록·Font/Color/White Label 결과 및 플랜 정책. 작은 시각 차이를 허용 완료로 바꾸지 않는다.
 - 별도 구현 대기: 실제 새 청구서/제안서/계약 작성 소비 화면 G36/G37, G40~G42, G55 이후 연결. 현재 G16 완료 체크를 올리지 않는다.
 - 새 evidence/임시 파일/결과 문서 없이 기존 결과와 명세/색인을 갱신했다. 로컬 커밋 후 G17로 진행한다. push·배포 없음.
+
+<a id="b07-g16-20261203"></a>
+## B07 묶음 G16 보완 — 2026-12-03
+
+기준 HEAD `b28b2bd7`(G15 개별 커밋, main/착수 clean). G15와 같은 회사 저장소·로고·실제 이력 포트를 사용하되 G16 구현·검증·결과·커밋은 분리한다. **코드/자동 검증 반영, 실제 브라우저·시각 동일성·사용자 직접 검수 대기**. 기존 실행·실패·미확인은 보존하며 아래의 현재 확인으로 과거 수치를 대체하지 않는다.
+
+### 원본·수용 기준·실제 소비 범위
+
+공통 준비에서 Settings/Editing branding settings 01~06의 로컬 원본 PNG 6개를 직접 열람했다(F119, flow 79468a76-f7fd-456e-843e-66c2763976a5). 01의 spencer.png/Small Square 84×84/No image와 Sample Invoice #1001, 02의 Font/Color #22AD01·Show Bonsai branding와 미선택 왕관 옵션, 03의 No image/Abstract/Plant/Desk/Custom Header, 04 회색 건축 Abstract, 05 초록 잎 Plant, 06 Plant 유지/저장 토스트를 확인했다. ANALYSIS와 UI 요소·현재 SampleInvoice/BrandFields/CSS/기존 crop 자산 링크를 대조했다. 추가 보관본이나 MCP 자료 생성은 없었다. 원본 사진·증거·제공 파일은 변경하지 않았다.
+
+수용 기준은 편집 초안/미리보기/저장 기본값의 분리, 명시적인 로고 저장, 실제 이력·scope 변경 직후 오래된 조작 차단, 저장/실패/취소/재실행과 초점, 회사 필드 병합 및 기존 문서 스냅샷 보존이다. 미수록 Desk/Custom/Font/Color/로고 크기/white-label 결과는 안내로 남기며 플랜·권한을 추측하지 않는다.
+
+별도 R Goal은 없다. G15 공통 준비와 FRONT_AGENT/checklist·PARITY·G16 명세/RESULT를 대조했다. 영향은 useBrandingEditor·HeaderSelect·BrandLogoPicker·BrandingSettingsPage다. 공통 Dialog/store/API를 변경하지 않았다. 현재 proposal/contract/invoice 생성 store는 snapshotDocumentBranding을 실제 호출한다. 과거 RESULT의 “소비 화면 아직 없음”은 당시 이력이며 현재 기능을 미구현으로 재등록하지 않는다.
+
+### 발견·수정과 검토
+
+| 분류/ID | 수정 내용 | 코드/검증 근거 |
+| --- | --- | --- |
+| 구현 결함 G16-D01 | 실제 이동 직후 이전 submit으로 Plant가 저장되었다. G15의 읽기 전용 실제 이력 포트를 적용하고 조회/저장 신호와 scope를 즉시 무효화한다. | useBrandingEditor/useCompanyEntry, 실패 재현 DOM 후 통과. |
+| 구현 결함 G16-D02 | 새 방문에 조합 상태가 남아 저장이 잠겼고 229 Enter가 헤더를 확정했다. 방문별 조합 초기화와 부모 폼/목록 각 경계를 적용한다. | HeaderSelect와 useBrandingEditor, 두 실패 재현 및 종료 후 정상 선택 DOM. |
+| 구현 결함 G16-D03 | 미수록 안내의 수명이 이력에만 묶였고 시나리오 변경으로 호출 요소가 사라지면 body에 초점이 유실됐다. entry별 안내·인스턴스별 닫기와 소유 초점 fallback을 적용한다. | BrandingSettingsPage, 추가 1건 실패 후 수정·통과. |
+| 구현 결함 G16-D04 | 저장 취소/로고 제거·읽기 취소 후 제어 소멸 초점과 저장 오류 연결을 보완한다. 새 요청을 이전 취소로 중단하지 않게 저장 request identity를 검사한다. | useBrandingEditor/BrandLogoPicker, 오류 aria-describedby와 초점·재실행 DOM. |
+
+1차 ENGINEERING_REVIEW_CHECKLIST: page는 조합/로컬 안내, feature hook은 브랜드 초안·조회·저장·초점, store는 회사 ID·revision·역할·원자적 필드 병합을 소유한다. feature→app import가 없고 새 의존성/실 API가 없다. 제출 시 store가 복사한 값과 actor/workspace/revision을 고정한다. effect/AbortController/구독/목록 외부 listener/object URL·bitmap을 정리한다. 변경 함수의 한 줄 한글 책임 주석을 코드 책임과 대조했다. Query 캐시는 N/A(직접 메모리 store), 새로운 비동기/API/서버 권한 규칙과 Admin은 N/A다. 실제 키보드·확대·반응형 검증은 후속 대기로 분리한다.
+
+2차 원본·명세·최종 연결 검토: 원본 목록·미리보기·저장 토스트를 유지하고 미관찰 제어는 로컬 안내로 남겼다. 같은 경로 새 이력에는 브랜드 초안을 보존하되 진행·조합·목록·안내는 폐기한다. scope 변경은 다른 회사의 초안으로 넘어가지 않는다. 마지막 검토에서 부모 폼보다 먼저 실행되는 목록 조합 확정을 추가 차단하고 해당 2건만 재검증했다. 현재 범위의 해결 가능한 발견 결함은 해소했으며 정밀 시각·네이티브 동작을 완료로 확대하지 않는다.
+
+### 실제 명령·결과·실패 이력
+
+- 수정 전 신규3건 모두 실패(오래된 submit 저장, 새 방문 조합 잠금, 229 헤더 확정). 수정 후 branding-entry 7/7 통과.
+- 추가 수명/초점 검증7건 중 안내 소멸 초점1건 실패, 6건 통과. 유실 초점 fallback 수정 후 아래 연결 회귀 통과.
+- company-settings-entry11 + branding-entry11 + company-settings store4 + branding store5 = **4파일31/31**(57.09초).
+- 실제 문서 소비 기존 테스트 중 G36 Drafted 복사/G41 독립 계약/G57~G60 invoice 연결을 선택: **3파일3/3**, 무관한21건 skipped(23.71초). 새 청구서 브랜드 반영·기존 문서/원본 도메인 불변을 확인했다.
+- 마지막 목록 조합 보완 뒤 해당 IME/목록 안내 **2/2**, 9건 skipped(10.26초). 고유 합계 **34건**이며 반복 실행은 합산하지 않는다.
+- 메모리 Node stdin `startVitest`, config/configFile/cache/coverage/fsModuleCache/optimizer 비활성, threads/maxWorkers1, React plugin, jsdom/setupFiles, stdout. G15와 동일한 NODE_DISABLE_COMPILE_CACHE/JITI_CACHE/JITI_FS_CACHE 설정. 임시 config/보고서/캐시/build 생성 없음.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`, `node node_modules/eslint/bin/eslint.js src/features/document-branding src/pages/branding-settings src/app/router/branding-entry.test.tsx --no-cache`, `git diff --check` 통과.
+- Browserslist 데이터 경고는 보존했다. 브라우저·빌드·파일 수신·외부 호출은 실행하지 않았다. jsdom Dialog/bitmap/scrollIntoView 대체는 실제 브라우저 관찰과 다르다.
+
+### 남은 차이·후속 웹 확인·저장 수명
+
+V01: 정확한 폰트·색/간격·원본 전체 사진과 crop·겹침·모바일은 정밀 시각 검증 대기다. 실제 원본 로고와 목 로고 없음/로컬 선택, 목 Discard/취소/도구는 차이로 남는다. U01(F119-A01): Desk/Custom 결과·Font/Color·크기 목록·white-label/플랜·서버 저장/문서 반영 정책 근거 부족. 해당 원본이 확보되어야 확정할 수 있다. M01: owner 편집·메모리 저장·지원 preset·시나리오·문서 복사는 기존 목 계약이다. E01: 실제 Tab/OS IME/scroll/sticky/320·375px/200%/파일 선택·디코딩/네트워크/사용자 직접 검수는 후속 환경에서 수행한다. BP-008/B07 완료가 아니다.
+
+후속 웹 URL `/app/settings/branding?keep=audit#preview`, owner `preview-a`: No image→Abstract→Plant 미리보기→Discard(저장값 복귀)→Plant Save→회사 설정에서 이름 변경/Save→Branding 재진입(Plant 유지). 로고 선택/제거/읽기 취소·save-error 재시도·slow 취소 후 재실행을 확인한다. 헤더 화살표/Home/End/Enter/Escape와 미수록 Desk/Custom/Font 안내를 열고 외부 초점/같은 경로 재진입/시나리오 변경을 확인한다. member `preview-b`는 저장 불가, owner로 돌아오면 이전 정상 저장값이 유지되어야 한다. `/app/settings/company`와 같은 회사 ID/로고를 읽는다. 기존 제안서/계약/청구서 본문 재작업이나 실제 문서 발송은 범위 밖이다.
+
+초안·안내·진행 요청·파일 미리보기는 편집 방문 수명이고 같은 경로 새 이력에서 초안만 보존한다. 페이지 이탈/사용자/workspace 변경은 편집 상태를 폐기한다. 저장된 회사·브랜드·로고 File은 provider 메모리에서 같은 계정 재로그인까지 유지되며 Reset/provider 재생성/새 문서는 fixture로 초기화한다. 파일 URL은 교체/제거/unmount에 revoke한다. 새 문서는 생성 시 저장값을 복사하고 기존 문서는 소급 변경하지 않는다. 실제 회사/문서 서버 저장·권한 변경·메일·PDF·결제는 수행하지 않는다.

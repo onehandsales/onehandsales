@@ -1,12 +1,69 @@
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
+import { router } from "./router";
 
-const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/settings/branding");
+const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/settings/branding", true);
 // 기능 : 관찰된 목록 항목을 실제 제어로 선택한다.
 async function header(index: number) { await click('[role="combobox"]'); await click(`[role="option"]:nth-child(${index})`); }
 // 기능 : 문서 기본값의 초안·저장·이력과 회사 설정 소비 경계를 실제 앱에서 검증한다.
 describe("G16 branding journeys", () => {
+  // 기능 : 사용자 변경 직후 이전 저장과 헤더 선택이 새 회사나 이전 회사에 반영되지 않게 한다.
+  it("G16 batch rejects stale controls immediately after scope change", async () => {
+    await header(3); await click('[role="combobox"]'); const option = element('[role="option"]:nth-child(2)'); const form = element("#branding-form");
+    await act(async () => { const actor = element<HTMLSelectElement>('.preview-tools label:first-of-type select'); actor.value = "preview-b"; actor.dispatchEvent(new Event("change", { bubbles: true })); option.click(); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 450)); });
+    await settle(); expect(element(".company-readonly").textContent).toContain("member"); expect(element(".sample-invoice").dataset.header).toBe("none");
+    await choose('.preview-tools label:first-of-type select', "preview-a"); await settle(); expect(element(".sample-invoice").dataset.header).toBe("none");
+  });
+  // 기능 : 중단된 저장은 일회 실패를 소비하지 않고 취소·오류 후 초점과 재실행을 보존한다.
+  it("G16 batch retains failure and return state after an interrupted save", async () => {
+    await header(3); await choose(".company-tools select", "save-error"); await click(".company-save");
+    await act(async () => { await router.navigate("/app/settings/branding?keep=audit#preview", { state: { audit: "G16" } }); }); await settle();
+    await act(async () => element(".company-save").focus()); await click(".company-save"); await settle(); expect(element("#branding-error").textContent).toContain("still here"); expect(document.activeElement).toBe(element("#branding-error"));
+    await click(".company-save"); await settle(); expect(document.querySelector(".company-save-notice")).not.toBeNull(); expect(router.state.location).toMatchObject({ search: "?keep=audit", hash: "#preview", state: { audit: "G16" } });
+    await choose(".company-tools select", "slow"); await header(2); await click(".company-save"); await act(async () => element('[data-brand-cancel]').focus()); await click('[data-brand-cancel]'); expect(document.activeElement).toBe(element(".company-save"));
+    await choose(".company-tools select", "normal"); await click(".company-save"); await settle(); expect(document.querySelector(".company-save-notice")).not.toBeNull();
+  });
+  // 기능 : 안내는 외부 초점을 보존하고 범위 변경으로 호출 요소가 사라질 때 현재 본문에 안전하게 복귀한다.
+  it("G16 batch scopes unavailable notices and preserves focus ownership", async () => {
+    await act(async () => element(".brand-logo-size").focus()); await click(".brand-logo-size");
+    await act(async () => element(".company-save").focus()); await click(".dialog__close"); expect(document.activeElement).toBe(element(".company-save"));
+    await act(async () => element(".brand-logo-size").focus()); await click(".brand-logo-size"); await choose(".company-tools select", "slow");
+    expect(document.querySelector("dialog")).toBeNull(); expect(document.activeElement).not.toBe(document.body);
+    await click(".brand-logo-size"); expect(element("dialog h2").textContent).toBe("Logo size");
+  });
+  // 기능 : 로고 제거·취소는 저장하지 않고 파일 URL을 해제하며 사라진 제어의 초점을 회복한다.
+  it("G16 batch releases logo preview and restores removed controls", async () => {
+    vi.stubGlobal("createImageBitmap", vi.fn(async () => ({ close: vi.fn() }))); const revoke = vi.fn(); vi.stubGlobal("URL", class extends URL { static createObjectURL = () => "blob:g16"; static revokeObjectURL = revoke; });
+    const file = new File(["local image"], "brand.png", { type: "image/png" });
+    // 기능 : 메모리 File을 입력에 전달하고 실제 OS 선택·디코딩 검증과 구분한다.
+    async function pick() { await act(async () => { const node = element<HTMLInputElement>('input[type="file"]'); Object.defineProperty(node, "files", { configurable: true, value: [file] }); node.dispatchEvent(new Event("change", { bubbles: true })); }); }
+    await pick(); await settle(); expect(element('.brand-file-name button').textContent).toBe("brand.png"); await act(async () => element('[aria-label="Remove company logo"]').focus()); await click('[aria-label="Remove company logo"]'); expect(document.activeElement).toBe(element('.brand-file-name button')); expect(revoke).toHaveBeenCalledWith("blob:g16");
+    await choose(".company-tools select", "slow"); await pick(); await act(async () => element('.brand-logo-picker [role="status"] button').focus()); await click('.brand-logo-picker [role="status"] button'); expect(document.activeElement).toBe(element('.brand-file-name button'));
+    expect(document.querySelector('[alt="Company logo preview"]')).toBeNull();
+  });
+  // 기능 : 실제 이동 직후 이전 화면의 저장 이벤트가 저장값을 변경하지 못하게 한다.
+  it("G16 batch rejects a stale submit before React cleanup", async () => {
+    await header(3); const form = element("#branding-form");
+    await act(async () => { void router.navigate("/app/settings/branding?visit=new"); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 450)); });
+    await click(".brand-edit-actions button"); await settle(); expect(element(".sample-invoice").dataset.header).toBe("none");
+  });
+  // 기능 : 새 방문은 조합 상태를 버리되 헤더 초안을 유지하고 정상 저장을 허용한다.
+  it("G16 batch resets composition for a new entry", async () => {
+    await header(3); await act(async () => element("#branding-form").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+    await navigate("/app/settings/branding?visit=new"); await click(".company-save"); await settle(); expect(document.querySelector(".company-save-notice")).not.toBeNull();
+  });
+  // 기능 : 조합 확정의 229 키가 헤더 선택이나 전체 저장을 실행하지 않게 한다.
+  it("G16 batch rejects trailing IME enter in the header list", async () => {
+    await click('[role="combobox"]'); const trigger = element('[role="combobox"]');
+    await act(async () => { trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })); });
+    await act(async () => { const event = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true }); trigger.dispatchEvent(event); expect(event.defaultPrevented).toBe(true); });
+    expect(element(".sample-invoice").dataset.header).toBe("none"); expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    await act(async () => { trigger.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); });
+    expect(element(".sample-invoice").dataset.header).toBe("none");
+    await act(async () => { trigger.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })); trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); });
+    expect(element(".sample-invoice").dataset.header).toBe("abstract");
+  });
   // 기능 : 미리보기 선택을 취소하면 저장값으로 돌아가고 브랜드 저장 뒤 회사 저장이 헤더를 덮지 않는지 확인한다.
   it("separates preview and saved defaults across company settings", async () => {
     await click('[role="combobox"]');
