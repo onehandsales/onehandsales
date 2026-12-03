@@ -60,6 +60,40 @@ async function input(selector: string, value: string) {
 
 // 기능 : 공개 회사 소개와 정책 읽기·로컬 목적지·직접 연결된 인증 복귀를 검증한다.
 describe("G09 company and historical policy journeys", () => {
+  // 기능 : 같은 문서의 새 이력에서는 읽던 제어와 외부 초점을 유지하고 최신 복귀 상태를 사용한다.
+  it("preserves focused company controls across same-path entries", async () => {
+    for (const [path, selector] of [["/legal/privacy", ".policy-links a"], ["/outbound/careers", ".company-outbound button"]]) {
+      await navigate("/careers?keep=source#values", { keep: "source" });
+      await click(".careers-copy a"); const source = router.state.location.state;
+      await navigate(path!, source); const control = element(selector!); control.focus();
+      const previousKey = router.state.location.key;
+      await navigate(path + "?keep=next#reading", source);
+      expect(router.state.location.key).not.toBe(previousKey);
+      expect(document.activeElement).toBe(control); expect(control.isConnected).toBe(true);
+      const outside = element('.public-footer a[href="/careers"]'); outside.focus();
+      await navigate(path + "?keep=third#reading", source); expect(document.activeElement).toBe(outside);
+      if (path === "/outbound/careers") {
+        await returnToSource(); expect(currentUrl()).toBe("/careers?keep=source#values");
+        expect(router.state.location.state).toEqual({ keep: "source" });
+      }
+    }
+  });
+
+  // 기능 : 추천에서 제휴로 나가는 링크도 범위 변경 직후의 이전 클릭과 정상 중복 실행을 구분한다.
+  it("rejects stale referral entry and deduplicates current affiliate activation", async () => {
+    await act(async () => runtime.setSession("preview-a"));
+    const source = "/app/referral?keep=entry#link";
+    await navigate(source, { keep: "entry" }); await settle(300);
+    const stale = element("[data-referral-affiliate]");
+    await act(async () => { runtime.setWorkspace("studio-a-two"); stale.click(); });
+    await settle(300); expect(currentUrl()).toBe(source);
+    const index = window.history.state.idx;
+    await act(async () => { const link = element("[data-referral-affiliate]"); link.click(); link.click(); });
+    expect(window.history.state.idx).toBe(index + 1); expect(location.pathname).toBe("/affiliates");
+    await click(".referral-affiliate-return"); await settle(300);
+    expect(currentUrl()).toBe(source); expect(router.state.location.state).toEqual({ keep: "entry" });
+  });
+
   // 기능 : 라우터가 허용한 주소 변형에서도 원래 문서와 스타일·제목을 선택하고 식별자는 변조하지 않는다.
   it("renders company aliases with the right document and preserves destination ID case", async () => {
     for (const [path, selector, title] of [["/AFFILIATES/", ".affiliate-content", "Affiliate Program"], ["/CAREERS/", ".careers-content", "Careers"], ["/LEGAL/PRIVACY/", ".is-privacy", "Privacy"], ["/LEGAL/TERMS/", ".is-terms", "Terms & Conditions"], ["/OUTBOUND/careers/", ".company-outbound", "Open positions"]]) {

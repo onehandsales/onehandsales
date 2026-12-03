@@ -1,5 +1,7 @@
 # G09 제휴·채용·정책 안내 실행 결과
 
+> 2026-12-03 추가 검토: 기준 `ec5e33a6`, [D06/D07 재현·보완 및 이번25건 검증](#b06-g09-followup-20261203). 직전224건과 구분하며 브라우저·시각·사용자 검수는 계속 대기다.
+
 > 2026-12-03 B06/G09: 기준 `bb58ed77`, 이번 코드·자동 검증·두 차례 검토는 [현재 기록](#b06-g09-20261203)을 따른다. 과거 브라우저/보관본 기록은 당시 이력으로 보존하며 이번 브라우저·시각 동일성·사용자 검수는 대기다.
 
 > 현재 G09 — 2026-11-24 KST: **부분 완료**. 원본11단계·연결5PNG를 확인하고 정책 발췌/출발 이력/가입 취소를 보완했다. 단위/DOM188/188·타입/lint·메모리build 통과. 시각 동일성·실제 브라우저/네트워크·전체 정책 근거는 대기다. 과거 이력과 다른 G/R 상태를 보존한다. [범위·체크·잔여](G09_RESULT.md#g09-r4-recheck).
@@ -418,3 +420,38 @@ G09-D04의 이력 모델은 기존 단일 RouteFrame이 소유한다. feature는
 - G81 복귀에는 public scope를 추가해 같은 actor/workspace로 돌아와도 이전 수명의 링크를 재사용하지 않는다. 추천 데이터 자체는 변경하지 않는다. ScrollRestoration의 기존 sessionStorage 저장과 회사 이력/공개 인계 메모리는 별개다.
 - 실제 제휴/채용 신청·승인·보상·메일/소셜 실행·쿠키 변경·정책 동의·개인정보 요청·서버 저장 없음(코드/DOM 경계). 실제 브라우저 네트워크0건 관찰을 의미하지 않는다.
 - 다음 구현 후보는 [EXECUTION_PLAN B07](../../BONSAI_PARITY/EXECUTION_PLAN.md#B07)의 **G14 공통 셸/404 관련 잔여부터 단독 범위 확정**, 이후 G10~G13→G15~G18이다. 이번에는 시작하지 않았다. B06의 브라우저·시각·원본 근거 및 G06 파일수신/Office 대기는 별도 검증 묶음으로 유지한다.
+
+
+<a id="b06-g09-followup-20261203"></a>
+## B06/G09 추가 검토 — 2026-12-03 KST
+
+### 기준·발견·수정
+
+착수 HEAD `ec5e33a61df0deff6399bff2d1a1dd5219059670`, main/clean. 사용자 추가 검토 요청으로 G09의 현재 코드·기존 두 차례 검토·FRONT_AGENT 체크리스트·B06 계획을 다시 대조했다. 원본 PNG/MCP를 이번에 새로 열람/조회하지 않았으며 직전11화면 관찰과 미확인 구분을 유지한다. 본문/자산/정책은 수정하지 않는다.
+
+| ID·분류 | 재현·원인 | 보완·코드 | 완료 기준/현재 검증 |
+| --- | --- | --- | --- |
+| G09-D06 · 구현 결함 | 같은 정책/안내 pathname에서 query/hash/state를 가진 새 이력으로 이동하면 history key 때문에 제어가 재생성되어 초점이 body로 유실. 신규 DOM 검증에서 Privacy 링크 유실 실패를 확인 | [CompanyPage](../../../FE/user-web/src/pages/company/index.tsx)는 이력 키 대신 실제 문서 경로를 재생성 기준으로 사용. 기존 hook은 최신 이력/범위를 계속 검사하므로 제어의 DOM 보존과 오래된 이벤트 거부를 분리 | Privacy/안내 두 화면의 내부 제어 초점 유지·외부 푸터 초점 보존, 새 key/state 처리와 정확한 원래 출발 복귀 |
+| G09-D07 · 구현 결함 | 추천→제휴의 진입 링크는 범위 변경 직후/연속 클릭 보호가 없어 작업공간 변경 직후 이전 링크 클릭이 `/affiliates`로 이동. 기존 D05는 제휴→추천 복귀 방향만 보호 | [ReferralPanel](../../../FE/user-web/src/features/referral/components/referral-panel.tsx)의 Learn More에도 기존 `useCompanyNavigationGuard`를 적용. 현재 이력/범위에 한 번 이동하며 동일 snapshot을 Link state와 navigate에 사용. 수정 키/취소된 클릭은 기본 Link 계약 유지 | 변경 직후 이전 링크 거부, 새 범위 링크 재실행·연속 클릭 이력1회, 추천 URL/state·기존 ID/초점 왕복 |
+
+두 항목은 기존 BP-007 하위 발견이며 새 BP로 중복 등록하지 않는다. D06은 G09 페이지의 조립만 변경하고 RouteFrame/공통 초점 정책을 확장하지 않았다. D07은 G81의 제휴 진입 연결만 변경하며 추천/복사/보상 저장소는 그대로다.
+
+### 실행 검증·규칙 재검토
+
+- 신규2사례를 수정 전에 각각 실행하여 **2/2 실패 재현**: Privacy 링크 초점이 body로 이동, workspace 변경 직후 추천의 과거 링크가 제휴 화면으로 이동. 제품 수정 후 새2사례+기존 G81 Affiliate3사례 **5/5 통과(38미선택)**.
+- 최종 **2파일25/25 통과(18미선택,35.78초)**: company-entry22건(기존20+신규2), referral.test의 기존 Affiliate3건. 앞선5건과 중복 합산하지 않는다. 직전224건은 과거 실행 이력이며 이번 통과 수로 재사용하지 않는다.
+- 실제 명령: 이전 절의 `node --input-type=module` stdin `startVitest` 메모리 runner를 사용했다. `config:false`, `cache:false`, `experimental.fsModuleCache:false`, client/ssr optimizer:false, coverage:false, Vite `configFile:false`, watch:null과 Node/Jiti cache 비활성화를 유지했다. 대상은 `src/app/router/company-entry.test.tsx`, `src/pages/referral/referral.test.tsx`, 최종 `testNamePattern: /G09 company|Affiliate/`다. 설치된 Vitest의 cache guard와 현재 설정을 실행 전 다시 확인했다.
+- 타입 `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false` 및 변경3파일의 `node node_modules/eslint/bin/eslint.js`는 각각 exit0. build/서버/Playwright/브라우저/다운로드/외부 앱 실행 없음.
+- Browserslist 데이터 연령 경고와 합성 중복 클릭에서의 jsdom `Not implemented: navigation to another Document` 메시지는 남았다. 실제 새 문서/새 탭 이동 성공으로 해석하지 않는다. assertion 및 타입/lint 결과와 구분한다.
+- **구조·상태:** page는 문서 조립, 기존 feature guard가 router key/scope와 이동 잠금을 소유. referral은 공개 feature export만 사용한다. 새 전역 상태/의존성/저장소·실제 API 없음. 새 listener/timer/observer를 추가하지 않았고 기존 guard cleanup을 그대로 소비한다.
+- **접근성·주석:** 같은 문서의 살아 있는 제어를 유지해 초점 유실을 막으며 이미 옮겨진 푸터 초점도 보존한다. 변경 CompanyPage/새 openAffiliate/새 테스트에 한 줄 한글 책임 주석을 두고 실제 책임을 대조했다. 새 Dialog·입력·IME·비동기 저장·실패 재시도 정책은 N/A(해당 동작을 추가하지 않음).
+- **연결 재검토:** G09 별칭/CTA·소셜/정책/가입 취소·이력 분기/범위 변경·fallback 및 G81 직접 제휴 왕복을25건 실행에서 확인했다. 본문/자산·공개 인계 저장소·G07 복원·G08 검색/평가 코드는 변경하지 않았다.
+
+### 후속 확인·한계·다음 작업
+
+- 실제 브라우저·OS 키보드·시각 동일성·사용자 직접 검수는 미실행이다. 기존 G09-V01/E01/U01/U02/M01과 B06/BP-007 전체 대기를 유지한다.
+- 후속 표본 추가: `/legal/privacy`와 `/outbound/careers`의 제어에 초점을 둔 채 같은 pathname의 다른 query/hash/새 이력으로 재진입하고 내부/외부 초점과 Back to source를 확인한다. Alex/Studio A의 `/app/referral?keep=entry#link`에서 작업공간 전환·Learn More 재실행·빠른 중복 실행·추천 복귀를 확인한다. DOM 통과를 실제 Tab/스크롤/확대 결과로 대체하지 않는다.
+- 저장 수명은 직전 기록과 동일하다. 문서 DOM 보존은 과거 scope의 출발 이력/공개 인계 유효기간을 연장하지 않는다. 새 문서/provider/Reset·사용자/workspace 변경의 기존 폐기·fallback 계약을 유지한다. 실제 신청·보상·동의·메일·서버 저장은 추가하지 않았다.
+- 다음 후보는 [B07](../../BONSAI_PARITY/EXECUTION_PLAN.md#B07)의 G14 공통 셸/404 단독 범위 확정이며 이번 미착수다. B01/B02~B05/G02~G09 브라우저·시각·원본, G06 파일 수신/Office 대기는 계속 유지한다.
+
+- 최종 문서 확인: 이번 추가 링크12개/anchor 오류0, 과거 문서 행 보존 및 `git diff --check` 통과. 기존 cache/build/test-results/report의 이번 생성·갱신0. 원본/자산/제공 파일/세션 백업 변경 없음. 제품 코드는 위3파일에 한정하며 추가 로컬 커밋만 남긴다.

@@ -1,19 +1,28 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Check, Copy, Facebook, Linkedin, Twitter, X } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { usePreviewEnvironment } from "@/features/preview";
 import { usePublicExperience } from "@/features/public-web";
+import { useCompanyNavigationGuard } from "@/features/public-company";
 import { ReferralReturnFocus } from "./referral-navigation";
 import { useReferral } from "../hooks/use-referral";
 // 기능 : 추천 현황·실제 복사 상태·관찰된 공유 UI를 표시하고 미지원 외부 동작은 로컬 안내로 구분한다.
 export function ReferralPanel() {
   const flow = useReferral(), location = useLocation(), { state } = usePreviewEnvironment();
   const { scope: affiliateScope } = usePublicExperience();
+  const navigate = useNavigate(), claimAffiliateNavigation = useCompanyNavigationGuard();
+  const affiliateState = { referralAffiliate: { scope: affiliateScope, actorId: state.session?.id, workspaceId: state.workspaceId, pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } };
   const [boundary, setBoundary] = useState<string | null>(null), [chat, setChat] = useState(true);
   const copyButton = useRef<HTMLButtonElement>(null), heading = useRef<HTMLHeadingElement>(null), input = useRef<HTMLInputElement>(null), composing = useRef(false), retryFocus = useRef(false), copyFocus = useRef(false);
   const busy = flow.query.isFetching;
+  // 기능 : 현재 추천 방문에서만 제휴 안내로 한 번 이동하고 수정 키의 독립 링크 동작은 보존한다.
+  function openAffiliate(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (claimAffiliateNavigation()) void navigate("/affiliates", { state: affiliateState, flushSync: true });
+  }
   // 기능 : 조회 재시도로 사라진 버튼의 초점만 복구하고 사용자가 옮긴 Close 초점은 보존한다.
   useEffect(function restoreReadFocus() { if (!busy && retryFocus.current) { retryFocus.current = false; if (document.activeElement === document.body || !document.activeElement?.isConnected) heading.current?.focus(); } }, [busy]);
   // 기능 : 사라진 재시도 버튼의 초점만 완료 후 복구하고 살아 있는 사용자 초점은 그대로 둔다.
@@ -48,7 +57,7 @@ export function ReferralPanel() {
       <div className="referral-sharing"><section><h2><label htmlFor="referral-link">Copy and share your unique link</label></h2><div className="referral-input-row"><input id="referral-link" ref={input} data-referral-url readOnly value={flow.url} aria-describedby="referral-local-note"/><button type="button" ref={copyButton} data-copy-referral className="referral-copy" aria-label="Copy referral link" aria-busy={flow.status === "pending"} disabled={flow.status === "pending"} onClick={copy}><Copy aria-hidden="true" size={22}/></button></div></section>
       <section><h2>Share on Social</h2><div className="referral-social">{[{ label: "Twitter", Icon: Twitter }, { label: "Facebook", Icon: Facebook }, { label: "LinkedIn", Icon: Linkedin }].map(({ label, Icon }) => <button key={label} type="button" aria-label={`Share on ${label}`} onClick={event => showBoundary(event, `${label} sharing`)}><Icon size={24} aria-hidden="true"/></button>)}</div></section></div>
       {flow.status === "pending" && <p className="referral-copy-pending" role="status">Copying link…</p>}
-      <aside className="referral-affiliate"><strong>Earn money through our affiliate program.</strong><Link data-referral-affiliate to="/affiliates" state={{ referralAffiliate: { scope: affiliateScope, actorId: state.session?.id, workspaceId: state.workspaceId, pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } }}>Learn More</Link></aside>
+      <aside className="referral-affiliate"><strong>Earn money through our affiliate program.</strong><Link data-referral-affiliate to="/affiliates" state={affiliateState} onClick={openAffiliate}>Learn More</Link></aside>
       <p id="referral-local-note" className="referral-local-note">Local preview. The historical offer is display only. Email and social sending are unavailable; copying does not create an invite, reward or subscription change.</p>
       {flow.status === "success" && <div className="referral-toast" role="status"><Check aria-hidden="true"/><span>Your link has been copied.</span><button aria-label="Dismiss copy confirmation" onClick={dismiss}><X aria-hidden="true"/></button></div>}
       {flow.error && <div className="referral-toast referral-copy-error" role="alert"><p>{flow.error}</p><Button onClick={copy}>Retry copy</Button><button onClick={selectLink}>Select link</button><button aria-label="Dismiss copy error" onClick={dismiss}><X aria-hidden="true"/></button></div>}
