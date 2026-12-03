@@ -81,16 +81,18 @@ export function useWorkspaceNavigation(getEntryKey: () => string) {
   // 기능 : 숨겨지는 탐색의 초점만 이동하고 폭·이력·범위가 경합하면 최종 화면에 처리를 한정한다.
   useEffect(function followWidth() {
     const media = window.matchMedia(desktopQuery);
-    // 기능 : 현재 방문에서만 폭 변경을 소비하며 모달 종료의 초점은 최종 폭으로 결정한다.
+    // 기능 : 현재 방문의 데스크톱 전환에서 아직 반영 전인 열기도 취소하고 초점은 최종 폭으로 결정한다.
     function change() {
       if (!mounted.current || runtime.getSnapshot().revision !== revision || getEntryKey() !== key) return;
       const active = document.activeElement;
       if (!media.matches) {
         if (desktopSidebar.current?.contains(active)) mobileTrigger.current?.focus({ preventScroll: true });
-      } else if (mobileOpen) {
-        setNavigation(value => ({ ...value, mobileEntry: null }));
-      } else if (active === mobileTrigger.current) {
-        desktopSidebar.current?.querySelector<HTMLButtonElement>(".app-sidebar-brand button")?.focus({ preventScroll: true });
+      } else {
+        // 이유 : 렌더의 mobileOpen이 false여도 앞선 클릭이 열기를 예약했을 수 있다.
+        setNavigation(value => value.mobileEntry ? { ...value, mobileEntry: null } : value);
+        if (!mobileOpen && active === mobileTrigger.current) {
+          desktopSidebar.current?.querySelector<HTMLButtonElement>(".app-sidebar-brand button")?.focus({ preventScroll: true });
+        }
       }
     }
     media.addEventListener("change", change);

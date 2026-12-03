@@ -55,6 +55,33 @@ async function traverse(direction: "back" | "forward") {
 }
 // 기능 : 셸의 복구와 탐색 초점이 실제 라우터 전환 뒤에도 유지되는지 검증한다.
 describe("G14 app shell and recovery", () => {
+  // 기능 : 모바일 열기와 데스크톱 전환이 렌더 전에 겹쳐도 숨겨진 메뉴 모달을 남기지 않는다.
+  it("cancels a pending mobile opening when the viewport becomes desktop", async () => {
+    await resize(false); element(".app-mobile-toggle").focus();
+    await act(async () => {
+      element(".app-mobile-toggle").click();
+      wide = true; [...listeners].forEach(listener => listener());
+    });
+    expect(container.querySelector(".workspace-menu-dialog") === null).toBe(true);
+    expect(document.activeElement === element('[aria-label="Collapse sidebar"]')).toBe(true);
+    expect(document.body.style.overflow).not.toBe("hidden");
+    await resize(false); await click(".app-mobile-toggle");
+    expect(element<HTMLDialogElement>(".workspace-menu-dialog").open).toBe(true);
+  });
+  // 기능 : 폭 왕복 뒤 사용자가 다시 연 마지막 의도는 이전 닫기 처리에 덮이지 않는다.
+  it("preserves a fresh mobile opening after a batched width round trip", async () => {
+    await resize(false); element(".app-mobile-toggle").focus();
+    await act(async () => {
+      element(".app-mobile-toggle").click();
+      wide = true; [...listeners].forEach(listener => listener());
+      wide = false; [...listeners].forEach(listener => listener());
+      element(".app-mobile-toggle").click();
+    });
+    expect(element<HTMLDialogElement>(".workspace-menu-dialog").open).toBe(true);
+    await click('dialog [aria-label="Close dialog"]');
+    expect(document.activeElement === element(".app-mobile-toggle")).toBe(true);
+    expect(document.body.style.overflow).not.toBe("hidden");
+  });
   // 기능 : 범위 초기화로 제거된 접힘 제어의 초점만 복구하고 외부 제어의 초점은 유지한다.
   it("recovers removed collapse focus on scope reset without stealing external focus", async () => {
     await click('[aria-label="Collapse sidebar"]');

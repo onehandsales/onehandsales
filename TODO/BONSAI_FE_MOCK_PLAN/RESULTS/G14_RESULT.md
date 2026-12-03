@@ -1,5 +1,7 @@
 # G14 앱 셸·사이드바·404 및 공개 인증 왕복
 
+> 추가 검토 — 2026-12-03, 기준 `7761317f`: G14-D07 모바일 메뉴 열기와 데스크톱 전환의 경합을 재현·수정했다. 이번 관련3파일32/32·타입/변경 lint 통과. 이전134건과 실패 이력은 보존한다. [추가 검토·규칙 근거·후속 표본](#b07-g14-followup-20261203). 실제 브라우저·시각 동일성·사용자 검수는 계속 대기이며 다음 후보는 B07/G10 단독이다.
+
 > 최신 B07/G14 보완 — 2026-12-03: 기준 `b8b7b330`, G14 단독. 원본5단계 직접 대조·셸 탐색/초점/404 보완과 자동 검증을 수행한다. 실제 브라우저·원본 시각 동일성·사용자 검수는 대기이며 G14/B07/BP-008 전체 완료가 아니다. [현재 결과·규칙·검증·후속 표본](#b07-g14-20261203). 아래 완료·다음 Goal·push·테스트 수는 당시 이력이다.
 
 > 최종 상태 갱신 (2026-11-21): 아래는 각 단계 당시 기록이다. G14 인증/온보딩/선택 복귀와 G15 동일 회사 연결을 검증했고 최종 전체 개발·빌드82개씩/단위42개를 통과했다. 원본·시각·환경 대기는 유지한다. [최종 결과](G05_G15_RESULT.md).
@@ -358,3 +360,40 @@ node node_modules/eslint/bin/eslint.js src/app/layouts/app-shell.tsx src/app/lay
 
 
 최종 문서/범위 확인: 변경9문서의 로컬 참조3,737개·앵커 참조2,309개를 검사했다. 새 끊어진 경로/앵커0, 중복 명시 앵커0. 과거 G01~G15 재점검의 증거 경로7개는 착수 HEAD에도 없었음을 별도 비교했고 복원/삭제하지 않고 해당 문서에 한계를 표시했다. 기존 문서 줄은 보존되었으며 EXECUTION_PLAN의 B07 행만 현재 상태/다음 후보로 갱신했다. 마지막 cleanup 함수 명명/한글 주석 보완은 동작을 바꾸지 않으며 해당 hook lint를 추가 통과했다. 금지 산출물·세션 백업·기존 제공/증거 파일은 변경 목록에 없다.
+
+
+<a id="b07-g14-followup-20261203"></a>
+## B07/G14 추가 검토 — 2026-12-03 KST
+
+기준 **7761317fa87419e7db6ea9900ada5ac4414315bd**, `main`, 착수 clean. 사용자의 G14 추가 검토 요청으로 기존 변경·FRONT_AGENT 체크리스트·B07 계획과 AppShell/탐색 hook/Dialog/RouteFrame/실제 DOM 테스트를 다시 대조했다. 새 업무 기능·다음 Goal·실제 브라우저는 진행하지 않았다. 앞 절 원본5단계 직접 관찰은 직전 작업의 근거이며 **이번에는 원본 PNG/MCP를 추가 열람하지 않았다**. 시각·원본 정책 판정도 바꾸지 않았다.
+
+### G14-D07 — 모바일 열기 반영 전 데스크톱 폭 전환
+
+- **분류:** BP-008의 구현 결함. 기존 D03(이미 열린 메뉴의 폭 왕복)과 연결되는 추가 경합이며 새 BP로 중복 등록하지 않는다.
+- **기존 동작/재현:** 모바일에서 Open workspace menu를 클릭한 뒤 같은 React 반영 전에 폭이 데스크톱으로 바뀌면, `followWidth`는 이전 렌더의 `mobileOpen=false`만 보고 닫기를 생략했다. 이미 예약된 `mobileEntry`가 이후 반영되어 데스크톱에 모바일 모달과 스크롤 잠금이 남았다.
+- **보완:** [useWorkspaceNavigation의 followWidth/change](../../../FE/user-web/src/features/app-shell/use-workspace-navigation.ts)는 현재 방문/revision을 확인한 뒤 데스크톱 전환에서 최신 상태의 `mobileEntry`를 함수형 갱신으로 취소한다. 열림이 없으면 같은 상태 객체를 반환한다. 범위/이력 가드·기존 초점 소유권과 최종 폭 처리는 유지한다.
+- **완료 기준/자동 결과:** 열기→데스크톱 전환이 반영 전에 겹쳐도 모달 없음·잠금 없음·보이는 접힘 버튼 초점. 반대로 열기→넓음→좁음→사용자의 새 열기는 마지막 열림을 유지하고 취소 시 모바일 진입점으로 돌아온다. [app-shell-entry](../../../FE/user-web/src/app/router/app-shell-entry.test.tsx)의 신규2건과 기존18건에서 확인했다. native 반응형/실기기 관찰은 미실행이다.
+- **영향:** UI 탐색 hook만 동작 변경. AppShell/provider·공통 Dialog·RouteFrame·업무 store/ID/요청/공개 인계·회사 이력의 구현은 이번에 변경하지 않았다. 접힘·메뉴·저장 데이터 수명은 앞 절과 동일하다.
+
+### 규칙·연결 재검토와 실제 실행
+
+| 항목 | 이번 근거·결과 |
+| --- | --- |
+| 책임/import·상태 소유권 | feature의 폭 변경 처리만 수정, URL/key는 router·revision은 runtime·메뉴는 hook. app/shared 역참조·새 의존성 없음 |
+| 수명·경합 | runtime/getEntryKey/mounted 가드를 유지. 이전 렌더의 bool이 아닌 최신 pending 상태를 취소하므로 빠른 열기/폭 왕복의 마지막 사용자 의도를 구분. 새 timer/listener/observer 없음, 기존 matchMedia 해제 유지 |
+| 접근성·초점 | 취소/이동/폭 전환·외부 초점 보존·모달 중첩·범위 초기화·404/권한 기존20개 셸 사례와 Dialog4개·공통 접근성8개를 확인. native Tab/inert/320·375px/실제200%는 미실행 |
+| 한글 책임 주석 | 변경 `change` 함수에 반영 전 열기 취소 책임, 갱신 앞에 stale render 판단 이유를 기록. 테스트2개도 의도/종료 기준을 설명 |
+| 목·데이터/보안 | 새로운 저장·API·외부 실행 없음. IME/업무 mutation snapshot·서버 권한은 이번 정적 폭 처리에 N/A. 기존 업무 처리의 전체 재검증으로 표현하지 않음 |
+| 검증 선택 | hook의 실제 소비 셸·공통 Dialog·New/키보드 접근성만 재실행. 직전134건/전체 FE를 근거 없이 반복하지 않음 |
+
+1. **재현(11:36:30):** 셸20건 중19통과/1실패, 12.41초. 신규 pending 열기의 데스크톱 모달 잔존을 실패로 확인했고, 새 열림을 유지하는 반대 순서는 통과했다.
+2. **수정 후(11:37:11):** `app-shell-entry.test.tsx`20 + `dialog.test.tsx`4 + `accessibility-audit.test.tsx`8 = **3파일32/32 통과**, 22.90초, 미처리 오류 보고 없음. 위134건은 직전 실행이며 합산하지 않는다.
+3. **타입:** `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false` → exit0.
+4. **변경 lint:** `node node_modules/eslint/bin/eslint.js src/features/app-shell/use-workspace-navigation.ts src/app/router/app-shell-entry.test.tsx` → exit0.
+5. **실행 방법:** 앞 절의 stdin Vitest API에서 filters만 위3파일로 제한했다. config bundling/캐시/optimizer/fsModuleCache/coverage/파일 report를 사용하지 않았고 Node compile/JITI cache를 끈 상태다. stdout Browserslist 데이터 알림은 보존하고 의존성을 갱신하지 않았다.
+
+후속 실제 웹 표본은 owner `Alex / Studio A / Normal`의 `/app`에서 좁은 폭으로 메뉴 열기 직후 창 크기/화면 방향을 넓히는 경우다. 모달·배경 비활성·스크롤 잠금이 남지 않고 보이는 제어에 초점이 있어야 한다. 다시 좁힌 후 명시적으로 열고 Escape/Close로 닫으면 호출 버튼으로 돌아와야 한다. 이미 다른 제어로 옮긴 초점도 유지해야 한다. **이 브라우저 표본은 이번 미실행**이며 DOM 결과로 대체하지 않는다.
+
+현재 추가 검토에서 재현한 대상 결함은 보완했고 기존 검증·원본 부족·시각 차이·사용자 검수 대기는 유지한다. 다음 후보는 EXECUTION_PLAN의 **B07/G10 회원가입 잔여 단독**이며 이번 시작하지 않았다. G10 이후 구현·보완과 모아 수행할 실제 브라우저 검증, 사용자 사용/보완/재확인 뒤 설계 순서는 변함없다.
+
+최종 확인: 변경7문서의 로컬 참조3,623개·앵커 참조2,285개 오류0, 중복 명시 앵커0, 기존 줄/실패 이력 보존을 확인했다. `git diff --check` 통과. 이번 검증을 포함하는 11:30 KST 이후 기존 Vite/cache/build/test-report 경로의 새·수정 파일0이며 experimental cache/coverage를 생성하지 않았다. 변경은 탐색 hook·DOM 테스트와 관련 문서9파일에 한정하며 세션 백업·기존 증거/제공 파일은 보존한다.
