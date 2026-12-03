@@ -58,6 +58,9 @@ import { ComponentsPage } from "@/pages/components";
 import { NotFoundPage, AppNotFoundPage } from "@/pages/not-found";
 import { WorkspaceAlias, WorkspaceBoundary, WorkspaceContentScope, SharedBoundary, RouteFailure } from "./route-boundaries";
 
+// 기능 : React 화면 반영 전에도 라우터가 확정한 현재 이력 키를 도움말 저장 경계에 공급한다.
+function readHelpEntryKey(): string { return router.state.location.key; }
+
 export const router = createBrowserRouter([{
   element: <RouteFrame />, errorElement: <RouteFailure />, children: [
     { path: "/referral/:code", element: <ReferralLandingPage /> },
@@ -68,7 +71,7 @@ export const router = createBrowserRouter([{
     { path: "/u/:slug", element: <PublicProfilePage /> },
     { path: "/onboarding", element: <OnboardingPage /> },
     { element: <AuthLayout />, children: [{ path: "/auth/continue", element: <AuthContinuePage /> }, { path: "/password/reset", element: <ResetRequestPage /> }, { path: "/password/new", element: <NewPasswordPage /> }, { path: "/verify-email/request", element: <AuthFuturePage /> }, { path: "/signup", element: <SignupPage /> }, { path: "/login", element: <LoginPage /> }, { path: "/two-factor", element: <TwoFactorPage /> }, { path: "/verify-email", element: <EmailVerificationPage /> }] },
-    { element: <QueryScope><HelpLayout /></QueryScope>, children: [
+    { element: <QueryScope><HelpLayout getEntryKey={readHelpEntryKey} /></QueryScope>, children: [
       { path: "/help", element: <HelpPage /> }, { path: "/help/collections/:collectionId", element: <HelpPage /> }, { path: "/help/articles/:articleId", element: <HelpPage /> },
     ] },
     { element: <QueryScope><PublicLayout /></QueryScope>, children: [

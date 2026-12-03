@@ -1,5 +1,7 @@
 # G08 도움말·기사·문의 실행 결과
 
+> 추가 검토 — **2026-12-03, 기준 `124ead09`**: 직전 제품 보완 `5d9cae46`을 다시 검토해 결함2종을 수정하고 현재42건·타입/lint를 확인했다. [G08-D07/D08 재현·수정·현재 검증·다음 작업](#b06-g08-followup-20261203). 이전229건·원본8화면 이력은 보존하고 실제 브라우저·시각·사용자 검수 대기는 유지한다.
+
 > 현재 판정 — **2026-12-03 B06/G08**: 기준 `4641fa631ec328294b465d6f012af71f9723ec75`(main, 착수 clean). 지정8원본 직접 대조와 검색·평가·복귀·안내의 코드 보완/자동 검증을 진행했다. **실제 브라우저·원본 시각 동일성·사용자 검수는 대기**다. [이번 발견·검증·두 차례 검토·후속 절차](#b06-g08-20261203). 아래 과거 “현재”·브라우저/네트워크 체크는 각각 당시 이력이다.
 
 > 현재 G08 — 2026-11-24 KST: **부분 완료**. 원본8단계·연결2PNG를 확인하고 검색/기사/문의 복귀를 보완했다. 단위/DOM179/179·타입/lint·메모리build 통과. 시각 동일성·실제 브라우저/네트워크는 대기다. 과거 이력·다른 G/R 상태를 보존한다. [범위·체크·잔여](G08_RESULT.md#g08-r4-recheck).
@@ -375,3 +377,40 @@ START-CHECKLIST 적용: [x] 착수 Git/선행/규칙·원본·범위, [x] 진행
 
 
 최종 문서 검토: 새로 연결한 상대 링크58개가 존재하고 G08 결과 anchor가 맞음을 확인했다. COVERAGE의 F024/F065/F066 실제 코드3행과 결과 상태를 정정했으며 기존 원본·실패·브라우저 이력은 삭제하지 않았다. `git diff --check` 통과. 제품 소스/정식 테스트·위8개 기존 문서만 로컬 커밋 대상으로 선정하며, 증거·제공 파일·세션 백업 삭제 변경은 포함하지 않는다.
+
+<a id="b06-g08-followup-20261203"></a>
+## 2026-12-03 · 추가 검토 — 평가의 이동·완료 경계
+
+기준 HEAD `124ead094aacdba6c862cf3bf86e6dbfe748bf4f`, main/clean. 직전 `5d9cae46`의 제품 구현 이후 변경은 별도 커밋에 포함된 세션 백업 삭제5개뿐이다. 이를 복원/수정하지 않고 현재 코드로 검토했다. 승인 범위는 여전히 B06/G08이며 G09/BX/실제 브라우저·외부 연동은 시작하지 않았다.
+
+| 하위 ID·분류 | 재현한 문제·근거 | 수정·완료 기준 |
+| --- | --- | --- |
+| G08-D07 · 구현 결함 | 평가 pending → 라우터 이동 확정 → React 정리 전 타이머 완료에서 이전 평가가 저장됨. 같은 기사 새 이력/관련 기사 이동2조건 모두 신규 DOM 실패로 확인. G08-D03의 기존 entry/token·revision 확인은 화면 정리 전 라우터의 새 key를 알지 못했음 | [router readHelpEntryKey](../../../FE/user-web/src/app/router/router.tsx)에서 현재 라우터 key를 [HelpLayout](../../../FE/user-web/src/app/layouts/help-layout.tsx)→[HelpProvider](../../../FE/user-web/src/features/public-help/components/help-provider.tsx)에 읽기 전용 함수로 주입. [useHelpFeedback](../../../FE/user-web/src/features/public-help/hooks/use-help-feedback.ts)의 시작/완료/취소와 provider 저장이 현재 key를 확인. 이동 뒤 오래된 이벤트·완료가 저장/일회 실패를 소비하지 않음 |
+| G08-D08 · 구현 결함 | 평가 저장 성공 → 아직 남은 이전 Cancel 이벤트에서 선택·성공 표시가 저장 전 값으로 되돌아감. 기존 메모리 저장은 성공했는데 UI만 취소되어 어긋남; 신규 DOM1건 실패 | 같은 hook의 cancel은 pending이 있을 때만 상태를 바꾸며 이미 완료된 저장·실패는 유지. 제거되는 버튼의 초점 예약은 계속 수행. 성공 선택/안내·마지막 데이터·초점 일치 |
+
+원본 근거는 기존 [F066 04 평가3개](<../../../bonsai_analysis/flows/Help Center/Help article detail/ANALYSIS.md>)와 직전 G08의 기존 목 평가 계약이다. 이번 추가 검토에서 원본 PNG·Gummble·공식 정책을 새로 조회하지 않았다. 위 비동기/저장/취소 수명은 원본에서 관찰한 서버 정책이 아니라 기존 로컬 계약의 결함 수정이다. 새 BP를 만들지 않고 [BP-007](../../BONSAI_PARITY/BACKLOG.md#BP-007)의 G08 하위 발견으로 연결했다.
+
+### 규칙·영향 재검토
+
+- [FRONT_AGENT 체크리스트](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md) 1~7을 수정 범위에 대조했다. app 조립 지점이 라우터를 소유하고 feature는 주입된 이력 조회만 소비한다. feature→app 역방향 import/새 순환 의존·비공개 Router context·브라우저 history 내부 값 직접 의존을 추가하지 않았다.
+- 성공 평가 메모리는 provider, 표시·pending·타이머·초점은 hook, 현재 URL 이력은 router 소유다. article ID/value/revision/key snapshot과 정상 성공 값은 보존하며 같은 URL의 다른 이력도 구분한다. 기존 timer/effect cleanup·user/workspace/Reset guard는 유지한다.
+- 시작 시점과 완료 시점 모두 같은 guard를 사용하고 저장 경계도 재확인한다. 취소된 write-error가 일회 실패를 소비하지 않아 다음 정상 시도는 실패 → 재시도 성공으로 이어지는지 검증했다.
+- 신규/변경 함수·hook·컴포넌트의 한 줄 한글 `// 기능 :` 주석을 실제 책임과 대조했다. 추가 패키지/DB/API/업무 생성/권한 정책·본문/스타일 변경은 N/A다. 정적 기사에 새 저장 요청을 만들지 않았다.
+- HelpProvider 호출자는 HelpLayout 한 곳이며 이력 조회 함수를 연결했다. 평가 hook의 단위 harness도 실제 memory router key를 공급한다. 인증·공개 가입·공통 Dialog는 이번에 수정하지 않았고 도움말의 기존 DOM 여정과 포털 직접 연결을 회귀했다.
+- 실제 브라우저·스크롤·OS IME·Tab/200% 확대·원본 시각 동일성·사용자 직접 검수는 미실행이다. 자동 검증을 실제 서버 저장·지원 접수·메일/채팅·재생 성공이나 네트워크0건 관찰로 바꾸지 않았다.
+
+### 이번 실행과 잔여
+
+직전과 같은 무산출물 runner를 사용했다. `NODE_DISABLE_COMPILE_CACHE=1`, `JITI_CACHE=false`, `JITI_FS_CACHE=false`; stdin Node ESM의 `startVitest`에 config/configFile=false, cache=false, fsModuleCache=false, optimizer client/ssr=false, noDiscovery=true, watch=null, coverage=false, threads/maxWorkers=1/execArgv=[]/jsdom을 설정했다. 이전 전체229건을 현재 실행 결과로 재사용하거나 무관한 전체 suite를 반복하지 않았다.
+
+- 최초 D07 선택 실행: 신규2건 실패/기존32건 필터 제외 → key 주입 보완 뒤 G08 관련2파일40/40 통과.
+- D08 선택 실행: 신규1건 실패/기존35건 필터 제외 → pending 종료 guard와 초점 기대를 보완.
+- 최종 G08 `help-entry.test.tsx`36건 + `help-state.test.tsx`5건 = **41/41 통과**. 포털 `portal-settings-entry.test.tsx`의 `uses only protected admin links` 사례 **1/1 통과**(무관한8건 필터 제외). 이번 최종 고유 검증은 **42건**이며 앞선 실패/중간40건 실행 횟수를 중복 합산하지 않는다.
+- 마지막 타입 검사·변경7파일 lint 각각 exit0. `git diff --check`와 추가 문서 링크 검사를 별도로 수행했다.
+- 타입 명령: `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false`.
+- lint 명령: `node node_modules/eslint/bin/eslint.js <git diff --relative로 얻은 변경 TS/TSX 7개>`. cache/report/임시 스크립트 저장 없음.
+- 기존 Browserslist 데이터 경고는 의존성 갱신 없이 유지한다. 기존 캐시/build/증거/백업을 변경·삭제·복원하지 않는다.
+
+수동 후속 표본은 `/help/articles/4409019?keep=review`의 normal/write-error/slow다. 평가 → 즉시 같은 기사 재진입/관련 기사 이동 → 복귀에서 늦은 저장이 없어야 한다. 실패 → 재시도와 정상 완료 후 남은 취소 조작에서 마지막 성공 선택·표시·초점이 일치해야 한다. React 정리 전의 정확한 경합은 이번 자동 가상 타이머로 재현했으며 실제 사용 중 표시·초점·스크롤은 후속 브라우저에서 확인한다.
+
+G08-V01/E01/U01/M01과 다른 Goal의 미확인은 유지한다. 실제 제품 지원/평가 정책을 새로 확정하지 않았으므로 원본 질문을 완료로 바꾸지 않는다. 다음 구현 후보는 **B06/G09 — 제휴·채용·정책 안내**: Affiliate Program01~04, Careers01~04, Privacy01~02, Terms & Conditions01(총11단계)와 기존 FE/R01의 해당 소비 범위다. 이번에는 시작하지 않았다. 후속 브라우저 → 사용자 직접 사용/발견 보완/재확인 → 요구사항·기능·DB·API 설계 순서는 유지한다.

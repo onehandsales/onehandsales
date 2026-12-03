@@ -158,6 +158,37 @@ describe("B06 G08 residual boundaries", () => {
     expect(document.activeElement).toBe(element('.help-feedback button[aria-label="Not helpful"]'));
     expect(element('.help-feedback button[aria-label="Helpful"]').getAttribute("aria-pressed")).toBe("true");
   });
+  // 기능 : 라우터 이동 확정과 React 정리 사이에 도착한 평가도 이전 방문에 저장하지 않는지 확인한다.
+  it.each(["same-entry", "related"])("rejects feedback completing before route effects on %s", async target => {
+    await navigate(article); vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await click('.help-feedback button[aria-label="Helpful"]');
+    const destination = target === "same-entry" ? article + "?entry=immediate" : element<HTMLAnchorElement>(".help-related a").pathname;
+    await act(async () => { const moved = router.navigate(destination); vi.advanceTimersByTime(100); await moved; });
+    if (target === "related") await navigate(article);
+    expect(container.querySelector('.help-feedback button[aria-pressed="true"]')).toBeNull();
+  });
+  // 기능 : 화면 정리 전에 취소된 평가가 일회 실패를 소비하거나 이전 버튼을 다시 실행하지 않는지 확인한다.
+  it("preserves the first write failure after navigation-before-cleanup", async () => {
+    await scenario("write-error", article); vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await click('.help-feedback button[aria-label="Helpful"]');
+    const oldChoice = element('.help-feedback button[aria-label="Not helpful"]');
+    await act(async () => { const moved = router.navigate(article + "?entry=cancel-first"); oldChoice.click(); vi.advanceTimersByTime(100); await moved; });
+    expect(container.querySelector('.help-feedback button[aria-pressed="true"]')).toBeNull();
+    await click('.help-feedback button[aria-label="Helpful"]'); await act(async () => vi.advanceTimersByTime(100));
+    expect(element('.help-feedback [role="alert"]').textContent).toContain("could not be saved");
+    await click('.help-feedback [role="alert"] button'); await act(async () => vi.advanceTimersByTime(100));
+    expect(element('.help-feedback [role="status"]').textContent).toContain("saved in this local preview");
+  });
+  // 기능 : 성공 완료 직후 남은 이전 취소 버튼 이벤트가 이미 저장한 표시를 되돌리지 않는지 확인한다.
+  it("ignores a stale cancel after feedback has already succeeded", async () => {
+    await navigate(article); vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await click('.help-feedback button[aria-label="Helpful"]');
+    const cancel = element('.help-feedback [role="status"] button');
+    await act(async () => { vi.advanceTimersByTime(100); cancel.focus(); cancel.click(); });
+    expect(element('.help-feedback button[aria-label="Helpful"]').getAttribute("aria-pressed")).toBe("true");
+    expect(element('.help-feedback [role="status"]').textContent).toContain("saved in this local preview");
+    expect(document.activeElement).toBe(element('.help-feedback button[aria-label="Helpful"]'));
+  });
   // 기능 : 평가 취소로 제거된 버튼의 초점이 평가 선택으로 복구되는지 확인한다.
   it("restores focus after cancelling feedback without stealing another focus", async () => {
     await navigate(article); vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });

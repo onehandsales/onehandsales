@@ -18,7 +18,7 @@ it.each(["user", "workspace", "reset"])("rejects stale feedback before effects c
   const state = runtime.getSnapshot(); const save = vi.fn(); let feedback!: ReturnType<typeof useHelpFeedback>;
   // 기능 : 이전 렌더 snapshot을 유지해 정리 전 명령 경계를 독립적으로 관찰한다.
   function Probe() { feedback = useHelpFeedback("4409019"); return null; }
-  const router = createMemoryRouter([{ path: "*", element: <PreviewContext.Provider value={{ runtime, state }}><HelpContext.Provider value={{ reactions: {}, save }}><Probe /></HelpContext.Provider></PreviewContext.Provider> }]);
+  const router = createMemoryRouter([{ path: "*", element: <PreviewContext.Provider value={{ runtime, state }}><HelpContext.Provider value={{ reactions: {}, save, isEntryCurrent: (key: string): boolean => router.state.location.key === key }}><Probe /></HelpContext.Provider></PreviewContext.Provider> }]);
   const host = document.createElement("div"); const root = createRoot(host);
   try {
     await act(async () => root.render(<RouterProvider router={router} />));

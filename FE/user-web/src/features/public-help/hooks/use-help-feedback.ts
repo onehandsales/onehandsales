@@ -5,7 +5,7 @@ import { useHelpExperience, type HelpReaction } from "../data/help-context";
 
 // 기능 : 평가의 마지막 의도·실패·취소·초점을 현재 기사 방문과 실행 범위 안에서만 처리한다.
 export function useHelpFeedback(id: string) {
-  const { state, runtime } = usePreviewEnvironment(); const { reactions, save } = useHelpExperience();
+  const { state, runtime } = usePreviewEnvironment(); const { reactions, save, isEntryCurrent } = useHelpExperience();
   const { key } = useLocation(); const entry = `${state.revision}:${key}:${id}`; const currentEntry = useRef(entry);
   const [choice, setChoice] = useState<HelpReaction | undefined>(reactions[id]);
   const [status, setStatus] = useState<"idle" | "pending" | "saved" | "error">("idle");
@@ -30,8 +30,8 @@ export function useHelpFeedback(id: string) {
     focusRequest.current = null;
     if (request && !request.from.isConnected && document.activeElement === document.body) region.current?.querySelector<HTMLElement>(`[data-reaction="${request.value}"]`)?.focus();
   });
-  // 기능 : 범위 변경 직후 effect 정리 전의 오래된 명령도 현재 실행 snapshot으로 거부한다.
-  function isCurrent() { return currentEntry.current === entry && runtime.getSnapshot().revision === state.revision; }
+  // 기능 : 범위·이력 변경 직후 화면 정리 전의 오래된 명령도 현재 snapshot으로 거부한다.
+  function isCurrent() { return currentEntry.current === entry && runtime.getSnapshot().revision === state.revision && isEntryCurrent(key); }
   // 기능 : 곧 제거될 평가 진행·재시도 제어에 남은 초점만 기록한다.
   function rememberFocus(value: HelpReaction) {
     const active = document.activeElement;
@@ -51,10 +51,11 @@ export function useHelpFeedback(id: string) {
     }
     timer.current = setTimeout(finish, state.scenario === "slow" ? 1500 : 100);
   }
-  // 기능 : 미완료 선택을 취소하고 마지막 성공 값으로 돌아가며 취소 버튼의 초점 유실을 막는다.
+  // 기능 : 진행 중인 선택만 취소하고 이미 끝난 저장·실패 표시는 보존하며 제거될 버튼의 초점을 복구한다.
   function cancel() {
     if (!isCurrent()) return;
     if (choice) rememberFocus(choice);
+    if (pending.current === null) return;
     token.current += 1; if (timer.current) clearTimeout(timer.current); pending.current = null; setChoice(saved); setStatus("idle");
   }
   return { choice, status, submit, cancel, region };
