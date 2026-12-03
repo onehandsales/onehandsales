@@ -82,6 +82,64 @@ async function newProvider() { await act(async () => root.unmount()); root = cre
 
 // 기능 : 가입 입력·오류·진행·취소와 직접 연결된 공개 인계 및 첫 사업 설정을 검증한다.
 describe("G10 signup journeys", () => {
+  // 기능 : 객체 기본 속성과 같은 잘못된 인계 ID를 실제 선택으로 표시하거나 로그인에 전달하지 않는다.
+  it.each(["__proto__", "constructor", "toString"])("treats inherited property %s as a missing handoff", async id => {
+    await navigate("/signup", { publicIntentId: id });
+    expect(container.querySelector(".auth-intent")).toBeNull();
+    expect(element<HTMLInputElement>("#signup-email").value).toBe("");
+    await click('.auth-header a[href="/login"]');
+    expect(container.querySelector(".auth-intent")).toBeNull();
+    await click('.auth-header a[href="/signup"]');
+    await click(".auth-below > .auth-secondary");
+    expect(location.pathname).toBe("/");
+  });
+  // 기능 : 없는 인계 ID가 자바스크립트 기본 속성과 같아도 정상 입력의 가상 가입을 막지 않는다.
+  it("allows signup when an invalid handoff ID matches an object property", async () => {
+    await navigate("/signup", { publicIntentId: "constructor" });
+    await fill("invalid-handoff@example.test");
+    await click('.auth-signup button[type="submit"]'); await settle();
+    expect(location.pathname).toBe("/onboarding");
+    expect(auth.getSnapshot().handoff).toBeNull();
+  });
+  // 기능 : 인계 생성·복원·선택 취소·Reset 이후에도 잘못된 ID를 거절하고 정상 선택을 보존한다.
+  it("keeps missing handoffs isolated through create, restore, clear and reset", async () => {
+    let first = ""; let restored = "";
+    await act(async () => { publicState.setEmail("/", "preserved@example.test"); });
+    await act(async () => { first = publicState.start("landing", "/", true); });
+    const selected = structuredClone(publicState.intents[first]);
+    if (!selected) throw new Error("Missing selected handoff");
+    await act(async () => { restored = publicState.restore(selected); });
+    await navigate("/signup", { publicIntentId: "__proto__" });
+    await click(".auth-below > .auth-secondary");
+    expect(publicState.intents[first]).toEqual(selected);
+    expect(publicState.intents[restored]).toEqual(selected);
+    expect(publicState.emails["/"]).toBe("preserved@example.test");
+    await act(async () => { publicState.clear(first); });
+    await navigate("/preview/subscription", { publicIntentId: "constructor" });
+    expect(container.querySelector(".public-pending dl")).toBeNull();
+    expect(publicState.intents[restored]).toEqual(selected);
+    await act(async () => runtime.reset());
+    await navigate("/signup", { publicIntentId: "toString" });
+    expect(container.querySelector(".auth-intent")).toBeNull();
+    await newProvider();
+    expect(container.querySelector(".auth-intent")).toBeNull();
+  });
+  // 기능 : 범위 변경과 새 가입 방문이 한 번에 일어나도 이전 인계를 폼 초기값으로 재사용하지 않는다.
+  it.each(["actor", "workspace", "reset"] as const)("does not hydrate a new signup entry with an old handoff during %s changes", async kind => {
+    await act(async () => runtime.setSession("preview-a"));
+    await navigate("/"); await input(".public-signup-form input", "old-scope@example.test"); await click(".public-signup-form button");
+    const oldState = router.state.location.state;
+    await act(async () => {
+      if (kind === "actor") runtime.setSession("preview-b");
+      else if (kind === "workspace") runtime.setWorkspace("studio-a-two");
+      else runtime.reset();
+      await router.navigate("/signup?entry=new", { state: oldState });
+    });
+    expect(publicState.intents[oldState.publicIntentId]).toBeUndefined();
+    expect(element<HTMLInputElement>("#signup-email").value).toBe("");
+    expect(element<HTMLInputElement>("#signup-name").value).toBe("");
+    expect(element<HTMLInputElement>(".auth-password input").value).toBe("");
+  });
   // 기능 : 같은 공개 출처의 이전 가입 취소가 새 이메일 초안이나 다른 이력의 인계를 지우지 않는다.
   it("cancels only the selected handoff and preserves a newer draft from the same source", async () => {
     await navigate("/?keep=A#start", { from: "A" }); await input(".public-signup-form input", "first@example.test"); await click(".public-signup-form button");

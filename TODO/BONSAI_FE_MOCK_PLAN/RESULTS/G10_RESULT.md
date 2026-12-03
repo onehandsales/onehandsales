@@ -1,5 +1,63 @@
 # G10 회원가입 실행 결과
 
+<a id="b07-g10-followup-20261203"></a>
+## B07/G10 추가 검토 — 2026-12-03 KST
+
+- 기준 `cb3edd8a34b04608d87284acecb12e64d5aef90a`, `main`, 착수 작업 트리 clean. 사용자 추가 검토 요청에 따라 G10과 공통 인계의 직접 소비 경계만 확인했다. G11 개별 보완은 시작하지 않았다.
+- **추가 구현 결함 G10-D07 1종을 재현·수정했다. 현재 가입/store 42건과 직접 연결 13건, 고유 55건 통과.** 실제 브라우저·원본 시각 동일성·사용자 직접 검수는 계속 대기이며 G10/B07/BP-008 전체 완료가 아니다.
+- 이번에는 원본 이미지를 새로 열람하거나 Gummble/보관본/외부 자료를 조회하지 않았다. [직전 원본 13파일/12화면 관찰](#b07-g10-20261203)은 이전 실행 근거로 보존한다. 이번 수정은 원본 정책 추정이 아니라 요청에 명시된 잘못된 인계 ID 처리와 FRONT_AGENT 상태 소유·잘못된 ID 규칙의 보완이다. CSS·자산·텍스트·업무 정책은 변경하지 않았다.
+
+### 발견·수정·범위
+
+| ID·분류 | 재현·현재 동작 | 코드·완료 기준·검증 |
+| --- | --- | --- |
+| G10-D07 구현 결함 / BP-008 | history state의 `publicIntentId`가 `__proto__`, `constructor`, `toString`이면 일반 객체의 기본 속성을 실제 인계로 잘못 조회했다. 빈 선택 요약이 표시되었고 `constructor` 사례는 정상 입력으로도 가입 후 첫 설정 화면으로 이동하지 못했다. 이제 생성된 ID만 조회되고 없는 ID는 기존 빈 인계 경로를 따른다. | [PublicProvider/createIntentIndex](../../../FE/user-web/src/features/public-web/components/public-provider.tsx): 초기 생성·start·restore·clear·scope Reset 모두 기본 속성을 상속하지 않는 새 색인을 사용한다. [가입 DOM](../../../FE/user-web/src/app/router/signup-entry.test.tsx): 잘못된 ID 3종의 가입/로그인 왕복·취소, 정상 가입, 생성/복원/취소/Reset/새 provider, `/preview/subscription` 직접 소비를 확인했다. 기존 인계 ID·snapshot·취소 소유권 보존. 최초 4실패→보완 후 통과. |
+
+- 추가 확인한 **actor/workspace/Reset 변경과 새 가입 진입의 동시 실행 3사례는 수정 전부터 통과**했다. 이를 신규 결함이나 이번 수정 성과로 세지 않는다. 새 방문에 이전 이메일·이름·비밀번호·인계가 남지 않음을 검증했다.
+- 제품 변경은 PublicProvider 한 파일이다. SignupPage/LoginPage/PublicPendingPage와 `clear`가 같은 색인을 소비하므로 각 페이지에 별도 판별 정책을 복제하지 않았다. 이메일 초안 지도·선택 소유권·UUID/sequence·계정 저장소·라우터·요청/초점 코드는 그대로다. 잘못된 ID를 임의 정상 ID로 바꾸지 않는다.
+
+### 두 차례 자체 검토
+
+| FRONT_AGENT 검토 기준 | 코드·검증 근거 / N/A |
+| --- | --- |
+| 범위·출처 | G10의 잘못된 ID/가입·취소·인계만 보완. Bonsai 관찰과 목 경계 구분. 기존 원본/실패 기록 보존; 새로운 원본 사실·현재 운영 정책을 만들지 않음 |
+| 구조·import·상태 소유 | 색인 생성은 기존 PublicProvider 내부 helper, page·auth store 책임 유지. 기존 타입으로 값만 복사하고 public interface/import/의존성 추가 없음 |
+| 데이터·ID·mock | 생성된 ID와 선택 snapshot만 보관. start/restore/clear/Reset 경로 및 기존 플랜·템플릿·청구서 소비 검증. 실제 API·메일·OAuth·CAPTCHA·업무 데이터 생성 없음은 코드 경계 확인이며 브라우저 요청0건 관찰 아님 |
+| scope·snapshot·취소·늦은 처리 | 범위 변경 동시 진입 3건, 기존 가입의 이탈·중복·fail-once 취소/재시도·메일 확인·자기 성공 revision·선택 취소를 현재 실행했다. 수명 규칙이나 정상 가입 전환 예외를 변경하지 않음 |
+| 접근성·탐색 | 없는 ID의 오인 요약 제거·가입/로그인 왕복·홈 fallback 확인. 기존 가입 suite의 오류 초점·합성 IME·Google/진행 초점도 통과. native Tab/OS IME/실제 폭·확대는 대기 |
+| 한글 주석·정리·타입 | `createIntentIndex`와 신규 검증에 한 줄 `// 기능 :` 책임 주석. 새로운 effect/listener/timer/request 없음; 기존 effect는 scope 초기화만 담당. 타입·변경 2파일 lint 통과 |
+| N/A·검증 선정 | 새 Query/cache·서버 권한·금액/날짜 계산·실제 OAuth/동의·Admin·성능 병목 처리 없음. 파일 생성 제한에 따라 build/E2E 미실행. 영향 없는 전체 FE 테스트 반복 없음 |
+
+2차는 최종 diff와 G10 요구·기존 결과·공통 인계 소비를 다시 대조했다. 초기화 뒤뿐 아니라 인계 추가/복원/선택 삭제 후에도 같은 결함이 재발하지 않도록 모든 색인 갱신 지점을 확인했다. 플랜 snapshot·이메일/링크형 구분·템플릿 복귀·청구서 명시 복원·정책 왕복은 아래 선정 13건으로 회귀했다. 실행하지 않은 화면 전체나 원본 시각 동일성으로 결과를 확대하지 않는다.
+
+### 이번 실행·실패 이력
+
+실행 환경·산출물 차단은 아래 직전 기록의 stdin 방식을 유지했다. 설치 Vitest의 `experimental.fsModuleCache:false`, optimizer/cache/coverage/config bundling 비활성화를 확인한 뒤 실행했다. 로그/HTML/JSON 보고서 없이 표준출력만 사용했다.
+
+| 현재 실행 | 결과 |
+| --- | --- |
+| 범위 변경+새 진입 신규3, 12:47:05 시작 | 3 통과 / 28 미선정, 9.11초. 신규 결함 없음 |
+| 잘못된 ID 최초 재현4, 12:51:12 시작 | 4 실패 / 31 미선정, 9.28초. 선택 요약 오인3·가입 이동 실패1 |
+| 수정 후 signup36 + create-auth-store6, 12:52:03 시작 | **42/42 통과**, 43.02초 |
+| 공통 인계 직접 소비5파일, 12:53:07 시작 | **13 통과 / 125 미선정**, 32.85초. public3·commercial3·template3·invoice3·company1 |
+| 최초 타입 검사 | 신규 검증의 `PublicIntent \| undefined`를 restore에 넘긴 TS2345 1건. 존재 확인 guard를 추가하여 테스트 준비 실패를 명시화 |
+| 최종 타입·변경 lint | `tsc -p tsconfig.app.json --noEmit --incremental false --pretty false` exit0, 변경 2파일 `eslint` exit0·경고0 |
+| 타입 guard 이후 해당 검증1, 12:53:55 시작 | 1 통과 / 35 미선정, 9.04초. 앞의42에 포함되므로 고유 건수에 재합산하지 않음 |
+
+사용 명령은 `node node_modules/typescript/bin/tsc`와 `node node_modules/eslint/bin/eslint.js src/features/public-web/components/public-provider.tsx src/app/router/signup-entry.test.tsx`이며 앱 cwd에서 실행했다. Vitest는 기존 무파일 `startVitest` stdin runner, `config:false/configFile:false`, `run:true`, `cache:false`, `fsModuleCache:false`, `pool:threads`, `maxWorkers:1`, `coverage:false`, optimizer 비활성, `NODE_DISABLE_COMPILE_CACHE=1/JITI_CACHE=false/JITI_FS_CACHE=false`를 사용했다.
+
+- 42건 filters: `src/app/router/signup-entry.test.tsx`, `src/features/mock-auth/data/create-auth-store.test.ts`.
+- 13건 filters: `src/app/router/{public,commercial,template,invoice,company}-entry.test.tsx`(설명용 묶음; 실제 호출은5개 경로 배열). testNamePattern: `validates an email, guards|other pathname drafts|keeps the link CTA|older plan snapshots|signed-in selection to G79|discards handoff memory|independent template snapshots|submits Customize once|continues the selected template|cancels one invoice handoff|restores only the selected invoice|carries the selected invoice|signup intent across nested policies`, testTimeout15000.
+- stdout의 오래된 Browserslist 알림과 연결 검증의 jsdom `HTMLFormElement.requestSubmit()` 미구현 알림은 남았다. 실제 브라우저 폼/네트워크 관찰로 해석하지 않는다. 직전 34/177 등의 수치를 이번 결과로 재사용하지 않았다.
+- 최종 문서 검토: 추가 링크 11개 파일/명시 anchor 확인, 끊어진 참조0, `git diff --check` 통과. 12:44 KST 이후 지정 Vite/cache/build/보고서 경로와 TEMP의 관련 도구 항목에 신규/변경 산출물 없음. 기존 증거·제공 파일·세션 백업은 diff에 없으며 수정/삭제/복원하지 않았다. 변경9파일만 별도 로컬 커밋에 포함하며 커밋 ID는 최종 보고와 이 문서의 Git 이력에서 확인한다.
+
+### 수명·후속 검수·다음 작업
+
+- 저장 수명은 변경하지 않았다. PublicProvider의 현재 문서 메모리에서 UUID+sequence ID로 인계를 분리하며 scope 변경/Reset·새 문서/provider 재생성 때 초기화한다. 선택 취소는 그 ID와 해당 제출 뒤 미편집 이메일만 정리하고, 다른 선택·새 초안은 보존한다. 비밀번호·계정·요청 수명은 아래 직전 표를 따른다.
+- 후속 웹 표본: 익명 `/signup` 일반 가입, `/?keep=review#start` 이메일→가입→로그인→가입→취소, `/pricing?billing=monthly`와 템플릿/청구서의 선택 인계 왕복. 가상 이메일 `review@example.test`·이름 Joe Doe·비밀번호 `SampleOnly123!`·로컬 체크를 사용하고 독립 성공 사례마다 Reset한다. 일반 사용으로 만든 선택은 그대로 전달·복원되고 없는 인계에서는 빈 폼/기존 홈 fallback을 기대한다. 잘못된 history state ID 주입은 이번 DOM 검증 표본이며 일반 URL query 입력 기능을 추가하지 않았다.
+- 남은 V01/E01/U01/M01과 B01/B02~B05/B06/G14, 파일 수신/Office 대기는 유지한다. 새 시각/원본 정책 결론 없음. PDF·CRM 고객·계정 청구서·실제 서버 계정·동의/메일/OAuth 실행 없음.
+- 다음 후보는 [실행 계획 B07](../../BONSAI_PARITY/EXECUTION_PLAN.md#B07)의 **G11 로그인·로그아웃 단독 보완**이다. `Logging in 01~05`, `Logging out 01~02`를 현재 구현과 대조하고 로그인 실패/취소/복귀·로그아웃/보호 URL·선택 인계의 필요한 경계를 검토한다. 이번에는 착수하지 않았다.
+
 <a id="b07-g10-20261203"></a>
 ## B07/G10 잔여 보완 — 2026-12-03 KST
 
