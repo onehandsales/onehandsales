@@ -1,5 +1,44 @@
 # G12 비밀번호 재설정 실행 결과
 
+<a id="b07-g12-followup-20261203"></a>
+## G12 추가 검토 — 2026-12-03 KST
+
+기준은 `658a939a1226ebca6fe7e68f6f6f06e34ede20e0`, main/착수 clean. G12의 요청·링크·오류·취소·복귀와 직전 변경을 다시 검토했다. **초점 유실 2경로를 추가 재현·수정했고 이번 관련49건·타입·변경 lint가 통과했다.** 직전137건은 직전 실행 기록이며 더해서 현재 전체 검증 수로 쓰지 않는다. 브라우저·시각 동일성·사용자 검수는 계속 대기다.
+
+### 발견·수정 — 기존 G12-D05에 연결
+
+| 경로 | 재현된 문제 | 수정·완료 기준 |
+|---|---|---|
+| 요청 완료 → 발송 안내 | 폼/Cancel request가 제거되어 키보드 초점이 body로 유실됨 | 현재 방문에서 요청을 마친 경우만 프로그램 초점을 받을 수 있는 안내 영역으로 복구. 이미 다른 링크에 옮긴 초점은 유지 |
+| Prepare another local request → 이메일 재입력 | 클릭한 준비 버튼이 제거되어 초점이 body에 남음 | 현재 도전의 명시적 재요청 준비 후 이메일 입력으로 복구. 이메일 보존/체크 초기화/이전 도전 폐기는 기존 계약 유지 |
+
+[useResetRequest](../../../FE/user-web/src/features/mock-auth/hooks/use-reset-request.ts)의 `planTransitionFocus/focusTransition`이 기존 방문 AbortSignal에 묶인 일회 초점 의도를 소유한다. 새 이력·범위에서 예약을 폐기하며, 반영 직전에도 signal과 현재 초점을 검사한다. [ResetRequestPage](../../../FE/user-web/src/pages/password-reset/index.tsx)는 안내의 `tabIndex=-1`과 재요청 진입점 ID만 추가했다. 공통 Dialog/AuthPendingCancel·새 비밀번호 저장·store/credential·업무 데이터·인계 정책은 이번 변경하지 않았다. 새 BP나 미구현 항목으로 중복 등록하지 않는다.
+
+### 이번 검증
+
+- 새4건: **2실패/2통과**로 안내/재요청의 body 초점 유실을 재현했다. 외부 초점 유지2건은 기존부터 통과했다.
+- 보완 후 새4건 통과. 이어 반영 전 외부 초점 이동·새 이력·Reset3건을 추가했다.
+- 최종 `password-reset-entry.test.tsx` **42건** + `features/mock-auth/data/reset.test.ts` **7건**, **49/49 통과**. 14:59:02 KST 실행,63.89초. 같은 링크 초안·IME·오류·실패/취소·범위 변경·정상 저장·빈 로그인·동일 계정/공개 인계 회귀를 포함한다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false --pretty false` 통과.
+- `node node_modules/eslint/bin/eslint.js --no-cache src/features/mock-auth/hooks/use-reset-request.ts src/pages/password-reset/index.tsx src/app/router/password-reset-entry.test.tsx` 통과.
+- 직전 결과의 stdin Vitest 설정을 재확인하여 config/cache/coverage/optimizer/fsModuleCache를 끄고 Node/JITI 캐시도 비활성화했다. 실제 브라우저·build·임시 스크립트·리포트·스크린샷을 만들지 않았다. 시작05:54:55 UTC 이후 기존 출력/캐시 후보 경로와 TEMP의 관련 도구 경로에서 새 수정 항목이 없었다.
+- 기존 Browserslist 데이터 노후 경고만 유지했다. 이는 검증 실패나 실제 네트워크 관찰이 아니다.
+
+### 규칙·연결 재검토
+
+- FRONT_AGENT의 page/hook/store 경계: 페이지는 초점 대상의 의미만 표시, hook은 전환 초점의 상태 수명, 기존 store는 요청·도전 데이터 책임을 유지한다. app 역참조나 새 의존성 없음.
+- 상태·비동기: 초점 의도를 다른 사용자/이력에 넘기지 않으며 새 타이머/외부 저장소를 추가하지 않는다. 효과 반영 전에 이미 이동한 외부 초점을 보존한다. 기존 제출 snapshot·취소·중복·도전·정상 성공 계약은 관련49건으로 확인했다.
+- 접근성·주석: 상태 영역을 일반 Tab 순서에 추가하지 않고 필요한 전환에서만 초점을 복구한다. 변경 hook/페이지 및 새 함수/effect에 한 줄 한글 책임 주석이 있으며 실제 분기와 대조했다. 좁은 폭/OS IME/실제 Tab/스크린리더·200% 확대는 미실행이다.
+- N/A: Query key/캐시·CRUD/합계·Admin·서버 권한·실메일/외부 연동·DB/API. 해당 기능을 새로 만들지 않았다.
+- 원본·문서 상태: 이번 새 PNG/MCP/공식 조회는 **0**. 직전 직접 확인한 Resetting password01~10과 F084/R02 기록을 참조했고, 새 초점 처리를 원본의 확정 키보드 정책으로 기록하지 않았다. V01/E01/U01/M01과 이전 실패 이력을 보존했다.
+- 재검토 후 현재 확인한 G12 대상 결함은 수정했고, 테스트 통과를 전체 FE·시각·사용자 검수 완료로 확대하지 않는다.
+
+후속 실제 웹 표본: `/password/reset`에서 Alex 또는 unknown 이메일로 요청하고, 완료 시 안내 영역에 초점이 있는지 확인한다. Prepare another local request 뒤 이메일로 초점이 복구되는지, 그 사이 다른 링크로 옮긴 초점은 유지되는지 확인한다. 실제 스크린리더의 안내 낭독과 focus outline도 별도 확인한다. 앱 서버와 실제 브라우저는 이번 실행하지 않았다.
+
+다음 후보는 [B07/G13 사업 설정 온보딩](../../BONSAI_PARITY/EXECUTION_PLAN.md#B07) 단독 보완이다. 원본 Completing account setup과 현재 설문·설정 저장·같은 회사/사용자·초기 대시보드·선택 복귀를 대조하는 범위이며 이번 시작하지 않았다. 기존 B01/B02~B05/B06/G14/G10/G11/G12·파일/Office 대기는 그대로다.
+
+---
+
 <a id="b07-g12-20261203"></a>
 ## B07/G12 잔여 보완 — 2026-12-03 KST
 

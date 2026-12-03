@@ -21,7 +21,7 @@ export function ResetRequestPage({ entrySource }: { entrySource: AuthEntrySource
   // 기능 : 브라우저 기본 제출을 막고 현재 방문의 목 처리만 실행한다.
   function handleSubmit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void form.submit(); }
   return <><section className="auth-card auth-reset"><h1>Reset Your Password</h1>
-    {form.sent ? <div className="auth-reset-message" role="status" aria-describedby="reset-local-notice">
+    {form.sent ? <div className="auth-reset-message" role="status" tabIndex={-1} aria-describedby="reset-local-notice">
       <p>We've sent you an email with a link to reset your password.</p><p>It should arrive in the next few minutes.</p><p>Don't forget to check your spam folder if you can't find the email.</p>
     </div> : <form noValidate aria-busy={form.pending} onCompositionStart={startComposition} onCompositionEnd={endComposition} onKeyDown={handleKeyDown} onSubmit={handleSubmit}>
       <fieldset disabled={form.pending}>
@@ -40,7 +40,7 @@ export function ResetRequestPage({ entrySource }: { entrySource: AuthEntrySource
     {form.pending && <AuthPendingCancel onCancel={form.cancel} returnFocusRef={submitButton} className="auth-reset-cancel">Cancel request</AuthPendingCancel>}
     {form.sent && <><p id="reset-local-notice">Local simulation · no email was sent. The message above reproduces the reference. Only a local sample link is prepared.</p>
       {form.challenge?.actorId && form.challenge.status === "valid" ? <Link onClick={guardLink} to={"/password/new" + returnQuery} state={{ ...location.state, resetChallengeId: form.challenge.id }}>Open local reset link</Link> : <p>No valid local sample link is available for this address.</p>}
-      <button type="button" onClick={form.restart}>Prepare another local request</button>
+      <button id="reset-another-request" type="button" onClick={form.restart}>Prepare another local request</button>
     </>}
     <Link onClick={guardLink} to={"/login" + returnQuery} state={location.state}>Cancel and return to login</Link><AuthTools />
   </div></>;

@@ -70,6 +70,39 @@ async function traverse(direction: "back" | "forward") {
 }
 
 describe("G12 password reset journeys", () => {
+  // 기능 : 요청 안내가 폼을 대체하면 제거된 제어의 초점만 안내로 옮기고 외부 초점은 보존한다.
+  it.each([false, true])("G12 followup restores receipt focus with outside focus %s", async outside => {
+    await navigate("/password/reset" + query); await input("#reset-email", "unknown@example.test"); await click(".auth-captcha input");
+    await click('.auth-reset button[type="submit"]');
+    const external = element(".auth-reset-verification");
+    if (outside) await act(async () => external.focus());
+    await settle();
+    expect(document.activeElement).toBe(outside ? external : element(".auth-reset-message"));
+    expect(container.querySelector('a[href^="/password/new"]')).toBeNull();
+  });
+  // 기능 : 재요청 준비 버튼이 사라지면 이메일로 초점을 복구하며 이미 선택한 외부 제어는 유지한다.
+  it.each([false, true])("G12 followup restores another-request focus with outside focus %s", async outside => {
+    await openReset(); await navigate("/password/reset" + query);
+    const restart = element(".auth-reset-controls > button"); const external = element(".auth-reset-verification");
+    await act(async () => { (outside ? external : restart).focus(); restart.click(); });
+    expect(document.activeElement).toBe(outside ? external : element("#reset-email"));
+    expect(element<HTMLInputElement>("#reset-email").value).toBe("alex@example.test");
+    expect(auth.getSnapshot().resetChallenge).toBeNull();
+  });
+  // 기능 : 복원 예약 뒤라도 사용자가 초점을 옮기거나 새 방문으로 이동하면 이전 초점 의도를 폐기한다.
+  it.each(["external", "entry", "scope"])("G12 followup discards planned focus after %s changes", async mode => {
+    await openReset(); await navigate("/password/reset" + query);
+    const restart = element("#reset-another-request"); const external = element(".auth-reset-verification");
+    await act(async () => {
+      restart.focus(); restart.click();
+      if (mode === "external") external.focus();
+      else if (mode === "entry") await router.navigate("/password/reset?new=visit");
+      else runtime.reset();
+    });
+    if (mode === "external") expect(document.activeElement).toBe(external);
+    else expect(document.activeElement).not.toBe(element("#reset-email"));
+    expect(auth.getSnapshot().resetChallenge).toBeNull();
+  });
   // 기능 : 렌더 전 조합 시작·입력·종료와 완료 Enter를 구분하고 새 방문에서 조합 잠금을 해제한다.
   it("G12 revision guards request composition and retries after a fresh entry", async () => {
     await navigate("/password/reset" + query); await input("#reset-email", "alex@example.test"); await click(".auth-captcha input");
