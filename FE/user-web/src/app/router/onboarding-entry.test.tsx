@@ -92,6 +92,35 @@ async function reachTeam() {
 async function reachFinal() { await reachTeam(); await input('.setup-invites input', "sample@example.test"); await click(".setup-next"); }
 
 describe("G13 local business setup journeys", () => {
+  // 기능 : 열린 업종 입력칸을 다시 클릭해도 검색어와 키보드 후보를 유지하고 닫힌 목록의 재열기는 별도로 초기화한다.
+  it.each(["Design", "a"])("G13 followup preserves an open industry search on input clicks: %s", async query => {
+    await register(); await click('[role="combobox"]'); await input('[role="combobox"]', query);
+    const field = element<HTMLInputElement>('[role="combobox"]');
+    await act(async () => { field.focus(); field.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true })); });
+    const options = [...container.querySelectorAll('[role="option"]')].map(option => option.textContent);
+    const activeId = field.getAttribute("aria-activedescendant")!;
+    const expectedIndustry = document.getElementById(activeId)!.textContent;
+    await click('[role="combobox"]');
+    expect(field.value).toBe(query);
+    expect([...container.querySelectorAll('[role="option"]')].map(option => option.textContent)).toEqual(options);
+    expect(field.getAttribute("aria-activedescendant")).toBe(activeId);
+    expect(document.activeElement).toBe(field);
+    await act(async () => field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+    expect(field.value).toBe(expectedIndustry);
+    expect(field.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(element("#business-name"));
+    await click('[role="combobox"]');
+    expect(field.value).toBe("");
+    expect(element('[role="option"][aria-selected="true"]').textContent).toBe(expectedIndustry);
+    await input('[role="combobox"]', "no such industry");
+    expect(container.querySelectorAll('[role="option"]')).toHaveLength(0);
+    await click('[role="combobox"]');
+    expect(field.value).toBe("no such industry");
+    expect(container.textContent).toContain("No recorded option matches.");
+    await act(async () => field.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
+    expect(field.value).toBe(expectedIndustry);
+    expect(field.getAttribute("aria-expanded")).toBe("false");
+  });
   // 기능 : 저장 중 이동과 실행 범위 변경은 React 정리 전에 요청을 중단한다.
   it.each(["entry", "actor", "workspace", "reset", "scenario"])("G13 revision aborts a pending save immediately on %s", async mode => {
     await register(); await reachFinal(); await select(".setup-local select", "slow"); await click(".setup-next");

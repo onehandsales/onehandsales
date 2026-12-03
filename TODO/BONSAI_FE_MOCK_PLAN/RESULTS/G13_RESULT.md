@@ -1,5 +1,60 @@
 # G13 사업 설정 온보딩 실행 결과
 
+<a id="b07-g13-followup-20261203"></a>
+
+## B07/G13 추가 검토 — 2026-12-03 KST
+
+**판정: 추가 발견 결함 1종 보완·자동 검증 통과 / 실제 브라우저·원본 시각 동일성·사용자 직접 검수 대기.** 기준 `1dcbce52`(main, 착수 clean). 직전 79건은 이전 실행 기록이며 이번 결과로 재사용하지 않는다. G13/B07/BP-008 전체 완료가 아니다.
+
+### 발견·수정·완료 기준
+
+기존 **BP-008 / G13-D03의 업종 검색 경계**에 연결하며 별도 백로그로 중복 등록하지 않는다.
+
+- **구현 결함:** 업종 검색어를 입력한 뒤 커서를 옮기려고 같은 입력칸을 클릭하면 `openList`가 검색어와 활성 후보를 초기화했다. 단일 후보 `Design`과 여러 후보 `a`에서 각각 DOM 실패로 재현했다.
+- **보완:** [IndustryPicker](../../../FE/user-web/src/features/company-setup/components/industry-picker.tsx)의 열린 상태 클릭은 현재 검색어·활성 후보를 유지한다. 닫힌 목록의 재열기만 검색을 초기화하고 확정 업종은 유지한다. 현재 방문 가드·IME·외부 초점 보존은 그대로 적용한다.
+- **완료 기준/검증:** 재클릭 후 검색 결과·활성 후보·입력 초점 유지 → Enter로 해당 후보 확정 → 회사명 초점 → 재열기 시 검색만 초기화 → 무결과 검색 재클릭에도 안내 유지 → Escape 시 기존 확정 업종 표시. [신규 DOM 2건](../../../FE/user-web/src/app/router/onboarding-entry.test.tsx)에 연결했다.
+- **영향:** 단일 소비자 SetupFields의 업종 편집에 한정한다. URL·설문 답변 저장·인증·회사 ID/설정·업무 저장소·공통 Dialog·레이아웃/CSS 변경은 없다.
+
+### 이번 원본 확인과 근거 한계
+
+Completing account setup의 로컬 원본 [02](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/02_sc_f1b9643dfd4b420e865bbd7f26b6f2b1.png>)·[04](<../../../bonsai_analysis/flows/Onboarding/Completing account setup/screens/04_sc_aee7229a31504349bca366b57683d09d.png>) **2장을 직접 재열람**했다. 02의 목록/입력과 04의 Design 확정·회사명·Malaysia 표시를 확인했다. 검색 일치 방식·입력칸 재클릭·키보드/초점 정책은 캡처만으로 확정할 수 없다. 이번 수정은 기존 목 검색의 편집 결함 해결이며 Bonsai의 미확인 정책을 새로 채택한 것이 아니다.
+
+직전의 16장 열람과 이번 2장 재열람은 별도 실행 이력이다. 새로운 Gummble/공식 자료 조회·보관본 재생성·제품 브라우저 실행은 없었다. 기존 G13-V01/E01/U01/M01과 B01/B02~B05/B06/G14/G10~G12 및 G06 파일/Office 잔여는 유지한다.
+
+### 실제 검증·실패 이력
+
+- 수정 전: 신규 DOM **2건 모두 실패**, 기존 34건은 필터로 미실행. 기대 검색어 `Design`/`a` 대신 빈 문자열이 되는 결함을 확인했다.
+- 수정 후: **2파일 36/36 통과** = onboarding-entry DOM30 + company-store6. 신규2건을 포함하며 직전 79건과 합산하지 않는다. 실행 67.53초.
+- 타입: `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false` 통과.
+- lint: `node node_modules/eslint/bin/eslint.js src/features/company-setup/components/industry-picker.tsx src/app/router/onboarding-entry.test.tsx --no-cache` 통과, 경고 0.
+- 실행 방법: 아래 기존 결과의 Node stdin `startVitest` 프로그램과 동일한 두 파일·옵션. 수정 전만 `testNamePattern: 'G13 followup'`, 수정 후 필터 제거. `NODE_DISABLE_COMPILE_CACHE=1`, `JITI_CACHE=false`, `JITI_FS_CACHE=false`, config bundling·cache·optimizer·FS module cache·coverage 비활성. 임시 스크립트·보고서·build·브라우저를 만들거나 실행하지 않았다.
+- 기존 caniuse-lite 오래됨 경고는 도구 안내이며 실패가 아니다. 의존성 갱신은 하지 않았다. 기존 `node_modules/.vite`(11-20)·`.vite-temp`(11-23)의 디렉터리 시각을 전후 확인했고 변경되지 않았다.
+- 최초 PowerShell 기본 인코딩 읽기에서 한글 표시가 깨져 UTF-8로 재열람했다. 주석 문서의 잘못된 상위 경로 읽기는 실패했으며 실제 `CONVENTION/COMMENT_AND_LOGGING.md`를 확인했다. 원본 파일 내용은 변경하지 않았다.
+
+### 두 차례 자체 검토
+
+[ENGINEERING_REVIEW_CHECKLIST](../../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)의 변경 범위 적용 결과다.
+
+| 규칙 | 코드 위치·검토 근거 |
+| --- | --- |
+| 범위/출처·구조/import | IndustryPicker의 기존 이벤트 1개만 변경. SetupFields 단일 소비자 확인, 신규 의존성·공통화 없음. 원본 관찰과 목 입력 계약 분리 |
+| 상태 소유권 | 확정 업종은 SetupFields→useOnboarding→회사 초안, 검색/활성 후보/열림은 picker. 입력 재클릭은 확정값·URL을 변경하지 않음; 신규 DOM2건 |
+| 사용자/workspace·요청 수명 | openList의 isCurrent 유지. useSetupEntry의 실제 라우터/runtime/company scenario 구독, useOnboarding의 취소 신호/소유 요청 대조 정적 재검토. 현재 DOM의 이탈·actor/workspace/Reset/scenario·오래된 취소·StrictMode 회귀 통과 |
+| 제출 snapshot·중복/실패/취소 | 검색 자체에 요청/저장은 N/A. 최종 finish의 답변 snapshot·세대/초안 대조·완료 회사 재저장 거부와 정상 auth.completeSetup 순서 재검토, 현재 DOM/store36건의 관련 회귀 통과 |
+| effect/listener·초점·접근성 | 기존 pointer listener 해제·현재 방문 검사 유지. 검색 후보/aria-activedescendant/Enter/Escape·회사명 초점 및 외부 초점 보존 DOM 통과. 실제 caret/Tab/OS IME/스크롤/폭/확대는 E01 대기 |
+| 한글 책임 주석 | openList에 열린 입력 편집과 닫힌 목록 재열기의 차이를 명시. 신규 테스트 책임도 한 줄 한글 주석으로 작성; 주석 수가 아닌 실제 분기/검증과 대조 |
+| 목/보안·데이터 경계 | 검색은 로컬 배열 필터로 실제 API/메일·초대·서버 회사 생성 없음. 저장소/인증 변경 없음. Admin/서버 권한/새 캐시 갱신은 변경 대상 없어 N/A |
+| 검증 선정·인계 | G13 DOM+회사 store를 실행해 선택→단계→저장/취소→복귀를 확인. 공통 구현 변경이 없어 전체 FE/다른 Goal 전용 suite 반복 없음. 빌드/실제 브라우저는 미실행 |
+
+2차로 Goal·기존 RESULT·원본02/04·최종 picker/SetupFields/hook/store/page를 다시 대조했다. Pause·같은 경로 새 이력·중단 후 재실행·선택 인계·정상 회사 ID/설정 보존·초기 대시보드 연결은 이번 36건 안의 기존 사례로 확인했다. 검색 재클릭 외 추가로 확정한 대상 결함은 없다. 자동 검증을 실제 브라우저 네트워크 0건이나 시각 동일성으로 표현하지 않는다.
+
+### 후속 웹 확인·수명·다음 작업
+
+- 기존 수동 표본에 추가: 가상 가입/설정 미완료 owner로 `/onboarding` 첫 단계 진입 → `Design` 또는 `a` 검색 → 입력칸의 커서 위치를 클릭 → 검색어/결과/키보드 후보 유지 → Enter 선택 → 회사명 입력으로 초점 → 재열기 → 무결과 검색 → Escape. 확정 업종은 취소로 바뀌지 않아야 한다.
+- 검색은 picker 방문 메모리다. 열린 중 재클릭은 유지, 닫기 후 재열기는 빈 검색, 단계/이력/실행 범위 변경에 의한 remount는 검색·조합 상태를 폐기한다. 확정 답변·회사·팀 제안·인계의 수명은 아래 기존 계약을 유지한다.
+- 실제 브라우저 클릭/캐럿·OS IME·320/375px·200% 확대·정밀 시각·사용자 검수는 미실행이다. 허용된 후속 브라우저 환경에서 기존 표본과 함께 확인해야 한다.
+- 다음 후보: [EXECUTION_PLAN B07](../../BONSAI_PARITY/EXECUTION_PLAN.md#B07)의 **G15 회사 설정 단독 잔여 보완**. 이번에는 시작하지 않았다. 구현/자동 검증 → 별도 브라우저 → 사용자 직접 검수·보완/재확인 → 설계 순서를 유지한다.
+
 <a id="b07-g13-20261203"></a>
 
 ## B07/G13 잔여 보완 — 2026-12-03 KST

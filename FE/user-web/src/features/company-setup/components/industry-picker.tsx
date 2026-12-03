@@ -25,8 +25,8 @@ export function IndustryPicker({ value, onChange, isCurrent }: { value: string; 
   function blur(event: FocusEvent<HTMLDivElement>) { if (isCurrent() && !event.currentTarget.contains(event.relatedTarget)) setOpen(false); }
   // 기능 : 현재 업종 입력의 조합 여부를 선택 가드에 반영한다.
   function compose(event: CompositionEvent<HTMLInputElement>) { if (isCurrent()) composing.current = event.type === "compositionstart"; }
-  // 기능 : 재열기는 확정 업종을 유지하고 검색과 활성 옵션만 초기화한다.
-  function openList() { if (!isCurrent()) return; setOpen(true); setQuery(""); setActive(0); }
+  // 기능 : 열린 입력칸의 검색과 활성 옵션은 보존하고 닫힌 목록을 다시 열 때만 초기화한다.
+  function openList() { if (!isCurrent() || open) return; setOpen(true); setQuery(""); setActive(0); }
   // 기능 : 검색 초안을 바꾸되 확정된 업종은 선택 전까지 보존한다.
   function search(event: ChangeEvent<HTMLInputElement>) { if (!isCurrent()) return; setQuery(event.currentTarget.value); setActive(0); setOpen(true); }
   // 기능 : 현재 목록에서 가리킨 항목만 활성화하며 확정 선택은 변경하지 않는다.
