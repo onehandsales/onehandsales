@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { router } from "@/app/router/router";
 import { setupPreviewApp } from "@/test/preview-app";
 
-const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/clients");
+const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/clients", true);
 // 기능 : 고객 모달의 회사·기본 연락처를 실제 제어 입력으로 채운다.
 async function fillClient(name = "Review Company") {
   await input('#new-client-form input[placeholder="Smith Co."]', name);
@@ -18,6 +18,60 @@ async function key(selector: string, value: string, composing = false) {
 }
 // 기능 : 고객 생성·조회·취소와 이미 연결된 프로젝트 선택의 동일 객체 경계를 검증한다.
 describe("G19 client journeys", () => {
+  // 기능 : 실제 이동 직후 정리 전의 이전 제출이 고객을 생성하거나 목적지를 되돌리지 않는다.
+  it("G19 batch rejects a stale creation submit before route cleanup", async () => {
+    await click(".client-list-tools a"); await settle(); await fillClient("Stale customer");
+    const oldForm = element("#new-client-form");
+    await act(async () => { void router.navigate("/app/clients?visit=next"); oldForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 500)); });
+    await settle(); expect(window.location.search).toBe("?visit=next");
+    expect(document.querySelectorAll(".client-table tbody tr")).toHaveLength(2);
+  });
+  // 기능 : 검색 조합의 늦은 확정은 새 방문의 검색과 주소를 덮지 않는다.
+  it("G19 batch ignores an old search composition after router navigation", async () => {
+    const search = element<HTMLInputElement>(".client-search input");
+    await act(async () => search.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+    await input(".client-search input", "old");
+    await act(async () => { void router.navigate("/app/clients?q=Sample&keep=next#new"); search.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })); });
+    expect(window.location.search).toBe("?q=Sample&keep=next"); expect(window.location.hash).toBe("#new");
+  });
+  // 기능 : 준비 완료가 모달을 재생성하거나 닫기 버튼에 둔 사용자 초점을 빼앗지 않는다.
+  it("G19 batch preserves the dialog and close focus while preparing", async () => {
+    await navigate("/app/settings/profile"); await settle(); await navigate("/app/settings/profile?create=client");
+    const dialog = element<HTMLDialogElement>("dialog"); const close = element<HTMLButtonElement>("dialog .dialog__close"); close.focus();
+    await settle(); expect(element("dialog")).toBe(dialog); expect(document.activeElement).toBe(close);
+  });
+  // 기능 : 이탈로 취소한 조회와 저장은 일회 오류를 소비하지 않고 재진입에서 다시 실행된다.
+  it("G19 batch preserves fail-once state across cancelled reads and writes", async () => {
+    await choose(".client-tools select", "read-error");
+    await act(async () => { void router.navigate("/app/settings/profile"); await new Promise(resolve => setTimeout(resolve, 250)); });
+    await navigate("/app/clients"); await settle(); expect(element(".clients-read-state").textContent).toContain("Unable to load clients");
+    await click(".clients-read-state button"); await settle();
+    await choose(".client-tools select", "write-error"); await click(".client-list-tools a"); await settle(); await fillClient("Cancelled");
+    await act(async () => { element("#new-client-form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); void router.navigate("/app/clients"); await new Promise(resolve => setTimeout(resolve, 250)); });
+    await click(".client-list-tools a"); await settle(); await fillClient("Retry"); await click('[form="new-client-form"]'); await settle();
+    expect(element('#new-client-form [role=alert]').textContent).toContain("inputs are preserved");
+    await click('[form="new-client-form"]'); await settle(); await settle(); expect(element("h1").textContent).toBe("Retry");
+    await navigate("/app/clients"); await settle(); expect(document.querySelectorAll(".client-table tbody tr")).toHaveLength(3);
+  });
+  // 기능 : 사용자 변경 직후의 이전 폼과 같은 이력으로 즉시 돌아온 조합은 새 실행에 남지 않는다.
+  it("G19 batch isolates actor changes and resumes after an interrupted navigation", async () => {
+    await click(".client-list-tools a"); await settle(); await fillClient("Old actor"); const form = element("#new-client-form");
+    await act(async () => {
+      const actor = element<HTMLSelectElement>(".preview-tools label:first-of-type select"); actor.value = "preview-b"; actor.dispatchEvent(new Event("change", { bubbles: true }));
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 250));
+    });
+    await choose(".preview-tools label:first-of-type select", "preview-a"); await navigate("/app/clients?create=client"); await settle();
+    await act(async () => { element('#new-client-form input[name=contactName]').dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); await router.navigate("/app/clients?visit=interrupted"); await router.navigate(-1); });
+    await settle(); await fillClient("Fresh entry"); await click('[form="new-client-form"]'); await settle(); await settle();
+    expect(element("h1").textContent).toBe("Fresh entry"); await navigate("/app/clients"); await settle(); expect(element(".client-table").textContent).not.toContain("Old actor");
+  });
+  // 기능 : 같은 경로 탭 전환으로 안내 호출 요소가 제거되면 본문을 복구하고 외부 초점은 보존한다.
+  it("G19 batch repairs removed notice focus without stealing outside focus", async () => {
+    await navigate("/app/clients?tab=automations"); await settle(); element(".client-automation .client-primary").focus(); await click(".client-automation .client-primary");
+    await navigate("/app/clients?visit=next"); await settle(); expect(document.querySelector("dialog")).toBeNull(); expect(document.activeElement).toBe(element("#main-content"));
+    await navigate("/app/clients?tab=automations"); await settle(); element(".client-automation .client-primary").focus(); await click(".client-automation .client-primary");
+    const outside = element<HTMLButtonElement>(".auth-account > button"); outside.focus(); await navigate("/app/clients?visit=outside"); await settle(); expect(document.activeElement).toBe(outside);
+  });
   // 기능 : 고객 검색·정렬과 생성 취소가 기존 query·hash 및 복귀 위치를 보존한다.
   it("preserves unrelated query and hash across search, sorting and creation cancellation", async () => {
     await navigate("/app/clients?keep=1#client-results"); await settle();

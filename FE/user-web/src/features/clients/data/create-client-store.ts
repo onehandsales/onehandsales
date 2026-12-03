@@ -10,9 +10,9 @@ import { clientSeed } from "./client-seed";
 export function createClientStore(preview: PreviewRuntime): ClientStore {
   const retiredFields = new Set<string>();
   const workspaces = new Map<string, ClientData>(); const submissions = new Map<string, ClientCompany>(); const listeners = new Set<() => void>();
-  let state: ClientState = { version: 0, scenario: "normal" }; let generation = 0; let sequence = 0; let failed = false; let previous = preview.getSnapshot();
+  let state: ClientState = { version: 0, contextRevision: 0, scenario: "normal" }; let generation = 0; let sequence = 0; let failed = false; let previous = preview.getSnapshot();
   // 기능 : 저장소 변경을 안정된 새 스냅샷으로 구독자에게 알린다.
-  function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
+  function publish() { state = { ...state, version: state.version + 1, contextRevision: generation }; listeners.forEach(listener => listener()); }
   // 기능 : 작업공간 최초 접근에서만 독립 고객 seed를 만든다.
   function data(workspaceId: string) { let value = workspaces.get(workspaceId); if (!value) { value = clientSeed(workspaceId); workspaces.set(workspaceId, value); } return value; }
   // 기능 : 초대 협업자를 포함한 다른 문맥의 직접 저장소 접근을 제한한다.

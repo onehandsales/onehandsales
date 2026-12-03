@@ -262,6 +262,8 @@
 
 ### BP-009 · 고객·프로젝트·검색의 목록/상세
 
+- **2026-12-03 G19:** [D01~D04 보완·직접 원본12단계·자동 고유37건·규칙/연결 검토](../BONSAI_FE_MOCK_PLAN/RESULTS/G19_RESULT.md#b08-g19-20261203). V01 시각/E01 실행/U01 근거/M01 목 차이는 유지한다. 기존 BP-009/BP-020에 연결하며 새 중복 잔여나 전체 완료로 등록하지 않는다.
+
 - **분류/상태/담당:** 시각적 차이 · 후속 대기 · [G19](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G19.md) [G20](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G20.md) [G21](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G21.md) [G22](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G22.md) [G23](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G23.md) [G24](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G24.md) [G71](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G71.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C04](COVERAGE.md#C04) [C05](COVERAGE.md#C05) [C16](COVERAGE.md#C16)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
 - **코드 위치:** [features/clients/data/create-client-store.ts](../../FE/user-web/src/features/clients/data/create-client-store.ts), [pages/projects/index.tsx](../../FE/user-web/src/pages/projects/index.tsx), [features/global-search/data/create-search-store.ts](../../FE/user-web/src/features/global-search/data/create-search-store.ts).

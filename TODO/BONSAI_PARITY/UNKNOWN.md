@@ -117,6 +117,8 @@ G08 소비 갱신: [G08-U01/V01/E01/M01](../BONSAI_FE_MOCK_PLAN/RESULTS/G08_RESU
 
 ### U03 · 고객 회사·연락처·필드
 
+- **2026-12-03 G19 소비:** [원본12단계 재열람·현재 코드/자동 검증](../BONSAI_FE_MOCK_PLAN/RESULTS/G19_RESULT.md#b08-g19-20261203). 미수록 연락처/lifecycle·원본 자산/시각·브라우저 잔여는 유지한다. 과거 G21 예정 표시는 당시 기록이며 현재 동일 고객 ID 선택 연결은 존재한다.
+
 - **근거/담당:** [R03](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R03.md) · 소비 G19, G20, G21. 기존 상태: G19/G20/G21 소비 분석 수행; 연락처/lifecycle·확장 대기.
 - **질문:** 과거 Clients와 문서에 기록된 Companies 변경을 버전별 대조한다.
 - **질문:** 다중 연락처·기본 연락처 변경·고객 메모·보관·삭제와 연결 문서 영향을 조사한다.

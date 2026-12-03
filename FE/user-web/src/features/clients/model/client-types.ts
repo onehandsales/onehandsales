@@ -5,7 +5,7 @@ export type ClientCompany = { id: string; workspaceId: string; companyName: stri
 export type ClientTag = { id: string; name: string };
 export type ClientData = { clients: ClientCompany[]; contacts: ClientContact[]; tags: ClientTag[]; fields: ClientField[]; fieldValues: ClientFieldValue[] };
 export type ClientDraft = { companyName: string; contactName: string; email: string; tagIds: string[] };
-export type ClientState = { version: number; scenario: Scenario };
+export type ClientState = { version: number; contextRevision: number; scenario: Scenario };
 export interface ClientStore {
   getSnapshot(): ClientState;
   subscribe(listener: () => void): () => void;

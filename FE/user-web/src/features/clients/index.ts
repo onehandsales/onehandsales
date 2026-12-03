@@ -9,3 +9,5 @@ export { ClientTools } from "./components/client-tools";
 export type { ClientCompany, ClientContact, ClientData } from "./model/client-types";
 export type { ClientStore } from "./model/client-types";
 export { NewClientDialog } from "./components/new-client-dialog";
+export { ClientEntryContext } from "./model/client-entry-context";
+export { useClientEntry } from "./hooks/use-client-entry";

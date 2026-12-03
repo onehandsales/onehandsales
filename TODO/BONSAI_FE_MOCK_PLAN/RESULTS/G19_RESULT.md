@@ -1,5 +1,73 @@
 # G19 — 고객 목록·신규 고객·상세 실행 결과
 
+<a id="b08-g19-20261203"></a>
+## B08 G19 재대조·보완 — 2026-12-03 KST
+
+기준 `686a89b9`, main/착수 clean. B07~B13 묶음 승인 중 G19 단독 구현·검토·커밋이다. G19~G20 공통 준비를 했지만 G20 개별 보완은 다음 순서로 분리한다. 과거 G21 미착수 표시는 당시 기록이며 현재 프로젝트 고객 선택·하위 고객 생성 연결은 구현되어 있다.
+
+### 수용 기준과 직접 원본
+
+고객 생성 → 실제 ID 상세 → 목록/프로젝트 선택에서 같은 고객을 확인하고, 취소·이탈·범위 변경은 미저장 초안/진행 요청만 폐기한다. 목록 query/hash/state, 현재 방문의 조합 검색, 준비 중 모달/Close 초점, 실패 재시도를 보존한다.
+
+- 기존 로컬 원본 PNG **Adding a new client 01~07 / Clients 01~05, 12단계**를 모두 직접 열람했다. 분석·UI 요소와 대조했고 새 증거 파일이나 보관본을 만들지 않았다. Flow ID는 위 최초 근거 표와 동일하다.
+- 공통 준비에서 G20의 Adding a client field 01~04 / Uploading a client image 01~03도 직접 열람했다. 묶음 19단계/고유17화면이며 중복은 Clients05=field01, 생성06=image01이다. G19 원본 수에 G20을 합치지 않는다.
+- 관찰: Company 선택 입력, Contact Name/Email 필수 별표, 알림 미발송 설명, Client 태그/EDIT, 생성 상세의 Active/Default Contact·빈 프로젝트/메모/청구·폼, 목록 두 고객/사진, Portal 소개·Automations 카드·Settings 태그/3필드.
+- 원본의 JS 아바타·사진/잎 장식·연한 CTA는 현재 목 이니셜/자산·저장 정책과 별개다. 연한 색으로 처리 중 상태를 확정하지 않는다. 촬영 CSS viewport/DPR·정확한 폰트·키보드/모바일 정책은 미확인이다.
+
+### 발견·수정
+
+| 항목 | 분류·원인·조치 |
+| --- | --- |
+| G19-D01 | 구현 결함: 실제 라우터 이동 직후 React 정리 전의 생성·검색 이벤트가 이전 화면에서 실행됐다. 읽기 전용 ClientEntryContext를 AppShell에서 주입하고 useClientEntry가 실제 key/runtime revision/store contextRevision을 검사·구독한다. 생성·조회·검색·안내·복사 완료에 적용했다. |
+| G19-D02 | 구현 결함: 준비 Dialog에서 편집 Dialog로 바뀌며 모달이 교체되고 Close 초점이 유실됐다. 준비/실패/빈 상태와 편집을 같은 NewClientDialog 안에서 전환한다. 공통 Dialog 자체는 변경하지 않았다. |
+| G19-D03 | 구현 결함: 이동 직후 취소된 조회가 read-error의 일회 실패를 소비했다. 공유 Query가 독립적인 라우터/runtime/store 구독을 소유하고 취소를 저장소에 전달한다. 소비 컴포넌트의 StrictMode 정리와 공유 조회 수명을 분리했다. |
+| G19-D04 | 구현 결함: 안내와 호출 버튼이 같은 주소의 탭 변경으로 제거되면 초점이 body에 남았다. ClientsPage가 제거된 기존 초점만 main으로 복구하며 이미 외부 제어로 옮긴 초점은 보존한다. |
+
+일반 저장 version과 실행 문맥 contextRevision을 구분해 정상 생성 성공을 취소하지 않는다. 동일 고객/연락처 ID·태그·권한·목 검증 정책과 프로젝트 저장소 참조는 유지한다. 고객 저장을 운영 회사 저장이나 실제 메일 발송으로 바꾸지 않았다.
+
+### 실제 실행·실패 이력
+
+Windows Node24.18.0/Vitest4.1.10. Node stdin에서 startVitest(config:false, run:true, cache:false, threads/maxWorkers:1, jsdom, coverage:false, fsModuleCache:false, optimizer disabled)를 사용했다. Vite configFile:false/optimizeDeps.noDiscovery/server.watch:null, NODE_DISABLE_COMPILE_CACHE=1/JITI_CACHE=false/JITI_FS_CACHE=false. 파일 reporter·build·브라우저를 실행하지 않았다.
+
+- 최초 신규3건: **3실패/10skip**,15.77초. 이동 직후 생성/검색 및 모달 교체를 재현했다. 수정 후 **3통과/10skip**,14.22초.
+- 일회 실패 보존 검사: **1실패/14skip**,10.21초. 조회 취소 전 실패 소비를 확인했다.
+- 첫 조회 수정의 영향4파일: **21통과/5실패**,70.45초. StrictMode 소비자 정리가 공유 조회도 취소해 생성/상세/프로젝트 연결이 실패했다. 실패를 감추지 않고 조회 자체 구독으로 수정했다. 같은 실행의 client-store4·project-store6·project-client-flow1은 통과했다.
+- 공유 조회 수정 후 client-entry **15/15**,45.75초.
+- 제거 초점 신규 검사 **1실패/15skip**,9.92초 → 수정 후 **1통과/15skip**,11.67초.
+- 최종 변경 영향 client-entry16 + client-edit-entry10 **26/26**,85.29초. 위 현재 store/프로젝트 연결11건과 합쳐 **고유37건**을 실행했다. 전체 FE 통과 수치로 표현하지 않는다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false` 통과.
+- `node node_modules/eslint/bin/eslint.js --no-cache <변경 src 파일>` 통과. 최초 lint는 Git 루트 상대 경로를 FE cwd에 전달해 파일을 찾지 못했다. `git diff --name-only --relative`로 수정한 실행 결과다. Browserslist 자료 7개월 경고는 기존 상태로 유지한다.
+- `git diff --check` 통과. 새 검증 파일·캐시·보고서·브라우저 프로필·빌드 산출물 없음. 정적 외부 API 미연결 확인을 실제 network 0건 관찰로 쓰지 않는다.
+
+### 1차 FRONT_AGENT / 2차 원본·연결 검토
+
+| 규칙 | 코드 위치·검토 근거 |
+| --- | --- |
+| 범위·책임·import | AppShell은 readonly entry port 조립, pages/clients는 탭/안내 조합, clients hooks는 입력/요청 수명, create-client-store는 같은 원본/권한을 소유한다. feature에서 router 구현을 직접 import하지 않는다. 새 라이브러리·Admin/BE 변경 N/A. |
+| 상태 소유·캐시 | ClientList의 URL 검색/정렬과 조합 초안, NewClientDialog의 방문별 폼, Query의 scope/version/entry key, store의 workspace 원본을 구분한다. Query gcTime0과 finally 구독 해제를 확인했다. |
+| snapshot·취소·권한 | use-client-creation의 요청 ref/결합 AbortSignal, store.create의 structuredClone·submissionId·wait/assertScope가 중복·늦은 저장을 차단한다. 현재 생성/취소/권한·프로젝트 연결 자동 검사로 확인했다. 서버 권한 증명 N/A. |
+| 정리·StrictMode | use-client-entry의 router/runtime/store 해제와 controller 정리, use-clients의 요청 소유 구독 해제, 모달 종료 생성 취소를 대조했다. StrictMode 실제 App DOM16건을 통과했다. |
+| 접근성·초점·IME | 준비 Dialog 유지, aria-busy·label/오류 연결·조합 ref/native/229, 제거된 초점의 조건부 복구를 검토했다. native Tab/OS IME·320/375px·200% 확대는 후속 브라우저 항목이다. |
+| 한글 책임 주석 | 신규 entry port/hook/query reader 및 변경 생성·검색·안내 함수의 책임과 주석을 코드별 대조했다. 주석 수만으로 판정하지 않는다. |
+| 테스트 선정 | 실제 생성/검색/실패·재시도·취소·이력/범위 변경, 필드·이미지 공유 조회와 프로젝트 같은 ID를 선정했다. 정적 표시를 위해 새 저장 오류를 만들지 않았다. |
+
+2차에서 처음의 Goal/R03·원본12단계·최종 코드/테스트를 다시 대조했다. G20 기존 편집 및 프로젝트 하위 생성 회귀를 확인하고 알려진 G19 대상 결함을 해소했다. 실제 브라우저·시각 동일성·사용자 직접 검수의 미실행은 유지한다.
+
+### 잔여·후속 웹·수명
+
+- **G19-V01 시각 차이:** 기존 아바타/폰트/아이콘·잎 장식·필드 간격·Help 장식 등의 차이 유지. 원본 자산/촬영 조건과 실제 렌더 비교가 필요하다. BP-009에 연결하며 동일 재현 완료 아님.
+- **G19-E01 실행 부족:** 이번 실제 브라우저 금지에 따라 native dialog·Tab·OS IME·scroll·narrow/zoom·clipboard/network는 미관측. 허용된 후속 실행 환경에서 확인한다.
+- **G19-U01 근거 부족:** 다중 연락처·기본 변경·메모/lifecycle·태그/포털 정책은 기존 R03/U03/BP-020 잔여다. 이번에 추측 구현하지 않았다.
+- **G19-M01 수용 목 차이:** 필수/길이·검색 부분일치·Client/Lead·ID·취소·일회 오류·권한·로컬 안내는 기존 목 계약이다. 실제 서버/메일/CRM 데이터는 생성하지 않는다.
+- 후속 URL은 실행 서버의 `/app/clients?keep=audit#origin`, `/app?create=client`, `/app/clients?tab=automations`, `/app/clients?tab=settings`, 생성된 실제 상세 ID, `/app/projects`다. 서버 포트는 후속 실행 때 확인한다.
+- 가상 Alex(owner, studio-a) → New Client → 회사명선택/이름/이메일(.test)/Client태그 → 저장 → 같은 ID 상세/목록/프로젝트 선택. Read error/Write error once/Slow에서 실패·재시도·닫기·즉시 이탈, 다른 사용자/workspace/Reset을 확인한다. 취소는 새 고객을 만들지 않고 다른 저장 고객은 유지해야 한다.
+- Automations 안내 → 같은 주소의 다른 탭 새 이력 → 안내 닫힘/유실 초점 main; 이미 AccountMenu 등으로 옮긴 초점은 유지. 준비 모달 Close에 둔 초점은 편집 준비 완료로 빼앗기지 않아야 한다.
+- 고객/연락처는 provider 메모리·workspace별 원본이며 같은 탭 로그아웃/재로그인 후 유지, Reset/새 문서/provider 재생성에 seed 초기화한다. 검색/정렬은 URL, 조합/모달 초안·요청·안내는 방문/범위/시나리오 이탈에 폐기한다. 조회 캐시는 비활성 소비 종료 시 정리된다. 실제 영속 API 저장은 없다.
+- 다음은 같은 묶음 **G20 필드·이미지** 개별 보완/검토/커밋, 그 뒤 묶음 연결 검토다. B08/BP-009 전체 완료가 아니다.
+
+
+> 최신 B08 보완: [2026-12-03, 기준 686a89b9](#b08-g19-20261203). 코드·현재 자동 검증과 아래 과거 브라우저 기록을 구분한다. 브라우저·시각·사용자 검수는 대기다.
+
 > 2026-11-27 현재 결과: [G19 R4 재검토](#g19-r4-recheck) · [G19–G20 최종 연결 검토](G20_RESULT.md#g19-g20-final-review). 아래 최초 기록과 이번 검증을 구분한다.
 
 과거 연결 검증: [G27](G27_RESULT.md)에서 단위87·전체 개발/빌드143개씩과 G18~G27 단일 사용자 흐름을 확인했다. 프로젝트/작업/하위/댓글 연결 대기는 이 범위에서 해소했다. 아래는 해당 Goal 당시 실행 기록이며 원본·시각·환경 대기는 유지한다.
