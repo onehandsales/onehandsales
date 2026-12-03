@@ -1,8 +1,9 @@
 import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
+import { router } from "./router";
 
-const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/settings/team");
+const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/settings/team", true);
 const workspace = "studio-invitation";
 const invitation = `/invite/${workspace}/${workspace}%3Ainvite-jon`;
 const project = `/app/projects/${workspace}%3Ateam-project-2`;
@@ -24,6 +25,67 @@ async function returnOwner() {
 }
 // 기능 : G17 발송 상태와 F002 수락 이후의 화면을 실제 라우터와 저장소로 연결한다.
 describe("G18 invitation journeys", () => {
+  // 기능 : 같은 주소 새 방문에서 제거된 입력의 초점은 본문으로 복구하며 외부 초점은 유지한다.
+  it("G18 batch restores removed form focus on a new history entry", async () => {
+    await openInvitation(); element("#invited-name").focus();
+    await navigate(invitation); expect(document.activeElement).toBe(element("#main-content"));
+    element(".invitation-logo").focus(); await navigate(invitation);
+    expect(document.activeElement).toBe(element(".invitation-logo"));
+  });
+  // 기능 : 만료 직후의 이전 수락이 새 초대 상태를 되돌리지 않으며 명시 복구 뒤 다시 실행한다.
+  it("G18 batch rejects acceptance immediately after expiration", async () => {
+    await openInvitation(); await fillInvitation();
+    const previous = element<HTMLFormElement>("form.invitation-fields"); const status = element<HTMLSelectElement>(".invitation-tools>label select");
+    await act(async () => {
+      status.value = "expired"; status.dispatchEvent(new Event("change", { bubbles: true }));
+      previous.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await new Promise(resolve => setTimeout(resolve, 500));
+    });
+    expect(element(".invitation-unavailable h2").textContent).toBe("Invitation expired");
+    await choose(".invitation-tools>label select", "normal"); await fillInvitation(); await click(submit); await settle(); await settle();
+    expect(window.location.pathname).toBe(project);
+  });
+  // 기능 : 이동으로 취소한 시도는 일회 실패를 소비하지 않고 다음 유효 시도에서만 실패한다.
+  it("G18 batch preserves fail-once after canceled acceptance and supports immediate return", async () => {
+    await openInvitation(); await choose(".auth-tools select", "fail-once"); await fillInvitation(); await click(submit);
+    await act(async () => { await router.navigate("/help"); await router.navigate(-1); });
+    await settle(); expect(element<HTMLInputElement>("#invited-name").value).toBe("");
+    await fillInvitation(); await click(submit); await settle(); expect(element("#invitation-error").textContent).toContain("failed");
+    await click(submit); await settle(); await settle(); expect(window.location.pathname).toBe(project);
+  });
+  // 기능 : 초대 별칭·문맥과 약관 뒤로가기를 보존하며 재진입 조합 상태는 폐기한다.
+  it("G18 batch keeps invitation IDs query hash and history state through local detours", async () => {
+    await openInvitation();
+    const path = `/APP/INVITATIONS/${workspace}/${workspace}%3Ainvite-jon/?keep=audit#origin`;
+    await act(async () => router.navigate(path, { state: { keep: "invitation-state" } }));
+    await act(async () => element("#invited-name").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+    await click(".invitation-terms a"); expect(window.location.pathname).toBe("/legal/terms");
+    await act(async () => router.navigate(-1));
+    expect(window.location.search).toBe("?keep=audit"); expect(window.location.hash).toBe("#origin"); expect(router.state.location.state).toEqual({ keep: "invitation-state" });
+    expect(element<HTMLAnchorElement>(".invitation-alternatives a:first-child").href).toContain(encodeURIComponent(`?keep=audit#origin`));
+    await fillInvitation();
+    const key = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true });
+    await act(async () => element("#invited-name").dispatchEvent(key)); expect(key.defaultPrevented).toBe(true);
+    await click(submit); await settle(); await settle(); expect(window.location.pathname).toBe(project);
+  });
+  // 기능 : 라우터 이동 직후 정리 전의 수락은 팀과 계정을 바꾸지 않는다.
+  it("G18 batch rejects acceptance immediately after navigation before cleanup", async () => {
+    await openInvitation(); await fillInvitation();
+    const previous = element<HTMLFormElement>("form.invitation-fields");
+    await act(async () => { void router.navigate("/help"); previous.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 500)); });
+    expect(window.location.pathname).toBe("/help");
+    await navigate(invitation); expect(element("#invited-name")).toBeTruthy();
+    await returnOwner(); expect(element(`[data-team-id="${workspace}:invite-jon"]`).textContent).toContain("Invite Pending");
+  });
+  // 기능 : 실패 뒤 내부 초점은 입력으로 복구하고 외부로 옮긴 초점은 보존한다.
+  it("G18 batch restores failed input focus without stealing external focus", async () => {
+    await openInvitation(); await input("#invited-name", "Jon Smith"); await input("#invited-password", "short");
+    element(submit).focus(); await click(submit); await settle();
+    expect(document.activeElement).toBe(element("#invited-password"));
+    await choose(".auth-tools select", "fail-once"); await fillInvitation();
+    await click(submit); element(".invitation-logo").focus(); await settle();
+    expect(document.activeElement).toBe(element(".invitation-logo")); expect(element("#invitation-error").textContent).toContain("failed");
+  });
   // 기능 : 과거 기록을 수락 결과로 만들지 않고 같은 팀·작업·프로젝트를 역할에 따라 표시한다.
   it("accepts once and preserves recorded project history, task state and assigned access", async () => {
     await navigate("/components"); await choose(".preview-tools label:nth-of-type(2) select", workspace);

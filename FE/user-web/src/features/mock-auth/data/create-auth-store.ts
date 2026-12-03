@@ -199,7 +199,7 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     const oldSession = record?.account.session;
     const memberships = { ...Object.fromEntries((oldSession?.workspaces ?? []).map(workspace => [workspace.id, { role: oldSession!.role }])), ...oldSession?.memberships, [joined.workspaceId]: { role: "member" as const, invitation: { teamRowId: joined.id, role: joined.role, projectIds: [...joined.projectIds], allProjects: joined.allProjects } } };
     const account: AuthAccount = { id, email, name, method: record?.account.method ?? "password", verified: true, setupComplete: record?.account.setupComplete ?? true, session: { id, name, role: "member", memberships, workspaces: [{ id: joined.workspaceId, name: "Joe Studio" }, ...(oldSession?.workspaces ?? [])] } };
-    records.set(email, { account, passwordDigest }); openAccount(account); return structuredClone(account);
+    records.set(email, { account, passwordDigest }); openAccount(account); return { ...structuredClone(account), committedRevision: preview.getSnapshot().revision };
   };
   // 기능 : React 구독에는 안정된 스냅샷 참조를 제공한다.
   function getSnapshot() { return state; }

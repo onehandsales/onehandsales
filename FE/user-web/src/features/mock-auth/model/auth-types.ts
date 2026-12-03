@@ -38,5 +38,5 @@ export type AuthStore = {
   cancelReset(): void;
   completeSetup(id: ActorId): void;
   getAccount(id: ActorId): AuthAccount | undefined;
-  acceptInvitation(input: { target: TeamRow; name: string; password: string }, revision: number, signal: AbortSignal, claim: (name: string) => TeamRow): Promise<AuthAccount>;
+  acceptInvitation(input: { target: TeamRow; name: string; password: string }, revision: number, signal: AbortSignal, claim: (name: string) => TeamRow): Promise<AuthAccount & { committedRevision: number }>;
 };

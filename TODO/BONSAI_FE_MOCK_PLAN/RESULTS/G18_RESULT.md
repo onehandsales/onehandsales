@@ -285,3 +285,59 @@ Bonsai Web / `c1026782-09a7-45fb-b2d0-7cc1909bf1f4`, Flow `08d7796f-33e4-4742-9a
 연결 문서 세션과 기존 preview/debug 포트가 없어 실제 브라우저/네트워크/native dialog/OS IME/터치/시각 동일성을 확인하지 못했다. 합성 이벤트의 회귀 통과를 OS IME 검증으로 쓰지 않는다. 원본 폰트·일부 자산·정밀 배치·미수록 정책은 기존 대기로 유지하며 실제 API 요청 수는 null/not_observed다.
 
 원본 분석/PNG·Backend/Admin·ENV·서버·의존성을 변경하지 않았다. 기존 결과 문서와 계획 색인에만 기록하고 evidence/임시 스크립트/스크린샷/trace/보고서를 만들지 않았다.
+
+<a id="b07-g18-20261203"></a>
+## B07/G18 묶음 순차 보완 — 2026-12-03
+
+기준 HEAD `ca45d867`, main/착수 clean. G17 독립 커밋 이후 같은 묶음의 G18만 보완했다. [최신 묶음 운영](../../BONSAI_PARITY/EXECUTION_PLAN.md#batch-operation-20261203)에 따라 과거 승인·완료 체크·실패·브라우저 수치는 보존하되 현재 실행으로 재사용하지 않았다.
+
+### 기준·수용 범위·직접 원본
+
+FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST 및 책임·상태·접근성·주석·목/테스트 지침, PARITY 다섯 문서/BP-008, G18 명세·기존 RESULT/R02 소비, invitations/team/auth 실제 저장 및 제한 프로젝트·작업·계정 메뉴 연결을 대조했다. 수용 기준은 같은 초대 ID 수락·기존 계정 재사용·실패/취소·이력/범위 변경 차단·제한 접근·정상 수락 자체의 세션 전환·관련 저장 데이터 보존이다.
+
+- **직접 열람 13단계/13 PNG**: Accepting an invitation 01~13, F002 `08d7796f-33e4-4742-9a98-04c919916456`. 기존 `bonsai_analysis/flows/Accepting an invitation/screens`와 ANALYSIS 단계/Screen ID를 대조했다. 원본이 모두 있어 추가 MCP·보관본 조회·이미지 저장 없음.
+- 01~03 로그인 요구/입력/오류, 04~07 일반 가입/형식 오류/입력/CAPTCHA·Strong, 08~09 다른 대상 이메일의 초대 전용 Welcome/회사 설명/이니셜/이름·Password/Accept/Terms, 10 성공 안내와 제한 프로젝트·시간·과거 활동, 11 Done의 Initial Chat, 12 프로젝트 1행, 13 Help Center/Settings/Logout을 관찰했다.
+- 서로 다른 이메일의 01~07과 08~09를 한 계정의 연속 성공으로 확정하지 않는다. 일반 가입→초대 전용 화면의 중간 연결, 초대 메일/토큰·실제 역할/Settings 범위·만료/재발송/비밀번호 정책은 미수록이다. 과거 활동·시간을 수락이 생성한 기록으로 만들지 않았다.
+- 영향: invitation 페이지/폼/hook, router의 읽기 포트 주입, auth.acceptInvitation 결과의 committedRevision만 추가. G17의 useTeamEntry와 기존 useAuthEntry를 소비하며 양쪽 공통 hook·Dialog·다른 인증 명령은 수정하지 않았다. 회사·브랜드·프로젝트·작업 ID/레코드는 유지했다.
+
+### 발견·수정과 두 차례 검토
+
+| 구분 | 근거·처리 | 코드 위치/확인 |
+| --- | --- | --- |
+| G18-D01 구현 결함 | 라우터가 /help로 이동한 직후 이전 submit이 계정을 만들고 프로젝트로 강제 이동하는 실패 재현. 실제 이력·auth/team 범위 신호와 현재 대상 revision 검사로 입력/수락/로그아웃/도구/취소 차단 | use-invitation, InvitationPage의 current capture, router 포트 |
+| G18-D02 정상 전환 경계 | 기존 무인자 팀 action의 성공 처리를 초대 hook에 분리. 계정 생성 자체의 scope 변경은 허용하되 저장 결과 revision·actor와 원래 방문을 대조 | auth-types/create-auth-store acceptInvitation 결과, hook의 current 성공 검사. 일반 로그인/가입 저장 정책 불변 |
+| G18-D03 접근성 결함 | 약한 비밀번호 오류 뒤 초점이 제출 버튼에 남는 실패 재현. 현재 폼 안의 초점만 오류 입력으로 복구하고 외부 초점 보존; noValidate/aria-busy와 기존 목 검증 연결 | InvitationForm, 오류·합성 IME229·재시도 DOM |
+| G18-D04 최종 검토 결함 | 같은 URL 새 이력에서 입력 제거 후 body 초점 유실 재현. 제거된 소유 제어만 main으로 복구 | InvitationPage focus capture/effect; 외부 로고 초점 보존 |
+| 연결 보완 | 로그인 returnTo에 초대 query/hash를 보존. 별칭에서 ID를 변경하지 않으며 약관 왕복의 기존 history state 보존 | InvitationPage, 별칭/약관/재진입 DOM |
+| 기존 기능 유지 | 신규 수락·기존 Blair 계정 수락·같은 Pending ID의 Joined 전환·동명 다른 멤버 보존·제한 프로젝트/Tasks·계정 메뉴·소유 workspace 권한 유지 | invitations unit 및 invitation-entry/team-entry/team-store |
+
+1차 규칙 검토:
+- 책임/import: page는 경로와 포트 조립, form은 입력/접근성, hook은 snapshot·요청·수명, auth/team store는 계정/행 검증과 저장. feature가 app router를 import하지 않는다. 새 패키지/다른 앱 변경 N/A.
+- 상태 소유: URL=router, 이름/비밀번호/오류/요청=hook, 이니셜 표시=form, 팀/계정=provider store. Query key/파일/object URL/금액 계산 N/A(해당 명령·파일·계산 변경 없음).
+- 요청: 제출 clone·request ref 잠금·복합 AbortSignal·동기 현재 방문 검사. 정상 수락 revision을 결과로 반환하여 외부 scope 변경과 구분한다. 기존 계정 digest·권한 검증 유지, 취소한 fail-once 미소비 확인.
+- 정리: entry 구독/controller는 기존 hook이 해제, 초대 hook unmount abort 및 방문별 잠금/IME/개인 입력 초기화. 새 예약 타이머/observer 없음. StrictMode에서 재실행 확인.
+- 접근성/주석: label/aria 연결·진행 상태·현재 입력의 합성 조합/229·오류와 제거 제어 초점을 검토했다. 신규/변경 함수의 한 줄 한글 책임 주석을 실제 동작/소유권에 대조했다. 네이티브 Tab/IME/폭/확대는 미실행.
+- 목/보안: 개인정보/비밀번호를 URL·로그·영속 저장소에 추가하지 않는다. 실제 API/메일/토큰/서버 권한 구현 없음. 코드 확인을 브라우저 네트워크0건으로 주장하지 않는다.
+
+2차 원본·최종 코드·연결 검토: 13단계 구성과 기존 목 계약, 입력·이력·만료·늦은 수락·동일 ID·제한 접근을 재대조했다. D04를 추가 재현·수정하고 재검증했다. 일반 인증 성공의 scope 전환을 일괄 취소하지 않으며 G17의 저장된 팀·회사/브랜드·기존 작업/시간 이력도 보존한다. 아래 근거/실행 부족을 제외한 추가 해결 가능한 대상 결함은 마지막 검토에서 발견하지 않았다.
+
+### 이번 실행·실패 이력
+
+기존 Node/Vitest를 stdin으로 실행했다. `NODE_DISABLE_COMPILE_CACHE=1`, `JITI_CACHE=false`, `JITI_FS_CACHE=false`; startVitest config/cache/coverage/fsModuleCache/optimizer 비활성, threads/maxWorkers1, React plugin/jsdom/기존 setup. 자동 저장 설정을 확인했고 브라우저/build/report/cache를 만들지 않았다.
+
+- 최초 신규2 **2실패**: D01/D03 재현. 초기 보완의 DOM6은 **3통과/3실패**: 자체 수락 scope 변경 때 요청 controller까지 abort하여 정상 완료 이동을 막았다. entry 신호 취소와 명시 controller 취소를 분리한 뒤 **6/6** 통과.
+- 다음 3파일 **26통과/1실패**: 실패 사례는 React change 이후 새로 렌더된 유효 상태 제어를 오래된 제어로 잘못 가정했다. 정당한 Normal 재선택을 차단하지 않고 만료 직후 수락 거부/명시 복구 검증으로 수정했다.
+- 최종 D04 단건 실패 재현 후 수정. 최종 관련3파일 **20/20**(invitation-entry10, invitations5, team-store5), 58.45초. 직전 G17 team-entry **13/13**과 합친 이번 고유 사례는 **33건**이며 중복 재실행은 합산하지 않았다. 전체 FE 재실행 없음.
+- 타입 `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`, 변경7파일 `node node_modules/eslint/bin/eslint.js ... --no-cache`, `git diff --check` 확인. 잘못 추정한 파일 경로 읽기/검색과 동일 파일 delete+add patch 1회는 실패했으며 해당 호출의 파일 변경 없음. 최종 경로로 재조회/수정했다.
+- Browserslist 오래됨 경고는 기존 환경이며 의존성/lockfile 변경 없음. 실제 네트워크 수 not_observed.
+
+### 잔여·후속 웹 절차·저장 수명
+
+- **G18-V01 시각 차이/BP-008**: 원본 계정 이메일/회사명과 가상 표본, 로고/이니셜/폰트/아이콘/정밀 간격·헤더 및 원본 성공 토스트와 현재 안내 배치 차이는 남는다. 실제 렌더·원본 비교 필요. 작은 차이를 동일 재현으로 처리하지 않는다.
+- **G18-E01 실행 부족**: 브라우저·네이티브 Tab/OS IME/스크롤/320·375px/200%·새 탭·사용자 검수 미실행. 후속 브라우저 묶음에서 확인한다. DOM의 matchMedia/dialog 대체를 완료 증거로 쓰지 않는다.
+- **G18-U01 원본 부족/R02**: 일반 가입과 초대 가입 사이 이메일 변경/중간 동작, 기존 계정·만료/재발송·역할표·Settings 범위·실제 토큰/비밀번호/청구 정책은 추가 원본 또는 제품 결정 필요. 현재 기능을 미구현으로 재등록하지 않는다.
+- **G18-M01 수용한 목 계약**: 초대 링크는 로컬 ID, 새 계정 입력/10~128자 규칙·시나리오·역할 제한은 목. 입력 초안은 방문 변경/이탈 시 폐기. 약관의 일반 뒤로가기는 URL/query/hash/state 이력을 되살리지만 비밀번호를 복원하지 않는다. 로그인 연결은 canonical /app/invitations ID와 query/hash; 인증 성공은 기존 authRevision/actorId state로 새 진입하며 임의 이전 state를 재생하지 않는다. 수락 성공은 허용 프로젝트와 invitationAccepted만 전달한다.
+- 웹: 후속 실행 서버의 `/components`에서 Alex owner→workspace `studio-invitation`; `/app/settings/team`의 `/invite/studio-invitation/studio-invitation%3Ainvite-jon` 링크→다른 이메일 안내→Sign out and continue→Jon Smith/`PreviewOnly123!`→Accept. 같은 ID만 Joined, `/app/projects/studio-invitation%3Ateam-project-2`로 이동, Projects/Tasks·Help Center/Settings/Logout 표시. company/team/invoices/perks 직접 URL은 제한, project-1은 unavailable. 원래 과거 활동/작업/시간은 유지된다.
+- 추가 웹: Fail once는 입력 유지 후 재시도, Slow 중 취소/새 이력/만료는 수락 없음. 약관→뒤로는 원래 query/hash/state 보존, 새 방문 입력/IME는 초기화. 기존 Blair 초대는 Sign out→Login→Continue as Blair→같은 초대의 Accept as Blair, 기존 actor ID 유지. 실제 브라우저 조건은 아직 대기이고 port는 서버 미실행으로 확정하지 않았다.
+- 저장 수명: 요청·입력·오류·이니셜은 방문/범위/시나리오 수명. 저장된 계정 digest·workspace 멤버십·Joined 행은 현재 provider 메모리이며 logout/동일 계정 재로그인 유지, Reset/provider 재생성/새 문서 초기화. 일반 이탈은 완료 저장을 지우지 않는다. 실제 계정/메일/초대 토큰/서버 영속 저장 없음.
+- 다음은 G17~G18 묶음 연결 최종 검토 후 **B08 [G19~G20]**. B07/BP-008 전체 완료가 아니며 기존 B01~B06/G14/G10~G13와 파일/Office·시각·근거 잔여를 보존한다.
