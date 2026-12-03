@@ -295,3 +295,7 @@ FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST와 상태·컴포넌트·접근성·주
 - 웹: 후속 서버의 `/app/settings/team?keep=audit#origin`에서 Alex owner(`preview-a`/studio-a). Invite Member → `new@example.test`/Collaborator/Design Project → 취소하면 행·ID 생성 없음/출발 보존. 다시 제출하면 Pending1건, 실패 표본은 같은 입력 재시도. Removing fixture는 명시적으로 해당 workspace 팀을 초기화하므로 별도 검증 문맥에서만 선택; `jon@example.test` 제거 후 `jon2@example.test` Joined 보존. Slow 처리 중 새 이력/actor 변경은 저장 없음. member는 읽기만, 제한 초대는 기존 경계. URL port는 이번 서버 미실행으로 확정하지 않았다.
 - 저장 수명: 폼/IME/선택/안내는 모달·방문 수명, 요청은 entry/scope/scenario/fixture 변화·닫기·이탈에 abort. 성공 팀 행은 provider 메모리/workspace별로 로그아웃·동일 계정 재로그인에 유지; Reset/provider 재생성/새 문서는 초기화. 명시 fixture 교체는 해당 workspace 팀만 재설정. 임시 쿼리 캐시·메일 영속 저장 없음. UI scope 초기화가 정상 업무 데이터를 지우지 않는다.
 - 다음: 같은 묶음 **G18 초대 수락·접근 권한**을 별도 구현·검토·커밋한다. BP-008/B07 전체 완료 아님.
+
+### G17~G18 묶음 연결 결과 — 2026-12-03
+
+G17 `ca45d867`, G18 `22c62f9e`. [묶음 종료 검토](G18_RESULT.md#b07-g17-g18-batch-20261203)에서 동일 Pending/Joined ID·권한·취소·공유 포트와 기존 데이터 보존을 재검토했다. G18은 자체 성공 scope 전환을 다루므로 G17의 일반 action과 분리했으며 G17 DOM13건 재검증을 보존한다. 추가 제품 변경 없이 다음 B08 [G19~G20]으로 진행한다. 브라우저/시각/미수록 정책은 유지한다.

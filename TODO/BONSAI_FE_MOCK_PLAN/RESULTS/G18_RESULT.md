@@ -341,3 +341,8 @@ FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST 및 책임·상태·접근성·주석·
 - 추가 웹: Fail once는 입력 유지 후 재시도, Slow 중 취소/새 이력/만료는 수락 없음. 약관→뒤로는 원래 query/hash/state 보존, 새 방문 입력/IME는 초기화. 기존 Blair 초대는 Sign out→Login→Continue as Blair→같은 초대의 Accept as Blair, 기존 actor ID 유지. 실제 브라우저 조건은 아직 대기이고 port는 서버 미실행으로 확정하지 않았다.
 - 저장 수명: 요청·입력·오류·이니셜은 방문/범위/시나리오 수명. 저장된 계정 digest·workspace 멤버십·Joined 행은 현재 provider 메모리이며 logout/동일 계정 재로그인 유지, Reset/provider 재생성/새 문서 초기화. 일반 이탈은 완료 저장을 지우지 않는다. 실제 계정/메일/초대 토큰/서버 영속 저장 없음.
 - 다음은 G17~G18 묶음 연결 최종 검토 후 **B08 [G19~G20]**. B07/BP-008 전체 완료가 아니며 기존 B01~B06/G14/G10~G13와 파일/Office·시각·근거 잔여를 보존한다.
+
+<a id="b07-g17-g18-batch-20261203"></a>
+### G17~G18 묶음 종료 연결 검토 — 2026-12-03
+
+G17 `ca45d867`, G18 `22c62f9e`를 각각 독립 커밋했다. 커밋 후 실제 TeamStore invite/remove/accept, AuthStore 계정 개설, 제한 프로젝트/작업 경계와 공유 entry 포트 소비를 재검토했다. 같은 workspace·초대 ID가 Pending→Joined로 연결되고 이름이 같은 다른 멤버는 보존된다. 팀 scenario/context와 정상 저장 version을 구분하며 정상 수락의 자체 scope 변경은 성공 revision으로 확인한다. G17 DOM13/13과 최종 G18/두 저장소20/20은 직전 수행한 현재 검증이며 새 변경/실패가 없어 전체 테스트를 반복하지 않았다. 추가 코드 결함은 발견하지 않았다. UI/브라우저·원본 권한/토큰/메일 정책·실제 네트워크 및 사용자 직접 검수는 계속 대기다. 다음 승인 묶음은 B08 [G19~G20]이며 공통 준비 후 G19부터 독립 보완/검토/커밋한다.
