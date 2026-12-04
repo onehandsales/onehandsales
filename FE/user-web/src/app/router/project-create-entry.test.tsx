@@ -11,6 +11,35 @@ async function selectClient(index = 0) { await click(".project-client-trigger");
 async function key(value: string) { const event = new KeyboardEvent("keydown", { key: value, isComposing: true, bubbles: true, cancelable: true }); await act(async () => element(".project-title-field input").dispatchEvent(event)); return event; }
 // 기능 : 두 생성 경로·실패/취소·이력과 고객 연결을 실제 앱에서 검증한다.
 describe("G21 project creation", () => {
+  // 기능 : 닫힌 고객 선택의 이전 행이 선택값과 외부 초점을 바꾸지 못하게 한다.
+  it("G21 followup rejects closed client picker options", async () => {
+    await click(".project-list-tools a"); await settle(); await selectClient();
+    await click(".project-client-trigger");
+    const option = element<HTMLButtonElement>('.project-client-menu [role="option"]:nth-child(2)');
+    const title = element<HTMLInputElement>(".project-title-field input");
+    await act(async () => {
+      option.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      title.focus(); option.click();
+    });
+    expect(element(".project-client-trigger").textContent).toContain("Doe Company");
+    expect(document.activeElement).toBe(title);
+  });
+  // 기능 : 하위 고객 폼으로 전환한 직후 이전 부모 제출이 프로젝트를 생성하지 않게 한다.
+  it("G21 followup suspends parent submission during nested client editing", async () => {
+    await click(".project-list-tools a"); await settle(); await selectClient();
+    await input(".project-title-field input", "Parent draft"); await click(".project-client-trigger");
+    const parent = element("#new-project-form");
+    await act(async () => {
+      element<HTMLButtonElement>(".project-new-client").click();
+      parent.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await new Promise(resolve => setTimeout(resolve, 250));
+    });
+    expect(document.querySelector("#new-client-form")).not.toBeNull();
+    await click(".client-dialog .dialog__close");
+    expect(element<HTMLInputElement>(".project-title-field input").value).toBe("Parent draft");
+    await click(".project-dialog .dialog__close"); await settle();
+    expect(document.querySelector('[data-project-id="studio-a:project-new-1"]')).toBeNull();
+  });
   // 기능 : 부모 프로젝트 시나리오 교체 직후 하위 고객 요청이 늦게 저장되지 않는지 확인한다.
   it("G21 batch cancels nested client work when the parent context changes", async () => {
     await click(".project-list-tools a"); await settle(); await click(".project-client-trigger"); await click(".project-new-client");

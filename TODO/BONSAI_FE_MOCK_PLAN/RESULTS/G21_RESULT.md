@@ -1,5 +1,62 @@
 # G21 — 두 진입점의 프로젝트 생성 결과
 
+<a id="g21-batch-20261204"></a>
+## G21 추가 검토 — 2026-12-04, B08 G21~G24 한 묶음
+
+착수 기준은 `f7e35c743d8a605e84686046800805351b33ab99`(main/clean)이다. 기존 `36b6419e`의 D01~D04와 G19 `ed8e3801`·G20 `8a27e49b`를 보존했다. 현재 승인은 [G21~G24 한 묶음](../../BONSAI_PARITY/EXECUTION_PLAN.md#g21-g24-batch-20261204)이며 종료 후 정지한다. 아래 과거 실행·실패·미확인은 현재 통과로 재사용하지 않는다.
+
+### 원본·수용 기준·변경
+
+기존 PNG를 직접 열어 **Clients/Adding a new project (Clients) 01~05, Projects/Creating a project (Projects) 01~06: 11단계/고유11 Screen ID**를 확인했다. Screen ID는 아래 기존 출처 표와 같으며 고객04는 후속 G23 상태01/G24 상세02·이름01, 전체01은 G22 Projects02, 전체06은 G23 태그01에서 재사용된다. ANALYSIS의 화면/UI 요소·R03·명세와 현재 호출/저장 경로를 대조했다. 새 MCP/보관본은 조회하지 않았다.
+
+관찰: 고객 고정 모달에는 고객 선택이 없고 제목/팀/외부 X/지원 링크가 있다. 전체 생성에는 Client 선택·+New Client·Sample Client의 자동 수락/결제 **설명**, 제목·팀이 있다. 고객 생성 결과 New Lead와 전체 결과 In Progress의 캡처 차이를 보았으나 진입점의 확정 초기 정책으로 해석하지 않는다. 현재 빈 제목/placeholder·trim1~200자·고객 필수·owner 초기 팀·전역/고객 New Lead·열의 지정 단계는 기존 목 계약이다. 과거 보관본/공식 자료의 기록은 이번 직접 관찰과 분리한다.
+
+같은 프로젝트/고객/팀 ID를 생성→상세/보드/고객에서 소비하고, 닫기·하위 폼 전환·이력/범위 교체 뒤 이전 이벤트가 저장/선택/초점을 바꾸지 않는 것을 수용 기준으로 검토했다.
+
+| 항목 | 분류·근거·수정 |
+| --- | --- |
+| G21-D05 | 구현 결함: 고객 선택에서 Escape 직후 이전 옵션 클릭이 Sample Client로 값을 바꾸고 외부 초점을 가져갔다. ProjectClientPicker의 열림 차수·현재성으로 닫힌 선택을 거부하고 목록 내부 초점만 복귀한다. |
+| G21-D06 | 구현 결함: +New Client 직후 이전 부모 submit이 프로젝트를 생성해 하위 고객 폼을 이탈했다. ProjectDialogForm의 부모/하위 전환 차수로 이전 부모 입력·제출/닫기와 이전 하위 완료를 차단한다. 정상 하위 저장은 같은 고객 ID를 부모 초안에 반영한다. |
+
+변경은 생성 UI 2파일과 기존 생성 DOM 테스트에 한정했다. 저장소·query key·API·권한·원본 seed·공통 Dialog/인증은 변경하지 않았다. 이미 저장한 하위 고객은 부모 취소로 삭제하지 않는다.
+
+### 이번 자동 검증과 실패 이력
+
+- 신규 두 회귀 검사 최초 **2실패/13skip**,10.56초: 닫힌 선택의 값 변경, 하위 폼 중 부모 생성 재현.
+- 수정 후 표적 **2통과/13skip**,11.36초.
+- 최종 무캐시 메모리 Vitest **4파일26/26**,73.55초: `src/app/router/project-create-entry.test.tsx`15(StrictMode), `src/features/projects/data/project-store.test.ts`7, `project-client-flow.test.tsx`1, `project-review-entry.test.tsx`3. 위 표적 재실행은 고유 건수에 중복 합산하지 않는다.
+- Node24.18.0·Vitest4.1.10. `node --input-type=module` stdin에서 `startVitest('test', [위 파일], ...)`: config:false/run:true/cache:false/coverage:false/experimental.fsModuleCache:false, client/ssr optimizer 비활성, optimizeDeps.noDiscovery, threads/maxWorkers1, jsdom·기존 setup. Node compile/JITI cache도 비활성. 자동 파일 저장 설정을 실행 전 확인했다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`, `node node_modules/eslint/bin/eslint.js <변경 src 3파일> --no-cache`, `git diff --check` 통과.
+- 읽기 명령에서 PowerShell의 rg glob 전달 오류와 한글 정규식의 stdin 인코딩 오류가 각각 발생했다. 실제 폴더의 glob 옵션/UTF-8 Get-Content로 확인했으며 소스/증거 손상·산출물 생성은 없다. Browserslist 자료 경고는 그대로 유지한다.
+- showModal/matchMedia 대체는 DOM 검증이다. 실제 브라우저·Tab·OS IME·스크롤·320/375px·200%·네트워크 관찰은 이번 미실행이다.
+
+### 1차 규칙 검토와 2차 연결 검토
+
+| FRONT_AGENT 기준 | 코드·검증 근거 |
+| --- | --- |
+| 책임/import | NewProjectDialog는 부모/하위 폼 전환, Picker는 선택/초점, useProjectCreation은 요청, useProjectEntry는 방문, store.create는 권한/복사/멱등을 소유한다. 새 의존성·역방향 import·Admin/BE 변경 N/A. |
+| 상태/snapshot | URL 생성 문맥, 로컬 부모/고객 선택 초안과 열림 차수, Query 조회와 store 원본을 분리했다. 기존 입력 복사/제출 UUID·같은 ID 연결은 26건에서 검증했다. |
+| 수명/격리 | 열림 차수와 entry.isCurrent로 닫기/하위 전환 직후 이벤트를 차단한다. 기존 AbortSignal.any·scope·시나리오·실패/취소/재시도·즉시 복귀 검사를 재실행했다. 정상 저장 version 증가는 외부 범위 교체로 취소하지 않는다. |
+| 정리 | picker pointer listener 해제, 기존 요청/entry 구독 정리와 StrictMode 재실행 유지. 새 타이머/observer/FileReader/debounce는 없어 N/A. |
+| 접근성/초점 | label/aria-expanded·listbox/오류 연결·키보드·조합 경계 유지. 닫힌 옵션과 외부 초점 검사 추가. 실제 native 모달·반응형은 후속이다. |
+| 주석/목 경계 | 변경 컴포넌트·전환/선택/guard 함수의 한 줄 한글 책임 주석을 실제 역할별 확인했다. 실제 서버 권한·메일·자동 수락/결제 검증 N/A이며 연결하지 않았다. |
+| 검증 선정 | 생성·하위 고객·목 store·단계/태그/설정 직접 연결만 검사했다. 전체 FE/build/browser는 실행하지 않았다. |
+
+2차로 11단계·G21/R03·최종 diff와 생성→상세/보드→고객 및 단계/태그/설정 연결을 재대조했다. D05/D06 수정 후 26건·타입/lint와 최종 코드 검토에서 추가 대상 결함을 발견하지 않았다. G22~G24 자체 검토를 대신하지 않는다.
+
+### 잔여·후속 웹 표본·수명
+
+- 기존 V01: 표본 이름/이미지와 원본 JD/Joe Doe, 폰트·간격·외부 X·모달 높이/overlay의 정밀 차이. 원본 viewport/DPR과 실제 렌더 비교가 필요하며 동일성 미확정이다.
+- 기존 U01/M01: 초기값/단계·하위 고객 취소·팀/샘플 정책은 원본 미수록이다. R03/BP-009 및 기존 관련 잔여를 유지하며 기능을 창작하지 않는다.
+- E01: 브라우저 금지로 실제 키보드/IME·스크롤/가림·native 모달/네트워크·사용자 검수는 후속 담당의 브라우저 묶음과 사용자 재확인이 필요하다.
+- 확인된 개발 base에 `/app/projects?keep=audit#board`, `/app/clients/studio-a%3Aclient-doe?keep=audit#projects`, `/app?create=project`를 붙인다. 이번 서버/URL 가동 확인은 하지 않았다.
+- Alex owner/studio-a: 고객 선택→Escape→제목 입력은 고객/초점 유지. +New Client→취소는 부모 제목 유지, 하위 저장→부모 생성은 동일 고객/프로젝트 ID. 부모 취소는 저장된 고객 보존. write-error 재시도는 한 건, slow 중 이탈/범위 변경은 늦은 생성 없음. 제한 초대는 직접 저장도 거부한다.
+- 폼/선택/열림 차수는 방문 메모리이며 닫기·하위 전환·새 이력·scope/시나리오 교체 시 이전 제어를 폐기한다. 저장 프로젝트/고객/팀은 provider의 workspace 메모리로 로그아웃/재로그인 동안 유지하고 Reset·새 문서/탭·provider 재생성 시 seed로 초기화한다.
+- 실제 API/메일·문서 발송/수락/서명·PDF·결제·서버 저장을 실행하지 않았다. 기존 고객/팀/작업/시간/문서 데이터 정책은 유지한다.
+
+다음은 같은 승인 묶음 G22다. G21 전체 시각 완료나 B08/BP-009 완료를 선언하지 않는다.
+
+
 <a id="b08-g21-20261203"></a>
 ## B08 G21 재대조·보완 — 2026-12-03 KST
 
