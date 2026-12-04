@@ -1,5 +1,48 @@
 # G19 — 고객 목록·신규 고객·상세 실행 결과
 
+<a id="g19-followup-20261204"></a>
+## G19 추가 검토 — 2026-12-04 KST
+
+기준 HEAD `78abec7e5296962954ab6ca129bc3f3043afdb48`, main/착수 clean. 이번 승인은 B08 **G19~G20 한 묶음**이고 G19를 먼저 독립 검토·수정·커밋한다. 과거 기록/실패/원본/세션 백업은 보존한다.
+
+### 발견·수정과 수용 기준
+
+- **G19-D05 구현 결함:** 프로젝트에서 연 하위 고객 모달은 닫아도 라우터 방문 key가 바뀌지 않는다. 닫기 직후 React 정리 전에 이미 전달된 제출 콜백이 실행되면 취소한 고객이 저장됐다. `useClientCreation`이 닫기/저장 완료 시 폼을 동기 종료하고 `NewClientDialog`의 입력·제출·닫기·조합·초점 제어가 해당 수명을 검사하도록 수정했다.
+- 실패 후 재시도는 같은 폼에서 허용하고, 명시적으로 닫은 폼은 재사용하지 않는다. 새로 연 고객 모달은 새로운 초안/제출 ID를 가지며 부모 프로젝트 제목·query/hash를 보존한다. 기존 고객 저장소·권한·같은 ID 연결·공통 Dialog는 변경하지 않았다.
+- 목록→상세→일반 뒤로가기는 검색·정렬·무관한 query/hash/state를 보존함을 추가 확인했다. 상세에 새 복귀 기능을 만들지 않았다.
+
+### 직접 확인한 원본과 근거 경계
+
+기존 PNG **Adding a new client 01~07, Clients 01~05의 12단계**를 이번에 직접 열람하고 해당 ANALYSIS R4/UI 요소와 현재 코드·스타일을 대조했다. 공통 준비에서 G20의 field 01~04/image 01~03도 열람했으며 중복은 Clients05=field01, 생성06=image01이다. 합계19단계/고유17화면이다. 새 보관본·MCP 조회·증거 파일은 만들지 않았다.
+
+필수 별표/알림 미발송 문구/Client 태그/성공 상세/목록·탭을 관찰했다. 닫기·중복·권한·검색·정확한 폰트/치수/이니셜 규칙은 캡처로 확정하지 않는다. 기존 V01(아바타·폰트·아이콘·장식/간격), U01(R03 다중 연락처/lifecycle), M01(로컬 검증·저장·취소 정책)을 유지한다.
+
+### 현재 자동 검증과 실패 이력
+
+- 최초 DOM 이벤트 방식 신규2건 통과는 닫기 뒤 이미 제거된 요소에 이벤트를 보내 실제 오래된 콜백을 실행하지 못했다. 콜백 보관 방식으로 검사 보완 후 **1실패/1통과/16skip**: 취소한 Closed customer가 프로젝트 고객 목록에 저장되는 문제를 재현했다(11.97초).
+- 수정 후 `client-entry.test.tsx`18 + `client-store.test.ts`4 + `project-client-flow.test.tsx`1 = **23/23 통과**, 71.67초. StrictMode 폼 재진입·읽기/쓰기 일회 실패·취소·범위 변경·권한 및 같은 고객/프로젝트 ID 연결 포함. 기존 결과를 합산하지 않았다.
+- Node stdin `startVitest('test', [위 3파일], {config:false,run:true,cache:false,pool:'threads',maxWorkers:1,environment:'jsdom',setupFiles:['./vitest.setup.ts'],coverage:{enabled:false},experimental:{fsModuleCache:false},deps:{optimizer:{client:{enabled:false},ssr:{enabled:false}}}}, {configFile:false,plugins:[react()],resolve:{alias:{'@':path.resolve('src')}},optimizeDeps:{noDiscovery:true,include:[]},server:{watch:null}})` 후 `ctx.close()`. NODE_DISABLE_COMPILE_CACHE=1/JITI_CACHE=false/JITI_FS_CACHE=false, stdout만 사용했다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false` 통과.
+- `node node_modules/eslint/bin/eslint.js src/features/clients/hooks/use-client-creation.ts src/features/clients/components/new-client-dialog.tsx src/app/router/client-entry.test.tsx --no-cache` 통과. 기존 Browserslist 자료 경고는 보존하고 의존성을 변경하지 않았다.
+- build/실제 브라우저/네트워크 관찰은 미실행. 검증용 산출물·임시 스크립트·캐시를 생성하지 않았다.
+
+### 규칙 검토와 수정 후 연결 재검토
+
+| FRONT_AGENT 기준 | 코드·근거 |
+| --- | --- |
+| 책임/import/상태 소유 | 폼 수명은 use-client-creation, DOM 의도는 new-client-dialog, 원본 저장/권한은 기존 create-client-store. page/shared/다른 feature 구현으로 책임을 옮기지 않았다. |
+| snapshot·중복·취소·수명 | closed ref와 기존 request ref/AbortSignal·entry 검사를 결합. 저장소 clone/submissionId/권한 검사 보존. 실패는 재시도, 닫기는 종료, StrictMode setup은 새 실행 허용. 위 회귀23건으로 확인. |
+| 접근성·주석·정리 | 닫힌 폼의 오류 초점/태그/조합도 isActive 검사. 기존 label/aria/키보드 유지. 변경 hook·함수 책임 주석을 실제 흐름과 대조했다. cleanup은 요청 abort, provider 데이터는 보존. |
+| 검증 선정/N/A | 변경된 고객 생성과 프로젝트 하위 소비자를 선정. API/BE/Admin·새 저장 정책·새 계산/성능 최적화는 N/A. native Tab/OS IME/반응형은 DOM으로 완료하지 않는다. |
+
+2차로 원본·G19/R03·최종 코드·실패 재현·취소/재진입·저장 ID를 다시 대조했다. 이번에 확인한 대상 결함은 수정했고 추가 대상 결함은 발견하지 않았다. 브라우저/시각/사용자 검수 및 원본 정책 부족은 별도 대기다.
+
+### 후속 웹 확인·수명
+
+실제 서버 URL은 후속 실행 때 확인한다. 상대 주소 `/app/clients?keep=audit#origin`, `/app/projects?create=project&keep=audit#origin`. 가상 Alex/preview-a(owner, studio-a), 회사 Review Company/연락처 Review Contact/review@example.test. 고객 생성→목록/상세 동일 ID→프로젝트 선택, 하위 고객 추가→취소→재열기→저장 시 취소한 고객은 없고 새 고객만 추가되어야 한다. Write error/Slow·사용자/workspace/Reset도 확인한다.
+
+검색/정렬은 URL, 조합/폼/요청은 방문·범위 수명이다. 고객/연락처는 workspace별 provider 메모리로 같은 문서의 로그아웃/재로그인에는 유지되고 Reset/새 문서/provider 재생성에는 초기화된다. 실제 메일/서버/계정 생성 없음. E01 native 모달/Tab·OS IME·320/375px·200% 확대·스크롤/시각은 후속 브라우저 담당, U01은 R03/BP-020 근거 보완 담당이다. 다음은 같은 묶음 G20이며 묶음 종료 후 기다린다.
+
 묶음 연결 검토: [G19 4e540512 / G20 7bfe0d8b, 2026-12-03](G20_RESULT.md#b08-g19-g20-batch-20261203). 현재 검증의 중복 개수와 브라우저/시각 대기를 구분한다.
 
 <a id="b08-g19-20261203"></a>

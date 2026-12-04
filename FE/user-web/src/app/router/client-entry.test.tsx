@@ -1,9 +1,11 @@
-import { act } from "react";
+import { act, type FormEvent } from "react";
 import { describe, expect, it } from "vitest";
 import { router } from "@/app/router/router";
 import { setupPreviewApp } from "@/test/preview-app";
 
 const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/clients", true);
+// 기능 : React 정리 전 이미 전달된 제어 콜백을 보관하여 닫기 직후의 오래된 이벤트를 재현한다.
+function handlers<T>(node: HTMLElement): T { return Reflect.get(node, Object.keys(node).find(key => key.startsWith("__reactProps"))!) as T; }
 // 기능 : 고객 모달의 회사·기본 연락처를 실제 제어 입력으로 채운다.
 async function fillClient(name = "Review Company") {
   await input('#new-client-form input[placeholder="Smith Co."]', name);
@@ -18,6 +20,32 @@ async function key(selector: string, value: string, composing = false) {
 }
 // 기능 : 고객 생성·조회·취소와 이미 연결된 프로젝트 선택의 동일 객체 경계를 검증한다.
 describe("G19 client journeys", () => {
+  // 기능 : 같은 방문의 하위 고객 모달을 닫은 직후 남은 제출을 거부하고 새 모달은 정상 실행한다.
+  it("G19 followup rejects a closed nested form before React cleanup and permits reopening", async () => {
+    await navigate("/app/projects?create=project&keep=audit#origin"); await settle();
+    await input(".project-title-field input", "Preserved project");
+    await click(".project-client-trigger"); await click(".project-new-client"); await fillClient("Closed customer");
+    const oldForm = element<HTMLFormElement>("#new-client-form");
+    const submit = handlers<{ onSubmit: (event: FormEvent<HTMLFormElement>) => void }>(oldForm).onSubmit;
+    const close = handlers<{ onClick: () => void }>(element(".client-dialog .dialog__close")).onClick;
+    await act(async () => { close(); submit({ preventDefault() {}, currentTarget: oldForm } as FormEvent<HTMLFormElement>); await new Promise(resolve => setTimeout(resolve, 350)); });
+    await settle(); expect(element<HTMLInputElement>(".project-title-field input").value).toBe("Preserved project");
+    await click(".project-client-trigger"); expect(element('[role="listbox"]').textContent).not.toContain("Closed customer");
+    await click(".project-new-client"); await fillClient("Reopened customer"); await click('[form="new-client-form"]'); await settle(); await settle();
+    expect(element(".project-client-trigger").textContent).toContain("Reopened customer");
+    expect(window.location.search).toBe("?create=project&keep=audit"); expect(window.location.hash).toBe("#origin");
+    await navigate("/app/clients"); await settle(); expect(document.querySelectorAll(".client-table tbody tr")).toHaveLength(3);
+    expect(element(".client-table").textContent).not.toContain("Closed customer");
+  });
+  // 기능 : 고객 상세 왕복의 일반 이력 복귀가 목록 검색·정렬·hash와 기존 state를 보존한다.
+  it("G19 followup preserves list history state through detail and back", async () => {
+    const origin = "/app/clients?q=Sample&sort=name-desc&keep=audit#rows"; const state = { audit: { source: "caller" } };
+    await act(async () => router.navigate(origin, { state })); await settle(); await click(".client-table tbody tr a"); await settle();
+    expect(element("h1").textContent).toBe("Sample Client");
+    await act(async () => router.navigate(-1)); await settle();
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin); expect(router.state.location.state).toEqual(state);
+    expect(element<HTMLInputElement>(".client-search input").value).toBe("Sample");
+  });
   // 기능 : 실제 이동 직후 정리 전의 이전 제출이 고객을 생성하거나 목적지를 되돌리지 않는다.
   it("G19 batch rejects a stale creation submit before route cleanup", async () => {
     await click(".client-list-tools a"); await settle(); await fillClient("Stale customer");

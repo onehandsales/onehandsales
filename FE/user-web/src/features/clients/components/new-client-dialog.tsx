@@ -18,11 +18,11 @@ function ClientDialogForm({ store, scope, tags, onClose, onCreated, preparation,
   const currentIssue = clientDraftIssue(form.draft);
   const invalid = form.error === currentIssue?.message ? currentIssue.field : undefined;
   // 기능 : 태그 선택만 닫고 모달의 입력과 진입 초점을 보존한다.
-  function closeTags() { if (!entry.isCurrent()) return; setTagOpen(false); tagTrigger.current?.focus(); }
+  function closeTags() { if (!form.isActive()) return; setTagOpen(false); tagTrigger.current?.focus(); }
   // 기능 : 이전 방문의 제어 이벤트가 새 폼과 모달에 영향을 주지 않게 차단한다.
-  function guard(event: SyntheticEvent) { if (!entry.isCurrent()) { event.preventDefault(); event.stopPropagation(); } }
+  function guard(event: SyntheticEvent) { if (!form.isActive()) { event.preventDefault(); event.stopPropagation(); } }
   // 기능 : 명시적 닫기에서 저장을 먼저 취소하고 현재 호출자에게만 복귀한다.
-  function close() { if (!entry.isCurrent()) return; form.cancel(); onClose(); }
+  function close() { if (!form.isActive()) return; form.cancel(); onClose(); }
   // 기능 : 조합 확정 키를 차단하고 태그 선택의 Escape를 모달 취소와 분리한다.
   function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
     if ((event.key === "Enter" || event.key === "Escape") && (composing.current || event.nativeEvent.isComposing || event.keyCode === 229)) { event.preventDefault(); event.stopPropagation(); return; }
@@ -30,13 +30,13 @@ function ClientDialogForm({ store, scope, tags, onClose, onCreated, preparation,
   }
   // 기능 : 같은 검증 결과로 오류 입력에 초점을 주고 조합·중복 제출은 저장하지 않는다.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (!entry.isCurrent() || preparation || composing.current || form.pending) return;
+    event.preventDefault(); if (!form.isActive() || preparation || composing.current || form.pending) return;
     const issue = clientDraftIssue(form.draft);
     if (issue) event.currentTarget.querySelector<HTMLInputElement>(`input[name="${issue.field}"]`)?.focus();
     void form.submit();
   }
   return <Dialog className="client-dialog" title="New Client" description="Simply adding a client will not notify them in any way." onClose={close} footer={!preparation && <button className="client-primary" type="submit" form="new-client-form" disabled={form.pending}>{form.pending ? "Adding Client…" : "Add Client"}</button>}>
-    {preparation || <form id="new-client-form" noValidate aria-busy={form.pending} onClickCapture={guard} onChangeCapture={guard} onKeyDownCapture={guard} data-has-input={!!(form.draft.companyName || form.draft.contactName || form.draft.email)} onSubmit={handleSubmit} onCompositionStart={() => { if (entry.isCurrent()) composing.current = true; }} onCompositionEnd={() => { if (entry.isCurrent()) composing.current = false; }} onKeyDown={handleKeyDown}>
+    {preparation || <form id="new-client-form" noValidate aria-busy={form.pending} onClickCapture={guard} onChangeCapture={guard} onKeyDownCapture={guard} data-has-input={!!(form.draft.companyName || form.draft.contactName || form.draft.email)} onSubmit={handleSubmit} onCompositionStart={() => { if (form.isActive()) composing.current = true; }} onCompositionEnd={() => { if (form.isActive()) composing.current = false; }} onKeyDown={handleKeyDown}>
       <label>Company Name<input name="companyName" aria-invalid={invalid === "companyName" || undefined} aria-describedby={invalid === "companyName" ? errorId : undefined} placeholder="Smith Co." maxLength={200} value={form.draft.companyName} disabled={form.pending} onChange={event => { const companyName = event.currentTarget.value; form.setDraft(current => ({ ...current, companyName })); }} /></label>
       <label>Contact Name <span aria-hidden="true">*</span><input name="contactName" aria-invalid={invalid === "contactName" || undefined} aria-describedby={invalid === "contactName" ? errorId : undefined} placeholder="Jane Smith" required maxLength={200} value={form.draft.contactName} disabled={form.pending} onChange={event => { const contactName = event.currentTarget.value; form.setDraft(current => ({ ...current, contactName })); }} /></label>
       <label>Email <span aria-hidden="true">*</span><input name="email" aria-invalid={invalid === "email" || undefined} aria-describedby={invalid === "email" ? errorId : undefined} type="email" placeholder="jane@smith.com" required maxLength={254} value={form.draft.email} disabled={form.pending} onChange={event => { const email = event.currentTarget.value; form.setDraft(current => ({ ...current, email })); }} /></label>
