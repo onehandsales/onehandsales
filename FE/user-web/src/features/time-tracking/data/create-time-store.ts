@@ -10,7 +10,7 @@ import { timerSeconds, timeAmount, manualSeconds } from "../model/time-types";
 import type { TimeFields, TimeState, TimeStore, ManualTimeDraft } from "../model/time-types";
 // 기능 : 단일 실행 타이머와 저장 의도를 관리하고 확정 기록은 기존 프로젝트 원본에 추가한다.
 export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore, tasks: TaskStore, team: TeamStore, now: () => number = () => performance.now()): TimeStore {
-  let state: TimeState = { version: 0, scenario: "normal", timer: null, pending: false, notice: "" };
+  let state: TimeState = { version: 0, contextRevision: 0, scenario: "normal", timer: null, pending: false, notice: "" };
   let sequence = 0; let generation = 0; let failed = false; let readFailed = false; let previous = runtime.getSnapshot();
   const listeners = new Set<() => void>(); const saved = new Map<string, ProjectTimeEntry>();
   const accountTimers = new Map<string, NonNullable<TimeState["timer"]>>();
@@ -88,14 +88,14 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
     const preserved = next.session && next.workspaceId && next.scenario !== "denied" ? accountTimers.get(key) : undefined;
     const timer = preserved ? restoreTimer(preserved, { actorId: next.session!.id, workspaceId: next.workspaceId!, revision: next.revision }) : null;
     if (timer) accountTimers.delete(key);
-    previous = next; publish({ timer, pending: false, notice: "", scenario: "normal" });
+    previous = next; publish({ timer, pending: false, notice: "", scenario: "normal", contextRevision: state.contextRevision + 1 });
   }
   // 기능 : 세션 전환은 onScope에 맡기고 같은 차수의 대상 보관·삭제만 실행에 반영한다.
   function onRelations() { const timer = state.timer; if (timer && runtime.getSnapshot().revision !== timer.scope.revision) return; if (timer?.fields.taskId) { try { if (!tasks.current(timer.scope, timer.fields.taskId)) { generation++; publish({ timer: null, pending: false, notice: "The timer was discarded because its task is unavailable." }); return; } } catch { generation++; publish({ timer: null, pending: false, notice: "The timer is no longer accessible." }); return; } } publish(); }
   // 기능 : 도메인 구독을 앱 수명에 연결하고 모두 해제한다.
   function connect() { previous = runtime.getSnapshot(); const stops = [runtime.subscribe(onScope), tasks.subscribe(onRelations), team.subscribe(onRelations), projects.subscribe(onRelations)]; return () => stops.forEach(stop => stop()); }
   // 기능 : 오류 시나리오는 저장된 시간이나 실행 초안을 삭제하지 않는다.
-  function setScenario(scenario: Scenario) { generation++; failed = false; readFailed = false; publish({ scenario, pending: false }); }
+  function setScenario(scenario: Scenario) { generation++; failed = false; readFailed = false; publish({ scenario, pending: false, contextRevision: state.contextRevision + 1 }); }
   // 기능 : 안정된 스냅샷을 외부 구독에 제공한다.
   function getSnapshot() { return state; }
   // 기능 : 시간 도메인 변경 구독을 등록하고 해제한다.

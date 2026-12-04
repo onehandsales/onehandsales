@@ -4,7 +4,7 @@ import type { TimeReportData } from "./time-report";
 export type TimeFields = { projectId: string; taskId: string; memberId: string; day: string; rate: string; note: string };
 export type ManualTimeDraft = TimeFields & { hours: string; minutes: string; seconds: string; withoutTimer: boolean };
 export type ActiveTimer = { id: string; scope: PreviewScope; fields: TimeFields; elapsedMs: number; startedAt: number | null; revision: number };
-export type TimeState = { version: number; scenario: Scenario; timer: ActiveTimer | null; pending: boolean; notice: string };
+export type TimeState = { version: number; contextRevision: number; scenario: Scenario; timer: ActiveTimer | null; pending: boolean; notice: string };
 export type TimeStore = {
   getSnapshot(): TimeState; subscribe(listener: () => void): () => void; connect(): () => void;
   setScenario(scenario: Scenario): void; now(): number; memberId(scope: PreviewScope): string;
