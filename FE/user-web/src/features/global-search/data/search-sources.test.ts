@@ -21,6 +21,23 @@ function setup() {
 }
 
 describe("G71 real source adapters", () => {
+  // 기능 : 보관·삭제된 같은 작업 ID는 검색·최근 조회에서 빠지며 다른 객체와 과거 시간은 보존된다.
+  it("excludes archived and deleted task references without changing historical time", async () => {
+    const s = setup();
+    try {
+      const ids = ['studio-a:task-initial-chat-1', 'studio-a:task-initial-chat-2'];
+      const project = s.projects.current(s.scope, 'studio-a:team-project-2')!;
+      const before = structuredClone(project.timeEntries);
+      for (const id of ids) s.search.viewed(s.scope, 'Task', id, 'detail-' + id);
+      expect((await s.search.read(s.scope, '', signal())).map(item => item.id)).toEqual([...ids].reverse());
+      await s.tasks.remove(s.scope, ids[0]!, s.tasks.current(s.scope, ids[0]!)!.revision, 'archive', signal());
+      expect((await s.search.read(s.scope, '', signal())).map(item => item.id)).toEqual([ids[1]]);
+      await s.tasks.remove(s.scope, ids[1]!, s.tasks.current(s.scope, ids[1]!)!.revision, 'delete', signal());
+      expect(await s.search.read(s.scope, '', signal())).toEqual([]);
+      expect((await s.search.catalog(s.scope, signal())).filter(item => item.kind === 'Task').map(item => item.id)).toEqual(['studio-a:task-untitled']);
+      expect(s.projects.current(s.scope, project.id)!.timeEntries).toEqual(before);
+    } finally { s.disconnect(); }
+  });
   it("rejects a replaced contract read before consuming the next failure", async () => {
     const s = setup();
     try {

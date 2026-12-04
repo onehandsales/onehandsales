@@ -1,5 +1,7 @@
 # 잔여 백로그
 
+2026-12-04 B09 [G25~G29] 묶음 보완·자동 검증·개별 커밋 및 연결 재검토 반영: G25 `b3ed4ab5`, G26 `41d1f82b`, G27 `87037a29`, G28 `cf52a23d`, G29 `0b454767`. [최종 추가 G25 결함 보완·현재 연결44건/초점14건·원본42단계39고유 화면·수명/후속 검수](../BONSAI_FE_MOCK_PLAN/RESULTS/G29_RESULT.md#g25-g29-final-20261204). 브라우저·시각·사용자 검수·기존 원본 근거/파일 수신/Office 대기는 유지하며 BP-010/B09 전체 완료가 아니다. **보고 후 정지. 다음 후보 [G30~G31]은 다음 요청 전 시작하지 않는다.** 아래 진행 중/연속 승인 문구는 각 실행 당시 이력이다.
+
 2026-12-04 B09 [G25~G29] 한 묶음 착수(HEAD `79b5bb96`): [G25 원본9단계·조합/필터/방문 수명·현재29건·검토/미확인](../BONSAI_FE_MOCK_PLAN/RESULTS/G25_RESULT.md#g25-parity-20261204). G26~G29는 개별 순차 검토·커밋 예정이며 묶음 종료 후 정지한다. BP-010/R06·기존 브라우저/시각/근거/파일 수신/Office·사용자 검수 대기는 유지한다. B09 전체 완료가 아니다.
 
 2026-12-04 G71 추가 검토(기준 `cc0294bb`): [D05 빠른 재열기·D06 성공 후 이전 Retry 보완, 현재23건·타입/lint·실패/재검토 기록](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G71.md#g71-extra-review-20261204). 실제 브라우저·시각·사용자 검수·원본 정책과 이전 잔여는 대기다. 추가 로컬 커밋 후 정지하며 다른 묶음은 시작하지 않는다.
@@ -311,6 +313,8 @@
 <a id="BP-010"></a>
 
 ### BP-010 · 작업·템플릿 패널
+
+- **2026-12-04 현재 소비:** [G25~G29 구현 결함 보완·자동 검증/연결 검토](../BONSAI_FE_MOCK_PLAN/RESULTS/G29_RESULT.md#g25-g29-final-20261204). 구현 누락으로 중복 등록하지 않는다. 원본 시각 차이·브라우저 실행 부족·실제 정책 근거 부족·수용한 목 차이를 분리해 유지한다. G30/G31 기존 구현은 유지하되 잔여 보완은 다음 승인 대기다.
 
 - **분류/상태/담당:** 시각적 차이 · 후속 대기 · [R06](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R06.md) [G25](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G25.md) [G26](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G26.md) [G27](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G27.md) [G28](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G28.md) [G29](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G29.md) [G30](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G30.md) [G31](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G31.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C06](COVERAGE.md#C06) [C07](COVERAGE.md#C07)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.

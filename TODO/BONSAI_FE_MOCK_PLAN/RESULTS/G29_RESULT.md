@@ -1,5 +1,78 @@
 # G29 — 보관·삭제 실행 결과
 
+<a id="g25-g29-final-20261204"></a>
+## B09 [G25~G29] 개별 커밋 후 묶음 검토 — 2026-12-04
+
+최초 기준 `79b5bb96438c0e6e0d8181bb9e1e519ff18b1dbb`. 개별 로컬 커밋: G25 `b3ed4ab5`, G26 `41d1f82b`, G27 `87037a29`, G28 `cf52a23d`, G29 `0b454767`. 묶음 검토 기준 `0b454767d41d4548550b6f2448bc7a5d4c16d0fb`. 해당 Goal의 결과/실패/미확인을 각각 유지한다. 코드·자동 검증 반영과 실제 브라우저·시각·사용자 검수 대기를 구분하며 **결과 보고 후 정지**한다. 다음 후보 B09 [G30~G31]은 다음 요청 전 시작하지 않는다.
+
+### 최종 발견·수정과 연결
+
+- G25 추가 결함: 같은 부모 필드에서 실패 후 새 입력을 시작해도 이전 Retry/Reload/Discard 이벤트가 최신 초안을 저장·교체·닫을 수 있었다. `use-task-editor`의 `failure`/`hasCurrentFailure`/`retry`와 TaskPanel 연결을 보완해 새 편집·새 요청·성공·범위 변경으로 이전 실패 의도를 폐기한다. 이미 성공한 필드와 현재 초안, 부모/하위 revision은 유지한다.
+- G25 추가 초점 결함: 검증 오류 표시 전 Close 등 다른 제어로 옮긴 초점을 오류 effect가 다시 가져왔다. 제출 당시 초점과 오류의 초점 의도를 연결하고 실제 현재 초점이 다르면 보존한다. 새 생성 Dialog 제목에서 첫 오류 필드로 가는 기존 접근성 동작도 재검증했다.
+- G29/G71 직접 회귀: 보관·삭제된 Task ID는 실제 search adapter의 검색/최근 조회에서 제외하고 동명 다른 ID와 과거 timeEntries를 보존한다. 검색 정책·최근20개·200ms·SearchReturn 코드는 변경하지 않았다.
+- 고객→프로젝트→작업 생성→하위/담당자→댓글→완료→보관/삭제→고객 복귀, 템플릿 복사본의 독립 ID/원본 보존, 동일 작업 타이머와 전역 시간 기록, 실제 검색 상세 성공/최근/출발 복귀를 현재 앱과 store로 회귀했다. 연결 테스트에서 사용한 File/이미지/clipboard 대체는 메모리뿐이며 외부 업로드·OS 쓰기 없음. G30/G31·G32·G71·G72의 개별 보완을 시작한 것이 아니다.
+
+### 실제 검증과 반복 검토
+
+개별 Goal 결과의 실행 이력은 [G25](G25_RESULT.md#g25-parity-20261204)·[G26](G26_RESULT.md#g26-parity-20261204)·[G27](G27_RESULT.md#g27-parity-20261204)·[G28](G28_RESULT.md#g28-parity-20261204)·[G29](#g29-parity-20261204)에 있다. 과거 330/43건·브라우저 결과는 재사용하지 않았다.
+
+- 추가 부모 실패 검사: task-lifetime7 중 **6통과/1실패, 19.84s**. 이전 Discard가 패널을 닫는 실제 재현 후 실패 의도를 분리했다.
+- 보완 후 **8파일44/44, 138.95s**: task-lifetime7, task-entry6, task-connected-journey3, task-template-connected-journey1, time-entry4, search-sources4, global-search4, search-lifetime15.
+- 후속 초점 표본 단독: **1실패/선택 제외7, 10.98s**. 이전 오류 초점이 Close에서 제목으로 이동하는 것을 재현했다. 선택 제외를 통과 건수로 계산하지 않는다.
+- 초점 보완 후 task-lifetime8 + task-entry6 **14/14, 48.03s**. 마지막 변경의 영향 범위만 재실행했다. 44/14는 각각 실행 단위이며 겹치는 검사를 합산해 고유58건이라고 쓰지 않는다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`·변경4파일 `node node_modules/eslint/bin/eslint.js --no-cache ...` 통과. `git diff --check`·추가 문서 링크/앵커 검사. 실행 설정은 G25의 Node stdin startVitest(cache/config/optimizer/coverage/fsModuleCache 꺼짐, threads1, stdout)를 동일하게 적용했다. build/실제 브라우저/검증 보고서 파일 없음.
+
+추가 보완 후 ENGINEERING_REVIEW_CHECKLIST와 원본/명세/최종 코드·연결을 다시 대조했다. 이 검토 범위에서 해결할 추가 결함은 발견하지 않았다. 이는 모든 브라우저/권한/원본 정책에 대한 무결함 선언이 아니다.
+
+| 규칙 | 최종 코드 위치·근거 |
+| --- | --- |
+| 범위·출처 | G25~G29 각 RESULT의 직접 PNG/명세/목 계약·아래39고유 화면·제외 범위 |
+| 책임·import | AppShell의 TaskEntryContext 조립, TaskHost URL/닫기, task hooks 입력/요청, create-task-store 원본/권한. 공통 Dialog·인증·회사/팀 저장소 변경 없음 |
+| 동일 ID·목 데이터 | create-task-store create/edit/current/remove/saveStatuses, 하위·댓글의 독립 저장/활동 snapshot, task-store17 및 연결 journey·search-sources |
+| 상태·비동기 | use-task-entry 실제 source/runtime/contextRevision/parent gate, use-task-mutation AbortSignal, editor 실패 의도·composition·필터/메뉴 열림 토큰. 정상 version publish와 외부 범위 전환 분리 |
+| 접근성 | task-panel focusInvalidField, subtask/assignee·comment·status·actions/feedback의 owned focus·aria·IME·키보드, G25/G26/G27/G28/G29 DOM 근거. 실제 Tab·OS IME·drag·네이티브 modal·좁은 화면 미실행 |
+| 품질·보안 | 변경 컴포넌트/hook/함수 한글 책임 주석을 실제 책임과 대조, 타입/lint, 구독/AbortController/rAF 정리. store 명령에서도 scope/owner·배정 프로젝트 검증, UI 숨김으로 권한 완료 선언하지 않음 |
+| 검증·인계 | 위 실패·보완·재실행과 Goal별 기록, 아래 후속 웹 표본. Admin/실제 API/서버 권한/새 의존성/메일/금액 재계산은 N/A(변경/구현 범위 없음) |
+
+### 직접 확인한 원본 총계
+
+이번 기존 PNG 직접 열람은 **9흐름42단계/39고유 Screen ID**다. 새 보관본/공식 자료/Gummble 조회는 하지 않았다. Flow별 전체 ID는 각 RESULT에 있다.
+
+| Goal | Flow·단계 | 중복 |
+| --- | --- | --- |
+| G25 | Tasks01~03, Adding a task01~06 | 이 범위9단계 내부 없음 |
+| G26 | Adding subtasks01~10, Editing a subtask01~05 | Editing01 = Adding08 `sc_cc86bdd7d2b14979983e89b4b1658a11` |
+| G27 | Adding a comment01~03 | Comment01 = Adding subtasks10 `sc_dfaae9980c7c49f5b05aa2d3f0f3a1bf` |
+| G28 | Editing status settings01~06, Marking a task as complete01~02 | Status01 = Adding subtasks01 `sc_92611ceaf06340ae99ed8df9b666d850` |
+| G29 | Archiving a task01~03, Deleting a task01~04 | 이 범위7단계 내부/앞 Goal과 중복 없음 |
+
+보드/필드/체크/활동/메뉴/확인/알림은 원본 관찰이다. 필드 저장 시점·검증/부분 검색·권한·상태 공유·고정 시각·완료 해제·보관 내부 유지/삭제 범위는 기존 목 정책이다. 역사적 공식 자료 확인 기록은 현재 직접 열람과 구분했다. 서버 동작/댓글 공개·알림/하위 자동 완료/삭제 cascade/보관 복원/원본 hover·focus는 미확인으로 유지한다.
+
+### 상태 수명과 후속 웹 표본
+
+| 상태/데이터 | 저장·초기화 |
+| --- | --- |
+| 부모·하위·댓글 초안/조합 | 패널/입력 메모리. 닫기·실제 새 방문·다른 대상·actor/workspace 변경에서 폐기. 같은 패널의 task 시나리오 전환은 편집 초안 보존/이전 요청·조합·실패 의도 폐기. 새 조합이 이전 종료 예약으로 풀리지 않음 |
+| 검색/필터/선택 | taskQ·taskStage·taskProject 등 확정은 URL, 검색 조합/필터 초안은 입력/열림 수명. 무관한 query/hash/state 보존. 메뉴/안내/선택 이벤트는 열림 객체로 격리 |
+| 진행 요청·조회 캐시 | 실제 entry+actor/workspace/runtime revision+task contextRevision, AbortSignal. 정상 업무 version 갱신은 범위 이탈이 아님. query actor/workspace/revision/version·gcTime0, 이전 결과는 새 방문에 적용하지 않음 |
+| 정상 작업·하위·댓글·정의/활동 | workspace provider 메모리, 같은 세션 문서의 로그아웃/재로그인·workspace 왕복은 보존. Reset/새 provider/새 문서·탭에서 초기화. 과거 활동 이름/시각 snapshot은 최신 입력과 분리 |
+| 보관/삭제·시간 | 보관은 내부 Task 유지/활성 제외, 삭제는 대상 Task 제거, 연관된 독립 시간 원본/과거 이름/다른 프로젝트·팀·문서 유지. 실제 복원/cascade/회계 정책 아님 |
+| 초점·복귀/최근 | 예약 초점은 소유 제어/현재 방문만. TaskLink의 출발 state+이력, 직접 URL 닫기의 작업 query 제거를 구분. SearchReturn은 기존 안전한 경로·scope, 최근 조회는 별도 actor/workspace 메모리이며 로그아웃/Reset/새 provider에서 폐기 |
+
+| URL·역할·표본 | 후속 실제 웹 조작 | 기대 |
+| --- | --- | --- |
+| `/app/tasks`, owner Alex, 기본 studio-a | New Task→프로젝트 선택→한글 제목/설명/담당·기한→실패/Retry/닫기→검색/필터 | 하나의 새 ID, 저장된 필드 유지/미저장 폐기, query/hash/state와 초점 보존 |
+| `/app/projects/studio-a%3Ateam-project-2?tab=Tasks` | 새 작업→하위2개→하위 완료/담당→부모와 목록 왕복 | 같은 ID/순서, 하위 완료가 부모 자동 완료를 만들지 않음 |
+| `/app/tasks?task=studio-a%3Atask-initial-chat-1` | 댓글 실패/취소/재시도→상태 이름·색/순서→닫기/재열기 | 저장 댓글/활동 중복 없음, 이전 이벤트 거부, 외부 초점 유지 |
+| `/app`, owner 및 허용 member/제한 초대 | 같은 작업 완료/해제→전체/프로젝트 확인→상태 정의·보관/삭제 권한 | 완료 ID 동일, owner-only 명령과 배정 프로젝트 경계 유지 |
+| 작업 패널·동명 Initial Chat2개 | slow 보관 취소/정상 보관, 다른 ID Delete 취소/확정→제거 ID 직접 진입 | 선택 대상만 제외·unavailable, 다른 카드/업무 보존·살아 있는 목록 초점 |
+| `/app/projects/studio-a%3Ateam-project-2?tab=Time+Tracking`, Search | 기록 확인→검색 Task→최근→SearchReturn→보관/삭제 후 재검색 | 기존 `$20.04` 보존, 실제 저장 시간은 해당 ID에만, 제거 Task 제외·출발 복귀 |
+| 위 화면, owner/member/workspace 변경 | 메뉴/진행 요청 중 변경·Reset·뒤로/앞으로·같은 경로 새 이력 | 이전 저장/오류/예약 초점이 새 범위에 반영되지 않음 |
+
+위 표는 아직 실제 브라우저에서 실행하지 않은 후속 절차다. Tab/OS IME·내부 스크롤·drag·모달/고정 영역 가림·320/375px·실제200% 확대는 후속 브라우저 담당이 확인한 뒤 사용자 전체 흐름 검수로 넘긴다. DOM/CSS zoom으로 대체하지 않았다. 정확한 원본 CSS/DPR/모바일·동일 렌더 비교가 없으므로 폰트·아이콘·색·치수·간격·그림자 차이는 시각 대기다. R06/BP-010의 미수록 정책은 원본 근거 확보 후 담당 Goal에서 판단한다. 기존 B01~B08·G06 Office/파일 수신 대기도 그대로다.
+
+실제 인증·초대·메일·업로드·결제·서명·서버 저장/삭제 없음. 정상 저장 회사·고객·프로젝트·팀·시간·문서 원본/ID를 보존했고 외부 호출 없는 코드 확인을 브라우저 네트워크0건으로 표현하지 않는다. G25~G29/B09/BP-010 전체 완료 및 사용자 검수 완료 선언은 하지 않는다.
+
 <a id="g29-parity-20261204"></a>
 ## B09 G29 보완·반복 검토 — 2026-12-04
 

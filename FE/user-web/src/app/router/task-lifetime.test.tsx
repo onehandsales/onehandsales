@@ -11,6 +11,24 @@ const title = '[aria-label="Task title"]';
 function props<T>(node: HTMLElement): T { const key = Object.keys(node).find(key => key.startsWith("__reactProps$"))!; return (node as unknown as Record<string, T>)[key]!; }
 // 기능 : 작업 방문·닫기·조합의 경계를 기존 저장 원본과 실제 라우터로 검증한다.
 describe("G25 task lifetime", () => {
+  // 기능 : 검증 오류가 도착하기 전 다른 제어로 옮긴 초점을 빼앗지 않는다.
+  it("preserves focus selected after a task validation submit", async () => {
+    await navigate(`/app/tasks?task=${task}`); await settle(); await input(title, '');
+    const close = element('.task-dialog .dialog__close');
+    await act(async () => { element(title).dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true})); close.focus(); });
+    await settle(); expect(document.activeElement).toBe(close);
+  });
+  // 기능 : 실패 뒤 새 편집을 시작하면 이전 Retry·Reload·Discard가 최신 초안을 저장하거나 지우지 않는다.
+  it("rejects old failure actions after editing a task", async () => {
+    await choose('[aria-label="Task scenario"]', 'write-error'); await navigate(`/app/tasks?task=${task}`); await settle();
+    await input(title, 'Failed title'); await act(async () => element(title).dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true})));
+    await settle();
+    const buttons = [...document.querySelectorAll<HTMLElement>('.task-save-error button')].map(node => props<{onClick:()=>void}>(node).onClick);
+    expect(buttons).toHaveLength(3); await input(title, 'Latest unsaved title'); await act(async () => buttons.forEach(action => action())); await settle();
+    expect(element<HTMLInputElement>(title).value).toBe('Latest unsaved title');
+    await click('.task-dialog .dialog__close'); await navigate(`/app/tasks?task=${task}`); await settle();
+    expect(element<HTMLInputElement>(title).value).toBe('Initial Chat');
+  });
   // 기능 : 새 조합과 연속 검색은 마지막 입력을 유지하며 다른 방문의 입력은 거부한다.
   it("keeps the final search and foreign URL context while rejecting an old visit", async () => {
     await act(async () => router.navigate('/app/tasks?source=client#board', { state: { retained: true } })); await settle();
