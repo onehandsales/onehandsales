@@ -1,5 +1,47 @@
 # G29 — 보관·삭제 실행 결과
 
+<a id="g29-parity-20261204"></a>
+## B09 G29 보완·반복 검토 — 2026-12-04
+
+착수 HEAD `cf52a23d25ac6874a5068e3df5e0a9dbba4af7bb`, clean. 승인 묶음의 마지막 개별 Goal이며, 이후 묶음 연결 검토·보고 후 정지한다. G30/G31 및 다른 묶음 승인이 아니다.
+
+### 직접 원본·구분
+
+기존 로컬 PNG 7단계를 직접 열람했다. 새 Gummble/공식 자료/보관본 조회·생성 없음. 최초 Flow UUID를 폴더명으로 조회한 명령은 경로 없음으로 실패했고, 실제 이름 기반 폴더를 찾아 열람했다.
+- Archiving a task `cb1a0f7a-140a-42c9-a1a1-cae4c5d2fc9e` 01~03: `sc_ea042f68264945369fcad12326916b22`, `sc_687782a0c44149d1963c1ff835f730fd`, `sc_4146f54be90443f8b6b7e1a98b3f74d9`.
+- Deleting a task `7ca1185e-e3a0-460c-825e-68035a603593` 01~04: `sc_8557a3e41edc402a8ebdf39022ee8d44`, `sc_633af570057e4f50bdad39ba5cd111b0`, `sc_33f6ac508d6e4c7794180abee8fcf138`, `sc_0886d3bb0d904283bae05691331a1627`.
+
+관찰: Unfollow/Copy Link/Archive/Delete 순서, 보관 후 패널 종료·동명 카드 하나 제외·보관 알림, 삭제 확인 제목·영구 삭제 문장·붉은 Delete Task·닫기 X·대상 카드 제외·삭제 알림. 삭제01→02의 다른 Initial Chat 감소를 삭제 확정 효과로 합치지 않는다. 보관 확인/복원·실제 cascade·클립보드 방식·권한·시간/청구 영향은 화면만으로 확인되지 않는다. 원본 시간2행/01:00:07과 현재 저장소의 서로 다른 작업 ID를 합치지 않았다.
+
+### 발견·수정과 반복 검토
+
+- `TaskActions`의 렌더 boolean 토글은 같은 처리 구간의 두 클릭을 모두 열기로 처리했다. 동기 active ref로 마지막 토글 의도를 반영한다.
+- 닫힌 메뉴의 Archive, 이전 삭제 확인/Cancel, 이전 안내 닫기가 재열린 창이나 새 저장을 실행/취소할 수 있었다. 실제 entry와 열림 객체를 함께 확인하고 저장 시도별 Cancel을 분리했다. 이전 실패의 Cancel도 다음 재시도를 취소하지 않는다.
+- Copy Link의 중복 클릭·늦은 완료가 새 안내 상태를 바꾸던 경계를 복사 시도/열림 토큰으로 차단했다. 기존 명시적 복사만 유지하며 검증은 메모리 clipboard 대체다. 실제 OS 클립보드 쓰기는 하지 않았다.
+- 바깥 클릭 때 호출 버튼으로 무조건 초점을 가져오던 처리를 제거했다. Escape/명시 닫기는 소유 초점만 복구한다. 삭제 후 `TaskFeedback` 예약 초점도 실제 방문을 확인하고 이탈 시 취소한다. 알림 해제는 해당 결과 객체만 대상으로 삼는다.
+
+1차 규칙 검토: 컴포넌트는 메뉴/확인/안내 소유, useTaskMutation/Entry는 요청·실제 라우터/scope, store.remove는 대상 ID/revision/실제 owner 권한과 원본 저장을 소유한다. store와 공통 Dialog 정책은 변경하지 않았다. 정상 publish는 외부 범위 변경과 분리된다. snapshot/동기 잠금/실패 후 재시도/열림 종료 abort/clipboard 늦은 완료 거부, pointer/rAF 정리와 StrictMode 재실행을 코드와 DOM으로 대조했다. menuitem·aria-expanded/disabled·확인 제목·대상 숨김 설명·상태 알림 및 한국어 책임 주석을 확인했다. 정적 메뉴 IME/금액 계산/Admin/새 의존성/실제 API·외부 발송은 N/A(기능·변경 없음). 실제 Tab/네이티브 모달·반응형은 미실행이다.
+
+2차 원본·명세·최종 코드 대조: 원본 확인 문구와 기존 owner-only 목 계약을 유지하고 보관/완료/삭제를 분리했다. 실패/취소는 원본 보존, 성공은 선택 ID만 처리한다. 같은 제목 다른 ID·시간/금액·상태 정의·저장된 다른 업무를 보존하는 기존 store 검사를 실행했다. 추가로 이전 실패 Cancel과 삭제 후 이력 이동의 예약 초점 경계를 검사한 후 발견한 대상 결함을 반영했다.
+
+### 실제 검증·실패 이력
+
+G25 결과의 Node inline `startVitest` 설정을 사용했다. config/cache/fsModuleCache/optimizer/coverage 비활성, jsdom/threads/maxWorkers1, stdout, 파일 보고서·build 없음.
+- 새 lifetime 최초5: **1통과/4실패, 12.91s**. 토글·이전 확인·중복 복사 3결함 및 검색 input 선택자 오류1건(`Find a task` 대신 실제 `Search tasks`)을 구분했다.
+- 보완 후 lifetime5 + 기존 lifecycle4: **8통과/1실패, 30.35s**. 기존 검사가 확인창을 연 뒤 시나리오를 바꿔 폐기된 창을 제출하려 했으므로, 시나리오 선택 후 새 확인창을 여는 순서로 수정했다.
+- 이전 실패 Cancel 검사 추가 후 lifetime6 + lifecycle4 + task-store17: **27/27, 58.73s**. 이 실행 뒤 추가된 예약 초점 변경은 아래 실행으로 별도 검증했다.
+- 최종 예약 초점 검사 포함 lifetime7 + lifecycle4: **11/11, 34.48s**. 이번 G29에서 고유 **28건(11 DOM+17 store)**을 확인했다. 이전 Goal 수치와 합쳐 전수 통과로 표시하지 않는다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`, 변경4파일 `node node_modules/eslint/bin/eslint.js --no-cache ...`, `git diff --check` 통과. 기존 caniuse-lite 경고는 갱신하지 않았다. 파일 모드 LF→CRLF 경고는 검증 실패가 아니다.
+
+### 수명·후속 검수
+
+메뉴/확인/복사 결과는 열림별 메모리, 요청은 해당 열림+방문+scope 수명이다. 닫기·재열기·새 이력·시나리오·actor/workspace/Reset에서 이전 이벤트/완료는 무효다. 실패 후 같은 대상은 새 시도로 재실행 가능하다. 보관은 활성 조회에서 제외하되 내부 작업 보존, 삭제는 선택 Task 제거, 시간 저장소/과거 이름 snapshot은 보존한다. 정상 저장 데이터는 같은 provider의 로그아웃/재로그인에서 유지되고 Reset/provider 재생성/새 문서에서 초기화된다. 전역 성공 알림은 기존처럼 해제/다음 결과/범위 초기화까지 표시하며 자동 초점만 완료한 방문에 한정한다.
+
+후속 owner: `/app/tasks`의 `studio-a:task-initial-chat-1` → 메뉴 반복/Copy Link 안내 닫기 → slow 보관 취소 → write-error 실패/재시도 → 동일 ID 패널 종료·동명 다른 카드 유지. 다른 카드 Delete 확인 취소/재열기/확정 → 목록 초점. `/app/projects/studio-a%3Ateam-project-2?tab=Time+Tracking`의 기존 `$20.04`와 기록 보존. member/제한 초대는 보관/삭제 거부와 허용 작업 조회를 확인한다. 제거 ID 직접 task query는 unavailable, 검색·최근에서 노출 제외가 기대된다.
+
+실제 browser/Tab/OS IME/스크롤/320·375px/200% 확대/네이티브 모달·포커스는 후속 브라우저 담당 후 사용자 검수다. 폰트·팔레트·아이콘·shadow/메뉴/모달/토스트 치수는 원본 렌더 조건이 없어 동일성 미확인. 복원·cascade·서버 권한·실제 시간/청구 정책은 원본 근거 부족으로 R06/BP-010에 유지한다. 실제 서버 삭제·메일·외부 링크 실행 없음. 정적 확인은 네트워크0건 관찰이 아니다.
+
+
 > 현재 재검토: **부분 완료**. [2026-11-27 R4 검토](#g29-r4-recheck). 아래 과거 테스트·브라우저 결과는 당시 이력이며 현재 검증과 구분한다.
 
 상태: 관찰 범위 목 구현·두 차례 검토·시각 비교·현재 연결 회귀 수행. 자료·시각·환경 대기를 실제 서비스 완료와 구분한다.

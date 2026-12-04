@@ -41,8 +41,8 @@ describe('G29 lifecycle entries', () => {
     await menu(); await click(`${card} [role="menuitem"]:nth-child(4)`);
     await click('.task-delete-dialog .dialog__close');
     expect(document.activeElement === element(`${card} .task-actions>button`)).toBe(true);
-    await menu(); await click(`${card} [role="menuitem"]:nth-child(4)`);
     await choose('[aria-label="Task scenario"]', 'write-error'); await settle();
+    await menu(); await click(`${card} [role="menuitem"]:nth-child(4)`);
     await click('.task-delete-confirm');
     await waitFor(() => { expect(element('.task-delete-dialog [role="alert"]').textContent).toContain('preserved'); });
     expect(element(card)).toBeDefined();

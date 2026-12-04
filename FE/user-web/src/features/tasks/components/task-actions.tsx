@@ -7,51 +7,84 @@ import { useTasks } from "../hooks/use-tasks";
 import { useTaskMutation } from "../hooks/use-task-mutation";
 import type { Task, TaskLifecycleAction } from "../model/task-types";
 
-// 기능 : 카드·패널의 같은 작업 메뉴에서 보관과 확인 후 삭제를 구분하고 취소·중복·초점을 관리한다.
+type ActionVisit = { key: string; kind: "menu" | "delete" | "information"; title?: string };
+
+// 기능 : 카드·패널의 같은 작업 메뉴에서 보관과 확인 후 삭제를 구분하고 열림별 요청·초점을 관리한다.
 export function TaskActions({ task, label = "Task actions" }: { task: Task; label?: string }) {
-  const query = useTasks(); const mutation = useTaskMutation(); const { state: preview } = usePreviewEnvironment();
-  const [open, setOpen] = useState(false); const [confirming, setConfirming] = useState(false); const [information, setInformation] = useState(""); const [copied, setCopied] = useState(false);
+  const query = useTasks(); const mutation = useTaskMutation(); const { entry } = mutation; const { state: preview } = usePreviewEnvironment();
+  const [visit, setVisit] = useState<ActionVisit | null>(null); const active = useRef<ActionVisit | null>(null);
+  const [copied, setCopied] = useState(false); const copying = useRef<object | null>(null); const saving = useRef<object | null>(null);
   const root = useRef<HTMLDivElement>(null); const trigger = useRef<HTMLButtonElement>(null); const allowed = preview.session?.role === "owner";
   const url = new URL(window.location.href); url.searchParams.set("task", task.id);
-  // 기능 : 메뉴를 닫으며 진행 중인 보관을 취소하고 원래 제어로 복귀한다.
-  function closeMenu() { mutation.cancel(); setOpen(false); trigger.current?.focus(); }
-  const closeRef = useRef(closeMenu);
-  // 기능 : 전역 메뉴 이벤트에는 최신 취소 함수를 전달하되 입력마다 메뉴 초점을 재설정하지 않는다.
-  useEffect(function updateClose() { closeRef.current = closeMenu; });
-  // 기능 : 삭제 확인을 취소해 저장 원본과 대상 ID를 유지한다.
-  function cancelDelete() { mutation.cancel(); setConfirming(false); }
-  // 기능 : 살아 있는 대상의 revision만 저장하고 실패 시 같은 대상·확인 상태를 유지한다.
-  function perform(action: TaskLifecycleAction) { void mutation.run(async signal => { await query.store.remove(query.scope, task.id, task.revision, action, signal); return true; }); }
-  // 기능 : 원본에 있는 삭제는 별도 확인 모달로 열고 보관과 혼동하지 않게 한다.
-  function askDelete() { closeMenu(); setConfirming(true); }
-  // 기능 : 원본 미확인 기능은 실제 성공을 만들지 않고 로컬 안내만 연다.
-  function explain(title: string) { closeMenu(); setCopied(false); setInformation(title); }
-  // 기능 : 외부 서비스 없이 현재 작업의 로컬 URL만 클립보드에 복사한다.
-  async function copyLink() { try { await navigator.clipboard.writeText(url.href); setCopied(true); } catch { setCopied(false); } }
-  // 기능 : 메뉴 첫 항목·바깥 클릭과 컴포넌트 수명을 연결한다.
+  const open = visit?.kind === "menu" && visit.key === entry.key;
+  const renderedAttempt = saving.current;
+  // 기능 : 실제 방문과 현재 열림이 모두 같은 이벤트만 허용한다.
+  function isCurrent() { return !!visit && active.current === visit && entry.isCurrent(); }
+  // 기능 : 메뉴 소유 초점만 호출 버튼으로 복구한다.
+  function restoreTrigger() { if (document.activeElement === document.body || root.current?.contains(document.activeElement)) trigger.current?.focus(); }
+  // 기능 : 현재 열림을 즉시 폐기하고 그 열림의 요청과 복사 완료를 취소한다.
+  function closeCurrent(restore = false) {
+    if (!isCurrent()) return; mutation.cancel(); active.current = null; saving.current = null; copying.current = null; setVisit(null);
+    if (restore) restoreTrigger();
+  }
+  // 기능 : 이전 실패나 취소의 진행 버튼이 새 저장을 취소하지 못하게 한다.
+  function cancelPending(restore = false) { if (renderedAttempt && saving.current === renderedAttempt) closeCurrent(restore); }
+  // 기능 : 연속 토글은 렌더 전에도 마지막 의도를 반영한다.
+  function toggle() {
+    if (!entry.isCurrent()) return;
+    if (active.current) { mutation.cancel(); active.current = null; saving.current = null; copying.current = null; setVisit(null); restoreTrigger(); return; }
+    const next: ActionVisit = { key: entry.key, kind: "menu" }; active.current = next; setVisit(next);
+  }
+  // 기능 : 메뉴에서 새 확인·안내로 넘어갈 때 이전 메뉴 이벤트를 폐기한다.
+  function transition(kind: "delete" | "information", title?: string) {
+    if (!isCurrent() || saving.current) return;
+    mutation.cancel(); restoreTrigger(); const next: ActionVisit = { key: entry.key, kind, title };
+    active.current = next; copying.current = null; setCopied(false); setVisit(next);
+  }
+  // 기능 : 제출 시점의 작업·revision을 고정하고 같은 열림의 중복 저장만 막는다.
+  async function perform(action: TaskLifecycleAction) {
+    if (!isCurrent() || !allowed || saving.current || (action === "delete" ? visit!.kind !== "delete" : visit!.kind !== "menu")) return;
+    const attempt = {}; saving.current = attempt;
+    try { await mutation.run(async signal => { await query.store.remove(query.scope, task.id, task.revision, action, signal); return true; }); }
+    finally { if (saving.current === attempt) saving.current = null; }
+  }
+  // 기능 : 명시한 로컬 링크 복사 결과만 현재 안내에 반영하고 중복 복사를 막는다.
+  async function copyLink() {
+    if (!isCurrent() || visit!.title !== "Copy Link" || copying.current) return;
+    const attempt = {}; copying.current = attempt;
+    try { await navigator.clipboard.writeText(url.href); if (isCurrent() && copying.current === attempt) setCopied(true); }
+    catch { if (isCurrent() && copying.current === attempt) setCopied(false); }
+    finally { if (copying.current === attempt) copying.current = null; }
+  }
+  const closeRef = useRef(closeCurrent);
+  // 기능 : 메뉴 구독에는 최신 닫기 함수를 전달한다.
+  useEffect(function updateClose() { closeRef.current = closeCurrent; });
+  // 기능 : 방문·범위 전환 시 안내와 이전 요청 표시를 정리한다.
+  useEffect(function resetVisit() { active.current = null; saving.current = null; copying.current = null; setVisit(null); setCopied(false); }, [entry.key]);
+  // 기능 : 메뉴 첫 항목과 바깥 클릭을 해당 열림에 연결하고 구독을 정리한다.
   useEffect(function bindMenu() {
     if (!open) return; root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-    // 기능 : 메뉴 바깥을 누르면 진행 중인 보관을 취소하고 메뉴만 닫는다.
+    // 기능 : 바깥 클릭은 새로 선택한 제어의 초점을 유지하며 메뉴만 닫는다.
     function outside(event: PointerEvent) { if (event.target instanceof Node && !root.current?.contains(event.target)) closeRef.current(); }
     document.addEventListener("pointerdown", outside);
     return function cleanup() { document.removeEventListener("pointerdown", outside); };
-  }, [open]);
-  // 기능 : 키보드 탐색·Escape를 메뉴 안에서 처리해 부모 패널의 의도치 않은 닫힘을 막는다.
+  }, [open, visit]);
+  // 기능 : 메뉴 탐색과 Escape를 처리하되 닫힌 메뉴의 키 입력은 거부한다.
   function keydown(event: KeyboardEvent) {
-    if (!open) return;
-    if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeMenu(); }
+    if (!open || !isCurrent()) return;
+    if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeCurrent(true); }
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) { event.preventDefault(); const buttons = [...root.current!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]; const index = buttons.indexOf(document.activeElement as HTMLButtonElement); buttons[event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (index + (event.key === "ArrowUp" ? -1 : 1) + buttons.length) % buttons.length]?.focus(); }
   }
-  return <div className="task-actions" ref={root} onKeyDown={keydown}><button type="button" ref={trigger} aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => open ? closeMenu() : setOpen(true)}><MoreHorizontal size={20} /></button>
+  return <div className="task-actions" ref={root} onKeyDown={keydown}><button type="button" ref={trigger} aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={toggle}><MoreHorizontal size={20} /></button>
     {open && <div className="task-action-menu" role="menu" aria-label="Task actions menu">
-      <button role="menuitem" type="button" onClick={() => explain("Following tasks")}>Unfollow</button>
-      <button role="menuitem" type="button" onClick={() => explain("Copy Link")}>Copy Link</button>
-      <button role="menuitem" type="button" aria-disabled={!allowed || mutation.pending} onClick={() => { if (allowed && !mutation.pending) perform("archive"); }}>{mutation.pending ? "Archiving…" : "Archive"}</button>
-      <button role="menuitem" type="button" aria-disabled={!allowed || mutation.pending} onClick={() => { if (allowed && !mutation.pending) askDelete(); }}>Delete</button>
+      <button role="menuitem" type="button" onClick={() => transition("information", "Following tasks")}>Unfollow</button>
+      <button role="menuitem" type="button" onClick={() => transition("information", "Copy Link")}>Copy Link</button>
+      <button role="menuitem" type="button" aria-disabled={!allowed || mutation.pending} onClick={() => void perform("archive")}>{mutation.pending ? "Archiving…" : "Archive"}</button>
+      <button role="menuitem" type="button" aria-disabled={!allowed || mutation.pending} onClick={() => { if (allowed) transition("delete"); }}>Delete</button>
       {!allowed && <p className="task-permission-note">Only the workspace owner can archive or delete tasks in this preview.</p>}
-      {mutation.error && <p role="alert">{mutation.error}</p>}{mutation.pending && <button type="button" onClick={closeMenu}>Cancel archive</button>}
+      {mutation.error && <p role="alert">{mutation.error}</p>}{mutation.pending && <button type="button" onClick={() => cancelPending(true)}>Cancel archive</button>}
     </div>}
-    {confirming && <Dialog className="task-delete-dialog" title="Confirm Deletion" onClose={cancelDelete}><p>Are you sure you want to permanently delete this task?</p><p className="task-delete-target sr-only">{task.title}</p>{mutation.error && <p role="alert">{mutation.error}</p>}<button className="task-delete-confirm" type="button" disabled={mutation.pending} onClick={() => perform("delete")}>{mutation.pending ? "Deleting…" : "Delete Task"}</button>{mutation.pending && <button type="button" className="task-delete-cancel" onClick={cancelDelete}>Cancel deletion</button>}</Dialog>}
-    {information && <Dialog title={information} onClose={() => setInformation("")}>{information === "Copy Link" ? <><label>Local task URL<input readOnly value={url.href} onFocus={event => event.currentTarget.select()} /></label><button type="button" onClick={() => void copyLink()}>Copy local link</button><p role="status">{copied ? "Local link copied." : "Copy the local URL. No external link is opened."}</p></> : <p>{information === "Task permissions" ? "Only the workspace owner can archive or delete tasks in this preview." : "Following and notifications are not available in this preview."}</p>}<button type="button" onClick={() => setInformation("")}>Return to task</button></Dialog>}
+    {visit?.kind === "delete" && visit.key === entry.key && <Dialog className="task-delete-dialog" title="Confirm Deletion" onClose={() => closeCurrent()}><p>Are you sure you want to permanently delete this task?</p><p className="task-delete-target sr-only">{task.title}</p>{mutation.error && <p role="alert">{mutation.error}</p>}<button className="task-delete-confirm" type="button" disabled={mutation.pending} onClick={() => void perform("delete")}>{mutation.pending ? "Deleting…" : "Delete Task"}</button>{mutation.pending && <button type="button" className="task-delete-cancel" onClick={() => cancelPending()}>Cancel deletion</button>}</Dialog>}
+    {visit?.kind === "information" && visit.key === entry.key && <Dialog title={visit.title!} onClose={() => closeCurrent()}>{visit.title === "Copy Link" ? <><label>Local task URL<input readOnly value={url.href} onFocus={event => event.currentTarget.select()} /></label><button type="button" onClick={() => void copyLink()}>Copy local link</button><p role="status">{copied ? "Local link copied." : "Copy the local URL. No external link is opened."}</p></> : <p>Following and notifications are not available in this preview.</p>}<button type="button" onClick={() => closeCurrent()}>Return to task</button></Dialog>}
   </div>;
 }
