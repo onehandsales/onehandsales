@@ -17,10 +17,14 @@ export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: {
   const [submission] = useState(() => crypto.randomUUID()); const composition = useTemplateComposition(mutation.entry.key, mutation.entry.isCurrent); const locked = mutation.pending || !query.editable; const [revision] = useState(existing?.revision ?? 0);
   const form = useRef<HTMLFormElement>(null); const errorId = useId(); const error = localError || mutation.error;
   const currentDraft = useRef(draft); const readingRef = useRef(false); const childDirtyRef = useRef(false);
-  const deleteIntent = useRef<object | null>(null); const renderedDelete = deleteIntent.current; const [focusRequest, setFocusRequest] = useState(false);
+  const deleteIntent = useRef<AbortController | null>(null); const renderedDelete = deleteIntent.current; const [focusRequest, setFocusRequest] = useState(false);
   const focusOrigin = useRef<Element | null>(null); const cancelButton = useRef<HTMLButtonElement>(null);
-  // 기능 : 실행 범위가 바뀌면 확인·초점 의도만 폐기하고 같은 편집기의 저장 전 답변은 보존한다.
-  useEffect(function clearTransientIntent() { deleteIntent.current = null; setDeleting(false); setFocusRequest(false); }, [mutation.entry.key]);
+  // 기능 : 실행 범위가 바뀌면 삭제 확인 요청과 초점 의도를 폐기하고 같은 편집기의 초안은 보존한다.
+  useEffect(function clearTransientIntent() {
+    deleteIntent.current?.abort(); deleteIntent.current = null; setDeleting(false); setFocusRequest(false);
+    // 기능 : 편집기 정리에서는 삭제 확인의 취소 신호와 참조도 해제한다.
+    return function disposeDelete() { deleteIntent.current?.abort(); deleteIntent.current = null; };
+  }, [mutation.entry.key]);
   const titleInvalid = !!error && (!draft.title.trim() || draft.title.trim().length > 200); const descriptionInvalid = !!error && draft.description.length > 4000;
   // 기능 : 렌더 전 요청 잠금과 삭제 확인을 포함해 현재 편집 가능 여부를 판정한다.
   function canEdit() { return mutation.entry.isCurrent() && !mutation.isPending() && query.editable && !deleteIntent.current; }
@@ -54,15 +58,19 @@ export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: {
   // 기능 : 미저장 작업 전체와 진행 요청을 폐기하고 템플릿으로 돌아간다.
   function close() { if (!mutation.entry.isCurrent()) return; onClose(); mutation.entry.lifetime.controller.abort(); }
   // 기능 : 저장되지 않은 새 구성 작업은 폐기하고 기존 항목은 별도 확인을 연다.
-  function askDelete() { if (!canEdit() || readingRef.current) return; if (existing) { deleteIntent.current = {}; setDeleting(true); } else close(); }
-  // 기능 : 현재 구성 작업 ID만 삭제하고 원본 템플릿 컨테이너를 유지한다.
+  function askDelete() { if (!canEdit() || readingRef.current) return; if (existing) { deleteIntent.current = new AbortController(); setDeleting(true); } else close(); }
+  // 기능 : 현재 확인의 취소 신호로 구성 작업 삭제를 중단하고 같은 확인의 성공만 반영한다.
   async function remove() {
     if (!existing || !mutation.entry.isCurrent() || !renderedDelete || deleteIntent.current !== renderedDelete) return;
-    const result = await mutation.run(async signal => { await query.store.deleteTask(query.scope, templateId, existing.id, revision, signal); return true; });
-    if (result) onSaved("Template task deleted.");
+    const intent = renderedDelete;
+    const result = await mutation.run(async signal => {
+      try { await query.store.deleteTask(query.scope, templateId, existing.id, revision, AbortSignal.any([signal, intent.signal])); return true; }
+      catch (reason) { if (intent.signal.aborted) return false; throw reason; }
+    });
+    if (result && !intent.signal.aborted && deleteIntent.current === intent) onSaved("Template task deleted.");
   }
-  // 기능 : 삭제 확인의 취소는 기존 편집 초안을 보존한다.
-  function cancelDelete() { if (!mutation.entry.isCurrent() || !renderedDelete || deleteIntent.current !== renderedDelete) return; deleteIntent.current = null; mutation.cancel(); setDeleting(false); }
+  // 기능 : 진행 상태 렌더 이전에도 현재 삭제 요청을 취소하고 기존 편집 초안은 보존한다.
+  function cancelDelete() { if (!mutation.entry.isCurrent() || !renderedDelete || deleteIntent.current !== renderedDelete) return; renderedDelete.abort(); deleteIntent.current = null; mutation.cancel(); setDeleting(false); }
   return <Dialog className="template-editor-dialog template-dialog" title="Edit Template Task" onClose={close}>
     <form ref={form} onSubmit={submit} onKeyDown={handleKeyDown} onCompositionStart={composition.start} onCompositionEnd={composition.end} onBlur={composition.clear}>
       <div className="template-editor-fields"><label>Title<input name="title" aria-invalid={titleInvalid} aria-describedby={titleInvalid ? errorId : undefined} placeholder="Update company branding and style guide" maxLength={200} value={draft.title} disabled={locked} onChange={event => change({ title: event.currentTarget.value })} /></label>

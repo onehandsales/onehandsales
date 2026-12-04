@@ -236,3 +236,51 @@ G30 `eb4cabce` 이후 공통 mutation에 선택적 적용 boundary를 추가했�
 ### 묶음 종료 추가 보완 — 2026-12-04
 
 이름·구성 작업의 실패 초점이 모달 내 문의 링크로 이동한 사용자 초점을 가져오는 결함을 수정했다. 제출 초점을 기억하고 현재 취소 의도만 복구한다. 최초 수정의 오류 입력 초점 회귀도 해소했으며 최종 작성9/적용5/추가4가 18/18 통과했다. 이번 추가 문서의 PowerShell 문자 변환 손상만 UTF-8 정정하고 과거 기록은 보존했다. [실패 이력·현재48검사·규칙·남은 조건·후속 검수](G31_RESULT.md#g30-g31-final-20261204). G30 시각/브라우저/사용자 검수 대기는 유지한다.
+
+<a id="g30-g31-extra-review-20261204"></a>
+## G30~G31 추가 검토 — 2026-12-04
+
+- 사용자 추가 검토 요청의 실제 기준은 `bee84d65b4ea687659cb250f1ea79de7dfddc08e`, main/clean이다. 앞선 묶음48검사는 과거 실행이며 이번 실행과 구분한다. G30~G31의 기존 저장/취소/이미지/초점/적용 수명만 검토했고 다른 묶음은 시작하지 않았다.
+- **발견한 구현 결함1건 수정·대상 자동 검증·규칙/연결 재검토 수행. 실제 브라우저·정밀 시각·사용자 직접 검수는 대기**다. B09/BP-010 전체 완료가 아니다.
+
+### 발견·수정
+
+삭제 확인의 Delete 직후 같은 처리 구간에서 Cancel을 실행하면, `useTemplateMutation.cancel`이 아직 렌더되지 않은 요청을 취소하지 못했다. 일반 시나리오에서는 저장된 구성 작업이 삭제됐고, write-error에서는 취소한 요청이 일회 실패를 소비하며 상위 편집기에 오류를 남겼다.
+
+- `TemplateTaskEditor`의 `deleteIntent`를 확인 창마다 생성하는 AbortController로 변경했다. `remove`는 해당 확인 신호와 기존 mutation 신호를 결합한다.
+- `cancelDelete`는 현재 확인의 신호를 즉시 중단한다. pending 렌더 여부에 의존하지 않으며, 이전 확인의 취소/삭제는 현재 확인에 적용되지 않는다.
+- 취소된 확인의 결과는 실패 안내나 성공 이동으로 전달하지 않는다. `clearTransientIntent/disposeDelete`에서 scope/이력/이탈의 controller와 참조를 정리한다.
+- 기존 mutation·템플릿 store·적용 알고리즘·삭제 권한·복사 정책은 변경하지 않았다. 이미 적용된 작업과 다른 구성 항목을 제거하는 기능을 추가하지 않았다.
+
+### 원본과 규칙·최종 검토
+
+이번에는 기존 PNG **Editing a template task 02**(`sc_3088f428e5f84ace8f8cc9d9826275f6`, Flow `91a75fcf-9857-41ff-85c2-c2de0bae87d9`) **1단계/1화면**만 직접 재열람했다. 원본에는 Delete Task·Save Task·하위 Save가 있으며 삭제 확인·취소·요청 수명은 미수록이다. 이번 수정은 기존 목 취소 계약의 결함 보완이며 Bonsai 확정 동작이 아니다. 앞선19단계/18화면을 이번 재열람으로 재사용하지 않았다. 추가 공식 웹·보관 자료·MCP 조회·이미지 생성 없음.
+
+| 검토 영역 | 코드·검증 근거 |
+| --- | --- |
+| 책임/import | 삭제 확인 수명은 TemplateTaskEditor의 deleteIntent/remove/cancelDelete에 국한했다. hook은 기존 요청 잠금, store는 기존 owner/scope/revision·삭제 원본을 유지한다. 새 공유 의존성·API/BE 변경 N/A. |
+| 상태/snapshot/권한 | 기존 templateId/taskId/revision, 상위 초안과 저장 원본을 구분한다. 확인 controller identity로 이전 이벤트를 거부한다. 실제 권한은 create-template-store.assertScope/deleteTask에 남고 UI 숨김으로 대체하지 않았다. |
+| 경합/취소 | 렌더 전 취소·재열기·이전 확인·이력/시나리오 변경 직후·실패 소비를 새 StrictMode5검사로 확인했다. 정상 재삭제와 동일 원본 ID 보존도 확인했다. |
+| 정리/접근성 | controller는 취소·scope/방문 변경·unmount에서 abort한다. 추가 timer/listener/Object URL 없음. 기존 제목/오류/취소 초점·IME·첨부 수명은 writing9와 connected journey로 회귀했다. 새 책임 주석을 실제 수명과 대조했다. |
+| 연결/독립성 | 작성→두 적용 세트→하위/담당자/댓글/상태→보관/삭제·원본/이미지/시간 보존의 기존 connected journey를 현재 실행했다. G31 저장 정책/문서/팀/시간 기능 본문은 변경하지 않았다. |
+| 미실행/N/A | 새 입력·IME 정책·새 저장소·서버 삭제/메일/외부 저장 N/A. 실제 Tab/OS IME/native dialog/320·375px/200%/파일 디코딩·시각 비교는 사용자 지시에 따른 후속 브라우저 대기다. |
+
+FRONT_AGENT 체크리스트와 G30/G31/R06 명세·원본·최종 코드·직접 연결을 다시 대조했다. 수정 후 현재 검토 범위에서 추가 결함을 발견하지 않았다. 전체 제품에 문제가 없다는 판정은 아니다.
+
+### 현재 검증·실패 이력
+
+- 새 `task-template-delete-lifetime.test.tsx` 최초3검사: **1통과/2실패**, 16.94s. normal의 취소 뒤 삭제와 write-error의 실패 소비를 재현했다.
+- 수정 후 새삭제3 + 기존작성9 + 작성/적용연결1: **3파일 13/13**, 55.02s.
+- 이후 추가한 시나리오/같은 경로 새 이력 변경2검사는 동일 파일의 `testNamePattern:'abandons a pending deletion'`로 **2/2**, 16.37s 통과. 나머지3개는 해당 선택 실행에서 제외했다.
+- **이번 중복 제외 통과 범위는 3파일15개**다. 이전48/343 등과 합산하거나 전체 FE 통과로 표시하지 않는다.
+- Vitest는 [앞서 기록한 메모리/stdout runner](#g30-parity-20261204)를 사용했다. 대상 파일은 `src/app/router/task-template-delete-lifetime.test.tsx`, `task-template-writing-entry.test.tsx`, `task-template-connected-journey.test.tsx`다. config/cache/fsModuleCache/optimizer/coverage/report 출력을 비활성화했으며 임시 스크립트/로그/build를 생성하지 않았다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false` 통과.
+- `node node_modules/eslint/bin/eslint.js src/features/task-template/components/template-task-editor.tsx src/app/router/task-template-delete-lifetime.test.tsx --no-cache` 통과(오류/경고0).
+- `git diff --check`, 추가 문서 링크/anchor·한글·기존 이력 보존을 확인했다. caniuse-lite 노후 안내와 LF/CRLF 안내는 유지했고 환경/의존성을 변경하지 않았다.
+
+### 후속 확인·수명·정지
+
+- owner Alex/preview-a, studio-a, `/app/tasks?tab=Templates`: 템플릿과 구성 작업을 저장 → 다시 편집 → Delete Task → 삭제 직후 Cancel/닫기/Escape → 구성 작업/편집 초안 유지 확인 → 다시 열어 정상 삭제 확인. write-error에서는 취소 후 다음 유효 삭제가 첫 실패를 보이고 이후 재시도만 성공해야 한다.
+- slow 중 같은 URL 새 이력·시나리오 변경·이탈도 확인한다. 이전 완료/확인/취소가 새 방문을 이동시키거나 저장 원본을 지우면 안 된다. 삭제 확인의 controller는 열기 단위 메모리이며 취소/정리 때 폐기한다.
+- 저장 템플릿·적용 작업·Blob의 provider/workspace 수명, 로그아웃 보존과 Reset/새 문서 초기화, Object URL 표시 수명은 변경하지 않았다. 실제 API/서버 삭제·메일·업로드·다운로드·클립보드·push/배포 없음.
+- 원본의 삭제 전파/영속성 등 미수록 정책과 기존 브라우저·시각·사용자 검수/Office 대기를 유지한다. **추가 로컬 커밋·보고 후 정지하며 다음 후보 B10 [G32~G34]는 별도 요청을 기다린다.**
