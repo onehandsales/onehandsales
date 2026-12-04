@@ -13,7 +13,7 @@ export function CategoryEditor({ scope, onSaved, onClose }: { scope: PreviewScop
         <div ref={form.palette} className="ledger-palette" role="group" aria-label="Category color" aria-invalid={form.invalid === "color" || undefined} aria-describedby={form.invalid === "color" ? errorId : undefined}>{categoryPalette.map((column, index) => <div key={index}>{column.map(color => <button type="button" key={color} style={{ backgroundColor: color }} aria-label={`Color ${color}`} aria-describedby={form.invalid === "color" ? errorId : undefined} aria-pressed={form.draft.color === color} onClick={() => form.change({ color })}>{form.draft.color === color ? "✓" : ""}</button>)}</div>)}</div>
       </fieldset>
       {form.mutation.error && <p id={errorId} role="alert">{form.mutation.error}</p>}
-      <button className="ledger-primary" type="submit" disabled={form.mutation.pending}>{form.mutation.pending ? "Saving…" : form.locked ? "Retry Save Category" : "Save Category"}</button>
+      <button className="ledger-primary" type="submit" disabled={form.mutation.pending}>{form.mutation.pending ? "Saving…" : form.locked ? "Retry Save Category" : "Save"}</button>
     </form>
   </Dialog>;
 }
