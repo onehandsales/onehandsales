@@ -18,6 +18,7 @@ export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: {
   const form = useRef<HTMLFormElement>(null); const errorId = useId(); const error = localError || mutation.error;
   const currentDraft = useRef(draft); const readingRef = useRef(false); const childDirtyRef = useRef(false);
   const deleteIntent = useRef<object | null>(null); const renderedDelete = deleteIntent.current; const [focusRequest, setFocusRequest] = useState(false);
+  const focusOrigin = useRef<Element | null>(null); const cancelButton = useRef<HTMLButtonElement>(null);
   // 기능 : 실행 범위가 바뀌면 확인·초점 의도만 폐기하고 같은 편집기의 저장 전 답변은 보존한다.
   useEffect(function clearTransientIntent() { deleteIntent.current = null; setDeleting(false); setFocusRequest(false); }, [mutation.entry.key]);
   const titleInvalid = !!error && (!draft.title.trim() || draft.title.trim().length > 200); const descriptionInvalid = !!error && draft.description.length > 4000;
@@ -28,11 +29,11 @@ export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: {
   // 기능 : 이미지 읽기 잠금을 렌더 이전에도 적용하고 종료 뒤 정상 저장을 허용한다.
   const isCurrent = mutation.entry.isCurrent;
   const handleReading = useCallback(function handleReading(value: boolean) { if (!isCurrent()) return; readingRef.current = value; setReading(value); }, [isCurrent]);
-  // 기능 : 저장 실패가 끝나면 수정할 입력 또는 현재 오류 안내로 초점을 돌린다.
+  // 기능 : 저장·취소 제어의 초점만 오류 입력으로 복구하고 사용자가 옮긴 다른 초점은 보존한다.
   useEffect(function focusError() {
-    if (deleting || (!error && !focusRequest) || mutation.pending || !mutation.entry.isCurrent() || (document.activeElement !== document.body && !form.current?.closest("dialog")?.contains(document.activeElement))) return;
+    if (deleting || (!error && !focusRequest) || mutation.pending || !mutation.entry.isCurrent()) return;
     const selector = focusRequest ? 'input[name="title"]' : localError ? '[aria-label="New template subtask"]' : '[aria-invalid="true"], [role="alert"]';
-    form.current?.querySelector<HTMLElement>(selector)?.focus(); setFocusRequest(false);
+    if (document.activeElement === document.body || document.activeElement === focusOrigin.current) form.current?.querySelector<HTMLElement>(selector)?.focus(); setFocusRequest(false);
   }, [error, localError, mutation.pending, focusRequest, mutation.entry, deleting]);
   // 기능 : 하위 초안이 해소되면 상위 저장을 막던 안내도 함께 정리한다.
   function handleChildDraft(dirty: boolean) { if (!canEdit()) return; childDirtyRef.current = dirty; setChildDirty(dirty); if (!dirty) setLocalError(""); }
@@ -41,10 +42,11 @@ export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: {
     if ((composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229) && ["Enter", "Escape"].includes(event.key)) { event.preventDefault(); event.stopPropagation(); }
   }
   // 기능 : 저장 요청만 취소한 뒤 보존된 작업 제목으로 초점을 복귀한다.
-  function cancelSave() { if (mutation.cancel()) setFocusRequest(true); }
+  function cancelSave() { if (mutation.cancel()) { focusOrigin.current = document.activeElement === cancelButton.current || document.activeElement === focusOrigin.current ? document.activeElement : null; setFocusRequest(true); } }
   // 기능 : 하위 미확정 입력을 조용히 버리지 않고 전체 구성 작업을 원자 저장한다.
   async function submit(event: FormEvent) {
     event.preventDefault(); if (!canEdit() || composition.blocked() || readingRef.current) return;
+    focusOrigin.current = form.current?.closest('dialog')?.contains(document.activeElement) && !(document.activeElement instanceof HTMLAnchorElement) ? document.activeElement : null;
     if (childDirtyRef.current) { setLocalError("Save or cancel the subtask input before saving this task."); return; }
     setLocalError(""); const result = await mutation.run(signal => query.store.saveTask(query.scope, templateId, existing?.id ?? null, revision, currentDraft.current, submission, signal));
     if (result) onSaved("Template task saved.");
@@ -68,7 +70,7 @@ export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: {
         <TemplateFiles files={draft.files} disabled={locked} onChange={files => change({ files })} onReading={handleReading} isCurrent={mutation.entry.isCurrent} isLocked={() => !canEdit()} entryKey={mutation.entry.key} />
         <TemplateSubtasks items={draft.subtasks} disabled={locked} parentErrorId={localError ? errorId : undefined} isCurrent={mutation.entry.isCurrent} isLocked={() => !canEdit()} entryKey={mutation.entry.key} onChange={subtasks => { change({ subtasks }); setLocalError(""); }} onDraftChange={handleChildDraft} />
         {error && <p id={errorId} role="alert" tabIndex={-1}>{error}</p>}
-      </div><footer className="template-editor-footer"><button type="button" className="template-danger" disabled={locked || reading} onClick={askDelete}>Delete Task</button><button type="button" className="template-cancel-save" style={{ visibility: mutation.pending ? "visible" : "hidden" }} disabled={!mutation.pending} onClick={cancelSave}>Cancel save</button><button type="submit" className="task-primary" disabled={locked || reading}>{mutation.pending ? "Saving…" : "Save Task"}</button></footer>
+      </div><footer className="template-editor-footer"><button type="button" className="template-danger" disabled={locked || reading} onClick={askDelete}>Delete Task</button><button ref={cancelButton} type="button" className="template-cancel-save" style={{ visibility: mutation.pending ? "visible" : "hidden" }} disabled={!mutation.pending} onClick={cancelSave}>Cancel save</button><button type="submit" className="task-primary" disabled={locked || reading}>{mutation.pending ? "Saving…" : "Save Task"}</button></footer>
     </form><p className="template-dialog-support">Have questions? <Link to="/support">Contact Support</Link></p>
     {deleting && <Dialog title="Delete template task" onClose={cancelDelete}><p>Delete “{existing?.title}” from this template? Existing project tasks will remain unchanged.</p>{mutation.error && <p role="alert">{mutation.error}</p>}<button type="button" onClick={cancelDelete}>Cancel</button><button type="button" disabled={mutation.pending} onClick={() => void remove()}>{mutation.pending ? "Deleting…" : "Delete template task"}</button></Dialog>}
   </Dialog>;

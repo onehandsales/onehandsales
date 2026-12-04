@@ -14,8 +14,9 @@ export function TemplateNameDialog({ existing, onSaved, onClose }: { existing?: 
   const composition = useTemplateComposition(mutation.entry.key, mutation.entry.isCurrent);
   const draft = useRef(name); const root = useRef<HTMLFormElement>(null); const [focusRequest, setFocusRequest] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  // 기능 : 실패한 이름 입력을 유지하고 오류 수정 지점으로 초점을 이동한다.
-  useEffect(function focusError() { if ((mutation.error || focusRequest) && !mutation.pending && mutation.entry.isCurrent() && (document.activeElement === document.body || root.current?.closest("dialog")?.contains(document.activeElement))) input.current?.focus(); setFocusRequest(false); }, [mutation.error, mutation.pending, focusRequest, mutation.entry]);
+  const focusOrigin = useRef<Element | null>(null); const cancelButton = useRef<HTMLButtonElement>(null);
+  // 기능 : 제출·취소 제어에 남은 초점만 오류 입력으로 돌리고 다른 링크로 옮긴 초점은 보존한다.
+  useEffect(function focusError() { if ((mutation.error || focusRequest) && !mutation.pending && mutation.entry.isCurrent() && (document.activeElement === document.body || document.activeElement === focusOrigin.current)) input.current?.focus(); setFocusRequest(false); }, [mutation.error, mutation.pending, focusRequest, mutation.entry]);
   // 기능 : 저장 직전 입력도 동기 초안에 반영하고 닫힌 방문과 진행 중 편집을 거부한다.
   function change(value: string) { if (!mutation.entry.isCurrent() || mutation.isPending()) return; draft.current = value; setName(value); }
   // 기능 : 한글 조합 확정 키로 템플릿 생성이나 모달 닫기를 실행하지 않는다.
@@ -23,11 +24,11 @@ export function TemplateNameDialog({ existing, onSaved, onClose }: { existing?: 
     if ((composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229) && ["Enter", "Escape"].includes(event.key)) { event.preventDefault(); event.stopPropagation(); }
   }
   // 기능 : 진행 저장만 취소하고 보존된 이름 입력으로 초점을 돌린다.
-  function cancelSave() { if (mutation.cancel()) setFocusRequest(true); }
+  function cancelSave() { if (mutation.cancel()) { focusOrigin.current = document.activeElement === cancelButton.current || document.activeElement === focusOrigin.current ? document.activeElement : null; setFocusRequest(true); } }
   // 기능 : 제출 순간의 이름과 대상 revision을 고정하고 성공한 ID로만 이동한다.
   async function submit(event: FormEvent) {
     event.preventDefault(); if (!mutation.entry.isCurrent() || composition.blocked() || mutation.isPending()) return;
-    const snapshot = draft.current;
+    const snapshot = draft.current; focusOrigin.current = root.current?.closest('dialog')?.contains(document.activeElement) && !(document.activeElement instanceof HTMLAnchorElement) ? document.activeElement : null;
     const result = await mutation.run(signal => existing ? query.store.rename(query.scope, existing.id, revision, snapshot, signal) : query.store.create(query.scope, snapshot, submission, signal));
     if (result) onSaved(result);
   }
@@ -37,7 +38,7 @@ export function TemplateNameDialog({ existing, onSaved, onClose }: { existing?: 
     <form ref={root} onSubmit={submit} onKeyDown={handleKeyDown} onCompositionStart={composition.start} onCompositionEnd={composition.end} onBlur={composition.clear}><label>Template Name<input ref={input} autoComplete="off" placeholder="Default Project Tasks" maxLength={120} value={name} disabled={mutation.pending || !query.editable} onChange={event => change(event.currentTarget.value)} aria-invalid={!!mutation.error} aria-describedby={mutation.error ? "template-name-error" : undefined} /></label>
       {mutation.error && <p id="template-name-error" role="alert">{mutation.error}</p>}
       <button type="submit" className="task-primary" disabled={mutation.pending || !query.editable}>{mutation.pending ? "Saving…" : existing ? "Save Template" : "Create Template"}</button>
-      {mutation.pending && <button type="button" onClick={cancelSave}>Cancel save</button>}
+      {mutation.pending && <button ref={cancelButton} type="button" onClick={cancelSave}>Cancel save</button>}
     </form><p className="template-dialog-support">Have questions? <Link to="/support">Contact Support</Link></p>
   </Dialog>;
 }
