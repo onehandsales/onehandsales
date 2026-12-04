@@ -18,7 +18,7 @@ export type Task = TaskDraft & { id: string; workspaceId: string; revision: numb
 export type TaskView = Task & { projectName: string; assigneeName: string | null };
 export type TaskLifecycleAction = "archive" | "delete";
 export type TaskLifecycleResult = { sequence: number; id: string; action: TaskLifecycleAction };
-export type TaskState = { version: number; scenario: Scenario; lifecycle?: TaskLifecycleResult; application?: { sequence: number; projectId: string; ids: string[] } };
+export type TaskState = { version: number; contextRevision: number; scenario: Scenario; lifecycle?: TaskLifecycleResult; application?: { sequence: number; projectId: string; ids: string[] } };
 export type TaskStore = {
   getSnapshot: () => TaskState; subscribe: (listener: () => void) => () => void; connect: () => () => void; setScenario: (scenario: Scenario) => void;
   read: (scope: PreviewScope, signal: AbortSignal) => Promise<TaskView[]>;

@@ -11,7 +11,7 @@ import { PREVIEW_SESSIONS } from "@/mocks/preview-seed";
 import { INVITATION_WORKSPACE_ID } from "@/mocks/invitation-seed";
 // 기능 : 전체·프로젝트·초대 작업을 단일 메모리 원본에 저장하고 배정 범위와 저장 revision을 검증한다.
 export function createTaskStore(preview: PreviewRuntime, projects: ProjectStore, team: TeamStore): TaskStore {
-  const workspaces = new Map<string, Task[]>(); const definitions = new Map<string, TaskStatusSettings>(); const submissions = new Map<string, string>(); const batches = new Map<string, { signature: string; ids: string[] }>(); const subtaskSubmissions = new Map<string, string>(); const commentSubmissions = new Map<string, string>(); const listeners = new Set<() => void>(); let state: TaskState = { version: 0, scenario: "normal" }; let generation = 0; let sequence = 0; let failed = false; let previous = preview.getSnapshot();
+  const workspaces = new Map<string, Task[]>(); const definitions = new Map<string, TaskStatusSettings>(); const submissions = new Map<string, string>(); const batches = new Map<string, { signature: string; ids: string[] }>(); const subtaskSubmissions = new Map<string, string>(); const commentSubmissions = new Map<string, string>(); const listeners = new Set<() => void>(); let state: TaskState = { version: 0, contextRevision: 0, scenario: "normal" }; let generation = 0; let sequence = 0; let failed = false; let previous = preview.getSnapshot();
   // 기능 : 기존 비교용 작업공간만 표본 작업을 제공하고 새 가입 작업공간은 빈 목록으로 시작한다.
   function rows(workspaceId: string) { let data = workspaces.get(workspaceId);
     if (!data && workspaceId === INVITATION_WORKSPACE_ID) {
@@ -120,9 +120,9 @@ export function createTaskStore(preview: PreviewRuntime, projects: ProjectStore,
     task.activities.push(comment); workspaces.set(scope.workspaceId, rows(scope.workspaceId).map(row => row.id === taskId ? task : row)); commentSubmissions.set(key, comment.id); publish(); return structuredClone(comment);
   }
   // 기능 : 목 오류 변경은 저장 원본을 보존하고 이전 요청만 무효화한다.
-  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario, lifecycle: undefined, application: undefined }; publish(); }
+  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, contextRevision: state.contextRevision + 1, scenario, lifecycle: undefined, application: undefined }; publish(); }
   // 기능 : 가상 문맥 이탈을 무효화하고 Reset에서만 저장 원본을 초기화한다.
-  function onScope() { const next = preview.getSnapshot(); generation++; failed = false; state = { ...state, scenario: "normal", lifecycle: undefined, application: undefined }; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); definitions.clear(); submissions.clear(); batches.clear(); subtaskSubmissions.clear(); commentSubmissions.clear(); sequence = 0; } previous = next; publish(); }
+  function onScope() { const next = preview.getSnapshot(); generation++; failed = false; state = { ...state, contextRevision: state.contextRevision + 1, scenario: "normal", lifecycle: undefined, application: undefined }; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); definitions.clear(); submissions.clear(); batches.clear(); subtaskSubmissions.clear(); commentSubmissions.clear(); sequence = 0; } previous = next; publish(); }
   // 기능 : 앱 수명의 계정·프로젝트·팀 구독을 연결하고 모두 정리한다.
   function connect() { previous = preview.getSnapshot(); const stopPreview = preview.subscribe(onScope); const stopProjects = projects.subscribe(publish); const stopTeam = team.subscribe(publish); return function cleanup() { stopTeam(); stopProjects(); stopPreview(); }; }
   // 기능 : 안정된 버전 snapshot을 구독자에게 반환한다.

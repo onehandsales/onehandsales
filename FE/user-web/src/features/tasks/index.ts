@@ -1,4 +1,5 @@
 export { createTaskStore } from "./data/create-task-store";
+export { TaskEntryContext } from "./model/task-entry-context";
 export { TaskContext } from "./data/task-context";
 export { useTasks } from "./hooks/use-tasks";
 export { TaskHost } from "./components/task-host";
