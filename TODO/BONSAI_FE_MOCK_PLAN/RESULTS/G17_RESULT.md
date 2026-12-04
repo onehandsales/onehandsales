@@ -339,3 +339,7 @@ G17 `ca45d867`, G18 `22c62f9e`. [묶음 종료 검토](G18_RESULT.md#b07-g17-g18
 - 후속 URL: 준비된 서버의 `/app/settings/team?keep=audit#origin`, owner `preview-a/studio-a`. `new@example.test` + Collaborator + Design Project → 취소/재실행/Pending1건. 별도 검증 문맥의 `removing` fixture에서 `jon@example.test` Remove→닫기→`smith@example.test` Remove 재진입: 닫힌 요청은 저장 없음, 새 대상만 제거, `jon2@example.test` Joined 보존. 실패/Slow 및 member 읽기 전용 경계도 확인한다. 이번 서버는 미실행으로 포트를 확정하지 않는다.
 - 폼/선택/IME는 모달·방문 수명이며 닫기 후 새 모달은 새 요청을 허용한다. 진행 요청은 닫기/성공/이탈·actor/workspace/시나리오/fixture 변경에 정리된다. 성공한 팀 행은 provider 메모리/workspace별로 로그아웃 및 같은 계정 재로그인에 유지한다. Reset/새 문서/provider 재생성은 초기화, 명시 fixture 교체는 해당 workspace 팀만 초기화한다. 실제 메일/토큰/서버 저장 없음.
 - 상태: **코드 보완·자동 검증 반영**, 브라우저/시각 동일성/사용자 직접 검수는 대기다. B07/BP-008 전체 완료가 아니다.
+
+### 현재 묶음 종료 연결 — 2026-12-04
+
+G17 코드 `30d8fee2`·기록 교정 `c3cf669c`, G18 `9aa6053d`. [묶음 종료 재검토](G18_RESULT.md#g17-g18-final-review-20261204)에서 동일 초대 ID/계정/권한·취소·정상 저장·탭 이력 연결과 현재 고유36건을 대조했다. 추가 코드 결함은 발견하지 않았다. 이번 G17~G18에서 종료하고 다음 G19~G20은 사용자 요청을 기다린다. 실제 브라우저·시각·원본 부족·사용자 검수 및 과거 이력을 보존한다.
