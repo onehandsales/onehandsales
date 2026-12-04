@@ -97,3 +97,13 @@
 .ledger-filter-panel .ledger-range-body aside button { font-size:14px!important;padding:8px!important; }
 @media(max-width:1000px) { .ledger-filter-panel .ledger-range-picker { max-width:calc(100vw - 140px); } }
 @media(max-width:700px) { .ledger-filter-panel .ledger-range-picker { position:static;width:100%;max-width:100%;margin-top:20px; }.ledger-filter-panel .ledger-range-body { grid-template-columns:1fr; }.ledger-filter-panel .ledger-calendars strong { font-size:13px; } }
+.ledger-income-date>button { display:flex;align-items:center;justify-content:space-between;gap:8px; }
+.ledger-income-calendar { position:absolute;top:100%;right:0;width:280px;max-width:calc(100vw - 80px);z-index:2;border-radius:4px; }
+.ledger-income-calendar .ledger-calendar-grid { font-size:12px; }
+.ledger-income-calendar .ledger-calendar-grid button { font-size:14px;border:1px solid #e3e6e2; }
+.ledger-income-notice { display:flex;align-items:center;gap:10px;width:400px; }
+.ledger-income-notice>svg { color:#159900;flex-shrink:0; }.ledger-income-notice>span { flex:1; }
+.ledger-income-notice>button:last-child { padding:0;border:0;background:transparent;color:#929c94;font-size:24px; }
+.ledger-income-dialog [aria-invalid=true] { border-color:#a52f27; }
+.ledger-incomes .ledger-row-link { display:inline-flex;align-items:center;gap:8px; }.ledger-incomes .ledger-row-link>svg { flex-shrink:0;color:#87968c; }
+@media(max-width:700px) { .ledger-income-calendar { position:relative;top:auto;width:100%;max-width:100%; }.ledger-income-notice { width:auto; } }
