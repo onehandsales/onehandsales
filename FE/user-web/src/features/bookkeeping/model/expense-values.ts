@@ -1,5 +1,9 @@
 import { ledgerDay } from "./bookkeeping-values";
 import type { ExpenseDraft, LedgerFile } from "./bookkeeping-types";
+export class ExpenseValidationError extends Error {
+  // 기능 : 입력 오류와 첫 초점 대상 필드를 같은 검증 결과로 전달한다.
+  constructor(public field: keyof ExpenseDraft, message: string) { super(message); }
+}
 // 기능 : 검증 가능한 시계로 신규 비용 날짜를 만들며 placeholder를 실제 입력으로 쓰지 않는다.
 export function initialExpense(now: number): ExpenseDraft { return { name: "", amount: "", currency: "USD", day: new Date(now).toISOString().slice(0, 10), categoryId: "", personal: false, billable: false, projectId: "", recurring: false, interval: "", unit: "", note: "", attachment: null }; }
 // 기능 : 명시한 목 범위의 양수 금액을 소수 문자열에서 정수 센트로 변환한다.
@@ -12,11 +16,13 @@ export function expenseAttachment(value: LedgerFile | null) { if (!value) return
 export function copyExpense<T extends { attachment?: LedgerFile | null }>(value: T): T { const copy = structuredClone({ ...value, attachment: null }); return { ...copy, attachment: value.attachment ? { ...value.attachment } : value.attachment }; }
 // 기능 : 저장 전 오류를 검사하고 숨겨진 반복 입력은 초안에만 보존한다.
 export function expenseValues(input: ExpenseDraft) {
-  if (!input.name.trim() || input.name.trim().length > 200) throw new Error("Enter an expense name of 1–200 characters.");
-  const amountMinor = ledgerAmount(input.amount); if (!["USD", "EUR", "GBP"].includes(input.currency)) throw new Error("Choose a supported currency.");
-  if (!ledgerDay(input.day)) throw new Error("Enter a valid date between 1900-01-01 and 2100-12-31.");
-  if (input.recurring && (!/^[1-9]\d{0,3}$/.test(input.interval) || Number(input.interval) > 9999)) throw new Error("Please enter a time greater than 0 to the recurring option.");
-  if (input.recurring && !["days", "weeks", "months", "years"].includes(input.unit)) throw new Error("Choose a repeat unit.");
-  if (input.note.length > 5000) throw new Error("Keep the note within 5,000 characters."); expenseAttachment(input.attachment);
+  if (!input.name.trim() || input.name.trim().length > 200) throw new ExpenseValidationError("name", "Enter an expense name of 1–200 characters.");
+  let amountMinor: number; try { amountMinor = ledgerAmount(input.amount); } catch (reason) { throw new ExpenseValidationError("amount", (reason as Error).message); }
+  if (!["USD", "EUR", "GBP"].includes(input.currency)) throw new ExpenseValidationError("currency", "Choose a supported currency.");
+  if (!ledgerDay(input.day)) throw new ExpenseValidationError("day", "Enter a valid date between 1900-01-01 and 2100-12-31.");
+  if (input.recurring && (!/^[1-9]\d{0,3}$/.test(input.interval) || Number(input.interval) > 9999)) throw new ExpenseValidationError("interval", "Please enter a time greater than 0 to the recurring option.");
+  if (input.recurring && !["days", "weeks", "months", "years"].includes(input.unit)) throw new ExpenseValidationError("unit", "Choose a repeat unit.");
+  if (input.note.length > 5000) throw new ExpenseValidationError("note", "Keep the note within 5,000 characters.");
+  try { expenseAttachment(input.attachment); } catch (reason) { throw new ExpenseValidationError("attachment", (reason as Error).message); }
   return { name: input.name.trim(), amountMinor, currency: input.currency, day: input.day, personal: input.personal, billable: !input.personal && input.billable, recurring: input.recurring ? { interval: Number(input.interval), unit: input.unit as "days" | "weeks" | "months" | "years" } : null, note: input.note, attachment: input.attachment, hasReceipt: !!input.attachment };
 }

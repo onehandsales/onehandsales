@@ -27,3 +27,13 @@ it("G64 cancels abandoned creation and rejects cross-workspace relations without
   store.setScenario("slow"); const controller = new AbortController(); const canceled = store.createExpense(scope, input, "cancel", controller.signal); controller.abort(); await expect(canceled).rejects.toMatchObject({ name: "AbortError" });
   const late = store.createExpense(scope, input, "scope", signal()); runtime.setWorkspace("studio-a-two"); await expect(late).rejects.toMatchObject({ name: "AbortError" }); expect((await store.read(ledgerScope(runtime), signal())).expenses.some(row => row.id === personal.id)).toBe(false);
 });
+
+// 기능 : 실패 후 취소한 미저장 snapshot은 폐기하되 살아 있는 동시 의도와 저장 ID는 보존한다.
+it("G64 releases abandoned failed snapshots without discarding concurrent or committed intentions", async () => {
+  const { store, scope } = setupLedger(); const original = { ...store.initialExpenseDraft(), name: "Discarded attachment", amount: "10", attachment: { id: "ledger-file:discarded", name: "old.png", file: new Blob(["bytes"], { type: "image/png" }) } };
+  store.setScenario("write-error"); const failed = new AbortController(); await expect(store.createExpense(scope, original, "failed", failed.signal)).rejects.toThrow("preserved"); failed.abort();
+  const fresh = { ...original, name: "Fresh after cancellation", attachment: null }; const saved = await store.createExpense(scope, fresh, "failed", signal()); expect(saved).toMatchObject({ name: fresh.name, attachment: null });
+  const first = new AbortController(), second = new AbortController(); const canceled = store.createExpense(scope, original, "shared", first.signal); const retained = store.createExpense(scope, fresh, "shared", second.signal); first.abort(); await expect(canceled).rejects.toMatchObject({ name: "AbortError" }); const result = await retained; expect(result.attachment?.name).toBe("old.png"); second.abort();
+  expect((await store.createExpense(scope, fresh, "shared", signal())).id).toBe(result.id);
+  store.setScenario("write-error"); const before = new AbortController(); const abandoned = store.createExpense(scope, fresh, "before-write", before.signal); before.abort(); await expect(abandoned).rejects.toMatchObject({ name: "AbortError" }); await expect(store.createExpense(scope, fresh, "still-fails", signal())).rejects.toThrow("preserved");
+});

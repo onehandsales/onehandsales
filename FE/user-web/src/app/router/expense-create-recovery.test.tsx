@@ -37,6 +37,8 @@ function button(label: string) {
   expect(found).toBeTruthy();
   return found!;
 }
+// 기능 : 복구된 이전 Retry 이벤트가 새 조회를 시작하는지 검사한다.
+function clickHandler(node: HTMLElement): () => void { return (node as unknown as Record<string, { onClick: () => void }>)[Object.keys(node).find(key => key.startsWith("__reactProps$"))!]!.onClick; }
 
 // 기능 : 저장 실패 후 조회를 복구해 최초 입력으로 한 건만 생성하고 재시도·사용자 초점을 구분한다.
 it.each(["retry", "close"])("B01 retries project loading after a failed submission and preserves %s focus", async focus => {
@@ -50,12 +52,14 @@ it.each(["retry", "close"])("B01 retries project loading after a failed submissi
   expect(button("Retry projects").matches(":disabled")).toBe(false);
   expect(app.element('[aria-label="Expense name"]').matches(":disabled")).toBe(true);
   choices.mockRestore();
+  const oldRetry = clickHandler(button("Retry projects")); const reads = vi.spyOn(ledger, "expenseProjects");
   await act(async () => { button("Retry projects").focus(); button("Retry projects").click(); });
   if (focus === "close") await act(async () => app.element('[aria-label="Close dialog"]').focus());
   await app.waitFor(() => expect(button("Retry Create Expense").matches(":disabled")).toBe(false));
   expect(document.activeElement).toBe(app.element(focus === "close" ? '[aria-label="Close dialog"]' : "[data-dialog-heading]"));
   expect(app.element<HTMLInputElement>('[aria-label="Expense name"]').value).toBe("Recovery expense");
   expect(app.element<HTMLSelectElement>('[aria-label="Expense project"]').value).toBe("studio-a:team-project-2");
+  const count = reads.mock.calls.length; await act(async () => oldRetry()); expect(reads.mock.calls).toHaveLength(count); expect(button("Retry Create Expense").matches(":disabled")).toBe(false);
   await app.click('dialog button[type="submit"]');
   await app.waitFor(() => expect(document.querySelector('[data-saved-expense-id]')).not.toBeNull());
   const id = app.element('[data-saved-expense-id]').dataset.savedExpenseId;
