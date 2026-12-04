@@ -11,6 +11,65 @@ async function openTags(card = doe) { await click(`${card} .project-actions-trig
 async function key(selector: string, value: string, composing = false) { const event = new KeyboardEvent("keydown", { key: value, isComposing: composing, bubbles: true, cancelable: true }); await act(async () => element(selector).dispatchEvent(event)); return event; }
 // 기능 : 단계·태그의 저장 연결과 실패·조합·이탈 경계를 검증한다.
 describe("G23 stages and tags", () => {
+  // 기능 : 단계 메뉴의 같은 틱 연속 토글도 마지막 닫기·열기 의도를 반영한다.
+  it("G23 extra review honors consecutive stage menu toggles", async () => {
+    await navigate("/app/projects/studio-a%3Ateam-project-2"); await settle(); const trigger = element<HTMLButtonElement>(".project-stage-control > button");
+    await act(async () => { trigger.click(); trigger.click(); });
+    expect(document.querySelector(".project-stage-menu")).toBeNull(); expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    await act(async () => { trigger.click(); trigger.click(); trigger.click(); });
+    expect(document.querySelector(".project-stage-menu")).not.toBeNull(); await click('[role="menuitemradio"]:nth-child(2)'); await settle(); await settle();
+    expect(trigger.textContent).toContain("Proposal Sent");
+  });
+  // 기능 : 현재 실패의 명시적 재시도는 단계와 보드에서 정상 저장하며 연속 클릭은 한 번만 처리한다.
+  it("G23 extra review allows current stage and board retries", async () => {
+    await navigate("/app/projects/studio-a%3Ateam-project-2"); await settle(); await choose('[aria-label="Project scenario"]', "write-error");
+    await click(".project-stage-control > button"); await click('[role="menuitemradio"]:nth-child(2)'); await settle();
+    await act(async () => { const retry = element<HTMLButtonElement>(".project-stage-feedback button"); retry.click(); retry.click(); }); await settle(); await settle();
+    expect(element(".project-stage-control > button").textContent).toContain("Proposal Sent");
+    await navigate("/app/projects"); await settle(); await choose('[aria-label="Project scenario"]', "normal"); await choose('[aria-label="Project scenario"]', "write-error"); await settle();
+    // 기능 : 보드 재시도의 실제 저장 결과를 확인하도록 드래그 전달 값만 대체한다.
+    function drag(selector: string, type: string) { const event = new Event(type, { bubbles: true, cancelable: true }); Object.defineProperty(event, "dataTransfer", { value: { setData() {}, effectAllowed: "", dropEffect: "" } }); element(selector).dispatchEvent(event); }
+    await act(async () => { drag(doe, "dragstart"); drag('.project-column[aria-label="Contract Signed"]', "drop"); }); await settle();
+    await act(async () => { const retry = element<HTMLButtonElement>(".project-move-feedback button"); retry.click(); retry.click(); }); await settle(); await settle();
+    expect(element(doe).closest("section")?.getAttribute("aria-label")).toBe("Contract Signed");
+  });
+  // 기능 : 실패한 단계의 이전 재시도가 이후 사용자의 새 단계 선택을 덮지 못하게 한다.
+  it("G23 extra review rejects an old stage retry after a newer choice", async () => {
+    await navigate("/app/projects/studio-a%3Ateam-project-2"); await settle(); await choose('[aria-label="Project scenario"]', "write-error");
+    await click(".project-stage-control > button"); await click('[role="menuitemradio"]:nth-child(2)'); await settle();
+    const retry = element(".project-stage-feedback button");
+    const props = Object.keys(retry).find(key => key.startsWith("__reactProps$"))!;
+    const oldRetry = (retry as unknown as Record<string, { onClick: () => void }>)[props]!.onClick;
+    await click(".project-stage-control > button");
+    await act(async () => { element<HTMLButtonElement>('[role="menuitemradio"]:nth-child(3)').click(); oldRetry(); });
+    await settle(); await settle(); expect(element(".project-stage-control > button").textContent).toContain("Contract Signed");
+  });
+  // 기능 : 실패한 보드 이동의 이전 재시도가 다른 열로의 새 드롭을 덮지 못하게 한다.
+  it("G23 extra review rejects an old board retry after a newer drop", async () => {
+    await choose('[aria-label="Project scenario"]', "write-error"); await settle();
+    // 기능 : 저장 결과를 검증하기 위해 DataTransfer만 메모리에서 대체한다.
+    function drag(selector: string, type: string) { const event = new Event(type, { bubbles: true, cancelable: true }); Object.defineProperty(event, "dataTransfer", { value: { setData() {}, effectAllowed: "", dropEffect: "" } }); element(selector).dispatchEvent(event); }
+    await act(async () => { drag(doe, "dragstart"); drag('.project-column[aria-label="Proposal Sent"]', "drop"); }); await settle();
+    const retry = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(button => button.textContent === "Retry move")!;
+    const props = Object.keys(retry).find(key => key.startsWith("__reactProps$"))!;
+    const oldRetry = (retry as unknown as Record<string, { onClick: () => void }>)[props]!.onClick;
+    await act(async () => { drag(doe, "dragstart"); drag('.project-column[aria-label="Contract Signed"]', "drop"); oldRetry(); });
+    await settle(); await settle(); expect(element(doe).closest("section")?.getAttribute("aria-label")).toBe("Contract Signed");
+  });
+  // 기능 : 취소한 추가·이름 편집의 입력 이벤트가 다시 연 편집 초안을 덮지 못하게 한다.
+  it("G23 extra review isolates reopened tag editor input", async () => {
+    await openTags(); await click(".project-tags-body > button");
+    const box = element('[role="combobox"]'); const props = Object.keys(box).find(key => key.startsWith("__reactProps$"))!;
+    const oldChange = (box as unknown as Record<string, { onChange: (event: { currentTarget: { value: string } }) => void }>)[props]!.onChange;
+    await key('[role="combobox"]', "Escape"); await click(".project-tags-body > button"); await input('[role="combobox"]', "Fresh tag");
+    await act(async () => oldChange({ currentTarget: { value: "Old input" } })); expect(element<HTMLInputElement>('[role="combobox"]').value).toBe("Fresh tag");
+    await click(".dialog__close"); await openTags('[data-project-id="studio-a:team-project-1"]'); await click(".project-linked-tags > button"); await click('[aria-label="Rename tag Sample"]');
+    const name = element(".project-tag-rename input"); const nameProps = Object.keys(name).find(key => key.startsWith("__reactProps$"))!;
+    const oldName = (name as unknown as Record<string, { onChange: (event: { currentTarget: { value: string } }) => void }>)[nameProps]!.onChange;
+    await click('.project-tag-rename button[type="button"]'); await click('[aria-label="Rename tag Sample"]'); await input(".project-tag-rename input", "Fresh name");
+    await act(async () => oldName({ currentTarget: { value: "Old name" } })); expect(element<HTMLInputElement>(".project-tag-rename input").value).toBe("Fresh name");
+    await click(".project-tag-rename .client-primary"); await settle(); await settle(); expect(element(".project-linked-tags").textContent).toContain("Fresh name");
+  });
   // 기능 : 연속 조합 종료와 새 조합의 Enter는 저장하지 않고 명시적 선택만 태그를 연결한다.
   it("guards immediate composition end Enter and preserves focus after saving a tag", async () => {
     await openTags(); await click(".project-tags-body > button"); await input('[role="combobox"]', "Composed tag");

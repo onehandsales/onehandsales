@@ -11,6 +11,23 @@ async function selectClient(index = 0) { await click(".project-client-trigger");
 async function key(value: string) { const event = new KeyboardEvent("keydown", { key: value, isComposing: true, bubbles: true, cancelable: true }); await act(async () => element(".project-title-field input").dispatchEvent(event)); return event; }
 // 기능 : 두 생성 경로·실패/취소·이력과 고객 연결을 실제 앱에서 검증한다.
 describe("G21 project creation", () => {
+  // 기능 : 같은 틱의 조합 종료 제출과 이전 종료의 새 조합 해제를 막고 명시적 생성을 허용한다.
+  it("G21 extra review rejects composition end submission until input settles", async () => {
+    await click(".project-list-tools a"); await settle(); await selectClient(); await input(".project-title-field input", "Composed project");
+    await act(async () => {
+      const title = element(".project-title-field input");
+      title.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      title.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+      const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }); title.dispatchEvent(enter);
+      expect(enter.defaultPrevented).toBe(true);
+      element("#new-project-form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      title.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    });
+    await act(async () => element("#new-project-form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    await settle(); expect(document.querySelector('[data-project-id="studio-a:project-new-1"]')).toBeNull();
+    await act(async () => element(".project-title-field input").dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })));
+    await click(submit); await settle(); await settle(); expect(element('[data-project-id="studio-a:project-new-1"]').textContent).toContain("Composed project");
+  });
   // 기능 : 닫힌 고객 선택의 이전 행이 선택값과 외부 초점을 바꾸지 못하게 한다.
   it("G21 followup rejects closed client picker options", async () => {
     await click(".project-list-tools a"); await settle(); await selectClient();

@@ -1,5 +1,83 @@
 # G24 — 프로젝트 상세·이름·설정 실행 결과
 
+<a id="g21-g24-extra-review-20261204"></a>
+## 사용자 요청 추가 검토 — 2026-12-04, G21~G24 한 묶음
+
+실제 착수 기준 `3742ba542fad4db14d3cfe2482c5ab3b32b241f9`, main/clean. 직전 묶음의 개별 커밋과 결과를 보존하고 현재 코드에서 새 경계 사례를 검사했다. 아래 과거의 “추가 결함 없음”은 당시 검사 결과이며 이번 검사 결과로 재사용하지 않는다. 이번은 다음 묶음의 착수가 아니다.
+
+### 발견·수정과 영향
+
+| 분류·Goal | 재현 및 수정 | 수용 확인 |
+| --- | --- | --- |
+| 구현 결함·G21 | 생성 폼의 compositionend 직후 Enter가 차단되지 않았다. `new-project-dialog.tsx:startComposition/endComposition`에서 조합 번호·현재 편집/방문을 확인한 microtask 종료로 바꿨다. | 같은 틱의 Enter/submit 및 뒤따른 새 조합은 생성하지 않고, 마지막 조합 종료 뒤 명시적 생성은 같은 고객 ID로 성공 |
+| 구현 결함·G23 | 실패한 단계/보드 이동의 이전 Retry가 새 선택/드롭을 취소하고 이전 단계를 저장했다. `use-project-action.ts:canRetry`가 실패 요청 identity와 현재 방문/편집을 검사하며 두 소비자의 `retry`가 통과한 경우만 실행한다. | 새 Contract Signed가 이전 Proposal Sent로 되돌아가지 않음. 현재 실패의 정상 재시도와 중복 클릭도 통과 |
+| 구현 결함·G23 | 취소한 태그 추가 입력의 오래된 onChange가 다시 연 초안을 덮었다. `project-tags-dialog.tsx:changeText/changeName`이 현재 편집 번호·방문·진행 상태를 확인한다. | 다시 연 추가/이름 초안 유지, 새 이름 저장·연결 해제·기존 정의/프로젝트 연결 보존 |
+| 구현 결함·G22/G23 | 같은 틱의 열기→닫기가 행/단계 메뉴를 열린 채 남겼다. 행 메뉴의 `openedEntry`와 단계 메뉴의 `openRef`로 렌더 전 마지막 열림 의도를 반영하고 이전 메뉴 번호를 무효화한다. | 2회 토글은 닫힘/aria-expanded=false, 3회는 열림; Escape 초점 복귀와 정상 단계 선택 유지 |
+
+G24 이름·설정은 공유 action/menu의 직접 소비로 회귀했다. G24 본문·설정 모델·저장소·권한·revision 충돌 정책은 수정하지 않았다. 고객·팀·작업·시간·문서·브랜딩 데이터와 ID, URL/query/hash/state 계약을 유지한다. G21~G24 안의 추가 보완으로 별도 후속 커밋하며 기존 Goal별 커밋은 합치지 않는다.
+
+### 이번 원본 열람과 근거 구분
+
+기존 PNG를 `view_image`로 다시 직접 열람한 범위는 아래 **3단계/고유3 Screen ID**다. 새 스크린샷·비교 이미지·보관본·Gummble 조회는 생성/실행하지 않았다. 직전 48단계/고유39 화면 열람 기록은 과거 기록으로 유지하며 이번에 48단계를 다시 봤다고 계산하지 않는다.
+
+| Flow·단계 | Screen ID | 이번 소비 |
+| --- | --- | --- |
+| Projects/Creating a project (Projects) 05 | `sc_a49b5154a1e944b290d48ba802aad137` | 고객·제목·팀·Create Project·Sample Client 설명의 기존 구성을 확인 |
+| Project detail/Updating project status 03 | `sc_7b0550836abf4b1fbb2ef374011e6538` | Proposal Sent 표시와 상세·문서 빈 상태를 확인; 실제 발송의 증거로 해석하지 않음 |
+| Projects/Adding a tag 04 | `sc_4b81e45531a346209fcc2feecc874ae2` | Tags 모달의 + Add Tag 진입을 확인; 새 전체 Save 단계 추가 없음 |
+
+조합·요청 재시도·취소/재열기·연속 토글 수명은 **현재 목 동작과 접근성 보완**이다. 캡처에서 관찰한 Bonsai 정책으로 확정하지 않는다. 보관본·공식 자료의 기존 날짜/미확인과 현재 로컬 PNG 관찰은 분리한다. CSS·폰트·간격·색상·자산 변경은 없으며 작은 시각 차이와 전체 동일성 검증은 계속 대기다.
+
+### 실제 자동 검증과 실패 이력
+
+- 수정 전 `project-create-entry`/`project-stage-tags`의 `testNamePattern:'extra review'`: **4 실패/27 제외, 19.07s**. Enter 미차단, 단계/보드가 이전 Proposal Sent로 저장, 태그 초안이 Old input으로 변경된 것을 재현했다.
+- 첫 수정 후 같은 표적 검사: **4 통과/27 제외, 20.58s**.
+- 연속 메뉴/정상 재시도 보강 후 `project-directory-entry`/`project-stage-tags`의 `testNamePattern:'honors consecutive|allows current stage'`: **2 실패/1 통과/25 제외, 18.19s**. 두 메뉴 닫기 실패를 재현했고 정상 재시도는 통과했다.
+- 메뉴 수정 후 관련 6파일 전체: **64/64 통과, 162.44s**. 생성16, 목록11, 단계/태그17, 상세16, 고객 왕복1, 직접 연결3이다. 새 회귀는 7건이며 반복 실행한 표적 검사를 합산하지 않는다. StrictMode 앱·실제 목 저장소·라우터를 사용하고 네이티브 모달/scroll/matchMedia/DataTransfer만 테스트 대체한다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false` 통과.
+- `node node_modules/eslint/bin/eslint.js src/features/projects/components/new-project-dialog.tsx src/features/projects/components/project-action-menu.tsx src/features/projects/components/project-board.tsx src/features/projects/components/project-stage-picker.tsx src/features/projects/components/project-tags-dialog.tsx src/features/projects/hooks/use-project-action.ts src/app/router/project-create-entry.test.tsx src/app/router/project-directory-entry.test.tsx src/app/router/project-stage-tags.test.tsx --no-cache` 통과.
+- 기존 Browserslist 데이터 경고는 유지했고 의존성 업데이트는 하지 않았다. 종료된 검사 PID를 후속 조회한 `Get-Process`의 NoProcessFound는 검사 종료 후 진단 결과이며 테스트 실패와 구분한다.
+- 추가 문서16개의 새 로컬 링크/anchor15개와 `git diff --check` 통과. 기존 `.vite`(2026-11-20), `.vite-temp`/`dist`(2026-11-23)는 읽기 확인만 했고 새 `.vitest`/coverage는 없다. Git의 G23_RESULT 줄바꿈 CRLF 안내는 내용 검증 실패와 구분한다.
+
+실행 디렉터리는 `FE/user-web`이다. 기본 test/build/typecheck 스크립트가 아닌 아래 메모리 실행을 사용했다. 최초에는 package.json·vitest.setup.ts와 runner의 자동 저장 설정을 확인했다. 앞 표적 실행은 파일 목록과 testNamePattern만 좁혔다.
+
+```powershell
+$env:NODE_DISABLE_COMPILE_CACHE='1'
+$env:JITI_CACHE='false'
+$env:JITI_FS_CACHE='false'
+@'
+import path from 'node:path';
+import react from '@vitejs/plugin-react';
+import { startVitest } from 'vitest/node';
+const files=['src/app/router/project-create-entry.test.tsx','src/app/router/project-stage-tags.test.tsx','src/app/router/project-directory-entry.test.tsx','src/app/router/project-detail-entry.test.tsx','src/app/router/project-client-flow.test.tsx','src/app/router/project-review-entry.test.tsx'];
+const ctx=await startVitest('test',files,{config:false,run:true,cache:false,pool:'threads',maxWorkers:1,testTimeout:10000,execArgv:[],environment:'jsdom',setupFiles:['./vitest.setup.ts'],include:['src/**/*.test.{ts,tsx}'],coverage:{enabled:false},experimental:{fsModuleCache:false},deps:{optimizer:{client:{enabled:false},ssr:{enabled:false}}}},{configFile:false,plugins:[react()],resolve:{alias:{'@':path.resolve('src')}},optimizeDeps:{noDiscovery:true,include:[]},server:{watch:null}});
+await ctx.close();
+'@ | node --input-type=module
+```
+
+### 규칙 검토와 수정 후 연결 재검토
+
+| ENGINEERING_REVIEW_CHECKLIST | 현재 코드 위치·판정 근거 |
+| --- | --- |
+| 1 범위/출처 | 위 4종은 재현된 FE 목 결함. G21~G24·BP-009와 R03/R05/R20의 해당 소비만 갱신. 원본/보관본/목/미확인 구분 |
+| 2 구조 | feature 컴포넌트가 입력·메뉴 의도, `useProjectAction`이 요청 identity, 기존 store가 명령/권한을 소유. page/공통 Dialog/다른 앱 import 변경·새 의존성 없음 |
+| 3 데이터/목 | `create-project-store.ts:wait/assertScope/edit`의 snapshot·권한·AbortSignal·version 유지. 고객 왕복1건에서 동일 ID·저장 설정·태그·역할/workspace 복귀 확인. live/API/서버 fallback·DB 변경 N/A |
+| 4 상태/비동기 | `canRetry`는 최신 실패 요청만 허용; `run/cancel/stop` 기존 중복·취소/범위 guard 유지. 태그 초안은 편집 phase, 생성 조합은 ticket, 메뉴 의도는 entry/ref로 구분. 일반 저장 version을 외부 범위 변경으로 보지 않음 |
+| 5 접근성/웹 UX | 생성 Enter/연속 조합, 메뉴 aria-expanded/Escape/초점, 오래된 메뉴·편집 이벤트를 DOM으로 확인. G22 검색/조건/이력·G24 오류/취소/외부 초점·고객 왕복 재통과. 실제 Tab/OS IME/드래그/반응형은 미실행 |
+| 6 주석/정리/보안 | 신규/변경 함수의 한 줄 한글 기능 주석을 책임과 실제 호출로 검토. `finishClose`는 검증된 호출자만 사용하고 effect listener 정리를 유지. microtask는 현재 phase/entry/ticket을 다시 검사. 타입 우회·새 timer/영속 저장·개인정보 로그 없음 |
+| 7 검증/인계 | 표적 실패→수정→표적/관련64건, 타입/변경 lint. build/E2E는 산출물·브라우저 제한으로 N/A. 실제 Admin/server 권한·메일/발송·서명은 변경 없음/N/A. 이 기록은 운영 검증이나 사용자 직접 검수 완료가 아님 |
+
+2차 원본·명세·최종 코드 재검토: G21 생성/하위 고객 취소, G22 검색 URL/필터/메뉴, G23 최신 단계 의도/태그 즉시 저장, G24 전체 설정·이름/활동·고객/시간 연결을 대조했다. 최종 수정 뒤 64건 및 diff 검토에서 추가 해결 대상 결함은 발견하지 않았다. 이 판정은 자동·정적 범위이며 무결함·시각 동일성의 선언이 아니다.
+
+### 수명·남은 검증·다음 작업
+
+- 조합 ticket·메뉴 열린 의도·태그 입력은 현재 컴포넌트/편집 메모리다. 닫기/새 편집은 이전 phase/generation을, 새 방문·사용자/workspace/시나리오/Reset은 기존 entry를 무효화한다. microtask는 새 조합·방문에 반영되지 않는다.
+- 재시도 가능성은 현재 실패 요청 controller에만 붙는다. 새 요청·취소·이탈은 이전 재시도를 무효화한다. 원래 저장 수명·scope/revision 조회 캐시와 정상 저장 프로젝트/태그·고객은 유지한다. 로그아웃은 업무 데이터 삭제가 아니며 Reset/provider 재생성/새 문서의 기존 초기화 계약을 바꾸지 않았다.
+- 후속 웹 표본: Alex owner/studio-a에서 `/app/projects` 생성 제목의 한글 조합/Enter→명시 생성, 보드/표 행 메뉴 연속 토글→Escape, `write-error`의 보드 이동 실패→다른 열 이동/현재 Retry, `/app/projects/studio-a%3Ateam-project-2` 단계 실패→새 단계 선택, 카드 Tags의 추가/이름 취소→재열기→저장 순서. 마지막 의도/같은 ID/외부 초점·오류 안내 유지가 기대 결과다. member/제한 초대는 기존 허용/거부 연결을 표본으로 확인한다.
+- 실제 브라우저·OS IME·Tab·드래그/스크롤·320/375px·200%는 사용자 제한으로 미실행이다. 자동 대체로 실기기 가림/입력 순서를 보증하지 않으며 후속 브라우저 단계와 사용자 전체 검수에서 확인해야 한다. 원본 실패/취소/권한/저장 수명·전체 시각 근거는 기존 BP-009/B00/R03/R05/R20 잔여에서 별도 확인한다.
+- 새 외부 호출·실제 인증/서버 저장·문서/결제/메일 실행 없음은 코드 변경 범위의 정적 확인이다. 브라우저 네트워크0건의 관찰이 아니다. 검증 산출물·증거·제공 파일·세션 백업은 생성/수정/복원하지 않았다.
+- **추가 검토·수정·자동 검증 결과를 로컬 커밋 후 보고하고 정지한다.** B08/BP-009 전체 완료로 바꾸지 않는다. 다음 후보는 B08 **G71 전역 검색·최근 조회**이며 별도 요청 전 시작하지 않는다. 기존 다른 묶음의 브라우저/시각/파일 수신·Office·사용자 검수 대기도 보존한다.
+
 <a id="g21-g24-final-review-20261204"></a>
 ## G21~G24 개별 커밋 후 묶음 연결 검토 — 2026-12-04
 

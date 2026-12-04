@@ -3,7 +3,7 @@ import { useProjects } from "./use-projects";
 import { useProjectEntry } from "./use-project-entry";
 import type { ProjectEdit } from "../model/project-edits";
 
-// 기능 : 현재 방문의 제출만 저장하며 동일 제출·이전 취소·늦은 완료를 요청별로 격리한다.
+// 기능 : 현재 방문의 제출만 저장하며 동일 제출·이전 취소와 재시도·늦은 완료를 요청별로 격리한다.
 export function useProjectAction(isActive: () => boolean = () => true) {
   const { store, scope } = useProjects(); const entry = useProjectEntry();
   const request = useRef<{ controller: AbortController; command: string } | null>(null);
@@ -13,6 +13,8 @@ export function useProjectAction(isActive: () => boolean = () => true) {
   function stop() { if (!entry.isCurrent()) return false; request.current?.controller.abort(); request.current = null; latest.current = null; setStatus({ controller: null, pending: false, error: "" }); return true; }
   // 기능 : 이전 렌더의 취소 버튼이 새 요청을 취소하지 못하게 한다.
   function cancel() { if (!entry.isCurrent() || latest.current !== status.controller) return false; return stop(); }
+  // 기능 : 실패한 현재 요청의 재시도만 허용해 이전 실패 버튼이 새 의도를 덮지 못하게 한다.
+  function canRetry() { return entry.isCurrent() && isActive() && !!status.error && !status.pending && latest.current === status.controller; }
   // 기능 : 방문의 요청 신호를 정리하고 StrictMode 재설정 때 정상 재실행을 허용한다.
   useEffect(function bindEntry() {
     setStatus({ controller: null, pending: false, error: "" });
@@ -43,5 +45,5 @@ export function useProjectAction(isActive: () => boolean = () => true) {
       if (request.current?.controller === controller) { request.current = null; setStatus(previous => ({ ...previous, pending: false })); }
     }
   }
-  return { run, cancel, stop, isCurrent: entry.isCurrent, key: entry.key, pending: status.pending, error: status.error };
+  return { run, cancel, stop, canRetry, isCurrent: entry.isCurrent, key: entry.key, pending: status.pending, error: status.error };
 }

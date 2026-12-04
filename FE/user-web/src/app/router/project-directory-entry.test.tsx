@@ -7,6 +7,16 @@ const { element, navigate, click, choose, input, settle } = setupPreviewApp("/ap
 const search = '[aria-label="Search projects"]';
 // 기능 : 실제 앱에서 보기 전환·검색·필터·표 메뉴의 연결과 이력 격리를 검증한다.
 describe("G22 project directory", () => {
+  // 기능 : 같은 틱의 연속 메뉴 토글이 마지막 닫기·다시 열기 의도와 접근 상태를 유지한다.
+  it("G22 extra review honors consecutive action menu toggles", async () => {
+    const trigger = element<HTMLButtonElement>(".project-actions-trigger");
+    await act(async () => { trigger.click(); trigger.click(); });
+    expect(document.querySelector(".project-action-menu")).toBeNull(); expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    await act(async () => { trigger.click(); trigger.click(); trigger.click(); });
+    expect(document.querySelector(".project-action-menu")).not.toBeNull(); expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    await act(async () => document.querySelector(".project-action-menu")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    expect(document.activeElement).toBe(trigger);
+  });
   // 기능 : 연속 보기 선택과 시나리오 변경이 이전 메뉴·필터를 남기지 않는지 확인한다.
   it("keeps the last view intent and closes scope-owned menus", async () => {
     await act(async () => { element('[aria-label="Project views"] button:nth-child(2)').click(); element('[aria-label="Project views"] button:first-child').click(); });
