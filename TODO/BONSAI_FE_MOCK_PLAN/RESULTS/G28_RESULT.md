@@ -1,5 +1,46 @@
 # G28 — 상태 정의·완료 표시 실행 결과
 
+<a id="g28-parity-20261204"></a>
+## B09 G28 보완·반복 검토 — 2026-12-04
+
+착수 HEAD `87037a2906827b332ab6391279de3ecb6ffa5adc`. 상태 정의/개별 작업 완료와 대시보드의 직접 완료 연결만 보완했다. 대시보드 본문·G72 잔여는 착수하지 않았다.
+
+### 직접 원본과 계약
+
+기존 PNG 직접 열람, MCP/보관본/공식 자료 새 조회 없음.
+- Editing status settings `9dcc612c-ab47-4cc3-a2bb-1c434c7da582` 01~06: `sc_92611ceaf06340ae99ed8df9b666d850`, `sc_893799aa095540a68b4d739c0eebeb7d`, `sc_9fa72c1143e148d08f1013b91bb7248f`, `sc_8b0fe4d121a94ab596c14f3a58477a40`, `sc_7812844d48494c668fcbd1c2448f8ba4`, `sc_cd0b582b70d34ff5ab146bbd401e4b77`. 01은 G26 Adding subtasks01과 중복이다.
+- Marking a task as complete `4b420645-a17a-4219-9699-5f8081649f02` 01~02: `sc_a70d94958b66445688536ef9e7765bad`, `sc_843518d096bf492db76fa8528864a694`.
+메뉴 3상태/Settings, 정의 목록/8색 팔레트/손잡이/Done 분리·성공 안내, 완료 후 같은 행의 체크/취소선/담당자를 관찰했다. 완료 전후 시간 합계의 차이는 인과관계가 아니다.
+
+현재 목은 workspace 정의3개·Done마지막·owner 편집·이름1~40 trim/중복 거부·팔레트8색, 색/이름 원자 저장·일반 상태 순서 교체, 완료 해제 To Do다. 실제 공유/저장시점/권한·색값은 원본 확정 정책이 아니다. 새 상태·삭제·전체 프로젝트 전파 정책을 추가하지 않았다.
+
+### 수정·규칙 검토와 연결 재검토
+
+TaskStatusPicker: 렌더 boolean으로 연속 두 토글이 열린 채 남던 결함과 이전 선택 재사용을 메뉴별 토큰/실제 entry 대조로 차단. pointer 구독 정리, 외부 초점 보존, scope 변경 시 메뉴/설정 폐기.
+TaskStatusSettingsDialog: 조합 종료 직후 Enter 저장을 차단하고 닫힌 창의 입력/저장/초점을 막았다. 동기 초안 ref와 요청 토큰, 실패 의도 구분으로 이전 Retry/Reload가 새 편집·성공 결과를 덮지 않게 한다. 미수록 Add Status 안내는 기존 TaskNotice 수명만 재사용. 저장 후 다른 제어의 초점을 유지한다.
+DashboardTaskRow: 저장 원본 revision·실제 entry를 확인하며 성공 뒤 이전 Retry의 재실행을 거부한다. 완료된 행·담당자·시간/금액 유지.
+
+체크리스트 근거: UI(메뉴/초안)→useTaskMutation/Entry(요청/범위)→store.saveStatuses/complete(실제 권한/revision/원자 원본) 경계 유지. 정상 version publish는 entry contextRevision과 분리되어 성공을 취소하지 않는다. 상태 정의 저장은 개별 작업 status ID·하위·댓글·과거 활동을 덮지 않는다. 한국어 책임 주석·aria-selected/expanded/오류 연결·IME·키보드 대안·listener 정리와 한 번 소비하는 초점 의도를 검토했다. 서버/Admin/새 의존성/알림 발송/금액 재계산은 N/A(변경 없음). 실제 drag/Tab/OS IME는 미실행이다.
+
+2차 원본·명세·최종 코드 대조 및 추가 실패 후 편집/완료 재시도 검사에서 해결 가능한 추가 대상 결함은 발견하지 않았다. 색/이름 성공과 원본 저장 범위를 분리했으며 브라우저·정밀 시각·사용자 검수는 대기다.
+
+### 실제 검증
+
+G25의 메모리 startVitest 명령/캐시·optimizer·coverage 비활성·stdout 사용.
+- task-status-lifetime 최초4: **1통과/3실패, 14.21s**(토글·조합·초점).
+- 보완 뒤 lifetime4 + task-status-entry2: **6/6, 22.45s**.
+- 재검토에서 실패 Retry/Reload·대시보드 이전 Retry 검사 추가, lifetime6 + entry2: **8/8, 26.96s**.
+- 첫 tsc는 TaskNotice의 필수 label 누락, lint는 effect 의존성 경고를 지적했다. label과 일회 초점 effect를 보완 후 `tsc -p tsconfig.app.json --noEmit --incremental false` 및 변경4파일 `eslint --no-cache` 통과. 실제 실행은 각 node_modules 바이너리를 node로 호출했다. `git diff --check` 확인.
+- store는 변경하지 않았다. 이 턴 G27에서 실행한17건에 상태 정의 권한/revision·완료/시간 보존이 포함되지만 G28의 새 검사8건에 중복 계산하지 않았다.
+
+### 수명과 남은 검수
+
+정의 초안/메뉴/안내/알림/요청/초점은 현재 설정창·방문 수명이다. 닫기/시나리오/actor/workspace/이력 이탈은 폐기, 이미 저장된 정의/완료는 workspace store에 유지. 로그아웃/재로그인은 정상 데이터 보존, Reset/provider 재생성/새 문서는 초기화한다. 실제 서버 저장·메일·시간 자동 생성 없음.
+
+후속 owner: `/app/tasks?task=studio-a:task-initial-chat-1` → 상태 메뉴 두 번 토글 → Settings 이름/색/순서 → 실패/수정/재시도/취소 → `/app` 완료/해제 → 프로젝트 Time Tracking. member/제한 초대는 허용 작업 변경과 owner 정의 제한 확인. 기대: 동일 status ID·과거 활동·$20.04 보존, 외부 초점 유지. 실제 스크롤/드래그/320·375px/200%·OS IME/Tab·모달 가림은 후속 브라우저 담당, 이후 사용자 직접 검수다. 팔레트 정확색/폰트/아이콘/그림자/토스트 좌표·원본 공유/실패 정책은 근거 부족으로 남는다.
+
+
+
 > 현재 재검토: **부분 완료**. [2026-11-27 R4 검토](#g28-r4-recheck). 아래 과거 테스트·브라우저 결과는 당시 이력이며 현재 검증과 구분한다.
 
 상태: 관찰 범위 목 구현·두 차례 검토·시각 비교·현재 회귀 검증 수행. 자료·시각·환경 대기는 별도이며 실제 서비스 완료가 아니다.
