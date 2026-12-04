@@ -27,10 +27,12 @@ export function createContractStore(runtime: PreviewRuntime, clients: ClientStor
   }
   // 기능 : 조회 상태와 연결 원본의 변경 버전을 구독자에게 알린다.
   function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
-  // 기능 : 취소 가능한 선택지 조회에 현재 고객·프로젝트·회사 값을 같은 ID로 제공한다.
+  // 기능 : 취소·범위·시나리오를 오류 소비 전에 확인하고 같은 계약 관계를 조회한다.
   async function read(scope: PreviewScope, signal: AbortSignal) {
     assertScope(scope); const expected = generation;
     await abortableDelay(state.scenario === "slow" ? 1500 : 150, signal);
+    signal.throwIfAborted(); assertScope(scope);
+    if (expected !== generation) throw new DOMException("Contract request replaced", "AbortError");
     if (state.scenario === "read-error" && !failed) { failed = true; throw new PreviewError("read", "Unable to load contracts. Please try again."); }
     const [clientData, projectData] = await Promise.all([clients.read(scope, signal), projects.read(scope, signal)]);
     signal.throwIfAborted(); assertScope(scope);

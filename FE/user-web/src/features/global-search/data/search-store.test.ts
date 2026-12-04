@@ -14,6 +14,16 @@ function setup() {
   return { runtime, store, rows, scope, disconnect, deny: () => { denied = true; }, fail: (value: boolean) => { failed = value; } };
 }
 describe("G71 search references", () => {
+  it("limits recent references, isolates workspaces, rejects old success and clears Reset", async () => {
+    const s = setup(); const initial = s.scope();
+    for (let index = 0; index < 22; index++) { const row = { ...s.rows[0]!, id: `id-${index}` }; s.rows.push(row); s.store.viewed(initial, row.kind, row.id, `entry-${index}`); }
+    const recent = await s.store.read(initial, "", new AbortController().signal); expect(recent).toHaveLength(20); expect(recent[0]?.id).toBe("id-21");
+    const version = s.store.getSnapshot(); s.store.viewed(initial, "Invoice", "id-21", "entry-21"); expect(s.store.getSnapshot()).toBe(version);
+    s.runtime.setWorkspace("studio-a-two"); expect(await s.store.read(s.scope(), "", new AbortController().signal)).toEqual([]);
+    expect(() => s.store.viewed(initial, "Invoice", "id-0", "late")).toThrow("scope changed");
+    s.runtime.setWorkspace("studio-a"); expect(await s.store.read(s.scope(), "", new AbortController().signal)).toHaveLength(20);
+    s.runtime.reset(); s.runtime.setSession("preview-a"); expect(await s.store.read(s.scope(), "", new AbortController().signal)).toEqual([]); s.disconnect();
+  });
   it("rejects a late response after workspace change and an aborted query", async () => {
     const runtime = createPreviewRuntime(); runtime.setSession("preview-a"); const initial = runtime.getSnapshot(); const scope = { actorId: initial.session!.id, workspaceId: initial.workspaceId!, revision: initial.revision };
     let resolve: (rows: SearchItem[]) => void = () => {}; const store = createSearchStore(runtime, [{ subscribe: () => () => {}, read: () => new Promise<SearchItem[]>(done => { resolve = done; }) }]); const disconnect = store.connect(); const abort = new AbortController(); const request = store.read(scope, "", abort.signal); const rejected = expect(request).rejects.toMatchObject({ name: "AbortError" }); runtime.setSession("preview-b"); resolve([]); await rejected;

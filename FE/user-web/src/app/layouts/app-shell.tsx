@@ -1,6 +1,6 @@
 import { ReferralReturnFocus } from "@/features/referral";
 import { DashboardReturn } from "@/features/dashboard";
-import { GlobalSearch, SearchReturn } from "@/features/global-search";
+import { GlobalSearch, SearchReturn, SearchEntryContext } from "@/features/global-search";
 import { TimerTracker, TimeTools, TimeEntryHost, TimeFeedback } from "@/features/time-tracking";
 import "@/styles/time-tracking.css";
 import { TemplateApplyHost } from "@/features/task-template";
@@ -29,13 +29,13 @@ import { TeamEntryContext } from "@/features/team";
 import { AppSidebar } from "@/features/app-shell/sidebar";
 import "@/styles/app-shell.css";
 
-// 기능 : 내부 메뉴·모바일 모달·전역 생성과 추천 화면의 복귀 초점을 공통 접근 문맥에 연결한다.
+// 기능 : 내부 메뉴·검색·전역 생성과 복귀 제어에 실제 방문과 공통 접근 문맥을 공급한다.
 export function AppShell({ getEntryKey, entrySource }: { getEntryKey: () => string; entrySource: AuthEntrySource }) {
   const location = useLocation(); const [params] = useSearchParams();
   const { state: preview } = usePreviewEnvironment(); const invited = !!invitationAccess(preview);
   const { store: companies } = useCompanySetup();
   const { collapsed, mobileOpen, desktopSidebar, mobileTrigger, toggleSidebar, openMobile, closeMobile, guardNavigation } = useWorkspaceNavigation(getEntryKey);
-  return <ProjectEntryContext.Provider value={entrySource}><ClientEntryContext.Provider value={entrySource}><TeamEntryContext.Provider value={entrySource}><CompanyEntryContext.Provider value={entrySource}><div className={`app-shell${collapsed ? " has-collapsed-sidebar" : ""}${invited ? " is-invited" : ""}`}>
+  return <SearchEntryContext.Provider value={entrySource}><ProjectEntryContext.Provider value={entrySource}><ClientEntryContext.Provider value={entrySource}><TeamEntryContext.Provider value={entrySource}><CompanyEntryContext.Provider value={entrySource}><div className={`app-shell${collapsed ? " has-collapsed-sidebar" : ""}${invited ? " is-invited" : ""}`}>
     <aside onClickCapture={guardNavigation} ref={desktopSidebar} className="app-sidebar-desktop"><AppSidebar collapsed={collapsed} onToggle={toggleSidebar} /></aside>
     <header className="app-toolbar"><button type="button" className="app-mobile-toggle" ref={mobileTrigger} aria-label="Open workspace menu" aria-expanded={mobileOpen} onClick={openMobile}><Menu size={22} aria-hidden="true" /></button><QueryScope key={preview.revision + ":search"}><GlobalSearch /></QueryScope><div className="app-toolbar-actions">{!invited && <Link className="app-upgrade" to="/app/pending/subscription">Upgrade Now</Link>}<QueryScope key={preview.revision + ":time"}><TimerTracker /></QueryScope>{!invited && <CreateMenu />}<AccountMenu entrySource={entrySource} compact workspaceName={companies.company(preview.workspaceId ?? "")?.name} /></div></header>
     <main id="main-content" className="app-main" tabIndex={-1}><SearchReturn /><DashboardReturn /><ReferralReturnFocus /><Outlet /></main>
@@ -48,5 +48,5 @@ export function AppShell({ getEntryKey, entrySource }: { getEntryKey: () => stri
     {params.get("timeEntry") === "new" && <QueryScope key={preview.revision + ":manual-time:" + location.key}><TimeEntryHost /></QueryScope>}
     <TaskFeedback /><TaskBatchFeedback /><TimeFeedback />
     {mobileOpen && <Dialog className="workspace-menu-dialog" title="Workspace menu" onClose={closeMobile}><div onClickCapture={guardNavigation}><AppSidebar mobile /></div></Dialog>}
-  </div></CompanyEntryContext.Provider></TeamEntryContext.Provider></ClientEntryContext.Provider></ProjectEntryContext.Provider>;
+  </div></CompanyEntryContext.Provider></TeamEntryContext.Provider></ClientEntryContext.Provider></ProjectEntryContext.Provider></SearchEntryContext.Provider>;
 }
