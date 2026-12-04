@@ -19,7 +19,7 @@ import { bookkeepingSeed } from "./bookkeeping-seed";
 export function createBookkeepingStore(runtime: PreviewRuntime, invoices: InvoiceStore, projects: ProjectStore, clients: ClientStore, now: () => number = Date.now) {
   const workspaces = new Map<string, LedgerData>(); const listeners = new Set<() => void>();
   const attempts = new Map<string, { input: CategoryDraft; result?: LedgerCategory }>(); const settings = new Map<string, { value: boolean; saved: boolean }>();
-  let state: LedgerState = { version: 0, scenario: "normal" }; let generation = 0; let sequence = 0; let failed = false; let previous = runtime.getSnapshot();
+  let state: LedgerState = { version: 0, contextRevision: 0, scenario: "normal" }; let generation = 0; let sequence = 0; let failed = false; let previous = runtime.getSnapshot();
   // 기능 : 장부 표본만 작업공간에 지연 초기화한다.
   function data(id: string) { let value = workspaces.get(id); if (!value) { value = bookkeepingSeed(id); workspaces.set(id, value); } return value; }
   // 기능 : 저장 또는 연결된 입금 변경을 모든 장부 소비 화면에 알린다.
@@ -87,10 +87,10 @@ export function createBookkeepingStore(runtime: PreviewRuntime, invoices: Invoic
   function initialIncomeDraft() { return initialIncome(now()); }
   // 기능 : 신규 비용 날짜만 검증 가능한 UTC 시계로 초기화한다.
   function initialExpenseDraft() { return initialExpense(now()); }
-  // 기능 : 시나리오 교체는 진행 은행 시도를 무효화하고 기존 장부 거래를 유지한다.
-  function setScenario(scenario: Scenario) { bank.invalidate(); generation++; failed = false; state = { ...state, scenario }; publish(); }
+  // 기능 : 같은 시나리오 재선택도 요청 문맥을 교체하고 기존 장부 거래는 유지한다.
+  function setScenario(scenario: Scenario) { bank.invalidate(); generation++; failed = false; state = { ...state, scenario, contextRevision: state.contextRevision + 1 }; publish(); }
   // 기능 : 문맥 교체는 진행 시도를 취소하고 Reset에서만 장부·은행·CSV 요청 메모리를 비운다.
-  function onScope() { const next = runtime.getSnapshot(); bank.invalidate(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); attempts.clear(); settings.clear(); expenses.reset(); bulk.reset(); incomes.reset(); exports.reset(); bank.reset(); imports.reset(); sequence = 0; } previous = next; state = { ...state, scenario: "normal" }; publish(); }
+  function onScope() { const next = runtime.getSnapshot(); bank.invalidate(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); attempts.clear(); settings.clear(); expenses.reset(); bulk.reset(); incomes.reset(); exports.reset(); bank.reset(); imports.reset(); sequence = 0; } previous = next; state = { ...state, scenario: "normal", contextRevision: state.contextRevision + 1 }; publish(); }
   // 기능 : 실행 문맥과 청구서 변경 구독을 앱 수명에 연결한다.
   function connect() { previous = runtime.getSnapshot(); const stopRuntime = runtime.subscribe(onScope); const stopInvoices = invoices.subscribe(publish); const stopProjects = projects.subscribe(publish); const stopClients = clients.subscribe(publish); return function disconnect() { stopRuntime(); stopInvoices(); stopProjects(); stopClients(); }; }
   // 기능 : 구독을 등록하고 정리 함수를 제공한다.
