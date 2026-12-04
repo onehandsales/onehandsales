@@ -8,7 +8,7 @@ const body = '[aria-label="Comment body"]';
 // 기능 : 댓글의 초안·저장 결과·취소·활동 구분을 실제 앱과 같은 ID에서 검사한다.
 describe("G27 comment entries", () => {
   // 기능 : 제어된 댓글 textarea에 일반 텍스트 입력을 전달한다.
-  async function write(value: string) { await act(async () => { const node = element<HTMLTextAreaElement>(body); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(node, value); node.dispatchEvent(new Event("input", { bubbles: true })); }); }
+  async function write(value: string) { await act(async () => { const node = element<HTMLTextAreaElement>(body); node.focus(); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(node, value); node.dispatchEvent(new Event("input", { bubbles: true })); }); }
   // 기능 : 실패 후 입력을 유지하고 한 번만 등록하며 자동 활동과 댓글을 분리한다.
   it("retries literal comments once and preserves the same task through project time", async () => {
     await click('[aria-label="Task status"]'); await click('.task-status-menu [role="option"]:last-of-type'); await settle();

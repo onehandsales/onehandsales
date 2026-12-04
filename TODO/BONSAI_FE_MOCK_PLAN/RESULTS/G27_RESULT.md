@@ -1,5 +1,43 @@
 # G27 — 댓글·활동 실행 결과
 
+<a id="g27-parity-20261204"></a>
+## B09 G27 보완·반복 검토 — 2026-12-04
+
+착수 HEAD `41d1f82bc9ea46a872c9da85980e2bb2c1946b8f`. 댓글과 활동의 현재 생성/읽기/취소 경로만 검토했다. 이번 묶음은 G25~G29로 제한하며 G27 다음은 G28이다.
+
+### 직접 원본·현재 계약
+
+로컬 원본 Adding a comment `1a0794d4-deb5-4eb3-b391-c7371c60e684` 01~03을 직접 열었다: `sc_dfaae9980c7c49f5b05aa2d3f0f3a1bf` → `sc_afa221beae71493fa547575acdcfbcee` → `sc_f9353ec9e656421a9adf022fa0fd02ed`. 01은 이번 G26 Adding subtasks10과 중복이다. 빈 입력/연한 버튼, To prepare a proposal after this call 입력/진한 버튼, 같은 본문의 댓글/빈 입력/말줄임을 관찰했다. 회색 기울임 자동 활동과 진한 댓글, 고정 시각의 상대 문구를 대조했다. MCP·공식/보관본 추가 조회 없음.
+
+원본은 Enter/4000자/trim/실패/공개/알림/편집삭제/영속성 정책을 확정하지 않는다. 현재 목은 Enter 줄바꿈, 명시 Add Comment, trim1~4000, 작업별 댓글 ID·작성자/작업 제목 snapshot·고정 UTC, 자동 활동 역순 뒤 댓글 등록순이다. 기존 정책을 교체하지 않았다. CSS72px 입력·Gellix/Lucide·가상 Alex/A·스크롤/미세 간격·Files 붉은 선의 원인은 시각/근거 잔여다.
+
+### 발견·수정·규칙 준수
+
+- TaskCommentForm의 boolean 조합 처리로 종료 직후 같은 구간의 제출이 저장됐다. useTaskComposition의 조합/settling 수명을 적용했다.
+- 취소한 요청의 이전 Cancel이 재제출을 취소했다. 요청 토큰과 렌더 당시 토큰을 대조하고 snapshot/중복 잠금/현재 entry를 확인한다.
+- 저장 완료가 외부 입력의 초점을 빼앗았다. 폼 또는 유실된 초점만 일회 복구하고 방문 변경 시 요청/초점 의도를 폐기한다.
+- 성공은 해당 snapshot만 비우며 다른 편집을 덮지 않는다. 진행 중 입력 잠금, 취소/실패의 본문 유지, 성공한 댓글만 원본 추가를 유지했다.
+
+체크리스트: page/공통 Dialog/저장 모델은 변경하지 않았다. TaskCommentForm이 초안/요청 토큰/초점, useTaskMutation/Entry가 AbortSignal·방문, store.addComment가 실제 권한/부모 접근/멱등 ID·활동을 소유한다. props/feature import 경계 유지. store의 취소→fail-once 소비 전 확인·배정 프로젝트 쓰기·Reset 격리, 부모 edit가 댓글을 덮지 않는 경로는 task-store 검사로 확인했다. 책임 주석/aria-describedby/일반 텍스트 렌더·줄바꿈·disabled·조합 키 분리와 effect 정리를 검토했다. 새 의존성/파일/서버/Admin/금액 계산/성능 인덱스는 N/A(해당 변경 없음).
+
+2차 원본·명세·최종 코드: 사용자 댓글과 자동 이벤트 구분, 동일 작업·프로젝트 시간 왕복·과거 활동 snapshot·$20.04 보존 확인. 추가 대상 결함은 현재 검토에서 발견하지 않았다. 실제 알림·메일·외부 공개·댓글 편집/삭제는 추가하지 않았다.
+
+### 실제 검사·실패/재실행
+
+G25에 기록한 메모리 startVitest 옵션(cache:false/fsModuleCache:false/optimizer·coverage 비활성/configFile:false/threads1/stdout)으로 실행.
+- task-comment-lifetime 최초4: **1통과/3실패, 17.64s**, 위 3개 결함 재현.
+- 수정 후 lifetime4 + task-comments-entry3 + task-store17: **23통과/1실패, 52.44s**. 실패는 기존 textarea 입력 도우미가 초점을 옮기지 않아 외부 status 초점을 유지한 채 댓글 복귀를 기대한 문제다. 도우미가 입력 전 실제 focus를 주도록 정정했다.
+- 영향 파일 task-comments-entry만 재실행 **3/3, 15.84s**. 최종 고유 **24건**의 마지막 실행 통과. StrictMode 새4건 포함.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`, 변경3파일의 `node node_modules/eslint/bin/eslint.js --no-cache …`, `git diff --check` 통과. caniuse-lite 노후 경고는 유지. build·브라우저·산출물 생성 없음.
+
+### 수명·후속 웹 검수
+
+댓글 초안/조합/진행 토큰/초점은 패널 방문 메모리. 같은 패널 시나리오 전환은 본문 유지/진행 취소, 실제 방문/사용자/workspace 이탈은 초안 폐기. 정상 댓글/활동은 workspace 목 store에서 재로그인에도 유지하며 Reset/provider 재생성/새 문서 초기화. 로컬 submission ID는 서버 멱등 키가 아니다.
+
+후속: owner Alex 및 허용 프로젝트 member로 `/app/tasks?task=studio-a:task-initial-chat-1` → 일반/한글/여러 줄 댓글 → write-error/Retry → slow/Cancel/재제출 → 다른 필드 초점 → 같은 프로젝트 Time Tracking 왕복. 기대: 요청당1댓글, 과거 본문·작성자·다른 작업·시간 불변, 최신 초점 보존. 제한 프로젝트 쓰기 거부도 확인한다. 실제 Tab/OS IME/패널 스크롤/320·375px/200%·네이티브 모달/네트워크와 픽셀 비교는 후속 브라우저 담당, 그 후 사용자 직접 검수다. 원본 부족/미실행을 완료로 바꾸지 않는다.
+
+
+
 > 현재 재검토: **부분 완료**. [2026-11-27 R4 검토](#g27-r4-recheck). 아래 과거 테스트·브라우저 결과는 당시 이력이며 현재 검증과 구분한다.
 
 상태: 관찰 범위 목 구현·두 차례 검토·현재 전체 회귀 검증; 자료·시각·환경 대기. 실제 서비스·서버 영속성·외부 연동 완료가 아니다.
