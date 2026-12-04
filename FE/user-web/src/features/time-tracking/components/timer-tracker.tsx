@@ -4,9 +4,9 @@ import { CirclePlay, Pause, Play, Trash2 } from "lucide-react";
 import { projectDuration, useProjects } from "@/features/projects/data-access";
 import { useTimer } from "../hooks/use-timer";
 import { TimerFields } from "./timer-fields";
-// 기능 : 닫기와 정지를 분리한 비모달 전역 타이머 팝오버를 제공한다.
+// 기능 : 닫기와 정지를 분리하고 실행 표시나 열린 팝오버에 필요한 프로젝트만 조회한다.
 export function TimerTracker() {
-  const timer = useTimer(); const projects = useProjects(); const location = useLocation(); const [openedAt, setOpenedAt] = useState<string | null>(null); const trigger = useRef<HTMLButtonElement>(null); const root = useRef<HTMLDivElement>(null); const open = openedAt === location.key;
+  const timer = useTimer(); const location = useLocation(); const [openedAt, setOpenedAt] = useState<string | null>(null); const trigger = useRef<HTMLButtonElement>(null); const root = useRef<HTMLDivElement>(null); const open = openedAt === location.key; const projects = useProjects(open || !!timer.state.timer);
   // 기능 : 이전 이력으로 돌아와도 옛 팝오버가 재개되지 않도록 이동 시 열림 의도를 폐기한다.
   useEffect(function closeOnNavigation() { setOpenedAt(null); }, [location.key]);
   // 기능 : 외부 클릭은 팝오버만 닫고 실행 원본은 유지한다.

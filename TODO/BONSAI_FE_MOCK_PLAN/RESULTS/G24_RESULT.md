@@ -1,5 +1,75 @@
 # G24 — 프로젝트 상세·이름·설정 실행 결과
 
+<a id="g24-batch-20261204"></a>
+## B08 G21~G24 중 G24 현재 보완 — 2026-12-04
+
+기준 HEAD `2f0c82d5cc6b8e5ef9de14793cebf74e2ea82e77`, main/clean. G21 `b86a42c6`·G22 `01eb9a39`·G23 `2f0c82d5`와 이전 고객/초대/인증/회사 보완을 보존한다. 이번은 상세/이름/설정과 실제 연결만 보완했다. 코드·자동 검증·두 기준 자체 검토 수행과 실제 브라우저·원본 시각·사용자 직접 검수 대기를 구분한다. G24/B08/BP-009 전체 완료가 아니다.
+
+### 발견·수정과 수용 기준
+
+- 구현 결함 D01: 이름 Cancel 직후 이전 form submit이 저장될 수 있었다. 편집 phase와 현재 방문을 검사하고 닫기/재열기·성공 후 이전 입력/제출/Cancel을 거부한다.
+- D02: 이름 종료의 RAF 및 시나리오 변경의 자동 초점이 고객 링크 등 외부 초점을 빼앗았다. 편집 진입별 초점을 한 번 처리하고 제거되는 폼이 가진 초점만 연필로 돌린다. 실패도 입력/폼이 가진 초점만 복구하며 오류 aria 연결을 유지한다.
+- D03: 실제 라우터 이동 직후 이전 탭/설정 Cancel이 새 URL을 덮었다. 상세 이동/완료에 useProjectEntry를 적용하고 query/hash/state를 보존한다. 별칭을 전체 정규화하지 않으며 객체 ID의 대소문자/인코딩은 보존한다.
+- D04: 설정 취소/Reload 전 입력·저장·조합 종료의 수명을 분리했다. 같은 틱 compositionend→Enter 및 다음 조합을 격리한다. 명시 Save Changes의 전체 snapshot·revision 충돌·실패 후 초안 보존은 기존 계약이다.
+- D05: 이탈·scope 교체 뒤 이전 안내/시간 행 이벤트가 새 안내나 작업 진입을 만들 수 있었다. pages/projects의 현재 방문과 안내 번호를 검사한다. 기존 TaskBoard/Time/Invoices/Proposals/Contracts/Team 연결은 계속 실제 구현을 소비한다.
+- D06: 첫 이름 저장 안내의 이전 Dismiss가 다음 저장 안내를 닫았다. 안내 번호를 구분하고 과거 방문/안내 이벤트를 거부한다.
+- D07: 날짜 X·충돌 Reload 버튼이 제거된 뒤 초점이 body로 유실됐다. 실제로 그 제어가 가진 초점만 해당 날짜/Project Title로 옮긴다. 이전 단계에서 거부한 입력은 초점 이동도 하지 않는다.
+- D08(직접 소비 영향): 닫혔고 실행도 없는 전역 TimerTracker가 별도 QueryScope에서 프로젝트를 읽어 read-error 1회를 먼저 소비했다. useProjects(enabled=true)의 기본 계약은 유지하고 타이머의 열린 팝오버 또는 실행 표시가 필요할 때만 조회한다. 타이머 계산/실행/저장 본문은 재작업하지 않았다. 실제 열린 다른 소비자와 공유되는 1회 실패는 여전히 store 단위이며 화면별 실패 정책을 새로 만들지 않았다.
+- 모델·store의 제목1~200자/동명 허용, 설명0~4000자 문자열, USD Hourly Rate 0~9,999,999.99/소수2자리, optional ISO 날짜1900~9999·같은 날 허용·역전 거부, 전체 원자 저장·revision 충돌은 교체하지 않았다. 요율 변경은 과거 시간의 기록 요율/금액·문서·결제를 바꾸지 않는다.
+
+### 직접 열람 원본과 차이
+
+로컬 원본 PNG를 메모리로 직접 본 3흐름14단계이며 Goal 내 고유 Screen ID는12개다. ANALYSIS/G24/R05와 최종 코드를 다시 대조했다. 2880×1800 이미지/메타데이터1440×900은 실제 viewport/DPR·촬영일·제품 버전을 확정하지 않는다. 로컬 자료가 있어 MCP 추가 조회·새 보관본/공식 자료 조회는 하지 않았다.
+
+- Project detail: 01 `sc_3ade80505ba3458cb239c839815b3750`; 02 `sc_adeac0011d87480980cfd58e53e4d751`; 03 `sc_8557a3e41edc402a8ebdf39022ee8d44`; 04 `sc_995163a7f1db42968cbc2e3906ddcbe5`; 05 `sc_468c2bc67b614813b0ac89ab5b72b018`; 06 `sc_b07eafa421cb44f3aa1081d935d5d1a3`
+- Project detail/Editing project name: 01 `sc_adeac0011d87480980cfd58e53e4d751`; 02 `sc_d747ce9796af4df4ad638f846101a787`; 03 `sc_1b1289ac3d2e4d0bb282944177f0a21f`; 04 `sc_c05fe23fb7df4c13a42b5571729f0b25`
+- Project detail/Editing project settings: 01 `sc_b07eafa421cb44f3aa1081d935d5d1a3`; 02 `sc_7db8a8c40f884b6190e313b59982d139`; 03 `sc_1c16855a408d4a3b882a3437563ec0cd`; 04 `sc_64dc2598400849a39fef6452cbd49a62`
+
+중복: 상세02=이름01=G21 고객 생성04=G23 status01; 상세06=설정01; 상세01=G22 list01=G23 tag09. 묶음 전체는 **10흐름48단계/고유39 Screen ID**다.
+관찰: 상세6탭·작업/문서 빈 개요·생성 활동, 이후 Tasks/시간7초+1시간·합계1.00Hours/$20.04·Team 안내·설정 카드. 이름 Save 뒤 헤더는 Studio가 붙고 과거 생성 활동은 이전 이름이다. 설정02는 제목이 앞 캡처와 다르며 종료일Feb21 및 X가03에 나타나고04는 Overview 성공 안내다. 마지막 화면에 종료일은 없어 실제 저장값 재조회 증거는 아니다.
+목 정책/접근성: 명시 취소·충돌·입력 검증·IME/초점·과거 시간 요율 해석·목 저장 수명은 원본 확정 규칙이 아니다. 현재 작업/문서 데이터와 가상 Alex/실제 company·project ID를 과거 캡처의 Joe Doe/고정 수치로 바꾸지 않았다.
+시각 차이/근거 잔여: 제목 길이/아바타·Cancel/검증 안내는 현재 목/접근성 차이이며 원본의 폰트·입력 폭·카드/탭 간격·버튼색·그림자·스크롤/달력 내부는 정밀 동일성 미확인이다. 없는 Payment Type/통화 옵션, 자동화/메일/Preview/lifecycle·실제 리마인더를 창작하지 않았다. 과거 공식 설명의 자동 저장을 캡처의 명시 Save로 소급하지 않았다.
+
+### 현재 자동 검증과 실패 이력
+
+[G21에 기록한 메모리 startVitest 명령](G21_RESULT.md#g21-batch-20261204)을 파일 목록만 바꾸어 사용했다. config:false/cache:false/fsModuleCache:false, optimizer/coverage disabled, NODE_DISABLE_COMPILE_CACHE=1/JITI_CACHE=false/JITI_FS_CACHE=false. setupPreviewApp의 StrictMode와 showModal/matchMedia 대체는 DOM 검증이다. 브라우저·빌드·보고서·스크린샷·다운로드는 실행/생성하지 않았다.
+
+- 첫 재현3건은 모두 실패(3fail/7skip,10.89s): 취소한 이름 저장·외부 초점·이동 직후 이전 탭. 첫 수정 후 상세10+설정모델2 **12/12(28.46s)**.
+- 중간 실행의 최종 stdout을 확보하지 못한 결과는 통과 수치로 사용하지 않는다.
+- 추가 초점/안내 검토4건은 모두 실패(4fail/11skip,14.29s): 시나리오 초점·이전 알림 닫기·날짜/Reload 초점. 수정 후 상세15+연결review3+설정모델2 **20/20(45.12s)**.
+- lint 첫 실행의 effect 의존성 경고4건을 안정된 isCurrent 참조로 수정했다. 날짜 변경의 허용 결과를 초점 처리와 연결한 뒤 관련4건 **4pass/11skip(16.06s)**, 변경 lint 경고0.
+- 별칭/없는 ID/조회 오류 검사는 1fail+모델2pass(13.65s), 대기 방식 보정 후1fail(13.38s), 좁힌 진단 기대값에서도1fail(12.73s)로 재현했다. 지연 문제로 판정하지 않고 닫힌 타이머의 별도 프로젝트 조회/일회 실패 소비를 추적했다. D08 수정 후 해당1건 **1pass/15skip(12.35s)**.
+- D08 영향의 `time-entry.test.tsx`4건+`project-store.test.ts`7건 **11/11(32.80s)**. 활성/정지 타이머·닫기/이동·동일 작업 ID·실패 재시도·저장 시간 유지와 store의 취소/권한/원자 저장을 확인했다.
+- 현재 **고유32건**(상세16+review3+설정모델2+타이머4+store7). 부분 재실행을 중복 합산하지 않는다. `project-settings.test.ts`는 최대요율·불완전 소수·공백도 검사했다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`, 변경10개 src에 `node node_modules/eslint/bin/eslint.js <변경 파일> --no-cache`, `git diff --check` 통과. 기존 Browserslist 오래된 데이터 경고는 보존한다. 잘못된 추정 파일 경로/PowerShell glob 읽기는 실제 경로로 정정했고 검증 성공으로 계산하지 않았다.
+
+### FRONT_AGENT 규칙 검토와 최종 재검토
+
+| 체크리스트 | 코드 위치·준수 근거 |
+| --- | --- |
+| 범위·출처·수용 기준 | 위14단계, D01~D08와 아래 후속 표본. 미수록 옵션/정책 확장 없음. 원본·목·미실행 분리 |
+| 구조·import | pages/projects는 Task/Time/문서 조립, ProjectDetail은 탭/안내, NameEditor/SettingsForm은 초안, useProjectAction/Entry는 요청/방문, model/store는 검증·원자 변경. feature→실제 router 구현 import 없음 |
+| 상태·데이터·권한 | URL의 탭/복귀, 폼의 draft/phase, Query의 scope/revision/version/gcTime0, store의 ID/revision 원본 분리. 명령 assertScope에서 제한 초대 쓰기 거부. 데이터 모드·seed·다른 workspace 정책 유지 |
+| 요청·snapshot | submit 당시 이름/설정/revision 고정·동일 명령 중복 방지·AbortSignal·실제 key/runtime/contextRevision. 성공 version과 외부 scope 교체 구분. cancel/reload/새 방문·StrictMode·충돌/재시도 DOM/store 검증 |
+| 정리·초점·접근성 | 무관리 RAF 제거, phase별 microtask guard, effect 방문 정리. label/오류 aria·IME·끝 날짜 X·Reload·외부 초점 검사. 실제 Tab/OS IME/네이티브 달력/모달/반응형은 대기 |
+| 주석·보안·품질 | 신규/동작 변경 함수의 한 줄 한글 기능 책임 주석을 실제 상태·분기와 대조. 타입/lint 통과. 개인정보 로그·실 API fallback·새 의존성·Admin/BE 변경 N/A(없음) |
+| 성능·소비자 | 사용하지 않는 닫힌 타이머 조회를 줄이고 필요한 경우만 활성화. 규모 부하 측정 N/A(범위 밖). 기존 실행/저장4건과 프로젝트store7건으로 직접 영향 확인 |
+| 검증·인계 | 변경 자동 검사와 실패/재실행을 위에 분리. build/E2E/실 네트워크 관찰은 산출물/브라우저 제한 때문에 미실행. 문서 링크·diff 확인 |
+
+최종 원본/명세·코드·연결 검토에서 이름/설정 취소·query/state·충돌·날짜·시간 snapshot·안내 수명을 다시 확인했다. 재현된 대상 결함은 수정했고, 아래 미확인 외에 남긴 해결 가능한 결함은 없다. 타입/lint/DOM을 사용자 검수나 서버 저장·브라우저 네트워크0건으로 표현하지 않는다.
+
+### 저장 수명과 후속 웹 확인
+
+- 이름/설정 초안은 현재 컴포넌트/방문 메모리다. 같은 탭 재선택은 유지, 다른 탭/새 이력/이탈/사용자·workspace·Reset은 폐기한다. 같은 폼의 프로젝트 오류 시나리오 변경은 기존 초안을 보존하되 이전 요청·조합을 무효화한다. Cancel/Reload의 phase를 구분하며 실패는 초안 보존, Reload는 명시적으로 최신 원본을 읽는다.
+- 안내·초점 의도·조합은 현재 방문/편집 번호만 유효하다. 저장 프로젝트/태그·회사/고객 ID는 workspace 메모리 원본으로 로그아웃/재로그인에 유지하고 Reset·provider 재생성·새 문서/탭에서 기존 seed 정책으로 초기화한다. URL/history의 query/hash/state는 유지 계약에 따라 보존하지만 새 탭의 memory draft 복원은 없다.
+- 확인된 개발 base에 `/app/projects/studio-a%3Ateam-project-2?source=audit#detail`, `?tab=Settings`, `?tab=Time+Tracking`을 붙인다. 이번 서버 가동·브라우저 URL 확인은 하지 않았다.
+- Alex owner/Blair member: 이름 입력→취소→재열기→Save, 설정 종료일Feb21→지우기→Save→재진입. 목록/고객의 동일 ID 이름과 설정만 갱신되고 과거 생성 문구·시간7초/1시간 금액은 유지돼야 한다.
+- slow 중 이탈/같은 경로 새 이력/workspace/Reset, write-error 뒤 재시도, 이름과 설정 동시 편집의 충돌→Reload를 확인한다. 이전 저장/취소는 새 방문을 바꾸지 않고 제거되는 제어의 초점만 복귀해야 한다.
+- 설정/Time/Tasks/Invoices/Team 탭 왕복·시간 행 작업 패널 닫기·이메일 안내 닫기·외부 초점 보존을 확인한다. 제한 초대는 기존 허용 프로젝트와 제한 화면/명령 경계를 유지한다.
+- 미확인 이유/영향/조건: 실제 Tab·OS IME·드래그·scroll/sticky·320/375px·200%·달력/네이티브 모달은 브라우저 미실행→후속 브라우저 묶음 필요. 정확한 CSS/옵션/lifecycle/요율 상속·리마인더/외부 가시성은 원본 근거 부족→R05/B00/BP-009의 추가 자료 필요. 실제 사용자 검수는 전체 잔여 보완·후속 브라우저 뒤 사용자의 직접 조작/재확인 필요.
+- 실제 고객·문서·초대·메일·결제·서명·서버 저장은 발생하지 않는다. 과거 고정 지표에 맞춰 현재 작업/팀/문서 원본을 지우지 않았다. 다음은 묶음 연결 검토 후 보고·정지이며 G71 이후는 별도 요청 대기다.
+
+
 최신 연결 검증: [G27](G27_RESULT.md)에서 단위87·전체 개발/빌드143개씩과 G18~G27 단일 사용자 흐름을 확인했다. 프로젝트/작업/하위/댓글 연결 대기는 이 범위에서 해소했다. 아래는 해당 Goal 당시 실행 기록이며 원본·시각·환경 대기는 유지한다.
 
 상태: 관찰 범위 목 구현·두 차례 검토·현재 검증; 작업 연결/자료·시각·환경 대기. 실제 서비스/연동 완료가 아니다.
