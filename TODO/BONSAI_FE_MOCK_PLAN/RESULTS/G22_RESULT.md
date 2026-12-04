@@ -1,5 +1,54 @@
 # G22 — 보드·표 전환 결과
 
+<a id="g22-batch-20261204"></a>
+## B08 G21~G24 중 G22 현재 보완 — 2026-12-04
+
+기준 HEAD `b86a42c69f703d169db6f73fd31cbd2b1e54b790`, main/clean. 묶음 착수 기준은 `f7e35c74`다. 과거 “미커밋 5파일/3건 통과” 상태는 현재 Git에 없었고, 당시 변경을 복원하지 않았다. 현재 코드를 대조하여 아래 결함을 새로 재현·보완했다. **코드/자동 검증·자체 검토 수행, 브라우저·시각 동일성·사용자 검수 대기**이며 G22/B08/BP-009 전체 완료가 아니다.
+
+### 발견·보완·수용 기준
+
+- 구현 결함 D01: 실제 이동 직후 이전 검색·필터 Apply가 새 URL을 덮었다. `use-project-directory`가 실제 라우터 key와 runtime revision/store contextRevision을 확인한다. 자체 검색 URL 변경은 직전 조건에 합치고 외부 이동은 수명을 폐기한다.
+- D02: 연속 조합 종료→일반 입력→보기 변경이 마지막 검색을 잃었다. 기존 **일반 입력 즉시 replace, 조합 종료 확정** 정책을 유지하며 자체 변경의 cursor를 공유한다. debounce·검색 API를 추가하지 않았다. 검색 초기화 표시·즉시 이력 복귀·연속 뷰/정렬도 같은 조건으로 처리한다.
+- D03: 닫은 필터의 Apply와 메뉴의 이전 버튼이 실행될 수 있었다. 필터 closed ref, 메뉴 열림 번호/entry 검사로 닫기·재열기·scope 변경 직후 이전 조작을 거부한다. 메뉴가 가진 초점만 복귀시키며 외부 초점은 보존한다.
+- 시나리오 변경 후 기존 필터·메뉴가 남는 경계도 정리했다. 저장소/프로젝트 순서/금액/고객·작업·시간·문서 데이터는 변경하지 않았다. 완료·보관·삭제는 기존 미수록 안내다.
+
+### 이번 직접 열람 원본
+
+로컬 PNG를 메모리로 직접 열람했다. Projects 01~04: `sc_a333622d5e8c45e0b19ff4c249dc0aca`, `sc_da6135eadeff44e49c083b563487ddf5`, `sc_6b648373d5194687be9bd43d9852a4ed`, `sc_b9f4747781a74fe98ded34416d1287f3`. Switching to list view 01~03: `sc_3ade80505ba3458cb239c839815b3750`, `sc_4ff59456df244ec089728cd491719a8e`, `sc_e4e08776c0b942a18b26dc14fd258318`.
+7단계이며 Projects02는 G21 생성01과 중복, list01은 G23 태그09/G24 상세01과 중복이다. 새 원본·스크린샷 파일을 만들지 않았다. 원본 분석/기존 R20 결과와 대조했고 충분한 로컬 원본이 있어 MCP 추가 조회는 하지 않았다.
+
+관찰: 검색/Filters·5개 보드 열·빈 열/건수·가로 영역, 표 Title/Client/Tags/Start Date/Due/Paid와 4개 행 메뉴. Due/Paid는 $0.00 금액이다. Projects01 대시보드는 진입 맥락만 소비했다. 검색 대상·즉시 반영·교집합·정렬·URL·접힘 수명·실행 없는 lifecycle 안내는 기존 목 정책이다. 과거 보관본 기록을 이번 새 조회로 쓰지 않았다. 실제 검색 알고리즘/권한/영속 저장·원본 메뉴 실행 결과는 미확인이다.
+
+### 자동 검증과 실패 이력
+
+캐시 없는 메모리 Vitest 실행은 [G21 현재 명령](G21_RESULT.md#g21-batch-20261204)의 startVitest 구성을 사용했다. 대상: `project-directory-entry.test.tsx`, `project-view.test.ts`, `project-review-entry.test.tsx`.
+- 새 재현 3건 최초 모두 실패(10.39s): 새 URL 덮기/닫힌 필터 적용/마지막 검색 소실. 수정 후 기존 포함 8/8(14.70s).
+- 추가 검사 14건 중 1실패(25.50s): change 이벤트가 동기 렌더를 일으켜 새 handler를 검사했다. 기존 React handler를 저장해 오래된 이벤트를 직접 검증하도록 수정했다. 재실행 1실패/13통과(26.10s)는 browser-history POP 완료 전 입력한 검사 문제였으며 실제 복귀를 기다리도록 수정했다.
+- 3파일 14/14(27.53s). 최종 범위/연속 뷰 보완 후 directory **10/10(20.09s)**. 현재 고유 자동 검사 **15건**이며 15건 단일 실행으로 표현하지 않는다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false` 통과.
+- 변경 5개 src 파일에 `node node_modules/eslint/bin/eslint.js <변경 파일> --no-cache` 통과. 중간 epoch dependency 경고는 cursor epoch로 수명을 명시한 후 해소. `git diff --check` 통과.
+- 메모리 startVitest config:false/cache:false/fsModuleCache:false/optimizer disabled/coverage disabled, tsc noEmit/incremental false, ESLint no-cache를 실행 전에 확인했다. 브라우저/build/파일 보고서 미실행. Browserslist의 기존 데이터 경고는 업데이트하지 않았다. 읽기 경로 오타 2건과 중복 파일 patch 거절 1건은 파일 변경 없이 경로/patch를 바로잡았다.
+
+### 두 차례 검토·규칙별 근거
+
+| 체크리스트 | 코드/검증 근거 |
+| --- | --- |
+| 범위·출처 | 위 7단계/ANALYSIS/R20·G22 명세 대조. 시각 관찰과 목 검색/이력 정책 분리 |
+| 구조·import | Directory는 표시, useProjectDirectory는 URL/입력 수명, Filters/Menu는 로컬 UI. feature에서 앱 router 구현 직접 import 없음 |
+| 상태/격리 | cursor는 미반영 입력/자체 URL 병합용, URL은 확정 조건. store 원본·Query key/AbortSignal은 기존 actor/workspace/revision/version 계약 유지. StrictMode/실제 이동/시나리오 변경 검사 |
+| 중복·취소·늦은 처리 | 필터 closed, 메뉴 generation/entry, 외부 이동 invalidation. 정적 검색·메뉴에 저장 요청 추가 없음. 신규 저장 snapshot·실패 정책 N/A(저장 변경 없음) |
+| 정리·접근성 | 라우터/포인터/scroll/resize 구독 해제, 입력 label·table header·aria-current/sort·메뉴 Escape/방향키 유지. 외부 초점 보존 DOM 검사. 네이티브 modal·Tab·IME·스크롤은 대기 |
+| 주석·타입·목 경계 | 변경 hook/component/책임 함수에 한 줄 한글 기능 주석, 타입/변경 lint 통과. 실제 API/외부 서비스 추가 없음. Admin/서버 권한·새 의존성 N/A |
+| 연결 재검토 | 동일 ID 보드/표·목록/상세 왕복·생성 안내/보드 위치·이름/태그 연결 검사. 원본·명세·최종 diff 재검토 후 추가 해결 대상 발견 없음 |
+
+### 수명·후속 검증
+
+검색 확정 조건은 history URL, 조합/검색 초안은 현재 목록 방문 메모리다. 자체 입력 replace 중 유지하고 외부 새 이력·scope/scenario 변경·이탈은 폐기한다. 필터는 Apply 전까지 로컬, Cancel/이동/범위 변경은 폐기한다. 행 메뉴/안내는 로컬 방문 수명이다. Query는 actor/workspace/revision/version별이고 마지막 소비자 이탈 시 gcTime0; 다른 활성 소비자가 있는 조회를 목록 이탈만으로 전역 취소하지 않는다. 보드 위치는 기존 문서 메모리에서 actor/workspace/revision/검색/필터별 최대100개로 저장하고 새 문서에는 남지 않는다. 정상 프로젝트 데이터는 UI 변경과 독립적이다.
+
+브라우저 후속: owner/member로 `/app/projects?keep=1#board` → 조합 검색/연속 입력 → Filters Apply/Cancel → Board/List/정렬 → 메뉴 Escape/외부 클릭 → 상세/뒤로가기. 마지막 조건·query/hash/state·같은 ID·금액·초점이 유지되어야 한다. scenario slow/read-error/empty/denied, Reset/workspace 변경도 확인한다. 제한 초대는 기존 허용 프로젝트 경계를 확인한다.
+실제 드래그/가로스크롤·sticky·320/375px·200%·OS IME·Tab·네이티브 모달·색/폰트/간격 차이는 실행하지 않았다. 기존 R4-F105-A01/F109-A01·B00 시각 잔여를 보존하며 후속 브라우저와 추가 원본이 필요하다. 정적 외부 호출 미추가는 네트워크0건 관찰이 아니다.
+
+
 최신 연결 검증: [G27](G27_RESULT.md)에서 단위87·전체 개발/빌드143개씩과 G18~G27 단일 사용자 흐름을 확인했다. 프로젝트/작업/하위/댓글 연결 대기는 이 범위에서 해소했다. 아래는 해당 Goal 당시 실행 기록이며 원본·시각·환경 대기는 유지한다.
 
 상태: 관찰 범위 목 구현·두 차례 검토·현재 검증. 원본/시각/환경 대기 유지. 요청일2026-11-21 KST, 실행21~22일. 시작 HEAD `0d48ca26` G21, 기존 변경 없음. 기존5173 보존. API/Backend/DB 없음.

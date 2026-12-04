@@ -3,10 +3,60 @@ import { describe, expect, it } from "vitest";
 import { router } from "@/app/router/router";
 import { setupPreviewApp } from "@/test/preview-app";
 
-const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/projects");
+const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/projects", true);
 const search = '[aria-label="Search projects"]';
 // 기능 : 실제 앱에서 보기 전환·검색·필터·표 메뉴의 연결과 이력 격리를 검증한다.
 describe("G22 project directory", () => {
+  // 기능 : 연속 보기 선택과 시나리오 변경이 이전 메뉴·필터를 남기지 않는지 확인한다.
+  it("keeps the last view intent and closes scope-owned menus", async () => {
+    await act(async () => { element('[aria-label="Project views"] button:nth-child(2)').click(); element('[aria-label="Project views"] button:first-child').click(); });
+    expect(new URLSearchParams(window.location.search).get("view")).toBe("board");
+    await click(".project-actions-trigger"); await choose('[aria-label="Project scenario"]', "slow"); expect(document.querySelector('[role="menu"]')).toBeNull();
+    await choose('[aria-label="Project scenario"]', "normal"); await settle(); await click(".project-filter"); await choose('[aria-label="Project scenario"]', "slow"); expect(document.querySelector("#project-filter-form")).toBeNull();
+  });
+  // 기능 : 범위 변경 직후 입력을 거부하고 즉시 이력 복귀 뒤 새 입력은 정상 처리한다.
+  it("isolates scenario changes and restarts after an immediate history return", async () => {
+    const field = element<HTMLInputElement>(search);
+    const oldChange = Reflect.get(field, Object.keys(field).find(key => key.startsWith("__reactProps"))!).onChange as (event: { currentTarget: HTMLInputElement }) => void;
+    await act(async () => { const scenario = element<HTMLSelectElement>('[aria-label="Project scenario"]'); scenario.value = "slow"; scenario.dispatchEvent(new Event("change", { bubbles: true })); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Old"); oldChange({ currentTarget: field }); });
+    expect(window.location.search).toBe(""); await choose('[aria-label="Project scenario"]', "normal"); await settle();
+    await act(async () => { void router.navigate("/app/projects?temporary=1"); void router.navigate(-1); }); await settle();
+    await input(search, "Consulting"); expect(new URLSearchParams(window.location.search).get("q")).toBe("Consulting");
+    await click(".project-list-tools .client-text-action"); expect(element<HTMLInputElement>(search).value).toBe("");
+  });
+  // 기능 : 라우터 이동 직후 이전 검색과 필터 적용이 새 방문의 조건을 되돌리지 않는지 확인한다.
+  it("rejects old search and filter events before route cleanup", async () => {
+    await click(".project-filter"); await choose('[aria-label="Stage"]', "In Progress");
+    const form = element<HTMLFormElement>("#project-filter-form"); const field = element<HTMLInputElement>(search);
+    await act(async () => {
+      void router.navigate("/app/projects?view=list&q=Design&keep=1#next", { state: { retained: true } });
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Consulting"); field.dispatchEvent(new Event("input", { bubbles: true }));
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(router.state.location.search).toBe("?view=list&q=Design&keep=1"); expect(router.state.location.hash).toBe("#next"); expect(router.state.location.state).toEqual({ retained: true });
+  });
+  // 기능 : 닫힌 필터와 메뉴의 이전 조작이 조건이나 목적지를 변경하지 않는지 확인한다.
+  it("rejects closed filter and row menu actions before cleanup", async () => {
+    await click(".project-filter"); await choose('[aria-label="Stage"]', "In Progress");
+    const form = element<HTMLFormElement>("#project-filter-form"); const close = element(".dialog__close");
+    await act(async () => { close.click(); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+    expect(window.location.search).toBe("");
+    await navigate("/app/projects?view=list"); await click(".project-actions-trigger");
+    const menu = document.querySelector<HTMLElement>('[role="menu"]')!; const item = menu.querySelector<HTMLButtonElement>("button")!;
+    await act(async () => { menu.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); element(search).focus(); item.click(); });
+    expect(window.location.pathname).toBe("/app/projects"); expect(document.activeElement).toBe(element(search));
+  });
+  // 기능 : 연속 조합 확정·일반 입력·보기 변경이 마지막 검색과 외부 문맥을 함께 유지한다.
+  it("merges consecutive search intents and view changes", async () => {
+    await navigate("/app/projects?keep=1#list"); const field = element<HTMLInputElement>(search); const list = element('[aria-label="Project views"] button:nth-child(2)');
+    await act(async () => {
+      field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Con"); field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Consulting"); field.dispatchEvent(new Event("input", { bubbles: true })); list.click();
+    });
+    expect(new URLSearchParams(window.location.search).get("q")).toBe("Consulting"); expect(new URLSearchParams(window.location.search).get("view")).toBe("list"); expect(new URLSearchParams(window.location.search).get("keep")).toBe("1"); expect(window.location.hash).toBe("#list"); expect(element<HTMLInputElement>(search).value).toBe("Consulting");
+  });
   // 기능 : 보기·필터·정렬 변경이 외부 query·hash·상태와 뒤로가기 문맥을 보존한다.
   it("preserves navigation context through views, filters, sort and history", async () => {
     await act(async () => router.navigate("/app/projects?keep=1#board", { state: { retained: true } })); await settle();
