@@ -13,8 +13,8 @@ export function ExpenseFilters({ form, categories, now }: { form: ReturnType<typ
   if (!form.open && calendar) { calendarLife.current = { open: false, cycle: calendarCycle + 1 }; setCalendar(false); }
   // 기능 : 달력은 실제 패널 방문과 열기 수명이 모두 현재일 때만 입력을 전달한다.
   function calendarCurrent() { return form.isCurrent() && calendarLife.current.open && calendarLife.current.cycle === calendarCycle; }
-  // 기능 : 달력 열기/닫기는 이전 날짜·Close 이벤트를 동기 폐기한다.
-  function toggleCalendar() { if (!form.isCurrent() || !form.open) return; calendarLife.current = { open: !calendarLife.current.open, cycle: calendarCycle + 1 }; setCalendar(calendarLife.current.open); }
+  // 기능 : 현재 열기의 날짜 진입점만 달력을 전환하고 이전 Toggle·Close 이벤트를 동기 폐기한다.
+  function toggleCalendar() { if (!form.isCurrent() || !form.open || calendarLife.current.cycle !== calendarCycle) return; calendarLife.current = { open: !calendarLife.current.open, cycle: calendarCycle + 1 }; setCalendar(calendarLife.current.open); }
   // 기능 : 현재 달력을 닫고 달력이 소유한 초점만 진입 버튼으로 반환한다.
   function closeCalendar() { if (!calendarCurrent()) return; const owner = document.activeElement; calendarLife.current = { open: false, cycle: calendarCycle + 1 }; setCalendar(false); if (owner === document.body || owner?.closest(".ledger-range-picker")) first.current?.focus(); }
   // 기능 : 문자열 날짜는 UTC 표시로만 포맷하며 저장·필터 경계를 바꾸지 않는다.

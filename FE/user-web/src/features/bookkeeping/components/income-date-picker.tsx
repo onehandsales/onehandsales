@@ -8,8 +8,8 @@ export function IncomeDatePicker({ value, onChange, canEdit, invalid, errorId }:
   const date = new Date(`${month}-01T00:00:00Z`), first = date.getUTCDay(), count = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
   // 기능 : 이전 달력의 날짜·닫기·월 이동은 재열린 달력에 적용하지 않는다.
   function current() { return canEdit() && life.current.open && cycle === life.current.cycle; }
-  // 기능 : 달력 이동은 현재 열기와 지원하는 연도 범위 안에서만 수행한다.
-  function move(delta: number) { if (!current()) return; const next = new Date(date); next.setUTCMonth(next.getUTCMonth() + delta); if (next.getUTCFullYear() >= 1900 && next.getUTCFullYear() <= 2100) setMonth(next.toISOString().slice(0, 7)); }
+  // 기능 : 현재 달력의 연속 월 이동을 최신 월에 누적하고 지원 연도 경계를 보존한다.
+  function move(delta: number) { if (!current()) return; setMonth(previous => { const next = new Date(`${previous}-01T00:00:00Z`); next.setUTCMonth(next.getUTCMonth() + delta); return next.getUTCFullYear() >= 1900 && next.getUTCFullYear() <= 2100 ? next.toISOString().slice(0, 7) : previous; }); }
   // 기능 : 현재 달력만 닫고 달력이 소유한 초점만 날짜 버튼으로 돌린다.
   function close() { if (!current()) return; const owned = document.activeElement === document.body || root.current?.contains(document.activeElement); life.current = { open: false, cycle: cycle + 1 }; setOpen(false); if (owned) trigger.current?.focus(); }
   // 기능 : 각 열기를 새 수명으로 구분하고 직접 입력한 유효 월을 표시한다.
