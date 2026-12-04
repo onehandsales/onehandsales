@@ -1,5 +1,63 @@
 # G23 — 단계 이동·태그 결과
 
+<a id="g23-batch-20261204"></a>
+## B08 G21~G24 중 G23 현재 보완 — 2026-12-04
+
+기준 HEAD `01eb9a39d3e3bb45463eeb9f59ca7d80d1c18d8c`, main/clean. G21 `b86a42c6`·G22 `01eb9a39` 및 기존 G19~G20 보완을 보존한다. 이번은 단계/순서/태그와 공유 저장 훅의 직접 소비만 보완했다. 코드·자동 검증·자체 검토 수행과 실제 브라우저·시각·사용자 검수 대기를 구분하며 G23/B08/BP-009 전체 완료가 아니다.
+
+### 발견·수정·수용 기준
+
+- 구현 결함 D01: Escape로 닫힌 단계 메뉴의 이전 옵션 클릭이 저장됐다. 메뉴 열림 번호와 현재 방문을 검사하고, 외부로 이동한 초점을 보존한다.
+- D02: 취소한 태그 입력의 이전 Create가 정의/연결을 만들었다. 모달 닫기와 내부 편집 번호를 분리하고 완료 뒤 이전 제출도 거부한다. 조합 종료 직후 Enter와 새 조합의 연속 이벤트를 격리한다.
+- D03: 공유 `use-project-action`이 React 정리 전 실제 이동을 확인하지 않았다. `useProjectEntry`의 실제 key/runtime revision/store contextRevision과 AbortSignal을 연결하고 제출 snapshot·동일 명령 중복·이전 Cancel/늦은 결과를 요청 identity로 구분했다. 정상 저장 version 증가는 방문 변경과 구분한다.
+- D04: 태그 편집 종료/카드 이동 완료가 외부 초점을 가져올 수 있었다. 제거되는 편집/카드가 가진 초점만 복귀한다. 목록의 보드/표는 방문+scope key로 편집 창을 폐기한다. G22 URL/검색 정책·저장 순서는 유지한다.
+- 기존 모델의 stage+beforeId 원자 이동, revision 충돌, 태그 정의/연결 분리와 1~60자/공백/동명 정책은 교체하지 않았다. lifecycle·문서 발송/서명·고객 태그·계정 전체 공유 정책을 추가하지 않았다.
+
+### 직접 열람 원본
+
+로컬 PNG를 메모리로 직접 열람한 3흐름16단계다. 같은 PNG의 중복도 단계별로 확인했으며 새 자료/보관본/증거를 만들지 않았다. ANALYSIS·G23/R05/R20과 최종 코드를 재대조했다. 필요한 원본이 로컬에 있어 MCP 추가 조회는 하지 않았다.
+
+- Project detail/Updating project status: 01 `sc_adeac0011d87480980cfd58e53e4d751`; 02 `sc_ca52e796b2db4941927f959822ce3ff6`; 03 `sc_7b0550836abf4b1fbb2ef374011e6538`; 04 `sc_84ce1c2cec9c4e9d9fd6b9bcda62e9ef`
+- Projects/Reordering projects: 01 `sc_aac14308ef5b42d39dacf9db53326aea`; 02 `sc_616919a626c34dc588a29b736eab8ef0`; 03 `sc_e98507c9007c4f0cb127e058f7130ae4`
+- Projects/Adding a tag: 01 `sc_21c57bdee8d94269af945440ba1c1c84`; 02 `sc_ce68515567e24d2993b3728912380683`; 03 `sc_8252c0a8db354aafa8406aba00fb74bc`; 04 `sc_4b81e45531a346209fcc2feecc874ae2`; 05 `sc_a9c50a58018942258a29b0015cea48b9`; 06 `sc_8cf03c06713d48c98a2971716209c36b`; 07 `sc_81a1fcc323794cba8bcb2b5e4bb7eeb8`; 08 `sc_aac14308ef5b42d39dacf9db53326aea`; 09 `sc_3ade80505ba3458cb239c839815b3750`
+
+중복: status01은 G21 고객 생성04/G24 상세02/이름01; reorder01=tag08; tag01은 G21 전체 생성06; tag09는 G22 list01/G24 상세01이다. 16단계를 고유16화면으로 쓰지 않는다.
+관찰: 5단계 메뉴와 New Lead→Proposal Sent, 별도04 snapshot, Consulting/Sample 카드의 In Progress→Contract Signed와 양쪽 건수, Sample 태그 성공/카드 반영이 모달 닫기 전에 발생한다. 태그 전체 Save는 없다. 상태 이름은 문서 발송/서명이 아니며 같은 열 재정렬·취소/실패·태그 Rename 전파·권한·저장 수명은 기존 목 계약이다. 날짜 있는 보관본/공식 자료를 새로 조회하지 않았다.
+시각 잔여: 원본 2880×1800과 현재 CSS의 메뉴/태그 모달 폭·그림자·색/간격은 픽셀 동일성 근거가 아니다. 포인터/드래그 ghost·실제 가로스크롤·폰트/확대 비교는 후속 브라우저에서 확인한다.
+
+### 자동 검증·실패 이력
+
+산출물 없는 [G21 메모리 startVitest 명령](G21_RESULT.md#g21-batch-20261204)을 사용했다. config:false/cache:false/fsModuleCache:false, optimizer/coverage disabled; NODE_DISABLE_COMPILE_CACHE=1/JITI_CACHE=false/JITI_FS_CACHE=false. 실제 브라우저·빌드·파일 보고서는 실행하지 않았다.
+- 최초 새 재현3건: 2실패/1통과/7skip(13.11s). 단계 닫기·태그 취소 후 저장을 재현했다.
+- 중간 전체 실행의 최종 stdout을 확보하지 못한 결과는 통과 수치로 사용하지 않는다.
+- 수정 후 `project-stage-tags.test.tsx`12건+`project-edits.test.ts`3건 **15/15(43.13s)**. 잘못 기입한 `project-edit-entry.test.tsx` 경로는 대상에 포함되지 않아 회귀 완료로 쓰지 않고 실제 아래 파일로 바로잡았다.
+- 공유 훅/목록 key 영향: `project-detail-entry.test.tsx`7+`project-directory-entry.test.tsx`10 **17/17(36.59s)**. 현재 고유 자동 검사 **32건**이며 두 실행을 합친 값이다.
+- 마지막 보드 외부 초점 보정은 기존 drag 검사에 기대값을 추가해 1통과/11skip(11.17s)로 재검증했고 변경 lint도 통과했다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`, 변경7개 src에 `node node_modules/eslint/bin/eslint.js <변경 파일> --no-cache`, `git diff --check` 통과. 기존 Browserslist 데이터 경고는 보존했다.
+
+### 규칙 검토와 연결 재검토
+
+| ENGINEERING_REVIEW_CHECKLIST | 코드·근거 |
+| --- | --- |
+| 범위·출처 | 위16단계 관찰/목 가정/미확인 분리. 완료/보관/삭제 실행·예산/원가 확장 없음 |
+| 구조·import | Board/Picker/Dialog는 UI 의도, useProjectAction은 요청 수명, project-edits/store는 원자 변경·권한. 앱 router 구현을 feature에 직접 import하지 않음 |
+| 상태·격리 | URL/조회 key는 기존계약, 편집 phase/메뉴 generation은 UI, 프로젝트/태그는 store. StrictMode·실제 이동 직후·시나리오 변경 DOM 검사, store의 scope/generation 권한 유지 |
+| snapshot·취소·실패 | command/revision 고정, 동일 요청 차단·다른 최신 이동 허용, entry AbortSignal과 request controller 일치. 취소 뒤 일회 실패 보존을 시나리오 검사로 확인 |
+| 정리·접근성 | effect 구독·abort listener 정리, phase의 microtask current 검사. 메뉴 키보드/aria·태그 오류 연결·외부 초점 DOM 확인. 브라우저 Tab/OS IME/드래그/모달은 대기 |
+| 주석·품질·목 경계 | 신규/변경 책임 함수 한 줄 한글 기능 주석과 타입/lint. 새 의존성·Admin/live API·서버 권한 N/A(추가하지 않음) |
+| 소비자·데이터 | 상세 이름/설정7건, 목록10건, 이동/태그 모델3건. 금액·기존 활동·다른 프로젝트 연결 보존. G10~G14/Auth/Dialog 구현은 변경하지 않음 |
+
+2차 최종 diff·원본/명세·현재 store.edit 경로를 재검토했다. 모달 취소는 미저장 입력과 대기만 폐기하며 이미 저장한 태그를 되돌리지 않는다. 원본 미수록 정책과 아래 실행 부족 외에 확인된 대상 결함을 넘기지 않는다. 정적 외부 호출 미추가는 네트워크0건 관찰이 아니다.
+
+### 수명·후속 웹 확인·남은 조건
+
+- 단계 메뉴/태그 검색·이름/이동 초안은 현재 방문·편집 번호 메모리다. 닫기/내부 취소·새 방문·scope/scenario/Reset·unmount 시 요청과 함께 폐기한다. 태그 성공 뒤 저장 정의/연결은 닫아도 유지한다.
+- 프로젝트·태그/순서는 문서 메모리 store의 workspace 원본이며 역할/ID 접근을 명령에서 검사한다. 로그아웃은 저장 데이터 Reset이 아니다. 새 문서/새 탭/provider 재생성/Reset은 기존 seed 정책; 실제 서버 영속성 없음. Query는 scope/revision/version별 gcTime0을 유지한다.
+- owner/member로 `/app/projects` → Doe Studio 카드 Move(New Lead→In Progress, Before Consulting) → Tags 생성/기존 선택/Rename/Remove → 표/상세 왕복. 같은 ID·단계·양쪽 건수·태그, 다른 프로젝트의 연결 보존을 기대한다. 제한 초대는 허용 프로젝트만 유지한다.
+- `/app/projects/studio-a%3Ateam-project-2`에서 연속 단계 선택, Escape 뒤 재열기, slow/write-error에서 취소/재시도, URL/시나리오/workspace/Reset 직후 이전 조작을 확인한다. 마지막 유효 이동만 반영되고 취소는 실패1회를 소비하지 않아야 한다.
+- 실제 Tab/OS IME/드래그/가로스크롤/320·375px/200%·네이티브 모달·원본 폰트/색/간격은 미실행이다. BP-009/B00 및 R05/R20 기존 시각/근거 잔여의 후속 브라우저와 추가 원본이 필요하다. lifecycle·태그 전역 정책은 미수록/범위 밖으로 남기고 성공으로 만들지 않는다.
+
+
 최신 연결 검증: [G27](G27_RESULT.md)에서 단위87·전체 개발/빌드143개씩과 G18~G27 단일 사용자 흐름을 확인했다. 프로젝트/작업/하위/댓글 연결 대기는 이 범위에서 해소했다. 아래는 해당 Goal 당시 실행 기록이며 원본·시각·환경 대기는 유지한다.
 
 상태: 관찰 범위 목 구현·두 차례 검토·현재 검증. 완료/보관/삭제 실행 원본·시각 차이·환경 검증 대기. 요청일 2026-11-21 KST, 실행 21~22일. 시작 HEAD `dc36e82a` G22, 기존 변경 없음. 기존 5173 보존, API/Backend/DB 없음.

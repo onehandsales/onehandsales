@@ -1,8 +1,9 @@
 import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
+import { router } from "@/app/router/router";
 
-const { element, navigate, click, choose, input, settle, waitFor } = setupPreviewApp("/app/projects");
+const { element, navigate, click, choose, input, settle, waitFor } = setupPreviewApp("/app/projects", true);
 const doe = '[data-project-id="studio-a:team-project-2"]';
 // 기능 : 보드 카드의 실제 메뉴로 태그 편집을 연다.
 async function openTags(card = doe) { await click(`${card} .project-actions-trigger`); await act(async () => document.querySelector<HTMLButtonElement>('[role="menuitem"]')!.click()); }
@@ -10,6 +11,43 @@ async function openTags(card = doe) { await click(`${card} .project-actions-trig
 async function key(selector: string, value: string, composing = false) { const event = new KeyboardEvent("keydown", { key: value, isComposing: composing, bubbles: true, cancelable: true }); await act(async () => element(selector).dispatchEvent(event)); return event; }
 // 기능 : 단계·태그의 저장 연결과 실패·조합·이탈 경계를 검증한다.
 describe("G23 stages and tags", () => {
+  // 기능 : 연속 조합 종료와 새 조합의 Enter는 저장하지 않고 명시적 선택만 태그를 연결한다.
+  it("guards immediate composition end Enter and preserves focus after saving a tag", async () => {
+    await openTags(); await click(".project-tags-body > button"); await input('[role="combobox"]', "Composed tag");
+    await act(async () => { const box = element('[role="combobox"]'); box.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); box.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })); const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }); box.dispatchEvent(event); expect(event.defaultPrevented).toBe(true); box.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); });
+    expect((await key('[role="combobox"]', "Enter")).defaultPrevented).toBe(true);
+    await act(async () => element('[role="combobox"]').dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })));
+    await click(".project-tag-create"); const close = element(".dialog__close"); close.focus(); await settle(); await settle(); expect(element(".project-linked-tags").textContent).toContain("Composed tag"); expect(document.activeElement).toBe(close);
+  });
+  // 기능 : 범위 교체 직후의 오래된 이동과 취소를 차단하고 새 범위의 편집을 다시 연다.
+  it("rejects a pre-cleanup scenario move and closes old editing state", async () => {
+    await click(`${doe} .project-keyboard-move`); await choose('[aria-label="Stage"]', "In Review"); const form = element("#project-move-form");
+    await act(async () => { const scenario = element('[aria-label="Project scenario"]') as HTMLSelectElement; scenario.value = "write-error"; scenario.dispatchEvent(new Event("change", { bubbles: true })); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); }); await settle();
+    expect(document.querySelector("#project-move-form")).toBeNull(); expect(element(doe).closest("section")?.getAttribute("aria-label")).toBe("New Lead");
+    await click(`${doe} .project-keyboard-move`); await choose('[aria-label="Stage"]', "In Review"); await click('[form="project-move-form"]'); await settle(); expect(element('#project-move-form [role="alert"]').textContent).toBeTruthy();
+  });
+  // 기능 : 닫기 직후 이전 이동 제출이 저장되지 않으며 새 창에서는 정상 재시도한다.
+  it("rejects a move submitted after closing the dialog", async () => {
+    await click(`${doe} .project-keyboard-move`); await choose('[aria-label="Stage"]', "In Review"); const form = element("#project-move-form");
+    await act(async () => { element(".dialog__close").click(); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 250)); }); await settle();
+    expect(element(doe).closest("section")?.getAttribute("aria-label")).toBe("New Lead");
+  });
+  // 기능 : Escape로 닫은 단계 메뉴의 이전 선택이 현재 단계나 외부 초점을 바꾸지 않는다.
+  it("rejects a closed stage option and preserves external focus", async () => {
+    await navigate("/app/projects/studio-a%3Ateam-project-2"); await settle(); await click(".project-stage-control > button");
+    const option = element('[role="menuitemradio"]:nth-child(3)'); const outside = element(".project-context-row > a");
+    await act(async () => { option.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); outside.focus(); option.click(); await new Promise(resolve => setTimeout(resolve, 250)); }); await settle();
+    expect(element(".project-stage-control > button").textContent).toContain("New Lead"); expect(document.activeElement).toBe(outside);
+  });
+  // 기능 : 취소한 태그 입력과 새 방문 전의 이전 선택이 저장 원본을 변경하지 않는다.
+  it("rejects a cancelled tag editor and a pre-cleanup route submission", async () => {
+    await openTags(); await click(".project-tags-body > button"); await input('[role="combobox"]', "Cancelled tag"); const create = element(".project-tag-create");
+    await act(async () => { element('[role="combobox"]').dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); create.click(); await new Promise(resolve => setTimeout(resolve, 250)); }); await settle();
+    expect(element(".project-tags-body").textContent).not.toContain("Cancelled tag"); await click(".dialog__close");
+    await click(`${doe} .project-keyboard-move`); await choose('[aria-label="Stage"]', "In Review"); const form = element("#project-move-form");
+    await act(async () => { void router.navigate("/app/projects?visit=next"); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 250)); }); await settle();
+    expect(element(doe).closest("section")?.getAttribute("aria-label")).toBe("New Lead");
+  });
   // 기능 : 태그 조합 Escape는 편집을 닫지 않고 확정 이후 정상 추가가 가능하다.
   it("keeps tag composition open and commits only after confirmation", async () => {
     await openTags(); await click(".project-tags-body > button"); await input('[role="combobox"]', "Cleaning");
@@ -44,8 +82,8 @@ describe("G23 stages and tags", () => {
     // 기능 : jsdom에 없는 DataTransfer만 대체해 실제 React 드래그 처리기를 호출한다.
     async function drag(selector: string, type: string) { const event = new Event(type, { bubbles: true, cancelable: true }); Object.defineProperty(event, "dataTransfer", { value: { setData() {}, effectAllowed: "", dropEffect: "" } }); await act(async () => element(selector).dispatchEvent(event)); }
     await drag(card, "dragstart"); await key(".project-board", "Escape"); await drag('.project-column[aria-label="Contract Signed"]', "drop"); await settle(); expect(element(card).closest("section")?.getAttribute("aria-label")).toBe("In Progress");
-    await drag(card, "dragstart"); await drag('.project-column[aria-label="Contract Signed"]', "drop"); await settle(); await settle();
-    expect(element(card).closest("section")?.getAttribute("aria-label")).toBe("Contract Signed"); expect(element(card).textContent).toContain("Sample"); expect(element('.project-column[aria-label="In Progress"] .project-column-heading > span').textContent).toBe("0");
+    const outside = element(".project-filter"); outside.focus(); await drag(card, "dragstart"); await drag('.project-column[aria-label="Contract Signed"]', "drop"); await settle(); await settle();
+    expect(element(card).closest("section")?.getAttribute("aria-label")).toBe("Contract Signed"); expect(element(card).textContent).toContain("Sample"); expect(document.activeElement).toBe(outside); expect(element('.project-column[aria-label="In Progress"] .project-column-heading > span').textContent).toBe("0");
   });
   // 기능 : 태그 이름 오류의 초안·연결을 보존하고 수정 저장과 연결 해제를 검증한다.
   it("preserves invalid rename input and then saves and unlinks the tag", async () => {
