@@ -8,7 +8,7 @@ import type { TaskTemplate, TemplateState, TemplateStore, TemplateTask, Template
 export function createTemplateStore(runtime: PreviewRuntime): TemplateStore {
   const workspaces = new Map<string, TaskTemplate[]>(); const submissions = new Map<string, string>();
   const listeners = new Set<() => void>(); let sequence = 0; let generation = 0; let failed = false;
-  let state: TemplateState = { version: 0, scenario: "normal" }; let previous = runtime.getSnapshot();
+  let state: TemplateState = { version: 0, contextRevision: 0, scenario: "normal" }; let previous = runtime.getSnapshot();
   // 기능 : 소개 그림을 seed로 만들지 않고 실제로 빈 템플릿 목록을 제공한다.
   function rows(workspaceId: string) { let result = workspaces.get(workspaceId); if (!result) { result = []; workspaces.set(workspaceId, result); } return result; }
   // 기능 : 원본 변경을 구독하는 조회와 선택지를 같은 버전으로 갱신한다.
@@ -74,9 +74,9 @@ export function createTemplateStore(runtime: PreviewRuntime): TemplateStore {
     workspaces.set(scope.workspaceId, rows(scope.workspaceId).map(row => row.id === templateId ? template : row)); publish();
   }
   // 기능 : 장애 설정은 저장 데이터와 분리하고 진행 요청만 무효화한다.
-  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
+  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario, contextRevision: generation }; publish(); }
   // 기능 : 로그아웃은 저장값을 유지하고 Reset에서만 템플릿과 파일 참조를 초기화한다.
-  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; state = { ...state, scenario: "normal" }; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); submissions.clear(); sequence = 0; } previous = next; publish(); }
+  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; state = { ...state, scenario: "normal", contextRevision: generation }; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); submissions.clear(); sequence = 0; } previous = next; publish(); }
   // 기능 : 가상 실행 문맥의 구독을 앱 수명에 연결한다.
   function connect() { previous = runtime.getSnapshot(); return runtime.subscribe(onScope); }
   // 기능 : 저장소 변경 구독과 정리를 짝지어 제공한다.

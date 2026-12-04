@@ -6,6 +6,7 @@ export function useTemplates() {
   const { state: preview } = usePreviewEnvironment(); const { store, state } = useTemplateStore();
   if (!preview.session || !preview.workspaceId) throw new Error("Template workspace required");
   const scope = { actorId: preview.session.id, workspaceId: preview.workspaceId, revision: preview.revision };
-  const query = useQuery({ queryKey: ["task-templates", scope.actorId, scope.workspaceId, scope.revision, state.version], queryFn: ({ signal }) => store.read(scope, signal), placeholderData: keepPreviousData, gcTime: 0 });
-  return { ...query, store, state, scope, editable: preview.session.role === "owner" };
+  const queryKey = ["task-templates", scope.actorId, scope.workspaceId, scope.revision, state.version];
+  const query = useQuery({ queryKey, queryFn: ({ signal }) => store.read(scope, signal), placeholderData: keepPreviousData, gcTime: 0 });
+  return { ...query, queryKey, store, state, scope, editable: preview.session.role === "owner" };
 }

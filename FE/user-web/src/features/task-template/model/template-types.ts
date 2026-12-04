@@ -5,7 +5,7 @@ export type TemplateSubtask = { id: string; title: string; completed: boolean };
 export type TemplateTaskDraft = { title: string; description: string; files: TemplateFile[]; subtasks: TemplateSubtask[] };
 export type TemplateTask = TemplateTaskDraft & { id: string; revision: number };
 export type TaskTemplate = { id: string; workspaceId: string; name: string; revision: number; tasks: TemplateTask[] };
-export type TemplateState = { version: number; scenario: Scenario };
+export type TemplateState = { version: number; contextRevision: number; scenario: Scenario };
 export type TemplateStore = {
   subscribe: (listener: () => void) => () => void;
   getSnapshot: () => TemplateState;
