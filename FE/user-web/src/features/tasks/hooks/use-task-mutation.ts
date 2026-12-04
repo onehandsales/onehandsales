@@ -20,5 +20,7 @@ export function useTaskMutation() {
     // 기능 : 이전 문맥의 요청이 현재 화면을 변경하지 못하게 한다.
     return function abortPrevious() { request.current?.abort(); request.current = null; };
   }, [entry.key]);
-  return { run, cancel, pending, error, entry };
+  // 기능 : 진행 상태 렌더 이전에도 현재 요청의 입력 잠금을 확인한다.
+  function isPending() { return request.current !== null; }
+  return { run, cancel, isPending, pending, error, entry };
 }

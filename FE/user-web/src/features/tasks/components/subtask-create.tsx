@@ -10,7 +10,7 @@ export function SubtaskCreate({ taskId, onClose }: { taskId: string; onClose: ()
   const closed = useRef(false);
   const draft = useRef("");
   // 기능 : 현재 입력행의 마지막 제목을 제출 시점까지 동기적으로 보관한다.
-  function change(value: string) { if (!action.entry.isCurrent() || closed.current || action.pending) return; draft.current = value; setTitle(value); }
+  function change(value: string) { if (!action.entry.isCurrent() || closed.current || action.isPending()) return; draft.current = value; setTitle(value); }
   // 기능 : 검증 오류 뒤 제목을 바로 수정할 수 있게 초점을 복귀한다.
   useEffect(function focusInvalid() { if (invalid && action.entry.isCurrent() && (document.activeElement === document.body || input.current?.closest('.subtask-create')?.contains(document.activeElement))) input.current?.focus(); }, [invalid, action.entry]);
   // 기능 : 새 행 진입 시 제목 입력으로 키보드 초점을 옮긴다.

@@ -22,7 +22,7 @@ export function SubtaskRow({ child, members, onUnavailable }: { child: Subtask; 
   // 기능 : 미저장 제목/진행 변경을 취소하고 최신 저장값으로 명시적으로 돌아간다.
   function reload() { if (!action.entry.isCurrent()) return; action.cancel(); dirty.current = false; last.current = null; const saved = current(); if (saved) { draft.current = saved.title; setTitle(saved.title); base.current = saved.revision; } }
   // 기능 : 최신 편집 입력을 동기적으로 보관하고 이전 실패 snapshot의 재사용을 중단한다.
-  function change(value: string) { if (!action.entry.isCurrent() || action.pending) return; dirty.current = true; last.current = null; draft.current = value; setTitle(value); }
+  function change(value: string) { if (!action.entry.isCurrent() || action.isPending()) return; dirty.current = true; last.current = null; draft.current = value; setTitle(value); }
   // 기능 : 현재 실패한 의도만 재시도하여 새 입력과 성공 이후 값을 덮지 않는다.
   function retry() { if (action.error && retryAttempt && retryAttempt === last.current) void save(retryAttempt.patch, retryAttempt.revision); }
   // 기능 : 이전 오류 화면의 취소가 새 편집이나 새 요청을 초기화하지 않게 한다.

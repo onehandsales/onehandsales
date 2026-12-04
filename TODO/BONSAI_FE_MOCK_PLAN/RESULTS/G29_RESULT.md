@@ -1,5 +1,61 @@
 # G29 — 보관·삭제 실행 결과
 
+<a id="g25-g29-extra-review-20261204"></a>
+## 사용자 요청 추가 검토 — 2026-12-04
+
+기준 HEAD `5decc839a4656450d09c885feff688423b3bf31d`, 착수 Git clean. 사용자의 “검토 1번만 더” 요청에 따라 같은 B09 [G25~G29]만 재검토했다. 이전 개별/묶음 커밋과 실패 이력은 보존한다. 아래 두 구현 결함을 수정했으며 G27~G29는 코드 변경 없이 연결을 재확인했다. 추가 로컬 커밋·보고 후 정지하고 G30~G31은 다음 요청 전 시작하지 않는다.
+
+### 발견·수정·영향
+
+- **G25 조회 재시도 수명:** 목록/패널의 이전 Retry가 실제 라우터 이동 직후, 복구 후, 빠른 연속 클릭에서도 refetch를 호출했다. `use-task-read-retry.ts`에서 실제 방문/범위·패널 열림, 저장소 version, Query 캐시의 오류 객체·status·fetchStatus를 검사한다. 같은 실패가 남아 있고 진행 중이 아닌 원본만 재조회한다. 패널의 정상 프로젝트 원본까지 무조건 재조회하던 부분도 제외했다. useTasks/useProjects는 기존 queryKey를 반환할 뿐 query 조건·권한·캐시 수명·원본 데이터는 변경하지 않는다.
+- **G26 하위 입력 잠금:** 기존 `action.pending`은 React 렌더 값이어서 제출 직후 이전 change가 제목 초안을 바꿀 수 있었다. 후속 성공이 그 입력을 제출값으로 덮는 경합을 재현했다. `useTaskMutation.isPending`은 현재 AbortController 참조를 동기 검사한다. SubtaskRow/SubtaskCreate의 입력은 요청 시작 즉시 잠기며 취소/실패/완료 뒤 정상 편집·재실행을 유지한다. 새 하위 생성 방식·제목/완료/담당 patch·부모 독립성·ID·활동 정책을 바꾸지 않는다.
+- 공통 변경은 작업 소비의 조회 key 공개와 요청 잠금 조회뿐이다. 프로젝트·회사·고객·팀·시간·문서·인증·Dialog 저장/권한 정책과 기존 G71 검색/최근/복귀 코드는 변경하지 않았다. 별도 업무 Goal 잔여 보완을 시작한 것이 아니다.
+
+### 실제 실행·실패·재실행
+
+검증 설정은 기존 [G25 메모리/stdout 실행 방식](G25_RESULT.md#g25-parity-20261204)을 재확인했다. package build/test script 대신 Node stdin에서 startVitest를 호출했다. `NODE_DISABLE_COMPILE_CACHE=1`, `JITI_CACHE=false`, `JITI_FS_CACHE=false`; `config:false, run:true, cache:false, pool:'threads', maxWorkers:1, testTimeout:12000, execArgv:[], environment:'jsdom'`, 기존 vitest.setup.ts, coverage/fsModuleCache/deps optimizer 꺼짐, Vite configFile:false·React plugin·src alias·optimizeDeps noDiscovery:true/include:[]·server.watch:null. 보고서·임시 스크립트·cache/build 파일을 출력하지 않는다.
+
+| 이번 실행 | 실제 결과 |
+| --- | --- |
+| 최초 task-read-retry4 + subtask-lifetime6 | **5통과/5실패, 33.02s**. 보드 Retry 2사례와 하위 잠금 1사례는 실제 결함. 패널 2사례는 독립 QueryScope가 같은 일회 read-error를 나누어 소비해 예상 버튼이 나타나지 않은 테스트 표본 오류 |
+| 보완 및 표본 정정 후 같은 2파일 | **10/10, 32.17s**. 패널은 기존 denied 오류로 Retry 수명·중복을 확인하고 normal 전환으로 복구한다. denied를 일회 read-error 통과로 기록하지 않는다 |
+| 추가 3사례만 선택: `locks new subtask\|scope cleanup\|panel close` | **3통과/10선택 제외, 17.35s**. 생성 입력의 동기 잠금·취소 후 재실행, 범위 변경/패널 닫기 직후 Retry 차단. 선택 제외는 통과 건수에 포함하지 않는다 |
+| task-comment-lifetime4, task-status-lifetime6, task-lifecycle-lifetime7, task-connected-journey3, task-store17 | **5파일37/37, 87.92s**. 댓글·상태·완료·보관/삭제·복사 메모리 대체·프로젝트 왕복·저장 명령 권한/ID 회귀 |
+| 타입 | `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false` 통과 |
+| lint | `node node_modules/eslint/bin/eslint.js --no-cache` + 변경 TS/TSX 10파일 통과 |
+| 차이/기록 | `git diff --check`, 추가 Markdown 링크/앵커·Git 변경 범위 검사 |
+
+이번 최종 통과는 **고유 50검사(10+추가3+별도37)**다. 이전 묶음의 44/14건이나 초기 실패 실행을 합산하지 않는다. Browserslist 오래된 caniuse-lite 안내는 경고이며 패키지 갱신은 하지 않았다. 경로를 잘못 지정한 read-only Get-Content/rg 및 PowerShell brace 경로 조회 실패는 현재 경로/명시적 경로로 정정했고 파일 변경·삭제는 없었다.
+
+### 규칙 및 재검토 근거
+
+| ENGINEERING_REVIEW_CHECKLIST | 코드·검증 근거 |
+| --- | --- |
+| 1 범위/출처 | 같은 G25~G29 추가 검토, 아래 기존 PNG 1단계 재열람. 새로운 원본 정책/기능 없음 |
+| 2 책임/import | useTasks/useProjects가 실제 query key 소유, task 전용 useTaskReadRetry가 재시도 자격 검사, TaskBoard/TaskHost가 조립. useTaskMutation이 현재 요청 소유, 하위 입력은 isPending만 소비. 새 의존성 없음 |
+| 3 데이터/mock | store 변경 없음. task-store17과 connected-journey3으로 동일 ID/권한/필드·부모/하위·댓글·상태·보관/삭제 경계 재확인. 서버 fallback·계정/시간/문서 생성 없음 |
+| 4 상태/비동기 | useTaskReadRetry.retry: entry.isCurrent + panelLifetime + store version + live cache 상태. 재시도 직후 fetchStatus가 바뀌어 중복 호출 차단, 복구 후 error identity 불일치. subtask change: 요청 참조 잠금으로 pending 렌더 전 공백 차단 |
+| 5 UX/접근성 | 기존 오류/진행/입력 label·Dialog와 초점 정책 유지. 현재 댓글/정의/삭제의 취소·재진입·외부 초점 검사 포함. 실제 Tab/OS IME/native modal/스크롤/폭·확대는 미실행 |
+| 6 품질/보안 | 신규 hook/retry/isPending/테스트에 한 줄 한글 책임 주석을 실제 역할과 대조. 타입/lint 통과. 새 타이머/listener/observer 없음, 기존 entry 구독과 AbortController 정리 유지. UI와 저장 명령 권한 구분 |
+| 7 검증/인계 | 재현 실패→수정→필요 연결 재검증, 위 현재 실행과 아래 후속 웹 표본 기록. Admin/BE/API/실제 메일·서버 권한·새 의존성은 N/A(이번 변경 대상 없음). build/브라우저는 산출물 및 사용자 실행 제한으로 미실행 |
+
+코드·명세·기존 원본 기록·연결을 다시 검토했다. 실패한 조회만 재시도하고 정상 조회는 유지하는지, 동기 잠금이 취소 후 남지 않는지, 기존 댓글·상태·보관/삭제 요청 수명이 바뀌지 않는지 확인했다. 이 추가 검토 범위에서 해결할 추가 결함은 발견하지 않았다. 전체 브라우저/원본 정책의 무결함을 선언하지 않는다.
+
+### 원본 재열람·미확인·후속 확인
+
+이번에는 기존 로컬 PNG **Project detail/Adding a task/Editing a subtask 02**, Flow `eb7720d8-fb1d-405b-8058-3f1c21adf475`, Screen `sc_7b58c2e6afe84ff084746d9b26e8a2c7`를 직접 다시 보았다. 하위 제목/체크/담당자·삭제 아이콘·패널 구성을 대조했다. 이 화면으로 저장 시점·pending 잠금·삭제 동작을 원본 사실로 확정하지 않는다. 원본의 붉은 표시도 제품 상태로 채택하지 않는다. 이전 42단계/39고유 화면 열람은 아래 이전 실행 이력이며 이번 전체 재열람으로 재사용하지 않는다. 새 보관본/공식 자료/Gummble 조회 없음.
+
+조회 오류·재시도·scope·입력 잠금·취소·권한은 기존 목 계약이다. 원본의 미수록 저장/알림/공유/삭제 cascade 정책과 폰트·간격·아이콘 등 시각 잔여는 유지한다. 실제 브라우저 미실행 때문에 native focus·OS IME·스크롤·320/375px·200% 확대와 네트워크 관찰은 확인하지 않았다. 후속 브라우저 단계 담당이 아래 표본과 기존 묶음 표본을 실행하고, 이후 사용자가 전체 흐름을 직접 검수한다.
+
+| URL·역할·표본 | 조작·기대 결과 |
+| --- | --- |
+| `/app/tasks`, preview-a owner | Task scenario read-error → Retry 연속 클릭 → 정상 보드. 실제 오류에서만 재시도하며 복구 후 오류 제어 제거 |
+| `/app/tasks?task=studio-a%3Atask-initial-chat-1`, 같은 owner | denied 안내 → 닫기/다른 방문/normal 복구. 이전 오류 제어와 조회 완료가 새 방문을 변경하지 않음. 정상 오류/제한 안내의 시각·초점은 브라우저에서 추가 확인 |
+| 같은 작업 패널, normal/slow/write-error | 하위 새 제목 Save 또는 기존 제목 Enter → 진행 중 입력 잠금 → 취소/실패 뒤 수정/재실행. 제출 제목·같은 하위 ID 유지, 부모 완료·담당과 독립 |
+| 같은 작업 및 `/app/projects/studio-a%3Ateam-project-2?tab=Tasks` | 댓글→상태→보관/삭제 취소·확정→목록/프로젝트 복귀. 같은 ID/저장값·외부 초점 보존; member/제한 프로젝트는 기존 실제 명령 경계 유지 |
+
+입력·오류·요청은 현재 패널/방문 메모리, query는 actor/workspace/revision/version별 기존 캐시와 gcTime:0, 복귀는 기존 query/hash/state 수명을 유지한다. 닫기·이탈·scope/Reset은 이전 요청과 UI 수명을 폐기하며 성공 저장 데이터는 기존 workspace 메모리에 남는다. 로그아웃과 Reset은 구분한다. 추가 저장소/localStorage/API/메일/파일 업로드/OS clipboard 실행은 없다. 정적 코드 및 jsdom 결과를 실제 브라우저 네트워크0건으로 표현하지 않는다. 코드/자동 검증 반영, 브라우저/원본 시각 동일성/사용자 직접 검수는 각각 별도 상태다.
+
 <a id="g25-g29-final-20261204"></a>
 ## B09 [G25~G29] 개별 커밋 후 묶음 검토 — 2026-12-04
 
