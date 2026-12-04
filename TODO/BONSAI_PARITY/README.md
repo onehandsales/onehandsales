@@ -1,5 +1,7 @@
 # Bonsai FE 2차 잔여 작업
 
+**2026-12-04 G17 ?? ??:** ?? `eef815b1`. [?? ?? ? ?? ??? D05???9?????20????/?? ??](../BONSAI_FE_MOCK_PLAN/RESULTS/G17_RESULT.md#g17-followup-20261204). ??/?? lint ??. [?? ??](EXECUTION_PLAN.md#g17-g18-review-20261204)? G17~G18??? ?? ?? ??? ????. ?? V01/E01/U01/M01????????? ?? ??? ????.
+
 **2026-12-04 G16 추가 검토:** 기준 `95648f04`. [Discard/Retry 초점 D05·이전 로고 취소 D06·원본6단계·현재 고유38건](../BONSAI_FE_MOCK_PLAN/RESULTS/G16_RESULT.md#g16-followup-20261204). 타입·변경 lint 통과. G15와 합친 묶음 고유 검증은47건이며 과거 실행/중복은 합산하지 않는다. 브라우저·시각·미수록 근거·사용자 검수는 대기다. [현재 승인](EXECUTION_PLAN.md#g15-g16-review-20261204)에 따라 G15~G16에서 종료하고 다음 요청을 기다린다.
 
 **2026-12-04 G15 추가 검토:** 기준 36b6419e. [Discard/Retry 초점 G15-D05·원본15단계·현재 고유28건](../BONSAI_FE_MOCK_PLAN/RESULTS/G15_RESULT.md#g15-followup-20261204). 타입/변경 lint 통과. 기존 V01/E01/U01/M01·브라우저·사용자 검수 대기 유지. [현재 승인](EXECUTION_PLAN.md#g15-g16-review-20261204)은 G15~G16 추가 검토 후 종료이며 아래 자동 연속 진행 문구는 과거 기록이다.

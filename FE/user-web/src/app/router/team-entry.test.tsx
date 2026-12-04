@@ -15,6 +15,36 @@ async function fillInvite(email = "new@example.test") {
 async function remove(email: string) { await click(`[aria-label="Actions for ${email}"]`); await click('.team-row-menu [role="menuitem"]:last-child'); }
 // 기능 : 실제 앱의 초대·제거·대시보드 연결을 같은 저장소로 검증한다.
 describe("G17 team journeys", () => {
+  // 기능 : 이전 모달의 실제 이벤트 함수를 보관해 닫기 이후 지연 실행을 재현한다.
+  function captureClick(selector: string) {
+    const control = element(selector);
+    const key = Object.keys(control).find(value => value.startsWith("__reactProps"))!;
+    return (Reflect.get(control, key) as { onClick: () => void }).onClick;
+  }
+  // 기능 : 닫힌 제거 모달의 제출은 다시 열린 다른 대상이나 기존 초대를 변경하지 않는다.
+  it("G17 followup rejects removal from a closed dialog after reopening", async () => {
+    await choose(".team-tools label:nth-of-type(2) select", "removing"); await settle();
+    await remove("jon@example.test"); const oldRemove = captureClick(".team-danger");
+    await click("dialog .dialog__close"); await remove("smith@example.test");
+    await act(async () => { oldRemove(); }); await settle(); await settle();
+    expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(5);
+    expect(element(".team-remove-body strong").textContent).toBe("smith@example.test");
+    await click(".team-danger"); await settle(); await settle();
+    expect(document.querySelector('[data-team-id="studio-a:invite-smith"]')).toBeNull();
+    expect(element('[data-team-id="studio-a:invite-jon"]').textContent).toContain("Invite Pending");
+  });
+  // 기능 : 닫기 직후 정리 전 제출과 이전 닫기는 새 제거 모달에 영향을 주지 않는다.
+  it("G17 followup rejects submission immediately after close and stale close after reopening", async () => {
+    await choose(".team-tools label:nth-of-type(2) select", "removing"); await settle();
+    await remove("jon@example.test"); const oldRemove = captureClick(".team-danger");
+    const oldClose = captureClick("dialog .dialog__close");
+    await act(async () => { oldClose(); oldRemove(); await new Promise(resolve => setTimeout(resolve, 450)); }); await settle();
+    expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(5);
+    await remove("smith@example.test"); await act(async () => { oldClose(); });
+    expect(element(".team-remove-body strong").textContent).toBe("smith@example.test");
+    await click("dialog .dialog__close");
+    expect(document.activeElement).toBe(element('[aria-label="Actions for smith@example.test"]'));
+  });
   // 기능 : 초대 진입과 닫기는 무관한 검색·앵커·출발 상태를 보존한다.
   it("G17 batch preserves entry URL and state while opening and closing invitations", async () => {
     await act(async () => { await router.navigate("/app/settings/team?keep=audit#origin", { state: { source: "company", nested: { id: "Case-ID" } } }); });
