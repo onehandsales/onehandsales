@@ -1,4 +1,4 @@
-import { act } from "react";
+import { act, type ChangeEvent, type FormEvent } from "react";
 import { File } from "node:buffer";
 import { describe, expect, it, vi } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
@@ -7,6 +7,10 @@ import { router } from "@/app/router/router";
 const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/clients?tab=settings", true);
 const detail = "/app/clients/studio-a%3Aclient-doe";
 const fieldInput = '.client-definition-edit input';
+// 기능 : 이미 전달된 이전 편집 콜백을 보관하여 취소·재열기 사이의 이벤트 경합을 재현한다.
+function handlers<T>(node: HTMLElement): T { return Reflect.get(node, Object.keys(node).find(key => key.startsWith("__reactProps"))!) as T; }
+// 기능 : 제거된 폼의 제출 콜백에도 원래 폼 대상을 전달한다.
+function captureSubmit(node: HTMLFormElement) { const submit = handlers<{ onSubmit: (event: FormEvent<HTMLFormElement>) => void }>(node).onSubmit; return () => submit({ preventDefault() {}, currentTarget: node } as FormEvent<HTMLFormElement>); }
 // 기능 : 실제 제어 입력의 조합 시작과 Escape 기본 취소를 확인한다.
 async function composition(selector: string, escape = false) {
   await act(async () => element(selector).dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
@@ -33,6 +37,65 @@ function imageEnvironment() {
 }
 // 기능 : URL 수명과 필드·이미지 편집의 취소 및 재진입을 실제 앱에 연결한다.
 describe("G20 client editing journeys", () => {
+  // 기능 : 정의 편집 취소 직후 이전 제출이 저장되지 않고 새 편집의 정상 저장은 유지된다.
+  it("G20 followup rejects definition submission after local cancel", async () => {
+    await click(".client-fields-section .client-primary"); await input(fieldInput, "Cancelled field");
+    const submit = captureSubmit(element<HTMLFormElement>(".client-definition-edit form"));
+    const cancel = handlers<{ onClick: () => void }>(element('.client-definition-edit button[type="button"]')).onClick;
+    await act(async () => { cancel(); submit(); await new Promise(resolve => setTimeout(resolve, 350)); }); await settle();
+    expect(element(".client-fields-section").textContent).not.toContain("Cancelled field");
+    await click(".client-fields-section .client-primary"); await input(fieldInput, "Current field");
+    await act(async () => cancel()); expect(element<HTMLInputElement>(fieldInput).value).toBe("Current field");
+    await click('.client-definition-edit button[type="submit"]'); await settle(); await settle(); expect(element(".client-field-name").textContent).toBe("Current field");
+  });
+  // 기능 : 닫힌 삭제 안내의 이전 확인·취소는 재열린 다른 정의에 적용되지 않는다.
+  it("G20 followup isolates deletion confirmations across reopening", async () => {
+    await click('[aria-label="Delete field Phone Number"]');
+    const remove = handlers<{ onClick: () => void }>(element('dialog .client-primary')).onClick;
+    const cancel = handlers<{ onClick: () => void }>(element('dialog .dialog__close')).onClick;
+    await click('dialog .dialog__close'); await click('[aria-label="Delete field Website"]');
+    await act(async () => remove()); await settle(); await settle();
+    await act(async () => cancel());
+    expect(element('[aria-label="Edit field Phone Number"]')).toBeTruthy(); expect(element('dialog').textContent).toContain('Website');
+    await click('dialog .client-primary'); await settle(); await settle(); expect(document.querySelector('[aria-label="Edit field Website"]')).toBeNull();
+  });
+  // 기능 : 고객 값 취소 직후 이전 제출은 원본 값을 바꾸지 않고 새 초안을 지우지 않는다.
+  it("G20 followup isolates cancelled value editors", async () => {
+    await navigate(detail); await settle(); await click('[aria-label="Edit value Phone Number"]'); await input('.client-value-form input', 'Cancelled value');
+    const submit = captureSubmit(element<HTMLFormElement>('.client-value-form'));
+    const cancel = handlers<{ onClick: () => void }>(element('.client-value-form button[type="button"]')).onClick;
+    await act(async () => { cancel(); submit(); await new Promise(resolve => setTimeout(resolve, 350)); }); await settle();
+    expect(document.querySelector('.client-field-value')).toBeNull();
+    await click('[aria-label="Edit value Phone Number"]'); await input('.client-value-form input', 'Current value'); await act(async () => cancel());
+    expect(element<HTMLInputElement>('.client-value-form input').value).toBe('Current value');
+    await click('.client-value-form button[type="submit"]'); await settle(); await settle(); expect(element('.client-field-value').textContent).toBe('Current value');
+  });
+  // 기능 : 이미지 편집을 닫은 직후 이전 저장·파일 선택은 실행하지 않고 새 편집은 실행한다.
+  it("G20 followup rejects image save after close and preserves a fresh editor", async () => {
+    const media = imageEnvironment(); await navigate(detail); await settle(); await click('[aria-label="Update client image"]');
+    await selectImage(new File(['old'], 'cancelled.png', { type: 'image/png' }));
+    const save = handlers<{ onClick: () => void }>(element('dialog .client-primary')).onClick;
+    const close = handlers<{ onClick: () => void }>(element('dialog .dialog__close')).onClick;
+    const fileInput = element<HTMLInputElement>('input[aria-label="Choose client image"]');
+    const change = handlers<{ onChange: (event: ChangeEvent<HTMLInputElement>) => void }>(fileInput).onChange;
+    await act(async () => { close(); save(); change({ target: fileInput } as ChangeEvent<HTMLInputElement>); await new Promise(resolve => setTimeout(resolve, 350)); }); await settle();
+    expect(media.decode).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.client-large-avatar img')).toBeNull(); expect(media.active.size).toBe(0);
+    await click('[aria-label="Update client image"]'); await selectImage(new File(['new'], 'current.png', { type: 'image/png' }));
+    await click('dialog .client-primary'); await settle(); await settle(); expect(element('.client-large-avatar img')).toBeTruthy();
+  });
+  // 기능 : 닫힌 이미지 제거 확인의 이전 실행·취소는 다시 연 확인과 저장 이미지를 바꾸지 않는다.
+  it("G20 followup isolates image removal confirmations", async () => {
+    imageEnvironment(); await navigate(detail); await settle(); await click('[aria-label="Update client image"]');
+    await selectImage(new File(['saved'], 'saved.png', { type: 'image/png' })); await click('dialog .client-primary'); await settle(); await settle();
+    await click('[aria-label="Remove client image"]');
+    const remove = handlers<{ onClick: () => void }>(element('dialog .client-primary')).onClick;
+    const cancel = handlers<{ onClick: () => void }>(element('dialog .dialog__close')).onClick;
+    await click('dialog .dialog__close'); await click('[aria-label="Remove client image"]');
+    await act(async () => remove()); await settle(); await settle(); await act(async () => cancel());
+    expect(element('.client-large-avatar img')).toBeTruthy(); expect(element('dialog').textContent).toContain('Remove client image?');
+    await click('dialog .client-primary'); await settle(); await settle(); expect(document.querySelector('.client-large-avatar img')).toBeNull();
+  });
   // 기능 : 실제 이동 직후 React 정리 전에도 이전 정의 저장을 취소하여 일회 실패를 보존한다.
   it("G20 batch aborts pending definitions before route cleanup and preserves failure", async () => {
     await choose(".client-tools select", "write-error"); await settle();
