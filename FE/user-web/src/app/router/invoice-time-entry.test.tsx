@@ -8,8 +8,8 @@ vi.mock("@/features/projects", async original => {
   return { ...actual, createProjectStore(...args: Parameters<typeof actual.createProjectStore>) { injected.projects = actual.createProjectStore(...args); return injected.projects; } };
 });
 const app = setupPreviewApp("/app/invoices");
-// 기능 : 화면 범위의 실제 버튼을 실행한다.
-async function clickText(text: string, within = "body") { await act(async () => { const node = [...document.querySelectorAll<HTMLButtonElement>(`${within} button`)].find(item => item.textContent?.trim() === text); if (!node) throw new Error(`Missing button ${text}`); node.click(); }); await app.settle(); }
+// 기능 : 조회 중 비활성 버튼을 조용히 건너뛰지 않고 실제 사용 가능 상태에서 연결을 실행한다.
+async function clickText(text: string, within = "body") { let node: HTMLButtonElement | undefined; await app.waitFor(() => { node = [...document.querySelectorAll<HTMLButtonElement>(`${within} button`)].find(item => item.textContent?.trim() === text); expect(node, `Missing button ${text}`).toBeDefined(); expect(node!.disabled, `Disabled button ${text}`).toBe(false); }); await act(async () => node!.click()); await app.settle(); }
 // 기능 : 확인/선택/상위 저장·취소와 기간 검증·조합 차단·중복 편입을 실제 라우터로 확인한다.
 it("G59 separates selection from save and reopens the same raw time IDs", async () => {
   await clickText("New Invoice"); await app.choose('[aria-label="Invoice client"]', "studio-a:client-doe"); await app.choose('[aria-label="Invoice project"]', "studio-a:team-project-2"); await clickText("Create Invoice"); await app.waitFor(() => expect(document.querySelector(".invoice-document")).not.toBeNull());

@@ -211,3 +211,5 @@ R4 관찰4개는 구성·동작 대조 수행, 분석2개는 대기다. 과거 �
 ### G31 직접 연결 영향 — 2026-12-04
 
 [G31 결과](G31_RESULT.md#g31-parity-20261204): TaskTemplateLink 방문/예약 frame, TaskBatchFeedback 결과 identity, 적용 파일 LocalImageCard의 task entry 경계를 보완했다. 기존 작업 저장/조회·상태·보관/삭제 정책은 변경하지 않았다. G25 Retry6과 기존 작성→적용→작업 connected journey를 통과했으며 G25의 브라우저·시각·근거 잔여는 보존한다.
+
+2026-12-04 B10 [G32~G34] 직접 연결: [G32 작업 패널의 시간 펼침/접기·첫 기록 초점만 연결 보완·현재 연결 결과/실패 이력](../COMMON/GOAL-SPECS/G34.md#g32-g34-final-20261204). 본 Goal 전체 재검증·브라우저/시각 완료가 아니며 기존 결과와 미확인을 보존한다.

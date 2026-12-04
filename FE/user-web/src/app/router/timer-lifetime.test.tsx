@@ -65,3 +65,37 @@ it('rejects old controls immediately on a scenario change', async () => {
   await app.click('.app-track'); expect(document.querySelector('[aria-label="Start timer"]')).not.toBeNull();
   await app.click('[aria-label="Start timer"]'); expect(document.querySelector('[aria-label="Pause timer"]')).not.toBeNull();
 });
+// 기능 : 작업 시간 영역을 닫는 순간 제거될 시작 제어가 실행을 만들지 못한다.
+it('rejects a task timer start immediately after collapsing its time area', async () => {
+  await app.navigate('/app/tasks?task=studio-a%3Atask-initial-chat-2'); await app.settle();
+  await app.click('[aria-label="Recorded task time"]'); const start=clickHandler(app.element('[aria-label="Start task timer"]'));
+  await act(async () => { app.element('[aria-label="Recorded task time"]').click(); start(); });
+  expect(app.element('.app-track').textContent).toBe('Track Time');
+  await app.click('[aria-label="Recorded task time"]'); await app.click('[aria-label="Start task timer"]');
+  expect(app.element('.app-track').textContent).not.toBe('Track Time');
+});
+// 기능 : 같은 구간의 요율·메모 편집을 모두 보존하고 다음 렌더 뒤 옛 입력은 거부한다.
+it('preserves immediate timer field edits without accepting superseded inputs', async () => {
+  await app.click('.app-track'); await app.click('[aria-label="Start timer"]'); await app.settle();
+  // 기능 : 편집 제어의 변경 함수를 보관한다.
+  function change(node: HTMLElement): (event:{target:{value:string}})=>void { return (node as unknown as Record<string,{onChange:(event:{target:{value:string}})=>void}>)[Object.keys(node).find(key=>key.startsWith('__reactProps$'))!]!.onChange; }
+  const rate=change(app.element('[aria-label="Rate"]')); const note=change(app.element('[aria-label="Time notes"]'));
+  await act(async () => { rate({target:{value:'50'}}); note({target:{value:'Newest note'}}); });
+  expect(app.element<HTMLInputElement>('[aria-label="Rate"]').value).toBe('50'); expect(app.element<HTMLTextAreaElement>('[aria-label="Time notes"]').value).toBe('Newest note');
+  await act(async()=>rate({target:{value:'1'}})); expect(app.element<HTMLInputElement>('[aria-label="Rate"]').value).toBe('50');
+});
+// 기능 : 작업 완료로 제거되는 버튼의 초점을 후속 시간 제어로 복구한다.
+it.each(['task-untitled','task-initial-chat-2'])('preserves focus after Done for %s',async task=>{
+  await app.navigate(`/app/tasks?task=studio-a%3A${task}`); await app.settle();
+  if(task!=='task-untitled') await app.click('[aria-label="Recorded task time"]');
+  await app.click('[aria-label="Start task timer"]'); await app.settle(1050); await app.click('[aria-label="Pause task timer"]');
+  const done=app.element('.task-timer>button:nth-of-type(2)'); await act(async()=>done.focus()); await app.click('.task-timer>button:nth-of-type(2)'); await app.settle();
+  expect(document.activeElement === app.element(task==='task-untitled'?'[aria-label="Recorded task time"]':'[aria-label="Start task timer"]')).toBe(true);
+});
+// 기능 : 작업 완료 대기 중 다른 입력으로 옮긴 초점을 다시 타이머로 가져오지 않는다.
+it('keeps focus moved to the title while the task timer completes', async()=>{
+  await app.navigate('/app/tasks?task=studio-a%3Atask-untitled');await app.settle();
+  await app.click('[aria-label="Start task timer"]');await app.settle(1050);await app.click('[aria-label="Pause task timer"]');
+  await act(async()=>app.element('.task-timer>button:nth-of-type(2)').focus());await app.click('.task-timer>button:nth-of-type(2)');
+  const title=app.element('[aria-label="Task title"]');await act(async()=>title.focus());await app.settle();expect(document.activeElement===title).toBe(true);
+});
