@@ -8,6 +8,54 @@ const { element, navigate, click, choose, input, settle } = setupPreviewApp("/ap
 async function header(index: number) { await click('[role="combobox"]'); await click(`[role="option"]:nth-child(${index})`); }
 // 기능 : 문서 기본값의 초안·저장·이력과 회사 설정 소비 경계를 실제 앱에서 검증한다.
 describe("G16 branding journeys", () => {
+  // 기능 : 브랜드 초안을 버린 뒤 호출 버튼을 복구하되 사용자가 옮긴 외부 초점은 유지한다.
+  it.each([false, true])("G16 followup restores discard focus with external focus %s", async externalFocus => {
+    await header(3); await act(async () => element(".brand-edit-actions button").focus());
+    await click(".brand-edit-actions button");
+    const external = element<HTMLSelectElement>(".company-tools select");
+    if (externalFocus) await act(async () => external.focus());
+    await settle(); expect(element(".sample-invoice").dataset.header).toBe("none");
+    expect(document.activeElement === (externalFocus ? external : element(".brand-edit-actions button"))).toBe(true);
+  });
+  // 기능 : 새 파일 선택 직후 이전 읽기 취소 이벤트가 새 파일의 디코딩을 취소하지 못하게 한다.
+  it.each([false, true])("G16 followup isolates replaced logo cancellation with current cancel %s", async cancelCurrent => {
+    const decode = vi.fn(async () => ({ close: vi.fn() })); vi.stubGlobal("createImageBitmap", decode);
+    vi.stubGlobal("URL", class extends URL { static createObjectURL = () => "blob:g16-next"; static revokeObjectURL = vi.fn(); });
+    const first = new File(["a"], "first.png", { type: "image/png" });
+    const next = new File(["b"], "next.png", { type: "image/png" });
+    // 기능 : 렌더 사이의 실제 파일 교체 이벤트를 메모리 File로 전달한다.
+    function pick(file: File) { const node = element<HTMLInputElement>('input[type="file"]'); Object.defineProperty(node, "files", { configurable: true, value: [file] }); node.dispatchEvent(new Event("change", { bubbles: true })); }
+    await act(async () => pick(first));
+    const oldCancel = element('.brand-logo-picker [role="status"] button');
+    const propsKey = Object.keys(oldCancel).find(key => key.startsWith("__reactProps"))!;
+    const oldHandler = (Reflect.get(oldCancel, propsKey) as { onClick: (event: { currentTarget: HTMLElement }) => void }).onClick;
+    // 이유 : 같은 DOM 버튼의 click은 최신 핸들러를 읽으므로 이전 요청의 이미 포착된 이벤트를 따로 재현한다.
+    await act(async () => { pick(next); oldHandler({ currentTarget: oldCancel }); });
+    if (cancelCurrent) {
+      await act(async () => element('.brand-logo-picker [role="status"] button').focus());
+      await click('.brand-logo-picker [role="status"] button');
+      expect(document.activeElement === element(".brand-file-name button")).toBe(true);
+      await settle(); expect(decode).not.toHaveBeenCalled();
+      return;
+    }
+    await settle();
+    expect(decode).toHaveBeenCalledTimes(1); expect(decode).toHaveBeenCalledWith(next);
+    expect(element(".brand-file-name button").textContent).toBe("next.png");
+  });
+  // 기능 : 조회 재시도의 초점은 복구하되 새 이력으로 이동하면 이전 복원 의도는 버린다.
+  it("G16 followup scopes retry focus to the current visit", async () => {
+    await choose(".company-tools select", "read-error"); await settle();
+    await act(async () => element(".company-read-state button").focus());
+    await click(".company-read-state button"); await settle();
+    expect(document.activeElement === element(".brand-edit-actions button")).toBe(true);
+    await choose(".company-tools select", "slow");
+    await act(async () => element(".brand-edit-actions button").focus());
+    await click(".brand-edit-actions button");
+    await navigate("/app/settings/branding?visit=new#preview");
+    await act(async () => element("#main-content").focus()); await settle(1600);
+    expect(document.activeElement === element("#main-content")).toBe(true);
+    expect(element(".sample-invoice").dataset.header).toBe("none");
+  });
   // 기능 : 사용자 변경 직후 이전 저장과 헤더 선택이 새 회사나 이전 회사에 반영되지 않게 한다.
   it("G16 batch rejects stale controls immediately after scope change", async () => {
     await header(3); await click('[role="combobox"]'); const option = element('[role="option"]:nth-child(2)'); const form = element("#branding-form");

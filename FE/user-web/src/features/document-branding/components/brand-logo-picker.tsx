@@ -11,7 +11,7 @@ export function BrandLogoPicker({ file, disabled, onChange, onBusy, onStart }: {
   // 기능 : 현재 로고 제어만 제거하거나 취소하고 실제 저장은 부모의 명시적 저장에 맡긴다.
   function remove(event: MouseEvent<HTMLButtonElement>) { if (!entry.isCurrent() || disabled) return; restore.current = event.currentTarget === document.activeElement ? event.currentTarget : null; logo.remove(); }
   // 기능 : 현재 파일 읽기의 취소 버튼이 없어질 때 초점을 소유했는지 기록한다.
-  function cancel(event: MouseEvent<HTMLButtonElement>) { if (!entry.isCurrent()) return; restore.current = event.currentTarget === document.activeElement ? event.currentTarget : null; logo.cancel(); }
+  function cancel(event: MouseEvent<HTMLButtonElement>) { if (!entry.isCurrent() || !logo.cancel()) return; restore.current = event.currentTarget === document.activeElement ? event.currentTarget : null; }
   // 기능 : 이전 방문의 파일 선택창 열기 이벤트를 거부한다.
   function open() { if (entry.isCurrent() && !disabled) input.current?.click(); }
   // 기능 : 파일 읽기 수명 동안 전체 저장을 잠그고 취소·이탈 시 해제한다.

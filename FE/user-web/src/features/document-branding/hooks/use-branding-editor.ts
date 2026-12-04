@@ -17,6 +17,7 @@ export function useBrandingEditor() {
   const canEdit = preview.session?.role === "owner";
   const renderedRequest = request.current;
   const errorSummary = useRef<HTMLParagraphElement>(null); const focusOwner = useRef<Element | null>(null); const restoreSubmit = useRef(false);
+  const reloadButton = useRef<HTMLButtonElement>(null); const reloadEntry = useRef<string | null>(null);
   // 기능 : 성공한 조회·저장 결과로만 저장 기준과 현재 초안을 함께 갱신한다.
   function accept(value: Company) { baseline.current = value; const next = { defaults: value.branding, logo: value.logo }; draftRef.current = next; setDraft(next); }
   // 기능 : 초안은 남기면서 진행 중인 목 저장을 취소한다.
@@ -28,7 +29,7 @@ export function useBrandingEditor() {
   // 기능 : 헤더 선택은 저장하지 않고 현재 미리보기 초안에만 반영한다.
   function selectHeader(header: HeaderPreset) { if (draftRef.current) edit({ defaults: { ...draftRef.current.defaults, header } }); }
   // 기능 : 전체 취소는 파일 편집기를 포함해 초안을 폐기하고 저장된 같은 회사를 다시 읽는다.
-  function reload() { if (!entry.isCurrent()) return; cancel(); draftRef.current = null; setDraft(null); setSaved(false); setRetry(value => value + 1); }
+  function reload() { if (!entry.isCurrent()) return; reloadEntry.current = reloadButton.current === document.activeElement ? entry.key : null; cancel(); draftRef.current = null; setDraft(null); setSaved(false); setRetry(value => value + 1); }
   // 기능 : 진입·이력·조회 시나리오·인증 수명에 따라 조회하고 이전 요청은 폐기한다.
   useEffect(function loadBranding() {
     request.current?.abort(); request.current = null; composing.current = false; restoreSubmit.current = false; setPending(false); setError(""); setReadKind(""); setSaved(false);
@@ -44,6 +45,12 @@ export function useBrandingEditor() {
     void store.readSettings({ actorId: preview.session.id, workspaceId: preview.workspaceId, revision: preview.revision }, signal).then(onRead).catch(onError).finally(onFinish);
     return function cancelOnLeave() { controller.abort(); request.current?.abort(); };
   }, [entry, preview.revision, preview.session, preview.workspaceId, retry, state.settingsScenario, store]);
+  // 기능 : 재조회로 사라진 호출 버튼의 초점만 같은 방문에 복원하고 다른 제어의 초점은 보존한다.
+  useEffect(function focusAfterReload() {
+    if (loading || request.current || !reloadEntry.current) return;
+    const key = reloadEntry.current; reloadEntry.current = null;
+    if (key === entry.key && entry.isCurrent() && document.activeElement === document.body) reloadButton.current?.focus();
+  }, [loading, draft, error, entry]);
   // 기능 : 중복 제출을 막고 성공 시에만 브랜드 기본값과 명시적 로고 변경을 확정한다.
   async function save() {
     if (!entry.isCurrent() || !preview.session || !preview.workspaceId || !draftRef.current || !baseline.current || !canEdit || request.current || composing.current) return;
@@ -70,5 +77,5 @@ export function useBrandingEditor() {
     if (restoreSubmit.current) { restoreSubmit.current = false; if (document.activeElement === document.body) document.querySelector<HTMLButtonElement>('button[form="branding-form"]')?.focus(); }
     else if (error && draft && (document.activeElement === focusOwner.current || document.activeElement === document.body)) errorSummary.current?.focus();
   }, [pending, error, draft, entry]);
-  return { entry, errorSummary, draft, loading, pending, error, readKind, saved, dismissSaved, canEdit, setComposing, keyDown, startLogo, selectHeader, edit, save, cancel: cancelSaving, reload };
+  return { entry, errorSummary, reloadButton, draft, loading, pending, error, readKind, saved, dismissSaved, canEdit, setComposing, keyDown, startLogo, selectHeader, edit, save, cancel: cancelSaving, reload };
 }

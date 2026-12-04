@@ -1,5 +1,59 @@
 # G16 — 문서 브랜드 기본값 실행 결과
 
+<a id="g16-followup-20261204"></a>
+## G15~G16 묶음 추가 검토 중 G16 — 2026-12-04
+
+묶음 착수 HEAD `36b6419e6ebf369fb65b8ced5687db3cac0dfbab`(main/clean), G16 시작 기준은 이번 G15 커밋 `95648f04`다. 아래 과거 실행·실패·브라우저 확인과 별개인 현재 실행이다. **이번 승인 범위는 G15~G16 추가 검토 후 종료**이며 G17 이후나 G22를 진행하지 않는다. 별도 R 선행은 없고 R01/R02 및 인증·온보딩 전체 재검증은 하지 않았다.
+
+### 직접 원본 확인과 수용 기준
+
+- `bonsai_analysis/flows/Settings/Editing branding settings/screens/01~06_*.png` 6개를 직접 열고 ANALYSIS의 단계·UI·R4·업무 규칙·미확인을 대조했다. 01 로고/84×84/No image/샘플 청구서, 02 Font·Color `#22AD01`/White Label, 03 헤더 5항목, 04 회색 건축 Abstract, 05 식물 Plant, 06 Plant 유지/저장 성공 표시를 확인했다. 기존 보관 원본만 읽었고 추가 MCP/공식 사이트 조회·보관본 생성은 하지 않았다.
+- 원본은 미리보기와 새 문서 적용 안내, 저장 성공 표시의 근거다. 정확한 저장 필드·권한·취소·키보드·파일 제한·서버 동작의 근거로 확대하지 않는다. `Discard`, `Cancel image`, 재시도, owner-only, 메모리 저장은 기존 목/접근성 계약이다.
+- 수용 기준: 미리보기→명시 저장/폐기→같은 회사 재진입, 로고 교체/취소/실패, 현재 요청만 취소, 제거된 제어의 초점 복구와 외부 초점 보존, 실제 라우터·scope 수명, 회사 저장과 브랜드 기본값/기존 문서 복사의 독립성. 기존 D01~D04를 재개발하지 않고 필요한 회귀를 선택했다.
+
+### 발견·수정
+
+| 분류 | 발견·보완 | 근거 |
+| --- | --- | --- |
+| 구현 결함 G16-D05 | Discard/Retry 재조회로 호출 버튼이 제거되면 초점이 body에 남았다. `useBrandingEditor`의 재조회 완료 후 같은 entry에만 현재 Discard/Retry로 복원한다. 외부 제어 초점과 새 방문은 건드리지 않는다. | `use-branding-editor.ts:reload/focusAfterReload`, `pages/branding-settings/index.tsx` ref, 신규 DOM3건 |
+| 구현 결함 G16-D06 | 로고 A의 이전 취소 핸들러가 B 선택 직후의 새 요청까지 중단했다. `useCompanyLogo`의 현재 요청 ref와 표시된 요청 identity를 대조한다. pending 요청 자체를 state로 보유하여 교체 중에도 새 취소 제어가 갱신되며 정상 취소가 가능하다. 거부된 취소는 초점 예약도 만들지 않는다. | `use-company-logo.ts:cancelCurrentRead/cancel/select`, `brand-logo-picker.tsx:cancel`, 이전/현재 취소 DOM2건 |
+
+G15 공유 로고 hook의 파일 선택/제거/오류/URL 정리 계약은 유지한다. 회사/브랜드 저장 필드·권한·ID·문서 소비 코드·공통 Dialog/라우터는 변경하지 않았다. 기능 창작·새 옵션·새 서버 요청은 없다.
+
+### 실행·실패 이력
+
+- 최초 추가 표본3건 중2실패/1통과. 보완 중5건 검사에서4실패/1통과: 초점 effect가 조회 시작보다 먼저 예약을 소비한 순서 문제를 수정했다. 같은 DOM 노드의 `.click()`은 최신 핸들러로 재연결되므로 이전 요청 이벤트 재현을 별도 포착 핸들러 호출로 바로잡았고, 같은 pathname의 새 이력이 자동으로 본문에 초점을 준다는 테스트 가정도 제거했다. 외부/본문 초점은 명시적으로 옮긴 뒤 보존을 검증한다.
+- 수정한 표본5/5 통과. 교정된 실패 표본2건을 기준 `95648f04`의 hook/picker/page 소스를 **git show→Vite 메모리 transform**으로 읽어 다시 실행하여2/2 실패를 확인했다. 작업 파일/기존 증거를 되돌리거나 임시 파일을 만들지 않았다. 이로써 초점 유실과 오래된 취소를 기준 코드의 결함으로 구분했다.
+- 최종 화면 회귀: `branding-entry.test.tsx`16 + `company-settings-entry.test.tsx`15 + `company-address-entry.test.tsx`4 = **3파일35/35**, 70.15초. StrictMode에서 새 이력·scope·IME/229·save-error/slow·취소·외부 초점·주소 하위/전체 저장·파일 정리를 포함한다.
+- 실제 문서 소비 회귀: `proposal-store.test.ts`의 `G36 creates Drafted IDs`, `contract-store.test.ts`의 `G41 atomically creates`, `invoice-connected.test.ts`의 `G57–G60 preserves all domains`를 `testNamePattern`으로 선택했다. **3파일3/3**, 무관한21건 skipped, 23.60초. 기존 문서 snapshot과 원본 도메인 보존, 새 청구서의 최신 저장 브랜드 반영을 확인했다. 해당 Goal 전체 완료를 뜻하지 않는다.
+- G16 이번 고유 검증은 **38건**. 이번 G15에서 실행한 저장소9건과 합치면 묶음 고유47건이고 G15 회귀19건은 중복 합산하지 않는다. 과거34건/48건은 이번 수치에 넣지 않았다.
+- 실행은 PowerShell의 `NODE_DISABLE_COMPILE_CACHE=1`, `JITI_CACHE=false`, `JITI_FS_CACHE=false`와 `node --input-type=module` stdin의 `startVitest('test', 파일목록, ...)`. `config:false`, `configFile:false`, `cache:false`, `coverage.enabled:false`, `experimental.fsModuleCache:false`, client/ssr optimizer disabled, `optimizeDeps.noDiscovery:true/include:[]`, threads/maxWorkers1, jsdom, `vitest.setup.ts`, React plugin, stdout만 사용했다.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`: 테스트의 포착 핸들러 배열 접근에서 TS2532 1건 → 기존 유사 표본과 같은 `Reflect.get`으로 타입 표현 수정 후 통과. 런타임 흐름 변경이 없어 전체 DOM 검사는 반복하지 않았다.
+- `node node_modules/eslint/bin/eslint.js src/app/router/branding-entry.test.tsx src/features/company-settings/hooks/use-company-logo.ts src/features/document-branding/components/brand-logo-picker.tsx src/features/document-branding/hooks/use-branding-editor.ts src/pages/branding-settings/index.tsx --no-cache`: 통과. 테스트 타입 표현 수정 후 해당 파일 lint도 통과. `git diff --check` 통과.
+- 오래된 Browserslist 데이터 경고 유지, 의존성 갱신 없음. 조사 중 잘못 지정한 소스 파일/PowerShell glob은 실제 파일명으로 바로잡았으며 변경/삭제는 없었다. 종료된 실행 세션의 출력 회수 실패 후 범위 제한 재실행으로 결과를 확보했다.
+
+### 규칙 검토와 최종 연결 재검토
+
+| FRONT_AGENT 기준 | 위치·판정 근거 |
+| --- | --- |
+| 범위/책임/import | page는 ref 조합, `useBrandingEditor`는 조회·초안·초점, `useCompanyLogo`는 로컬 읽기 요청, store는 기존 저장·권한 책임 유지. feature→app import/새 의존성 없음. |
+| 상태 소유권/scope | request ref는 즉시 취소 대상, pendingRequest state는 렌더된 요청 identity. entry의 라우터/runtime/scenario guard와 AbortSignal을 유지한다. 새 이력·계정/시나리오의 오래된 조작 DOM 회귀 통과. Query 캐시 신규 설계 N/A(기존 직접 목 reader). |
+| snapshot/중복/실패 | 기존 저장 snapshot과 회사/브랜드 revision 유지. 이전 로고 취소는 새 읽기를 취소하지 않고 새 취소는 정상 작동한다. 실패/재시도·진행 취소·같은 이력 중단 후 실행 통과. |
+| 정리/초점/접근성 | reload 초점은 조회 시작 이후/완료 시에만 소비, 같은 entry/body 조건. 외부 초점 보존·새 방문 예약 거부. 파일 abort/bitmap.close/object URL revoke 유지. 신규 timer/listener N/A. label·오류 연결·키보드/229 DOM 회귀. 실제 Tab/OS IME/반응형은 미실행. |
+| 데이터/권한 | 저장소9건은 이번 G15 실행으로 동일 ID·owner 명령 경계·취소·Reset·필드 병합 확인. 실제 문서 소비3건은 이번 G16 실행. 새문서 기본값과 기존 snapshot 분리. 서버 권한/실제 Admin API N/A(목 전용). |
+| 주석/목 경계 | 변경 hook·component·handler/effect와 새 테스트에 한 줄 한글 책임 주석. 로컬 File/메모리 요청만 사용. API/서버 저장/업로드/구독/메일/PDF 생성 없음. |
+| 테스트 선택/2차 검토 | 재현 가능한 결함과 공유 로고/문서 소비만 선택. 원본6단계·명세·최종 diff·저장 병합·이력/권한/초점·문서 상태를 다시 대조했다. 해결 가능한 추가 발견 결함은 없음. 브라우저·시각·사용자 직접 검수 완료와 구분한다. |
+
+### 후속 웹 표본·저장 수명·잔여
+
+- 별도 개발 서버 준비 후 `http://localhost:5173/app/settings/branding?keep=audit#preview`. owner `preview-a/studio-a`: No image→Abstract→Plant→Discard(저장값·Discard 초점), read-error→Retry(현재 제어 초점), 재조회 중 다른 제어로 초점 이동(유지), slow/새 이력(이전 예약 무효). 서버는 이번에 실행/접속하지 않았다.
+- 로컬 PNG A 선택→읽기 중 PNG B 선택→B 미리보기; 현재 Cancel image→읽기 취소/파일 선택 버튼 복귀. 과거 요청 핸들러 재실행 방지는 DOM으로 검증했으며 사용자가 과거 핸들러를 직접 조작할 필요는 없다. 실제 파일 선택·디코딩은 브라우저 단계에서 수행한다.
+- Plant Save→`/app/settings/company`에서 회사명 변경/Save→Branding 재진입: Plant·동일 company ID 유지. save-error 재시도·slow 취소·member `preview-b` 저장 불가→owner 재진입의 정상 저장값 유지. query/hash/state를 새 저장/취소 동작이 변경하지 않는다.
+- 초점 예약/안내/파일 읽기는 방문 메모리. 같은 회사 새 이력에서는 기존 편집 초안을 보존하고 요청/조합/안내는 폐기한다. 이탈·actor/workspace 변경은 편집 상태 폐기. 저장된 회사·브랜드·로고 File은 provider 메모리에서 같은 계정 재로그인까지 유지하고 Reset/provider 재생성/새 문서에서 초기화한다. blob URL은 교체/제거/unmount에 해제. 기존 문서는 독립 snapshot으로 유지한다.
+- **V01 유지:** Abstract crop 구도·Plant 배경·목 초기 로고와 원본 spencer.png·폰트/왕관/아이콘·간격·토스트·좁은 폭 차이. 원본 전체 자산/폰트와 후속 실제 브라우저 정밀 대조가 필요하다. 이번에 이미지·CSS를 바꾸거나 동일성을 선언하지 않았다.
+- **U01/F119-A01 유지:** Desk/Custom Header 결과·로고 크기 목록·Font/Color·White Label/플랜 권한·서버 저장 및 문서 적용 정책 미수록. 추가 원본/동일 버전 실계정 근거 필요. **M01**의 지원 preset·owner-only·2MB·메모리 저장·문서 복사는 수용한 목 계약이다.
+- **E01 유지:** 실제 Tab·OS IME·파일 선택/디코딩·스크롤/고정 영역·320/375px·브라우저200%·네트워크 관찰·사용자 직접 검수는 미실행. bitmap/Dialog/scroll 대체 DOM 검증으로 완료 처리하지 않는다. 원본 직접 열람은 실제 FE 브라우저 실행과 다르다. B07/BP-008 전체 완료가 아니다.
+
 실행일: **2026-11-21 KST**. 시작 HEAD `b05f9fff`, 시작 작업 트리 clean. `34f2d63f`의 G01~G15 재점검과 `b05f9fff`의 과거 자료 삭제를 보존했다. 커밋·push·배포와 G17 이후 착수 없음.
 
 상태: **관찰 범위 목 구현·두 차례 검토·원본 비교·현재 가능한 실행 검증 수행**. Desk·왕관 옵션·원본 전체 자산·실제 OS 환경은 대기다. G01~G15 및 R01/R02의 기존 대기를 완료 처리하지 않는다.
