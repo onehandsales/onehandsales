@@ -1,5 +1,37 @@
 # G15 — 회사 정보·로고·공개 프로필 실행 결과
 
+<a id="g15-followup-20261204"></a>
+## G15 추가 검토 — 2026-12-04
+
+- 기준: `36b6419e6ebf369fb65b8ced5687db3cac0dfbab`, main/착수 clean. 이번 승인은 **G15~G16 추가 검토 후 종료**다. G22 변경 복원·다른 묶음 작업 없음.
+- **G15-D05 구현 결함:** Discard changes로 폼이 제거되면 재조회 완료 후에도 초점이 body에 남았다. 수정 전 신규 DOM 1실패/1통과(외부 초점 유지)를 재현했다. `use-company-editor.ts`의 reloadButton/reloadEntry/focusAfterReload가 같은 방문의 호출 초점만 복구한다. 재조회 Retry도 연결하며 모달의 Retry가 사라지면 현재 Save를 사용한다. 다른 제어의 초점·새 이력·scope에는 복귀를 적용하지 않는다.
+- 수용 기준: 저장된 회사 ID/값을 유지하고 초안만 Discard한다. 재조회 뒤 활성 제어가 이어지며 외부 초점과 새 방문을 침범하지 않는다. 주소 하위 Save·로고·공개 프로필/포털 분리는 유지한다.
+
+### 원본과 현재 검증
+
+로컬 원본 PNG를 직접 재열람: **Adding company details 01~08, Uploading company logo 01~04, Disabling public profile 01~03**(15단계/13고유 화면; 로고01·04는 회사06·07과 같다). ANALYSIS의 단계/규칙/미확인과 대조했다. 회사명·2열 주소 편집/Save Address·전체 Save·로고 빈 타일/제거 X/완료 이미지·Enabled/Disabled/저장 안내가 관찰 범위다. 필요한 로컬 원본이 있어 추가 MCP 조회·보관본 복원은 하지 않았다. Discard/Retry 초점은 캡처로 확정한 원본 동작이 아닌 목 접근성 보완이다.
+
+- Node `v24.18.0`, Vitest `4.1.10`. 수정 전 `company-settings-entry`의 `G15 followup` 1실패/1통과 → 수정 후 2통과. 신규 Retry/새 이력 표본을 더한 최종 DOM: `company-settings-entry.test.tsx` **15/15**, `company-address-entry.test.tsx` **4/4**.
+- 실제 store 파일 `company-settings.test.ts` **4/4**, `branding.test.ts` **5/5**. 최초 필터에 잘못 적은 settings-store/branding-store 파일은 실행되지 않았으며 통과 수에 넣지 않았다. **이번 고유 28건**, 반복 실행 중복 합산 없음.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`: 통과.
+- `node node_modules/eslint/bin/eslint.js src/features/company-settings/hooks/use-company-editor.ts src/features/company-settings/components/company-details-dialog.tsx src/pages/company-settings/index.tsx src/app/router/company-settings-entry.test.tsx --no-cache`: 통과. `git diff --check`: 통과.
+- 검증은 Node stdin `startVitest`, jsdom/StrictMode. `NODE_DISABLE_COMPILE_CACHE=1/JITI_CACHE=false/JITI_FS_CACHE=false`, `config:false/configFile:false/cache:false/coverage.enabled:false/experimental.fsModuleCache:false`, client/ssr optimizer 비활성, `optimizeDeps.noDiscovery:true/include:[]`, 단일 worker·stdout. 도구 캐시 쓰기 조건을 사전 확인했다. Browserslist 데이터 경고는 남겼고 의존성은 바꾸지 않았다. 실제 브라우저·build·임시 스크립트·검증 산출물 생성 없음.
+
+| FRONT_AGENT 검토 | 위치·근거 |
+| --- | --- |
+| 책임/import | CompanySettingsPage/CompanyDetailsDialog는 ref 연결, hook은 재조회·초점 소유. store/app로 UI 책임 이동 없음. 새 의존성 N/A. |
+| 상태·scope·요청 수명 | useCompanyEntry의 실제 라우터/runtime guard·AbortSignal·요청 identity 유지. 재조회 초점 예약은 방문 key/isCurrent로 제한. 새 이력/외부 초점 표본 통과. |
+| snapshot·저장·권한 | 저장 모델 변경 없음. store 9건으로 동일 ID·revision·중복/실패·owner 경계·회사/브랜드 값 상호 보존 확인. |
+| 접근성·정리 | Discard/Retry 제거/재생성 초점 복구. timer/listener 추가 N/A. ref는 소비/다른 방문 무효/unmount 폐기. 주소 IME/취소 4건 유지. 실제 Tab/IME/반응형은 대기. |
+| 주석·목 경계 | 변경 reload/effect와 신규 테스트에 한 줄 한글 책임 주석. API·서버 저장·파일 업로드·새 정책 없음. |
+| 2차 검토 | 원본·Goal·최종 diff·주소/로고/저장/프로필 연결 재대조. 현재 알려진 해결 가능한 추가 대상 결함 없음. |
+
+### 후속 웹 확인·수명·잔여
+
+- 별도 개발 서버 준비 뒤 `http://localhost:5173/app/settings/company?keep=audit#draft`. owner `preview-a/studio-a`: 회사명 수정 → Discard → 저장값 및 Discard 초점 복원. 재조회 중 다른 제어로 이동하면 그 초점 유지. read-error → Retry → 현재 제어 복귀. slow 재조회 중 새 이력/사용자 변경 시 이전 초점 예약 무효. `/app` Add Details·주소 하위/전체 Save·닫기도 실제 브라우저 후속 표본. member preview-b는 쓰기 제한 유지.
+- 초점 예약/폼은 UI 메모리. 같은 회사 새 이력의 초안 보존 계약은 유지하되 진행 요청/초점 예약은 폐기한다. 이탈·scope 변경은 UI 초안 폐기. 정상 저장 회사/로고/브랜드는 provider 메모리에서 같은 계정 재로그인까지 유지하고 Reset/provider 재생성/새 문서에서 초기화한다. object URL은 교체/제거/이탈 때 해제한다.
+- **G15-V01/E01/U01/M01 유지:** 폰트·자산·정밀 간격과 실제 Tab/OS 파일 선택·디코딩/320·375px/확대200%/사용자 검수는 후속 브라우저 필요. 원본 저장/권한/파일 제한은 추가 원본·실계정 근거 필요. owner-only·PNG/JPEG/WebP 2MB·메모리 저장은 기존 목 계약이다. 원본 동일성·G15/B07/BP-008 전체 완료가 아니다.
+
 2026-11-21 KST. **관찰 범위 목 구현·두 차례 검토/추가 수정·현재 가능한 최종 회귀 수행; 원본/시각/환경 대기**. 사용자 지시에 따라 G05→G15 순서를 지켰다. 기존 HEAD `70ffefeb`와 G01~G14 구조를 보존했고 커밋·Backend·외부 API·G16 이후 개발은 하지 않았다.
 
 ## 근거와 확인 범위

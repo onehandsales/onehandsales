@@ -14,6 +14,7 @@ export function useCompanyEditor(onSaved?: () => void) {
   const [loading, setLoading] = useState(true); const [pending, setPending] = useState(false); const [error, setError] = useState(""); const [readKind, setReadKind] = useState(""); const [saved, setSaved] = useState(false); const [retry, setRetry] = useState(0);
   const request = useRef<AbortController | null>(null); const composing = useRef(false); const canEdit = preview.session?.role === "owner";
   const renderedRequest = request.current;
+  const reloadButton = useRef<HTMLButtonElement>(null); const reloadEntry = useRef<string | null>(null);
   const form = useRef<HTMLFormElement>(null); const errorSummary = useRef<HTMLParagraphElement>(null); const focusOwner = useRef<Element | null>(null); const restoreSubmit = useRef(false);
   const scope = preview.session && preview.workspaceId ? { actorId: preview.session.id, workspaceId: preview.workspaceId, revision: preview.revision } : null;
   // 기능 : 입력은 보존하면서 진행 중인 조회·저장만 취소한다.
@@ -22,8 +23,8 @@ export function useCompanyEditor(onSaved?: () => void) {
   function cancelSaving() { if (!entry.isCurrent() || !renderedRequest || request.current !== renderedRequest) return; restoreSubmit.current = document.activeElement?.getAttribute("data-company-cancel") === "true"; cancel(); }
   // 기능 : 편집값 수정은 이전 저장을 취소하고 다음 저장의 초안으로만 남긴다.
   function edit(patch: Partial<CompanySettings>) { if (!entry.isCurrent() || !canEdit) return; cancel(); setError(""); setSaved(false); if (draftRef.current) { draftRef.current = { ...draftRef.current, ...patch }; setDraft(draftRef.current); } }
-  // 기능 : 명시적 재조회는 초안을 버리고 저장된 회사부터 다시 읽는다.
-  function reload() { if (!entry.isCurrent()) return; cancel(); draftRef.current = null; setDraft(null); setRetry(value => value + 1); }
+  // 기능 : 명시적 재조회는 초안을 버리고 현재 호출 버튼의 초점 복귀만 같은 방문에 예약한다.
+  function reload() { if (!entry.isCurrent()) return; reloadEntry.current = reloadButton.current === document.activeElement ? entry.key : null; cancel(); draftRef.current = null; setDraft(null); setRetry(value => value + 1); }
   // 기능 : 실행 범위·이력·시나리오 변경에서 이전 저장 안내와 늦은 결과를 지우고 필요한 조회만 시작한다.
   useEffect(function loadCompany() {
     request.current?.abort(); request.current = null; composing.current = false; restoreSubmit.current = false; setPending(false); setSaved(false); setError(""); setReadKind("");
@@ -35,6 +36,12 @@ export function useCompanyEditor(onSaved?: () => void) {
     }).catch((failure: unknown) => { if (!signal.aborted && entry.isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) { setError(failure instanceof Error ? failure.message : "Unable to read company."); setReadKind(failure instanceof CompanyReadError ? failure.kind : "read"); } }).finally(() => { if (request.current === controller) { request.current = null; if (entry.isCurrent()) setLoading(false); } });
     return function cancelOnLeave() { controller.abort(); request.current?.abort(); };
   }, [entry, preview.revision, preview.session, preview.workspaceId, retry, state.settingsScenario, store]);
+  // 기능 : 재조회로 제거된 버튼의 초점을 현재 제어에 돌리되 다른 방문과 외부 초점은 보존한다.
+  useEffect(function focusAfterReload() {
+    if (loading || request.current || !reloadEntry.current) return;
+    const key = reloadEntry.current; reloadEntry.current = null;
+    if (key === entry.key && entry.isCurrent() && document.activeElement === document.body) (reloadButton.current ?? document.querySelector<HTMLButtonElement>(`button[form="${form.current?.id}"]`))?.focus();
+  }, [loading, draft, error, entry]);
   // 기능 : 사용 가능한 전체 초안만 저장하며 성공 전 회사 소비 화면을 바꾸지 않는다.
   async function save() {
     if (!entry.isCurrent() || !scope || !draftRef.current || !canEdit || request.current || composing.current) return;
@@ -57,5 +64,5 @@ export function useCompanyEditor(onSaved?: () => void) {
   useEffect(function focusSaveError() { if (error && draft && !pending && entry.isCurrent() && (document.activeElement === focusOwner.current || document.activeElement === document.body)) errorSummary.current?.focus(); }, [error, draft, pending, entry]);
   // 기능 : 취소 버튼이 사라질 때 그 버튼의 초점만 현재 활성 저장 버튼으로 돌린다.
   useEffect(function focusAfterCancel() { if (pending || !restoreSubmit.current) return; restoreSubmit.current = false; if (entry.isCurrent() && document.activeElement === document.body) document.querySelector<HTMLButtonElement>(`button[form="${form.current?.id}"]`)?.focus(); }, [pending, entry]);
-  return { entry, form, errorSummary, draft, savedSlug, loading, pending, error, readKind, saved, dismissSaved, setComposing, keyDown, submit, canEdit, edit, save, cancel: cancelSaving, reload, companyId: scope ? "company-" + scope.workspaceId : "" };
+  return { entry, form, errorSummary, reloadButton, draft, savedSlug, loading, pending, error, readKind, saved, dismissSaved, setComposing, keyDown, submit, canEdit, edit, save, cancel: cancelSaving, reload, companyId: scope ? "company-" + scope.workspaceId : "" };
 }

@@ -6,6 +6,34 @@ import { router } from "./router";
 const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/settings/company", true);
 // 기능 : 실제 회사 폼에서 하위 초안·전체 저장·공개 접근·파일 수명을 검증한다.
 describe("G15 company settings journeys", () => {
+  // 기능 : 초안을 버린 뒤 제거된 호출 버튼의 초점만 복구하고 다른 제어로 옮긴 초점은 유지한다.
+  it.each([false, true])("G15 followup restores discard focus with external focus %s", async externalFocus => {
+    await input('[aria-label="Company Name"]', "Discarded company");
+    await act(async () => element(".company-edit-actions button").focus());
+    await click(".company-edit-actions button");
+    const external = element<HTMLSelectElement>(".company-tools select");
+    if (externalFocus) await act(async () => external.focus());
+    await settle();
+    expect(element<HTMLInputElement>('[aria-label="Company Name"]').value).toBe("Studio A");
+    expect(document.activeElement).toBe(externalFocus ? external : element(".company-edit-actions button"));
+  });
+  // 기능 : 재조회 오류의 재시도 버튼이 사라져도 읽기 완료 후 현재 회사 제어로 초점을 잇는다.
+  it("G15 followup restores retry focus after a read failure", async () => {
+    await choose(".company-tools select", "read-error"); await settle();
+    await act(async () => element(".company-read-state button").focus());
+    await click(".company-read-state button"); await settle();
+    expect(document.activeElement).toBe(element(".company-edit-actions button"));
+  });
+  // 기능 : 재조회 도중 새 이력으로 이동하면 이전 취소 버튼의 초점 예약을 폐기한다.
+  it("G15 followup drops reload focus after another history entry", async () => {
+    await choose(".company-tools select", "slow");
+    await act(async () => element(".company-edit-actions button").focus());
+    await click(".company-edit-actions button");
+    await navigate("/app/settings/company?review=next#draft");
+    await act(async () => element("#main-content").focus());
+    await settle(1600);
+    expect(document.activeElement).toBe(element("#main-content"));
+  });
   // 기능 : 진행 취소 후 제거된 취소 버튼의 초점을 복귀시키고 입력 보존과 재실행을 확인한다.
   it("G15 batch restores cancel focus without losing the draft", async () => {
     await choose(".company-tools select", "slow"); await input('[aria-label="Company Name"]', "Cancel draft"); await click(".company-save");
