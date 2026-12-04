@@ -25,6 +25,25 @@ describe("G71 current search visit", () => {
     await act(async () => { void router.navigate("/app/clients?stay=1"); choose(); });
     expect(router.state.location.pathname).toBe("/app/clients"); expect(router.state.location.search).toBe("?stay=1");
   });
+  it("starts an empty opening when close and reopen are batched together", async () => {
+    await ready();
+    const close = handlers<{ onClick(): void }>(app.element('.global-search-dialog [aria-label="Close dialog"]')).onClick;
+    const choose = handlers<{ onClick(): void }>(app.element('[data-search-kind="Project"]')).onClick;
+    await act(async () => { close(); app.element('.global-search-trigger').click(); });
+    expect(app.element<HTMLInputElement>('[aria-label="Search Bonsai"]').value).toBe('');
+    await act(async () => { close(); choose(); });
+    expect(router.state.location.pathname).toBe('/app/projects');
+    expect(app.element('.global-search-dialog')).toBeTruthy();
+    await app.waitFor(() => expect(app.element('.global-search-dialog').textContent).toContain('No recently viewed items yet'));
+    await app.input('[aria-label="Search Bonsai"]', 'another');
+    await act(async () => { app.element('.global-search-dialog [aria-label="Close dialog"]').click(); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true })); });
+    expect(app.element<HTMLInputElement>('[aria-label="Search Bonsai"]').value).toBe('');
+    const other = document.createElement('dialog'); other.open = true; document.body.append(other);
+    try {
+      await act(async () => { app.element('.global-search-dialog [aria-label="Close dialog"]').click(); app.element('.global-search-trigger').click(); });
+      expect(document.querySelector('.global-search-dialog')).toBeNull();
+    } finally { other.remove(); }
+  });
   it("blocks composition-end Enter and keeps a newer composition active", async () => {
     await ready(); const field = app.element<HTMLInputElement>('[aria-label="Search Bonsai"]');
     await act(async () => {
@@ -106,6 +125,8 @@ describe("G71 current search visit", () => {
     await act(async () => { button.focus(); button.dispatchEvent(enter); }); expect(enter.defaultPrevented).toBe(false);
     await act(async () => button.click());
     await app.waitFor(() => expect(app.element('.global-search-dialog').textContent).toContain('No recently viewed items yet'));
+    await act(async () => retry()); await app.settle(30);
+    expect(app.element('.global-search-dialog').textContent).not.toContain('Searching…');
     await app.click('.global-search-dialog [aria-label="Close dialog"]'); await app.click('.global-search-trigger');
     await app.input('[aria-label="Search Bonsai"]', 'design');
     await app.waitFor(() => expect(app.element<HTMLButtonElement>('[data-search-kind="Project"]').disabled).toBe(false));

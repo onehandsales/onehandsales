@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type KeyboardEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 import { usePreviewEnvironment } from "@/features/preview";
 import { SearchContext } from "../data/search-context";
@@ -9,7 +9,7 @@ import { useSearchEntry } from "./use-search-entry";
 // 기능 : 열린 검색의 입력·조합·확정 조회·선택을 분리하고 폐기된 방문의 이동과 재시도를 막는다.
 export function useSearchDialog(controller: AbortController, onClose: () => boolean) {
   const store = useContext(SearchContext); if (!store) throw new Error("Search provider required");
-  const version = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const version = useSyncExternalStore(store.subscribe, store.getSnapshot); const queryClient = useQueryClient();
   const { state } = usePreviewEnvironment(); const entry = useSearchEntry();
   const location = useLocation(); const navigate = useNavigate(); const input = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(""); const draftRef = useRef("");
@@ -30,7 +30,8 @@ export function useSearchDialog(controller: AbortController, onClose: () => bool
     const id = setTimeout(() => { if (current() && !composition.current.active && !composition.current.settling && draftRef.current === draft) { setCommitted(normalizeSearch(draft)); selection.current = 0; setSelected(0); } }, 200);
     return () => clearTimeout(id);
   }, [draft, composing, current]);
-  const query = useQuery({ queryKey: ["mock-global-search", scope.actorId, scope.workspaceId, scope.revision, version, committed], queryFn: ({ signal }) => store.read(scope, committed, AbortSignal.any([signal, controller.signal, entry.lifetime.controller.signal])), gcTime: 0, retry: false });
+  const queryKey = ["mock-global-search", scope.actorId, scope.workspaceId, scope.revision, version, committed];
+  const query = useQuery({ queryKey, queryFn: ({ signal }) => store.read(scope, committed, AbortSignal.any([signal, controller.signal, entry.lifetime.controller.signal])), gcTime: 0, retry: false });
   const busy = composing || normalizeSearch(draft) !== committed || query.isFetching;
   const rows = query.data ?? []; const navigation = !!committed && "contracts".includes(committed) && !query.isError;
   const count = rows.length + (navigation ? 1 : 0); const active = Math.min(selected, Math.max(0, count - 1));
@@ -63,7 +64,10 @@ export function useSearchDialog(controller: AbortController, onClose: () => bool
     else if (["ArrowDown", "ArrowUp"].includes(event.key) && selectable() && count) { event.preventDefault(); const position = (Math.min(selection.current, count - 1) + (event.key === "ArrowDown" ? 1 : count - 1)) % count; select(position); input.current?.focus(); }
     else if (event.key === "Enter") { event.preventDefault(); if (count && selectable()) { const position = Math.min(selection.current, count - 1); choose(navigation && position === 0 ? undefined : rows[position - (navigation ? 1 : 0)]); } }
   }
-  // 기능 : 같은 방문·확정 검색어의 실패만 재실행한다.
-  function retry() { if (current() && inputGeneration.current === renderedInput && !composition.current.active && !composition.current.settling && normalizeSearch(draftRef.current) === committed && !query.isFetching && query.isError && store!.getSnapshot() === version) void query.refetch(); }
+  // 기능 : 현재도 같은 오류로 멈춘 조회만 재실행하여 진행 중이거나 성공한 이전 Retry를 거부한다.
+  function retry() {
+    const cached = queryClient.getQueryState(queryKey);
+    if (current() && inputGeneration.current === renderedInput && !composition.current.active && !composition.current.settling && normalizeSearch(draftRef.current) === committed && !query.isFetching && query.isError && store!.getSnapshot() === version && cached?.status === "error" && cached.fetchStatus === "idle" && cached.error === query.error) void query.refetch();
+  }
   return { input, draft, committed, busy, query, rows, navigation, count, active, choose, change, startComposition, endComposition, select, keyDown, retry };
 }

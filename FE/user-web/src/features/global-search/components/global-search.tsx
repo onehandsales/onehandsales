@@ -1,4 +1,4 @@
-import { useContext, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useId, useRef, useState, type RefObject } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Search, LoaderCircle } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
@@ -10,40 +10,44 @@ import { useSearchEntry } from "../hooks/use-search-entry";
 import { useSearchDialog } from "../hooks/use-search-dialog";
 import "./global-search.css";
 
-// 기능 : 검색 버튼·단축키와 각 열기의 취소 신호를 실제 방문 수명에 연결한다.
+// 기능 : 검색 버튼·단축키와 각 열기의 취소 신호를 연결하고 같은 렌더의 재열기도 독립시킨다.
 export function GlobalSearch() {
   const entry = useSearchEntry();
-  const [opening, setOpening] = useState<{ key: string; controller: AbortController } | null>(null);
+  const [opening, setOpening] = useState<{ key: string; id: number; controller: AbortController } | null>(null);
   const opened = useRef<typeof opening>(null);
+  const sequence = useRef(0); const closing = useRef(false); const content = useRef<HTMLDivElement>(null);
   useEffect(function closePreviousVisit() {
     if (opened.current?.key !== entry.key) { opened.current?.controller.abort(); opened.current = null; setOpening(null); }
     // 기능 : 셸 이탈이나 StrictMode 정리에서 열려 있던 검색 조회를 중단한다.
-    return function dispose() { opened.current?.controller.abort(); opened.current = null; };
+    return function dispose() { opened.current?.controller.abort(); opened.current = null; closing.current = false; };
   }, [entry.key]);
-  // 기능 : 현재 방문에 다른 모달이 없을 때만 새 검색을 연다.
-  function open() {
-    if (!entry.isCurrent() || opened.current || document.querySelector("dialog[open]")) return;
-    const next = { key: entry.key, controller: new AbortController() }; opened.current = next; setOpening(next);
-  }
+  // 기능 : 다른 모달은 차단하되 닫기로 확정한 자기 검색의 남은 DOM만 건너뛰고 새 열기를 만든다.
+  const open = useCallback(function open() {
+    if (!entry.isCurrent() || opened.current) return false;
+    const ownClosingDialog = closing.current ? content.current?.closest('dialog') : null;
+    if (Array.from(document.querySelectorAll('dialog[open]')).some(dialog => dialog !== ownClosingDialog)) return false;
+    const next = { key: entry.key, id: ++sequence.current, controller: new AbortController() };
+    closing.current = false; opened.current = next; setOpening(next); return true;
+  }, [entry]);
   // 기능 : 닫기를 즉시 확정하여 이전 결과·닫기 이벤트가 재열린 검색에 작용하지 못하게 한다.
   function close() {
     if (!entry.isCurrent() || !opening || opened.current !== opening || opening.controller.signal.aborted) return false;
-    opening.controller.abort(); opened.current = null; setOpening(null); return true;
+    opening.controller.abort(); closing.current = true; opened.current = null; setOpening(null); return true;
   }
   useEffect(function bindShortcut() {
     // 기능 : 입력·다른 모달·IME·반복 키에서는 검색 단축키를 가로채지 않는다.
-    function key(event: KeyboardEvent) { if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k" || event.isComposing || event.keyCode === 229 || event.repeat || (event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))) return; if (entry.isCurrent() && !opened.current && !document.querySelector("dialog[open]")) { event.preventDefault(); const next = { key: entry.key, controller: new AbortController() }; opened.current = next; setOpening(next); } }
+    function key(event: KeyboardEvent) { if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k" || event.isComposing || event.keyCode === 229 || event.repeat || (event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))) return; if (open()) event.preventDefault(); }
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
-  }, [entry]);
-  return <><button type="button" className="app-search global-search-trigger" onClick={open} aria-haspopup="dialog"><Search size={22} aria-hidden="true"/><span>Search</span></button>{opening && opening.key === entry.key && <SearchDialog controller={opening.controller} onClose={close}/>}</>;
+  }, [open]);
+  return <><button type="button" className="app-search global-search-trigger" onClick={open} aria-haspopup="dialog"><Search size={22} aria-hidden="true"/><span>Search</span></button>{opening && opening.key === entry.key && <SearchDialog key={opening.id} contentRef={content} controller={opening.controller} onClose={close}/>}</>;
 }
 
-// 기능 : 검색 상태와 확정 결과를 표시하고 입력·결과의 접근 가능한 선택을 연결한다.
-function SearchDialog({ controller, onClose }: { controller: AbortController; onClose: () => boolean }) {
+// 기능 : 열기별 검색 결과와 접근 가능한 선택을 표시하고 자기 모달의 읽기 참조를 부모에 제공한다.
+function SearchDialog({ controller, onClose, contentRef }: { controller: AbortController; onClose: () => boolean; contentRef: RefObject<HTMLDivElement | null> }) {
   const search = useSearchDialog(controller, onClose); const listId = useId();
   const { rows, navigation, active, busy, count, query } = search;
   return <Dialog title="Search Bonsai" className="global-search-dialog" onClose={onClose} footer={<><kbd>⌘</kbd> <kbd>K</kbd> to open <kbd>ESC</kbd> to close</>}>
-    <div onKeyDown={search.keyDown}>
+    <div ref={contentRef} onKeyDown={search.keyDown}>
       <div className="global-search-input"><Search aria-hidden="true"/><input ref={search.input} aria-label="Search Bonsai" placeholder="Search…" value={search.draft} maxLength={500} role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls={listId} aria-activedescendant={!busy && !query.isError && count ? `${listId}-${active}` : undefined} onChange={search.change} onCompositionStart={search.startComposition} onCompositionEnd={search.endComposition}/>{busy && <LoaderCircle aria-hidden="true" className="search-spinner"/>}</div>
       {!search.draft.trim() && <h3>Recently Viewed</h3>}
       {busy && <p role="status" className="search-status">Searching… Results are not selectable yet.</p>}
