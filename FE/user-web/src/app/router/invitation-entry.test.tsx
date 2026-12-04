@@ -25,6 +25,23 @@ async function returnOwner() {
 }
 // 기능 : G17 발송 상태와 F002 수락 이후의 화면을 실제 라우터와 저장소로 연결한다.
 describe("G18 invitation journeys", () => {
+  // 기능 : 수락 후 협업자 탭 이동과 이력 복귀가 출발 문맥과 무관한 URL 값을 보존한다.
+  it("G18 followup preserves project entry context across collaboration tabs", async () => {
+    await openInvitation(); await fillInvitation(); await click(submit); await settle(); await settle();
+    const state = { invitationAccepted: `${workspace}:invite-jon`, source: { id: "Case-ID", from: "/app/projects?keep=list" } };
+    const tabState = { source: state.source };
+    await act(async () => router.navigate(`${project}?keep=audit#origin`, { state })); await settle();
+    expect(element(".collaboration-notice").textContent).toContain("signed in");
+    await click('.collaboration-heading nav button:nth-child(2)');
+    expect(window.location.search).toBe("?keep=audit&tab=Tasks");
+    expect(window.location.hash).toBe("#origin"); expect(router.state.location.state).toEqual(tabState);
+    expect(document.querySelector(".collaboration-notice")).toBeNull();
+    await act(async () => router.navigate(-1));
+    expect(window.location.search).toBe("?keep=audit"); expect(window.location.hash).toBe("#origin"); expect(router.state.location.state).toEqual(state);
+    await act(async () => router.navigate(1));
+    expect(window.location.search).toBe("?keep=audit&tab=Tasks"); expect(window.location.hash).toBe("#origin"); expect(router.state.location.state).toEqual(tabState);
+    expect(document.querySelector(".collaboration-notice")).toBeNull();
+  });
   // 기능 : 같은 주소 새 방문에서 제거된 입력의 초점은 본문으로 복구하며 외부 초점은 유지한다.
   it("G18 batch restores removed form focus on a new history entry", async () => {
     await openInvitation(); element("#invited-name").focus();
