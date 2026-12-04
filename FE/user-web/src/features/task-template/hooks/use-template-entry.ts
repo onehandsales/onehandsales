@@ -7,7 +7,7 @@ import { TemplateEntryContext } from "../model/template-entry-context";
 // 기능 : 내부 템플릿 방문과 실행 범위를 구독해 이전 이벤트·요청·초점을 동기적으로 무효화한다.
 export function useTemplateEntry() {
   const source = useContext(TemplateEntryContext); if (!source) throw new Error("Template entry source required");
-  
+
   const location = useLocation(); const { runtime, state: preview } = usePreviewEnvironment(); const { store, state } = useTemplateStore();
   const [epoch, restart] = useReducer((value: number) => value + 1, 0);
   const lifetime = useMemo(() => ({ key: location.key, revision: preview.revision, context: state.contextRevision, epoch, controller: new AbortController(), invalidated: false }), [location.key, preview.revision, state.contextRevision, epoch]);

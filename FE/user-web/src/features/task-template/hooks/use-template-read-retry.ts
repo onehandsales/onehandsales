@@ -9,11 +9,13 @@ export function useTemplateReadRetry(reads: FailedRead[], isOpen?: () => boolean
   const client = useQueryClient(); const entry = useTemplateEntry();
   // 기능 : 실제 캐시의 오류와 진행 상태를 확인하고 실패한 원본에만 재조회를 요청한다.
   return function retry() {
-    if (!entry.isCurrent() || isOpen && !isOpen()) return;
+    if (!entry.isCurrent() || isOpen && !isOpen()) return false;
+    let started = false;
     for (const read of reads) {
       if (read.store.getSnapshot().version !== read.state.version) continue;
       const current = client.getQueryState(read.queryKey);
-      if (read.error && current?.status === "error" && current.fetchStatus === "idle" && current.error === read.error) void read.refetch();
+      if (read.error && current?.status === "error" && current.fetchStatus === "idle" && current.error === read.error) { started = true; void read.refetch(); }
     }
+    return started;
   };
 }

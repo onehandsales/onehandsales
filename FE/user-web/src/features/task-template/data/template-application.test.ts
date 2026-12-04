@@ -44,3 +44,20 @@ it("G31 refuses late applications after template, project, access or session cha
  const owner=c.runtime.getSnapshot().session!;c.runtime.openSession({...owner,role:"member",memberships:{"studio-a":{role:"member",invitation:{teamRowId:"collaborator",role:"Collaborator",projectIds:["studio-a:team-project-1"],allProjects:false}}}});await expect(apply(c,template.id,"outside")).rejects.toThrow("project");const allowed=await apply(c,template.id,"allowed","studio-a:team-project-1");expect(allowed).toHaveLength(2);
  c.runtime.reset();c.runtime.setSession("preview-a");expect(await c.templates.read(scope(c.runtime),signal())).toEqual([]);expect(await c.tasks.read(scope(c.runtime),signal())).toHaveLength(3);
 },15000);
+
+// 기능 : 취소가 일회 실패를 소비하지 않고 잘못된 파일·하위 입력도 부분 적용되지 않는지 확인한다.
+it("G31 keeps failure consumption and atomic validation after cancellation", async () => {
+ const c=setup();const template=await source(c);const s=scope(c.runtime);c.tasks.setScenario("write-error");
+ const controller=new AbortController();const cancelled=apply(c,template.id,"cancelled",projectId,controller.signal);controller.abort();await expect(cancelled).rejects.toMatchObject({name:"AbortError"});
+ await expect(apply(c,template.id,"cancelled")).rejects.toThrow("preserved");expect(await c.tasks.read(s,signal())).toHaveLength(3);
+ const batch={projectId,sourceId:template.id,sourceRevision:template.revision,submissionId:"invalid",items:[template.tasks[0]!,{...template.tasks[1]!,files:[{id:"bad",name:"bad.png",file:new Blob([],{type:"image/png"})}]}]};
+ await expect(c.tasks.createBatch(s,batch,()=>{},signal())).rejects.toThrow("image");expect(await c.tasks.read(s,signal())).toHaveLength(3);
+ await expect(c.tasks.createBatch(s,{...batch,items:[template.tasks[0]!,{...template.tasks[1]!,subtasks:[{id:"bad",title:" ",completed:false}]}]},()=>{},signal())).rejects.toThrow("title");
+ expect(await c.tasks.read(s,signal())).toHaveLength(3);expect(await apply(c,template.id,"cancelled")).toHaveLength(2);
+});
+// 기능 : 다른 템플릿의 저장도 원본 저장소 버전 충돌로 거부하는 기존 보수적 계약을 유지한다.
+it("G31 preserves whole-template-store version conflicts", async () => {
+ const c=setup();const template=await source(c);const s=scope(c.runtime);c.tasks.setScenario("slow");const pending=apply(c,template.id,"version-conflict");
+ await c.templates.create(s,"Other template","unrelated",signal());await expect(pending).rejects.toThrow("template changed");
+ c.tasks.setScenario("normal");expect(await c.tasks.read(s,signal())).toHaveLength(3);expect(c.templates.current(s,template.id)?.revision).toBe(template.revision);
+});

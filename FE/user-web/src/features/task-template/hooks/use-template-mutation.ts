@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useTemplateEntry } from "./use-template-entry";
 
-// 기능 : 작업 하위 변경의 중복·취소·문맥 이탈과 실패 입력 수명을 분리한다.
-export function useTemplateMutation() {
-  const entry = useTemplateEntry(); const request = useRef<AbortController | null>(null);
+// 기능 : 템플릿 작성 또는 적용 경계에서 중복·취소·문맥 이탈과 실패 입력 수명을 분리한다.
+export function useTemplateMutation(boundary?: ReturnType<typeof useTemplateEntry>) {
+  const ownEntry = useTemplateEntry(); const entry = boundary ?? ownEntry; const request = useRef<AbortController | null>(null);
   const renderedRequest = request.current;
   const [pending, setPending] = useState(false); const [error, setError] = useState("");
   // 기능 : 한 의도를 실행하고 살아 있는 요청의 결과만 호출자에게 전달한다.
