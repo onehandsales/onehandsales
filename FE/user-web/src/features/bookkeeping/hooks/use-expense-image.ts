@@ -4,9 +4,9 @@ import { expenseFileError } from "../model/expense-values";
 import type { useBookkeepingEntry } from "./use-bookkeeping-entry";
 
 // 기능 : 비용 이미지의 읽기 의도·실패·취소를 저장 요청과 분리하고 이전 첨부를 보존한다.
-export function useExpenseImage(entry: ReturnType<typeof useBookkeepingEntry>, isCurrent: () => boolean, isLocked: () => boolean, onChange: (attachment: LedgerFile | null) => void) {
+export function useExpenseImage(entry: ReturnType<typeof useBookkeepingEntry>, isCurrent: () => boolean, isLocked: () => boolean, onChange: (attachment: LedgerFile | null) => void, getAttachment: () => LedgerFile | null) {
   const request = useRef<AbortController | null>(null); const attempt = useRef<{ file: File; error: string } | null>(null);
-  const [reading, setReading] = useState(false); const [error, setError] = useState(""); const renderedRequest = request.current; const renderedAttempt = attempt.current;
+  const [reading, setReading] = useState(false); const [error, setError] = useState(""); const renderedRequest = request.current; const renderedAttempt = attempt.current; const renderedAttachmentId = getAttachment()?.id;
   // 기능 : 방문 종료·StrictMode 정리에서 읽기 신호와 미저장 파일 참조를 폐기한다.
   useEffect(function lifetime() {
     const signal = entry.signal();
@@ -36,8 +36,8 @@ export function useExpenseImage(entry: ReturnType<typeof useBookkeepingEntry>, i
   function retry() { if (!isCurrent() || isLocked() || request.current || !renderedAttempt || attempt.current !== renderedAttempt) return; void select(renderedAttempt.file); }
   // 기능 : 현재 교체 오류를 무시하고 이전 이미지로 계속한다.
   function keepPrevious() { if (!isCurrent() || isLocked() || !renderedAttempt || attempt.current !== renderedAttempt || request.current) return; stop(); }
-  // 기능 : 현재 첨부와 진행 중 교체를 함께 제거한다.
-  function remove() { if (!isCurrent() || isLocked()) return; stop(); onChange(null); }
+  // 기능 : 표시했던 동일 첨부만 제거하며 이전 Remove가 새 파일·읽기를 폐기하지 않게 한다.
+  function remove() { if (!isCurrent() || isLocked() || !renderedAttachmentId || getAttachment()?.id !== renderedAttachmentId) return; stop(); onChange(null); }
   // 기능 : 렌더 전에도 읽기 또는 오류가 있는 비용 제출을 막는다.
   function blocked() { return !!request.current || !!attempt.current?.error; }
   return { select, remove, retry, keepPrevious, cancelRead, stop, reading, error, blocked };

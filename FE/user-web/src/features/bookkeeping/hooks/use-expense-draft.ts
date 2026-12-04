@@ -22,7 +22,9 @@ export function useExpenseDraft(scope: PreviewScope, onSaved: (row: LedgerExpens
   function isLocked() { return attempted.current !== null || mutation.isPending(); }
   // 기능 : 연속 입력을 최신 초안에 합치고 제출 후 수정은 거부한다.
   function change(patch: Partial<ExpenseDraft>) { if (!isCurrent() || isLocked()) return; latest.current = { ...latest.current, ...patch }; setDraft(latest.current); setInvalid(null); mutation.setError(""); }
-  const image = useExpenseImage(entry, isCurrent, isLocked, attachment => change({ attachment }));
+  // 기능 : 렌더 전 교체도 포함한 현재 첨부 ID를 이미지 제어에 제공한다.
+  function getAttachment() { return latest.current.attachment; }
+  const image = useExpenseImage(entry, isCurrent, isLocked, attachment => change({ attachment }), getAttachment);
   // 기능 : 조합 종료 예약을 이탈·StrictMode 정리에서 해제한다.
   useEffect(function lifetime() { return () => { if (compositionTimer.current !== null) clearTimeout(compositionTimer.current); composing.current = false; }; }, [entry.key]);
   // 기능 : 연속 조합의 이전 종료 예약을 해제한다.

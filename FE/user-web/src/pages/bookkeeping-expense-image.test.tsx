@@ -67,3 +67,17 @@ it.each(["close", "scope"])("G64 discards late image completion after %s", async
   if (boundary === "close") { await app.click('[aria-label="Close dialog"]'); await prepare(); } else { await app.choose(".preview-tools label:nth-of-type(2) select", "studio-a-two"); await app.settle(500); await prepare(); }
   await complete(0); expect(document.querySelector(".ledger-expense-image")).toBeNull(); expect(urls.size).toBe(0); expect(button("Create Expense").disabled).toBe(false);
 });
+
+// 기능 : 이전 첨부의 Remove는 새 이미지나 그 이후의 읽기를 제거하지 않는다.
+it("G64 ignores an old remove after replacing the attachment", async () => {
+  await prepare(); await select(new File(["first"], "first.png", { type: "image/png" })); await complete(0); const oldRemove = props(button("Remove Image")).onClick!;
+  await select(new File(["second"], "second.png", { type: "image/png" })); await complete(1); await select(new File(["third"], "third.png", { type: "image/png" }));
+  await act(async () => oldRemove()); expect(app.element<HTMLImageElement>(".ledger-expense-image img").alt).toBe("second.png"); expect(button("Create Expense").disabled).toBe(true);
+  await complete(2); expect(app.element<HTMLImageElement>(".ledger-expense-image img").alt).toBe("third.png"); expect(urls.size).toBe(1);
+});
+// 기능 : 메모 진입은 textarea로 연결하고 같은 구간에 옮긴 외부 초점은 보존한다.
+it.each([false, true])("G64 gives Add Note its own focus target; external=%s", async external => {
+  await app.waitFor(() => expect(button("New Expense").disabled).toBe(false)); await act(async () => button("New Expense").click()); await app.waitFor(() => expect(button("Create Expense").disabled).toBe(false));
+  const name = app.element('[aria-label="Expense name"]'); await act(async () => { const add = button("Add Note"); add.focus(); add.click(); if (external) name.focus(); });
+  expect(document.activeElement).toBe(external ? name : app.element('[aria-label="Expense notes"]'));
+});
