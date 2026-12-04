@@ -1,52 +1,73 @@
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { useBookkeeping } from "./use-bookkeeping";
 import type { useBookkeepingNavigation } from "./use-bookkeeping-navigation";
 import { emptyExpenseFilters, expenseFilterPatch, readExpenseFilters, selectExpenses, validateExpenseFilters, type ExpenseFilters } from "../model/expense-filters";
-// 기능 : 패널 초안·확정 URL·조회 결과를 분리하고 이력 이동에서 오래된 초안을 폐기한다.
+// 기능 : 패널 초안·확정 URL·조회 결과를 분리하고 방문·열기 수명으로 이전 제어를 차단한다.
 export function useExpenseFilters(query: ReturnType<typeof useBookkeeping>, nav: ReturnType<typeof useBookkeepingNavigation>) {
-  const applied = readExpenseFilters(nav.location.search); const expected = useRef<string | null>(null); const composing = useRef(false);
-  const resultFocus = useRef<{ key: string; search: string; control: string } | null>(null);
-  const [local, setLocal] = useState({ key: nav.location.key, draft: applied, open: false, error: "" });
-  if (local.key !== nav.location.key) { const own = expected.current === nav.location.search.replace(/^\?/, ""); expected.current = null; composing.current = false; setLocal({ key: nav.location.key, draft: applied, open: own && local.open, error: "" }); }
-  const choices = useQuery({ queryKey: ["ledger-filter-choices", query.scope, query.state.scenario, query.state.version], queryFn: ({ signal }) => query.store.expenseChoices(query.scope, signal), enabled: nav.tab === "expenses", retry: false, gcTime: 0 });
+  const applied = readExpenseFilters(nav.location.search); const expected = useRef<string | null>(null); const composing = useRef(false); const compositionTimer = useRef<ReturnType<typeof setTimeout> | null>(null); const client = useQueryClient();
+  const resultFocus = useRef<{ key: string; search: string; control: string; owner: Element | null } | null>(null);
+  const [local, setLocal] = useState({ key: query.entry.key, draft: applied, open: false, error: "", cycle: 0 }); const latest = useRef(local);
+  if (local.key !== query.entry.key) { const own = expected.current === nav.location.search.replace(/^\?/, ""); expected.current = null; composing.current = false; latest.current = { key: query.entry.key, draft: applied, open: own && local.open, error: "", cycle: local.cycle + 1 }; setLocal(latest.current); }
+  const choicesKey = ["ledger-filter-choices", query.scope, query.state.scenario, query.state.version];
+  const choices = useQuery({ queryKey: choicesKey, queryFn: ({ signal }) => query.store.expenseChoices(query.scope, signal), enabled: nav.tab === "expenses", retry: false, gcTime: 0 });
   let issue = ""; let result: ReturnType<typeof selectExpenses> | null = null;
   try { validateExpenseFilters(applied); if (query.data && choices.data && !query.isFetching && !query.error && !choices.isFetching && !choices.error) { result = selectExpenses(query.data, applied, choices.data); if (Number(applied.page) > result.pages) { result = null; throw new Error("Expense page is outside the current results."); } } } catch (reason) { issue = (reason as Error).message; }
   const resultsReady = !!result;
-  // 기능 : 정렬·페이지 전환 후 새 DOM의 진입점으로 초점을 복원하고 다른 이력 이동에는 적용하지 않는다.
+  // 기능 : 실제 방문·범위와 패널 닫기/재열기 직후 이전 입력·예약을 거부한다.
+  function isCurrent() { return query.entry.isCurrent() && latest.current.key === local.key && latest.current.cycle === local.cycle; }
+  // 기능 : 조합 예약을 방문 정리와 StrictMode 재설정에서 폐기한다.
+  useEffect(function cleanupComposition() { return () => { if (compositionTimer.current !== null) clearTimeout(compositionTimer.current); composing.current = false; }; }, [query.entry.key]);
+  // 기능 : 새 조합은 이전 종료 예약을 취소한다.
+  function compositionStart() { if (!isCurrent()) return; if (compositionTimer.current !== null) clearTimeout(compositionTimer.current); composing.current = true; }
+  // 기능 : 조합 종료와 같은 이벤트 구간의 blur/Enter 적용을 막는다.
+  function compositionEnd() { if (!isCurrent()) return; if (compositionTimer.current !== null) clearTimeout(compositionTimer.current); compositionTimer.current = setTimeout(() => { compositionTimer.current = null; if (isCurrent()) composing.current = false; }, 0); }
+  // 기능 : native 조합/229 Enter 직후의 암묵적 blur도 보호한다.
+  function blockComposition() { if (!composing.current) { compositionStart(); compositionEnd(); } }
+  // 기능 : 결과 전환이 소유한 초점만 복구하고 외부 초점·다른 이력은 보존한다.
   useEffect(function restoreResultFocus() {
     const intent = resultFocus.current;
     if (!intent || intent.key === nav.location.key) return;
     if (nav.tab !== "expenses" || intent.search !== nav.location.search.replace(/^\?/, "")) { resultFocus.current = null; return; }
     if (!resultsReady) return;
     const frame = requestAnimationFrame(() => {
+      resultFocus.current = null;
+      if (!query.entry.isCurrent() || (document.activeElement !== document.body && document.activeElement !== intent.owner)) return;
       const button = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-ledger-result-control]")).find(node => node.dataset.ledgerResultControl === intent.control);
       const target = button && !button.disabled ? button : document.querySelector<HTMLElement>('[aria-label="Expense pages"]');
-      target?.focus(); resultFocus.current = null;
+      target?.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [nav.location.key, nav.location.search, nav.tab, resultsReady]);
-  // 기능 : 입력 중 값은 URL에 저장하지 않고 같은 ID 재선택 시 종속 값을 유지한다.
-  function change(patch: Partial<ExpenseFilters>) { setLocal(value => ({ ...value, draft: { ...value.draft, ...patch }, error: "" })); }
-  // 기능 : 유효한 조건만 적용하고 고객 변경 시 이전 고객의 프로젝트만 폐기한다.
-  function apply(patch: Partial<ExpenseFilters> = {}) { if (composing.current) return; const next = { ...local.draft, ...patch, page: patch.page ?? "1" }; if (patch.client !== undefined && patch.client !== local.draft.client && next.project && !choices.data?.projects.some(row => row.id === next.project && (!patch.client || row.clientId === patch.client))) next.project = "";
-    try { validateExpenseFilters(next, query.data, choices.data); } catch (reason) { setLocal(value => ({ ...value, draft: next, error: (reason as Error).message })); return; }
+  }, [nav.location.key, nav.location.search, nav.tab, resultsReady, query.entry]);
+  // 기능 : 같은 구간의 연속 입력을 최신 초안에 병합하고 URL에는 확정 전 저장하지 않는다.
+  function change(patch: Partial<ExpenseFilters>) { if (!isCurrent()) return; latest.current = { ...latest.current, draft: { ...latest.current.draft, ...patch }, error: "" }; setLocal(latest.current); }
+  // 기능 : 유효한 최신 초안만 확정하고 고객 변경 시 종속 프로젝트를 검증한다.
+  function apply(patch: Partial<ExpenseFilters> = {}) {
+    if (!isCurrent() || composing.current || query.isFetching || choices.isFetching || query.error || choices.error || query.store.getSnapshot().version !== query.state.version) return;
+    const draft = latest.current.draft, next = { ...draft, ...patch, page: patch.page ?? "1" };
+    if (patch.client !== undefined && patch.client !== draft.client && next.project && !choices.data?.projects.some(row => row.id === next.project && (!patch.client || row.clientId === patch.client))) next.project = "";
+    try { validateExpenseFilters(next, query.data, choices.data); } catch (reason) { latest.current = { ...latest.current, draft: next, error: (reason as Error).message }; setLocal(latest.current); return; }
     const values = expenseFilterPatch(next), search = new URLSearchParams(nav.location.search); Object.entries(values).forEach(([key, value]) => value === null ? search.delete(key) : search.set(key, value)); expected.current = search.toString(); change(next); if (expected.current !== nav.location.search.replace(/^\?/, "")) nav.update(values); else expected.current = null;
   }
-  // 기능 : 닫기는 미적용 입력만 버리고 확정 조건은 유지하며 IME 잔여 상태를 지운다.
-  function close() { composing.current = false; setLocal({ key: nav.location.key, draft: applied, open: false, error: "" }); }
-  // 기능 : 정렬·페이지 이동은 확정 조건만 소비하며 미적용 초안을 폐기하고 복귀 초점 의도를 남긴다.
+  // 기능 : 닫기는 미적용 초안·조합 예약을 버리고 이전 패널 제어를 동기 폐기한다.
+  function close() { if (!isCurrent()) return false; if (compositionTimer.current !== null) clearTimeout(compositionTimer.current); composing.current = false; latest.current = { key: query.entry.key, draft: applied, open: false, error: "", cycle: local.cycle + 1 }; setLocal(latest.current); return true; }
+  // 기능 : 정렬·페이지는 확정 조건만 소비하고 오류 초안과 독립적으로 이동한다.
   function changeResults(patch: Partial<Pick<ExpenseFilters, "sort" | "direction" | "page">>) {
-    if (composing.current || !result) return;
+    if (!isCurrent() || composing.current || !result || query.store.getSnapshot().version !== query.state.version) return;
     const next = { ...applied, ...patch, page: patch.page ?? "1" };
     const values = expenseFilterPatch(next), search = new URLSearchParams(nav.location.search);
     Object.entries(values).forEach(([key, value]) => value === null ? search.delete(key) : search.set(key, value));
-    resultFocus.current = { key: nav.location.key, search: search.toString(), control: patch.sort ? `sort-${patch.sort}` : Number(next.page) > Number(applied.page) ? "next" : "previous" };
+    const owner = document.activeElement;
+    resultFocus.current = owner === document.body || owner?.closest("[data-ledger-result-control], [aria-label='Expense pages']") ? { key: nav.location.key, search: search.toString(), control: patch.sort ? `sort-${patch.sort}` : Number(next.page) > Number(applied.page) ? "next" : "previous", owner } : null;
     close(); expected.current = null; nav.update(values);
   }
-  // 기능 : 잘못된 URL도 필터 키 자체를 제거하여 실제 복구한다.
-  function clear() { expected.current = null; nav.update(expenseFilterPatch(emptyExpenseFilters)); }
-  // 기능 : 칩 제거는 현재 확정 조건을 기준으로 수행하여 패널의 미적용 오류를 재사용하지 않는다.
-  function remove(key: keyof ExpenseFilters, category?: string) { const next = { ...applied, [key]: key === "categories" ? applied.categories.filter(id => id !== category) : "", page: "1" }; if (key === "currency") { next.min = ""; next.max = ""; } const values = expenseFilterPatch(next); nav.update(values); }
-  return { ...local, applied, choices, issue, result, composing, change, apply, changeResults, close, clear, remove, toggle: () => local.open ? close() : setLocal({ key: nav.location.key, draft: applied, open: true, error: "" }), busy: query.isFetching || choices.isFetching };
+  // 기능 : 잘못된 URL도 필터 키 자체를 제거하여 복구하되 이전 Clear는 거부한다.
+  function clear() { if (!isCurrent()) return; expected.current = null; nav.update(expenseFilterPatch(emptyExpenseFilters)); }
+  // 기능 : 칩 제거는 확정 조건을 소비하고 통화 금액·고객 프로젝트 관계를 유지한다.
+  function remove(key: keyof ExpenseFilters, category?: string) { if (!isCurrent()) return; const next = { ...applied, [key]: key === "categories" ? applied.categories.filter(id => id !== category) : "", page: "1" }; if (key === "currency") { next.min = ""; next.max = ""; } nav.update(expenseFilterPatch(next)); }
+  // 기능 : 패널 열기는 확정 조건에서 새 입력 수명을 시작한다.
+  function toggle() { if (!isCurrent()) return false; if (latest.current.open) return close(); latest.current = { key: query.entry.key, draft: applied, open: true, error: "", cycle: local.cycle + 1 }; setLocal(latest.current); return true; }
+  // 기능 : 실제 실패한 동일 선택지 요청만 다시 읽고 복구/이동 뒤 이전 Retry를 거부한다.
+  function retryChoices() { const current = client.getQueryState(choicesKey); if (!query.entry.isCurrent() || query.store.getSnapshot().version !== query.state.version || !choices.error || current?.error !== choices.error || current.fetchStatus !== "idle") return; return choices.refetch(); }
+  return { ...local, applied, choices, issue, result, composing, compositionStart, compositionEnd, blockComposition, isCurrent, change, apply, changeResults, close, clear, remove, toggle, retryChoices, busy: query.isFetching || choices.isFetching };
 }

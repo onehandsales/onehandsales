@@ -83,3 +83,17 @@
 .ledger-chart-canvas { position:relative; }.ledger-month-targets { display:flex;position:absolute;inset:0 6% 14% 5%; }.ledger-body .ledger-month-targets button,.ledger-dashboard .ledger-month-targets button { border:0!important;background:transparent!important;padding:0!important;border-radius:0;flex:1;min-width:0;cursor:crosshair; }.ledger-month-targets button:focus-visible { outline:2px solid #56aa2c;outline-offset:-2px; }.ledger-chart-tooltip { position:absolute;top:0;background:#141e18;color:#fff;padding:14px 16px;border-radius:4px;box-shadow:0 0 0 8px #f7f9f480;min-width:150px;max-width:90%;font-size:14px;pointer-events:none;z-index:1; }.ledger-chart-tooltip>strong { display:block;margin-bottom:14px; }.ledger-chart-tooltip>div { display:flex;justify-content:space-between;gap:18px;margin:6px 0; }.ledger-chart-tooltip small { display:block;max-width:180px;color:#d4ded7;margin-top:12px;font-size:10px; }
 @media(max-width:1000px) { .ledger-overview { grid-template-columns:1fr;gap:30px; }.ledger-overview aside.ledger-overview-reports { padding:20px 0;border:0; }.ledger-overview-reports>section { max-width:420px; } }
 @media(max-width:540px) { .ledger-overview-period { gap:10px;flex-wrap:wrap; }.ledger-body .ledger-overview-period>button { gap:7px;font-size:13px; }.ledger-group-toggle { gap:12px!important; }.ledger-group-details>div { margin-left:48px;grid-template-columns:minmax(0,1fr) 65px;gap:12px; }.ledger-category-bar { display:none; }.ledger-expense-stats { gap:12px; }.ledger-chart-tooltip { font-size:12px;padding:10px; }.ledger-expense-heading>div { display:flex;gap:8px; } }
+/* 필터 날짜 진입과 원본에 표시된 선택값 해제 제어. */
+.ledger-filter-grid>label>button[aria-expanded] { display:flex;align-items:center;gap:10px; }
+.ledger-filter-grid>label>button[aria-expanded] svg { color:#2c9e13;flex-shrink:0; }
+.ledger-filter-grid label { position:relative; }
+.ledger-body .ledger-filter-grid .ledger-filter-clear-value { position:absolute;right:24px;top:35px;min-height:0;padding:2px 5px;border:0;color:#bb554f;background:white; }
+/* 기간 달력은 원본처럼 조건 패널 위에 겹치며 좁은 화면에서는 흐름 안에 둔다. */
+.ledger-filter-panel .ledger-range-picker { position:absolute;top:124px;left:30px;width:850px;max-width:calc(100vw - 380px);z-index:6;background:#fff;margin-top:0;box-shadow:0 2px 8px #00000012; }
+.ledger-filter-panel .ledger-range-body { grid-template-columns:minmax(0,1fr) 180px;gap:24px; }
+.ledger-filter-panel .ledger-calendars strong { font-size:17px; }
+.ledger-filter-panel .ledger-calendar-grid { font-size:12px; }
+.ledger-filter-panel .ledger-calendar-grid button { font-size:14px;padding:10px 0;border:1px solid #e3e6e2; }
+.ledger-filter-panel .ledger-range-body aside button { font-size:14px!important;padding:8px!important; }
+@media(max-width:1000px) { .ledger-filter-panel .ledger-range-picker { max-width:calc(100vw - 140px); } }
+@media(max-width:700px) { .ledger-filter-panel .ledger-range-picker { position:static;width:100%;max-width:100%;margin-top:20px; }.ledger-filter-panel .ledger-range-body { grid-template-columns:1fr; }.ledger-filter-panel .ledger-calendars strong { font-size:13px; } }
