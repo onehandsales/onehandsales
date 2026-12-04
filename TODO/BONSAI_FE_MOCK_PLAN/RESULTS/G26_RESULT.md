@@ -1,5 +1,50 @@
 # G26 — 하위 작업·담당자 실행 결과
 
+<a id="g26-parity-20261204"></a>
+## B09 G26 보완·반복 검토 — 2026-12-04
+
+착수 HEAD `b3ed4ab561f79d566b2a3d94490e32d840eeb3c2`. G25 이후 독립 보완이며 G27~G29의 개별 대조는 다음 순서다. 범위는 기존 하위 생성/제목/완료/배정과 공유 부모 담당자뿐이다.
+
+### 직접 열람
+
+기존 로컬 PNG를 직접 열었다. MCP/보관본/공식 사이트 새 조회 없음.
+- Adding subtasks `b8bd1036-63f8-4e27-b2b7-a76abf4d8f10` 01~10: `sc_92611ceaf06340ae99ed8df9b666d850`, `sc_046bdc5a1543433f933ca84d92579603`, `sc_92544e24c71a4c93b830a3d47c959b72`, `sc_f8457681a6804fe39e695dfe885f882a`, `sc_eeefe46c51154a1a90c08876ef418fc5`, `sc_04fedc8d0016439eb35c5d23bda93a37`, `sc_ab5a7afb054844be96854877997e8065`, `sc_cc86bdd7d2b14979983e89b4b1658a11`, `sc_589deed929294b86bd4e88e18604b436`, `sc_dfaae9980c7c49f5b05aa2d3f0f3a1bf`.
+- Editing a subtask `eb7720d8-fb1d-405b-8058-3f1c21adf475` 01~05: `sc_cc86bdd7d2b14979983e89b4b1658a11`, `sc_7b58c2e6afe84ff084746d9b26e8a2c7`, `sc_7d38c07db33f49d9b4f4160588f26d70`, `sc_f6fd9820dad74a1e8c7e75641dc547e4`, `sc_9487f272ece1435da2a8d001d43f9685`.
+15단계/14고유 ID(Adding08=Editing01). 빈 입력/Save→Send invite→Prepare a deck, 체크·회색 제목·PROJECT TEAM·JD를 관찰했다. 제목 문자열은 초대 발송이 아니다. 원본은 제목 편집 저장 시점·해제·다중 배정·부모 자동 완료·삭제/복구를 확정하지 않는다. 기존 부모 독립성·단일 담당자·행별 저장/취소는 목 계약이다.
+
+### 발견·수정 / 규칙별 검토
+
+| 체크리스트 | 코드 위치·근거 |
+|---|---|
+| 범위/출처·구조 | SubtaskCreate/Row는 입력, TaskSubtasks는 목록/복귀, TaskAssigneePicker는 메뉴를 소유한다. 새 API·의존성·page 책임 이동 없음. |
+| 데이터/권한 | useTaskMutation→기존 store.addSubtask/editSubtask/current 경로 유지. 부모/하위 ID·revision·프로젝트 팀 권한은 저장 명령에서 확인한다. 부모 완료·시간/초대 생성 없음. |
+| 상태/비동기 | useTaskMutation이 실제 방문/scope 신호를 결합해 정리 전 늦은 요청을 차단한다. 닫힌 생성 입력·담당 메뉴의 이전 이벤트, 조합 종료 직후 Save, 새 편집 뒤 실패 Retry/Reload를 차단했다. |
+| G25 영향 | TaskHost key의 시나리오 재마운트가 유지해야 할 하위 초안을 지우는 회귀를 발견했다. 시나리오 변경은 요청/오류/조합을 무효화하고 같은 패널 초안은 유지한다. 실제 방문/actor/workspace 변경은 초기화한다. G25 기록의 시나리오 초안 초기화 설명은 이 보완으로 정정한다. |
+| 접근성/정리 | 한글 조합 settling/ticket, 오류 aria 연결, 방향키/Home/End/Escape, 메뉴별 토큰, pointer listener·rAF 정리. 선택/하위 종료 후 외부로 이동한 초점을 보존한다. |
+| 주석/보안 | 변경 함수/hook에 한 줄 한국어 책임 주석. 타입 우회 없이 업무 타입 유지(테스트만 React 이전 이벤트 수집). 실제 서비스/메일 연결 없음. |
+| N/A | 서버·Admin·금액/날짜 계산·새 조회·파일/첨부·새 의존성·build는 변경/승인 범위 밖. 네이티브 IME/Tab/스크롤/반응형/확대는 DOM으로 확정하지 않는다. |
+
+2차 원본/명세/최종 코드 대조: 저장한 하위와 미저장 부모 분리, 완료 하위 재배정·부모 독립성·동일 ID 재진입을 보존했다. 현재 코드 검토에서 추가 대상 결함은 발견하지 않았다. 공유 mutation 소비의 개별 Goal 보완은 G27~G29에서 계속한다.
+
+### 현재 검증과 실패 이력
+
+G25와 동일한 programmatic `startVitest` 명령(cache:false, fsModuleCache:false, optimizer/coverage 비활성, threads/maxWorkers:1, configFile:false, stdout)으로 실행했다. 요청에 잘못 포함한 `task-subtasks.test.ts` 경로는 존재하지 않아 실행 파일 수에 포함하지 않았다.
+- 최초 subtask-lifetime3 + task-subtasks-entry4: **4통과/3실패, 22.19s**. 조합 제출·이전 선택·G25 초안 회귀 재현.
+- 수정 뒤 위7 + task-lifetime6: **12통과/1실패, 36.47s**. 실제 표본 Alex를 Joe Doe로 가정한 검사 오류를 저장된 초기값 비교로 정정했다.
+- 추가 Retry/Reload·외부 초점 검사를 포함한 subtask-lifetime5 + task-subtasks-entry4 + task-lifetime6: **15/15, 40.32s**.
+- 공유 영향 task-comments-entry·task-status-entry·task-lifecycle-entry: **9/9, 40.23s**.
+- `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit --incremental false`, 변경 ts/tsx의 `node node_modules/eslint/bin/eslint.js --no-cache …` 통과. caniuse-lite 노후 경고만 있으며 갱신하지 않았다. 기존 검사 수치를 재사용하지 않았다.
+
+### 수명·후속 확인·미확인
+
+입력/검색/메뉴/요청은 방문 메모리다. 동일 패널 시나리오 전환은 답변 보존·요청 취소, 닫기/다른 방문/actor/workspace는 초안과 예약 폐기. 저장 하위/담당자는 workspace 목 원본으로 로그아웃/재로그인에도 유지하며 Reset/provider 재생성/새 문서는 초기화한다. 실제 서버·초대·메일 저장 없음.
+
+후속 브라우저: owner Alex로 `/app/tasks?task=studio-a:task-initial-chat-1` → Add Subtask 두 행 → 한글 제목·체크·담당자 → 실패/취소/재시도 → 같은 프로젝트 Tasks 왕복. member/제한 초대는 허용 프로젝트만, workspace 변경 뒤 이전 행 이벤트 무효를 확인한다. 기대: 동일 ID·다른 행/부모/시간 불변, 외부 초점 보존. 실제 Tab/OS IME/스크롤/320·375px/200%와 패널 가림은 후속 브라우저 담당, 이후 사용자 직접 검수 대기다.
+
+폰트/아이콘/아바타·42px행/52px입력/200px메뉴·그림자/색/스크롤은 기존 목 CSS이며 원본 확정 수치가 아니다. Files 붉은 선·DPR·제목 편집 정책은 근거 부족으로 유지한다. 시각 동일성·브라우저 네트워크·전체 G26/B09 완료를 선언하지 않는다.
+
+
+
 > 현재 재검토: **부분 완료**. [2026-11-27 R4 검토](#g26-r4-recheck). 아래 과거 테스트·브라우저 결과는 당시 이력이며 현재 검증과 구분한다.
 
 최신 연결 검증: [G27](G27_RESULT.md)에서 단위87·전체 개발/빌드143개씩과 G18~G27 단일 사용자 흐름을 확인했다. 프로젝트/작업/하위/댓글 연결 대기는 이 범위에서 해소했다. 아래는 해당 Goal 당시 실행 기록이며 원본·시각·환경 대기는 유지한다.

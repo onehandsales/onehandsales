@@ -28,7 +28,7 @@ describe("G25 task lifetime", () => {
     const old = props<{ onKeyDown: (event: ReactKeyEvent) => void }>(element(title)).onKeyDown;
     const scenario = props<{ onChange: (event: { currentTarget: { value: string } }) => void }>(element('[aria-label="Task scenario"]')).onChange;
     await act(async () => { scenario({ currentTarget: { value: 'normal' } }); old({ key: 'Enter', preventDefault() {}, nativeEvent: {}, keyCode: 13 } as ReactKeyEvent); });
-    await settle(); expect(element<HTMLInputElement>(title).value).toBe('Initial Chat');
+    await settle(); expect(element<HTMLInputElement>(title).value).toBe('Old scenario'); await navigate(`/app/tasks?task=${task}&newVisit=1`); await settle(); expect(element<HTMLInputElement>(title).value).toBe('Initial Chat');
   });
   // 기능 : 조합 종료와 확정 Enter가 연속되어도 첫 키는 작업 저장을 실행하지 않는다.
   it("suppresses the Enter immediately following composition end", async () => {
