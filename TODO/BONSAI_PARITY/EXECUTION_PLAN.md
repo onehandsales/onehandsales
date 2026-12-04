@@ -3,6 +3,8 @@
 <a id="g15-g16-review-20261204"></a>
 ## 최신 승인: G15~G16 추가 검토만 — 2026-12-04
 
+- **묶음 종료:** G15 `95648f04`, G16 `c30677b4`, [커밋 후 연결 재검토/고유47건/잔여/다음 요청 대기](../BONSAI_FE_MOCK_PLAN/RESULTS/G16_RESULT.md#g15-g16-final-review-20261204). 추가 코드 결함은 발견되지 않았다. 다음 후보 G17~G18 추가 검토는 이번에 시작하지 않았다.
+
 - 이번 결과: G15 `95648f04`의 [재조회 초점·고유28건](../BONSAI_FE_MOCK_PLAN/RESULTS/G15_RESULT.md#g15-followup-20261204), 이후 G16의 [재조회 초점·로고 취소 identity·고유38건](../BONSAI_FE_MOCK_PLAN/RESULTS/G16_RESULT.md#g16-followup-20261204). 중복을 제외한 묶음 자동 검증47건/타입/변경 lint 통과. 실제 브라우저·시각·사용자 검수·원본 부족은 대기이며 B07 완료가 아니다. 다음 후보 G17~G18 추가 검토는 사용자 요청 전 미착수로 유지한다.
 
 - 착수 HEAD `36b6419e6ebf369fb65b8ced5687db3cac0dfbab`, main/clean. 현재 작업 트리에 G22의 미커밋 변경은 없다. 이것을 G22 완료 근거로 사용하지 않는다.
