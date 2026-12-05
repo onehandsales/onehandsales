@@ -3,10 +3,15 @@ import { beforeEach, expect, it, vi } from "vitest";
 import * as bookkeeping from "@/features/bookkeeping";
 import { router } from "@/app/router/router";
 import { setupPreviewApp } from "@/test/preview-app";
+import { ledgerScope, signal } from "@/test/bookkeeping";
+import { emptyExpenseFilters } from "@/features/bookkeeping/model/expense-filters";
+import { ledgerOverview } from "@/features/bookkeeping/model/ledger-overview";
+import type { LedgerPeriod } from "@/features/bookkeeping/model/bookkeeping-types";
 
 const factory = bookkeeping.createBookkeepingStore, attempts = vi.fn(), reads = vi.fn();
-// 기능 : 실제 은행 시도·조회 호출을 관찰하며 별도 금융 결과를 만들지 않는다.
-beforeEach(function observe() { attempts.mockClear(); reads.mockClear(); vi.spyOn(bookkeeping, "createBookkeepingStore").mockImplementation((...args) => { const store = factory(...args), proceed = store.continueBank, read = store.readBankStatus; vi.spyOn(store, "continueBank").mockImplementation((...input) => { attempts(); return proceed(...input); }); vi.spyOn(store, "readBankStatus").mockImplementation((...input) => { reads(); return read(...input); }); return store; }); });
+let ledger: ReturnType<typeof factory>, dependencies: Parameters<typeof factory>, failStatus = false;
+// 기능 : 실제 은행 시도·조회와 공급자를 관찰하고 저장 후 읽기 실패만 별도 주입한다.
+beforeEach(function observe() { attempts.mockClear(); reads.mockClear(); failStatus = false; vi.spyOn(bookkeeping, "createBookkeepingStore").mockImplementation((...args) => { const store = factory(...args), proceed = store.continueBank, read = store.readBankStatus; vi.spyOn(store, "continueBank").mockImplementation((...input) => { attempts(); return proceed(...input); }); vi.spyOn(store, "readBankStatus").mockImplementation((...input) => { reads(); ledger = store; dependencies = args; if (failStatus) { failStatus = false; return Promise.reject(new Error("Bank status preview unavailable")); } return read(...input); }); return store; }); });
 const path = "/app/bookkeeping?tab=expenses&bank=connect&keep=bank#origin", app = setupPreviewApp(path, true);
 // 기능 : React 정리 전 호출되는 이전 제어를 보관한다.
 function props(node: HTMLElement): Record<string, (event?: unknown) => void> { return (node as unknown as Record<string, Record<string, (event?: unknown) => void>>)[Object.keys(node).find(key => key.startsWith("__reactProps$"))!]!; }
@@ -37,3 +42,34 @@ it("G70 rejects an old Back link immediately after history", async () => { const
 it("G70 rejects an old expense entry immediately after history", async () => { await app.navigate("/app/bookkeeping?tab=expenses"); await app.waitFor(() => expect(document.querySelector("[data-bank-entry]")).not.toBeNull()); const node = app.element("[data-bank-entry]"); await act(async () => { void router.navigate("/app/bookkeeping?tab=overview&keep=new#new"); node.click(); }); expect(router.state.location.search).toBe("?tab=overview&keep=new"); expect(router.state.location.hash).toBe("#new"); });
 // 기능 : 비용 복귀 뒤 예약된 초점은 사용자가 밖으로 옮긴 초점을 보존한다.
 it("G70 preserves external focus after returning to Expenses", async () => { await app.waitFor(() => expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(false)); await act(async () => { app.element(".ledger-bank-nav a").click(); app.element(".app-track").focus(); }); await app.waitFor(() => expect(document.querySelector("[data-bank-entry]")).not.toBeNull()); await app.settle(30); expect(document.activeElement === app.element(".app-track")).toBe(true); });
+
+// 기능 : 현재 공급자의 실제 읽기를 React 갱신과 함께 기다린다.
+async function inspect<T>(operation: () => Promise<T>) { let value!: T; await act(async () => { value = await operation(); }); return value; }
+// 기능 : 정상 분류 publish는 진행 시도를 폐기하지 않고 장부·CSV·집계·복귀 문맥을 보존한다.
+it("G70 final connection keeps a pending attempt through normal ledger publish", async () => {
+  await open(); const scope = ledgerScope(dependencies[0]); const before = await inspect(() => ledger.read(scope, signal()));
+  const csv = await inspect(() => ledger.prepareExpenseExport(scope, emptyExpenseFilters, "g70-final-csv", signal()));
+  let categoryId = "";
+  await act(async () => { const save = ledger.createCategory(scope, { name: "Bank connection category", color: "#f3322c" }, "g70-final-category", signal()); await new Promise(resolve => setTimeout(resolve, 60)); app.element(".ledger-plaid-action").click(); categoryId = (await save).id; });
+  expect(document.querySelector("dialog")?.textContent).toContain("Preparing local connection preview");
+  await app.waitFor(() => expect(document.querySelector("dialog")?.textContent).toContain("authentication is not available"));
+  const id = app.element("[data-bank-attempt]").getAttribute("data-bank-attempt"); expect(attempts).toHaveBeenCalledTimes(1); await app.click('[aria-label="Close dialog"]');
+  await app.waitFor(() => expect(app.element(".ledger-bank-status").getAttribute("data-bank-last-attempt")).toBe(id));
+  const after = await inspect(() => ledger.read(scope, signal())); expect(after.expenses).toEqual(before.expenses); expect(after.incomes).toEqual(before.incomes); expect(after.includePersonal).toBe(before.includePersonal); expect(after.categories).toHaveLength(before.categories.length + 1);
+  expect(await inspect(() => ledger.readExpenseExport(scope, "g70-final-csv", signal()))).toEqual(csv);
+  const period: LedgerPeriod = { from: "2024-01-01", to: "2024-02-06", currency: "USD" };
+  const totals = ledgerOverview(after, period); expect(totals.groups.flatMap(group => group.categories).find(category => category.id === categoryId)?.minor).toBe(0);
+  expect({ ...totals, groups: totals.groups.map(group => ({ ...group, categories: group.categories.filter(category => category.id !== categoryId) })) }).toEqual(ledgerOverview(before, period));
+  await app.click(".ledger-bank-nav a"); await app.waitFor(() => expect(document.querySelector("[data-bank-entry]")).not.toBeNull()); expect(router.state.location.search).toContain("keep=bank"); expect(router.state.location.hash).toBe("#origin");
+});
+// 기능 : 저장 후 조회 실패·로그아웃은 시도를 다시 실행하지 않고 Reset만 종료 시도 메모리를 비운다.
+it("G70 final connection preserves a committed attempt across read failure and session changes", async () => {
+  await open(); await app.click(".ledger-plaid-action"); await app.waitFor(() => expect(document.querySelector("dialog")?.textContent).toContain("authentication is not available"));
+  const id = app.element("[data-bank-attempt]").getAttribute("data-bank-attempt"); failStatus = true; await app.click('[aria-label="Close dialog"]');
+  await app.waitFor(() => expect(document.querySelector(".ledger-bank-status button")).not.toBeNull()); expect(document.body.textContent).toContain("Bank status preview unavailable");
+  await app.click(".ledger-bank-status button"); await app.waitFor(() => expect(app.element(".ledger-bank-status").getAttribute("data-bank-last-attempt")).toBe(id)); expect(attempts).toHaveBeenCalledTimes(1);
+  const runtime = dependencies[0]; await act(async () => runtime.setSession(null)); await act(async () => runtime.setSession("preview-a")); await app.navigate(path);
+  await app.waitFor(() => expect(app.element(".ledger-bank-status").getAttribute("data-bank-last-attempt")).toBe(id));
+  await act(async () => { runtime.reset(); runtime.setSession("preview-a"); }); await app.navigate(path);
+  await app.waitFor(() => expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(false)); expect(app.element(".ledger-bank-status").getAttribute("data-bank-last-attempt")).toBeNull(); expect(attempts).toHaveBeenCalledTimes(1);
+});
