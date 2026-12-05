@@ -213,3 +213,5 @@
 /* 원본 기본 메모는 전체 너비이며 필드 오류는 해당 입력 아래에 둔다. */
 .invoice-default-row.invoice-default-note { grid-template-columns: 1fr; }
 .invoice-default-row [role="alert"] { color: #a33325; grid-column: 1 / -1; }
+
+.payment-support{text-align:center;color:#6b746f;font-size:13px;margin:24px 0 0}.payment-support button{border:0;background:none;text-decoration:underline;color:inherit}

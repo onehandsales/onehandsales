@@ -5,7 +5,7 @@ import type { InvoicePaymentStore, MockStripeAccount, PaymentAttempt, PaymentCon
 // 기능 : 실제 인증 정보 없이 가상 연결 시도·카드 설정을 검증 가능한 시계와 메모리에서 관리한다.
 export function createInvoicePaymentStore(runtime: PreviewRuntime, now: () => number = Date.now): InvoicePaymentStore {
   const connections = new Map<string, PaymentConnection>(); const attempts = new Map<string, PaymentAttempt>(); const active = new Map<string, string>(); const listeners = new Set<() => void>(); const receipts = new Map<string, PaymentConnection>();
-  let state: PaymentState = { version: 0, scenario: "normal" }; let generation = 0; let failed = false; let previous = runtime.getSnapshot();
+  let state: PaymentState = { contextRevision: 0, version: 0, scenario: "normal" }; let generation = 0; let failed = false; let previous = runtime.getSnapshot();
   // 기능 : 연결 조회 버전만 알리고 청구서 저장소는 건드리지 않는다.
   function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
   // 기능 : 요청 계정·workspace·권한이 현재 실행 범위와 같은지 확인한다.
@@ -50,9 +50,9 @@ export function createInvoicePaymentStore(runtime: PreviewRuntime, now: () => nu
     fail("toggle-error", "Unable to update card payments. The saved setting is unchanged. Please try again."); const row = { ...current, cardPayments: enabled, revision: current.revision + 1 }; connections.set(scope.workspaceId, row); receipts.set(key, row); publish(); return { ...row };
   }
   // 기능 : 장애 변경은 초안을 무효화하고 저장 연결·카드 상태는 그대로 둔다.
-  function setScenario(scenario: PaymentScenario) { generation++; failed = false; active.clear(); attempts.clear(); state = { ...state, scenario }; publish(); }
+  function setScenario(scenario: PaymentScenario) { generation++; failed = false; active.clear(); attempts.clear(); state = { ...state, contextRevision: generation, scenario }; publish(); }
   // 기능 : 일반 workspace 이동은 저장값을 유지하고 Reset만 저장 연결을 지운다.
-  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; active.clear(); attempts.clear(); if (next.resetGeneration !== previous.resetGeneration) { connections.clear(); receipts.clear(); } previous = next; state = { ...state, scenario: "normal" }; publish(); }
+  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; active.clear(); attempts.clear(); if (next.resetGeneration !== previous.resetGeneration) { connections.clear(); receipts.clear(); } previous = next; state = { ...state, contextRevision: generation, scenario: "normal" }; publish(); }
   // 기능 : 앱 수명에 실행 문맥 구독을 연결한다.
   function connect() { previous = runtime.getSnapshot(); return runtime.subscribe(onScope); }
   // 기능 : 안정된 외부 구독 snapshot을 반환한다.

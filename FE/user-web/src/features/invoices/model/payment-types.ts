@@ -3,7 +3,7 @@ export type PaymentScenario = "normal" | "slow" | "read-error" | "connect-error"
 export type MockStripeAccount = "stripe-demo-a" | "stripe-demo-b";
 export type PaymentConnection = { id: string; workspaceId: string; provider: "stripe"; accountId: MockStripeAccount; email: string; cardPayments: boolean; revision: number; connectedAt: number };
 export type PaymentAttempt = { id: string; workspaceId: string; actorId: string; accountId: MockStripeAccount; stage: "bonsai" | "stripe" | "returning" | "complete"; expiresAt: number; resendAt: number };
-export type PaymentState = { version: number; scenario: PaymentScenario };
+export type PaymentState = { contextRevision: number; version: number; scenario: PaymentScenario };
 export interface InvoicePaymentStore {
   connect(): () => void;
   subscribe(listener: () => void): () => void;

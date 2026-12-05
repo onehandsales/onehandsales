@@ -3,22 +3,24 @@ import type { ReactNode, MouseEvent, PointerEvent, SyntheticEvent, KeyboardEvent
 import { X } from "lucide-react";
 import { lockPageScroll } from "@/lib/lock-page-scroll";
 
-type DialogProps = { className?: string; title: string; description?: string; children: ReactNode; footer?: ReactNode; onClose: () => void };
+type DialogProps = { className?: string; title: string; description?: string; children: ReactNode; footer?: ReactNode; canRestoreFocus?: () => boolean; onClose: () => void };
 
 // 기능 : 네이티브 모달의 초점·배경 비활성·닫기와 스크롤 수명을 공통으로 관리한다.
-export function Dialog({ title, description, children, footer, onClose, className = "" }: DialogProps) {
+export function Dialog({ title, description, children, footer, onClose, canRestoreFocus, className = "" }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
-  const closeRef = useRef(onClose);
+  const closeRef = useRef(onClose); const restoreRef = useRef(canRestoreFocus);
   const backdropPointer = useRef<number | null>(null);
+  const returnFocus = useRef<Element | null>(null);
   // 기능 : 모달 생명주기를 재시작하지 않고 최신 닫기 의도를 보관한다.
-  useEffect(function updateCloseHandler() { closeRef.current = onClose; }, [onClose]);
+  useEffect(function updateCloseHandler() { closeRef.current = onClose; restoreRef.current = canRestoreFocus; }, [onClose, canRestoreFocus]);
   // 기능 : 모달을 열고 초점과 페이지 스크롤을 모달 수명에 연결한다.
   useEffect(function openModal() {
     const dialog = ref.current;
     if (!dialog) return;
-    const previousFocus = document.activeElement;
+    // 이유 : StrictMode의 효과 재실행에서도 최초 진입점이 모달 제목으로 바뀌지 않게 보존한다.
+    const previousFocus = returnFocus.current ?? document.activeElement; returnFocus.current = previousFocus;
     dialog.showModal();
     const unlockScroll = lockPageScroll(document.body);
     // 이유 : 제목을 먼저 읽은 후 입력으로 이동하게 하며 정적 캡처에 없는 접근성 보완이다.
@@ -28,7 +30,7 @@ export function Dialog({ title, description, children, footer, onClose, classNam
       dialog.close();
       unlockScroll();
       const active = document.activeElement;
-      if ((active === document.body || active === dialog || dialog.contains(active)) && previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+      if ((restoreRef.current?.() ?? true) && (active === document.body || active === dialog || dialog.contains(active)) && previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
     };
   }, []);
 
