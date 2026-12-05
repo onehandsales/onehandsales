@@ -51,11 +51,15 @@ export function useServiceNavigation(query: ReturnType<typeof useServices>) {
   function dismissSaved() { if (query.entry.isCurrent() && savedRef.current === saved) { savedRef.current = null; setSaved(null); } }
   // 기능 : 방문 변경 시 미적용 초안·이전 안내·예약 검색을 폐기한다.
   useEffect(function resetVisit() { ticket.current++; filterRef.current = null; setFilters(null); searchRef.current = params.get('q') ?? ''; setSearch(searchRef.current); if (savedAt.current !== location.key) { savedRef.current = null; setSaved(null); } }, [query.entry.key, params, location.key]);
-  // 기능 : 확정된 복귀 이력에서만 해당 저장 행이나 제목으로 초점을 복구한다.
+  // 기능 : 복귀 조회 중 상태 영역을 유지하고 같은 이력의 실패 Retry 또는 저장 행으로 소유 초점만 복구한다.
   useEffect(function restoreFocus() {
-    const target = focus.current; if (target && (target.destination !== query.entry.source.getKey() || target.revision !== query.scope.revision || target.context !== query.state.contextRevision)) { focus.current = null; return; } if (!target || target.destination !== location.key || !ready() || params.has('view') || params.has('edit') || params.has('delete')) return;
-    focus.current = null; const active = document.activeElement;
-    if (active !== document.body && active?.id !== "main-content" && active !== target.owner && active?.isConnected) return;
+    const target = focus.current; if (target && (target.destination !== query.entry.source.getKey() || target.revision !== query.scope.revision || target.context !== query.state.contextRevision)) { focus.current = null; return; } if (!target || target.destination !== location.key || !query.entry.isCurrent() || params.has('view') || params.has('edit') || params.has('delete')) return;
+    const active = document.activeElement;
+    if (active !== document.body && active?.id !== "main-content" && active !== target.owner && active?.isConnected) { focus.current = null; return; }
+    if (!query.isCurrent()) { query.status.current?.focus(); target.owner = query.status.current; return; }
+    if (query.isError) { focus.current = null; (query.status.current?.querySelector<HTMLButtonElement>('button') ?? query.status.current)?.focus(); return; }
+    if (!ready()) return;
+    focus.current = null;
     const row = target.id ? Array.from(document.querySelectorAll<HTMLElement>('[data-service-id]')).find(node => node.dataset.serviceId === target.id && node.matches('tr'))?.querySelector<HTMLElement>('.service-name') : null;
     (row ?? document.querySelector<HTMLElement>('[data-service-heading]'))?.focus();
   });

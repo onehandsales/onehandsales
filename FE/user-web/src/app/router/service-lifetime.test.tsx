@@ -187,3 +187,51 @@ it("G35 initializes a new edit only from the current read revision", async () =>
   await act(async () => { const copy = await store.copy(scope(),'service-template:backlog','new-target',new AbortController().signal); void router.navigate(`/app/services?edit=${encodeURIComponent(copy.id)}`); });
   expect(app.element('[role="status"]').textContent).toContain('Loading'); expect(document.body.textContent).not.toContain('This service view is unavailable'); await app.settle(); expect(app.element<HTMLInputElement>('[aria-label="Service Price"]').value).toBe('100.00');
 });
+
+// 기능 : 성공 안내를 닫은 소유 초점은 현재 추가 제어로 돌아가며 숨겨진 행은 검색으로 복구한다.
+it("G35 restores dismissed success focus without taking outside focus", async () => {
+  await act(async () => button('View Templates').click()); await app.click('.service-add'); await app.settle();
+  const saved = app.element('.service-toast').dataset.serviceId!; const templateId = store.current(scope(),saved)!.templateId;
+  const add = Array.from(document.querySelectorAll<HTMLElement>('[data-template-id]')).find(node => node.dataset.templateId === templateId)!.querySelector('button');
+  await act(async () => { const dismiss = app.element('[aria-label="Dismiss success"]'); dismiss.focus(); dismiss.click(); });
+  expect(document.activeElement === add).toBe(true);
+  await app.click('.service-add'); await app.settle(); await app.input('[aria-label="Search templates"]','no matching template');
+  await act(async () => { const dismiss = app.element('[aria-label="Dismiss success"]'); dismiss.focus(); dismiss.click(); });
+  expect(document.activeElement).toBe(app.element('[aria-label="Search templates"]'));
+  await app.input('[aria-label="Search templates"]',''); await app.click('.service-add'); await app.settle(); const dismiss = handler(app.element('[aria-label="Dismiss success"]'));
+  await act(async () => { app.element('.app-track').focus(); dismiss(); }); expect(document.activeElement).toBe(app.element('.app-track'));
+});
+
+// 기능 : 재시도 중 사라진 버튼의 초점을 상태 영역에 유지하고 성공 후 실제 ID로 이동한다.
+it("G35 keeps template Retry focus during its pending request", async () => {
+  await app.choose('[aria-label="Service scenario"]','write-error'); await app.settle(); await act(async () => button('View Templates').click()); await app.click('.service-add'); await app.settle();
+  const retry = button('Retry addition'); await act(async () => { retry.focus(); retry.click(); });
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Template addition status'); expect(document.activeElement?.getAttribute('aria-busy')).toBe('true');
+  await app.settle(); expect(document.activeElement).toBe(button('Click to edit'));
+  vi.spyOn(store,'current').mockImplementationOnce(() => { throw new Error('Lookup unavailable'); });
+  await app.click('.service-add'); await app.settle(); const currentRetry = button('Retry addition');
+  await act(async () => { currentRetry.focus(); currentRetry.click(); app.element('.app-track').focus(); }); await app.settle(); expect(document.activeElement).toBe(app.element('.app-track'));
+});
+
+// 기능 : 저장 뒤 복귀 조회 실패는 확정 저장을 유지하고 현재 Retry로 소유 초점을 안내한다.
+it("G35 restores close focus when the destination read fails", async () => {
+  await app.navigate('/app/services?view=new&external=keep#origin'); await app.settle(); await app.input('[aria-label="Service Name"]','Saved before read failure'); await app.input('[aria-label="Service Price"]','4');
+  const save = vi.spyOn(store,'save'); const read = vi.mocked(store.read).getMockImplementation()!; let failRead = true;
+  vi.spyOn(store,'read').mockImplementation(async (...args) => { const data = await read(...args); if (failRead) throw new Error('Destination read failed'); return data; });
+  await act(async () => { button('Save Service').focus(); button('Save Service').click(); }); await app.settle(); await app.settle();
+  const retry = button('Retry loading services'); expect(document.activeElement === retry).toBe(true); expect(save).toHaveBeenCalledTimes(1);
+  failRead = false; await act(async () => retry.click()); await app.settle();
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Services query status'); expect(app.element('.service-table tbody').children).toHaveLength(11); expect(router.state.location.search).toContain('external=keep'); expect(router.state.location.hash).toBe('#origin'); expect(save).toHaveBeenCalledTimes(1);
+});
+
+// 기능 : 닫기 뒤 조회 실패가 외부 초점이나 같은 URL의 새 이력으로 소유권을 넘지 않는다.
+it.each(['outside focus', 'new history'])("G35 abandons failed return focus after %s", async boundary => {
+  await app.navigate('/app/services?view=new'); await app.settle();
+  const read = vi.mocked(store.read).getMockImplementation()!;
+  vi.spyOn(store,'read').mockImplementation(async (...args) => { await read(...args); throw new Error('Return read failed'); });
+  await act(async () => { button('Cancel').focus(); button('Cancel').click(); });
+  const destination = router.state.location.key;
+  await act(async () => { if (boundary === 'new history') void router.navigate('/app/services'); app.element('.app-track').focus(); });
+  await app.settle(); expect(button('Retry loading services')).toBeTruthy(); expect(document.activeElement).toBe(app.element('.app-track'));
+  expect(router.state.location.key === destination).toBe(boundary === 'outside focus');
+});

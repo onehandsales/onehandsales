@@ -1,5 +1,7 @@
 # 원본·계획·실제 구현 대응표
 
+2026-12-05 G35 추가 검토: [초점3건·현재36/36·원본2장 재열람·목 정책/미확인 구분](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md#g35-extra-review-20261205). 코드/자동 검증 후 정지, 브라우저/시각/사용자 검수 및 G35/B11/BP-012/R08 전체 미완료 유지.
+
 2026-12-05 **B11 [G35] 최종 연결·보고 후 정지**: 개별 `b5f86e69` 후 [템플릿→청구서 값 복사→라이브러리 수정/삭제→세션/Reset 연결과 새 편집 ID의 현재 조회 대기 보완, 최종26/26·실패 이력·규칙/수명](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md#g35-final-20261205). 타입/변경 lint/diff 통과. 원본9단계/8ID·목 표본10/5·기존 문서 snapshot 유지. 추가 로컬 커밋·보고 후 정지하며 **다음 후보 B11 [G36~G39] 미착수**. 실제 브라우저/시각/원본 정책·기존 B01~B10/Office/사용자 검수 대기, G35 전체/B11/BP-012/R08 미완료 유지.
 
 2026-12-05 **B11 [G35] 단독 코드 보완·자동 검증**: 실제 착수 `9fb15f5c`. [방문/조회·입력/IME·템플릿 Retry/성공 ID·오류/복귀 초점, 원본9단계/8ID·규칙/수명/실패 이력·후속 웹](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md#g35-parity-20261205). 서비스/청구서 직접 소비30/30, 마지막 서비스 DOM24/24·타입/린트 통과(중복 합산 없음). 기존 sourceCategoryId·Flyer Design/문서 값·업무 원본 유지. 개별 로컬 커밋 후 최종 연결 검토·보고하고 정지하며 **다음 후보 B11 [G36~G39] 미착수**. 기존 B01~B10/Office/사용자 검수 대기 및 G35 전체/B11/BP-012/R08 미완료 유지.
@@ -256,7 +258,7 @@ G02 추가 검토(`09c49022` 후속): C01/F082/F083-01의 이메일 입력·가�
 | [G32](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G32.md>) | 전역·작업 타이머 | [C08](<#C08>) | time.start/pause/resume/update/discard/done·전역/작업 타이머 | 부분 완료 / 목 타이머·공유 저장 구현·검증, 실제 브라우저·시각 동일성 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G32.md#7-실행-결과>) |
 | [G33](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G33.md>) | 수동 시간 입력 | [C08](<#C08>) | time.manual·초/단가·프로젝트/작업 연결 | 부분 완료 / 목 수동 입력·연결 검증, 실제 브라우저·시각 동일성 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G33.md#7-실행-결과>) |
 | [G34](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G34.md>) | 시간 목록·인사이트 | [C08](<#C08>) | time.read·기간 목록/프로젝트 집계 | 부분 완료 / 시간 목록·기간 집계·연결 검증, 실제 브라우저·시각 동일성 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G34.md#7-실행-결과>) |
-| [G35](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md>) | 서비스 라이브러리·템플릿 복사 | [C09](<#C09>) | services.read/save/copy/remove·직접CRUD·템플릿 복사 | 부분 완료 — 2026-12-05 방문/입력/Retry/초점·새 편집 조회 보완·최종 연결26/26; 실제 브라우저/시각/원본 정책/사용자 검수 대기 | [최종 연결](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md#g35-final-20261205>) |
+| [G35](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md>) | 서비스 라이브러리·템플릿 복사 | [C09](<#C09>) | services.read/save/copy/remove·직접CRUD·템플릿 복사 | 부분 완료 — 2026-12-05 방문/입력/Retry·현재 편집 조회 및 추가 초점3건 보완·현재 연결36/36; 실제 브라우저/시각/원본 정책/사용자 검수 대기 | [추가 검토](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md#g35-extra-review-20261205>) |
 | [G36](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G36.md>) | 템플릿 선택·초안 생성 | [C10](<#C10>) | proposals.create·템플릿/고객/프로젝트 초안 snapshot | 부분 완료 — 목 구현·개별 커밋 및 사용자 후속 4결함 보완/관련46검증 통과; 원본 시각·실제 브라우저·미수록 정책 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G36.md#7-실행-결과>) |
 | [G37](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G37.md>) | 테마·헤더 스타일 | [C10](<#C10>) | proposals.saveStyle·테마/헤더 스타일 | 부분 완료 — 목 구현·개별 커밋 및 사용자 후속 4결함 보완/관련46검증 통과; 원본 시각·실제 브라우저·미수록 정책 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G37.md#7-실행-결과>) |
 | [G38](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G38.md>) | 만료 설정·발송 | [C10](<#C10>) | proposals.setExpiration/send·만료·목 발송 | 부분 완료 — 목 구현·개별 커밋 및 사용자 후속 4결함 보완/관련46검증 통과; 원본 시각·실제 브라우저·미수록 정책 대기 | [기존 실행](<../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G38.md#7-실행-결과>) |
