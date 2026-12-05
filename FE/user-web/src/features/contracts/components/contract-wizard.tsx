@@ -7,7 +7,8 @@ import { contractBasicsIssue, selectContractClient } from "../model/contract-bas
 import { useContracts } from "../hooks/use-contracts";
 import { useContractDraft } from "../hooks/use-contract-draft";
 import { useContractComposition } from "../hooks/use-contract-composition";
-import { initialContractPayment, validateContractPayment } from "../model/contract-payment";
+import { contractPaymentDateField, validateContractPayment } from "../model/contract-payment";
+import { useContractPaymentDraft } from "../hooks/use-contract-payment-draft";
 import { ContractPaymentFields, ContractInvoiceFields } from "./contract-payment-fields";
 import { ContractBasicFields, ContractScopeFields, contractLocationHint, contractScopeHint } from "./contract-basic-fields";
 
@@ -20,7 +21,7 @@ export function ContractWizard({ data, projectId, onClose }: { data: ContractDat
   const errorId = useId(); const formRef = useRef<HTMLFormElement>(null); const focusOwner = useRef<Element | null>(null); const focusedStep = useRef(-1);
   const [suggested, setSuggested] = useState(false); const [error, setError] = useState(""); const [hint, setHint] = useState(contractLocationHint);
   const heading = useRef<HTMLHeadingElement>(null); const errorRef = useRef<HTMLParagraphElement>(null);
-  const [payment,setPayment]=useState(initialContractPayment); const [intent]=useState(()=>crypto.randomUUID()); const navigate=useNavigate();
+  const paymentDraft = useContractPaymentDraft(controller.editable); const { payment, change: setPayment } = paymentDraft; const navigate=useNavigate();
   const location = useLocation();
   // 기능 : 비동기 저장 실패에서도 보존된 초안의 오류에 초점을 옮긴다.
   useEffect(function focusSaveError(){if(mutation.error && controller.current() && (document.activeElement === focusOwner.current || document.activeElement === document.body)) errorRef.current?.focus();},[mutation.error, controller]);
@@ -30,17 +31,17 @@ export function ContractWizard({ data, projectId, onClose }: { data: ContractDat
   // 기능 : 검증 실패 시 오류를 읽고 현재 입력 초안을 그대로 수정하게 한다.
   useEffect(function focusIssue() {
     if (!error || !controller.current()) return;
-    const labels = error.includes("template") ? ["Contract Template"] : error.includes("client from") ? ["Contract Client"] : error.includes("project belonging") ? ["Contract Project"] : error.includes("California") ? ["Contract state"] : error.includes("company type") ? ["Contract business type"] : error.includes("party names") ? [!draft.clientName.trim() ? "Contract client name" : draft.throughCompany ? "Contract company name" : "Contract representative name"] : error.includes("scope of work") ? ["Contract scope of work"] : error.includes("file") ? ["Attach statement of work"] : [];
+    const labels = error.includes("template") ? ["Contract Template"] : error.includes("client from") ? ["Contract Client"] : error.includes("project belonging") ? ["Contract Project"] : error.includes("California") ? ["Contract state"] : error.includes("company type") ? ["Contract business type"] : error.includes("party names") ? [!draft.clientName.trim() ? "Contract client name" : draft.throughCompany ? "Contract company name" : "Contract representative name"] : error.includes("scope of work") ? ["Contract scope of work"] : error.includes("file") ? ["Attach statement of work"] : error.includes("hourly rate") ? ["Contract hourly rate"] : error.includes("deposit") ? ["Contract deposit"] : error.includes("payment terms") ? ["Contract payment days"] : error.includes("late fee") ? ["Contract late fee"] : error.includes("date") ? [contractPaymentDateField(payment)] : [];
     const field = formRef.current?.querySelector<HTMLElement>(`[aria-label="${labels[0] ?? ""}"]`);
     if (field) { field.setAttribute("aria-invalid", "true"); field.setAttribute("aria-describedby", errorId); }
     if (document.activeElement === focusOwner.current || document.activeElement === document.body) (field ?? errorRef.current)?.focus();
     // 기능 : 오류가 바뀌거나 단계가 닫히면 이전 필드 설명을 정리한다.
     return function clearIssue() { field?.removeAttribute("aria-invalid"); field?.removeAttribute("aria-describedby"); };
-  }, [error, controller, draft, errorId]);
+  }, [error, controller, draft, errorId, payment]);
   // 기능 : 현재 단계의 닫기만 초안과 진행 요청을 폐기한다.
   function close() { if (!controller.current() || !mutation.close()) return; onClose(); }
   // 기능 : 이전 단계로 이동할 때 초점 소유권과 단계 세대를 함께 변경한다.
-  function back() { if (!controller.editable()) return; focusOwner.current = document.activeElement; controller.move(step - 1); }
+  function back() { if (!controller.editable() || paymentDraft.committed.current) return; paymentDraft.resetIntent(); focusOwner.current = document.activeElement; controller.move(step - 1); }
   // 기능 : 현재 단계의 안내만 변경한다.
   function showHint(value: string) { if (controller.current()) setHint(value); }
   // 기능 : 첨부 오류는 현재 단계에서만 표시한다.
@@ -48,14 +49,15 @@ export function ContractWizard({ data, projectId, onClose }: { data: ContractDat
   // 기능 : 단계 입력을 검증하고 최종 확인에서만 계약을 생성한 뒤 목록 복귀 문맥을 유지한다.
   async function next() {
     // 1. 조합·중복 제출을 막고 현재 단계의 입력을 검증한다.
-    if(!controller.editable() || composition.blocked()) return;
+    if(!controller.editable() || paymentDraft.committed.current || composition.blocked()) return;
     focusOwner.current = document.activeElement;
     const draft = controller.latest.current;
     const issue=contractBasicsIssue(draft,data,Math.min(step,2));if(issue){setError(issue);return;}
-    if(step>=3){try{validateContractPayment(payment);}catch(reason){setError((reason as Error).message);return;}}
+    if(step>=3){try{validateContractPayment(paymentDraft.latest.current);}catch(reason){setError((reason as Error).message);return;}}
     if (step === 4) {
       // 2. 저장 성공을 확인한 뒤 생성 플래그만 제거하고 같은 계약의 상세로 이동한다.
-      const row = await mutation.run(signal => query.store.create(query.scope, draft, payment, intent, signal));
+      const snapshot = paymentDraft.snapshot(draft);
+      const row = await mutation.run(async signal => { const saved = await query.store.create(query.scope, snapshot.basics, snapshot.payment, snapshot.id, signal); paymentDraft.committed.current = saved; return saved; });
       if (row) {
         const params = new URLSearchParams(location.search);
         params.delete("create");

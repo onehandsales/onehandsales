@@ -20,3 +20,10 @@ export function validateContractPayment(input: ContractPaymentDraft): ContractPa
 export function copyContract(row: Contract): Contract { return {...row,signature:row.signature?{...row.signature}:null,basics:copyContractBasics(row.basics),payment:{...row.payment},branding:{...row.branding,defaults:{...row.branding.defaults}}}; }
 // 기능 : 원본에 보이는 구조화 본문을 값 snapshot으로 만들고 미수록 하단을 창작하지 않는다.
 export function contractBody(b: ContractBasics, p: ContractPayment): string { const sender=b.throughCompany?`${b.companyName}, a California ${b.businessType}`:b.representative;return `This Contract is between ${b.clientName} (the "Client") and ${sender} (the "Designer").\nThe Contract is dated [the date both parties sign].\n\n1. WORK AND PAYMENT.\n1.1 Project. The Client is hiring the Designer to do the following: ${b.scopeText}\n\n1.2 Schedule. The Designer will begin work on ${p.start} and must finish the work by ${p.end}.\n\n1.3 Payment. The Client will pay the Designer a rate of $${(p.rateMinor/100).toFixed(2)} (USD) per hour. Deposit: $${(p.depositMinor/100).toFixed(2)}.\n\n1.4 Expenses. The Client will reimburse the Designer's expenses. Expenses do not need to be pre-approved by the Client.\n\n1.5 Invoices. The Designer will invoice the Client at the end of the project. The Client agrees to pay the amount owed within ${p.days} days of receiving the invoice. Payment after that date will incur a late fee of ${p.lateFee.toFixed(1)}% per month on the outstanding amount.\n\n1.6 Support. The Designer will not provide support for any deliverable once the Client accepts it, unless otherwise agreed in writing.\n\n2. OWNERSHIP AND LICENSES.\n2.1 Client Owns All Work Product.\n\nAdditional recorded contract sections are unavailable in this local preview.`; }
+
+// 기능 : 날짜 검증 순서에 맞춰 실제 잘못된 지급 날짜 필드를 찾는다.
+export function contractPaymentDateField(input: ContractPaymentDraft): string {
+  try { contractDate(input.end); } catch { return "Contract end date"; }
+  try { contractDate(input.start); } catch { return "Contract start date"; }
+  return "Contract end date";
+}
