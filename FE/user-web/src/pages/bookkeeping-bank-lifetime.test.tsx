@@ -73,3 +73,49 @@ it("G70 final connection preserves a committed attempt across read failure and s
   await act(async () => { runtime.reset(); runtime.setSession("preview-a"); }); await app.navigate(path);
   await app.waitFor(() => expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(false)); expect(app.element(".ledger-bank-status").getAttribute("data-bank-last-attempt")).toBeNull(); expect(attempts).toHaveBeenCalledTimes(1);
 });
+
+// 기능 : 소개 닫기 후 상태 조회 실패는 소유한 복귀 초점만 Retry로 이어 주고 외부 초점은 보존한다.
+it.each([false, true])("G70 extra review restores failed close read focus, external=%s", async external => {
+  await open(); failStatus = true;
+  await act(async () => { app.element(external ? ".app-track" : '[aria-label="Close dialog"]').focus(); app.element('[aria-label="Close dialog"]').click(); });
+  await app.waitFor(() => expect(document.querySelector(".ledger-bank-status button")).not.toBeNull());
+  expect(document.activeElement === app.element(external ? ".app-track" : ".ledger-bank-status button")).toBe(true);
+  expect(attempts).not.toHaveBeenCalled();
+});
+
+// 기능 : 빈 안내에서 진입한 방문은 복귀 조회를 기다려 같은 진입점으로만 초점을 돌린다.
+it.each([false, true])("G70 extra review restores empty entry after pending reads, external=%s", async external => {
+  await app.navigate("/app/bookkeeping?tab=expenses&keep=empty#origin"); await app.choose('[aria-label="Bookkeeping scenario"]', "empty");
+  await app.waitFor(() => expect(document.querySelector('[data-bank-entry="empty"]')).not.toBeNull()); await app.click('[data-bank-entry="empty"]');
+  await app.waitFor(() => expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(false));
+  // 연결 원본의 publish로 장부 문맥은 유지한 채 조회만 새로 시작한다.
+  const context = ledger.getSnapshot().contextRevision;
+  await act(async () => dependencies[1].setScenario("normal"));
+  expect(ledger.getSnapshot().contextRevision).toBe(context);
+  await act(async () => { app.element(".ledger-bank-nav a").focus(); app.element(".ledger-bank-nav a").click(); if (external) app.element(".app-track").focus(); });
+  await app.waitFor(() => expect(document.querySelector('[data-bank-entry="empty"]')).not.toBeNull()); await app.settle(40);
+  expect(document.activeElement === app.element(external ? ".app-track" : '[data-bank-entry="empty"]')).toBe(true);
+  expect(router.state.location.search).toContain("keep=empty"); expect(router.state.location.hash).toBe("#origin"); expect(attempts).not.toHaveBeenCalled();
+});
+
+// 기능 : 닫기 이후 재조회 중 옮긴 외부 초점은 늦은 실패에서도 유지된다.
+it("G70 extra review preserves focus moved during the close read", async () => {
+  await open(); vi.spyOn(ledger, "readBankStatus").mockImplementationOnce(async () => { await new Promise(resolve => setTimeout(resolve, 200)); throw new Error("Delayed bank status failure"); });
+  await act(async () => { app.element('[aria-label="Close dialog"]').focus(); app.element('[aria-label="Close dialog"]').click(); });
+  expect(document.activeElement === app.element(".ledger-bank-status")).toBe(true);
+  await act(async () => app.element(".app-track").focus());
+  await app.waitFor(() => expect(document.querySelector(".ledger-bank-status button")).not.toBeNull());
+  expect(document.activeElement === app.element(".app-track")).toBe(true); expect(attempts).not.toHaveBeenCalled();
+});
+
+// 기능 : 비용 복귀 조회를 기다리던 초점 의도는 같은 경로의 새 이력에 적용되지 않는다.
+it("G70 extra review discards pending empty return focus on a new history entry", async () => {
+  await app.navigate("/app/bookkeeping?tab=expenses&keep=empty#origin"); await app.choose('[aria-label="Bookkeeping scenario"]', "empty");
+  await app.waitFor(() => expect(document.querySelector('[data-bank-entry="empty"]')).not.toBeNull()); await app.click('[data-bank-entry="empty"]');
+  await app.waitFor(() => expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(false));
+  await act(async () => dependencies[1].setScenario("normal")); await app.click(".ledger-bank-nav a");
+  await app.navigate("/app/bookkeeping?tab=expenses&keep=new#new");
+  await app.waitFor(() => expect(document.querySelector('[data-bank-entry="empty"]')).not.toBeNull()); await app.settle(40);
+  expect(document.activeElement === app.element('[data-bank-entry="empty"]')).toBe(false);
+  expect(router.state.location.search).toContain("keep=new"); expect(router.state.location.hash).toBe("#new"); expect(attempts).not.toHaveBeenCalled();
+});

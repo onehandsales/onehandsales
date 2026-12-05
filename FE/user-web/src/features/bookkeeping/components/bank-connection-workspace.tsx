@@ -10,17 +10,26 @@ import { BankConnectionDialog } from "./bank-connection-dialog";
 export function BankConnectionWorkspace({ scope, location }: { scope: PreviewScope; location: Location }) {
   const form = useBankConnection(scope); const { store, state } = useBookkeepingStore(); const heading = useRef<HTMLHeadingElement>(null);
   const connect = useRef<HTMLButtonElement>(null); const retry = useRef<HTMLButtonElement>(null); const readArea = useRef<HTMLDivElement>(null);
+  const closeOwner = useRef<Element | null>(null);
   const search = new URLSearchParams(location.search); search.delete("bank");
   // 기능 : 소개 직접 진입·이력 이동 시 새 페이지 제목으로 초점을 이동한다.
   useEffect(function entryFocus() { if (form.entry.isCurrent() && (document.activeElement === document.body || document.activeElement?.closest(".ledger-bank-page"))) heading.current?.focus(); }, [form.entry]);
-  // 기능 : 조회 재시도 중 옮기지 않은 초점만 실제 Connect 또는 재시도 진입점으로 돌린다.
-  useEffect(function retryFocus() { if (form.entry.isCurrent() && !form.query.isFetching && document.activeElement === readArea.current) (form.query.error ? retry : connect).current?.focus(); }, [form.query.isFetching, form.query.error, form.entry]);
+  // 기능 : 닫기·조회 재시도 중 상태 영역에 남은 초점만 실제 결과 제어로 돌린다.
+  useEffect(function retryFocus() {
+    if (!form.entry.isCurrent() || form.phase !== "closed") return;
+    const owner = closeOwner.current; closeOwner.current = null;
+    const active = document.activeElement;
+    const closed = !!owner && (active === owner || active === document.body || active === connect.current);
+    if (closed || (active === readArea.current && !form.query.isFetching)) (form.query.isFetching ? readArea : form.query.error ? retry : connect).current?.focus();
+  }, [form.query.isFetching, form.query.error, form.phase, form.entry]);
   // 기능 : 실패 주입은 개발 도구에서만 변경하며 실제 은행 권한을 변경하지 않는다.
   function changeScenario(event: ChangeEvent<HTMLSelectElement>) { if (!form.entry.isCurrent()) return; store.setScenario(event.target.value as Scenario); }
   // 기능 : 소개 진입점 초점을 먼저 고정하여 닫기·취소 때 같은 버튼으로 돌아온다.
   function open() { if (form.open()) connect.current?.focus(); }
   // 기능 : 수락한 조회 재시도에서 소유한 초점만 유지되는 상태 영역으로 옮긴다.
   function retryRead() { const owner = document.activeElement; if (form.retryRead() && (owner === retry.current || owner === document.body) && (document.activeElement === owner || document.activeElement === document.body)) readArea.current?.focus(); }
+  // 기능 : 수락된 소개 닫기의 소유자만 기록하여 모달 제거 뒤 재조회 초점을 이어 준다.
+  function close() { const owner = document.activeElement; const owned = owner === document.body || owner === connect.current || !!owner?.closest(".ledger-plaid-dialog"); if (form.close()) closeOwner.current = owned ? owner : null; }
   // 기능 : 이전 방문의 복귀 링크는 새 URL과 문맥을 덮어쓰지 않는다.
   function back(event: MouseEvent<HTMLAnchorElement>) { if (!form.entry.isCurrent()) event.preventDefault(); }
   return <section className="ledger-bank-page">
@@ -32,6 +41,6 @@ export function BankConnectionWorkspace({ scope, location }: { scope: PreviewSco
       {!form.canContinue && <p>Only the workspace owner can continue a bank connection in this preview.</p>}
     </div>
     <details className="ledger-preview-tools"><summary>Local bank connection preview</summary><p>The introduction above reproduces the captured flow. Continue stops before bank authentication. No financial data is collected or synchronized.</p><label>Scenario<select aria-label="Bookkeeping scenario" value={state.scenario} onChange={changeScenario}>{["normal", "slow", "read-error", "write-error", "empty", "denied"].map(value => <option key={value}>{value}</option>)}</select></label></details>
-    {form.phase !== "closed" && <BankConnectionDialog form={form} />}
+    {form.phase !== "closed" && <BankConnectionDialog form={form} onClose={close} />}
   </section>;
 }

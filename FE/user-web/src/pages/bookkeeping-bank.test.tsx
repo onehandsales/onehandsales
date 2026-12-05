@@ -14,7 +14,7 @@ it("G70 preserves expense context and only records a local attempt after Continu
   await app.settle(700); const ids = Array.from(document.querySelectorAll("[data-expense-id]")).map(row => row.getAttribute("data-expense-id"));
   await act(async () => router.navigate(router.state.location.pathname + router.state.location.search + router.state.location.hash, { replace: true, state: { fromTest: "preserved" } }));
   await enter(); expect(app.element(".ledger-bank-status").getAttribute("data-bank-last-attempt")).toBeNull(); await press("Connect Account"); expect(document.activeElement?.textContent).toBe("PLAID");
-  await act(async () => app.element("dialog").dispatchEvent(new Event("cancel", { bubbles: true, cancelable: true }))); expect(document.querySelector("dialog")).toBeNull(); expect(document.activeElement?.textContent).toBe("Connect Account");
+  await act(async () => app.element("dialog").dispatchEvent(new Event("cancel", { bubbles: true, cancelable: true }))); expect(document.querySelector("dialog")).toBeNull(); expect(document.activeElement?.getAttribute("aria-label")).toBe("Bank connection status");
   await app.waitFor(() => expect(app.element(".ledger-bank-status").textContent).toContain("Connection cancelled")); expect(app.element(".ledger-bank-status").getAttribute("data-bank-last-attempt")).toBeNull();
   await press("Connect Account"); await press("Continue"); await app.waitFor(() => expect(app.element("dialog").textContent).toContain("authentication is not available")); const id = app.element("[data-bank-attempt]").getAttribute("data-bank-attempt"); expect(id).toBeTruthy(); await press("Back to bank connections");
   await app.waitFor(() => expect(app.element(".ledger-bank-status").getAttribute("data-bank-last-attempt")).toBe(id)); expect(document.activeElement?.textContent).toBe("Connect Account");
@@ -33,7 +33,7 @@ it("G70 retries reads and attempts with fixed IDs without stealing deliberate cl
 });
 // 기능 : 지연 중 닫기·이력 이탈·재진입이 늦은 결과나 오래된 모달을 재사용하지 않는지 확인한다.
 it("G70 cancels pending attempts and never restores old consent drafts from history", async () => {
-  await enter(); await app.choose('[aria-label="Bookkeeping scenario"]', "slow"); await app.waitFor(() => expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(false)); await press("Connect Account"); await press("Continue"); await app.click('[aria-label="Close dialog"]'); expect(document.activeElement?.textContent).toBe("Connect Account");
+  await enter(); await app.choose('[aria-label="Bookkeeping scenario"]', "slow"); await app.waitFor(() => expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(false)); await press("Connect Account"); await press("Continue"); await app.click('[aria-label="Close dialog"]'); expect(document.activeElement?.getAttribute("aria-label")).toBe("Bank connection status");
   await app.waitFor(() => expect(app.element(".ledger-bank-status").textContent).toContain("Last local attempt was cancelled")); const cancelled = app.element(".ledger-bank-status").getAttribute("data-bank-last-attempt"); await press("Connect Account"); await press("Continue"); await act(async () => router.navigate(-1)); await app.settle(1800); expect(document.querySelector("dialog")).toBeNull();
   await act(async () => router.navigate(1)); await app.waitFor(() => expect(app.element(".ledger-bank-status").textContent).toContain("Last local attempt was cancelled")); expect(app.element(".ledger-bank-status").getAttribute("data-bank-last-attempt")).not.toBe(cancelled); expect(document.querySelector("dialog")).toBeNull();
 });
@@ -59,7 +59,7 @@ it("G70 lets readers inspect the introduction without creating an attempt", asyn
   expect(app.element<HTMLButtonElement>(".ledger-plaid-action").disabled).toBe(true);
   await press("Continue"); expect(app.element(".ledger-bank-progress").dataset.bankAttempt).toBeUndefined();
   await act(async () => app.element("dialog").dispatchEvent(new Event("cancel", { bubbles: true, cancelable: true })));
-  expect(document.activeElement?.textContent).toBe("Connect Account");
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("Bank connection status");
   await app.waitFor(() => expect(app.element(".ledger-bank-status").textContent).toContain("No bank account connected"));
   expect(app.element(".ledger-bank-status").dataset.bankLastAttempt).toBeUndefined();
   await app.choose('[aria-label="Bookkeeping scenario"]', "read-error");
@@ -67,7 +67,7 @@ it("G70 lets readers inspect the introduction without creating an attempt", asyn
   expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(true);
   await press("Retry bank status"); await app.waitFor(() => expect(document.activeElement?.textContent).toBe("Connect Account"));
   await press("Connect Account"); await app.click('[aria-label="Close dialog"]');
-  expect(document.activeElement?.textContent).toBe("Connect Account");
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("Bank connection status");
   await app.choose('[aria-label="Bookkeeping scenario"]', "denied");
   await app.waitFor(() => expect(app.element(".ledger-bank-status").textContent).toContain("unavailable"));
   expect(app.element<HTMLButtonElement>(".ledger-bank-card button").disabled).toBe(true);

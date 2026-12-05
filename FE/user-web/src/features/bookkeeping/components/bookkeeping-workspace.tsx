@@ -33,10 +33,23 @@ export function BookkeepingWorkspace() {
   // 기능 : 수입 상세 종료 때 소유한 초점만 현재 방문의 실제 행으로 복원한다.
   useEffect(function restoreIncomeFocus() { const previous = previousIncome.current; previousIncome.current = incomeId; if (!previous || incomeId) return; const owner = document.activeElement; if (owner !== document.body && !owner?.closest(".ledger-income-detail, .ledger-table, [data-new-income]")) return; const frame = requestAnimationFrame(() => { if (!query.entry.isCurrent() || (document.activeElement !== document.body && document.activeElement !== owner)) return; const target = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-income-open]")).find(button => button.dataset.incomeOpen === previous); (target ?? document.querySelector<HTMLButtonElement>("[data-new-income]"))?.focus(); }); return () => cancelAnimationFrame(frame); }, [incomeId, query.entry]);
   const previousBank = useRef(nav.bank); const bankEntry = useRef<"toolbar" | "empty">("toolbar");
+  const bankReturn = useRef<{ key: string; source: "toolbar" | "empty"; owner: Element | null } | null>(null);
   // 기능 : 실제 클릭한 비용 안내 또는 도구모음 링크를 소개 종료 후 복귀 대상으로 고정한다.
   function rememberBankEntry(source: "toolbar" | "empty") { if (!query.entry.isCurrent()) return false; bankEntry.current = source; return true; }
-  // 기능 : 은행 소개에서 비용으로 복귀할 때 현재 방문의 소유 초점만 실제 진입점으로 돌린다.
-  useEffect(function restoreBankFocus() { const previous = previousBank.current; previousBank.current = nav.bank; if (!previous || nav.bank || nav.tab !== "expenses") return; const owner = document.activeElement; if (owner !== document.body && !owner?.closest(".ledger-bank-page")) return; const frame = requestAnimationFrame(() => { if (query.entry.isCurrent() && (document.activeElement === owner || document.activeElement === document.body)) document.querySelector<HTMLElement>(`[data-bank-entry="${bankEntry.current}"]`)?.focus(); }); return () => cancelAnimationFrame(frame); }, [nav.bank, nav.tab, query.entry]);
+  // 기능 : 은행 복귀 조회를 기다린 뒤 같은 방문·소유 초점만 실제 진입점으로 돌린다.
+  useEffect(function restoreBankFocus() {
+    const previous = previousBank.current; previousBank.current = nav.bank;
+    if (previous && !nav.bank && nav.tab === "expenses") { const owner = document.activeElement; bankReturn.current = owner === document.body || owner?.closest(".ledger-bank-page") ? { key: query.entry.key, source: bankEntry.current, owner } : null; }
+    const intent = bankReturn.current; if (!intent) return;
+    if (intent.key !== query.entry.key || nav.bank || nav.tab !== "expenses" || !query.entry.isCurrent() || (document.activeElement !== intent.owner && document.activeElement !== document.body)) { bankReturn.current = null; return; }
+    if (filters.busy) return;
+    const frame = requestAnimationFrame(() => {
+      if (bankReturn.current !== intent) return; bankReturn.current = null;
+      if (!query.entry.isCurrent() || (document.activeElement !== intent.owner && document.activeElement !== document.body)) return;
+      (document.querySelector<HTMLElement>(`[data-bank-entry="${intent.source}"]`) ?? document.querySelector<HTMLElement>('[data-bank-entry="toolbar"]'))?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [nav.bank, nav.tab, query.entry, filters.busy]);
   const importReturn = nav.location.state?.importReturn;
   const canReturnImport = importReturn?.pathname === "/app/settings/integrations" && importReturn.workspaceId === query.scope.workspaceId && importReturn.actorId === query.scope.actorId && typeof importReturn.search === "string" && typeof importReturn.hash === "string";
   // 기능 : 같은 사용자·작업공간의 설정 진입 문맥으로만 복귀하고 파일 초안을 복원하지 않는다.

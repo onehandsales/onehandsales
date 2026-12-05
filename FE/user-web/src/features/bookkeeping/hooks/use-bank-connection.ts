@@ -58,10 +58,10 @@ export function useBankConnection(scope: PreviewScope) {
   }
   // 기능 : 현재 열기만 닫아 진행 요청을 취소하고 확정 시도는 별도 미연결 조회로 확인한다.
   function close() {
-    if (!current() || !target) return;
+    if (!current() || !target) return false;
     if (target.intent) store.cancelBank(scope, target.intent);
     life.current++; opening.current = null; clearComposition(); mutation.cancel();
-    setCancelled(target.phase === "intro" || target.phase === "pending"); setPhase("closed"); setAttempt(null); void query.refetch();
+    setCancelled(target.phase === "intro" || target.phase === "pending"); setPhase("closed"); setAttempt(null); void query.refetch(); return true;
   }
   return { query, phase, attempt, cancelled, canInspect, canContinue, composing, compositionStart, compositionEnd, blockComposition, current, entry, retryRead, error: mutation.error, open, proceed, close };
 }
