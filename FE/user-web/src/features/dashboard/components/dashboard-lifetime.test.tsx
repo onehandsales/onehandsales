@@ -135,3 +135,13 @@ it("G72 accumulates Load more intent without writing synthetic source events", a
   const state = dependencies[0].getSnapshot(), scope = { actorId: state.session!.id, workspaceId: state.workspaceId!, revision: state.revision };
   expect((await dependencies[1].tasks.read(scope, new AbortController().signal))[0]!.activities.some(row => row.id.startsWith("memory-event"))).toBe(false);
 });
+
+// 기능 : 기간 확정 직후 같은 URL의 새 이력이 덮이면 이전 확정 초점도 폐기한다.
+it.each(["time", "finance"])("G72 final rejects pending %s focus after a second identical history", async kind => {
+  const selector = kind === "time" ? '[data-dashboard-period="time"]' : '.ledger-period button';
+  const form = kind === "time" ? '[aria-label="time period"]' : '.ledger-period';
+  await app.input(kind === "time" ? '[aria-label="time from"]' : '[aria-label="Bookkeeping from"]', "2024-02-01");
+  const submit = props(app.element(form)).onSubmit!;
+  await act(async () => { app.element(selector).focus(); submit({ preventDefault() {} }); const next = router.state.location; void router.navigate({ pathname: next.pathname, search: next.search, hash: next.hash }, { state: next.state }); });
+  expect(document.activeElement === app.element(selector)).toBe(false);
+});

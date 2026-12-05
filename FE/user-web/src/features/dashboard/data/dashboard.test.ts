@@ -8,6 +8,9 @@ import { createFormStore } from "@/features/forms";
 import { createBookkeepingStore } from "@/features/bookkeeping";
 import { createDashboardStore } from "./create-dashboard-store";
 import { dashboardActivities, dashboardFinance, dashboardSixMonths, dashboardTimeline, dashboardTimestamp } from "../model/dashboard-values";
+import { initialIncome } from "@/features/bookkeeping/model/income-values";
+import { emptyExpenseFilters } from "@/features/bookkeeping/model/expense-filters";
+import { ledgerScope } from "@/test/bookkeeping";
 import { dashboardRangeValid } from "../model/dashboard-period";
 import { dashboardTime } from "../model/dashboard-time";
 import { initialContractBasics } from "@/features/contracts/model/contract-basics";
@@ -92,4 +95,27 @@ it("G72 accepts inclusive 366 days and rejects invalid calendar boundaries", () 
   expect(dashboardRangeValid({ from: "1899-12-31", to: "1900-01-01" })).toBe(false);
   expect(dashboardRangeValid({ from: "2100-12-31", to: "2100-12-31" })).toBe(true);
   expect(dashboardRangeValid({ from: "2100-12-31", to: "2101-01-01" })).toBe(false);
+});
+
+// 기능 : 요약 읽기·수기 실패/재시도/삭제·개인 옵션·CSV·타이머와 세션/Reset의 실제 연결을 검토한다.
+it("G72 final preserves source data and prepared exports across dashboard reads, sessions and Reset", async () => {
+  const s = setup(), period = { from: "2024-01-01", to: "2024-02-06", currency: "USD" as const }, before = await s.store.read(s.scope, signal());
+  const prepared = await s.ledger.prepareExpenseExport(s.scope, { ...emptyExpenseFilters, ...period }, "g72-before", signal());
+  s.time.start(s.scope, "studio-a:task-initial-chat-1"); const timer = s.time.getSnapshot().timer;
+  const draft = { ...initialIncome(Date.parse("2024-02-06T00:00:00Z")), name: "G72 local income", amount: "12.34" };
+  s.ledger.setScenario("write-error"); await expect(s.ledger.createIncome(s.scope, draft, "g72-income", signal())).rejects.toThrow();
+  const income = await s.ledger.createIncome(s.scope, draft, "g72-income", signal());
+  expect((await s.ledger.createIncome(s.scope, draft, "g72-income", signal())).id).toBe(income.id);
+  const ledger = await s.ledger.read(s.scope, signal()), data = await s.store.read(s.scope, signal());
+  expect(dashboardFinance(data.invoices!, ledger, period, s.store.now()).other).toBe(11234);
+  expect(data.time!.entries).toEqual(before.time!.entries); expect(data.projects).toEqual(before.projects); expect(data.invoices).toEqual(before.invoices); expect(s.time.getSnapshot().timer).toEqual(timer);
+  expect(dashboardActivities(data)).toEqual(dashboardActivities(before));
+  await s.ledger.setIncludePersonal(s.scope, false, "g72-personal", signal()); await s.ledger.deleteIncome(s.scope, income.id, "g72-delete", signal());
+  expect(await s.ledger.readExpenseExport(s.scope, "g72-before", signal())).toEqual(prepared);
+  expect(dashboardFinance(data.invoices!, await s.ledger.read(s.scope, signal()), period, s.store.now()).other).toBe(10000);
+  s.runtime.setSession(null); expect(s.time.getSnapshot().timer).toBeNull(); s.runtime.setSession("preview-a");
+  const returned = ledgerScope(s.runtime); expect((await s.store.read(returned, signal())).projects).toEqual(before.projects); await expect(s.ledger.readExpenseExport(returned, "g72-before", signal())).rejects.toThrow();
+  s.runtime.setWorkspace("studio-a-two"); const other = await s.store.read(ledgerScope(s.runtime), signal()); expect(other.projects!.every(row => row.workspaceId === "studio-a-two")).toBe(true);
+  await expect(s.ledger.readExpenseExport(ledgerScope(s.runtime), "g72-before", signal())).rejects.toThrow();
+  s.runtime.reset(); s.runtime.setSession("preview-a"); const reset = ledgerScope(s.runtime); expect((await s.store.read(reset, signal())).time!.entries).toEqual(before.time!.entries); await expect(s.ledger.readExpenseExport(reset, "g72-before", signal())).rejects.toThrow(); s.disconnect();
 });
