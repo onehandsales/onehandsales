@@ -3,8 +3,8 @@ import { expect,it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "./router";
 const app=setupPreviewApp("/app/proposals");
-// 기능 : 현재 화면의 명시적인 버튼 이름으로 사용자 의도를 전달한다.
-async function clickText(text:string){const button=Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(row=>row.textContent?.trim()===text);if(!button)throw new Error(`Missing ${text}`);await act(async()=>button.click());}
+// 기능 : 현재 조회가 준비된 실제 활성 버튼으로만 사용자 의도를 전달한다.
+async function clickText(text:string){let button:HTMLButtonElement|undefined;await app.waitFor(()=>{button=Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(row=>row.textContent?.trim()===text);expect(button).toBeDefined();expect(button?.disabled).toBe(false);});await act(async()=>button!.click());}
 // 기능 : 관찰된 템플릿을 미리 본 뒤 기존 고객·프로젝트를 선택한다.
 async function selectTemplate(){await app.settle();await clickText("Create a Proposal");await app.waitFor(()=>expect(document.querySelector('[aria-label="Preview Creative Design Brief"]')).not.toBeNull());await app.click('[aria-label="Preview Creative Design Brief"]');await clickText("Use Template");await app.choose('[aria-label="Proposal Client"]','studio-a:client-doe');await app.choose('[aria-label="Proposal Project"]','studio-a:team-project-2');}
 // 기능 : 생성 실패·중복 클릭·미리보기·프로젝트 왕복이 같은 초안 ID를 유지하는지 확인한다.
