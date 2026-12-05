@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ChangeEvent } from "react";
+import { useEffect, useRef, type ChangeEvent, type MouseEvent } from "react";
 import { Link, type Location } from "react-router-dom";
 import { ChevronLeft, CloudUpload, Info, Landmark } from "lucide-react";
 import type { PreviewScope, Scenario } from "@/features/preview";
@@ -12,17 +12,19 @@ export function BankConnectionWorkspace({ scope, location }: { scope: PreviewSco
   const connect = useRef<HTMLButtonElement>(null); const retry = useRef<HTMLButtonElement>(null); const readArea = useRef<HTMLDivElement>(null);
   const search = new URLSearchParams(location.search); search.delete("bank");
   // 기능 : 소개 직접 진입·이력 이동 시 새 페이지 제목으로 초점을 이동한다.
-  useEffect(function entryFocus() { heading.current?.focus(); }, []);
+  useEffect(function entryFocus() { if (form.entry.isCurrent() && (document.activeElement === document.body || document.activeElement?.closest(".ledger-bank-page"))) heading.current?.focus(); }, [form.entry]);
   // 기능 : 조회 재시도 중 옮기지 않은 초점만 실제 Connect 또는 재시도 진입점으로 돌린다.
-  useEffect(function retryFocus() { if (!form.query.isFetching && document.activeElement === readArea.current) (form.query.error ? retry : connect).current?.focus(); }, [form.query.isFetching, form.query.error]);
+  useEffect(function retryFocus() { if (form.entry.isCurrent() && !form.query.isFetching && document.activeElement === readArea.current) (form.query.error ? retry : connect).current?.focus(); }, [form.query.isFetching, form.query.error, form.entry]);
   // 기능 : 실패 주입은 개발 도구에서만 변경하며 실제 은행 권한을 변경하지 않는다.
-  function changeScenario(event: ChangeEvent<HTMLSelectElement>) { store.setScenario(event.target.value as Scenario); }
+  function changeScenario(event: ChangeEvent<HTMLSelectElement>) { if (!form.entry.isCurrent()) return; store.setScenario(event.target.value as Scenario); }
   // 기능 : 소개 진입점 초점을 먼저 고정하여 닫기·취소 때 같은 버튼으로 돌아온다.
-  function open() { connect.current?.focus(); form.open(); }
-  // 기능 : 조회 재시도는 사라지는 버튼 대신 상태 영역에 초점을 두고 진행한다.
-  function retryRead() { readArea.current?.focus(); void form.query.refetch(); }
+  function open() { if (form.open()) connect.current?.focus(); }
+  // 기능 : 수락한 조회 재시도에서 소유한 초점만 유지되는 상태 영역으로 옮긴다.
+  function retryRead() { const owner = document.activeElement; if (form.retryRead() && (owner === retry.current || owner === document.body) && (document.activeElement === owner || document.activeElement === document.body)) readArea.current?.focus(); }
+  // 기능 : 이전 방문의 복귀 링크는 새 URL과 문맥을 덮어쓰지 않는다.
+  function back(event: MouseEvent<HTMLAnchorElement>) { if (!form.entry.isCurrent()) event.preventDefault(); }
   return <section className="ledger-bank-page">
-    <nav className="ledger-bank-nav" aria-label="Bank connection navigation"><Link to={{ pathname: location.pathname, search: search.toString(), hash: location.hash }} state={location.state}><ChevronLeft size={17} aria-hidden="true" />Back to Expenses</Link><button disabled title="CSV import is outside this preview"><CloudUpload size={16} aria-hidden="true" />Bulk Import CSV</button></nav>
+    <nav className="ledger-bank-nav" aria-label="Bank connection navigation"><Link onClick={back} to={{ pathname: location.pathname, search: search.toString(), hash: location.hash }} state={location.state}><ChevronLeft size={17} aria-hidden="true" />Back to Expenses</Link><button disabled title="CSV import is outside this preview"><CloudUpload size={16} aria-hidden="true" />Bulk Import CSV</button></nav>
     <div className="ledger-bank-card"><Landmark className="ledger-bank-icon" size={64} strokeWidth={1.3} aria-hidden="true" /><h1 ref={heading} tabIndex={-1}>Connect a credit card or bank account to automate<br className="ledger-bank-break" /> your expense tracking.</h1><button ref={connect} className="ledger-primary" onClick={open} aria-disabled={form.query.isFetching || undefined} disabled={!form.canInspect}>Connect Account</button></div>
     <aside className="ledger-bank-explainer"><Info size={24} strokeWidth={1} aria-hidden="true" /><div><p>You expenses will be automatically imported and categorized. You can edit them and add them to invoices for re-imbursement.</p><p>Depending on your bank, new expenses can take anywhere from a few minutes up to 2-3 days to appear in your account.</p></div></aside>
     <div className="ledger-bank-status" ref={readArea} tabIndex={-1} aria-label="Bank connection status" data-bank-workspace={scope.workspaceId} data-bank-actor={scope.actorId} data-bank-last-attempt={form.query.data?.lastAttempt?.id}>

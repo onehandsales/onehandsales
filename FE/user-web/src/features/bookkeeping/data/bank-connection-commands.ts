@@ -10,7 +10,7 @@ type Dependencies = {
 export function bankConnectionCommands(deps: Dependencies) {
   const attempts = new Map<string, BankAttempt>();
   const latest = new Map<string, BankAttempt>();
-  const running = new Map<string, Promise<BankAttempt>>();
+  const running = new Map<string, { promise: Promise<BankAttempt> | null }>();
   let sequence = 0; let readFailed = false; let writeFailed = false;
   // 기능 : 마지막 시도는 사용자와 작업공간에 귀속시키고 동명 객체를 합치지 않는다.
   function ownerKey(scope: PreviewScope) { return `${scope.workspaceId}:${scope.actorId}`; }
@@ -28,7 +28,7 @@ export function bankConnectionCommands(deps: Dependencies) {
     deps.assertOwner(scope); signal.throwIfAborted();
     if (!intent.trim()) throw new Error("A local connection intent is required.");
     const key = requestKey(scope, intent); const pending = running.get(key);
-    if (pending) { const result = await pending; signal.throwIfAborted(); deps.assertOwner(scope); return { ...result }; }
+    if (pending) { const result = await pending.promise!; signal.throwIfAborted(); deps.assertOwner(scope); return { ...result }; }
     let attempt = attempts.get(key);
     if (!attempt) {
       attempt = { id: `${ownerKey(scope)}:bank-attempt-${++sequence}`, workspaceId: scope.workspaceId, actorId: scope.actorId, provider: "plaid", phase: "pending", continueRequested: true };
@@ -36,8 +36,8 @@ export function bankConnectionCommands(deps: Dependencies) {
     }
     if (attempt.phase === "cancelled" || attempt.phase === "unsupported") return { ...attempt };
     attempt.phase = "pending";
-    const target = attempt;
-    // 기능 : 같은 시도의 지연·실패·취소를 정리하고 취소된 결과를 늦게 완료하지 않는다.
+    const target = attempt; const request: { promise: Promise<BankAttempt> | null } = { promise: null };
+    // 기능 : 같은 시도의 지연·실패·취소만 정리하고 Reset 뒤 새 요청의 잠금은 보존한다.
     async function execute() {
       try {
         await deps.wait(scope, signal); deps.assertOwner(scope);
@@ -46,10 +46,10 @@ export function bankConnectionCommands(deps: Dependencies) {
         else target.phase = "unsupported";
         return { ...target };
       } catch (reason) { if (target.phase === "pending") target.phase = "cancelled"; throw reason; }
-      finally { running.delete(key); }
+      finally { if (running.get(key) === request) running.delete(key); }
     }
     // 2. 첫 시도의 Promise를 재사용하며 실패 재시도는 같은 객체·ID를 유지한다.
-    const task = execute(); running.set(key, task); return task;
+    running.set(key, request); request.promise = execute(); return request.promise;
   }
   // 기능 : 현재 시도의 닫기만 기록하고 실패·미지원 결과나 저장된 장부는 지우지 않는다.
   function cancelBank(scope: PreviewScope, intent: string) {

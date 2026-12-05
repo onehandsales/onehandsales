@@ -12,14 +12,14 @@ export function BankConnectionDialog({ form }: { form: ReturnType<typeof useBank
   const progress = useRef<HTMLDivElement>(null); const action = useRef<HTMLButtonElement>(null);
   const permissionId = useId();
   // 기능 : 진행 영역에 남은 초점만 결과 버튼으로 옮기며 사용자가 선택한 닫기 초점은 보존한다.
-  useEffect(function finishFocus() { if (["failed", "unsupported"].includes(form.phase) && document.activeElement === progress.current) action.current?.focus(); }, [form.phase]);
-  // 기능 : IME 조합 중 Enter를 Continue·재시도 실행으로 전달하지 않는다.
-  function keyDown(event: KeyboardEvent) { if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229 || form.composing.current)) event.preventDefault(); }
-  // 기능 : 실행 가능한 소유자의 초점만 지속되는 상태 영역에 두고 요청 의도를 전달한다.
-  function proceed() { if (form.composing.current || !form.canContinue) return; progress.current?.focus(); void form.proceed(); }
+  useEffect(function finishFocus() { if (form.current() && ["failed", "unsupported"].includes(form.phase) && document.activeElement === progress.current) action.current?.focus(); }, [form.phase, form]);
+  // 기능 : 조합 중·종료 직후·229 Enter의 암묵 실행을 현재 열기에서 차단한다.
+  function keyDown(event: KeyboardEvent) { if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229 || form.composing.current)) { event.preventDefault(); form.blockComposition(); } }
+  // 기능 : 수락한 현재 시도에서 소유한 초점만 지속되는 진행 영역으로 옮긴다.
+  function proceed() { const owner = document.activeElement; const owned = owner === document.body || owner === action.current || owner === progress.current; if (form.proceed() && owned && (document.activeElement === owner || document.activeElement === document.body)) progress.current?.focus(); }
   return <Dialog title="PLAID" className="ledger-plaid-dialog" onClose={form.close}>
     <span className="ledger-plaid-brand" aria-hidden="true"><PlaidMark /></span>
-    <div className="ledger-plaid-content" onCompositionStart={() => { form.composing.current = true; }} onCompositionEnd={() => { form.composing.current = false; }} onKeyDown={keyDown}>
+    <div className="ledger-plaid-content" onCompositionStart={form.compositionStart} onCompositionEnd={form.compositionEnd} onKeyDown={keyDown}>
       <div className="ledger-plaid-logos" aria-hidden="true"><svg viewBox="0 0 34 34"><path fill="#56aa2c" d="M10 1h16a7 7 0 0 1 7 7v25H8a7 7 0 0 1-7-7V10h7v16h18V8H17v11h-7Zm3 11h10v11H13Z"/></svg><span><PlaidMark /></span></div>
       <h3>Share your account data<br />with Bonsai using <strong>Plaid</strong></h3>
       <div className="ledger-plaid-benefit"><ShieldCheck aria-hidden="true" /><div><h4>Share your data securely</h4><p>You’ll be taken to your bank to authenticate and share your data.</p></div></div>
