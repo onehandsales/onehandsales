@@ -40,3 +40,16 @@ it("G55 preserves settings on failure, cancellation, stale revisions and workspa
 it("G55 distinguishes empty, failed and forbidden reads from settings permissions", async () => {
   const { store, scope, runtime } = setup(); store.setScenario("read-error"); await expect(store.read(scope, signal())).rejects.toThrow("load"); expect((await store.read(scope, signal())).invoices).toHaveLength(1); store.setScenario("empty"); expect((await store.read(scope, signal())).invoices).toEqual([]); store.setScenario("denied"); await expect(store.read(scope, signal())).rejects.toThrow("unavailable"); runtime.setSession("preview-b"); const state = runtime.getSnapshot(); const member = { actorId: state.session!.id, workspaceId: state.workspaceId!, revision: state.revision }; const data = await store.read(member, signal()); await expect(store.saveDefaults(member, data.defaults, "member", signal())).rejects.toThrow("owner");
 });
+// 기능 : 요청 후 호출자가 입력 메타데이터를 바꿔도 첫 제출 전체 snapshot과 독립 설정을 보존한다.
+it("G55 freezes setting metadata before awaiting and keeps cancelled failures available", async () => {
+  const { store, scope } = setup(); const before = await store.read(scope, signal());
+  const input = structuredClone(before.defaults); input.values.note = "한글, 줄\n둘";
+  const pending = store.saveDefaults(scope, input, "metadata", signal()); input.id = "other"; input.revision = 99; input.values.note = "changed";
+  const saved = await pending; expect(saved.values.note).toBe("한글, 줄\n둘"); expect(saved.id).toBe(before.defaults.id);
+  const display = structuredClone(before.presentation); display.values.layout = "Classic";
+  const saving = store.savePresentation(scope, display, "presentation", signal()); display.workspaceId = "other"; display.revision = 77; display.values.layout = "Studio";
+  expect((await saving).values.layout).toBe("Classic");
+  store.setScenario("write-error"); const controller = new AbortController(); const cancelled = store.saveDefaults(scope, saved, "cancelled", controller.signal); controller.abort(); await expect(cancelled).rejects.toMatchObject({ name: "AbortError" });
+  await expect(store.saveDefaults(scope, saved, "next", signal())).rejects.toThrow("preserved");
+  expect((await store.read(scope, signal())).invoices).toEqual(before.invoices);
+});

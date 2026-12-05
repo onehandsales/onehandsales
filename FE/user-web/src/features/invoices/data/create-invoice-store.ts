@@ -26,7 +26,7 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
   const time = invoiceTimeAdapter(projects, currentDocument, wait, failWrite, () => generation);
   // 기능 : 문서 ID와 현재 범위를 확인하는 시간 어댑터의 읽기 경계를 제공한다.
   function currentDocument(scope: PreviewScope, id: string) { assertScope(scope); const row = data(scope.workspaceId).documents.find(value => value.id === id); if (!row) throw new Error("Invoice unavailable."); return row; }
-  let state: InvoiceState = { version: 0, scenario: "normal", sample: "initial" }; let generation = 0; let failed = false; let previous = runtime.getSnapshot();
+  let state: InvoiceState = { contextRevision: 0, version: 0, scenario: "normal", sample: "initial" }; let generation = 0; let failed = false; let previous = runtime.getSnapshot();
   // 기능 : workspace 설정은 표본 전환과 무관하게 한 번만 초기화한다.
   function data(id: string) { let value = workspaces.get(id); if (!value) { value = invoiceSeed(id, "initial"); workspaces.set(id, value); } return value; }
   // 기능 : 외부 구독자에게 새로운 버전을 제공한다.
@@ -54,14 +54,14 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
   }
   // 기능 : 기본값만 명시적으로 저장하고 중복 의도는 최초 저장 결과를 반환한다.
   async function saveDefaults(scope: PreviewScope, input: SavedSetting<InvoiceDefaults>, intent: string, signal: AbortSignal) {
-    const values = validateInvoiceDefaults({ ...input.values }); await wait(scope, signal, true); const key = `${scope.workspaceId}:${scope.actorId}:defaults:${intent}`; const replay = intents.get(key); if (replay) return structuredClone(replay) as SavedSetting<InvoiceDefaults>;
-    const current = data(scope.workspaceId).defaults; if (input.id !== current.id || input.workspaceId !== scope.workspaceId || input.revision !== current.revision) throw new Error("Invoice defaults changed. Close and reopen before saving.");
+    const captured = structuredClone(input); const values = validateInvoiceDefaults(captured.values); await wait(scope, signal, true); const key = `${scope.workspaceId}:${scope.actorId}:defaults:${intent}`; const replay = intents.get(key); if (replay) return structuredClone(replay) as SavedSetting<InvoiceDefaults>;
+    const current = data(scope.workspaceId).defaults; if (captured.id !== current.id || captured.workspaceId !== scope.workspaceId || captured.revision !== current.revision) throw new Error("Invoice defaults changed. Close and reopen before saving.");
     failWrite(); const saved = { ...current, revision: current.revision + 1, values }; data(scope.workspaceId).defaults = saved; intents.set(key, saved); publish(); return structuredClone(saved);
   }
   // 기능 : 표시 설정만 저장하고 문서 원시 금액·입금·기본값은 변경하지 않는다.
   async function savePresentation(scope: PreviewScope, input: SavedSetting<InvoicePresentation>, intent: string, signal: AbortSignal) {
-    const values = validateInvoicePresentation({ ...input.values }); await wait(scope, signal, true); const key = `${scope.workspaceId}:${scope.actorId}:presentation:${intent}`; const replay = intents.get(key); if (replay) return structuredClone(replay) as SavedSetting<InvoicePresentation>;
-    const current = data(scope.workspaceId).presentation; if (input.id !== current.id || input.workspaceId !== scope.workspaceId || input.revision !== current.revision) throw new Error("Invoice settings changed. Close and reopen before saving.");
+    const captured = structuredClone(input); const values = validateInvoicePresentation(captured.values); await wait(scope, signal, true); const key = `${scope.workspaceId}:${scope.actorId}:presentation:${intent}`; const replay = intents.get(key); if (replay) return structuredClone(replay) as SavedSetting<InvoicePresentation>;
+    const current = data(scope.workspaceId).presentation; if (captured.id !== current.id || captured.workspaceId !== scope.workspaceId || captured.revision !== current.revision) throw new Error("Invoice settings changed. Close and reopen before saving.");
     failWrite(); const saved = { ...current, revision: current.revision + 1, values }; data(scope.workspaceId).presentation = saved; intents.set(key, saved); publish(); return structuredClone(saved);
   }
   // 기능 : G57의 새 문서가 소비할 기본값을 독립 snapshot으로 읽되 문서는 생성하지 않는다.
@@ -115,11 +115,11 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
     return { id: itemId, name: service.name, description: service.description, quantity: "1", price: (service.priceMinor / 100).toFixed(2), unit: service.unit, service: { id: service.id, revision: service.revision, workspaceId: service.workspaceId, currency: service.currency } };
   }
   // 기능 : 장애 시나리오는 설정값을 보존하며 이전 요청과 성공 안내를 무효화한다.
-  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
+  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, contextRevision: generation, scenario }; publish(); }
   // 기능 : 서로 다른 수록 목록은 명시적 비교 표본으로만 전환한다.
-  function setSample(sample: InvoiceState["sample"]) { generation++; state = { ...state, sample }; publish(); }
+  function setSample(sample: InvoiceState["sample"]) { generation++; state = { ...state, contextRevision: generation, sample }; publish(); }
   // 기능 : 일반 문맥 이동은 메모리를 보존하고 Reset에서만 초기화한다.
-  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); intents.clear(); creations.clear(); edits.clear(); time.reset(); delivery.reset(); receipt.reset(); sequence = 0; } previous = next; state = { ...state, scenario: "normal", sample: "initial" }; publish(); }
+  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); intents.clear(); creations.clear(); edits.clear(); time.reset(); delivery.reset(); receipt.reset(); sequence = 0; } previous = next; state = { ...state, contextRevision: generation, scenario: "normal", sample: "initial" }; publish(); }
   // 기능 : 앱 공급자 수명에 문맥 구독을 연결한다.
   function connect() { previous = runtime.getSnapshot(); return runtime.subscribe(onScope); }
   // 기능 : 안정된 구독 snapshot을 반환한다.

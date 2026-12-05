@@ -209,3 +209,7 @@
   .invoice-delivery-dialog .dialog__close, .invoice-receipt-dialog .dialog__close { right: 12px; top: 10px; color: #586c5b; }
   .invoice-delivery-dialog .dialog__content, .invoice-receipt-dialog .dialog__content { padding: 48px 20px 24px; }
 }
+
+/* 원본 기본 메모는 전체 너비이며 필드 오류는 해당 입력 아래에 둔다. */
+.invoice-default-row.invoice-default-note { grid-template-columns: 1fr; }
+.invoice-default-row [role="alert"] { color: #a33325; grid-column: 1 / -1; }

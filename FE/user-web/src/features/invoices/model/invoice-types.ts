@@ -10,7 +10,7 @@ export type InvoicePresentation = { layout: "Studio" | "Foundation" | "Classic";
 export type SavedSetting<T> = { id: string; workspaceId: string; revision: number; values: T };
 export type InvoiceRecord = { status?: "Drafted" | "Scheduled" | "Sent" | "Paid"; id: string; workspaceId: string; clientId: string; projectId: string; number: string; issued: string; due: string; currency: "USD"; totalMinor: number; paidMinor: number; recurring: boolean; clientName: string; projectName: string };
 export type InvoiceData = { projectIds: string[]; documents: InvoiceDocument[]; invoices: InvoiceRecord[]; defaults: SavedSetting<InvoiceDefaults>; presentation: SavedSetting<InvoicePresentation> };
-export type InvoiceState = { version: number; scenario: Scenario; sample: "initial" | "later" };
+export type InvoiceState = { contextRevision: number; version: number; scenario: Scenario; sample: "initial" | "later" };
 export type InvoiceDocumentDefaults = { sourceId: string; sourceRevision: number; workspaceId: string; lateFee: number | null; taxRate: number | null; dueDays: number; clientPaysFees: boolean; taxId: string; note: string };
 export interface InvoiceStore {
   recordPayment(scope: PreviewScope, id: string, revision: number, input: InvoiceReceiptInput, intent: string, signal: AbortSignal): Promise<InvoiceDocument>;

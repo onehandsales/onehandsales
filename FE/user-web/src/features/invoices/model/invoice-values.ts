@@ -2,13 +2,21 @@ import type { InvoiceDefaults, InvoicePresentation, InvoiceRecord } from "./invo
 
 // 기능 : 비어 있는 숫자와 실제 0을 구분하고 명시한 목 입력 범위를 검증한다.
 export function validateInvoiceDefaults(input: InvoiceDefaults): InvoiceDefaults {
-  const values = { ...input, lateFee: input.lateFee.trim(), taxRate: input.taxRate.trim(), dueDays: input.dueDays.trim(), taxId: input.taxId.trim(), note: input.note.trim() };
-  for (const [label, value] of [["Late fee", values.lateFee], ["Tax rate", values.taxRate]]) {
-    if (value && (!/^\d+(\.\d{1,2})?$/.test(value) || Number(value) > 100)) throw new Error(`${label} must be empty or a number from 0 to 100 with up to 2 decimal places.`);
+  const errors = invoiceDefaultErrors(input); if (Object.keys(errors).length) throw new Error(Object.values(errors)[0]);
+  return { ...input, lateFee: input.lateFee.trim(), taxRate: input.taxRate.trim(), dueDays: input.dueDays.trim(), taxId: input.taxId.trim(), note: input.note.trim() };
+}
+// 기능 : 기존 기본값 검증을 필드별 오류와 저장소에서 동일하게 소비한다.
+export function invoiceDefaultErrors(input: InvoiceDefaults): Record<string, string> {
+  const errors: Record<string, string> = {};
+  for (const [key, label] of [["lateFee", "Late fee"], ["taxRate", "Tax rate"]] as const) {
+    const value = input[key].trim();
+    if (value && (!/^\d+(\.\d{1,2})?$/.test(value) || Number(value) > 100)) errors[key] = `${label} must be empty or a number from 0 to 100 with up to 2 decimal places.`;
   }
-  if (values.dueDays && (!/^\d+$/.test(values.dueDays) || Number(values.dueDays) > 3650)) throw new Error("Days until due must be empty or a whole number from 0 to 3650.");
-  if (values.taxId.length > 100 || values.note.length > 5000) throw new Error("Use up to 100 characters for Tax ID and 5000 for the note.");
-  return values;
+  const days = input.dueDays.trim();
+  if (days && (!/^\d+$/.test(days) || Number(days) > 3650)) errors.dueDays = "Days until due must be empty or a whole number from 0 to 3650.";
+  if (input.taxId.trim().length > 100) errors.taxId = "Use up to 100 characters for Tax ID.";
+  if (input.note.trim().length > 5000) errors.note = "Use up to 5000 characters for the note.";
+  return errors;
 }
 // 기능 : URL·비정상 호출로 들어온 표시 설정도 저장 전에 허용값을 검증한다.
 export function validateInvoicePresentation(values: InvoicePresentation): InvoicePresentation {

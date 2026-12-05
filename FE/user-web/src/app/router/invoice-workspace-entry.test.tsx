@@ -23,8 +23,8 @@ it("G55 saves defaults once, retries and rereads the same settings ID", async ()
 });
 // 기능 : 미리보기와 저장값·팁·기본값 경계를 재진입 결과로 확인한다.
 it("G55 separates presentation drafts from saved Foundation and tipping", async () => {
-  await clickText("Settings"); await clickText("▤Foundation"); expect(app.element(".invoice-demo-foundation")).toBeTruthy(); await app.click('input[name="tipping"]'); await clickText("Close"); await clickText("Settings"); expect(app.element(".invoice-demo-studio")).toBeTruthy(); expect(app.element<HTMLInputElement>('input[name="tipping"]').checked).toBe(false);
-  await clickText("▤Foundation"); await app.click('input[name="tipping"]'); await clickText("Save Changes"); await app.settle(); expect(document.querySelector(".invoice-settings-dialog")).toBeNull(); expect(app.element(".invoice-table").textContent).toContain("$0.00"); await clickText("Settings"); expect(app.element(".invoice-demo-foundation")).toBeTruthy(); expect(app.element<HTMLInputElement>('input[name="tipping"]').checked).toBe(true);
+  await clickText("Settings"); await clickText("Foundation"); expect(app.element(".invoice-demo-foundation")).toBeTruthy(); await app.click('input[name="tipping"]'); await clickText("Close"); await clickText("Settings"); expect(app.element(".invoice-demo-studio")).toBeTruthy(); expect(app.element<HTMLInputElement>('input[name="tipping"]').checked).toBe(false);
+  await clickText("Foundation"); await app.click('input[name="tipping"]'); await clickText("Save Changes"); await app.settle(); expect(document.querySelector(".invoice-settings-dialog")).toBeNull(); expect(app.element(".invoice-table").textContent).toContain("$0.00"); await clickText("Settings"); expect(app.element(".invoice-demo-foundation")).toBeTruthy(); expect(app.element<HTMLInputElement>('input[name="tipping"]').checked).toBe(true);
 });
 // 기능 : 이력 왕복의 오래된 필터 초안과 잘못된 URL을 실제로 정리한다.
 it("G55 retains URL context, search focus and discards filters on history travel", async () => {
