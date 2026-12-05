@@ -1,46 +1,31 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
-import { Dialog } from "@/components/ui/dialog";
 import { useProposals } from "../hooks/use-proposals";
-import { useProposalMutation } from "../hooks/use-proposal-mutation";
 import type { Proposal } from "../model/proposal-types";
-
-// 기능 : 관찰된 상태별 작업 메뉴를 키보드·외부 클릭·초점 복귀와 연결한다.
-export function ProposalActions({proposal,disabled,onSaved}:{proposal:Proposal;disabled:boolean;onSaved:(row:Proposal,message:string)=>void}){
-  const [open,setOpen]=useState(false);const [action,setAction]=useState<"accept"|"archive"|null>(null);const ref=useRef<HTMLDivElement>(null);const trigger=useRef<HTMLButtonElement>(null);const menuId=useId();
-  // 기능 : 보관 후 비활성 trigger 대신 문서 복귀 링크로 초점을 이동한다.
-  useEffect(function archivedFocus(){if(proposal.archivedAt!==null)ref.current?.closest("header")?.querySelector<HTMLAnchorElement>("a")?.focus();},[proposal.archivedAt]);
-  // 기능 : 메뉴가 닫히면 살아 있는 trigger로 초점을 복원한다.
-  function close(){setOpen(false);trigger.current?.focus();}
-  // 기능 : 외부 포인터와 Escape로 메뉴를 닫고 키보드 진입 시 첫 작업에 초점을 둔다.
-  useEffect(function menuLifetime(){if(!open)return;ref.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:enabled')?.focus();
-    // 기능 : 메뉴 바깥 클릭은 선택 없이 닫는다.
-    function outside(event:PointerEvent){if(!ref.current?.contains(event.target as Node))setOpen(false);}
-    document.addEventListener("pointerdown",outside);return function cleanup(){document.removeEventListener("pointerdown",outside);};
-  },[open]);
-  return <div className="proposal-actions" ref={ref} onKeyDown={event=>{if(event.key==="Escape"){event.stopPropagation();close();}if(event.key==="ArrowDown"||event.key==="ArrowUp"){event.preventDefault();const items=Array.from(ref.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:enabled')??[]);const index=items.indexOf(document.activeElement as HTMLButtonElement);items[(index+(event.key==="ArrowDown"?1:items.length-1)+items.length)%items.length]?.focus();}}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setOpen(false);}}>
-    <button ref={trigger} disabled={disabled||proposal.archivedAt!==null} aria-label="Proposal actions" aria-expanded={open} aria-haspopup="menu" aria-controls={menuId} onClick={()=>setOpen(!open)}><MoreHorizontal size={22}/></button>
-    {open&&<div id={menuId} className="proposal-action-menu" role="menu" aria-label="Proposal actions">
-      {proposal.status!=="Accepted"&&<><button role="menuitem" disabled title="Editing a sent document needs additional source evidence.">Edit</button><button role="menuitem" disabled>Download PDF</button><button role="menuitem" disabled={proposal.status!=="Sent"} onClick={()=>{close();setAction("accept");}}>Mark Accepted</button></>}
-      <button role="menuitem" disabled>Duplicate</button><button role="menuitem" disabled>Save As Template</button><button role="menuitem" onClick={()=>{close();setAction("archive");}}>Archive</button><button role="menuitem" disabled>Delete</button>
-    </div>}
-    {action&&<ProposalConfirmation proposal={proposal} action={action} onClose={()=>{setAction(null);trigger.current?.focus();}} onSaved={onSaved}/>}
-  </div>;
-}
-
-// 기능 : 패키지 선택과 보관 초안은 확정 때만 저장하고 닫기·실패·중복을 분리한다.
-function ProposalConfirmation({proposal,action,onClose,onSaved}:{proposal:Proposal;action:"accept"|"archive";onClose:()=>void;onSaved:(row:Proposal,message:string)=>void}){
-  const query=useProposals();const mutation=useProposalMutation();const [intent]=useState(()=>crypto.randomUUID());const [selected,setSelected]=useState(proposal.packages.length===1?[proposal.packages[0]!.id]:[]);const accepting=action==="accept";
-  // 기능 : 실제 저장된 ID 재조회 결과만 성공으로 표시한다.
-  async function submit(){const result=await mutation.run(async signal=>{const saved=accepting?await query.store.accept(query.scope,proposal.id,proposal.revision,selected,intent,signal):await query.store.archive(query.scope,proposal.id,proposal.revision,intent,signal);const current=query.store.current(query.scope,saved.id);if(!current)throw new Error("Saved proposal could not be read. Please retry.");return current;});if(result){onSaved(result,accepting?"Your proposal was marked as accepted. Internal record only.":"Your proposal has been archived.");onClose();}}
-  // 기능 : 처리 중에도 취소는 미완료 요청을 중단하고 초안을 폐기한다.
-  function close(){mutation.cancel();onClose();}
-  return <Dialog className={`proposal-confirmation ${accepting?"proposal-accept":"proposal-archive"}`} title={accepting?"Mark Proposal Accepted":"Archive Proposal"} onClose={close}>
-    <form onSubmit={event=>{event.preventDefault();void submit();}} onKeyDown={event=>{if(event.key==="Enter"&&(event.nativeEvent.isComposing||event.keyCode===229))event.preventDefault();}}>
-      <fieldset disabled={mutation.pending}>
-        {accepting?<><div className="proposal-confirm-warning"><h3>Confirm Change</h3><p>This proposal will appear accepted in your account and cannot be edited further.</p></div><label>Select one or more packages:<select aria-label="Accepted proposal packages" multiple={proposal.packages.length>1} value={proposal.packages.length>1?selected:selected[0]??""} onChange={event=>setSelected(Array.from(event.target.selectedOptions).map(option=>option.value).filter(Boolean))}><option value="">Select a package</option>{proposal.packages.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label><p className="proposal-local-note">Internal record only. This does not record a client signature or collect payment.</p></>:<p className="proposal-archive-question">Are you sure you want to archive this proposal?</p>}
-        {mutation.error&&<p role="alert">{mutation.error}</p>}<button type="submit" className={accepting?"proposal-primary":"proposal-danger"} disabled={!query.editable||(accepting&&!selected.length)}>{mutation.pending?"Saving…":accepting?"Mark Accepted":"Yes, I'm Sure"}</button>
-      </fieldset>
-    </form>
-  </Dialog>;
+import { ProposalConfirmation } from "./proposal-confirmation";
+type Action={kind:"accept"|"archive";proposal:Proposal;id:number};
+// 기능 : 현재 조회의 메뉴와 열기별 확인 대상을 분리하고 소유한 초점만 복구한다.
+export function ProposalActions({proposal,disabled,canAct,onSaved}:{proposal:Proposal;disabled:boolean;canAct():boolean;onSaved(row:Proposal,message:string):void}) {
+ const query=useProposals();const [open,setOpen]=useState(false);const opened=useRef(false);const epoch=useRef(0);const rendered=epoch.current;const [action,setAction]=useState<Action|null>(null);const actionRef=useRef<Action|null>(null);const ref=useRef<HTMLDivElement>(null);const trigger=useRef<HTMLButtonElement>(null);const menuId=useId();const focused=useRef(-1);const restore=useRef<Element|null|undefined>(undefined);
+ // 기능 : 메뉴 명령은 실제 현재 문서와 조회·권한이 모두 일치할 때만 허용한다.
+ const current=useCallback(function current(){if(!query.entry.isCurrent()||!query.isCurrent()||query.isError||!query.editable||disabled||!canAct())return false;const row=query.store.current(query.scope,proposal.id);return !!row&&row.revision===proposal.revision&&row.archivedAt===null;},[query,proposal,disabled,canAct]);
+ // 기능 : 메뉴를 닫으며 이전 메뉴 명령과 외부로 이동한 초점을 분리한다.
+ const closeMenu=useCallback(function closeMenu(focus=false){if(!query.entry.isCurrent()||rendered!==epoch.current||!opened.current)return;opened.current=false;epoch.current++;setOpen(false);if(focus&&(ref.current?.contains(document.activeElement)||document.activeElement===document.body))trigger.current?.focus();},[query.entry,rendered]);
+ // 기능 : 같은 렌더의 중복 Toggle을 차단하고 새 메뉴 열기에 번호를 부여한다.
+ function toggle(){if(!current()||actionRef.current||rendered!==epoch.current)return;if(opened.current){closeMenu(true);return;}trigger.current?.focus();opened.current=true;epoch.current++;setOpen(true);}
+ // 기능 : 선택 순간의 문서 ID·revision을 확인창에 고정하고 경쟁 메뉴 선택을 거부한다.
+ function choose(kind:Action['kind']){if(!current()||!opened.current||rendered!==epoch.current||actionRef.current||(kind==='accept'&&proposal.status!=="Sent"))return;closeMenu(true);const next={kind,proposal,id:epoch.current};actionRef.current=next;setAction(next);}
+ // 기능 : 확인창의 현재 닫기만 소비하며 보관 뒤에는 살아 있는 문서 복귀 링크를 사용한다.
+ function closeAction(){if(!query.entry.isCurrent()||!action||actionRef.current!==action)return;const active=document.activeElement;if(active===document.body||ref.current?.contains(active))restore.current=active;actionRef.current=null;setAction(null);}
+ useEffect(function restoreFocus(){if(restore.current===undefined)return;const active=document.activeElement;if(!query.entry.isCurrent()||(active!==restore.current&&active!==document.body&&active?.isConnected)){restore.current=undefined;return;}const editor=ref.current?.closest<HTMLElement>('.proposal-editor-screen');if(!query.isCurrent()||query.isError){editor?.focus();restore.current=editor;return;}restore.current=undefined;if(proposal.archivedAt!==null)editor?.querySelector<HTMLElement>('[aria-label="Workspace proposals"]')?.focus();else trigger.current?.focus();});
+ useEffect(function menuLifetime(){if(!open)return;if(!current()){opened.current=false;epoch.current++;setOpen(false);return;}const menu=ref.current?.querySelector<HTMLElement>('[role="menu"]');const owner=document.activeElement;if(focused.current!==rendered){focused.current=rendered;if(owner===document.body||owner===trigger.current||menu?.contains(owner))menu?.querySelector<HTMLElement>('[role="menuitem"]:enabled')?.focus();}
+  // 기능 : 바깥 포인터는 메뉴만 닫고 외부 초점을 유지한다.
+  function outside(event:PointerEvent){if(!ref.current?.contains(event.target as Node))closeMenu();}
+  document.addEventListener('pointerdown',outside);return function cleanup(){document.removeEventListener('pointerdown',outside);};
+ },[open,current,rendered,closeMenu]);
+ return <div className="proposal-actions" ref={ref} onKeyDown={event=>{if(!opened.current||rendered!==epoch.current||!current())return;if(event.key==="Escape"){event.stopPropagation();closeMenu(true);}if(event.key==="ArrowDown"||event.key==="ArrowUp"){event.preventDefault();const items=Array.from(ref.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:enabled')??[]);const index=items.indexOf(document.activeElement as HTMLButtonElement);items[(index+(event.key==="ArrowDown"?1:items.length-1)+items.length)%items.length]?.focus();}}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))closeMenu();}}>
+  <button ref={trigger} disabled={disabled||!query.isCurrent()||query.isError||proposal.archivedAt!==null} aria-label="Proposal actions" aria-expanded={open} aria-haspopup="menu" aria-controls={menuId} onClick={toggle}><MoreHorizontal size={22}/></button>
+  {open&&<div id={menuId} className="proposal-action-menu" role="menu" aria-label="Proposal actions">{proposal.status!=="Accepted"&&<><button role="menuitem" disabled title="Editing a sent document needs additional source evidence.">Edit</button><button role="menuitem" disabled>Download PDF</button><button role="menuitem" disabled={proposal.status!=="Sent"} onClick={()=>choose('accept')}>Mark Accepted</button></>}<button role="menuitem" disabled>Duplicate</button><button role="menuitem" disabled>Save As Template</button><button role="menuitem" onClick={()=>choose('archive')}>Archive</button><button role="menuitem" disabled>Delete</button></div>}
+  {action&&<ProposalConfirmation key={action.id} proposal={action.proposal} action={action.kind} onClose={closeAction} onSaved={onSaved}/>}
+ </div>;
 }
