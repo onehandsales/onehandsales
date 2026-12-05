@@ -145,3 +145,41 @@ it.each(["time", "finance"])("G72 final rejects pending %s focus after a second 
   await act(async () => { app.element(selector).focus(); submit({ preventDefault() {} }); const next = router.state.location; void router.navigate({ pathname: next.pathname, search: next.search, hash: next.hash }, { state: next.state }); });
   expect(document.activeElement === app.element(selector)).toBe(false);
 });
+
+// 기능 : 오류 재조회가 차트를 교체해도 현재 Retry의 초점을 유지하고 외부 초점은 보존한다.
+it.each([['time', false], ['time', true], ['projects', false], ['projects', true]] as const)("G72 extra review retains %s Retry focus, external=%s", async (domain, external) => {
+  await act(async () => dependencies[1][domain].setScenario("read-error"));
+  const region = domain === "time" ? '[aria-label="Dashboard time"]' : '[aria-label="Project timeline"]';
+  await app.waitFor(() => expect(document.querySelector(`${region} [role="alert"] button`)).not.toBeNull());
+  const button = app.element(`${region} [role="alert"] button`), host = button.closest('[aria-label$="query status"]'), retry = props(button).onClick!;
+  await act(async () => { (external ? app.element('.app-track') : button).focus(); retry(); });
+  await app.waitFor(() => expect(document.querySelector(`${region} [role="alert"]`)).toBeNull());
+  await app.waitFor(() => expect(document.querySelector(domain === "time" ? '.dashboard-time-bars button' : '.dashboard-timeline')).not.toBeNull());
+  expect(document.activeElement === (external ? app.element('.app-track') : host)).toBe(true);
+  const count = reads; await act(async () => retry()); expect(reads).toBe(count);
+});
+// 기능 : 독립 시간 오류에는 빈 활동을 안내하고 활동 원본의 오류는 빈 상태로 오인하지 않는다.
+it.each(["time", "projects"] as const)("G72 extra review keeps empty activity distinct from a %s error", async domain => {
+  const read = vi.mocked(store.read).getMockImplementation()!;
+  vi.mocked(store.read).mockImplementation(async (...args) => {
+    const data = await read(...args);
+    data.projects = []; data.tasks = [];
+    if (data.invoices) { data.invoices.invoices = []; data.invoices.documents = []; }
+    if (data.contracts) data.contracts.contracts = [];
+    if (data.proposals) data.proposals.proposals = [];
+    if (data.forms) { data.forms.forms = []; data.forms.responses = []; data.forms.shares = []; }
+    return data;
+  });
+  await act(async () => dependencies[1][domain].setScenario("denied"));
+  await app.waitFor(() => expect(app.element(domain === "time" ? '[aria-label="Dashboard time"]' : '[aria-label="Project timeline"]').textContent).toContain("unavailable"));
+  expect(app.element('[aria-label="Dashboard activity"]').textContent?.includes("No activity yet.")).toBe(domain === "time");
+});
+// 기능 : 열린 메일에 이전 열기가 중복 도착해도 닫기 의도가 무효화되지 않는다.
+it("G72 extra review keeps a stored email closable after duplicate Open", async () => {
+  const state = dependencies[0].getSnapshot(), scope = { actorId: state.session!.id, workspaceId: state.workspaceId!, revision: state.revision }, proposals = dependencies[1].proposals;
+  await act(async () => { const row = await proposals.create(scope, { templateId: "proposal-template:creative-design", clientId: "studio-a:client-doe", clientName: "", clientEmail: "", projectId: "studio-a:team-project-2", projectName: "" }, "extra-mail", new AbortController().signal); await proposals.send(scope, row.id, row.revision, { to: row.recipient.email, subject: "Stored email", body: "Read only", expiration: { kind: "none" } }, "extra-send", new AbortController().signal); });
+  await app.waitFor(() => expect(document.querySelector('.dashboard-activities button')).not.toBeNull());
+  const open = props(app.element('.dashboard-activities button')).onClick!; await act(async () => open());
+  const close = props(app.element('[aria-label="Close dialog"]')).onClick!; await act(async () => open()); await act(async () => close());
+  expect(document.querySelector('dialog')).toBeNull();
+});
