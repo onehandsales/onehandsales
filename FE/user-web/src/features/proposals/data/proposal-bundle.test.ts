@@ -15,8 +15,8 @@ import { createProposalStore } from "./create-proposal-store";
 import { createProposalAutomationStore } from "./create-proposal-automation-store";
 import { proposalEmailDraft } from "../model/proposal-delivery";
 
-// 기능 : 제안서의 전체 로컬 상태 전이가 검색·활동·설정과 연결되면서 다른 업무 원본을 보존한다.
-it("G36–G39 bundle preserves receipt CSV time and independent stores through proposal lifecycle", async () => {
+// 기능 : 제안서 상태·자동화 규칙·유형 참조를 연결하되 실행 사건과 다른 업무 원본을 만들지 않는다.
+it("G36–G39/G54 bundle preserves receipt CSV time and activities through configured rules", async () => {
   const now = () => Date.UTC(2026, 11, 5), s = contractSetup(now);
   const tasks = createTaskStore(s.runtime, s.projects, s.team);
   const time = createTimeStore(s.runtime, s.projects, tasks, s.team, now);
@@ -39,6 +39,8 @@ it("G36–G39 bundle preserves receipt CSV time and independent stores through p
     const period = { from: "2024-01-01", to: "2024-02-29", currency: "USD" as const };
     const prepared = await ledger.prepareExpenseExport(s.scope, { ...emptyExpenseFilters, ...period }, "before-proposal", signal());
     time.start(s.scope, "studio-a:task-initial-chat-1"); const timer = time.getSnapshot().timer;
+    await scheduling.linkCalendar(s.scope, { provider: "google", accountId: "sample-primary", consent: true }, "local-calendar", signal());
+    const event = await scheduling.createType(s.scope, { ...scheduling.newDraft(s.scope), name: "Consultation", slug: "consultation" }, "event", signal());
     const before = await Promise.all([s.clients.read(s.scope, signal()), s.projects.read(s.scope, signal()), tasks.read(s.scope, signal()), time.read(s.scope, signal()), invoices.read(s.scope, signal()), ledger.read(s.scope, signal()), services.read(s.scope, signal()), s.store.read(s.scope, signal())]);
     const totals = ledgerView(before[5], period);
     expect(totals.incomes.filter(row => row.source === "invoice")).toHaveLength(2);
@@ -47,7 +49,23 @@ it("G36–G39 bundle preserves receipt CSV time and independent stores through p
     const independent = await proposals.create(s.scope, input, "independent", signal());
     expect((await search.catalog(s.scope, signal())).some(item => item.id === row.id)).toBe(true);
     expect(dashboardTimeline(await dashboard.read(s.scope, signal())).find(item => item.id === `proposal:${row.id}`)?.status).toBe("Drafted");
-    const settings = await automation.saveReminder(s.scope, row.id, 0, false, "existing-setting", signal());
+    const beforeRules = dashboardActivities(await dashboard.read(s.scope, signal()));
+    const ruleInput = { trigger: "proposal-accepted" as const, action: "schedule-event" as const, eventTypeId: event.id, header: "예약 안내😀", message: "첫 줄\n보존할 안내" };
+    automation.setScenario("write-error");
+    const cancel = new AbortController(); const cancelled = automation.create(s.scope, row.id, ruleInput, "cancel-rule", cancel.signal); cancel.abort();
+    await expect(cancelled).rejects.toMatchObject({ name: "AbortError" });
+    await expect(automation.create(s.scope, row.id, ruleInput, "rule", signal())).rejects.toThrow("preserved");
+    const [rule, repeated] = await Promise.all([automation.create(s.scope, row.id, ruleInput, "rule", signal()), automation.create(s.scope, row.id, ruleInput, "rule", signal())]);
+    expect(repeated).toEqual(rule);
+    const secondRule = await automation.create(s.scope, row.id, ruleInput, "new-rule", signal()); expect(secondRule.id).not.toBe(rule.id);
+    let settings = await automation.saveReminder(s.scope, row.id, 2, false, "existing-setting", signal());
+    expect(settings.rules).toEqual([rule, secondRule]); expect(proposals.current(s.scope, row.id)).toEqual(row);
+    expect(scheduling.current(s.scope, event.id)).toEqual(event);
+    expect(dashboardActivities(await dashboard.read(s.scope, signal()))).toEqual(beforeRules);
+    const renamed = await scheduling.saveType(s.scope, event.id, event.revision, { ...event.draft, name: "Current Consultation", slug: "current-consultation" }, "rename", signal());
+    const referenced = await automation.read(s.scope, row.id, signal());
+    expect(referenced.settings).toEqual(settings); expect(referenced.events[0]).toMatchObject({ id: event.id, name: "Current Consultation" }); expect(referenced.events[0]!.path).toContain("/current-consultation");
+    expect((await scheduling.readPublic(s.scope.workspaceId, event.id, signal())).id).toBe(event.id);
     const image = new File([new Uint8Array([1, 2, 3])], "memory-cover.png", { type: "image/png" });
     const styled = await proposals.saveStyle(s.scope, row.id, row.revision, { ...row.style, theme: "Cover", image, borderWidth: 3 }, "style", signal());
     const dated = await proposals.setExpiration(s.scope, row.id, styled.revision, "2099-12-22", "date", signal());
@@ -58,6 +76,11 @@ it("G36–G39 bundle preserves receipt CSV time and independent stores through p
     const accepted = await proposals.accept(s.scope, row.id, reminder.revision, [row.packages[0]!.id], "accept", signal());
     expect(automation.current(s.scope, row.id)).toEqual(settings);
     expect(dashboardTimeline(await dashboard.read(s.scope, signal())).find(item => item.id === `proposal:${row.id}`)?.status).toBe("Accepted");
+    const acceptedEvents = dashboardActivities(await dashboard.read(s.scope, signal()));
+    const acceptedRule = await automation.create(s.scope, row.id, ruleInput, "already-accepted-rule", signal());
+    settings = automation.current(s.scope, row.id); expect(settings.rules).toEqual([rule, secondRule, acceptedRule]);
+    expect(proposals.current(s.scope, row.id)).toEqual(accepted);
+    expect(dashboardActivities(await dashboard.read(s.scope, signal()))).toEqual(acceptedEvents);
     const archived = await proposals.archive(s.scope, row.id, accepted.revision, "archive", signal());
     expect(archived).toEqual({ ...accepted, archivedAt: now(), revision: accepted.revision + 1 });
     expect(archived.deliveries).toHaveLength(2);
@@ -70,6 +93,9 @@ it("G36–G39 bundle preserves receipt CSV time and independent stores through p
     expect(dashboardTimeline(data).some(item => item.id === `proposal:${row.id}`)).toBe(false);
     expect((await search.catalog(s.scope, signal())).some(item => item.id === row.id)).toBe(false);
     expect(automation.current(s.scope, row.id)).toEqual(settings);
+    expect((await automation.read(s.scope, row.id, signal())).readOnly).toBe(true);
+    await expect(automation.create(s.scope, row.id, ruleInput, "archived-rule", signal())).rejects.toThrow("unarchived");
+    expect(scheduling.current(s.scope, event.id)).toEqual(renamed);
     expect(proposals.current(s.scope, independent.id)).toEqual(independent);
     expect(await Promise.all([s.clients.read(s.scope, signal()), s.projects.read(s.scope, signal()), tasks.read(s.scope, signal()), time.read(s.scope, signal()), invoices.read(s.scope, signal()), ledger.read(s.scope, signal()), services.read(s.scope, signal()), s.store.read(s.scope, signal())])).toEqual(before);
     expect(ledgerView(await ledger.read(s.scope, signal()), period)).toEqual(totals);
