@@ -1,0 +1,65 @@
+import { act } from "react";
+import { beforeEach, expect, it, vi } from "vitest";
+import { setupPreviewApp } from "@/test/preview-app";
+import * as proposals from "@/features/proposals";
+import { router } from "./router";
+const factory=proposals.createProposalStore;
+let store:ReturnType<typeof factory>, runtime:Parameters<typeof factory>[0];
+// 기능 : 실제 저장소와 실행 범위를 관찰해 이전 이벤트의 저장 부작용을 확인한다.
+beforeEach(function observe(){vi.spyOn(proposals,'createProposalStore').mockImplementation((...args)=>{const instance=factory(...args);const read=instance.read;vi.spyOn(instance,"read").mockImplementation((...input)=>{runtime=args[0];store=instance;return read(...input);});return instance;});});
+const app=setupPreviewApp('/app/proposals',true);
+// 기능 : 이전 렌더가 가진 콜백을 실제 이력 변경 직후 재호출한다.
+function handler(node:HTMLElement,name='onClick'){const key=Object.keys(node).find(key=>key.startsWith('__reactProps'))!;return (node as unknown as Record<string,Record<string,(event?:unknown)=>void>>)[key]![name]!;}
+// 기능 : 현재 표시 문구의 제어를 찾는다.
+function button(text:string){const found=Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(row=>row.textContent?.trim()===text);if(!found)throw new Error(text);return found;}
+// 기능 : 같은 사용자·작업공간의 읽기 범위를 구성한다.
+function scope(){const s=runtime.getSnapshot();return {actorId:s.session!.id,workspaceId:s.workspaceId!,revision:s.revision};}
+// 기능 : 관찰된 지원 템플릿으로 입력 단계에 진입한다.
+async function open(){await app.settle();await act(async()=>button('Create a Proposal').click());await app.waitFor(()=>expect(document.querySelector('.proposal-catalog')).not.toBeNull());await app.click('[aria-label="Preview Creative Design Brief"]');await act(async()=>button('Use Template').click());}
+// 기능 : 현재 생성 경로로 같은 Drafted 문서 편집기를 준비한다.
+async function create(){await open();await app.choose('[aria-label="Proposal Client"]','studio-a:client-doe');await app.choose('[aria-label="Proposal Project"]','studio-a:team-project-2');await act(async()=>button('Create Proposal').click());await app.waitFor(()=>expect(document.querySelector('.proposal-style-editor')).not.toBeNull());}
+// 기능 : 렌더 전 RGB·알파·저장이 모든 입력과 한 번의 저장을 보존한다.
+it('G37 snapshots consecutive channels and zero alpha once',async()=>{
+ await create();await app.click('[aria-label="Title Color"]');const r=handler(app.element('[aria-label="Color R"]'),'onChange'),g=handler(app.element('[aria-label="Color G"]'),'onChange'),b=handler(app.element('[aria-label="Color B"]'),'onChange'),a=handler(app.element('[aria-label="Color A"]'),'onChange'),save=handler(button('Apply Color'));
+ await act(async()=>{r({target:{value:'23'}});g({target:{value:'179'}});b({target:{value:'144'}});a({target:{value:'0'}});save();save();});await app.settle();const row=store.current(scope(),app.element('.proposal-editor-screen').dataset.proposalId!)!;expect(row.style.title).toEqual({hex:'17B390',alpha:0});expect(row.revision).toBe(1);
+});
+// 기능 : 이전 Apply·Close·Cancel과 조합 확정이 새 색 또는 잘못된 색을 저장하지 못한다.
+it('G37 rejects invalid stale apply and previous picker controls',async()=>{
+ await create();await app.click('[aria-label="Title Color"]');const oldApply=handler(button('Apply Color')),oldClose=handler(button('Close color picker'));await app.input('[aria-label="Color Hex"]','bad');await act(async()=>oldApply());expect(document.querySelector('.proposal-color-picker')).not.toBeNull();expect(store.current(scope(),app.element('.proposal-editor-screen').dataset.proposalId!)!.revision).toBe(0);
+ await act(async()=>button('Close color picker').click());await app.click('[aria-label="Title Color"]');await act(async()=>oldClose());expect(document.querySelector('.proposal-color-picker')).not.toBeNull();await app.input('[aria-label="Color Hex"]','17B390');const picker=app.element('.proposal-color-picker');await act(async()=>{handler(picker,'onCompositionStart')();handler(picker,'onCompositionEnd')();handler(button('Apply Color'))();});await app.settle();expect(store.current(scope(),app.element('.proposal-editor-screen').dataset.proposalId!)!.revision).toBe(0);
+ const cancel=handler(button('Cancel Style'));await act(async()=>cancel());await app.input('[aria-label="Bottom Border Width"]','3');await act(async()=>cancel());expect(app.element<HTMLInputElement>('[aria-label="Bottom Border Width"]').value).toBe('3');
+});
+// 기능 : 선택기 정리와 저장 완료가 외부 초점을 가져가지 않는다.
+it('G37 preserves external focus on picker close and saves',async()=>{
+ await create();await app.click('[aria-label="Title Color"]');const close=handler(button('Close color picker'));await act(async()=>{button('Preview').focus();close();});expect(document.activeElement).toBe(button('Preview'));
+ await app.input('[aria-label="Bottom Border Width"]','3');await act(async()=>{button('Save Style').focus();button('Save Style').click();button('Preview').focus();});await app.settle();expect(document.activeElement).toBe(button('Preview'));
+});
+// 기능 : 이전 이미지 제어·늦은 디코딩·실패 교체·다른 입력과 파일 원자 저장을 확인한다.
+it('G37 isolates image decoding and preserves latest style and previous cover',async()=>{
+ await create();let finish!:(value:ImageBitmap)=>void;const close=vi.fn();const decode=vi.fn().mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;})).mockResolvedValue({close});vi.stubGlobal('createImageBitmap',decode);
+ const first=new File(['first'],'first.png',{type:'image/png'}),second=new File(['second'],'second.png',{type:'image/png'});const select=handler(app.element('[aria-label="Proposal cover image"]'),'onChange'),remove=handler(button('Remove cover image'));await act(async()=>select({target:{files:[first],value:''}}));await app.input('[aria-label="Bottom Border Width"]','4');const save=handler(button('Save Style'));await act(async()=>save());expect(store.current(scope(),app.element('.proposal-editor-screen').dataset.proposalId!)!.revision).toBe(0);
+ await act(async()=>select({target:{files:[second],value:''}}));await act(async()=>{finish({close} as unknown as ImageBitmap);remove();});expect(close).toHaveBeenCalledTimes(2);await act(async()=>button('Save Style').click());await app.settle();let row=store.current(scope(),app.element('.proposal-editor-screen').dataset.proposalId!)!;expect(row.style.image).toBe(second);expect(row.style.borderWidth).toBe(4);
+ await app.waitFor(()=>expect(app.element<HTMLInputElement>('[aria-label="Proposal cover image"]').disabled).toBe(false));decode.mockRejectedValueOnce(new Error('decode'));await act(async()=>handler(app.element('[aria-label="Proposal cover image"]'),'onChange')({target:{files:[first],value:''}}));expect(document.body.textContent).toContain('Unable to read this local image');await act(async()=>button('Keep previous image').click());row=store.current(scope(),row.id)!;expect(row.style.image).toBe(second);
+});
+// 기능 : 실제 이력 변경 직후 이전 스타일 저장과 Cancel을 거부한다.
+it('G37 rejects old controls immediately after navigation',async()=>{
+ await create();await app.input('[aria-label="Bottom Border Width"]','5');const id=app.element('.proposal-editor-screen').dataset.proposalId!;const save=handler(button('Save Style')),cancel=handler(button('Cancel Style'));await act(async()=>{void router.navigate('/app/proposals?external=keep#destination');save();cancel();});await app.settle();expect(store.current(scope(),id)!.style.borderWidth).toBe(1);expect(router.state.location.hash).toBe('#destination');
+});
+
+// 기능 : 외부 정상 저장이 초안을 지우거나 오래된 revision의 저장을 덮어쓰지 않게 한다.
+it('G37 retains the draft but rejects a conflicting external style revision',async()=>{
+ await create();const id=app.element('.proposal-editor-screen').dataset.proposalId!;await app.input('[aria-label="Bottom Border Width"]','5');const original=store.current(scope(),id)!;await act(async()=>{await store.saveStyle(scope(),id,original.revision,{...original.style,borderWidth:2},'external',new AbortController().signal);});await app.waitFor(()=>expect(app.element<HTMLInputElement>('[aria-label="Bottom Border Width"]').disabled).toBe(false));expect(app.element<HTMLInputElement>('[aria-label="Bottom Border Width"]').value).toBe('5');await act(async()=>button('Save Style').click());await app.settle();expect(store.current(scope(),id)!.style.borderWidth).toBe(2);expect(document.querySelector('.proposal-style-editor [role="alert"]')).not.toBeNull();
+});
+// 기능 : 취소 뒤 늦은 디코딩과 이전 미리보기 Close를 차단하고 생성 URL을 해제한다.
+it('G37 cleans local URLs and isolates cancelled reads and preview openings',async()=>{
+ await create();const BaseURL=URL;const created:string[]=[];const revoked:string[]=[];vi.stubGlobal('URL',class extends BaseURL {static createObjectURL(){const url=`blob:proposal-${created.length}`;created.push(url);return url;}static revokeObjectURL(url:string){revoked.push(url);}});
+ let finish!:(value:ImageBitmap)=>void;const bitmap={close:vi.fn()} as unknown as ImageBitmap;vi.stubGlobal('createImageBitmap',vi.fn().mockResolvedValueOnce(bitmap).mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;})));
+ const file=new File(['memory'],'cover.png',{type:'image/png'});await act(async()=>handler(app.element('[aria-label="Proposal cover image"]'),'onChange')({target:{files:[file],value:''}}));expect(document.querySelector('.proposal-local-cover')).not.toBeNull();await act(async()=>button('Preview').click());const previousClose=handler(app.element('.proposal-preview-dialog .dialog__close'));await act(async()=>previousClose());await act(async()=>button('Preview').click());await act(async()=>previousClose());expect(document.querySelector('.proposal-preview-dialog')).not.toBeNull();await app.click('.proposal-preview-dialog .dialog__close');
+ await act(async()=>handler(app.element('[aria-label="Proposal cover image"]'),'onChange')({target:{files:[file],value:''}}));await act(async()=>button('Cancel Style').click());await act(async()=>finish(bitmap));expect(document.querySelector('.proposal-local-cover')).toBeNull();expect(revoked.sort()).toEqual(created.sort());
+});
+
+// 기능 : 같은 문서의 revision을 바꾸지 않는 정상 publish 중에도 진행 표지 결과와 다른 초안을 보존한다.
+it('G37 retains decoding through unrelated normal publication',async()=>{
+ await create();const id=app.element('.proposal-editor-screen').dataset.proposalId!;let finish!:(value:ImageBitmap)=>void;vi.stubGlobal('createImageBitmap',vi.fn(()=>new Promise(resolve=>{finish=resolve;})));const file=new File(['bytes'],'retained.png',{type:'image/png'});await act(async()=>handler(app.element('[aria-label="Proposal cover image"]'),'onChange')({target:{files:[file],value:''}}));await app.input('[aria-label="Bottom Border Width"]','6');const original=store.current(scope(),id)!;
+ await act(async()=>{await store.create(scope(),{templateId:original.templateId,clientId:original.clientId,projectId:original.projectId,clientName:'',clientEmail:'',projectName:''},'another-document',new AbortController().signal);finish({close(){}} as ImageBitmap);});await app.waitFor(()=>expect(app.element<HTMLInputElement>('[aria-label="Bottom Border Width"]').disabled).toBe(false));await act(async()=>button('Save Style').click());await app.settle();expect(store.current(scope(),id)!.style.image).toBe(file);expect(store.current(scope(),id)!.style.borderWidth).toBe(6);
+});
