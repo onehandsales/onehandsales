@@ -48,3 +48,12 @@ it("G35 isolates scope and role, aborts late commits and keeps the existing memo
   store.setScenario("empty"); expect((await store.read(scope(runtime),signal())).services).toHaveLength(0); store.setScenario("denied"); await expect(store.read(scope(runtime),signal())).rejects.toMatchObject({kind:"denied"});
   runtime.reset(); runtime.setSession("preview-a"); expect((await store.read(scope(runtime),signal())).services).toHaveLength(10); expect(store.current(scope(runtime),row.id)).toBeNull();
 });
+// 기능 : 표본 메타데이터 복사·정상 publish·외부 범위 세대와 취소의 원자성을 구분한다.
+it("G35 clones catalog metadata and separates writes from context invalidation", async () => {
+  const { store, runtime, s } = setup(); const original = store.templates(s); const catalog = store.templates(s); catalog[0]!.category.name = 'Changed'; catalog[0]!.name = 'Changed'; expect(store.templates(s)).toEqual(original);
+  const context = store.getSnapshot().contextRevision; await store.copy(s,backlog,'first',signal()); expect(store.getSnapshot().contextRevision).toBe(context);
+  store.setScenario('write-error'); expect(store.getSnapshot().contextRevision).toBeGreaterThan(context); const controller = new AbortController(); const pending = store.copy(s,'service-template:coaching','cancel',controller.signal); controller.abort(); await expect(pending).rejects.toMatchObject({name:'AbortError'});
+  await expect(store.copy(s,backlog,'failure',signal())).rejects.toThrow('preserved'); const data = await store.read(s,signal()); expect(data.services).toHaveLength(11); expect(data.categories).toHaveLength(5);
+  const owner = runtime.getSnapshot().session!; runtime.openSession({...owner,role:'member',memberships:{'studio-a':{role:'member'}}}); const member = scope(runtime); const row = store.current(member,data.services[0]!.id)!;
+  await expect(store.save(member,row.id,row.revision,serviceDraft(row),'member-save',signal())).rejects.toThrow('owner'); await expect(store.remove(member,row.id,row.revision,'member-delete',signal())).rejects.toThrow('owner'); expect(store.templates(member)).toEqual(original);
+});

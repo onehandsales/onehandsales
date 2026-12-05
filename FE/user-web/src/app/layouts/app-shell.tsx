@@ -1,3 +1,4 @@
+import { ServiceEntryContext } from "@/features/services";
 import { DashboardEntryContext } from "@/features/dashboard";
 import { ReferralReturnFocus } from "@/features/referral";
 import { DashboardReturn } from "@/features/dashboard";
@@ -36,7 +37,7 @@ export function AppShell({ getEntryKey, entrySource }: { getEntryKey: () => stri
   const { state: preview } = usePreviewEnvironment(); const invited = !!invitationAccess(preview);
   const { store: companies } = useCompanySetup();
   const { collapsed, mobileOpen, desktopSidebar, mobileTrigger, toggleSidebar, openMobile, closeMobile, guardNavigation } = useWorkspaceNavigation(getEntryKey);
-  return <DashboardEntryContext.Provider value={entrySource}><BookkeepingEntryContext.Provider value={entrySource}><TimeEntryContext.Provider value={entrySource}><TemplateEntryContext.Provider value={entrySource}><TaskEntryContext.Provider value={entrySource}><SearchEntryContext.Provider value={entrySource}><ProjectEntryContext.Provider value={entrySource}><ClientEntryContext.Provider value={entrySource}><TeamEntryContext.Provider value={entrySource}><CompanyEntryContext.Provider value={entrySource}><div className={`app-shell${collapsed ? " has-collapsed-sidebar" : ""}${invited ? " is-invited" : ""}`}>
+  return <ServiceEntryContext.Provider value={entrySource}><DashboardEntryContext.Provider value={entrySource}><BookkeepingEntryContext.Provider value={entrySource}><TimeEntryContext.Provider value={entrySource}><TemplateEntryContext.Provider value={entrySource}><TaskEntryContext.Provider value={entrySource}><SearchEntryContext.Provider value={entrySource}><ProjectEntryContext.Provider value={entrySource}><ClientEntryContext.Provider value={entrySource}><TeamEntryContext.Provider value={entrySource}><CompanyEntryContext.Provider value={entrySource}><div className={`app-shell${collapsed ? " has-collapsed-sidebar" : ""}${invited ? " is-invited" : ""}`}>
     <aside onClickCapture={guardNavigation} ref={desktopSidebar} className="app-sidebar-desktop"><AppSidebar collapsed={collapsed} onToggle={toggleSidebar} /></aside>
     <header className="app-toolbar"><button type="button" className="app-mobile-toggle" ref={mobileTrigger} aria-label="Open workspace menu" aria-expanded={mobileOpen} onClick={openMobile}><Menu size={22} aria-hidden="true" /></button><QueryScope key={preview.revision + ":search"}><GlobalSearch /></QueryScope><div className="app-toolbar-actions">{!invited && <Link className="app-upgrade" to="/app/pending/subscription">Upgrade Now</Link>}<QueryScope key={preview.revision + ":time"}><TimerTracker /></QueryScope>{!invited && <CreateMenu />}<AccountMenu entrySource={entrySource} compact workspaceName={companies.company(preview.workspaceId ?? "")?.name} /></div></header>
     <main id="main-content" className="app-main" tabIndex={-1}><SearchReturn /><DashboardReturn /><ReferralReturnFocus /><Outlet /></main>
@@ -49,5 +50,5 @@ export function AppShell({ getEntryKey, entrySource }: { getEntryKey: () => stri
     {params.get("timeEntry") === "new" && <QueryScope key={preview.revision + ":manual-time:" + location.key}><TimeEntryHost /></QueryScope>}
     <TaskFeedback /><TaskBatchFeedback /><TimeFeedback />
     {mobileOpen && <Dialog className="workspace-menu-dialog" title="Workspace menu" onClose={closeMobile}><div onClickCapture={guardNavigation}><AppSidebar mobile /></div></Dialog>}
-  </div></CompanyEntryContext.Provider></TeamEntryContext.Provider></ClientEntryContext.Provider></ProjectEntryContext.Provider></SearchEntryContext.Provider></TaskEntryContext.Provider></TemplateEntryContext.Provider></TimeEntryContext.Provider></BookkeepingEntryContext.Provider></DashboardEntryContext.Provider>;
+  </div></CompanyEntryContext.Provider></TeamEntryContext.Provider></ClientEntryContext.Provider></ProjectEntryContext.Provider></SearchEntryContext.Provider></TaskEntryContext.Provider></TemplateEntryContext.Provider></TimeEntryContext.Provider></BookkeepingEntryContext.Provider></DashboardEntryContext.Provider></ServiceEntryContext.Provider>;
 }

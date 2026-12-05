@@ -8,7 +8,7 @@ import { serviceSeed, serviceTemplates } from "./service-seed";
 // 기능 : 서비스 복사·편집·삭제를 workspace별 메모리 원본과 제출 의도에 한정한다.
 export function createServiceStore(runtime: PreviewRuntime): ServiceStore {
   const libraries = new Map<string, ServiceLibrary>(); const submissions = new Map<string, string>(); const listeners = new Set<() => void>();
-  let sequence = 0; let generation = 0; let failed = false; let previous = runtime.getSnapshot(); let state: ServiceState = { version: 0, scenario: "normal" };
+  let sequence = 0; let generation = 0; let failed = false; let previous = runtime.getSnapshot(); let state: ServiceState = { version: 0, contextRevision: 0, scenario: "normal" };
   // 기능 : 기존 업무 저장소를 건드리지 않고 서비스 전용 seed를 지연 생성한다.
   function library(id: string) { let value = libraries.get(id); if (!value) { value = serviceSeed(id); libraries.set(id, value); } return value; }
   // 기능 : 변경 버전을 구독자에게 알린다.
@@ -56,14 +56,16 @@ export function createServiceStore(runtime: PreviewRuntime): ServiceStore {
     failWrite(); const data = library(scope.workspaceId); data.services = data.services.filter(row => row.id !== id); submissions.set(key, id); publish();
   }
   // 기능 : 장애 설정은 저장된 데이터와 분리한다.
-  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
+  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, contextRevision: generation, scenario }; publish(); }
   // 기능 : 실행 문맥 이동은 요청만 무효화하고 Reset만 저장값과 제출 이력을 지운다.
-  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; state = { ...state, scenario: "normal" }; if (next.resetGeneration !== previous.resetGeneration) { libraries.clear(); submissions.clear(); sequence = 0; } previous = next; publish(); }
+  function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; state = { ...state, contextRevision: generation, scenario: "normal" }; if (next.resetGeneration !== previous.resetGeneration) { libraries.clear(); submissions.clear(); sequence = 0; } previous = next; publish(); }
   // 기능 : 공급자 수명에 실행 문맥 구독을 연결한다.
   function connect() { previous = runtime.getSnapshot(); return runtime.subscribe(onScope); }
   // 기능 : 저장 버전 구독과 정리를 제공한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function unsubscribe() { listeners.delete(listener); }; }
   // 기능 : 외부 구독에 안정된 snapshot을 반환한다.
   function getSnapshot() { return state; }
-  return { connect, subscribe, getSnapshot, setScenario, read, current, save, copy, remove };
+  // 기능 : 현재 읽기 권한으로 기존 카탈로그 표본의 독립 복사만 제공한다.
+  function templates(scope: PreviewScope) { assertScope(scope); return serviceTemplates().map(row => ({ ...row, category: { ...row.category } })); }
+  return { templates, connect, subscribe, getSnapshot, setScenario, read, current, save, copy, remove };
 }

@@ -59,5 +59,16 @@ button.service-danger { background: #a31e23; color: white; border-color: #a31e23
 .service-toast { position: fixed; bottom: 90px; right: 26px; background: white; border: 1px solid #e4e8e4; border-top: 4px solid #56ab30; border-radius: 6px; padding: 18px 16px; box-shadow: 0 0 18px #0001; display: flex; gap: 4px; align-items: center; z-index: 3; }
 .service-toast button { border: 0; background: none; color: #4fa327; padding: 0; }
 .service-toast button:last-child { color: #939c96; margin-left: 24px; }
-@media (max-width: 1000px) { .service-workspace { padding: 28px; } .service-template-layout { grid-template-columns: 180px minmax(0,1fr); gap: 24px; } .service-template-row { grid-template-columns: 1fr 36px; } .service-template-row > div { grid-column: 1; } .service-template-row > strong, .service-template-row > span { grid-column: 1; justify-self: start; } .service-add { grid-column: 2; grid-row: 1; } }
+@media (max-width: 1000px) { .service-workspace { padding: 28px; } .service-template-layout { grid-template-columns: 180px minmax(0,1fr); gap: 24px; } .service-template-row { grid-template-columns: 1fr 36px; } .service-template-row > div { grid-column: 1; } .service-template-row > strong, .service-template-row > span { grid-column: 1; justify-self: start; } .service-add-control { grid-column: 2; grid-row: 1; } }
 @media (max-width: 600px) { .service-workspace { padding: 20px 14px; } .service-toolbar { flex-wrap: wrap; } .service-toolbar-spacer { display: none; } .service-templates .dialog__content { padding: 30px 20px; } .service-template-layout { display: block; } .service-template-layout nav { display: flex; overflow-x: auto; margin-bottom: 60px; } .service-template-layout nav button { white-space: nowrap; width: auto; } .service-template-layout aside > p { font-size: 14px; } .service-toast { left: 12px; right: 12px; bottom: 18px; flex-wrap: wrap; } }
+
+/* 원본 템플릿 04의 추가 안내·05의 성공 아이콘을 기존 제어에 연결한다. */
+.service-add-control { position: relative; justify-self: end; }
+.service-add-tooltip { display: none; position: absolute; z-index: 4; right: -38px; bottom: calc(100% + 10px); white-space: nowrap; background: #17221d; color: white; border-radius: 6px; padding: 10px 14px; font-size: 14px; }
+.service-add-control:hover .service-add-tooltip:not([hidden]), .service-add-control:focus-within .service-add-tooltip:not([hidden]) { display: block; }
+.service-toast > svg { fill: #56ab30; color: white; flex-shrink: 0; margin-right: 8px; }
+.service-search button { display: flex; border: 0; background: transparent; padding: 4px; }
+.service-editor [aria-invalid="true"] { border-color: #a31e23; }
+.service-saved { overflow-wrap: anywhere; }
+.service-saved button { margin-left: 12px; }
+@media (max-width: 600px) { .service-add-tooltip { right: 0; } .service-price-fields { grid-template-columns: 1fr; } }

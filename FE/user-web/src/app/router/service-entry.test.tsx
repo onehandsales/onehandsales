@@ -25,7 +25,7 @@ it("G35 connects catalog filters, success ID, independent copies, edit and delet
 // 기능 : history 이동과 잘못된 URL 복구가 필터 초안·외부 query·hash를 보존 규칙대로 처리한다.
 it("G35 discards abandoned filter drafts on history travel and actually repairs invalid URLs", async()=>{
   await app.navigate('/app/services?tab=broken&category=other&external=keep#section'); await app.settle(); await clickText("Reset service view"); expect(router.state.location.search).toBe("?external=keep"); expect(router.state.location.hash).toBe("#section");
-  await clickText("Filters"); await app.choose('[aria-label="Filter category"]',"studio-a:service-category-design"); await app.navigate('/app/services?tab=categories'); await act(async()=>router.navigate(-1)); await app.settle(); expect(app.element('.service-workspace').querySelector('[aria-label="Filter category"]')).toBeNull();
+  await app.waitFor(() => expect(Array.from(app.element(".service-toolbar").querySelectorAll("button")).find(node => node.textContent?.trim() === "Filters")?.disabled).toBe(false)); await clickText("Filters"); await app.choose('[aria-label="Filter category"]',"studio-a:service-category-design"); await app.navigate('/app/services?tab=categories'); await act(async()=>router.navigate(-1)); await app.settle(); expect(app.element('.service-workspace').querySelector('[aria-label="Filter category"]')).toBeNull();
   await app.input('[aria-label="Search services"]',"missing"); expect(app.element('[role="status"]').textContent).toContain("No matching"); await clickText("Clear filters"); expect(app.element('.service-table tbody').querySelectorAll('tr')).toHaveLength(10);
 });
 // 기능 : 느린 저장 중 닫기·화면 이탈과 IME Enter가 의도하지 않은 객체를 만들지 않게 한다.
@@ -37,7 +37,7 @@ it("G35 cancels slow saves on close and navigation, and prevents IME Enter submi
 },15000);
 // 기능 : 실제 조회 실패·빈 표본·필터 무결과·권한 제한과 행 메뉴 키보드 닫기를 구분한다.
 it("G35 distinguishes loading failure, empty and denied views and closes row menus with Escape", async()=>{
-  const menu=app.element<HTMLDetailsElement>('.service-row-menu'); await act(async()=>{menu.open=true;menu.querySelector('summary')!.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));}); expect(menu.open).toBe(false); expect(document.activeElement).toBe(menu.querySelector('summary'));
+  const menu=app.element<HTMLDetailsElement>('.service-row-menu'); await act(async()=>{menu.open=true;menu.querySelector('summary')!.focus();menu.querySelector('summary')!.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));}); expect(menu.open).toBe(false); expect(document.activeElement).toBe(menu.querySelector('summary'));
   await app.choose('[aria-label="Service scenario"]','read-error'); await app.settle(); expect(app.element('[role="alert"]').textContent).toContain('Unable to load'); await clickText('Retry loading services'); await app.settle(); expect(app.element('.service-table tbody').children).toHaveLength(10);
   await app.choose('[aria-label="Service scenario"]','empty'); await app.settle(); expect(app.element('[role="status"]').textContent).toContain('No services yet');
   await app.choose('[aria-label="Service scenario"]','denied'); await app.settle(); expect(app.element('[role="alert"]').textContent).toContain('unavailable'); expect(app.element('.service-workspace').querySelector('.service-table')).toBeNull();

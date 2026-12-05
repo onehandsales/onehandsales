@@ -1,5 +1,7 @@
 # 잔여 백로그
 
+2026-12-05 **B11 [G35] 단독 코드 보완·자동 검증**: 실제 착수 `9fb15f5c`. [방문/조회·입력/IME·템플릿 Retry/성공 ID·오류/복귀 초점, 원본9단계/8ID·규칙/수명/실패 이력·후속 웹](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md#g35-parity-20261205). 서비스/청구서 직접 소비30/30, 마지막 서비스 DOM24/24·타입/린트 통과(중복 합산 없음). 기존 sourceCategoryId·Flyer Design/문서 값·업무 원본 유지. 개별 로컬 커밋 후 최종 연결 검토·보고하고 정지하며 **다음 후보 B11 [G36~G39] 미착수**. 기존 B01~B10/Office/사용자 검수 대기 및 G35 전체/B11/BP-012/R08 미완료 유지.
+
 2026-12-05 **G72 사용자 요청 추가 검토·보고 후 정지**: 실제 착수 `abce0f51`. [시간/타임라인 Retry 초점·활동 빈 상태의 오류 범위·목 메일 중복 Open 보완, 현재37/37·수정 전4실패/재실행·규칙/수명/후속 웹](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G72.md#g72-extra-review-20261205). 기존 원본03/07을 재열람했으며 UI 결함 보완과 원본 정책을 구분한다. 저장 원본/산식·준비 CSV snapshot 유지. 추가 로컬 커밋 후 정지하며 **다음 후보 B11 [G35] 미착수**. 기존 원본/브라우저/시각/Office·사용자 검수 대기와 G72 전체/B10/BP-011/R05/R21 미완료 유지.
 
 2026-12-05 **B10 [G72] 최종 연결·보고 후 정지**: 개별 `f7a200f9` 후 [동일 URL의 새 이력에 대한 기간 초점2건 추가 보완, 현재 DOM24/24·모델 연결1/1·실패/기대 정정·규칙/수명/후속 웹](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G72.md#g72-final-20261205). 기존39/39·직접 연결11/11과 중복 합산하지 않는다. 원본8단계/8ID·목 정책, 준비 CSV snapshot과 실행 범위 재조회 수명을 구분한다. 추가 로컬 커밋·보고 후 정지하며 **다음 후보 B11 [G35] 미착수**. 기존 원본/브라우저/시각/Office·사용자 검수 대기 및 G72 전체/B10/BP-011/R05/R21 미완료 유지.
@@ -395,6 +397,8 @@
 <a id="BP-012"></a>
 
 ### BP-012 · 서비스·제안/규칙·계약·청구 문서
+
+- **2026-12-05 G35 소비:** 기존 CRUD/카탈로그를 보존하고 방문·초안·템플릿 실패 회차/성공 ID·초점 수명을 보완했다. [현재 근거/검증/원본 차이](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md#g35-parity-20261205). G58 값 복사는 기존 구현의 직접 회귀이며 다른 문서 Goal·분류 직접 관리·전체 카탈로그의 잔여를 이번에 시작하지 않았다. 브라우저/시각/사용자 검수 대기, BP-012 전체 미완료.
 
 - **분류/상태/담당:** 시각적 차이 · 후속 대기 · [R08](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R08.md) [R09](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R09.md) [R12](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R12.md) [R13](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R13.md) [G35](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md) [G36](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G36.md) [G37](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G37.md) [G38](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G38.md) [G39](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G39.md) [G40](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G40.md) [G41](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G41.md) [G42](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G42.md) [G43](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G43.md) [G54](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G54.md) [G55](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G55.md) [G56](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G56.md) [G57](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G57.md) [G58](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G58.md) [G59](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G59.md) [G60](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G60.md) [G61](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G61.md) [G62](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G62.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C09](COVERAGE.md#C09) [C10](COVERAGE.md#C10) [C11](COVERAGE.md#C11) [C14](COVERAGE.md#C14)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.

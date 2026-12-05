@@ -7,7 +7,7 @@ export type Service = ServiceValues & { id: string; workspaceId: string; revisio
 export type ServiceCategory = { id: string; name: string; color: string; sourceCategoryId: string };
 export type ServiceTemplate = Omit<ServiceValues, "categoryId"> & { id: string; industry: string; category: Omit<ServiceCategory, "id"> };
 export type ServiceLibrary = { services: Service[]; categories: ServiceCategory[] };
-export type ServiceState = { version: number; scenario: Scenario };
+export type ServiceState = { version: number; contextRevision: number; scenario: Scenario };
 export type ServiceDraft = Omit<ServiceValues, "priceMinor"> & { price: string };
 export interface ServiceStore {
   connect(): () => void;
@@ -15,6 +15,7 @@ export interface ServiceStore {
   getSnapshot(): ServiceState;
   setScenario(value: Scenario): void;
   read(scope: PreviewScope, signal: AbortSignal): Promise<ServiceLibrary>;
+  templates(scope: PreviewScope): ServiceTemplate[];
   current(scope: PreviewScope, id: string): Service | null;
   save(scope: PreviewScope, id: string | null, revision: number, input: ServiceDraft, submission: string, signal: AbortSignal): Promise<Service>;
   copy(scope: PreviewScope, templateId: string, submission: string, signal: AbortSignal): Promise<Service>;
