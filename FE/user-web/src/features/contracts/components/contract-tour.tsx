@@ -7,7 +7,7 @@ const messages = [<>This is your draft contract.<br/>It has been reviewed by top
 export function ContractTour({row,isActive}:{row:Contract;isActive():boolean}) {const query=useContracts();const state=query.store.tour(query.scope,row.id);const panel=useRef<HTMLDivElement>(null);
   const consumed=useRef<string|null>(null); const owner=useRef<Element|null>(null); const focused=useRef<string|null>(null); const token=`${query.state.version}:${state.step}:${state.closed}`;
   // 기능 : 비모달 안내는 처음의 유실 초점 또는 현재 조작에서 소유한 초점만 이동한다.
-  useEffect(function focusStep(){if(state.closed||focused.current===token||!query.entry.isCurrent())return;focused.current=token;const active=document.activeElement;if(active===document.body||active===owner.current||active?.id==="main-content")panel.current?.focus();},[state.closed,token,query.entry]);
+  useEffect(function focusStep(){if(state.closed||focused.current===token||!isActive()||!query.isCurrent()||query.isError||query.isFetching)return;focused.current=token;const active=document.activeElement;if(active===document.body||active===owner.current||active?.id==="main-content")panel.current?.focus();});
   // 기능 : 이전 투어 단계·조회·방문의 제어를 차단하고 종료와 계약 저장을 분리한다.
   function move(action:"next"|"back"|"close"|"finish"){
     if(!isActive()||!query.isCurrent()||query.isError||query.isFetching||state.closed||consumed.current===token)return;
