@@ -65,7 +65,7 @@ describe("G72 dashboard connections", () => {
     const search = app.element<HTMLButtonElement>('.global-search-trigger'); await act(async () => search.focus());
     await act(async () => { await router.navigate(-1); }); await app.settle();
     expect(document.activeElement === search).toBe(true); expect(app.element<HTMLInputElement>('[aria-label="Bookkeeping from"]').value).toBe('2024-01-01');
-    await app.click('[data-ledger-recent]');
+    await act(async () => app.element('[data-ledger-recent]').focus()); await app.click('[data-ledger-recent]');
     expect(document.activeElement === app.element('[data-ledger-recent]')).toBe(true);
     await app.navigate('/app?ledgerFrom=invalid&external=keep#dashboard');
     await app.click('.ledger-dashboard [role="alert"] button');

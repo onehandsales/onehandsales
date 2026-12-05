@@ -32,7 +32,11 @@ export function createDashboardStore(runtime: PreviewRuntime, sources: Dashboard
   function getSnapshot() { return version; }
   // 기능 : 대시보드 읽기 구독을 등록하고 해제한다.
   function subscribe(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener); }
-  return { read, now, connect, subscribe, getSnapshot };
+  // 기능 : 정상 저장 버전과 구분하여 공개된 도메인 접근 문맥만 방문 수명에 전달한다.
+  function getContextKey() { return JSON.stringify(Object.values(sources).map(sourceContext)); }
+  // 기능 : 도메인이 공개한 접근 세대·시나리오·표본만 읽기 문맥으로 분리한다.
+  function sourceContext(source: DashboardSources[keyof DashboardSources]) { const state = source.getSnapshot(); return [state.scenario, "contextRevision" in state ? state.contextRevision : null, "sample" in state ? state.sample : null]; }
+  return { read, now, connect, subscribe, getSnapshot, getContextKey };
 }
 export type DashboardStore = ReturnType<typeof createDashboardStore>;
 export type DashboardData = Awaited<ReturnType<DashboardStore["read"]>>;

@@ -8,6 +8,7 @@ import { createFormStore } from "@/features/forms";
 import { createBookkeepingStore } from "@/features/bookkeeping";
 import { createDashboardStore } from "./create-dashboard-store";
 import { dashboardActivities, dashboardFinance, dashboardSixMonths, dashboardTimeline, dashboardTimestamp } from "../model/dashboard-values";
+import { dashboardRangeValid } from "../model/dashboard-period";
 import { dashboardTime } from "../model/dashboard-time";
 import { initialContractBasics } from "@/features/contracts/model/contract-basics";
 import { initialContractPayment } from "@/features/contracts/model/contract-payment";
@@ -80,4 +81,15 @@ describe("G72 shared projections", () => {
     expect(dashboardActivities(await s.store.read(s.scope, signal()))).toEqual(events);
     expect(s.contracts.current(s.scope, contract.id)).toEqual(signed); expect(s.proposals.current(s.scope, proposal.id)).toEqual(archived); expect(signed.sentAt).toBeNull(); expect(signed.customerSignature).toBeNull(); s.disconnect();
   });
+});
+
+// 기능 : UTC 기간의 양끝·지원 연도·윤년·최대 일수 계약을 독립 경계값으로 확인한다.
+it("G72 accepts inclusive 366 days and rejects invalid calendar boundaries", () => {
+  expect(dashboardRangeValid({ from: "2024-01-01", to: "2024-12-31" })).toBe(true);
+  expect(dashboardRangeValid({ from: "2024-01-01", to: "2025-01-01" })).toBe(false);
+  expect(dashboardRangeValid({ from: "2024-02-29", to: "2024-03-01" })).toBe(true);
+  expect(dashboardRangeValid({ from: "2023-02-29", to: "2023-03-01" })).toBe(false);
+  expect(dashboardRangeValid({ from: "1899-12-31", to: "1900-01-01" })).toBe(false);
+  expect(dashboardRangeValid({ from: "2100-12-31", to: "2100-12-31" })).toBe(true);
+  expect(dashboardRangeValid({ from: "2100-12-31", to: "2101-01-01" })).toBe(false);
 });

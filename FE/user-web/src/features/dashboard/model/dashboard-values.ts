@@ -22,11 +22,11 @@ export function dashboardFinance(invoices: InvoiceData, ledger: LedgerData, peri
   const unpaid = documents.map(row => ({ id: row.id, minor: Math.max(0, row.totalMinor - row.paidMinor), overdue: row.due < today }));
   return { outstanding: unpaid.filter(row => !row.overdue).reduce((sum, row) => sum + row.minor, 0), overdue: unpaid.filter(row => row.overdue).reduce((sum, row) => sum + row.minor, 0), paid: totals.paidMinor, other: totals.manualMinor, invoiceIds: documents.map(row => row.id), incomeIds: totals.incomes.map(row => row.id) };
 }
-export type TimelineItem = { id: string; projectId: string; title: string; kind: string; status: string; day: string; dateLabel: string; path: string };
+export type TimelineItem = { id: string; projectId: string; title: string; kind: string; status: string; day: string; dateLabel: string; path: string; total?: { minor: number; currency: string } };
 // 기능 : 문서 상태와 날짜 의미를 별도 보존하고 같은 프로젝트·날짜의 여러 ID를 유지한다.
 export function dashboardTimeline(data: DashboardData): TimelineItem[] {
   return [
-    ...(data.invoices?.invoices ?? []).map(row => ({ id: `invoice:${row.id}`, projectId: row.projectId, title: `Invoice #${row.number}`, kind: "Invoice", status: row.status ?? "Captured sample", day: row.issued, dateLabel: "Issued", path: `/app/invoices/${encodeURIComponent(row.id)}` })),
+    ...(data.invoices?.invoices ?? []).map(row => ({ id: `invoice:${row.id}`, projectId: row.projectId, title: `Invoice #${row.number}`, kind: "Invoice", total: { minor: row.totalMinor, currency: row.currency }, status: row.status ?? "Captured sample", day: row.issued, dateLabel: "Issued", path: `/app/invoices/${encodeURIComponent(row.id)}` })),
     ...(data.contracts?.contracts ?? []).map(row => ({ id: `contract:${row.id}`, projectId: row.basics.projectId, title: row.title, kind: "Contract", status: row.status, day: dashboardDay(row.createdAt), dateLabel: "Drafted", path: `/app/contracts/${encodeURIComponent(row.id)}` })),
     ...(data.proposals?.proposals ?? []).filter(row => row.archivedAt === null).map(row => ({ id: `proposal:${row.id}`, projectId: row.projectId, title: row.title, kind: "Proposal", status: row.status, day: dashboardDay(row.createdAt), dateLabel: "Drafted", path: `/app/proposals/${encodeURIComponent(row.id)}` })),
   ].filter(row => data.projects?.some(project => project.id === row.projectId));

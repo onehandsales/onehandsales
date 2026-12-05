@@ -8,3 +8,4 @@ export { DashboardTime } from "./components/dashboard-time";
 export { DashboardFinance } from "./components/dashboard-finance";
 export { DashboardPromotion } from "./components/dashboard-promotion";
 export { DashboardLink, DashboardReturn } from "./components/dashboard-navigation";
+export { DashboardEntryContext } from "./model/dashboard-entry-context";

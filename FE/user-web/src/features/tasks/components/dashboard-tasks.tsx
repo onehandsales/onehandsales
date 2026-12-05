@@ -1,4 +1,6 @@
 import "@/styles/tasks.css";
+import { useQueryClient } from "@tanstack/react-query";
+import { useTaskEntry } from "../hooks/use-task-entry";
 import { useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { useLocation } from "react-router-dom";
@@ -15,7 +17,7 @@ function DashboardTaskRow({ task }: { task: TaskView }) {
   const last = useRef<object | null>(null); const failure = last.current;
   // 기능 : 클릭 당시 완료 의도를 저장하고 충돌·실패 시 현재 행에서 다시 시도하게 한다.
   async function toggle() {
-    if (!mutation.entry.isCurrent() || query.isFetching || query.store.current(query.scope, task.id)?.revision !== task.revision) return;
+    if (!mutation.entry.isCurrent() || query.isFetching || query.error || query.store.getSnapshot().version !== query.state.version || query.store.current(query.scope, task.id)?.revision !== task.revision) return;
     const result = await mutation.run(signal => { last.current = {}; return query.store.complete(query.scope, task.id, task.revision, !completed, signal); });
     if (result) last.current = null;
   }
@@ -30,9 +32,9 @@ function DashboardTaskRow({ task }: { task: TaskView }) {
 }
 // 기능 : 공유 작업 ID를 기한순으로 표시하며 기존 완료 행 유지 정책과 접근 범위를 보존한다.
 export function DashboardTasks() {
-  const query = useTasks(); const location = useLocation();
-  if (query.isPending) return <p role="status">Loading tasks…</p>;
-  if (query.isError) return <div role="alert"><p>{query.error.message}</p><button type="button" onClick={() => void query.refetch()}>Retry dashboard tasks</button></div>;
-  if (!query.data?.length) return <div className="setup-empty tasks"><p>No tasks yet.</p></div>;
-  return <div className="dashboard-task-list">{[...query.data].sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || a.id.localeCompare(b.id)).map(task => <DashboardTaskRow key={`${location.key}:${task.id}`} task={task} />)}</div>;
+  const query = useTasks(); const location = useLocation(); const entry = useTaskEntry(), client = useQueryClient(), host = useRef<HTMLDivElement>(null);
+  // 기능 : 실패한 현재 작업 조회만 다시 읽고 복구 뒤 이전 Retry를 차단한다.
+  function retry() { const current = client.getQueryState(query.queryKey); if (!entry.isCurrent() || query.store.getSnapshot().version !== query.state.version || !query.error || current?.error !== query.error || current.fetchStatus !== "idle") return; if (host.current?.contains(document.activeElement)) host.current.focus(); void query.refetch(); }
+  const content = query.isPending ? <p role="status">Loading tasks…</p> : query.isError ? <div role="alert"><p>{query.error.message}</p><button type="button" onClick={retry}>Retry dashboard tasks</button></div> : !query.data?.length ? <div className="setup-empty tasks"><p>No tasks yet.</p></div> : <div className="dashboard-task-list">{[...query.data].sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || a.id.localeCompare(b.id)).map(task => <DashboardTaskRow key={`${location.key}:${task.id}`} task={task} />)}</div>;
+  return <div ref={host} tabIndex={-1} aria-label="Dashboard task results">{content}</div>;
 }
