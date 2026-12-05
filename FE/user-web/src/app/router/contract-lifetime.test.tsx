@@ -105,3 +105,35 @@ it("G41 cancels pending creation and blocks the previous final submit", async ()
 it("G41 focuses the invalid start date without moving stored dates", async () => {
   await paymentStep(); await app.input('[aria-label="Contract deposit"]', "0"); await app.input('[aria-label="Contract start date"]', ""); await act(async () => button("Create Contract").click()); expect(document.activeElement).toBe(app.element('[aria-label="Contract start date"]')); expect(app.element<HTMLInputElement>('[aria-label="Contract end date"]').value).toBe("2024-03-08");
 });
+
+// 기능 : 실제 생성 경로로 저장된 초안을 준비한다.
+async function createDraft() { await paymentStep(); await app.input('[aria-label="Contract deposit"]', "0"); await act(async () => button("Create Contract").click()); await act(async () => button("Continue").click()); await app.waitFor(() => expect(document.querySelector('.contract-editor')).not.toBeNull()); await app.settle(); }
+// 기능 : 같은 투어 단계의 두 번 Next와 이전 단계 Close는 새 안내를 변경하지 않는다.
+it("G42 isolates guide steps and external focus", async () => {
+  await createDraft(); const next = handler(button("Next")), close = handler(app.element('[aria-label="Close contract guide"]')); const outside = app.element('[aria-label="Contract scenario"]'); await act(async () => { next(); next(); outside.focus(); }); await app.settle(); expect(app.element('.contract-tour').className).toContain('contract-tour-1'); expect(document.activeElement).toBe(outside); await act(async () => close()); expect(document.querySelector('.contract-tour')).not.toBeNull();
+});
+// 기능 : 재열린 미리보기는 이전 Close나 이전 화면의 열기로 바뀌지 않는다.
+it("G42 rejects old preview close and stale conversion open", async () => {
+  await createDraft(); const oldOpen = handler(button("Convert to Fully Editable")); await act(async () => button("Preview").click()); const close = handler(app.element('.contract-preview [aria-label="Close dialog"]')); await act(async () => close()); await act(async () => button("Preview").click()); await act(async () => { close(); oldOpen(); }); expect(document.querySelector('.contract-preview')).not.toBeNull(); expect(document.querySelector('.contract-conversion')).toBeNull();
+});
+// 기능 : 재열린 전환 확인창에는 이전 Close와 Confirm이 영향을 주지 않는다.
+it("G42 rejects previous conversion controls after reopen and route change", async () => {
+  await createDraft(); const convert = vi.spyOn(store, "convert"); await act(async () => button("Convert to Fully Editable").click()); const confirm = handler(app.element(".contract-conversion form"), "onSubmit"), close = handler(app.element('.contract-conversion [aria-label="Close dialog"]')); await act(async () => close()); await act(async () => button("Convert to Fully Editable").click()); await act(async () => { close(); confirm({preventDefault(){}}); }); expect(document.querySelector('.contract-conversion')).not.toBeNull(); expect(convert).not.toHaveBeenCalled();
+  const current = handler(app.element(".contract-conversion form"), "onSubmit"); await act(async () => { void router.navigate('/app/contracts?external=next#next'); current({preventDefault(){}}); }); expect(convert).not.toHaveBeenCalled();
+});
+
+// 기능 : 전환 확정과 후속 실패 조회는 구분하고 이전 Confirm은 중복 전환하지 않는다.
+it("G42 retains conversion result across query failure and IME boundaries", async () => {
+  await createDraft(); await act(async () => button("Convert to Fully Editable").click()); const original = store.convert; const read = vi.mocked(store.read).getMockImplementation()!; let fail = false;
+  vi.spyOn(store, "read").mockImplementation(async (...args) => { const value=await read(...args); if(fail)throw new Error("Conversion query failed"); return value; }); const convert=vi.spyOn(store,"convert").mockImplementation(async (...args)=>{const row=await original(...args);fail=true;return row;});
+  const form=app.element('.contract-conversion form'),submit=handler(form,"onSubmit"); await act(async()=>{handler(form,"onCompositionStart")();handler(form,"onCompositionEnd")();submit({preventDefault(){}});}); expect(convert).not.toHaveBeenCalled();
+  await act(async()=>{submit({preventDefault(){}});submit({preventDefault(){}});}); await app.waitFor(()=>expect(document.body.textContent).toContain("Conversion query failed")); expect(convert).toHaveBeenCalledTimes(1); expect(document.body.textContent).toContain("Contract has been successfully updated"); expect(button("Preview").disabled).toBe(true); await act(async()=>submit({preventDefault(){}})); expect(convert).toHaveBeenCalledTimes(1); fail=false; await act(async()=>button("Retry loading contracts").click()); await app.waitFor(()=>expect(document.querySelector('[data-contract-type="Fully Editable"]')).not.toBeNull());
+});
+// 기능 : 전환 취소/완료의 소유 초점과 외부 초점을 구분한다.
+it("G42 returns owned conversion focus and preserves outside focus", async () => {
+  await createDraft(); const origin=button("Convert to Fully Editable"); await act(async()=>{origin.focus();origin.click();}); await app.click('.contract-conversion [aria-label="Close dialog"]'); expect(document.activeElement).toBe(origin);
+  await act(async()=>button("Convert to Fully Editable").click()); const outside=app.element('[aria-label="Contract scenario"]'); await act(async()=>{button("Confirm Change").click();outside.focus();}); await app.waitFor(()=>expect(document.querySelector('[data-contract-type="Fully Editable"]')).not.toBeNull()); expect(document.activeElement).toBe(outside);
+});
+
+// 기능 : 미리보기를 여는 즉시 아직 정리되지 않은 투어의 이동을 차단한다.
+it("G42 blocks guide controls immediately after opening preview", async()=>{await createDraft();const next=handler(button("Next"));await act(async()=>{button("Preview").click();next();});await app.click('.contract-preview [aria-label="Close dialog"]');await app.settle();expect(app.element('.contract-tour').className).toContain('contract-tour-0');});

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useContractEntry } from "./use-contract-entry";
 
-// 기능 : 계약 변경을 실제 방문과 연결하고 정상 정상 저장 publish 중에는 요청을 유지한다.
+// 기능 : 계약 변경을 실제 방문과 연결하고 정상 저장 publish 중에는 요청을 유지한다.
 export function useContractMutation() {
   const entry = useContractEntry();
   const request = useRef<AbortController | null>(null); const closed = useRef(false);
@@ -18,7 +18,7 @@ export function useContractMutation() {
     catch (reason) { if (current() && !controller.signal.aborted && request.current === controller) setError(reason instanceof Error ? reason.message : "Unable to save. Please try again."); }
     finally { if (request.current === controller) { request.current = null; if (current()) setPending(false); } }
   }
-  // 기능 : 스타일의 명시 취소는 현재 요청을 폐기하고 같은 편집기의 새 의도는 허용한다.
+  // 기능 : 현재 변경 폼의 명시 취소는 현재 요청을 폐기하고 같은 편집기의 새 의도는 허용한다.
   function cancel() { if (!current()) return false; request.current?.abort(); request.current = null; setPending(false); setError(""); return true; }
   // 기능 : 모달 닫기는 현재 열기를 한 번만 소비한다.
   function close() { if (!cancel()) return false; closed.current = true; return true; }
