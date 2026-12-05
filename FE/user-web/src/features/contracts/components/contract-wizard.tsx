@@ -19,7 +19,7 @@ export function ContractWizard({ data, projectId, onClose }: { data: ContractDat
   const { draft, step, mutation, change: setDraft } = controller;
   const composition = useContractComposition(`${query.entry.key}:${controller.stageKey}`, controller.current);
   const errorId = useId(); const formRef = useRef<HTMLFormElement>(null); const focusOwner = useRef<Element | null>(null); const focusedStep = useRef(-1);
-  const [suggested, setSuggested] = useState(false); const [error, setError] = useState(""); const [hint, setHint] = useState(contractLocationHint);
+  const [suggested, setSuggested] = useState(false); const suggestionEpoch = useRef(0); const suggestionToken = suggestionEpoch.current; const [error, setError] = useState(""); const [hint, setHint] = useState(contractLocationHint);
   const heading = useRef<HTMLHeadingElement>(null); const errorRef = useRef<HTMLParagraphElement>(null);
   const paymentDraft = useContractPaymentDraft(controller.editable); const { payment, change: setPayment } = paymentDraft; const navigate=useNavigate();
   const location = useLocation();
@@ -68,10 +68,14 @@ export function ContractWizard({ data, projectId, onClose }: { data: ContractDat
     // 3. 최종 확인 전 이동은 입력 초안만 유지하며 저장하지 않는다.
     setHint(step===1?contractScopeHint:step===2?"A deposit is usually 20–50% of the total contract budget. If you don't want a deposit, just enter 0.":contractLocationHint);controller.move(step+1);
   }
+  // 기능 : 추천 목록의 열기 세대를 동기로 소비하여 재열린 패널의 이전 제어를 차단한다.
+  function toggleSuggested() { if (!controller.editable() || suggestionToken !== suggestionEpoch.current) return; suggestionEpoch.current++; setSuggested(!suggested); }
+  // 기능 : 현재 열린 추천 패널에서만 템플릿 선택을 초안에 반영한다.
+  function selectSuggested(id: string) { if (!suggested || suggestionToken !== suggestionEpoch.current) return; setDraft(current => ({ ...current, templateId: id })); }
   const formEvents = { onCompositionStart: composition.start, onCompositionEnd: composition.end };
   if (step === 0) return <Dialog title="New Contract" className="contract-create" onClose={close}><form ref={formRef} aria-describedby={error ? errorId : undefined} {...formEvents} onSubmit={event => { event.preventDefault(); next(); }} onKeyDown={event => { if (event.key === "Enter" && (composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229)) { composition.confirm(); event.preventDefault(); } }}>
     <fieldset disabled={query.isFetching || query.isError || !query.editable} className="contract-step-fieldset"><div className="contract-create-fields"><label>Template<select aria-label="Contract Template" value={draft.templateId} onChange={event => setDraft(current => ({ ...current, templateId: event.target.value }))}><option value="">Select…</option>{data.templates.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
-      <div className="contract-suggested"><button type="button" aria-expanded={suggested} onClick={() => { if (controller.editable()) setSuggested(value => !value); }}>Suggested Templates <span>{suggested ? "⌃" : "⌄"}</span></button>{suggested && <div>{data.templates.filter(row => row.name !== "General").map(row => <button type="button" key={row.id} onClick={() => setDraft(current => ({ ...current, templateId: row.id }))}>{row.name}</button>)}</div>}</div>
+      <div className="contract-suggested"><button type="button" aria-expanded={suggested} onClick={toggleSuggested}>Suggested Templates <span>{suggested ? "⌃" : "⌄"}</span></button>{suggested && <div>{data.templates.filter(row => row.name !== "General").map(row => <button type="button" key={row.id} onClick={() => selectSuggested(row.id)}>{row.name}</button>)}</div>}</div>
       <label>Client<select aria-label="Contract Client" value={draft.clientId} onChange={event => setDraft(current => selectContractClient(current, event.target.value, data))}><option value="">Select…</option>{data.clients.clients.map(row => <option key={row.id} value={row.id}>{row.displayName}</option>)}</select></label>
       {draft.clientId.endsWith(":client-sample") && <p className="contract-sample-note">Send your contract to your sample client and it will be signed automatically.<small>Recorded sample message. This local preview does not send or automatically sign contracts.</small></p>}
       <label>Project<select aria-label="Contract Project" value={draft.projectId} onChange={event => { const id = event.currentTarget.value; setDraft(value => value.projectId === id ? value : { ...value, projectId: id }); }}><option value="">Select…</option>{data.projects.filter(row => row.clientId === draft.clientId).map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
