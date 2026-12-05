@@ -15,7 +15,7 @@ export function useAutomationRule(id: string, readOnly: boolean, screen: AbortSi
   // 기능 : 입력은 현재 조회에서만 받고 연속 변경은 직전 전체 입력에 합친다.
   function change(patch: Partial<AutomationInput>) { if (renderedGeneration !== generation.current || !save.current() || save.busy() || attempt.current || !editable || !query.isCurrent() || query.isError) return; latest.current = { ...latest.current, ...patch }; setDraft(latest.current); setField(null); save.issue(""); }
   // 기능 : 실패한 미확정 의도만 폐기하고 저장이 확정된 규칙은 다시 작성하지 않는다.
-  function edit() { if (renderedGeneration !== generation.current || !save.current() || save.busy() || receipt.current || !query.isCurrent() || query.isError || !editable) return; generation.current++; attempt.current = null; setLocked(false); setField(null); save.issue(""); }
+  function edit() { if (renderedGeneration !== generation.current || !save.current() || save.busy() || receipt.current || !query.isCurrent() || query.isError || !editable) return false; generation.current++; attempt.current = null; setLocked(false); setField(null); save.issue(""); return true; }
   // 기능 : 유효 제출을 동기 고정하고 저장 성공 후에는 같은 규칙 ID 검증만 재시도한다.
   async function submit() {
     if (renderedGeneration !== generation.current || !save.current() || save.busy() || save.composition.blocked()) return;
