@@ -22,8 +22,8 @@ export function ProposalStyleEditor({value,editable,pending,error,onChange,onSav
  function notify(){onEditing(mode.current.themes||mode.current.color!==null||cover.blocked());}
  // 기능 : 패널 전환 즉시 이전 Close·Save·선택 이벤트를 무효화한다.
  function panel(themes:boolean,color:ColorField|null){stage.current++;mode.current={themes,color};setThemes(themes);setColor(color);notify();}
- // 기능 : 전체 취소는 파일 읽기와 스타일 초안을 함께 폐기한다.
- function close(){if(rendered!==stage.current||!editable||!isCurrent(true))return;stage.current++;cover.stop();onCancel();}
+ // 기능 : 정상 재조회 중에도 전체 취소는 현재 파일 읽기와 스타일 초안을 함께 폐기한다.
+ function close(){if(rendered!==stage.current||!isCurrent(true))return;stage.current++;cover.stop();onCancel();}
  // 기능 : 색 선택기 취소는 해당 색만 복원하고 다른 초안은 보존한다.
  function restoreColor(){const before=colorBefore.current;const base=latest.current;if(!before)return base;return {...base,[before.field]:before.value,customTitle:before.field==="title"?before.custom:base.customTitle,customHeader:before.field==="headerText"?before.custom:base.customHeader};}
  // 기능 : 현재 색 선택기만 닫고 해당 미적용 색을 되돌린다.

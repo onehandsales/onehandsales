@@ -1,0 +1,88 @@
+import { expect, it } from "vitest";
+import { contractSetup, contractSignal as signal } from "@/features/contracts/data/contract-test-setup";
+import { createTaskStore } from "@/features/tasks";
+import { createTimeStore } from "@/features/time-tracking";
+import { createInvoiceStore } from "@/features/invoices";
+import { createFormStore } from "@/features/forms";
+import { createServiceStore } from "@/features/services";
+import { createBookkeepingStore, ledgerView } from "@/features/bookkeeping";
+import { createDashboardStore } from "@/features/dashboard";
+import { dashboardActivities, dashboardTimeline } from "@/features/dashboard/model/dashboard-values";
+import { createSearchStore, searchSources } from "@/features/global-search";
+import { emptyExpenseFilters } from "@/features/bookkeeping/model/expense-filters";
+import { createSchedulingStore } from "@/features/scheduling";
+import { createProposalStore } from "./create-proposal-store";
+import { createProposalAutomationStore } from "./create-proposal-automation-store";
+import { proposalEmailDraft } from "../model/proposal-delivery";
+
+// 기능 : 제안서의 전체 로컬 상태 전이가 검색·활동·설정과 연결되면서 다른 업무 원본을 보존한다.
+it("G36–G39 bundle preserves receipt CSV time and independent stores through proposal lifecycle", async () => {
+  const now = () => Date.UTC(2026, 11, 5), s = contractSetup(now);
+  const tasks = createTaskStore(s.runtime, s.projects, s.team);
+  const time = createTimeStore(s.runtime, s.projects, tasks, s.team, now);
+  const invoices = createInvoiceStore(s.runtime, s.projects, s.clients, { now });
+  const forms = createFormStore(s.runtime, s.clients, s.projects);
+  const services = createServiceStore(s.runtime);
+  const proposals = createProposalStore(s.runtime, s.clients, s.projects, s.company, s.auth, now);
+  const ledger = createBookkeepingStore(s.runtime, invoices, s.projects, s.clients);
+  const scheduling = createSchedulingStore(s.runtime, now);
+  const automation = createProposalAutomationStore(s.runtime, proposals, scheduling, now);
+  const dashboard = createDashboardStore(s.runtime, { projects: s.projects, tasks, time, invoices, forms, proposals, contracts: s.store }, now);
+  const search = createSearchStore(s.runtime, searchSources({ clients: s.clients, projects: s.projects, tasks, invoices, proposals, contracts: s.store }));
+  const stops = [tasks, time, invoices, forms, services, proposals, ledger, scheduling, automation, dashboard, search].map(store => store.connect());
+  try {
+    const invoice = await invoices.create(s.scope, { ...invoices.initialDraft(s.scope), clientId: "studio-a:client-doe", projectId: "studio-a:team-project-2", issued: "2024-02-06", due: "2024-02-06" }, "baseline-invoice", signal());
+    const priced = await invoices.updateDocument(s.scope, invoice.id, invoice.revision, { ...invoice, content: { ...invoice.content, tax: "0", discount: "0", items: [{ id: `${invoice.id}:item:work`, name: "Work", description: "", quantity: "1", price: "100", unit: "item", service: null }] } }, "baseline-content", signal());
+    const payment = { amount: "20", method: "cash" as const, day: "2024-02-06", note: "", notify: false, message: "" };
+    const partial = await invoices.recordPayment(s.scope, priced.id, priced.revision, payment, "baseline-one", signal());
+    await invoices.recordPayment(s.scope, partial.id, partial.revision, payment, "baseline-two", signal());
+    const period = { from: "2024-01-01", to: "2024-02-29", currency: "USD" as const };
+    const prepared = await ledger.prepareExpenseExport(s.scope, { ...emptyExpenseFilters, ...period }, "before-proposal", signal());
+    time.start(s.scope, "studio-a:task-initial-chat-1"); const timer = time.getSnapshot().timer;
+    const before = await Promise.all([s.clients.read(s.scope, signal()), s.projects.read(s.scope, signal()), tasks.read(s.scope, signal()), time.read(s.scope, signal()), invoices.read(s.scope, signal()), ledger.read(s.scope, signal()), services.read(s.scope, signal()), s.store.read(s.scope, signal())]);
+    const totals = ledgerView(before[5], period);
+    expect(totals.incomes.filter(row => row.source === "invoice")).toHaveLength(2);
+    const input = { templateId: "proposal-template:creative-design", clientId: "studio-a:client-doe", projectId: "studio-a:team-project-2", clientName: "", clientEmail: "", projectName: "" };
+    const row = await proposals.create(s.scope, input, "bundle", signal());
+    const independent = await proposals.create(s.scope, input, "independent", signal());
+    expect((await search.catalog(s.scope, signal())).some(item => item.id === row.id)).toBe(true);
+    expect(dashboardTimeline(await dashboard.read(s.scope, signal())).find(item => item.id === `proposal:${row.id}`)?.status).toBe("Drafted");
+    const settings = await automation.saveReminder(s.scope, row.id, 0, false, "existing-setting", signal());
+    const image = new File([new Uint8Array([1, 2, 3])], "memory-cover.png", { type: "image/png" });
+    const styled = await proposals.saveStyle(s.scope, row.id, row.revision, { ...row.style, theme: "Cover", image, borderWidth: 3 }, "style", signal());
+    const dated = await proposals.setExpiration(s.scope, row.id, styled.revision, "2099-12-22", "date", signal());
+    proposals.setScenario("write-error");
+    await expect(proposals.send(s.scope, row.id, dated.revision, proposalEmailDraft(dated), "send", signal())).rejects.toThrow("preserved");
+    const sent = await proposals.send(s.scope, row.id, dated.revision, proposalEmailDraft(dated), "send", signal());
+    const reminder = await proposals.send(s.scope, row.id, sent.revision, proposalEmailDraft(sent), "reminder", signal());
+    const accepted = await proposals.accept(s.scope, row.id, reminder.revision, [row.packages[0]!.id], "accept", signal());
+    expect(automation.current(s.scope, row.id)).toEqual(settings);
+    expect(dashboardTimeline(await dashboard.read(s.scope, signal())).find(item => item.id === `proposal:${row.id}`)?.status).toBe("Accepted");
+    const archived = await proposals.archive(s.scope, row.id, accepted.revision, "archive", signal());
+    expect(archived).toEqual({ ...accepted, archivedAt: now(), revision: accepted.revision + 1 });
+    expect(archived.deliveries).toHaveLength(2);
+    expect(archived.style.image).toBe(image);
+    expect(archived.branding).toEqual(row.branding); expect(archived.sender).toEqual(row.sender); expect(archived.recipient).toEqual(row.recipient);
+    expect(archived.sections).toEqual(row.sections); expect(archived.packages).toEqual(row.packages);
+    const data = await dashboard.read(s.scope, signal()), events = dashboardActivities(data).filter(item => item.targetId === row.id);
+    expect(events).toHaveLength(5); expect(new Set(events.map(item => item.id)).size).toBe(5); expect(events.every(item => item.path === null)).toBe(true);
+    expect(dashboardActivities(await dashboard.read(s.scope, signal())).filter(item => item.targetId === row.id)).toEqual(events);
+    expect(dashboardTimeline(data).some(item => item.id === `proposal:${row.id}`)).toBe(false);
+    expect((await search.catalog(s.scope, signal())).some(item => item.id === row.id)).toBe(false);
+    expect(automation.current(s.scope, row.id)).toEqual(settings);
+    expect(proposals.current(s.scope, independent.id)).toEqual(independent);
+    expect(await Promise.all([s.clients.read(s.scope, signal()), s.projects.read(s.scope, signal()), tasks.read(s.scope, signal()), time.read(s.scope, signal()), invoices.read(s.scope, signal()), ledger.read(s.scope, signal()), services.read(s.scope, signal()), s.store.read(s.scope, signal())])).toEqual(before);
+    expect(ledgerView(await ledger.read(s.scope, signal()), period)).toEqual(totals);
+    expect(await ledger.readExpenseExport(s.scope, "before-proposal", signal())).toEqual(prepared);
+    expect(time.getSnapshot().timer).toEqual(timer);
+    // 기능 : 각 실행 범위 변경 직후의 실제 scope로 격리·같은 앱 재로그인·Reset을 확인한다.
+    function scope() { const state = s.runtime.getSnapshot(); return { actorId: state.session!.id, workspaceId: state.workspaceId!, revision: state.revision }; }
+    s.runtime.setWorkspace("studio-a-two"); expect(proposals.current(scope(), row.id)).toBeNull();
+    s.runtime.setWorkspace("studio-a"); expect(proposals.current(scope(), row.id)).toEqual(archived);
+    s.runtime.setSession(null); s.runtime.setSession("preview-a"); expect(proposals.current(scope(), row.id)).toEqual(archived); expect(time.getSnapshot().timer).toBeNull();
+    expect(automation.current(scope(), row.id)).toEqual(settings);
+    await expect(ledger.readExpenseExport(scope(), "before-proposal", signal())).rejects.toThrow();
+    s.runtime.reset(); s.runtime.setSession("preview-a"); expect(proposals.current(scope(), row.id)).toBeNull();
+    expect(() => automation.current(scope(), row.id)).toThrow("unavailable");
+  } finally { stops.reverse().forEach(stop => stop()); }
+}, 20000);

@@ -18,3 +18,6 @@ export function selectProposalClient(draft: ProposalDraft, clientId: string): Pr
 export function selectProposalProject(draft: ProposalDraft, projectId: string): ProposalDraft { return projectId === draft.projectId ? draft : { ...draft, projectId, projectName: "" }; }
 // 기능 : 관찰된 문서 패키지의 최소 통화 단위를 표시용 합계로만 변환한다.
 export function proposalAmount(row: Pick<Proposal,"packages"|"currency">) { return new Intl.NumberFormat("en-US",{style:"currency",currency:row.currency}).format(row.packages.reduce((sum,item)=>sum+item.amountMinor,0)/100); }
+
+// 기능 : 제안서·프로젝트 내부 복귀 경로만 수용하고 외부·잘못된 값은 현재 목록으로 대체한다.
+export function proposalReturnPath(value:unknown,fallback="/app/proposals"){return typeof value==="string"&&(/^\/app\/proposals(?:[?#]|$)/.test(value)||/^\/app\/projects(?:\/|[?#]|$)/.test(value))?value:fallback;}

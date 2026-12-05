@@ -4,15 +4,15 @@ import { expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "@/app/router/router";
 const app = setupPreviewApp("/app/scheduling");
-// 기능 : 화면의 사용자 버튼 이름으로 클릭하며 실제 초점 복귀 대상을 준비한다.
-async function clickText(text: string) { const button = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(row => row.textContent?.trim() === text); if (!button) throw new Error(`Missing ${text}`); await act(async () => { button.focus(); button.click(); }); }
+// 기능 : 현재 제안서 조회가 준비되어 활성화된 버튼으로 실제 초점 복귀 대상을 준비한다.
+async function clickText(text: string) { await app.waitFor(()=>{const row=Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(row=>row.textContent?.trim()===text);expect(row).toBeDefined();expect(row!.disabled).toBe(false);}); const button = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(row => row.textContent?.trim() === text); if (!button) throw new Error(`Missing ${text}`); await act(async () => { button.focus(); button.click(); }); }
 // 기능 : 실제 예약 유형 Finish와 제안서 생성 경로로 저장된 두 객체를 준비한다.
 async function prepare() {
   await app.click(".scheduling-intro button"); await app.click(".calendar-providers button"); await app.click(".calendar-consent input[type=checkbox]"); await app.click(".calendar-consent .scheduling-primary"); await app.waitFor(() => expect(app.element(".scheduling-columns")).toBeTruthy());
   await app.click(".scheduling-columns .scheduling-primary"); await app.input('[aria-label="Event Name"]', "Consultation"); await app.input('[aria-label="Event Link"]', "consultation");
   for (let step = 0; step < 4; step++) { await app.click(".event-editor-actions [type=submit]"); await app.settle(100); }
   await app.waitFor(() => expect(app.element(".event-created")).toBeTruthy()); const eventId = app.element(".event-created").dataset.eventTypeId!;
-  await app.navigate("/app/proposals?origin=automation#review"); await app.waitFor(() => expect(app.element(".proposal-introduction")).toBeTruthy()); await clickText("Create a Proposal"); await app.click('[aria-label="Preview Creative Design Brief"]'); await clickText("Use Template"); await app.choose('[aria-label="Proposal Client"]', "studio-a:client-doe"); await app.choose('[aria-label="Proposal Project"]', "studio-a:team-project-2"); await clickText("Create Proposal");
+  await app.navigate("/app/proposals?origin=automation#review"); await app.waitFor(() => expect(app.element(".proposal-introduction")).toBeTruthy()); await clickText("Create a Proposal"); await app.waitFor(()=>expect(document.querySelector(".proposal-catalog")).not.toBeNull()); await app.click('[aria-label="Preview Creative Design Brief"]'); await clickText("Use Template"); await app.choose('[aria-label="Proposal Client"]', "studio-a:client-doe"); await app.choose('[aria-label="Proposal Project"]', "studio-a:team-project-2"); await clickText("Create Proposal");
   await app.waitFor(() => expect(app.element(".proposal-editor-screen")).toBeTruthy()); return { eventId, path: router.state.location.pathname, proposalId: app.element(".proposal-editor-screen").dataset.proposalId! };
 }
 // 기능 : 저장된 설정이 준비된 뒤 하위 규칙 창을 연다.
