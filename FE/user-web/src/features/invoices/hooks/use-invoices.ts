@@ -12,6 +12,7 @@ export function useInvoices() {
   if (!source || !preview.session || !preview.workspaceId) throw new Error("Invoice workspace required");
   const scope = { actorId: preview.session.id, workspaceId: preview.workspaceId, revision: preview.revision };
   const status = useRef<HTMLDivElement>(null);
+  const retryFocus = useRef<{ key: string; root: Element; status: HTMLElement } | null>(null);
   const key = ["invoices", scope.actorId, scope.workspaceId, scope.revision, state.contextRevision, state.version];
   // 기능 : 조회는 개별 모달 수명과 분리하고 외부 범위 변경에만 즉시 취소한다.
   async function read(signal: AbortSignal) {
@@ -29,6 +30,12 @@ export function useInvoices() {
   // 기능 : 현재 원본 버전·조회 결과·실제 방문이 일치하는 제어만 허용한다.
   function isCurrent() { const current = client.getQueryState(key); return entry.isCurrent() && store.getSnapshot() === state && current?.fetchStatus === 'idle' && current.data === query.data && current.error === query.error && current.dataUpdatedAt === query.dataUpdatedAt && current.errorUpdatedAt === query.errorUpdatedAt; }
   // 기능 : 실제 실패 객체의 Retry만 한 번 실행하며 복구된 이전 이벤트를 거부한다.
-  function retry() { if (query.isError && isCurrent()) { if (status.current?.contains(document.activeElement)) status.current.focus(); return query.refetch(); } }
+  function retry() { if (!query.isError || !isCurrent()) return; const node = status.current; const root = node?.closest('.invoice-workspace'); if (node && root && (node.contains(document.activeElement) || document.activeElement === document.body)) { node.focus(); retryFocus.current = { key: entry.key, root, status: node }; } return query.refetch(); }
+  // 기능 : 현재 Retry가 소유한 초점만 복구된 목록·설정 제목으로 돌리고 외부 이동을 보존한다.
+  useEffect(function restoreRetryFocus() {
+    const target = retryFocus.current; if (!target || query.isFetching) return; retryFocus.current = null;
+    if (target.key !== entry.key || !entry.isCurrent() || !target.root.isConnected || (document.activeElement !== document.body && document.activeElement !== target.status)) return;
+    if (query.isError) status.current?.focus(); else (target.root.querySelector<HTMLElement>('[aria-label="Search invoices"]') ?? target.root.querySelector<HTMLElement>('[data-invoice-heading]'))?.focus();
+  }, [entry, query.isFetching, query.isError, query.dataUpdatedAt, query.errorUpdatedAt]);
   return { ...query, store, state, scope, entry, prepared: preparedAt === entry.key, preparedData: preparedAt === entry.key ? preparedData.current : undefined, status, isCurrent, retry, editable: preview.session.role === "owner" && state.scenario !== "denied" };
 }

@@ -42,3 +42,12 @@ it("G55 preserves the latest notice and external focus", async () => {
   await act(async () => button('Save Changes').click()); await app.settle(); const close = handler(app.element('[aria-label="Dismiss invoice notification"]'));
   await app.input('#invoice-taxRate', '4'); await act(async () => button('Save Changes').click()); await app.settle(); app.element('#invoice-note').focus(); await act(async () => close()); expect(document.querySelector('.invoice-toast')).not.toBeNull(); expect(document.activeElement).toBe(app.element('#invoice-note'));
 });
+
+// 기능 : 조회 오류의 이전 설정 진입을 막고 Retry가 소유한 초점만 복구한다.
+it('G55 restores Retry focus without overriding external focus or a new visit', async () => {
+  await app.choose('[aria-label="Invoice scenario"]', 'read-error'); await app.settle();
+  await act(async () => handler(button('Settings'))()); expect(router.state.location.search).not.toContain('view=settings');
+  button('Retry loading invoices').focus(); await act(async () => button('Retry loading invoices').click()); await app.settle(); expect(document.activeElement?.hasAttribute('data-invoice-heading')).toBe(true);
+  await app.choose('[aria-label="Invoice scenario"]', 'read-error'); await app.settle(); button('Retry loading invoices').focus(); await act(async () => button('Retry loading invoices').click()); button('Default Values').focus(); await app.settle(); expect(document.activeElement?.textContent).toBe('Default Values');
+  await app.choose('[aria-label="Invoice scenario"]', 'read-error'); await app.settle(); button('Retry loading invoices').focus(); await act(async () => { button('Retry loading invoices').click(); void router.navigate('/app/invoices?external=next'); }); await app.settle(); expect(router.state.location.search).toBe('?external=next'); expect(document.activeElement?.hasAttribute('data-invoice-heading')).toBe(false);
+});

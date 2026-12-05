@@ -35,7 +35,7 @@ export function useInvoiceEditor<T>(initial: SavedSetting<T>, save: (input: Save
   // 기능 : 새 조합은 이전 종료 예약을 폐기한다.
   function compositionStart() { if (!mutation.current()) return; if (timer.current) clearTimeout(timer.current); composing.current = true; endGuard.current = false; }
   // 기능 : 조합 종료와 같은 차례의 제출을 차단한다.
-  function compositionEnd() { if (!mutation.current()) return; composing.current = false; endGuard.current = true; timer.current = setTimeout(() => { endGuard.current = false; timer.current = null; }, 0); }
+  function compositionEnd() { if (!mutation.current()) return; composing.current = false; endGuard.current = true; if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => { endGuard.current = false; timer.current = null; }, 0); }
   // 기능 : 닫기 콜백은 같은 열기에 한 번만 전달한다.
   function close() { if (mutation.close()) onClose(); }
   // 기능 : 입력 조합 예약은 편집기 해제 시 폐기한다.
