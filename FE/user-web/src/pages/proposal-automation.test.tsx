@@ -1,9 +1,20 @@
 import { readFileSync } from "node:fs";
 import { act } from "react";
-import { expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
+import * as proposals from "@/features/proposals";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "@/app/router/router";
-const app = setupPreviewApp("/app/scheduling");
+const automationFactory = proposals.createProposalAutomationStore;
+const proposalFactory = proposals.createProposalStore;
+let documents: ReturnType<typeof proposalFactory>;
+let automation: ReturnType<typeof automationFactory>, runtime: Parameters<typeof automationFactory>[0];
+// 기능 : 실제 사용 중인 자동화 저장소를 관찰하여 UI의 중복·확정 후 재조회 경계를 검증한다.
+beforeEach(function observeAutomation() { vi.spyOn(proposals, 'createProposalStore').mockImplementation((...args) => { const store = proposalFactory(...args); const read = store.read; vi.spyOn(store, 'read').mockImplementation((...input) => { documents = store; return read(...input); }); return store; }); vi.spyOn(proposals, 'createProposalAutomationStore').mockImplementation((...args) => { const store = automationFactory(...args); const read = store.read; vi.spyOn(store, 'read').mockImplementation((...input) => { automation = store; runtime = args[0]; return read(...input); }); return store; }); });
+const app = setupPreviewApp("/app/scheduling", true);
+// 기능 : React 정리 전 또는 새 화면에서 이전 렌더의 제어를 재호출한다.
+function handler(node: HTMLElement, name = 'onClick') { const key = Object.keys(node).find(key => key.startsWith('__reactProps'))!; return (node as unknown as Record<string, Record<string, (event?: unknown) => void>>)[key]![name]!; }
+// 기능 : 현재 실행 문맥의 저장 결과를 읽는다.
+function scope() { const state = runtime.getSnapshot(); return { actorId: state.session!.id, workspaceId: state.workspaceId!, revision: state.revision }; }
 // 기능 : 현재 제안서 조회가 준비되어 활성화된 버튼으로 실제 초점 복귀 대상을 준비한다.
 async function clickText(text: string) { await app.waitFor(()=>{const row=Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(row=>row.textContent?.trim()===text);expect(row).toBeDefined();expect(row!.disabled).toBe(false);}); const button = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(row => row.textContent?.trim() === text); if (!button) throw new Error(`Missing ${text}`); await act(async () => { button.focus(); button.click(); }); }
 // 기능 : 실제 예약 유형 Finish와 제안서 생성 경로로 저장된 두 객체를 준비한다.
@@ -75,4 +86,68 @@ it("G54 uses a single modal when switching between settings and the rule form", 
   expect(document.querySelectorAll("dialog[open]")).toHaveLength(1); expect(app.element<HTMLInputElement>('[aria-label="Automation Header Text"]').value).toBe("Schedule an event");
   await app.click(".automation-rule-dialog .dialog__close"); expect(document.activeElement?.textContent).toBe("Add New Automation");
   await app.click(".automation-settings-dialog .dialog__close"); expect(document.querySelector("dialog[open]")).toBeNull(); expect(document.activeElement?.textContent).toContain("Automation");
+});
+// 기능 : 같은 렌더에서 연속 필드 변경·즉시 중복 제출해도 전체 마지막 입력을 한 번만 저장한다.
+it('G54 review preserves consecutive field input and one submission', async () => {
+ const {eventId,proposalId}=await prepare();await openRule();await app.settle();
+ const type=handler(app.element('[aria-label="Automation Event Type"]'),'onChange'),header=handler(app.element('[aria-label="Automation Header Text"]'),'onChange'),body=handler(app.element('[aria-label="Automation Message"]'),'onChange'),submit=handler(app.element('.automation-rule-dialog form'),'onSubmit');
+ await act(async()=>{type({target:{value:eventId}});header({target:{value:'연속 제목😀'}});body({target:{value:'첫 줄\n마지막 줄'}});submit({preventDefault(){}});submit({preventDefault(){}});});
+ await app.waitFor(()=>expect(document.querySelector('.automation-dialog')).toBeNull());expect(automation.current(scope(),proposalId).rules).toMatchObject([{eventTypeId:eventId,header:'연속 제목😀',message:'첫 줄\n마지막 줄'}]);
+});
+// 기능 : 하위 취소 후 재열기에 이전 Close가 적용되지 않고 조합 종료 직후 제출은 저장하지 않는다.
+it('G54 review isolates child close and composition confirmation', async()=>{
+ const {eventId,proposalId}=await prepare();await openRule();await app.settle();const close=handler(app.element('.dialog__close'));await act(async()=>close());await clickText('Create New Automation');await act(async()=>close());expect(document.querySelector('.automation-rule-dialog')).not.toBeNull();await app.choose('[aria-label="Automation Event Type"]',eventId);await app.settle();
+ const form=app.element('.automation-rule-dialog form');await act(async()=>{handler(form,'onCompositionStart')();handler(form,'onCompositionEnd')();handler(form,'onSubmit')({preventDefault(){}});});await app.settle();expect(automation.current(scope(),proposalId).rules).toHaveLength(0);
+ await act(async()=>{handler(form,'onKeyDown')({key:'Enter',keyCode:229,nativeEvent:{isComposing:false},preventDefault(){}});handler(form,'onSubmit')({preventDefault(){}});});await app.settle();expect(automation.current(scope(),proposalId).rules).toHaveLength(0);
+});
+// 기능 : 실제 새 이력으로 이동한 직후 이전 저장 콜백이 원본을 변경하지 못한다.
+it('G54 review blocks a submit immediately after router navigation',async()=>{
+ const {eventId,proposalId}=await prepare();await openRule();await app.choose('[aria-label="Automation Event Type"]',eventId);await app.settle();const submit=handler(app.element('.automation-rule-dialog form'),'onSubmit'),create=vi.spyOn(automation,'create');
+ await act(async()=>{void router.navigate('/app/proposals?keep=1#new',{state:{keep:'sentinel'}});submit({preventDefault(){}});});await app.settle();expect(create).not.toHaveBeenCalled();expect(automation.current(scope(),proposalId).rules).toHaveLength(0);expect(router.state.location.state).toEqual({keep:'sentinel'});
+});
+// 기능 : 확정된 규칙의 검증 조회가 실패해도 재저장하지 않고 같은 ID 조회만 재시도한다.
+it('G54 review recovers a committed rule without a second create',async()=>{
+ const {eventId,proposalId}=await prepare();await openRule();await app.choose('[aria-label="Automation Event Type"]',eventId);await app.settle();const create=vi.spyOn(automation,'create'),original=automation.current;let failed=false;
+ vi.spyOn(automation,'current').mockImplementation((...args)=>{const result=original(...args);if(result.rules.length&&!failed){failed=true;throw new Error('saved lookup unavailable');}return result;});
+ await clickText('Save Automation');await app.waitFor(()=>expect(document.body.textContent).toContain('saved lookup unavailable'));expect(original(scope(),proposalId).rules).toHaveLength(1);expect(document.body.textContent).toContain('Retry saved automation');await clickText('Retry saved automation');await app.waitFor(()=>expect(document.querySelector('.automation-dialog')).toBeNull());expect(create).toHaveBeenCalledTimes(1);expect(original(scope(),proposalId).rules).toHaveLength(1);
+});
+// 기능 : 연속 체크의 마지막 값과 확정 설정 조회 복구는 기존 규칙을 보존하며 중복 쓰기를 만들지 않는다.
+it('G54 review pins the last reminder input and retries only a committed lookup',async()=>{
+ const {proposalId}=await prepare();await clickText('↟ Automation');await app.waitFor(()=>expect(document.querySelector('.automation-empty')).not.toBeNull());const original=automation.current;const write=vi.spyOn(automation,'saveReminder');let failed=false;
+ vi.spyOn(automation,'current').mockImplementation((...args)=>{const value=original(...args);if(value.revision&&!failed){failed=true;throw new Error('saved settings lookup unavailable');}return value;});
+ const change=handler(app.element('.automation-standard input'),'onChange'),submit=handler(app.element('.automation-settings-dialog form'),'onSubmit'),open=handler(app.element('.automation-empty button'));
+ await act(async()=>{change({target:{checked:true}});change({target:{checked:false}});submit({preventDefault(){}});change({target:{checked:true}});submit({preventDefault(){}});open();});expect(document.querySelector('.automation-rule-dialog')).toBeNull();await app.waitFor(()=>expect(document.body.textContent).toContain('saved settings lookup unavailable'));expect(original(scope(),proposalId)).toMatchObject({reminder:false,revision:1,rules:[]});await clickText('Retry saved settings');await app.waitFor(()=>expect(document.querySelector('.automation-dialog')).toBeNull());expect(write).toHaveBeenCalledTimes(1);
+});
+// 기능 : 복구된 이전 Retry와 현재 조회 중 닫기가 새 방문·외부 초점을 바꾸지 않는다.
+it('G54 review rejects recovered retries and preserves external focus',async()=>{
+ await prepare();await app.choose('[aria-label="Automation scenario"]','read-error');await clickText('↟ Automation');await app.waitFor(()=>expect(document.querySelector('.automation-query-status button')).not.toBeNull());const retry=handler(app.element('.automation-query-status button'));await clickText('Retry automations');await app.waitFor(()=>expect(document.querySelector('.automation-empty')).not.toBeNull());const calls=vi.mocked(automation.read).mock.calls.length;await act(async()=>retry());await app.settle();expect(vi.mocked(automation.read).mock.calls).toHaveLength(calls);
+ const external=app.element('[aria-label="Workspace proposals"]');await act(async()=>external.focus());await app.click('.dialog__close');expect(document.activeElement).toBe(external);await clickText('↟ Automation');const close=handler(app.element('.dialog__close'));await app.navigate(router.state.location.pathname+'?fresh=1#new');await act(async()=>close());expect(router.state.location.search).toBe('?fresh=1');expect(document.querySelector('.automation-dialog')).toBeNull();
+});
+// 기능 : 정상 저장 알림은 상하위 초안을 보존하고 외부 범위 재설정은 이전 쓰기를 즉시 거부한다.
+it('G54 review preserves drafts through publication and blocks replaced contexts',async()=>{
+ const {eventId,proposalId}=await prepare();await clickText('↟ Automation');await app.waitFor(()=>expect(document.querySelector('.automation-empty')).not.toBeNull());await app.click('.automation-standard input');await clickText('Create New Automation');await app.choose('[aria-label="Automation Event Type"]',eventId);await message('Keep this draft');
+ await act(async()=>{await automation.create(scope(),proposalId,{trigger:'proposal-accepted',action:'schedule-event',eventTypeId:eventId,header:'Other saved rule',message:'Independent'},'external',new AbortController().signal);});await app.waitFor(()=>expect(app.element<HTMLFieldSetElement>('.automation-rule-dialog fieldset').disabled).toBe(false));expect(app.element<HTMLTextAreaElement>('[aria-label="Automation Message"]').value).toBe('Keep this draft');await app.click('.dialog__close');expect(app.element<HTMLInputElement>('.automation-standard input').checked).toBe(false);await app.waitFor(()=>expect(document.activeElement?.textContent).toBe('Add New Automation'));await clickText('Add New Automation');await app.choose('[aria-label="Automation Event Type"]',eventId);const submit=handler(app.element('.automation-rule-dialog form'),'onSubmit'),write=vi.spyOn(automation,'create');
+ await act(async()=>{automation.setScenario('normal');submit({preventDefault(){}});});expect(write).not.toHaveBeenCalled();await app.waitFor(()=>expect(document.querySelector('.automation-rules')).not.toBeNull());expect(automation.current(scope(),proposalId).rules).toHaveLength(1);
+});
+// 기능 : 첫 오류·Unicode 한도·조합 재시작·오래된 Edit/Retry가 새 제출 의도를 바꾸지 않는지 검사한다.
+it('G54 review owns field errors, composition restarts and edited retry intents',async()=>{
+ const {eventId,proposalId}=await prepare();await app.choose('[aria-label="Automation scenario"]','write-error');await openRule();await clickText('Save Automation');expect(document.activeElement).toBe(app.element('[aria-label="Automation Event Type"]'));expect(document.activeElement?.getAttribute('aria-describedby')).toBe('automation-rule-error');await app.choose('[aria-label="Automation Event Type"]',eventId);await app.input('[aria-label="Automation Header Text"]','😀'.repeat(176));await clickText('Save Automation');expect(document.activeElement).toBe(app.element('[aria-label="Automation Header Text"]'));expect(app.element('#automation-header-count').textContent).toBe('176/175');await app.input('[aria-label="Automation Header Text"]','😀'.repeat(175));
+ const form=app.element('.automation-rule-dialog form');await act(async()=>{handler(form,'onCompositionStart')();handler(form,'onCompositionEnd')();handler(form,'onCompositionStart')();});await app.settle(0);await clickText('Save Automation');expect(automation.current(scope(),proposalId).rules).toHaveLength(0);await act(async()=>handler(form,'onCompositionEnd')());await app.settle(0);await clickText('Save Automation');await app.waitFor(()=>expect(document.body.textContent).toContain('preserved'));
+ const edit=handler(app.element('.automation-footer button[type=button]'));
+ const oldSubmit=handler(form,'onSubmit');await act(async()=>edit());await message('New intention');await act(async()=>{edit();oldSubmit({preventDefault(){}});});expect(app.element<HTMLFieldSetElement>('.automation-rule-dialog fieldset').disabled).toBe(false);expect(automation.current(scope(),proposalId).rules).toHaveLength(0);await clickText('Save Automation');await app.waitFor(()=>expect(document.querySelector('.automation-dialog')).toBeNull());expect(automation.current(scope(),proposalId).rules).toMatchObject([{header:'😀'.repeat(175),message:'New intention'}]);
+});
+// 기능 : 같은 경로 새 이력·실행 범위 변경 직후 이전 제어를 차단하며 진행 취소가 실패를 소비하지 않는다.
+it('G54 review cancels before commit and rejects departed scopes',async()=>{
+ const {eventId,proposalId}=await prepare();await app.choose('[aria-label="Automation scenario"]','write-error');await openRule();await app.choose('[aria-label="Automation Event Type"]',eventId);const submit=handler(app.element('.automation-rule-dialog form'),'onSubmit'),close=handler(app.element('.dialog__close'));
+ await act(async()=>{submit({preventDefault(){}});close();});await app.settle();expect(automation.current(scope(),proposalId).rules).toHaveLength(0);await clickText('Create New Automation');await app.choose('[aria-label="Automation Event Type"]',eventId);await clickText('Save Automation');await app.waitFor(()=>expect(document.body.textContent).toContain('preserved'));const stale=handler(app.element('.automation-rule-dialog form'),'onSubmit'),write=vi.spyOn(automation,'create');await act(async()=>{runtime.setWorkspace('studio-a-two');stale({preventDefault(){}});});expect(write).not.toHaveBeenCalled();await act(async()=>runtime.setWorkspace('studio-a'));await app.settle();expect(automation.current(scope(),proposalId).rules).toHaveLength(0);
+});
+// 기능 : 열린 규칙이 보관 조회 전후 쓰기를 거부하고 멤버는 설정·규칙 읽기만 유지한다.
+it('G54 review rechecks archive and member permission at the handler and store',async()=>{
+ const {eventId,proposalId}=await prepare();await openRule();await app.choose('[aria-label="Automation Event Type"]',eventId);const submit=handler(app.element('.automation-rule-dialog form'),'onSubmit'),write=vi.spyOn(automation,'create');const original=documents.current(scope(),proposalId)!;
+ await act(async()=>{await documents.archive(scope(),proposalId,original.revision,'archive',new AbortController().signal);submit({preventDefault(){}});});expect(write).not.toHaveBeenCalled();await app.waitFor(()=>expect(app.element<HTMLFieldSetElement>('.automation-rule-dialog fieldset').disabled).toBe(true));await app.settle();const currentSubmit=handler(app.element('.automation-rule-dialog form'),'onSubmit');await act(async()=>currentSubmit({preventDefault(){}}));expect(write).not.toHaveBeenCalled();expect(automation.current(scope(),proposalId).rules).toHaveLength(0);await app.click('.dialog__close');await app.click('.dialog__close');const owner=runtime.getSnapshot().session!;
+ await act(async()=>runtime.openSession({...owner,role:'member',memberships:{'studio-a':{role:'member'}}}));await app.settle();await clickText('↟ Automation');await app.waitFor(()=>expect(document.querySelector('.automation-standard')).not.toBeNull());expect(app.element<HTMLInputElement>('.automation-standard input').disabled).toBe(true);expect(app.element<HTMLButtonElement>('.automation-footer button[type=submit]').disabled).toBe(true);expect(documents.current(scope(),proposalId)!.archivedAt).not.toBeNull();
+});
+// 기능 : 규칙 공개 링크와 이전 Automation 진입이 새 이력의 query/hash/state를 덮지 않는다.
+it('G54 review blocks old public links and old entry callbacks after history changes',async()=>{
+ const {eventId,proposalId,path}=await prepare();await openRule();await app.choose('[aria-label="Automation Event Type"]',eventId);await clickText('Save Automation');await app.waitFor(()=>expect(document.querySelector('.automation-dialog')).toBeNull());await clickText('↟ Automation');await app.waitFor(()=>expect(document.querySelector('.automation-rules a')).not.toBeNull());const link=app.element('.automation-rules a');await act(async()=>{void router.navigate(path+'?next=1#history',{state:{keep:'history'}});link.click();});expect(router.state.location.pathname+router.state.location.search+router.state.location.hash).toBe(path+'?next=1#history');expect(router.state.location.state).toEqual({keep:'history'});await app.settle();const open=handler(app.element('[data-proposal-open="automation"]'));await act(async()=>{void router.navigate(path+'?next=2#history',{state:{keep:'second'}});open();});await app.settle();expect(document.querySelector('.automation-dialog')).toBeNull();expect(automation.current(scope(),proposalId).rules).toHaveLength(1);
 });

@@ -74,3 +74,14 @@ it("G54 cancels writes, isolates workspaces and preserves same-app records until
   expect(() => store.current(resetScope, proposal.id)).toThrow("unavailable");
   const renewed = await proposals.create(resetScope, { templateId: proposal.templateId, clientId: proposal.clientId, projectId: proposal.projectId, clientName: "", clientEmail: "", projectName: "" }, "renewed", signal()); expect(store.current(resetScope, renewed.id).rules).toHaveLength(0);
 });
+// 기능 : 같은 시나리오 재선택도 이전 참조 요청을 무효화하되 정상 publish는 규칙 저장을 취소하지 않는다.
+it('G54 review separates reference context changes from ordinary publication', async()=>{
+ const {store,proposals,scheduling,scope,proposal,event,input}=await automationSetup();
+ for(const reference of [proposals,scheduling]){const before=store.getSnapshot().accessRevision;const pending=store.create(scope,proposal.id,input,crypto.randomUUID(),signal());reference.setScenario('normal');await expect(pending).rejects.toMatchObject({name:'AbortError'});expect(store.getSnapshot().accessRevision).toBeGreaterThan(before);expect(store.current(scope,proposal.id).rules).toHaveLength(0);}
+ const before=store.getSnapshot().accessRevision;const pending=store.create(scope,proposal.id,input,'normal-publication',signal());await scheduling.saveType(scope,event.id,event.revision,{...event.draft,name:'Current type'},'name',signal());const saved=await pending;expect(store.getSnapshot().accessRevision).toBe(before);expect(store.current(scope,proposal.id).rules).toEqual([saved]);expect(proposals.current(scope,proposal.id)).toEqual(proposal);
+});
+// 기능 : 취소한 요청이 일회 실패를 소비하지 않고 확인되지 않은 규칙·설정을 남기지 않는다.
+it('G54 review preserves one-shot failures after cancellation and checks both Unicode fields',async()=>{
+ const {store,scope,proposal,input}=await automationSetup();store.setScenario('write-error');const controller=new AbortController();const pending=store.create(scope,proposal.id,input,'cancel',controller.signal);controller.abort();await expect(pending).rejects.toMatchObject({name:'AbortError'});await expect(store.create(scope,proposal.id,input,'first-live',signal())).rejects.toThrow('preserved');expect(store.current(scope,proposal.id)).toMatchObject({revision:0,reminder:true,rules:[]});
+ for(const field of ['header','message'] as const){for(const value of ['', ' ', '😀'.repeat(176)])expect(automationIssue({...input,[field]:value})).not.toBe('');for(const value of ['한','😀'.repeat(175)])expect(automationIssue({...input,[field]:value})).toBe('');}
+});

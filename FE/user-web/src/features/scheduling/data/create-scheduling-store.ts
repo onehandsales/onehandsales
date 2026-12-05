@@ -14,7 +14,7 @@ export function createSchedulingStore(runtime: PreviewRuntime, now: () => number
   const savedEdits = new Map<string, { fingerprint: string; row?: EventType }>();
   const targets = new Map<string, string>(); const completed = new Map<string, string>();
   let previous = runtime.getSnapshot(); let generation = 0; let sequence = 0; let failed = false;
-  let state: SchedulingState = { version: 0, scenario: "normal" };
+  let state: SchedulingState = { version: 0, contextRevision: 0, scenario: "normal" };
   // 기능 : 조회 반환값의 변경이 저장된 캘린더를 수정하지 않도록 복사한다.
   function copy(value: CalendarConnection): CalendarConnection { return { ...value, calendars: value.calendars.map(calendar => ({ ...calendar })) }; }
   // 기능 : 계정·작업공간·초대 권한과 쓰기 역할을 요청 전후에 확인한다.
@@ -93,8 +93,8 @@ export function createSchedulingStore(runtime: PreviewRuntime, now: () => number
   }
   // 기능 : 현재 연결 안에 있는 캘린더 ID만 선택하고 같은 ID 재선택은 변경하지 않는다.
   async function selectCalendar(scope: PreviewScope, id: string, calendarId: string, signal: AbortSignal) { await wait(scope, signal, true); const row = connections.get(scope.workspaceId)?.find(value => value.id === id); if (!row || !row.calendars.some(value => value.id === calendarId)) throw new Error("Calendar unavailable in this connection."); if (row.calendarId !== calendarId) { if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to select calendar. Please retry."); } row.calendarId = calendarId; publish(); } return copy(row); }
-  // 기능 : 시나리오 전환은 원본을 보존하고 진행 요청만 무효화한다.
-  function setScenario(scenario: SchedulingScenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
+  // 기능 : 시나리오 재설정은 원본을 보존하고 정상 publish와 구분되는 접근 세대를 알린다.
+  function setScenario(scenario: SchedulingScenario) { generation++; failed = false; state = { ...state, scenario, contextRevision: state.contextRevision + 1 }; publish(); }
   // 기능 : 명시적 Reset만 저장 데이터를 비우고 계정·작업공간 왕복에서는 보존한다.
   function onScope() { const next = runtime.getSnapshot(); if (next.resetGeneration !== previous.resetGeneration) { connections.clear(); eventTypes.clear(); eventCompanyNames.clear(); eventIntents.clear(); savedEdits.clear(); targets.clear(); completed.clear(); sequence = 0; } previous = next; setScenario("normal"); }
   // 기능 : 앱 수명에 실행 문맥 구독을 연결한다.

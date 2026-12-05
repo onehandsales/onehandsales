@@ -10,7 +10,7 @@ export function createProposalAutomationStore(runtime: PreviewRuntime, proposals
   const intents = new Map<string, { fingerprint: string; result?: ProposalAutomation | AutomationSettings }>();
   const listeners = new Set<() => void>();
   let state = { version: 0, accessRevision: 0, scenario: "normal" as AutomationScenario };
-  let referenceScenarios = [proposals.getSnapshot().scenario, scheduling.getSnapshot().scenario];
+  let referenceContexts = [proposals.getSnapshot().contextRevision, scheduling.getSnapshot().contextRevision];
   let previous = runtime.getSnapshot(); let generation = 0; let sequence = 0; let failed = false;
   // 기능 : 참조 변경도 조회 구독자에게 알리되 저장된 규칙 값은 소급 수정하지 않는다.
   function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
@@ -37,9 +37,9 @@ export function createProposalAutomationStore(runtime: PreviewRuntime, proposals
   // 기능 : 요청 시작·종료와 의존 저장소 시나리오 변경 사이의 늦은 결과를 폐기한다.
   async function wait(scope: PreviewScope, id: string, signal: AbortSignal, writing = false) {
     target(scope, id, writing); const expected = generation;
-    const scenarios = [proposals.getSnapshot().scenario, scheduling.getSnapshot().scenario];
+    const contexts = [proposals.getSnapshot().contextRevision, scheduling.getSnapshot().contextRevision];
     await abortableDelay(state.scenario === "slow" ? 1500 : 150, signal); signal.throwIfAborted(); target(scope, id, writing);
-    if (generation !== expected || scenarios[0] !== proposals.getSnapshot().scenario || scenarios[1] !== scheduling.getSnapshot().scenario) throw new DOMException("Automation request replaced", "AbortError");
+    if (generation !== expected || contexts[0] !== proposals.getSnapshot().contextRevision || contexts[1] !== scheduling.getSnapshot().contextRevision) throw new DOMException("Automation request replaced", "AbortError");
   }
   // 기능 : 규칙과 현재 예약 유형·링크를 같은 문서 범위에서 재조회한다.
   async function read(scope: PreviewScope, id: string, signal: AbortSignal) {
@@ -47,8 +47,9 @@ export function createProposalAutomationStore(runtime: PreviewRuntime, proposals
     if (state.scenario === "read-error" && !failed) { failed = true; throw new Error("Unable to load automations. Please retry."); }
     const options = await scheduling.read(scope, signal); signal.throwIfAborted(); target(scope, id);
     if (generation !== expected) throw new DOMException("Automation request replaced", "AbortError");
-    if (state.scenario === "empty") return { settings: { reminder: true, revision: 0, rules: [] } as AutomationSettings, events: [] };
-    return { settings: current(scope, id), events: options.eventTypes.map(row => ({ id: row.id, name: row.draft.name, path: eventTypePath(row), available: !!event(scope, row.id) })) };
+    const readOnly = target(scope, id).archivedAt !== null;
+    if (state.scenario === "empty") return { settings: { reminder: true, revision: 0, rules: [] } as AutomationSettings, events: [], readOnly: true };
+    return { settings: current(scope, id), events: options.eventTypes.map(row => ({ id: row.id, name: row.draft.name, path: eventTypePath(row), available: !!event(scope, row.id) })), readOnly };
   }
   // 기능 : 실패 전 의도를 잠가 재시도에 다른 대상이나 변경된 입력이 섞이지 않게 한다.
   function intent(scope: PreviewScope, submission: string, value: unknown) {
@@ -79,14 +80,14 @@ export function createProposalAutomationStore(runtime: PreviewRuntime, proposals
     failWrite(); settings.reminder = reminder; settings.revision++; documents.set(id, settings); receipt.result = structuredClone(settings); publish(); return structuredClone(settings);
   }
   // 기능 : 시나리오 변경에서 요청만 무효화하고 저장한 규칙은 유지한다.
-  function setScenario(scenario: AutomationScenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
+  function setScenario(scenario: AutomationScenario) { generation++; failed = false; state = { ...state, scenario, accessRevision: state.accessRevision + 1 }; publish(); }
   // 기능 : 같은 앱 이동·로그아웃은 보존하고 명시적 Reset에서만 규칙을 비운다.
   function onScope() { const next = runtime.getSnapshot(); generation++; failed = false; state = { ...state, scenario: "normal" }; if (next.resetGeneration !== previous.resetGeneration) { documents.clear(); intents.clear(); sequence = 0; } previous = next; publish(); }
   // 기능 : 참조 저장소 권한/시나리오 변경은 이전 화면 초안과 요청까지 무효화한다.
   function onReference() {
-    const next = [proposals.getSnapshot().scenario, scheduling.getSnapshot().scenario];
-    if (next.some((value, index) => value !== referenceScenarios[index])) { generation++; state = { ...state, accessRevision: state.accessRevision + 1 }; }
-    referenceScenarios = next; publish();
+    const next = [proposals.getSnapshot().contextRevision, scheduling.getSnapshot().contextRevision];
+    if (next.some((value, index) => value !== referenceContexts[index])) { generation++; state = { ...state, accessRevision: state.accessRevision + 1 }; }
+    referenceContexts = next; publish();
   }
   // 기능 : 앱 수명 동안 실행 문맥 및 읽기 참조의 변경을 구독한다.
   function connect() { previous = runtime.getSnapshot(); const stops = [runtime.subscribe(onScope), proposals.subscribe(onReference), scheduling.subscribe(onReference)]; return function cleanup() { stops.forEach(stop => stop()); }; }
