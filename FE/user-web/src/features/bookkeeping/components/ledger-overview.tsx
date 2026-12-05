@@ -12,5 +12,5 @@ export function LedgerOverview({ data, period, onExpenses, onCategories, onIncom
     <div className="ledger-expense-stats"><span><strong>{ledgerMoney(totals.billableMinor,period.currency)}</strong> Billable</span><span><strong>{ledgerMoney(totals.nonBillableMinor,period.currency)}</strong> Non-Billable</span><span title={`Preview average: selected expenses divided by ${totals.months} calendar months, including empty/partial months.`}><strong>{ledgerMoney(totals.averageMinor,period.currency)}</strong> Avg Per Month</span></div>
     <LedgerExpenseBreakdown groups={totals.groups} currency={period.currency} isCurrent={isCurrent}/>
     <details className="ledger-calculation-note"><summary>About this preview's totals</summary><p>Transactions use their recorded dates, inclusive of both ends, in {period.currency}. Personal expenses: {data.includePersonal?'included':'excluded'}. Other expense-list filters do not apply here.</p><p>Average uses {totals.months} calendar months including empty and partial months. Percent labels are rounded down; bars use the unrounded ratio. Receipt IDs are counted once; invoice balances and unpaid totals are not income.</p></details>
-  </section><LedgerOverviewReports onExport={onExport} disabled={pending}/></div>;
+  </section><LedgerOverviewReports onExport={onExport} disabled={pending} isCurrent={isCurrent}/></div>;
 }
