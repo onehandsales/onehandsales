@@ -178,3 +178,12 @@ it("G35 separates each failed lookup Retry while retaining the committed copy ID
   await act(async () => oldRetry()); await app.settle(); expect(current).toHaveBeenCalledTimes(count);
   await act(async () => button('Retry addition').click()); await app.settle(); expect(copy).toHaveBeenCalledTimes(1); expect(app.element('.service-toast').dataset.serviceId).toContain('service-created');
 });
+// 기능 : 새 편집 방문은 placeholder의 이전 가격/revision 대신 현재 ID 조회가 끝난 값으로 시작한다.
+it("G35 initializes a new edit only from the current read revision", async () => {
+  const row = store.current(scope(),'studio-a:service-seed-4')!;
+  await act(async () => { await store.save(scope(),row.id,row.revision,{...row,price:'99'},'external-edit',new AbortController().signal); void router.navigate(`/app/services?edit=${encodeURIComponent(row.id)}`); });
+  expect(document.querySelector('.service-editor')).toBeNull(); await app.settle();
+  expect(app.element<HTMLInputElement>('[aria-label="Service Price"]').value).toBe('99.00'); await app.input('[aria-label="Service Name"]','Fresh edit'); await act(async () => button('Save Service').click()); await app.settle(); await app.settle(); expect(store.current(scope(),row.id)?.name).toBe('Fresh edit');
+  await act(async () => { const copy = await store.copy(scope(),'service-template:backlog','new-target',new AbortController().signal); void router.navigate(`/app/services?edit=${encodeURIComponent(copy.id)}`); });
+  expect(app.element('[role="status"]').textContent).toContain('Loading'); expect(document.body.textContent).not.toContain('This service view is unavailable'); await app.settle(); expect(app.element<HTMLInputElement>('[aria-label="Service Price"]').value).toBe('100.00');
+});

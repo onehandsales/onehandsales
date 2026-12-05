@@ -1,4 +1,4 @@
-import { useContext, useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePreviewEnvironment } from "@/features/preview";
 import { useServiceStore } from "../data/service-context";
@@ -22,9 +22,12 @@ export function useServices() {
     try { return await store.read(scope, AbortSignal.any([signal, controller.signal])); } finally { stops.forEach(stop => stop()); }
   }
   const query = useQuery({ queryKey: key, queryFn: ({signal}) => read(signal), placeholderData: keepPreviousData, gcTime: 0, retry: false, refetchOnMount: false });
+  const [preparedAt, setPreparedAt] = useState<string | null>(null);
+  // 기능 : 새 객체 편집은 현재 방문의 첫 조회 후 열고 정상 publish 중 열린 초안은 유지한다.
+  useEffect(function prepareCurrentVisit() { if (query.isSuccess && !query.isPlaceholderData && !query.isFetching && entry.isCurrent()) setPreparedAt(entry.key); }, [query.isSuccess, query.isPlaceholderData, query.isFetching, entry]);
   // 기능 : 현재 원본 버전·조회 결과·실제 방문이 일치하는 제어만 허용한다.
   function isCurrent() { const current = client.getQueryState(key); return entry.isCurrent() && store.getSnapshot() === state && current?.fetchStatus === 'idle' && current.data === query.data && current.error === query.error && current.dataUpdatedAt === query.dataUpdatedAt && current.errorUpdatedAt === query.errorUpdatedAt; }
   // 기능 : 실제 실패 객체의 Retry만 한 번 실행하며 복구된 이전 이벤트를 거부한다.
   function retry() { if (query.isError && isCurrent()) { if (status.current?.contains(document.activeElement)) status.current.focus(); return query.refetch(); } }
-  return { ...query, store, state, scope, entry, status, isCurrent, retry, editable: preview.session.role === "owner" && state.scenario !== "denied" };
+  return { ...query, store, state, scope, entry, prepared: preparedAt === entry.key, status, isCurrent, retry, editable: preview.session.role === "owner" && state.scenario !== "denied" };
 }
