@@ -4,9 +4,9 @@ import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "./router";
 const app = setupPreviewApp("/app/contracts");
 // 기능 : 계약 화면의 명시적인 버튼으로 사용자 동작을 전달한다.
-async function clickText(text: string) { const button=Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(row=>row.textContent?.trim()===text); if(!button) throw new Error(`Missing ${text}`); await act(async()=>button.click()); }
+async function clickText(text: string) { await app.waitFor(() => { const ready=Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(row=>row.textContent?.trim()===text); expect(ready).toBeDefined(); expect(ready?.disabled).toBe(false); }); const button=Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(row=>row.textContent?.trim()===text); if(!button) throw new Error(`Missing ${text}`); await act(async()=>button.click()); }
 // 기능 : 실제 선택 ID로 계약 기본 정보 단계를 연다.
-async function startContract() { await app.settle(); await clickText("Create a Contract"); await app.choose('[aria-label="Contract Template"]',"contract-template:design"); await app.choose('[aria-label="Contract Client"]',"studio-a:client-doe"); await app.choose('[aria-label="Contract Project"]',"studio-a:team-project-2"); await clickText("Create Contract"); }
+async function startContract() { await app.settle(); await clickText("Create a Contract"); await app.waitFor(()=>expect(document.querySelector(".contract-create")).not.toBeNull()); await app.choose('[aria-label="Contract Template"]',"contract-template:design"); await app.choose('[aria-label="Contract Client"]',"studio-a:client-doe"); await app.choose('[aria-label="Contract Project"]',"studio-a:team-project-2"); await clickText("Create Contract"); }
 // 기능 : 제어 textarea에 실제 input 이벤트로 업무 범위를 입력한다.
 async function scopeInput(value: string) { await act(async()=>{const node=app.element<HTMLTextAreaElement>('[aria-label="Contract scope of work"]'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value")!.set!.call(node,value);node.dispatchEvent(new Event("input",{bubbles:true}));}); }
 // 기능 : 단계 복귀·조건부 입력·IME·취소를 저장 전 초안으로 검증한다.
@@ -72,6 +72,7 @@ it("G41 preserves list context through retried creation and history navigation",
   await app.choose('[aria-label="Contract scenario"]', "write-error");
   await app.waitFor(() => expect(document.querySelector('.contract-list')).not.toBeNull());
   await clickText("New Contract");
+  await app.waitFor(()=>expect(document.querySelector(".contract-create")).not.toBeNull());
   await app.choose('[aria-label="Contract Template"]', "contract-template:design");
   await clickText("Create Contract");
   await app.choose('[aria-label="Contract state"]', "CA");

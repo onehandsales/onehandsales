@@ -15,7 +15,7 @@ export function createContractStore(runtime: PreviewRuntime, clients: ClientStor
   const listeners = new Set<() => void>(); const workspaces = new Map<string, Contract[]>(); const submissions = new Map<string, string>(); const tours = new Map<string, ContractTourState>(); let sequence = 0; let previous = runtime.getSnapshot();
   // 기능 : 계약 원본은 작업공간별로 분리하고 소개 표본을 실제 계약으로 생성하지 않는다.
   function rows(id: string) { let value=workspaces.get(id); if(!value){value=[];workspaces.set(id,value);} return value; }
-  let state: ContractState = { version: 0, scenario: "normal" }; let generation = 0; let failed = false;
+  let state: ContractState = { version: 0, contextRevision: 0, scenario: "normal" }; let generation = 0; let failed = false;
   // 기능 : 원본에서 확인한 선택지와 실제 지원 가능한 Design 내용을 구분한다.
   function templates(): ContractTemplate[] { return [{ id: "contract-template:general", name: "General", available: false }, { id: "contract-template:design", name: "Design", available: true }, { id: "contract-template:blank", name: "Blank Contract", available: false }]; }
   // 기능 : 계정·workspace·초대 범위 밖 계약 조회를 차단한다.
@@ -77,7 +77,7 @@ export function createContractStore(runtime: PreviewRuntime, clients: ClientStor
     row.signature={id:`${id}:author-signature`,contractId:id,actorId:scope.actorId,name,signedAt:now(),mode:"local-mock"};row.status="Finalized";row.revision++;submissions.set(key,id);publish();return copyContract(row);
   }
   // 기능 : 장애 설정 변경은 기존 업무 데이터를 수정하지 않고 진행 조회만 무효화한다.
-  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
+  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario, contextRevision: state.contextRevision + 1 }; publish(); }
   // 기능 : 계정과 작업공간 전환을 새 계약 조회 문맥으로 처리한다.
   function onScope() { const next=runtime.getSnapshot(); if(next.resetGeneration!==previous.resetGeneration){workspaces.clear();submissions.clear();tours.clear();sequence=0;} previous=next; setScenario("normal"); }
   // 기능 : 계약 선택지 공급자를 앱과 기존 도메인 구독 수명에 연결한다.

@@ -17,7 +17,7 @@ export type ContractTourState = { step: 0 | 1 | 2; closed: boolean; finished: bo
 export type ContractSignature = { id:string; contractId:string; actorId:string; name:string; signedAt:number; mode:"local-mock" };
 export type Contract = { id: string; workspaceId: string; revision: number; title: string; basics: ContractBasics; payment: ContractPayment; branding: DocumentBrandSnapshot; authorId: string; authorName: string; authorEmail: string; signature: ContractSignature | null; createdAt: number; status: "Drafted" | "Finalized"; type: "Standardized" | "Fully Editable"; sentAt: null; customerSignature: null; body: string };
 export type ContractData = { contracts: Contract[]; clients: ClientData; projects: ProjectView[]; templates: ContractTemplate[]; companyName: string; authorName: string };
-export type ContractState = { version: number; scenario: Scenario };
+export type ContractState = { version: number; contextRevision: number; scenario: Scenario };
 export interface ContractStore {
   connect(): () => void; subscribe(listener: () => void): () => void;
   getSnapshot(): ContractState; setScenario(value: Scenario): void;
