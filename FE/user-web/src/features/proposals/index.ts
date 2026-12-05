@@ -5,3 +5,5 @@ export type { Proposal, ProposalStore } from "./model/proposal-types";
 
 export { createProposalAutomationStore } from "./data/create-proposal-automation-store";
 export { ProposalAutomationContext } from "./data/proposal-automation-context";
+
+export { ProposalEntryContext } from "./model/proposal-entry-context";

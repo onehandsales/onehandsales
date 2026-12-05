@@ -11,7 +11,7 @@ export type ProposalTemplate = { id: string; name: string; title: string; indust
 export type Proposal = { id: string; workspaceId: string; templateId: string; clientId: string; projectId: string; revision: number; style: ProposalStyle; title: string; sections: ProposalSection[]; packages: ProposalPackage[]; currency: "USD"; sender: { name: string; email: string }; recipient: { contactId: string; name: string; email: string }; branding: DocumentBrandSnapshot; cover: boolean; status: "Drafted"|"Sent"|"Accepted"; acceptance: {mode:"internal"; actorId:string; packageIds:string[]; acceptedAt:number}|null; archivedAt:number|null; expirationDate:string|null; deliveries:ProposalDelivery[]; createdAt: number };
 export type ProposalDraft = { templateId: string; clientId: string; clientName: string; clientEmail: string; projectId: string; projectName: string };
 export type ProposalData = { proposals: Proposal[]; clients: ClientData; projects: ProjectView[] };
-export type ProposalState = { version: number; scenario: Scenario };
+export type ProposalState = { version: number; contextRevision: number; scenario: Scenario };
 export interface ProposalStore {
   connect(): () => void; subscribe(listener: () => void): () => void; getSnapshot(): ProposalState; setScenario(value: Scenario): void; now(): number;
   read(scope: PreviewScope, signal: AbortSignal): Promise<ProposalData>;

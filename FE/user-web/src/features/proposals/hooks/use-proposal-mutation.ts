@@ -1,14 +1,33 @@
 import { useEffect, useRef, useState } from "react";
-import { usePreviewEnvironment } from "@/features/preview";
-import { useProposalStore } from "../data/proposal-context";
-// 기능 : 제안서 변경의 중복 제출·실패·취소와 실행 문맥 수명을 격리한다.
-export function useProposalMutation(){
-  const {state:preview}=usePreviewEnvironment();const {state}=useProposalStore();const request=useRef<AbortController|null>(null);const [pending,setPending]=useState(false);const [error,setError]=useState("");
-  // 기능 : 동기 요청 잠금으로 빠른 중복 클릭을 막고 같은 초안 재시도를 허용한다.
-  async function run<T>(operation:(signal:AbortSignal)=>Promise<T>):Promise<T|undefined>{if(request.current)return;const controller=new AbortController();request.current=controller;setPending(true);try{const result=await operation(controller.signal);if(!controller.signal.aborted&&request.current===controller){setError("");return result;}}catch(reason){if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:"Unable to save. Please try again.");}finally{if(request.current===controller){request.current=null;setPending(false);}}}
-  // 기능 : 모달 닫기나 이탈에서 늦은 결과와 새 저장을 차단한다.
-  function cancel(){request.current?.abort();request.current=null;setPending(false);setError("");}
-  // 기능 : 계정·workspace·장애 설정이 바뀌면 진행 요청을 정리한다.
-  useEffect(function lifetime(){setPending(false);setError("");return function cleanup(){request.current?.abort();request.current=null;};},[preview.revision,state.scenario]);
-  return {run,cancel,pending,error};
+import { useProposalEntry } from "./use-proposal-entry";
+
+// 기능 : 제안서 변경을 실제 방문과 연결하고 정상 중첩 저장 publish 중에는 요청을 유지한다.
+export function useProposalMutation() {
+  const entry = useProposalEntry();
+  const request = useRef<AbortController | null>(null); const closed = useRef(false);
+  const [pending, setPending] = useState(false); const [error, setError] = useState("");
+  // 기능 : 닫힌 폼·이전 이력·이전 사용자 범위의 이벤트를 거부한다.
+  function current() { return !closed.current && entry.isCurrent(); }
+  // 기능 : 렌더 전 요청 잠금을 검사한다.
+  function locked() { return request.current !== null; }
+  // 기능 : 요청 소유자만 결과·오류·finally를 반영한다.
+  async function run<T>(operation: (signal: AbortSignal) => Promise<T>): Promise<T | undefined> {
+    if (!current() || locked()) return;
+    const controller = new AbortController(); request.current = controller; setPending(true); setError("");
+    try { const result = await operation(controller.signal); if (current() && !controller.signal.aborted && request.current === controller) return result; }
+    catch (reason) { if (current() && !controller.signal.aborted && request.current === controller) setError(reason instanceof Error ? reason.message : "Unable to save. Please try again."); }
+    finally { if (request.current === controller) { request.current = null; if (current()) setPending(false); } }
+  }
+  // 기능 : 스타일의 명시 취소는 현재 요청을 폐기하고 같은 편집기의 새 의도는 허용한다.
+  function cancel() { if (!current()) return false; request.current?.abort(); request.current = null; setPending(false); setError(""); return true; }
+  // 기능 : 모달 닫기는 현재 열기를 한 번만 소비한다.
+  function close() { if (!cancel()) return false; closed.current = true; return true; }
+  useEffect(function bindLifetime() {
+    closed.current = false; const signal = entry.lifetime.controller.signal;
+    // 기능 : 라우터·범위 변경을 React 정리 전에 진행 요청으로 전달한다.
+    function abort() { request.current?.abort(); request.current = null; }
+    signal.addEventListener('abort', abort);
+    return function cleanup() { signal.removeEventListener('abort', abort); closed.current = true; abort(); };
+  }, [entry]);
+  return { run, cancel, close, pending, error, current, locked, entry };
 }

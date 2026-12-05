@@ -16,7 +16,7 @@ import { proposalTemplates } from "./proposal-templates";
 // 기능 : 구형 Proposal 초안을 기존 고객·프로젝트 원본과 독립된 값 복사로 연결한다.
 export function createProposalStore(runtime: PreviewRuntime, clients: ClientStore, projects: ProjectStore, company: CompanyStore, auth: AuthStore, now: () => number = Date.now): ProposalStore {
   const workspaces=new Map<string,Proposal[]>(); const submissions=new Map<string,string>(); const listeners=new Set<()=>void>();
-  let state:ProposalState={version:0,scenario:"normal"}; let previous=runtime.getSnapshot(); let generation=0; let sequence=0; let failed=false;
+  let state:ProposalState={version:0,contextRevision:0,scenario:"normal"}; let previous=runtime.getSnapshot(); let generation=0; let sequence=0; let failed=false;
   // 기능 : 소개 그림을 실제 문서로 만들지 않고 빈 제안서 원본을 준비한다.
   function rows(id:string) { let result=workspaces.get(id); if(!result){result=[];workspaces.set(id,result);} return result; }
   // 기능 : 변경 버전을 알리되 다른 저장소 변경은 진행 요청을 무효화하지 않는다.
@@ -66,9 +66,9 @@ export function createProposalStore(runtime: PreviewRuntime, clients: ClientStor
   // 기능 : 업무 상태·내용·금액을 유지하고 보관 여부만 별도로 한 번 기록한다.
   async function archive(scope:PreviewScope,id:string,revision:number,submission:string,signal:AbortSignal){await wait(scope,signal,true);const key=`${scope.workspaceId}:${scope.actorId}:archive:${id}:${submission}`;const {row,replay}=mutationRow(scope,id,revision,key);if(replay||row.archivedAt!==null)return copyProposal(row);failWrite();row.archivedAt=now();row.revision++;submissions.set(key,id);publish();return copyProposal(row);}
   // 기능 : 장애 전환은 저장값과 분리해 진행 요청만 교체한다.
-  function setScenario(scenario:Scenario){generation++;failed=false;state={...state,scenario};publish();}
+  function setScenario(scenario:Scenario){generation++;failed=false;state={...state,contextRevision:generation,scenario};publish();}
   // 기능 : 같은 탭 로그아웃은 저장값을 보존하고 Reset만 문서 원본을 초기화한다.
-  function onScope(){const next=runtime.getSnapshot();generation++;failed=false;state={...state,scenario:"normal"};if(next.resetGeneration!==previous.resetGeneration){workspaces.clear();submissions.clear();sequence=0;}previous=next;publish();}
+  function onScope(){const next=runtime.getSnapshot();generation++;failed=false;state={...state,contextRevision:generation,scenario:"normal"};if(next.resetGeneration!==previous.resetGeneration){workspaces.clear();submissions.clear();sequence=0;}previous=next;publish();}
   // 기능 : 회사·고객·프로젝트 변경 조회를 연결하되 문서 snapshot을 소급 수정하지 않는다.
   function connect(){previous=runtime.getSnapshot();const disconnect=[runtime.subscribe(onScope),clients.subscribe(publish),projects.subscribe(publish),company.subscribe(publish)];return function cleanup(){disconnect.forEach(stop=>stop());};}
   // 기능 : 저장소 구독자를 앱 수명에 등록한다.
