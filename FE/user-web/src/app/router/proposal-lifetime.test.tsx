@@ -55,3 +55,16 @@ it('G36 focuses the first invalid input and restores the current creation origin
  await open();await act(async()=>button('Create Proposal').click());expect(document.activeElement===app.element('[aria-label="Proposal Client"]')).toBe(true);
  await act(async()=>{button('Cancel').focus();button('Cancel').click();});await app.settle();await app.settle();expect(document.activeElement===button('Create a Proposal')).toBe(true);
 });
+// 기능 : 생성 확정 뒤 조회 오류에서는 입력·템플릿을 고정하고 같은 ID 조회 또는 닫기만 허용한다.
+it.each(['retry','close'])('extra review G36 freezes a committed creation before %s',async(action)=>{
+ await open();await app.choose('[aria-label="Proposal Client"]','studio-a:client-doe');await app.choose('[aria-label="Proposal Project"]','studio-a:team-project-2');
+ const browse=handler(button('▦ Change Template')),change=handler(app.element('[aria-label="Proposal Client"]'),'onChange'),submit=handler(app.element('.proposal-create form'),'onSubmit');
+ const original=store.current;let savedId='';vi.spyOn(store,'current').mockImplementation((scope,id)=>{const row=original(scope,id);if(row&&!savedId){savedId=id;throw new Error('created proposal lookup unavailable');}return row;});const create=vi.spyOn(store,'create');
+ await act(async()=>submit({preventDefault(){}}));await app.waitFor(()=>expect(document.querySelector('.proposal-create [role="alert"]')?.textContent).toContain('created proposal lookup unavailable'));
+ await act(async()=>{browse();change({target:{value:'new'}});submit({preventDefault(){}});});
+ expect(document.querySelector('.proposal-create')).not.toBeNull();expect(document.querySelector('.proposal-template-browser')).toBeNull();expect(app.element<HTMLFieldSetElement>('.proposal-create fieldset').disabled).toBe(true);expect(app.element<HTMLSelectElement>('[aria-label="Proposal Client"]').value).toBe('studio-a:client-doe');expect(document.body.textContent).toContain('The proposal was created. Retry only the saved proposal lookup.');
+ const saved=original(scope(),savedId)!;expect(saved.recipient.email).toBeTruthy();
+ if(action==='retry'){const retry=handler(app.element('.proposal-create form'),'onSubmit');await act(async()=>{retry({preventDefault(){}});retry({preventDefault(){}});});await app.waitFor(()=>expect(document.querySelector('.proposal-editor-screen')?.getAttribute('data-proposal-id')).toBe(savedId));}
+ else {await act(async()=>button('Cancel').click());await app.waitFor(()=>expect(document.querySelector('.proposal-create')).toBeNull());}
+ expect(create).toHaveBeenCalledTimes(1);expect(original(scope(),savedId)).toEqual(saved);await act(async()=>expect((await store.read(scope(),new AbortController().signal)).proposals).toHaveLength(1));
+});
