@@ -27,10 +27,10 @@ export function useNotificationEditor() {
   const displayedFailure = readFailure.current; const displayedIntent = intent.current; const displayedRequest = request.current;
   // 기능 : 확정값과 초안을 렌더 전에 함께 갱신하되 타이머 입력은 문자열로 복사한다.
   const accept = useCallback(function accept(value: NotificationSettings) { savedRef.current = value; draftRef.current = notificationDraft(value); client.setQueryData(key, value); setDraft(draftRef.current); }, [client, key]);
-  // 기능 : 방문 단위 조회를 취소 가능하게 시작하고 실제 실패에만 재시도 번호를 부여한다.
+  // 기능 : 새 조회 수명은 이전 모달 잠금을 폐기하고 실제 실패에만 재시도 번호를 부여한다.
   useEffect(function load() {
     const controller = new AbortController(); request.current = controller; intent.current = null; confirmed.current = null; ready.current = false; readFailure.current = 0;
-    savedRef.current = null; draftRef.current = null; setDraft(null); setLoading(true); setPending(false); setError(""); setInvalid("");
+    savedRef.current = null; draftRef.current = null; modal.current = false; setDraft(null); setLoading(true); setPending(false); setError(""); setInvalid("");
     if (preview.session && preview.workspaceId) {
       const scope = { actorId: preview.session.id, workspaceId: preview.workspaceId, revision: preview.revision };
       void client.fetchQuery({ queryKey: key, queryFn: ({ signal }) => store.read(scope, AbortSignal.any([signal, controller.signal, entry.lifetime.controller.signal])), staleTime: 0, retry: false }).then(value => { if (!controller.signal.aborted && entry.isCurrent()) { accept(value); ready.current = true; } }).catch(failure => { if (!controller.signal.aborted && entry.isCurrent()) { readFailure.current = ++readSequence.current; setError(failure instanceof Error ? failure.message : "Unable to load notifications."); } }).finally(() => { if (request.current === controller && entry.isCurrent()) { request.current = null; setLoading(false); } });
