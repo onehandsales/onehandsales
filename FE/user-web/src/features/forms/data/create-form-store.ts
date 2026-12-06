@@ -19,6 +19,7 @@ export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, p
   const responses = new Map<string, FormResponse[]>();
   const selections = new Map<string, string | null>();
   const intents = new Map<string, { templateId: string | null; id: string }>();
+  const contentInputs = new Map<string, {content: FormContent; revision: number}>();
   const saveTargets = new Map<string, string>(); const savedIntents = new Set<string>();
   let previous = runtime.getSnapshot(); let generation = 0; let sequence = 0; let failed = false;
   let state: FormsState = { contextRevision: 0, version: 0, scenario: "normal" };
@@ -70,13 +71,15 @@ export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, p
   }
   // 기능 : 전체 편집 초안을 원자적으로 저장하며 재시도·동시 수정·원본 복사 경계를 보존한다.
   async function saveContent(scope: PreviewScope, id: string, content: FormContent, revision: number, intent: string, signal: AbortSignal) {
-    assertScope(scope, true); const snapshot = copyContent(content); const key = `${scope.workspaceId}:${scope.actorId}:save:${intent}`;
+    assertScope(scope, true); const key = `${scope.workspaceId}:${scope.actorId}:save:${intent}`;
     if (!intent.trim() || (saveTargets.has(key) && saveTargets.get(key) !== id)) throw new Error("Retry the original form.");
+    const inputIssue = contentIssue(id, content); if (inputIssue) throw new Error(inputIssue);
+    const input = contentInputs.get(key) ?? {content:copyContent(content), revision}; contentInputs.set(key,input); const snapshot = copyContent(input.content);
     saveTargets.set(key, id); await wait(scope, signal, true);
     if (state.scenario === "empty") throw new Error("Editing is unavailable in the empty preview.");
     const row = rows(scope.workspaceId).find(value => value.id === id); if (!row) throw new Error("Form unavailable.");
     if (savedIntents.has(key)) return copyForm(row);
-    if (row.revision !== revision) throw new Error("This form changed. Cancel your edits and reopen the saved version.");
+    if (row.revision !== input.revision) throw new Error("This form changed. Cancel your edits and reopen the saved version.");
     const issue = contentIssue(id, snapshot); if (issue) throw new Error(issue);
     if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to save form. Your draft is preserved. Please try again."); }
     row.content = snapshot; row.revision++; savedIntents.add(key); publish(); return copyForm(row);
@@ -181,7 +184,7 @@ export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, p
   // 기능 : 장애 시나리오 변경은 데이터 수정 없이 진행 요청을 무효화한다.
   function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, contextRevision: state.contextRevision + 1, scenario }; publish(); }
   // 기능 : 계정·작업공간 변경에서는 저장 데이터를 유지하고 명시적 Reset만 초기화한다.
-  function onScope() { const next = runtime.getSnapshot(); if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); responses.clear(); receipts.clear(); shares.clear(); shareDrafts.clear(); sentIntents.clear(); intents.clear(); selections.clear(); saveTargets.clear(); savedIntents.clear(); sequence = 0; } previous = next; setScenario("normal"); }
+  function onScope() { const next = runtime.getSnapshot(); if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); responses.clear(); receipts.clear(); shares.clear(); shareDrafts.clear(); sentIntents.clear(); intents.clear(); selections.clear(); saveTargets.clear(); contentInputs.clear(); savedIntents.clear(); sequence = 0; } previous = next; setScenario("normal"); }
   // 기능 : 앱 수명에 실행 문맥 구독을 연결한다.
   function connect() { const stops = [runtime.subscribe(onScope), clients.subscribe(publish), projects.subscribe(publish)]; return function cleanup() { stops.forEach(stop => stop()); }; }
   // 기능 : 안정된 상태 참조를 외부 구독에 제공한다.

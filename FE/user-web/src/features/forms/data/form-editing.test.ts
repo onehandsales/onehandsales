@@ -37,3 +37,11 @@ it("G45 validates the thirteen element types without inventing response values",
   const duplicate = copyContent(draft); duplicate.questions.push(duplicate.questions[0]!); expect(contentIssue(row.id, duplicate)).toContain("unique");
   const invalidFile = copyContent(draft); invalidFile.questions[7]!.attachment!.file = new Blob(["x"], { type: "text/html" }); expect(contentIssue(row.id, invalidFile)).toContain("Choose a PDF");
 });
+
+// 기능 : 같은 실패 의도는 최초 전체 내용과 revision을 유지하고 새 의도만 수정값을 반영한다.
+it("G45 freezes the first valid adapter input through failure and retry", async () => {
+  const {store,scope}=formSetup(); const row=await store.create(scope,null,"create",formSignal()); store.setScenario("write-error");
+  const first={...row.content,title:"first"}; await expect(store.saveContent(scope,row.id,first,0,"intent",formSignal())).rejects.toThrow("draft is preserved"); first.title="mutated";
+  const saved=await store.saveContent(scope,row.id,{...row.content,title:"different"},99,"intent",formSignal()); expect(saved.content.title).toBe("first"); expect(saved.revision).toBe(1);
+  const next=await store.saveContent(scope,row.id,{...saved.content,title:"new intent"},1,"next",formSignal()); expect(next.content.title).toBe("new intent");
+});

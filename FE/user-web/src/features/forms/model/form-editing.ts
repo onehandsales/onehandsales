@@ -40,6 +40,8 @@ export function contentIssue(formId: string, content: FormContent): string {
     if (!question.title.trim() || question.title.length > 1000 || question.description.length > 4000) return "Enter each question title (up to 1,000 characters) and keep descriptions within 4,000 characters.";
     if (["content", "download"].includes(question.type) && question.required) return "Display-only elements cannot require an answer.";
     if (isChoice(question.type) && (!question.options.length || question.options.length > 50)) return "Add 1–50 options to each choice question.";
+    if (!isChoice(question.type) && question.options.length) return "Options belong to choice questions only.";
+    if (question.attachment && question.type !== "download") return "Attachments belong to Files Download elements only.";
     for (const option of question.options) {
       if (!option.id.startsWith(`${question.id}:option-`) || ids.has(option.id)) return "Option IDs must be unique and belong to their question.";
       ids.add(option.id);
