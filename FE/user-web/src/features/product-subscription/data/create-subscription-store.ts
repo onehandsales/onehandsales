@@ -8,12 +8,12 @@ export function createSubscriptionStore(runtime: PreviewRuntime, now: () => stri
   const records = new Map<string, ProductSubscription>(), receipts = new Map<string, SubscriptionReceipt>();
   const requests = new Map<string, { intent: SubscriptionIntent; generation: number; verified: boolean; cancelled: boolean; verificationFailed: boolean; saveFailed: boolean; result?: ProductSubscription }>();
   const listeners = new Set<() => void>(); let generation = 0, sequence = 0, readFailed = false, postReadFailure = false, reset = runtime.getSnapshot().resetGeneration;
-  let state = { version: 0, scenario: "normal" as SubscriptionScenario };
+  let state = { version: 0, contextRevision: 0, scenario: "normal" as SubscriptionScenario };
   const cancellation = createCancellationCommands({ guard, generation: () => generation, scenario: () => state.scenario, subscription: workspace => records.get(workspace), delay, now, publish, failNextRead });
   // 기능 : 예약 또는 응답 저장 이후 최초 재조회 실패만 별도로 주입한다.
   function failNextRead() { postReadFailure = true; }
   // 기능 : 현재 구독 상태 참조의 변경을 알린다.
-  function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
+  function publish() { state = { ...state, version: state.version + 1, contextRevision: generation }; listeners.forEach(listener => listener()); }
   // 기능 : actor·workspace·현재 접근 차수를 재검증하고 일반 멤버 조회와 소유자 쓰기를 나눈다.
   function guard(scope: PreviewScope, expected: number, write = false) {
     const current = runtime.getSnapshot();

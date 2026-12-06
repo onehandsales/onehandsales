@@ -12,6 +12,12 @@ export const planChoices: { id: PlanId; name: string; audience: string; monthly:
   { id: "professional", name: "Professional", audience: "For established solopreneurs", monthly: 39, features: ["Remove Bonsai Branding", "Workflow Automations", "Branded Client Portal", "QuickBooks Integration", "Time Tracking Insights"] },
   { id: "business", name: "Business", audience: "For teams and agencies", monthly: 79, features: ["Subcontractor Management", "Subcontractor Onboarding", "Subcontractor Payments", "Unlimited Subcontractors"] },
 ];
+// 원본 가입 선택 카드와 구독 설정의 상세 혜택 목록은 서로 다른 표시 자료다.
+export const subscriptionPlanFeatures: Record<PlanId, string[]> = {
+  starter: ["All Templates", "Unlimited Clients & Projects", "Invoicing & Payments", "Proposals & Contracts", "Forms & Questionnaires", "Tasks & Time Tracking", "Client CRM", "Expense Tracking"],
+  professional: ["Everything in Starter plus...", "Remove Bonsai Branding", "White-Labeled Client Experience", "Workflow Automations", "Branded Client Portal", "QuickBooks Integration", "Calendly Integration", "Zapier Integration"],
+  business: ["Everything in the other plans...", "Subcontractor Management", "Subcontractor Onboarding", "Subcontractor Payments", "Unlimited Subcontractors"],
+};
 export type SubscriptionQuote = { planId: "starter"; cycle: BillingCycle; currency: "USD"; totalMinor: number; monthlyMinor: number; priceVersion: string };
 export type SubscriptionIntent = SubscriptionQuote & { id: string; scope: PreviewScope };
 export type ProductSubscription = SubscriptionQuote & { id: string; workspaceId: string; actorId: string; requestId: string; status: "mock-active"; createdAt: string; periodStart: string; periodEnd: string };
@@ -19,7 +25,7 @@ export type SubscriptionReceipt = { id: string; subscriptionId: string; requestI
 export type SubscriptionRead = CancellationRead & { subscription: ProductSubscription | null; receipts: SubscriptionReceipt[] };
 export type SubscriptionStore = CancellationCommands & {
   connect: () => () => void; subscribe: (listener: () => void) => () => void;
-  getSnapshot: () => { version: number; scenario: SubscriptionScenario };
+  getSnapshot: () => { version: number; contextRevision: number; scenario: SubscriptionScenario };
   setScenario: (scenario: SubscriptionScenario) => void;
   read: (scope: PreviewScope, signal: AbortSignal) => Promise<SubscriptionRead>;
   begin: (scope: PreviewScope, cycle: BillingCycle, fixture: PaymentFixture) => SubscriptionIntent;
