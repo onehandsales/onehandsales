@@ -29,3 +29,33 @@ it('B11 G57–G60 preserves existing receipts, prepared CSV and copied files thr
   runtime.setWorkspace('studio-a'); expect((await invoices.read(ledgerScope(runtime), signal())).documents.find(value => value.id === row.id)).toEqual(fresh);
   runtime.reset(); runtime.setSession('preview-a'); expect((await invoices.read(ledgerScope(runtime), signal())).documents).toHaveLength(0); expect((await ledger.read(ledgerScope(runtime), signal())).incomes.filter(value => value.receiptId)).toHaveLength(0);
 });
+
+// 기능 : 예약/취소 뒤 문서 파일 수정은 과거 발송 snapshot과 준비 CSV를 보존하고 실제 receipt만 집계한다.
+it('B11 G61–G62 preserves delivery files and earlier CSV through partial and full receipts', async () => {
+  const { invoices, store: ledger, clients, projects, scope } = setupLedger();
+  const period = { from: '2024-02-01', to: '2024-02-29', currency: 'USD' as const };
+  const before = await ledger.read(scope, signal()), csv = await ledger.prepareExpenseExport(scope, { ...emptyExpenseFilters, ...period }, 'before-payment', signal());
+  const sources = await projects.read(scope, signal());
+  const blank = await invoices.create(scope, { ...invoices.initialDraft(scope), clientId: 'studio-a:client-doe', projectId: 'studio-a:team-project-2', issued: '2024-02-07' }, 'create', signal());
+  const entries = await invoices.timeOptions(scope, blank.id, signal());
+  const times = await invoices.prepareTime(scope, blank.id, { from: '2024-02-06', to: '2024-02-06', ids: entries.map(value => value.id), previous: [] }, 'time', signal());
+  const file = new File(['original bytes'], 'first.txt', { type: 'text/plain' });
+  const row = await invoices.updateDocument(scope, blank.id, blank.revision, { ...blank, note: 'Original note', content: { ...blank.content, items: [{ ...newInvoiceItem(blank.id), name: 'Work', price: '50' }, ...times], attachments: [{ id: `${blank.id}:file:local`, name: file.name, file }] } }, 'save', signal());
+  expect(row.totalMinor).toBe(7004);
+  const contact = (await clients.read(scope, signal())).clients.find(value => value.id === row.clientId)!.defaultContactId;
+  const input = { mode: 'schedule' as const, contactIds: [contact], subject: 'Saved snapshot', message: '', attachmentIds: [row.content.attachments[0]!.id] };
+  const scheduled = await invoices.deliver(scope, row.id, row.revision, input, 'schedule', signal());
+  const cancelled = await invoices.cancelSchedule(scope, row.id, scheduled.deliveries[0]!.id, 'cancel', signal());
+  const changed = await invoices.updateDocument(scope, row.id, cancelled.revision, { ...cancelled, note: 'New note', content: { ...cancelled.content, attachments: [] } }, 'change', signal());
+  const sent = await invoices.deliver(scope, row.id, changed.revision, { ...input, mode: 'send', attachmentIds: [] }, 'send', signal());
+  expect(sent.deliveries[0]!.snapshot.content).toEqual(row.content); expect(sent.deliveries[0]!.snapshot.note).toBe('Original note'); expect(sent.deliveries[0]!.snapshot.content.attachments[0]!.file).toBe(file);
+  sent.deliveries[0]!.snapshot.content.attachments[0]!.name = 'Mutated return';
+  const receipt = { amount: '20', method: 'bank' as const, day: '2024-02-06', note: 'Manual only', notify: false, message: '' };
+  const partial = await invoices.recordPayment(scope, row.id, sent.revision, receipt, 'partial', signal()); expect(partial.totalMinor - partial.paidMinor).toBe(5004); expect(partial.status).toBe('Sent');
+  const paid = await invoices.recordPayment(scope, row.id, partial.revision, { ...receipt, amount: '50.04' }, 'full', signal()); expect(paid.status).toBe('Paid'); expect(paid.receipts).toHaveLength(2);
+  expect(paid.deliveries[0]!.snapshot.content.attachments[0]!.name).toBe('first.txt'); expect(paid.deliveries).toHaveLength(2);
+  const after = await ledger.read(scope, signal()); expect(after.incomes.filter(value => value.receiptId).map(value => value.receiptId).sort()).toEqual(paid.receipts.map(value => value.id).sort()); expect(ledgerOverview(after, period).paidMinor).toBe(7004);
+  await expect(ledger.deleteIncome(scope, after.incomes.find(value => value.receiptId)!.id, 'forbidden', signal())).rejects.toThrow();
+  expect(await ledger.readExpenseExport(scope, 'before-payment', signal())).toEqual(csv); expect(after.expenses).toEqual(before.expenses); expect(after.incomes.filter(value => !value.receiptId)).toEqual(before.incomes); expect(await projects.read(scope, signal())).toEqual(sources);
+  expect((await invoices.read(scope, signal())).documents.find(value => value.id === row.id)).toEqual(paid); expect((await ledger.read(scope, signal())).incomes).toEqual(after.incomes);
+});

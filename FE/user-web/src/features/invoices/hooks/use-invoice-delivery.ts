@@ -34,7 +34,7 @@ export function useInvoiceDelivery(row: InvoiceDocument, scope: PreviewScope, di
   // 기능 : 단계 전환을 즉시 소비해 같은 렌더의 두 번째 조작을 차단한다.
   function move(next: Stage, opening = view.opening) { live.current = { stage: next, epoch: live.current.epoch + 1, opening }; setView(live.current); }
   // 기능 : 현재 소유 초점만 다음 단계/오류 대상으로 이동하도록 예약한다.
-  function requestFocus(selector: string) { focus.current = { origin: document.activeElement, selector }; }
+  function requestFocus(selector: string) { const active = document.activeElement; focus.current = active === document.body || form.current?.closest('dialog')?.contains(active) ? { origin: active, selector } : null; }
   // 기능 : 조합 예약은 새 열기와 닫기에서 폐기한다.
   function clearComposition() { composing.current = false; ended.current = false; if (timer.current) clearTimeout(timer.current); timer.current = null; }
   // 기능 : 저장된 문서의 현재 발송 또는 예약 취소 대상을 새 모달 의도로 고정한다.

@@ -5,11 +5,12 @@ import type { PreviewScope } from "@/features/preview";
 import type { InvoiceDocument } from "../model/invoice-types";
 import { usePaymentConnection } from "../hooks/use-payment-connection";
 import { useInvoiceReceipt } from "../hooks/use-invoice-receipt";
+import { useInvoiceActionFocus } from "../hooks/use-invoice-action-focus";
 import { useInvoiceEntry } from "../hooks/use-invoice-entry";
 import { invoiceMoney } from "../model/invoice-values";
 // 기능 : 원본 더보기 메뉴와 수동 입금 진입을 키보드·초점 복귀·권한에 연결한다.
 export function InvoiceRecordPayment({ row, scope, disabled, dirty, onSaved, onPayments, available, isDirty }: { row: InvoiceDocument; scope: PreviewScope; disabled: boolean; dirty: boolean; onSaved(row: InvoiceDocument): void; onPayments(): void; available(): boolean; isDirty(): boolean }) {
-  const entry = useInvoiceEntry(); const [view, setView] = useState({ menu: false, open: false, epoch: 0 }); const live = useRef(view);
+  const entry = useInvoiceEntry(); const focus = useInvoiceActionFocus(); const [view, setView] = useState({ menu: false, open: false, epoch: 0 }); const live = useRef(view);
   const [notice, setNotice] = useState(""); const root = useRef<HTMLDivElement>(null); const trigger = useRef<HTMLButtonElement>(null); const menuId = useId();
   // 기능 : 실제 방문과 현재 메뉴/모달 열기만 제어한다.
   function current() { return entry.isCurrent() && live.current.epoch === view.epoch; }
@@ -18,15 +19,15 @@ export function InvoiceRecordPayment({ row, scope, disabled, dirty, onSaved, onP
   // 기능 : 메뉴 종료는 외부 초점을 유지하고 소유 초점만 진입점으로 돌린다.
   function closeMenu(restore = true) { if (!current() || !view.menu) return; const owns = document.activeElement === document.body || root.current?.contains(document.activeElement); move(false, false); if (restore && owns) trigger.current?.focus(); }
   // 기능 : 현재 조회와 권한이 준비된 문서에서만 메뉴를 연다.
-  function toggleMenu() { if (!current() || !available() || view.open) return; setNotice(""); move(!view.menu, false); }
+  function toggleMenu() { if (!current() || !available() || view.open) return; focus.discard(); setNotice(""); move(!view.menu, false); }
   // 기능 : 이전 조회/메뉴의 Record Payment 이벤트는 무시한다.
   function openReceipt() { if (!current() || !available() || !view.menu) return; move(false, true); }
   // 기능 : 모달 종료는 현재 입력만 폐기하고 실제 외부 초점을 유지한다.
-  function close() { if (!current() || !view.open) return false; const owns = document.activeElement === document.body || root.current?.contains(document.activeElement); move(false, false); if (owns) trigger.current?.focus(); return true; }
+  function close() { if (!current() || !view.open) return false; focus.request(trigger.current, root.current); move(false, false); return true; }
   // 기능 : 확정된 같은 문서의 receipt만 부모 저장본과 로컬 안내에 반영한다.
   function saved(value: InvoiceDocument) { if (!current() || !view.open || value.id !== row.id) return; onSaved(value); setNotice(`Payment recorded locally. Balance: ${invoiceMoney(value.totalMinor - value.paidMinor)}. No funds or email were transferred.`); }
   // 기능 : 현재 구독 차단에서만 결제 설정으로 전환하고 두 모달을 겹치지 않는다.
-  function payments() { if (!current() || !available() || !view.open) return; if (close()) onPayments(); }
+  function payments() { if (!current() || !available() || !view.open) return; if (close()) { focus.discard(); onPayments(); } }
   const menuHandlers = useRef({ current, available, closeMenu }); menuHandlers.current = { current, available, closeMenu };
   // 기능 : 바깥 클릭/첫 메뉴 초점을 현재 메뉴 수명으로 등록한다.
   useEffect(function menuLifetime() {
