@@ -103,3 +103,23 @@ it("keeps the file chooser available during reading and rejects obsolete key han
   await act(async () => { const move = router.navigate("/app/settings/integrations?new=key"); key({ key: "Enter", nativeEvent: { isComposing: true, keyCode: 229 }, preventDefault }); await move; });
   expect(preventDefault).not.toHaveBeenCalled();
 });
+// 기능 : 도움말의 일반 Enter와 조합 확정 Enter를 분리하고 닫기·재열기의 초안/초점을 보존한다.
+it.each(["template", "support"])("allows ordinary help button Enter while guarding nested composition: %s", async kind => {
+  if (kind === "support") await prepare(); else await app.choose('[aria-label="Import data type"]', "Expenses");
+  const opener = app.element<HTMLButtonElement>(".expense-csv-link"); await act(async () => { opener.focus(); opener.click(); });
+  const close = app.element<HTMLButtonElement>('dialog [aria-label="Close dialog"]'), writes = vi.spyOn(store, "importExpenses");
+  // 기능 : DOM에서 키 기본 동작의 허용 여부만 검사하고 실제 OS 키보드 검증과 구분한다.
+  function enter(code = 13) { const event = new KeyboardEvent("keydown", { key: "Enter", keyCode: code, bubbles: true, cancelable: true }); close.dispatchEvent(event); return event.defaultPrevented; }
+  await act(async () => { close.focus(); expect(enter()).toBe(false); close.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); expect(enter()).toBe(true); close.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })); expect(enter()).toBe(true); });
+  await act(async () => { expect(enter(229)).toBe(true); expect(enter()).toBe(false); close.click(); });
+  expect(document.querySelector("dialog")).toBeNull(); expect(document.activeElement).toBe(opener); expect(writes).not.toHaveBeenCalled();
+  await act(async () => opener.click()); const staleClose = handler(app.element('[aria-label="Close dialog"]'));
+  const staleStart = handler(app.element(".expense-csv"), "onCompositionStart"), staleEnd = handler(app.element(".expense-csv"), "onCompositionEnd");
+  await act(async () => { app.element("dialog").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); app.element('[aria-label="Close dialog"]').click(); });
+  await act(async () => opener.click()); const current = app.element('[aria-label="Close dialog"]');
+  await act(async () => { staleClose({}); staleStart({ target: current, stopPropagation: vi.fn() }); staleEnd({ target: current, stopPropagation: vi.fn() }); const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }); current.dispatchEvent(event); expect(event.defaultPrevented).toBe(false); });
+  expect(document.querySelector("dialog")).not.toBeNull();
+  const outside = app.element<HTMLHeadingElement>(".expense-csv h2");
+  await act(async () => { outside.focus(); current.click(); }); expect(document.activeElement).toBe(outside);
+  if (kind === "support") { for (const [index, field] of ["Name", "Amount", "Date"].entries()) await app.choose(`[aria-label="Map ${field}"]`, `column:${index}`); await act(async () => form.submit()); expect(form.phase).toBe("done"); }
+});

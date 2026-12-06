@@ -1,5 +1,5 @@
 import type { ChangeEvent, CompositionEvent, FormEvent, KeyboardEvent, MouseEvent } from "react";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { FilePlus2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,23 +10,47 @@ import { ExpenseImportMapping } from "./expense-import-mapping";
 // 기능 : 인라인 가져오기 단계와 보이는 파일 선택 진입점을 제공하고 행 오류·저장 재조회를 분리한다.
 export function ExpenseImportPanel() {
   const form = useExpenseImport(), location = useLocation(); const [type, setType] = useState(""); const [help, setHelp] = useState<"template" | "support" | null>(null); const fileInput = useRef<HTMLInputElement>(null), helpVersion = useRef(0); const version = helpVersion.current;
+  const helpComposition = useRef({ active: false, settling: false, ticket: 0 });
   const busy = ["reading", "processing", "reading-saved"].includes(form.phase);
+  // 기능 : 도움말 조합과 종료 예약만 폐기해 상위 가져오기 입력에는 영향을 주지 않는다.
+  function clearHelpComposition() { const value = helpComposition.current; value.active = false; value.settling = false; value.ticket++; }
+  // 기능 : 이탈·StrictMode 정리에서 도움말의 남은 조합 종료 예약을 무효화한다.
+  useEffect(function helpLifetime() { return clearHelpComposition; }, []);
   // 기능 : 같은 종류는 입력을 유지하고 다른 종류는 기존 파일·매핑 초안을 폐기한다.
   function changeType(value: string) { if (!form.isCurrent() || value === type || form.isBusy()) return; form.newImport(); setType(value); }
   // 기능 : 현재 안내 열기 차수의 제어만 처리해 이전 닫기가 재열린 창을 닫지 않게 한다.
-  function changeHelp(value: "template" | "support" | null) { if (!form.isCurrent() || version !== helpVersion.current || value && form.isBusy()) return; helpVersion.current++; setHelp(value); }
+  function changeHelp(value: "template" | "support" | null) { if (!form.isCurrent() || version !== helpVersion.current || value && form.isBusy()) return; clearHelpComposition(); helpVersion.current++; setHelp(value); }
   // 기능 : 현재 방문의 저장 결과 링크만 이동한다.
   function guardLink(event: MouseEvent) { if (!form.isCurrent()) event.preventDefault(); }
   // 기능 : 현재 파일 단계에서만 보이는 버튼으로 로컬 선택기를 연다.
   function openFileChooser() { if (form.isCurrent() && form.canWrite && ["file", "reading"].includes(form.phase)) fileInput.current?.click(); }
   // 기능 : 선택값을 읽은 뒤 input을 비워 같은 파일 재선택을 허용한다.
   function selectFile(event: ChangeEvent<HTMLInputElement>) { if (!form.isCurrent()) return; const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void form.chooseFile(file); }
-  // 기능 : 안내 창의 조합을 상위 가져오기 입력과 분리한다.
-  function startComposition(event: CompositionEvent) { if (!(event.target as Element).closest("dialog")) form.compositionStart(); }
-  // 기능 : 상위 입력에서 끝난 조합만 제출 보호에 반영한다.
-  function endComposition(event: CompositionEvent) { if (!(event.target as Element).closest("dialog")) form.compositionEnd(); }
-  // 기능 : 조합 확정 키와 안내 창의 Enter는 저장에서 제외하고 현재 단계 Escape는 취소한다.
-  function handleKey(event: KeyboardEvent) { if (!form.isCurrent()) return; if (event.key === "Enter" && (help || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || form.compositionBlocked())) event.preventDefault(); if (event.key === "Escape" && !help && form.phase !== "done" && !form.compositionBlocked()) form.clear(); }
+  // 기능 : 현재 도움말의 조합만 별도로 시작하고 상위 입력의 조합은 기존 저장 보호에 전달한다.
+  function startComposition(event: CompositionEvent) {
+    if (!form.isCurrent() || version !== helpVersion.current) return;
+    if (!(event.target as Element).closest("dialog")) { form.compositionStart(); return; }
+    event.stopPropagation(); if (!help) return; clearHelpComposition(); helpComposition.current.active = true;
+  }
+  // 기능 : 도움말의 조합 종료 직후 Enter만 막고 이전 창의 종료 예약은 새 창에 적용하지 않는다.
+  function endComposition(event: CompositionEvent) {
+    if (!form.isCurrent() || version !== helpVersion.current) return;
+    if (!(event.target as Element).closest("dialog")) { form.compositionEnd(); return; }
+    event.stopPropagation(); const value = helpComposition.current; if (!help || !value.active) return;
+    value.active = false; value.settling = true; const ticket = ++value.ticket;
+    // 기능 : 같은 창·방문·조합의 종료 보호만 다음 처리 구간에 해제한다.
+    queueMicrotask(function releaseHelpComposition() { if (form.isCurrent() && version === helpVersion.current && ticket === value.ticket) value.settling = false; });
+  }
+  // 기능 : 도움말 버튼의 일반 Enter는 허용하고 조합 확정과 상위 저장·취소의 수명은 분리한다.
+  function handleKey(event: KeyboardEvent) {
+    if (!form.isCurrent() || version !== helpVersion.current) return;
+    const nativeComposition = event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
+    if ((event.target as Element).closest("dialog")) {
+      event.stopPropagation(); if (event.key === "Enter" && (nativeComposition || helpComposition.current.active || helpComposition.current.settling)) event.preventDefault(); return;
+    }
+    if (event.key === "Enter" && (help || nativeComposition || form.compositionBlocked())) event.preventDefault();
+    if (event.key === "Escape" && !help && form.phase !== "done" && !form.compositionBlocked()) form.clear();
+  }
   // 기능 : 안내 창 밖의 명시적 제출만 현재 매핑 저장으로 전달한다.
   function submit(event: FormEvent) { event.preventDefault(); if (!help) void form.submit(); }
   // 기능 : 기존 목록 조건에 새 비용 ID만 추가하고 설정 복귀 문맥을 남긴다.
