@@ -32,5 +32,5 @@ export function useFormResponse(form:PublicForm,shareId:string|null,canUse:()=>b
  function startAnother(){if(!current()||!saved||mutation.isBusy())return;epoch.current++;void navigate({pathname:location.pathname,search:location.search,hash:location.hash},{replace:true,state:{...location.state,formSubmissionIntent:crypto.randomUUID()}});}
  // 기능 : 지우기는 현재 진행 요청·입력·파일 오류만 폐기하고 방문 제출 식별자는 보존한다.
  function cancel(){if(!current()||result.current||!checked)return;mutation.cancel();composition.clear();epoch.current++;setGeneration(epoch.current);latest.current={...emptyFormSubmission(),shareId};setDraft(latest.current);fileErrors.current={};setErrors({});}
- return {...mutation,snapshot,draft,change,answer,fileIssue,errors,saved,submit,startAnother,cancel,composition,current,generation,committed,checked,lookup,lookupError,status,blocked:mutation.pending||committed||!checked||!ready()};
+ return {...mutation,submissionIntent:intent.current,snapshot,draft,change,answer,fileIssue,errors,saved,submit,startAnother,cancel,composition,current,generation,committed,checked,lookup,lookupError,status,blocked:mutation.pending||committed||!checked||!ready()};
 }
