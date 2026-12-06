@@ -18,7 +18,7 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
   const [boundary, setBoundary] = useState<string | null>(null), auxiliary = useRef(0), [receipt, setReceipt] = useState<SubscriptionReceipt | null>(null);
   const heading = useRef<HTMLHeadingElement>(null), focusAfterRead = useRef(false), previousStep = useRef(flow.step);
   const read = flow.query.data, loading = flow.query.isPending || flow.query.isFetching, denied = !!invitationAccess(preview) || preview.scenario === "denied" || state.scenario === "denied";
-  const cancellation = useCancellation(read, flow.acceptRead, refreshSubscription);
+  const cancellation = useCancellation(read, flow.acceptRead, refreshSubscription, flow);
   const auxiliaryTicket = auxiliary.current, auxiliaryVisit = useRef(flow.entry.key);
   const previousCancellationStep = useRef(cancellation.step);
   const canWrite = preview.session?.role === "owner" && !denied;
@@ -45,11 +45,11 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
   // 기능 : 저장 후 모달 취소에서는 저장본만 재조회하며 새 명령을 실행하지 않는다.
   function refreshSubscription() { flow.refresh(); }
   // 기능 : 실제 해지 진입 버튼을 복귀 초점으로 고정하고 현재 구독의 안내 단계만 연다.
-  function openCancellation(event: MouseEvent<HTMLButtonElement>) { if (!flow.isReady() || !flow.canWrite() || cancellation.step !== "closed") return; event.currentTarget.focus(); flow.setSuccess(null); cancellation.open(); }
+  function openCancellation(event: MouseEvent<HTMLButtonElement>) { if (!flow.isReady() || !flow.canWrite() || !cancellation.isCurrent() || cancellation.step !== "closed") return; event.currentTarget.focus(); flow.setSuccess(null); cancellation.open(); }
   // 기능 : 후속 응답은 실제 진입 버튼에 복귀하며 가입 안내와 독립적인 저장본을 사용한다.
-  function openCancellationFeedback(event: MouseEvent<HTMLButtonElement>) { if (!flow.isReady() || !flow.canWrite() || cancellation.step !== "closed") return; event.currentTarget.focus(); flow.setSuccess(null); cancellation.openFeedback(); }
+  function openCancellationFeedback(event: MouseEvent<HTMLButtonElement>) { if (!flow.isReady() || !flow.canWrite() || !cancellation.isCurrent() || cancellation.step !== "closed") return; event.currentTarget.focus(); flow.setSuccess(null); cancellation.openFeedback(); }
   // 기능 : 예약 안내 닫기는 예약을 유지하고 현재 설정 제목으로 초점을 복귀한다.
-  function dismissCancellationNotice() { cancellation.setNotice(null); heading.current?.focus(); }
+  function dismissCancellationNotice() { if (!cancellation.isCurrent()) return; const owned = document.activeElement?.closest("[data-cancellation-notice]"); cancellation.setNotice(null); if (owned) heading.current?.focus(); }
   // 기능 : 현재 조회와 현재 보조 모달 수명에서만 안내를 연다.
   function openBoundary(value: string) { if (!flow.isReady() || auxiliaryTicket !== auxiliary.current || boundary || receipt) return; auxiliary.current++; setBoundary(value); }
   // 기능 : 현재 조회에 속한 같은 영수증만 읽기 전용으로 연다.

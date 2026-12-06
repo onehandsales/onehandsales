@@ -89,3 +89,18 @@ it.each(['abort','workspace','member','scenario'])('rejects late feedback after 
  if(change==='abort')c.abort();else if(change==='workspace')s.runtime.setWorkspace('studio-a-two');else if(change==='member')s.runtime.openSession({...s.runtime.getSnapshot().session!,role:'member'});else s.store.setScenario('normal');await expect(finish(pending)).rejects.toThrow();s.runtime.setSession('preview-a');s.store.setScenario('normal');const read=await finish(s.store.read(s.scope(),signal()));expect(read.cancellation).toEqual(saved);expect(read.feedback).toBeNull();expect(read.subscription).toEqual(s.before.subscription);expect(read.receipts).toEqual(s.before.receipts);
  }finally{s.stop();}
 });
+
+// 기능 : 취소된 예약/응답 요청이 일회 실패를 소비하지 않고 같은 요청의 다음 실행에서 실패하게 한다.
+it.each(["cancel-error", "feedback-error"] as const)("does not consume %s on abort", async scenario => {
+ const s = await setup(); try {
+  let id: string; s.store.setScenario(scenario);
+  if (scenario === "cancel-error") id = s.store.beginCancellation(s.scope(), s.before.subscription!.id, "no-work").id;
+  else { const cancel = s.store.beginCancellation(s.scope(), s.before.subscription!.id, "no-work"); const saved = await finish(s.store.commitCancellation(s.scope(), cancel.id, signal())); id = s.store.beginFeedback(s.scope(), saved.id, "🙂".repeat(1000)).id; }
+  const commit: (...args: Parameters<typeof s.store.commitCancellation>) => Promise<{ requestId: string }> = scenario === "cancel-error" ? s.store.commitCancellation : s.store.commitFeedback;
+  const controller = new AbortController(), pending = commit(s.scope(), id, controller.signal); controller.abort();
+  await expect(finish(pending)).rejects.toThrow(); await expect(finish(commit(s.scope(), id, signal()))).rejects.toThrow("Unable");
+  const result = await finish(commit(s.scope(), id, signal())); expect(result.requestId).toBe(id);
+  const read = await finish(s.store.read(s.scope(), signal())); expect(read.receipts).toEqual(s.before.receipts); expect(read.subscription).toEqual(s.before.subscription);
+  if (scenario === "feedback-error") expect(read.feedback?.answer.length).toBe(2000);
+ } finally { s.stop(); }
+});
