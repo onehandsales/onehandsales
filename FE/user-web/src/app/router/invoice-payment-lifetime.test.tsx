@@ -60,3 +60,28 @@ it('G56 restores only the explicit close destination focus', async () => {
   button('Edit Payment Methods').focus(); await act(async () => button('Edit Payment Methods').click()); await app.settle(); const close = handler(app.element('[aria-label="Close dialog"]'));
   await act(async () => { close(); void router.navigate('/app/invoices?view=payments&external=next'); }); await app.settle(); expect(document.querySelector('dialog[open]')).not.toBeNull(); expect(document.activeElement?.closest('dialog')).not.toBeNull();
 });
+// 기능 : 연결 확정 뒤 조회 오류는 현재 상태 영역에 초점을 두고 인증을 반복하지 않는다.
+it('G56 follow-up focuses a failed read after confirmed connection', async () => {
+  await app.settle(); const complete = vi.spyOn(store,'complete'); await act(async () => button('Connect to Stripe').click()); await app.settle(); await verify('Bonsai demo code','123456');
+  vi.mocked(store.read).mockRejectedValueOnce(new Error('Read after committed connection failed'));
+  await app.choose('[aria-label="Stripe demo code"]','654321'); button('Verify demo code').focus(); await act(async () => button('Verify demo code').click()); await app.settle(700);
+  expect(document.activeElement?.hasAttribute('data-payment-query')).toBe(true); expect(complete).toHaveBeenCalledTimes(1);
+  await act(async () => button('Retry loading payment methods').click()); await app.settle(); expect(app.element('.payment-methods-body').dataset.connectionId).toBe('studio-a:stripe-connection'); expect(complete).toHaveBeenCalledTimes(1);
+});
+// 기능 : 반환 재시도는 유지되는 상태 영역에 초점을 두고 재실패/성공의 현재 대상으로 이어준다.
+it('G56 follow-up keeps owned focus during return retry and retry failure', async () => {
+  await app.settle(); await app.choose('[aria-label="Payment scenario"]','callback-error'); await app.settle(); await connect();
+  vi.spyOn(store,'complete').mockRejectedValueOnce(new Error('Return retry failed'));
+  button('Retry local return').focus(); await act(async () => button('Retry local return').click()); await app.settle();
+  expect(document.activeElement?.hasAttribute('data-payment-error')).toBe(true);
+  button('Retry local return').focus(); await act(async () => button('Retry local return').click());
+  expect(document.activeElement?.classList.contains('payment-returning')).toBe(true); await app.settle(700); expect(document.activeElement?.getAttribute('role')).toBe('switch');
+});
+// 기능 : 반환·조회 Retry 중 사용자가 옮긴 외부 초점은 완료나 이전 Retry가 되가져오지 않는다.
+it('G56 follow-up preserves external focus during return and read retries', async () => {
+  await app.settle(); await app.choose('[aria-label="Payment scenario"]','callback-error'); await app.settle(); await connect();
+  button('Retry local return').focus(); await act(async () => button('Retry local return').click()); app.element('[aria-label="Search invoices"]').focus(); await app.settle(700);
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Search invoices'); const id = app.element('.payment-methods-body').dataset.connectionId;
+  await app.choose('[aria-label="Payment scenario"]','read-error'); await app.settle(); const retry = handler(button('Retry loading payment methods'));
+  app.element('[aria-label="Search invoices"]').focus(); await act(async () => retry()); await app.settle(); expect(document.activeElement?.getAttribute('aria-label')).toBe('Search invoices'); expect(app.element('.payment-methods-body').dataset.connectionId).toBe(id);
+});

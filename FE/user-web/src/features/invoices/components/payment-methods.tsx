@@ -24,11 +24,12 @@ function PaymentMethodsBody({ flow, editable }: { flow: ReturnType<typeof usePay
   // 기능 : 같은 네이티브 모달을 유지하면서 인증 화면의 크기와 단계 초점을 적용한다.
   useEffect(function screenLayout() {
     const dialog = root.current?.closest("dialog"); dialog?.classList.toggle("payment-verification-dialog", full);
-    if (flow.current() && lastScreen.current !== flow.screen && (full || !flow.query.isFetching)) {
-      if (flow.canFocus()) root.current?.querySelector<HTMLElement>(full ? "select:enabled, [data-payment-error], button:enabled" : '[role="switch"]:enabled, [data-payment-connect]:enabled')?.focus(); lastScreen.current = flow.screen;
+    if (flow.current() && lastScreen.current !== flow.screen) {
+      const target = flow.screen === 'returning' ? '.payment-returning' : full ? 'select:enabled, [data-payment-error], button:enabled' : flow.query.isFetching || flow.query.isError ? '[data-payment-query]' : '[role="switch"]:enabled, [data-payment-connect]:enabled';
+      flow.focus(target); if (full || !flow.query.isFetching) lastScreen.current = flow.screen;
     }
-    if (flow.error && lastError.current !== flow.error && flow.canFocus()) root.current?.querySelector<HTMLElement>('[data-payment-error]')?.focus();
-    if (wasQueryError.current && !flow.query.isFetching && flow.canFocus()) root.current?.querySelector<HTMLElement>(flow.query.isError ? '[data-payment-query]' : '[role="switch"]:enabled, [data-payment-connect]:enabled')?.focus();
+    if (flow.error && lastError.current !== flow.error) flow.focus('[data-payment-error]');
+    if (wasQueryError.current && !flow.query.isFetching) flow.focus(flow.query.isError ? '[data-payment-query]' : '[role="switch"]:enabled, [data-payment-connect]:enabled');
     lastError.current = flow.error; if (!flow.query.isFetching) wasQueryError.current = flow.query.isError;
     return function cleanup() { dialog?.classList.remove("payment-verification-dialog"); };
   }, [flow, full, root]);

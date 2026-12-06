@@ -30,9 +30,20 @@ export function usePaymentFlow(scope: PreviewScope, onClose: () => void) {
   // 기능 : 같은 문구의 연속 성공도 서로 다른 안내 수명으로 구분한다.
   function tell(text: string) { const value = text ? { text } : null; noticeRef.current = value; setNotice(value); }
   // 기능 : 요청을 시작한 초점을 기록해 외부로 옮긴 초점은 보존한다.
-  function ownFocus() { focusOrigin.current = document.activeElement; }
+  function ownFocus(selector?: string) {
+    const active = document.activeElement;
+    if (active !== document.body && !root.current?.closest('dialog')?.contains(active)) { focusOrigin.current = null; return; }
+    if (selector) root.current?.querySelector<HTMLElement>(selector)?.focus();
+    focusOrigin.current = document.activeElement;
+  }
   // 기능 : 현재 요청이 소유한 초점만 렌더 후 복귀 대상으로 이동한다.
-  function canFocus() { return mutation.current() && (document.activeElement === focusOrigin.current || document.activeElement === document.body); }
+  function canFocus() { return mutation.current() && focusOrigin.current !== null && (document.activeElement === focusOrigin.current || document.activeElement === document.body); }
+  // 기능 : 단계/오류의 소유 초점 이동을 다음 비동기 전환까지 이어주고 외부 이동은 제외한다.
+  function focus(selector: string) {
+    if (!canFocus()) return;
+    const target = root.current?.querySelector<HTMLElement>(selector) ?? root.current?.closest('dialog')?.querySelector<HTMLElement>('[data-dialog-heading]');
+    target?.focus(); focusOrigin.current = target ?? null;
+  }
   // 기능 : 현재 저장 계정을 재연결 기본값으로 사용하되 편집한 선택은 유지한다.
   useEffect(function initialAccount() { if (query.data && !accountEdited.current && !started.current && query.isCurrent()) { accountRef.current = query.data.accountId; setAccount(query.data.accountId); } }, [query]);
   // 기능 : 타이머·현재 시도·IME 예약은 방문 또는 결제 범위 종료 때 즉시 정리한다.
@@ -72,7 +83,7 @@ export function usePaymentFlow(scope: PreviewScope, onClose: () => void) {
     }
   }
   // 기능 : 실패한 반환만 같은 시도 ID로 재실행하며 확정 후에는 조회만 복구한다.
-  async function retryReturn() { if (!writable() || stage.current !== 'returning' || !mutation.error) return; const id = attemptId.current; ownFocus(); const result = await mutation.run(signal => store.complete(scope, id, signal)); if (result && alive(id)) connected(result); }
+  async function retryReturn() { if (!writable() || stage.current !== 'returning' || !mutation.error) return; const id = attemptId.current; ownFocus('.payment-returning'); const result = await mutation.run(signal => store.complete(scope, id, signal)); if (result && alive(id)) connected(result); }
   // 기능 : 현재 Bonsai 단계의 재전송만 로컬 시간으로 처리한다.
   async function renew() { if (!writable() || stage.current !== 'bonsai') return; const id = attemptId.current; ownFocus(); const result = await mutation.run(signal => store.resend(scope, id, signal)); if (result && alive(id)) { setChallenge(result); updateCode(""); setClock(store.now()); tell("Demo code renewed locally. No email was sent."); } }
   // 기능 : 현재 시도만 취소하고 다음 의도를 새 ID와 단계 수명으로 연다.
@@ -95,12 +106,12 @@ export function usePaymentFlow(scope: PreviewScope, onClose: () => void) {
   // 기능 : 이전 안내 닫기는 새 안내를 지우지 않는다.
   function dismissNotice() { if (!current() || noticeRef.current !== notice) return false; tell(""); return true; }
   // 기능 : 실패한 현재 조회만 복구하고 진행 초점은 상태 영역에 유지한다.
-  function retryQuery() { if (!current() || !query.isError || !query.isCurrent()) return; root.current?.querySelector<HTMLElement>('[data-payment-query]')?.focus(); ownFocus(); return query.retry(); }
+  function retryQuery() { if (!current() || !query.isError || !query.isCurrent()) return; ownFocus('[data-payment-query]'); return query.retry(); }
   // 기능 : 조합 시작은 종료 예약을 지우고 제출을 보류한다.
   function compositionStart() { if (!current()) return; if (imeTimer.current) clearTimeout(imeTimer.current); composing.current = true; endGuard.current = false; }
   // 기능 : 조합 종료와 같은 차례의 Enter/submit을 차단한다.
   function compositionEnd() { if (!current()) return; composing.current = false; endGuard.current = true; if (imeTimer.current) clearTimeout(imeTimer.current); imeTimer.current = setTimeout(() => { endGuard.current = false; imeTimer.current = null; }, 0); }
   // 기능 : 229와 네이티브 조합 Enter까지 기본 제출을 막는다.
   function keyDown(event: KeyboardEvent) { if (event.key === "Enter" && (composing.current || endGuard.current || event.nativeEvent.isComposing || event.keyCode === 229)) { event.preventDefault(); compositionEnd(); } }
-  return { query, root, canFocus, canRestoreFocus, current, screen, account, challenge, code, notice: notice?.text ?? "", clock, pending: mutation.pending, error: mutation.error, lockedAccount: started.current, start, submit, retryReturn, renew, close, cancelAttempt, chooseCode, chooseAccount, toggleCard, dashboard, dismissNotice, retryQuery, formEvents: { onKeyDown: keyDown, onCompositionStart: compositionStart, onCompositionEnd: compositionEnd } };
+  return { query, root, focus, canFocus, canRestoreFocus, current, screen, account, challenge, code, notice: notice?.text ?? "", clock, pending: mutation.pending, error: mutation.error, lockedAccount: started.current, start, submit, retryReturn, renew, close, cancelAttempt, chooseCode, chooseAccount, toggleCard, dashboard, dismissNotice, retryQuery, formEvents: { onKeyDown: keyDown, onCompositionStart: compositionStart, onCompositionEnd: compositionEnd } };
 }

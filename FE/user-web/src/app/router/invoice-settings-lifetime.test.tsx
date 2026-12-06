@@ -51,3 +51,11 @@ it('G55 restores Retry focus without overriding external focus or a new visit', 
   await app.choose('[aria-label="Invoice scenario"]', 'read-error'); await app.settle(); button('Retry loading invoices').focus(); await act(async () => button('Retry loading invoices').click()); button('Default Values').focus(); await app.settle(); expect(document.activeElement?.textContent).toBe('Default Values');
   await app.choose('[aria-label="Invoice scenario"]', 'read-error'); await app.settle(); button('Retry loading invoices').focus(); await act(async () => { button('Retry loading invoices').click(); void router.navigate('/app/invoices?external=next'); }); await app.settle(); expect(router.state.location.search).toBe('?external=next'); expect(document.activeElement?.hasAttribute('data-invoice-heading')).toBe(false);
 });
+// 기능 : 저장 후 재조회로 비활성화된 Settings 진입점의 초점을 조회 완료 뒤 복구한다.
+it('G55 follow-up restores settings save focus after publish and preserves external focus', async () => {
+  await act(async () => button('Invoices').click()); button('Settings').focus(); await act(async () => button('Settings').click());
+  button('Save Changes').focus(); await act(async () => button('Save Changes').click()); await app.settle(700);
+  expect(document.querySelector('.invoice-settings-dialog')).toBeNull(); expect(document.activeElement?.textContent).toBe('Settings');
+  await act(async () => button('Settings').click()); button('Save Changes').focus(); await act(async () => button('Save Changes').click()); app.element('[aria-label="Search invoices"]').focus(); await app.settle(700);
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Search invoices');
+});
