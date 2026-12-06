@@ -92,3 +92,14 @@ it("isolates help composition and keeps current close focus", async () => {
   await app.click('[aria-label="Close dialog"]'); expect(writes).not.toHaveBeenCalled();
   await act(async () => form.submit()); expect(form.phase).toBe("done");
 });
+// 기능 : 읽기 중 보이는 교체 진입은 유지하되 실제 선택창을 열지 않고 이전 키 이벤트를 차단한다.
+it("keeps the file chooser available during reading and rejects obsolete key handlers", async () => {
+  await app.choose('[aria-label="Import data type"]', "Expenses");
+  vi.spyOn(FileReader.prototype, "readAsArrayBuffer").mockImplementation(() => {});
+  await act(async () => { void form.chooseFile(new File([csv], "pending.csv")); }); expect(form.phase).toBe("reading");
+  const choose = vi.spyOn(app.element<HTMLInputElement>('[aria-label="Choose local CSV"]'), "click").mockImplementation(() => {});
+  await app.click(".expense-csv-file button"); expect(choose).toHaveBeenCalledTimes(1);
+  const key = handler(app.element(".expense-csv"), "onKeyDown"), preventDefault = vi.fn();
+  await act(async () => { const move = router.navigate("/app/settings/integrations?new=key"); key({ key: "Enter", nativeEvent: { isComposing: true, keyCode: 229 }, preventDefault }); await move; });
+  expect(preventDefault).not.toHaveBeenCalled();
+});

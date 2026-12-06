@@ -18,7 +18,7 @@ export function ExpenseImportPanel() {
   // 기능 : 현재 방문의 저장 결과 링크만 이동한다.
   function guardLink(event: MouseEvent) { if (!form.isCurrent()) event.preventDefault(); }
   // 기능 : 현재 파일 단계에서만 보이는 버튼으로 로컬 선택기를 연다.
-  function openFileChooser() { if (form.isCurrent() && form.canWrite && !form.isBusy()) fileInput.current?.click(); }
+  function openFileChooser() { if (form.isCurrent() && form.canWrite && ["file", "reading"].includes(form.phase)) fileInput.current?.click(); }
   // 기능 : 선택값을 읽은 뒤 input을 비워 같은 파일 재선택을 허용한다.
   function selectFile(event: ChangeEvent<HTMLInputElement>) { if (!form.isCurrent()) return; const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void form.chooseFile(file); }
   // 기능 : 안내 창의 조합을 상위 가져오기 입력과 분리한다.
@@ -26,7 +26,7 @@ export function ExpenseImportPanel() {
   // 기능 : 상위 입력에서 끝난 조합만 제출 보호에 반영한다.
   function endComposition(event: CompositionEvent) { if (!(event.target as Element).closest("dialog")) form.compositionEnd(); }
   // 기능 : 조합 확정 키와 안내 창의 Enter는 저장에서 제외하고 현재 단계 Escape는 취소한다.
-  function handleKey(event: KeyboardEvent) { if (event.key === "Enter" && (help || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || form.compositionBlocked())) event.preventDefault(); if (event.key === "Escape" && !help && form.phase !== "done" && !form.compositionBlocked()) form.clear(); }
+  function handleKey(event: KeyboardEvent) { if (!form.isCurrent()) return; if (event.key === "Enter" && (help || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || form.compositionBlocked())) event.preventDefault(); if (event.key === "Escape" && !help && form.phase !== "done" && !form.compositionBlocked()) form.clear(); }
   // 기능 : 안내 창 밖의 명시적 제출만 현재 매핑 저장으로 전달한다.
   function submit(event: FormEvent) { event.preventDefault(); if (!help) void form.submit(); }
   // 기능 : 기존 목록 조건에 새 비용 ID만 추가하고 설정 복귀 문맥을 남긴다.
