@@ -1,16 +1,28 @@
-import { useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
-import { usePreviewEnvironment } from "@/features/preview";
-import { useSchedulingStore } from "../data/scheduling-context";
-// 기능 : 예약 변경의 중복 제출·실패·취소와 실행 문맥 수명을 격리한다.
-export function useSchedulingMutation(){
-  const location = useLocation();
-  const {state:preview}=usePreviewEnvironment();const {state}=useSchedulingStore();const request=useRef<AbortController|null>(null);const [pending,setPending]=useState(false);const [error,setError]=useState("");
-  // 기능 : 동기 요청 잠금으로 빠른 중복 클릭을 막고 같은 초안 재시도를 허용한다.
-  async function run<T>(operation:(signal:AbortSignal)=>Promise<T>):Promise<T|undefined>{if(request.current)return;const controller=new AbortController();request.current=controller;setPending(true);try{const result=await operation(controller.signal);if(!controller.signal.aborted&&request.current===controller){setError("");return result;}}catch(reason){if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:"Unable to save. Please try again.");}finally{if(request.current===controller){request.current=null;setPending(false);}}}
-  // 기능 : 모달 닫기나 이탈에서 늦은 결과와 새 저장을 차단한다.
-  function cancel(){request.current?.abort();request.current=null;setPending(false);setError("");}
-  // 기능 : 계정·workspace·장애 설정이 바뀌면 진행 요청을 정리한다.
-  useEffect(function lifetime(){setPending(false);setError("");return function cleanup(){request.current?.abort();request.current=null;};},[preview.revision,state.scenario,location.key]);
-  return {run,cancel,pending,error};
+import { useSchedulingEntry } from "./use-scheduling-entry";
+
+// 기능 : 예약 요청을 실제 방문·범위에 연결하고 이전 취소와 완료를 현재 요청에서 분리한다.
+export function useSchedulingMutation() {
+  const entry = useSchedulingEntry();
+  const request = useRef<AbortController | null>(null);
+  const [pending, setPending] = useState(false); const [error, setError] = useState("");
+  // 기능 : 렌더 전에도 진행 중 요청을 확인한다.
+  function isBusy() { return request.current !== null; }
+  // 기능 : 첫 실행을 잠그고 이력·범위 변경 순간에 중단하며 해당 요청만 결과를 처리한다.
+  async function run<T>(operation: (signal: AbortSignal) => Promise<T>): Promise<T | undefined> {
+    if (!entry.isCurrent() || request.current) return;
+    const controller = new AbortController(); request.current = controller; setPending(true); setError("");
+    const signal = AbortSignal.any([controller.signal, entry.lifetime.controller.signal]);
+    try { const result = await operation(signal); if (!signal.aborted && request.current === controller && entry.isCurrent()) return result; }
+    catch (reason) { if (!signal.aborted && request.current === controller && entry.isCurrent()) setError(reason instanceof Error ? reason.message : "Unable to save. Please try again."); }
+    finally { if (request.current === controller) { request.current = null; if (entry.isCurrent()) setPending(false); } }
+  }
+  // 기능 : 현재 방문의 명시적 취소만 현재 요청과 오류를 정리한다.
+  function cancel() { if (!entry.isCurrent()) return; request.current?.abort(); request.current = null; setPending(false); setError(""); }
+  useEffect(function bindVisit() {
+    setPending(false); setError("");
+    // 기능 : 이탈한 요청만 정리하여 새 방문의 잠금을 해제하지 않는다.
+    return function dispose() { request.current?.abort(); request.current = null; };
+  }, [entry.key]);
+  return { run, cancel, pending, error, isBusy, entry, isCurrent: entry.isCurrent };
 }

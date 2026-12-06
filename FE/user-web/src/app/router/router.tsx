@@ -114,7 +114,7 @@ export const router = createBrowserRouter([{
       { path: "/app/bookkeeping", element: <BookkeepingPage /> }, { path: "/app/pending/bookkeeping", element: <BookkeepingRedirect /> },
       { path: "/app/pending/expenses", element: <BookkeepingRedirect expenses /> },
       { path: "/app/invoices", element: <InvoicesPage /> }, { path: "/app/invoices/:invoiceId", element: <InvoicesPage /> }, { path: "/app/pending/invoices", element: <InvoicesRedirect /> },
-      { path: "/app/scheduling", element: <SchedulingPage /> },
+      { path: "/app/scheduling", element: <SchedulingPage entrySource={authEntrySource} /> },
       ...["booking", "scheduling"].map(path => ({ path: `/app/pending/${path}`, element: <SchedulingRedirect /> })),
       { path: "/app/forms", element: <FormsPage entrySource={authEntrySource} /> }, { path: "/app/forms/:formId", element: <FormsPage entrySource={authEntrySource} /> },
       ...["forms", "form", "contact-form"].map(path => ({ path: `/app/pending/${path}`, element: <FormsRedirect /> })),

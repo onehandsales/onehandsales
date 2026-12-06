@@ -16,7 +16,7 @@ describe("G49 local calendar connections", () => {
   });
   it("rejects missing consent and foreign calendar IDs without mutating the selected calendar", async () => {
     const { store, scope } = schedulingSetup(); await expect(store.linkCalendar(scope, { ...input, consent: false }, "none", signal())).rejects.toThrow("consent");
-    const row = await store.linkCalendar(scope, input, "one", signal()); const other = await store.linkCalendar(scope, { ...input, accountId: "sample-secondary" }, "two", signal());
+    const row = await store.linkCalendar(scope, input, "one", signal()); const other = await store.linkCalendar(scope, { ...input, accountId: "sample-secondary" }, "none", signal());
     await expect(store.selectCalendar(scope, row.id, other.calendarId, signal())).rejects.toThrow("unavailable");
     const selected = await store.selectCalendar(scope, row.id, row.calendars[1]!.id, signal()); expect((await store.selectCalendar(scope, row.id, selected.calendarId, signal())).calendarId).toBe(selected.calendarId);
   });

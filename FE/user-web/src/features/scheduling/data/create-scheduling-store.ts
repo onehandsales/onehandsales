@@ -81,9 +81,9 @@ export function createSchedulingStore(runtime: PreviewRuntime, now: () => number
   // 기능 : 같은 계정 재연결은 ID를 유지하며 최초 의도의 대상만 한 번 연결한다.
   async function linkCalendar(scope: PreviewScope, input: ConnectionInput, intent: string, signal: AbortSignal) {
     assertScope(scope, true); const snapshot = { ...input }; const key = `${scope.workspaceId}:${scope.actorId}:link:${intent}`; const target = `${snapshot.provider}:${snapshot.accountId}`;
+    if (!snapshot.consent || snapshot.provider !== "google" || !["sample-primary", "sample-secondary"].includes(snapshot.accountId)) throw new Error("Select the supported local account and consent before connecting.");
     if (!intent.trim() || (targets.has(key) && targets.get(key) !== target)) throw new Error("Retry the original calendar account or cancel this attempt.");
     targets.set(key, target); await wait(scope, signal, true);
-    if (!snapshot.consent || snapshot.provider !== "google" || !["sample-primary", "sample-secondary"].includes(snapshot.accountId)) throw new Error("Select the supported local account and consent before connecting.");
     const rows = connections.get(scope.workspaceId) ?? []; const replay = rows.find(value => value.id === completed.get(key)); if (replay) return copy(replay);
     if (state.scenario === "empty") throw new Error("Connection is unavailable in the empty preview.");
     if (["write-error", "callback-error"].includes(state.scenario) && !failed) { failed = true; throw new Error(state.scenario === "callback-error" ? "The local calendar callback failed. No connection was saved. Retry this account." : "Unable to connect. No connection was saved. Please retry."); }
