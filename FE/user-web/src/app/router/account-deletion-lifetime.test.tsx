@@ -44,3 +44,17 @@ it("rejects deletion entry started in the same turn as photo decoding", async ()
   await act(async () => { Object.defineProperty(file, "files", { configurable: true, value: [new File(["local"], "local.png", { type: "image/png" })] }); change({ currentTarget: file }); open({}); });
   expect(document.querySelector(".account-deletion-dialog")).toBeNull(); await act(async () => resolve({ close() {} }));
 });
+
+// 기능 : 실패 확인부터 빈 로그인/목 재진입/Client Mode까지 연결하고 이전 Confirm을 차단한다.
+it("connects local confirmation to empty login, re-entry and the readonly Business gate", async () => {
+  await app.input('[name="title"]', "Unsaved boundary draft"); await app.choose('.personal-settings .company-local-note select', "fail-once");
+  await app.click(".account-delete-trigger"); await app.input("#account-deletion-input", "DELETE-PREVIEW");
+  await app.click(".account-delete-confirm"); await app.waitFor(() => expect(app.element("#account-deletion-error").textContent).toContain("failed"));
+  const oldConfirm = handler(app.element(".account-deletion-dialog form"), "onSubmit");
+  await app.click(".account-delete-confirm"); await app.waitFor(() => expect(router.state.location.pathname).toBe("/login"));
+  expect(router.state.location.search + router.state.location.hash).toBe(""); expect(router.state.location.state).toBeNull(); expect(app.element<HTMLInputElement>("#login-email").value).toBe(""); expect(app.element<HTMLInputElement>("#login-password").value).toBe(""); expect(app.element<HTMLInputElement>('.auth-login input[type="checkbox"]').checked).toBe(false);
+  await app.click(".auth-samples button:first-of-type"); await app.waitFor(() => expect(router.state.location.pathname).toBe("/app"));
+  await app.navigate("/app/settings/client-mode?keep=connected#mode"); await app.settle(); await app.click(".client-mode-enable"); await app.click(".client-mode-choose");
+  await act(async () => oldConfirm({ preventDefault() {} })); await app.settle(); expect(router.state.location.pathname).toContain("client-mode"); expect(app.element("#client-mode-boundary").textContent).toContain("No purchase");
+  await app.click('[aria-label="Close dialog"]'); await app.navigate("/app/settings/profile"); await app.settle(); expect(app.element<HTMLInputElement>('[name="title"]').value).toBe("");
+});
