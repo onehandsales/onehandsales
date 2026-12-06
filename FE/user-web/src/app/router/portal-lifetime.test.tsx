@@ -102,3 +102,67 @@ it("drops a late copy result and allows a new visit to retry without clipboard a
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } }); await app.click(".client-portal-url"); expect(app.element(".portal-copy-message").textContent).toContain("copied"); expect(writeText.mock.calls[1]![0]).toContain("visit=next&portalPreview=studio-a%3Aportal-settings#new");
   } finally { Reflect.deleteProperty(navigator, "clipboard"); }
 });
+
+// 기능 : 열린 헤더의 조회 재실패·복구에서 소유 초점을 유지하고 과거 Retry를 다시 쓰지 않는다.
+it("review: restores header lookup retry focus and rejects a recovered retry", async () => {
+  await app.click(".client-portal-upload"); const original = vi.mocked(store.read).getMockImplementation()!; let failures = 2;
+  vi.spyOn(store, "read").mockImplementation(async (...args) => { const value = await original(...args); if (failures-- > 0) throw new Error("header refresh failed"); return value; });
+  const row = company.company(scope().workspaceId)!;
+  await act(async () => { app.element("dialog input").focus(); await company.saveBranding(scope(), { defaults: { ...row.branding, header: "plant" }, logo: null, logoChanged: false, brandRevision: row.brandingRevision, companyRevision: row.settingsRevision }, new AbortController().signal); }); await app.settle();
+  const retry = app.element<HTMLButtonElement>('dialog [role="alert"] button'), oldRetry = handler(retry);
+  await act(async () => { retry.focus(); retry.click(); }); await app.settle();
+  expect(app.element('dialog [role="alert"]').contains(document.activeElement)).toBe(true);
+  await act(async () => { const again = app.element<HTMLButtonElement>('dialog [role="alert"] button'); again.focus(); again.click(); }); await app.settle();
+  expect(document.activeElement === app.element('dialog input[type="file"]')).toBe(true);
+  failures = 1; const updated = company.company(scope().workspaceId)!;
+  await act(async () => { await company.saveBranding(scope(), { defaults: { ...updated.branding, header: "none" }, logo: null, logoChanged: false, brandRevision: updated.brandingRevision, companyRevision: updated.settingsRevision }, new AbortController().signal); }); await app.settle();
+  const count = vi.mocked(store.read).mock.calls.length; await act(async () => { oldRetry({ currentTarget: retry }); }); await app.settle(); expect(vi.mocked(store.read).mock.calls.length).toBe(count);
+});
+// 기능 : 디코딩 오류 Retry가 사라져도 복구된 파일 입력으로 소유 초점을 돌려준다.
+it("review: restores image retry focus after decode recovery", async () => {
+  vi.stubGlobal("createImageBitmap", vi.fn().mockRejectedValueOnce(new Error("decode")).mockResolvedValue({ close: vi.fn() }));
+  await app.click(".client-portal-upload"); await act(async () => app.element("dialog input").focus()); await select(new File(["image"], "retry.png", { type: "image/png" }));
+  await act(async () => { const retry = app.element<HTMLButtonElement>('dialog [role="alert"] button'); retry.focus(); retry.click(); });
+  expect(app.element("dialog").textContent).toContain("retry.png"); expect(document.activeElement === app.element('dialog input[type="file"]')).toBe(true);
+});
+// 기능 : 외부 정상 갱신 중 저장 전 취소는 생략된 조회를 복구하여 현재 제어가 잠기지 않는다.
+it("review: refreshes after cancelling a write during a company publication", async () => {
+  vi.useFakeTimers();
+  try {
+    await app.choose('[aria-label="Portal scenario"]', "slow"); await act(async () => { await vi.advanceTimersByTimeAsync(1600); });
+    await app.click(".portal-enable"); const row = company.company(scope().workspaceId)!;
+    // 이유 : 1200ms 포털 저장보다 회사 갱신을 먼저 완료한 뒤 아직 미확정인 포털 요청을 취소한다.
+    await act(async () => { void company.saveBranding(scope(), { defaults: { ...row.branding, header: "plant" }, logo: null, logoChanged: false, brandRevision: row.brandingRevision, companyRevision: row.settingsRevision }, new AbortController().signal); await vi.advanceTimersByTimeAsync(600); });
+    await act(async () => { const cancel = app.element<HTMLButtonElement>('.client-portal [role="status"] button'); cancel.focus(); cancel.click(); }); await act(async () => { await vi.advanceTimersByTimeAsync(1600); });
+    expect(app.element<HTMLButtonElement>(".portal-enable").disabled).toBe(false); expect(app.element(".portal-enable").getAttribute("aria-pressed")).toBe("false"); expect(document.activeElement === app.element(".portal-enable")).toBe(true);
+  } finally { vi.useRealTimers(); }
+});
+
+// 기능 : 복구된 헤더의 과거 조회 Retry가 나중에 발생한 다른 실패를 다시 조회하지 않는다.
+it("review: rejects a former header lookup retry after a later failure", async () => {
+  await app.click(".client-portal-upload"); const original = vi.mocked(store.read).getMockImplementation()!; let fail = true;
+  vi.spyOn(store, "read").mockImplementation(async (...args) => { const value = await original(...args); if (fail) throw new Error("header refresh failed"); return value; });
+  // 기능 : 포털 초안을 유지하는 정상 회사 브랜드 publish만 재현한다.
+  async function publish(header: "plant" | "none") { const row = company.company(scope().workspaceId)!; await act(async () => { await company.saveBranding(scope(), { defaults: { ...row.branding, header }, logo: null, logoChanged: false, brandRevision: row.brandingRevision, companyRevision: row.settingsRevision }, new AbortController().signal); }); await app.settle(); }
+  await publish("plant"); const node = app.element<HTMLButtonElement>('dialog [role="alert"] button'), previous = handler(node); fail = false; await app.click('dialog [role="alert"] button'); await app.settle();
+  fail = true; await publish("none"); const reads = vi.mocked(store.read).mock.calls.length;
+  await act(async () => { previous({ currentTarget: node }); }); await app.settle(); expect(vi.mocked(store.read).mock.calls.length).toBe(reads);
+});
+
+// 기능 : 헤더 Retry 진행 안내의 초점은 현재 요청만 소유하고 외부로 이동한 초점을 복구 완료가 가져오지 않는다.
+it.each(["image", "settings"] as const)("review: preserves outside focus during %s retry", async kind => {
+  let release!: () => void;
+  if (kind === "image") vi.stubGlobal("createImageBitmap", vi.fn().mockRejectedValueOnce(new Error("decode")).mockImplementation(() => new Promise<ImageBitmap>(resolve => { release = () => resolve({ close: vi.fn() } as unknown as ImageBitmap); })));
+  await app.click(".client-portal-upload");
+  if (kind === "image") await select(new File(["image"], "outside.png", { type: "image/png" }));
+  else {
+    const original = vi.mocked(store.read).getMockImplementation()!; let failed = false;
+    vi.spyOn(store, "read").mockImplementation(async (...args) => { const value = await original(...args); if (!failed) { failed = true; throw new Error("refresh failed"); } await new Promise<void>(resolve => { release = resolve; }); return value; });
+    const row = company.company(scope().workspaceId)!;
+    await act(async () => { await company.saveBranding(scope(), { defaults: { ...row.branding, header: "plant" }, logo: null, logoChanged: false, brandRevision: row.brandingRevision, companyRevision: row.settingsRevision }, new AbortController().signal); }); await app.settle();
+  }
+  await act(async () => { const retry = app.element<HTMLButtonElement>('dialog [role="alert"] button'); retry.focus(); retry.click(); }); await app.settle();
+  expect(app.element("dialog form").getAttribute("aria-busy")).toBe("true"); expect(document.activeElement === app.element('dialog [role="status"]')).toBe(true);
+  const outside = app.element(".portal-tools summary"); await act(async () => { outside.focus(); release(); }); await app.settle();
+  expect(document.activeElement === outside).toBe(true); expect(app.element("dialog form").getAttribute("aria-busy")).toBe("false");
+});

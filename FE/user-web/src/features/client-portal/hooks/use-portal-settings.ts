@@ -27,8 +27,8 @@ export function usePortalSettings() {
   function accept(value: PortalData) { latest.current = value; setData(value); readVersion.current = store.getSnapshot().version; readError.current = false; }
   // 기능 : 요청 세대는 같은 처리 구간의 이전 취소·완료가 새 의도를 바꾸지 못하게 한다.
   function advance() { serial.current++; setEpoch(serial.current); }
-  // 기능 : 진행 취소는 미확정 요청만 끝내고 확정된 설정과 revision은 보존한다.
-  function cancel() { if (!current()) return false; request.current?.abort(); request.current = null; intent.current = null; advance(); setPending(false); setError(""); setNotice(false); if (readError.current) { setLoading(true); setRetryRead(value => value + 1); } return true; }
+  // 기능 : 취소는 확정값을 보존하며 저장 중 생략된 정상 publish의 조회만 복구한다.
+  function cancel() { if (!current()) return false; request.current?.abort(); request.current = null; intent.current = null; advance(); setPending(false); setError(""); setNotice(false); if (readError.current || readVersion.current !== store.getSnapshot().version) { setLoading(true); setRetryRead(value => value + 1); } return true; }
   // 기능 : 현재 실패 조회 또는 명시 저장값 재조회만 새 읽기로 시작한다.
   function reload() { if (!current() || readRequest.current || request.current || (!readError.current && !error)) return false; intent.current = null; advance(); setNotice(false); setError(""); setLoading(true); setRetryRead(value => value + 1); return true; }
   // 기능 : 정상 publish는 표시와 헤더 초안을 유지한 채 조회하고 외부 방문은 별도 수명으로 폐기한다.

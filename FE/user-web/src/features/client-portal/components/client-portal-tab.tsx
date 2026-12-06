@@ -42,9 +42,10 @@ function PortalSettingsView({ consumeReturnFocus }: { consumeReturnFocus: () => 
   });
   // 기능 : 사라진 재시도·취소 버튼의 초점만 변경 진입점으로 복원하고 사용자가 옮긴 초점은 유지한다.
   useEffect(function restoreSaveFocus() {
-    if (!editor.current() || editor.pending || !saveFocus.current) return;
+    if (!editor.current() || editor.pending || editor.loading || !saveFocus.current) return;
     const { trigger, target } = saveFocus.current; saveFocus.current = null;
-    if (target?.isConnected && !target.disabled && (document.activeElement === document.body || document.activeElement === trigger)) target.focus();
+    const destination = editor.ready() ? target : reloadButton.current;
+    if (destination?.isConnected && !destination.disabled && (document.activeElement === document.body || document.activeElement === trigger)) destination.focus();
   });
   // 기능 : 명시 조회 재시도 후 사라진 오류 버튼의 초점만 현재 읽기 진입점 또는 남은 오류 버튼으로 옮긴다.
   useEffect(function restoreReadFocus() {
@@ -125,6 +126,6 @@ function PortalSettingsView({ consumeReturnFocus }: { consumeReturnFocus: () => 
       {editor.loading && <p role="status">Reloading portal settings…</p>}{editor.error && !headerOpen && <div role="alert"><p>{editor.error}</p>{editor.hasIntent && <button disabled={editor.pending} onClick={retrySave}>{editor.committed ? "Retry saved settings lookup" : "Retry portal save"}</button>}<button ref={reloadButton} disabled={editor.pending} onClick={reloadSettings}>Reload saved settings</button></div>}
     </div><div><PortalPreview data={data}/><p className="client-portal-caption">Update your color scheme and font in your <Link data-portal-focus="brand" to="/app/settings/branding" state={{ portalOrigin: returnPath, portalState: location.state }} onClick={link}>brand settings</Link></p></div></div>
     {tools}{editor.notice && <div role="status" className="client-notice"><span aria-hidden="true">✓</span> Client portal settings updated<button aria-label="Dismiss portal saved message" onClick={dismissNotice}>×</button></div>}
-    {headerOpen && <PortalHeaderDialog key={headerId} current={headerCurrent} canRestoreFocus={headerRestore} writable={headerWritable} committed={editor.committed} onReload={() => { if (headerCurrent()) latestEditor.current.reload(); }} file={data.settings.header?.file ?? null} pending={editor.pending} error={editor.error} retry={editor.hasIntent} onEdit={() => { if (headerCurrent()) latestEditor.current.cancel(); }} onSave={saveHeader} onClose={closeHeader} onSaved={headerSaved}/>}
+    {headerOpen && <PortalHeaderDialog key={headerId} current={headerCurrent} canRestoreFocus={headerRestore} writable={headerWritable} committed={editor.committed} loading={editor.loading} onReload={() => headerCurrent() && editor.reload()} file={data.settings.header?.file ?? null} pending={editor.pending} error={editor.error} retry={editor.hasIntent} onEdit={() => { if (headerCurrent()) latestEditor.current.cancel(); }} onSave={saveHeader} onClose={closeHeader} onSaved={headerSaved}/>}
   </div>;
 }
