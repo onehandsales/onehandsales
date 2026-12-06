@@ -39,7 +39,7 @@ export function ProfileForm() {
       <details className="company-local-note"><summary>Local profile state</summary><p data-profile-id={editor.saved?.id} data-profile-revision={editor.saved?.revision} data-photo-id={editor.saved?.photoId ?? ""}>{editor.saved?.id} · revision {editor.saved?.revision} · {editor.saved?.photoId ?? "No saved photo"}</p><p>Owned by this user across workspaces. Unsaved edits end when leaving. Reload, new tabs and Reset start fresh. Company assets and document snapshots are independent.</p></details>
       <details className="personal-password-boundary"><summary>UPDATE PASSWORD</summary><p>Password changes and verification are outside this local profile preview.</p></details>
     </form>}
-  </div><AccountDeletion disabled={!editor.draft || editor.loading || editor.pending || editor.committed || photoBusy}/>
+  </div><AccountDeletion entry={entry} canConfirm={() => editor.canEdit() && !photoBusyRef.current} disabled={!editor.draft || editor.loading || editor.pending || editor.committed || photoBusy}/>
   {(editor.notice || notificationNotice.notice) && <div className="company-save-notice" role="status"><span>✓</span>Your account has been updated successfully.<button type="button" aria-label="Dismiss account update" onClick={dismissNotice}>×</button></div>}
   </div>;
 }

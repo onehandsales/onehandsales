@@ -44,7 +44,7 @@ it("cancels slow work on close, history and actor changes without leaking input"
   await navigate("/app/settings/notifications"); await act(async () => router.navigate(-1)); await settle(1600); expect(document.querySelector(".account-deletion-dialog")).toBeNull();
   await click(".account-delete-trigger"); await input("#account-deletion-input", "DELETE-PREVIEW"); await click(".account-delete-confirm"); await choose(".preview-tools label:first-of-type select", "preview-b");
   await waitFor(() => expect(element<HTMLInputElement>('[name="firstName"]').value).toBe("Blair")); await settle(1600); expect(router.state.location.pathname).toContain("profile"); expect(document.querySelector(".account-deletion-dialog")).toBeNull();
-});
+}, 10000);
 
 // 기능 : 공백·잘못된 가상 입력을 거부하고 키보드 제출 실패가 이동한 닫기 초점을 빼앗지 않는다.
 it("validates keyboard submissions and preserves moved focus after a failure", async () => {

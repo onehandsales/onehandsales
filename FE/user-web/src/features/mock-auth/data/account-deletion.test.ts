@@ -10,6 +10,15 @@ function setup() { const runtime = createPreviewRuntime(); const auth = createAu
 const signal = () => new AbortController().signal;
 beforeEach(() => vi.useFakeTimers()); afterEach(() => vi.useRealTimers());
 
+// 기능 : adapter 취소 자체가 진행 지연을 중단해 다음 의도의 일회 실패를 보존한다.
+it("does not consume one-shot failure after cancelling the intent without caller abort", async () => {
+  const s = setup(); s.auth.setScenario("fail-once"); const scope = s.scope(), first = s.auth.deletion.begin(scope);
+  const pending = s.auth.deletion.confirm(scope, first, true, signal()).catch(error => error);
+  s.auth.deletion.cancel(first.requestId); expect(await finish(pending)).toMatchObject({ name: "AbortError" });
+  const next = s.auth.deletion.begin(scope); await expect(finish(s.auth.deletion.confirm(scope, next, true, signal()))).rejects.toThrow("failed");
+  expect((await finish(s.auth.deletion.confirm(scope, next, true, signal()))).requestId).toBe(next.requestId);
+});
+
 // 기능 : 확인 결과는 계정 삭제가 아닌 동일 사용자 요청 receipt와 현재 세션 종료뿐이다.
 it("confirms once, preserves accounts and rereads the same receipt without a secret", async () => {
   const s = setup(), scope = s.scope(), before = s.auth.getAccount(scope.actorId), request = s.auth.deletion.begin(scope);
@@ -18,6 +27,7 @@ it("confirms once, preserves accounts and rereads the same receipt without a sec
   const result = await finish(first); expect(await duplicate).toMatchObject({ name: "AbortError" });
   expect(s.runtime.getSnapshot().session).toBeNull(); expect(result.result).toBe("local-confirmation"); expect(s.auth.getSnapshot().loginVariant).toBe("account-confirmation"); expect(s.auth.getSnapshot().notice).toBeNull();
   expect(s.auth.getAccount(scope.actorId)).toEqual(before); s.runtime.setSession("preview-a"); expect(s.auth.deletion.read(s.scope())).toEqual(result);
+  const returned = s.auth.deletion.read(s.scope())!; Reflect.set(returned.scope, "actorId", "preview-b"); Reflect.set(returned, "requestId", "changed"); expect(s.auth.deletion.read(s.scope())).toEqual(result);
   expect(Object.keys(result).sort()).toEqual(["accountId", "requestId", "result", "scope", "sessionRevision"]); expect(JSON.stringify(result)).not.toContain("DELETE-PREVIEW");
   s.runtime.setSession("preview-b"); expect(s.auth.deletion.read(s.scope())).toBeNull(); s.runtime.reset(); s.runtime.setSession("preview-a"); expect(s.auth.deletion.read(s.scope())).toBeNull();
 });
@@ -29,7 +39,7 @@ it("rejects invalid confirmation and retries the original request after one fail
   expect((await finish(s.auth.deletion.confirm(scope, request, true, signal()))).requestId).toBe(request.requestId);
 });
 // 기능 : 취소·사용자·작업공간·권한·시나리오 변경의 늦은 완료를 차단한다.
-it.each(["cancel", "abort", "actor", "workspace", "denied", "scenario"])("drops late completion on %s", async change => {
+it.each(["cancel", "abort", "actor", "workspace", "denied", "scenario", "reset"])("drops late completion on %s", async change => {
   const s = setup(); s.auth.setScenario("slow"); const scope = s.scope(), request = s.auth.deletion.begin(scope), controller = new AbortController();
   const pending = s.auth.deletion.confirm(scope, request, true, controller.signal).catch(error => error);
   if (change === "cancel") s.auth.deletion.cancel(request.requestId);
@@ -38,6 +48,7 @@ it.each(["cancel", "abort", "actor", "workspace", "denied", "scenario"])("drops 
   if (change === "workspace") s.runtime.setWorkspace("studio-a-two");
   if (change === "denied") s.runtime.setScenario("denied");
   if (change === "scenario") s.auth.setScenario("normal");
+  if (change === "reset") { s.runtime.reset(); s.runtime.setSession("preview-a"); }
   expect(await finish(pending)).toMatchObject({ name: "AbortError" }); expect(s.runtime.getSnapshot().session?.id).toBe(change === "actor" ? "preview-b" : "preview-a");
 });
 // 기능 : 본인 멤버 확인은 지원하되 타인·guest·권한 제한과 요청 대상 변경은 거부한다.
