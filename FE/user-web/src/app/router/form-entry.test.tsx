@@ -55,3 +55,17 @@ it("G44 renders an empty catalog independently from unmatched search", async () 
   expect(document.body.textContent).toContain("No template samples are available.");
   expect(app.element<HTMLButtonElement>(".form-blank-card button").disabled).toBe(true);
 });
+
+// 기능 : 대시보드·전역 New의 실제 폼 진입과 생성 ID·복귀 문맥을 함께 보존하는지 확인한다.
+it("B12 connects dashboard and global New without replaying form creation", async () => {
+  const origin="/app?timelineFrom=2024-02-01&timelineTo=2024-02-29&external=keep#origin";
+  await act(async()=>router.navigate(origin,{state:{retained:"dashboard"}}));await app.settle();
+  await app.click('.setup-shortcuts a[href="/app/forms?create=form"]');
+  await app.waitFor(()=>expect(document.querySelector<HTMLButtonElement>('.form-new-options button')?.disabled).toBe(false));
+  await app.click('.form-new-options button');await app.waitFor(()=>expect(document.querySelector('[data-form-editor]')).not.toBeNull());
+  const id=document.querySelector('[data-form-id]')!.getAttribute('data-form-id');expect(id).toBeTruthy();
+  await button("Back to dashboard");await app.settle();expect(router.state.location.pathname+router.state.location.search+router.state.location.hash).toBe(origin);expect(router.state.location.state).toEqual({retained:"dashboard"});
+  await app.click('.app-create-menu .app-new');await app.click('.app-create-menu a[href="/app/forms?create=form"]');
+  await app.waitFor(()=>expect(document.querySelector('.form-new-dialog')).not.toBeNull());await app.click('.form-new-dialog .dialog__close');
+  await app.waitFor(()=>expect(document.querySelectorAll('.forms-list article')).toHaveLength(1));expect(document.querySelector('.forms-list article')!.getAttribute('data-form-id')).toBe(id);
+});
