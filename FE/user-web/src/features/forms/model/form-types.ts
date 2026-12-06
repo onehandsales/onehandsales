@@ -20,7 +20,7 @@ export type FormShareDraft = { clientId: string; projectId: string; contactId: s
 export type FormShare = FormShareDraft & { id: string; formId: string; workspaceId: string; publishedVersion: number; email: string; createdAt: number; status: "mock-sent" };
 export type FormShareChoices = { clients: ClientData; projects: ProjectView[] };
 export type PublicForm = { id: string; workspaceId: string; published: PublishedForm };
-export type FormsState = { version: number; scenario: Scenario };
+export type FormsState = { contextRevision: number; version: number; scenario: Scenario };
 export type FormsData = { forms: WorkspaceForm[]; templates: FormTemplate[]; responses: FormResponse[]; shares: FormShare[] };
 export interface FormStore {
   connect(): () => void; subscribe(listener: () => void): () => void;

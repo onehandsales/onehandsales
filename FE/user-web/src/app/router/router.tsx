@@ -83,7 +83,7 @@ export const router = createBrowserRouter([{
   element: <RouteFrame companyHistoryRouter={companyHistoryRouter} />, errorElement: <RouteFailure />, children: [
     { path: "/referral/:code", element: <ReferralLandingPage /> },
     { path: "/book/:workspaceId/:eventTypeId/:slug?", element: <PublicBookingPage /> },
-    { path: "/f/:workspaceId/:formId", element: <PublicFormPage /> },
+    { path: "/f/:workspaceId/:formId", element: <PublicFormPage entrySource={authEntrySource} /> },
     { path: "/invite/:workspaceId/:invitationId", element: <InvitationPage entrySource={authEntrySource} /> },
     { path: "/app/invitations/:workspaceId/:invitationId", element: <InvitationPage entrySource={authEntrySource} /> },
     { path: "/u/:slug", element: <PublicProfilePage /> },
@@ -116,7 +116,7 @@ export const router = createBrowserRouter([{
       { path: "/app/invoices", element: <InvoicesPage /> }, { path: "/app/invoices/:invoiceId", element: <InvoicesPage /> }, { path: "/app/pending/invoices", element: <InvoicesRedirect /> },
       { path: "/app/scheduling", element: <SchedulingPage /> },
       ...["booking", "scheduling"].map(path => ({ path: `/app/pending/${path}`, element: <SchedulingRedirect /> })),
-      { path: "/app/forms", element: <FormsPage /> }, { path: "/app/forms/:formId", element: <FormsPage /> },
+      { path: "/app/forms", element: <FormsPage entrySource={authEntrySource} /> }, { path: "/app/forms/:formId", element: <FormsPage entrySource={authEntrySource} /> },
       ...["forms", "form", "contact-form"].map(path => ({ path: `/app/pending/${path}`, element: <FormsRedirect /> })),
       { path: "/app/contracts", element: <ContractsPage /> }, { path: "/app/contracts/:contractId", element: <ContractsPage /> }, { path: "/app/pending/contracts", element: <ContractsRedirect /> }, { path: "/app/pending/contract", element: <ContractsRedirect /> },
       { path: "/app/proposals", element: <ProposalsPage /> }, { path: "/app/proposals/:proposalId", element: <ProposalsPage /> }, { path: "/app/pending/proposals", element: <ProposalsRedirect /> },

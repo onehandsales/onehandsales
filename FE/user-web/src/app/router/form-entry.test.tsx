@@ -27,7 +27,7 @@ it("G44 keeps Blank Form outside search counts and retains actual industry acros
 });
 // 기능 : 조회 실패·시나리오 전환·잘못된 URL은 실제 복구 동작으로 확인한다.
 it("G44 recovers invalid URLs and discards prior rows across empty and denied scenarios", async () => {
-  await button("New Form"); await button("Start from scratchDive in and create your own with our builder"); await app.waitFor(() => expect(document.querySelector(".form-editor-toolbar")).not.toBeNull());
+  await button("New Form"); await app.settle(); await button("Start from scratchDive in and create your own with our builder"); await app.waitFor(() => expect(document.querySelector(".form-editor-toolbar")).not.toBeNull());
   await app.choose('[aria-label="Form scenario"]', "empty"); expect(document.querySelector(".form-editor-toolbar")).toBeNull(); await app.settle(); expect(document.body.textContent).toContain("Form unavailable");
   await app.choose('[aria-label="Form scenario"]', "normal"); await app.navigate("/app/forms?create=template&templateTab=Bad&templatePage=0"); await app.settle(); await button("Reset template view"); expect(window.location.search).not.toContain("templatePage"); expect(window.location.search).not.toContain("Bad");
   await app.click(".dialog__close"); await app.choose('[aria-label="Form scenario"]', "read-error"); await app.settle(); await button("Retry loading forms"); await app.settle(); expect(document.querySelectorAll(".forms-list article")).toHaveLength(1);
@@ -36,7 +36,7 @@ it("G44 recovers invalid URLs and discards prior rows across empty and denied sc
 // 기능 : 실패 후 재시도와 닫기를 저장 성공과 구분한다.
 it("G44 retries the original selection and cancels pending creation on route departure", async () => {
   await app.choose('[aria-label="Form scenario"]', "write-error"); await app.settle(); await app.navigate("/app/forms?create=template&template=form-template%3Agraphic"); await app.settle(); await app.click(".form-preview-toolbar .form-primary"); await app.settle(); expect(document.body.textContent).toContain("Your selection is preserved"); await button("Retry creation"); await app.waitFor(() => expect(document.querySelector(".form-editor-toolbar")).not.toBeNull());
-  await app.navigate("/app/forms"); await app.choose('[aria-label="Form scenario"]', "slow"); await app.settle(1600); await button("New Form"); await button("Start from scratchDive in and create your own with our builder"); await app.click(".dialog__close"); await app.settle(1600); expect(document.querySelectorAll(".forms-list article")).toHaveLength(1);
+  await app.navigate("/app/forms"); await app.choose('[aria-label="Form scenario"]', "slow"); await app.settle(1600); await button("New Form"); await app.settle(1600); await button("Start from scratchDive in and create your own with our builder"); await app.click(".dialog__close"); await app.settle(1600); expect(document.querySelectorAll(".forms-list article")).toHaveLength(1);
 }, 10000);
 // 기능 : 이미지 실패 안내와 키보드 분류 이동을 생성 성공으로 오인하지 않는다.
 it("G44 exposes thumbnail retry and keyboard tabs without creating a form", async () => {

@@ -21,7 +21,7 @@ export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, p
   const intents = new Map<string, { templateId: string | null; id: string }>();
   const saveTargets = new Map<string, string>(); const savedIntents = new Set<string>();
   let previous = runtime.getSnapshot(); let generation = 0; let sequence = 0; let failed = false;
-  let state: FormsState = { version: 0, scenario: "normal" };
+  let state: FormsState = { contextRevision: 0, version: 0, scenario: "normal" };
   // 기능 : 작업공간마다 서로 다른 폼 원본 컬렉션을 사용한다.
   function rows(workspaceId: string) { let value = workspaces.get(workspaceId); if (!value) { value = []; workspaces.set(workspaceId, value); } return value; }
   // 기능 : 계정·작업공간·초대 범위와 변경 권한을 저장 직전에도 검증한다.
@@ -179,7 +179,7 @@ export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, p
   // 기능 : 고객 이동은 명시적으로 연결된 같은 작업공간 ID만 허용하고 이름·이메일 자동 매칭을 하지 않는다.
   function responseClient(scope: PreviewScope, formId: string, responseId: string) { assertScope(scope); const response = (responses.get(scope.workspaceId) ?? []).find(value => value.id === responseId && value.formId === formId); return response?.clientId && clients.client(scope.workspaceId, response.clientId) ? response.clientId : null; }
   // 기능 : 장애 시나리오 변경은 데이터 수정 없이 진행 요청을 무효화한다.
-  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
+  function setScenario(scenario: Scenario) { generation++; failed = false; state = { ...state, contextRevision: state.contextRevision + 1, scenario }; publish(); }
   // 기능 : 계정·작업공간 변경에서는 저장 데이터를 유지하고 명시적 Reset만 초기화한다.
   function onScope() { const next = runtime.getSnapshot(); if (next.resetGeneration !== previous.resetGeneration) { workspaces.clear(); responses.clear(); receipts.clear(); shares.clear(); shareDrafts.clear(); sentIntents.clear(); intents.clear(); selections.clear(); saveTargets.clear(); savedIntents.clear(); sequence = 0; } previous = next; setScenario("normal"); }
   // 기능 : 앱 수명에 실행 문맥 구독을 연결한다.
