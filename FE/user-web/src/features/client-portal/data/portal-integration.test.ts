@@ -9,6 +9,7 @@ import { createFormStore } from "@/features/forms";
 import { createSchedulingStore } from "@/features/scheduling";
 import { createInvoiceStore, createInvoicePaymentStore } from "@/features/invoices";
 import { createBookkeepingStore } from "@/features/bookkeeping";
+import { emptyExpenseFilters } from "@/features/bookkeeping/model/expense-filters";
 import { createDashboardStore } from "@/features/dashboard";
 import { createPortalStore } from "./create-portal-store";
 // 기능 : 실제 목 지연만 메모리 시계로 진행하고 오류를 즉시 수신한다.
@@ -28,11 +29,19 @@ it("does not mutate connected domains, invoice receipts, ledger or running time"
     const paid = await finish(invoices.recordPayment(s.scope, priced.id, priced.revision, { amount: "20", method: "cash", day: "2024-02-06", note: "", notify: false, message: "" }, "receipt", signal()));
     time.start(s.scope); const timer = time.getSnapshot().timer;
     // 기능 : 조회만으로 모든 기존 소비 원본의 읽기 snapshot을 수집한다.
-    function sources(): Promise<unknown[]> { return Promise.all([dashboard.read(s.scope, signal()), ledger.read(s.scope, signal()), s.clients.read(s.scope, signal()), templates.read(s.scope, signal()), services.read(s.scope, signal()), scheduling.read(s.scope, signal()), payments.read(s.scope, signal())]); }
+    function sources(): Promise<unknown[]> { return Promise.all([dashboard.read(s.scope, signal()), ledger.read(s.scope, signal()), s.clients.read(s.scope, signal()), templates.read(s.scope, signal()), services.read(s.scope, signal()), scheduling.read(s.scope, signal()), payments.read(s.scope, signal()), invoices.read(s.scope, signal()), ledger.readBankStatus(s.scope, signal()), s.projects.read(s.scope, signal()), s.team.read(s.scope, signal()), tasks.read(s.scope, signal()), s.store.read(s.scope, signal()), proposals.read(s.scope, signal()), forms.read(s.scope, signal())]); }
+    const prepared = await finish(ledger.prepareExpenseExport(s.scope, emptyExpenseFilters, "portal-preserved-export", signal()));
+    const documentBrand = s.company.snapshotDocumentBranding(s.scope);
     const before = await finish(sources()); const company = s.company.company(s.scope.workspaceId);
     const saved = await finish(portal.save(s.scope, { requestId: "enable", settingsId: "studio-a:portal-settings", revision: 0, patch: { enabled: true } }, signal()));
     await finish(portal.read(s.scope, signal()));
-    await finish(portal.save(s.scope, { requestId: "disable", settingsId: saved.id, revision: saved.revision, patch: { enabled: false } }, signal()));
+    const disabled = await finish(portal.save(s.scope, { requestId: "disable", settingsId: saved.id, revision: saved.revision, patch: { enabled: false } }, signal()));
+    const file = new File(["local-header"], "portal.png", { type: "image/png" });
+    const header = await finish(portal.save(s.scope, { requestId: "header", settingsId: saved.id, revision: disabled.revision, patch: { header: file } }, signal()));
+    const branded = await finish(portal.save(s.scope, { requestId: "brand", settingsId: saved.id, revision: header.revision, patch: { bonsaiBranding: false } }, signal()));
+    expect((await finish(portal.read(s.scope, signal()))).settings).toEqual(branded); expect(branded.header?.id).toBe(header.header?.id); expect(branded.header?.file).toBe(file);
+    expect(await finish(ledger.readExpenseExport(s.scope, "portal-preserved-export", signal()))).toEqual(prepared);
+    expect(s.company.snapshotDocumentBranding(s.scope)).toEqual(documentBrand);
     expect(await finish(sources())).toEqual(before); expect(s.company.company(s.scope.workspaceId)).toEqual(company); expect(time.getSnapshot().timer).toEqual(timer);
     const timeData = await finish(time.read(s.scope, signal())); expect(timeData.entries.reduce((sum, row) => sum + row.seconds, 0)).toBe(3607); expect(timeData.entries.reduce((sum, row) => sum + row.amountMinor, 0)).toBe(2004);
     expect((await finish(invoices.read(s.scope, signal()))).documents.find(row => row.id === paid.id)).toEqual(paid);
