@@ -123,6 +123,7 @@
 .invoice-create-dialog input,.invoice-create-dialog select,.invoice-document-paper input,.invoice-document-paper textarea{border:1px solid #ccd0cc;border-radius:6px;padding:12px 10px;min-width:0;width:100%;color:#29352e;background:white;font:inherit;font-weight:400}
 .invoice-create-dialog input:focus-visible,.invoice-create-dialog select:focus-visible,.invoice-document-paper input:focus-visible,.invoice-document-paper textarea:focus-visible{outline:2px solid #52a52a;outline-offset:2px}
 .invoice-create-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.invoice-create-support{text-align:center;color:#738577;font-size:13px;margin:24px 0 0}.invoice-create-support button{border:0;background:none;color:inherit;text-decoration:underline;font:inherit}
 .invoice-repeat-input{display:flex;gap:5px}.invoice-repeat-input input{width:60px}
 .invoice-sample-notice{padding:20px;background:#faf5db;color:#8a8e7d;border:1px solid #dcd8c9;border-radius:4px;font-size:14px;line-height:1.5}
 .invoice-sample-notice small{display:block;margin-top:8px}

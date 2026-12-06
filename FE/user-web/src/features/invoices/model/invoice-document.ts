@@ -25,5 +25,16 @@ export function invoiceRecurrence(input: InvoiceCreateDraft): InvoiceDocument["r
   if (input.end === "date" && invoiceDay(input.until) < invoiceDay(input.issued)) throw new Error("Repeat until must be on or after the issue date.");
   return { interval: Number(input.interval), unit: input.unit, until: input.end === "date" ? input.until : null };
 }
+// 기능 : 기존 생성 검증을 필드 설명으로 연결하며 날짜·반복 저장 정책은 유지한다.
+export function invoiceCreateErrors(input: InvoiceCreateDraft): Record<string, string> {
+  const errors: Record<string, string> = {};
+  for (const key of ['issued', 'due', ...(input.kind !== 'single' && input.end === 'date' ? ['until'] : [])] as const) {
+    try { invoiceDay(input[key as 'issued' | 'due' | 'until']); } catch (reason) { errors[key] = (reason as Error).message; }
+  }
+  if (!errors.issued && !errors.due && input.due < input.issued) errors.due = 'Due date must be on or after the issue date.';
+  if (input.kind !== 'single' && input.end === 'date' && !errors.issued && !errors.until && input.until < input.issued) errors.until = 'Repeat until must be on or after the issue date.';
+  if (!Object.keys(errors).length) { try { invoiceRecurrence(input); } catch (reason) { errors.kind = (reason as Error).message; } }
+  return errors;
+}
 // 기능 : 문서 조회 복사에서도 File 객체를 유지하며 변경 가능한 값을 독립 복사한다.
 export function copyInvoice(row: InvoiceDocument): InvoiceDocument { return { ...row, deliveries: row.deliveries.map(copyDelivery), receipts: row.receipts.map(receipt => ({ ...receipt })), content: copyContent(row.content), defaults: { ...row.defaults }, repeat: row.repeat ? { ...row.repeat } : null, branding: row.branding ? { ...row.branding, defaults: { ...row.branding.defaults } } : null }; }
