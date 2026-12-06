@@ -10,7 +10,7 @@ export function createPortalStore(runtime: PreviewRuntime, company: Pick<Company
   const committed = new Map<string, { intent: PortalIntent; value: PortalSettings }>();
   const attempts = new Map<string, PortalIntent>();
   const listeners = new Set<() => void>();
-  let state = { version: 0, brandVersion: 0, scenario: "normal" as PortalScenario };
+  let state = { version: 0, contextRevision: 0, brandVersion: 0, scenario: "normal" as PortalScenario };
   let generation = 0; let failed = false; let reset = runtime.getSnapshot().resetGeneration;
   // 기능 : 파일 Blob은 불변 참조로 보존하고 설정 객체의 외부 직접 변경을 막는다.
   function copy(value: PortalSettings): PortalSettings { return { ...value, header: value.header ? { ...value.header } : null }; }
@@ -26,7 +26,7 @@ export function createPortalStore(runtime: PreviewRuntime, company: Pick<Company
     if (state.scenario === "missing") throw new Error("Portal settings were not found in this local scenario.");
   }
   // 기능 : 시나리오 변경은 이전 요청을 폐기하되 저장된 설정을 덮어쓰지 않는다.
-  function setScenario(scenario: PortalScenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
+  function setScenario(scenario: PortalScenario) { generation++; failed = false; state = { ...state, contextRevision: state.contextRevision + 1, scenario }; publish(); }
   // 기능 : 현재 포털 설정과 회사의 지원된 브랜드 필드만 조합해 읽는다.
   async function read(scope: PreviewScope, signal: AbortSignal) {
     const expected = generation; guard(scope, expected);
@@ -63,7 +63,7 @@ export function createPortalStore(runtime: PreviewRuntime, company: Pick<Company
     records.set(scope.workspaceId, next); committed.set(key, { intent, value: copy(next) }); publish(); return copy(next);
   }
   // 기능 : 로그아웃은 초안/요청만 끝내고 Reset은 저장값도 초기화한다.
-  function onScope() { const current = runtime.getSnapshot(); generation++; failed = false; state = { ...state, scenario: "normal" }; if (reset !== current.resetGeneration) { records.clear(); committed.clear(); attempts.clear(); reset = current.resetGeneration; } publish(); }
+  function onScope() { const current = runtime.getSnapshot(); generation++; failed = false; state = { ...state, contextRevision: state.contextRevision + 1, scenario: "normal" }; if (reset !== current.resetGeneration) { records.clear(); committed.clear(); attempts.clear(); reset = current.resetGeneration; } publish(); }
   // 기능 : 회사 브랜드 변경은 재조회 신호만 보내고 저장된 포털 헤더는 변경하지 않는다.
   function onBrand() { state = { ...state, brandVersion: state.brandVersion + 1 }; publish(); }
   // 기능 : 저장소 구독을 앱 수명에서만 유지한다.

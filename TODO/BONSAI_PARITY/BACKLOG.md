@@ -1,3 +1,5 @@
+> 2026-12-06 **B13 G73 관리자 코드 보완·자동 검증**: 실제 착수 `996728dba5901b3fc7d86f64927a61d37a5de5d8` clean. 방문/현재 조회·브랜드 publish 중 헤더 초안·확정 저장/조회 Retry·파일/복사/초점 수명을 보완. [원본2단계2ID·최종23/23·직접 연결90건/통합1건·실패/규칙/수명/후속 웹](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G73.md#g73-parity-20261206). 타입/lint/diff 통과, G73 로컬 커밋 뒤 최종 직접 연결·보고 후 정지. 다음 후보 **B13 [G74~G75]** 미착수. BP-041/BX-PORTAL 제외, 기존 B01~B12/G06 Office·원본/브라우저/시각/사용자 검수와 G73/B13/BP-014/R17 전체 대기 유지.
+
 > 2026-12-06 **G52~G53 사용자 추가 검토 후 정지**: 실제 착수 `3ebd32c1` clean. G53 Reset·조회 실패/Retry·같은 유형 slug 복구의 초점3경로를 재현/보완하고 G52 목록 Retry 보존을 회귀했다. [이번 원본2단계·최종 공개/셸30/30·목록/초점12/12·연결2/2·실패/규칙/수명/후속 웹](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G53.md#g52-g53-user-review-20261206). 타입/lint/diff 통과, 추가 로컬 커밋·보고 후 정지. 다음 후보 **B13 [G73]** 미착수. 기존 B01~B11/G44~G51·G06 Office·원본/브라우저/시각/사용자 검수 및 G52/G53·B12/BP-013/R11 전체 대기를 유지한다.
 
 > 2026-12-06 **B12 [G52~G53] 개별 보완·최종 연결 후 정지**: G52 `8816f581` → G53 `1be2bffb`, 안내/Retry 초점4건 추가 보완. [원본15단계13ID·최종 화면11/11·연결2/2·G54직접7건·실패/규칙/수명/후속 웹](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G53.md#g52-g53-final-20261206). G54 5초 timeout1건은 해당 검사만15초 제한으로 재실행 통과; 최종 타입/lint/diff 통과. 추가 로컬 커밋·보고 후 정지하며 다음 후보 **B13 [G73]** 미착수. B12 마지막 코드 실행 단위여도 B12/BP-013/R11·Goal 전체 검수 완료가 아니다. 기존 B01~B11/G44~G51·G06 Office·원본/브라우저/시각/사용자 검수 대기를 보존한다.
@@ -530,6 +532,8 @@
 <a id="BP-014"></a>
 
 ### BP-014 · 설정·포털·CSV·구독·추천·혜택
+
+- **2026-12-06 G73 직접 소비:** [관리자 잔여 보완/검증](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G73.md#g73-parity-20261206). 기존 기능을 유지한 수명/결함 보완이며 고객 포털 BP-041/BX-PORTAL·다른 B13 잔여·정밀 시각/브라우저 검수는 대기.
 
 - **분류/상태/담당:** 시각적 차이 · 후속 대기 · [G73](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G73.md) [G74](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G74.md) [G75](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G75.md) [G76](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G76.md) [G77](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G77.md) [G78](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G78.md) [G79](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G79.md) [G80](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G80.md) [G81](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G81.md) [G82](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G82.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C18](COVERAGE.md#C18) [C19](COVERAGE.md#C19) [C20](COVERAGE.md#C20) [C21](COVERAGE.md#C21) [C22](COVERAGE.md#C22) [C23](COVERAGE.md#C23)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.

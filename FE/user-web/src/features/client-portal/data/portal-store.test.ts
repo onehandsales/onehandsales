@@ -63,3 +63,12 @@ describe("G73 workspace portal settings", () => {
     f.portal.setScenario("read-error"); await expect(finish(f.portal.read(f.scope(), signal()))).rejects.toThrow("Unable to load"); expect((await finish(f.portal.read(f.scope(), signal()))).settings.revision).toBe(0);
   });
 });
+
+// 기능 : 취소된 저장은 일회 실패를 소비하지 않으며 반환 메타데이터 변경은 저장된 헤더를 오염시키지 않는다.
+it("preserves one-shot failure and stored metadata across cancellation and returned mutations", async () => {
+  const f = setup(); f.portal.setScenario("save-error"); const controller = new AbortController(), input = f.intent({ enabled: true }); const cancelled = f.portal.save(f.scope(), input, controller.signal); controller.abort();
+  await expect(finish(cancelled)).rejects.toMatchObject({ name: "AbortError" }); await expect(finish(f.portal.save(f.scope(), input, signal()))).rejects.toThrow("Retry keeps");
+  await finish(f.portal.save(f.scope(), input, signal())); const file = new File(["immutable"], "saved.png", { type: "image/png" });
+  const saved = await finish(f.portal.save(f.scope(), f.intent({ header: file }, 1, "header"), signal())); const id = saved.header!.id; saved.header!.id = "tampered"; saved.enabled = false;
+  const read = await finish(f.portal.read(f.scope(), signal())); expect(read.settings.enabled).toBe(true); expect(read.settings.header!.id).toBe(id); expect(read.settings.header!.file).toBe(file);
+});

@@ -6,7 +6,7 @@ export type PortalIntent = { requestId: string; settingsId: string; revision: nu
 export type PortalData = { settings: PortalSettings; brand: { companyId: string; revision: number; logo: File | null; color: string; font: string | null } };
 export type PortalStore = {
   subscribe(listener: () => void): () => void;
-  getSnapshot(): { version: number; brandVersion: number; scenario: PortalScenario };
+  getSnapshot(): { version: number; contextRevision: number; brandVersion: number; scenario: PortalScenario };
   connect(): () => void;
   setScenario(value: PortalScenario): void;
   read(scope: PreviewScope, signal: AbortSignal): Promise<PortalData>;

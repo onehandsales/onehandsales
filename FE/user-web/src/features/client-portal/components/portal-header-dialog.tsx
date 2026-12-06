@@ -1,40 +1,62 @@
 import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent, FormEvent, KeyboardEvent } from "react";
+import type { ChangeEvent, FormEvent, KeyboardEvent, CompositionEvent } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { useObjectUrl } from "@/lib/use-object-url";
+import { usePortalComposition } from "../hooks/use-portal-composition";
 
-// 기능 : 포털 전용 이미지 선택·디코딩·재시도를 저장과 분리하고 취소 시 원래 파일을 보존한다.
-export function PortalHeaderDialog({ file, pending, error, retry, onSave, onEdit, onClose, onSaved }: { file: File | null; pending: boolean; error: string; retry: boolean; onSave: (file?: File | null) => Promise<boolean>; onEdit: () => void; onClose: () => void; onSaved: () => void }) {
-  const [draft, setDraft] = useState(file); const [reading, setReading] = useState(false); const [fileError, setFileError] = useState("");
-  const last = useRef<File | null>(null); const generation = useRef(0); const composing = useRef(false); const url = useObjectUrl(draft);
-  // 기능 : 이탈한 파일 디코딩 결과와 로컬 초안을 폐기한다.
-  useEffect(function lifetime() { const requestGeneration = generation; return function cleanup() { requestGeneration.current++; }; }, []);
-  // 기능 : 기존 로컬 PNG/JPEG/WebP·2MB 정책으로 실제 디코딩한 파일만 초안에 반영한다.
+// 기능 : 헤더 파일 초안·디코딩·저장을 현재 모달에 묶고 실패한 교체는 이전 파일을 보존한다.
+export function PortalHeaderDialog({ file, pending, error, retry, committed, current, canRestoreFocus, writable, onReload, onSave, onEdit, onClose, onSaved }: { file: File | null; pending: boolean; error: string; retry: boolean; committed: boolean; canRestoreFocus: () => boolean; onReload: () => void; current: () => boolean; writable: () => boolean; onSave: (file?: File | null) => Promise<boolean>; onEdit: () => void; onClose: () => void; onSaved: () => void }) {
+  const [draft, setDraft] = useState(file); const latest = useRef(file); const [reading, setReading] = useState(false); const readingRef = useRef(false); const [fileError, setFileError] = useState(""); const failure = useRef("");
+  const last = useRef<File | null>(null); const generation = useRef(0); const rendered = generation.current; const closed = useRef(false); const saving = useRef(false); const mounted = useRef(true); const url = useObjectUrl(draft); const form = useRef<HTMLFormElement>(null);
+  const lastError = useRef("");
+  const composition = usePortalComposition("header", current);
+  // 기능 : 이탈한 디코딩 완료는 파일을 표시하지 않으며 StrictMode 재연결을 허용한다.
+  useEffect(function lifetime() { mounted.current = true; const requests = generation; return function cleanup() { mounted.current = false; if (readingRef.current) requests.current++; }; }, []);
+  // 기능 : 닫힌 모달과 실제 방문 이탈의 이전 이벤트를 거부한다.
+  function active() { return mounted.current && !closed.current && current(); }
+  // 기능 : 입력은 저장 잠금과 현재 조회·권한을 확인하되 닫기는 별도로 허용한다.
+  function editable() { return active() && !saving.current && !pending && writable(); }
+  // 기능 : 파일 오류의 원인과 안전한 초안을 함께 유지한다.
+  function fail(message: string) { failure.current = message; setFileError(message); }
+  // 기능 : 유효한 로컬 이미지의 최신 디코딩만 반영하고 이전 bitmap도 즉시 해제한다.
   async function read(selected: File) {
-    const attempt = ++generation.current; last.current = selected; onEdit(); setFileError("");
-    if (!["image/png", "image/jpeg", "image/webp"].includes(selected.type) || !selected.size || selected.size > 2 * 1024 * 1024) { setReading(false); setFileError("Choose a PNG, JPEG or WebP image up to 2 MB (local preview limit)."); return; }
-    setReading(true);
-    try { const bitmap = await createImageBitmap(selected); bitmap.close(); if (generation.current === attempt) setDraft(selected); }
-    catch { if (generation.current === attempt) setFileError("Unable to read this local image. The saved header is unchanged."); }
-    finally { if (generation.current === attempt) setReading(false); }
+    if (!editable()) return; const attempt = ++generation.current; last.current = selected; onEdit(); fail("");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(selected.type) || !selected.size || selected.size > 2 * 1024 * 1024) { readingRef.current = false; setReading(false); fail("Choose a PNG, JPEG or WebP image up to 2 MB (local preview limit)."); return; }
+    readingRef.current = true; setReading(true);
+    try { const bitmap = await createImageBitmap(selected); bitmap.close(); if (active() && generation.current === attempt) { latest.current = selected; setDraft(selected); } }
+    catch { if (active() && generation.current === attempt) fail("Unable to read this local image. The saved header is unchanged."); }
+    finally { if (active() && generation.current === attempt) { readingRef.current = false; setReading(false); } }
   }
-  // 기능 : 파일 선택 취소는 기존 저장값과 현재 초안을 그대로 유지한다.
-  function choose(event: ChangeEvent<HTMLInputElement>) { const selected = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (selected) void read(selected); }
-  // 기능 : 저장 실패는 최초 파일 의도를 재시도하고 성공할 때만 편집기를 닫는다.
-  async function submit(event: FormEvent) { event.preventDefault(); if (pending || reading || fileError || composing.current) return; if (await onSave(retry ? undefined : draft)) onSaved(); }
-  // 기능 : 조합 확정 Enter를 헤더 저장으로 처리하지 않는다.
-  function guard(event: KeyboardEvent) { if (event.key === "Enter" && (composing.current || event.nativeEvent.isComposing)) event.preventDefault(); }
-  // 기능 : 제거는 전체 저장 이전까지 헤더 초안만 비우고 파일 오류·늦은 결과를 폐기한다.
-  function remove() { generation.current++; last.current = null; setReading(false); setFileError(""); setDraft(null); onEdit(); }
-  // 기능 : 실패한 최초 파일을 변경 없이 다시 디코딩한다.
-  function retryImage() { if (last.current) void read(last.current); }
-  return <Dialog title="Client Portal Header Image" className="portal-header-dialog" onClose={onClose} description="Local image preview. Save updates this portal only; no file is uploaded.">
-    <form onSubmit={submit} onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }} onKeyDown={guard}>
-      <label>Custom Header<input type="file" aria-label="Choose portal header" accept="image/png,image/jpeg,image/webp" onChange={choose} disabled={pending}/></label>
+  // 기능 : 선택 취소와 이전 파일 제어는 현재 초안을 변경하지 않는다.
+  function choose(event: ChangeEvent<HTMLInputElement>) { if (!editable() || rendered !== generation.current) return; const selected = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (selected) void read(selected); }
+  // 기능 : 첫 유효 파일을 동기 잠금으로 제출하고 현재 모달의 확정 조회 성공만 닫는다.
+  async function submit(event: FormEvent) {
+    event.preventDefault(); event.stopPropagation(); if (!active() || rendered !== generation.current || saving.current || pending || readingRef.current || failure.current || composition.blocked() || (!retry && !writable())) return;
+    saving.current = true; const attempt = ++generation.current;
+    try { if (await onSave(retry ? undefined : latest.current)) { if (active() && generation.current === attempt) onSaved(); } }
+    finally { if (active() && generation.current === attempt) saving.current = false; }
+  }
+  // 기능 : 하위 조합 Enter·229는 상위 토글이나 저장으로 전파되지 않는다.
+  function guard(event: KeyboardEvent) { event.stopPropagation(); if (event.key === "Enter" && (composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229)) { event.preventDefault(); composition.confirm(); } }
+  // 기능 : 헤더의 조합은 상위 화면과 독립적으로 시작한다.
+  function start(event: CompositionEvent) { event.stopPropagation(); composition.start(); }
+  // 기능 : 조합 종료 직후 확정 키도 현재 하위 입력에서만 소비한다.
+  function end(event: CompositionEvent) { event.stopPropagation(); composition.end(); }
+  // 기능 : 제거는 초안만 비우고 이전 파일 완료·Retry를 무효화한다.
+  function remove() { if (!editable() || rendered !== generation.current) return; generation.current++; last.current = null; readingRef.current = false; setReading(false); fail(""); latest.current = null; setDraft(null); onEdit(); }
+  // 기능 : 현재 실패 파일만 다시 디코딩한다.
+  function retryImage() { if (rendered === generation.current && failure.current && last.current) void read(last.current); }
+  // 기능 : 조회 오류나 읽기 중에도 현재 모달 취소를 허용하고 이전 닫기는 폐기한다.
+  function close() { if (!active() || rendered !== generation.current) return; closed.current = true; generation.current++; last.current = null; composition.clear(); onClose(); }
+  // 기능 : 현재 오류가 생겼을 때 모달 소유 초점만 오류 설명으로 전달한다.
+  useEffect(function focusError() { const message = fileError || error; if (message === lastError.current) return; lastError.current = message; const target = form.current; if (message && active() && target?.contains(document.activeElement)) target.querySelector<HTMLElement>('[role="alert"]')?.focus(); });
+  return <Dialog title="Client Portal Header Image" className="portal-header-dialog" onClose={close} canRestoreFocus={canRestoreFocus} description="Local image preview. Save updates this portal only; no file is uploaded.">
+    <form ref={form} onSubmit={submit} onCompositionStart={start} onCompositionEnd={end} onKeyDown={guard}>
+      <label>Custom Header<input type="file" aria-label="Choose portal header" aria-invalid={!!fileError} aria-describedby={fileError ? "portal-header-error" : undefined} accept="image/png,image/jpeg,image/webp" onChange={choose} disabled={pending || !writable()}/></label>
       {url && <img className="portal-header-draft" src={url} alt={draft?.name ?? "Header draft"}/>}
-      <p>{draft?.name ?? "No custom image"}</p><button type="button" onClick={remove} disabled={pending}>Remove image</button>
-      {reading && <p role="status">Reading image…</p>}{fileError && <div role="alert"><p>{fileError}</p><button type="button" onClick={retryImage}>Retry image</button></div>}
-      {error && <p role="alert">{error}</p>}<div className="portal-dialog-actions"><button type="button" onClick={onClose}>Cancel</button><button className="client-primary" type="submit" disabled={pending || reading || !!fileError}>{pending ? "Saving…" : retry ? "Retry header save" : "Save header"}</button></div>
+      <p>{draft?.name ?? "No custom image"}</p><button type="button" onClick={remove} disabled={pending || !writable()}>Remove image</button>
+      {reading && <p role="status">Reading image…</p>}{fileError && <div role="alert" tabIndex={-1} id="portal-header-error"><p>{fileError}</p><button type="button" onClick={retryImage} disabled={pending || !writable()}>Retry image</button></div>}
+      {error && <div role="alert" tabIndex={-1}>{error}{!retry && <button type="button" onClick={() => { if (active()) onReload(); }}>Retry portal settings</button>}</div>}<div className="portal-dialog-actions"><button type="button" onClick={close}>Cancel</button><button className="client-primary" type="submit" disabled={pending || reading || !!fileError || (!retry && !writable())}>{pending ? "Saving…" : retry ? committed ? "Retry saved header lookup" : "Retry header save" : "Save header"}</button></div>
     </form>
   </Dialog>;
 }

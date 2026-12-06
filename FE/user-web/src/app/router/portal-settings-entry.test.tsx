@@ -76,10 +76,14 @@ describe("G73 administrator portal", () => {
   it("retries the original change and cancels slow writes on history and workspace changes", async () => {
     await choose('[aria-label="Portal scenario"]', "save-error"); await settle(); await click(".portal-enable"); await settle(); expect(element('[role="alert"]').textContent).toContain("Retry keeps");
     await click('[role="alert"] button'); await settle(); expect(element(".portal-enable").textContent).toBe("Enabled");
-    await choose('[aria-label="Portal scenario"]', "slow"); await settle(1400); await click(".client-portal-switch button:last-child");
-    await navigate("/app/clients?tab=portal&other=1"); await settle(1400); expect(element(".portal-enable").textContent).toBe("Enabled");
-    await click(".client-portal-switch button:last-child"); await choose(".preview-tools label:nth-of-type(2) select", "studio-a-two"); await settle(); expect(element(".portal-enable").textContent).toBe("Enable");
-    await choose(".preview-tools label:nth-of-type(2) select", "studio-a"); await settle(); expect(element(".portal-enable").textContent).toBe("Enabled");
+    vi.useFakeTimers();
+    try {
+      // 이유 : 실제 느린 요청의 취소 경계를 가상 시계로 확인해 시간 제한과 다음 검사 간섭을 없앤다.
+      await choose('[aria-label="Portal scenario"]', "slow"); await act(async () => { await vi.advanceTimersByTimeAsync(1400); }); await click(".client-portal-switch button:last-child");
+      await navigate("/app/clients?tab=portal&other=1"); await act(async () => { await vi.advanceTimersByTimeAsync(1400); }); expect(element(".portal-enable").textContent).toBe("Enabled");
+      await click(".client-portal-switch button:last-child"); await choose(".preview-tools label:nth-of-type(2) select", "studio-a-two"); await act(async () => { await vi.advanceTimersByTimeAsync(500); }); expect(element(".portal-enable").textContent).toBe("Enable");
+      await choose(".preview-tools label:nth-of-type(2) select", "studio-a"); await act(async () => { await vi.advanceTimersByTimeAsync(500); }); expect(element(".portal-enable").textContent).toBe("Enabled");
+    } finally { vi.useRealTimers(); }
   });
   // 기능 : 관리자 미리보기 URL·거부된 클립보드·복귀 문맥·도움말·브랜드 연결을 확인한다.
   it("uses only protected admin links, reports clipboard outcomes and preserves URL and return state", async () => {
