@@ -89,3 +89,19 @@ it.each(['external', 'new-history'])('G62 discards pending return focus for %s',
   if (boundary === 'new-history') await act(async () => { await router.navigate(router.state.location.pathname + router.state.location.search + router.state.location.hash); });
   const outside = app.element<HTMLAnchorElement>('a[href="/app/tasks"]'); outside.focus(); await act(async () => release()); await app.waitFor(() => expect(app.element<HTMLButtonElement>('[aria-label="Invoice actions"]').disabled).toBe(false)); expect(document.activeElement === outside).toBe(true);
 });
+
+// 기능 : 정상 재조회 중 메뉴 Escape는 유실된 초점을 조회 완료 뒤 현재 진입점으로 복귀한다.
+it('G62 restores menu Escape focus across a normal refetch', async () => {
+  await ready(); await app.click('.invoice-receipt-dialog [aria-label="Close dialog"]'); const scope = vi.mocked(store.read).mock.calls.at(-1)![0]; let data!: Awaited<ReturnType<typeof store.read>>; await act(async () => { data = await store.read(scope, new AbortController().signal); }); await app.click('[aria-label="Invoice actions"]');
+  const original = vi.mocked(store.read).getMockImplementation()!; let release!: () => void; const hold = new Promise<void>(resolve => { release = resolve; }); vi.mocked(store.read).mockImplementation(async (...args) => { await hold; return original(...args); });
+  await act(async () => { await store.savePresentation(scope, data.presentation, 'menu-publish', new AbortController().signal); }); await act(async () => handler(app.element('.invoice-actions'), 'onKeyDown')({ key: 'Escape', stopPropagation() {} }));
+  expect(document.querySelector('[role="menu"][aria-label="Invoice actions"]')).toBeNull(); await act(async () => release()); await app.waitFor(() => expect(app.element<HTMLButtonElement>('[aria-label="Invoice actions"]').disabled).toBe(false)); expect(document.activeElement?.getAttribute('aria-label')).toBe('Invoice actions');
+});
+
+// 기능 : 문서 입력 영역의 결제 버튼도 상위 fieldset 재조회 잠금이 풀린 뒤 초점을 받는다.
+it('G62 payment followup preserves direct document entry across fieldset refetch', async () => {
+  await ready(); await app.click('.invoice-receipt-dialog [aria-label="Close dialog"]'); const target = app.element<HTMLButtonElement>('.invoice-document-payment-entry button'); await act(async () => { target.focus(); target.click(); });
+  const scope = vi.mocked(store.read).mock.calls.at(-1)![0]; let data!: Awaited<ReturnType<typeof store.read>>; await act(async () => { data = await store.read(scope, new AbortController().signal); });
+  const original = vi.mocked(store.read).getMockImplementation()!; let release!: () => void; const hold = new Promise<void>(resolve => { release = resolve; }); vi.mocked(store.read).mockImplementation(async (...args) => { await hold; return original(...args); });
+  await act(async () => { await store.savePresentation(scope, data.presentation, 'fieldset-publish', new AbortController().signal); }); expect(target.matches(':disabled')).toBe(true); await app.click('.payment-methods-dialog [aria-label="Close dialog"]'); await act(async () => release()); await app.waitFor(() => expect(target.matches(':disabled')).toBe(false)); expect(document.activeElement === target).toBe(true);
+});

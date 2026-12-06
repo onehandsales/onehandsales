@@ -86,3 +86,10 @@ it.each(['external', 'new-history'])('G61 discards pending return focus for %s',
   if (boundary === 'new-history') await act(async () => { await router.navigate(router.state.location.pathname + router.state.location.search + router.state.location.hash); });
   const outside = app.element<HTMLAnchorElement>('a[href="/app/tasks"]'); outside.focus(); await act(async () => release()); await app.waitFor(() => expect(app.element<HTMLButtonElement>('[aria-label="Invoice actions"]').disabled).toBe(false)); expect(document.activeElement === outside).toBe(true);
 });
+
+// 기능 : 정상 재조회 중 오류 닫기도 실제 달력 진입점의 복귀 초점을 보존한다.
+it('G61 restores dismissed calendar error focus across a normal refetch', async () => {
+  await ready(); await app.click('.invoice-delivery-dialog [aria-label="Close dialog"]'); await app.click('[aria-label="Schedule to send automatically"]'); const scope = vi.mocked(store.read).mock.calls.at(-1)![0]; let data!: Awaited<ReturnType<typeof store.read>>; await act(async () => { data = await store.read(scope, new AbortController().signal); });
+  app.element<HTMLButtonElement>('[aria-label="Dismiss delivery error"]').focus(); const original = vi.mocked(store.read).getMockImplementation()!; let release!: () => void; const hold = new Promise<void>(resolve => { release = resolve; }); vi.mocked(store.read).mockImplementation(async (...args) => { await hold; return original(...args); });
+  await act(async () => { await store.savePresentation(scope, data.presentation, 'error-publish', new AbortController().signal); }); await app.click('[aria-label="Dismiss delivery error"]'); await act(async () => release()); await app.waitFor(() => expect(app.element<HTMLButtonElement>('[aria-label="Schedule to send automatically"]').disabled).toBe(false)); expect(document.activeElement?.getAttribute('aria-label')).toBe('Schedule to send automatically');
+});

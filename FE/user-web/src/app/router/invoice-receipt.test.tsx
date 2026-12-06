@@ -40,3 +40,11 @@ it("G62 focuses the payment input when returning from confirmation", async () =>
   await act(async () => { const button = [...document.querySelectorAll<HTMLButtonElement>('.invoice-receipt-dialog button')].find(value => value.textContent === "Back")!; button.focus(); button.click(); });
   expect(document.activeElement?.getAttribute("aria-label")).toBe("Payment amount"); expect(app.element<HTMLInputElement>('[aria-label="Payment amount"]').value).toBe("12.34"); expect(document.querySelectorAll('[data-payment-record-id]')).toHaveLength(0);
 });
+
+// 기능 : 구독 입금 차단에서 결제 설정을 닫으면 사라진 후속 버튼 대신 원래 메뉴 진입점으로 복귀한다.
+it('G62 returns from subscription payment settings to the original invoice actions', async () => {
+  await create('subscription'); await open(); await app.waitFor(() => expect(document.querySelector('.invoice-receipt-followup')).not.toBeNull());
+  await act(async () => { app.element<HTMLButtonElement>('.invoice-receipt-followup').focus(); app.element<HTMLButtonElement>('.invoice-receipt-followup').click(); });
+  expect(document.querySelectorAll('dialog')).toHaveLength(1); await app.click('.payment-methods-dialog [aria-label="Close dialog"]'); expect(document.activeElement?.getAttribute('aria-label')).toBe('Invoice actions'); expect(document.querySelectorAll('[data-payment-record-id]')).toHaveLength(0);
+  await open(); await app.waitFor(() => expect(document.querySelector('.invoice-receipt-followup')).not.toBeNull()); await click('Payment Methods', '.invoice-receipt-dialog'); const outside = app.element<HTMLAnchorElement>('a[href="/app/tasks"]'); outside.focus(); await app.click('.payment-methods-dialog [aria-label="Close dialog"]'); expect(document.activeElement === outside).toBe(true);
+});

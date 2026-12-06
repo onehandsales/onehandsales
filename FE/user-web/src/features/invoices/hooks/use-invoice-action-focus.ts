@@ -12,11 +12,11 @@ export function useInvoiceActionFocus() {
   }
   // 기능 : 새 모달/다른 진입은 이전 복귀 예약을 폐기한다.
   function discard() { pending.current = null; }
-  // 기능 : 정상 재조회 동안 제목에 초점을 보관하고 새 방문/외부 초점에는 복귀하지 않는다.
+  // 기능 : 상위 fieldset까지 조회 잠금이 풀리면 복귀하며 새 방문/외부 초점은 보존한다.
   useEffect(function restore() {
     const value = pending.current; if (!value) return;
     if (!entry.isCurrent() || value.key !== entry.key || !value.target.isConnected || (document.activeElement !== document.body && document.activeElement !== value.anchor)) { pending.current = null; return; }
-    if (!value.target.disabled) { pending.current = null; value.target.focus(); return; }
+    if (!value.target.matches(':disabled')) { pending.current = null; value.target.focus(); return; }
     const heading = value.target.closest('.invoice-document')?.querySelector<HTMLElement>('h1[tabindex]');
     if (heading) { heading.focus(); value.anchor = heading; }
   });

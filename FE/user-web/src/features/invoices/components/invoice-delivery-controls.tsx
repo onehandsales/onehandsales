@@ -17,7 +17,7 @@ export function InvoiceDeliveryControls({ row, scope, dirty, disabled, onSaved, 
   // 기능 : 허용된 현재 발송 진입점만 오류 닫기의 초점 대상으로 보관한다.
   function open(mode: "send" | "schedule", trigger: HTMLButtonElement) { if (flow.open(mode)) { focus.discard(); origin.current = trigger; } }
   // 기능 : 현재 오류 닫기만 실제 진입점으로 돌아가며 외부 초점을 보존한다.
-  function dismissError() { const active = document.activeElement; if (flow.dismissError() && (active === document.body || active?.closest('.invoice-delivery-error, .invoice-send-buttons'))) origin.current?.focus(); }
+  function dismissError() { const owner = document.activeElement?.closest('.invoice-delivery-error, .invoice-send-buttons') ?? null; if (flow.dismissError()) focus.request(origin.current, owner); }
   return <><div className="invoice-send-buttons"><button className="invoice-primary" disabled={disabled || flow.pending || row.paidMinor > 0} onClick={event => open("send", event.currentTarget)}>{row.status === "Sent" ? "Send Again" : "Send Now"}</button><button className="invoice-primary" disabled={disabled || flow.pending || row.paidMinor > 0} title="Schedule to send automatically" aria-label={flow.active ? "Manage scheduled invoice" : "Schedule to send automatically"} onClick={event => open("schedule", event.currentTarget)}><CalendarDays size={20} /></button></div>
     {flow.error && !flow.stage && <div className="invoice-toast invoice-delivery-error"><CircleAlert size={20} color="#e96060" aria-hidden="true" /><span role="alert">{flow.error}</span><button aria-label="Dismiss delivery error" onClick={dismissError}><X size={18} /></button></div>}
     {flow.notice && <span role="status" className="invoice-delivery-notice">{flow.notice}</span>}
