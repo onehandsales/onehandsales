@@ -1,31 +1,73 @@
-import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import type { PreviewScope } from "@/features/preview";
-import type { FormShare, WorkspaceForm } from "../model/form-types";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { usePreviewEnvironment, type PreviewScope } from "@/features/preview";
+import type { FormShare, FormShareDraft, WorkspaceForm } from "../model/form-types";
 import { useFormStore } from "../data/form-context";
 import { emptyFormShare, formEmbedCode, publicFormPath, selectShareTarget } from "../model/form-sharing";
 import { useFormMutation } from "./use-form-mutation";
+import { useFormComposition } from "./use-form-composition";
+import { useFormShareChoices } from "./use-form-share-choices";
+import { useFormShareCopy } from "./use-form-share-copy";
 export type ShareTab = "link" | "embed" | "email";
-// 기능 : 공유 탭·수신 초안·복사 결과·확정 요청을 독립 관리하고 닫기에서 늦은 결과를 폐기한다.
-export function useFormShare(form: WorkspaceForm, scope: PreviewScope, onSent: (record: FormShare) => void) {
-  const { store, state } = useFormStore(); const mutation = useFormMutation(); const [tab, setTab] = useState<ShareTab>("link"); const [draft, setDraft] = useState(emptyFormShare); const [hideHeader, setHideHeader] = useState(false); const [confirm, setConfirm] = useState(false); const [copy, setCopy] = useState(""); const [copyError, setCopyError] = useState(""); const [copying, setCopying] = useState(false); const copyGeneration = useRef(0); const composing = useRef(false); const intent = useRef(crypto.randomUUID());
-  const choices = useQuery({ queryKey: ["form-share-choices", scope.actorId, scope.workspaceId, scope.revision, state.scenario, state.version], queryFn: ({ signal }) => store.shareChoices(scope, signal), enabled: tab === "email", retry: false });
-  const url = window.location.origin + publicFormPath(form.workspaceId, form.id); const embed = formEmbedCode(url, hideHeader);
-  // 기능 : 이전 복사 결과를 탭·코드 변경이나 다른 작업의 성공으로 재사용하지 않는다.
-  function clearCopy() { copyGeneration.current++; setCopy(""); setCopyError(""); setCopying(false); }
-  // 기능 : 탭 전환은 작성 중 이메일을 보존하되 이전 복사·확정·재시도 의도를 함께 취소한다.
-  function changeTab(value: ShareTab) { if (mutation.pending || tab === value) return; clearCopy(); cancelConfirm(); setTab(value); }
-  // 기능 : 실제 Clipboard promise가 성공한 현재 동작에만 복사 완료를 표시한다.
-  async function copyValue() { if (copying) return; clearCopy(); const expected = copyGeneration.current; setCopying(true); try { if (!navigator.clipboard?.writeText) throw new Error("Clipboard is unavailable. Select and copy the text manually."); await navigator.clipboard.writeText(tab === "embed" ? embed : url); if (expected === copyGeneration.current) setCopy(tab === "embed" ? "Embed code copied." : "Your link has been copied."); } catch { if (expected === copyGeneration.current) setCopyError("Copy failed or permission was denied. Select and copy the text manually."); } finally { if (expected === copyGeneration.current) setCopying(false); } }
-  // 기능 : 명시적 확인에서만 첫 수신 대상·메시지로 목 발송하고 실제 이력을 다시 조회한다.
-  async function send() { if (composing.current || !confirm) return; const saved = await mutation.run(signal => store.sendForm(scope, form.id, draft, intent.current, signal)); if (!saved) return; const data = await mutation.run(signal => store.read(scope, signal)); const record = data?.shares.find(value => value.id === saved.id && value.formId === form.id); if (record) onSent(record); }
-  // 기능 : 확인 취소는 진행 중 요청과 재시도 의도를 폐기하고 편집 초안으로 돌아간다.
-  function cancelConfirm() { mutation.cancel(); setConfirm(false); intent.current = crypto.randomUUID(); }
-  // 기능 : 모달 수명이 끝나면 클립보드의 늦은 완료 표시도 무효화한다.
-  useEffect(function lifetime() { const token = copyGeneration; return function cleanup() { token.current++; }; }, []);
-  // 기능 : 고객·프로젝트 선택 변경을 ID 기반 초안 정책에 위임한다.
-  function selectTarget(field: "clientId" | "projectId", id: string) { setDraft(value => selectShareTarget(value, field, id)); }
-  // 기능 : 임베드 표시 변경은 이전 복사 결과를 폐기하고 새 코드로 반영한다.
-  function changeHeader(value: boolean) { clearCopy(); setHideHeader(value); }
-  return { tab, changeTab, draft, setDraft, selectTarget, hideHeader, changeHeader, confirm, setConfirm, cancelConfirm, copy, copyError, copying, copyValue, url, embed, choices, composing, send, ...mutation };
+type Intent = { input: FormShareDraft; id: string; saved: FormShare | null };
+// 기능 : 공유 초안·첫 확인 의도·확정 이력 조회를 현재 모달과 분리하여 소유한다.
+export function useFormShare(form: WorkspaceForm, scope: PreviewScope, canRead: () => boolean, isOpen: () => boolean, onSent: (record: FormShare) => void) {
+  const {store} = useFormStore(); const {runtime} = usePreviewEnvironment(); const mutation = useFormMutation();
+  const [panel,setPanel] = useState({tab:"link" as ShareTab,hideHeader:false}); const panelRef = useRef(panel);
+  const [draft,setDraft] = useState(emptyFormShare); const draftRef = useRef(draft);
+  const [target,setTarget] = useState<Intent | null>(null); const active = useRef<Intent | null>(null);
+  const [lookupError,setLookupError] = useState(""); const [validation,setValidation] = useState("");
+  const status = useRef<HTMLDivElement>(null); const focus = useRef<Element|null|undefined>(undefined);
+  // 기능 : 확인 취소 후 제거된 버튼의 소유 초점만 현재 작성 버튼에 돌린다.
+  useEffect(function restore(){if(focus.current===undefined||!current())return;const owner=focus.current;focus.current=undefined;if(document.activeElement===owner||document.activeElement===document.body)status.current?.closest("form")?.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus();});
+  // 기능 : 닫힌 모달·이전 탭·실제 이력 변경 이후의 제어를 차단한다.
+  function current() { return mutation.isCurrent() && isOpen() && panelRef.current === panel; }
+  const composition = useFormComposition(mutation.entry.key, current);
+  const choices = useFormShareChoices(scope,panel.tab === "email",current);
+  const url = window.location.origin + publicFormPath(form.workspaceId,form.id); const embed = formEmbedCode(url,panel.hideHeader);
+  const copy = useFormShareCopy(panel,panel.tab === "embed" ? embed : url,panel.tab === "embed" ? "Embed code copied." : "Your link has been copied.",() => current() && canRead());
+  // 기능 : 쓰기 권한과 현재 조회를 입력과 명령 양쪽에서 확인한다.
+  function writable() { return current() && canRead() && runtime.getSnapshot().session?.role === "owner" && choices.ready(); }
+  // 기능 : 정상 입력은 렌더 전에 최신 전체 초안에 반영하고 확정된 입력은 고정한다.
+  function change(field: keyof FormShareDraft, value: string) {
+    if (!writable() || mutation.isBusy() || active.current) return;
+    const before = draftRef.current;
+    const next = field === "clientId" || field === "projectId" ? selectShareTarget(before,field,value) : field === "contactId" ? value === before.contactId ? before : {...before,contactId:value,message:""} : {...before,message:value};
+    draftRef.current = next; setDraft(next);
+  }
+  // 기능 : 탭 변경은 이메일 초안을 보존하고 이전 확인·복사 결과만 폐기한다.
+  function changeTab(tab: ShareTab) {
+    if (!current() || mutation.isBusy() || composition.blocked() || panel.tab === tab || active.current?.saved) return false;
+    mutation.cancel(); active.current = null; setTarget(null); setLookupError(""); setValidation(""); const next={...panel,tab}; panelRef.current=next; setPanel(next); return true;
+  }
+  // 기능 : 임베드 옵션 변경 즉시 이전 코드 제어를 무효화한다.
+  function changeHeader(hideHeader: boolean) { if (!current() || !canRead() || panel.tab!=="embed" || panel.hideHeader===hideHeader) return; const next={...panel,hideHeader}; panelRef.current=next; setPanel(next); }
+  // 기능 : 취소는 현재 확인 의도만 폐기하며 확정 이력을 되돌리지 않는다.
+  function cancelConfirm() { if (!current() || !target || active.current!==target || target.saved) return; const owner=document.activeElement;if(owner===document.body||owner?.closest(".form-share-confirm"))focus.current=owner;mutation.cancel(); active.current=null; setTarget(null); setValidation(""); composition.clear(); }
+  // 기능 : 현재 초점이 공유 안에 있을 때만 오류 설명으로 이동한다.
+  function focusStatus() { if (document.activeElement === document.body || document.activeElement?.closest(".form-share-dialog")) status.current?.focus(); }
+  // 기능 : 저장된 share ID만 재조회하며 실패 이후 발송 명령을 반복하지 않는다.
+  async function lookup(selection: Intent) {
+    if (!current() || active.current!==selection || !selection.saved || mutation.isBusy()) return;
+    setLookupError(""); const result=await mutation.run(async signal=>{const data=await store.read(scope,signal);const record=data.shares.find(value=>value.id===selection.saved!.id && value.formId===form.id);if(!record)throw new Error("Saved share lookup unavailable.");return record;});
+    if (!current() || active.current!==selection) return;
+    if(result) onSent(result); else {setLookupError("Mock send is saved. Retry the saved share lookup without sending again.");focusStatus();}
+  }
+  // 기능 : 유효한 첫 확인에서 수신 대상 전체를 고정하고 같은 실패만 재시도한다.
+  async function submit() {
+    if (!writable() || mutation.isBusy() || composition.blocked() || active.current?.saved) return;
+    if (!active.current) {
+      const input={...draftRef.current}; const client=choices.data?.clients.clients.find(value=>value.id===input.clientId); const contact=choices.data?.clients.contacts.find(value=>value.id===input.contactId && client?.contactIds.includes(value.id));
+      if(!contact || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email) || (input.projectId && !choices.data?.projects.some(value=>value.id===input.projectId && value.clientId===input.clientId)) || input.message.length>4000){setValidation("Select a current recipient and use at most 4,000 message characters."); document.getElementById(!contact?"form-share-contact":"form-share-message")?.focus();return;}
+      const next={input,id:crypto.randomUUID(),saved:null};active.current=next;setTarget(next);setValidation("");return;
+    }
+    if(!target || target!==active.current)return;
+    const selection=target; const saved=await mutation.run(signal=>store.sendForm(scope,form.id,selection.input,selection.id,signal));
+    if(!current() || active.current!==selection)return;
+    if(saved){selection.saved=saved;await lookup(selection);}else focusStatus();
+  }
+  // 기능 : 조합 종료 직후 Enter와 keyCode229의 암묵적 제출을 차단한다.
+  function keyDown(event: KeyboardEvent) { if(event.key==="Enter"&&(event.nativeEvent.isComposing||event.nativeEvent.keyCode===229||composition.blocked())){event.preventDefault();event.stopPropagation();composition.confirm();} }
+  // 기능 : 실제 조회 실패 뒤 같은 확정 이력만 다시 확인한다.
+  function retryLookup(){if(current() && lookupError && target?.saved)void lookup(target);}
+  return {tab:panel.tab,hideHeader:panel.hideHeader,changeTab,changeHeader,draft,change,confirm:!!target,cancelConfirm,submit,composition,keyDown,choices,url,embed,...copy,pending:mutation.pending,error:validation||lookupError||mutation.error,lookupError,saved:target?.saved,status,retryLookup,current,writable,canRestore:()=>mutation.isCurrent()&&isOpen()};
 }
