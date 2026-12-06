@@ -40,3 +40,13 @@ it("does not commit cancelled or stale requests", async () => { const s = setup(
  const late = s.store.save(s.scope(), intent(original, "late"), signal()); s.runtime.setWorkspace("studio-a-two"); await expect(finish(late)).rejects.toThrow("context changed"); expect(await finish(s.store.read(s.scope(), signal()))).toEqual(original);
  s.store.setScenario("slow"); const another = s.store.save(s.scope(), intent(original, "user"), signal()); s.runtime.setSession("preview-b"); await expect(finish(another)).rejects.toThrow("context changed"); expect((await finish(s.store.read(s.scope(), signal()))).revision).toBe(0);
  } finally { s.stop(); } });
+// 기능 : 취소 요청은 일회 실패를 소비하지 않고 확정 반환값은 원본과 독립이다.
+it("keeps failure after cancellation and validates simulated state independently", async () => {
+ const s = setup(); try {
+  const original = await finish(s.store.read(s.scope(), signal())); s.store.setScenario("save-error"); const controller = new AbortController(); const cancelled = s.store.save(s.scope(), intent(original, "cancel"), controller.signal); controller.abort(); await expect(finish(cancelled)).rejects.toThrow();
+  const input = { ...intent(original, "retry"), draft: { ...intent(original).draft, timerMinutes: "10080" } };
+  await expect(finish(s.store.save(s.scope(), input, signal()))).rejects.toThrow("Unable to save"); const value = await finish(s.store.save(s.scope(), input, signal())); value.tasks = false; value.timerMinutes = 1;
+  expect(await finish(s.store.read(s.scope(), signal()))).toMatchObject({ tasks: true, timerMinutes: 10080, revision: 1 });
+  expect(() => s.store.setDesktop(s.scope(), "invalid" as "granted")).toThrow("Invalid simulated"); expect(s.store.getSnapshot().desktop).toBe("default"); s.store.setScenario("denied"); expect(() => s.store.setDesktop(s.scope(), "granted")).toThrow("unavailable");
+ } finally { s.stop(); }
+});

@@ -7,7 +7,7 @@ import { ProfilePhoto } from "./profile-photo";
 const fields = [["firstName", "First name"], ["lastName", "Last name"], ["email", "Email"], ["title", "Title"]] as const;
 // 기능 : 개인 저장과 독립된 삭제 확인을 조립하고 모달 취소 시 상위 초안을 유지한다.
 export function ProfileForm() {
-  const notificationNotice = useNotificationNotice(); const editor = useProfileEditor(); const [photoBusy, setPhotoBusy] = useState(false); const location = useLocation();
+  const editor = useProfileEditor(); const notificationNotice = useNotificationNotice(editor.entry.isCurrent); const [photoBusy, setPhotoBusy] = useState(false); const location = useLocation();
   const { entry, setPhotoBusy: lockPhoto } = editor;
   const photoBusyRef = useRef(false);
   // 기능 : 사진 오류·읽기를 동기 잠금과 표시 상태에 함께 반영한다.

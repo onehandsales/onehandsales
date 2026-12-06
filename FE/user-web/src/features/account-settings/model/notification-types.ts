@@ -14,9 +14,10 @@ export type NotificationIntent = { requestId: string; settingsId: string; revisi
 export type DesktopPermission = "default" | "granted" | "denied" | "unsupported";
 export type NotificationStore = {
   connect(): () => void; subscribe(listener: () => void): () => void;
-  getSnapshot(): { version: number; scenario: AccountScenario; desktop: DesktopPermission };
+  getSnapshot(): { version: number; contextRevision: number; scenario: AccountScenario; desktop: DesktopPermission };
   setScenario(scenario: AccountScenario): void;
   setDesktop(scope: PreviewScope, value: DesktopPermission): void;
+  display(scope: PreviewScope): NotificationSettings | null;
   read(scope: PreviewScope, signal: AbortSignal): Promise<NotificationSettings>;
   save(scope: PreviewScope, input: NotificationIntent, signal: AbortSignal): Promise<NotificationSettings>;
 };

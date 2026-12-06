@@ -7,7 +7,7 @@ export function createNotificationStore(runtime: PreviewRuntime): NotificationSt
   const records = new Map<string, NotificationSettings>(), attempts = new Map<string, NotificationIntent>(), committed = new Map<string, NotificationSettings>();
   const listeners = new Set<() => void>();
   let generation = 0, failed = false, reset = runtime.getSnapshot().resetGeneration;
-  let state = { version: 0, scenario: "normal" as AccountScenario, desktop: "default" as DesktopPermission };
+  let state = { version: 0, contextRevision: 0, scenario: "normal" as AccountScenario, desktop: "default" as DesktopPermission };
   // 기능 : 구독자에게 안정된 참조로 목 상태 변화를 알린다.
   function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
   // 기능 : 사용자·권한·작업공간·시나리오가 바뀐 늦은 요청을 거부한다.
@@ -19,6 +19,8 @@ export function createNotificationStore(runtime: PreviewRuntime): NotificationSt
   }
   // 기능 : 관찰 표본의 다섯 선택·360을 사용자별 초기 목 값으로만 제공한다.
   function saved(scope: PreviewScope): NotificationSettings { return { ...(records.get(scope.actorId) ?? { id: `${scope.actorId}:notification-settings`, userId: scope.actorId, revision: 0, app: true, articles: true, features: true, subscription: true, tasks: true, timerMinutes: 360 }) }; }
+  // 기능 : 취소·충돌 복구는 현재 본인의 저장 복사본만 읽는다.
+  function display(scope: PreviewScope) { try { guard(scope); return saved(scope); } catch { return null; } }
   // 기능 : 실제 저장 ID·값만 취소 가능한 조회로 반환한다.
   async function read(scope: PreviewScope, signal: AbortSignal) { const expected = generation; guard(scope, expected); await abortableDelay(state.scenario === "slow" ? 1000 : 90, signal); signal.throwIfAborted(); guard(scope, expected);
     if ((state.scenario === "read-error" || runtime.getSnapshot().scenario === "read-error") && !failed) { failed = true; throw new Error("Unable to load notification settings. Retry the same user."); } return saved(scope);
@@ -40,16 +42,16 @@ export function createNotificationStore(runtime: PreviewRuntime): NotificationSt
     records.set(scope.actorId, next); committed.set(key, next); publish(); return { ...next };
   }
   // 기능 : 브라우저 시뮬레이션만 갱신하며 개인 선호·타이머·실제 권한 API는 변경하지 않는다.
-  function setDesktop(scope: PreviewScope, value: DesktopPermission) { guard(scope); state = { ...state, desktop: value }; publish(); }
+  function setDesktop(scope: PreviewScope, value: DesktopPermission) { guard(scope); if (!["default", "granted", "denied", "unsupported"].includes(value)) throw new Error("Invalid simulated permission."); state = { ...state, desktop: value }; publish(); }
   // 기능 : 시나리오 변경은 요청과 과거 안내만 폐기하고 저장값을 보존한다.
-  function setScenario(scenario: AccountScenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
+  function setScenario(scenario: AccountScenario) { generation++; failed = false; state = { ...state, contextRevision: generation, scenario }; publish(); }
   // 기능 : 사용자 전환은 개인 저장값을 보존하고 Reset만 사용자/브라우저 목 데이터를 초기화한다.
-  function changed() { generation++; failed = false; const current = runtime.getSnapshot(); if (reset !== current.resetGeneration) { records.clear(); attempts.clear(); committed.clear(); state = { ...state, desktop: "default" }; reset = current.resetGeneration; } state = { ...state, scenario: "normal" }; publish(); }
+  function changed() { generation++; failed = false; const current = runtime.getSnapshot(); if (reset !== current.resetGeneration) { records.clear(); attempts.clear(); committed.clear(); state = { ...state, desktop: "default" }; reset = current.resetGeneration; } state = { ...state, contextRevision: generation, scenario: "normal" }; publish(); }
   // 기능 : 실행 문맥 수명에 변경 구독을 연결한다.
   function connect() { return runtime.subscribe(changed); }
   // 기능 : React 외부 저장소 구독을 해제 가능하게 등록한다.
   function subscribe(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener); }
   // 기능 : 개인 설정·브라우저 모의 상태의 변경 참조를 반환한다.
   function getSnapshot() { return state; }
-  return { connect, subscribe, getSnapshot, setScenario, setDesktop, read, save };
+  return { connect, subscribe, getSnapshot, setScenario, setDesktop, display, read, save };
 }

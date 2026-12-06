@@ -27,9 +27,11 @@ it("retries the original preference values and keeps profile drafts independent"
 });
 // 기능 : Save 확정 전 취소와 확정 후 재조회 취소의 revision을 구분한다.
 it("cancels before commit but preserves a committed save cancelled during readback", async () => {
- await choose(".company-tools select", "slow"); await settle(1100); await click('[name="articles"]'); await click(".company-save"); await click(".company-edit-actions button"); await settle(1100); expect(checked("articles")).toBe(true); expect(element("[data-notification-revision]").getAttribute("data-notification-revision")).toBe("0");
- await click('[name="articles"]'); await click(".company-save"); await settle(1100); expect(element("[data-notification-revision]").getAttribute("data-notification-revision")).toBe("1"); await click(".company-edit-actions button"); await settle(1100); expect(checked("articles")).toBe(false); expect(router.state.location.pathname).toBe("/app/settings/notifications");
- await navigate("/app/settings/notifications?again=1"); await settle(1100); expect(checked("articles")).toBe(false);
+ vi.useFakeTimers(); try {
+ await choose(".company-tools select", "slow"); await act(async () => { await vi.advanceTimersByTimeAsync(1100); }); await click('[name="articles"]'); await click(".company-save"); await click(".company-edit-actions button"); await act(async () => { await vi.advanceTimersByTimeAsync(1100); }); expect(checked("articles")).toBe(true); expect(element("[data-notification-revision]").getAttribute("data-notification-revision")).toBe("0");
+ await click('[name="articles"]'); await click(".company-save"); await act(async () => { await vi.advanceTimersByTimeAsync(1100); }); expect(element("[data-notification-revision]").getAttribute("data-notification-revision")).toBe("1"); await click(".company-edit-actions button"); await act(async () => { await vi.advanceTimersByTimeAsync(1100); }); expect(checked("articles")).toBe(false); expect(router.state.location.pathname).toBe("/app/settings/notifications");
+ await navigate("/app/settings/notifications?again=1"); await act(async () => { await vi.advanceTimersByTimeAsync(1100); }); expect(checked("articles")).toBe(false);
+ } finally { vi.useRealTimers(); }
 });
 // 기능 : 미지원 타이머 값·합성 IME·조회 실패 초점 복구를 검증한다.
 it("validates blank, zero and decimal timers, guards synthetic IME and restores only lost retry focus", async () => {
@@ -52,9 +54,11 @@ it("simulates cancel, denial, unsupported and allow separately from user prefere
 });
 // 기능 : 늦은 완료·권한 제한·기존 탐색 URL 복구에서 이전 사용자 초안이 새 화면에 남지 않는다.
 it("drops stale saves on user change and repairs the old URL with its context", async () => {
- await choose(".company-tools select", "slow"); await settle(1100); await click('[name="features"]'); await click(".company-save"); await choose(".preview-tools label:first-of-type select", "preview-b"); await settle(1200); expect(checked("features")).toBe(true); expect(router.state.location.pathname).toBe("/app/settings/notifications");
- await choose(".company-tools select", "denied"); await settle(); expect(document.querySelector('[name="features"]')).toBeNull(); expect(element(".company-read-state").textContent).toContain("unavailable");
- await choose(".company-tools select", "normal"); await settle(); await navigate("/app/pending/notifications?retained=2#same"); await settle(); expect(router.state.location.pathname).toBe("/app/settings/notifications"); expect(router.state.location.search).toBe("?retained=2"); expect(router.state.location.hash).toBe("#same");
+ vi.useFakeTimers(); try {
+ await choose(".company-tools select", "slow"); await act(async () => { await vi.advanceTimersByTimeAsync(1100); }); await click('[name="features"]'); await click(".company-save"); await choose(".preview-tools label:first-of-type select", "preview-b"); await act(async () => { await vi.advanceTimersByTimeAsync(1200); }); expect(checked("features")).toBe(true); expect(router.state.location.pathname).toBe("/app/settings/notifications");
+ await choose(".company-tools select", "denied"); await act(async () => { await vi.advanceTimersByTimeAsync(300); }); expect(document.querySelector('[name="features"]')).toBeNull(); expect(element(".company-read-state").textContent).toContain("unavailable");
+ await choose(".company-tools select", "normal"); await act(async () => { await vi.advanceTimersByTimeAsync(300); }); await navigate("/app/pending/notifications?retained=2#same"); await act(async () => { await vi.advanceTimersByTimeAsync(300); }); expect(router.state.location.pathname).toBe("/app/settings/notifications"); expect(router.state.location.search).toBe("?retained=2"); expect(router.state.location.hash).toBe("#same");
+ } finally { vi.useRealTimers(); }
 });
 
 // 기능 : 공통 fieldset 초기화가 알림 간격·primary/disabled 표시를 덮어쓰지 않는지 계산 CSS로만 검증한다.
