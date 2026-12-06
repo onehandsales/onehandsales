@@ -41,3 +41,14 @@ it("G78 distinguishes blank, zero, negative, precision, leap dates and optional 
   const valid = validateExpenseCsv(parseExpenseCsv('Name,Amount,Date,Billable,Currency\n"<img src=x>",999999999.99,2100-12-31, TrUe , eur \nA,0.01,1900-01-01,,'), mapping);
   expect(valid.issues).toEqual([]); expect(valid.rows[0]!.draft).toMatchObject({ name: "<img src=x>", currency: "EUR", billable: true }); expect(valid.rows[1]!.draft).toMatchObject({ currency: "USD", billable: false });
 });
+// 기능 : 상한과 빈 물리 줄·빈 셀·다중 행 레코드의 시작 줄을 별개로 검증한다.
+it("G78 preserves exact limits, empty cells and multiline record positions", () => {
+  const columns = Array.from({ length: 50 }, (_, index) => `C${index}`), row = Array.from({ length: 50 }, () => "").join(",");
+  const maximum = parseExpenseCsv(`${columns.join(",")}\n${Array.from({ length: 1000 }, () => row).join("\n")}`);
+  expect(maximum.columns).toHaveLength(50); expect(maximum.records).toHaveLength(1000); expect(maximum.records.at(-1)?.id).toBe("record:1001");
+  expect(parseExpenseCsv(`A,B,C\n${"😀".repeat(5000)},1,2`).records[0]?.cells[0]).toHaveLength(10000);
+  const parsed = parseExpenseCsv('Name,Amount,Date\n\n"",,\n"first\nsecond",1,2023-02-29');
+  expect(parsed.records.map(value => [value.id, value.line])).toEqual([["record:2", 3], ["record:3", 4]]);
+  expect(validateExpenseCsv(parsed, { ...emptyCsvMapping, Name: "column:0", Amount: "column:1", Date: "column:2" }).issues.find(value => value.recordId === "record:3")).toMatchObject({ line: 4, field: "Date" });
+  for (const amount of ["1e2", "1.", ".1", "+1"]) expect(validateExpenseCsv(parseExpenseCsv(`Name,Amount,Date,Billable,Currency\nA,${amount},2024-01-01,,`), mapping).issues).toContainEqual(expect.objectContaining({ field: "Amount" }));
+});

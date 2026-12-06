@@ -9,3 +9,4 @@ export { ledgerView, ledgerMoney } from "./model/bookkeeping-values";
 export { ExpenseImportPanel } from "./components/expense-import-panel";
 export { ExpenseCreateHost } from "./components/expense-create-host";
 export { BookkeepingEntryContext } from "./model/bookkeeping-entry-context";
+export { useBookkeepingEntry } from "./hooks/use-bookkeeping-entry";

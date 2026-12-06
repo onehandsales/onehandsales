@@ -52,8 +52,8 @@ export function BookkeepingWorkspace() {
   }, [nav.bank, nav.tab, query.entry, filters.busy]);
   const importReturn = nav.location.state?.importReturn;
   const canReturnImport = importReturn?.pathname === "/app/settings/integrations" && importReturn.workspaceId === query.scope.workspaceId && importReturn.actorId === query.scope.actorId && typeof importReturn.search === "string" && typeof importReturn.hash === "string";
-  // 기능 : 같은 사용자·작업공간의 설정 진입 문맥으로만 복귀하고 파일 초안을 복원하지 않는다.
-  function backToImport() { if (canReturnImport) void navigate({ pathname: "/app/settings/integrations", search: importReturn.search, hash: importReturn.hash }, { state: importReturn.state }); }
+  // 기능 : 현재 방문의 같은 사용자·작업공간 설정 문맥으로만 복귀하고 파일 초안을 복원하지 않는다.
+  function backToImport() { if (query.entry.isCurrent() && canReturnImport) void navigate({ pathname: "/app/settings/integrations", search: importReturn.search, hash: importReturn.hash }, { state: importReturn.state }); }
   const dashboardReturn = nav.location.state?.dashboardReturn;
   // 기능 : 현재 방문의 대시보드 복귀만 허용하고 같은 작업공간의 기간·hash·state를 보존한다.
   function backToDashboard() { if (!query.entry.isCurrent()) return; if (dashboardReturn?.pathname === "/app" && dashboardReturn.workspaceId === query.scope.workspaceId && typeof dashboardReturn.search === "string" && typeof dashboardReturn.hash === "string") void navigate({ pathname: "/app", search: dashboardReturn.search, hash: dashboardReturn.hash }, { state: dashboardReturn.state }); }

@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { ledgerScope, setupLedger, signal } from "@/test/bookkeeping";
 import { emptyExpenseFilters, selectExpenseRows } from "../model/expense-filters";
 import { ledgerView } from "../model/bookkeeping-values";
+import { expenseImportCommands } from "./expense-import-commands";
 import type { CsvImportInput } from "../model/expense-csv";
 // 기능 : 원본 파일과 별개인 정상·경계 가상 CSV를 메모리로만 구성한다.
 function input(text = "Imported,10.25,2024-02-06,true,USD\nImported,2.75,2024-02-06,,USD"): CsvImportInput { return { fileId: "file:version-one", fileName: "virtual.csv", text: `Name,Amount,Date,Billable,Currency\n${text}`, mapping: { Name: "column:0", Amount: "column:1", Date: "column:2", Billable: "column:3", Currency: "column:4" } }; }
@@ -56,4 +57,35 @@ it("G78 shares expense IDs with filters and totals while preserving prepared CSV
   expect(await store.readExpenseExport(scope, "export-before", signal())).toEqual(exportBefore);
   expect((await store.prepareExpenseExport(scope, filters, "export-after", signal())).rows.filter(row => receipt.expenseIds.includes(row.expenseId))).toHaveLength(2);
   expect((await store.readBankStatus(scope, signal())).connectionId).toBeNull();
+});
+// 기능 : 재진입 뒤 가져오기 영수증과 접근 차수별 준비 CSV의 서로 다른 수명을 검증한다.
+it("G78 preserves import receipts across same-account reentry but scopes prepared lookups to the access revision", async () => {
+  const { store, scope, runtime } = setupLedger();
+  const prepared = await store.prepareExpenseExport(scope, emptyExpenseFilters, "prepared", signal()), csv = prepared.csv;
+  const receipt = await store.importExpenses(scope, input(), "retained", signal()), saved = await store.readExpenseImport(scope, receipt.id, signal());
+  runtime.setSession(null); runtime.setSession("preview-a"); const next = ledgerScope(runtime);
+  expect(await store.readExpenseImport(next, receipt.id, signal())).toEqual(saved);
+  expect(await store.importExpenses(next, input("Changed,99,2024-01-01,,EUR"), receipt.id, signal())).toEqual(receipt);
+  await expect(store.readExpenseExport(next, "prepared", signal())).rejects.toThrow("unavailable"); expect(prepared.csv).toBe(csv);
+  const fresh = await store.prepareExpenseExport(next, emptyExpenseFilters, "new-export", signal()); expect(fresh.rows.filter(row => receipt.expenseIds.includes(row.expenseId))).toHaveLength(2);
+  saved.expenses[0]!.importSource!.line = 999; saved.expenses[0]!.name = "mutated";
+  expect((await store.readExpenseImport(next, receipt.id, signal())).expenses[0]).toMatchObject({ name: "Imported", importSource: { line: 2 } });
+  runtime.setSession("preview-b"); await expect(store.readExpenseImport(ledgerScope(runtime), receipt.id, signal())).rejects.toThrow("unavailable");
+  runtime.setSession("preview-a"); runtime.reset(); runtime.setSession("preview-a"); await expect(store.readExpenseImport(ledgerScope(runtime), receipt.id, signal())).rejects.toThrow("unavailable");
+});
+// 기능 : 취소한 쓰기가 일회 실패를 소비하지 않고 일부 비용 소실을 정상 결과로 숨기지 않는지 확인한다.
+it("G78 preserves the one-shot write failure on abort and rejects incomplete receipt lookup", async () => {
+  const { store, scope } = setupLedger(); store.setScenario("write-error");
+  const controller = new AbortController(), pending = store.importExpenses(scope, input(), "aborted", controller.signal); controller.abort();
+  await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+  await expect(store.importExpenses(scope, input(), "first-valid", signal())).rejects.toThrow("preserved");
+  const receipt = await store.importExpenses(scope, input(), "first-valid", signal());
+  expect((await store.readExpenseImport(scope, receipt.id, signal())).expenses).toHaveLength(2);
+  const data = await store.read(scope, signal()); let id = 1000;
+  const commands = expenseImportCommands({ data: () => data, read: async () => data, assertScope: () => {}, wait: async () => {}, failWrite: () => {}, publish: () => {}, nextId: () => ++id });
+  const local = await commands.importExpenses(scope, input(), "incomplete", signal());
+  data.expenses = data.expenses.filter(row => row.id !== local.expenseIds[0]);
+  await expect(commands.readExpenseImport(scope, local.id, signal())).rejects.toThrow("could not be read");
+  expect(await commands.importExpenses(scope, input(), local.id, signal())).toEqual(local);
+  expect(data.expenses.filter(row => local.expenseIds.includes(row.id))).toHaveLength(1);
 });

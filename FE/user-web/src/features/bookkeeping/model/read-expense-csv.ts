@@ -10,7 +10,9 @@ export function readExpenseCsv(file: File, id: string, signal: AbortSignal): Pro
     function cancel() { cleanup(); reader.abort(); reject(new DOMException("CSV reading canceled", "AbortError")); }
     if (signal.aborted) { cancel(); return; } signal.addEventListener("abort", cancel, { once: true });
     reader.onerror = () => { cleanup(); reject(new Error("Unable to read this local file. Retry or choose another CSV.")); };
+    // 기능 : FileReader 자체의 중단도 Promise를 종료하고 파일·리스너 참조를 해제한다.
+    reader.onabort = function aborted() { cleanup(); reject(new DOMException("CSV reading canceled", "AbortError")); };
     reader.onload = () => { cleanup(); try { signal.throwIfAborted(); const text = new TextDecoder("utf-8", { fatal: true }).decode(reader.result as ArrayBuffer); resolve({ id, name: file.name, text, parsed: parseExpenseCsv(text) }); } catch (error) { reject(error instanceof TypeError ? new Error("Unable to decode this file. Save it as UTF-8 CSV.") : error); } };
-    reader.readAsArrayBuffer(file);
+    try { reader.readAsArrayBuffer(file); } catch (error) { cleanup(); reject(error); }
   });
 }
