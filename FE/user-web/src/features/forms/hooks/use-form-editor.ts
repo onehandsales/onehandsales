@@ -63,5 +63,7 @@ export function useFormEditor(row: WorkspaceForm, scope: PreviewScope, canWrite:
     if (!isCurrent() || attempt.current !== target) return;
     if (saved) { target.saved = saved; changed.current = false; setDirty(false); verifySaved(); } else focusField("form-content-status");
   }
-  return {draft,dirty,message,resetKey,lookup,error:validation || mutation.error,pending:mutation.pending,composition,change,add,update,move,remove,cancel,save,verifySaved,isCurrent,canChange};
+  // 기능 : 렌더 전 변경도 게시 확인 경계에 즉시 알린다.
+  function isDirty() { return changed.current; }
+  return {isDirty,draft,dirty,message,resetKey,lookup,error:validation || mutation.error,pending:mutation.pending,composition,change,add,update,move,remove,cancel,save,verifySaved,isCurrent,canChange};
 }

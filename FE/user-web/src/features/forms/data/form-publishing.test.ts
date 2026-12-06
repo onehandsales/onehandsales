@@ -32,3 +32,17 @@ it("G46 loads distinct response samples and preserves their snapshots after form
   const after = await store.read(scope, formSignal()); expect(after.forms).toHaveLength(2); expect(after.responses).toEqual(before); expect(after.forms.find(row => row.id === two.id)?.content.questions).toHaveLength(9);
   data.responses[0]!.snapshot.content.questions[0]!.title = "Mutated"; expect((await store.read(scope, formSignal())).responses[0]!.snapshot.content.questions[0]!.title).not.toBe("Mutated");
 });
+
+// 기능 : 설정·게시 실패의 첫 snapshot과 취소의 일회 장애 보존을 검증한다.
+it("G46 pins settings and publication retry inputs without consuming cancelled failure", async () => {
+  const {store,scope}=formSetup(); const row=await store.create(scope,null,"form",formSignal());
+  const image={id:"cover",name:"cover.png",file:new Blob(["image"],{type:"image/png"})};
+  const settings={...copySettings(row.settings),background:image,textColor:"#11223300",captcha:true};
+  store.setScenario("write-error"); const cancel=new AbortController(); const pending=store.saveSettings(scope,row.id,settings,0,"settings",cancel.signal);cancel.abort();await expect(pending).rejects.toMatchObject({name:"AbortError"});
+  await expect(store.saveSettings(scope,row.id,settings,0,"settings",formSignal())).rejects.toThrow("preserved");
+  image.name="mutated.png";const saved=await store.saveSettings(scope,row.id,{...settings,captcha:false},99,"settings",formSignal());
+  expect(saved.settings.captcha).toBe(true);expect(saved.settings.background?.name).toBe("cover.png");expect(saved.settings.background?.file).toBe(image.file);expect(saved.settingsRevision).toBe(1);
+  store.setScenario("write-error"); await expect(store.publishForm(scope,row.id,0,1,"publish",formSignal())).rejects.toThrow("preserved");
+  const published=await store.publishForm(scope,row.id,77,88,"publish",formSignal());expect(published.published).toMatchObject({version:1,sourceRevision:0,sourceSettingsRevision:1});
+  expect((await store.publishForm(scope,row.id,0,1,"same",formSignal())).published?.version).toBe(1);
+});
