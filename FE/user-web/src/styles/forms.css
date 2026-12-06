@@ -21,3 +21,6 @@
 
 /* 공유 원본의 임베드 코드는 복사 머리글 아래에 놓인다. */
 .form-share-copy--embed{flex-direction:column}.form-share-copy--embed button{text-align:left}.form-share-copy--embed textarea{font-family:monospace;min-height:160px}.form-share-tabs{padding-bottom:24px;border-bottom:1px solid #e6e8e6}
+
+/* G48 원본 상세의 중앙 제목·좌측 이동·우측 Print 배치. 자산·촬영 배율의 동일성은 미확인이다. */
+.form-response-dialog .dialog__content{display:grid;grid-template-columns:minmax(0,1fr)}.form-response-dialog [data-dialog-heading]{grid-area:1/1;text-align:center;padding-inline:64px;overflow-wrap:anywhere}.form-response-dialog nav{grid-area:1/1;justify-self:start;align-self:start}.form-response-dialog .dialog__footer{display:flex;justify-content:flex-end}.form-signup-prompt>form{flex-wrap:wrap}.form-signup-prompt [role=alert]{flex-basis:100%;color:#a13333;text-align:left}
