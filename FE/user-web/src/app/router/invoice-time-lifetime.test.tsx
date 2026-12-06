@@ -52,3 +52,10 @@ it('G59 retries the original preparation snapshot', async () => {
   await act(async () => button('Add Unbilled Time', app.element('.invoice-time-dialog')).click()); await app.waitFor(() => expect(document.body.textContent).toContain('prepare failed'));
   await act(async () => button('Add Unbilled Time', app.element('.invoice-time-dialog')).click()); await app.waitFor(() => expect(document.querySelector('.invoice-time-dialog')).toBeNull()); expect(write).toHaveBeenCalledTimes(2); expect(write.mock.calls[1]![2]).toEqual(write.mock.calls[0]![2]); expect(write.mock.calls[1]![3]).toBe(write.mock.calls[0]![3]);
 });
+
+// 기능 : 일반 Enter의 버튼 활성화는 허용하고 날짜 입력의 부모 implicit submit만 차단한다.
+it('G59 preserves ordinary button Enter while isolating input submission', async () => {
+  await select(); const box = app.element('.invoice-time-dialog .invoice-local-note').parentElement!, preventDefault = vi.fn(), stopPropagation = vi.fn(); const key = handler(box, 'onKeyDown');
+  await act(async () => key({ key: 'Enter', keyCode: 13, nativeEvent: {}, target: button('Add Unbilled Time', app.element('.invoice-time-dialog')), preventDefault, stopPropagation })); expect(preventDefault).not.toHaveBeenCalled(); expect(stopPropagation).toHaveBeenCalledTimes(1);
+  await act(async () => key({ key: 'Enter', keyCode: 13, nativeEvent: {}, target: app.element('[aria-label="Time from"]'), preventDefault, stopPropagation })); expect(preventDefault).toHaveBeenCalledTimes(1);
+});

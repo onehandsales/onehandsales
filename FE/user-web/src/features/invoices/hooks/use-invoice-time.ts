@@ -26,6 +26,7 @@ export function useInvoiceTime(scope: PreviewScope, documentId: string, previous
   function toggle(id: string) { if (!writable() || !available.some(entry => entry.id === id)) return; const chosen = latest.current.selection ?? available.map(entry => entry.id); const next = chosen.includes(id) ? chosen.filter(value => value !== id) : [...chosen, id]; latest.current.selection = next; setSelection(next); attempt.current = null; }
   // 기능 : 조합 종료와 229 직후의 제출을 한 이벤트 주기 동안 차단한다.
   function guardComposition() { ended.current = true; if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => { ended.current = false; timer.current = null; }, 0); }
+  // 기능 : 하위 선택이 해제되면 조합 종료 예약을 정리한다.
   useEffect(function clearCompositionTimer() { return () => { if (timer.current) clearTimeout(timer.current); }; }, []);
   // 기능 : 최초 유효 선택을 고정하고 하위 확정만 상위 초안으로 전달한다.
   async function prepare() {

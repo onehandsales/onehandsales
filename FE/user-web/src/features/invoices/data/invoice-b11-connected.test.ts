@@ -1,0 +1,31 @@
+import { expect, it } from 'vitest';
+import { setupLedger, ledgerScope, signal } from '@/test/bookkeeping';
+import { emptyExpenseFilters } from '@/features/bookkeeping/model/expense-filters';
+import { ledgerOverview } from '@/features/bookkeeping/model/ledger-overview';
+import { newInvoiceItem } from '../model/invoice-content';
+// 기능 : 문서/시간/파일 편집이 기존 receipt·집계·준비 CSV를 보존하고 세션/Reset 수명을 지키는지 검사한다.
+it('B11 G57–G60 preserves existing receipts, prepared CSV and copied files through session boundaries', async () => {
+  const { runtime, invoices, store: ledger, projects, scope } = setupLedger();
+  const draft = { ...invoices.initialDraft(scope), clientId: 'studio-a:client-doe', projectId: 'studio-a:team-project-2' };
+  const existing = await invoices.create(scope, draft, 'existing', signal());
+  const old = await invoices.updateDocument(scope, existing.id, existing.revision, { ...existing, content: { ...existing.content, items: [{ ...newInvoiceItem(existing.id), name: 'Existing work', price: '10' }] } }, 'existing-content', signal());
+  const paid = await invoices.recordPayment(scope, old.id, old.revision, { amount: '5', method: 'cash', day: '2024-02-06', note: 'Retained receipt', notify: false, message: '' }, 'existing-receipt', signal());
+  const originalProjects = await projects.read(scope, signal()), before = await ledger.read(scope, signal());
+  const period = { from: '2024-01-01', to: '2024-02-29', currency: 'USD' as const }, totals = ledgerOverview(before, period);
+  const csv = await ledger.prepareExpenseExport(scope, { ...emptyExpenseFilters, ...period }, 'prepared', signal());
+  const row = await invoices.create(scope, { ...draft, kind: 'recurring', interval: '2', unit: 'weeks' }, 'new', signal());
+  const entries = await invoices.timeOptions(scope, row.id, signal()); const time = await invoices.prepareTime(scope, row.id, { from: '2024-02-06', to: '2024-02-06', ids: entries.map(value => value.id), previous: [] }, 'time', signal());
+  const bytes = new File(['retained'], 'note.txt', { type: 'text/plain' });
+  const saved = await invoices.updateDocument(scope, row.id, row.revision, { ...row, note: '한글\n문서', content: { ...row.content, items: [{ ...newInvoiceItem(row.id), name: 'Independent item', price: '50' }, ...time], attachments: [{ id: `${row.id}:file:local`, name: bytes.name, file: bytes }] } }, 'content', signal());
+  expect(saved.totalMinor).toBe(7004); expect(saved.receipts).toHaveLength(0); expect(saved.deliveries).toHaveLength(0);
+  saved.content.attachments[0]!.name = 'mutated metadata'; const fresh = (await invoices.read(scope, signal())).documents.find(value => value.id === row.id)!;
+  expect(fresh.content.attachments[0]!.name).toBe('note.txt'); expect(fresh.content.attachments[0]!.file).toBe(bytes);
+  expect((await invoices.read(scope, signal())).documents.find(value => value.id === paid.id)).toEqual(paid);
+  expect(await ledger.readExpenseExport(scope, 'prepared', signal())).toEqual(csv); expect(ledgerOverview(await ledger.read(scope, signal()), period)).toEqual(totals); expect(await projects.read(scope, signal())).toEqual(originalProjects);
+  runtime.setSession(null); runtime.setSession('preview-a'); const returned = ledgerScope(runtime); expect((await invoices.read(returned, signal())).documents.find(value => value.id === row.id)).toEqual(fresh);
+  await expect(ledger.readExpenseExport(returned, 'prepared', signal())).rejects.toThrow('unavailable');
+  runtime.setSession('preview-b'); const member = ledgerScope(runtime); await expect(invoices.create(member, draft, 'member-write', signal())).rejects.toThrow('owner'); expect((await invoices.read(member, signal())).documents).toHaveLength(0);
+  runtime.setSession('preview-a'); runtime.setWorkspace('studio-a-two'); expect((await invoices.read(ledgerScope(runtime), signal())).documents).toHaveLength(0);
+  runtime.setWorkspace('studio-a'); expect((await invoices.read(ledgerScope(runtime), signal())).documents.find(value => value.id === row.id)).toEqual(fresh);
+  runtime.reset(); runtime.setSession('preview-a'); expect((await invoices.read(ledgerScope(runtime), signal())).documents).toHaveLength(0); expect((await ledger.read(ledgerScope(runtime), signal())).incomes.filter(value => value.receiptId)).toHaveLength(0);
+});
