@@ -3,10 +3,16 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { router } from "@/app/router/router";
 import { setupPreviewApp } from "@/test/preview-app";
 import * as subscriptionHook from "@/features/product-subscription/hooks/use-subscription";
+import * as subscriptionContext from "@/features/product-subscription/data/subscription-context";
 
 let flow: ReturnType<typeof subscriptionHook.useSubscription>;
 const original = subscriptionHook.useSubscription;
-beforeEach(() => { vi.spyOn(subscriptionHook, "useSubscription").mockImplementation((...args) => { flow = original(...args); return flow; }); });
+let store: ReturnType<typeof subscriptionContext.useSubscriptionStore>["store"];
+const originalContext = subscriptionContext.useSubscriptionStore;
+beforeEach(() => {
+  vi.spyOn(subscriptionHook, "useSubscription").mockImplementation((...args) => { flow = original(...args); return flow; });
+  vi.spyOn(subscriptionContext, "useSubscriptionStore").mockImplementation(() => { const value = originalContext(); store = value.store; return value; });
+});
 const { click, choose, element, waitFor } = setupPreviewApp("/app/settings/subscription?keep=1#billing", true);
 
 // 기능 : 렌더 전 선택과 추가 확인이 마지막 입력을 소비하며 저장은 명시적 마지막 단계에서만 수행한다.
@@ -85,4 +91,29 @@ it("discards auxiliary dialogs through the same history round trip", async () =>
   await click(".subscription-trial .subscription-text-link"); expect(element("dialog").textContent).toContain("Contact Support");
   await act(async () => { await router.navigate("/app/settings/profile"); await router.navigate(-1); });
   await waitFor(() => expect(flow.isReady()).toBe(true)); expect(document.querySelector("dialog")).toBeNull();
+});
+
+// 기능 : 재조회 재실패는 현재 Retry로, 복구는 제목으로 소유 초점만 돌리고 외부 초점은 보존한다.
+it("restores owned lookup focus on failure and recovery without stealing external focus", async () => {
+  await choose("[data-subscription-scenario]", "read-error"); await waitFor(() => expect(flow.query.error).toBeTruthy());
+  const read = store.read;
+  vi.spyOn(store, "read").mockImplementationOnce(async (...args) => { await read(...args); throw new Error("Repeated lookup failure"); });
+  await act(async () => element("[data-retry-subscription]").focus()); await click("[data-retry-subscription]");
+  await waitFor(() => expect(flow.query.error?.message).toBe("Repeated lookup failure"));
+  expect(document.activeElement).toBe(element("[data-retry-subscription]"));
+  await click("[data-retry-subscription]"); await waitFor(() => expect(flow.isReady()).toBe(true));
+  expect(document.activeElement).toBe(element(".product-subscription > h2"));
+  await choose("[data-subscription-scenario]", "normal"); await choose("[data-subscription-scenario]", "read-error");
+  await waitFor(() => expect(flow.query.error).toBeTruthy());
+  await act(async () => element("[data-retry-subscription]").focus()); await click("[data-retry-subscription]");
+  const outside = element("[data-subscription-scenario]"); await act(async () => outside.focus());
+  await waitFor(() => expect(flow.isReady()).toBe(true)); expect(document.activeElement).toBe(outside);
+});
+
+// 기능 : 이탈한 모달 정리가 앱 공통 진입점으로 이전 방문의 초점을 복귀시키지 않는다.
+it("does not restore an expired dialog trigger across history changes", async () => {
+  const outside = element(".preview-tools label:first-of-type select"); await act(async () => outside.focus());
+  await click(".subscription-trial .subscription-text-link"); const focus = vi.spyOn(outside, "focus");
+  await act(async () => { await router.navigate("/app/settings/subscription?keep=2#billing"); });
+  await waitFor(() => expect(flow.isReady()).toBe(true)); expect(focus).not.toHaveBeenCalled();
 });

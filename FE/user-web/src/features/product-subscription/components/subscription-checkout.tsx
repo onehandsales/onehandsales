@@ -31,7 +31,7 @@ export function SubscriptionCheckout({ flow }: { flow: ReturnType<typeof useSubs
   function begin() { if (!flow.isCurrent() || composing.blocked()) return; if (!flow.begin() && flow.isCurrent()) root.current?.querySelector<HTMLSelectElement>("[data-virtual-card]")?.focus(); }
   // 기능 : 같은 주기 재선택은 입력을 보존하고 다른 주기는 이전 확인 의도를 폐기한다.
   function selectCycle(cycle: BillingCycle) { flow.selectCycle(cycle); }
-  return <Dialog className={`subscription-checkout ${flow.step === "plans" ? "" : "checkout-form"}`} title={flow.step === "plans" ? "Choose your subscription plan" : "Subscribe to Bonsai"} onClose={close}>
+  return <Dialog className={`subscription-checkout ${flow.step === "plans" ? "" : "checkout-form"}`} title={flow.step === "plans" ? "Choose your subscription plan" : "Subscribe to Bonsai"} onClose={close} canRestoreFocus={flow.entry.isCurrent}>
     <img className="subscription-logo" src="/bonsai-auth/logo.png" alt="bonsai"/>
     <img className="subscription-leaf right" src="/bonsai-company/636e402149cf125413320bca_branch%202.webp" alt=""/>
     <img className="subscription-leaf left" src="/bonsai-company/636e402149cf125413320bca_branch%202.webp" alt=""/>
@@ -76,7 +76,7 @@ export function SubscriptionCheckout({ flow }: { flow: ReturnType<typeof useSubs
           {boundary && <p role="status">Promotion codes are not applied in this preview. The displayed total is unchanged.</p>}
         </aside>
       </div>}
-      {verification && <Dialog className="subscription-verification" title="One more step before you're done" onClose={cancelVerification}>
+      {verification && <Dialog className="subscription-verification" title="One more step before you're done" onClose={cancelVerification} canRestoreFocus={flow.entry.isCurrent}>
         <p>Select the checkbox below.</p><label className="subscription-human"><input type="checkbox" data-human checked={flow.checked} disabled={busy} onChange={event => flow.setChecked(event.target.checked)}/>I am human<span>Local mock</span></label>
         <p className="subscription-mock-note">No CAPTCHA, 3DS or identity verification is performed.</p>
         {flow.error && <p role="alert">{flow.error}</p>}

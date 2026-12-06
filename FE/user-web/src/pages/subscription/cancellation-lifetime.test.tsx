@@ -3,10 +3,17 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { router } from "@/app/router/router";
 import { setupPreviewApp } from "@/test/preview-app";
 import * as cancellationHook from "@/features/product-subscription/hooks/use-cancellation";
+import * as subscriptionHook from "@/features/product-subscription/hooks/use-subscription";
+import { onlineManager } from "@tanstack/react-query";
 
 let flow: ReturnType<typeof cancellationHook.useCancellation>;
 const original = cancellationHook.useCancellation;
-beforeEach(() => { vi.spyOn(cancellationHook, "useCancellation").mockImplementation((...args) => { flow = original(...args); return flow; }); });
+let subscription: ReturnType<typeof subscriptionHook.useSubscription>;
+const originalSubscription = subscriptionHook.useSubscription;
+beforeEach(() => {
+  vi.spyOn(cancellationHook, "useCancellation").mockImplementation((...args) => { flow = original(...args); return flow; });
+  vi.spyOn(subscriptionHook, "useSubscription").mockImplementation((...args) => { subscription = originalSubscription(...args); return subscription; });
+});
 const { click, choose, element, waitFor } = setupPreviewApp("/app/settings/subscription?keep=1#billing", true);
 
 // 기능 : 승인된 G79 목 가입으로 같은 구독의 G80 사유 단계까지 준비한다.
@@ -96,4 +103,20 @@ it("preserves external focus and guards feedback composition submission", async 
     const submit = new KeyboardEvent("keydown", { key: "Enter", metaKey: true, bubbles: true, cancelable: true }); textarea.dispatchEvent(submit); expect(submit.defaultPrevented).toBe(true);
   });
   expect(flow.step).toBe("feedback"); expect(document.querySelector("[data-feedback-id]")).toBeNull();
+});
+
+// 기능 : 메모리 offline에서도 명시 조회를 진행하며 현재 조회 전 이전 예약/응답 제어는 차단한다.
+it("preserves drafts through explicit reads and reconnect without allowing stale writes", async () => {
+  await prepare(); await click('[value="no-work"]'); const old = flow;
+  onlineManager.setOnline(false);
+  try {
+    await act(async () => { const reading = subscription.query.refetch(); old.selectReason("too-expensive"); await old.schedule(); await reading; });
+    await waitFor(() => expect(subscription.query.isFetching).toBe(false));
+    expect(flow.reason).toBe("no-work"); expect(flow.step).toBe("reason");
+    const before = subscription.query.dataUpdatedAt;
+    await act(async () => onlineManager.setOnline(true)); expect(subscription.query.dataUpdatedAt).toBe(before); expect(flow.step).toBe("reason");
+    await act(async () => flow.schedule()); await act(async () => flow.editAnswer("preserved")); const feedback = flow;
+    await act(async () => { const reading = subscription.query.refetch(); feedback.editAnswer("wrong"); await feedback.submitFeedback(); await reading; });
+    expect(flow.answer).toBe("preserved"); expect(flow.step).toBe("feedback");
+  } finally { onlineManager.setOnline(true); }
 });

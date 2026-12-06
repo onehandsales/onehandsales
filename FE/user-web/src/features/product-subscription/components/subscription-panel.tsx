@@ -16,7 +16,7 @@ import { SubscriptionCheckout } from "./subscription-checkout";
 export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: PlanId; initialCycle: BillingCycle }) {
   const location = useLocation(), { state: preview } = usePreviewEnvironment(), { store, state } = useSubscriptionStore(), flow = useSubscription(initialPlan, initialCycle);
   const [boundary, setBoundary] = useState<string | null>(null), auxiliary = useRef(0), [receipt, setReceipt] = useState<SubscriptionReceipt | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null), focusAfterRead = useRef(false), previousStep = useRef(flow.step);
+  const heading = useRef<HTMLHeadingElement>(null), root = useRef<HTMLDivElement>(null), focusAfterRead = useRef(false), previousStep = useRef(flow.step);
   const read = flow.query.data, loading = flow.query.isPending || flow.query.isFetching, denied = !!invitationAccess(preview) || preview.scenario === "denied" || state.scenario === "denied";
   const cancellation = useCancellation(read, flow.acceptRead, refreshSubscription, flow);
   const auxiliaryTicket = auxiliary.current, auxiliaryVisit = useRef(flow.entry.key);
@@ -32,8 +32,8 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
     const closed = (previousStep.current !== "closed" && flow.step === "closed") || (previousCancellationStep.current !== "closed" && cancellation.step === "closed"); previousStep.current = flow.step; previousCancellationStep.current = cancellation.step;
     if (flow.entry.isCurrent() && closed && (document.activeElement === document.body || !document.activeElement?.isConnected)) { if (loading) focusAfterRead.current = true; else heading.current?.focus(); }
   }, [flow.step, cancellation.step, loading, flow.entry]);
-  // 기능 : 재조회 버튼이 사라져 유실된 초점만 복귀하고 사용자가 이동한 초점은 보존한다.
-  useEffect(function restoreReadFocus() { if (flow.entry.isCurrent() && !loading && focusAfterRead.current) { focusAfterRead.current = false; if (document.activeElement === document.body || !document.activeElement?.isConnected) heading.current?.focus(); } }, [loading, flow.entry]);
+  // 기능 : 재실패는 현재 Retry로 복구는 제목으로 유실된 소유 초점만 돌리고 외부 초점은 보존한다.
+  useEffect(function restoreReadFocus() { if (flow.entry.isCurrent() && !loading && focusAfterRead.current) { focusAfterRead.current = false; if (document.activeElement === document.body || !document.activeElement?.isConnected) (flow.query.error ? root.current?.querySelector<HTMLElement>("[data-retry-subscription]") ?? heading.current : heading.current)?.focus(); } }, [loading, flow.entry, flow.query.error]);
   // 기능 : 독립 저장 publish는 열린 초안을 유지하고 실행 중이 아닐 때 저장본만 다시 읽는다.
   useEffect(function refreshPublishedRead() {
     if (!loading && !flow.query.error && read && read.readVersion !== state.version && !["verifying", "saving", "reloading", "reload-error"].includes(flow.step) && !["saving", "reloading", "reload-error", "feedback-saving", "feedback-reloading", "feedback-reload-error"].includes(cancellation.step)) flow.refresh();
@@ -57,7 +57,7 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
   // 기능 : 이전 닫기는 재열린 영수증이나 안내를 닫지 않는다.
   function closeAuxiliary() { if (!flow.entry.isCurrent() || auxiliaryTicket !== auxiliary.current) return; auxiliary.current++; setBoundary(null); setReceipt(null); }
   const saved = read?.subscription;
-  return <div className="product-subscription" data-subscription-workspace={preview.workspaceId}>
+  return <div ref={root} className="product-subscription" data-subscription-workspace={preview.workspaceId}>
     <h2 ref={heading} tabIndex={-1}>Current Subscription</h2>
     {loading ? <p role="status">Loading subscription…</p> : flow.query.error ? <div role="alert"><p>{flow.query.error.message}</p>{!denied && <Button data-retry-subscription onClick={retry}>Retry subscription lookup</Button>}</div> : saved ? <>
       <section className="subscription-current" data-subscription-id={saved.id}>
@@ -92,7 +92,7 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
     <details className="company-tools"><summary>Local subscription scenarios</summary><label>Subscription scenario<select data-subscription-scenario value={state.scenario} onChange={event => { if (flow.entry.isCurrent()) store.setScenario(event.target.value as SubscriptionScenario); }}>{subscriptionScenarios.map(value => <option key={value}>{value}</option>)}</select></label><p>UTC clock: 2024-02-08T12:00:00Z. Historical USD prices. Memory only; refresh, new tab or Reset clears these records.</p></details>
     {flow.step !== "closed" && <SubscriptionCheckout flow={flow}/>}
     {cancellation.step !== "closed" && <CancellationDialog flow={cancellation}/>}
-    {boundary && <Dialog title={boundary} onClose={closeAuxiliary}><p>This preview does not execute plan changes, cancellation withdrawal, promotions, paid seats, add-ons or external support. The current subscription and total are unchanged.</p>{boundary === "Team Seat" && <Link to={{ pathname: "/app/settings/team", search: location.search, hash: location.hash }} state={location.state}>Open existing team settings</Link>}<Button variant="secondary" onClick={closeAuxiliary}>Close</Button></Dialog>}
-    {receipt && <Dialog className="subscription-receipt" title="Subscription receipt · local mock" onClose={closeAuxiliary}><dl className="subscription-receipt-detail"><dt>Receipt</dt><dd>{receipt.id}</dd><dt>Subscription</dt><dd>{receipt.subscriptionId}</dd><dt>Request</dt><dd>{receipt.requestId}</dd><dt>Recorded at (UTC)</dt><dd>{receipt.createdAt}</dd><dt>Period</dt><dd>{receipt.periodStart} – {receipt.periodEnd}</dd><dt>Amount</dt><dd>{subscriptionMoney(receipt.totalMinor)} {receipt.currency}</dd><dt>Status</dt><dd>{receipt.status}</dd></dl><p>Read-only local record. No payment approval, PDF generation or file download is performed.</p><Button variant="secondary" onClick={closeAuxiliary}>Close receipt</Button></Dialog>}
+    {boundary && <Dialog title={boundary} onClose={closeAuxiliary} canRestoreFocus={flow.entry.isCurrent}><p>This preview does not execute plan changes, cancellation withdrawal, promotions, paid seats, add-ons or external support. The current subscription and total are unchanged.</p>{boundary === "Team Seat" && <Link to={{ pathname: "/app/settings/team", search: location.search, hash: location.hash }} state={location.state}>Open existing team settings</Link>}<Button variant="secondary" onClick={closeAuxiliary}>Close</Button></Dialog>}
+    {receipt && <Dialog className="subscription-receipt" title="Subscription receipt · local mock" onClose={closeAuxiliary} canRestoreFocus={flow.entry.isCurrent}><dl className="subscription-receipt-detail"><dt>Receipt</dt><dd>{receipt.id}</dd><dt>Subscription</dt><dd>{receipt.subscriptionId}</dd><dt>Request</dt><dd>{receipt.requestId}</dd><dt>Recorded at (UTC)</dt><dd>{receipt.createdAt}</dd><dt>Period</dt><dd>{receipt.periodStart} – {receipt.periodEnd}</dd><dt>Amount</dt><dd>{subscriptionMoney(receipt.totalMinor)} {receipt.currency}</dd><dt>Status</dt><dd>{receipt.status}</dd></dl><p>Read-only local record. No payment approval, PDF generation or file download is performed.</p><Button variant="secondary" onClick={closeAuxiliary}>Close receipt</Button></Dialog>}
   </div>;
 }
