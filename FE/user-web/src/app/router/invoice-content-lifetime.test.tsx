@@ -76,3 +76,23 @@ it('G58 retries only the failed service query and owns result focus', async () =
   await act(async () => { retry(); retry(); }); await app.waitFor(() => expect(document.querySelector('.invoice-service-option')).not.toBeNull()); const count = reads.mock.calls.length; await act(async () => retry()); expect(reads).toHaveBeenCalledTimes(count); expect(document.activeElement?.closest('.invoice-items')).not.toBeNull();
   const select = handler(app.element('.invoice-service-option')), copy = vi.spyOn(store, 'copyService'); await act(async () => { store.setScenario('normal'); select(); }); expect(copy).not.toHaveBeenCalled();
 });
+
+// 기능 : 제거 버튼이 사라져도 현재 파일 입력으로 초점을 돌리고 외부 초점은 보존한다.
+it('G58 restores owned focus after removing a local file', async () => {
+  await ready();
+  for (const target of ['header', 'logo'] as const) {
+    await chooseFile(`Choose invoice ${target}`, new File(['image'], `${target}.png`, { type: 'image/png' }));
+    const remove = app.element<HTMLButtonElement>(`[aria-label="Remove invoice ${target}"]`); remove.focus(); await act(async () => remove.click()); expect(document.activeElement).toBe(app.element(`[aria-label="Choose invoice ${target}"]`));
+  }
+  await chooseFile('Invoice attachment', new File(['text'], 'local.txt', { type: 'text/plain' })); const remove = app.element<HTMLButtonElement>('[aria-label="Remove attachment local.txt"]'); remove.focus(); await act(async () => remove.click()); expect(document.activeElement).toBe(app.element('[aria-label="Invoice attachment"]'));
+  await chooseFile('Invoice attachment', new File(['text'], 'external.txt', { type: 'text/plain' })); const external = app.element<HTMLAnchorElement>('a[href="/app/tasks"]'); external.focus(); await act(async () => app.element<HTMLButtonElement>('[aria-label="Remove attachment external.txt"]').click()); expect(document.activeElement).toBe(external);
+});
+
+// 기능 : 항목 제거는 다음/이전 항목이나 추가 버튼으로 소유 초점을 이어준다.
+it('G58 preserves keyboard focus when removing invoice rows', async () => {
+  await ready(); for (let i = 0; i < 3; i++) await act(async () => button('+ Add New Row').click());
+  let remove = app.element<HTMLButtonElement>('[aria-label="Remove item 3"]'); remove.focus(); await act(async () => remove.click()); expect(document.activeElement === app.element('[aria-label="Item 2 name"]')).toBe(true);
+  remove = app.element<HTMLButtonElement>('[aria-label="Remove item 1"]'); remove.focus(); await act(async () => remove.click()); expect(document.activeElement === app.element('[aria-label="Item 1 name"]')).toBe(true);
+  remove = app.element<HTMLButtonElement>('[aria-label="Remove item 1"]'); remove.focus(); await act(async () => remove.click()); expect(document.activeElement === button('+ Add New Row')).toBe(true);
+  await act(async () => button('+ Add New Row').click()); const external = app.element<HTMLAnchorElement>('a[href="/app/tasks"]'); external.focus(); await act(async () => app.element<HTMLButtonElement>('[aria-label="Remove item 1"]').click()); expect(document.activeElement === external).toBe(true);
+});

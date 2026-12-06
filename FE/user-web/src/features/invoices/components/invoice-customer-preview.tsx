@@ -9,14 +9,24 @@ import { InvoicePreviewPanels, type InvoicePreviewPanel } from "./invoice-previe
 // 기능 : 저장된 문서를 고객 형태로 표시하고 결제 연결·문서 상태를 독립 조회한다.
 export function InvoiceCustomerPreview({ document: row, presentation, scope, panel, onPanel, onBack, available }: { document: InvoiceDocument; presentation: InvoicePresentation; scope: PreviewScope; panel: InvoicePreviewPanel | null; onPanel(value: InvoicePreviewPanel | null): void; onBack(): void; available(): boolean }) {
   const payment = usePaymentConnection(scope); const entry = useInvoiceEntry(); const heading = useRef<HTMLHeadingElement>(null); const returnTo = useRef<InvoicePreviewPanel | null>(null); const root = useRef<HTMLElement>(null); const initialFocus = useRef(false); const paymentStatus = useRef<HTMLDivElement>(null); const retryFocus = useRef<{ key: string; node: HTMLElement } | null>(null);
+  const panelFocus = useRef<{ key: string; panel: InvoicePreviewPanel; anchor: HTMLElement | null } | null>(null);
   // 기능 : 현재 저장 조회를 소비하는 읽기 제어만 실행한다.
   function current() { return entry.isCurrent() && available(); }
   // 기능 : 패널 진입/닫기를 현재 URL 방문에 연결한다.
   function changePanel(value: InvoicePreviewPanel | null) { if (!entry.isCurrent() || value !== null && (!current() || panel !== null)) return; onPanel(value); }
   // 기능 : 직접 진입의 제목 초점은 현재 페이지가 소유한 경우 한 번만 적용한다.
   useEffect(function focusPreview() { if (initialFocus.current || !entry.isCurrent()) return; initialFocus.current = true; if (!panel && (document.activeElement === document.body || !!document.activeElement?.closest('.invoice-document'))) heading.current?.focus(); }, [entry, panel]);
-  // 기능 : 패널 이력 복귀는 현재 진입 버튼으로만 복원하고 외부 초점은 유지한다.
-  useEffect(function restoreFocus() { const previous = returnTo.current; returnTo.current = panel; if (!panel && previous && entry.isCurrent() && (document.activeElement === document.body || !!root.current?.querySelector('dialog')?.contains(document.activeElement))) root.current?.querySelector<HTMLButtonElement>(`[data-panel-trigger="${previous}"]`)?.focus(); }, [panel, entry]);
+  // 기능 : 패널 복귀 조회 중에는 제목에서 기다리고 같은 이력의 버튼에만 소유 초점을 복원한다.
+  useEffect(function restoreFocus() {
+    const previous = returnTo.current; returnTo.current = panel;
+    if (panel || !entry.isCurrent()) { panelFocus.current = null; return; }
+    if (previous && (document.activeElement === document.body || !!root.current?.querySelector('dialog')?.contains(document.activeElement))) panelFocus.current = { key: entry.key, panel: previous, anchor: heading.current };
+    const target = panelFocus.current; if (!target) return;
+    if (target.key !== entry.key || (document.activeElement !== document.body && document.activeElement !== target.anchor)) { panelFocus.current = null; return; }
+    const trigger = root.current?.querySelector<HTMLButtonElement>(`[data-panel-trigger="${target.panel}"]`);
+    if (!available() || trigger?.disabled) { target.anchor?.focus(); return; }
+    panelFocus.current = null; trigger?.focus();
+  }, [panel, entry, available]);
   // 기능 : 결제 부분 실패만 재조회하며 현재 상태 영역에 초점을 유지한다.
   function retryPayment() { if (!entry.isCurrent() || !payment.isError || !payment.isCurrent()) return; const node = paymentStatus.current; if (node && (node.contains(document.activeElement) || document.activeElement === document.body)) { node.focus(); retryFocus.current = { key: entry.key, node }; } void payment.retry(); }
   // 기능 : 결제 Retry의 진행/완료가 현재 방문의 상태 영역 초점만 유지한다.

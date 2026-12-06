@@ -45,10 +45,34 @@ it('G60 keeps partial payment errors distinct and owns retry focus', async () =>
 // 기능 : 상세 조회 Retry 뒤 같은 문서 제목으로 복귀하며 저장을 재실행하지 않는다.
 it('G60 restores owned focus after retrying the same saved invoice', async () => {
   await preview(); const id = app.element('.invoice-customer-preview').dataset.invoiceId, write = vi.spyOn(store, 'updateDocument'); const original = vi.mocked(store.read).getMockImplementation()!; vi.mocked(store.read).mockRejectedValue(new Error('document unavailable')); await act(async () => store.setScenario('normal')); await app.waitFor(() => expect(document.body.textContent).toContain('document unavailable'));
-  button('Retry invoice').focus(); vi.mocked(store.read).mockImplementation(original); await act(async () => button('Retry invoice').click()); expect(document.activeElement).toBe(app.element('.invoice-detail-workspace [role="status"]')); await app.waitFor(() => expect(document.querySelector('.invoice-customer-preview')).not.toBeNull()); expect(app.element('.invoice-customer-preview').dataset.invoiceId).toBe(id); expect(document.activeElement?.textContent).toBe('Invoice Preview'); expect(write).not.toHaveBeenCalled();
+  let release!: () => void; const held = new Promise<void>(resolve => { release = resolve; });
+  button('Retry invoice').focus(); vi.mocked(store.read).mockImplementation(async (...args) => { await held; return original(...args); }); await act(async () => button('Retry invoice').click()); await app.waitFor(() => expect(document.querySelector('.invoice-detail-workspace [role="status"]')).not.toBeNull()); expect(document.activeElement).toBe(app.element('.invoice-detail-workspace [role="status"]'));
+  await act(async () => release()); await app.waitFor(() => expect(document.querySelector('.invoice-customer-preview')).not.toBeNull()); expect(app.element('.invoice-customer-preview').dataset.invoiceId).toBe(id); expect(document.activeElement?.textContent).toBe('Invoice Preview'); expect(write).not.toHaveBeenCalled();
 });
 // 기능 : 이전 복사 완료는 재열린 창의 잠금/안내를 바꾸지 않는다.
 it('G60 drops a late copy completion after reopen', async () => {
   await preview(); await act(async () => button('Share Invoice').click()); let release!: () => void; const held = new Promise<void>(resolve => { release = resolve; }); const copy = vi.mocked(navigator.clipboard.writeText).mockReturnValueOnce(held); const submit = handler(button('Copy preview link')); await act(async () => { submit(); submit(); }); expect(copy).toHaveBeenCalledTimes(1);
   await act(async () => button('Close').click()); await act(async () => button('Share Invoice').click()); await act(async () => release()); expect(document.body.textContent).not.toContain('Local preview link copied'); expect(button('Copy preview link').disabled).toBe(false); await act(async () => button('Copy preview link').click()); expect(document.body.textContent).toContain('Local preview link copied');
+});
+
+// 기능 : 패널을 닫은 뒤 새 URL 조회가 끝나면 현재 진입 버튼으로 소유 초점을 돌린다.
+it('G60 restores panel trigger focus after the return query', async () => {
+  await preview(); await act(async () => button('Share Invoice').click()); button('Close').focus(); await act(async () => button('Close').click());
+  await app.waitFor(() => expect(button('Share Invoice').disabled).toBe(false)); expect(document.activeElement).toBe(button('Share Invoice'));
+});
+
+// 기능 : 정상 publish 재조회 중 닫힌 패널은 조회 복구 후 현재 버튼으로만 초점을 잇는다.
+it.each(['owned', 'external', 'new-history'])('G60 retains panel return focus through refresh: %s', async mode => {
+  await preview(); await act(async () => button('Share Invoice').click());
+  const scope = vi.mocked(store.read).mock.calls.at(-1)![0], original = vi.mocked(store.read).getMockImplementation()!;
+  const data = await act(async () => original(scope, new AbortController().signal)); let release!: () => void; const held = new Promise<void>(resolve => { release = resolve; });
+  vi.mocked(store.read).mockImplementation(async (...args) => { await held; return original(...args); });
+  await act(async () => store.saveDefaults(scope, data.defaults, 'preview-refresh', new AbortController().signal)); await app.waitFor(() => expect(document.body.textContent).toContain('Refreshing saved invoice'));
+  button('Close').focus(); await act(async () => button('Close').click()); expect(document.activeElement?.textContent).toBe('Invoice Preview');
+  const external = app.element<HTMLAnchorElement>('a[href="/app/tasks"]');
+  if (mode === 'external') external.focus();
+  if (mode === 'new-history') await act(async () => router.navigate(router.state.location.pathname+'?view=preview&next=visit'));
+  await act(async () => release()); await app.waitFor(() => expect(button('Share Invoice').disabled).toBe(false));
+  if (mode === 'external') expect(document.activeElement === external).toBe(true);
+  else expect(document.activeElement === button('Share Invoice')).toBe(mode === 'owned');
 });
