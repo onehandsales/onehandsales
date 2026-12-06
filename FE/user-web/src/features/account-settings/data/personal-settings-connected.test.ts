@@ -8,6 +8,9 @@ import { createProposalStore, createProposalAutomationStore } from "@/features/p
 import { createFormStore } from "@/features/forms";
 import { createSchedulingStore } from "@/features/scheduling";
 import { createInvoiceStore, createInvoicePaymentStore } from "@/features/invoices";
+import { emptyExpenseFilters } from "@/features/bookkeeping/model/expense-filters";
+import { initialContractBasics } from "@/features/contracts/model/contract-basics";
+import { initialContractPayment } from "@/features/contracts/model/contract-payment";
 import { createBookkeepingStore } from "@/features/bookkeeping";
 import { createDashboardStore } from "@/features/dashboard";
 import { createPortalStore } from "@/features/client-portal";
@@ -31,9 +34,14 @@ it("preserves connected domains, receipts and running time through personal pref
     const paid = await finish(invoices.recordPayment(s.scope, priced.id, priced.revision, { amount: "20", method: "cash", day: "2024-02-06", note: "", notify: false, message: "" }, "receipt", signal()));
     time.start(s.scope, "studio-a:task-initial-chat-2"); const timer = time.getSnapshot().timer;
     // 기능 : 조회만으로 모든 기존 소비 원본의 읽기 snapshot을 수집한다.
-    function sources(): Promise<unknown[]> { return Promise.all([dashboard.read(s.scope, signal()), ledger.read(s.scope, signal()), s.clients.read(s.scope, signal()), templates.read(s.scope, signal()), services.read(s.scope, signal()), scheduling.read(s.scope, signal()), payments.read(s.scope, signal())]); }
+    function sources(): Promise<unknown[]> { return Promise.all([dashboard.read(s.scope, signal()), ledger.read(s.scope, signal()), s.clients.read(s.scope, signal()), templates.read(s.scope, signal()), services.read(s.scope, signal()), scheduling.read(s.scope, signal()), payments.read(s.scope, signal()), invoices.read(s.scope, signal()), ledger.readBankStatus(s.scope, signal()), s.projects.read(s.scope, signal()), s.team.read(s.scope, signal()), tasks.read(s.scope, signal()), s.store.read(s.scope, signal()), proposals.read(s.scope, signal()), forms.read(s.scope, signal())]); }
     const portalBefore = await finish(portal.read(s.scope, signal()));
     const portalSaved = await finish(portal.save(s.scope, { requestId: "portal-header", settingsId: portalBefore.settings.id, revision: portalBefore.settings.revision, patch: { header: new File(["header"], "portal.png", { type: "image/png" }) } }, signal()));
+    const contractData = await finish(s.store.read(s.scope, signal()));
+    const contract = await finish(s.store.create(s.scope, { ...initialContractBasics(contractData, "studio-a:team-project-2"), templateId: "contract-template:design", region: "CA", businessType: "corporation", scopeText: "Existing scope" }, { ...initialContractPayment(), deposit: "0" }, "existing-contract", signal()));
+    const signed = await finish(s.store.sign(s.scope, contract.id, contract.revision, "Original local author", "existing-signature", signal()));
+    const prepared = await finish(ledger.prepareExpenseExport(s.scope, emptyExpenseFilters, "personal-preserved-export", signal()));
+    const documentBrand = s.company.snapshotDocumentBranding(s.scope);
     const before = await finish(sources()); const company = s.company.company(s.scope.workspaceId);
     const profile = createProfileStore(s.runtime, s.auth); const disconnect = profile.connect();
     const notifications = createNotificationStore(s.runtime);
@@ -47,6 +55,9 @@ it("preserves connected domains, receipts and running time through personal pref
       expect(s.auth.getAccount(s.scope.actorId)).toEqual(authBefore);
     } finally { disconnect(); }
     expect((await finish(portal.read(s.scope, signal()))).settings).toEqual(portalSaved);
+    expect(s.store.current(s.scope, signed.id)).toEqual(signed);
+    expect(await finish(ledger.readExpenseExport(s.scope, "personal-preserved-export", signal()))).toEqual(prepared);
+    expect(s.company.snapshotDocumentBranding(s.scope)).toEqual(documentBrand);
     expect(await finish(sources())).toEqual(before); expect(s.company.company(s.scope.workspaceId)).toEqual(company); expect(time.getSnapshot().timer).toEqual(timer);
     const timeData = await finish(time.read(s.scope, signal())); expect(timeData.entries.reduce((sum, row) => sum + row.seconds, 0)).toBe(3607); expect(timeData.entries.reduce((sum, row) => sum + row.amountMinor, 0)).toBe(2004);
     expect((await finish(invoices.read(s.scope, signal()))).documents.find(row => row.id === paid.id)).toEqual(paid);

@@ -58,3 +58,14 @@ it("clears modal composition on cancel without stealing outside focus", async ()
   await act(async () => { dialog.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); outside.focus(); }); await app.click(".dialog__close"); expect(document.activeElement).toBe(outside);
   await app.click('[name=tasks]'); await app.click(".company-save"); await app.waitFor(() => expect(router.state.location.pathname).toBe("/app/settings/profile"));
 });
+
+// 기능 : 실패 조회의 Retry 진행·재실패·복구 동안 소유 초점만 현재 상태/제어로 이어진다.
+it("keeps owned focus through read retry progress, repeated failure and recovery", async () => {
+  await app.choose(".company-tools select", "read-error"); await app.settle();
+  const original = vi.mocked(store.read).getMockImplementation()!; let fail = true;
+  vi.spyOn(store, "read").mockImplementation(async (...args) => { const value = await original(...args); if (fail) throw new Error("repeat lookup failure"); return value; });
+  await act(async () => app.element(".company-read-state button").focus()); await app.click(".company-read-state button");
+  expect(document.activeElement).toBe(app.element('.company-read-state[role=status]'));
+  await app.settle(); expect(document.activeElement).toBe(app.element(".company-read-state button"));
+  fail = false; await app.click(".company-read-state button"); await app.settle(); expect(document.activeElement).toBe(app.element(".company-save"));
+});

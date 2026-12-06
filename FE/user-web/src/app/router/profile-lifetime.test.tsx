@@ -57,3 +57,14 @@ it("ignores obsolete retry and preserves external notice focus", async () => {
   const retry = handler(app.element("form#personal-profile"), "onSubmit"), writes = vi.spyOn(store, "save"); await app.input('[name=title]', "Second"); await act(async () => retry({ preventDefault() {} })); expect(writes).not.toHaveBeenCalled();
   await app.click(".company-save"); await app.settle(); const outside = app.element(".company-account-nav a"); await act(async () => outside.focus()); await app.click('[aria-label="Dismiss account update"]'); expect(document.activeElement).toBe(outside);
 });
+
+// 기능 : 실패 조회의 Retry 진행·재실패·복구 동안 소유 초점만 현재 상태/제어로 이어진다.
+it("keeps owned focus through read retry progress, repeated failure and recovery", async () => {
+  await app.choose(".company-tools select", "read-error"); await app.settle();
+  const original = vi.mocked(store.read).getMockImplementation()!; let fail = true;
+  vi.spyOn(store, "read").mockImplementation(async (...args) => { const value = await original(...args); if (fail) throw new Error("repeat lookup failure"); return value; });
+  await act(async () => app.element(".company-read-state button").focus()); await app.click(".company-read-state button");
+  expect(document.activeElement).toBe(app.element('.company-read-state[role=status]'));
+  await app.settle(); expect(document.activeElement).toBe(app.element(".company-read-state button"));
+  fail = false; await app.click(".company-read-state button"); await app.settle(); expect(document.activeElement).toBe(app.element(".company-save"));
+});

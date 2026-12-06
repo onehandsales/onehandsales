@@ -35,9 +35,9 @@ export function createProfileStore(runtime: PreviewRuntime, auth: Pick<AuthStore
   }
   // 기능 : 같은 요청의 필드·파일 의도가 달라지지 않았는지 확인한다.
   function same(a: ProfileIntent, b: ProfileIntent) { return a.profileId === b.profileId && a.revision === b.revision && (Object.keys(a.draft) as (keyof ProfileIntent["draft"])[]).every(key => a.draft[key] === b.draft[key]); }
-  // 기능 : 요청 ID와 revision으로 중복 저장·충돌을 막고 사진 자산 ID를 개인 범위에만 확정한다.
+  // 기능 : 허용된 개인 입력만 고정하고 요청 ID·revision으로 사진 포함 원자 저장을 검증한다.
   async function save(scope: PreviewScope, input: ProfileIntent, signal: AbortSignal) {
-    const intent = { ...input, draft: { ...input.draft } }; const expected = generation; guard(scope, expected);
+    const intent: ProfileIntent = { ...input, draft: { firstName: input.draft.firstName, lastName: input.draft.lastName, email: input.draft.email, title: input.draft.title, photo: input.draft.photo } }; const expected = generation; guard(scope, expected);
     if (!intent.requestId || intent.profileId !== `${scope.actorId}:profile`) throw new Error("Only your own profile can be changed.");
     const errors = profileErrors(intent.draft); if (Object.keys(errors).length) throw new Error(Object.values(errors)[0]);
     const key = `${scope.actorId}/${intent.requestId}`; const original = attempts.get(key);

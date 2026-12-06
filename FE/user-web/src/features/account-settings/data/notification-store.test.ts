@@ -50,3 +50,15 @@ it("keeps failure after cancellation and validates simulated state independently
   expect(() => s.store.setDesktop(s.scope(), "invalid" as "granted")).toThrow("Invalid simulated"); expect(s.store.getSnapshot().desktop).toBe("default"); s.store.setScenario("denied"); expect(() => s.store.setDesktop(s.scope(), "granted")).toThrow("unavailable");
  } finally { s.stop(); }
 });
+
+// 기능 : 입력 객체에 섞인 저장 메타데이터가 본인 ID·revision을 덮어쓰지 않는다.
+it("keeps stored identity and revision out of editable input", async () => {
+  const s = setup(); try {
+    const signal = new AbortController().signal, previous = await finish(s.store.read(s.scope(), signal));
+    const input = intent(previous);
+    const draft = { ...input.draft, id: "foreign-id", userId: "preview-b", revision: 999 };
+    const saved = await finish(s.store.save(s.scope(), { ...input, draft }, signal));
+    expect(saved.id).toBe(previous.id); expect(saved.userId).toBe(previous.userId); expect(saved.revision).toBe(1);
+    expect(await finish(s.store.read(s.scope(), signal))).toEqual(saved);
+  } finally { s.stop(); }
+});

@@ -25,9 +25,9 @@ export function createNotificationStore(runtime: PreviewRuntime): NotificationSt
   async function read(scope: PreviewScope, signal: AbortSignal) { const expected = generation; guard(scope, expected); await abortableDelay(state.scenario === "slow" ? 1000 : 90, signal); signal.throwIfAborted(); guard(scope, expected);
     if ((state.scenario === "read-error" || runtime.getSnapshot().scenario === "read-error") && !failed) { failed = true; throw new Error("Unable to load notification settings. Retry the same user."); } return saved(scope);
   }
-  // 기능 : 고정 요청·입력·revision으로 다섯 선호와 타이머만 원자 저장한다.
+  // 기능 : 허용된 다섯 선호·타이머만 고정하여 저장 메타데이터와 분리해 원자 저장한다.
   async function save(scope: PreviewScope, input: NotificationIntent, signal: AbortSignal) {
-    const expected = generation, intent = { ...input, draft: { ...input.draft } }; guard(scope, expected);
+    const expected = generation, intent: NotificationIntent = { ...input, draft: { app: input.draft.app, articles: input.draft.articles, features: input.draft.features, subscription: input.draft.subscription, tasks: input.draft.tasks, timerMinutes: input.draft.timerMinutes } }; guard(scope, expected);
     if (!intent.requestId || intent.settingsId !== `${scope.actorId}:notification-settings`) throw new Error("Only your own notification settings can be changed.");
     const error = notificationError(intent.draft); if (error) throw new Error(error);
     const key = `${scope.actorId}/${intent.requestId}`, original = attempts.get(key);
