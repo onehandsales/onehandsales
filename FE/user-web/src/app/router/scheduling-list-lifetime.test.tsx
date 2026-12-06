@@ -59,3 +59,33 @@ it("isolates share reopen, current slug and delayed clipboard outcomes", async (
   expect(writeText).toHaveBeenCalledOnce(); await app.settle(); await app.click(".event-link-share .dialog__content button"); expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining("/shared-current"));
   Reflect.deleteProperty(navigator, "clipboard"); await app.click(".event-link-share .dialog__content button"); expect(app.element(".event-link-share [role=alert]").textContent).toContain("Copy failed");
 });
+
+// 기능 : 업그레이드 안내의 현재 닫기만 실제 진입점으로 복귀하며 외부 초점을 유지한다.
+it("returns the upgrade close to its own trigger and ignores an older close", async () => {
+  await prepare(); const selector = ".scheduling-tools button"; await act(async () => app.element(".scheduling-tools").setAttribute("open", ""));
+  await act(async () => app.element(selector).focus()); await app.click(selector); await app.settle();
+  const oldClose = handler(app.element(".scheduling-upgrade .dialog__close")); await app.click(".scheduling-upgrade .dialog__close"); await app.settle();
+  expect(document.activeElement).toBe(app.element(selector)); await app.click(selector); await app.settle(); await act(async () => oldClose()); expect(document.querySelector(".scheduling-upgrade")).not.toBeNull();
+  const external = app.element(".scheduling-tools summary"); await act(async () => external.focus()); await app.click(".scheduling-upgrade .dialog__close"); await app.settle(); expect(document.activeElement).toBe(external);
+});
+// 기능 : 복사 안내를 키보드로 닫으면 현재 복사 버튼으로 복귀하고 외부 초점은 유지한다.
+it("returns owned copy notice focus without moving external focus", async () => {
+  await prepare(); Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: vi.fn().mockResolvedValue(undefined) } });
+  await app.click(".event-copy"); await act(async () => app.element('[aria-label="Dismiss copy notice"]').focus()); await app.click('[aria-label="Dismiss copy notice"]'); expect(document.activeElement).toBe(app.element(".event-copy"));
+  await app.click(".event-copy"); const external = app.element(".scheduling-tools summary"); await act(async () => external.focus()); await app.click('[aria-label="Dismiss copy notice"]'); expect(document.activeElement).toBe(external); Reflect.deleteProperty(navigator, "clipboard");
+});
+// 기능 : 두 번째 유형의 저장 성공 안내 닫기는 첫 카드가 아닌 현재 저장 유형으로 복귀한다.
+it("dismisses an edit notice back to the same saved type card", async () => {
+  await prepare(); let id = ""; await act(async () => { const draft = store.newDraft(scope()); draft.name = "Second type"; draft.slug = "second"; id = (await store.createType(scope(), draft, "second-type", new AbortController().signal)).id; }); await app.settle();
+  const card = `[data-event-type-id="${id}"]`; await app.click(`${card} summary`); await app.click(`${card} .event-card-menu button`); await app.settle();
+  await app.input('[aria-label="Event Name"]', "Saved second"); await app.click(".event-editor-actions [type=submit]"); await app.waitFor(() => expect(document.querySelector(".scheduling-notice")).not.toBeNull()); await app.settle();
+  await act(async () => app.element('[aria-label="Dismiss scheduling notice"]').focus()); await app.click('[aria-label="Dismiss scheduling notice"]'); await app.settle(); expect(document.activeElement).toBe(app.element(`${card} summary`));
+});
+
+// 기능 : 저장 후 목록 조회 실패·Retry에서도 저장한 카드의 복귀 대상을 보존한다.
+it("keeps the saved card destination through a failed list return and retry", async () => {
+  const id = await prepare(); await app.click(".event-card-menu summary"); await app.click(".event-card-menu button"); await app.settle();
+  const read = vi.mocked(store.read).getMockImplementation()!; let fail = true; vi.spyOn(store, "read").mockImplementation(async (...args) => { const data = await read(...args); if (fail && !router.state.location.search.includes("scheduleView=edit")) throw new Error("list return failed"); return data; });
+  await app.input('[aria-label="Event Name"]', "Return destination"); await app.click(".event-editor-actions [type=submit]"); await app.waitFor(() => expect(app.element("[data-scheduling-status]").textContent).toContain("list return failed"));
+  expect(document.activeElement === app.element("[data-scheduling-status] button")).toBe(true); fail = false; await app.click("[data-scheduling-status] button"); await app.settle(); expect(document.activeElement === app.element(`[data-event-type-id="${id}"] summary`)).toBe(true);
+});

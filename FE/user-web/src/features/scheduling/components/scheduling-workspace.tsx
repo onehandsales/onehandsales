@@ -14,10 +14,10 @@ import type { SchedulingScenario } from "../model/scheduling-types";
 // 기능 : 연결 전 안내·연결 후 빈 목록·로컬 연결 설정을 예약 상태와 구분해 조합한다.
 export function SchedulingWorkspace() {
   const [params] = useSearchParams(); const query = useScheduling(params.get("eventType")); const location = useLocation(); const navigate = useNavigate(); const mutation = useSchedulingMutation();
-  const [notice, setNotice] = useState(""); const pendingNotice = useRef(""); const workspace = useRef<HTMLElement>(null); const view = params.get("scheduleView"); const typeId = params.get("eventType");
+  const [notice, setNotice] = useState(""); const pendingNotice = useRef<{ message: string; typeId?: string } | null>(null); const noticeType = useRef<string | undefined>(undefined); const workspace = useRef<HTMLElement>(null); const view = params.get("scheduleView"); const typeId = params.get("eventType");
   const status = useRef<HTMLDivElement>(null);
-  const connectionFocus = useRef<{ scenario: SchedulingScenario; owner: Element | null; destination?: string; typeId?: string } | null>(null);
-  // 기능 : 닫힌 연결·작성기의 소유 초점만 목적지 조회 뒤 현재 생성 버튼이나 저장 카드로 한 번 넘긴다.
+  const connectionFocus = useRef<{ scenario: SchedulingScenario; owner: Element | null; destination?: string; typeId?: string; upgrade?: boolean } | null>(null);
+  // 기능 : 닫힌 모달·안내의 소유 초점만 목적지 조회 뒤 실제 진입점이나 저장 카드로 한 번 넘긴다.
   useEffect(function focusConnectedAction() {
     const target = connectionFocus.current; if (!target) return;
     if (target.scenario !== query.state.scenario || target.destination !== query.entry.source.getKey()) { connectionFocus.current = null; return; }
@@ -26,23 +26,23 @@ export function SchedulingWorkspace() {
     if (!query.entry.isCurrent()) return;
     if (!query.ready && !query.isError) { status.current?.focus(); target.owner = status.current; return; }
     const card = target.typeId ? Array.from(workspace.current?.querySelectorAll<HTMLElement>("[data-event-type-id]") ?? []).find(element => element.dataset.eventTypeId === target.typeId) : null;
-    const action = query.isError ? status.current?.querySelector<HTMLButtonElement>("button") : card?.querySelector<HTMLElement>("summary") ?? workspace.current?.querySelector<HTMLButtonElement>(".scheduling-columns .scheduling-primary, .scheduling-intro .scheduling-primary");
-    if (action) { connectionFocus.current = null; action.focus(); }
+    const action = query.isError ? status.current?.querySelector<HTMLButtonElement>("button") : target.upgrade ? workspace.current?.querySelector<HTMLButtonElement>(".scheduling-tools button") : card?.querySelector<HTMLElement>("summary") ?? workspace.current?.querySelector<HTMLButtonElement>(".scheduling-columns .scheduling-primary, .scheduling-intro .scheduling-primary");
+    if (action) { if (query.isError) target.owner = action; else connectionFocus.current = null; if (document.activeElement !== action) action.focus(); }
   });
-  // 기능 : 화면 이력·시나리오·접근 범위 변경은 이전 작업의 성공 안내를 폐기한다.
-  useEffect(function clearNotice() { setNotice(pendingNotice.current); pendingNotice.current = ""; }, [location.key, query.scope.revision, query.state.scenario]);
-  // 기능 : 현재 모달·상태 영역이 소유한 초점만 다음 조회 결과로 넘긴다.
-  function queueConnectionFocus(typeId?: string) { const owner = document.activeElement; connectionFocus.current = owner === document.body || !!owner?.closest(".scheduling-workspace dialog, .event-type-editor, [data-scheduling-status]") ? {scenario:query.state.scenario,owner,typeId,destination:query.entry.source.getKey()} : null; }
+  // 기능 : 성공 안내의 저장 유형을 고정하고 새 이력·외부 범위에서는 이전 안내를 폐기한다.
+  useEffect(function clearNotice() { setNotice(pendingNotice.current?.message ?? ""); noticeType.current = pendingNotice.current?.typeId; pendingNotice.current = null; }, [location.key, query.scope.revision, query.state.scenario]);
+  // 기능 : 현재 모달·상태의 소유 초점과 실제 진입점을 조회 실패·재시도 사이에도 보존한다.
+  function queueConnectionFocus(typeId?: string, upgrade = false) { const owner = document.activeElement; const prior = connectionFocus.current; const retained = prior?.destination === query.entry.source.getKey() && prior.scenario === query.state.scenario ? prior : null; connectionFocus.current = owner === document.body || !!owner?.closest(".scheduling-workspace dialog, .event-type-editor, [data-scheduling-status]") ? {scenario:query.state.scenario,owner,typeId:typeId ?? retained?.typeId,upgrade:upgrade || retained?.upgrade,destination:query.entry.source.getKey()} : null; }
   // 기능 : 예약 모달 이동에서도 외부 query·hash·state를 유지한다.
-  function changeView(value: string | null, id?: string, message = "") { if (!query.entry.isCurrent() || (value && (!query.ready || !query.isCurrent()))) return; if (value) connectionFocus.current = null; else if (["connect", "calendars"].includes(view ?? "") && !connectionFocus.current) queueConnectionFocus(); if (!value && ["new", "edit", "share", "delete-info"].includes(view ?? "")) queueConnectionFocus(typeId ?? undefined); pendingNotice.current = message; mutation.cancel(); setNotice(""); const next = new URLSearchParams(params); if (value) next.set("scheduleView", value); else next.delete("scheduleView"); if (id) next.set("eventType", id); else next.delete("eventType"); void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { state: location.state }); if (connectionFocus.current) connectionFocus.current.destination = query.entry.source.getKey(); }
+  function changeView(value: string | null, id?: string, message = "") { if (!query.entry.isCurrent() || (value && (!query.ready || !query.isCurrent()))) return; if (value) connectionFocus.current = null; else if (["connect", "calendars"].includes(view ?? "") && !connectionFocus.current) queueConnectionFocus(); if (!value && ["new", "edit", "share", "delete-info"].includes(view ?? "")) queueConnectionFocus(typeId ?? undefined); if (!value && view === "upgrade") queueConnectionFocus(undefined, true); pendingNotice.current = message ? { message, typeId: typeId ?? id } : null; mutation.cancel(); setNotice(""); const next = new URLSearchParams(params); if (value) next.set("scheduleView", value); else next.delete("scheduleView"); if (id) next.set("eventType", id); else next.delete("eventType"); void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { state: location.state }); if (connectionFocus.current) connectionFocus.current.destination = query.entry.source.getKey(); }
   // 기능 : 연결 성공을 알리며 별도 예약 유형 생성은 수행하지 않는다.
   function connected() { queueConnectionFocus(); changeView(null, undefined, "Calendar connected successfully · local preview"); }
   // 기능 : 현재 완료된 조회에만 진입·변경 권한을 부여한다.
   function canWrite() { return query.editable && query.ready && query.isCurrent(); }
   // 기능 : 현재 완료된 조회만 공개 링크와 복사에 사용한다.
   function canUse() { return query.ready && query.isCurrent(); }
-  // 기능 : 현재 성공 안내만 닫고 소유한 초점은 조회된 목록 트리거로 복귀시킨다.
-  function dismissNotice() { if (!query.entry.isCurrent()) return; const active = document.activeElement; if (active?.closest(".scheduling-notice")) { connectionFocus.current = { scenario:query.state.scenario, owner:active, destination:query.entry.source.getKey() }; } setNotice(""); }
+  // 기능 : 현재 성공 안내만 닫고 소유한 초점은 같은 저장 유형의 현재 카드로 복귀시킨다.
+  function dismissNotice() { if (!query.entry.isCurrent()) return; const active = document.activeElement; if (active?.closest(".scheduling-notice")) { connectionFocus.current = { scenario:query.state.scenario, owner:active, typeId:noticeType.current, destination:query.entry.source.getKey() }; } setNotice(""); }
   const retainedType = useRef(query.selectedType); if (query.selectedType) retainedType.current = query.selectedType;
   const connections = query.data?.connections ?? []; const selected = query.selectedType ?? (query.prepared && retainedType.current?.id === typeId ? retainedType.current : null); const lifetime = query.entry.key; const readContext = `${lifetime}:${query.state.version}:${query.dataUpdatedAt}:${query.isFetching}`;
   return <section ref={workspace} className="scheduling-workspace">

@@ -22,7 +22,7 @@ export function useEventCopy(url: string, context: string, canUse: () => boolean
     } finally { if (lifetime.active && lifetime.token === expected) lifetime.busy = false; }
   }
   // 기능 : 해당 결과의 닫기만 허용하고 이전 닫기가 다음 복사 안내를 지우지 않게 한다.
-  function dismiss() { if (!lifetime.active || !canUse() || lifetime.token !== token) return; lifetime.token++; setResult({ lifetime, pending: false, message: "", error: "" }); }
+  function dismiss() { if (!lifetime.active || !canUse() || lifetime.token !== token) return false; lifetime.token++; setResult({ lifetime, pending: false, message: "", error: "" }); return true; }
   const visible = result.lifetime === lifetime && canUse();
   return { copy, pending: visible && result.pending, message: visible ? result.message : "", error: visible ? result.error : "", dismiss };
 }
