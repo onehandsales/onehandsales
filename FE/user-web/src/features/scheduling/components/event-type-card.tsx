@@ -1,22 +1,39 @@
-import { useRef, type FocusEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
-import { Link2, MoreHorizontal, Video } from "lucide-react";
+import { Link2, Monitor, MoreHorizontal } from "lucide-react";
 import type { EventType } from "../model/scheduling-types";
 import { eventTypePath } from "../model/event-path";
 import { useEventCopy } from "../hooks/use-event-copy";
-// 기능 : 저장된 유형의 식별·편집·복사 의도를 표시하고 예약 건수와 독립적인 카드 메뉴를 제공한다.
-export function EventTypeCard({ row, editable, onEdit, onShare, onDeleteInfo }: { row: EventType; editable: boolean; onEdit: () => void; onShare: () => void; onDeleteInfo: () => void }) {
-  const menu = useRef<HTMLDetailsElement>(null); const url = new URL(eventTypePath(row), window.location.origin).href; const clipboard = useEventCopy(url);
-  // 기능 : 메뉴 이탈은 토글을 닫고 저장 상태를 변경하지 않는다.
-  function blur(event: FocusEvent) { if (!event.currentTarget.contains(event.relatedTarget as Node)) { if (menu.current) menu.current.open = false; } }
-  // 기능 : Escape는 카드 메뉴를 닫고 트리거로 초점을 복귀시킨다.
-  function keyDown(event: KeyboardEvent) { if (event.key === "Escape" && menu.current?.open) { event.preventDefault(); event.stopPropagation(); menu.current.open = false; menu.current.querySelector("summary")?.focus(); } }
-  // 기능 : 메뉴 명령을 실행하기 전에 열린 메뉴와 이전 복사 안내를 정리한다.
-  function action(callback: () => void) { if (menu.current) { menu.current.open = false; menu.current.querySelector("summary")?.focus(); } clipboard.dismiss(); callback(); }
+// 기능 : 현재 저장 유형의 메뉴·링크·복사를 조회 및 메뉴 열림 수명에 한정한다.
+export function EventTypeCard({ row, editable, ready, context, canUse, onEdit, onShare, onDeleteInfo }: { row: EventType; editable: boolean; ready: boolean; context: string; canUse: () => boolean; onEdit: () => void; onShare: () => void; onDeleteInfo: () => void }) {
+  const menu = useRef<HTMLDetailsElement>(null); const generation = useRef(0); const opened = useRef(false); const [menuState, setMenuState] = useState({ open: false, generation: 0 });
+  const url = new URL(eventTypePath(row), window.location.origin).href; const clipboard = useEventCopy(url, context, canUse);
+  // 기능 : 메뉴를 동기 종료해 닫힌 메뉴에서 보관한 명령을 폐기한다.
+  function closeMenu() { opened.current = false; generation.current++; setMenuState({ open: false, generation: generation.current }); }
+  // 기능 : 바깥 클릭과 조회 문맥 변경은 초점을 빼앗지 않고 메뉴만 닫는다.
+  useEffect(function watchMenu() {
+    opened.current = false; generation.current++; setMenuState({ open: false, generation: generation.current });
+    // 기능 : 초점을 받지 않는 바깥 요소의 클릭도 메뉴를 종료한다.
+    function outside(event: PointerEvent) { if (opened.current && !menu.current?.contains(event.target as Node)) closeMenu(); }
+    document.addEventListener("pointerdown", outside);
+    return function cleanup() { document.removeEventListener("pointerdown", outside); };
+  }, [context]);
+  // 기능 : 현재 조회에서만 메뉴를 열고 재열 때 이전 명령을 무효화한다.
+  function toggle(event: MouseEvent) { event.preventDefault(); if (!canUse() || menuState.generation !== generation.current) return; if (opened.current) closeMenu(); else { opened.current = true; generation.current++; setMenuState({ open: true, generation: generation.current }); } }
+  // 기능 : 메뉴 이탈은 저장값이나 외부 초점을 바꾸지 않는다.
+  function blur(event: FocusEvent) { if (menuState.generation === generation.current && opened.current && !event.currentTarget.contains(event.relatedTarget as Node)) closeMenu(); }
+  // 기능 : 현재 열린 메뉴의 Escape만 처리하고 트리거로 복귀한다.
+  function keyDown(event: KeyboardEvent) { if (event.key === "Escape" && opened.current && menuState.generation === generation.current && canUse()) { event.preventDefault(); event.stopPropagation(); closeMenu(); menu.current?.querySelector("summary")?.focus(); } }
+  // 기능 : 같은 메뉴 열기의 명령만 실행하고 실제 소유 초점만 트리거에 돌린다.
+  function action(callback: () => void) { if (!canUse() || !opened.current || menuState.generation !== generation.current) return; const owned = menu.current?.contains(document.activeElement); closeMenu(); if (owned) menu.current?.querySelector("summary")?.focus(); callback(); }
+  // 기능 : 이전 조회의 공개 링크 이동을 차단한다.
+  function follow(event: MouseEvent) { if (!canUse()) event.preventDefault(); }
+  // 기능 : 닫힌 메뉴의 공개 링크는 다른 방문을 열지 않는다.
+  function followMenu(event: MouseEvent) { if (!canUse() || !opened.current || menuState.generation !== generation.current) event.preventDefault(); }
   return <article className="scheduling-event-type" data-event-type-id={row.id}>
-    <details ref={menu} className="event-card-menu" onBlur={blur} onKeyDown={keyDown}><summary aria-label={`Actions for ${row.draft.name}`}><MoreHorizontal size={20} /></summary><div><button disabled={!editable} onClick={() => action(onEdit)}>Edit Event Type</button><Link to={eventTypePath(row)}>View Booking Page</Link><button disabled={clipboard.pending} onClick={() => action(() => void clipboard.copy())}>Copy Link</button><button onClick={() => action(onShare)}>Share</button><button disabled={!editable} onClick={() => action(onDeleteInfo)}>Delete</button></div></details>
-    <strong>{row.draft.name}</strong><p><Video size={15} aria-hidden="true" />{row.draft.meetingType === "video" ? "Video Conferencing" : row.draft.meetingType === "phone" ? "Phone call" : "In person"}, {Number(row.draft.duration) * (row.draft.durationUnit === "hours" ? 60 : 1)} min</p>
-    <div className="event-card-links"><Link to={eventTypePath(row)}>View Booking Page</Link><button className="event-copy" disabled={clipboard.pending} onClick={() => void clipboard.copy()}><Link2 size={14} />{clipboard.pending ? "Copying…" : "Copy Link"}</button></div>
+    <details ref={menu} open={menuState.open && ready} className="event-card-menu" onBlur={blur} onKeyDown={keyDown}><summary aria-label={`Actions for ${row.draft.name}`} aria-disabled={!ready} onClick={toggle}><MoreHorizontal size={20} /></summary><div><button disabled={!editable} onClick={() => action(onEdit)}>Edit Event Type</button><Link to={eventTypePath(row)} aria-disabled={!ready} onClick={followMenu}>View Booking Page</Link><button disabled={!ready || clipboard.pending} onClick={() => action(() => void clipboard.copy())}>Copy Link</button><button disabled={!ready} onClick={() => action(onShare)}>Share</button><button disabled={!editable} onClick={() => action(onDeleteInfo)}>Delete</button></div></details>
+    <div className="event-card-heading"><Monitor size={22} aria-hidden="true" /><div><strong>{row.draft.name}</strong><p>{row.draft.meetingType === "video" ? "Video Conferencing" : row.draft.meetingType === "phone" ? "Phone call" : "In person"}, {Number(row.draft.duration) * (row.draft.durationUnit === "hours" ? 60 : 1)} min</p></div></div>
+    <div className="event-card-links"><Link to={eventTypePath(row)} aria-disabled={!ready} onClick={follow}>View Booking Page</Link><button className="event-copy" disabled={!ready || clipboard.pending} onClick={() => void clipboard.copy()}><Link2 size={14} />{clipboard.pending ? "Copying…" : "Copy Link"}</button></div>
     {clipboard.message && <p role="status" className="event-copy-result">{clipboard.message}<button aria-label="Dismiss copy notice" onClick={clipboard.dismiss}>×</button></p>}{clipboard.error && <div role="alert">{clipboard.error}<input aria-label="Booking URL to copy manually" readOnly value={url} /></div>}
   </article>;
 }
