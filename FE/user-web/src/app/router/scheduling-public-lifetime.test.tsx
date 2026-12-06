@@ -65,3 +65,33 @@ it("invalidates minute-old slots and clears the visit timer without moving exter
   await act(async () => { zone.focus(); now += 60000; slot(); clock(); }); await app.settle(); expect(document.querySelector(".booking-selection-note")).toBeNull(); expect(document.activeElement).toBe(zone);
   await app.navigate("/app/scheduling"); const before = router.state.location.key; await act(async () => clock()); expect(router.state.location.key).toBe(before); expect(clear).toHaveBeenCalled();
 });
+
+// 기능 : 잘못된 공개 조건 Reset은 실제 조회 상태로 초점을 넘기고 외부 문맥을 보존한다.
+it("restores owned focus after invalid-query reset without taking external focus", async () => {
+  const { path } = await open(); await act(async () => router.navigate(`${path}?month=bad&from=reset#kept`, { state: { origin: "reset" } }));
+  await act(async () => app.element('[role=alert] button').focus()); await app.click('[role=alert] button'); await app.waitFor(() => expect(document.querySelector('.booking-date-grid button[data-available=true]')).not.toBeNull());
+  expect(document.activeElement === app.element(".booking-information h1")).toBe(true); expect(router.state.location.search).toContain("from=reset"); expect(router.state.location.hash).toBe("#kept"); expect(router.state.location.state).toEqual({ origin: "reset" });
+  await app.navigate(`${path}?month=bad`); const external = app.element(".booking-preview-tools summary"); await act(async () => external.focus()); await app.click('[role=alert] button'); await app.settle(); expect(document.activeElement === external).toBe(true);
+});
+// 기능 : 이전 월 Retry의 예약 초점은 다른 새 방문의 완료에 적용하지 않는다.
+it("discards prior month retry focus on a new visit", async () => {
+  const { path } = await open(); const read = store.readPublicMonth; let fail = true; vi.spyOn(store, "readPublicMonth").mockImplementation(async (...args) => { const data = await read(...args); if (fail) throw new Error("previous month failure"); return data; });
+  await app.choose('[aria-label="Booking time zone"]', "UTC"); await app.waitFor(() => expect(document.querySelector(".booking-slots [role=alert] button")).not.toBeNull());
+  await act(async () => app.element(".booking-slots [role=alert] button").focus()); await app.click(".booking-slots [role=alert] button"); await app.settle(20); fail = false;
+  await app.navigate(`${path}?month=2024-02&date=2024-02-02&visit=new`); const external = app.element(".booking-preview-tools summary"); await act(async () => external.focus()); await app.waitFor(() => expect(document.querySelector(".booking-slot-list button")).not.toBeNull()); expect(document.activeElement === external).toBe(true);
+});
+
+// 기능 : 이전 slug·잘못된 조건의 복구 중 조회 실패가 나도 현재 Retry와 제목으로만 초점을 전달한다.
+it("keeps reset recovery focus through a lookup error and canonical slug", async () => {
+  const { path } = await open(); const read = store.readPublic; let fail = true; vi.spyOn(store, "readPublic").mockImplementation(async (...args) => { const data = await read(...args); if (fail) throw new Error("reset lookup failed"); return data; });
+  await app.navigate(`${path.replace("public-review", "old-slug")}?month=bad&from=reset-error#kept`); await act(async () => app.element('[role=alert] button').focus()); await app.click('[role=alert] button');
+  await app.waitFor(() => expect(document.querySelector("[data-booking-query] button")).not.toBeNull()); expect(document.activeElement === app.element("[data-booking-query] button")).toBe(true);
+  fail = false; await app.click("[data-booking-query] button"); await app.waitFor(() => expect(document.querySelector('.booking-date-grid button[data-available=true]')).not.toBeNull()); expect(router.state.location.pathname).toBe(path); expect(document.activeElement === app.element(".booking-information h1"), `${document.activeElement?.tagName}#${document.activeElement?.id}`).toBe(true); expect(router.state.location.search).toContain("from=reset-error");
+});
+
+// 기능 : 같은 유형의 현재 slug 복구는 외부 초점을 보존하고 다른 유형 진입은 기존 페이지 초점을 유지한다.
+it("preserves external focus on same-type slug publication but focuses a different type", async () => {
+  const { id } = await open(); const external = app.element(".booking-preview-tools summary"); const row = store.current(scope(), id)!;
+  await act(async () => { external.focus(); await store.saveType(scope(), id, row.revision, { ...row.draft, slug: "updated-public" }, "external-slug", new AbortController().signal); }); await app.waitFor(() => expect(router.state.location.pathname.endsWith("/updated-public")).toBe(true)); await app.settle(); expect(document.activeElement === external).toBe(true);
+  let next = ""; await act(async () => { const draft = store.newDraft(scope()); draft.name = "Other public type"; draft.slug = "other"; next = (await store.createType(scope(), draft, "other-public", new AbortController().signal)).id; }); await app.navigate(`/book/studio-a/${encodeURIComponent(next)}/other`); await app.waitFor(() => expect(app.element(".booking-information h1").textContent).toBe("Other public type")); expect(document.activeElement === app.element("#main-content")).toBe(true);
+});

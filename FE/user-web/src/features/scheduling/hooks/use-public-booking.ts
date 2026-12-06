@@ -11,6 +11,7 @@ import type { PublicEventType, SchedulingScenario } from "../model/scheduling-ty
 export function usePublicBooking() {
   const { workspaceId = "", eventTypeId = "", slug = "" } = useParams(); const location = useLocation(); const navigate = useNavigate(); const [params] = useSearchParams();
   const { store, state } = useSchedulingStore(); const { runtime } = usePreviewEnvironment(); const entry = useSchedulingEntry(); const client = useQueryClient();
+  const normalization = useRef<{ from: string; to: string } | null>(null);
   const [clock, setClock] = useState(() => Math.floor(store.now() / 60_000));
   // 기능 : 분 경계 갱신은 현재 방문에만 적용하고 타이머를 이탈 시 해제한다.
   useEffect(function watchClock() {
@@ -52,8 +53,8 @@ export function usePublicBooking() {
   function update(values: Record<string, string | null>, replace = false, pathname = location.pathname) { if (!current()) return; const next = new URLSearchParams(params); for (const [key, value] of Object.entries(values)) { if (value === null) next.delete(key); else next.set(key, value); } void navigate({ pathname, search: next.toString(), hash: location.hash }, { replace, state: location.state }); }
   // 기능 : 현재 잘못된 조건만 실제 URL에서 제거한다.
   function reset() { if (invalid) update({ date: null, month: null, zone: null }, true); }
-  // 기능 : 같은 ID의 현재 조회가 확인된 경우에만 이전 slug를 정규화한다.
-  useEffect(function canonicalSlug() { if (rowReady && row.data && currentRow() && slug !== row.data.slug) update({}, true, eventTypePath({ ...row.data, draft: { slug: row.data.slug } })); });
+  // 기능 : 현재 ID의 slug만 정규화하고 명시적 조회 복귀가 이어질 자체 이동을 기록한다.
+  useEffect(function canonicalSlug() { if (rowReady && row.data && currentRow() && slug !== row.data.slug) { const from = entry.source.getKey(); update({}, true, eventTypePath({ ...row.data, draft: { slug: row.data.slug } })); normalization.current = { from, to: entry.source.getKey() }; } });
   const canNavigate = !!displayed && !row.isError && !invalid;
   // 기능 : 월 변경은 지원 범위와 현재 예약 기간을 검사하고 날짜 선택을 해제한다.
   function moveMonth(delta: number) { if (!current() || !canNavigate || ![-1, 1].includes(delta)) return; const value = shiftBookingMonth(month, delta); if (!validBookingDate(`${value}-01`) || value < (availability.data?.minDate.slice(0, 7) ?? "2000-01") || value > (availability.data?.maxDate.slice(0, 7) ?? "2100-12")) return; update({ month: value, date: null }); }
@@ -66,5 +67,5 @@ export function usePublicBooking() {
   // 기능 : 이전 공개 제어가 시나리오를 바꾸지 못하게 한다.
   function setScenario(value: SchedulingScenario) { if (entry.isCurrent()) store.setScenario(value); }
   const ready = rowReady && availability.isSuccess && !availability.isFetching;
-  return { row, displayed, rowReady, availability, ready, canNavigate, current, canSelect, retryRow, retryMonth, entry, month, date, zone, invalid, reset, moveMonth, selectDate, selectZone, scenario: state.scenario, setScenario, lifetime: `${entry.key}:${state.version}:${clock}:${availability.dataUpdatedAt}` };
+  return { normalization, row, displayed, rowReady, availability, ready, canNavigate, current, canSelect, retryRow, retryMonth, entry, month, date, zone, invalid, reset, moveMonth, selectDate, selectZone, scenario: state.scenario, setScenario, lifetime: `${entry.key}:${state.version}:${clock}:${availability.dataUpdatedAt}` };
 }

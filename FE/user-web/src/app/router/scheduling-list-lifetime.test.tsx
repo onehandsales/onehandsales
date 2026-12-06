@@ -89,3 +89,14 @@ it("keeps the saved card destination through a failed list return and retry", as
   await app.input('[aria-label="Event Name"]', "Return destination"); await app.click(".event-editor-actions [type=submit]"); await app.waitFor(() => expect(app.element("[data-scheduling-status]").textContent).toContain("list return failed"));
   expect(document.activeElement === app.element("[data-scheduling-status] button")).toBe(true); fail = false; await app.click("[data-scheduling-status] button"); await app.settle(); expect(document.activeElement === app.element(`[data-event-type-id="${id}"] summary`)).toBe(true);
 });
+
+// 기능 : 목록 Retry의 대기·재실패를 현재 상태로 알리고 소유 초점만 저장 카드로 돌린다.
+it("shows list retry progress and repeated failure before returning to the saved card", async () => {
+  const id = await prepare(); await app.click(".event-card-menu summary"); await app.click(".event-card-menu button"); await app.settle();
+  const read = vi.mocked(store.read).getMockImplementation()!; let fail = true; vi.spyOn(store, "read").mockImplementation(async (...args) => { const data = await read(...args); if (fail && !router.state.location.search.includes("scheduleView=edit")) throw new Error("repeat list failure"); return data; });
+  await app.input('[aria-label="Event Name"]', "Retry progress"); await app.click(".event-editor-actions [type=submit]"); await app.waitFor(() => expect(app.element("[data-scheduling-status]").textContent).toContain("repeat list failure"));
+  await app.click("[data-scheduling-status] button"); await app.settle(20); expect(app.element("[data-scheduling-status]").textContent).toContain("Loading scheduling"); expect(document.activeElement === app.element("[data-scheduling-status]")).toBe(true);
+  await app.waitFor(() => expect(document.activeElement === app.element("[data-scheduling-status] button")).toBe(true));
+  const external = app.element(".scheduling-tools summary"); await act(async () => external.focus()); await app.click("[data-scheduling-status] button"); await app.settle(); expect(document.activeElement === external).toBe(true);
+  fail = false; await act(async () => app.element("[data-scheduling-status] button").focus()); await app.click("[data-scheduling-status] button"); await app.settle(); expect(document.querySelector("[data-scheduling-status] [role=alert]")).toBeNull(); expect(store.current(scope(), id)?.draft.name).toBe("Retry progress");
+});

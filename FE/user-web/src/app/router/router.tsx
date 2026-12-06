@@ -59,6 +59,9 @@ import { ComponentsPage } from "@/pages/components";
 import { NotFoundPage, AppNotFoundPage } from "@/pages/not-found";
 import { WorkspaceAlias, WorkspaceBoundary, WorkspaceContentScope, SharedBoundary, RouteFailure } from "./route-boundaries";
 
+// 기능 : 공개 예약은 workspace·유형 ID로 같은 문서를 구분해 slug 복구 때 외부 초점을 유지한다.
+function bookingFocusIdentity(params: Readonly<Record<string, string | undefined>>) { return JSON.stringify(["booking", params.workspaceId, params.eventTypeId]); }
+
 // 기능 : React 반영 전 확정된 현재 이력 키를 도움말 저장과 셸 탐색 경계에 공급한다.
 function readRouteEntryKey(): string { return router.state.location.key; }
 
@@ -82,7 +85,7 @@ const companyHistoryRouter: CompanyHistoryRouter = {
 export const router = createBrowserRouter([{
   element: <RouteFrame companyHistoryRouter={companyHistoryRouter} />, errorElement: <RouteFailure />, children: [
     { path: "/referral/:code", element: <ReferralLandingPage /> },
-    { path: "/book/:workspaceId/:eventTypeId/:slug?", element: <PublicBookingPage entrySource={authEntrySource} /> },
+    { path: "/book/:workspaceId/:eventTypeId/:slug?", handle: { focusIdentity: bookingFocusIdentity }, element: <PublicBookingPage entrySource={authEntrySource} /> },
     { path: "/f/:workspaceId/:formId", element: <PublicFormPage entrySource={authEntrySource} /> },
     { path: "/invite/:workspaceId/:invitationId", element: <InvitationPage entrySource={authEntrySource} /> },
     { path: "/app/invitations/:workspaceId/:invitationId", element: <InvitationPage entrySource={authEntrySource} /> },
