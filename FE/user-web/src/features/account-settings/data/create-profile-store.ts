@@ -8,7 +8,7 @@ import type { AccountScenario, Profile, ProfileIntent, ProfileStore } from "../m
 export function createProfileStore(runtime: PreviewRuntime, auth: Pick<AuthStore, "getAccount">): ProfileStore {
   const records = new Map<string, Profile>(); const attempts = new Map<string, ProfileIntent>(); const committed = new Map<string, Profile>();
   const listeners = new Set<() => void>(); let generation = 0; let failed = false; let reset = runtime.getSnapshot().resetGeneration;
-  let state = { version: 0, scenario: "normal" as AccountScenario };
+  let state = { version: 0, contextRevision: 0, scenario: "normal" as AccountScenario };
   // 기능 : 안정된 저장소 snapshot을 갱신한다.
   function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
   // 기능 : 이전 사용자·권한·작업공간 요청과 타인 프로필 접근을 저장 직전에도 거부한다.
@@ -52,9 +52,9 @@ export function createProfileStore(runtime: PreviewRuntime, auth: Pick<AuthStore
     records.set(scope.actorId, next); committed.set(key, next); publish(); return { ...next };
   }
   // 기능 : 오류·지연 시나리오 변경은 진행 중 요청만 폐기한다.
-  function setScenario(scenario: AccountScenario) { generation++; failed = false; state = { ...state, scenario }; publish(); }
+  function setScenario(scenario: AccountScenario) { generation++; failed = false; state = { ...state, contextRevision: generation, scenario }; publish(); }
   // 기능 : 사용자 전환은 저장값을 보존하고 Reset만 개인 목 데이터를 초기화한다.
-  function changed() { generation++; failed = false; const current = runtime.getSnapshot(); if (reset !== current.resetGeneration) { records.clear(); attempts.clear(); committed.clear(); reset = current.resetGeneration; } state = { ...state, scenario: "normal" }; publish(); }
+  function changed() { generation++; failed = false; const current = runtime.getSnapshot(); if (reset !== current.resetGeneration) { records.clear(); attempts.clear(); committed.clear(); reset = current.resetGeneration; } state = { ...state, contextRevision: generation, scenario: "normal" }; publish(); }
   // 기능 : 앱 수명에만 문맥 변경 구독을 유지한다.
   function connect() { return runtime.subscribe(changed); }
   // 기능 : 개인 표시와 편집기의 변경 구독을 해제 가능하게 등록한다.

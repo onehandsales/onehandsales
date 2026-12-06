@@ -52,3 +52,21 @@ it("validates input without committing credentials or invalid photo bytes", asyn
     expect(await finish(s.store.read(s.scope(), new AbortController().signal))).toEqual(p);
   } finally { s.stop(); }
 });
+// 기능 : 취소된 쓰기는 일회 실패를 소비하지 않고 반환 메타데이터는 원본과 독립이다.
+it("preserves one-shot failure on abort and isolates returned metadata", async () => {
+  const s = setup(); try {
+    const original = await finish(s.store.read(s.scope(), new AbortController().signal)); s.store.setScenario("save-error");
+    const controller = new AbortController(); const cancelled = s.store.save(s.scope(), intent(original, "cancelled"), controller.signal); controller.abort(); await expect(finish(cancelled)).rejects.toThrow();
+    await expect(finish(s.store.save(s.scope(), intent(original, "new"), new AbortController().signal))).rejects.toThrow("Unable to save");
+    const value = await finish(s.store.save(s.scope(), intent(original, "new"), new AbortController().signal)); value.title = "mutated return";
+    expect((await finish(s.store.read(s.scope(), new AbortController().signal))).title).toBe("Designer");
+  } finally { s.stop(); }
+});
+// 기능 : 기존 UTF-16 길이·가상 이메일·trim 경계를 새 제품 정책 없이 검증한다.
+it("keeps existing exact string limits and trimmed values", async () => {
+  const s = setup(); try {
+    const original = await finish(s.store.read(s.scope(), new AbortController().signal)); const input = intent(original, "limits"); input.draft.firstName = "가".repeat(120); input.draft.lastName = "😀".repeat(60); input.draft.title = "직".repeat(160); input.draft.email = " member@example.invalid ";
+    const result = await finish(s.store.save(s.scope(), input, new AbortController().signal)); expect(result.email).toBe("member@example.invalid"); expect(result.lastName.length).toBe(120);
+    await expect(finish(s.store.save(s.scope(), { ...input, requestId: "long", revision: result.revision, draft: { ...input.draft, lastName: "😀".repeat(61) } }, new AbortController().signal))).rejects.toThrow();
+  } finally { s.stop(); }
+});

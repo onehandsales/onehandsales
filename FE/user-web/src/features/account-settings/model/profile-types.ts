@@ -6,7 +6,7 @@ export type ProfileIntent = { requestId: string; profileId: string; revision: nu
 export type ProfileStore = {
   connect(): () => void;
   subscribe(listener: () => void): () => void;
-  getSnapshot(): { version: number; scenario: AccountScenario };
+  getSnapshot(): { version: number; contextRevision: number; scenario: AccountScenario };
   setScenario(scenario: AccountScenario): void;
   display(scope: PreviewScope): Profile | null;
   read(scope: PreviewScope, signal: AbortSignal): Promise<Profile>;

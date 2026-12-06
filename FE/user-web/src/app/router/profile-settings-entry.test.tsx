@@ -27,11 +27,13 @@ it("retries unchanged intent and discards stale history drafts", async () => {
 });
 // 기능 : Save 이전 취소와 확정 뒤 재조회 취소의 다른 결과를 검증한다.
 it("preserves committed revision when cancelling readback and does not steal moved focus", async () => {
-  await choose(".company-tools select", "slow"); await settle(1100); await input('[name="title"]', "Before commit"); await click(".company-save"); await click(".company-edit-actions button"); await settle(1100); expect(element<HTMLInputElement>('[name="title"]').value).toBe("");
-  await input('[name="title"]', "Committed"); await click(".company-save"); await settle(1100); expect(element("[data-profile-revision]").getAttribute("data-profile-revision")).toBe("1");
+  vi.useFakeTimers(); try {
+  await choose(".company-tools select", "slow"); await act(async () => { await vi.advanceTimersByTimeAsync(1100); }); await input('[name="title"]', "Before commit"); await click(".company-save"); await click(".company-edit-actions button"); await act(async () => { await vi.advanceTimersByTimeAsync(1100); }); expect(element<HTMLInputElement>('[name="title"]').value).toBe("");
+  await input('[name="title"]', "Committed"); await click(".company-save"); await act(async () => { await vi.advanceTimersByTimeAsync(1100); }); expect(element("[data-profile-revision]").getAttribute("data-profile-revision")).toBe("1");
   await click(".company-edit-actions button"); expect(element<HTMLInputElement>('[name="title"]').value).toBe("Committed");
-  await click(".company-save"); const target = element<HTMLElement>(".company-account-nav a"); await act(async () => target.focus()); await settle(2200); expect(document.activeElement).toBe(target);
+  await click(".company-save"); const target = element<HTMLElement>(".company-account-nav a"); await act(async () => target.focus()); await act(async () => { await vi.advanceTimersByTimeAsync(2200); }); expect(document.activeElement).toBe(target);
   expect(element("[data-profile-revision]").getAttribute("data-profile-revision")).toBe("1");
+  } finally { vi.useRealTimers(); }
 });
 // 기능 : 사진 선택·제거·오류·취소를 실제 Save와 분리하고 디코딩 대체 검증임을 명시한다.
 it("keeps a saved photo through invalid selection, draft removal and cancellation", async () => {
