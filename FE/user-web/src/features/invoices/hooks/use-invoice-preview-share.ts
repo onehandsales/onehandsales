@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-// 기능 : 보호된 로컬 미리보기 URL의 실제 클립보드 결과만 표시하고 늦은 응답을 폐기한다.
-export function useInvoicePreviewShare(url: string) {
-  const [notice, setNotice] = useState(""); const [error, setError] = useState(""); const [pending, setPending] = useState(false); const generation = useRef(0); const lock = useRef(false);
-  // 기능 : 링크 변경·닫기는 이전 복사 결과 수명을 끝낸다.
-  useEffect(function lifetime() { const current = ++generation.current; return function discard() { generation.current = current + 1; lock.current = false; }; }, [url]);
-  // 기능 : 복사 성공과 권한 거부를 분리하고 중복 요청을 제한한다.
-  async function copy() { if (lock.current) return; lock.current = true; const expected = generation.current; setPending(true); setNotice(""); setError(""); try { if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable"); await navigator.clipboard.writeText(url); if (expected === generation.current) setNotice("Local preview link copied."); } catch { if (expected === generation.current) setError("Copy failed or permission was denied. Select and copy the link manually."); } finally { if (expected === generation.current) { setPending(false); lock.current = false; } } }
-  return { copy, notice, error, pending };
+import { useInvoiceEntry } from "./use-invoice-entry";
+// 기능 : 현재 보호된 문서의 복사 요청만 실행하고 이전 방문의 완료/정리를 무시한다.
+export function useInvoicePreviewShare(url: string, available: () => boolean) {
+  const entry = useInvoiceEntry(); const [notice, setNotice] = useState(""); const [error, setError] = useState(""); const [pending, setPending] = useState(false); const request = useRef<object | null>(null); const alive = useRef(true);
+  // 기능 : 닫힌 공유 창의 결과를 폐기하고 StrictMode의 다음 정상 열기를 허용한다.
+  useEffect(function lifetime() { alive.current = true; return () => { alive.current = false; request.current = null; }; }, [entry, url]);
+  // 기능 : 실제 이력/권한/조회 변경 직후 이전 복사를 거부한다.
+  function current() { return alive.current && entry.isCurrent() && available(); }
+  // 기능 : 첫 요청만 복사하고 성공/거부를 분리하며 새 요청의 잠금을 해제하지 않는다.
+  async function copy() {
+    if (!current() || request.current) return; const token = {}; request.current = token; setPending(true); setNotice(""); setError("");
+    try { if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable"); await navigator.clipboard.writeText(url); if (current() && request.current === token) setNotice("Local preview link copied."); }
+    catch { if (current() && request.current === token) setError("Copy failed or permission was denied. Select and copy the link manually."); }
+    finally { if (request.current === token) { request.current = null; if (alive.current && entry.isCurrent()) setPending(false); } }
+  }
+  return { copy, notice, error, pending, current };
 }

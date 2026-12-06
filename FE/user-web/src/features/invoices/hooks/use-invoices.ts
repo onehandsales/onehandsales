@@ -30,7 +30,7 @@ export function useInvoices() {
   // 기능 : 현재 원본 버전·조회 결과·실제 방문이 일치하는 제어만 허용한다.
   function isCurrent() { const current = client.getQueryState(key); return entry.isCurrent() && store.getSnapshot() === state && current?.fetchStatus === 'idle' && current.data === query.data && current.error === query.error && current.dataUpdatedAt === query.dataUpdatedAt && current.errorUpdatedAt === query.errorUpdatedAt; }
   // 기능 : 실제 실패 객체의 Retry만 한 번 실행하며 복구된 이전 이벤트를 거부한다.
-  function retry() { if (!query.isError || !isCurrent()) return; const node = status.current; const root = node?.closest('.invoice-workspace'); if (node && root && (node.contains(document.activeElement) || document.activeElement === document.body)) { node.focus(); retryFocus.current = { key: entry.key, root, status: node }; } return query.refetch(); }
+  function retry() { if (!query.isError || !isCurrent()) return; const node = status.current; const root = node?.closest('.invoice-workspace, .invoice-detail-workspace'); if (node && root && (node.contains(document.activeElement) || document.activeElement === document.body)) { node.focus(); retryFocus.current = { key: entry.key, root, status: node }; } return query.refetch(); }
   // 기능 : 현재 Retry가 소유한 초점만 복구된 목록·설정 제목으로 돌리고 외부 이동을 보존한다.
   useEffect(function restoreRetryFocus() {
     const target = retryFocus.current; if (!target || query.isFetching) return; retryFocus.current = null;
