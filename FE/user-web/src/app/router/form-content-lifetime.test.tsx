@@ -64,3 +64,25 @@ it("G45 isolates reopened preview and the first invalid input focus", async () =
   await app.input("#form-title",""); await act(async () => button("Save form").click()); expect(document.activeElement).toBe(app.element("#form-title"));
   const option=app.element<HTMLInputElement>(".form-option-editor input"); await app.input("#form-title","Valid"); await app.input(".form-option-editor input",""); await act(async () => button("Save form").click()); expect(document.activeElement?.id).toBe(option.id);
 });
+
+// 기능 : 타입 전환 직전 파일 제어는 같은 질문 ID의 새 타입을 오염시키지 않는다.
+it("G45 review rejects previous file controls after question type changes",async()=>{
+  await create();await app.click('.form-element-buttons button:nth-child(8)');await app.input('.form-question-editor:last-of-type .form-question-title',"Reference");
+  const question=app.element('.form-question-editor:last-of-type'),id=question.getAttribute('data-question-id');
+  const file=handler(question.querySelector<HTMLInputElement>('input[type="file"]')!,"onChange");
+  await act(async()=>question.querySelector<HTMLButtonElement>('[aria-label^="Settings for"]')!.click());
+  const type=handler(question.querySelector('select')!,"onChange");
+  await act(async()=>{type({target:{value:"short"}});file({target:{files:[new File(["late"],"late.txt",{type:"text/plain"})],value:""}});});
+  await act(async()=>button("Save form").click());await app.settle();const saved=(await rows())[0]!.content.questions.find(value=>value.id===id)!;expect(saved).toMatchObject({type:"short",attachment:null});
+});
+// 기능 : 선택형을 떠났다가 돌아와도 이전 Add Option은 새 타입의 선택지 배열을 바꾸지 않는다.
+it("G45 review rejects options from a previous question type generation",async()=>{
+  await create();const question=app.element('.form-option-editor').closest<HTMLElement>('.form-question-editor')!,id=question.getAttribute('data-question-id');
+  const add=handler(question.querySelector<HTMLButtonElement>('.form-text-action')!);
+  await act(async()=>question.querySelector<HTMLButtonElement>('[aria-label^="Settings for"]')!.click());
+  await act(async()=>handler(question.querySelector('select')!,"onChange")({target:{value:"short"}}));
+  await act(async()=>handler(question.querySelector('select')!,"onChange")({target:{value:"single"}}));
+  await act(async()=>add());expect(question.querySelectorAll('[data-option-id]')).toHaveLength(1);
+  const input=question.querySelector<HTMLInputElement>('[aria-label="Option label"]')!;await act(async()=>handler(input,"onChange")({target:{value:"Current choice"}}));
+  await act(async()=>button("Save form").click());await app.settle();expect((await rows())[0]!.content.questions.find(value=>value.id===id)?.options.map(value=>value.label)).toEqual(["Current choice"]);
+});
