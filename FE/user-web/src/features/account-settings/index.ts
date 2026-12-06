@@ -9,3 +9,5 @@ export { ClientModePanel } from "./components/client-mode-panel";
 export type { ClientModeScenario } from "./model/client-mode-types";
 
 export { AccountEntryContext } from "./model/account-entry-context";
+
+export { useClientMode } from "./hooks/use-client-mode";

@@ -38,3 +38,15 @@ it.each(["abort", "user", "workspace", "access", "scenario", "logout", "reset"])
 it("does not invalidate a read when the same scenario is reselected", async () => {
  const s = setup(); try { s.store.setScenario("slow"); const before = s.store.getSnapshot(), pending = s.store.read(s.scope(), "preview-a", signal()); s.store.setScenario("slow"); expect(s.store.getSnapshot()).toBe(before); expect((await finish(pending)).id).toBe("preview-a:client-mode"); } finally { s.stop(); }
 });
+
+// 기능 : 취소된 조회는 일회 실패를 소비하지 않고 초대 사용자도 본인 표본만 읽는다.
+it("preserves one-shot failure after cancellation and supports an invited identity", async () => {
+ const s = setup(); try {
+  s.store.setScenario("read-error"); const controller = new AbortController(), pending = s.store.read(s.scope(), "preview-a", controller.signal); controller.abort();
+  await expect(finish(pending)).rejects.toMatchObject({ name: "AbortError" });
+  await expect(finish(s.store.read(s.scope(), "preview-a", signal()))).rejects.toMatchObject({ kind: "read" });
+  const result = await finish(s.store.read(s.scope(), "preview-a", signal())); Reflect.set(result, "mode", "client"); expect((await finish(s.store.read(s.scope(), "preview-a", signal()))).mode).toBe("contractor");
+  s.runtime.openSession({ id: "preview-user-90", name: "Invited", role: "member", workspaces: [{ id: "studio-a", name: "Studio" }], memberships: { "studio-a": { role: "member", invitation: { teamRowId: "invitation", role: "Collaborator", projectIds: [], allProjects: false } } } });
+  expect((await finish(s.store.read(s.scope(), "preview-user-90", signal()))).id).toBe("preview-user-90:client-mode");
+ } finally { s.stop(); }
+});
