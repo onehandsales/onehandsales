@@ -82,7 +82,7 @@ const companyHistoryRouter: CompanyHistoryRouter = {
 export const router = createBrowserRouter([{
   element: <RouteFrame companyHistoryRouter={companyHistoryRouter} />, errorElement: <RouteFailure />, children: [
     { path: "/referral/:code", element: <ReferralLandingPage /> },
-    { path: "/book/:workspaceId/:eventTypeId/:slug?", element: <PublicBookingPage /> },
+    { path: "/book/:workspaceId/:eventTypeId/:slug?", element: <PublicBookingPage entrySource={authEntrySource} /> },
     { path: "/f/:workspaceId/:formId", element: <PublicFormPage entrySource={authEntrySource} /> },
     { path: "/invite/:workspaceId/:invitationId", element: <InvitationPage entrySource={authEntrySource} /> },
     { path: "/app/invitations/:workspaceId/:invitationId", element: <InvitationPage entrySource={authEntrySource} /> },
