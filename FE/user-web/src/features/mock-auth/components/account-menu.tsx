@@ -18,14 +18,15 @@ export function AccountMenu({ entrySource, compact = false, workspaceName }: { e
   const entry = useAuthEntry(entrySource);
   // 기능 : 명시적인 대시보드 복귀에만 계정 메뉴를 다시 열고 사용자가 옮긴 초점은 보존한다.
   useEffect(function restorePerksMenu() {
+    if (!entry.isCurrent()) return;
     if (!hasPerksReturn(preview, location.pathname + location.search + location.hash)) { consumePerksReturn(preview, location.pathname + location.search + location.hash); return; }
     let active = true;
     // 기능 : 공통 라우트 초점 이후 현재 화면의 실제 Perks 진입점을 복원한다.
-    function restore() { if (!active || runtime.getSnapshot().revision !== preview.revision || !consumePerksReturn(preview, location.pathname + location.search + location.hash)) return; const focused = document.activeElement; if (focused !== document.body && focused?.isConnected && focused.id !== "main-content") return; perksFocus.current = true; setOpen(true); }
+    function restore() { if (!active || !entry.isCurrent() || runtime.getSnapshot().revision !== preview.revision || !consumePerksReturn(preview, location.pathname + location.search + location.hash)) return; const focused = document.activeElement; if (focused !== document.body && focused?.isConnected && focused.id !== "main-content") return; perksFocus.current = true; setOpen(true); }
     queueMicrotask(restore); return function dispose() { active = false; };
-  }, [location.key, location.pathname, location.search, location.hash, preview, runtime]);
+  }, [location.key, location.pathname, location.search, location.hash, preview, runtime, entry]);
   // 기능 : 다시 열린 메뉴에서만 Perks 링크를 한 번 강조하고 일반 이력 이동에서는 반복하지 않는다.
-  useEffect(function focusPerksLink() { if (open && perksFocus.current) { perksFocus.current = false; container.current?.querySelector<HTMLElement>("[data-perks-entry]")?.focus(); } }, [open]);
+  useEffect(function focusPerksLink() { if (open && perksFocus.current) { perksFocus.current = false; const focused = document.activeElement; if (entry.isCurrent() && (focused === document.body || focused?.id === "main-content" || !focused?.isConnected)) container.current?.querySelector<HTMLElement>("[data-perks-entry]")?.focus(); } }, [open, entry]);
   const title = workspaceName ?? preview.session?.workspaces.find(workspace => workspace.id === preview.workspaceId)?.name;
   // 기능 : 현재 로그아웃 시도만 취소하고 같은 가상 세션을 유지한다.
   function cancelLogout() { if (!entry.isCurrent()) return; request.current?.abort(); request.current = null; setPending(false); }

@@ -41,3 +41,14 @@ it('preserves only same-scope dashboard context and consumes focus once',()=>{
  expect(perksDashboardOrigin(origin,state)).toEqual(origin);expect(perksDashboardOrigin({...origin,pathname:'/APP/'},state)).toEqual(origin);for(const patch of [{actorId:'preview-b'},{workspaceId:'studio-b'},{pathname:'/app/settings/profile'},{pathname:'/app/perks'},{pathname:'https://evil.test'},{pathname:'//evil.test'},{pathname:'//app'},{pathname:'/app/../app'},{pathname:undefined},{search:'bad'},{hash:'bad'}])expect(perksDashboardOrigin({...origin,...patch},state)).toBeNull();
  requestPerksReturn(state,origin);expect(consumePerksReturn(state,'/app?currency=USD#summary')).toBe(true);expect(consumePerksReturn(state,'/app?currency=USD#summary')).toBe(false);requestPerksReturn(state,origin);s.runtime.setSession('preview-b');expect(consumePerksReturn(s.runtime.getSnapshot(),'/app?currency=USD#summary')).toBe(false);
 });
+
+// 기능 : 취소된 읽기가 일회 실패를 소비하지 않으며 중첩 CTA 반환값도 원본과 분리한다.
+it('preserves failure after abort and clones nested CTA evidence', async () => {
+  const s = setup(); s.runtime.setScenario('read-error'); const controller = new AbortController();
+  const abandoned = s.source.read(s.scope(), controller.signal).catch(error => error); controller.abort();
+  expect(await finish(abandoned)).toMatchObject({ name: 'AbortError' });
+  await expect(finish(s.read())).rejects.toMatchObject({ kind: 'read' });
+  const catalog = await finish(s.read()); catalog.cards[0]!.cta.referenceUrl = 'https://evil.test'; catalog.cards[0]!.inlineCta!.label = 'changed';
+  const current = await finish(s.read()); expect(current.cards[0]!.cta.referenceUrl).toBe('https://www.mindvalley.com/'); expect(current.cards[0]!.inlineCta!.label).toBe('free Masterclass here');
+  expect(current.cards[4]!.cta.evidence).toContain('December 1, 2026 archive review');
+});
