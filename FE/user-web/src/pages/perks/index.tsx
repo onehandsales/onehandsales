@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, type MouseEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { PreviewTools, usePreviewEnvironment, usePreviewVisit, type PreviewVisitSource } from "@/features/preview";
@@ -10,6 +10,9 @@ const reserved = ["actorId", "userId", "accountId", "workspaceId", "perkId", "pr
 export function PerksPage({ entrySource }: { entrySource: PreviewVisitSource }) {
   const location = useLocation(), navigate = useNavigate(), { state } = usePreviewEnvironment(), recovery = useRef<{ url: string; owned: boolean } | null>(null);
   const visit = usePreviewVisit(entrySource), composition = useInteractionComposition(visit.key, visit.isCurrent);
+  const modal = useRef<{ key: string; open: boolean } | null>(null);
+  // 기능 : 현재 기능 모달의 열림을 렌더 전에 전달받고 이전 방문의 해제는 새 잠금을 바꾸지 못하게 한다.
+  const syncModal = useCallback(function syncModal(open: boolean) { if (visit.isCurrent()) modal.current = { key: visit.key, open }; }, [visit]);
   const params = new URLSearchParams(location.search), invalid = reserved.some(key => params.has(key));
   const origin = perksDashboardOrigin(location.state?.perksOrigin, state), dashboard = origin ? "/app" + origin.search + origin.hash : "/app";
   // 기능 : 실제 현재 방문의 제목만 반영하고 URL 복구가 소유한 초점을 한 번 복귀한다.
@@ -33,13 +36,13 @@ export function PerksPage({ entrySource }: { entrySource: PreviewVisitSource }) 
   }
   // 기능 : 현재 방문의 명시적 같은 탭 이동만 메뉴 초점을 예약하고 수정 키 링크는 유지한다.
   function toDashboard(event: MouseEvent<HTMLAnchorElement>) {
-    if (!visit.isCurrent() || composition.blocked() || document.querySelector(".perks-page dialog[open]")) { event.preventDefault(); return; }
+    if (!visit.isCurrent() || composition.blocked() || (modal.current?.key === visit.key && modal.current.open) || document.querySelector(".perks-page dialog[open]")) { event.preventDefault(); return; }
     if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); requestPerksReturn(state, origin); void navigate(dashboard, { state: origin?.state ?? null }); }
   }
   if (location.pathname !== "/app/perks") return <PerksRedirect/>;
   return <main id="main-content" className="perks-page" tabIndex={-1} onKeyDownCapture={composition.guard} onCompositionStart={composition.start} onCompositionEnd={composition.end}>
     <header className="perks-header"><img src="/bonsai-auth/logo.png" alt="bonsai" width="120"/><Link data-perks-dashboard to={dashboard} state={origin?.state ?? null} onClick={toDashboard}>Go to Dashboard</Link></header>
-    {invalid ? <section className="perks-state" role="alert"><h1>Invalid perks URL</h1><p>Open the shared perks catalog for your current account and workspace.</p><Button onClick={recover}>Return to perks</Button></section> : <PerksPanel key={visit.key} visit={visit}/>}
+    {invalid ? <section className="perks-state" role="alert"><h1>Invalid perks URL</h1><p>Open the shared perks catalog for your current account and workspace.</p><Button onClick={recover}>Return to perks</Button></section> : <PerksPanel key={visit.key} visit={visit} onModalChange={syncModal}/>}
     <footer className="perks-tools"><PreviewTools/></footer>
   </main>;
 }

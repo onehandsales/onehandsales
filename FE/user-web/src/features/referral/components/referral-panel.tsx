@@ -25,7 +25,7 @@ function ReferralBoundary({ name, visit, onClose, isCurrent }: { name: string; v
   </div>;
 }
 // 기능 : 현재 추천과 복사 결과·읽기 전용 안내를 방문 및 실제 클릭 진입점에 연결한다.
-export function ReferralPanel({ visit }: { visit: PreviewVisit }) {
+export function ReferralPanel({ visit, onModalChange }: { visit: PreviewVisit; onModalChange: (open: boolean) => void }) {
   const flow = useReferral(visit), location = useLocation(), { state } = usePreviewEnvironment();
   const { scope: affiliateScope } = usePublicExperience();
   const navigate = useNavigate(), claimAffiliateNavigation = useCompanyNavigationGuard();
@@ -41,7 +41,11 @@ export function ReferralPanel({ visit }: { visit: PreviewVisit }) {
     event.preventDefault(); if (claimAffiliateNavigation()) void navigate("/affiliates", { state: affiliateState, flushSync: true });
   }
   // 기능 : 재조회가 시작되면 과거 자료의 모달·조합 상태를 폐기한다.
-  useEffect(function clearReadBoundary() { boundaryRef.current = null; setBoundary(null); }, [flow.readId]);
+  useEffect(function clearReadBoundary() {
+    boundaryRef.current = null; setBoundary(null); onModalChange(false);
+    // 기능 : 제거되는 안내의 화면 종료 잠금만 해제하며 새 방문은 부모의 방문 검사로 보호한다.
+    return function disposeBoundary() { onModalChange(false); };
+  }, [flow.readId, onModalChange]);
   // 기능 : 현재 재시도로 사라진 버튼의 소유 초점만 복구한다.
   useEffect(function restoreReadFocus() { if (!busy && retryFocus.current) { retryFocus.current = false; if (visit.isCurrent() && (document.activeElement === document.body || !document.activeElement?.isConnected)) heading.current?.focus(); } }, [busy, visit]);
   // 기능 : 복사 완료 시 사라진 Retry의 초점만 복구하고 외부 초점은 보존한다.
@@ -55,9 +59,9 @@ export function ReferralPanel({ visit }: { visit: PreviewVisit }) {
   // 기능 : 현재 안내 닫기의 소유 초점만 복사 버튼으로 복구한다.
   function dismiss(event: MouseEvent<HTMLButtonElement>) { const owned = document.activeElement === event.currentTarget || document.activeElement === document.body || !!event.currentTarget.closest(".referral-content")?.contains(document.activeElement); if (flow.dismiss() && owned) copyButton.current?.focus(); }
   // 기능 : 최초 클릭한 안내를 동기 고정해 중복 Open과 오래된 자료의 제어를 거부한다.
-  function showBoundary(event: MouseEvent<HTMLButtonElement>, name: string) { if (!flow.canRead() || composition.blocked() || boundaryRef.current) return; event.currentTarget.focus(); const next = { name, id: ++boundarySequence.current, readId: flow.readId }; boundaryRef.current = next; setBoundary(next); }
+  function showBoundary(event: MouseEvent<HTMLButtonElement>, name: string) { if (!flow.canRead() || composition.blocked() || boundaryRef.current) return; event.currentTarget.focus(); const next = { name, id: ++boundarySequence.current, readId: flow.readId }; boundaryRef.current = next; onModalChange(true); setBoundary(next); }
   // 기능 : 해당 모달의 닫기만 허용하고 다음 모달의 조합·표시를 보존한다.
-  function closeBoundary() { if (!flow.canRead() || !boundary || boundary.readId !== flow.readId || boundaryRef.current !== boundary) return; boundaryRef.current = null; composition.clear(); setBoundary(null); }
+  function closeBoundary() { if (!flow.canRead() || !boundary || boundary.readId !== flow.readId || boundaryRef.current !== boundary) return; boundaryRef.current = null; onModalChange(false); composition.clear(); setBoundary(null); }
   // 기능 : 현재 URL을 수동 선택하며 복사 성공으로 바꾸지 않는다.
   function selectLink() { if (!flow.canCopy() || composition.blocked() || boundaryRef.current) return; input.current?.focus(); input.current?.select(); }
   // 기능 : 현재 가림 카드만 닫고 외부로 이동한 초점을 보존한다.

@@ -88,3 +88,16 @@ it("drops card composition when its query becomes a new read", async () => {
   await ready(); await act(async () => element('[data-perk-cta="pollen-membership"]').dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true })));
   await act(async () => { await query.refetch(); }); await ready(); await click('[data-perk-cta="stride-insurance"]'); expect(element('dialog').textContent).toContain('Stride');
 });
+// 기능 : CTA 안내의 동기 Open이 배경 Dashboard 이동보다 우선하고 명시 닫기 뒤 이동을 허용한다.
+it("keeps the first CTA notice ahead of immediate dashboard activation", async () => {
+  await ready(); await act(async () => { element('[data-perk-cta="pollen-membership"]').click(); element('[data-perks-dashboard]').click(); });
+  expect(router.state.location.pathname).toBe('/app/perks'); expect(element('dialog').textContent).toContain('Pollen');
+  await click('dialog .dialog__close'); await click('[data-perks-dashboard]'); expect(router.state.location.pathname).toBe('/app');
+});
+// 기능 : 조회/방문 변경으로 사라진 CTA 안내의 Dashboard 잠금을 다음 화면에 남기지 않는다.
+it("releases the CTA page lock on a new read and new visit", async () => {
+  await ready(); await click('[data-perk-cta="pollen-membership"]'); await act(async () => { await query.refetch(); }); await ready();
+  expect(document.querySelector('dialog')).toBeNull(); await click('[data-perks-dashboard]'); expect(router.state.location.pathname).toBe('/app');
+  await navigate('/app/perks'); await ready(); await click('[data-perk-cta="pollen-membership"]'); await navigate('/app/perks?new=visit'); await ready();
+  await click('[data-perks-dashboard]'); expect(router.state.location.pathname).toBe('/app');
+});

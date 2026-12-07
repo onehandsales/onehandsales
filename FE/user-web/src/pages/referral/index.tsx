@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,9 @@ function useReferralTitle(title: string, isCurrent?: () => boolean) {
 export function ReferralPage({ entrySource }: { entrySource: PreviewVisitSource }) {
   const location = useLocation(), navigate = useNavigate(), { state } = usePreviewEnvironment();
   const visit = usePreviewVisit(entrySource), composition = useInteractionComposition(visit.key, visit.isCurrent);
+  const modal = useRef<{ key: string; open: boolean } | null>(null);
+  // 기능 : 현재 기능 모달의 열림을 렌더 전에 전달받고 이전 방문의 해제는 새 잠금을 바꾸지 못하게 한다.
+  const syncModal = useCallback(function syncModal(open: boolean) { if (visit.isCurrent()) modal.current = { key: visit.key, open }; }, [visit]);
   const params = new URLSearchParams(location.search), invalid = reserved.some(key => params.has(key));
   const entry = referralEntry(location.state?.referralEntry, state), recovering = useRef<{ url: string; owned: boolean } | null>(null);
   useReferralTitle("Refer a friend | Bonsai", visit.isCurrent);
@@ -32,7 +35,7 @@ export function ReferralPage({ entrySource }: { entrySource: PreviewVisitSource 
   function recover(event: MouseEvent<HTMLButtonElement>) { if (!visit.isCurrent() || !invalid || composition.blocked()) return; reserved.forEach(key => params.delete(key)); const url = "/app/referral" + (params.size ? "?" + params.toString() : "") + location.hash; const focused = document.activeElement; recovering.current = { url, owned: focused === event.currentTarget || focused === document.body || focused?.id === "main-content" || !focused?.isConnected }; void navigate(url, { replace: true, state: location.state }); }
   // 기능 : 같은 사용자 출발 화면으로 돌아가며 명시적 닫기의 초점만 한 번 복구한다.
   function close() {
-    if (!visit.isCurrent() || document.querySelector(".referral-content dialog[open]")) return;
+    if (!visit.isCurrent() || (modal.current?.key === visit.key && modal.current.open) || document.querySelector(".referral-content dialog[open]")) return;
     const destination = entry ? entry.pathname + entry.search + entry.hash : "/app";
     requestReferralFocus(state, destination, "entry"); void navigate(destination, { state: entry?.state ?? null });
   }
@@ -45,7 +48,7 @@ export function ReferralPage({ entrySource }: { entrySource: PreviewVisitSource 
     <button type="button" className="referral-close" aria-label="Close referral page" onClick={close}><X aria-hidden="true" size={28}/></button>
     <img className="referral-branch referral-branch-right" src="/bonsai-company/636e402149cf125413320bca_branch%202.webp" alt=""/>
     <img className="referral-branch referral-branch-left" src="/bonsai-company/636e402149cf125413320bca_branch%202.webp" alt=""/>
-    {invalid ? <section className="referral-content" role="alert"><h1>Invalid referral URL</h1><p>Use the referral information for the current account and workspace.</p><Button onClick={recover}>Return to referral information</Button></section> : <ReferralPanel key={visit.key} visit={visit}/>}
+    {invalid ? <section className="referral-content" role="alert"><h1>Invalid referral URL</h1><p>Use the referral information for the current account and workspace.</p><Button onClick={recover}>Return to referral information</Button></section> : <ReferralPanel key={visit.key} visit={visit} onModalChange={syncModal}/>}
     <footer className="referral-tools"><PreviewTools/></footer>
   </main>;
 }

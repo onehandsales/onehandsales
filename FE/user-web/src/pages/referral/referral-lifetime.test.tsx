@@ -93,3 +93,26 @@ it("isolates boundary compositionend from Back activation", async () => {
     const key = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }); back.dispatchEvent(key); expect(key.defaultPrevented).toBe(true); back.click();
   }); expect(document.querySelector('dialog')).not.toBeNull(); await click('dialog .dialog__close'); writer(); await click('[data-copy-referral]'); expect(flow.status).toBe('success');
 });
+// 기능 : 같은 처리 구간에서 공유 안내를 연 뒤 배경 X가 새 안내를 건너뛰어 화면을 종료하지 않는다.
+it("keeps the first local boundary ahead of an immediate page Close", async () => {
+  await ready(); await act(async () => { element('[aria-label="Share on Twitter"]').click(); element('.referral-close').click(); });
+  expect(router.state.location.pathname).toBe('/app/referral'); expect(element('dialog').textContent).toContain('Twitter sharing');
+  await click('dialog .dialog__close'); await click('.referral-close'); expect(router.state.location.pathname).toBe('/app');
+});
+// 기능 : 재조회 전 Promise의 거부/finally가 새 복사의 잠금·결과를 지우지 못하게 한다.
+it("keeps a fresh pending copy locked when a pre-refetch write rejects late", async () => {
+  await ready(); let rejectOld!: (error: Error) => void; const old = writer(vi.fn(() => new Promise<void>((_resolve, reject) => { rejectOld = reject; })));
+  await click('[data-copy-referral]'); expect(old).toHaveBeenCalledTimes(1);
+  await act(async () => { await flow.query.refetch(); }); await ready();
+  let resolveNew!: () => void; const fresh = writer(vi.fn(() => new Promise<void>(resolve => { resolveNew = resolve; })));
+  await click('[data-copy-referral]'); await act(async () => { rejectOld(new Error('old memory write')); }); expect(flow.status).toBe('pending');
+  await act(async () => { expect(await flow.copy()).toBe(false); }); expect(fresh).toHaveBeenCalledTimes(1);
+  await act(async () => resolveNew()); expect(flow.status).toBe('success'); expect(flow.error).toBeNull();
+});
+// 기능 : 현재 안내의 재조회와 새 방문 이후 이전 화면 종료 잠금이 남지 않는다.
+it("releases the boundary page lock on a new read and new visit", async () => {
+  await ready(); await click('[aria-label="Share on Twitter"]'); await act(async () => { await flow.query.refetch(); }); await ready();
+  expect(document.querySelector('dialog')).toBeNull(); await click('.referral-close'); expect(router.state.location.pathname).toBe('/app');
+  await navigate('/app/referral'); await ready(); await click('[aria-label="Share on Twitter"]'); await navigate('/app/referral?new=visit'); await ready();
+  await click('.referral-close'); expect(router.state.location.pathname).toBe('/app');
+});
