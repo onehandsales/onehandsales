@@ -1,3 +1,5 @@
+> 2026-12-07 **B01 준비 문서 추가 검토 후 정지**: 착수 `447cc43f` clean. 날짜 입력2개/Tab·배경 업무 제어와 backdrop 닫기·Dashboard/목록 필터 키·런타임 디렉터리 허용과 금지 파일의 경계를 정정했다. [정정 근거·상단 New 이전 제어의 미재현 후보·규칙/문서 검사](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-preparation-user-review-20261207). 문서만 추가 로컬 커밋, 제품/테스트/설정·업무 명령·서버/브라우저 실행 없음. 앞선 원본/환경 확인을 이번 신규 실행으로 세지 않는다. 다음 후보 **B01 실행 환경 확보·실제 브라우저 검증 재개** 및 런타임 예외 초안은 별도 승인이다. 기존 B01~B13/G06 Office·원본/시각/사용자 검수 대기 유지.
+
 > 2026-12-07 **B01 재개 준비·문서 전용 검토 후 정지**: 착수 `04e87f3b8d345d941b45bc07130e61d0db375ae7` clean·인계 일치. [이번 직접 원본7단계7ID·Mac/도구/자동 생성 조사·5경로 수용 기준·규칙/수명/차단 조건](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-preparation-20261207). 전용 앱/제어 연결 미확보, 기본 Vite/Playwright의 파일 생성과 현 제한 충돌. 정확한 SPA·복합 오류·모달 중 scope 변경은 별도 메모리 제어 조건부다. 문서만 로컬 커밋하며 제품/테스트/설정·업무 명령·서버/브라우저 실행 없음. B01 실제 검증과 새 자동 검사0; 기존 B01~B13·G06 Office·원본/시각/사용자 검수 대기 유지. 다음 후보 **B01 실행 환경 확보·실제 브라우저 검증 재개**와 [추가 승인 선택을 포함한 요청 초안](EXECUTION_PLAN.md#b01-next-request-20261207)은 이번 실행 승인이 아니다. 아래 이전 결과/다음 권장은 당시 이력이다.
 
 > 2026-12-07 **G81~G82 사용자 추가 검토 후 정지**: 착수 `afb98ad5` clean. 안내 Open 직후 렌더 전 배경 X/Dashboard 이동2건을 재현·보완하고 닫기/재조회/새 방문 잠금 해제·늦은 복사 Promise 보존을 확인했다. [이번 원본2단계2ID·2실패/1통과→66/66·타입/lint·규칙/수명·후속 웹](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G82.md#g81-g82-user-review-20261207). 추가 로컬 커밋/보고 후 정지; 다음 후보 **후속 실제 브라우저 검증 준비·B01 재개 범위 확정**은 미실행. 기존 원본/브라우저/시각/사용자/G06 Office 및 G81/G82/B13/BP-014/R01/전체 FE 대기 유지. 외부 실행/build/검증 산출물 없음.
@@ -631,6 +633,8 @@ G08 소비 갱신: [G08-U01/V01/E01/M01](../BONSAI_FE_MOCK_PLAN/RESULTS/G08_RESU
 <a id="U23"></a>
 
 ### U23 · 원본 요소·버전·자산·검증 환경
+
+- **B01 준비 추가 검토(2026-12-07):** [정정/미재현 후보](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-preparation-user-review-20261207). 현재 date 텍스트/native 입력2개·backdrop 닫기와 배경 업무 비활성의 구분은 코드 사실이다. 상단 New 이전 링크의 실제 이동 직후 race는 후속 재현 조건이며 확정 결함이 아니다. 375px 창/콘텐츠 폭과 UI200% 확대를 별도로 기록하고, 허용 런타임 디렉터리에 검증 파일을 저장할 수 없다는 조건을 추가했다. 앞선 환경/원본 확인은 이번 새 측정으로 재사용하지 않음.
 
 - **2026-12-07 현재 Mac 질문/근거:** [B01 준비](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-preparation-environment-20261207)에서 전용 앱 HEAD/URL/목 상태·제어 연결·실제 키/zoom 수단이 확보되지 않았다. 설치된 Vite/Playwright의 임시 config/cache/profile/artifacts 생성은 코드로 확인했으며 연결 자체는 실행하지 않았다. 현 금지를 유지하는 검증된 연결 제공 또는 전용 런타임 파일 예외/구동의 별도 승인이 필요하다. 정확한 SPA/state·복합 조회 장애·native 모달 중 scope 전환은 메모리 제어 수단이, 제한 초대는 기존 pending invite의 로컬 수락 준비가 추가 조건이다. [원본7단계7ID](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-preparation-sources-20261207)와 UI 사본3개 해시 대조는 전체 카탈로그 재감사나 실제 시각/Tab/배율 검증이 아니다. 아래 Windows/전체 원본 수치/옛 실패는 당시 기록으로 보존한다.
 
