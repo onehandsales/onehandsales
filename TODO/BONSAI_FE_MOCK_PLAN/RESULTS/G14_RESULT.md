@@ -397,3 +397,8 @@ node node_modules/eslint/bin/eslint.js src/app/layouts/app-shell.tsx src/app/lay
 현재 추가 검토에서 재현한 대상 결함은 보완했고 기존 검증·원본 부족·시각 차이·사용자 검수 대기는 유지한다. 다음 후보는 EXECUTION_PLAN의 **B07/G10 회원가입 잔여 단독**이며 이번 시작하지 않았다. G10 이후 구현·보완과 모아 수행할 실제 브라우저 검증, 사용자 사용/보완/재확인 뒤 설계 순서는 변함없다.
 
 최종 확인: 변경7문서의 로컬 참조3,623개·앵커 참조2,285개 오류0, 중복 명시 앵커0, 기존 줄/실패 이력 보존을 확인했다. `git diff --check` 통과. 이번 검증을 포함하는 11:30 KST 이후 기존 Vite/cache/build/test-report 경로의 새·수정 파일0이며 experimental cache/coverage를 생성하지 않았다. 변경은 탐색 hook·DOM 테스트와 관련 문서9파일에 한정하며 세션 백업·기존 증거/제공 파일은 보존한다.
+
+
+### B01 실제 재개 직접 연결 — 2026-12-07
+
+[G84 B01 native 기록](../COMMON/GOAL-SPECS/G84.md#g84-b01-native-20261207)에 상단 New의 이전 Expense 링크(B01-D03)와 공통 Dialog 연속 클릭(B01-D04)을 연결한다. AppShell의 기존 실제 entry key를 CreateMenu에 전달하고 key/runtime revision/mount guard를 적용했다. route·같은 경로 새 이력·workspace·actor4조건의 실제 브라우저 메모리 race 및 app-shell24건을 확인했다. Dialog의 단일 backdrop/Escape·비용/Perks 직접 영향만 회귀했다. G14 개별 잔여·정밀 시각·OS IME/외부 초점·사용자 검수 전체 완료는 아니다.

@@ -407,3 +407,8 @@ G18 착수 HEAD `30d8fee2`, main/clean. 묶음 최초 기준은 `eef815b1`이다
 - FRONT_AGENT 책임/import·상태 소유·snapshot·취소/격리·effect 정리·한글 책임 주석·목 경계와 해당/N/A 근거는 두 Goal의 이번 표에 기록했다. 원본은 Inviting a member5 + Removing a user4 + Accepting an invitation13 = **22단계**를 직접 열람했다.
 - 후속 웹 순서와 표본·기대 결과·저장 수명은 [G17 기록](G17_RESULT.md#g17-followup-20261204) 및 위 G18 기록을 사용한다. 브라우저·정밀 시각·원본 부족·사용자 직접 검수는 대기다. B07/BP-008/R02 전체 완료가 아니다. 실제 메일/인증/API/서버 저장·push/배포 없음.
 - **이번 G17~G18 묶음에서 종료한다.** 다음 후보는 기존 보완된 G19~G20의 추가 검토이며 사용자 다음 요청 전 시작하지 않는다. G21/G22 작업도 재개하지 않는다. 사용자 직접 검수는 누락·미비 작업과 후속 브라우저 검증 이후 전체 흐름에서 별도로 진행한다.
+
+
+### B01 실제 재개 권한 직접 연결 — 2026-12-07
+
+[G84 B01 native 기록](../COMMON/GOAL-SPECS/G84.md#g84-b01-native-20261207)에 일반 Blair owner-only 생성 거부와 기존 invite-jon 목 수락의 제한 접근을 연결한다. 실제 허용 ID studio-invitation:team-project-2 상세와 project1/관리/장부 거부, owner 진행 중 actor/workspace 변경을 구분했다. 새 초대 발송·정책·seed 변경은 없으며 G18 전수 권한/실인증 검증으로 확대하지 않는다.

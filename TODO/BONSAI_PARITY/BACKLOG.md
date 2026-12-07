@@ -1,3 +1,5 @@
+> 2026-12-07 **B01 실제 브라우저 부분 수행·3건 보완 후 정지**: 착수 `fef21f3448a866cf645392ae82acc67ffdfe4794` clean. 전용 Vite/Chrome에서 B01-1~5의 native 모달·키·비용 저장/조회·권한·Perks 복귀를 실행하고 실제375px popup/UI200%를 별도 확인했다. 비용 Close 가림(B01-D02)·이전 New 링크(B01-D03)·연속 Retry의 배경 닫기(B01-D04)를 보완했다. [원본7단계7ID·경로별 결과/실패·28/28+변경 후28/28(중복4)·14개 업무 조회 보존·런타임 종료·남은 조건](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-native-20261207). OS IME/외부 초점·빠른 진입/새 이력의 남은 native 분기·정밀 시각/사용자 검수 때문에 **B01/BP-001/BP-017 전체 미완료**. 다음 후보는 **B01 남은 native 분기·빠른 진입/외부 초점 추가 검증**이며 실행 승인이 아니다. B02~B05/B14/BX 미착수, 기존 B01~B13/G06 Office·B13/BP-014/전체 FE/사용자 검수 대기 유지. 아래 준비 당시 실행 금지/환경 미확보는 과거 이력이다.
+
 > 2026-12-07 **B01 준비 문서 추가 검토 후 정지**: 착수 `447cc43f` clean. 날짜 입력2개/Tab·배경 업무 제어와 backdrop 닫기·Dashboard/목록 필터 키·런타임 디렉터리 허용과 금지 파일의 경계를 정정했다. [정정 근거·상단 New 이전 제어의 미재현 후보·규칙/문서 검사](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-preparation-user-review-20261207). 문서만 추가 로컬 커밋, 제품/테스트/설정·업무 명령·서버/브라우저 실행 없음. 앞선 원본/환경 확인을 이번 신규 실행으로 세지 않는다. 다음 후보 **B01 실행 환경 확보·실제 브라우저 검증 재개** 및 런타임 예외 초안은 별도 승인이다. 기존 B01~B13/G06 Office·원본/시각/사용자 검수 대기 유지.
 
 > 2026-12-07 **B01 재개 준비·문서 전용 검토 후 정지**: 착수 `04e87f3b8d345d941b45bc07130e61d0db375ae7` clean·인계 일치. [이번 직접 원본7단계7ID·Mac/도구/자동 생성 조사·5경로 수용 기준·규칙/수명/차단 조건](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-preparation-20261207). 전용 앱/제어 연결 미확보, 기본 Vite/Playwright의 파일 생성과 현 제한 충돌. 정확한 SPA·복합 오류·모달 중 scope 변경은 별도 메모리 제어 조건부다. 문서만 로컬 커밋하며 제품/테스트/설정·업무 명령·서버/브라우저 실행 없음. B01 실제 검증과 새 자동 검사0; 기존 B01~B13·G06 Office·원본/시각/사용자 검수 대기 유지. 다음 후보 **B01 실행 환경 확보·실제 브라우저 검증 재개**와 [추가 승인 선택을 포함한 요청 초안](EXECUTION_PLAN.md#b01-next-request-20261207)은 이번 실행 승인이 아니다. 아래 이전 결과/다음 권장은 당시 이력이다.
@@ -330,11 +332,13 @@
 
 ### BP-001 · 공통 셸·모달·권한 5경로
 
+- **이번 실제 실행(2026-12-07):** [전용 환경·B01 경로별 native 결과·3건 재현/수정·남은 조건](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-native-20261207). 아래 준비/2026-12-02 기록은 당시 이력으로 보존한다. 실제375px·UI200%와 메모리 race/읽기 장애를 구분하며 OS IME·외부 초점/빠른 진입의 미확인 때문에 전체 종료하지 않는다.
+
 - **준비 추가 검토(2026-12-07):** [날짜2입력/실제 Tab·backdrop 닫기·필터 키 정정과 상단 New 미재현 후보](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-preparation-user-review-20261207). sidebar의 이전 메뉴 단언을 상단 New의 즉시 방문 보호까지 확대하지 않는다. 문서만 정정했으며 새 제품 결함/자동 통과/native 완료로 등록하지 않음.
 
 - **2026-12-07 준비 갱신:** [현재 5경로 수용표](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-preparation-paths-20261207). 원본7단계7ID 직접 열람, 제품 코드/테스트 변경·실제 브라우저/자동 검사 실행 없음. Profile의 New는 같은 Profile에서 열리므로 정확한 SPA 시험은 router 제어가 필요하다. 공통/장부 Scenario 변경은 초안을 폐기하므로 복합 조회 실패와 구분한다. 현재 후속 조회 Retry는 같은 intent 저장 명령을 journal로 중복 방지한다. native 환경·읽기 경계 제어·제한 초대 준비가 확보될 때만 해당 분기를 실행하며 아래 과거 B01-D01 결과를 이번 통과로 재사용하지 않는다.
 
-- **분류/상태/담당:** 실제 실행 검증 부족 · B01 부분 수행/실브라우저 대기 · [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **분류/상태/담당:** 실제 실행 검증 부족 · B01 native 부분 수행/남은 분기 대기 · [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
 - **코드 위치:** [components/ui/dialog.tsx](../../FE/user-web/src/components/ui/dialog.tsx), [features/bookkeeping/components/expense-create-host.tsx](../../FE/user-web/src/features/bookkeeping/components/expense-create-host.tsx), [app/router/route-boundaries.tsx](../../FE/user-web/src/app/router/route-boundaries.tsx), [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
 - **현재 동작/한계:** 2026-12-02 `0d6d52be`에서 관련7파일65건·app 타입 검사 통과. 현재 코드/DOM/store 결과이며 native 초점·375px/실제200%·5경로 종합 실행은 미확인. [경로별 결과/남은 조건](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-paths-20261202). 원본7PNG 직접 확인; 과거 G84 결과와 별도다.
@@ -623,11 +627,13 @@
 
 ### BP-017 · 보관 근거와 현재 실행 환경의 구분
 
+- **이번 실제 실행(2026-12-07):** [전용 환경·B01 경로별 native 결과·3건 재현/수정·남은 조건](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-native-20261207). 아래 준비/2026-12-02 기록은 당시 이력으로 보존한다. 실제375px·UI200%와 메모리 race/읽기 장애를 구분하며 OS IME·외부 초점/빠른 진입의 미확인 때문에 전체 종료하지 않는다.
+
 - **준비 추가 검토(2026-12-07):** 런타임 디렉터리 예외 초안은 그 안의 trace/HAR/video/download/report를 허용하지 않는다. 선택 도구에 실제 필요한 생성만·새 전용 PID만 구동/종료·기존 profile/cache 정리 금지를 [후속 요청](EXECUTION_PLAN.md#b01-next-request-20261207)에 명시했다. 현재 승인은 문서 검토뿐이며 환경 연결을 재실행하거나 미확보 조건을 해소하지 않음.
 
 - **2026-12-07 Mac 준비 갱신:** [현재 환경/자동 파일 경로/최소 조건](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-preparation-environment-20261207). 기본 Node22.21.1·별도 설치 Node24.10.0, pnpm10.20.0과 package 요구를 구분했다. 확인 범위의 앱/디버깅 listener와 연결 document session은 없고, 개인 Chrome 프로세스 존재는 전용 연결 증거가 아니다. 기본 Vite config/optimizer 및 Playwright launch/CDP 임시 파일 생성 때문에 호출하지 않았다. 제한 유지 시 검증된 전용 연결 제공, 새 환경 구성 시 전용 런타임 파일/시작·종료의 별도 승인 필요. 아래 Windows 기록은 보관 이력이며 BP 종료/모든 연결 불가 판정은 하지 않는다.
 
-- **분류/상태/담당:** 원본·정책 근거 부족 · B01 환경 확인 수행/조작 조건 대기 · [G00](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G00.md) [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **분류/상태/담당:** 원본·정책 근거 부족 · B01 전용 환경 실행/세부 native 조건 대기 · [G00](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G00.md) [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 이번 정리에서 구체화. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
 - **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
 - **현재 동작/한계:** 2026-12-02 Windows Node24.18.0/pnpm8.14.1·설치 도구/현재 HEAD를 확인했다. Chrome 존재, remote-debugging 인수/대상 PID listener/연결 document session 없음. Playwright launch/connect의 임시 폴더 때문에 해당 경로를 사용하지 않음. [환경·산출물 검토와 현재 명령 결과](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-env-20261202). 옛 Mac 장애를 현재 장애로 복사하지 않았다. 없는 과거 증거는 복원하지 않았다.

@@ -26,6 +26,25 @@ async function tab(target: HTMLElement, shiftKey = false) {
   await act(async () => target.dispatchEvent(event)); return event;
 }
 describe("G84 modal sequential focus boundaries", () => {
+  // 기능 : 제출 뒤 본문이 줄어 배경에 닿은 연속 클릭은 무시하고 새 단일 배경 클릭은 닫는다.
+  it("does not turn a second click after content shrinks into backdrop cancellation", async () => {
+    const close = vi.fn();
+    await act(async () => root.render(<Dialog title="Saving expense" onClose={close}><button>Retry</button></Dialog>));
+    const dialog = host.querySelector("dialog")!;
+    // 기능 : 네이티브 재현에서 관찰한 배경 포인터와 클릭 횟수만 DOM 회귀 입력으로 전달한다.
+    async function backdrop(detail: number, cancel = false) {
+      await act(async () => {
+        for (const type of ["pointerdown", ...(cancel ? ["pointercancel"] : []), "pointerup"]) {
+          const event = new MouseEvent(type, { bubbles: true, button: 0 });
+          Object.defineProperty(event, "pointerId", { value: 1 }); dialog.dispatchEvent(event);
+        }
+        dialog.dispatchEvent(new MouseEvent("click", { bubbles: true, detail }));
+      });
+    }
+    await backdrop(2); expect(close).not.toHaveBeenCalled();
+    await backdrop(1, true); expect(close).not.toHaveBeenCalled();
+    await backdrop(1); expect(close).toHaveBeenCalledTimes(1);
+  });
   // 기능 : 닫힌 모달 안의 초점은 호출자로 돌리되 이미 다른 제어를 선택했다면 그대로 둔다.
   it.each([false, true])("restores only dialog-owned focus when external focus is %s", async external => {
     // 기능 : 모달 종료 전후에도 호출자와 별도 제어의 DOM 수명을 유지한다.

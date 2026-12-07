@@ -44,11 +44,11 @@ export function Dialog({ title, description, children, footer, onClose, canResto
   }
   // 기능 : 취소된 포인터의 닫기 의도를 폐기한다.
   function handlePointerCancel() { backdropPointer.current = null; }
-  // 기능 : 배경에서 시작하고 끝난 클릭만 초안 닫기로 처리한다.
+  // 기능 : 배경의 단일 클릭만 닫기로 처리해 본문 축소 뒤 이어진 두 번째 클릭을 취소로 오인하지 않는다.
   function handleBackdrop(event: MouseEvent<HTMLDialogElement>) {
     const startedOnBackdrop = backdropPointer.current !== null;
     backdropPointer.current = null;
-    if (startedOnBackdrop && event.target === event.currentTarget) closeRef.current();
+    if (startedOnBackdrop && event.detail <= 1 && event.target === event.currentTarget) closeRef.current();
   }
   // 기능 : 브라우저의 기본 닫기와 React 열림 상태가 어긋나지 않게 취소를 부모에 위임한다.
   function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {

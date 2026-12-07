@@ -55,6 +55,23 @@ async function traverse(direction: "back" | "forward") {
 }
 // 기능 : 셸의 복구와 탐색 초점이 실제 라우터 전환 뒤에도 유지되는지 검증한다.
 describe("G14 app shell and recovery", () => {
+  // 기능 : React 정리 전의 상단 Expense 링크가 새 방문·이력·작업공간·사용자에게 생성 URL을 전달하지 못하게 한다.
+  it.each(["route", "same-path", "workspace", "actor"])("B01 rejects the previous New Expense link after %s changes", async change => {
+    await navigate("/app?keep=b01#origin");
+    await click(".app-new");
+    const oldExpense = element<HTMLAnchorElement>('.app-create-menu a[href*="create=expense"]');
+    await act(async () => {
+      if (change === "route") void router.navigate("/app/tasks?keep=current#target", { state: { audit: "current" } });
+      else if (change === "same-path") void router.navigate("/app?keep=b01#origin", { state: { audit: "new-history" } });
+      else if (change === "workspace") runtime.setWorkspace("studio-a-two");
+      else runtime.setSession("preview-b");
+      const current = router.state.location;
+      oldExpense.click();
+      expect(router.state.location).toEqual(current);
+    });
+    expect(new URLSearchParams(location.search).has("create")).toBe(false);
+    expect(container.querySelector(".ledger-expense-dialog")).toBeNull();
+  });
   // 기능 : 모바일 열기와 데스크톱 전환이 렌더 전에 겹쳐도 숨겨진 메뉴 모달을 남기지 않는다.
   it("cancels a pending mobile opening when the viewport becomes desktop", async () => {
     await resize(false); element(".app-mobile-toggle").focus();
