@@ -111,7 +111,7 @@ export const router = createBrowserRouter([{
     ] },
     { element: <WorkspaceBoundary />, children: [
       { element: <WorkspaceContentScope />, children: [{ path: "/app/perks", element: <PerksPage /> }, { path: "/app/pending/perks", element: <PerksRedirect /> }] },
-      { element: <WorkspaceContentScope />, children: [{ path: "/app/referral", element: <ReferralPage /> }, { path: "/app/pending/referral", element: <ReferralRedirect /> }] },
+      { element: <WorkspaceContentScope />, children: [{ path: "/app/referral", element: <ReferralPage entrySource={authEntrySource} /> }, { path: "/app/pending/referral", element: <ReferralRedirect /> }] },
       { element: <AppShell getEntryKey={readRouteEntryKey} entrySource={authEntrySource} />, children: [
       { element: <WorkspaceContentScope />, children: [
       { path: "/app/bookkeeping", element: <BookkeepingPage /> }, { path: "/app/pending/bookkeeping", element: <BookkeepingRedirect /> },

@@ -1,4 +1,6 @@
 export { usePreviewEnvironment } from "./data/preview-context";
+export { usePreviewVisit } from "./hooks/use-preview-visit";
+export type { PreviewVisit, PreviewVisitSource } from "./hooks/use-preview-visit";
 export { usePreviewItem } from "./hooks/use-preview-items";
 export { useSharedPreview } from "./hooks/use-shared-preview";
 export { PreviewError } from "./model/preview-types";

@@ -455,3 +455,6 @@ G09-D04의 이력 모델은 기존 단일 RouteFrame이 소유한다. feature는
 - 다음 후보는 [B07](../../BONSAI_PARITY/EXECUTION_PLAN.md#B07)의 G14 공통 셸/404 단독 범위 확정이며 이번 미착수다. B01/B02~B05/G02~G09 브라우저·시각·원본, G06 파일 수신/Office 대기는 계속 유지한다.
 
 - 최종 문서 확인: 이번 추가 링크12개/anchor 오류0, 과거 문서 행 보존 및 `git diff --check` 통과. 기존 cache/build/test-results/report의 이번 생성·갱신0. 원본/자산/제공 파일/세션 백업 변경 없음. 제품 코드는 위3파일에 한정하며 추가 로컬 커밋만 남긴다.
+
+
+G81 직접 소비 재검토(2026-12-07): 추천 방문/현재 조회 차수와 Affiliate 진입을 연결하고 실제 이력 키로 복귀 초점을 차단했다. 기존 G09 공개 scope/중복 이동/복귀 보호는 유지. `company-entry`의 referral 관련2건 및 G81 기존 Affiliate 왕복3건 통과. [이번 G81 근거/수명/전체 실행](../COMMON/GOAL-SPECS/G81.md#g81-parity-20261207). G09 개별 잔여·공개 가입·외부 실행·브라우저 검수는 이번에 확대하지 않았다.

@@ -13,6 +13,15 @@ function setup() { const runtime = createPreviewRuntime(); runtime.setSession('p
  // 기능 : 독립 신호로 현재 추천을 조회한다.
  function read() { return source.read(scope(), new AbortController().signal); } return { runtime, source, scope, read }; }
 beforeEach(()=>vi.useFakeTimers()); afterEach(()=>vi.useRealTimers());
+// 기능 : 취소한 조회는 차수별 일회 실패를 소비하지 않고 반환 메타데이터도 다음 원본을 바꾸지 않는다.
+it('preserves one-time failure after aborted read and isolates returned metadata', async()=>{
+ const s=setup(); s.runtime.setScenario('read-error'); const controller=new AbortController();
+ const cancelled=s.source.read(s.scope(),controller.signal).catch(error=>error); controller.abort();
+ expect(await cancelled).toMatchObject({name:'AbortError'});
+ await expect(finish(s.read())).rejects.toMatchObject({kind:'read'});
+ const value=await finish(s.read()); value!.code='changed'; value!.invitesSent=99;
+ expect(await finish(s.read())).toMatchObject({code:'mock-studio-a-preview-a',invitesSent:0});
+});
 it('keeps stable distinct actor/workspace records and counts without mutating runtime',async()=>{
  const s=setup(), before=s.runtime.getSnapshot(), first=await finish(s.read());expect(await finish(s.read())).toEqual(first);expect(s.runtime.getSnapshot()).toBe(before);expect(first).toMatchObject({invitesSent:0,successfulReferrals:0,freeMonths:0});
  s.runtime.setWorkspace(before.session!.workspaces[1]!.id);const other=await finish(s.read());expect(other!.id).not.toBe(first!.id);s.runtime.setSession('preview-b');expect((await finish(s.read()))!.code).not.toBe(first!.code);

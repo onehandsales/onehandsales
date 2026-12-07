@@ -5,7 +5,7 @@ import { previewReturnPath, usePreviewEnvironment } from "@/features/preview";
 import { usePublicExperience } from "@/features/public-web";
 import { companyPath, useCompanyNavigationGuard } from "@/features/public-company";
 // 기능 : 복귀 렌더 뒤 보이는 진입점에 한 번만 초점을 돌리며 사용자 이동·다른 문맥을 보존한다.
-export function ReferralReturnFocus({ ready = true }: { ready?: boolean }) {
+export function ReferralReturnFocus({ ready = true, isCurrent, getEntryKey }: { ready?: boolean; isCurrent?: () => boolean; getEntryKey?: () => string }) {
   const location = useLocation(), { runtime, state } = usePreviewEnvironment();
   useEffect(function restoreReferralEntry() {
     const intent = peekReferralFocus(); if (!intent) return;
@@ -15,7 +15,7 @@ export function ReferralReturnFocus({ ready = true }: { ready?: boolean }) {
     let cancelled = false;
     // 기능 : 라우트의 기본 본문 초점 이후에만 명시적 복귀 의도를 소비한다.
     function finish() {
-      if (cancelled || !consumeReferralFocus(focusIntent)) return;
+      if (cancelled || (isCurrent && !isCurrent()) || (getEntryKey && getEntryKey() !== location.key) || !consumeReferralFocus(focusIntent)) return;
       if (runtime.getSnapshot().revision !== focusIntent.revision) return;
       const active = document.activeElement;
       if (active !== document.body && active?.isConnected && active.id !== "main-content") return;
@@ -26,7 +26,7 @@ export function ReferralReturnFocus({ ready = true }: { ready?: boolean }) {
     queueMicrotask(finish);
     // 기능 : 이 렌더에서 예약한 초점 이동만 취소한다.
     return function dispose() { cancelled = true; };
-  }, [ready, location.key, location.pathname, location.search, location.hash, state.revision, state.session?.id, state.workspaceId, runtime]);
+  }, [ready, location.key, location.pathname, location.search, location.hash, state.revision, state.session?.id, state.workspaceId, runtime, isCurrent, getEntryKey]);
   return null;
 }
 // 기능 : 추천 진입에 현재 URL/state와 사용자·작업공간의 복귀 문맥을 전달한다.
