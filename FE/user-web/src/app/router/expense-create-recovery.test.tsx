@@ -40,7 +40,7 @@ function button(label: string) {
 // 기능 : 복구된 이전 Retry 이벤트가 새 조회를 시작하는지 검사한다.
 function clickHandler(node: HTMLElement): () => void { return (node as unknown as Record<string, { onClick: () => void }>)[Object.keys(node).find(key => key.startsWith("__reactProps$"))!]!.onClick; }
 
-// 기능 : 저장 실패 후 조회를 복구해 최초 입력으로 한 건만 생성하고 재시도·사용자 초점을 구분한다.
+// 기능 : 최초 입력·재시도 공간·사용자 초점을 유지하며 조회 복구 뒤 비용 한 건만 생성한다.
 it.each(["retry", "close"])("B01 retries project loading after a failed submission and preserves %s focus", async focus => {
   await act(async () => ledger.setScenario("write-error"));
   await prepareExpense();
@@ -60,7 +60,13 @@ it.each(["retry", "close"])("B01 retries project loading after a failed submissi
   expect(app.element<HTMLInputElement>('[aria-label="Expense name"]').value).toBe("Recovery expense");
   expect(app.element<HTMLSelectElement>('[aria-label="Expense project"]').value).toBe("studio-a:team-project-2");
   const count = reads.mock.calls.length; await act(async () => oldRetry()); expect(reads.mock.calls).toHaveLength(count); expect(button("Retry Create Expense").matches(":disabled")).toBe(false);
+  const previousError = app.element(".ledger-form-error");
   await app.click('dialog button[type="submit"]');
+  expect(app.element(".ledger-form-error")).toBe(previousError);
+  expect(previousError.style.visibility).toBe("hidden");
+  expect(previousError.getAttribute("aria-hidden")).toBe("true");
+  expect(previousError.hasAttribute("role")).toBe(false);
+  expect(button("Saving…").disabled).toBe(true);
   await app.waitFor(() => expect(document.querySelector('[data-saved-expense-id]')).not.toBeNull());
   const id = app.element('[data-saved-expense-id]').dataset.savedExpenseId;
   expect(new URLSearchParams(router.state.location.search).get("expense")).toBe(id);
