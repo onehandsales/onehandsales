@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,12 +24,12 @@ export function ReferralPage({ entrySource }: { entrySource: PreviewVisitSource 
   const location = useLocation(), navigate = useNavigate(), { state } = usePreviewEnvironment();
   const visit = usePreviewVisit(entrySource), composition = useInteractionComposition(visit.key, visit.isCurrent);
   const params = new URLSearchParams(location.search), invalid = reserved.some(key => params.has(key));
-  const entry = referralEntry(location.state?.referralEntry, state), recovering = useRef<{ url: string; active: Element | null } | null>(null);
+  const entry = referralEntry(location.state?.referralEntry, state), recovering = useRef<{ url: string; owned: boolean } | null>(null);
   useReferralTitle("Refer a friend | Bonsai", visit.isCurrent);
   // 기능 : 명시적 URL 복구 후에만 추천 제목으로 초점을 옮긴다.
-  useEffect(function focusRecovery() { const intent = recovering.current; if (!intent || invalid) return; recovering.current = null; if (visit.isCurrent() && intent.url === location.pathname + location.search + location.hash && (document.activeElement === document.body || document.activeElement?.id === "main-content" || document.activeElement === intent.active)) document.querySelector<HTMLElement>(".referral-content h1")?.focus(); }, [invalid, location, visit]);
+  useEffect(function focusRecovery() { const intent = recovering.current; if (!intent || invalid) return; recovering.current = null; if (visit.isCurrent() && intent.owned && intent.url === location.pathname + location.search + location.hash && (document.activeElement === document.body || document.activeElement?.id === "main-content" || !document.activeElement?.isConnected)) document.querySelector<HTMLElement>(".referral-content h1")?.focus(); }, [invalid, location, visit]);
   // 기능 : 현재 오류의 대상 조건만 제거하고 나머지 문맥과 외부 초점을 보존한다.
-  function recover() { if (!visit.isCurrent() || !invalid || composition.blocked()) return; reserved.forEach(key => params.delete(key)); const url = "/app/referral" + (params.size ? "?" + params.toString() : "") + location.hash; recovering.current = { url, active: document.activeElement }; void navigate(url, { replace: true, state: location.state }); }
+  function recover(event: MouseEvent<HTMLButtonElement>) { if (!visit.isCurrent() || !invalid || composition.blocked()) return; reserved.forEach(key => params.delete(key)); const url = "/app/referral" + (params.size ? "?" + params.toString() : "") + location.hash; const focused = document.activeElement; recovering.current = { url, owned: focused === event.currentTarget || focused === document.body || focused?.id === "main-content" || !focused?.isConnected }; void navigate(url, { replace: true, state: location.state }); }
   // 기능 : 같은 사용자 출발 화면으로 돌아가며 명시적 닫기의 초점만 한 번 복구한다.
   function close() {
     if (!visit.isCurrent() || document.querySelector(".referral-content dialog[open]")) return;

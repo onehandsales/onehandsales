@@ -458,3 +458,7 @@ G09-D04의 이력 모델은 기존 단일 RouteFrame이 소유한다. feature는
 
 
 G81 직접 소비 재검토(2026-12-07): 추천 방문/현재 조회 차수와 Affiliate 진입을 연결하고 실제 이력 키로 복귀 초점을 차단했다. 기존 G09 공개 scope/중복 이동/복귀 보호는 유지. `company-entry`의 referral 관련2건 및 G81 기존 Affiliate 왕복3건 통과. [이번 G81 근거/수명/전체 실행](../COMMON/GOAL-SPECS/G81.md#g81-parity-20261207). G09 개별 잔여·공개 가입·외부 실행·브라우저 검수는 이번에 확대하지 않았다.
+
+### G81~G82 최종 연결의 G09 직접 회귀 — 2026-12-07 KST
+
+G81 `c9cee270`·G82 `6fdb692b` 이후 실제 Affiliate 진입/복귀·이전 방문/scope·중복 링크와 셸 직접 회귀를 선택했다. `company-entry`의 referral2건 + `app-shell-entry`의 이전 메뉴/사이드바·Dashboard 별칭3건 **5/5(37미선택,8.20초)**. jsdom 외부 Document 미지원 경고를 브라우저 실행으로 표현하지 않는다. G09 개별 기능/원본/정책 변경 없음. [최종 보완·실행과 한계·후속 웹](../COMMON/GOAL-SPECS/G82.md#g81-g82-final-20261207). G09의 기존 원본/시각/브라우저·사용자 검수 대기 보존.

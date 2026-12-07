@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type CompositionEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Check, Copy, Facebook, Linkedin, Twitter, X } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
@@ -10,10 +10,18 @@ import { ReferralReturnFocus } from "./referral-navigation";
 import { useInteractionComposition } from "@/lib/use-interaction-composition";
 import { useReferral } from "../hooks/use-referral";
 // 기능 : 공유 안내의 조합과 닫기를 해당 모달에 격리해 상위 복사·이동을 실행하지 않는다.
-function ReferralBoundary({ name, visit, onClose }: { name: string; visit: PreviewVisit; onClose: () => void }) {
-  const composition = useInteractionComposition(visit.key, visit.isCurrent);
-  return <div onCompositionStart={event => { event.stopPropagation(); composition.start(); }} onCompositionEnd={event => { event.stopPropagation(); composition.end(); }} onKeyDown={composition.guard}>
-    <Dialog title={name} onClose={onClose} canRestoreFocus={visit.isCurrent}><p>This local preview supports referral link copying only. No invitation, social post, support request or reward has been created.</p><Button onClick={onClose}>Back to referral link</Button></Dialog>
+function ReferralBoundary({ name, visit, onClose, isCurrent }: { name: string; visit: PreviewVisit; onClose: () => void; isCurrent: () => boolean }) {
+  const composition = useInteractionComposition(visit.key, isCurrent);
+  // 기능 : 명시 닫기·Escape는 현재 안내의 조합과 예약만 폐기한다.
+  function close() { if (!isCurrent()) return; composition.clear(); onClose(); }
+  // 기능 : 종료 확정 키의 Back 실행만 막고 일반 버튼 Enter는 유지한다.
+  function back() { if (!composition.blocked()) close(); }
+  // 기능 : 모달 조합 시작을 상위 복사·화면 이동에 전달하지 않는다.
+  function start(event: CompositionEvent) { event.stopPropagation(); composition.start(); }
+  // 기능 : 모달 조합 종료와 같은 처리 구간의 확정 키를 보호한다.
+  function end(event: CompositionEvent) { event.stopPropagation(); composition.end(); }
+  return <div onCompositionStart={start} onCompositionEnd={end} onKeyDown={composition.guard}>
+    <Dialog title={name} onClose={close} canRestoreFocus={visit.isCurrent}><p>This local preview supports referral link copying only. No invitation, social post, support request or reward has been created.</p><Button onClick={back}>Back to referral link</Button></Dialog>
   </div>;
 }
 // 기능 : 현재 추천과 복사 결과·읽기 전용 안내를 방문 및 실제 클릭 진입점에 연결한다.
@@ -25,7 +33,7 @@ export function ReferralPanel({ visit }: { visit: PreviewVisit }) {
   const [boundary, setBoundary] = useState<{ name: string; id: number; readId: number } | null>(null), [chat, setChat] = useState(true);
   const boundaryRef = useRef(boundary), boundarySequence = useRef(0);
   const copyButton = useRef<HTMLButtonElement>(null), heading = useRef<HTMLHeadingElement>(null), input = useRef<HTMLInputElement>(null), retryFocus = useRef(false), copyFocus = useRef(false);
-  const composition = useInteractionComposition(visit.key, visit.isCurrent), busy = flow.query.isFetching;
+  const composition = useInteractionComposition(visit.key + ":" + flow.readId, flow.isCurrentRead), busy = flow.query.isFetching;
   // 기능 : 현재 조회에서만 제휴 안내로 한 번 이동하며 수정 키의 링크 동작은 보존한다.
   function openAffiliate(event: MouseEvent<HTMLAnchorElement>) {
     if (!flow.canRead() || composition.blocked() || boundaryRef.current) { event.preventDefault(); return; }
@@ -49,7 +57,7 @@ export function ReferralPanel({ visit }: { visit: PreviewVisit }) {
   // 기능 : 최초 클릭한 안내를 동기 고정해 중복 Open과 오래된 자료의 제어를 거부한다.
   function showBoundary(event: MouseEvent<HTMLButtonElement>, name: string) { if (!flow.canRead() || composition.blocked() || boundaryRef.current) return; event.currentTarget.focus(); const next = { name, id: ++boundarySequence.current, readId: flow.readId }; boundaryRef.current = next; setBoundary(next); }
   // 기능 : 해당 모달의 닫기만 허용하고 다음 모달의 조합·표시를 보존한다.
-  function closeBoundary() { if (!visit.isCurrent() || !boundary || boundaryRef.current !== boundary) return; boundaryRef.current = null; composition.clear(); setBoundary(null); }
+  function closeBoundary() { if (!flow.canRead() || !boundary || boundary.readId !== flow.readId || boundaryRef.current !== boundary) return; boundaryRef.current = null; composition.clear(); setBoundary(null); }
   // 기능 : 현재 URL을 수동 선택하며 복사 성공으로 바꾸지 않는다.
   function selectLink() { if (!flow.canCopy() || composition.blocked() || boundaryRef.current) return; input.current?.focus(); input.current?.select(); }
   // 기능 : 현재 가림 카드만 닫고 외부로 이동한 초점을 보존한다.
@@ -71,6 +79,6 @@ export function ReferralPanel({ visit }: { visit: PreviewVisit }) {
     </>}
     {chat && <aside className="referral-chat" aria-label="Historical help message"><button aria-label="Dismiss historical help message" onClick={dismissChat}><X size={14} aria-hidden="true"/></button><p><span aria-hidden="true">L</span> Laure from Bonsai</p><p>Add your Contact form in your website It's the perfect way to capture your leads from your...</p><small>Static preview · no live chat</small></aside>}
     <button type="button" data-referral-help className="referral-help" aria-label="Referral help" onClick={event => showBoundary(event, "Referral help")}>?</button>
-    {boundary && boundary.readId === flow.readId && flow.canRead() && <ReferralBoundary key={boundary.id} name={boundary.name} visit={visit} onClose={closeBoundary}/>}
+    {boundary && boundary.readId === flow.readId && flow.canRead() && <ReferralBoundary key={boundary.id} name={boundary.name} visit={visit} isCurrent={() => flow.canRead() && boundaryRef.current === boundary} onClose={closeBoundary}/>}
   </div>;
 }

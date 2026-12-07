@@ -27,6 +27,8 @@ export function useReferral(visit: PreviewVisit) {
     const signal = visit.signal(); signal.addEventListener("abort", dispose);
     return function cleanup() { signal.removeEventListener("abort", dispose); dispose(); };
   }, [visit, readId]);
+  // 기능 : 성공 여부와 별개로 현재 읽기 차수의 조합·제어만 허용한다.
+  function isCurrentRead() { return visit.isCurrent() && readSequence.current === readId; }
   // 기능 : 렌더된 자료와 실제 현재 Query가 모두 유효할 때만 읽기 제어를 허용한다.
   function canRead() { const current = client.getQueryState(key); return visit.isCurrent() && readSequence.current === readId && current?.fetchStatus === "idle" && current.status === "success" && !!query.data && current.data === query.data; }
   // 기능 : 현재 실패한 읽기만 재시도하고 복구 후 과거 Retry는 거부한다.
@@ -49,5 +51,5 @@ export function useReferral(visit: PreviewVisit) {
   }
   // 기능 : 현재 완료 안내만 닫고 실패 의도의 최초 URL은 보존한다.
   function dismiss() { if (!canCopy()) return false; setCopyState({ status: "idle", error: null, id: copyState.id }); return true; }
-  return { query, url, ...copyState, readId, canRead, canCopy, retry, reload, copy, dismiss };
+  return { query, url, ...copyState, readId, isCurrentRead, canRead, canCopy, retry, reload, copy, dismiss };
 }
