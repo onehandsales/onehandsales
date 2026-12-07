@@ -46,6 +46,17 @@ it("G64 atomically stores a decoded image with the latest note and recurrence", 
   stored.attachment!.name = "external metadata change"; const again = (await ledger.read(scope, new AbortController().signal)).expenses.find(row => row.id === id)!; expect(again.attachment?.name).toBe("receipt.png"); expect(again.attachment?.id).toBe(stored.attachment!.id);
   await act(async () => button("Back to expenses").click()); await app.settle(200); expect(urls.size).toBe(0);
 });
+// 기능 : 실제 파일 선택창의 cancel 버블이 비용 모달·입력·기존 미저장 이미지를 닫거나 저장하지 않는다.
+it("B03 preserves the expense draft when its file chooser is cancelled", async () => {
+  await prepare(); await select(new File(["memory image"], "receipt.png", { type: "image/png" })); await complete(0);
+  const before = await ledger.read(scope, new AbortController().signal);
+  await act(async () => app.element('[aria-label="Expense image"]').dispatchEvent(new Event("cancel", { bubbles: true })));
+  expect(document.querySelector("dialog[open]")).not.toBeNull();
+  expect(app.element<HTMLInputElement>('[aria-label="Expense name"]').value).toBe("Image expense");
+  expect(app.element<HTMLImageElement>(".ledger-expense-image img").alt).toBe("receipt.png");
+  expect(await ledger.read(scope, new AbortController().signal)).toEqual(before);
+});
+
 // 기능 : 손상·빈·잘못된 교체는 기존 첨부를 보존하고 명시적 복구만 저장을 허용한다.
 it("G64 preserves the previous image after invalid or failed replacement", async () => {
   await prepare(); await select(new File(["old"], "old.png", { type: "image/png" })); await complete(0);

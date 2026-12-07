@@ -29,6 +29,46 @@ describe("G71 global search navigation", () => {
     await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))); await app.waitFor(() => expect(app.element(".global-search-dialog")).toBeTruthy());
     await app.click('.global-search-dialog [aria-label="Close dialog"]'); expect(document.querySelector(".global-search-dialog")).toBeNull();
   });
+  // 기능 : 실제 Mac에서 관찰한 조합 종료·keyup 뒤의 즉시 Escape 재전달이 검색을 닫지 않게 한다.
+  it("B03 keeps search open for the immediate post-composition Escape echo", async () => {
+    await app.click(".global-search-trigger");
+    const input = app.element('[aria-label="Search Bonsai"]');
+    // 기능 : 원래 시각이 같은 조합 키 재전달과 별도 키 입력을 구분해 실제 OS 순서를 재현한다.
+    function key(type: string, composing: boolean, time: number) {
+      const event = new KeyboardEvent(type, { key: "Escape", keyCode: composing ? 229 : 27, isComposing: composing, bubbles: true, cancelable: true });
+      Object.defineProperty(event, "timeStamp", { value: time }); input.dispatchEvent(event); return event;
+    }
+    await act(async () => {
+      input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      expect(key("keydown", true, 1000).defaultPrevented).toBe(true);
+      input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "가" }));
+    });
+    await act(async () => { key("keyup", false, 1000); expect(key("keydown", false, 1000).defaultPrevented).toBe(true); });
+    expect(document.querySelector(".global-search-dialog")).not.toBeNull();
+    await act(async () => key("keydown", false, 1001));
+    expect(document.querySelector(".global-search-dialog")).toBeNull();
+    await app.click(".global-search-trigger");
+    await act(async () => app.element('[aria-label="Search Bonsai"]').dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
+    expect(document.querySelector(".global-search-dialog")).toBeNull();
+  });
+  // 기능 : 조합 확인 키 뒤의 독립된 일반 Enter는 현재 조회 결과의 이동을 계속 허용한다.
+  it("B03 preserves deliberate Enter after a composition confirmation", async () => {
+    await app.click(".global-search-trigger");
+    const input = app.element('[aria-label="Search Bonsai"]');
+    await act(async () => {
+      input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      const confirmation = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, isComposing: true, bubbles: true, cancelable: true });
+      Object.defineProperty(confirmation, "timeStamp", { value: 1000 }); input.dispatchEvent(confirmation);
+      input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+    });
+    await app.input('[aria-label="Search Bonsai"]', "contracts");
+    await app.waitFor(() => expect(app.element<HTMLButtonElement>('[role="option"]:not([data-search-kind])').disabled).toBe(false));
+    await act(async () => {
+      const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+      Object.defineProperty(enter, "timeStamp", { value: 1100 }); input.dispatchEvent(enter);
+    });
+    await app.waitFor(() => expect(router.state.location.pathname).toBe("/app/contracts"));
+  });
   it("opens captured invoices as read-only records with the same source ID", async () => {
     await app.click(".global-search-trigger"); await app.input('[aria-label="Search Bonsai"]', "1001"); await app.waitFor(() => expect(app.element<HTMLButtonElement>('[data-search-kind="Invoice"]').disabled).toBe(false)); const id = app.element('[data-search-kind="Invoice"]').dataset.searchId;
     await app.click('[data-search-kind="Invoice"]'); await app.waitFor(() => expect(app.element('[data-invoice-id]').dataset.invoiceId).toBe(id)); expect(app.element("#main-content").textContent).toContain("read-only");

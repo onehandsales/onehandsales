@@ -50,8 +50,9 @@ export function Dialog({ title, description, children, footer, onClose, canResto
     backdropPointer.current = null;
     if (startedOnBackdrop && event.detail <= 1 && event.target === event.currentTarget) closeRef.current();
   }
-  // 기능 : 브라우저의 기본 닫기와 React 열림 상태가 어긋나지 않게 취소를 부모에 위임한다.
+  // 기능 : 모달 자체의 취소만 닫기로 위임하고 내부 파일 선택창의 취소는 그대로 보존한다.
   function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
+    if (event.target !== event.currentTarget) return;
     event.preventDefault();
     event.stopPropagation();
     closeRef.current();

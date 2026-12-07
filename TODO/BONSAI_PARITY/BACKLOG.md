@@ -1,3 +1,5 @@
+> 2026-12-07 **BP-003 부분 검증·2건 보완**: [B03 이번 결과](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b03-native-20261207). OS IME·전용 파일 선택/취소/교체·실제 추천 URL 쓰기/붙여넣기 대표 조건 확인. B03-D01은 동일 timestamp 조합 Escape 재전달, B03-D02는 file cancel과 Dialog 자체 cancel 구분. 업무 쓰기 없이 관련10통과/11제외·타입/lint. 실제 스크린리더 발화 미확인으로 BP-003/B03 전체 완료는 보류한다. API 거부/미지원 대역을 실제 권한 결과로 쓰지 않는다.
+
 > 2026-12-07 **BP-002/B02 대표 수용 범위 마무리**: 실제 native 재현 B02-D01~D03을 CSS로 보완하고 해당 폭/확대·내부 스크롤/하단 제어를 재확인했다. [이번 실행·표시 대역·규칙·데이터·한계](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b02-native-20261207). BP-002의 아래 현재 상태를 갱신하며 기존 다른 BP·원본/정밀 시각/G06 Office/사용자 검수는 유지한다. 다음 후보 B03; 다른 묶음 실행 없음.
 
 > 2026-12-07 **B01 한정 수용 범위 마무리·다음 B02 대기**: 착수 `347238bc` clean. 실제 Retry 이후 비용/Perks × 주소창/별도 전용 창의 네 조건을 사용자 협력으로 확인했다. [사용자 관찰4건·실제 Query/시각·준비 혼선·데이터 보존·규칙/종료](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b01-focus-collaboration-20261207). 새 제품 결함/코드 변경·업무 쓰기 없음, 기존 기본 native/추가 검토는 당시 근거로 유지한다. 이번은 지정 네 조건 협력이며 전체 사용자 검수가 아니다. 다음 후보 B02만 보고하고 B02~B05/B14는 시작하지 않는다. BP-001/BP-017의 전체 후속 범위·B13/BP-014·원본 정밀 시각/G06 Office·전체 FE/사용자 검수 대기를 보존한다.
@@ -376,6 +378,8 @@
 <a id="BP-003"></a>
 
 ### BP-003 · OS IME·파일·Clipboard·읽기 도구
+
+- **2026-12-07 현재:** 실제 native 대표 검증·B03-D01/D02 보완 수행. [이번 상세](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b03-native-20261207). 실제 화면 읽기 발화만 한정 후속으로 남기며, 거부/미지원의 API 대역과 OS 권한 실결과를 구분한다. 아래 초기 상태는 과거 계획이고 B03 전체 완료는 아직 아니다.
 
 - **분류/상태/담당:** 실제 실행 검증 부족 · 후속 대기 · [G64](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G64.md) [G73](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G73.md) [G74](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G74.md) [G78](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G78.md) [G81](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G81.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C00](COVERAGE.md#C00) [C15](COVERAGE.md#C15) [C18](COVERAGE.md#C18) [C19](COVERAGE.md#C19) [C20](COVERAGE.md#C20) [C22](COVERAGE.md#C22)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.

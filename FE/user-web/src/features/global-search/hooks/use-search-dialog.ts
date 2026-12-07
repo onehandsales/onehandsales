@@ -16,6 +16,7 @@ export function useSearchDialog(controller: AbortController, onClose: () => bool
   const inputGeneration = useRef(0); const renderedInput = inputGeneration.current;
   const [committed, setCommitted] = useState(""); const [composing, setComposing] = useState(false);
   const composition = useRef({ active: false, settling: false, ticket: 0 });
+  const compositionKey = useRef<{ key: string; time: number } | null>(null);
   const [selected, setSelected] = useState(0); const selection = useRef(0);
   const scope = { actorId: state.session!.id, workspaceId: state.workspaceId!, revision: state.revision };
   // 기능 : 닫기와 라우터·범위 변경을 렌더 정리 전에 확인한다.
@@ -46,7 +47,7 @@ export function useSearchDialog(controller: AbortController, onClose: () => bool
   // 기능 : 입력값을 즉시 고정하여 같은 처리 구간의 이전 행 선택을 차단한다.
   function change(event: ChangeEvent<HTMLInputElement>) { if (!current()) return; inputGeneration.current++; draftRef.current = event.target.value.slice(0, 500); setDraft(draftRef.current); selection.current = 0; setSelected(0); }
   // 기능 : 새 조합을 즉시 잠가 이전 조합 종료의 예약 처리가 해제하지 못하게 한다.
-  function startComposition() { if (!current()) return; composition.current = { active: true, settling: false, ticket: composition.current.ticket + 1 }; setComposing(true); }
+  function startComposition() { if (!current()) return; compositionKey.current = null; composition.current = { active: true, settling: false, ticket: composition.current.ticket + 1 }; setComposing(true); }
   // 기능 : 조합 종료 직후 확인 키를 막고 같은 조합의 예약 처리만 해제한다.
   function endComposition() {
     if (!current()) return; const ticket = ++composition.current.ticket;
@@ -55,10 +56,20 @@ export function useSearchDialog(controller: AbortController, onClose: () => bool
   }
   // 기능 : 현재 결과에서만 포인터·키보드 선택 위치를 동기화한다.
   function select(position: number) { if (selectable()) { selection.current = position; setSelected(position); } }
-  // 기능 : 입력과 결과의 방향키·확인·닫기를 같은 조합 및 방문 경계로 처리한다.
+  // 기능 : 조합 키의 즉시 재전달을 한 번 차단하고 현재 방문의 명시적 선택·닫기만 처리한다.
   function keyDown(event: KeyboardEvent<HTMLElement>) {
     if (!current()) return;
-    if (event.nativeEvent.isComposing || event.keyCode === 229 || composition.current.active || composition.current.settling) { if (["Enter", "Escape", "ArrowUp", "ArrowDown"].includes(event.key)) { event.preventDefault(); event.stopPropagation(); } return; }
+    if (event.nativeEvent.isComposing || event.keyCode === 229 || composition.current.active || composition.current.settling) {
+      if (["Enter", "Escape", "ArrowUp", "ArrowDown"].includes(event.key)) {
+        if (event.key === "Escape") compositionKey.current = { key: event.key, time: event.timeStamp };
+        event.preventDefault(); event.stopPropagation();
+      }
+      return;
+    }
+    const previousKey = compositionKey.current; compositionKey.current = null;
+    // 이유 : Mac 한글 입력은 조합 Escape를 같은 원래 timeStamp의 일반 Escape로 한 번 더 전달한다.
+    // 동일 이벤트의 재전달만 소모해 별도 시각의 명시적 Escape와 일반 키는 지연 없이 허용한다.
+    if (previousKey?.key === event.key && event.timeStamp === previousKey.time) { event.preventDefault(); event.stopPropagation(); return; }
     if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onClose(); }
     else if (event.target !== input.current && !(event.target instanceof Element && event.target.closest('[role="option"]'))) return;
     else if (["ArrowDown", "ArrowUp"].includes(event.key) && selectable() && count) { event.preventDefault(); const position = (Math.min(selection.current, count - 1) + (event.key === "ArrowDown" ? 1 : count - 1)) % count; select(position); input.current?.focus(); }

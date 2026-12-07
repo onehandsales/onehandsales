@@ -26,6 +26,18 @@ async function tab(target: HTMLElement, shiftKey = false) {
   await act(async () => target.dispatchEvent(event)); return event;
 }
 describe("G84 modal sequential focus boundaries", () => {
+  // 기능 : 파일 선택 취소는 미저장 모달을 유지하고 모달 자체의 native 취소만 부모에 전달한다.
+  it("B03 distinguishes a bubbling file chooser cancel from dialog cancellation", async () => {
+    const close = vi.fn();
+    await act(async () => root.render(<Dialog title="Local image" onClose={close}><input type="file" aria-label="Local file"/><input aria-label="Draft" defaultValue="Keep my draft"/></Dialog>));
+    const dialog = host.querySelector("dialog")!, file = host.querySelector<HTMLInputElement>('[type="file"]')!;
+    await act(async () => file.dispatchEvent(new Event("cancel", { bubbles: true })));
+    expect(close).not.toHaveBeenCalled(); expect(dialog.open).toBe(true);
+    expect(host.querySelector<HTMLInputElement>('[aria-label="Draft"]')!.value).toBe("Keep my draft");
+    const cancel = new Event("cancel", { cancelable: true });
+    await act(async () => dialog.dispatchEvent(cancel));
+    expect(cancel.defaultPrevented).toBe(true); expect(close).toHaveBeenCalledOnce();
+  });
   // 기능 : 제출 뒤 본문이 줄어 배경에 닿은 연속 클릭은 무시하고 새 단일 배경 클릭은 닫는다.
   it("does not turn a second click after content shrinks into backdrop cancellation", async () => {
     const close = vi.fn();
