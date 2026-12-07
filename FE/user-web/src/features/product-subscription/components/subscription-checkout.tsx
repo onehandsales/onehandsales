@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { planChoices, subscriptionMoney, subscriptionQuote, type BillingCycle, type PaymentFixture } from "../model/subscription";
 import { useSubscriptionComposition } from "../hooks/use-subscription-composition";
 import type { useSubscription } from "../hooks/use-subscription";
+import { SubscriptionLookupStatus } from "./subscription-lookup-status";
 
 // 기능 : 원본 플랜/결제/추가 확인 구성을 가상 표본으로 표시하고 업무 저장은 hook에 위임한다.
 export function SubscriptionCheckout({ flow }: { flow: ReturnType<typeof useSubscription> }) {
@@ -27,8 +28,8 @@ export function SubscriptionCheckout({ flow }: { flow: ReturnType<typeof useSubs
   function cancelVerification() { if (!flow.isCurrent()) return; composing.clear(); flow.cancelVerification(); }
   // 기능 : 조합이 끝난 명시적 버튼만 가입 단계 명령을 실행한다.
   function execute(action: () => void) { if (flow.isCurrent() && !composing.blocked()) action(); }
-  // 기능 : 같은 검증 오류 반복 시에도 실제 가상 선택 입력으로 초점을 복구한다.
-  function begin() { if (!flow.isCurrent() || composing.blocked()) return; if (!flow.begin() && flow.isCurrent()) root.current?.querySelector<HTMLSelectElement>("[data-virtual-card]")?.focus(); }
+  // 기능 : 현재 조회의 유효한 실행에서만 가상 입력 오류 초점을 돌리고 이전 조회 제어는 거부한다.
+  function begin() { if (!flow.isCurrent() || !flow.canWrite() || composing.blocked()) return; if (!flow.begin() && flow.isCurrent()) root.current?.querySelector<HTMLSelectElement>("[data-virtual-card]")?.focus(); }
   // 기능 : 같은 주기 재선택은 입력을 보존하고 다른 주기는 이전 확인 의도를 폐기한다.
   function selectCycle(cycle: BillingCycle) { flow.selectCycle(cycle); }
   return <Dialog className={`subscription-checkout ${flow.step === "plans" ? "" : "checkout-form"}`} title={flow.step === "plans" ? "Choose your subscription plan" : "Subscribe to Bonsai"} onClose={close} canRestoreFocus={flow.entry.isCurrent}>
@@ -36,6 +37,7 @@ export function SubscriptionCheckout({ flow }: { flow: ReturnType<typeof useSubs
     <img className="subscription-leaf right" src="/bonsai-company/636e402149cf125413320bca_branch%202.webp" alt=""/>
     <img className="subscription-leaf left" src="/bonsai-company/636e402149cf125413320bca_branch%202.webp" alt=""/>
     <div ref={root} onCompositionStart={composing.start} onCompositionEnd={composing.end} onKeyDown={guardComposition}>
+      {!verification && <SubscriptionLookupStatus flow={flow}/>}
       {flow.step === "plans" ? <>
         <div className="subscription-plan-grid" role="group" aria-label="Subscription plan">
           {planChoices.map(plan => <button type="button" key={plan.id} data-plan={plan.id} disabled={busy} className={`subscription-plan ${flow.plan === plan.id ? "selected" : ""}`} aria-pressed={flow.plan === plan.id} onClick={() => execute(() => flow.selectPlan(plan.id))}>
@@ -77,6 +79,7 @@ export function SubscriptionCheckout({ flow }: { flow: ReturnType<typeof useSubs
         </aside>
       </div>}
       {verification && <Dialog className="subscription-verification" title="One more step before you're done" onClose={cancelVerification} canRestoreFocus={flow.entry.isCurrent}>
+        <SubscriptionLookupStatus flow={flow}/>
         <p>Select the checkbox below.</p><label className="subscription-human"><input type="checkbox" data-human checked={flow.checked} disabled={busy} onChange={event => flow.setChecked(event.target.checked)}/>I am human<span>Local mock</span></label>
         <p className="subscription-mock-note">No CAPTCHA, 3DS or identity verification is performed.</p>
         {flow.error && <p role="alert">{flow.error}</p>}

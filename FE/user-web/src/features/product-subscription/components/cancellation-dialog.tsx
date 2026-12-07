@@ -5,6 +5,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { useSubscriptionComposition } from "../hooks/use-subscription-composition";
 import type { useCancellation } from "../hooks/use-cancellation";
 import { cancellationDate, cancellationReasons, feedbackError } from "../model/cancellation";
+import { SubscriptionLookupStatus } from "./subscription-lookup-status";
 
 // 기능 : 관찰된 안내·유지 제안·사유·설문을 한 모달에서 전환하고 키보드·IME·초점을 보존한다.
 export function CancellationDialog({ flow }: { flow: ReturnType<typeof useCancellation> }) {
@@ -42,9 +43,9 @@ export function CancellationDialog({ flow }: { flow: ReturnType<typeof useCancel
   function backToImpact() { if (!isCurrent()) return; composition.clear(); flow.move("impact"); }
   // 기능 : 닫기/Escape는 조합 상태를 폐기하며 설문 닫기가 예약 취소로 이어지지 않는다.
   function close() { if (!isCurrent()) return; composition.clear(); if (boundary) hideBoundary(); else flow.close(); }
-  // 기능 : 조합 중 제출을 막고 설문 오류는 입력으로 복귀시킨다.
+  // 기능 : 현재 조회 전 이전 제출과 조합 중 제출을 막고 유효한 실행의 설문 오류만 초점을 돌린다.
   function submit(event: FormEvent) {
-    event.preventDefault(); if (!isCurrent() || composition.blocked() || busy || boundary) return;
+    event.preventDefault(); if (!isCurrent() || (!flow.isReady() && !retryRead) || composition.blocked() || busy || boundary) return;
     if (feedback) { if (feedbackError(flow.answer)) root.current?.querySelector<HTMLTextAreaElement>("textarea")?.focus(); void flow.submitFeedback(); }
     else void flow.schedule();
   }
@@ -56,6 +57,7 @@ export function CancellationDialog({ flow }: { flow: ReturnType<typeof useCancel
   function guardKey(event: KeyboardEvent) { if (!isCurrent() || ((event.key === "Enter" || event.keyCode === 229) && (event.nativeEvent.isComposing || event.keyCode === 229 || composition.blocked()))) { event.preventDefault(); event.stopPropagation(); } }
   return <Dialog className={`subscription-cancellation ${(feedback || surveyLoading) && !boundary ? "cancellation-survey" : ""}`} title={title} onClose={close} canRestoreFocus={flow.entry.isCurrent}>
     <div ref={root} onCompositionStart={composition.start} onCompositionEnd={composition.end} onKeyDownCapture={guardKey} data-cancellation-step={flow.step}>
+      <SubscriptionLookupStatus flow={flow}/>
       {boundary ? <div className="cancellation-boundary"><p>{boundary} is outside this local preview. No discount, pause, plan change or cancellation withdrawal was applied.</p><Button data-return-cancellation onClick={hideBoundary}>Back to cancellation</Button></div> : <>
         {flow.step === "impact" && <div className="cancellation-impact">
           <strong>Canceling your subscription will:</strong>
@@ -71,7 +73,7 @@ export function CancellationDialog({ flow }: { flow: ReturnType<typeof useCancel
           <fieldset className="cancellation-reasons" disabled={busy || retryRead}><legend className="sr-only">Cancellation reason</legend>{cancellationReasons.map(reason => <label key={reason.id}><input type="radio" name="cancel-reason" value={reason.id} checked={flow.reason === reason.id} onChange={() => { if (isCurrent() && !boundary) flow.selectReason(reason.id); }}/>{reason.label}</label>)}</fieldset>
           {flow.error && <p className="subscription-error" role="alert">{flow.error}</p>}
           {flow.request && <p className="subscription-request">Request: <code data-cancel-request>{flow.request.id}</code></p>}
-          {busy && <p role="status">{flow.step === "saving" ? "Scheduling local cancellation…" : "Reloading saved cancellation…"}</p>}
+          {flow.step === "saving" && <p role="status">Scheduling local cancellation…</p>}
           <Button type="submit" className="cancellation-danger" data-confirm-cancellation pending={busy} disabled={!flow.reason || busy}>{retryRead ? "Retry saved cancellation" : flow.error ? "Retry cancellation" : "Cancel Subscription"}</Button>
           {!retryRead && <button type="button" className="subscription-text-link cancellation-back" disabled={busy} onClick={backToOffer}>Back</button>}
         </form>}
@@ -84,7 +86,7 @@ export function CancellationDialog({ flow }: { flow: ReturnType<typeof useCancel
             <textarea id="cancellation-answer" data-feedback-answer rows={1} placeholder="Type your answer here..." value={flow.answer} disabled={busy || retryRead} aria-invalid={!!answerError} aria-describedby={answerError ? "cancellation-feedback-error" : undefined} onChange={event => { if (isCurrent() && !boundary) flow.editAnswer(event.target.value); }} onKeyDown={feedbackKey}/>
             {flow.error && <p id="cancellation-feedback-error" className="subscription-error" role="alert">{flow.error}</p>}
             {flow.request && <p className="subscription-request">Request: <code data-feedback-request>{flow.request.id}</code></p>}
-            {busy && <p role="status">{flow.step === "feedback-saving" ? "Saving local feedback…" : "Reloading saved feedback…"}</p>}
+            {["feedback-saving", "feedback-reloading"].includes(flow.step) && <p role="status">{flow.step === "feedback-saving" ? "Saving local feedback…" : "Reloading saved feedback…"}</p>}
             <Button type="submit" data-submit-feedback pending={busy} disabled={busy}>{retryRead ? "Retry saved feedback" : flow.error ? "Retry feedback" : "Submit"}</Button><span className="cancellation-shortcut">press <b>Cmd ⌘ + Enter ↵</b></span>
           </form>}
         </div></>}

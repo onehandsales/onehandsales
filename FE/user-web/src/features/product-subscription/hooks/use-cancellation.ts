@@ -7,7 +7,7 @@ import type { SubscriptionRead } from "../model/subscription";
 
 export type CancellationStep = "closed" | "impact" | "offer" | "reason" | "saving" | "reloading" | "reload-error" | "feedback" | "feedback-saving" | "feedback-reloading" | "feedback-reload-error" | "thanks";
 type View = { step: CancellationStep; reason: CancellationReason | ""; answer: string; error: string | null; notice: string | null; epoch: number };
-type Access = Pick<ReturnType<typeof useSubscription>, "entry" | "isReady" | "canWrite">;
+type Access = Pick<ReturnType<typeof useSubscription>, "entry" | "isReady" | "canWrite" | "query" | "retry">;
 // 기능 : 실제 방문·최신 초안·첫 의도·확정 결과를 분리하여 예약과 독립 응답을 저장·재조회한다.
 export function useCancellation(read: SubscriptionRead | undefined, acceptRead: (value: SubscriptionRead) => void, refresh: () => void, access: Access) {
   const { store } = useSubscriptionStore(), { state: preview } = usePreviewEnvironment(), { entry } = access;
@@ -83,5 +83,5 @@ export function useCancellation(read: SubscriptionRead | undefined, acceptRead: 
   }
   // 기능 : 현재 방문에서 표시한 예약 안내만 닫고 이전 안내 콜백은 거부한다.
   function setNotice(value: null) { if (isCurrent() && view.notice === latest.current.notice) update({ notice: value }); }
-  return { ...view, entry, isCurrent, isReady: access.isReady, canWrite: access.canWrite, setNotice, request: request.current, cancellation: cancellation.current, open, openFeedback, close, selectReason, editAnswer, move, schedule, submitFeedback };
+  return { ...view, entry, isCurrent, isReady: access.isReady, canWrite: access.canWrite, query: access.query, retry: access.retry, setNotice, request: request.current, cancellation: cancellation.current, open, openFeedback, close, selectReason, editAnswer, move, schedule, submitFeedback };
 }

@@ -4,15 +4,19 @@ import { router } from "@/app/router/router";
 import { setupPreviewApp } from "@/test/preview-app";
 import * as cancellationHook from "@/features/product-subscription/hooks/use-cancellation";
 import * as subscriptionHook from "@/features/product-subscription/hooks/use-subscription";
+import * as subscriptionContext from "@/features/product-subscription/data/subscription-context";
 import { onlineManager } from "@tanstack/react-query";
 
 let flow: ReturnType<typeof cancellationHook.useCancellation>;
 const original = cancellationHook.useCancellation;
 let subscription: ReturnType<typeof subscriptionHook.useSubscription>;
 const originalSubscription = subscriptionHook.useSubscription;
+let store: ReturnType<typeof subscriptionContext.useSubscriptionStore>["store"];
+const originalContext = subscriptionContext.useSubscriptionStore;
 beforeEach(() => {
   vi.spyOn(cancellationHook, "useCancellation").mockImplementation((...args) => { flow = original(...args); return flow; });
   vi.spyOn(subscriptionHook, "useSubscription").mockImplementation((...args) => { subscription = originalSubscription(...args); return subscription; });
+  vi.spyOn(subscriptionContext, "useSubscriptionStore").mockImplementation(() => { const value = originalContext(); store = value.store; return value; });
 });
 const { click, choose, element, waitFor } = setupPreviewApp("/app/settings/subscription?keep=1#billing", true);
 
@@ -119,4 +123,37 @@ it("preserves drafts through explicit reads and reconnect without allowing stale
     await act(async () => { const reading = subscription.query.refetch(); feedback.editAnswer("wrong"); await feedback.submitFeedback(); await reading; });
     expect(flow.answer).toBe("preserved"); expect(flow.step).toBe("feedback");
   } finally { onlineManager.setOnline(true); }
+});
+
+// 기능 : 사유의 일반 구독 조회는 아직 저장되지 않은 예약의 확정 조회로 표시하지 않는다.
+it("labels a reason query as subscription loading before any cancellation exists", async () => {
+  await prepare(); await click('[value="no-work"]');
+  let reading: ReturnType<typeof subscription.query.refetch>;
+  await act(async () => { reading = subscription.query.refetch(); });
+  await waitFor(() => expect(subscription.query.isFetching).toBe(true));
+  expect(element(".subscription-cancellation").textContent).toContain("Refreshing subscription");
+  expect(element(".subscription-cancellation").textContent).not.toContain("Reloading saved cancellation");
+  await act(async () => { await reading; }); expect(flow.cancellation).toBeNull(); expect(flow.reason).toBe("no-work");
+});
+
+// 기능 : 조회 시작 직후 이전 설문 제출이 저장이나 입력 오류 초점 이동을 일으키지 않는다.
+it("blocks feedback focus side effects immediately when a read starts", async () => {
+  await prepare(); await act(async () => { flow.selectReason("no-work"); await flow.schedule(); });
+  const outside = element(".preview-tools label:first-of-type select");
+  await act(async () => { outside.focus(); const reading = subscription.query.refetch(); element(".cancellation-survey-body form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); expect(document.activeElement).toBe(outside); await reading; });
+  expect(flow.step).toBe("feedback"); expect(flow.error).toBeNull(); expect(subscription.query.data?.feedback).toBeNull();
+});
+
+// 기능 : 설문이 열린 조회 오류를 답변 오류와 분리하고 같은 창에서 초안/예약을 유지한 채 복구한다.
+it("recovers current lookup inside feedback without losing the answer or external focus", async () => {
+  await prepare(); await act(async () => { flow.selectReason("no-work"); await flow.schedule(); }); await act(async () => flow.editAnswer("kept"));
+  const cancellation = flow.cancellation;
+  vi.spyOn(store, "read").mockRejectedValueOnce(new Error("Current lookup failed"));
+  await act(async () => { await subscription.query.refetch(); }); await waitFor(() => expect(subscription.query.error).toBeTruthy());
+  expect(element(".subscription-cancellation").querySelector("[data-retry-current-subscription]")).toBeTruthy();
+  expect(element("[data-feedback-answer]").getAttribute("aria-invalid")).toBe("false");
+  await click(".subscription-cancellation [data-retry-current-subscription]");
+  const outside = element(".preview-tools label:first-of-type select"); await act(async () => outside.focus());
+  await waitFor(() => expect(subscription.isReady()).toBe(true)); expect(document.activeElement).toBe(outside);
+  expect(flow.answer).toBe("kept"); expect(flow.cancellation).toEqual(cancellation); expect(subscription.query.data?.feedback).toBeNull();
 });

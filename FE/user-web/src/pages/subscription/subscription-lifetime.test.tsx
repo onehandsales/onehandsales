@@ -117,3 +117,56 @@ it("does not restore an expired dialog trigger across history changes", async ()
   await act(async () => { await router.navigate("/app/settings/subscription?keep=2#billing"); });
   await waitFor(() => expect(flow.isReady()).toBe(true)); expect(focus).not.toHaveBeenCalled();
 });
+
+// 기능 : 클릭이 초점을 옮기지 않아도 가입/안내의 실제 진입점으로 복귀하고 외부 이동은 보존한다.
+it.each(["[data-open-subscription]", ".subscription-trial .subscription-text-link"])("returns to the actual unfocused dialog trigger %s", async trigger => {
+  const button = element(trigger), outside = element(".preview-tools label:first-of-type select");
+  await act(async () => outside.focus()); await click(trigger); await click("dialog .dialog__close");
+  expect(document.activeElement).toBe(button);
+  await click(trigger); await act(async () => outside.focus()); await click("dialog .dialog__close");
+  expect(document.activeElement).toBe(outside);
+});
+
+// 기능 : 영수증 읽기 창도 실제 행에서 진입하고 닫기는 같은 행으로만 복귀한다.
+it("returns to the actual receipt trigger without creating another subscription", async () => {
+  await click("[data-open-subscription]"); await click('[data-plan="starter"]'); await click("[data-choose-plan]"); await choose("[data-virtual-card]", "virtual-valid");
+  await click("[data-subscribe]"); await click("[data-human]"); await click("[data-verify]");
+  await waitFor(() => expect(flow.step).toBe("summary")); await act(async () => flow.commit());
+  const receipt = element("[data-receipt-id]"); await act(async () => element(".preview-tools label:first-of-type select").focus());
+  await click("[data-receipt-id]"); await click("dialog .dialog__close");
+  expect(document.activeElement).toBe(receipt); expect(flow.query.data?.receipts).toHaveLength(1);
+  const id = receipt.dataset.receiptId;
+  await click("[data-receipt-id]");
+  let reading: ReturnType<typeof flow.query.refetch>;
+  await act(async () => { reading = flow.query.refetch(); }); await waitFor(() => expect(flow.query.isFetching).toBe(true));
+  await click("dialog .dialog__close"); await act(async () => { await reading; }); await waitFor(() => expect(flow.isReady()).toBe(true));
+  expect(element("[data-receipt-id]").dataset.receiptId).toBe(id); expect(document.activeElement === element("[data-receipt-id]")).toBe(true);
+  await click("[data-receipt-id]");
+  const read = store.read; vi.spyOn(store, "read").mockImplementationOnce(async (...args) => { await read(...args); throw new Error("Receipt list failed"); });
+  await act(async () => { reading = flow.query.refetch(); }); await waitFor(() => expect(flow.query.isFetching).toBe(true));
+  await click("dialog .dialog__close"); await act(async () => { await reading; }); await waitFor(() => expect(flow.query.error).toBeTruthy());
+  expect(document.activeElement === element("[data-retry-subscription]")).toBe(true);
+  await click("[data-retry-subscription]"); const outside = element(".preview-tools label:first-of-type select"); await act(async () => outside.focus());
+  await waitFor(() => expect(flow.isReady()).toBe(true)); expect(document.activeElement === outside).toBe(true); expect(flow.query.data?.receipts).toHaveLength(1);
+});
+
+// 기능 : 현재 조회가 시작된 직후 이전 가입 제어는 저장뿐 아니라 외부 초점 변경도 하지 않는다.
+it("blocks checkout focus side effects immediately when a read starts", async () => {
+  await click("[data-open-subscription]"); await click('[data-plan="starter"]'); await click("[data-choose-plan]");
+  await choose("[data-virtual-card]", "virtual-valid"); const outside = element(".preview-tools label:first-of-type select");
+  await act(async () => { outside.focus(); const reading = flow.query.refetch(); element("[data-subscribe]").click(); expect(document.activeElement).toBe(outside); await reading; });
+  expect(flow.step).toBe("checkout"); expect(flow.intent).toBeNull();
+});
+
+// 기능 : 활성 가입/중첩 확인창에서 현재 조회 오류만 재시도하고 가상 입력과 단계를 보존한다.
+it.each(["checkout", "verification"])("recovers a current lookup inside the active %s dialog", async step => {
+  await click("[data-open-subscription]"); await click('[data-plan="starter"]'); await click("[data-choose-plan]"); await choose("[data-virtual-card]", "virtual-valid");
+  if (step === "verification") await click("[data-subscribe]");
+  vi.spyOn(store, "read").mockRejectedValueOnce(new Error("Current lookup failed"));
+  await act(async () => { await flow.query.refetch(); }); await waitFor(() => expect(flow.query.error).toBeTruthy());
+  const dialog = step === "verification" ? ".subscription-verification" : ".subscription-checkout";
+  expect(element(dialog).querySelector("[data-retry-current-subscription]")).toBeTruthy();
+  await click(`${dialog} [data-retry-current-subscription]`); await waitFor(() => expect(flow.isReady()).toBe(true));
+  expect(flow.fixture).toBe("virtual-valid"); expect(flow.step).toBe(step); expect(flow.query.data?.receipts).toHaveLength(0);
+  expect(document.activeElement).toBe(element(`${dialog} [data-dialog-heading]`));
+});
