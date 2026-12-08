@@ -1,4 +1,5 @@
 import { act } from "react";
+import type { QueryClient } from "@tanstack/react-query";
 import { beforeEach, expect, it, vi } from "vitest";
 import { router } from "@/app/router/router";
 import * as bookkeeping from "@/features/bookkeeping";
@@ -6,7 +7,8 @@ import { ledgerScope } from "@/test/bookkeeping";
 import { setupPreviewApp } from "@/test/preview-app";
 const path = "/app/bookkeeping?tab=expenses&keep=filters#origin"; const createStore = bookkeeping.createBookkeepingStore; const reads = vi.fn();
 // 기능 : 이전 Retry가 실제 선택지 조회를 다시 시작하는지 관찰한다.
-beforeEach(function observe() { reads.mockClear(); failChoices = false; vi.spyOn(bookkeeping, "createBookkeepingStore").mockImplementation((...args) => { const store = createStore(...args); const read = store.expenseChoices; vi.spyOn(store, "expenseChoices").mockImplementation((...input) => { activeStore = store; activeRuntime = args[0]; reads(); if (failChoices) { return Promise.reject(new Error("Choices unavailable")); } return read(...input); }); return store; }); });
+beforeEach(function observe() { reads.mockClear(); failChoices = false; choicesGate = null; vi.spyOn(bookkeeping, "createBookkeepingStore").mockImplementation((...args) => { const store = createStore(...args); const read = store.expenseChoices; vi.spyOn(store, "expenseChoices").mockImplementation((...input) => { activeStore = store; activeRuntime = args[0]; reads(); if (failChoices) { return Promise.reject(new Error("Choices unavailable")); } return read(...input).then(async value => { const gate = choicesGate; if (gate) { await gate.promise; input[1].throwIfAborted(); } return value; }); }); return store; }); });
+let choicesGate: { promise: Promise<void> } | null = null;
 let activeStore: ReturnType<typeof createStore>; let activeRuntime: Parameters<typeof createStore>[0]; let failChoices = false;
 const app = setupPreviewApp(path, true);
 // 기능 : 정리 이전의 실제 DOM 제어를 보관한다.
@@ -41,4 +43,61 @@ it("G66 pages stored expenses independently of invalid draft and stale selection
   expect(document.querySelector(".ledger-bulk-bar")).toBeNull(); expect(router.state.location.search).not.toContain("emax="); expect(router.state.location.search).toContain("epage=2");
   expect(Array.from(document.querySelectorAll<HTMLElement>("[data-expense-id]")).every(node => !ids.includes(node.dataset.expenseId))).toBe(true);
   await app.navigate("/app/bookkeeping?tab=expenses&epage=999&keep=filters#origin"); expect(document.body.textContent).toContain("outside the current results"); expect(document.querySelectorAll("[data-expense-id]")).toHaveLength(0);
+});
+
+
+// 기능 : 현재 필터에 가장 가까운 QueryClient에서 선택지 읽기만 다시 시작한다.
+function refetchCurrentChoices() {
+  type Fiber = { memoizedProps?: { client?: QueryClient }; return?: Fiber | null };
+  const node = app.element(".ledger-filter-host");
+  let fiber = (node as unknown as Record<string, Fiber>)[Object.keys(node).find(key => key.startsWith("__reactFiber$"))!];
+  while (fiber) {
+    const client = fiber.memoizedProps?.client;
+    if (client) return client.refetchQueries({ queryKey: ["ledger-filter-choices"] });
+    fiber = fiber.return ?? undefined;
+  }
+  throw new Error("Current filter QueryClient missing");
+}
+
+// 기능 : 조회 중 적용 불가능한 선택을 막되 초안·닫기·복구 후 같은 값 선택은 보존한다.
+it("B05 disables immediate filter controls during a pending read and preserves draft and close", async () => {
+  await ready(); await app.click(".ledger-filter-top>button");
+  await app.input('[aria-label="Expense filter Max Amount"]', "22");
+  await app.click(".ledger-filter-grid>label button");
+  const staleChange = props(app.element('[aria-label="Expense filter Currency"]')).onChange!;
+  let release!: () => void;
+  choicesGate = { promise: new Promise<void>(resolve => { release = resolve; }) };
+  let pending!: Promise<void>;
+  await act(async () => { pending = refetchCurrentChoices(); });
+  await app.waitFor(() => expect(app.element('[aria-label="Expense filter Currency"]').matches(":disabled")).toBe(true));
+  expect(app.element('[aria-label="Expense filter Category"]').matches(":disabled")).toBe(true);
+  expect(app.element(".ledger-filter-grid>label button").matches(":disabled")).toBe(false);
+  expect(app.element(".ledger-calendar-grid button").matches(":disabled")).toBe(true);
+  expect(app.element(".ledger-range-picker aside button").matches(":disabled")).toBe(true);
+  expect(app.element(".ledger-range-picker footer button:last-child").matches(":disabled")).toBe(false);
+  expect(app.element('[aria-label="Expense filter Max Amount"]').matches(":disabled")).toBe(false);
+  expect(app.element<HTMLInputElement>('[aria-label="Expense filter Max Amount"]').value).toBe("22");
+  await act(async () => staleChange({ target: { value: "EUR" } }));
+  expect(router.state.location.search).not.toContain("currency=");
+  await app.click(".ledger-filter-close"); expect(document.querySelector(".ledger-filter-panel")).toBeNull();
+  await act(async () => { choicesGate = null; release(); await pending; });
+  await app.click(".ledger-filter-top>button"); await app.choose('[aria-label="Expense filter Currency"]', "EUR");
+  expect(new URLSearchParams(router.state.location.search).get("currency")).toBe("EUR");
+  expect(new URLSearchParams(router.state.location.search).get("keep")).toBe("filters");
+  expect(router.state.location.hash).toBe("#origin");
+});
+
+// 기능 : 선택지 실패 때도 활성처럼 보이지 않으며 같은 조회 복구 뒤 기존 초안을 적용한다.
+it("B05 keeps immediate filter controls disabled after read error until retry succeeds", async () => {
+  await ready(); await app.click(".ledger-filter-top>button");
+  await app.input('[aria-label="Expense filter Max Amount"]', "22");
+  await act(async () => { failChoices = true; await refetchCurrentChoices(); });
+  await app.waitFor(() => expect(Array.from(document.querySelectorAll("button")).some(button => button.textContent === "Retry filter choices")).toBe(true));
+  expect(app.element('[aria-label="Expense filter Currency"]').matches(":disabled")).toBe(true);
+  expect(app.element<HTMLInputElement>('[aria-label="Expense filter Max Amount"]').value).toBe("22");
+  const retry = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(button => button.textContent === "Retry filter choices")!;
+  await act(async () => { failChoices = false; retry.click(); });
+  await app.waitFor(() => expect(app.element('[aria-label="Expense filter Currency"]').matches(":disabled")).toBe(false));
+  await app.choose('[aria-label="Expense filter Currency"]', "USD");
+  expect(new URLSearchParams(router.state.location.search).get("emax")).toBe("22");
 });

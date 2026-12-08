@@ -1,3 +1,5 @@
+> 2026-12-08 **B05 엔진 경계**: [현재 설치/제어·허용 생성 경로·다른 엔진 최소 후속 조건](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-native-20261208). Chrome 실제 엔진 검증과 touch/reduced-motion/protocol offline 대역을 수행했다. Safari26.6.2 설치만 확인했으며 전용 profile/다운로드 deny·생성 경로가 검증되지 않아 시작하지 않았다. Playwright Firefox/WebKit 실행 파일은 없다. 새 설치/OS 설정 변경은 이번 승인 밖이다. 이는 제품 결함·Safari 비호환의 증거가 아니고, E6 통과로 대체하지 않는다. VoiceOver 제외·원본 정밀 시각/G06 Office 대기를 유지한다.
+
 > 2026-12-08 **B04 연결 근거와 미확인 경계**: [실제 A~G/원본8ID/목정책 구분](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G83.md#g83-b04-native-20261208). 현재 명시된 로컬 연결은 실행 근거를 확보했으나 실제 계정삭제/인증·고객서명·결제/해지·예약확정/자동실행·고객포털·파일수신·현행 Perks 자격은 이번 범위 밖이다. 새로운 정책이나 BX를 만들지 않고 기존 질문/정밀 시각·G06 Office 대기를 보존한다. VoiceOver 제외를 다른 읽기 도구로 재배정하지 않는다.
 
 > 2026-12-08 **VoiceOver 음성 검증은 사용자 요청으로 제외**: [부분 관찰/미실행과 요구 범위 변경](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b03-reading-20261208). 설치/AX만으로 전체 음성 발화를 입증하지 않는다. R1 이름/readonly의 구체 발화·R3/R4는 확인하지 않았으나 이후 완료를 막는 필수 검증으로 재등록하지 않는다. 이는 원본 사실 확인이나 제품 결함 해결이 아닌 사용자 범위 결정이다. 실제 OS 권한 거부/미지원과 API 대역, 원본 정밀 시각/정책·G06 Office·실제 서버/업로드·전체 사용자 검수의 구분은 보존한다.

@@ -14,6 +14,7 @@ export function useExpenseFilters(query: ReturnType<typeof useBookkeeping>, nav:
   let issue = ""; let result: ReturnType<typeof selectExpenses> | null = null;
   try { validateExpenseFilters(applied); if (query.data && choices.data && !query.isFetching && !query.error && !choices.isFetching && !choices.error) { result = selectExpenses(query.data, applied, choices.data); if (Number(applied.page) > result.pages) { result = null; throw new Error("Expense page is outside the current results."); } } } catch (reason) { issue = (reason as Error).message; }
   const resultsReady = !!result;
+  const canApply = !!query.data && !!choices.data && !query.isFetching && !choices.isFetching && !query.error && !choices.error;
   // 기능 : 실제 방문·범위와 패널 닫기/재열기 직후 이전 입력·예약을 거부한다.
   function isCurrent() { return query.entry.isCurrent() && latest.current.key === local.key && latest.current.cycle === local.cycle; }
   // 기능 : 조합 예약을 방문 정리와 StrictMode 재설정에서 폐기한다.
@@ -41,9 +42,10 @@ export function useExpenseFilters(query: ReturnType<typeof useBookkeeping>, nav:
   }, [nav.location.key, nav.location.search, nav.tab, resultsReady, query.entry]);
   // 기능 : 같은 구간의 연속 입력을 최신 초안에 병합하고 URL에는 확정 전 저장하지 않는다.
   function change(patch: Partial<ExpenseFilters>) { if (!isCurrent()) return; latest.current = { ...latest.current, draft: { ...latest.current.draft, ...patch }, error: "" }; setLocal(latest.current); }
-  // 기능 : 유효한 최신 초안만 확정하고 고객 변경 시 종속 프로젝트를 검증한다.
+  // 기능 : 현재 읽기가 준비된 최신 초안만 확정하고 이전 선택 이벤트·종속 프로젝트를 검증한다.
   function apply(patch: Partial<ExpenseFilters> = {}) {
-    if (!isCurrent() || composing.current || query.isFetching || choices.isFetching || query.error || choices.error || query.store.getSnapshot().version !== query.state.version) return;
+    const currentChoices = client.getQueryState(choicesKey);
+    if (!isCurrent() || composing.current || !canApply || currentChoices?.fetchStatus !== "idle" || currentChoices.error || query.store.getSnapshot().version !== query.state.version) return;
     const draft = latest.current.draft, next = { ...draft, ...patch, page: patch.page ?? "1" };
     if (patch.client !== undefined && patch.client !== draft.client && next.project && !choices.data?.projects.some(row => row.id === next.project && (!patch.client || row.clientId === patch.client))) next.project = "";
     try { validateExpenseFilters(next, query.data, choices.data); } catch (reason) { latest.current = { ...latest.current, draft: next, error: (reason as Error).message }; setLocal(latest.current); return; }
@@ -69,5 +71,5 @@ export function useExpenseFilters(query: ReturnType<typeof useBookkeeping>, nav:
   function toggle() { if (!isCurrent()) return false; if (latest.current.open) return close(); latest.current = { key: query.entry.key, draft: applied, open: true, error: "", cycle: local.cycle + 1 }; setLocal(latest.current); return true; }
   // 기능 : 실제 실패한 동일 선택지 요청만 다시 읽고 복구/이동 뒤 이전 Retry를 거부한다.
   function retryChoices() { const current = client.getQueryState(choicesKey); if (!query.entry.isCurrent() || query.store.getSnapshot().version !== query.state.version || !choices.error || current?.error !== choices.error || current.fetchStatus !== "idle") return; return choices.refetch(); }
-  return { ...local, applied, choices, issue, result, composing, compositionStart, compositionEnd, blockComposition, isCurrent, change, apply, changeResults, close, clear, remove, toggle, retryChoices, busy: query.isFetching || choices.isFetching };
+  return { ...local, applied, choices, issue, result, canApply, composing, compositionStart, compositionEnd, blockComposition, isCurrent, change, apply, changeResults, close, clear, remove, toggle, retryChoices, busy: query.isFetching || choices.isFetching };
 }
