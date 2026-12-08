@@ -1,3 +1,5 @@
+> 2026-12-08 **BP-004의 B04 대표 수용 범위 확인**: [이번 A~G 실제 연결·ID/값·원본·규칙/실패/종료](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G83.md#g83-b04-native-20261208). 업무 UI와 메모리 보조/자동8통과를 구분하며 새 제품 결함/코드 보완0이다. 아래 BP-004 현재 상태를 갱신한다. 모든 역할×상태×진입점/원본 정밀 시각·B14·사용자 전체 검수는 별도이며 다음 B05 실행은 시작하지 않았다.
+
 > 2026-12-08 **BP-003 범위 변경에 따른 마무리**: 사용자가 VoiceOver 음성 검증을 제외했다. [부분 관찰·미실행/제외·종료 근거](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b03-reading-20261208). R1 일부/R3/R4를 통과로 변경하지 않는다. 기존 실제 IME/파일/Clipboard 대표 조건과 D01/D02는 이전 근거로 보존한다. B05에서 음성 검증을 다시 필수로 배정하지 않으며 기본 웹 접근성/다른 엔진 검증은 유지한다. 다음 B04는 아직 미착수다.
 
 > 2026-12-07 **BP-003 부분 검증·2건 보완**: [B03 이번 결과](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b03-native-20261207). OS IME·전용 파일 선택/취소/교체·실제 추천 URL 쓰기/붙여넣기 대표 조건 확인. B03-D01은 동일 timestamp 조합 Escape 재전달, B03-D02는 file cancel과 Dialog 자체 cancel 구분. 업무 쓰기 없이 관련10통과/11제외·타입/lint. 실제 스크린리더 발화 미확인으로 BP-003/B03 전체 완료는 보류한다. API 거부/미지원 대역을 실제 권한 결과로 쓰지 않는다.
@@ -397,11 +399,11 @@
 
 ### BP-004 · 업무 연결 A~G 사용자 여정
 
-- **분류/상태/담당:** 실제 실행 검증 부족 · 후속 대기 · [G83](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G83.md) [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
+- **분류/상태/담당:** 실제 실행 검증 · **B04 명시 대표 범위 확인(2026-12-08)** · [G83 이번 기록](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G83.md#g83-b04-native-20261208) [G84 감사](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b04-connected-review-20261208). B14 전수 판정/사용자 전체 검수와 구분한다.
 - **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
 - **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
-- **현재 동작/한계:** 연결 테스트와 저장소 명령이 존재. 모든 역할×상태×진입점의 실행은 미확인.
-- **필요한 작업:** EXECUTION_PLAN의 A~G를 각각 생성 ID·snapshot·입금·금액·시간 보존 사례로 수행.
+- **현재 동작/한계:** A~G 실제 UI 연결·반환 ID/값/snapshot·실패/취소·재진입을 확인했다. 메모리 File/Clipboard/조회 gate·adapter 보조와 자동 검사는 별도 근거다. 모든 역할×상태×진입점 전수/정밀 시각/실제 외부 기능을 통과로 확장하지 않는다.
+- **수행/후속:** EXECUTION_PLAN의 A~G 대표 생성 ID·snapshot·입금·금액·시간 보존 사례를 수행했다. B05 지원 환경 검사→B14 잔여 판정→사용자 전체 검수 순서를 유지하며 신규 실패 근거 없이 A~G 전체를 반복하지 않는다.
 - **완료 기준·검증 방법:** 저장 전 취소와 저장 후 조회 취소/실패를 나누고 중복 요청·늦은 응답·다른 업무 불변을 기록.
 - **선행/다음:** [B04](EXECUTION_PLAN.md#B04)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
 
