@@ -126,3 +126,36 @@ it("B05 describes invalid filter dates through the current error", async () => {
   await app.input('[aria-label="Expense start date"]', "2024-02-01");
   expect(app.element('[aria-label="Expense start date"]').getAttribute("aria-describedby")).toBeNull();
 });
+
+// 기능 : 유효 날짜의 닫기 한 번이 blur 이동에 삼켜지지 않고 같은 클릭에서 날짜·문맥·복귀 초점을 확정한다.
+it.each([["Expense start date", "from", "2024-02-01"], ["Expense end date", "to", "2024-02-29"]])("B05 closes a typed %s before applying its URL", async (label, key, value) => {
+  await ready(); await app.click(".ledger-filter-top>button"); await app.click(".ledger-filter-grid>label button");
+  const input = app.element<HTMLInputElement>(`[aria-label="${label}"]`);
+  await act(async () => input.focus()); await app.input(`[aria-label="${label}"]`, value);
+  const close = app.element(".ledger-range-picker footer button:last-child"), before = router.state.location;
+  await act(async () => { const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }); close.dispatchEvent(down); if (!down.defaultPrevented) input.blur(); });
+  expect(router.state.location).toEqual(before);
+  await act(async () => close.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })));
+  expect(document.querySelector(".ledger-range-picker")).toBeNull();
+  expect(new URLSearchParams(router.state.location.search).get(key)).toBe(value);
+  expect(new URLSearchParams(router.state.location.search).get("keep")).toBe("filters");
+  expect(router.state.location.hash).toBe("#origin"); expect(router.state.location.state).toEqual(before.state);
+  expect(document.activeElement).toBe(app.element(".ledger-filter-grid>label button"));
+});
+
+// 기능 : 조회 중 날짜 닫기는 적용을 만들지 않고 초안을 보존하며 이동 직후 이전 닫기는 새 방문을 건드리지 않는다.
+it("B05 keeps pending date close local and rejects its callback after navigation", async () => {
+  await ready(); await app.click(".ledger-filter-top>button"); await app.click(".ledger-filter-grid>label button");
+  const input = app.element('[aria-label="Expense start date"]');
+  await act(async () => input.focus()); await app.input('[aria-label="Expense start date"]', "2024-02-01");
+  let release!: () => void; choicesGate = { promise: new Promise<void>(resolve => { release = resolve; }) };
+  let pending!: Promise<void>; await act(async () => { pending = refetchCurrentChoices(); });
+  await app.waitFor(() => expect(app.element('[aria-label="Expense filter Currency"]').matches(":disabled")).toBe(true));
+  const close = app.element(".ledger-range-picker footer button:last-child"), oldClose = props(close).onClick!;
+  await act(async () => { close.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 })); close.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })); });
+  expect(router.state.location.search).not.toContain("from="); expect(document.querySelector(".ledger-range-picker")).toBeNull();
+  await app.click(".ledger-filter-grid>label button"); expect(app.element<HTMLInputElement>('[aria-label="Expense start date"]').value).toBe("2024-02-01");
+  await act(async () => { choicesGate = null; release(); await pending; });
+  await act(async () => { void router.navigate(path); app.element(".app-track").focus(); oldClose({ detail: 1 }); });
+  expect(router.state.location.search).not.toContain("from="); expect(document.activeElement).toBe(app.element(".app-track"));
+});

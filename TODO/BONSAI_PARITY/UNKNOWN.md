@@ -1,3 +1,5 @@
+> 2026-12-08 **B05 닫기 관찰의 미확정 원인 보완**: [직전 valid date blur 뒤 Close timeout을 실제 한 번 클릭으로 재검증한 D05](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-webkit-user-review-20261208). 시작일은 URL/key 변경 뒤 Close click이 있어도 달력이 남고, 종료일은 mouseup 대상이 이동하는 것을 관찰했다. 최소 수정 후 두 조건 확인. 과거 준비/이전 제어 가능성 기록은 보존한다. 이번 실제 Safari/음성/정밀 시각/OS 전체·G06 Office/사용자 전체 검수는 아니다.
+
 > 2026-12-08 **B05 다른 엔진의 한정 미확인 해소**: [실제 Playwright WebKit26.4 실행과 네 대표 연결](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-webkit-20261208). 설치 metadata만으로 통과 처리하지 않고 현재 read/실제 Retry/native 키/복귀·protocol offline을 확인했다. Safari/Firefox/실기기 전체·OS 네트워크·원본 정밀 시각/현행 혜택 정책/G06 Office는 여전히 별도 경계다. VoiceOver 제외를 유지한다. font preload warning1과 준비/locator/조회 gate 실패를 기록했으며 과거 미실행/실패 이력은 삭제하지 않았다.
 
 > 2026-12-08 **B05 추가 검토·다음 설치 범위 명확화**: [현재 코드/기록 재대조·Playwright의 추가 FFmpeg/registry GC/압축 임시 경로 확인](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-user-review-20261208). 추가 확정 제품 결함 없이 이전 Chrome/D01 근거를 유지하고 문서만 보완했다. 이번 브라우저/제품 검사/설치0. 다음은 다른 엔진1개의 격리 설치·대표 검증이며 기본 설치 명령의 추가 다운로드/기존 cache 정리를 자동 승인하지 않는다. B05 잔여→B14 두 묶음 뒤 사용자 전체 웹 검수 순서와 VoiceOver 제외를 유지한다.

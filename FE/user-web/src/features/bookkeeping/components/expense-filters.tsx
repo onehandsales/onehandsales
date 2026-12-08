@@ -15,8 +15,15 @@ export function ExpenseFilters({ form, categories, now }: { form: ReturnType<typ
   function calendarCurrent() { return form.isCurrent() && calendarLife.current.open && calendarLife.current.cycle === calendarCycle; }
   // 기능 : 현재 열기의 날짜 진입점만 달력을 전환하고 이전 Toggle·Close 이벤트를 동기 폐기한다.
   function toggleCalendar() { if (!form.isCurrent() || !form.open || calendarLife.current.cycle !== calendarCycle) return; calendarLife.current = { open: !calendarLife.current.open, cycle: calendarCycle + 1 }; setCalendar(calendarLife.current.open); }
-  // 기능 : 현재 달력의 실제 닫기 클릭·소유 초점을 반환하고 외부 초점의 프로그램 닫기는 보존한다.
-  function closeCalendar(fromPointer = false) { if (!calendarCurrent()) return; const owner = document.activeElement; calendarLife.current = { open: false, cycle: calendarCycle + 1 }; setCalendar(false); if (fromPointer || owner === document.body || owner?.closest(".ledger-range-picker")) first.current?.focus(); }
+  // 기능 : 현재 달력을 먼저 닫고 날짜 입력의 클릭 확정을 이어 처리하여 URL 변경이 닫기·복귀를 삼키지 않게 한다.
+  function closeCalendar(fromPointer = false) {
+    if (!calendarCurrent()) return;
+    const owner = document.activeElement;
+    const applyDate = fromPointer && owner instanceof HTMLInputElement && !!owner.closest(".ledger-date-inputs");
+    calendarLife.current = { open: false, cycle: calendarCycle + 1 }; setCalendar(false);
+    if (fromPointer || owner === document.body || owner?.closest(".ledger-range-picker")) first.current?.focus();
+    if (applyDate) form.apply();
+  }
   // 기능 : 문자열 날짜는 UTC 표시로만 포맷하며 저장·필터 경계를 바꾸지 않는다.
   function displayDay(value: string) { return ledgerDay(value) ? new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(value + "T00:00:00Z")) : value; }
   // 기능 : 패널 첫 진입과 바깥 클릭 정리를 처리하고 조건 재조회 시 초점을 빼앗지 않는다.

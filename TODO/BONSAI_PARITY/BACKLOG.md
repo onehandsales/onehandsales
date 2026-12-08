@@ -1,3 +1,5 @@
+> 2026-12-08 **BP-005 추가 검토·B05-D05**: [날짜 blur의 URL/배치 변경이 Close calendar 클릭을 삼키는 문제](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-webkit-user-review-20261208)를 실제 WebKit에서 재현·보완했다. 기존 BP-005/G66에 연결하고 새 BP/BX로 중복 등록하지 않는다. 명시 대표 검증 판정은 보완 후 유지하며 다음 B14는 미착수다.
+
 > 2026-12-08 **BP-005 명시 대표 수용 범위 마무리**: [E6 실행·B05-D02~D04 최소 수정·14개 고유 검사·현재 데이터/종료 근거](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-webkit-20261208). BP-005 안에서 연결하며 새 BP/BX로 중복 등록하지 않는다. 다음 B14는 아직 시작하지 않았다. 아래 Chrome만 수행/E6 대기는 당시 이력이다.
 
 > 2026-12-08 **BP-005 부분 수행·한정 잔여**: [Chrome 대표 조건/D01 보완·선택 자동12통과·네트워크/원본/규칙/종료](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-native-20261208). 다른 엔진 E6의 격리·생성·다운로드 조건 미확보로 전체 판정 보류. BP-005 안에서 처리하며 새 BP/BX를 만들지 않는다. 다음은 다른 엔진1개 확보·대표 연결 검증, B14는 아직 시작하지 않는다.
@@ -422,7 +424,8 @@
 - **코드 위치:** [app/router/router.tsx](../../FE/user-web/src/app/router/router.tsx).
 - **현재 동작/한계(2026-12-08 E6 후):** [WebKit 네 대표 연결·메뉴/필터 초점/오류 설명 보완](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-webkit-20261208). 이전 E6 실행0은 아래 당시 이력이다. 전체 Safari/Firefox/실기기·정밀 시각·사용자 검수 판정으로 확대하지 않는다. 다음 B14에서 현재 범위와 미확인/범위대기를 전수 연결한다.
 - **현재 동작/한계(2026-12-08 B05 실행 후):** [Chrome native 대표 경로·메모리 read 장애·protocol offline/reconnect·touch/motion emulation 수행](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-native-20261208). 필터 D01 보완/동일 조건 재검증, 고유 선택 자동12건 통과. 다른 엔진 E6는 격리/profile/다운로드 조건 미확보로 실행0·전체 미완료. 위 실행0 문장은 실행 전 범위 결정의 과거 기록이다.
-- **필요한 작업:** 후속 착수 때 현재 Mac의 설치/연결 환경에서 Chrome 계열·다른 엔진·터치·일반 웹 접근성의 유한 대표 범위를 선정한다. 초기 “현재 Windows·읽기 도구” 안내는 당시 환경/VoiceOver 제외 결정 전 이력이며 현재 조건으로 재사용하지 않는다. 음성 검증은 재배정하지 않는다.
+- **초기 작업 안내(실행 전 이력):** 후속 착수 때 현재 Mac의 설치/연결 환경에서 Chrome 계열·다른 엔진·터치·일반 웹 접근성의 유한 대표 범위를 선정한다. 초기 “현재 Windows·읽기 도구” 안내는 당시 환경/VoiceOver 제외 결정 전 이력이며 현재 조건으로 재사용하지 않는다. 음성 검증은 재배정하지 않는다.
+- **현재 후속:** [D05 추가 검토](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-webkit-user-review-20261208)까지 보완한 근거를 B14 전수 판정에 인계한다. 새 전체 엔진 검증이나 사용자 전체 검수 완료로 확대하지 않는다.
 - **완료 기준·검증 방법:** 실행한 엔진/도구/요청만 보고. 자동 검사 통과를 전체 접근성 준수로 확대하지 않음.
 - **선행/다음:** [B05](EXECUTION_PLAN.md#B05)의 자료·환경·순서를 따른다. 코드 변경 시 대상 store/model·DOM 검사와 실제 진입/복귀/실패 경로를 구분해 기록한다. 무관한 전체 suite 반복은 하지 않는다.
 
