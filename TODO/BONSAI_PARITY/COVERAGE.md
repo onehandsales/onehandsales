@@ -749,7 +749,7 @@ R 전체 완료는 모두 미완료다. consumers는 구현 소비 관계이며 
 | [R4-C09 상태](../BONSAI_FE_MOCK_PLAN/COMMON/SOURCE-ANALYSIS-IMPACT.md#r4-c09) | 로딩/오류/빈/저장·권한 처리 코드와 기존 테스트 기록 연결. 역할×상태의 현재 브라우저 전수 실행과 미수록 원본 상태는 미확인 | [BP-001](BACKLOG.md#BP-001)~[BP-005](BACKLOG.md#BP-005), U01~U23 |
 | [R4-C10 전환](../BONSAI_FE_MOCK_PLAN/COMMON/SOURCE-ANALYSIS-IMPACT.md#r4-c10) | router/history·직접 진입·모달 복귀 연결 확인. 불연속 원본 캡처로 중간 성공을 추정하지 않으며 실제 전환은 후속 검증 | [BP-001](BACKLOG.md#BP-001), [BP-004](BACKLOG.md#BP-004) |
 | [R4-C11 입력·저장](../BONSAI_FE_MOCK_PLAN/COMMON/SOURCE-ANALYSIS-IMPACT.md#r4-c11) | 초안/저장·snapshot·취소·재시도·수명 경계의 코드/기존 기록 연결. 실제 IME/파일과 원본 자동 저장 정책은 미확인 | [BP-003](BACKLOG.md#BP-003), [BP-004](BACKLOG.md#BP-004), 해당 U |
-| [R4-C12 다른 화면 연결](../BONSAI_FE_MOCK_PLAN/COMMON/SOURCE-ANALYSIS-IMPACT.md#r4-c12) | 공유 store·반환 ID·프로젝트 Invoices 주입·receipt/장부 연결 확인. A~G 현재 브라우저 실행과 확장 객체 연결은 미완료 | [BP-004](BACKLOG.md#BP-004), BX별 범위 |
+| [R4-C12 다른 화면 연결](../BONSAI_FE_MOCK_PLAN/COMMON/SOURCE-ANALYSIS-IMPACT.md#r4-c12) | 공유 store·반환 ID·프로젝트 Invoices 주입·receipt/장부 연결 확인. 초기 A~G 브라우저 미완료 기록 이후 [2026-12-08 B04 대표 여정](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G83.md#g83-b04-native-20261208)을 확인했다. 모든 조합·확장 객체/BX 연결·정밀 시각은 별도 대기 | [BP-004](BACKLOG.md#BP-004), BX별 범위 |
 
 <a id="F001-requirements"></a>
 
