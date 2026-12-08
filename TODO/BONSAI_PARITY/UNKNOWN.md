@@ -1,3 +1,5 @@
+> 2026-12-08 **VoiceOver 음성 검증은 사용자 요청으로 제외**: [부분 관찰/미실행과 요구 범위 변경](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b03-reading-20261208). 설치/AX만으로 전체 음성 발화를 입증하지 않는다. R1 이름/readonly의 구체 발화·R3/R4는 확인하지 않았으나 이후 완료를 막는 필수 검증으로 재등록하지 않는다. 이는 원본 사실 확인이나 제품 결함 해결이 아닌 사용자 범위 결정이다. 실제 OS 권한 거부/미지원과 API 대역, 원본 정밀 시각/정책·G06 Office·실제 서버/업로드·전체 사용자 검수의 구분은 보존한다.
+
 > 2026-12-07 **B03 native/접근성 근거 구분**: [직접 원본7ID·사용자 관찰·대역·데이터/자원](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b03-native-20261207). 원본에 없는 OS IME Escape 재전달/file cancel 보호는 실제 재현에 따른 목 접근성 보완이다. 실제 native 파일 선택과 원래 Clipboard write 뒤 사용자 paste 일치를 확인했으나 실제 권한 거부/미지원·화면 읽기 음성 발화는 확인하지 않았다. 사용자는 읽기 도구 사용 여부를 확답하지 않았고 OS 설정 변경은 승인 밖이어서 실행하지 않았다. AX polite/assertive·label 확인을 음성 낭독으로 대체하지 않는다. B03 실제 발화 한정 잔여를 보존하며 원본 자산/폰트·정밀 시각·업로드/서버 저장·보상 정책 미확인은 그대로다.
 
 > 2026-12-07 **B02 근거 범위 갱신**: [12단계12ID 원본·실제 Chrome 4폭/UI200·CSS 결함3종·읽기 전용 구독 표시 표본](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b02-native-20261207). desktop 원본에서 mobile breakpoint/스크롤/초점/저장 정책을 추론하지 않는다. 달력 세로 배치는 목 접근성 보완이며 원본 정밀 시각·자산/폰트·현행 가격/상품 정책 미확인은 그대로다. native 레이아웃 검증으로 OS IME/Clipboard·다른 엔진·G06 Office·전체 사용자 검수를 완료 처리하지 않는다.

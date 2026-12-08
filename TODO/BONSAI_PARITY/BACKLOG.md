@@ -1,3 +1,5 @@
+> 2026-12-08 **BP-003 범위 변경에 따른 마무리**: 사용자가 VoiceOver 음성 검증을 제외했다. [부분 관찰·미실행/제외·종료 근거](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b03-reading-20261208). R1 일부/R3/R4를 통과로 변경하지 않는다. 기존 실제 IME/파일/Clipboard 대표 조건과 D01/D02는 이전 근거로 보존한다. B05에서 음성 검증을 다시 필수로 배정하지 않으며 기본 웹 접근성/다른 엔진 검증은 유지한다. 다음 B04는 아직 미착수다.
+
 > 2026-12-07 **BP-003 부분 검증·2건 보완**: [B03 이번 결과](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b03-native-20261207). OS IME·전용 파일 선택/취소/교체·실제 추천 URL 쓰기/붙여넣기 대표 조건 확인. B03-D01은 동일 timestamp 조합 Escape 재전달, B03-D02는 file cancel과 Dialog 자체 cancel 구분. 업무 쓰기 없이 관련10통과/11제외·타입/lint. 실제 스크린리더 발화 미확인으로 BP-003/B03 전체 완료는 보류한다. API 거부/미지원 대역을 실제 권한 결과로 쓰지 않는다.
 
 > 2026-12-07 **BP-002/B02 대표 수용 범위 마무리**: 실제 native 재현 B02-D01~D03을 CSS로 보완하고 해당 폭/확대·내부 스크롤/하단 제어를 재확인했다. [이번 실행·표시 대역·규칙·데이터·한계](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b02-native-20261207). BP-002의 아래 현재 상태를 갱신하며 기존 다른 BP·원본/정밀 시각/G06 Office/사용자 검수는 유지한다. 다음 후보 B03; 다른 묶음 실행 없음.
@@ -379,6 +381,8 @@
 
 ### BP-003 · OS IME·파일·Clipboard·읽기 도구
 
+- **2026-12-08 최신 판정:** 사용자 VoiceOver 음성 검증 제외에 따라 현재 대표 범위 마무리. [부분 관찰/제외 근거](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b03-reading-20261208). 아래 음성 대기 문구는 당시 기록이며 현재 다음은 B04다. 미실행을 통과로 바꾸지 않는다.
+
 - **2026-12-07 현재:** 실제 native 대표 검증·B03-D01/D02 보완 수행. [이번 상세](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b03-native-20261207). 실제 화면 읽기 발화만 한정 후속으로 남기며, 거부/미지원의 API 대역과 OS 권한 실결과를 구분한다. 아래 초기 상태는 과거 계획이고 B03 전체 완료는 아직 아니다.
 
 - **분류/상태/담당:** 실제 실행 검증 부족 · 후속 대기 · [G64](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G64.md) [G73](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G73.md) [G74](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G74.md) [G78](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G78.md) [G81](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G81.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
@@ -404,6 +408,8 @@
 <a id="BP-005"></a>
 
 ### BP-005 · 브라우저 엔진·외부 요청·접근성
+
+- **2026-12-08 범위 반영:** VoiceOver 음성 낭독은 사용자 제외 사항이며 다른 읽기 도구로 자동 재배정하지 않는다. 기본 웹 접근성·엔진/터치 검증은 유지한다. 이번 B05 실행0.
 
 - **분류/상태/담당:** 실제 실행 검증 부족 · 후속 대기 · [G84](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md). 기존 G의 후속 검증/근거 보완 담당을 유지.
 - **원본·계획 근거:** [C00](COVERAGE.md#C00)에 연결된 F/단계/ANALYSIS 및 위 G/R. 기존. 원본에 없는 결과는 [UNKNOWN](UNKNOWN.md)의 관련 R 질문을 먼저 처리한다.
