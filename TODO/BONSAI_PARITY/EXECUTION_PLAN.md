@@ -1,3 +1,5 @@
+> 2026-12-08 **B05 사용자 요청 추가 검토**: 착수 `031b6149` clean. [소스/검사·기록 대조와 설치 예외 정밀화](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-user-review-20261208). 추가 확정 제품 결함 없이 Chrome/D01 판정을 유지한다. 설치된 Playwright의 기본 CLI가 FFmpeg를 함께 선택하고 registry GC/별도 압축 임시 경로를 사용함을 확인해 다음 E6 요청의 단일 엔진·전용 경로·GC 차단을 구체화했다. 이번 설치/브라우저/제품 검사 실행0·문서만 변경. B05 다른 엔진1개→B14→사용자 전체 웹 검수 순서는 그대로다.
+
 > 2026-12-08 **B05 실행 결과·다음 범위**: [Chrome E1~E5 확인·필터 D01 보완·자동12건·E6 조건/종료](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-native-20261208). **B05 전체 판정은 다른 엔진 E6 실행 전까지 보류**한다. 이번 전용 Chrome/Vite 정상 종료·업무 쓰기0. 다음은 [B05 다른 엔진 한정 요청 초안](#b05-engine-next-request-20261208)이며 설치/실행 승인이 아니다. B05 잔여→B14→사용자 전체 웹 검수/보완·재확인→설계 순서와 기존 정밀 시각/G06 Office·VoiceOver 제외를 유지한다.
 
 > 2026-12-08 **B05/BP-005 한 묶음 승인 착수**: 실제 HEAD `0c53f04e1ee4e552bfcf2dcda56abf547e66d2f7`, 인계 일치·clean. 설치/자동 생성·대표 조건 확정→전용 브라우저 순차 실행→재현 결함만 최소 보완/직접 검증→규칙/연결 재검토→기존 문서·로컬 커밋→보고 후 정지한다. VoiceOver·업무 저장·새 설치·B14/BX는 제외한다. [이번 유한 조건과 실행 기록](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-native-20261208). 아래 B05 미착수/다음 안내는 당시 이력이다.
@@ -1372,8 +1374,8 @@ TODO/BONSAI_PARITY/EXECUTION_PLAN.md를 기준으로
 “B05 — 다른 엔진 한정 검증·묶음 마무리”를 진행해.
 
 B05/BP-005의 E6만 이어서 진행하고 B14/다른 묶음/BX는 시작하지 마.
-현재 Git/HEAD/규칙과 G84 g84-b05-native-20261208,
-G66 g66-b05-filter-read-20261208의 실제 결과·한계를 먼저 확인해.
+현재 Git/HEAD/규칙과 G84 g84-b05-native-20261208 및
+g84-b05-user-review-20261208, G66 g66-b05-filter-read-20261208의 실제 결과·한계를 먼저 확인해.
 Chrome E1~E5·D01과 과거 B01~B04는 변경 영향 없이 반복하지 마.
 
 개인 브라우저와 분리된 다른 엔진1개만 사용해.
@@ -1381,14 +1383,29 @@ Chrome E1~E5·D01과 과거 B01~B04는 변경 영향 없이 반복하지 마.
 WebKit 엔진1개를 이번 전용 OS 임시 경로에 설치하는 것을 허용해.
 설치 전에 버전·공식 배포 출처·다운로드/압축해제 경로·자동 생성과
 OS 의존성을 확인하고 실제 경로를 기록해.
-이 설치 파일/브라우저 바이너리만 기존 다운로드 금지의 예외야.
+이 엔진의 압축 파일·바이너리와 설치에 필요한 registry의
+.links/lock·완료/의존성 확인 marker만 설치 예외로 허용해.
+설치용 임시 압축 경로도 이번 전용 임시 루트 아래에 포함해.
+
+기본 CLI의 install webkit이 FFmpeg까지 추가할 수 있으므로
+실제 설치 대상 배열이 WebKit 1개인지 확인한 경로만 사용해.
+이미 설치된 Playwright 코드만 사용하고 npx/npm 패키지 확보,
+다른 엔진·FFmpeg·OS 의존성 설치는 실행하지 마.
+PLAYWRIGHT_BROWSERS_PATH는 이번 전용 절대 경로로 제한하고
+설치 프로세스의 TMPDIR도 이번 전용 임시 경로로 제한해.
+PLAYWRIGHT_SKIP_BROWSER_GC=1로 기존 브라우저 정리를 차단해.
+환경 변수는 해당 자식 프로세스에만 적용하고 OS 설정을 바꾸지 마.
+설치 도구가 이번 전용 압축 임시 파일/실패한 이번 설치만
+정상 정리하는 것은 허용하되 기존 cache/profile은 건드리지 마.
+단일 엔진·경로 격리를 보장하지 못하면 해당 설치만 보류해.
+
 프로젝트 의존성/lockfile·OS 설정·개인 Safari 설정은 바꾸지 마.
 추가 OS 구성/권한/다른 설치가 필요하면 그 실행만 보류해.
 Playwright WebKit을 실제 Safari로 표현하지 마.
 
 전용 FE 목 앱/해당 엔진/profile을 준비하고 다운로드 deny와
 screenshot/trace/video/HAR/report 미시작을 확인해.
-허용 생성은 엔진 설치 전용 임시 경로, 기존 .vite/.vite-temp,
+허용 생성은 위 바이너리/registry/압축용 전용 임시 경로, 기존 .vite/.vite-temp,
 이번 profile/internal cache·Playwright artifacts뿐이야.
 검증 screenshot/로그/보고서/임시 script/build/다운로드 파일은 금지해.
 
