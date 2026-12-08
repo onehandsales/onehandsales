@@ -752,4 +752,4 @@ FE mock 타입·메모리 store·URL query는 현재 구현의 증거이지 Bons
 
 이번 B14는 외부 사이트/현행 혜택·가격·법규를 새로 조회하지 않았다. 기존 날짜 있는 보관본·공식 자료의 당시 성공/404/502/TLS/본문 미확보를 현재 유효/종료 증거로 바꾸지 않는다. G06 파일 수신/Office는 BP-007/050의 별도 실환경 확인이며 준비 CSV/목 영수증·서버 저장과 다르다. VoiceOver 음성 검증은 사용자 제외 결정으로 유지하며 다른 읽기 도구로 재배정하지 않는다.
 
-자료 부재: Goal 문서11곳이 참조하는 과거 증거4파일(G03의 mcp-sources/supplement-sources/verification-summary JSON, G15 final-verification JSON)은 현재 경로에 없다. 기존 실행 prose/커밋은 보존하되 해당 JSON을 재열람·복원한 것으로 세지 않는다. README의 다른 저장소 Windows 절대경로2개도 현재 근거 파일이 아니므로 보관 참고 경로로 표기했다. 이 부재가 B01~B05 최근 문서/코드를 없애지는 않으며, 그 과거 증거만으로 추가 사실 확정이 필요한 경우 원본 제공 또는 같은 조건의 별도 승인 검증이 필요하다.
+자료 부재: Goal 문서9개의 Markdown 링크11개가 참조하는 과거 증거4파일(G03의 mcp-sources/supplement-sources/verification-summary JSON, G15 final-verification JSON)은 현재 경로에 없다. 기존 실행 prose/커밋은 보존하되 해당 JSON을 재열람·복원한 것으로 세지 않는다. README의 다른 저장소 Windows 절대경로2개도 현재 근거 파일이 아니므로 보관 참고 경로로 표기했다. 이 부재가 B01~B05 최근 문서/코드를 없애지는 않으며, 그 과거 증거만으로 추가 사실 확정이 필요한 경우 원본 제공 또는 같은 조건의 별도 승인 검증이 필요하다.

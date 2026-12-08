@@ -1,5 +1,7 @@
 > **현재 위치(2026-12-08): B14 전수 대응 판정·사용자 인계 문서 검토 수행.** [판정표](#b14-verdict-20261208)·[실제 웹 검수 인계](#b14-user-handoff-20261208)·[다음 요청](#user-web-next-request-20261208). 사용자 전체 웹 검수는 미착수다. 아래 날짜별 착수/다음 후보는 과거 이력이며 이번 실행을 자동 연장하지 않는다.
 
+> 2026-12-08 **B14 사용자 요청 추가 검토 착수**: 실제 HEAD `8a25c9c2bc9207de804372c1cf51ef0955021e95`, clean. 현재 판정표·검수 URL/역할·데이터 수명·다음 요청을 코드와 재대조하고, 확인된 인계 문서만 정정한다. 제품 코드/테스트·브라우저·업무 명령·새 원본 조회 없이 기존 문서 검증·로컬 커밋·최종 보고 후 정지한다. 다음 사용자 검수를 이번에 시작하지 않는다.
+
 > 2026-12-08 **B14 판정 전용 승인 착수**: 실제 HEAD `30423deaec84ba5e959cb2b8be8610f8eb85dcdf`, clean·인계 일치. 현행 코드/문서/기존 실행 근거 읽기→전수 대응/중복/누락→해결·차이·미확인·범위 대기 분류→사용자 전체 웹 검수 인계→기존 문서/로컬 커밋·최종 보고 후 정지한다. 제품 코드·테스트·의존성·실행 설정 변경, 서버/브라우저·업무 명령·전체 검사·B14 밖 Goal/BX·설계는 제외한다. 이번 판정과 실제 사용자 전체 웹 검수는 구분한다. 아래 B14 미착수/다음 후보는 이전 이력이다.
 
 > 2026-12-08 **B05 E6 추가 검토 승인·마무리**: 실제 착수 HEAD `fcd4607c0dd434cba4dfb87aa63e2add43e00cad`, clean. 기존 코드/기록 대조→미확정 닫기 경합만 실제 WebKit 재현→D05 최소 보완·선택 자동12건→같은 실제 조건 재검증→기존 문서/로컬 커밋·최종 보고 후 정지한다. [이번 재현·규칙·수명·종료](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-webkit-user-review-20261208). 다음은 [B14 전수 잔여 판정](#b14-next-request-20261208) 한 묶음이며 이번 실행0. 업무 쓰기/다른 Goal/BX/사용자 전체 검수·설계 제외.
@@ -1561,8 +1563,8 @@ B14→사용자 전체 웹 사용·발견 보완·재확인
 - 현재 실행 중인 앱 주소/PID는 이번에 확인·제공하지 않았다. 이전 전용 프로세스는 각 G84 실행 기록에서 종료 확인했다. `http://127.0.0.1:5173`은 **다음 준비 시 비어 있으면 사용할 후보**이며 현재 접속 가능하다는 안내가 아니다. 아래 경로는 다음에 확인한 로컬 origin에 붙인다.
 - `FE/user-web/package.json` 요구 Node>=24<25, pnpm 선언8.14.1. 이번 읽기에서 기본 node22.21.1·pnpm 실행 경로를 확인했으며 과거 실행의 Node24.10.0/도구 버전은 새 환경에서 다시 확인한다. 기본node22로 그대로 시작하거나 새 설치/lockfile 변경으로 해결하지 않는다.
 - 다음 전용 환경은 기존 설치 Node24·Vite/React plugin·Playwright/Chrome 실행 파일을 확인한 뒤 local development 목으로 시작한다. 기본 E2E/build/preview build는 쓰지 않는다. 개인 profile에서 분리한 전용 profile/artifacts, Vite cache만 필요한 범위로 승인받고 기록 미시작·다운로드 deny·외부 요청 차단을 실제 적용한다. 이번에는 어떤 환경도 시작하지 않았다.
-- 가상 역할: `/login`의 **Continue as Alex**→`preview-a/studio-a` owner, **Continue as Blair**→`preview-b/studio-b` member. 같은 Alex의 `studio-a-two`는 다른 workspace다. 실 이메일/비밀번호를 입력하지 않는다. 제한 초대는 Alex의 Joe Studio(`studio-invitation`)에 있는 pending `studio-invitation:invite-jon`을 기존 UI로 수락해 준비하며 새 초대 발송과 구분한다. 배정 `studio-invitation:team-project-2`, 미배정 `studio-invitation:team-project-1`은 ID까지 확인한다. Blair는 제한 초대 표본의 대체가 아니다.
-- 모든 사용 단위는 같은 앱 문서/탭을 유지하며 UI 링크로 이동한다. 새로고침·주소창 새 문서 이동·새 탭·provider 재생성은 **메모리 저장소와 가상 세션을 새 seed로 시작**한다. 같은 앱 이동과 가상 로그아웃→같은 계정 재진입은 저장 원본 보존, 사용자/workspace 전환은 소유권/조회·요청을 분리한다. Reset은 모든 도메인 메모리 seed/세션·진행 의도/캐시 초기화이며 검수 중 임의 실행하지 않는다. 실제 서버 저장·탭 간 동기화 기능은 없다.
+- 가상 역할: `/login`의 **Continue as Alex**→`preview-a/studio-a` owner, **Continue as Blair**→`preview-b/studio-b` member. 같은 Alex의 `studio-a-two`는 다른 workspace다. 실 이메일/비밀번호를 입력하지 않는다. 제한 초대는 Alex가 Joe Studio(`studio-invitation`)로 전환한 뒤 `/app/settings/team`의 **Team preview controls → Open local invitation for jon@example.test**로 연다. 기본 `removing` 표본의 pending `studio-invitation:invite-jon`을 사용하며 fixture를 교체하지 않는다. 초대 화면의 **Sign out and continue**로 Alex를 로그아웃하고, 고정된 `jon@example.test`에 전용 가상 이름/표본 비밀번호를 입력해 **Accept Invitation**을 실행한다. Alex/Blair 계정으로 그대로 수락하는 흐름이 아니다. 수락 뒤 실제 반환 actor ID와 `studio-invitation` 소속을 기록하고, 이 검수가 끝나면 같은 문서에서 제한 계정을 로그아웃하고 **Continue as Alex**로 Alex/`studio-a`에 복귀해 다음 업무를 이어간다. 새 초대 발송과 구분한다. 배정 `studio-invitation:team-project-2`, 미배정 `studio-invitation:team-project-1`은 ID까지 확인한다. Blair는 제한 초대 표본의 대체가 아니다.
+- 모든 사용 단위는 같은 앱 문서/탭을 유지하며 UI 링크로 이동한다. 새로고침·주소창 새 문서 이동·새 탭·최상위 **AppProviders 인스턴스 재생성**은 **메모리 저장소와 가상 세션을 새 seed로 시작**한다. 화면 이동에 따른 QueryScope/QueryClientProvider 교체는 그 경계의 조회 취소·캐시 정리이며, 살아 있는 AppProviders의 업무 저장 원본을 초기화하지 않는다. React 재렌더나 effect 정리만으로 앱 저장소 전체가 새로 생겼다고 해석하지 않는다. 같은 앱 이동과 가상 로그아웃→같은 계정 재진입은 저장 원본 보존, 사용자/workspace 전환은 소유권/조회·요청을 분리한다. Reset은 모든 도메인 메모리 seed/세션·진행 의도/캐시 초기화이며 검수 중 임의 실행하지 않는다. 실제 서버 저장·탭 간 동기화 기능은 없다. 전용 브라우저 창/탭을 닫아 앱 문서가 사라지면 검수 위치·관찰은 문서로 인계할 수 있지만 가상 데이터/생성 ID가 다음 실행까지 보존되지는 않는다. 다음에 새 환경으로 재개하면 필요한 전용 기록을 다시 준비하고 새로 반환된 ID를 기록한다.
 - 아래 생성 이름은 `USER REVIEW` 같은 전용 표시를 사용하고, ID는 **이번 화면에서 반환한 실제 ID**를 기록한다. 과거 B04의 created-1 등 ID를 이번에 존재한다고 가정하지 않는다. 삭제/보관은 이번에 만든 전용 기록 우선, 무관한 기존 표본은 보존한다.
 - 일반 오류/취소는 화면의 현재 로컬 검증 도구/미저장 입력으로 준비한다. Scenario 변경은 scope·초안/의도를 초기화하므로 같은 의도 중 조회 장애 주입과 다르다. 확정 후 조회 실패 등 도움이 필요한 조건은 개발자가 현재 렌더된 router/runtime/store/가장 가까운 QueryClient의 read 경계만 보조하고, 사용자는 실제 Retry 버튼을 누른다. 별도 router/제품 전역 bridge/가짜 쓰기 성공은 금지한다.
 
@@ -1580,7 +1582,9 @@ B14→사용자 전체 웹 사용·발견 보완·재확인
 | 6 청구서→시간→발송/입금 G55~62: `/app/invoices`·Alex·2~4의ID | 초안 생성→서비스 선택·미청구 시간 편입→미리보기. 미래 발행일 저장→로컬 예약/취소/Send Now. 전용 부분입금 후 잔여입금 | 반환 invoice/revision/delivery/receipt ID. 항목minor+시간snapshot=총액; 각 receipt금액·Paid/잔액0. 기존 서비스 수정 후 문서snapshot 보존 | 입력오류·저장 전취소·같은실패 의도Retry·확정 후조회 실패는 중복입금 아님. G57 Subscription 청구와 제품구독 분리; 실제 결제/자동갱신/환불/PDF 없음 |
 | 7 폼→공개응답·예약·포털 G44~53/G73: `/app/forms`, `/app/scheduling`, `/app/clients?tab=portal`·Alex | 폼 생성·13타입 중대표 질문/순서→Publish→앱의 실제 공유링크로 `/f/<workspace>/<반환formId>`→응답→관리자상세. 유형/가용성→실제 `/book/...` 링크. 포털Enable/헤더→관리자View | 반환 form/publishedVersion/response ID·과거 질문snapshot. eventType ID/slug·가용슬롯, 클릭은 예약확정 아님. portal ID는 개인/회사자산과 독립 | 공개 필수오류·미저장닫기·게시취소와완료 구분·다시게시해도 과거응답불변. 예약확정/외부busy/고객포털 실제사용·자동실행 없음 |
 | 8 장부·CSV G63~70/G78: `/app/bookkeeping?tab=expenses`, `?tab=income`, `?tab=categories`, `?tab=overview`, `/app/settings/integrations`·Alex | 전용 비용10.25USD/2024-02-06·수입/분류, bulk/filter. 원하면 메모리2행 CSV를개발자준비→잘못된Billable→오류수정→명시Import. 준비CSV/집계 확인 | 반환expense/income/importReceipt/expenseIds 일치. 오류행있으면0건·전체원자저장. G62receipt별수입과 제품영수증 분리. 이전준비CSV snapshot 보존 | 저장 전취소0/확정 후조회취소보존·같은intent같은ID·명시새Import새ID. Dashboard ledgerFrom/To/Currency와목록from/to/currency 별도. 필터밖결과≠저장실패. 다운로드/은행연동/부분성공 없음 |
-| 9 설정·제품구독·추천/혜택 G74~82: `/app/settings/profile`, `/app/settings/notifications`, `/app/settings/client-mode`, `/app/settings/subscription`, `/app/referral`, `/app/perks`·Alex | 개인/알림 저장·Contractor/Business안내. Starter 월/연→virtual-valid→로컬체크→Summary→명시Subscribe. 영수증→기간말해지예약→독립피드백. 추천0현황/로컬공유·Affiliate왕복·5혜택6CTA→Dashboard | profile은actor 소유, subscription은workspace 소유. 월2500/연25200minor·월환산2100·목시계기간 구분. 같은 subscription/receipt/cancellation/feedback/request ID, 기간끝/영수증 보존. 추천ID/카탈로그ID·실제CTA 복귀 | 확인취소/실패Retry·설문닫기≠예약취소·확정조회실패≠재가입. 실제 카드/CVC·보상·외부신청 없음. 계정 local-confirmation은 필요할때 마지막에 별도; 실제삭제 아님. 과거혜택/로고/서체·정밀시각 대기 |
+| 9 설정·제품구독·추천/혜택 G74~82: `/app/settings/profile`, `/app/settings/notifications`, `/app/settings/client-mode`, `/app/settings/subscription`, `/app/referral`, `/app/perks`·Alex | 개인/알림 저장·Contractor/Business안내. Starter 월/연→virtual-valid→로컬체크→Summary→명시Subscribe. 영수증→기간말해지예약→독립피드백. 추천0현황/로컬공유·Affiliate왕복·5혜택6CTA→Dashboard | profile은actor 소유, subscription은workspace 소유. 월2500/연25200minor·월환산2100·목시계기간 구분. 같은 subscription/receipt/cancellation/feedback/request ID, 기간끝/영수증 보존. 추천ID/카탈로그ID·실제CTA 복귀 | 확인취소/실패Retry·설문닫기≠예약취소·확정조회실패≠재가입. 실제 카드/CVC·보상·외부신청 없음. G76 local-confirmation은 아래 마지막 확인 순서로 분리; 실제삭제 아님. 과거혜택/로고/서체·정밀시각 대기 |
+
+순서9의 마지막에는 G76의 기존 로컬 확인을 `/app/settings/profile`에서 확인한다. **Delete Account → DELETE-PREVIEW → Yes, Delete My Account**은 현재 목 세션 종료와 `local-confirmation` 기록이며, 실제 계정/업무 삭제가 아니다. 먼저 취소로 미확정 상태를 확인하고, 최종 확인은 다른 미저장 작업을 정리한 뒤 수행한다. 같은 앱에서 같은 계정으로 다시 로그인해 저장 원본을 화면에서 확인한다. 확인 request ID는 개발자가 현재 실제 auth.deletion.read로 보조 확인하며, UI에 ID가 표시된다고 가정하지 않는다. 이번 B14 추가 검토에서는 이 명령을 실행하지 않았다. 실제 버튼/안내와 준비 조건은 실행 시 다시 확인한다.
 
 ### 공통 수용·수명·발견 기록
 
@@ -1591,7 +1595,7 @@ B14→사용자 전체 웹 사용·발견 보완·재확인
 | 저장/조회 | 확정 저장 뒤 조회 오류/닫기는 rollback 아님. 같은 반환ID read와 기존snapshot 보존으로 확인. expense-create의 같은intent save 재호출은 journal이 중복방지하므로 호출횟수만으로 중복생성 판정하지 않음 |
 | 정상 publish/범위 | 정상 저장 publish와 actor/workspace/권한/scenario/Reset·방문변경 분리. 이전요청/Finally/예약초점 차단. 사용자 이동한 살아 있는 외부초점 보존 |
 | 캐시/모달 | QueryScope cancelQueries/clear, 화면 가장 가까운QueryClient. 현재오류에서만현재Retry 사용. 모달닫기와 미저장파일/ObjectURL·listener 해제; 반환초점은 실제진입점 또는사라졌으면현재제목 |
-| 초기화 | 같은 앱 재진입/같은계정은 저장원본 유지, 조회캐시/초안/메시지는수명별. 새 문서/provider·Reset은seed복귀. provider 초기화를 데이터 유실 결함으로 오인하지 않기 |
+| 초기화 | 같은 앱 재진입/같은계정은 저장원본 유지, 조회캐시/초안/메시지는수명별. 새 문서/최상위AppProviders 재생성·Reset은seed복귀. QueryScope 교체는해당조회캐시만정리. 명시적초기화와예기치않은저장원본유실을구분하기 |
 | 일반 UX | 보이는이름/오류/초점·Escape/닫기·좁은화면에서하단CTA 접근. B01~B05 전수반복을 강제하지않고 발견된조건만 기록. VoiceOver음성은 제외; 기존ARIA/키보드처리는 유지 |
 | 실제효과 | 목성공/Thanks/mock-active/mock-recorded/mock-scheduled는 실제메일/결제/해지/서버저장 아님. 메모리파일/Clipboard대역은native선택/OS성공 아님 |
 
@@ -1624,7 +1628,9 @@ B14의 문서 판정을 사용자 검수 완료로 대신하지 마.
 한 번에 한 화면/업무 흐름씩 쉬운 말로 안내해.
 먼저 시작 URL·가상 역할·준비·조작·기대 결과를 알려주고
 내가 직접 사용한 결과를 받은 뒤 기록해. 응답 대기를 통과로 세지 마.
-준비되면 순서1부터 시작하고 내가 중단/재개를 요청하면 그 위치를 보존해.
+준비되면 순서1부터 시작하고 내가 중단/재개를 요청하면 그 위치를 기록해.
+전용 앱 문서를 종료하면 메모리 데이터도 사라지므로,
+다음 새 환경에서 같은 ID가 남아 있다고 가정하지 말고 필요한 표본을 다시 준비해.
 
 4. 내가 UI에서 실행하는 기존 로컬 목 생성/수정/저장/취소/보관/삭제는
 검수용 전용 기록에 한해 허용해. 반환한 실제 ID/값·snapshot으로 확인해.
