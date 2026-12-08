@@ -402,3 +402,13 @@ node node_modules/eslint/bin/eslint.js src/app/layouts/app-shell.tsx src/app/lay
 ### B01 실제 재개 직접 연결 — 2026-12-07
 
 [G84 B01 native 기록](../COMMON/GOAL-SPECS/G84.md#g84-b01-native-20261207)에 상단 New의 이전 Expense 링크(B01-D03)와 공통 Dialog 연속 클릭(B01-D04)을 연결한다. AppShell의 기존 실제 entry key를 CreateMenu에 전달하고 key/runtime revision/mount guard를 적용했다. route·같은 경로 새 이력·workspace·actor4조건의 실제 브라우저 메모리 race 및 app-shell24건을 확인했다. Dialog의 단일 backdrop/Escape·비용/Perks 직접 영향만 회귀했다. G14 개별 잔여·정밀 시각·OS IME/외부 초점·사용자 검수 전체 완료는 아니다.
+
+
+<a id="g14-b05-webkit-20261208"></a>
+## B05 E6 직접 영향 — New 메뉴의 WebKit pointer 초점, 2026-12-08
+
+착수 `b5f198444738c07d5af2f0c1ac95d35250827308`. [G84의 E6/D02 실제 재현·보완·자동/native·종료](../COMMON/GOAL-SPECS/G84.md#g84-b05-webkit-20261208)를 소비한다. G14의 개별 잔여를 재착수하지 않았다.
+
+New→Expense 실제 마우스 입력에서 WebKit의 기본 mousedown이 첫 Client link focus를 본문으로 옮겨, onBlur가 menu를 먼저 제거하고 click/navigation이 사라졌다. CreateMenu는 현재 visit key/runtime revision/mounted를 확인한 primary mousedown만 default blur를 막고 실제 link를 focus한다. 실제 click 이동·키보드/보조 버튼/외부 blur는 유지한다.
+
+선택 자동6건(신규 pointer1·B01 이전 route/same-path/workspace/actor4·기존 G84 미저장 복귀1)이 통과했다. 실제 WebKit에서 New→Expense·native Tab/ShiftTab/Escape/Close·New 복귀·D query/hash/state·미저장 재진입을 확인했다. 저장 명령0·RouteFrame/Dialog/global Query/권한 정책 변경0. 기존 B01 D03의 정리 전 이전 링크 차단은 mousedown focus에도 적용했다. 다른 G14/B07 잔여·원본 정밀 시각·사용자 전체 검수를 완료 선언하지 않는다.

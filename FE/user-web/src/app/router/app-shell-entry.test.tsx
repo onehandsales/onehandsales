@@ -66,11 +66,38 @@ describe("G14 app shell and recovery", () => {
       else if (change === "workspace") runtime.setWorkspace("studio-a-two");
       else runtime.setSession("preview-b");
       const current = router.state.location;
+      const beforeFocus = document.activeElement;
+      const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 });
+      oldExpense.dispatchEvent(down);
+      expect(down.defaultPrevented).toBe(true); expect(document.activeElement).toBe(beforeFocus);
       oldExpense.click();
       expect(router.state.location).toEqual(current);
     });
     expect(new URLSearchParams(location.search).has("create")).toBe(false);
     expect(container.querySelector(".ledger-expense-dialog")).toBeNull();
+  });
+  // 기능 : WebKit의 마우스 기본 blur를 막아 현재 링크 클릭을 보존하되 키보드 이탈·보조 버튼은 가로채지 않는다.
+  it("B05 keeps pointer-selected New links alive until navigation without trapping outside focus", async () => {
+    await navigate("/app?keep=b05#origin"); await click(".app-new");
+    const expense = element<HTMLAnchorElement>('.app-create-menu a[href*="create=expense"]');
+    await act(async () => {
+      const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 });
+      expense.querySelector("svg")!.dispatchEvent(down);
+      if (!down.defaultPrevented) (document.activeElement as HTMLElement).blur();
+      expect(document.activeElement).toBe(expense);
+    });
+    expect(expense.isConnected).toBe(true);
+    await act(async () => expense.click());
+    expect(new URLSearchParams(router.state.location.search).get("create")).toBe("expense");
+    expect(router.state.location.hash).toBe("#origin");
+    await navigate("/app?keep=b05#origin"); await click(".app-new");
+    const link = element<HTMLAnchorElement>('.app-create-menu a[href*="create=expense"]');
+    const secondary = new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 2 });
+    await act(async () => link.dispatchEvent(secondary));
+    expect(secondary.defaultPrevented).toBe(false);
+    const outside = element('.app-local-tools a[href="/"]');
+    await act(async () => outside.focus());
+    expect(container.querySelector('[role="menu"]')).toBeNull(); expect(document.activeElement).toBe(outside);
   });
   // 기능 : 모바일 열기와 데스크톱 전환이 렌더 전에 겹쳐도 숨겨진 메뉴 모달을 남기지 않는다.
   it("cancels a pending mobile opening when the viewport becomes desktop", async () => {

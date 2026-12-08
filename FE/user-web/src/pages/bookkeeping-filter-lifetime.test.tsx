@@ -20,7 +20,7 @@ it("G66 applies the latest input before the next render", async () => { await re
 // 기능 : 조합 종료 및 229와 같은 구간의 blur를 유효한 확정과 구분한다.
 it("G66 blocks composition-end and keyCode229 blur", async () => { await ready(); await app.input('[aria-label="Find an expense"]', "조합"); const node = app.element('[aria-label="Find an expense"]'); await act(async () => { node.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); node.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })); node.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); }); expect(router.state.location.search).not.toContain("eq="); await app.settle(20); await act(async () => { node.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true })); node.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); }); expect(router.state.location.search).not.toContain("eq="); await app.settle(20); await act(async () => node.dispatchEvent(new FocusEvent("focusout", { bubbles: true }))); expect(new URLSearchParams(router.state.location.search).get("eq")).toBe("조합"); });
 // 기능 : 닫힌 패널의 이전 제어가 새 패널·초안·외부 초점을 바꾸지 않는다.
-it("G66 rejects previous panel close and input after reopening", async () => { await ready(); await app.click(".ledger-filter-top>button"); const close = props(app.element(".ledger-filter-close")).onClick!, change = props(app.element('[aria-label="Expense filter Max Amount"]')).onChange!; await app.click(".ledger-filter-close"); await app.click(".ledger-filter-top>button"); await app.input('[aria-label="Expense filter Max Amount"]', "22"); await act(async () => { app.element(".app-track").focus(); change({ target: { value: "old" } }); close(); }); expect(document.querySelector(".ledger-filter-panel")).not.toBeNull(); expect(app.element<HTMLInputElement>('[aria-label="Expense filter Max Amount"]').value).toBe("22"); expect(document.activeElement).toBe(app.element(".app-track")); });
+it("G66 rejects previous panel close and input after reopening", async () => { await ready(); await app.click(".ledger-filter-top>button"); const close = props(app.element(".ledger-filter-close")).onClick!, change = props(app.element('[aria-label="Expense filter Max Amount"]')).onChange!; await app.click(".ledger-filter-close"); await app.click(".ledger-filter-top>button"); await app.input('[aria-label="Expense filter Max Amount"]', "22"); await act(async () => { app.element(".app-track").focus(); change({ target: { value: "old" } }); close({ detail: 1 }); }); expect(document.querySelector(".ledger-filter-panel")).not.toBeNull(); expect(app.element<HTMLInputElement>('[aria-label="Expense filter Max Amount"]').value).toBe("22"); expect(document.activeElement).toBe(app.element(".app-track")); });
 // 기능 : 닫힌 달력의 이전 날짜는 같은 패널의 새 달력에 적용되지 않는다.
 it("G66 rejects old calendar choices after reopening", async () => { await ready(); await app.click(".ledger-filter-top>button"); await app.click(".ledger-filter-grid>label button"); const day = props(app.element(".ledger-calendar-grid button")).onClick!; const close = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(b => b.textContent === "Close calendar")!; await act(async () => close.click()); await app.click(".ledger-filter-grid>label button"); await act(async () => day()); expect(router.state.location.search).not.toContain("from="); });
 // 기능 : 같은 경로 새 이력 직후 이전 입력이 새 방문 초안에 유입되지 않는다.
@@ -100,4 +100,29 @@ it("B05 keeps immediate filter controls disabled after read error until retry su
   await app.waitFor(() => expect(app.element('[aria-label="Expense filter Currency"]').matches(":disabled")).toBe(false));
   await app.choose('[aria-label="Expense filter Currency"]', "USD");
   expect(new URLSearchParams(router.state.location.search).get("emax")).toBe("22");
+});
+
+// 기능 : 클릭이 버튼을 초점하지 않는 엔진도 실제 닫기 진입점으로 복귀하고 외부 프로그램 초점은 유지한다.
+it("B05 restores pointer close focus without requiring native button focus", async () => {
+  await ready(); await app.click(".ledger-filter-top>button"); await app.click(".ledger-filter-grid>label button");
+  const outside = app.element("#main-content");
+  await act(async () => { outside.focus(); app.element(".ledger-range-picker footer button:last-child").dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })); });
+  expect(document.activeElement).toBe(app.element(".ledger-filter-grid>label button"));
+  await act(async () => { outside.focus(); app.element(".ledger-filter-close").dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })); });
+  expect(document.activeElement).toBe(app.element(".ledger-filter-top>button"));
+  await app.click(".ledger-filter-top>button"); await app.click(".ledger-filter-grid>label button");
+  await act(async () => { outside.focus(); app.element(".ledger-range-picker footer button:last-child").click(); });
+  expect(document.activeElement).toBe(outside);
+  await act(async () => app.element(".ledger-filter-close").click()); expect(document.activeElement).toBe(outside);
+});
+
+// 기능 : 미저장 날짜 오류를 두 기간 입력의 설명에 연결하고 수정 후 과거 오류 참조를 제거한다.
+it("B05 describes invalid filter dates through the current error", async () => {
+  await ready(); await app.click(".ledger-filter-top>button"); await app.click(".ledger-filter-grid>label button");
+  await app.input('[aria-label="Expense start date"]', "invalid");
+  await act(async () => props(app.element('[aria-label="Expense start date"]')).onBlur!());
+  const error = app.element('[role="alert"]');
+  for (const label of ["Expense start date", "Expense end date"]) expect(app.element(`[aria-label="${label}"]`).getAttribute("aria-describedby")).toBe(error.id);
+  await app.input('[aria-label="Expense start date"]', "2024-02-01");
+  expect(app.element('[aria-label="Expense start date"]').getAttribute("aria-describedby")).toBeNull();
 });
