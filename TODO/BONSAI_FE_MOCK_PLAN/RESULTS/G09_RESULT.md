@@ -470,3 +470,6 @@ G81 `c9cee270`·G82 `6fdb692b` 이후 실제 Affiliate 진입/복귀·이전 방
 착수 `633730802006830dc5d768e49c1fda1c05e677d6`. Referral에서 온 Back to referral link만 고정 공개 헤더 아래로 배치했다. Desktop94px·599px 이하134px 여백과 같은 scroll-margin을 사용하며 global header/CompanyPage·claimNavigation/scope·공개 정책은 변경하지 않았다. [실제1112 pointer 실패→수정·320 재실패→추가 수정/재검증·데이터/규칙](../COMMON/GOAL-SPECS/G84.md#g84-uwr-001-002-fix-20261209).
 
 현재 Chrome의1112×913·375/320 viewport emulation에서 일반 클릭, Tab/Enter 초점 표시, query/hash/state/추천 URL, 명시적 복귀와 POP key/초점 구분을 확인했다. company-entry의 referral2건과 referral4건은 이번9선택 unit에 포함된다. 기존 이전 방문/scope·중복 진입/복귀 검사를 유지하며 공개 신청/가입·외부 호출 실행0. 새 원본 열람0. **에이전트 재검증 완료 / 사용자 같은 조건 재확인 대기**, G09 전체 시각/미확인 완료가 아니다.
+
+
+**사용자 재확인 갱신(2026-12-09):** 수정 `9b5edf62` 이후 [지정 두 조건에 대한 “다 정상.” 응답](../COMMON/GOAL-SPECS/G84.md#g84-uwr-user-confirmed-20261209)으로 UWR-002를 최종 종료했다. 위 재확인 대기는 당시 이력이다. 해당 발견의 종료이며 이 Goal의 전체 원본/시각·미수록 정책/BP 전체 완료로 확대하지 않는다. 이번은 문서만 반영하고 새 제품 검사/업무 실행은 하지 않았다.

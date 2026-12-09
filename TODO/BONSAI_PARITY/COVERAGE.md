@@ -1,3 +1,5 @@
+> **사용자 재확인 추가(2026-12-09):** [UWR-001/002 두 발견 종료](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-uwr-user-confirmed-20261209). 사용자가 확인한 범위는 해당 버튼/링크의 인지·노출·일반 클릭 복귀이며, 기존 자동/native 폭·엔진 전수를 새 사용자 통과로 집계하지 않는다. 원본/단계/BP 대응 분모는 그대로다.
+
 > **UWR 직접 영향 추가 근거(2026-12-09):** [G16 안내 버튼·G81↔G09 복귀 링크의 두 보완과 선택9건/Chrome 검증](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-uwr-001-002-fix-20261209). 기존 원본 흐름/단계·Screen ID 및 B14 대응 분모 변경0, 새 원본 열람0. 사용자 동일 조건 재확인·정밀 시각은 별도 대기이며 전체 커버리지 재판정으로 합산하지 않는다.
 
 > **현재 B14 판정(2026-12-08):** [전수 집계·O/A 개별 판정](#b14-requirement-decisions-20261208), [BP별 현재 상태](BACKLOG.md#b14-bp-decisions-20261208), [사용자 검수 인계](EXECUTION_PLAN.md#b14-user-handoff-20261208). 아래 날짜별 현재/다음은 당시 이력이며 새 실행 결과가 아니다.

@@ -367,3 +367,6 @@ Goal별 커밋 G15 `b28b2bd7`, G16 `2a51034a`. 각 커밋 뒤 실제 AppShell �
 착수 `633730802006830dc5d768e49c1fda1c05e677d6`. Desk 안내의 Return to branding만 기존 shared Button secondary로 표시해 배경/테두리/여백/hover/focus를 제공했다. closeUnavailable·HeaderSelect·Dialog·저장 계약 변경0. [이번 전체 재현/명령·규칙·데이터·사용자 재확인](../COMMON/GOAL-SPECS/G84.md#g84-uwr-001-002-fix-20261209).
 
 실제 기존 Chrome1112×913에서 일반 클릭/Tab→Enter/Escape/X 후 Header Image 초점 복귀,375/320 viewport emulation에서 버튼/닫기 접근과 잘림 없음. 현재 저장 No image/revision0을 보존했고 과거 Plant를 임의 복원하지 않았다. Plant 저장→Desk→Return→Discard 재조회는 새 독립 memory unit에서 확인했다. G16 선택3건·전체 이번 선택9건에 포함되며 중복 합산하지 않는다. 새 원본 열람0, 원본 동일/실기기/사용자 재확인 완료가 아니다. **수정·에이전트 재검증 완료 / 사용자 같은 조건 재확인 대기**, 기존 원본/시각/미수록 정책 대기 유지.
+
+
+**사용자 재확인 갱신(2026-12-09):** 수정 `9b5edf62` 이후 [지정 두 조건에 대한 “다 정상.” 응답](../COMMON/GOAL-SPECS/G84.md#g84-uwr-user-confirmed-20261209)으로 UWR-001를 최종 종료했다. 위 재확인 대기는 당시 이력이다. 해당 발견의 종료이며 이 Goal의 전체 원본/시각·미수록 정책/BP 전체 완료로 확대하지 않는다. 이번은 문서만 반영하고 새 제품 검사/업무 실행은 하지 않았다.
