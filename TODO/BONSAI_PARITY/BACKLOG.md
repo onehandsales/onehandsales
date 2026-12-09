@@ -1,3 +1,5 @@
+> **2026-12-09 사용자 위임 검수 추가:** [순서7~9 실제 UI·원본 보존 결과](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-user-web-agent-789-20261209). 기존 BP 안의 열린 발견은 **UWR-001(BP-008/G16 버튼 인지성)** 및 **UWR-002(BP-014/G81 ↔ BP-007/G09 Affiliate 복귀 링크 가림)**2건이다. [UWR-002 재현·코드·영향·후속 조건](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-user-web-finding-002-20261209). 새 BP/BX를 만들거나 과거 B14 분모/대표 검증 근거를 덮어쓰지 않는다. 제품 수정·사용자 재확인 대기이며 B13/BP-014·전체 FE/사용자 검수 완료가 아니다.
+
 > **현재 B14 판정(2026-12-08):** [BP52개 현재 상태·담당](#b14-bp-decisions-20261208). 아래 역사적 분류/후속 대기와 최신 대표 개발 검증을 구분한다. B13/BP-014·전체 FE·사용자 검수 완료 선언이 아니다.
 
 > 2026-12-08 **BP-005 추가 검토·B05-D05**: [날짜 blur의 URL/배치 변경이 Close calendar 클릭을 삼키는 문제](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-b05-webkit-user-review-20261208)를 실제 WebKit에서 재현·보완했다. 기존 BP-005/G66에 연결하고 새 BP/BX로 중복 등록하지 않는다. 명시 대표 검증 판정은 보완 후 유지하며 다음 B14는 미착수다.
