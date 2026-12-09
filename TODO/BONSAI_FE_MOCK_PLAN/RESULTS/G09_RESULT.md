@@ -462,3 +462,11 @@ G81 직접 소비 재검토(2026-12-07): 추천 방문/현재 조회 차수와 A
 ### G81~G82 최종 연결의 G09 직접 회귀 — 2026-12-07 KST
 
 G81 `c9cee270`·G82 `6fdb692b` 이후 실제 Affiliate 진입/복귀·이전 방문/scope·중복 링크와 셸 직접 회귀를 선택했다. `company-entry`의 referral2건 + `app-shell-entry`의 이전 메뉴/사이드바·Dashboard 별칭3건 **5/5(37미선택,8.20초)**. jsdom 외부 Document 미지원 경고를 브라우저 실행으로 표현하지 않는다. G09 개별 기능/원본/정책 변경 없음. [최종 보완·실행과 한계·후속 웹](../COMMON/GOAL-SPECS/G82.md#g81-g82-final-20261207). G09의 기존 원본/시각/브라우저·사용자 검수 대기 보존.
+
+
+<a id="g09-uwr-002-fix-20261209"></a>
+## G81 직접 연결 UWR-002 보완 — 2026-12-09
+
+착수 `633730802006830dc5d768e49c1fda1c05e677d6`. Referral에서 온 Back to referral link만 고정 공개 헤더 아래로 배치했다. Desktop94px·599px 이하134px 여백과 같은 scroll-margin을 사용하며 global header/CompanyPage·claimNavigation/scope·공개 정책은 변경하지 않았다. [실제1112 pointer 실패→수정·320 재실패→추가 수정/재검증·데이터/규칙](../COMMON/GOAL-SPECS/G84.md#g84-uwr-001-002-fix-20261209).
+
+현재 Chrome의1112×913·375/320 viewport emulation에서 일반 클릭, Tab/Enter 초점 표시, query/hash/state/추천 URL, 명시적 복귀와 POP key/초점 구분을 확인했다. company-entry의 referral2건과 referral4건은 이번9선택 unit에 포함된다. 기존 이전 방문/scope·중복 진입/복귀 검사를 유지하며 공개 신청/가입·외부 호출 실행0. 새 원본 열람0. **에이전트 재검증 완료 / 사용자 같은 조건 재확인 대기**, G09 전체 시각/미확인 완료가 아니다.

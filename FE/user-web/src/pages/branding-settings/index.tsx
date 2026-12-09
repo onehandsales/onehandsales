@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import type { FormEvent } from "react";
 import { previewReturnPath } from "@/features/preview";
 import { Dialog } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { CompanyTools } from "@/features/company-settings/components/company-controls";
 import { SettingsNavigation } from "@/features/company-settings/components/settings-navigation";
 import { useBrandingEditor } from "@/features/document-branding/hooks/use-branding-editor";
@@ -36,6 +37,6 @@ export function BrandingSettingsPage() {
       {editor.error && <p id="branding-error" ref={editor.errorSummary} tabIndex={-1} role="alert" className="company-error">{editor.error}</p>}<div className="brand-edit-actions"><button type="button" ref={editor.reloadButton} onClick={editor.reload}>Discard changes</button>{editor.pending && <button type="button" data-brand-cancel="true" onClick={editor.cancel}>Cancel save</button>}</div>
     </form>}
     </section></div>{editor.saved && <div role="status" className="company-save-notice"><span>✓</span>Your branding settings have been saved.<button type="button" aria-label="Dismiss saved message" onClick={editor.dismissSaved}>×</button></div>}
-    <CompanyTools />{unavailable && <Dialog title={unavailable.title} onClose={closeUnavailable}><p>This option’s result is not available in the recorded preview. Your current settings are unchanged.</p><p>No plan or permission change has been made.</p><button type="button" onClick={closeUnavailable}>Return to branding</button></Dialog>}
+    <CompanyTools />{unavailable && <Dialog title={unavailable.title} onClose={closeUnavailable}><p>This option’s result is not available in the recorded preview. Your current settings are unchanged.</p><p>No plan or permission change has been made.</p><Button variant="secondary" onClick={closeUnavailable}>Return to branding</Button></Dialog>}
   </section>;
 }

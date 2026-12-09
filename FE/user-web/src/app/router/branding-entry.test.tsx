@@ -8,6 +8,18 @@ const { element, navigate, click, choose, input, settle } = setupPreviewApp("/ap
 async function header(index: number) { await click('[role="combobox"]'); await click(`[role="option"]:nth-child(${index})`); }
 // 기능 : 문서 기본값의 초안·저장·이력과 회사 설정 소비 경계를 실제 앱에서 검증한다.
 describe("G16 branding journeys", () => {
+  // 기능 : Desk 안내의 명시적 복귀는 저장된 Plant를 바꾸지 않고 실제 헤더 진입점에 초점을 돌린다.
+  it("UWR-001 returns from Desk without changing saved Plant branding", async () => {
+    await header(3); await click(".company-save"); await settle();
+    await header(4); expect(element("dialog h2").textContent).toBe("Desk");
+    const back = element<HTMLButtonElement>("dialog .button");
+    expect(back.textContent).toBe("Return to branding"); expect(back.type).toBe("button");
+    await act(async () => back.focus()); await click("dialog .button");
+    expect(document.querySelector("dialog")).toBeNull();
+    expect(document.activeElement).toBe(element('[role="combobox"]'));
+    await click(".brand-edit-actions button"); await settle();
+    expect(element(".sample-invoice").dataset.header).toBe("plant");
+  });
   // 기능 : 브랜드 초안을 버린 뒤 호출 버튼을 복구하되 사용자가 옮긴 외부 초점은 유지한다.
   it.each([false, true])("G16 followup restores discard focus with external focus %s", async externalFocus => {
     await header(3); await act(async () => element(".brand-edit-actions button").focus());
