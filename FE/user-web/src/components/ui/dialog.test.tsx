@@ -72,16 +72,16 @@ describe("G84 modal sequential focus boundaries", () => {
   // 기능 : 포인터 전용 선택지와 inert 요소를 마지막 Tab 위치로 잘못 사용하지 않는다.
   it("skips negative tab stops and inert controls when wrapping", async () => {
     await act(async () => root.render(<Dialog title="Header options" onClose={() => {}}><button id="last">Save</button><button tabIndex={-1}>Pointer option</button><div inert><button>Inactive option</button></div></Dialog>));
-    const close = host.querySelector<HTMLElement>(".dialog__close")!;
+    const first = host.querySelector<HTMLElement>(".dialog__header select")!;
     expect((await tab(host.querySelector<HTMLElement>("#last")!)).defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(close);
-    await tab(close, true); expect(document.activeElement).toBe(host.querySelector("#last"));
+    expect(document.activeElement).toBe(first);
+    await tab(first, true); expect(document.activeElement).toBe(host.querySelector("#last"));
   });
   // 기능 : 접힌 details의 summary도 순환 경계에 포함하여 키보드 접근을 건너뛰지 않는다.
   it("includes a native disclosure after the last action", async () => {
     await act(async () => root.render(<Dialog title="Local controls" onClose={() => {}}><button id="action">Review</button><details><summary>More controls</summary></details></Dialog>));
     expect((await tab(host.querySelector<HTMLElement>("#action")!)).defaultPrevented).toBe(false);
     await tab(host.querySelector<HTMLElement>("summary")!);
-    expect(document.activeElement).toBe(host.querySelector(".dialog__close"));
+    expect(document.activeElement).toBe(host.querySelector(".dialog__header select"));
   });
 });

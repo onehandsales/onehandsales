@@ -1,5 +1,5 @@
-import { Dialog } from "@/components/ui/dialog";
-import { useId,useLayoutEffect,useRef,useState,type KeyboardEvent } from "react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useEffect,useId,useLayoutEffect,useRef,useState,type KeyboardEvent } from "react";
 import { useClientAction } from "../hooks/use-client-action";
 import { useClients } from "../hooks/use-clients";
 import type { ClientField } from "../model/client-edits";
@@ -9,6 +9,7 @@ export function ClientFieldDefinitions({ fields }: { fields: ClientField[] }) {
   const input = useRef<HTMLInputElement>(null); const composing = useRef(false);
   const section = useRef<HTMLElement>(null); const returnField = useRef<string | null>(null); const restoreFocus = useRef(false); const errorId = useId();
   const [draft, setDraft] = useState<{ id: string; name: string; revision: number; isNew: boolean } | null>(null);
+  const deletedFocus = useRef<{ id: string; owned: boolean } | null>(null);
   const [deleting, setDeleting] = useState<ClientField | null>(null);
   const isCurrent = action.isCurrent;
   // 기능 : 새 행을 중복으로 만들지 않고 현재 입력으로 포커스를 이동한다.
@@ -22,6 +23,13 @@ export function ClientFieldDefinitions({ fields }: { fields: ClientField[] }) {
     const row = Array.from(section.current?.querySelectorAll<HTMLElement>("[data-field-id]") ?? []).find(value => value.dataset.fieldId === returnField.current);
     if (isCurrent() && document.activeElement === document.body) (row?.querySelector<HTMLButtonElement>("button") ?? add.current)?.focus();
   }, [draft, isCurrent]);
+  // 기능 : 삭제된 호출 행이 실제 조회에서 사라진 뒤 유실된 초점만 필드 추가로 복구한다.
+  useEffect(function restoreDeletedFieldFocus() {
+    const deleted = deletedFocus.current;
+    if (!deleted || deleting || fields.some(field => field.id === deleted.id)) return;
+    deletedFocus.current = null;
+    if (deleted.owned && isCurrent() && document.activeElement === document.body && !document.querySelector("dialog[open]")) add.current?.focus({ preventScroll: true });
+  }, [deleting, fields, isCurrent]);
   // 기능 : 한글 조합 중 확정·취소 키를 막고 일반 Escape만 편집 취소로 처리한다.
   function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
     if (!action.isCurrent()) { event.preventDefault(); return; }
@@ -31,7 +39,7 @@ export function ClientFieldDefinitions({ fields }: { fields: ClientField[] }) {
   // 기능 : 필드 이름만 저장하고 연락처 이메일이나 고객별 값은 변경하지 않는다.
   function save() { if (!action.isCurrent() || !draft || composing.current) return; if (!draft.name.trim() || fields.some(field => field.id !== draft.id && field.name.toLocaleLowerCase() === draft.name.trim().toLocaleLowerCase())) input.current?.focus(); void action.run(signal => store.edit(scope, { kind: draft.isNew ? "add-field" : "rename-field", id: draft.id, name: draft.name, revision: draft.revision }, signal), cancel); }
   // 기능 : 확인한 정의와 연결 값만 제거하고 실패하면 확인 화면을 유지한다.
-  function remove() { if (!action.isCurrent() || !deleting) return; void action.run(signal => store.edit(scope, { kind: "delete-field", id: deleting.id, revision: deleting.revision }, signal), () => { action.cancel(); const ownsFocus = document.activeElement === document.body || !!document.activeElement?.closest("dialog"); setDeleting(null); if (ownsFocus) add.current?.focus(); }); }
+  function remove() { if (!action.isCurrent() || !deleting) return; void action.run(signal => store.edit(scope, { kind: "delete-field", id: deleting.id, revision: deleting.revision }, signal), () => { action.cancel(); const ownsFocus = document.activeElement === document.body || !!document.activeElement?.closest("dialog"); deletedFocus.current = { id: deleting.id, owned: ownsFocus }; setDeleting(null); }); }
   // 기능 : 현재 방문의 삭제 확인만 닫고 이전 모달의 취소는 새 요청에 전달하지 않는다.
   function closeDelete() { if (!action.isCurrent()) return; action.cancel(); setDeleting(null); }
   const rows = draft?.isNew ? [draft, ...fields] : fields;
@@ -40,6 +48,6 @@ export function ClientFieldDefinitions({ fields }: { fields: ClientField[] }) {
     <div className="client-definition-table"><header><span>Field Name</span><span>{fields.length + (draft?.isNew ? 1 : 0)} Fields<span className="sr-only">; {fields.length} saved{draft?.isNew ? ", 1 unsaved row" : ""}</span></span></header>
       {rows.map(field => draft?.id === field.id ? <div key={field.id} className="client-definition-edit"><form onCompositionStart={() => { if (action.isCurrent()) composing.current = true; }} onCompositionEnd={() => { if (action.isCurrent()) composing.current = false; }} onKeyDown={handleKeyDown} onSubmit={event => { event.preventDefault(); save(); }}><input ref={input} autoFocus aria-label="Field name" aria-describedby={action.error ? errorId : undefined} maxLength={100} value={draft.name} onChange={event => { if (action.isCurrent()) setDraft(value => value && { ...value, name: event.target.value }); }} disabled={action.pending} /><div><button type="button" onClick={cancel}>Cancel</button><button type="submit" disabled={action.pending}>{action.pending ? "Saving…" : "Done"}</button></div></form></div> : <div key={field.id} data-field-id={field.id}><span className="client-field-name">{field.name}</span><button aria-label={`Edit field ${field.name}`} disabled={!!draft || action.pending} onClick={() => start(field)}>Edit</button><button className="client-delete" aria-label={`Delete field ${field.name}`} disabled={!!draft || action.pending} onClick={() => { if (action.isCurrent()) { action.cancel(); setDeleting(field); } }}>Delete</button></div>)}
     </div>{action.error && !deleting && <p id={errorId} role="alert" className="client-error">{action.error}</p>}
-    {deleting && <Dialog title="Delete client field?" onClose={closeDelete}><p>Remove “{deleting.name}” and its saved values from all clients in this workspace? This cannot be undone.</p>{action.error && <p role="alert" className="client-error">{action.error}</p>}<div className="client-edit-actions"><button onClick={closeDelete}>Cancel</button><button className="client-primary" disabled={action.pending} onClick={remove}>Delete field</button></div></Dialog>}
+    {deleting && <ConfirmDialog title={{ key: "clientField.deleteTitle" }} description={{ key: "clientField.deleteDescription", values: { name: deleting.name } }} confirmLabel={{ key: "clientField.deleteAction" }} danger pending={action.pending} cancelWhilePending onClose={closeDelete} onConfirm={remove}>{action.error && <p role="alert" className="client-error">{action.error}</p>}</ConfirmDialog>}
   </section>;
 }

@@ -1,4 +1,9 @@
 export const ko = {
+  "create.new": "새로 만들기", "create.menu": "새 업무 만들기", "create.client": "고객", "create.project": "프로젝트", "create.invoice": "청구서", "create.proposal": "제안서", "create.contract": "계약서", "create.form": "폼", "create.expense": "비용",
+  "feedback.clientCreated": "고객을 추가했어요.",
+  "clientField.deleteTitle": "고객 필드를 삭제할까요?", "clientField.deleteAction": "필드 삭제",
+  "clientField.deleteDescription": "이 워크스페이스의 모든 고객에서 ‘{name}’ 필드와 저장된 값을 삭제해요. 이 작업은 되돌릴 수 없어요.",
+
   "language.label": "언어",
   "navigation.skip": "본문으로 건너뛰기",
   "dialog.close": "창 닫기",
@@ -61,6 +66,11 @@ export const ko = {
 export type MessageKey = keyof typeof ko;
 type Resources = { [K in MessageKey]: typeof ko[K] extends string ? string : { one: string; other: string } };
 export const ja: Resources = {
+  "create.new": "新規作成", "create.menu": "新しい業務を作成", "create.client": "顧客", "create.project": "プロジェクト", "create.invoice": "請求書", "create.proposal": "提案書", "create.contract": "契約書", "create.form": "フォーム", "create.expense": "経費",
+  "feedback.clientCreated": "顧客を追加しました。",
+  "clientField.deleteTitle": "顧客フィールドを削除しますか？", "clientField.deleteAction": "フィールドを削除",
+  "clientField.deleteDescription": "このワークスペースのすべての顧客から「{name}」フィールドと保存された値を削除します。この操作は取り消せません。",
+
   "language.label": "言語", "navigation.skip": "本文へ移動", "dialog.close": "閉じる",
   "common.cancel": "キャンセル", "common.save": "保存", "common.confirm": "確認", "common.retry": "再試行",
   "common.dismiss": "通知を閉じる", "common.loading": "読み込み中", "common.saving": "保存中",
@@ -82,6 +92,11 @@ export const ja: Resources = {
   "page.templates": "テンプレート", "page.companyInfo": "会社情報", "page.invitation": "招待",
 };
 export const en: Resources = {
+  "create.new": "New", "create.menu": "Create new", "create.client": "Client", "create.project": "Project", "create.invoice": "Invoice", "create.proposal": "Proposal", "create.contract": "Contract", "create.form": "Form", "create.expense": "Expense",
+  "feedback.clientCreated": "Client added successfully.",
+  "clientField.deleteTitle": "Delete client field?", "clientField.deleteAction": "Delete field",
+  "clientField.deleteDescription": "Remove “{name}” and its saved values from all clients in this workspace? This cannot be undone.",
+
   "language.label": "Language", "navigation.skip": "Skip to content", "dialog.close": "Close dialog",
   "common.cancel": "Cancel", "common.save": "Save", "common.confirm": "Confirm", "common.retry": "Try again",
   "common.dismiss": "Dismiss notification", "common.loading": "Loading", "common.saving": "Saving",

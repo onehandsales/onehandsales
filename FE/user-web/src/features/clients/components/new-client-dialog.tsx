@@ -1,3 +1,5 @@
+import { Popover } from "@/components/ui/popover";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
@@ -16,12 +18,15 @@ export function NewClientDialog(props: ClientDialogProps) {
 }
 // 기능 : 공통 입력·버튼을 기존 고객 validator와 태그 선택·방문별 취소/제출에 연결한다.
 function ClientDialogForm({ store, scope, tags, onClose, onCreated, preparation, entry }: ClientDialogProps & { entry: ReturnType<typeof useClientEntry> }) {
+  const { t } = useLocale();
   const form = useClientCreation(store, scope, onCreated, entry); const composing = useRef(false); const [tagOpen, setTagOpen] = useState(false);
   const tagTrigger = useRef<HTMLButtonElement>(null); const errorId = useId(); const tagsId = useId();
   const currentIssue = clientDraftIssue(form.draft);
   const invalid = form.error === currentIssue?.message ? currentIssue.field : undefined;
   // 기능 : 태그 선택만 닫고 모달의 입력과 진입 초점을 보존한다.
   function closeTags() { if (!form.isActive()) return; setTagOpen(false); tagTrigger.current?.focus(); }
+  // 기능 : 바깥 포인터/초점 이동은 현재 선택한 대상의 초점을 유지하며 태그 팝오버만 닫는다.
+  function hideTags() { if (form.isActive()) setTagOpen(false); }
   // 기능 : 이전 방문의 제어 이벤트가 새 폼과 모달에 영향을 주지 않게 차단한다.
   function guard(event: SyntheticEvent) { if (!form.isActive()) { event.preventDefault(); event.stopPropagation(); } }
   // 기능 : 명시적 닫기에서 저장을 먼저 취소하고 현재 호출자에게만 복귀한다.
@@ -44,7 +49,7 @@ function ClientDialogForm({ store, scope, tags, onClose, onCreated, preparation,
       <Field label="Contact Name" name="contactName" aria-invalid={invalid === "contactName" || undefined} aria-describedby={invalid === "contactName" ? errorId : undefined} placeholder="Jane Smith" required maxLength={200} value={form.draft.contactName} disabled={form.pending} onChange={event => { const contactName = event.currentTarget.value; form.setDraft(current => ({ ...current, contactName })); }} />
       <Field label="Email" name="email" aria-invalid={invalid === "email" || undefined} aria-describedby={invalid === "email" ? errorId : undefined} type="email" placeholder="jane@smith.com" required maxLength={254} value={form.draft.email} disabled={form.pending} onChange={event => { const email = event.currentTarget.value; form.setDraft(current => ({ ...current, email })); }} />
       <fieldset disabled={form.pending}><legend>Tags</legend><div className="client-tag-selection">{tags.filter(tag => form.draft.tagIds.includes(tag.id)).map(tag => <span className="client-tag" key={tag.id}>{tag.name}</span>)}<button ref={tagTrigger} type="button" className="client-text-action" aria-controls={tagOpen ? tagsId : undefined} aria-expanded={tagOpen} onClick={() => setTagOpen(value => !value)}>{form.draft.tagIds.length ? "EDIT" : "+ Add Tag"}</button></div>
-      {tagOpen && <div id={tagsId} className="client-tag-options">{tags.map(tag => <label key={tag.id}><input type="checkbox" checked={form.draft.tagIds.includes(tag.id)} onChange={event => { const checked = event.currentTarget.checked; form.setDraft(current => ({ ...current, tagIds: checked ? [...current.tagIds, tag.id] : current.tagIds.filter(id => id !== tag.id) })); }} />{tag.name}</label>)}<button type="button" onClick={closeTags}>Done</button></div>}</fieldset>
+      {tagOpen && <Popover id={tagsId} className="client-tag-popover" label="Tags" anchorRef={tagTrigger} onClose={hideTags} initialFocus="first">{tags.map(tag => <label key={tag.id}><input type="checkbox" checked={form.draft.tagIds.includes(tag.id)} onChange={event => { const checked = event.currentTarget.checked; form.setDraft(current => ({ ...current, tagIds: checked ? [...current.tagIds, tag.id] : current.tagIds.filter(id => id !== tag.id) })); }} />{tag.name}</label>)}<Button variant="quiet" onClick={closeTags}>{t({ key: "common.confirm" })}</Button></Popover>}</fieldset>
       {form.error && <p id={errorId} role="alert" className="client-error">{form.error}</p>}
     </Form>}
   </Dialog>;
