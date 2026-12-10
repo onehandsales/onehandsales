@@ -209,7 +209,7 @@ describe("G19 client journeys", () => {
   // 기능 : 고객 탭의 관찰 제어와 미수록 인계·브랜드 설정 복귀를 실제 URL로 구분한다.
   it("connects portal, automation and settings tabs without claiming unrecorded actions succeeded", async () => {
     await click('.clients-heading a[href$="tab=portal"]');
-    await settle(); expect(element(".client-portal-url").textContent).toContain("portalPreview=studio-a%3Aportal-settings");
+    await settle(); expect(element('[data-portal-focus="view"]').getAttribute("href")).toContain("portalPreview=studio-a%3Aportal-settings");
     await click(".client-portal-url"); expect(element(".portal-copy-message").textContent).toContain("could not be copied");
     await click(".client-banner-close"); expect(document.querySelector(".client-portal-banner")).toBeNull();
     await click(".client-portal-caption a"); await settle(); expect(window.location.pathname).toBe("/app/settings/branding");

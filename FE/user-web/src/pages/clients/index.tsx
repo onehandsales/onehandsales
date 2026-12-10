@@ -18,6 +18,19 @@ export function ClientsPage() {
   const focusedControl = useRef<HTMLElement | null>(null);
   const { clientId } = useParams(); const [params] = useSearchParams(); const location = useLocation(); const clients = useClients(); const [unavailable, setUnavailable] = useState(""); const [dismissed, setDismissed] = useState("");
   const navigationType = useNavigationType(); const entry = useClientEntry();
+  const previousProjectEntry = useRef({ pathname: location.pathname, open: params.get("create") === "project" });
+  const cancelledProject = useRef<string | null>(null);
+  // 기능 : 고객 안에서 프로젝트 생성만 취소했으면 재생성된 동일 고객의 진입 링크로 초점을 복구한다.
+  useEffect(function restoreProjectTrigger() {
+    const previous = previousProjectEntry.current;
+    const open = params.get("create") === "project";
+    if (previous.open && !open && previous.pathname === location.pathname && clientId) cancelledProject.current = clientId;
+    previousProjectEntry.current = { pathname: location.pathname, open };
+    if (!cancelledProject.current || clients.isPending) return;
+    const target = Array.from(document.querySelectorAll<HTMLElement>("[data-client-project-create]")).find(node => node.dataset.clientProjectCreate === cancelledProject.current);
+    cancelledProject.current = null;
+    if (entry.isCurrent() && target && (document.activeElement === document.body || document.activeElement === document.getElementById("main-content"))) target.focus();
+  }, [location.pathname, params, clientId, clients.isPending, entry]);
   // 기능 : 같은 경로의 새 이력에서도 편집 초안·디코딩·요청 수명을 종료한다.
   const entryKey = entry.key;
   const tab = ["portal", "automations", "settings"].includes(params.get("tab") ?? "") ? params.get("tab")! : "clients";

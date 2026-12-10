@@ -1,67 +1,109 @@
-.clients-page{min-height:calc(100vh - 70px);background:#fff}.clients-body{padding:32px 32px 60px;min-height:500px}.clients-read-state{padding:60px}.client-primary{background:#53ab2b;color:#fff;border:1px solid #53ab2b;border-radius:4px;min-height:40px;padding:8px 20px;font-weight:600;cursor:pointer;text-align:center;text-decoration:none}.client-primary:disabled{opacity:.5;cursor:wait}.client-avatar{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:var(--radius-control);background:var(--color-hover);color:var(--color-muted);font:var(--weight-semibold) 14px/1 var(--font-ui);flex-shrink:0}.client-tag{display:inline-flex;align-items:center;min-height:30px;padding:4px 18px;background:var(--color-primary-soft);color:var(--color-primary);border-radius:30px;font-size:12px;font-weight:600;margin-right:5px}.client-text-action{background:none;border:0;padding:0;color:#32991c;cursor:pointer;font:inherit}.client-detail-heading{padding:40px 60px;background:#fafbfa;border-bottom:1px solid #e2e8e1;display:flex;gap:30px;align-items:flex-start;min-height:165px}.client-large-avatar{width:84px;height:84px;font-size:32px;border:2px solid #e3e9e3;cursor:pointer}.client-detail-heading h1{font-size:25px;line-height:32px;margin:4px 0 12px;font-weight:600;overflow-wrap:anywhere}.client-detail-grid{display:grid;grid-template-columns:minmax(0,1.74fr) minmax(0,1fr);gap:90px;padding:60px}.client-main-panels>section{margin-bottom:60px}.client-panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.client-panel-title h2{font-size:23px;line-height:30px;font-weight:600;margin:0;display:flex;gap:8px;align-items:center}.client-panel-title h2 svg{color:#92a197}.client-panel-title>div{display:flex;gap:15px;align-items:center}.client-round{width:36px;height:36px;border:0;background:#eef7ed;color:#34a218;border-radius:50%;display:inline-grid;place-items:center;cursor:pointer}.client-round svg{width:26px;height:26px}.client-pill{border:0;border-radius:30px;background:#f5f6f4;color:#0c1b13;padding:8px 16px;white-space:nowrap;text-decoration:none;cursor:pointer;font-weight:500;display:inline-block}.client-empty{border:1px solid #e0e7dc;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#a3afa6;font-size:16px;text-align:center;padding:20px;overflow-wrap:anywhere}.client-empty-projects{height:184px}.client-empty-notes{height:104px}.client-empty-invoices{height:144px}.client-invoice-totals{display:flex;justify-content:space-between;border-top:1px solid #e2e8df;padding:44px 0;color:#6f8475;gap:12px}.client-invoice-totals strong{display:block;color:#bdc8c0;font-size:23px;margin-top:5px}.client-contact-card{position:relative;margin-top:-156px;padding:40px;border:1px solid #e1e8dc;border-radius:10px;background:#fff;box-shadow:0 2px 9px #00000003}.client-contact-status{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.client-contact-status>span{font-size:16px;font-weight:600;border-radius:30px;background:#edf4ed;padding:3px 10px}.client-contact-status>span:first-letter{color:#28a600}.client-contact-status>button,.client-contact-menu,.client-contact-email button{border:0;background:none;color:#78917b;cursor:pointer;padding:0}.client-contact{padding:20px;background:#f8f9f7;border-radius:6px;position:relative}.client-contact-menu{position:absolute;right:20px;top:17px}.client-contact h2{font-size:16px;line-height:24px;margin:0 25px 3px 0;font-weight:600}.client-contact-email{display:flex;gap:12px;color:#39a327;align-items:center}.client-contact-email>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}.client-contact-email button{flex-shrink:0}.client-contact p{color:#98a69d;margin:10px 0 0}.client-contact-add{width:100%;border:1px solid #dfe7dc;border-radius:4px;background:#fff;margin-top:20px;min-height:40px;font-weight:600;cursor:pointer}.client-additional{margin:60px 0}.client-field-row{padding:16px 0;border-top:1px solid #e1e7df;color:#687f70;font-size:14px;overflow-wrap:anywhere}.client-field-row button{margin-left:10px;font-size:12px;font-weight:600}.client-address{border-bottom:1px solid #e1e7df}.client-address button{display:block;margin:8px 0 0;font-size:16px;font-weight:400}.client-empty-forms{height:104px}.client-definition-table{border:1px solid #e5ebe3;border-radius:6px;overflow:hidden;color:#95a59b}.client-definition-table header,.client-definition-table>div{display:flex;gap:20px;align-items:center;padding:12px;min-height:54px}.client-definition-table header{justify-content:space-between;border-bottom:1px solid #e4e9e1}.client-definition-table>div>span:first-child{margin-right:auto}.client-definition-table button{border:0;background:transparent;color:#718777;cursor:pointer;font:inherit}.client-definition-table button.client-delete{color:#e36464}.client-field-name{background:#eef2ec;color:#7c8d7f;border-radius:3px;padding:5px 10px;font-weight:600;overflow-wrap:anywhere}.client-settings section+section{margin-top:60px}.client-settings .client-panel-title{margin-bottom:40px}.client-portal-banner{border:1px solid #d3dbd2;border-radius:6px;padding:20px}.client-portal-banner h2{font-size:16px;font-weight:600;margin:0}.client-portal-banner p{margin:12px 0 0 40px;color:#99a99e}.client-portal-columns{display:grid;grid-template-columns:1fr 1.73fr;gap:60px;margin-top:40px}.client-portal h3{font-size:14px;font-weight:600;margin:0 0 8px}.client-portal p{color:#99a99e;margin:8px 0 10px}.client-portal-columns h3:not(:first-child){margin-top:28px}.client-portal-url,.client-portal-select,.client-portal-upload{display:block;text-align:left;width:100%;border:1px solid #d2dbcf;border-radius:4px;background:#fff;min-height:40px;padding:8px 12px;overflow-wrap:anywhere;cursor:pointer}.client-portal-url,.client-portal-upload{color:#56a932;font-weight:600}.client-portal-switch{display:flex;background:#f5f5f5;padding:3px;border-radius:4px}.client-portal-switch button{flex:1;border:0;background:none;min-height:34px;color:#6a8271;font-weight:600;cursor:pointer}.client-portal-switch button[aria-pressed]{background:#fff;border:1px solid #d1dbd0;color:#e66f69;border-radius:4px}.client-portal-upload{margin-top:15px}.client-portal-brand{display:flex;align-items:center;justify-content:space-between;margin-top:30px}.client-portal-brand h3{margin:0}.client-portal-brand button{background:#56ab2b;color:white;border:0;border-radius:22px;width:40px;text-align:right;cursor:pointer}.client-portal-preview{border:1px solid #dbe3d7;border-radius:10px;height:352px;text-align:center;overflow:hidden;position:relative}.client-portal-cover{height:100px;background:#eef2ec}.client-portal-preview>span{display:grid;place-items:center;width:80px;height:80px;margin:-40px auto 30px;position:relative;background:#4e545b;color:white;font:32px Arial;border:2px solid #f0f1ef}.client-portal-preview i{display:block;width:170px;height:10px;background:#d5ddd3;border-radius:10px;margin:14px auto}.client-portal-preview i+i{width:140px}.client-portal-preview b{display:block;width:70px;height:24px;background:#55aa2b;margin:30px auto}.client-portal-caption{text-align:center}.client-portal-caption a,.client-automation-support a{color:#51a42d}.client-automation{min-height:505px;border:1px solid #e6eae4;border-radius:14px;display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;padding:80px 50px;position:relative;overflow:hidden}.client-automation h2{font-size:25px;font-weight:600}.client-automation>div>p{font-size:17px;line-height:23px;color:#68736a;max-width:470px;margin:16px 0 30px}.client-automation-art{position:relative}.client-automation-art>div{border:1px solid #eef1eb;border-radius:10px;box-shadow:0 0 15px #00000003;background:white;padding:25px;color:#637d66}.client-automation-art>div+div{width:190px;margin:-30px 0 0 auto;position:relative}.client-automation-art h3{font-size:17px;margin:0 0 25px;color:#27482e}.client-automation-art span{padding:10px;border:1px solid #f1f3ee;border-radius:4px;display:block}.client-automation-support{position:absolute;right:20px;bottom:16px;color:#92a39a}.app-create-menu{position:relative}
-@media(max-width:1200px){.client-detail-grid{gap:36px}.client-contact-card{padding:24px}.client-portal-columns{gap:30px}.client-automation{gap:30px;padding:60px 30px}}
-@media(max-width:1000px){.clients-body{padding:32px 24px}.client-detail-grid{grid-template-columns:minmax(0,1fr);padding:32px 24px}.client-contact-card{margin-top:0}.client-side-panels{grid-row:1}.client-additional{margin:40px 0}.client-detail-heading{padding:32px 24px}.client-portal-columns,.client-automation{grid-template-columns:minmax(0,1fr)}.client-automation-art{max-width:400px}.client-automation{padding-bottom:80px}.client-definition-table>div{flex-wrap:wrap}.client-definition-count{margin-left:auto}.client-settings .client-panel-title{flex-wrap:wrap}}
-@media(max-width:600px){.client-detail-heading{gap:16px;align-items:center}.client-detail-heading h1{font-size:23px}.client-large-avatar{width:64px;height:64px;font-size:24px}.client-detail-grid{padding-inline:16px}.client-contact-card{padding:20px}.client-panel-title h2{font-size:21px}.client-invoice-totals{flex-wrap:wrap}.client-portal-banner p{margin-left:0}.client-automation{padding-inline:20px}.client-automation-art>div+div{max-width:100%}.client-automation-support{position:static;grid-column:1;margin:0}.client-field-name{max-width:100%}.client-portal-url{font-size:13px}.client-panel-title>div{gap:6px}}
-
-/* 원본 정규화 비교: 고객 텍스트와 폼 하단 간격 보정. */
-.clients-page{font-size:15px}.client-tag{font-size:13px}.client-detail-heading h1{font-size:26px}
-
-.client-portal-banner{position:relative;padding-right:38px}.client-banner-close{position:absolute;right:16px;top:14px;border:0;background:none;color:#a1b1a4;font-size:25px;cursor:pointer}
-
-.client-portal-banner h2{line-height:24px}.client-portal .client-portal-banner p{margin:12px 0 0 40px;font-size:14px;line-height:21px}.client-definition-table header{min-height:41px;padding:8px 12px}.client-definition-table>div{min-height:50px;padding:10px 12px}.client-automation-art{max-width:375px}
-@media(max-width:600px){.client-portal .client-portal-banner p{margin-left:0}}
-/* G20: 원본의 첫 편집 행과 고객 대표 이미지, 미수록 중간 상태는 명시한 목 폼. */
-.client-definition-edit form{display:flex;align-items:center;justify-content:space-between;width:100%;gap:20px}.client-definition-edit input{width:50%;min-width:0;min-height:40px;border:1px solid #c7d0ca;border-radius:6px;padding:7px 10px;font-size:16px;color:#091e13}.client-definition-edit input:focus{outline:1px solid #52a52c;outline-offset:0}.client-definition-edit form>div{display:flex;gap:24px;flex-shrink:0}.client-definition-edit form button{font-weight:600}.client-definition-table button:disabled{opacity:.5;cursor:default}.client-value-form input{width:100%;min-width:0;display:block;padding:8px 10px;border:1px solid #c7d0ca;border-radius:4px;margin:10px 0;color:#102319}.client-value-form>div{display:flex;justify-content:flex-end;gap:16px}.client-value-form button{background:none;border:0;color:#319b19;cursor:pointer;margin:0;min-height:32px}.client-field-value{margin:8px 0 0;color:#14281c;white-space:pre-wrap;overflow-wrap:anywhere}.client-image-control{position:relative;flex-shrink:0}.client-image-control .client-large-avatar{padding:0;position:relative}.client-avatar img{width:100%;height:100%;object-fit:cover}.client-image-overlay{position:absolute;inset:0;background:#e2e4e3db;color:#4b5d4f;font:600 12px/17px var(--font-ui);display:grid;place-content:center;opacity:0}.client-large-avatar:hover .client-image-overlay,.client-large-avatar:focus-visible .client-image-overlay{opacity:1}.client-image-remove{position:absolute;top:-11px;right:-11px;border-radius:50%;border:1px solid #dfe7de;background:white;color:#e56a61;width:24px;height:24px;font-size:23px;line-height:20px;cursor:pointer}.client-image-preview{height:160px;margin:20px 0;display:grid;place-items:center;background:#f6f8f5;border:1px solid #e4e9e0;border-radius:6px;color:#7b8e7f}.client-image-preview img{width:140px;height:140px;object-fit:contain}.client-image-filename{overflow-wrap:anywhere}.client-edit-actions{display:flex;justify-content:flex-end;gap:16px;margin-top:28px;flex-wrap:wrap}.client-edit-actions>button{min-height:40px;cursor:pointer}.client-edit-actions>button:not(.client-primary){background:none;border:1px solid #dce4d9;border-radius:4px;padding:8px 16px}.client-fields-section .client-panel-title{scroll-margin-top:20px}
-@media(max-width:600px){.client-definition-edit form{flex-wrap:wrap}.client-definition-edit input{width:100%}.client-definition-edit form>div{margin-left:auto}.client-definition-table>div>span:first-child{max-width:100%}.client-fields-section .client-definition-table>div{gap:12px}}
-/* G20 비교 보정: 원본의 필드 행·36px 버튼과 이미지 유무에 무관한 헤더 높이. */
-.client-settings section.client-fields-section{margin-top:54px}.client-fields-section .client-panel-title>.client-primary{min-height:36px;padding-block:6px;line-height:22px;font-size:14px}.client-fields-section .client-field-name{font-size:16px;line-height:22px}.client-fields-section .client-definition-table>div{min-height:52px}.client-image-control .client-large-avatar{display:grid}.client-avatar img{display:block}
-
-/* G19 원본 2880×1800의 1/2 비교 좌표를 반영하며 실제 CSS viewport와 폰트 동일성은 별도 확인한다. */
-.client-dialog form[data-has-input="false"] label>span{color:#929592}
-.client-notice>span[aria-hidden]{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#1b9f00;color:#fff;font:11px/1 Arial;margin-right:6px}
-.client-portal-banner h2{padding-left:40px}
-.client-portal-info{position:absolute;left:22px;top:25px;color:#99a99e}
-.client-banner-close{display:grid;place-items:center;width:20px;height:20px;padding:0;top:20px}
-.client-portal h3 .client-text-action{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
-.client-portal-url{display:flex;align-items:center;gap:12px;border-color:#56a932;font-size:16px}
-.client-portal-url>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-.client-portal-url>svg{flex-shrink:0}
-.client-portal-select,.client-portal-upload,.client-portal-brand h3{display:flex;align-items:center;gap:8px}
-.client-portal-select{justify-content:space-between;font-size:16px}
-.client-portal-select svg{color:#c6d0c8}
-.client-portal-upload{font-size:16px}
-.client-portal-brand button{height:26px;padding:4px;display:flex;justify-content:flex-end;align-items:center}
-.client-portal-brand button>span{display:block;width:18px;height:18px;border-radius:50%;background:#fff}
-.client-automation::before{content:"";position:absolute;right:-75px;bottom:-130px;width:310px;height:340px;border-radius:90px 0 0;background:#fcf4e6;transform:rotate(-24deg);pointer-events:none}
-.client-automation-art,.client-automation-description,.client-automation-support{position:relative;z-index:1}
-.client-automation-art{width:100%;justify-self:center}
-.client-automation-art>div:first-child{width:calc(100% - 30px);height:210px;padding:0}
-.client-automation-art>div:first-child h3{padding:22px 30px 18px;margin:0;border-bottom:1px solid #f1f3ee}
-.client-automation-art>div:first-child p{margin:22px 42px 14px}
-.client-automation-art>div:first-child>span{margin:0 42px}
-.client-automation-art>div+div{padding:15px 20px;margin-top:-33px}
-.client-automation-art>div+div h3{font-size:14px;line-height:20px;margin:0 -20px 10px;padding:0 20px 12px;border-bottom:1px solid #f1f3ee}
-.client-automation-art span{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;white-space:nowrap}
-.client-automation-art span svg{flex-shrink:0}
-.client-automation-art>div+div span{padding:0 0 6px;border:0;border-bottom:1px solid #dd9b6e;border-radius:0}
-.client-automation-leaf{position:absolute;right:-24px;top:-20px;width:200px;height:100px;pointer-events:none}
-.client-automation-support{position:absolute}
-.client-tag-table .client-tag{gap:5px}
-.client-tag-table .client-tag-row-actions{display:flex;gap:22px;width:88px;justify-content:flex-end;opacity:0}
-/* 이유 : 행별 표시 조건은 미수록이므로 첫 행 표시와 나머지 hover·키보드 접근은 목 가정이다. */
-.client-tag-row:first-of-type .client-tag-row-actions,.client-tag-row:hover .client-tag-row-actions,.client-tag-row:focus-within .client-tag-row-actions{opacity:1}
-@media(max-width:600px){.client-portal-banner h2{padding-left:28px}.client-portal-info{left:15px}.client-portal-url{font-size:13px}.client-automation-art>div:first-child p{margin-inline:20px}.client-automation-art>div:first-child>span{margin-inline:20px}.client-automation-art span{white-space:normal}.client-automation-leaf{right:-10px;max-width:55%}.client-automation-support{position:static}.client-tag-table .client-tag-row-actions{opacity:1}}
-/* G20 원본의 이니셜 상태에도 표시되는 외곽 X와 오버레이 색을 반영한다. */
-.client-image-remove{display:grid;place-items:center;padding:0;color:#91a58f;box-shadow:0 1px 2px #07181012}
-.client-image-remove:hover,.client-image-remove:focus-visible{color:#e56a61}
-
-/* 고객 관계 패널은 같은 고객의 문서만 목록과 상세로 연결한다. */
-.client-related-list { list-style: none; margin: 0; padding: 0 24px 20px; }
-.client-related-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 14px 0; border-bottom: 1px solid #e5e8e5; }
-.client-related-list a { color: #2b9420; overflow-wrap: anywhere; }
-.client-related-list span { color: #66716b; font-size: 13px; }
-.client-invoices .client-panel-title > div { display: flex; align-items: center; gap: 10px; }
+/* TG08: 고객 정보와 업무 연결은 별도 카드로 표시하고 편집 상태의 위계를 유지한다. */
+.clients-page { min-height: calc(100vh - 76px); background: var(--color-surface); color: var(--color-ink); }
+.clients-body { padding: 32px 32px 60px; min-height: 500px; }
+.clients-read-state { padding: 40px 32px; }
+.client-primary:not(.button) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border: 1px solid var(--color-primary); border-radius: var(--radius-control); color: white; background: var(--color-primary); font: var(--weight-semibold) var(--font-body)/1.5 var(--font-ui); text-decoration: none; cursor: pointer; }
+.client-primary:disabled { cursor: not-allowed; }
+.client-text-action { border: 0; background: transparent; padding: 8px 0; min-height: 44px; color: var(--color-primary); font: inherit; cursor: pointer; }
+.client-avatar { display: inline-grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: var(--radius-control); background: var(--color-hover); color: var(--color-muted); font: var(--weight-semibold) 14px/1 var(--font-ui); overflow: hidden; }
+.client-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.client-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 12px; margin-right: 4px; border-radius: 20px; background: var(--color-primary-soft); color: var(--color-primary); font-size: var(--font-caption); font-weight: var(--weight-medium); }
+.client-detail-heading { display: flex; align-items: center; gap: 24px; padding: 32px; border-bottom: 1px solid var(--color-divider); }
+.client-detail-heading > div { min-width: 0; }
+.client-detail-heading h1 { margin: 0 0 12px; font-size: var(--font-page-title); line-height: var(--line-heading); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+.client-detail-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; padding: 32px; background: var(--color-canvas); }
+.client-main-panels, .client-side-panels { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.client-main-panels > section, .client-side-panels > section { padding: 24px; margin: 0; min-width: 0; background: var(--color-surface); border: 1px solid var(--color-divider); border-radius: var(--radius-panel); }
+.client-panel-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.client-panel-title h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; font-weight: var(--weight-semibold); line-height: var(--line-heading); }
+.client-panel-title h2 svg { color: var(--color-muted); }
+.client-panel-title > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.client-round { display: inline-grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: var(--radius-control); background: var(--color-primary-soft); color: var(--color-primary); cursor: pointer; }
+.client-round svg { width: 20px; height: 20px; stroke-width: 1.75; }
+.client-pill:not(.button) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 0; border-radius: var(--radius-control); background: var(--color-hover); color: var(--color-ink); font: var(--weight-medium) var(--font-body)/1.5 var(--font-ui); text-decoration: none; }
+button.client-pill { cursor: pointer; }
+.client-empty { display: grid; place-items: center; min-height: 104px; padding: 24px 12px; border-radius: var(--radius-control); background: var(--color-canvas); color: var(--color-muted); text-align: center; overflow-wrap: anywhere; }
+.client-invoice-totals { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; padding: 12px 0 24px; color: var(--color-muted); }
+.client-invoice-totals strong { display: block; margin-top: 8px; color: var(--color-ink); font-size: 22px; font-variant-numeric: tabular-nums; }
+.client-contact-status { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.client-contact-status > span { padding: 4px 12px; border-radius: 20px; color: var(--color-success); background: var(--color-success-soft); font-weight: var(--weight-semibold); }
+.client-contact-status > button, .client-contact-menu, .client-contact-email button { display: inline-grid; place-items: center; flex-shrink: 0; min-width: 44px; min-height: 44px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-muted); cursor: pointer; }
+.client-contact { position: relative; padding: 16px; border-radius: var(--radius-control); background: var(--color-canvas); }
+.client-contact-menu { position: absolute; right: 8px; top: 8px; }
+.client-contact h2 { margin: 0 40px 8px 0; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.client-contact-email { display: flex; align-items: center; gap: 8px; color: var(--color-muted); }
+.client-contact-email > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.client-contact p { margin: 8px 0 0; color: var(--color-muted); overflow-wrap: anywhere; }
+.client-contact-add { width: 100%; margin-top: 16px; }
+.client-field-row { padding: 12px 0; border-top: 1px solid var(--color-divider); color: var(--color-muted); overflow-wrap: anywhere; }
+.client-field-row > .client-text-action { margin-left: 12px; }
+.client-address > button { display: block; margin-left: 0; }
+.client-field-value { margin: 8px 0 0; color: var(--color-ink); white-space: pre-wrap; }
+.client-value-form > div:last-child { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.client-settings > section + section { margin-top: 40px; }
+.client-definition-table { border: 1px solid var(--color-divider); border-radius: var(--radius-panel); overflow: hidden; }
+.client-definition-table header, .client-definition-table > div { display: flex; align-items: center; gap: 16px; padding: 12px 16px; min-height: 64px; }
+.client-definition-table header { justify-content: space-between; color: var(--color-muted); background: var(--color-canvas); }
+.client-definition-table > div { border-top: 1px solid var(--color-divider); }
+.client-definition-table > div > span:first-child { margin-right: auto; min-width: 0; }
+.client-definition-table button:not(.button) { min-height: 44px; padding: 8px; color: var(--color-primary); background: transparent; border: 0; border-radius: var(--radius-control); font: inherit; cursor: pointer; }
+.client-definition-table button.client-delete { color: var(--color-danger); }
+.client-definition-table button:disabled { color: var(--color-on-disabled); cursor: not-allowed; }
+.client-field-name { color: var(--color-ink); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.client-definition-edit form { display: flex; width: 100%; align-items: center; gap: 16px; }
+.client-definition-edit form > .field { flex: 1; min-width: 0; }
+.client-definition-edit form > div:last-child { display: flex; gap: 8px; flex-shrink: 0; }
+.client-tag-row-actions { display: flex; gap: 8px; }
+.client-definition-count { color: var(--color-muted); }
+.client-image-control { position: relative; flex-shrink: 0; }
+.client-image-control .client-large-avatar { position: relative; width: 80px; height: 80px; font-size: 28px; border: 1px solid var(--color-divider); padding: 0; cursor: pointer; }
+.client-image-overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; opacity: 0; background: rgb(25 31 40 / 78%); color: white; font-size: 12px; line-height: 1.5; }
+.client-large-avatar:hover .client-image-overlay, .client-large-avatar:focus-visible .client-image-overlay { opacity: 1; }
+.client-image-remove { position: absolute; top: -16px; right: -16px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--color-divider); border-radius: 50%; color: var(--color-muted); background: var(--color-surface); cursor: pointer; }
+.client-image-preview { display: grid; place-items: center; min-height: 160px; margin: 20px 0; padding: 12px; border-radius: var(--radius-control); color: var(--color-muted); background: var(--color-canvas); }
+.client-image-preview img { width: 140px; height: 140px; object-fit: contain; }
+.client-image-filename { overflow-wrap: anywhere; }
+.client-edit-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+.client-related-list { list-style: none; margin: 0; padding: 0; }
+.client-related-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--color-divider); }
+.client-related-list a { color: var(--color-primary); overflow-wrap: anywhere; }
+.client-related-list span { color: var(--color-muted); font-size: var(--font-caption); }
+.clients-page .client-project-list { overflow: hidden; border: 1px solid var(--color-divider); border-radius: var(--radius-control); }
+.clients-page .client-project-list > a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-bottom: 1px solid var(--color-divider); color: var(--color-ink); text-decoration: none; overflow-wrap: anywhere; }
+.clients-page .client-project-list > a:last-child { border: 0; }
+.clients-page .client-project-list > a > span { color: var(--color-muted); font-size: var(--font-caption); }
+.client-automation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 32px; padding: 32px; border: 1px solid var(--color-divider); border-radius: var(--radius-panel); }
+.client-automation-art { padding: 24px; background: var(--color-canvas); border-radius: var(--radius-panel); }
+.client-automation-art > div { border: 1px solid var(--color-divider); border-radius: var(--radius-control); padding: 20px; background: var(--color-surface); }
+.client-automation-art > div + div { margin-top: 16px; }
+.client-automation-art h3 { margin: 0 0 12px; font-size: 16px; }
+.client-automation-art span { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.client-automation h2 { font-size: 24px; }
+.client-automation-description p, .client-automation-support { color: var(--color-muted); }
+.client-automation-support { grid-column: 1 / -1; margin: 0; }
+.client-automation-support a { color: var(--color-primary); }
+/* 기존 프로젝트 목록의 공통 검색/버튼 소비도 스타일을 유지한다. */
+.client-search input:not(.field__input) { width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px 10px 42px; border: 1px solid var(--color-border); border-radius: var(--radius-control); color: var(--color-ink); background: var(--color-surface); font: inherit; }
+.app-create-menu { position: relative; }
 .project-time-layout a.client-primary { display: flex; justify-content: center; text-decoration: none; }
+@media (max-width: 1100px) {
+  .client-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .client-side-panels { grid-row: 1; }
+  .client-automation { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .clients-body, .clients-read-state { padding: 24px 20px 40px; }
+  .client-detail-heading { padding: 24px 20px; gap: 16px; }
+  .client-detail-heading h1 { font-size: 24px; }
+  .client-detail-grid { padding: 20px 12px; gap: 16px; }
+  .client-main-panels > section, .client-side-panels > section { padding: 20px 16px; }
+  .client-definition-table header, .client-definition-table > div { flex-wrap: wrap; gap: 8px; padding: 12px; }
+  .client-definition-edit form { flex-wrap: wrap; }
+  .client-definition-edit form > .field { flex-basis: 100%; }
+  .client-definition-edit form > div:last-child { margin-left: auto; }
+  .client-automation { padding: 20px; }
+  .client-automation-art { padding: 12px; }
+}
 
 /* TG07: 고객 목록·생성은 공통 입력/버튼과 중립 표면을 사용한다. */
 .clients-heading { padding: var(--space-32) var(--space-32) 0; background: var(--color-surface); border-bottom: 1px solid var(--color-divider); }

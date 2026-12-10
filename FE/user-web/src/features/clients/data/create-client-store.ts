@@ -1,4 +1,4 @@
-import { applyClientEdit } from "../model/client-edits";
+import { applyClientEdit, ClientEditError } from "../model/client-edits";
 import type { ClientEdit } from "../model/client-edits";
 import { invitationAccess, PreviewError } from "@/features/preview";
 import type { PreviewRuntime, PreviewScope, Scenario } from "@/features/preview";
@@ -47,7 +47,7 @@ export function createClientStore(preview: PreviewRuntime): ClientStore {
     if (state.scenario === "empty") throw new PreviewError("invalid", "Editing is currently unavailable.");
     if (state.scenario === "write-error" && !failed) { failed = true; throw new PreviewError("write", "Unable to save. Your inputs are preserved. Please try again."); }
     if (command.kind === "add-field" && !command.id.startsWith(scope.workspaceId + ":client-field-")) throw new PreviewError("invalid", "Choose a field ID from this workspace.");
-    if (command.kind === "add-field" && retiredFields.has(command.id)) throw new Error("This field was removed. Start a new field instead.");
+    if (command.kind === "add-field" && retiredFields.has(command.id)) throw new ClientEditError("retiredField", "This field was removed. Start a new field instead.");
     const next = applyClientEdit(data(scope.workspaceId), command);
     if (command.kind === "delete-field") retiredFields.add(command.id);
     workspaces.set(scope.workspaceId, next); publish();

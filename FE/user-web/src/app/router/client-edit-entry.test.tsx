@@ -51,13 +51,13 @@ describe("G20 client editing journeys", () => {
   // 기능 : 닫힌 삭제 안내의 이전 확인·취소는 재열린 다른 정의에 적용되지 않는다.
   it("G20 followup isolates deletion confirmations across reopening", async () => {
     await click('[aria-label="Delete field Phone Number"]');
-    const remove = handlers<{ onClick: () => void }>(element('dialog .client-primary')).onClick;
+    const remove = handlers<{ onClick: () => void }>(element('dialog .button--danger')).onClick;
     const cancel = handlers<{ onClick: () => void }>(element('dialog .dialog__close')).onClick;
     await click('dialog .dialog__close'); await click('[aria-label="Delete field Website"]');
     await act(async () => remove()); await settle(); await settle();
     await act(async () => cancel());
     expect(element('[aria-label="Edit field Phone Number"]')).toBeTruthy(); expect(element('dialog').textContent).toContain('Website');
-    await click('dialog .client-primary'); await settle(); await settle(); expect(document.querySelector('[aria-label="Edit field Website"]')).toBeNull();
+    await click('dialog .button--danger'); await settle(); await settle(); expect(document.querySelector('[aria-label="Edit field Website"]')).toBeNull();
   });
   // 기능 : 고객 값 취소 직후 이전 제출은 원본 값을 바꾸지 않고 새 초안을 지우지 않는다.
   it("G20 followup isolates cancelled value editors", async () => {
@@ -117,7 +117,7 @@ describe("G20 client editing journeys", () => {
     await click(".client-fields-section .client-primary"); await input(fieldInput, "Focus field"); await click('.client-definition-edit button[type="submit"]');
     const outside = element<HTMLButtonElement>('.auth-account > button'); outside.focus(); await settle(); await settle(); expect(document.activeElement).toBe(outside);
     await navigate(detail); await settle(); await click('[aria-label="Edit value Website"]'); await input('.client-value-form input', "example.test"); await click('.client-value-form button[type="submit"]'); outside.focus(); await settle(); await settle(); expect(document.activeElement).toBe(outside);
-    await navigate('/app/clients?tab=settings'); await settle(); await click('[aria-label="Delete field Focus field"]'); await click('dialog .client-primary'); outside.focus(); await settle(); await settle(); expect(document.activeElement).toBe(outside); expect(document.querySelector('[aria-label="Edit field Focus field"]')).toBeNull();
+    await navigate('/app/clients?tab=settings'); await settle(); await click('[aria-label="Delete field Focus field"]'); await click('dialog .button--danger'); outside.focus(); await settle(); await settle(); expect(document.activeElement).toBe(outside); expect(document.querySelector('[aria-label="Edit field Focus field"]')).toBeNull();
   });
   // 기능 : 이미지 저장과 제거도 이동·명시 취소 즉시 중단하고 기존 이미지와 URL 수명을 보존한다.
   it("G20 batch cancels image writes before cleanup and retries a fresh editor", async () => {
@@ -223,7 +223,7 @@ describe("G20 client editing journeys", () => {
     expect(document.activeElement).toBe(element('[aria-label="Edit field Customer Note"]'));
     await navigate(createdPath); await settle(); expect(element(".client-field-value").textContent).toBe("independent@example.test");
     await navigate("/app/clients/studio-a%3Aclient-sample"); await settle(); expect(document.querySelector(".client-field-value")).toBeNull();
-    await click('.client-additional a'); await settle(); await click('[aria-label="Delete field Customer Note"]'); await click('dialog .client-primary'); await settle(); await settle();
+    await click('.client-additional a'); await settle(); await click('[aria-label="Delete field Customer Note"]'); await click('dialog .button--danger'); await settle(); await settle();
     await navigate(createdPath); await settle(); expect(document.querySelector(`[data-field-id="${fieldId}"]`)).toBeNull(); expect(element(".client-contact-email").textContent).toContain("contact@example.test");
   }, 25000);
   // 기능 : 이미지 형식·용량·읽기 실패와 최신 선택을 분리하고 취소 시 모든 미리보기 URL을 해제한다.
@@ -252,7 +252,7 @@ describe("G20 client editing journeys", () => {
   it("replaces the creation notice with the image update notice", async () => {
     imageEnvironment(); await navigate("/app/clients?create=client"); await settle();
     await input('[name="contactName"]', "Image client"); await input('[name="email"]', "image@example.test");
-    await click('[form="new-client-form"]'); await settle(); await settle(); expect(element(".client-notice").textContent).toContain("added 1 client");
+    await click('[form="new-client-form"]'); await settle(); await settle(); expect(element(".client-notice").textContent).toContain("Client added successfully.");
     await click('[aria-label="Update client image"]'); await selectImage(new File(["image"], "new.png", { type: "image/png" }));
     await click('dialog .client-primary'); await settle(); await settle();
     expect(document.querySelectorAll(".client-notice")).toHaveLength(1); expect(element(".client-notice").textContent).toContain("successfully updated");

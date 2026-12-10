@@ -35,12 +35,12 @@ it("preserves the open header draft during company publication", async () => {
 it("recovers a committed result without repeating its write", async () => {
   const writes = vi.spyOn(store, "save"), read = vi.mocked(store.read).getMockImplementation()!; let fail = true;
   vi.spyOn(store, "read").mockImplementation(async (...args) => { const result = await read(...args); if (fail && result.settings.revision > 0) throw new Error("readback failed"); return result; });
-  await app.click(".portal-enable"); await app.waitFor(() => expect(app.element(".client-portal [role=alert]").textContent).toContain("readback failed")); expect(app.element("[data-settings-id]").getAttribute("data-settings-revision")).toBe("1");
+  await app.click(".portal-enable"); await app.waitFor(() => expect(app.element(".client-portal [role=alert]").textContent).toContain("Settings were saved, but could not be reloaded")); expect(app.element("[data-settings-id]").getAttribute("data-settings-revision")).toBe("1");
   fail = false; await app.click(".client-portal [role=alert] button"); await app.settle(); expect(writes).toHaveBeenCalledTimes(1); expect(app.element(".client-notice").textContent).toContain("settings updated");
 });
 // 기능 : 저장 안내의 이전 닫기는 새 안내나 외부 초점을 변경하지 않는다.
 it("does not steal external focus when dismissing a saved notice", async () => {
-  await app.click(".portal-enable"); await app.settle(); const external = app.element(".portal-tools summary"); await act(async () => external.focus()); await app.click('[aria-label="Dismiss portal saved message"]'); expect(document.activeElement).toBe(external);
+  await app.click(".portal-enable"); await app.settle(); const external = app.element(".portal-tools summary"); await act(async () => external.focus()); await app.click('.client-notice .toast__close'); expect(document.activeElement).toBe(external);
 });
 
 // 기능 : 디코딩 중 동기 제출과 닫힌 파일의 늦은 완료·제거가 새 헤더에 적용되지 않는다.
@@ -75,7 +75,7 @@ it("separates preview read failure from stale data and consumes retry once", asy
   vi.spyOn(store, "read").mockImplementation(async (...args) => { const value = await read(...args); if (fail) throw new Error("preview lookup failed"); return value; });
   const row = company.company(scope().workspaceId)!;
   await act(async () => { await company.saveBranding(scope(), { defaults: { ...row.branding, header: "plant" }, logo: null, logoChanged: false, brandRevision: row.brandingRevision, companyRevision: row.settingsRevision }, new AbortController().signal); }); await app.settle();
-  expect(app.element(".portal-admin-view [role=alert]").textContent).toContain("preview lookup failed");
+  expect(app.element(".portal-admin-view [role=alert]").textContent).toContain("Unable to load portal settings");
   const retry = app.element<HTMLButtonElement>(".portal-admin-view [role=alert] button"), oldRetry = handler(retry); fail = false;
   const outside = app.element(".portal-tools summary"); await act(async () => { retry.focus(); retry.click(); outside.focus(); }); await app.settle(); const calls = vi.mocked(store.read).mock.calls.length;
   await act(async () => { oldRetry({ currentTarget: retry }); }); expect(vi.mocked(store.read).mock.calls.length).toBe(calls); expect(document.activeElement).toBe(outside); expect(document.querySelector(".portal-admin-view [role=alert]")).toBeNull();
@@ -108,12 +108,12 @@ it("review: restores header lookup retry focus and rejects a recovered retry", a
   await app.click(".client-portal-upload"); const original = vi.mocked(store.read).getMockImplementation()!; let failures = 2;
   vi.spyOn(store, "read").mockImplementation(async (...args) => { const value = await original(...args); if (failures-- > 0) throw new Error("header refresh failed"); return value; });
   const row = company.company(scope().workspaceId)!;
-  await act(async () => { app.element("dialog input").focus(); await company.saveBranding(scope(), { defaults: { ...row.branding, header: "plant" }, logo: null, logoChanged: false, brandRevision: row.brandingRevision, companyRevision: row.settingsRevision }, new AbortController().signal); }); await app.settle();
+  await act(async () => { app.element(".portal-header-choose").focus(); await company.saveBranding(scope(), { defaults: { ...row.branding, header: "plant" }, logo: null, logoChanged: false, brandRevision: row.brandingRevision, companyRevision: row.settingsRevision }, new AbortController().signal); }); await app.settle();
   const retry = app.element<HTMLButtonElement>('dialog [role="alert"] button'), oldRetry = handler(retry);
   await act(async () => { retry.focus(); retry.click(); }); await app.settle();
   expect(app.element('dialog [role="alert"]').contains(document.activeElement)).toBe(true);
   await act(async () => { const again = app.element<HTMLButtonElement>('dialog [role="alert"] button'); again.focus(); again.click(); }); await app.settle();
-  expect(document.activeElement === app.element('dialog input[type="file"]')).toBe(true);
+  expect(document.activeElement === app.element(".portal-header-choose")).toBe(true);
   failures = 1; const updated = company.company(scope().workspaceId)!;
   await act(async () => { await company.saveBranding(scope(), { defaults: { ...updated.branding, header: "none" }, logo: null, logoChanged: false, brandRevision: updated.brandingRevision, companyRevision: updated.settingsRevision }, new AbortController().signal); }); await app.settle();
   const count = vi.mocked(store.read).mock.calls.length; await act(async () => { oldRetry({ currentTarget: retry }); }); await app.settle(); expect(vi.mocked(store.read).mock.calls.length).toBe(count);
@@ -121,9 +121,9 @@ it("review: restores header lookup retry focus and rejects a recovered retry", a
 // 기능 : 디코딩 오류 Retry가 사라져도 복구된 파일 입력으로 소유 초점을 돌려준다.
 it("review: restores image retry focus after decode recovery", async () => {
   vi.stubGlobal("createImageBitmap", vi.fn().mockRejectedValueOnce(new Error("decode")).mockResolvedValue({ close: vi.fn() }));
-  await app.click(".client-portal-upload"); await act(async () => app.element("dialog input").focus()); await select(new File(["image"], "retry.png", { type: "image/png" }));
+  await app.click(".client-portal-upload"); await act(async () => app.element(".portal-header-choose").focus()); await select(new File(["image"], "retry.png", { type: "image/png" }));
   await act(async () => { const retry = app.element<HTMLButtonElement>('dialog [role="alert"] button'); retry.focus(); retry.click(); });
-  expect(app.element("dialog").textContent).toContain("retry.png"); expect(document.activeElement === app.element('dialog input[type="file"]')).toBe(true);
+  expect(app.element("dialog").textContent).toContain("retry.png"); expect(document.activeElement === app.element(".portal-header-choose")).toBe(true);
 });
 // 기능 : 외부 정상 갱신 중 저장 전 취소는 생략된 조회를 복구하여 현재 제어가 잠기지 않는다.
 it("review: refreshes after cancelling a write during a company publication", async () => {
