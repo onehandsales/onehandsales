@@ -1,5 +1,13 @@
 # UX/UI Multilingual Font Stack Decision
 
+참조 기준 갱신: 2026-12-10
+상태: 과거 기록 / 현재 방향은 [026 — 토스의 깔끔함·단순함](026_uxui_toss_clarity_simplicity.md)
+
+과거 폰트 제안을 보존한다. 아래 Inter/Pretendard·fallback 설명은 현재 소스 확인이나 새 폰트 확정이 아니다. 최신 사용자 결정은 한국어·일본어·영어 지원·한국어 기본값이며, 각 Goal에서 글리프·fallback·문구 길이를 함께 검토한다. 시각 전환의 글자 체계는 [UX/UI 방향](../PLANNING/UX_UI_DIRECTION.md)을 따른다.
+
+## 이전 기록
+
+
 참고 기준 갱신: 2026-11-17. 과거 구현·검증 날짜는 아래 기록을 따른다.
 
 Date: 2026-09-12

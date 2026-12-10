@@ -1,5 +1,13 @@
 # 025 — Bonsai 단일 UX 기준
 
+참조 기준 갱신: 2026-12-10
+상태: 과거 기록 / 현재 방향은 [026 — 토스의 깔끔함·단순함](026_uxui_toss_clarity_simplicity.md)
+
+Bonsai 재현 단계의 근거·범위·결정 이유를 보존한다. 단일 시각·상호작용 재현 기준은 026으로 대체됐다. 아래 수집 대기·설계/연동 순서는 당시 기록이며 현재 완료 상태나 실행 승인이 아니다. 확보한 자료와 후속 구현 이력은 [현재 조사 안내](../PLANNING/BONSAI_BENCHMARK_RESEARCH.md)와 [최신 TODO](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md)에서 확인한다.
+
+## 이전 기록
+
+
 Status: Accepted
 Updated: 2026-11-17
 

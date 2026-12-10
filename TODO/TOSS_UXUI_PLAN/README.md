@@ -1,0 +1,57 @@
+# 토스 방향 UX/UI·3개 언어 전환 계획
+
+작성: 2026-12-10 KST · 대상: `FE/user-web` · 상태: **계획 문서 작성 / 모든 TG 구현 미착수**
+
+## 현재 결정과 목적
+
+OneHand CRM의 화면을 **토스에서 참고한 깔끔함·단순함**으로 정리한다. 한국어·일본어·영어(`ko`·`ja`·`en`)를 함께 지원하고 **기본 언어는 한국어**다. 사용자가 직접 선택한 언어는 이후에도 유지하는 방향으로 구현한다. “언어 작업은 나중에”라는 이전 결정은 이번 사용자 결정으로 대체됐다.
+
+기존 Bonsai 기반 업무 기능·필수 정보·상태·데이터 연결은 보존한다. [Bonsai flows](../../bonsai_analysis/flows)는 업무 근거와 누락 대조 자료이며 새 화면의 색·폰트·배치·문구를 그대로 복제하는 기준이 아니다. 토스의 금융 업무·앱인토스 전용 탐색을 가져오거나 모든 PC 표를 모바일 카드로 바꾸지 않는다.
+
+이번 요청은 **TODO 아래 폴더 한 개에 작업 계획 문서화**다. FE 코드·의존성·설정·제품 데이터는 수정하지 않고 서버/브라우저·테스트/build·실제 API·외부 서비스·커밋/push/배포를 실행하지 않는다. 문서 작성은 TG 구현 착수나 완료를 뜻하지 않는다.
+
+## 읽는 순서
+
+1. 이 문서 → [진행 순서](GOAL-WORK-ORDER.md).
+2. [범위 대응표](COVERAGE.md): 현 코드·경로, 원본 134개 flow, 기존 G/R/BP 연결.
+3. [공통 검토·완료 기준](COMMON-REVIEW.md), [다국어 경계](I18N-BOUNDARY.md).
+4. [결정·대기 사항](DECISIONS-AND-BLOCKERS.md), [문서 검토 결과](PLANNING-REVIEW.md).
+5. 실행할 `TGxx.md`의 범위·선행·행동·코드·기존 근거·완료 조건.
+
+새 하위 폴더 없이 이 폴더의 공통 문서 7개와 Goal 문서 43개로 관리한다. 결과는 각 Goal의 결과 절에 남기며 불필요한 독립 보고서·스크린샷·로그를 추가하지 않는다. 기존 제외 경로 TODO_LOG는 사용하지 않는다.
+
+## 6단계·43개 Goal
+
+| 단계 | Goal | 결과 |
+| --- | --- | --- |
+| 1. 착수 기준 | TG00 | 최신 방향·범위·기존 완료/대기 고정 |
+| 2. 공통 기반 | TG01~TG06 | 디자인·다국어·입력/오버레이·탐색·대시보드 |
+| 3. 대표 화면 | TG07~TG08 | 고객 목록/상세에서 공통 패턴과 세 언어 확인 |
+| 4. 내부 업무 확대 | TG09~TG32 | 프로젝트·작업·시간·문서·폼·예약·장부·설정 |
+| 5. 공개·인증 확대 | TG33~TG39 | 공개 콘텐츠·템플릿·가입/로그인·온보딩 |
+| 6. 통합 검증·인계 | TG40~TG42 | 세 언어 연결·화면/접근성 검토·사용자 검수 인계 |
+
+이전 약 35개는 개략 추산이었다. 실제 코드 영역과 세 언어 검토를 배정하면서 43개로 구체화했다. 수를 채우기 위한 신규 기능이 아니며 기존 G00~G84·B01~B14를 다시 미착수로 등록하지 않는다. TG 번호는 식별자다. **TG18은 예약 유형을 사용하는 작업이므로 TG24 뒤에 실행한다.**
+
+## 정본과 기술 기준
+
+- [현재 UX 결정 026](../../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md), [UX 방향·토스 공식 출처와 적용 한계](../../AGENT/UXUI_AGENT/PLANNING/UX_UI_DIRECTION.md), [UX 검토](../../AGENT/UXUI_AGENT/UX_REVIEW_CHECKLIST.md).
+- [FRONT_AGENT](../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/README.md), [ENGINEERING_REVIEW_CHECKLIST](../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md), [User Web 구조](../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ARCHITECTURE/FRONTEND_USER_WEB.md), [상태·데이터](../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ARCHITECTURE/STATE_AND_DATA.md).
+- [컴포넌트](../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/CONVENTION/COMPONENT_DESIGN.md), [한글 주석](../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/CONVENTION/COMMENT_AND_LOGGING.md), [웹 접근성·레이아웃](../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/CONVENTION/WEB_ACCESSIBILITY_AND_LAYOUT.md), [검증 기준](../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ARCHITECTURE/TESTING.md).
+- [TODO 소프트웨어 참조 규칙](../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md), [기획 검토 기준](../../AGENT/PM_AGENT/CONVENTION/PLANNING_REVIEW_CHECKLIST.md).
+
+역할 문서의 과거 “Bonsai 단일 시각 재현”과 “언어 보류”보다 최신 사용자 결정과 026을 우선한다. FRONT_AGENT의 책임 분리·목 경계·상태 소유권·한글 주석·접근성·검증 규칙은 계속 적용한다. API/DB 계약 확정·BE 구현·트랜잭션/outbox·운영 배포 항목은 이번 FE 전환에서 N/A다. API/DB 선행 설계를 요구하는 옛 일반 순서로 이번 작업을 막지 않는다.
+
+## 보존할 기준선
+
+문서화 착수 HEAD는 `e3cf46ea423b5dc70aca84d0d8881d9087a6d730`다. 당시 UXUI_AGENT 기존 30개 수정·결정 026 추가가 미커밋으로 있었으며 보존했다. `a67b69a4`는 과거 인계 커밋이다. 다음 실행에서는 실제 HEAD·작업 트리를 다시 확인한다.
+
+기존 경과는 G84까지 FE 목 구현 → B01~B13 보완/개발 검증 → B14 잔여 판정 → 업무 순서 1~9 웹 검수 → UWR 두 건 수정/사용자 재확인 → 제품형 UX 보완과 추가 검토다. [최신 인계](../BONSAI_PARITY/EXECUTION_PLAN.md#product-ux-review-20261210), [G84 최종 보완·검증](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-product-ux-review-20261210)을 참조한다.
+
+UWR-001·002 종료·VoiceOver 음성 검증 제외를 유지한다. 승인된 과거 개발 검증, 사용자 직접 관찰, 위임 검증, 새 TG 개발 검증, 새 사용자 검수는 별도 상태다. 과거 전체 테스트 실패 후 관련 검사 통과 기록을 “현재 전체 suite 통과”로 바꾸지 않는다.
+
+## 범위의 끝
+
+인증·업무는 계속 목이며 실제 API·서버 저장·외부 인증/결제/메일·Admin Web·Backend는 제외한다. 원본 미수록 정책·G06 파일 수신/Office·별도 확장은 보존한다. 화면이 바뀌어도 예약 확정·고객 수락/서명·자동화 실행·실제 고객 포털이 새로 구현된 것으로 보지 않는다.
+
+전체 구현과 개발 검증 후 TG42에서 접속 주소·정상 가입/로그인·업무별 기대 결과·세 언어 확인·목 데이터 수명을 인계하고 사용자의 웹 검수를 기다린다. 이후 요구사항 명세 → 기능 명세 → DB/API 설계는 **별도 요청**이다.

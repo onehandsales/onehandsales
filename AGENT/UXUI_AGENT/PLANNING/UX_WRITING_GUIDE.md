@@ -1,24 +1,36 @@
-# UX Writing Guide
+# UX 문구 기준
 
-Status: Current
-Updated: 2026-11-17
+상태: 한국어·일본어·영어의 명확성·간결성 기준 / 기본 한국어 / 구현 미착수
+기준 갱신: 2026-12-10
 
-Bonsai 원문의 문구·맥락·화면 식별자와 번역 후보를 함께 기록한다. 아래는 학습용 대응이며 최종 locale 계약이 아니다.
+[026](../DECISIONS/026_uxui_toss_clarity_simplicity.md)과 후속 사용자 결정에 따라 한국어·일본어·영어에서 사용자가 행동과 결과를 쉽게 이해하도록 표현한다. 토스의 [공식 라이팅 원칙](https://toss.tech/article/8-writing-principles-of-toss)을 참고하되 한국어 해요체나 원문 표현을 모든 화면에 일괄 적용하지 않는다.
 
-| 원문 개념 | 번역 후보·주의 |
+## 이번 UX 전환의 문구 원칙
+
+- 다음 행동과 실제 결과를 예상할 수 있는 이름을 사용한다.
+- 중복 제목·설명과 불필요한 기술 용어를 줄인다. 중요한 비용·기한·제약은 남긴다.
+- 생성·저장·발송·서명·입금의 상태를 구분한다. 실제 외부 동작을 수행했다고 오인시키지 않는다.
+- 오류는 문제와 가능한 해결 행동을 함께 안내한다. 빈 목록과 검색 결과 없음, 조회 실패를 구분한다.
+- 닫기·입력 취소·삭제·보관·연결 해제는 실제 결과에 맞게 표현한다. 모든 왼쪽 버튼을 같은 단어로 바꾸는 규칙을 적용하지 않는다.
+- 개발용 Local/Mock/Preview 설명·내부 ID·검증 링크·시나리오 제어를 다시 노출하지 않는다. 업무용 미리보기·정상 도움말·오류는 유지한다.
+- 제품명은 OneHand CRM을 유지하고 미구현 기능을 제공 중이라고 소개하지 않는다.
+
+## 업무 의미를 보존할 대응표
+
+아래는 기존 분석을 읽기 위한 개념 대응이다. 최종 3개 언어 용어집은 각 Goal에서 실제 업무 의미를 확인해 정리한다.
+
+| 기존 개념 | 구분할 업무 의미 |
 | --- | --- |
-| Client / Company / Contact | 고객 / 회사 / 담당자 — 계정 회사와 고객 회사를 구분 |
-| Deal / Pipeline | 거래 / 영업 단계 |
-| Estimate | 견적 계산·산정 |
-| Document / Agreement | 문서 / 합의·계약 문서 — 화면 맥락에 맞춰 확정 |
-| Project / Task | 프로젝트 / 작업 |
-| Time entry / Timesheet | 시간 기록 / 타임시트 |
-| Invoice / Payment | 청구서 / 결제·입금 — 서로 다른 상태 |
-| Retainer | 리테이너 — 과금 주기와 포함 업무 설명 필요 |
-| Budget / Expense | 예산 / 비용 |
-| Custom field / Custom view | 사용자 정의 필드 / 사용자 정의 보기 |
-| Client Portal | 고객 포털 |
+| Client / Company / Contact | 고객 주체·회사·담당자, 계정 회사와 구분 |
+| Deal / Pipeline | 거래와 영업 단계 |
+| Estimate / Document / Agreement | 견적 계산과 고객에게 전달하는 문서·합의 |
+| Project / Task | 프로젝트와 수행 작업 |
+| Time entry / Timesheet | 개별 시간 기록과 모아 보는 시간 내역 |
+| Invoice / Payment | 청구와 결제·입금 |
+| Budget / Expense | 예산과 비용 |
+| Retainer | 주기·포함 업무 등 정책 확인이 필요한 과금 개념 |
+| Client Portal | 고객 공개 영역, 내부 설정·Admin과 구분 |
 
-생성·저장·발송·서명·입금 완료를 구분한다. 성공하지 않은 저장이나 외부 동작을 완료로 표시하지 않는다. 삭제·취소·보관·연결 해제 문구에 영향과 가능한 다음 행동을 담는다.
+지원 언어는 한국어·일본어·영어이며 기본값은 한국어다. 각 Goal에서 버튼·메뉴·오류·빈 상태·접근 가능한 이름과 해당 정적 본문을 함께 번역한다. 언어를 바꿔도 사용자 원문·초안·세션·통화·시간대·업무 데이터는 보존한다. 긴 일본어/영어와 한글·일본어 IME, 번역 key 누락·혼용도 확인한다. 세부 범위는 [다국어 경계](../../../TODO/TOSS_UXUI_PLAN/I18N-BOUNDARY.md)를 따른다. 이번 문서 작성에서 번역 구현이나 제품 검증을 수행한 것은 아니다.
 
-제품명은 OneHand CRM을 유지한다. Kit별 용어 치환을 적용하거나 미구현 기능을 제공 중이라고 소개하지 않는다.
+관련 문서: [UI 방향](UX_UI_DIRECTION.md), [상호작용](CRM_CORE_INTERACTION_MODEL.md), [과거 문체 결정](../DECISIONS/016_uxui_writing_tone.md), [과거 폰트 제안](../DECISIONS/018_uxui_multilingual_font_stack.md).
