@@ -7,7 +7,7 @@ import { InvoiceHandoffSummary } from "@/features/public-invoice";
 export function AuthIntentSummary({ intent }: { intent?: PublicIntent }) {
   if (!intent) return null;
   return <aside className="auth-intent" aria-label="Your selected details"><h2>Your selected details</h2>
-    <dl><dt>CTA source</dt><dd>{intent.source}</dd><dt>Email draft</dt><dd>{intent.email || "이메일 없이 진입"}</dd></dl>
+    {intent.email && <p>{intent.email}</p>}
     {intent.selection && <PlanHandoffSummary selection={intent.selection} />}
     {intent.template && <TemplateHandoffSummary template={intent.template} />}
     {intent.invoice && <InvoiceHandoffSummary invoice={intent.invoice} />}

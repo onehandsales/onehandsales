@@ -7,3 +7,5 @@ export { ProjectContracts } from "./components/project-contracts";
 export type { ContractStore } from "./model/contract-types";
 
 export { ContractEntryContext } from "./model/contract-entry-context";
+
+export { useContracts } from "./hooks/use-contracts";

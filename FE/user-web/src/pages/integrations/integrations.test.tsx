@@ -16,8 +16,8 @@ it("G78 replaces the placeholder, previews the selected columns and reads saved 
   await app.choose('[aria-label="Import data type"]', "Expenses"); await selectFile(valid); await clickText("Import CSV", true); await mapColumns();
   expect(app.element('[aria-label="Sample imported data"]').textContent).toContain("한글 비용");
   await app.choose('[aria-label="Map Name"]', "column:0"); expect(app.element<HTMLSelectElement>('[aria-label="Map Amount"]').value).toBe("column:1");
-  await clickText("Import Data", true); await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("2 expenses saved and read back"));
-  const id = app.element(".expense-csv-result small").textContent!; expect(id).toContain("studio-a:ledger-expense-created-");
+  await clickText("Import Data", true); await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("2 expenses imported successfully"));
+  const id = app.element(".expense-csv-result [data-expense-id]").getAttribute("data-expense-id")!; expect(id).toContain("studio-a:ledger-expense-created-");
   expect(document.activeElement === app.element(".expense-csv h2")).toBe(true);
   await app.click(".expense-csv-result li a"); await app.waitFor(() => expect(app.element("dialog").textContent).toContain("한글 비용")); expect(new URLSearchParams(router.state.location.search).get("expense")).toBe(id);
   await clickText("Back to expenses"); await clickText("Back to Integrations & Data"); await app.waitFor(() => expect(app.element<HTMLSelectElement>('[aria-label="Import data type"]').value).toBe("")); expect(router.state.location.search).toBe("?keep=yes"); expect(router.state.location.hash).toBe("#context"); expect(document.querySelector(".expense-csv-result")).toBeNull();
@@ -30,7 +30,7 @@ it("G78 displays real Billable errors, clears changed input errors and blocks IM
   await clickText("Import Data"); await app.waitFor(() => expect(document.querySelectorAll(".expense-csv-errors li")).toHaveLength(17)); expect(app.element(".expense-csv-errors").textContent).toContain("Line 18 - Billable");
   await clickText("try again."); await app.choose('[aria-label="Map Billable"]', ""); await app.choose('[aria-label="Map Currency"]', "");
   await act(async () => app.element(".expense-csv").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }))); await clickText("Import Data"); expect(document.querySelector(".expense-csv-mapping")).not.toBeNull(); await act(async () => app.element(".expense-csv").dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })));
-  await clickText("Import Data"); await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("17 expenses saved and read back"));
+  await clickText("Import Data"); await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("17 expenses imported successfully"));
 });
 // 기능 : 빠른 중복 제출은 한 요청으로 제한하고 처리 중 취소 후에는 새 파일 단계만 남긴다.
 it("G78 blocks duplicate submit and cancels an uncommitted import", async () => {
@@ -38,8 +38,8 @@ it("G78 blocks duplicate submit and cancels an uncommitted import", async () => 
   await clickText("Import Data", true); await clickText("Cancel import", true); expect(app.element(".expense-csv-file").textContent).toContain("Include a file");
   await app.choose(".company-tools select", "normal"); await app.choose('[aria-label="Import data type"]', "Expenses"); await selectFile(valid); await clickText("Import CSV"); await mapColumns();
   const submit = app.element<HTMLButtonElement>('.expense-csv button[type="submit"]'); await act(async () => { submit.click(); submit.click(); });
-  await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("2 expenses saved and read back"));
-  const ids = Array.from(document.querySelectorAll(".expense-csv-result small"), node => node.textContent); expect(new Set(ids).size).toBe(2); expect(ids[0]).toContain("created-1");
+  await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("2 expenses imported successfully"));
+  const ids = Array.from(document.querySelectorAll(".expense-csv-result [data-expense-id]"), node => node.getAttribute("data-expense-id")); expect(new Set(ids).size).toBe(2); expect(ids[0]).toContain("created-1");
 });
 // 기능 : 파일 선택 취소·잘못된 파일·교체·취소·빠른 이탈에서 저장되지 않은 입력 수명을 검증한다.
 it("G78 preserves selection on chooser cancellation and rejects invalid replacement without importing stale data", async () => {
@@ -53,9 +53,9 @@ it("G78 preserves selection on chooser cancellation and rejects invalid replacem
 it("G78 retries failed writes and committed lookups without duplicating expenses or stealing focus", async () => {
   await app.choose(".company-tools select", "write-error"); await app.choose('[aria-label="Import data type"]', "Expenses"); await selectFile(valid); await clickText("Import CSV"); await mapColumns(); await clickText("Import Data");
   await app.waitFor(() => expect(app.element(".expense-csv-errors").textContent).toContain("preserved")); await clickText("Retry same import", true); await act(async () => app.element(".company-tools summary").focus());
-  await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("2 expenses saved")); expect(document.activeElement === app.element(".company-tools summary")).toBe(true);
+  await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("2 expenses imported successfully")); expect(document.activeElement === app.element(".company-tools summary")).toBe(true);
   await app.choose(".company-tools select", "read-error"); await app.choose('[aria-label="Import data type"]', "Expenses"); await selectFile(valid); await clickText("Import CSV"); await mapColumns(); await clickText("Import Data");
-  await app.waitFor(() => expect(app.element(".expense-csv [role=alert]").textContent).toContain("Saved request")); await clickText("Read saved expenses", true); await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("2 expenses saved"));
+  await app.waitFor(() => expect(app.element(".expense-csv [role=alert]").textContent).toContain("Your expenses were saved")); await clickText("Read saved expenses", true); await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("2 expenses imported successfully"));
 });
 // 기능 : URL 복구·모달 취소·허용된 읽기와 금지된 멤버 쓰기를 구분한다.
 it("G78 recovers invalid URLs, closes navigation notices and blocks non-owner imports", async () => {
@@ -97,8 +97,8 @@ it("G78 clears canceled composition and only retries lookup after a committed im
   await clickText("Cancel", true); await selectFile(valid); await clickText("Import CSV"); await mapColumns(); await clickText("Import Data", true);
   await app.waitFor(() => expect(app.element(".expense-csv-progress").textContent).toContain("Reading saved expenses"));
   await clickText("Cancel lookup", true);
-  const receipt = app.element('.expense-csv [role="alert"]').textContent!.match(/csv-import:[\w-]+/)?.[0]; expect(receipt).toBeTruthy();
-  await clickText("Read saved expenses", true); await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("2 expenses saved and read back"));
-  expect(app.element(".expense-csv-result small").textContent).toContain("created-1");
-  expect(document.querySelectorAll(".expense-csv-result small")).toHaveLength(2);
+  const receipt = app.element('.expense-csv [role="alert"]').getAttribute('data-import-request'); expect(receipt).toBeTruthy();
+  await clickText("Read saved expenses", true); await app.waitFor(() => expect(app.element(".expense-csv-result").textContent).toContain("2 expenses imported successfully"));
+  expect(app.element(".expense-csv-result [data-expense-id]").getAttribute("data-expense-id")).toContain("created-1");
+  expect(document.querySelectorAll(".expense-csv-result [data-expense-id]")).toHaveLength(2);
 });

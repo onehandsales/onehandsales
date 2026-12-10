@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, type KeyboardEvent, type MouseEvent } from "react";
-import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
-import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PreviewTools, usePreviewEnvironment, usePreviewVisit, type PreviewVisitSource } from "@/features/preview";
-import { ReferralPanel, referralEntry, requestReferralFocus } from "@/features/referral";
+import { usePreviewEnvironment,usePreviewVisit,type PreviewVisitSource } from "@/features/preview";
+import { ReferralPanel,referralEntry,requestReferralFocus } from "@/features/referral";
 import { useInteractionComposition } from "@/lib/use-interaction-composition";
 import "@/styles/referral.css";
+import { X } from "lucide-react";
+import { useCallback,useEffect,useRef,type KeyboardEvent,type MouseEvent } from "react";
+import { Link,Navigate,useLocation,useNavigate,useParams } from "react-router-dom";
 const reserved = ["actorId", "userId", "accountId", "workspaceId", "referralId", "token", "code"];
 // 기능 : 공통 라우트 제목 처리 이후 현재 추천 화면 제목만 반영하고 이탈한 화면의 갱신은 폐기한다.
 function useReferralTitle(title: string, isCurrent?: () => boolean) {
@@ -49,14 +49,14 @@ export function ReferralPage({ entrySource }: { entrySource: PreviewVisitSource 
     <img className="referral-branch referral-branch-right" src="/bonsai-company/636e402149cf125413320bca_branch%202.webp" alt=""/>
     <img className="referral-branch referral-branch-left" src="/bonsai-company/636e402149cf125413320bca_branch%202.webp" alt=""/>
     {invalid ? <section className="referral-content" role="alert"><h1>Invalid referral URL</h1><p>Use the referral information for the current account and workspace.</p><Button onClick={recover}>Return to referral information</Button></section> : <ReferralPanel key={visit.key} visit={visit} onModalChange={syncModal}/>}
-    <footer className="referral-tools"><PreviewTools/></footer>
+
   </main>;
 }
 // 기능 : 기존 placeholder와 추천 경로 별칭을 표준 주소로 교체하면서 query/hash/state를 보존한다.
 export function ReferralRedirect() { const location = useLocation(); return <Navigate replace to={{ pathname: "/app/referral", search: location.search, hash: location.hash }} state={location.state}/>; }
 // 기능 : 복사된 가상 링크는 개인정보 없는 읽기 전용 종료 안내만 표시하고 가입/귀속/보상을 실행하지 않는다.
 export function ReferralLandingPage() {
-  const { code } = useParams(); const valid = !!code && /^mock-[a-z0-9-]{1,200}$/.test(code);
-  useReferralTitle("Local referral link | Bonsai");
-  return <main id="main-content" tabIndex={-1} className="page-content"><h1>{valid ? "Local referral link" : "Referral link unavailable"}</h1><p>{valid ? "This is a local preview address. Referral signup, attribution and rewards are not implemented. No invitation, account access or subscription change has occurred." : "This address is outside the supported local preview format."}</p><Link to="/">Return to preview home</Link></main>;
+  const { code } = useParams(); const valid = !!code && /^[a-f0-9]{32}$/.test(code);
+  useReferralTitle("Referral link | Bonsai");
+  return <main id="main-content" tabIndex={-1} className="page-content"><h1>{valid ? "Referral link" : "Referral link unavailable"}</h1><p>{valid ? "This referral link is currently unavailable." : "This referral link is invalid."}</p><Link to="/">Return to home</Link></main>;
 }

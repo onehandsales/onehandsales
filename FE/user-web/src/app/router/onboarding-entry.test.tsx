@@ -77,16 +77,15 @@ async function register() {
   await click('.auth-signup button[type="submit"]'); await settle();
   expect(location.pathname).toBe("/onboarding");
 }
-// 기능 : 관찰된 업종·사업 형태를 선택하고 빠진 설문 안내를 거쳐 팀 단계로 이동한다.
+// 기능 : 관찰된 업종·사업 형태를 선택하고 팀 단계로 이동한다.
 async function reachTeam() {
   await click('[role="combobox"]');
   const option = [...container.querySelectorAll<HTMLElement>('[role="option"]')].find(item => item.textContent === "Design")!;
   await act(async () => option.click()); await input("#business-name", "Joe Studio"); await click(".setup-next");
   await select("#business-type", "Registered / Incorporated Business");
   await select("#business-type", "Unregistered Business"); await select("#business-revenue", "RM0 - RM50,000");
-  await click(".setup-next"); expect(container.textContent).toContain("One setup step is not recorded");
-  expect(container.querySelectorAll(".setup-missing input")).toHaveLength(0);
   await click(".setup-next");
+  expect(container.querySelector(".setup-missing")).toBeNull();
 }
 // 기능 : 팀 제안과 사용 목적을 유지한 최종 저장 단계로 진입한다.
 async function reachFinal() { await reachTeam(); await input('.setup-invites input', "sample@example.test"); await click(".setup-next"); }
@@ -116,7 +115,7 @@ describe("G13 local business setup journeys", () => {
     expect(container.querySelectorAll('[role="option"]')).toHaveLength(0);
     await click('[role="combobox"]');
     expect(field.value).toBe("no such industry");
-    expect(container.textContent).toContain("No recorded option matches.");
+    expect(container.textContent).toContain("No results found.");
     await act(async () => field.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
     expect(field.value).toBe(expectedIndustry);
     expect(field.getAttribute("aria-expanded")).toBe("false");
@@ -166,9 +165,9 @@ describe("G13 local business setup journeys", () => {
     await click(".pricing-plan:last-child .pricing-bottom-cta"); await register();
     const handoff = structuredClone(auth.getSnapshot().handoff); expect(handoff?.intent.selection).toMatchObject({ planId: "business", billing: "monthly", currency: "USD" });
     await reachFinal(); await click(".setup-next"); await settle(); await settle(1100);
-    expect(auth.getSnapshot().handoff).toEqual(handoff); expect(container.textContent).toContain("Review your original selection");
+    expect(auth.getSnapshot().handoff).toEqual(handoff); expect(container.textContent).toContain("Review your selection");
     await click('a[href="/auth/continue"]'); expect(location.pathname).toBe("/auth/continue"); expect(auth.getSnapshot().handoff).toEqual(handoff);
-    await click(".auth-boundary .auth-primary"); expect(location.pathname).toBe("/preview/subscription");
+    await click(".auth-boundary button"); expect(location.pathname).toBe("/preview/subscription");
     expect(auth.getSnapshot().handoff).toEqual(handoff);
   });
   // 기능 : 중단된 이력 이동 뒤에는 취소한 저장을 되살리지 않고 새 제출만 실행한다.
@@ -210,8 +209,8 @@ describe("G13 local business setup journeys", () => {
   });
   // 기능 : 사용자 변경 직후 이전 세션 종료 버튼이 새 사용자를 로그아웃시키지 못하게 한다.
   it("G13 revision rejects stale end-session and next events after scope changes", async () => {
-    await register(); await reachFinal(); const end = element(".setup-local > button"); const form = element(".setup-form"); const finish = vi.spyOn(company, "finish");
-    await act(async () => { runtime.setSession("preview-a"); end.click(); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+    await register(); await reachFinal(); const form = element(".setup-form"); const finish = vi.spyOn(company, "finish");
+    await act(async () => { runtime.setSession("preview-a"); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
     expect(runtime.getSnapshot().session?.id).toBe("preview-a"); expect(finish).not.toHaveBeenCalled();
   });
   // 기능 : 같은 주소의 새 방문은 업종 검색과 조합 잠금만 정리하고 설문 답변은 유지한다.
@@ -252,7 +251,7 @@ describe("G13 local business setup journeys", () => {
     expect(element('[role="combobox"]').getAttribute("aria-expanded")).toBe("true");
     await act(async () => element('[role="combobox"]').dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })));
     await act(async () => element('[role="combobox"]').dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
-    await input('[role="combobox"]', "not-recorded"); expect(container.textContent).toContain("No recorded option matches.");
+    await input('[role="combobox"]', "not-recorded"); expect(container.textContent).toContain("No results found.");
     await act(async () => element('[role="combobox"]').dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
     await act(async () => element('[role="combobox"]').dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true })));
     expect(container.querySelectorAll('[role="option"]')).toHaveLength(12);
@@ -333,7 +332,7 @@ describe("G13 local business setup journeys", () => {
     expect(element<HTMLInputElement>('.setup-purposes input').checked).toBe(true);
     await act(async () => { element(".setup-next").click(); element(".setup-next").click(); }); await settle();
     expect(location.pathname + location.search + location.hash).toBe(destination);
-    await settle(1100); expect(element(".setup-dashboard-note").textContent).toContain("Joe Studio");
+    await settle(1100); expect(company.company(runtime.getSnapshot().workspaceId!)?.name).toBe("Joe Studio");
   });
   // 기능 : 초기 대시보드 로딩 중 같은 경로로 이동해도 이전 타이머 취소가 영구 로딩을 남기지 않게 한다.
   it("clears initial dashboard loading after navigation to the same route", async () => {
@@ -343,8 +342,8 @@ describe("G13 local business setup journeys", () => {
     expect(container.querySelectorAll(".setup-loading")).toHaveLength(0);
     expect(container.querySelector(".setup-checklist")).not.toBeNull();
     expect(container.querySelectorAll("[data-activity-id]").length).toBeGreaterThan(0);
-    expect(element(".dashboard-activities").textContent).toContain("recorded sample");
-    expect(element(".setup-dashboard-note").textContent).toContain("Joe Studio");
+    expect(element(".dashboard-activities").textContent).toContain("created project");
+    expect(company.company(runtime.getSnapshot().workspaceId!)?.name).toBe("Joe Studio");
   });
   // 기능 : 같은 회사 저장·초기 점 로딩·빈 집계·팀 제안과 후속 회사 편집 연결을 확인한다.
   it("connects the saved company to the initial dashboard without currency conversion or fake invitations", async () => {
@@ -359,10 +358,10 @@ describe("G13 local business setup journeys", () => {
     expect(element(".setup-greeting h1").textContent).toMatch(/^Good (morning|afternoon|evening), Joe\.$/u);
     await settle(1100); await settle(500);
     expect(container.textContent).toContain("No current activity in time frame."); expect(container.querySelectorAll("[data-activity-id]").length).toBeGreaterThan(0);
-    expect(element(".dashboard-activities").textContent).toContain("recorded sample");
+    expect(element(".dashboard-activities").textContent).toContain("created project");
     expect(container.textContent).toContain("No tasks yet."); expect(container.textContent).toContain("USD");
-    expect(element(".setup-dashboard-note").textContent).toContain("MYR");
-    expect(element(".setup-dashboard-note").textContent).toContain("1 draft teammate suggestion(s), no email sent");
+    expect(company.company(runtime.getSnapshot().workspaceId!)?.currency).toBe("MYR");
+    expect(company.company(runtime.getSnapshot().workspaceId!)?.invites.filter(Boolean)).toEqual(["sample@example.test"]);
     const companyId = element('[data-company-id]').getAttribute("data-company-id");
     await click('.setup-checklist-detail button.setup-solid'); await settle();
     expect(element<HTMLInputElement>('#company-details-form > label input').value).toBe("Joe Studio");

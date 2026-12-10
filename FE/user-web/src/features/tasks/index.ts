@@ -6,7 +6,6 @@ export { useTaskEntry } from "./hooks/use-task-entry";
 export { TaskHost } from "./components/task-host";
 export { TaskLink } from "./components/task-link";
 export { TaskBoard } from "./components/task-board";
-export { TaskTools } from "./components/task-tools";
 export { ProjectTaskSummary } from "./components/project-task-summary";
 export type { Task, TaskView, TaskStore } from "./model/task-types";
 

@@ -11,10 +11,10 @@ it("opens one Business gate, closes to the trigger and keeps Contractor on re-en
  await click(trigger); await click(trigger); expect(document.querySelectorAll("dialog[open]")).toHaveLength(1);
  expect(element(".client-mode-business").textContent).toContain("Unlimited Subcontractors"); expect(element(".client-mode-business").textContent).not.toContain("$");
  expect(document.activeElement === element("[data-dialog-heading]")).toBe(true);
- await click(".client-mode-choose"); expect(element("#client-mode-boundary").textContent).toContain("No purchase or account mode change");
+ await click(".client-mode-choose"); expect(element("#client-mode-boundary").textContent).toContain("currently unavailable");
  await click(close); expect(document.activeElement === element(trigger)).toBe(true); expect(element(".client-mode-current").textContent).toBe("Account mode: Contractor");
  expect(element("[data-client-mode-id]").getAttribute("data-client-mode-id")).toBe(id); expect(window.location.search).toBe("?keep=1"); expect(window.location.hash).toBe("#mode");
- await click(trigger); expect(element("#client-mode-boundary").textContent).toBe("Local preview — no purchase or mode change.");
+ await click(trigger); expect(element("#client-mode-boundary").textContent).toBe("Your account mode has not changed.");
  await act(async () => element("dialog").dispatchEvent(new Event("cancel", { cancelable: true }))); expect(document.querySelector("dialog")).toBeNull(); expect(document.activeElement === element(trigger)).toBe(true);
 });
 // 기능 : 합성 조합 중 버튼 실행을 막고 취소 이후 새 조작은 정상 허용한다.
@@ -23,8 +23,8 @@ it("guards synthetic IME at entry and plan selection, clearing composition on ca
  await click(trigger); expect(document.querySelector("dialog")).toBeNull();
  await act(async () => element(trigger).dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }))); await click(trigger);
  await act(async () => element(".client-mode-choose").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
- await click(".client-mode-choose"); expect(element("#client-mode-boundary").textContent).not.toContain("stops at");
- await click(close); await click(trigger); await click(".client-mode-choose"); expect(element("#client-mode-boundary").textContent).toContain("stops at");
+ await click(".client-mode-choose"); expect(element("#client-mode-boundary").textContent).not.toContain("currently unavailable");
+ await click(close); await click(trigger); await click(".client-mode-choose"); expect(element("#client-mode-boundary").textContent).toContain("currently unavailable");
 });
 // 기능 : 기존 주소·잘못된 대상 URL·이력 복귀에서 저장 대상과 query/hash/state를 보존한다.
 it("redirects legacy URLs, repairs unsupported selectors and drops gates on history", async () => {
@@ -42,8 +42,8 @@ it("recovers retry focus without stealing moved focus and distinguishes missing 
  await act(async () => element(".company-read-state button").focus()); await click(".company-read-state button"); await waitFor(() => expect(document.activeElement === element(trigger)).toBe(true));
  await choose(".company-tools select", "normal"); await settle(); await choose(".company-tools select", "read-error"); await settle(); await act(async () => element(".company-read-state button").focus()); await click(".company-read-state button");
  await act(async () => element(".company-tools summary").focus()); await settle(); expect(document.activeElement === element(".company-tools summary")).toBe(true);
- await choose(".company-tools select", "missing"); await settle(); expect(element('[role="alert"]').textContent).toContain("missing-data");
- await choose(".company-tools select", "denied"); await settle(); expect(element('[role="alert"]').textContent).toContain("access scenario"); expect(document.querySelector(trigger)).toBeNull();
+ await choose(".company-tools select", "missing"); await settle(); expect(element('[role="alert"]').textContent).toContain("unavailable");
+ await choose(".company-tools select", "denied"); await settle(); expect(element('[role="alert"]').textContent).toContain("unavailable for this account"); expect(document.querySelector(trigger)).toBeNull();
 });
 // 기능 : 접근 변경은 열린 안내·늦은 조회를 폐기하고 새 본인 정보만 표시한다.
 it("discards old gates and slow results across users, workspaces and access changes", async () => {
@@ -70,7 +70,7 @@ it("keeps the current gate and focus through a connectivity change", async () =>
   await act(async () => onlineManager.setOnline(true));
   await settle();
   expect(element("dialog") === dialog).toBe(true);
-  expect(element("#client-mode-boundary").textContent).toContain("stops at");
+  expect(element("#client-mode-boundary").textContent).toContain("currently unavailable");
   expect(document.activeElement === button).toBe(true);
  } finally { await act(async () => onlineManager.setOnline(true)); }
 });

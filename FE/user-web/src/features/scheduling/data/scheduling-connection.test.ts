@@ -10,12 +10,12 @@ describe("G49 local calendar connections", () => {
   });
   it("keeps callback failure empty and binds retries to the original account", async () => {
     const { store, scope } = schedulingSetup(); store.setScenario("callback-error");
-    await expect(store.linkCalendar(scope, input, "retry", signal())).rejects.toThrow("callback failed"); expect((await store.read(scope, signal())).connections).toHaveLength(0);
+    await expect(store.linkCalendar(scope, input, "retry", signal())).rejects.toThrow("calendar connection failed"); expect((await store.read(scope, signal())).connections).toHaveLength(0);
     await expect(store.linkCalendar(scope, { ...input, accountId: "sample-secondary" }, "retry", signal())).rejects.toThrow("original");
     const result = await store.linkCalendar(scope, input, "retry", signal()); expect(result.accountId).toBe(input.accountId);
   });
   it("rejects missing consent and foreign calendar IDs without mutating the selected calendar", async () => {
-    const { store, scope } = schedulingSetup(); await expect(store.linkCalendar(scope, { ...input, consent: false }, "none", signal())).rejects.toThrow("consent");
+    const { store, scope } = schedulingSetup(); await expect(store.linkCalendar(scope, { ...input, consent: false }, "none", signal())).rejects.toThrow("Give permission");
     const row = await store.linkCalendar(scope, input, "one", signal()); const other = await store.linkCalendar(scope, { ...input, accountId: "sample-secondary" }, "none", signal());
     await expect(store.selectCalendar(scope, row.id, other.calendarId, signal())).rejects.toThrow("unavailable");
     const selected = await store.selectCalendar(scope, row.id, row.calendars[1]!.id, signal()); expect((await store.selectCalendar(scope, row.id, selected.calendarId, signal())).calendarId).toBe(selected.calendarId);

@@ -20,7 +20,7 @@ async function clickText(text: string) { await app.waitFor(()=>{const row=Array.
 // 기능 : 실제 예약 유형 Finish와 제안서 생성 경로로 저장된 두 객체를 준비한다.
 async function prepare() {
   await app.click(".scheduling-intro button"); await app.click(".calendar-providers button"); await app.click(".calendar-consent input[type=checkbox]"); await app.click(".calendar-consent .scheduling-primary"); await app.waitFor(() => expect(app.element(".scheduling-columns")).toBeTruthy());
-  await app.click(".scheduling-columns .scheduling-primary"); await app.input('[aria-label="Event Name"]', "Consultation"); await app.input('[aria-label="Event Link"]', "consultation");
+  await app.waitFor(() => expect(app.element<HTMLButtonElement>(".scheduling-columns .scheduling-primary").disabled).toBe(false)); await app.click(".scheduling-columns .scheduling-primary"); await app.input('[aria-label="Event Name"]', "Consultation"); await app.input('[aria-label="Event Link"]', "consultation");
   for (let step = 0; step < 4; step++) { await app.click(".event-editor-actions [type=submit]"); await app.settle(100); }
   await app.waitFor(() => expect(app.element(".event-created")).toBeTruthy()); const eventId = app.element(".event-created").dataset.eventTypeId!;
   await app.navigate("/app/proposals?origin=automation#review"); await app.waitFor(() => expect(app.element(".proposal-introduction")).toBeTruthy()); await clickText("Create a Proposal"); await app.waitFor(()=>expect(document.querySelector(".proposal-catalog")).not.toBeNull()); await app.click('[aria-label="Preview Creative Design Brief"]'); await clickText("Use Template"); await app.choose('[aria-label="Proposal Client"]', "studio-a:client-doe"); await app.choose('[aria-label="Proposal Project"]', "studio-a:team-project-2"); await clickText("Create Proposal");
@@ -37,7 +37,7 @@ it("G54 separates child persistence from parent drafts and keeps IDs through pub
   const style = document.createElement("style"); style.textContent = readFileSync("src/styles/proposals.css", "utf8"); document.head.append(style);
   try { const primary = getComputedStyle(app.element(".automation-rule-dialog [type=submit]")); expect(primary.backgroundColor).toBe("rgb(81, 169, 38)"); expect(primary.color).toBe("rgb(255, 255, 255)"); } finally { style.remove(); }
   await act(async () => { const button = app.element<HTMLButtonElement>(".automation-rule-dialog [type=submit]"); button.click(); button.click(); }); await app.waitFor(() => expect(document.querySelector(".automation-dialog")).toBeNull());
-  expect(document.activeElement?.textContent).toContain("Automation"); expect(app.element(".proposal-toast").textContent).toContain("nothing sent or booked");
+  expect(document.activeElement?.textContent).toContain("Automation"); expect(app.element(".proposal-toast").textContent).toContain("Your automation");
   await clickText("↟ Automation"); expect(document.querySelector(".proposal-toast")).toBeNull(); await app.waitFor(() => expect(app.element(".automation-rules li")).toBeTruthy()); const id = app.element(".automation-rules li").dataset.ruleId!;
   expect(app.element(".automation-rules").children).toHaveLength(1); expect(app.element(".automation-rules li").dataset.eventTypeId).toBe(eventId); expect(app.element(".automation-message").textContent).toBe("첫 줄\nSecond line"); expect(app.element<HTMLInputElement>(".automation-standard input").checked).toBe(true);
   await app.click(".automation-standard input"); await clickText("Save Changes"); await app.waitFor(() => expect(document.querySelector(".automation-dialog")).toBeNull());

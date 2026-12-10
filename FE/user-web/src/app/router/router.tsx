@@ -1,63 +1,59 @@
-import { PerksPage, PerksRedirect } from "@/pages/perks";
-import { ReferralPage, ReferralRedirect, ReferralLandingPage } from "@/pages/referral";
-import { SubscriptionPage, SubscriptionRedirect } from "@/pages/subscription";
-import { IntegrationsPage, IntegrationsRedirect } from "@/pages/integrations";
-import { BookkeepingPage, BookkeepingRedirect } from "@/pages/bookkeeping";
-import { InvoicesPage, InvoicesRedirect } from "@/pages/invoices";
-import { SchedulingPage, SchedulingRedirect, PublicBookingPage } from "@/pages/scheduling";
-import { FormsPage, FormsRedirect, PublicFormPage } from "@/pages/forms";
-import { ContractsPage, ContractsRedirect } from "@/pages/contracts";
-import { ProposalsPage, ProposalsRedirect } from "@/pages/proposals";
-import { ServicesPage, ServicesRedirect } from "@/pages/services";
-import { TimeTrackingPage, TimeTrackingRedirect } from "@/pages/time-tracking";
-import { TasksPage } from "@/pages/tasks";
-import { ProjectsPage } from "@/pages/projects";
-import { ClientsPage } from "@/pages/clients";
-import { InvitationPage } from "@/pages/invitation";
-import { ClientModePage, ClientModeRedirect } from "@/pages/client-mode";
-import { ProfileSettingsPage, NotificationSettingsPage, NotificationSettingsRedirect } from "@/pages/account-settings";
-import { TeamSettingsPage } from "@/pages/team-settings";
-import { BrandingSettingsPage } from "@/pages/branding-settings";
-import { CompanySettingsPage } from "@/pages/company-settings";
-import { PublicProfilePage } from "@/pages/public-profile";
-import { createBrowserRouter } from "react-router-dom";
-import { ResetRequestPage, NewPasswordPage } from "@/pages/password-reset";
-import { AuthContinuePage, AuthFuturePage, AppFuturePage } from "@/pages/auth-boundary";
-import { TwoFactorPage } from "@/pages/two-factor";
-import { AuthLayout } from "../layouts/auth-layout";
-import { SignupPage } from "@/pages/signup";
 import type { AuthEntrySource } from "@/features/mock-auth";
-import { EmailVerificationPage } from "@/pages/auth-handoff";
-import { OnboardingPage } from "@/pages/onboarding";
-import { WorkspaceEntryPage } from "@/pages/setup-dashboard";
-import { PreviewFrame } from "../layouts/preview-frame";
-import { AppShell } from "../layouts/app-shell";
-import { RouteFrame } from "../layouts/route-frame";
-import { HelpLayout } from "../layouts/help-layout";
-import { HelpPage } from "@/pages/help";
-import { CompanyPage } from "@/pages/company";
-import { companyRoutes, type CompanyHistoryRouter } from "@/features/public-company";
-import { SupportPage } from "@/pages/support";
-import { PublicLayout } from "../layouts/public-layout";
-import { QueryScope } from "../providers/query-scope";
-import { PublicPendingPage } from "@/pages/public-pending";
-import { publicDestinations } from "@/features/public-web";
-import { PublicPage } from "@/pages/public";
-import { IntroductionPage } from "@/pages/introduction";
-import { PricingPage } from "@/pages/pricing";
-import { ReviewsPage } from "@/pages/reviews";
-import { BlogPage } from "@/pages/blog";
-import { TemplatesPage } from "@/pages/templates";
-import { InvoiceGeneratorPage } from "@/pages/invoice-generator";
+import { commercialPendingDestinations,commercialRoutes } from "@/features/public-commercial";
+import { companyRoutes,type CompanyHistoryRouter } from "@/features/public-company";
+import { introductionPendingDestinations,introductionRoutes } from "@/features/public-introduction";
 import { templateRoutes } from "@/features/public-template";
-import { commercialPendingDestinations, commercialRoutes } from "@/features/public-commercial";
-import { introductionRoutes, introductionPendingDestinations } from "@/features/public-introduction";
+import { publicDestinations } from "@/features/public-web";
+import { NotificationSettingsPage,NotificationSettingsRedirect,ProfileSettingsPage } from "@/pages/account-settings";
+import { AppFuturePage,AuthContinuePage,AuthFuturePage } from "@/pages/auth-boundary";
+import { EmailVerificationPage } from "@/pages/auth-handoff";
+import { BlogPage } from "@/pages/blog";
+import { BookkeepingPage,BookkeepingRedirect } from "@/pages/bookkeeping";
+import { BrandingSettingsPage } from "@/pages/branding-settings";
+import { ClientModePage,ClientModeRedirect } from "@/pages/client-mode";
+import { ClientsPage } from "@/pages/clients";
+import { CompanyPage } from "@/pages/company";
+import { CompanySettingsPage } from "@/pages/company-settings";
+import { ContractsPage,ContractsRedirect } from "@/pages/contracts";
+import { FormsPage,FormsRedirect,PublicFormPage } from "@/pages/forms";
+import { HelpPage } from "@/pages/help";
+import { IntegrationsPage,IntegrationsRedirect } from "@/pages/integrations";
+import { IntroductionPage } from "@/pages/introduction";
+import { InvitationPage } from "@/pages/invitation";
+import { InvoiceGeneratorPage } from "@/pages/invoice-generator";
+import { InvoicesPage,InvoicesRedirect } from "@/pages/invoices";
 import { LoginPage } from "@/pages/login";
-import { WorkspacePage } from "@/pages/workspace";
-import { SharedPage } from "@/pages/shared";
-import { ComponentsPage } from "@/pages/components";
-import { NotFoundPage, AppNotFoundPage } from "@/pages/not-found";
-import { WorkspaceAlias, WorkspaceBoundary, WorkspaceContentScope, SharedBoundary, RouteFailure } from "./route-boundaries";
+import { AppNotFoundPage,NotFoundPage } from "@/pages/not-found";
+import { OnboardingPage } from "@/pages/onboarding";
+import { NewPasswordPage,ResetRequestPage } from "@/pages/password-reset";
+import { PerksPage,PerksRedirect } from "@/pages/perks";
+import { PricingPage } from "@/pages/pricing";
+import { ProjectsPage } from "@/pages/projects";
+import { ProposalsPage,ProposalsRedirect } from "@/pages/proposals";
+import { PublicPage } from "@/pages/public";
+import { PublicPendingPage } from "@/pages/public-pending";
+import { PublicProfilePage } from "@/pages/public-profile";
+import { ReferralLandingPage,ReferralPage,ReferralRedirect } from "@/pages/referral";
+import { ReviewsPage } from "@/pages/reviews";
+import { PublicBookingPage,SchedulingPage,SchedulingRedirect } from "@/pages/scheduling";
+import { ServicesPage,ServicesRedirect } from "@/pages/services";
+import { WorkspaceEntryPage } from "@/pages/setup-dashboard";
+import { SignupPage } from "@/pages/signup";
+import { SubscriptionPage,SubscriptionRedirect } from "@/pages/subscription";
+import { SupportPage } from "@/pages/support";
+import { TasksPage } from "@/pages/tasks";
+import { TeamSettingsPage } from "@/pages/team-settings";
+import { TemplatesPage } from "@/pages/templates";
+import { TimeTrackingPage,TimeTrackingRedirect } from "@/pages/time-tracking";
+import { TwoFactorPage } from "@/pages/two-factor";
+import { createBrowserRouter } from "react-router-dom";
+import { AppShell } from "../layouts/app-shell";
+import { AuthLayout } from "../layouts/auth-layout";
+import { HelpLayout } from "../layouts/help-layout";
+import { PublicLayout } from "../layouts/public-layout";
+import { RouteFrame } from "../layouts/route-frame";
+import { QueryScope } from "../providers/query-scope";
+import { RouteFailure,WorkspaceAlias,WorkspaceBoundary,WorkspaceContentScope } from "./route-boundaries";
 
 // 기능 : 공개 예약은 workspace·유형 ID로 같은 문서를 구분해 slug 복구 때 외부 초점을 유지한다.
 function bookingFocusIdentity(params: Readonly<Record<string, string | undefined>>) { return JSON.stringify(["booking", params.workspaceId, params.eventTypeId]); }
@@ -132,15 +128,9 @@ export const router = createBrowserRouter([{
       { path: "/app/settings/client-mode", element: <ClientModePage /> }, { path: "/app/pending/client-mode", element: <ClientModeRedirect /> },
       { path: "/app/pending/team", element: <WorkspaceAlias pathname="/app/settings/team" /> }, { path: "/app/pending/:destination", element: <AppFuturePage /> }, { path: "/app/settings/company", element: <CompanySettingsPage /> }, { path: "/app/settings/branding", element: <BrandingSettingsPage /> }, { path: "/app/settings/team", element: <TeamSettingsPage /> },
       { path: "/app", element: <WorkspaceEntryPage /> },
-      { path: "/app/preview", element: <WorkspacePage /> },
-      { path: "/app/items/:itemId", element: <WorkspacePage /> },
       ] },
       ] },
       { path: "/app/*", handle: { notFound: true }, element: <AppNotFoundPage /> },
-    ] },
-    { element: <PreviewFrame entrySource={authEntrySource} />, children: [
-    { element: <SharedBoundary />, children: [{ path: "/share/:shareId", element: <SharedPage /> }] },
-    { path: "/components", element: <ComponentsPage /> },
     ] },
     { path: "*", handle: { notFound: true }, element: <NotFoundPage /> },
   ],

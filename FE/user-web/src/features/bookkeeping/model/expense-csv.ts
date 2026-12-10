@@ -63,7 +63,7 @@ export function validateExpenseCsv(csv: ExpenseCsv, mapping: CsvMapping) {
     if (!name || name.length > 200) issue("Name", "Name must contain 1–200 characters.");
     try { ledgerAmount(amount); } catch { issue("Amount", "Amount must be greater than 0, up to 999999999.99, with at most two decimal places."); }
     if (!ledgerDay(day)) issue("Date", "Date must be a valid YYYY-MM-DD between 1900-01-01 and 2100-12-31.");
-    if (!["USD", "EUR", "GBP"].includes(currency)) issue("Currency", "Currency must be USD, EUR or GBP in this local preview.");
+    if (!["USD", "EUR", "GBP"].includes(currency)) issue("Currency", "Currency must be USD, EUR or GBP here.");
     rows.push({ source: row, draft: { ...initialExpense(0), name, amount, day, currency: currency as LedgerCurrency, billable: billable === "true" } });
   }
   if (!issues.length) rows.forEach(row => expenseValues(row.draft));

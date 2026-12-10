@@ -35,8 +35,8 @@ export function createInvoiceStore(runtime: PreviewRuntime, projects: ProjectSto
   function assertScope(scope: PreviewScope, write = false) {
     const current = runtime.getSnapshot();
     if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Invoice scope changed", "AbortError");
-    if (state.scenario === "denied" || invitationAccess(current)) throw new PreviewError("denied", "Invoices are unavailable in this access scenario.");
-    if (write && current.session.role !== "owner") throw new Error("Only the workspace owner can change invoice settings in this preview.");
+    if (state.scenario === "denied" || invitationAccess(current)) throw new PreviewError("denied", "Invoices are unavailable for your account.");
+    if (write && current.session.role !== "owner") throw new Error("Only the workspace owner can change invoice settings at this time.");
   }
   // 기능 : 지연 중 취소·권한·workspace·시나리오 변경을 뒤늦은 쓰기보다 먼저 반영한다.
   async function wait(scope: PreviewScope, signal: AbortSignal, write = false) { assertScope(scope, write); const expected = generation; await abortableDelay(state.scenario === "slow" ? 1500 : 120, signal); signal.throwIfAborted(); assertScope(scope, write); if (expected !== generation) throw new DOMException("Invoice request replaced", "AbortError"); }

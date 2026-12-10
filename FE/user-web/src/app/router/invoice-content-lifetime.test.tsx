@@ -22,7 +22,7 @@ it('G58 preserves consecutive document and item edits before submit', async () =
   const name = handler(app.element('[aria-label="Item 1 name"]'), 'onChange'), price = handler(app.element('[aria-label="Item 1 price"]'), 'onChange'), submit = handler(app.element('.invoice-document form'), 'onSubmit');
   await act(async () => { note({ target: { value: '최근 메모' } }); taxId({ target: { value: 'TAX-test' } }); name({ target: { value: '최신 항목' } }); price({ target: { value: '50' } }); submit({ preventDefault() {} }); note({ target: { value: 'too late' } }); submit({ preventDefault() {} }); });
   expect(write).toHaveBeenCalledTimes(1); expect(write.mock.calls[0]![3]).toMatchObject({ note: '최근 메모', taxId: 'TAX-test', content: { items: [expect.objectContaining({ name: '최신 항목', price: '50' })] } });
-  await app.waitFor(() => expect(document.body.textContent).toContain('Invoice changes saved locally.'));
+  await app.waitFor(() => expect(document.body.textContent).toContain('Invoice changes saved.'));
 });
 // 기능 : 교체 전 파일 제어는 새 파일을 제거하거나 무관한 입력을 덮지 않는다.
 it('G58 rejects an old file removal after replacement', async () => {
@@ -59,12 +59,12 @@ it('G58 preserves external focus and first save intent on failure', async () => 
   await ready(); await act(async () => store.setScenario('write-error')); await app.waitFor(() => expect(document.querySelector('.invoice-document form')).not.toBeNull()); await app.waitFor(() => expect(button('Save Changes').disabled).toBe(false));
   await act(async () => handler(app.element('[aria-label="Invoice notes"]'), 'onChange')({ target: { value: 'saved note' } })); const write = vi.spyOn(store, 'updateDocument');
   await act(async () => button('Save Changes').click()); const external = app.element<HTMLAnchorElement>('a[href="/app/tasks"]'); external.focus(); await app.waitFor(() => expect(document.body.textContent).toContain('Your inputs are preserved')); expect(document.activeElement).toBe(external);
-  await act(async () => button('Save Changes').click()); await app.waitFor(() => expect(document.body.textContent).toContain('Invoice changes saved locally.')); expect(write).toHaveBeenCalledTimes(2); expect(write.mock.calls[1]![4]).toBe(write.mock.calls[0]![4]); expect(write.mock.calls[1]![3]).toEqual(write.mock.calls[0]![3]);
+  await act(async () => button('Save Changes').click()); await app.waitFor(() => expect(document.body.textContent).toContain('Invoice changes saved.')); expect(write).toHaveBeenCalledTimes(2); expect(write.mock.calls[1]![4]).toBe(write.mock.calls[0]![4]); expect(write.mock.calls[1]![3]).toEqual(write.mock.calls[0]![3]);
 });
 // 기능 : 같은 렌더의 첨부 추가는 모두 보존하며 저장 메타데이터는 반환값과 독립적이다.
 it('G58 atomically stores consecutive files and preserves copied metadata', async () => {
   await ready(); const choose = handler(app.element('[aria-label="Invoice attachment"]'), 'onChange'); const a = new File(['a'], 'a.txt', { type: 'text/plain' }), b = new File(['b'], 'b.txt', { type: 'text/plain' });
-  await act(async () => { choose({ target: { files: [a], value: '' } }); choose({ target: { files: [b], value: '' } }); }); const write = vi.spyOn(store, 'updateDocument'); await act(async () => button('Save Changes').click()); await app.waitFor(() => expect(document.body.textContent).toContain('Invoice changes saved locally.'));
+  await act(async () => { choose({ target: { files: [a], value: '' } }); choose({ target: { files: [b], value: '' } }); }); const write = vi.spyOn(store, 'updateDocument'); await act(async () => button('Save Changes').click()); await app.waitFor(() => expect(document.body.textContent).toContain('Invoice changes saved.'));
   const saved = await write.mock.results[0]!.value; expect(saved.content.attachments.map((file: {name: string}) => file.name)).toEqual(['a.txt', 'b.txt']); saved.content.attachments[0].name = 'mutated';
   const value = await act(async () => store.read(write.mock.calls[0]![0], new AbortController().signal)); const fresh = value.documents.find(row => row.id === saved.id)!; expect(fresh.content.attachments[0]!.name).toBe('a.txt'); expect(fresh.content.attachments[0]!.file).toBe(a);
 });

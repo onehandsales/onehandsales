@@ -14,8 +14,8 @@ export function createNotificationStore(runtime: PreviewRuntime): NotificationSt
   function guard(scope: PreviewScope, expected = generation) {
     const current = runtime.getSnapshot();
     if (expected !== generation || current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Notification context changed", "AbortError");
-    if (state.scenario === "denied" || current.scenario === "denied") throw new Error("Your notification settings are unavailable in this local access scenario.");
-    if (state.scenario === "missing") throw new Error("Notification settings are unavailable in the local missing-data scenario.");
+    if (state.scenario === "denied" || current.scenario === "denied") throw new Error("Your notification settings are unavailable for your account.");
+    if (state.scenario === "missing") throw new Error("Notification settings are unavailable.");
   }
   // 기능 : 관찰 표본의 다섯 선택·360을 사용자별 초기 목 값으로만 제공한다.
   function saved(scope: PreviewScope): NotificationSettings { return { ...(records.get(scope.actorId) ?? { id: `${scope.actorId}:notification-settings`, userId: scope.actorId, revision: 0, app: true, articles: true, features: true, subscription: true, tasks: true, timerMinutes: 360 }) }; }

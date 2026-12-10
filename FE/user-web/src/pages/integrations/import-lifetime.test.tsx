@@ -97,7 +97,7 @@ it("keeps the file chooser available during reading and rejects obsolete key han
   await app.choose('[aria-label="Import data type"]', "Expenses");
   vi.spyOn(FileReader.prototype, "readAsArrayBuffer").mockImplementation(() => {});
   await act(async () => { void form.chooseFile(new File([csv], "pending.csv")); }); expect(form.phase).toBe("reading");
-  const choose = vi.spyOn(app.element<HTMLInputElement>('[aria-label="Choose local CSV"]'), "click").mockImplementation(() => {});
+  const choose = vi.spyOn(app.element<HTMLInputElement>('[aria-label="Choose CSV file"]'), "click").mockImplementation(() => {});
   await app.click(".expense-csv-file button"); expect(choose).toHaveBeenCalledTimes(1);
   const key = handler(app.element(".expense-csv"), "onKeyDown"), preventDefault = vi.fn();
   await act(async () => { const move = router.navigate("/app/settings/integrations?new=key"); key({ key: "Enter", nativeEvent: { isComposing: true, keyCode: 229 }, preventDefault }); await move; });

@@ -1,9 +1,12 @@
 import { invitationAccess, PreviewError, type PreviewRuntime, type PreviewScope } from "@/features/preview";
 import { abortableDelay } from "@/lib/abortable-delay";
 import type { ReferralRecord, ReferralSource } from "../model/referral";
+// 의미 : 페이지 재진입은 코드를 유지하고 앱 공급자 수명이 끝나면 함께 해제한다.
+const runtimeCodes = new WeakMap<PreviewRuntime, Map<string, string>>();
 // 기능 : 본인/작업공간의 안정된 읽기 전용 추천 표본을 반환하며 다른 저장소를 변경하지 않는다.
 export function createReferralSource(runtime: PreviewRuntime): ReferralSource {
   const failed = new Set<number>();
+  const codes = runtimeCodes.get(runtime) ?? new Map<string, string>(); runtimeCodes.set(runtime, codes);
   // 기능 : 현재 세션·작업공간·차수와 초대 제한을 조회 전후에 재검증한다.
   function guard(scope: PreviewScope) {
     const current = runtime.getSnapshot();
@@ -17,8 +20,10 @@ export function createReferralSource(runtime: PreviewRuntime): ReferralSource {
     await abortableDelay(current.scenario === "slow" ? 1500 : 100, signal); signal.throwIfAborted(); guard(scope);
     if (current.scenario === "read-error" && !failed.has(scope.revision)) { failed.add(scope.revision); throw new PreviewError("read", "Unable to load referral information. Retry the same account."); }
     if (current.scenario === "empty") return null;
-    // 의미 : 가상 ID를 조합한 고정 표본이며 실제 추천 토큰 생성이나 업무 기록 생성이 아니다.
-    return { id: `referral:${scope.workspaceId}:${scope.actorId}`, actorId: scope.actorId, workspaceId: scope.workspaceId, code: `mock-${scope.workspaceId}-${scope.actorId}`, invitesSent: 0, successfulReferrals: 0, freeMonths: 0 };
+    // 이유 : 공개 링크에 내부 계정·작업공간 ID를 노출하지 않으며 같은 문서에서는 동일 코드를 유지한다.
+    const key = JSON.stringify([scope.workspaceId, scope.actorId]);
+    const code = codes.get(key) ?? crypto.randomUUID().replaceAll("-", ""); codes.set(key, code);
+    return { id: `referral:${scope.workspaceId}:${scope.actorId}`, actorId: scope.actorId, workspaceId: scope.workspaceId, code, invitesSent: 0, successfulReferrals: 0, freeMonths: 0 };
   }
   return { read };
 }

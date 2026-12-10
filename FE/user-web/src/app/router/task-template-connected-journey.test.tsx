@@ -28,6 +28,7 @@ async function apply(templateId: string, count: number) {
 describe("G30-G31 final connected review", () => {
   it("keeps source and other copies independent through edits, children, activity, completion, archive and delete", async () => {
     await navigate(`${projectPath}?tab=Time+Tracking`); await settle();
+    await waitFor(() => expect(element(".project-time-layout").textContent).toContain("No timesheets have been invoiced yet."));
     const historicalTime = element(".project-time-layout").textContent;
     const historicalLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>(".project-time-task"), row => row.getAttribute("href"));
     const clientHref = element(".project-context-row>a").getAttribute("href");
@@ -83,7 +84,7 @@ describe("G30-G31 final connected review", () => {
     expect(element('[data-activity-kind="comment"]').dataset.activityId).toBe(commentId); expect(element('[aria-label="Task status"]').textContent).toContain("Done");
     expect(element(".subtask-row .task-avatar").textContent).toBe("A");
     await navigate(`${projectPath}?tab=Time+Tracking&task=${first[0]}`); await settle();
-    expect(element<HTMLInputElement>(title).value).toBe("Changed visit"); expect(element(".project-time-layout").textContent).toBe(historicalTime);
+    expect(element<HTMLInputElement>(title).value).toBe("Changed visit"); await waitFor(() => expect(element(".project-time-layout").textContent).toBe(historicalTime));
     await navigate(`/app/tasks?tab=Templates&template=${templateId}`); await settle();
     const sourceRow = `[data-template-task-id="${sourceTaskId}"]`;
     await click(`${sourceRow} summary`); expect(element(sourceRow).textContent).toContain("Cleaning visit");
@@ -109,7 +110,7 @@ describe("G30-G31 final connected review", () => {
     await click(`${sourceRow} summary`); expect(document.querySelector(`${sourceRow} .template-file-card`)).toBeNull();
     expect(element(sourceRow).textContent).toContain("Prepare supplies");
     await navigate(`${projectPath}?tab=Time+Tracking`); await settle();
-    expect(element(".project-time-layout").textContent).toBe(historicalTime);
+    await waitFor(() => expect(element(".project-time-layout").textContent).toBe(historicalTime));
     expect(Array.from(document.querySelectorAll<HTMLAnchorElement>(".project-time-task"), row => row.getAttribute("href"))).toEqual(historicalLinks);
     expect(element(".project-context-row>a").getAttribute("href")).toBe(clientHref);
     await navigate("/app/tasks"); await settle(); expect(ids()).toEqual(second);

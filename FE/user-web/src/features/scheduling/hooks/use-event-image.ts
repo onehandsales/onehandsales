@@ -21,7 +21,7 @@ export function useEventImage(onChange: (image: EventBranding["logo"]) => void, 
     // 기능 : 이 요청이 현재 파일과 방문의 소유자인지 완료 직전에 확인한다.
     function owned() { return mounted.current && !signal.aborted && !controller.signal.aborted && request.current === controller; }
     try { const bitmap = await createImageBitmap(file); bitmap.close(); if (owned()) callbacks.current.onChange({ id: `event-image-${crypto.randomUUID()}`, name: file.name, file }); }
-    catch { if (owned()) setError("Unable to read this local image. Retry or choose another file."); }
+    catch { if (owned()) setError("Unable to read this image. Retry or choose another file."); }
     finally { if (request.current === controller) { request.current = null; if (mounted.current && !signal.aborted) { setPending(false); callbacks.current.onBusy(false); } } }
   }
   // 기능 : 실패한 현재 파일의 재시도만 허용한다.

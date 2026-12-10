@@ -1,3 +1,4 @@
+import { loginThroughForm } from "@/test/auth-flow";
 import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
@@ -12,7 +13,7 @@ const submit = '.invitation-fields button[type="submit"]';
 async function openInvitation() {
   await navigate("/components"); await choose(".preview-tools label:nth-of-type(2) select", workspace);
   await navigate("/app/settings/team"); await settle();
-  await click(`.team-tools a[href="${invitation}"]`);
+  await navigate(invitation);
   expect(element(".invitation-fields h2").textContent).toBe("Invitation email does not match");
   await click(".invitation-fields .invitation-primary"); await settle();
 }
@@ -109,7 +110,7 @@ describe("G18 invitation journeys", () => {
     await navigate(project); await settle();
     const history = element(".collaboration-activity").textContent;
     expect(document.querySelectorAll(".collaboration-activity li")).toHaveLength(3);
-    await navigate("/app/settings/team"); await settle(); await click(`.team-tools a[href="${invitation}"]`);
+    await navigate("/app/settings/team"); await settle(); await navigate(invitation);
     await click(".invitation-fields .invitation-primary"); await settle();
     expect(document.querySelector('input[type="email"]')).toBeNull(); expect(document.querySelector(".auth-captcha")).toBeNull();
     expect(element(".invitation-target").textContent).toContain("jon@example.test");
@@ -176,9 +177,9 @@ describe("G18 invitation journeys", () => {
     await click(".team-heading a"); await input('#team-invite-form input[type="email"]', "blair@example.test");
     await choose("#team-invite-form select", "Collaborator"); await click(".team-project-trigger"); await click(".team-project-options label:nth-of-type(2) input");
     await click('[form="team-invite-form"]'); await settle(); await settle();
-    await click('.team-tools a[href*="invite-new-1"]'); await click(".invitation-fields .invitation-primary"); await settle();
+    await act(async () => router.navigate("/invite/studio-a/studio-a%3Ainvite-new-1")); await settle(); await click(".invitation-fields .invitation-primary"); await settle();
     await click('.invitation-alternatives a:first-child'); expect(window.location.pathname).toBe("/login");
-    await click(".auth-samples button:nth-of-type(2)"); await settle(); await settle();
+    await loginThroughForm(document.body, "blair"); await settle(); await settle();
     expect(window.location.pathname).toContain("/app/invitations/"); expect(element(".invitation-fields").textContent).toContain("Accept as Blair");
     expect(document.querySelector("#invited-password")).toBeNull(); await click(submit); await settle(); await settle();
     expect(window.location.pathname).toBe("/app/projects/studio-a%3Ateam-project-2");

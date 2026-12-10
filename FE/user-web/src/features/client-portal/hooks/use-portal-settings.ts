@@ -16,7 +16,7 @@ export function usePortalSettings() {
   const composition = usePortalComposition(entry.key, entry.isCurrent);
   const canEdit = preview.session?.role === "owner" && state.scenario !== "denied" && preview.scenario !== "denied";
   // 기능 : 현재 인증된 작업공간만 읽기와 저장의 행위자로 사용한다.
-  function scope() { if (!preview.session || !preview.workspaceId) throw new Error("Choose a local workspace."); return { actorId: preview.session.id, workspaceId: preview.workspaceId, revision: preview.revision }; }
+  function scope() { if (!preview.session || !preview.workspaceId) throw new Error("Choose a workspace."); return { actorId: preview.session.id, workspaceId: preview.workspaceId, revision: preview.revision }; }
   // 기능 : 현재 방문과 같은 요청 세대의 제어만 허용한다.
   function current() { return entry.isCurrent() && serial.current === epoch; }
   // 기능 : 현재 원본 조회가 완료된 뒤에만 링크·새 변경을 허용한다.

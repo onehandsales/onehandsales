@@ -10,7 +10,7 @@ export function validFormColor(value: string) { return /^#(?:[\da-f]{3}|[\da-f]{
 export function settingsIssue(settings: FormSettings): string {
   if (formColorFields.some(field => !validFormColor(settings[field.key]))) return "Enter valid HEX colors (#RGB, #RRGGBB or #RRGGBBAA).";
   if ([settings.logoAlignment, settings.titleAlignment, settings.submitAlignment].some(value => !["left", "center", "right"].includes(value))) return "Choose a valid alignment.";
-  if (settings.font !== "Arial") return "Arial is the supported font in this recorded sample.";
+  if (settings.font !== "Arial") return "Choose Arial to continue.";
   for (const file of [settings.background, settings.logo]) { if (!file) continue; if (!["image/png", "image/jpeg", "image/webp"].includes(file.file.type)) return "Choose a PNG, JPEG or WebP image."; const issue = formFileError(file.file); if (issue) return issue; }
   return "";
 }

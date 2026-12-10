@@ -13,10 +13,10 @@ export function ProfilePhoto({ file, initials, disabled, onChange, onBusy, onEdi
   async function read(selected: File) {
     if (disabled || !alive.current || !isCurrent()) return;
     onBusy(true); const current = ++generation.current; last.current = selected; setError(""); onEdit();
-    if (!["image/png", "image/jpeg", "image/webp"].includes(selected.type) || !selected.size || selected.size > 2 * 1024 * 1024) { setReading(false); setError("Choose a PNG, JPEG or WebP image up to 2 MB (local preview limit)."); return; }
+    if (!["image/png", "image/jpeg", "image/webp"].includes(selected.type) || !selected.size || selected.size > 2 * 1024 * 1024) { setReading(false); setError("Choose a PNG, JPEG or WebP image up to 2 MB."); return; }
     setReading(true);
     try { const bitmap = await createImageBitmap(selected); bitmap.close(); if (current === generation.current && isCurrent()) { onChange(selected); onBusy(false); } }
-    catch { if (current === generation.current && isCurrent()) setError("Unable to decode this local image. Your previous photo is preserved."); }
+    catch { if (current === generation.current && isCurrent()) setError("Unable to read this image. Your previous photo is preserved."); }
     finally { if (current === generation.current && isCurrent()) setReading(false); }
   }
   // 기능 : 사진 제어가 소유한 초점만 지속되는 진입점으로 돌려준다.
@@ -27,7 +27,7 @@ export function ProfilePhoto({ file, initials, disabled, onChange, onBusy, onEdi
   function remove() { if (disabled || !alive.current || !isCurrent() || renderedGeneration !== generation.current) return; generation.current++; onBusy(false); last.current = null; setReading(false); setError(""); onChange(null); restoreFocus(); }
   return <div className="personal-photo"><div className="personal-photo-tile">
     <input hidden ref={input} type="file" aria-label="Choose profile picture" accept="image/png,image/jpeg,image/webp" disabled={disabled} onChange={event => { const selected = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (selected) void read(selected); }}/>
-    <button ref={trigger} type="button" aria-label="Update Image" className="personal-photo-update" disabled={disabled} onClick={() => { if (!disabled && alive.current && isCurrent()) input.current?.click(); }}>{url ? <img src={url} alt="Personal profile preview"/> : <span className="personal-initials">{initials}</span>}<span className="personal-photo-overlay">Update<br/>Image</span>{reading && <span className="personal-photo-reading" role="status" aria-label="Reading local image"/>}</button>
+    <button ref={trigger} type="button" aria-label="Update Image" className="personal-photo-update" disabled={disabled} onClick={() => { if (!disabled && alive.current && isCurrent()) input.current?.click(); }}>{url ? <img src={url} alt="Personal profile preview"/> : <span className="personal-initials">{initials}</span>}<span className="personal-photo-overlay">Update<br/>Image</span>{reading && <span className="personal-photo-reading" role="status" aria-label="Reading image"/>}</button>
     <button type="button" className="personal-photo-remove" aria-label="Remove profile picture" disabled={disabled} onClick={remove}>×</button></div>
     {error && <div role="alert" className="company-error"><p>{error}</p><button type="button" disabled={disabled} onClick={retry}>Retry image</button><button type="button" disabled={disabled} onClick={() => { if (disabled || !alive.current || !isCurrent() || renderedGeneration !== generation.current) return; onBusy(false); generation.current++; setReading(false); setError(""); last.current = null; restoreFocus(); }}>Keep previous photo</button></div>}
   </div>;

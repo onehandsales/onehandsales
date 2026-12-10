@@ -22,14 +22,14 @@ export function useCompanyLogo(onChange: (file: File | null) => void) {
   // 기능 : 허용 형식·크기를 검사한 실제 선택 파일만 로컬 미리보기로 올린다.
   async function select(file: File) {
     if (!entry.isCurrent()) return;
-    cancelCurrentRead(); lastFile.current = file; if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024 || !file.size) { setError("Choose a PNG, JPEG or WebP image up to 2 MB (local preview limit)."); return; }
+    cancelCurrentRead(); lastFile.current = file; if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024 || !file.size) { setError("Choose a PNG, JPEG or WebP image up to 2 MB."); return; }
     const controller = new AbortController(); const signal = AbortSignal.any([controller.signal, entry.lifetime.controller.signal]); request.current = controller; setPendingRequest(controller);
     try {
       await authDelay(state.settingsScenario === "slow" ? 1500 : 180, signal);
       signal.throwIfAborted(); if (!entry.isCurrent()) return;
-      if (store.consumeLogoFailure()) throw new Error("Unable to read this local image. Retry or choose another file.");
+      if (store.consumeLogoFailure()) throw new Error("Unable to read this image. Retry or choose another file.");
       const bitmap = await createImageBitmap(file); bitmap.close(); signal.throwIfAborted(); if (entry.isCurrent()) onChange(file);
-    } catch (failure) { if (!signal.aborted && entry.isCurrent()) setError(failure instanceof Error ? "Unable to read this local image. Retry or choose another file." : "Unable to read image."); }
+    } catch (failure) { if (!signal.aborted && entry.isCurrent()) setError(failure instanceof Error ? "Unable to read this image. Retry or choose another file." : "Unable to read image."); }
     finally { if (request.current === controller) { request.current = null; if (entry.isCurrent()) setPendingRequest(null); } }
   }
   // 기능 : 재선택 없이 남아 있는 실패 파일의 읽기만 다시 시도한다.

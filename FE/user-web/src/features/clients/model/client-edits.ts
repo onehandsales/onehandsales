@@ -11,7 +11,7 @@ export type ClientEdit =
 // 기능 : 선택 이미지의 명시한 로컬 한도만 검증하며 실제 업로드 정책으로 취급하지 않는다.
 export function clientImageError(file: Blob) {
   return !["image/png", "image/jpeg", "image/webp"].includes(file.type) || !file.size || file.size > 2 * 1024 * 1024
-    ? "Choose a PNG, JPEG or WebP image up to 2 MB (local preview limit)." : "";
+    ? "Choose a PNG, JPEG or WebP image up to 2 MB." : "";
 }
 // 기능 : 저장 직전 정의·고객·값의 최신 ID와 버전을 확인하고 복사본에만 변경을 적용한다.
 export function applyClientEdit(data: ClientData, edit: ClientEdit): ClientData {

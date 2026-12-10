@@ -243,7 +243,7 @@ describe("G04 commercial routes and connected handoffs", () => {
     await act(async () => router.navigate(origin, { state }));
     await click(".is-recommended .pricing-bottom-cta");
     const intentId = router.state.location.state.publicIntentId;
-    await click("[data-open-local-subscription]");
+    await click(".public-pending a.public-button");
     expect(window.location.pathname + window.location.search).toBe("/app/settings/subscription?plan=professional&cycle=yearly");
     await waitForSubscription();
     expect(container.querySelector("dialog")).toBeNull();
@@ -268,7 +268,7 @@ describe("G04 commercial routes and connected handoffs", () => {
     for (const path of paths) {
       await click(`a[href="${path}"]`);
       expect(window.location.pathname).toBe(path);
-      expect(element(".commercial-source-url").textContent).toMatch(/https?:\/\//);
+      expect(element(".public-pending").textContent).toContain("currently unavailable");
       await click(".public-pending button");
       expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
       expect(router.state.location.state).toEqual(state);
@@ -364,7 +364,7 @@ describe("G04 commercial routes and connected handoffs", () => {
     await navigate("/pricing?billing=yearly"); await click('.pricing-plan:last-child .pricing-bottom-cta');
     expect(window.location.pathname).toBe("/preview/subscription");
     expect(element(".plan-handoff-summary").textContent).toContain("$792 USD");
-    expect(element(".plan-handoff-summary").textContent).toContain("구독·역할·권한은 변경되지 않습니다");
+    expect(element(".plan-handoff-summary").textContent).toContain("Review your plan and billing cycle");
     await click(".public-pending button");
     expect(window.location.pathname + window.location.search).toBe("/pricing?billing=yearly");
     await click('.pricing-plan:last-child .pricing-bottom-cta');
@@ -408,7 +408,7 @@ describe("G04 commercial routes and connected handoffs", () => {
     const trigger = element(".review-video-poster"); trigger.focus();
     const overflow = document.body.style.overflow;
     await click(".review-video-poster");
-    expect(element("dialog").textContent).toContain("영상 파일과 자막이 제공되지 않습니다");
+    expect(element("dialog").textContent).toContain("This video is currently unavailable");
     expect(container.querySelector("video, iframe, audio")).toBeNull();
     expect(document.activeElement).toBe(element("[data-dialog-heading]"));
     await act(async () => element("dialog").dispatchEvent(new Event("cancel", { cancelable: true })));

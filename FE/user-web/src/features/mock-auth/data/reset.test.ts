@@ -42,7 +42,7 @@ describe("local password reset lifecycle", () => {
     expect((await auth.login(login("PreviewOnly123!"), 0, signal())).account.id).toBe("preview-a");
   });
   it("validates requests, gives a generic receipt for unknown email and never changes another account", async () => {
-    const { auth } = setup(); await expect(auth.requestReset("invalid", true, 0, signal())).rejects.toThrow("valid email"); await expect(auth.requestReset("alex@example.test", false, 0, signal())).rejects.toThrow("local preview check");
+    const { auth } = setup(); await expect(auth.requestReset("invalid", true, 0, signal())).rejects.toThrow("valid email"); await expect(auth.requestReset("alex@example.test", false, 0, signal())).rejects.toThrow("not a robot");
     const unknown = await auth.requestReset("unknown@example.test", true, 0, signal()); expect(unknown.actorId).toBeNull(); await expect(auth.resetPassword(unknown.id, "Replacement123!", 0, signal())).rejects.toThrow("unavailable");
     expect((await auth.login(login("PreviewOnly123!"), 0, signal())).account.id).toBe("preview-a");
   });

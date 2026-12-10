@@ -14,7 +14,7 @@ export function initialAutomation(): AutomationInput {
 export function automationLength(value: string) { return Array.from(value).length; }
 // 기능 : 지원하는 행동과 유형·문구를 검증하며 입력을 자르거나 줄바꿈을 없애지 않는다.
 export function automationIssue(input: AutomationInput) {
-  if (input.trigger !== "proposal-accepted" || input.action !== "schedule-event") return "This trigger or action is unavailable in this preview.";
+  if (input.trigger !== "proposal-accepted" || input.action !== "schedule-event") return "This trigger or action is unavailable at this time.";
   if (!input.eventTypeId) return "Select an event type.";
   if (!input.header.trim() || automationLength(input.header) > 175) return "Enter header text between 1 and 175 characters.";
   if (!input.message.trim() || automationLength(input.message) > 175) return "Enter a message between 1 and 175 characters.";

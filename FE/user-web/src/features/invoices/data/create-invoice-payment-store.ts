@@ -9,7 +9,7 @@ export function createInvoicePaymentStore(runtime: PreviewRuntime, now: () => nu
   // 기능 : 연결 조회 버전만 알리고 청구서 저장소는 건드리지 않는다.
   function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
   // 기능 : 요청 계정·workspace·권한이 현재 실행 범위와 같은지 확인한다.
-  function assertScope(scope: PreviewScope, writing = false) { const current = runtime.getSnapshot(); if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Payment scope changed", "AbortError"); if (state.scenario === "denied" || invitationAccess(current)) throw new PreviewError("denied", "Payment methods are unavailable in this access scenario."); if (writing && current.session.role !== "owner") throw new Error("Only the workspace owner can change payment methods in this preview."); }
+  function assertScope(scope: PreviewScope, writing = false) { const current = runtime.getSnapshot(); if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Payment scope changed", "AbortError"); if (state.scenario === "denied" || invitationAccess(current)) throw new PreviewError("denied", "Payment methods are unavailable for your account."); if (writing && current.session.role !== "owner") throw new Error("Only the workspace owner can change payment methods at this time."); }
   // 기능 : 지연 후 취소·문맥·장애 세대 변경을 재검증한다.
   async function wait(scope: PreviewScope, signal: AbortSignal, writing = false) { assertScope(scope, writing); const expected = generation; await abortableDelay(state.scenario === "slow" ? 1500 : 180, signal); signal.throwIfAborted(); assertScope(scope, writing); if (generation !== expected) throw new DOMException("Payment request replaced", "AbortError"); }
   // 기능 : 지정 실패는 쓰기 전에 한 번만 발생하여 같은 의도의 재시도를 허용한다.
@@ -20,24 +20,24 @@ export function createInvoicePaymentStore(runtime: PreviewRuntime, now: () => nu
   async function read(scope: PreviewScope, signal: AbortSignal) { await wait(scope, signal); fail("read-error", "Unable to load payment methods. Please try again."); return structuredClone(connections.get(scope.workspaceId) ?? null); }
   // 기능 : 처음 선택한 가상 계정과 의도를 고정하고 같은 시작 클릭은 하나의 시도로 유지한다.
   async function begin(scope: PreviewScope, id: string, accountId: MockStripeAccount, signal: AbortSignal) {
-    assertScope(scope, true); if (!["stripe-demo-a", "stripe-demo-b"].includes(accountId)) throw new Error("Choose a provided fictional Stripe account.");
+    assertScope(scope, true); if (!["stripe-demo-a", "stripe-demo-b"].includes(accountId)) throw new Error("This payment account is unavailable.");
     const existing = attempts.get(id); if (existing && (existing.accountId !== accountId || existing.workspaceId !== scope.workspaceId || existing.actorId !== scope.actorId)) throw new Error("The original connection target must be retained for retry.");
     if (!existing) { attempts.set(id, { id, workspaceId: scope.workspaceId, actorId: scope.actorId, accountId, stage: "bonsai", expiresAt: now() + (state.scenario === "expired" ? -1 : 600_000), resendAt: now() + 60_000 }); active.set(scope.workspaceId, id); }
-    await wait(scope, signal, true); const value = attempt(scope, id); fail("connect-error", "Unable to start the local connection. The original demo account is preserved. Please try again."); return { ...value };
+    await wait(scope, signal, true); const value = attempt(scope, id); fail("connect-error", "Unable to start the connection. Please try again."); return { ...value };
   }
   // 기능 : 명시한 가상 코드만 확인하고 실제 OTP를 저장하거나 외부로 보내지 않는다.
   async function verify(scope: PreviewScope, id: string, stage: "bonsai" | "stripe", code: string, signal: AbortSignal) {
-    if (code !== (stage === "bonsai" ? "123456" : "654321")) throw new Error("Select the provided demo code. No real verification code is accepted.");
+    if (code !== (stage === "bonsai" ? "123456" : "654321")) throw new Error("Incorrect verification code. Please try again.");
     await wait(scope, signal, true); const value = attempt(scope, id); const target = stage === "bonsai" ? "stripe" : "returning";
-    if (value.stage === target) return { ...value }; if (value.stage !== stage) throw new Error("This verification step is no longer active."); if (now() >= value.expiresAt) throw new Error("The demo code expired. Restart or renew the local code.");
+    if (value.stage === target) return { ...value }; if (value.stage !== stage) throw new Error("This verification step is no longer active."); if (now() >= value.expiresAt) throw new Error("The code expired. Request a new code.");
     value.stage = target; value.expiresAt = now() + 600_000; return { ...value };
   }
   // 기능 : 화면에 수록된 재전송 타이머를 가상 갱신으로 처리하며 이메일을 보내지 않는다.
-  async function resend(scope: PreviewScope, id: string, signal: AbortSignal) { await wait(scope, signal, true); const value = attempt(scope, id); if (value.stage !== "bonsai") throw new Error("Restart the local connection to renew this step."); if (now() < value.resendAt && now() < value.expiresAt) throw new Error("Wait before renewing the demo code."); value.expiresAt = now() + 600_000; value.resendAt = now() + 60_000; return { ...value }; }
+  async function resend(scope: PreviewScope, id: string, signal: AbortSignal) { await wait(scope, signal, true); const value = attempt(scope, id); if (value.stage !== "bonsai") throw new Error("Restart the connection to continue."); if (now() < value.resendAt && now() < value.expiresAt) throw new Error("Please wait before requesting another code."); value.expiresAt = now() + 600_000; value.resendAt = now() + 60_000; return { ...value }; }
   // 기능 : 확인된 로컬 반환 단계만 한 번 저장하며 재연결에서도 공급자 연결 ID를 보존한다.
   async function complete(scope: PreviewScope, id: string, signal: AbortSignal) {
     await wait(scope, signal, true); const value = attempt(scope, id); const key = `${scope.workspaceId}:${scope.actorId}:connect:${id}`; const replay = receipts.get(key); if (replay) return { ...replay };
-    if (value.stage !== "returning") throw new Error("Complete both local verification steps first."); fail("callback-error", "The local return failed. Retry this connection; the original demo account is preserved.");
+    if (value.stage !== "returning") throw new Error("Complete both verification steps first."); fail("callback-error", "Unable to finish the connection. Please try again.");
     const previous = connections.get(scope.workspaceId); const row: PaymentConnection = { id: previous?.id ?? `${scope.workspaceId}:stripe-connection`, workspaceId: scope.workspaceId, provider: "stripe", accountId: value.accountId, email: value.accountId === "stripe-demo-a" ? "stripe-a@example.test" : "stripe-b@example.test", cardPayments: previous?.cardPayments ?? true, revision: (previous?.revision ?? -1) + 1, connectedAt: now() };
     connections.set(scope.workspaceId, row); receipts.set(key, row); value.stage = "complete"; publish(); return { ...row };
   }

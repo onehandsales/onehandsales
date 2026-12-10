@@ -15,7 +15,6 @@
 .ledger-bank-status { font-size:14px; margin-top:20px; overflow-wrap:anywhere; }
 .ledger-bank-status [role=alert],.ledger-bank-progress [role=alert] { color:#9b2d26; }
 .ledger-bank-status button { margin-left:10px; padding:8px; border:1px solid #d7ddd6; background:white; border-radius:4px; color:#17261b; }
-.ledger-bank-page .ledger-preview-tools { margin-top:16px; }
 .ledger-bank-page :focus-visible,.ledger-plaid-dialog :focus-visible,.ledger-body [data-bank-entry]:focus-visible { outline:2px solid #4b9229; outline-offset:4px; }
 .ledger-body [data-bank-entry] { color:#4f9e2c; font-weight:600; text-decoration:none; }
 .ledger-body .ledger-primary[data-bank-entry] { color:white; width:fit-content; }

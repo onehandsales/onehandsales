@@ -25,7 +25,7 @@ it('G60 separates unsaved preview confirmation openings', async () => {
 });
 // 기능 : 실제 라우터 변경 직후 이전 복사 요청은 메모리 transport도 호출하지 않는다.
 it('G60 blocks a previous share command before React cleanup', async () => {
-  await preview(); await act(async () => button('Share Invoice').click()); const copy = handler(button('Copy preview link')), write = vi.spyOn(navigator.clipboard, 'writeText');
+  await preview(); await act(async () => button('Share Invoice').click()); const copy = handler(button('Copy link')), write = vi.spyOn(navigator.clipboard, 'writeText');
   await act(async () => { void router.navigate(router.state.location.pathname+'?view=preview&new=visit'); copy(); }); expect(write).not.toHaveBeenCalled();
 });
 // 기능 : 패널 닫기/브라우저 이력 복귀는 외부 초점을 보존한다.
@@ -34,7 +34,7 @@ it('G60 preserves external focus when closing a preview panel', async () => {
 });
 // 기능 : 공유 링크는 보호된 현재 문서와 기존 URL 문맥을 보존한다.
 it('G60 preserves preview query and hash without saving the document', async () => {
-  await preview(); const save = vi.spyOn(store, 'updateDocument'); await act(async () => button('Share Invoice').click()); const url = new URL(app.element<HTMLInputElement>('[aria-label="Local invoice preview link"]').value); expect(url.searchParams.get('outside')).toBe('keep'); expect(url.hash).toBe('#origin'); expect(url.searchParams.has('panel')).toBe(false); expect(save).not.toHaveBeenCalled();
+  await preview(); const save = vi.spyOn(store, 'updateDocument'); await act(async () => button('Share Invoice').click()); const url = new URL(app.element<HTMLInputElement>('[aria-label="Invoice link"]').value); expect(url.searchParams.get('outside')).toBe('keep'); expect(url.hash).toBe('#origin'); expect(url.searchParams.has('panel')).toBe(false); expect(save).not.toHaveBeenCalled();
 });
 
 // 기능 : 결제 조회 실패는 문서와 분리하며 Retry 진행/결과의 초점을 보존한다.
@@ -51,8 +51,8 @@ it('G60 restores owned focus after retrying the same saved invoice', async () =>
 });
 // 기능 : 이전 복사 완료는 재열린 창의 잠금/안내를 바꾸지 않는다.
 it('G60 drops a late copy completion after reopen', async () => {
-  await preview(); await act(async () => button('Share Invoice').click()); let release!: () => void; const held = new Promise<void>(resolve => { release = resolve; }); const copy = vi.mocked(navigator.clipboard.writeText).mockReturnValueOnce(held); const submit = handler(button('Copy preview link')); await act(async () => { submit(); submit(); }); expect(copy).toHaveBeenCalledTimes(1);
-  await act(async () => button('Close').click()); await act(async () => button('Share Invoice').click()); await act(async () => release()); expect(document.body.textContent).not.toContain('Local preview link copied'); expect(button('Copy preview link').disabled).toBe(false); await act(async () => button('Copy preview link').click()); expect(document.body.textContent).toContain('Local preview link copied');
+  await preview(); await act(async () => button('Share Invoice').click()); let release!: () => void; const held = new Promise<void>(resolve => { release = resolve; }); const copy = vi.mocked(navigator.clipboard.writeText).mockReturnValueOnce(held); const submit = handler(button('Copy link')); await act(async () => { submit(); submit(); }); expect(copy).toHaveBeenCalledTimes(1);
+  await act(async () => button('Close').click()); await act(async () => button('Share Invoice').click()); await act(async () => release()); expect(document.body.textContent).not.toContain('Invoice link copied'); expect(button('Copy link').disabled).toBe(false); await act(async () => button('Copy link').click()); expect(document.body.textContent).toContain('Invoice link copied');
 });
 
 // 기능 : 패널을 닫은 뒤 새 URL 조회가 끝나면 현재 진입 버튼으로 소유 초점을 돌린다.

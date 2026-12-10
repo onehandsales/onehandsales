@@ -22,10 +22,10 @@ export function PortalHeaderDialog({ file, pending, error, retry, committed, loa
   // 기능 : 유효한 로컬 이미지의 최신 디코딩만 반영하고 이전 bitmap도 즉시 해제한다.
   async function read(selected: File) {
     if (!editable()) return; const attempt = ++generation.current; last.current = selected; onEdit(); fail("");
-    if (!["image/png", "image/jpeg", "image/webp"].includes(selected.type) || !selected.size || selected.size > 2 * 1024 * 1024) { readingRef.current = false; setReading(false); fail("Choose a PNG, JPEG or WebP image up to 2 MB (local preview limit)."); return; }
+    if (!["image/png", "image/jpeg", "image/webp"].includes(selected.type) || !selected.size || selected.size > 2 * 1024 * 1024) { readingRef.current = false; setReading(false); fail("Choose a PNG, JPEG or WebP image up to 2 MB."); return; }
     readingRef.current = true; setReading(true);
     try { const bitmap = await createImageBitmap(selected); bitmap.close(); if (active() && generation.current === attempt) { latest.current = selected; setDraft(selected); } }
-    catch { if (active() && generation.current === attempt) fail("Unable to read this local image. The saved header is unchanged."); }
+    catch { if (active() && generation.current === attempt) fail("Unable to read this image. The saved header is unchanged."); }
     finally { if (active() && generation.current === attempt) { readingRef.current = false; setReading(false); } }
   }
   // 기능 : 선택 취소와 이전 파일 제어는 현재 초안을 변경하지 않는다.
@@ -63,7 +63,7 @@ export function PortalHeaderDialog({ file, pending, error, retry, committed, loa
   function close() { if (!active() || rendered !== generation.current) return; closed.current = true; retryFocus.current = null; generation.current++; last.current = null; composition.clear(); onClose(); }
   // 기능 : 현재 오류가 생겼을 때 모달 소유 초점만 오류 설명으로 전달한다.
   useEffect(function focusError() { const message = fileError || error; if (message === lastError.current) return; lastError.current = message; const target = form.current; if (message && active() && target?.contains(document.activeElement)) target.querySelector<HTMLElement>('[role="alert"]')?.focus(); });
-  return <Dialog title="Client Portal Header Image" className="portal-header-dialog" onClose={close} canRestoreFocus={canRestoreFocus} description="Local image preview. Save updates this portal only; no file is uploaded.">
+  return <Dialog title="Client Portal Header Image" className="portal-header-dialog" onClose={close} canRestoreFocus={canRestoreFocus} description="Preview your portal header.">
     <form ref={form} aria-busy={pending || reading || loading} onSubmit={submit} onCompositionStart={start} onCompositionEnd={end} onKeyDown={guard}>
       <label>Custom Header<input ref={input} type="file" aria-label="Choose portal header" aria-invalid={!!fileError} aria-describedby={fileError ? "portal-header-error" : undefined} accept="image/png,image/jpeg,image/webp" onChange={choose} disabled={pending || !writable()}/></label>
       {url && <img className="portal-header-draft" src={url} alt={draft?.name ?? "Header draft"}/>}

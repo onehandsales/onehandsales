@@ -11,7 +11,7 @@ export function ledgerAmount(value: string) { if (!/^\d{1,9}(\.\d{1,2})?$/.test(
 // 기능 : 기존 로컬 파일 정책에 따라 2 MB 이하 이미지만 메모리에 허용한다.
 export function expenseFileError(file: Blob) { return !["image/png", "image/jpeg", "image/webp"].includes(file.type) ? "Choose a PNG, JPEG or WebP image." : file.size < 1 || file.size > 2 * 1024 * 1024 ? "Choose a non-empty image up to 2 MB." : ""; }
 // 기능 : 원본 객체와 다른 요청에 속한 첨부 ID를 섞지 않고 파일 내용을 검증한다.
-export function expenseAttachment(value: LedgerFile | null) { if (!value) return; if (!(value.file instanceof Blob) || !value.id.startsWith("ledger-file:") || !value.name.trim() || value.name.length > 200) throw new Error("Invalid local expense image."); const error = expenseFileError(value.file); if (error) throw new Error(error); }
+export function expenseAttachment(value: LedgerFile | null) { if (!value) return; if (!(value.file instanceof Blob) || !value.id.startsWith("ledger-file:") || !value.name.trim() || value.name.length > 200) throw new Error("Invalid expense image."); const error = expenseFileError(value.file); if (error) throw new Error(error); }
 // 기능 : 변경 가능한 첨부 메타데이터는 복사하고 불변 Blob만 메모리 참조로 유지한다.
 export function copyExpense<T extends { attachment?: LedgerFile | null }>(value: T): T { const copy = structuredClone({ ...value, attachment: null }); return { ...copy, attachment: value.attachment ? { ...value.attachment } : value.attachment }; }
 // 기능 : 저장 전 오류를 검사하고 숨겨진 반복 입력은 초안에만 보존한다.

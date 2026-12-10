@@ -75,7 +75,7 @@ export function createPreviewRuntime(): PreviewRuntime {
   // 기능 : 현재 가상 사용자가 가진 작업공간으로만 이동한다.
   function setWorkspace(id: string) {
     if (!state.session?.workspaces.some((workspace) => workspace.id === id)) {
-      throw new PreviewError("denied", "Workspace unavailable in this preview.");
+      throw new PreviewError("denied", "Workspace unavailable at this time.");
     }
     publish({ ...state, session: { ...state.session, role: state.session.memberships?.[id]?.role ?? state.session.role }, workspaceId: id });
   }

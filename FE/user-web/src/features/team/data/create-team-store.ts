@@ -19,7 +19,7 @@ export function createTeamStore(preview: PreviewRuntime): TeamStore {
   // 기능 : 새 작업공간에는 독립 seed를 한 번만 생성한다.
   function rows(id: string) { let value = teams.get(id); if (!value) { value = teamSeed(id, fixture(id)); teams.set(id, value); } return value; }
   // 기능 : 저장 권한을 UI와 별개로 목 저장 경계에서도 확인한다.
-  function assertWrite(scope: PreviewScope) { assertScope(scope); if (preview.getSnapshot().session?.role !== "owner" || state.scenario === "denied") throw new Error("Only the local owner can change this team."); }
+  function assertWrite(scope: PreviewScope) { assertScope(scope); if (preview.getSnapshot().session?.role !== "owner" || state.scenario === "denied") throw new Error("Only the owner can change this team."); }
   // 기능 : 취소·실행 차수·문맥을 비동기 작업 이후 재검사한다.
   async function wait(scope: PreviewScope, signal: AbortSignal, delay: number) { assertScope(scope); const expected = generation; await authDelay(state.scenario === "slow" ? 1500 : delay, signal); signal.throwIfAborted(); assertScope(scope); if (expected !== generation) throw new DOMException("Team request replaced", "AbortError"); }
   // 기능 : 일회 장애를 실제 상태 변경 전에 소비한다.
@@ -35,8 +35,8 @@ export function createTeamStore(preview: PreviewRuntime): TeamStore {
   // 기능 : 원본 조회에 로딩·빈 상태·권한·일회 실패를 제공한다.
   async function read(scope: PreviewScope, signal: AbortSignal) {
     await wait(scope, signal, 120);
-    if (state.scenario === "denied" || preview.getSnapshot().session?.memberships?.[scope.workspaceId]?.invitation) throw new TeamReadError("denied", "This team is unavailable in the local permission scenario.");
-    if (state.scenario === "read-error" && fail) { fail = false; throw new TeamReadError("read", "Unable to load the local team. Please try again."); }
+    if (state.scenario === "denied" || preview.getSnapshot().session?.memberships?.[scope.workspaceId]?.invitation) throw new TeamReadError("denied", "You do not have permission to view this team.");
+    if (state.scenario === "read-error" && fail) { fail = false; throw new TeamReadError("read", "Unable to load the team. Please try again."); }
     if (state.scenario === "empty") return [];
     const value = structuredClone(rows(scope.workspaceId));
     if (state.scenario === "expired") for (const row of value) if (row.status === "pending") row.status = "expired";
@@ -50,8 +50,8 @@ export function createTeamStore(preview: PreviewRuntime): TeamStore {
     await wait(scope, signal, 300); assertWrite(scope);
     if (value.projectIds.some(id => !projects(scope.workspaceId).some(project => project.id === id))) throw new Error("A selected project is no longer available.");
     const existing = rows(scope.workspaceId); const duplicate = existing.find(row => row.email.toLowerCase() === email);
-    if (duplicate) throw new Error(duplicate.status === "joined" ? "This person is already a member of this local team." : state.scenario === "expired" ? "An expired invitation exists. Remove it before creating a new invitation." : "An invitation already exists for this email.");
-    failOnce("invite-error", "Unable to create the local invitation. Your selections are still here. Please try again.");
+    if (duplicate) throw new Error(duplicate.status === "joined" ? "This person is already a member of this team." : state.scenario === "expired" ? "An expired invitation exists. Remove it before creating a new invitation." : "An invitation already exists for this email.");
+    failOnce("invite-error", "Unable to create the invitation. Your selections are still here. Please try again.");
     const role = value.role === "Partner" ? "Partner" : "Collaborator";
     const created: TeamRow = { id: `${scope.workspaceId}:invite-new-${++counter}`, workspaceId: scope.workspaceId, revision: 0, name: email, email, role, projectIds: role === "Partner" ? [] : [...new Set(value.projectIds)], allProjects: role === "Partner", status: "pending", joinedOn: null };
     teams.set(scope.workspaceId, [...existing, created]); publish(); return structuredClone(created);
@@ -63,7 +63,7 @@ export function createTeamStore(preview: PreviewRuntime): TeamStore {
     await wait(scope, signal, 300); assertWrite(scope);
     const existing = rows(scope.workspaceId); const match = existing.find(row => row.id === value.id);
     if (!match || match.email !== value.email || match.revision !== value.revision || match.status === "joined") throw new Error("This invitation has already changed or been removed. Close this dialog and check the team.");
-    failOnce("remove-error", "Unable to remove the local invitation. Please try again.");
+    failOnce("remove-error", "Unable to remove the invitation. Please try again.");
     teams.set(scope.workspaceId, existing.filter(row => row.id !== match.id)); publish();
   }
   // 기능 : 팀 변경 리스너와 해제를 한 쌍으로 제공한다.

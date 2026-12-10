@@ -1,18 +1,18 @@
-import { useRef, useState, type MouseEvent } from "react";
-import { Link, useLocation } from "react-router-dom";
 import { Dialog } from "@/components/ui/dialog";
 import type { PreviewScope } from "@/features/preview";
+import { useRef,useState,type MouseEvent } from "react";
+import { Link,useLocation } from "react-router-dom";
+import { useFormAppearance } from "../hooks/use-form-appearance";
 import { useFormEditor } from "../hooks/use-form-editor";
+import { useFormSettings } from "../hooks/use-form-settings";
 import { questionTypes } from "../model/form-editing";
 import type { WorkspaceForm } from "../model/form-types";
 import { FormDocument } from "./form-document";
-import { FormQuestionEditor } from "./form-question-editor";
-import { useFormSettings } from "../hooks/use-form-settings";
-import { useFormAppearance } from "../hooks/use-form-appearance";
-import { FormSettingsPanel } from "./form-settings-panel";
-import { FormPublish } from "./form-publish";
-import { FormShareButton } from "./form-share";
 import { FormLogo } from "./form-logo";
+import { FormPublish } from "./form-publish";
+import { FormQuestionEditor } from "./form-question-editor";
+import { FormSettingsPanel } from "./form-settings-panel";
+import { FormShareButton } from "./form-share";
 
 // 기능 : 편집 훅의 초안을 화면에 조합하고 명시적 취소에서 질문 입력의 임시 상태도 초기화한다.
 export function FormEditor({ row, scope, editable, canWrite, canRead }: { row: WorkspaceForm; scope: PreviewScope; editable: boolean; canWrite: () => boolean; canRead: () => boolean }) {
@@ -38,7 +38,7 @@ export function FormEditor({ row, scope, editable, canWrite, canRead }: { row: W
           <textarea id="form-description" aria-describedby={editor.error ? "form-content-error" : undefined} className="form-description-input" aria-label="Form description" placeholder="Form description" value={editor.draft.description} onChange={event => editor.change({ description: event.target.value })} />
           <div className="form-contact-fields"><label>First Name ⓘ<input placeholder="Jane" readOnly /></label><label>Last Name<input placeholder="Smith" readOnly /></label><label>Email<input placeholder="hello@example.com" readOnly /></label></div>
           {editor.draft.questions.map((question, index) => <FormQuestionEditor key={`${question.id}:${editor.resetKey}`} question={question} first={index === 0} last={index === editor.draft.questions.length - 1} isCurrent={editor.canChange} onChange={patch => editor.update(question.id, patch)} onMove={direction => editor.move(question.id, direction)} onDelete={() => editor.remove(question.id)} />)}
-          {settings.draft.captcha && <p className="form-captcha-preview">☐ CAPTCHA · local mock check</p>}<button className="form-primary form-preview-submit" type="button" disabled title="Preview only; no response is submitted.">Submit</button>
+          {settings.draft.captcha && <p className="form-captcha-preview">☐ CAPTCHA</p>}<button className="form-primary form-preview-submit" type="button" disabled title="Preview only; no response is submitted.">Submit</button>
         </fieldset>
       </form>}
       <aside className="form-content-panel"><button className="form-panel-toggle" type="button" aria-expanded={panel} aria-controls="form-content-elements" aria-label={panel ? "Collapse content panel" : "Expand content panel"} onClick={() => { if (editor.isCurrent() && canRead() && !busy) setPanel(value => !value); }}>{panel ? "→" : "←"}</button>{panel && <div id="form-content-elements"><div className="form-editor-tabs" role="tablist" aria-label="Form editor panel" onKeyDown={event => { if (editor.isCurrent() && canRead() && !busy && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) { event.preventDefault(); const next = event.key === "Home" ? "content" : event.key === "End" ? "settings" : tab === "content" ? "settings" : "content"; setTab(next); document.getElementById(`form-tab-${next}`)?.focus(); } }}>{(["content", "settings"] as const).map(value => <button id={`form-tab-${value}`} type="button" role="tab" key={value} aria-selected={tab === value} aria-controls={`form-panel-${value}`} tabIndex={tab === value ? 0 : -1} disabled={busy} onClick={() => { if (editor.isCurrent() && canRead() && !busy) setTab(value); }}>{value === "content" ? "Content" : "Settings"}</button>)}</div>{tab === "content" ? <div id="form-panel-content" role="tabpanel" aria-labelledby="form-tab-content"><p>Click an element to add it to your form:</p><div className="form-element-buttons">{questionTypes.map(value => <button key={value.type} type="button" disabled={!editable || busy} onClick={() => editor.add(value.type)}><span aria-hidden="true">{value.icon}</span>{value.label}</button>)}</div></div> : <form id="form-settings-editor" role="tabpanel" aria-labelledby="form-tab-settings" onSubmit={event => { event.preventDefault(); if (editable) void settings.save(); }} aria-describedby="form-content-error"><fieldset id="form-panel-settings" disabled={!editable || busy}><FormSettingsPanel key={settings.resetKey} value={settings.draft} onChange={settings.change} isCurrent={settings.canChange} onColorIssue={settings.colorIssue} /></fieldset></form>}</div>}</aside>

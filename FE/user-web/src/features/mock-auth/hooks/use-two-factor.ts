@@ -41,7 +41,7 @@ export function useTwoFactor(source: AuthEntrySource) {
       if (controller.signal.aborted || !entry.isSameEntry() || current.revision !== result.committedRevision || current.session?.id !== result.account.id) return;
       setCode(""); void navigate(!result.account.setupComplete ? "/onboarding" + (result.returnTo === "/app" ? "" : "?returnTo=" + encodeURIComponent(result.returnTo)) : challenge.intent ? "/auth/continue" : result.returnTo, { replace: true, state: { authRevision: result.committedRevision, actorId: result.account.id } });
     } catch (failure) {
-      if (!signal.aborted && entry.isCurrent() && store.getSnapshot().twoFactor?.id === challenge.id && !(failure instanceof DOMException && failure.name === "AbortError")) setError(failure instanceof Error ? failure.message : "Unable to verify sample code.");
+      if (!signal.aborted && entry.isCurrent() && store.getSnapshot().twoFactor?.id === challenge.id && !(failure instanceof DOMException && failure.name === "AbortError")) setError(failure instanceof Error ? failure.message : "Unable to verify the code.");
     } finally { if (request.current === controller) { request.current = null; setPending(false); } }
   }
   return { challenge, code, error, pending, composing, input, renewButton, entry, isCurrentChallenge, edit, renew, expire, submit };

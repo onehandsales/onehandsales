@@ -28,9 +28,9 @@ export function createBookkeepingStore(runtime: PreviewRuntime, invoices: Invoic
   function assertScope(scope: PreviewScope, write = false) {
     const current = runtime.getSnapshot();
     if (current.revision !== scope.revision || current.workspaceId !== scope.workspaceId || current.session?.id !== scope.actorId) throw new DOMException("Bookkeeping scope changed", "AbortError");
-    if (state.scenario === "denied" || invitationAccess(current)) throw new PreviewError("denied", "Bookkeeping is unavailable in this access scenario.");
-    if (write && current.session.role !== "owner") throw new PreviewError("denied", "Only the workspace owner can change bookkeeping in this preview.");
-    if (write && state.scenario === "empty") throw new Error("Choose normal before saving outside the empty preview.");
+    if (state.scenario === "denied" || invitationAccess(current)) throw new PreviewError("denied", "Bookkeeping is unavailable for your account.");
+    if (write && current.session.role !== "owner") throw new PreviewError("denied", "Only the workspace owner can change bookkeeping at this time.");
+    if (write && state.scenario === "empty") throw new Error("Saving is currently unavailable.");
   }
   // 기능 : 지연 전후의 취소·권한·시나리오를 확인한다.
   async function wait(scope: PreviewScope, signal: AbortSignal, write = false) { assertScope(scope, write); const expected = generation; await abortableDelay(state.scenario === "slow" ? 1500 : 120, signal); signal.throwIfAborted(); assertScope(scope, write); if (generation !== expected) throw new DOMException("Bookkeeping request replaced", "AbortError"); }
@@ -78,7 +78,7 @@ export function createBookkeepingStore(runtime: PreviewRuntime, invoices: Invoic
   // 기능 : 빠른 기간 선택이 사용하는 검증 가능한 시계를 제공한다.
   function currentTime() { return now(); }
   // 기능 : 은행 시도는 빈 장부와 독립적으로 허용하되 소유자 권한을 재확인한다.
-  function assertBankOwner(scope: PreviewScope) { assertScope(scope); if (runtime.getSnapshot().session?.role !== "owner") throw new PreviewError("denied", "Only the workspace owner can continue a bank connection in this preview."); }
+  function assertBankOwner(scope: PreviewScope) { assertScope(scope); if (runtime.getSnapshot().session?.role !== "owner") throw new PreviewError("denied", "Only the workspace owner can connect a bank account."); }
   // 기능 : 은행 장애 주입은 장부 저장 장애와 독립적인 상태를 읽는다.
   function bankScenario() { return state.scenario; }
   const bank = bankConnectionCommands({ assertOwner: assertBankOwner, wait, scenario: bankScenario });

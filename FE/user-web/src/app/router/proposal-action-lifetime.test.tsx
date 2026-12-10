@@ -19,7 +19,7 @@ async function open(){await app.settle();await act(async()=>button('Create a Pro
 // 기능 : 현재 생성 경로로 같은 Drafted 문서 편집기를 준비한다.
 async function create(){await open();await app.choose('[aria-label="Proposal Client"]','studio-a:client-doe');await app.choose('[aria-label="Proposal Project"]','studio-a:team-project-2');await act(async()=>button('Create Proposal').click());await app.waitFor(()=>expect(document.querySelector('.proposal-style-editor')).not.toBeNull());}
 // 기능 : 같은 문서의 Sent 상태와 현재 조회를 준비한다.
-async function send(){await create();await app.click('[data-proposal-open="send"]');await app.click('[aria-label="Confirm mock proposal send"]');await app.waitFor(()=>expect(document.querySelector('[data-send-result]')).not.toBeNull());await act(async()=>button('Done').click());await app.waitFor(()=>expect(app.element<HTMLButtonElement>('[aria-label="Proposal actions"]').disabled).toBe(false));}
+async function send(){await create();await app.click('[data-proposal-open="send"]');await app.click('[aria-label="Confirm proposal send"]');await app.waitFor(()=>expect(document.querySelector('[data-send-result]')).not.toBeNull());await act(async()=>button('Done').click());await app.waitFor(()=>expect(app.element<HTMLButtonElement>('[aria-label="Proposal actions"]').disabled).toBe(false));}
 // 기능 : 실제 활성 메뉴로 확인창을 연다.
 async function confirm(kind:string){await app.click('[aria-label="Proposal actions"]');await act(async()=>button(kind).click());}
 // 기능 : 이전 메뉴·확인창의 Cancel/Submit은 재열린 확인 대상에 적용되지 않는다.

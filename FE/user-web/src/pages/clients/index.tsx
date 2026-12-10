@@ -1,11 +1,13 @@
-import { ClientPortalTab } from "@/features/client-portal";
-import { ViewedObject } from "@/features/global-search";
-import { ClientProjects } from "@/features/projects";
-import { useEffect, useRef, useState, type SyntheticEvent } from "react";
-import { Link, useLocation, useNavigationType, useParams, useSearchParams } from "react-router-dom";
-import { ClientDetail, ClientList, ClientTabs, ClientTools, useClients, useClientEntry } from "@/features/clients";
 import { Dialog } from "@/components/ui/dialog";
+import { ClientPortalTab } from "@/features/client-portal";
+import { ClientDetail,ClientList,ClientTabs,useClientEntry,useClients } from "@/features/clients";
+import { ClientForms } from "@/features/forms";
+import { ViewedObject } from "@/features/global-search";
+import { ClientInvoices } from "@/features/invoices";
+import { ClientProjects } from "@/features/projects";
 import "@/styles/clients.css";
+import { useEffect,useRef,useState,type SyntheticEvent } from "react";
+import { Link,useLocation,useNavigationType,useParams,useSearchParams } from "react-router-dom";
 // 기능 : 고객 조회와 독립적인 전역 포털 설정을 조합하고 고객 탭·상세 진입을 유지한다.
 export function ClientsPage() {
   const focusedControl = useRef<HTMLElement | null>(null);
@@ -26,8 +28,8 @@ export function ClientsPage() {
   function guard(event: SyntheticEvent) { if (!entry.isCurrent()) { event.preventDefault(); event.stopPropagation(); } }
   const client = clients.data?.clients.find(value => value.id === clientId); const created = (location.state as { createdClientId?: string } | null)?.createdClientId;
   return <section className="clients-page" onFocusCapture={event => { focusedControl.current = event.target; }} onClickCapture={guard} onChangeCapture={guard} onSubmitCapture={guard} onKeyDownCapture={guard}>{clientId && client && !clients.isFetching && !clients.isError && <ViewedObject kind="Client" id={client.id}/>}{!clientId && <header className="clients-heading"><h1>Clients</h1><nav aria-label="Client sections">{[["clients", "Clients"], ["portal", "Client Portal"], ["automations", "Automations"], ["settings", "Settings"]].map(([id, label]) => <Link key={id} to={tabPath(id ?? "clients")} state={location.state} aria-current={tab === id ? "page" : undefined}>{label}</Link>)}</nav></header>}
-    {!clientId && tab === "portal" ? <ClientPortalTab /> : clients.isPending ? <p role="status" className="clients-read-state">Loading clients…</p> : clients.isError ? <div role="alert" className="clients-read-state"><h1>Clients unavailable</h1><p>{clients.error.message}</p><button onClick={() => void clients.refetch()}>Retry clients</button></div> : clientId ? client ? <ClientDetail key={`${entryKey}:${client.id}`} client={client} data={clients.data} onUnavailable={showUnavailable} onUpdated={() => setDismissed(client.id)} projectPanel={<ClientProjects clientId={client.id} />} /> : <div className="clients-read-state"><h1>Client not found</h1><p>This client does not exist in the current workspace.</p><Link to="/app/clients">Return to clients</Link></div> : tab === "clients" ? <ClientList data={clients.data} onUnavailable={showUnavailable} /> : <ClientTabs key={entryKey} tab={tab} data={clients.data} onUnavailable={showUnavailable} />}
-    <ClientTools />{unavailable && <Dialog title={unavailable} onClose={() => showUnavailable("")}><p>This preview does not include the next recorded screen for this action. Client data is unchanged.</p><button onClick={() => showUnavailable("")}>Return to clients</button></Dialog>}
+    {!clientId && tab === "portal" ? <ClientPortalTab /> : clients.isPending ? <p role="status" className="clients-read-state">Loading clients…</p> : clients.isError ? <div role="alert" className="clients-read-state"><h1>Clients unavailable</h1><p>{clients.error.message}</p><button onClick={() => void clients.refetch()}>Retry clients</button></div> : clientId ? client ? <ClientDetail key={`${entryKey}:${client.id}`} client={client} data={clients.data} onUnavailable={showUnavailable} onUpdated={() => setDismissed(client.id)} projectPanel={<ClientProjects clientId={client.id} />} invoicePanel={<ClientInvoices clientId={client.id} />} formPanel={<ClientForms key={client.id} clientId={client.id} />} /> : <div className="clients-read-state"><h1>Client not found</h1><p>This client does not exist in the current workspace.</p><Link to="/app/clients">Return to clients</Link></div> : tab === "clients" ? <ClientList data={clients.data} onUnavailable={showUnavailable} /> : <ClientTabs key={entryKey} tab={tab} data={clients.data} onUnavailable={showUnavailable} />}
+    {unavailable && <Dialog title={unavailable} onClose={() => showUnavailable("")}><p>This action is currently unavailable. Your client details have not changed.</p><button onClick={() => showUnavailable("")}>Return to clients</button></Dialog>}
     {created && created === client?.id && created !== dismissed && navigationType !== "POP" && <div role="status" className="client-notice"><span aria-hidden="true">✓</span> You successfully added 1 client.<button aria-label="Dismiss client message" onClick={() => setDismissed(created)}>×</button></div>}
   </section>;
 }

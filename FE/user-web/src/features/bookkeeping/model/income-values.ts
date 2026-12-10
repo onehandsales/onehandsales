@@ -14,7 +14,7 @@ export function incomeValues(input: IncomeDraft) {
   const name = input.name.trim(); if (!name || name.length > 200) throw new IncomeValidationError("name", "Enter an income name of 1–200 characters.");
   if (!/^\d{1,9}(\.\d{1,2})?$/.test(input.amount.trim())) throw new IncomeValidationError("amount", "Enter a positive amount with at most two decimal places.");
   const [whole, fraction = ""] = input.amount.trim().split("."); const amountMinor = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-  if (amountMinor <= 0) throw new IncomeValidationError("amount", "Income amount must be greater than zero in this preview.");
+  if (amountMinor <= 0) throw new IncomeValidationError("amount", "Income amount must be greater than zero at this time.");
   if (!ledgerCurrencies.includes(input.currency)) throw new IncomeValidationError("currency", "Choose a supported currency and tax label.");
   if (!["pre", "after"].includes(input.tax)) throw new IncomeValidationError("tax", "Choose a supported currency and tax label.");
   if (!ledgerDay(input.day)) throw new IncomeValidationError("day", "Enter a valid date from 1900-01-01 to 2100-12-31.");

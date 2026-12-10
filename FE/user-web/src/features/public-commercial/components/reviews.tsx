@@ -50,7 +50,7 @@ export function ReviewVideo() {
       <img className="review-play" src={commercialAssets.play} alt="" width="60" height="60" />
     </button>
     {open && <Dialog title="Customer video unavailable" onClose={() => setOpen(false)}>
-      <p>이 미리보기에는 영상 파일과 자막이 제공되지 않습니다. 포스터만 확인할 수 있으며 외부 플레이어는 열지 않습니다.</p>
+      <p>This video is currently unavailable.</p>
       <button type="button" className="public-button" onClick={() => setOpen(false)}>Back to reviews</button>
     </Dialog>}
   </section>;

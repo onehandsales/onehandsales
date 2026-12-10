@@ -58,8 +58,8 @@ describe("G73 workspace portal settings", () => {
   // 기능 : 쓰기 권한과 설정 대상 ID를 저장소에서도 확인한다.
   it("separates member reads, denied reads, missing state and foreign setting IDs", async () => {
     const f = setup(); await expect(finish(f.portal.save(f.scope(), { ...f.intent({ enabled: true }), settingsId: "studio-a-two:portal-settings" }, signal()))).rejects.toThrow("changed");
-    f.runtime.setSession("preview-b"); expect((await finish(f.portal.read(f.scope(), signal()))).settings.workspaceId).toBe("studio-b"); await expect(finish(f.portal.save(f.scope(), f.intent({ enabled: true }), signal()))).rejects.toThrow("role");
-    f.portal.setScenario("denied"); await expect(finish(f.portal.read(f.scope(), signal()))).rejects.toThrow("access"); f.portal.setScenario("missing"); await expect(finish(f.portal.read(f.scope(), signal()))).rejects.toThrow("not found");
+    f.runtime.setSession("preview-b"); expect((await finish(f.portal.read(f.scope(), signal()))).settings.workspaceId).toBe("studio-b"); await expect(finish(f.portal.save(f.scope(), f.intent({ enabled: true }), signal()))).rejects.toThrow("permission");
+    f.portal.setScenario("denied"); await expect(finish(f.portal.read(f.scope(), signal()))).rejects.toThrow("permission"); f.portal.setScenario("missing"); await expect(finish(f.portal.read(f.scope(), signal()))).rejects.toThrow("not found");
     f.portal.setScenario("read-error"); await expect(finish(f.portal.read(f.scope(), signal()))).rejects.toThrow("Unable to load"); expect((await finish(f.portal.read(f.scope(), signal()))).settings.revision).toBe(0);
   });
 });

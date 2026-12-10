@@ -233,7 +233,7 @@ describe("G10 signup journeys", () => {
   });
   // 기능 : 사용자 변경 직후 남은 Google 계속 버튼이 새 범위의 가입을 시작하지 못하게 한다.
   it("ignores old Google continuation before scope-change cleanup", async () => {
-    await click(".auth-social"); const proceed = element("dialog .auth-primary");
+    await click(".auth-social"); const proceed = element("dialog .dialog__content > button");
     await act(async () => { runtime.setSession("preview-b"); proceed.click(); });
     await settle();
     expect(runtime.getSnapshot().session?.id).toBe("preview-b");
@@ -258,12 +258,12 @@ describe("G10 signup journeys", () => {
   });
   // 기능 : 인증 시나리오를 바꾸면 이전 Google 안내와 조작을 폐기하고 새 시나리오에서 다시 실행한다.
   it("rejects old Google events immediately after changing the authentication scenario", async () => {
-    await click(".auth-social"); const proceed = element("dialog .auth-primary");
+    await click(".auth-social"); const proceed = element("dialog .dialog__content > button");
     await act(async () => { auth.setScenario("slow"); proceed.click(); });
     expect(container.querySelector("dialog")).toBeNull();
     expect(container.querySelector(".auth-progress")).toBeNull();
-    await scenario("normal"); await click(".auth-social"); await click("dialog .auth-primary"); await settle();
-    expect(location.pathname).toBe("/onboarding");
+    await scenario("normal"); await click(".auth-social"); await click("dialog .dialog__content > button"); await settle();
+    expect(location.pathname).toBe("/signup"); expect(runtime.getSnapshot().session).toBeNull();
   });
   // 기능 : 가입 제출 직후 주소가 바뀌면 계정을 저장하거나 실패 표본을 소비하지 않는다.
   it("aborts a submitted signup when navigation wins before React cleanup", async () => {
@@ -392,7 +392,7 @@ describe("G10 signup journeys", () => {
     const intentId = router.state.location.state.publicIntentId;
     await input("#signup-name", "Private Name"); await input(".auth-password input", password); await click(".auth-captcha input");
     await click(".auth-terms a"); expect(location.pathname).toBe("/legal/terms");
-    expect(element(".policy-omission").textContent).toContain("version linked during the original signup has not been confirmed");
+    expect(element(".policy-omission").textContent).toContain("Some sections of this document are currently unavailable");
     await traverse("back");
     expect(element<HTMLInputElement>("#signup-email").value).toBe("landing@example.test");
     expect(element<HTMLInputElement>("#signup-name").value).toBe("");
@@ -433,20 +433,18 @@ describe("G10 signup journeys", () => {
   });
 
   // 기능 : 가상 Google 창은 취소 때 초안을 유지하고 명시적 샘플 선택 후에만 계정을 만든다.
-  it("keeps Google signup an explicit local choice and preserves input when dismissed", async () => {
-    await fill(); await click(".auth-social"); expect(element("dialog").textContent).toContain("No Google account or OAuth service is opened");
+  it("keeps unavailable Google signup separate from email signup and preserves input when dismissed", async () => {
+    await fill(); await click(".auth-social"); expect(element("dialog").textContent).toContain("currently unavailable");
     await click('.dialog__close'); expect(element<HTMLInputElement>(".auth-password input").value).toBe(password);
-    await click(".auth-social"); await click("dialog .auth-primary"); await settle();
-    expect(location.pathname).toBe("/onboarding"); expect(element(".setup-form h1").textContent).toBe("Welcome, Google.");
+    await click(".auth-social"); await click("dialog .dialog__content > button"); await settle();
+    expect(location.pathname).toBe("/signup"); expect(runtime.getSnapshot().session).toBeNull(); await click('.auth-signup button[type="submit"]'); await settle(); expect(location.pathname).toBe("/onboarding");
   });
 
   // 기능 : 명시적으로 고른 이메일 목 분기의 만료·취소·재가입·확인을 같은 입력으로 검증한다.
   it("expires and cancels the optional email challenge before a fresh successful verification", async () => {
     await fill(); await scenario("verify-email"); await click('.auth-signup button[type="submit"]'); await settle();
-    expect(location.pathname).toBe("/verify-email"); expect(container.textContent).toContain("No email has been sent");
-    const expire = Array.from(container.querySelectorAll<HTMLButtonElement>(".auth-boundary button")).find(button => button.textContent === "Expire sample link");
-    if (!expire) throw new Error("Missing expiration control");
-    await act(async () => expire.click()); expect(element<HTMLButtonElement>(".auth-boundary .auth-primary").disabled).toBe(true);
+    expect(location.pathname).toBe("/verify-email"); expect(container.textContent).toContain("Verify your email");
+    await act(async () => auth.expireEmailChallenge()); expect(element<HTMLButtonElement>(".auth-boundary .auth-primary").disabled).toBe(true);
     await click('.auth-boundary > a[href="/signup"]');
     await fill(); await click('.auth-signup button[type="submit"]'); await settle();
     expect(location.pathname).toBe("/verify-email");
@@ -456,9 +454,9 @@ describe("G10 signup journeys", () => {
   // 기능 : 같은 탭에서 세션을 끝내도 가상 계정은 남아 중복 이메일을 거절한다.
   it("rejects a duplicate account after ending the local session without losing corrections", async () => {
     await fill(); await click('.auth-signup button[type="submit"]'); await settle();
-    await click(".setup-local > button"); expect(location.pathname).toBe("/signup");
+    await act(async () => { auth.expireSession(); void router.navigate("/signup"); }); expect(location.pathname).toBe("/signup");
     await fill(); await click('.auth-signup button[type="submit"]'); await settle();
-    expect(element(".auth-error-box").textContent).toContain("already has");
+    expect(element(".auth-error-box").textContent).toContain("already exists");
     expect(element<HTMLInputElement>(".auth-password input").value).toBe(password);
     await input("#signup-email", "other-signup@example.test"); expect(container.querySelector(".auth-error-box")).toBeNull();
     await click('.auth-signup button[type="submit"]'); await settle(); expect(location.pathname).toBe("/onboarding");

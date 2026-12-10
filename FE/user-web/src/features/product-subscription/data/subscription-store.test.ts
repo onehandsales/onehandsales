@@ -21,7 +21,7 @@ it("rejects missing, invalid and expired virtual inputs before creating a reques
 // 기능 : 동일 요청을 동시에 확정해도 하나의 구독·영수증만 생성하고 반환값 변조를 차단한다.
 it.each(["monthly", "yearly"] as const)("saves and reloads one %s subscription and receipt without retaining card input", async cycle => {
  const s=setup(); try { const before=s.runtime.getSnapshot(), intent=s.store.begin(s.scope(),cycle,"virtual-valid"); const id=intent.id; intent.totalMinor=1;
- await expect(finish(s.store.commit(s.scope(),id,signal()))).rejects.toThrow("confirmation"); await finish(s.store.verify(s.scope(),id,signal()));
+ await expect(finish(s.store.commit(s.scope(),id,signal()))).rejects.toThrow("Complete verification first."); await finish(s.store.verify(s.scope(),id,signal()));
  const [one,two]=await finish(Promise.all([s.store.commit(s.scope(),id,signal()),s.store.commit(s.scope(),id,signal())])); expect(one).toEqual(two); expect(one.totalMinor).toBe(cycle==="yearly"?25200:2500);
  const read=await finish(s.store.read(s.scope(),signal())); expect(read.subscription?.id).toBe(one.id); expect(read.receipts).toHaveLength(1); expect(read.receipts[0]).toMatchObject({requestId:id,subscriptionId:one.id,totalMinor:one.totalMinor,status:"mock-recorded"});
  expect(JSON.stringify(read)).not.toMatch(/virtual-valid|CVC|cardNumber|token/); expect(s.runtime.getSnapshot()).toBe(before);
@@ -32,7 +32,7 @@ it.each(["monthly", "yearly"] as const)("saves and reloads one %s subscription a
 // 기능 : 확인 실패·저장 실패·저장 후 재조회 실패가 서로 다른 단계이며 재시도 ID를 보존한다.
 it.each(["verification-error","save-error","after-save-read-error"] as const)("retries %s without duplicate subscriptions or receipts",async scenario=>{
  const s=setup();try{s.store.setScenario(scenario); const i=s.store.begin(s.scope(),"monthly","virtual-valid");
- if(scenario==="verification-error")await expect(finish(s.store.verify(s.scope(),i.id,signal()))).rejects.toThrow("verification failed");
+ if(scenario==="verification-error")await expect(finish(s.store.verify(s.scope(),i.id,signal()))).rejects.toThrow("Verification failed");
  await finish(s.store.verify(s.scope(),i.id,signal())); if(scenario==="save-error")await expect(finish(s.store.commit(s.scope(),i.id,signal()))).rejects.toThrow("Unable to save");
  const done=await finish(s.store.commit(s.scope(),i.id,signal())); if(scenario==="after-save-read-error")await expect(finish(s.store.read(s.scope(),signal()))).rejects.toThrow("was saved");
  s.store.cancel(s.scope(),i.id); expect(await finish(s.store.commit(s.scope(),i.id,signal()))).toEqual(done); const read=await finish(s.store.read(s.scope(),signal()));expect(read.receipts).toHaveLength(1);expect(read.subscription?.requestId).toBe(i.id);

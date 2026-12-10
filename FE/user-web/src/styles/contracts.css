@@ -19,7 +19,7 @@
 .contract-sample-note { background: #fbf6de; padding: 20px; border: 1px solid #dedbc9; border-radius: 3px; color: #7d898e; font-size: 14px; }.contract-sample-note small { display: block; font-size: 11px; margin-top: 8px; }
 .contract-create footer { padding: 20px; border-top: 1px solid #e7e9e5; text-align: center; }.contract-create footer .contract-primary { display: block; width: 100%; min-height: 46px; }
 .app-shell:has(.contract-wizard) { display: block; padding-left: 0; }
-.app-shell:has(.contract-wizard) > .app-sidebar-desktop, .app-shell:has(.contract-wizard) > .app-toolbar, .app-shell:has(.contract-wizard) > .app-local-tools { display: none; }
+.app-shell:has(.contract-wizard) > .app-sidebar-desktop, .app-shell:has(.contract-wizard) > .app-toolbar { display: none; }
 .app-shell:has(.contract-wizard) > .app-main { margin: 0; padding: 0; width: 100%; }
 .contract-workspace:has(.contract-wizard) { padding: 0; }
 .contract-workspace:has(.contract-wizard) > .contract-introduction, .contract-workspace:has(.contract-wizard) > .contract-tools { display: none; }
@@ -47,7 +47,7 @@
 .contract-invoice-planned strong span { color: #a5ada8; }
 .contract-invoice-fields small, .contract-step-actions small { display: block; margin: 20px 0; font-size: 13px; color: #6d7d71; }
 .app-shell:has(.contract-editor) { display: block; padding-left: 0; }
-.app-shell:has(.contract-editor) > .app-sidebar-desktop, .app-shell:has(.contract-editor) > .app-toolbar, .app-shell:has(.contract-editor) > .app-local-tools { display: none; }
+.app-shell:has(.contract-editor) > .app-sidebar-desktop, .app-shell:has(.contract-editor) > .app-toolbar { display: none; }
 .app-shell:has(.contract-editor) > .app-main { margin: 0; padding: 0; width: 100%; }
 .contract-workspace:has(.contract-editor) { padding: 0; }
 .contract-workspace:has(.contract-wizard) > .contract-list { display: none; }

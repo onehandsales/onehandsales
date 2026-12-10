@@ -1,10 +1,9 @@
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useRef } from "react";
-import type { ChangeEvent } from "react";
-import { SettingsNavigation, AccountNavigation } from "@/features/company-settings";
-import { ClientModePanel, useClientMode, type ClientModeScenario } from "@/features/account-settings";
-import "@/styles/company-settings.css";
+import { ClientModePanel,useClientMode } from "@/features/account-settings";
+import { AccountNavigation,SettingsNavigation } from "@/features/company-settings";
 import "@/styles/client-mode.css";
+import "@/styles/company-settings.css";
+import { useEffect,useRef } from "react";
+import { Navigate,useLocation,useNavigate } from "react-router-dom";
 
 const unsupported = ["accountId", "userId", "workspaceId", "mode", "plan"];
 // 기능 : 본인 전용 설정 경로와 조회 시나리오를 조합하고 이력·문맥별 안내 초안을 폐기한다.
@@ -27,9 +26,8 @@ export function ClientModePage() {
     recovery.current = { key: entry.source.getKey(), revision: entry.lifetime.revision, context: entry.lifetime.context, origin };
   }
   // 기능 : 이전 방문의 시나리오 선택을 차단하고 같은 선택의 no-op을 유지한다.
-  function changeScenario(event: ChangeEvent<HTMLSelectElement>) { if (entry.isCurrent()) mode.store.setScenario(event.target.value as ClientModeScenario); }
   return <section className="company-settings client-mode-settings"><SettingsNavigation/><div className="company-settings-layout" ref={layout}><AccountNavigation/>{invalid ? <div className="company-settings-panel company-read-state" role="alert"><h2>Invalid Client Mode URL</h2><p>Client Mode shows your current account. Account selectors and mode or plan overrides are not supported in this URL.</p><button type="button" onClick={recoverUrl}>Return to your Client Mode</button></div> : <ClientModePanel key={entry.key} mode={mode}/>}</div>
-    <details className="company-tools"><summary>Local Client Mode scenarios</summary><p>This is a read-only Contractor sample for your account. The Business gate does not change modes, subscriptions, roles or Client Portal access.</p><label>Client Mode scenario<select value={mode.scenario} onChange={changeScenario}>{["normal", "slow", "read-error", "missing", "denied"].map(value => <option key={value}>{value}</option>)}</select></label></details>
+
   </section>;
 }
 // 기능 : 기존 placeholder 주소를 본인 설정 정본으로 옮기되 query/hash/state는 보존한다.

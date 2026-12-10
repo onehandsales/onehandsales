@@ -34,7 +34,7 @@ export function createClientStore(preview: PreviewRuntime): ClientStore {
   // 기능 : 제출 ID 하나에 고객·기본 연락처·태그 연결을 함께 저장하고 실패 시 부분 반영하지 않는다.
   async function create(scope: PreviewScope, input: ClientDraft, submissionId: string, signal: AbortSignal) {
     const draft = structuredClone(input); const error = clientDraftError(draft); if (error) throw new PreviewError("invalid", error);
-    await wait(scope, signal); if (state.scenario === "empty") throw new PreviewError("invalid", "Choose normal to create a client outside the empty preview."); const key = `${scope.workspaceId}:${scope.actorId}:${submissionId}`; const saved = submissions.get(key); if (saved) return structuredClone(saved);
+    await wait(scope, signal); if (state.scenario === "empty") throw new PreviewError("invalid", "Client creation is currently unavailable."); const key = `${scope.workspaceId}:${scope.actorId}:${submissionId}`; const saved = submissions.get(key); if (saved) return structuredClone(saved);
     if (state.scenario === "write-error" && !failed) { failed = true; throw new PreviewError("write", "Unable to add client. Your inputs are preserved. Please try again."); }
     const current = data(scope.workspaceId); if (draft.tagIds.some(id => !current.tags.some(tag => tag.id === id))) throw new PreviewError("invalid", "Choose tags from this workspace.");
     const number = ++sequence; const contact = { id: `${scope.workspaceId}:contact-new-${number}`, workspaceId: scope.workspaceId, name: draft.contactName.trim(), email: draft.email.trim() };
@@ -44,7 +44,7 @@ export function createClientStore(preview: PreviewRuntime): ClientStore {
   // 기능 : 고객 정의·값·이미지만 원자적으로 바꾸고 생성/다른 업무 원본은 보존한다.
   async function edit(scope: PreviewScope, input: ClientEdit, signal: AbortSignal) {
     const command = structuredClone(input); await wait(scope, signal);
-    if (state.scenario === "empty") throw new PreviewError("invalid", "Choose normal to edit outside the empty preview.");
+    if (state.scenario === "empty") throw new PreviewError("invalid", "Editing is currently unavailable.");
     if (state.scenario === "write-error" && !failed) { failed = true; throw new PreviewError("write", "Unable to save. Your inputs are preserved. Please try again."); }
     if (command.kind === "add-field" && !command.id.startsWith(scope.workspaceId + ":client-field-")) throw new PreviewError("invalid", "Choose a field ID from this workspace.");
     if (command.kind === "add-field" && retiredFields.has(command.id)) throw new Error("This field was removed. Start a new field instead.");

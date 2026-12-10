@@ -38,25 +38,25 @@ export function createSubscriptionStore(runtime: PreviewRuntime, now: () => stri
   // 기능 : 가상 입력 검증 뒤 카드 입력을 제외한 가격·대상 snapshot만 최초 요청에 고정한다.
   function begin(scope: PreviewScope, cycle: Parameters<SubscriptionStore["begin"]>[1], fixture: Parameters<SubscriptionStore["begin"]>[2]) {
     guard(scope, generation, true); const error = paymentFixtureError(fixture); if (error) throw new Error(error);
-    if (records.has(scope.workspaceId)) throw new Error("This workspace already has a mock subscription. Plan changes are outside this flow.");
+    if (records.has(scope.workspaceId)) throw new Error("This workspace already has a subscription.");
     const intent: SubscriptionIntent = { ...subscriptionQuote(cycle), id: `product-attempt-${++sequence}`, scope: { ...scope } };
     requests.set(intent.id, { intent: structuredClone(intent), generation, verified: false, cancelled: false, verificationFailed: false, saveFailed: false }); return intent;
   }
   // 기능 : 추가 확인의 로컬 상태만 확정하며 외부 인증이나 결제를 수행하지 않는다.
   async function verify(scope: PreviewScope, id: string, signal: AbortSignal) {
     const item = request(scope, id); await delay(signal); signal.throwIfAborted(); request(scope, id);
-    if (!item.verificationFailed && state.scenario === "verification-error") { item.verificationFailed = true; throw new Error("Local verification failed. Retry this same request."); }
+    if (!item.verificationFailed && state.scenario === "verification-error") { item.verificationFailed = true; throw new Error("Verification failed. Please try again."); }
     item.verified = true;
   }
   // 기능 : 확인된 요청을 한 번만 저장하고 동일 완료 재시도에는 같은 구독·영수증을 반환한다.
   async function commit(scope: PreviewScope, id: string, signal: AbortSignal) {
     // 1. 최초 확인 요청과 현재 권한을 검증하고 지연 뒤에도 취소·문맥 변경을 재검증한다.
-    const item = request(scope, id); if (!item.verified) throw new Error("Complete the local confirmation first.");
+    const item = request(scope, id); if (!item.verified) throw new Error("Complete verification first.");
     await delay(signal); signal.throwIfAborted(); request(scope, id);
     // 2. 같은 완료 요청은 저장 결과를 재사용하며 경쟁 요청과 최초 저장 실패는 분리한다.
     if (item.result) return structuredClone(item.result);
     if (records.has(scope.workspaceId)) throw new Error("Another request already saved this workspace subscription. Reload the saved result.");
-    if (!item.saveFailed && (state.scenario === "save-error" || runtime.getSnapshot().scenario === "write-error")) { item.saveFailed = true; throw new Error("Unable to save this mock subscription. Retry preserves the original request and amount."); }
+    if (!item.saveFailed && (state.scenario === "save-error" || runtime.getSnapshot().scenario === "write-error")) { item.saveFailed = true; throw new Error("Unable to save your subscription. Please try again."); }
     const createdAt = now(), period = subscriptionPeriod(createdAt, item.intent.cycle);
     const { scope: target, id: requestId, ...quote } = item.intent;
     const saved: ProductSubscription = { ...quote, ...period, id: `product-subscription-${++sequence}`, requestId, actorId: target.actorId, workspaceId: target.workspaceId, createdAt, status: "mock-active" };

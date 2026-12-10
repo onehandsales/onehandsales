@@ -7,3 +7,5 @@ export { createProposalAutomationStore } from "./data/create-proposal-automation
 export { ProposalAutomationContext } from "./data/proposal-automation-context";
 
 export { ProposalEntryContext } from "./model/proposal-entry-context";
+
+export { useProposals } from "./hooks/use-proposals";

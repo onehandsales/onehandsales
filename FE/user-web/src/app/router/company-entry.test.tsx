@@ -246,7 +246,7 @@ describe("G09 company and historical policy journeys", () => {
     expect(container.querySelectorAll(".careers-values article")).toHaveLength(3);
     const photos = Array.from(container.querySelectorAll<HTMLImageElement>(".careers-group"));
     expect(photos).toHaveLength(2); expect(photos[0]?.src).not.toBe(photos[1]?.src);
-    expect(element(".company-history-note").textContent).toContain("not current job openings");
+    expect(container.querySelector(".company-history-note")).toBeNull();
   });
 
   // 기능 : 정책의 보이는 문단·마지막 목록 항목을 보존하고 발췌와 날짜의 의미를 구분한다.
@@ -255,11 +255,11 @@ describe("G09 company and historical policy journeys", () => {
     const items = Array.from(container.querySelectorAll(".policy-request-items li"), item => item.textContent);
     expect(items).toHaveLength(5); expect(items.at(-1)).toBe("- What processes are using this information");
     expect(element(".policy-copy").textContent).toContain("In particular, Bonsai offers a Google");
-    expect(element(".policy-omission").textContent).toContain("not the complete legal document");
+    expect(element(".policy-omission").textContent).toContain("Some sections of this document are currently unavailable");
     expect(container.querySelectorAll('.privacy-bottom a[href="/outbound/cookie-policy"]')).toHaveLength(1);
     await click('.policy-links a[href="/legal/terms"]');
     expect(element(".policy-copy").textContent).toContain("Last Updated: June 30, 2020");
-    expect(element(".policy-copy").textContent).toContain("not a verified effective date");
+    expect(element(".policy-omission").textContent).toContain("Some sections of this document are currently unavailable");
     expect(container.querySelector(".policy-copy form, .policy-copy input")).toBeNull();
     await traverse("back"); expect(location.pathname).toBe("/legal/privacy");
   });
@@ -331,7 +331,7 @@ describe("G09 company and historical policy journeys", () => {
     await navigate("/blog?q=company#results"); const key = router.state.location.key;
     await click('.public-footer a[href="/outbound/linkedin"]');
     await click('.public-auth-links a[href="/signup"]'); await click('.auth-terms a[href="/legal/terms"]');
-    expect(element(".policy-omission").textContent).toContain("version linked during the original signup has not been confirmed");
+    expect(element(".policy-omission").textContent).toContain("Some sections of this document are currently unavailable");
     await traverse("back"); await click(".auth-below > .auth-secondary");
     expect(location.pathname).toBe("/outbound/linkedin"); await returnToSource();
     expect(currentUrl()).toBe("/blog?q=company#results"); expect(router.state.location.key).toBe(key);

@@ -56,7 +56,7 @@ export function useSubscription(initialPlan: PlanId, initialCycle: BillingCycle)
   // 기능 : 현재 모달 취소는 미확정 의도를 폐기하고 확정 후에는 조회만 이어간다.
   function close() { if (!isCurrent() || latest.current.step === "closed") return; const saved = committed.current; invalidateIntent(); update({ fixture: "", step: "closed" }); if (saved) void query.refetch(); }
   // 기능 : 최신 선택이 Starter일 때만 가상 입력 단계로 진행한다.
-  function choose() { if (!editable("plans")) return; if (latest.current.plan !== "starter") { update({ error: "This preview supports Starter checkout only. No plan or account mode was changed.", success: null }); return; } update({ error: null, success: null, step: "checkout" }); }
+  function choose() { if (!editable("plans")) return; if (latest.current.plan !== "starter") { update({ error: "This plan is currently unavailable. Choose Starter to continue.", success: null }); return; } update({ error: null, success: null, step: "checkout" }); }
   // 기능 : 최신 전체 입력을 최초 요청에 고정하고 추가 확인으로 이동한다.
   function begin() { if (!editable("checkout") || intent.current) return false; try { intent.current = store.begin(scope, latest.current.cycle, latest.current.fixture); update({ error: null, checked: false, success: null, step: "verification" }); return true; } catch (cause) { update({ error: (cause as Error).message }); return false; } }
   // 기능 : 추가 확인 취소는 요청/체크만 폐기하고 가상 입력을 유지한다.

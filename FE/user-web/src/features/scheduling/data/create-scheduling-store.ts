@@ -21,8 +21,8 @@ export function createSchedulingStore(runtime: PreviewRuntime, now: () => number
   function assertScope(scope: PreviewScope, writing = false) {
     const current = runtime.getSnapshot();
     if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Scheduling scope changed", "AbortError");
-    if (invitationAccess(current) || state.scenario === "denied") throw new PreviewError("denied", "Scheduling is unavailable in this access scenario.");
-    if (writing && current.session.role !== "owner") throw new Error("Only the workspace owner can change scheduling in this preview.");
+    if (invitationAccess(current) || state.scenario === "denied") throw new PreviewError("denied", "Scheduling is unavailable for your account.");
+    if (writing && current.session.role !== "owner") throw new Error("Only the workspace owner can change scheduling at this time.");
   }
   // 기능 : 취소·문맥 변경·장애 설정 변경 이후의 오래된 결과를 폐기한다.
   async function wait(scope: PreviewScope, signal: AbortSignal, writing = false) { assertScope(scope, writing); const expected = generation; await abortableDelay(state.scenario === "slow" ? 1500 : 120, signal); signal.throwIfAborted(); assertScope(scope, writing); if (expected !== generation) throw new DOMException("Scheduling request replaced", "AbortError"); }
@@ -44,10 +44,10 @@ export function createSchedulingStore(runtime: PreviewRuntime, now: () => number
     if (attempt && attempt.fingerprint !== fingerprint) throw new Error("Retry the original settings or start a new save attempt.");
     if (!attempt) eventIntents.set(key, { fingerprint }); await wait(scope, signal, true);
     const rows = eventTypes.get(scope.workspaceId) ?? []; const replay = rows.find(row => row.id === eventIntents.get(key)?.id); if (replay) return copyType(replay);
-    if (state.scenario === "empty") throw new Error("Creation is unavailable in the empty preview.");
+    if (state.scenario === "empty") throw new Error("Creation is currently unavailable.");
     if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to create event type. No type was saved. Retry the same settings."); }
     const row: EventType = { id: `${scope.workspaceId}:event-type-${++sequence}`, workspaceId: scope.workspaceId, ownerId: scope.actorId, createdAt: now(), revision: 1, draft: snapshot };
-    eventCompanyNames.set(row.id, runtime.getSnapshot().session?.workspaces.find(workspace => workspace.id === scope.workspaceId)?.name ?? "Local workspace");
+    eventCompanyNames.set(row.id, runtime.getSnapshot().session?.workspaces.find(workspace => workspace.id === scope.workspaceId)?.name ?? "My company");
     rows.push(row); eventTypes.set(scope.workspaceId, rows); eventIntents.set(key, { fingerprint, id: row.id }); publish(); return copyType(row);
   }
   // 기능 : 저장 시작의 유형 ID·revision·초안을 고정하고 중복 재시도나 오래된 편집의 덮어쓰기를 막는다.
@@ -69,26 +69,26 @@ export function createSchedulingStore(runtime: PreviewRuntime, now: () => number
   async function publicRow(workspaceId: string, id: string, signal: AbortSignal) {
     const expected = generation; await abortableDelay(state.scenario === "slow" ? 1500 : 120, signal); signal.throwIfAborted();
     if (expected !== generation) throw new DOMException("Booking view changed", "AbortError");
-    if (state.scenario === "denied") throw new Error("This booking page is unavailable in the restricted preview.");
+    if (state.scenario === "denied") throw new Error("You do not have permission to view this booking page.");
     if (state.scenario === "read-error" && !failed) { failed = true; throw new Error("Unable to load this booking page. Please retry."); }
     const row = eventTypes.get(workspaceId)?.find(value => value.id === id && value.workspaceId === workspaceId);
-    if (!row || state.scenario === "empty") throw new Error("Booking page unavailable. The link may be invalid or this tab’s local sample may have reset."); return row;
+    if (!row || state.scenario === "empty") throw new Error("Booking page unavailable. Check the link and try again."); return row;
   }
   // 기능 : 공개 페이지에 필요한 표시 snapshot만 반환하고 계정·캘린더·작성자·내부 옵션은 노출하지 않는다.
-  async function readPublic(workspaceId: string, id: string, signal: AbortSignal): Promise<PublicEventType> { const row = await publicRow(workspaceId, id, signal); const draft = copyEventDraft(row.draft); return { id: row.id, workspaceId: row.workspaceId, revision: row.revision, companyName: eventCompanyNames.get(row.id) ?? "Local workspace", slug: draft.slug, name: draft.name, description: draft.description, durationMinutes: Number(draft.duration) * (draft.durationUnit === "hours" ? 60 : 1), meetingType: draft.meetingType, location: draft.location, timezone: draft.timezone, branding: draft.branding }; }
+  async function readPublic(workspaceId: string, id: string, signal: AbortSignal): Promise<PublicEventType> { const row = await publicRow(workspaceId, id, signal); const draft = copyEventDraft(row.draft); return { id: row.id, workspaceId: row.workspaceId, revision: row.revision, companyName: eventCompanyNames.get(row.id) ?? "My company", slug: draft.slug, name: draft.name, description: draft.description, durationMinutes: Number(draft.duration) * (draft.durationUnit === "hours" ? 60 : 1), meetingType: draft.meetingType, location: draft.location, timezone: draft.timezone, branding: draft.branding }; }
   // 기능 : 현재 저장된 유형의 한 달 슬롯만 읽으며 연결·유형·예약 기록을 변경하지 않는다.
   async function readPublicMonth(workspaceId: string, id: string, month: string, zone: string, signal: AbortSignal) { const row = await publicRow(workspaceId, id, signal); return calculateBookingMonth(row.draft, month, zone, now()); }
   // 기능 : 같은 계정 재연결은 ID를 유지하며 최초 의도의 대상만 한 번 연결한다.
   async function linkCalendar(scope: PreviewScope, input: ConnectionInput, intent: string, signal: AbortSignal) {
     assertScope(scope, true); const snapshot = { ...input }; const key = `${scope.workspaceId}:${scope.actorId}:link:${intent}`; const target = `${snapshot.provider}:${snapshot.accountId}`;
-    if (!snapshot.consent || snapshot.provider !== "google" || !["sample-primary", "sample-secondary"].includes(snapshot.accountId)) throw new Error("Select the supported local account and consent before connecting.");
+    if (!snapshot.consent || snapshot.provider !== "google" || !["sample-primary", "sample-secondary"].includes(snapshot.accountId)) throw new Error("Give permission before connecting your calendar.");
     if (!intent.trim() || (targets.has(key) && targets.get(key) !== target)) throw new Error("Retry the original calendar account or cancel this attempt.");
     targets.set(key, target); await wait(scope, signal, true);
     const rows = connections.get(scope.workspaceId) ?? []; const replay = rows.find(value => value.id === completed.get(key)); if (replay) return copy(replay);
-    if (state.scenario === "empty") throw new Error("Connection is unavailable in the empty preview.");
-    if (["write-error", "callback-error"].includes(state.scenario) && !failed) { failed = true; throw new Error(state.scenario === "callback-error" ? "The local calendar callback failed. No connection was saved. Retry this account." : "Unable to connect. No connection was saved. Please retry."); }
+    if (state.scenario === "empty") throw new Error("Connection is currently unavailable.");
+    if (["write-error", "callback-error"].includes(state.scenario) && !failed) { failed = true; throw new Error(state.scenario === "callback-error" ? "The calendar connection failed. No connection was saved. Please try again." : "Unable to connect. No connection was saved. Please retry."); }
     let row = rows.find(value => value.provider === snapshot.provider && value.accountId === snapshot.accountId && value.ownerId === scope.actorId);
-    if (!row) { const id = `${scope.workspaceId}:calendar-connection-${++sequence}`; const accountLabel = snapshot.accountId === "sample-primary" ? "jane.calendar@example.test" : "studio.calendar@example.test"; row = { id, workspaceId: scope.workspaceId, ownerId: scope.actorId, provider: "google", accountId: snapshot.accountId, accountLabel, calendarId: `${id}:primary`, calendars: [{ id: `${id}:primary`, label: accountLabel }, { id: `${id}:work`, label: "Work (local sample)" }], status: "mock-connected" }; rows.push(row); connections.set(scope.workspaceId, rows); }
+    if (!row) { const id = `${scope.workspaceId}:calendar-connection-${++sequence}`; const accountLabel = snapshot.accountId === "sample-primary" ? "jane.calendar@example.test" : "studio.calendar@example.test"; row = { id, workspaceId: scope.workspaceId, ownerId: scope.actorId, provider: "google", accountId: snapshot.accountId, accountLabel, calendarId: `${id}:primary`, calendars: [{ id: `${id}:primary`, label: accountLabel }, { id: `${id}:work`, label: "Work" }], status: "mock-connected" }; rows.push(row); connections.set(scope.workspaceId, rows); }
     completed.set(key, row.id); publish(); return copy(row);
   }
   // 기능 : 현재 연결 안에 있는 캘린더 ID만 선택하고 같은 ID 재선택은 변경하지 않는다.

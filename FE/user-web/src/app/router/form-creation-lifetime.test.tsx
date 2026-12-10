@@ -106,7 +106,7 @@ it("G44 retains committed recovery across a failed list refresh", async () => {
   vi.spyOn(store,"read").mockRejectedValueOnce(new Error("Refresh failed"));
   vi.spyOn(store,"current").mockImplementationOnce(() => { throw new Error("Lookup failed"); });
   await app.click(".form-new-options button"); await app.settle(); await app.settle();
-  expect(document.body.textContent).toContain("Refresh failed"); expect(document.body.textContent).toContain("Form saved (");
+  expect(document.body.textContent).toContain("Refresh failed"); expect(document.body.textContent).toContain("Your form was saved.");
   await act(async () => button("Retry loading forms").click()); await app.settle();
   await act(async () => button("Retry saved form lookup").click()); await app.settle();
   expect(create).toHaveBeenCalledTimes(1); expect(await rows()).toHaveLength(1);

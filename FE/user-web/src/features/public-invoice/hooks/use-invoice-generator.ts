@@ -85,7 +85,7 @@ export function useInvoiceGenerator() {
       if (state.scenario === "write-error" && failedRevision.current !== state.revision) {
         if (document.activeElement?.id === "invoice-cancel-handoff") focusAfterRender("invoice-download");
         failedRevision.current = state.revision; submitted.current = false; setPending(false);
-        setFailure("The preview could not continue. Your invoice is still here. Please try again."); return;
+        setFailure("Unable to continue. Your invoice is still here. Please try again."); return;
       }
       const publicIntentId = start("invoicegenerator", "/invoice-generator", false, { invoice: snapshot, returnTo, returnState });
       // 이유 : 즉시 뒤로가기가 가입 렌더를 건너뛰어 이전 제출 잠금을 남기지 않도록 이동을 먼저 반영한다.

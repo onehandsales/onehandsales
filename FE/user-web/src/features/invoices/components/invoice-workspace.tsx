@@ -1,20 +1,18 @@
 import { ViewedObject } from "@/features/global-search";
-import { InvoiceCustomerPreview } from "./invoice-customer-preview";
-import type { InvoicePreviewPanel } from "./invoice-preview-panels";
-import { InvoiceCreate } from "./invoice-create";
-import { InvoiceDocumentEditor } from "./invoice-document-editor";
-import type { InvoiceDocument } from "../model/invoice-types";
-import { usePaymentConnection } from "../hooks/use-payment-connection";
 import { X } from "lucide-react";
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { useLocation, useNavigate, useSearchParams, useParams } from "react-router-dom";
-import { PaymentMethods } from "./payment-methods";
-import type { Scenario } from "@/features/preview";
+import { useEffect,useRef,useState } from "react";
+import { useLocation,useNavigate,useParams,useSearchParams } from "react-router-dom";
 import { useInvoices } from "../hooks/use-invoices";
-import { InvoiceList } from "./invoice-list";
+import { usePaymentConnection } from "../hooks/use-payment-connection";
+import type { InvoiceDocument } from "../model/invoice-types";
+import { InvoiceCreate } from "./invoice-create";
+import { InvoiceCustomerPreview } from "./invoice-customer-preview";
 import { InvoiceDefaultsEditor } from "./invoice-defaults";
+import { InvoiceDocumentEditor } from "./invoice-document-editor";
+import { InvoiceList } from "./invoice-list";
+import type { InvoicePreviewPanel } from "./invoice-preview-panels";
 import { InvoiceSettings } from "./invoice-settings";
-import type { InvoiceState } from "../model/invoice-types";
+import { PaymentMethods } from "./payment-methods";
 
 // 기능 : 내부 청구서의 URL 문맥·설정 진입과 조회 결과를 조립한다.
 export function InvoiceWorkspace() {
@@ -48,29 +46,31 @@ export function InvoiceWorkspace() {
   // 기능 : 결제 진입은 현재 목록 조건을 유지한다.
   function openPayments() { update({ view: "payments" }); }
   // 기능 : 장애 시나리오 전환은 조회와 초안 수명을 새로 시작한다.
-  function changeScenario(event: ChangeEvent<HTMLSelectElement>) { query.store.setScenario(event.currentTarget.value as Scenario); }
   // 기능 : 수록 시점이 다른 목록을 설정 저장과 무관한 명시적 표본으로 선택한다.
-  function changeSample(event: ChangeEvent<HTMLSelectElement>) { query.store.setSample(event.currentTarget.value as InvoiceState["sample"]); }
   // 기능 : 생성 모달은 현재 조회 문맥을 보존한 URL 상태로 연다.
   function openCreate() { update({ view: "create" }); }
+  const origin = location.state?.invoiceOrigin;
+  const canReturn = origin?.workspaceId === query.scope.workspaceId && typeof origin.pathname === "string" && /^\/app\/(clients|projects)\/[^/]+$/.test(origin.pathname) && typeof origin.search === "string" && typeof origin.hash === "string";
+  // 기능 : 고객·프로젝트에서 연 생성 취소는 저장 없이 원래 목록 문맥으로 복귀한다.
+  function closeCreate() { if (!query.entry.isCurrent()) return; if (canReturn) void navigate({ pathname: origin.pathname, search: origin.search, hash: origin.hash }, { replace: true, state: origin.state }); else update({ view: null, create: null }); }
   // 기능 : 생성된 ID로만 이동하고 복귀할 목록 조건·hash·state를 보존한다.
   function created(row: InvoiceDocument) { if (!query.entry.isCurrent()) return; const next = new URLSearchParams(params); next.delete("view"); next.delete("create"); next.delete("panel"); void navigate({ pathname: `/app/invoices/${encodeURIComponent(row.id)}`, search: next.toString(), hash: location.hash }, { replace: true, state: location.state }); }
   // 기능 : 상세에서 외부 query와 이력 상태를 보존하여 목록으로 돌아간다.
-  function backToList() { if (!query.entry.isCurrent()) return; const next = new URLSearchParams(params); next.delete("view"); next.delete("create"); next.delete("panel"); void navigate({ pathname: "/app/invoices", search: next.toString(), hash: location.hash }, { state: location.state }); }
+  function backToList() { if (!query.entry.isCurrent()) return; if (canReturn) { void navigate({ pathname: origin.pathname, search: origin.search, hash: origin.hash }, { state: origin.state }); return; } const next = new URLSearchParams(params); next.delete("view"); next.delete("create"); next.delete("panel"); void navigate({ pathname: "/app/invoices", search: next.toString(), hash: location.hash }, { state: location.state }); }
   const document = query.data?.documents.find(row => row.id === invoiceId);
   const ledgerReturn = location.state?.ledgerReturn;
   // 기능 : 장부에서 들어온 경우 검증한 같은 작업공간의 조회 문맥으로 복귀한다.
   function backToBookkeeping() { if (!query.entry.isCurrent()) return; if (ledgerReturn?.pathname === "/app/bookkeeping" && ledgerReturn.workspaceId === query.scope.workspaceId && typeof ledgerReturn.search === "string" && typeof ledgerReturn.hash === "string") void navigate({ pathname: ledgerReturn.pathname, search: ledgerReturn.search, hash: ledgerReturn.hash }, { state: ledgerReturn.state }); }
   const record = query.data?.invoices.find(row => row.id === invoiceId);
-  if (invoiceId) return <section ref={root} className="invoice-detail-workspace">{!query.isFetching && !query.isError && !invalid && record && <ViewedObject kind="Invoice" id={record.id}/>}{ledgerReturn?.pathname === "/app/bookkeeping" && ledgerReturn.workspaceId === query.scope.workspaceId && <button onClick={backToBookkeeping}>Back to Bookkeeping</button>}{(query.isPending || (query.isFetching && !document && !record)) ? <div ref={query.status} tabIndex={-1} role="status">Loading invoice…</div> : query.isError ? <div ref={query.status} tabIndex={-1} role="alert">{query.error.message}<button onClick={() => void query.retry()}>Retry invoice</button><button onClick={backToList}>Invoices</button></div> : invalid ? <p role="alert">This invoice view is unavailable. <button onClick={resetView}>Reset invoice view</button><button onClick={backToList}>Invoices</button></p> : document && query.data ? view === "preview" ? <InvoiceCustomerPreview available={query.isCurrent} key={`${document.id}:${query.scope.revision}`} document={document} scope={query.scope} presentation={query.data.presentation.values} panel={panel as InvoicePreviewPanel | null} onPanel={value => update({ panel: value })} onBack={() => update({ view: null, panel: null })} /> : <InvoiceDocumentEditor available={query.isCurrent} key={`${document.id}:${query.entry.key}`} document={document} scope={query.scope} editable={query.editable} presentation={query.data.presentation.values} onPreview={() => update({ view: "preview", panel: null })} onBack={backToList} /> : record ? <section data-invoice-id={record.id}><h1>{record.clientName} Invoice #{record.number}</h1><p>{record.projectName}</p><p>{record.status ?? "Captured list sample"} · Issued {record.issued} · Due {record.due}</p><dl><dt>Total</dt><dd>{record.currency} {(record.totalMinor / 100).toFixed(2)}</dd><dt>Paid</dt><dd>{record.currency} {(record.paidMinor / 100).toFixed(2)}</dd></dl><p>This captured list sample is read-only. Its item contents were not recorded.</p><button onClick={backToList}>Invoices</button></section> : <p role="alert">Invoice unavailable.<button onClick={backToList}>Invoices</button></p>}</section>;
+  if (invoiceId) return <section ref={root} className="invoice-detail-workspace">{!query.isFetching && !query.isError && !invalid && record && <ViewedObject kind="Invoice" id={record.id}/>}{ledgerReturn?.pathname === "/app/bookkeeping" && ledgerReturn.workspaceId === query.scope.workspaceId && <button onClick={backToBookkeeping}>Back to Bookkeeping</button>}{(query.isPending || (query.isFetching && !document && !record)) ? <div ref={query.status} tabIndex={-1} role="status">Loading invoice…</div> : query.isError ? <div ref={query.status} tabIndex={-1} role="alert">{query.error.message}<button onClick={() => void query.retry()}>Retry invoice</button><button onClick={backToList}>Invoices</button></div> : invalid ? <p role="alert">This invoice view is unavailable. <button onClick={resetView}>Reset invoice view</button><button onClick={backToList}>Invoices</button></p> : document && query.data ? view === "preview" ? <InvoiceCustomerPreview available={query.isCurrent} key={`${document.id}:${query.scope.revision}`} document={document} scope={query.scope} presentation={query.data.presentation.values} panel={panel as InvoicePreviewPanel | null} onPanel={value => update({ panel: value })} onBack={() => update({ view: null, panel: null })} /> : <InvoiceDocumentEditor available={query.isCurrent} key={`${document.id}:${query.entry.key}`} document={document} scope={query.scope} editable={query.editable} presentation={query.data.presentation.values} onPreview={() => update({ view: "preview", panel: null })} onBack={backToList} /> : record ? <section data-invoice-id={record.id}><h1>{record.clientName} Invoice #{record.number}</h1><p>{record.projectName}</p><p>{record.status ?? "Invoice"} · Issued {record.issued} · Due {record.due}</p><dl><dt>Total</dt><dd>{record.currency} {(record.totalMinor / 100).toFixed(2)}</dd><dt>Paid</dt><dd>{record.currency} {(record.paidMinor / 100).toFixed(2)}</dd></dl><p>This invoice is read-only. Item details are unavailable.</p><button onClick={backToList}>Invoices</button></section> : <p role="alert">Invoice unavailable.<button onClick={backToList}>Invoices</button></p>}</section>;
   return <section ref={root} className="invoice-workspace" data-workspace-id={query.scope.workspaceId}><h1 data-invoice-heading tabIndex={-1}>Invoices</h1><nav className="invoice-tabs" aria-label="Invoice sections"><button aria-current={tab === "invoices" && !view ? "page" : undefined} onClick={cancelDefaults}>Invoices</button><button ref={settingsButton} disabled={!query.isSuccess || query.isFetching} aria-current={view === "settings" ? "page" : undefined} onClick={openSettings}>Settings</button><button aria-current={tab === "defaults" && !view ? "page" : undefined} onClick={() => update({ tab: "defaults", view: null })}>Default Values</button></nav>
     {query.isPending ? <div ref={query.status} tabIndex={-1} role="status">Loading invoices…</div> : query.isError ? <div ref={query.status} tabIndex={-1} role="alert">{query.error.message}{query.state.scenario !== "denied" && <button onClick={() => void query.retry()}>Retry loading invoices</button>}</div> : invalid ? <p role="alert">This invoice view is unavailable. <button onClick={resetView}>Reset invoice view</button></p> : query.data && <>
       {tab === "defaults" ? query.prepared ? <InvoiceDefaultsEditor key={`defaults:${query.entry.key}`} initial={query.data.defaults} scope={query.scope} editable={query.editable} onClose={cancelDefaults} onSaved={defaultsSaved} onFeedbackReset={resetFeedback} available={query.isCurrent} /> : <p role="status">Loading invoice defaults…</p> : <InvoiceList available={query.isCurrent} connected={!!payment.data} rows={query.data.invoices} params={params} update={update} onPayments={openPayments} onCreate={openCreate} editable={query.editable && !query.isFetching} />}
-      {(view === "create" || params.get("create") === "invoice") && (query.editable ? <InvoiceCreate key={`create:${query.entry.key}`} scope={query.scope} projectId={project} onClose={() => update({ view: null, create: null })} onCreated={created} /> : <p role="alert">Only the workspace owner can create invoices.</p>)}
+      {(view === "create" || params.get("create") === "invoice") && (query.editable ? <InvoiceCreate key={`create:${query.entry.key}`} scope={query.scope} projectId={project} clientId={params.get("client")} onClose={closeCreate} onCreated={created} /> : <p role="alert">Only the workspace owner can create invoices.</p>)}
       {view === "settings" && query.prepared && <InvoiceSettings key={`settings:${query.entry.key}`} initial={query.data.presentation} scope={query.scope} editable={query.editable} onClose={close} onSaved={settingsSaved} available={query.isCurrent} />}
       {view === "payments" && <PaymentMethods key={`payments:${location.key}`} scope={query.scope} editable={query.editable} onClose={close} />}
     </>}
     {notice && <div className="invoice-toast" data-settings-id={notice.id}><span role="status">{notice.text}</span><button type="button" aria-label="Dismiss invoice notification" onClick={dismissNotice}><X size={18} aria-hidden="true" /></button></div>}
-    <details className="client-tools"><summary>Invoice preview controls</summary><label>Invoice scenario<select aria-label="Invoice scenario" value={query.state.scenario} onChange={changeScenario}>{["normal", "slow", "read-error", "write-error", "empty", "denied"].map(value => <option key={value}>{value}</option>)}</select></label><label>Recorded invoice sample<select aria-label="Recorded invoice sample" value={query.state.sample} onChange={changeSample}><option value="initial">Initial · 1 invoice</option><option value="later">Later capture · 3 invoices</option></select></label><p>Different captured lists use independent sample IDs. Settings never change invoice amounts.</p></details>
+
   </section>;
 }

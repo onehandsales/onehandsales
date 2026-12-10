@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState, type MouseEvent, type CompositionEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Check, Copy, Facebook, Linkedin, Twitter, X } from "lucide-react";
-import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { usePreviewEnvironment, type PreviewVisit } from "@/features/preview";
-import { usePublicExperience } from "@/features/public-web";
+import { Dialog } from "@/components/ui/dialog";
+import { usePreviewEnvironment,type PreviewVisit } from "@/features/preview";
 import { useCompanyNavigationGuard } from "@/features/public-company";
-import { ReferralReturnFocus } from "./referral-navigation";
+import { usePublicExperience } from "@/features/public-web";
 import { useInteractionComposition } from "@/lib/use-interaction-composition";
+import { Check,Copy,Facebook,Linkedin,Twitter,X } from "lucide-react";
+import { useEffect,useRef,useState,type CompositionEvent,type MouseEvent } from "react";
+import { Link,useLocation,useNavigate } from "react-router-dom";
 import { useReferral } from "../hooks/use-referral";
+import { ReferralReturnFocus } from "./referral-navigation";
 // 기능 : 공유 안내의 조합과 닫기를 해당 모달에 격리해 상위 복사·이동을 실행하지 않는다.
 function ReferralBoundary({ name, visit, onClose, isCurrent }: { name: string; visit: PreviewVisit; onClose: () => void; isCurrent: () => boolean }) {
   const composition = useInteractionComposition(visit.key, isCurrent);
@@ -21,7 +21,7 @@ function ReferralBoundary({ name, visit, onClose, isCurrent }: { name: string; v
   // 기능 : 모달 조합 종료와 같은 처리 구간의 확정 키를 보호한다.
   function end(event: CompositionEvent) { event.stopPropagation(); composition.end(); }
   return <div onCompositionStart={start} onCompositionEnd={end} onKeyDown={composition.guard}>
-    <Dialog title={name} onClose={close} canRestoreFocus={visit.isCurrent}><p>This local preview supports referral link copying only. No invitation, social post, support request or reward has been created.</p><Button onClick={back}>Back to referral link</Button></Dialog>
+    <Dialog title={name} onClose={close} canRestoreFocus={visit.isCurrent}><p>This option is currently unavailable. You can copy your referral link to share it.</p><Button onClick={back}>Back to referral link</Button></Dialog>
   </div>;
 }
 // 기능 : 현재 추천과 복사 결과·읽기 전용 안내를 방문 및 실제 클릭 진입점에 연결한다.
@@ -70,18 +70,18 @@ export function ReferralPanel({ visit, onModalChange }: { visit: PreviewVisit; o
     <ReferralReturnFocus ready={flow.canRead()} isCurrent={visit.isCurrent}/>
     <h1 ref={heading} tabIndex={-1}>Refer your friend and get a free month</h1>
     <p className="referral-intro">Get a free month each time a friend signs up to a paid plan. They’ll get a<br className="referral-wide-break"/> free month too.</p>
-    {busy ? <p className="referral-state" role="status">Loading referral information…</p> : flow.query.error ? <div className="referral-state" role="alert"><p>{flow.query.error.message}</p><Button onClick={retryRead}>Retry referral lookup</Button></div> : !flow.query.data ? <div className="referral-state" role="status"><p>No referral information in this local scenario.</p><Button onClick={reload}>Reload referral information</Button></div> : <>
+    {busy ? <p className="referral-state" role="status">Loading referral information…</p> : flow.query.error ? <div className="referral-state" role="alert"><p>{flow.query.error.message}</p><Button onClick={retryRead}>Retry referral lookup</Button></div> : !flow.query.data ? <div className="referral-state" role="status"><p>No referral information is available.</p><Button onClick={reload}>Reload referral information</Button></div> : <>
       <dl className="referral-stats" data-referral-id={flow.query.data.id}>{[["Invites Sent", flow.query.data.invitesSent], ["Successful Referrals", flow.query.data.successfulReferrals], ["Free Months", flow.query.data.freeMonths]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-      <section className="referral-email"><h2><label htmlFor="referral-email">Invite via email</label></h2><div className="referral-input-row"><input id="referral-email" readOnly value="" placeholder="Your friends' emails (separated by commas)" aria-describedby="referral-local-note"/><Button onClick={event => showBoundary(event, "Email invitations")}>Send Invite</Button></div></section>
-      <div className="referral-sharing"><section><h2><label htmlFor="referral-link">Copy and share your unique link</label></h2><div className="referral-input-row"><input id="referral-link" ref={input} data-referral-url readOnly value={flow.url} aria-describedby="referral-local-note"/><button type="button" ref={copyButton} data-copy-referral className="referral-copy" aria-label="Copy referral link" aria-busy={flow.status === "pending"} disabled={flow.status === "pending"} onClick={copy}><Copy aria-hidden="true" size={22}/></button></div></section>
+      <section className="referral-email"><h2><label htmlFor="referral-email">Invite via email</label></h2><div className="referral-input-row"><input id="referral-email" readOnly value="" placeholder="Your friends' emails (separated by commas)"/><Button onClick={event => showBoundary(event, "Email invitations")}>Send Invite</Button></div></section>
+      <div className="referral-sharing"><section><h2><label htmlFor="referral-link">Copy and share your unique link</label></h2><div className="referral-input-row"><input id="referral-link" ref={input} data-referral-url readOnly value={flow.url}/><button type="button" ref={copyButton} data-copy-referral className="referral-copy" aria-label="Copy referral link" aria-busy={flow.status === "pending"} disabled={flow.status === "pending"} onClick={copy}><Copy aria-hidden="true" size={22}/></button></div></section>
       <section><h2>Share on Social</h2><div className="referral-social">{[{ label: "Twitter", Icon: Twitter }, { label: "Facebook", Icon: Facebook }, { label: "LinkedIn", Icon: Linkedin }].map(({ label, Icon }) => <button key={label} type="button" aria-label={`Share on ${label}`} onClick={event => showBoundary(event, `${label} sharing`)}><Icon size={24} aria-hidden="true"/></button>)}</div></section></div>
       {flow.status === "pending" && <p className="referral-copy-pending" role="status">Copying link…</p>}
       <aside className="referral-affiliate"><strong>Earn money through our affiliate program.</strong><Link data-referral-affiliate to="/affiliates" state={affiliateState} onClick={openAffiliate}>Learn More</Link></aside>
-      <p id="referral-local-note" className="referral-local-note">Local preview. The historical offer is display only. Email and social sending are unavailable; copying does not create an invite, reward or subscription change.</p>
+
       {flow.status === "success" && <div className="referral-toast" role="status"><Check aria-hidden="true"/><span>Your link has been copied.</span><button aria-label="Dismiss copy confirmation" onClick={dismiss}><X aria-hidden="true"/></button></div>}
       {flow.error && <div className="referral-toast referral-copy-error" role="alert"><p>{flow.error}</p><Button onClick={copy}>Retry copy</Button><button onClick={selectLink}>Select link</button><button aria-label="Dismiss copy error" onClick={dismiss}><X aria-hidden="true"/></button></div>}
     </>}
-    {chat && <aside className="referral-chat" aria-label="Historical help message"><button aria-label="Dismiss historical help message" onClick={dismissChat}><X size={14} aria-hidden="true"/></button><p><span aria-hidden="true">L</span> Laure from Bonsai</p><p>Add your Contact form in your website It's the perfect way to capture your leads from your...</p><small>Static preview · no live chat</small></aside>}
+    {chat && <aside className="referral-chat" aria-label="Help message"><button aria-label="Dismiss help message" onClick={dismissChat}><X size={14} aria-hidden="true"/></button><p><span aria-hidden="true">L</span> Laure from Bonsai</p><p>Add your Contact form in your website It's the perfect way to capture your leads from your...</p></aside>}
     <button type="button" data-referral-help className="referral-help" aria-label="Referral help" onClick={event => showBoundary(event, "Referral help")}>?</button>
     {boundary && boundary.readId === flow.readId && flow.canRead() && <ReferralBoundary key={boundary.id} name={boundary.name} visit={visit} isCurrent={() => flow.canRead() && boundaryRef.current === boundary} onClose={closeBoundary}/>}
   </div>;

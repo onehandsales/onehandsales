@@ -12,8 +12,8 @@ export function createClientModeStore(runtime: PreviewRuntime): ClientModeStore 
   function guard(scope: PreviewScope, accountId: string, expected: number) {
     const current = runtime.getSnapshot();
     if (!current.session || current.session.id !== scope.actorId || current.workspaceId !== scope.workspaceId || current.revision !== scope.revision || expected !== generation) throw new DOMException("Client Mode context changed", "AbortError");
-    if (accountId !== scope.actorId || current.scenario === "denied" || state.scenario === "denied") throw new PreviewError("denied", "Client Mode is unavailable for this account or access scenario.");
-    if (state.scenario === "missing") throw new PreviewError("missing", "Client Mode is unavailable in this local missing-data scenario.");
+    if (accountId !== scope.actorId || current.scenario === "denied" || state.scenario === "denied") throw new PreviewError("denied", "Client Mode is unavailable for this account.");
+    if (state.scenario === "missing") throw new PreviewError("missing", "Client Mode is unavailable.");
   }
   // 기능 : 실패 재시도는 같은 본인을 읽고 취소·문맥 변경 뒤 늦은 표본을 반환하지 않는다.
   async function read(scope: PreviewScope, accountId: string, signal: AbortSignal): Promise<ClientModeRecord> {

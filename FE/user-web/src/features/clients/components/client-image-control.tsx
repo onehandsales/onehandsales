@@ -1,12 +1,12 @@
-import { useRef, useState } from "react";
-import { X } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { useObjectUrl } from "@/lib/use-object-url";
-import { useClients } from "../hooks/use-clients";
+import { X } from "lucide-react";
+import { useRef,useState } from "react";
 import { useClientAction } from "../hooks/use-client-action";
 import { useClientImageDraft } from "../hooks/use-client-image-draft";
-import { ClientAvatar } from "./client-avatar";
+import { useClients } from "../hooks/use-clients";
 import type { ClientCompany } from "../model/client-types";
+import { ClientAvatar } from "./client-avatar";
 // 기능 : 현재 고객 이미지와 새 파일 미리보기를 분리하고 Save 성공에만 저장 원본을 교체한다.
 function ClientImageEditor({ client, onClose, onSaved }: { client: ClientCompany; onClose: () => void; onSaved: () => void }) {
   const { store, scope } = useClients(); const action = useClientAction(); const draft = useClientImageDraft(client.image);
@@ -15,7 +15,7 @@ function ClientImageEditor({ client, onClose, onSaved }: { client: ClientCompany
   function save() { if (!action.isCurrent() || !draft.changed || draft.reading || draft.error) return; void action.run(signal => store.edit(scope, { kind: "image", clientId: client.id, revision, image: draft.image }, signal), () => { action.cancel(); onSaved(); }); }
   // 기능 : 모달을 닫는 순간 저장·읽기를 취소한 뒤 현재 호출자에게 복귀한다.
   function close() { if (!action.isCurrent()) return; action.cancel(); draft.cancel(); onClose(); }
-  return <Dialog title="Update Image" onClose={close}><p>Choose a PNG, JPEG or WebP image up to 2 MB. The file stays in this local preview.</p><div className="client-image-preview">{url ? <img src={url} alt="Selected client image preview" /> : <span>No image selected</span>}</div><input ref={input} type="file" aria-label="Choose client image" accept="image/png,image/jpeg,image/webp" hidden disabled={action.pending} onChange={event => { if (!action.isCurrent()) return; const file = event.target.files?.[0]; event.target.value = ""; if (file) void draft.select(file); }} /><button className="client-pill" disabled={action.pending} onClick={() => { if (action.isCurrent()) input.current?.click(); }}>Choose image</button>{draft.image && <p className="client-image-filename">{draft.image.name}</p>}{draft.reading && <p role="status">Reading image…</p>}{draft.error && <div role="alert" className="client-error"><p>{draft.error}</p><button onClick={() => { if (action.isCurrent()) void draft.retry(); }}>Retry image</button></div>}{action.error && <p role="alert" className="client-error">{action.error}</p>}<div className="client-edit-actions"><button onClick={close}>Cancel</button><button className="client-primary" onClick={save} disabled={!draft.changed || draft.reading || !!draft.error || action.pending}>{action.pending ? "Saving…" : "Save Image"}</button></div></Dialog>;
+  return <Dialog title="Update Image" onClose={close}><p>Choose a PNG, JPEG or WebP image up to 2 MB. The file stays here.</p><div className="client-image-preview">{url ? <img src={url} alt="Selected client image preview" /> : <span>No image selected</span>}</div><input ref={input} type="file" aria-label="Choose client image" accept="image/png,image/jpeg,image/webp" hidden disabled={action.pending} onChange={event => { if (!action.isCurrent()) return; const file = event.target.files?.[0]; event.target.value = ""; if (file) void draft.select(file); }} /><button className="client-pill" disabled={action.pending} onClick={() => { if (action.isCurrent()) input.current?.click(); }}>Choose image</button>{draft.image && <p className="client-image-filename">{draft.image.name}</p>}{draft.reading && <p role="status">Reading image…</p>}{draft.error && <div role="alert" className="client-error"><p>{draft.error}</p><button onClick={() => { if (action.isCurrent()) void draft.retry(); }}>Retry image</button></div>}{action.error && <p role="alert" className="client-error">{action.error}</p>}<div className="client-edit-actions"><button onClick={close}>Cancel</button><button className="client-primary" onClick={save} disabled={!draft.changed || draft.reading || !!draft.error || action.pending}>{action.pending ? "Saving…" : "Save Image"}</button></div></Dialog>;
 }
 // 기능 : 관찰된 이미지 오버레이·제거 진입과 명시한 로컬 저장/확인 상태를 연결한다.
 export function ClientImageControl({ client, onUpdated }: { client: ClientCompany; onUpdated: () => void }) {

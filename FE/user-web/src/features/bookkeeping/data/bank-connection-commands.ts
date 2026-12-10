@@ -26,7 +26,7 @@ export function bankConnectionCommands(deps: Dependencies) {
   async function continueBank(scope: PreviewScope, intent: string, signal: AbortSignal): Promise<BankAttempt> {
     // 1. 권한·취소를 확인한 뒤 시도만 만들고 금융 연결 결과는 만들지 않는다.
     deps.assertOwner(scope); signal.throwIfAborted();
-    if (!intent.trim()) throw new Error("A local connection intent is required.");
+    if (!intent.trim()) throw new Error("Start the connection again.");
     const key = requestKey(scope, intent); const pending = running.get(key);
     if (pending) { const result = await pending.promise!; signal.throwIfAborted(); deps.assertOwner(scope); return { ...result }; }
     let attempt = attempts.get(key);

@@ -9,9 +9,9 @@ async function ready(){await waitFor(()=>expect(element('[data-perks-catalog]').
 async function key(selector:string,key:string,isComposing=false){await act(async()=>element(selector).dispatchEvent(new KeyboardEvent('keydown',{key,isComposing,bubbles:true,cancelable:true})));}
 // 기능 : 독립 페이지의 모든 카드·본문 링크와 카드별 안내가 외부 신청 없이 같은 CTA로 돌아가는지 확인한다.
 it('shows five historical cards without shell and opens all six distinct CTA notices',async()=>{
- await ready();expect(document.title).toBe('Bonsai Perks | Bonsai');expect(document.querySelector('.app-sidebar-desktop')).toBeNull();expect(element('.perks-page').textContent).toContain('Current availability and eligibility are unverified');
+ await ready();expect(document.title).toBe('Bonsai Perks | Bonsai');expect(document.querySelector('.app-sidebar-desktop')).toBeNull();expect(element('.perks-page').textContent).not.toContain('Historical offer preview');
  for(const id of ['mindvalley-masterclass','mindvalley-certification','firstbase-incorporate','pollen-membership','consulting-success-course','stride-insurance']){
-  const selector=`[data-perk-cta="${id}"]`;await click(selector);await click(selector);expect(document.querySelectorAll('dialog')).toHaveLength(1);expect(element('dialog').textContent).toContain('does not open an application');expect(element('dialog').querySelector('a[href]')).toBeNull();await click('dialog .dialog__footer button');expect(document.activeElement===element(selector)).toBe(true);
+  const selector=`[data-perk-cta="${id}"]`;await click(selector);await click(selector);expect(document.querySelectorAll('dialog')).toHaveLength(1);expect(element('dialog').textContent).toContain('currently unavailable');expect(element('dialog').querySelector('a[href]')).toBeNull();await click('dialog .dialog__footer button');expect(document.activeElement===element(selector)).toBe(true);
  }
 });
 // 기능 : 취소와 이력 이동은 이전 안내를 폐기하고 재진입에서도 사업 기록 없이 같은 콘텐츠를 조회한다.

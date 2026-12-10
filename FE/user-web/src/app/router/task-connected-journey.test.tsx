@@ -53,7 +53,7 @@ describe('G25–G29 final connected review', () => {
     await click('.task-panel-title .task-actions>button'); await click('.task-panel-title [role="menuitem"]:nth-child(4)'); await click('.task-delete-confirm');
     await waitFor(() => { expect(document.querySelector('.task-dialog')).toBeNull(); });
     expect(document.querySelector(`[data-task-id="${secondId}"]`)).toBeNull();
-    await click('.project-context-row>a'); await settle(); expect(element('.client-project-list').textContent).toContain('Weekly cleaning');
+    await click('.project-context-row>a'); await settle(); await waitFor(() => expect(element('.client-project-list').textContent).toContain('Weekly cleaning'));
     await navigate('/app/projects/studio-a%3Ateam-project-2?tab=Time+Tracking'); await settle(); expect(element('.project-time-layout').textContent).toContain('$20.04');
     await navigate('/app/tasks'); await settle();
     expect(element('[data-task-id="studio-a:task-initial-chat-1"]')).toBeDefined(); expect(element('[data-task-id="studio-a:task-initial-chat-2"]')).toBeDefined();

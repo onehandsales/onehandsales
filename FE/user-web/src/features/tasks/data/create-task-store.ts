@@ -22,7 +22,7 @@ export function createTaskStore(preview: PreviewRuntime, projects: ProjectStore,
   // 기능 : 불변 버전을 갱신해 모든 작업 소비 화면을 다시 조회한다.
   function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
   // 기능 : 현재 가상 계정·workspace·revision과 접근 제한 시나리오를 검사한다.
-  function assertScope(scope: PreviewScope) { const current = preview.getSnapshot(); if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Task scope changed", "AbortError"); if (state.scenario === "denied") throw new PreviewError("denied", "Tasks are unavailable in this local access scenario."); }
+  function assertScope(scope: PreviewScope) { const current = preview.getSnapshot(); if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Task scope changed", "AbortError"); if (state.scenario === "denied") throw new PreviewError("denied", "Tasks are unavailable for your account."); }
   // 기능 : 지연 이후에도 취소·문맥·시나리오 차수를 확인해 늦은 저장을 차단한다.
   async function wait(scope: PreviewScope, signal: AbortSignal) { assertScope(scope); const expected = generation; await abortableDelay(state.scenario === "slow" ? 1500 : 150, signal); signal.throwIfAborted(); assertScope(scope); if (expected !== generation) throw new DOMException("Task request replaced", "AbortError"); }
   // 기능 : 담당자는 같은 workspace의 수락 완료된 프로젝트 참여자만 제공한다.
@@ -32,7 +32,7 @@ export function createTaskStore(preview: PreviewRuntime, projects: ProjectStore,
   // 기능 : 목록은 접근 가능한 같은 작업에 현재 프로젝트·담당자 표시명을 결합한다.
   async function read(scope: PreviewScope, signal: AbortSignal) { await wait(scope, signal); if (state.scenario === "read-error" && !failed) { failed = true; throw new PreviewError("read", "Unable to load tasks. Please try again."); } if (state.scenario === "empty") return []; return rows(scope.workspaceId).filter(task => !task.archived).flatMap(task => { const project = projects.current(scope, task.projectId); return project ? [{ ...copyTask(task), projectName: project.name, assigneeName: members(scope, task.projectId).find(member => member.id === task.assigneeId)?.name ?? null }] : []; }); }
   // 기능 : 필드가 참조하는 프로젝트와 담당자의 저장 직전 유효성을 확인한다.
-  function validateRelations(scope: PreviewScope, draft: TaskDraft) { if (state.scenario === "empty") throw new Error("Choose normal before saving outside the empty preview."); if (!projects.current(scope, draft.projectId)) throw new Error("This project is unavailable or outside your assigned scope."); if (draft.assigneeId && !members(scope, draft.projectId).some(member => member.id === draft.assigneeId)) throw new Error("Choose a joined member of this project."); }
+  function validateRelations(scope: PreviewScope, draft: TaskDraft) { if (state.scenario === "empty") throw new Error("Saving is currently unavailable."); if (!projects.current(scope, draft.projectId)) throw new Error("This project is unavailable or outside your assigned scope."); if (draft.assigneeId && !members(scope, draft.projectId).some(member => member.id === draft.assigneeId)) throw new Error("Choose a joined member of this project."); }
   // 기능 : 실패 시나리오는 원본을 바꾸기 전에 한 번 실패해 같은 입력으로 재시도할 수 있게 한다.
   function failWrite() { if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to save task. Your inputs are preserved. Please try again."); } }
   // 기능 : 첫 유효 필드 확정만 ID를 생성하고 동일 제출의 중복 저장을 방지한다.
@@ -43,7 +43,7 @@ export function createTaskStore(preview: PreviewRuntime, projects: ProjectStore,
     const projectId = input.projectId;
     const items = input.items.map(item => ({ draft: validateTaskDraft({ ...newTaskDraft(projectId), title: item.title, description: item.description }),
       children: item.subtasks.map(child => subtaskTitle(child.title)), files: item.files.map(entry => {
-        if (!entry.file || !["image/png", "image/jpeg", "image/webp"].includes(entry.file.type) || !entry.file.size || entry.file.size > 2 * 1024 * 1024) throw new Error("The template contains an unavailable local image.");
+        if (!entry.file || !["image/png", "image/jpeg", "image/webp"].includes(entry.file.type) || !entry.file.size || entry.file.size > 2 * 1024 * 1024) throw new Error("The template contains an unavailable image.");
         return { ...entry };
       }) }));
     const key = `${scope.workspaceId}:${scope.actorId}:${input.submissionId}`; const signature = `${input.sourceId}:${input.sourceRevision}:${projectId}`;
@@ -70,7 +70,7 @@ export function createTaskStore(preview: PreviewRuntime, projects: ProjectStore,
   // 기능 : 소유자의 정의 변경만 revision으로 저장하며 작업 상태와 과거 활동은 변경하지 않는다.
   async function saveStatuses(scope: PreviewScope, revision: number, input: TaskStatusDefinition[], signal: AbortSignal) {
     const items = validateTaskStatuses(structuredClone(input)); await wait(scope, signal);
-    if (preview.getSnapshot().session?.role !== "owner") throw new Error("Only the workspace owner can edit status settings in this preview.");
+    if (preview.getSnapshot().session?.role !== "owner") throw new Error("Only the workspace owner can edit status settings at this time.");
     if (state.scenario === "empty") throw new Error("Choose normal before changing status settings.");
     if (statuses(scope).revision !== revision) throw new Error("Status settings changed. Reload saved values before retrying.");
     failWrite(); const next = { revision: revision + 1, items }; definitions.set(scope.workspaceId, next); publish(); return structuredClone(next);
@@ -87,7 +87,7 @@ export function createTaskStore(preview: PreviewRuntime, projects: ProjectStore,
   // 기능 : 완료와 독립된 보관·삭제를 대상 ID에만 적용하고 연결 시간과 다른 작업을 유지한다.
   async function remove(scope: PreviewScope, id: string, revision: number, action: TaskLifecycleAction, signal: AbortSignal) {
     await wait(scope, signal);
-    if (preview.getSnapshot().session?.role !== "owner") throw new Error("Only the workspace owner can archive or delete tasks in this preview.");
+    if (preview.getSnapshot().session?.role !== "owner") throw new Error("Only the workspace owner can archive or delete tasks at this time.");
     const task = current(scope, id); if (!task) throw new Error("This task is unavailable or outside your assigned scope.");
     if (task.revision !== revision) throw new Error("The task changed. Close this action and review its saved values before retrying.");
     failWrite();

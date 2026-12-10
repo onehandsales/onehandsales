@@ -102,7 +102,7 @@ describe("G22 project directory", () => {
     await navigate("/app/projects?view=list&dir=desc"); expect(document.querySelector('[role="menu"]')).toBeNull();
     const count = document.querySelectorAll("[data-project-id]").length; await click(".project-table tbody tr .project-actions-trigger");
     await act(async () => document.querySelector<HTMLButtonElement>('[role="menuitem"]:last-child')!.click());
-    expect(element("dialog").textContent).toContain("not available"); await click(".dialog__close"); expect(document.querySelectorAll("[data-project-id]")).toHaveLength(count);
+    expect(element("dialog").textContent).toContain("currently unavailable"); await click(".dialog__close"); expect(document.querySelectorAll("[data-project-id]")).toHaveLength(count);
   });
   // 기능 : 두 보기의 ID·금액·빈 열·메뉴와 상세 왕복 후 보드 위치를 함께 검증한다.
   it("shares projects across views and restores board position after detail return", async () => {

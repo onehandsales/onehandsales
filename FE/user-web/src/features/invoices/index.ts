@@ -10,3 +10,11 @@ export { ProjectInvoices } from "./components/project-invoices";
 export type { InvoiceStore } from "./model/invoice-types";
 
 export type { InvoiceData } from "./model/invoice-types";
+
+export { ClientInvoices } from "./components/client-invoices";
+
+export { ProjectTimesheets } from "./components/project-timesheets";
+
+export { ProjectInvoiceSummary } from "./components/project-invoice-summary";
+export { useInvoices } from "./hooks/use-invoices";
+export { invoiceBalances } from "./model/invoice-balances";

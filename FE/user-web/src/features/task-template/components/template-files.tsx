@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
 import { LocalImageCard as TemplateFileCard } from "@/components/ui/local-image-card";
-export { LocalImageCard as TemplateFileCard } from "@/components/ui/local-image-card";
-import { templateFileError } from "../model/template-values";
+import { useEffect,useRef,useState } from "react";
 import type { TemplateFile } from "../model/template-types";
+import { templateFileError } from "../model/template-values";
+export { LocalImageCard as TemplateFileCard } from "@/components/ui/local-image-card";
 
 // 기능 : 파일 선택·실제 로컬 디코딩·재시도·취소를 상위 편집 초안에만 반영한다.
 export function TemplateFiles({ files, disabled, onChange, onReading, isCurrent, isLocked, entryKey }: { files: TemplateFile[]; disabled: boolean; onChange: (files: TemplateFile[]) => void; onReading: (reading: boolean) => void; isCurrent: () => boolean; isLocked: () => boolean; entryKey: string }) {
@@ -44,7 +44,7 @@ export function TemplateFiles({ files, disabled, onChange, onReading, isCurrent,
   return <section ref={section} className="template-files"><h3>Files</h3><div className="template-file-list">{files.map(entry => <TemplateFileCard key={`${entryKey}:${entry.id}`} entry={entry} isCurrent={isCurrent} onRemove={disabled ? undefined : () => remove(entry.id)} />)}</div>
     <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" aria-label="Template task file" className="sr-only" disabled={disabled} onChange={handleSelection} />
     <button ref={add} className="template-text-button" type="button" disabled={disabled || reading} onClick={() => { if (isCurrent() && !isLocked() && !request.current) input.current?.click(); }}>＋ Add File</button>
-    {reading && <p role="status">Reading local image… <button type="button" onClick={cancelRead}>Cancel reading</button></p>}
+    {reading && <p role="status">Reading image… <button type="button" onClick={cancelRead}>Cancel reading</button></p>}
     {error && <div role="alert"><p>{error}</p><button ref={retry} type="button" disabled={disabled || reading} onClick={retryRead}>Retry image</button></div>}
   </section>;
 }

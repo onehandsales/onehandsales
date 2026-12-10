@@ -26,7 +26,7 @@ it("G44 creates one form per intent and deep-copies template questions and optio
 });
 // 기능 : 미수록 템플릿·빈 폼과 취소된 생성의 결과를 구분한다.
 it("G44 refuses unknown template content and creates no row on abort", async () => {
-  const { store, scope } = formSetup(); await expect(store.create(scope, "form-template:catalog-1", "unknown", formSignal())).rejects.toThrow("not available");
+  const { store, scope } = formSetup(); await expect(store.create(scope, "form-template:catalog-1", "unknown", formSignal())).rejects.toThrow("currently unavailable");
   const controller = new AbortController(); const pending = store.create(scope, null, "cancel", controller.signal); controller.abort(); await expect(pending).rejects.toMatchObject({ name: "AbortError" });
   expect((await store.read(scope, formSignal())).forms).toHaveLength(0);
   const blank = await store.create(scope, null, "blank", formSignal()); expect(blank.templateId).toBeNull(); expect(blank.content.questions).toEqual([]);

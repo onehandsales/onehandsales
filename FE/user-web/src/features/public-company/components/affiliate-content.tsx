@@ -10,6 +10,6 @@ export function AffiliateContent() {
       <div className="affiliate-illustration"><img className="affiliate-reference-art" src={base + "affiliate-illustration.png"} alt="Illustration of promotional information and a reward message; no application or reward has been created" /></div></div></section>
     <section className="affiliate-benefits public-container"><h2>Why partner with Bonsai?</h2><CompanyCards cards={content.affiliate.cards} /></section>
     <section className="affiliate-join public-container"><h2>Ready to join?</h2><p>Sign up as an affiliate today and start earning commission on your referrals.</p><div><CompanyOutboundLink id="affiliate-application" className="public-button">Get started</CompanyOutboundLink><CompanyOutboundLink id="affiliate-contact" className="public-button company-secondary">Contact us</CompanyOutboundLink></div></section>
-    <p className="company-history-note public-container">Historical reference content. The percentage examples and fixed commission table have not been reconciled into a payment policy. No affiliate application, approval or reward is created in this preview.</p>
+
   </div>;
 }

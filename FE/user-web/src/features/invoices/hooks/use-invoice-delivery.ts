@@ -82,7 +82,7 @@ export function useInvoiceDelivery(row: InvoiceDocument, scope: PreviewScope, di
     }
     const captured = attempt.current; if (!captured || (!captured.deliveryId && (!choicesCurrent() || !choices.isSuccess))) return; requestFocus('[data-delivery-error]');
     const result = await mutation.run(signal => captured.deliveryId ? store.cancelSchedule(scope, row.id, captured.deliveryId, captured.id, signal) : store.deliver(scope, row.id, captured.revision, captured.input, captured.id, signal));
-    if (result && current()) { onSaved(result); move(null); attempt.current = null; focus.current = null; setNotice(captured.deliveryId ? 'Auto-sending disabled locally.' : captured.input.mode === 'schedule' ? 'Invoice scheduled locally. No email will be sent automatically.' : 'Invoice marked Sent locally. No email was sent.'); }
+    if (result && current()) { onSaved(result); move(null); attempt.current = null; focus.current = null; setNotice(captured.deliveryId ? 'Auto-sending disabled.' : captured.input.mode === 'schedule' ? 'Invoice scheduled.' : 'Invoice sent.'); }
   }
   // 기능 : 현재 오류 안내만 닫고 이전 안내 콜백은 무시한다.
   function dismissError() { if (!current() || stage || !error) return false; setError(''); move(null); return true; }

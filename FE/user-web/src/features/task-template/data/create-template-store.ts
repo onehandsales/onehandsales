@@ -17,9 +17,9 @@ export function createTemplateStore(runtime: PreviewRuntime): TemplateStore {
   function assertScope(scope: PreviewScope, writing = false) {
     const current = runtime.getSnapshot();
     if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Template scope changed", "AbortError");
-    if (state.scenario === "denied") throw new PreviewError("denied", "Task templates are unavailable in this local access scenario.");
-    if (writing && current.session.role !== "owner") throw new Error("Only the workspace owner can edit task templates in this preview.");
-    if (writing && state.scenario === "empty") throw new Error("Choose normal before saving templates outside the empty preview.");
+    if (state.scenario === "denied") throw new PreviewError("denied", "Task templates are unavailable for your account.");
+    if (writing && current.session.role !== "owner") throw new Error("Only the workspace owner can edit task templates at this time.");
+    if (writing && state.scenario === "empty") throw new Error("Saving templates is currently unavailable.");
   }
   // 기능 : 저장 직전에도 취소·문맥·시나리오 변경을 확인해 늦은 결과를 거부한다.
   async function wait(scope: PreviewScope, signal: AbortSignal, writing = false) {

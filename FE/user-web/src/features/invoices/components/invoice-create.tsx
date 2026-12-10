@@ -1,11 +1,11 @@
-import { useRef } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import type { PreviewScope } from "@/features/preview";
-import type { InvoiceCreateDraft, InvoiceDocument } from "../model/invoice-types";
+import { useRef } from "react";
 import { useInvoiceCreation } from "../hooks/use-invoice-creation";
+import type { InvoiceCreateDraft,InvoiceDocument } from "../model/invoice-types";
 // 기능 : 원본 생성 모달의 유형·고객·프로젝트·종료 조건을 저장 전 초안으로 표시한다.
-export function InvoiceCreate({ scope, projectId, onClose, onCreated }: { scope: PreviewScope; projectId: string | null; onClose(): void; onCreated(row: InvoiceDocument): void }) {
-  const flow = useInvoiceCreation(scope, projectId, onCreated); const draft = flow.draft; const closeKey = useRef<string | null>(null);
+export function InvoiceCreate({ scope, projectId, clientId, onClose, onCreated }: { scope: PreviewScope; projectId: string | null; clientId?: string | null; onClose(): void; onCreated(row: InvoiceDocument): void }) {
+  const flow = useInvoiceCreation(scope, projectId, onCreated, clientId); const draft = flow.draft; const closeKey = useRef<string | null>(null);
   // 기능 : 명시 닫기만 현재 열기를 끝내고 실제 복귀 이력을 기록한다.
   function close() { if (flow.close()) { onClose(); closeKey.current = flow.entry.source.getKey(); } }
   // 기능 : 다른 이력으로 이동한 닫기 완료는 새 화면의 초점을 변경하지 않는다.
@@ -14,7 +14,7 @@ export function InvoiceCreate({ scope, projectId, onClose, onCreated }: { scope:
     {flow.choices.isPending ? <p ref={flow.status} tabIndex={-1} role="status">Loading clients and projects…</p> : flow.choices.isError ? <p ref={flow.status} tabIndex={-1} role="alert">{flow.choices.error.message}<button type="button" onClick={() => void flow.retry()}>Retry invoice choices</button></p> : <form ref={flow.form} aria-describedby={flow.error ? "invoice-create-error" : undefined} onSubmit={flow.submit} {...flow.formEvents}>
       <fieldset disabled={flow.pending || flow.choices.isFetching}><div className="invoice-create-pair"><label>Invoice Type<select aria-label="Invoice Type" {...flow.field("kind")} value={draft.kind} onChange={event => flow.change("kind", event.target.value as InvoiceCreateDraft["kind"])}><option value="single">Single Invoice</option><option value="recurring">Recurring Invoice</option><option value="subscription">Subscription Invoice</option></select></label>{draft.kind !== "single" && <label><span className="sr-only">Repeat schedule</span><select aria-label="Repeat schedule" value={`${draft.interval}:${draft.unit}`} onChange={event => flow.schedule(event.target.value)}><option value="1:weeks">Every week</option><option value="2:weeks">Every two weeks</option><option value="1:months">Every month</option></select></label>}</div>
       <label>Client<select aria-label="Invoice client" {...flow.field("clientId")} value={draft.clientId} onChange={event => flow.change("clientId", event.target.value)}><option value="">Select client</option>{flow.choices.data?.clients.clients.map(client => <option key={client.id} value={client.id}>{client.displayName}</option>)}</select></label>
-      {draft.clientId === `${scope.workspaceId}:client-sample` && <p className="invoice-sample-notice">Send your invoice to your sample client and it will be marked as paid automatically.<small>Recorded sample guidance. This local preview creates drafts only.</small></p>}
+      {draft.clientId === `${scope.workspaceId}:client-sample` && <p className="invoice-sample-notice">Send your invoice to your sample client and it will be marked as paid automatically.</p>}
       <label>Project<select aria-label="Invoice project" {...flow.field("projectId")} value={draft.projectId} onChange={event => flow.change("projectId", event.target.value)}><option value="">Select project</option>{flow.choices.data?.projects.filter(row => row.clientId === draft.clientId).map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
       {draft.kind !== "single" && <div className="invoice-create-pair"><label>Invoice Until<select aria-label="Invoice Until" value={draft.end} onChange={event => flow.change("end", event.target.value as "date" | "manual")}><option value="manual">I manually stop it</option><option value="date">A specific date</option></select></label>{draft.end === "date" && <label>Repeat until<input aria-label="Repeat until" {...flow.field("until")} placeholder="YYYY-MM-DD" value={draft.until} onChange={event => flow.change("until", event.target.value)} /></label>}</div>}
       <details><summary>Invoice dates</summary><div className="invoice-create-pair"><label>Issued On<input aria-label="Invoice issue date" {...flow.field("issued")} placeholder="YYYY-MM-DD" value={draft.issued} onChange={event => flow.change("issued", event.target.value)} /></label><label>Due Date<input aria-label="Invoice due date" {...flow.field("due")} placeholder="YYYY-MM-DD" value={draft.due} onChange={event => flow.change("due", event.target.value)} /></label></div></details>

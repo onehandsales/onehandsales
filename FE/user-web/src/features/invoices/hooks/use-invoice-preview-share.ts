@@ -10,7 +10,7 @@ export function useInvoicePreviewShare(url: string, available: () => boolean) {
   // 기능 : 첫 요청만 복사하고 성공/거부를 분리하며 새 요청의 잠금을 해제하지 않는다.
   async function copy() {
     if (!current() || request.current) return; const token = {}; request.current = token; setPending(true); setNotice(""); setError("");
-    try { if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable"); await navigator.clipboard.writeText(url); if (current() && request.current === token) setNotice("Local preview link copied."); }
+    try { if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable"); await navigator.clipboard.writeText(url); if (current() && request.current === token) setNotice("Invoice link copied."); }
     catch { if (current() && request.current === token) setError("Copy failed or permission was denied. Select and copy the link manually."); }
     finally { if (request.current === token) { request.current = null; if (alive.current && entry.isCurrent()) setPending(false); } }
   }

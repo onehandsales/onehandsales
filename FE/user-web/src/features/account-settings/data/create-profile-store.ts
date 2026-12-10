@@ -15,8 +15,8 @@ export function createProfileStore(runtime: PreviewRuntime, auth: Pick<AuthStore
   function guard(scope: PreviewScope, expected: number) {
     const current = runtime.getSnapshot();
     if (generation !== expected || current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Profile context changed", "AbortError");
-    if (state.scenario === "denied" || current.scenario === "denied") throw new Error("Your profile is unavailable in this local access scenario.");
-    if (state.scenario === "missing") throw new Error("This profile is unavailable in the local missing-data scenario.");
+    if (state.scenario === "denied" || current.scenario === "denied") throw new Error("Your profile is unavailable for your account.");
+    if (state.scenario === "missing") throw new Error("This profile is unavailable.");
   }
   // 기능 : 기존 가상 계정의 표시만 초기 복사하고 회사별 프로필을 만들지 않는다.
   function saved(scope: PreviewScope): Profile {

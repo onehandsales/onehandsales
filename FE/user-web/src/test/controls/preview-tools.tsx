@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { usePreviewEnvironment } from "../data/preview-context";
-import type { Scenario } from "../model/preview-types";
+import { usePreviewEnvironment } from "@/features/preview/data/preview-context";
+import type { Scenario } from "@/features/preview/model/preview-types";
 
 const scenarios: readonly { value: Scenario; label: string }[] = [
   { value: "normal", label: "Normal" }, { value: "slow", label: "Slow · 1.5s" },

@@ -1,6 +1,6 @@
-import { Link, useLocation } from "react-router-dom";
-import type { FormEvent, KeyboardEvent, MouseEvent } from "react";
-import { AuthTools, AuthIntentSummary, useTwoFactor, type AuthEntrySource } from "@/features/mock-auth";
+import { useTwoFactor,type AuthEntrySource } from "@/features/mock-auth";
+import type { FormEvent,KeyboardEvent,MouseEvent } from "react";
+import { Link,useLocation } from "react-router-dom";
 
 // 기능 : 추가 확인을 방문별로 조립해 같은 주소의 새 이력에도 이전 코드 초안을 남기지 않는다.
 export function TwoFactorPage({ entrySource }: { entrySource: AuthEntrySource }) {
@@ -20,8 +20,8 @@ function TwoFactorScreen({ entrySource }: { entrySource: AuthEntrySource }) {
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void form.submit(); }
   // 기능 : 이전 도전의 취소는 거부하고 현재 도전 또는 도전 부재 화면의 정상 복귀는 유지한다.
   function guardCancel(event: MouseEvent<HTMLAnchorElement>) { if (!form.isCurrentChallenge()) event.preventDefault(); }
-  return <section className="auth-card auth-boundary"><h1>Two-factor login · local preview</h1><p>This branch is not shown in the reference flow. No email or SMS is sent. Sample code: <strong>123456</strong>.</p>
-    {challenge ? <><p>Sample code: {challenge.status}</p><AuthIntentSummary intent={challenge.intent} /><form aria-busy={form.pending} onCompositionStart={beginComposition} onCompositionEnd={endComposition} onKeyDown={guardComposition} onSubmit={submit}><label htmlFor="factor-code">Sample verification code</label><input ref={form.input} className="auth-factor-code" id="factor-code" inputMode="numeric" autoComplete="off" maxLength={6} value={form.code} disabled={form.pending || challenge.status !== "valid"} onChange={event => form.edit(event.target.value)} aria-invalid={!!form.error} aria-describedby={form.error ? "factor-error" : undefined} />{form.error && <p id="factor-error" role="alert" className="auth-error">{form.error}</p>}<button className="auth-primary" type="submit" disabled={form.pending || challenge.status !== "valid"}>Verify sample code</button></form>
-      <button ref={form.renewButton} type="button" onClick={form.renew}>Request another local code</button><button type="button" onClick={form.expire}>Expire sample code</button></> : <p>This local challenge is unavailable. A refresh clears it.</p>}
-    <Link to={"/login" + (challenge ? "?returnTo=" + encodeURIComponent(challenge.returnTo) : "")} state={location.state} onClick={guardCancel}>Cancel and return to login</Link><AuthTools /></section>;
+  return <section className="auth-card auth-boundary"><h1>Two-factor authentication</h1>
+    {challenge ? <><form aria-busy={form.pending} onCompositionStart={beginComposition} onCompositionEnd={endComposition} onKeyDown={guardComposition} onSubmit={submit}><label htmlFor="factor-code">Verification code</label><input ref={form.input} className="auth-factor-code" id="factor-code" inputMode="numeric" autoComplete="off" maxLength={6} value={form.code} disabled={form.pending || challenge.status !== "valid"} onChange={event => form.edit(event.target.value)} aria-invalid={!!form.error} aria-describedby={form.error ? "factor-error" : undefined} />{form.error && <p id="factor-error" role="alert" className="auth-error">{form.error}</p>}<button className="auth-primary" type="submit" disabled={form.pending || challenge.status !== "valid"}>Verify code</button></form>
+      <button ref={form.renewButton} type="button" onClick={form.renew}>Request another code</button></> : <p>This verification has expired. Please sign in again.</p>}
+    <Link to={"/login" + (challenge ? "?returnTo=" + encodeURIComponent(challenge.returnTo) : "")} state={location.state} onClick={guardCancel}>Cancel and return to login</Link></section>;
 }

@@ -80,7 +80,7 @@ describe("G31 template application entries", () => {
     await navigate("/app/tasks"); await settle(1600); await selectSource(id); await click(applyButton);
     await choose('[aria-label="Task scenario"]', "denied"); await settle(1700);
     expect(document.querySelectorAll(generated)).toHaveLength(0);
-    expect(element(".template-apply-state").textContent).toContain("unavailable in this local access scenario");
+    expect(element(".template-apply-state").textContent).toContain("unavailable for your account");
     await choose('[aria-label="Task scenario"]', "normal"); await settle();
     expect(document.querySelectorAll(generated)).toHaveLength(0);
   }, 20000);

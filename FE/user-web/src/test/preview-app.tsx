@@ -15,11 +15,18 @@ export function setupPreviewApp(startPath: string, strict = false) {
   // 기능 : 실제 라우터에서 경로·query·hash와 새 이력 항목을 적용한다.
   async function navigate(path: string) { await act(async () => router.navigate(path)); }
   // 기능 : 실제 버튼이나 링크를 클릭한다.
-  async function click(selector: string) { await act(async () => element(selector).click()); }
+  async function click(selector: string) { if (!container.querySelector(selector)) await waitFor(() => { element(selector); }); await act(async () => element(selector).click()); }
   // 기능 : 선택 제어의 change 이벤트를 전달한다.
-  async function choose(selector: string, value: string) { await act(async () => { const node = element<HTMLSelectElement>(selector); node.value = value; node.dispatchEvent(new Event("change", { bubbles: true })); }); }
+  async function choose(selector: string, value: string) {
+    if (selector === "[data-virtual-card]") {
+      await input("#cardholder-name", "Alex"); await input("[data-card-number]", value === "virtual-invalid" ? "4242424242424241" : "4242424242424242");
+      await input('[aria-label="Expiry date"]', value === "virtual-expired" ? "01 / 20" : "12 / 99"); await input('[aria-label="Security code"]', "123"); return;
+    }
+    if (/Bonsai demo code|Stripe demo code/.test(selector)) { for (let index = 0; index < 6; index++) await input(`[aria-label="Digit ${index + 1}"]`, value[index] ?? ""); return; }
+    await act(async () => { const node = element<HTMLSelectElement>(selector); node.value = value; node.dispatchEvent(new Event("change", { bubbles: true })); });
+  }
   // 기능 : React 제어 입력에 네이티브 값과 input 이벤트를 전달한다.
-  async function input(selector: string, value: string) { await act(async () => { const node = element<HTMLInputElement>(selector); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(node, value); node.dispatchEvent(new Event("input", { bubbles: true })); }); }
+  async function input(selector: string, value: string) { if (!container.querySelector(selector)) await waitFor(() => { element(selector); }); await act(async () => { const node = element<HTMLInputElement>(selector); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(node, value); node.dispatchEvent(new Event("input", { bubbles: true })); }); }
   // 기능 : 실제 목 지연과 React 완료 렌더를 기다린다.
   async function settle(ms = 400) { await act(async () => { await new Promise(resolve => setTimeout(resolve, ms)); }); }
   // 기능 : 비동기 검증 재시도 사이에도 React 변경을 act 안에서 처리한다.

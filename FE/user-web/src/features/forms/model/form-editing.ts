@@ -31,7 +31,7 @@ export function formFileError(file: Blob): string {
 // 기능 : 빈 제목·중복 ID·다른 폼의 ID·잘못된 선택지와 파일을 저장 경계에서 거부한다.
 export function contentIssue(formId: string, content: FormContent): string {
   if (!content.title.trim() || content.title.length > 200) return "Enter a form title of 1–200 characters.";
-  if (content.description.length > 4000 || content.questions.length > 100) return "Use up to 4,000 description characters and 100 elements in this preview.";
+  if (content.description.length > 4000 || content.questions.length > 100) return "Use up to 4,000 description characters and 100 elements at this time.";
   const ids = new Set<string>();
   for (const question of content.questions) {
     if (!question.id.startsWith(`${formId}:question-`) || ids.has(question.id)) return "Question IDs must be unique and belong to this form.";
@@ -48,7 +48,7 @@ export function contentIssue(formId: string, content: FormContent): string {
       if (!option.label.trim() || option.label.length > 500) return "Enter option labels of 1–500 characters.";
     }
     if (question.attachment) { const error = formFileError(question.attachment.file); if (error) return error; }
-    if (question.type === "download" && !question.attachment) return "Choose a local file for each Files Download element.";
+    if (question.type === "download" && !question.attachment) return "Choose a file for each Files Download element.";
   }
   return "";
 }

@@ -18,13 +18,15 @@ it("G32 preserves timer fields and saved task identity when reselecting the curr
   const row = app.element('[data-time-entry-id*="time-timer"]'); const id = row.dataset.timeEntryId;
   expect(row.dataset.projectId).toBe('studio-a:team-project-2'); expect(row.dataset.taskId).toBe('studio-a:task-initial-chat-2');
   await app.navigate('/app/projects/studio-a%3Ateam-project-2?tab=Time+Tracking'); await app.settle();
-  expect(app.element(`[data-time-entry-id="${id}"] [aria-label="Recorded hourly rate: $50.00"]`)).toBeTruthy();
+  expect(app.element(`[data-time-entry-id="${id}"] [aria-label="Hourly rate: $50.00"]`)).toBeTruthy();
 });
 // 기능 : 전역 팝오버 닫기·경로 이동·작업 상세가 동일 실행을 유지하는지 앱 DOM에서 확인한다.
 it("G32 shares a running task timer with the global popover across navigation", async () => {
   await app.navigate("/app/tasks?task=studio-a%3Atask-initial-chat-2"); await app.settle(); await app.click('[aria-label="Recorded task time"]'); await app.click('[aria-label="Start task timer"]'); await app.settle(1100);
   expect(app.element(".task-timer output").textContent).toMatch(/00:00:0[1-9]/); await app.navigate("/app"); await app.click(".app-track"); await app.settle(); expect(app.element(".time-clock").textContent).toContain("Active Timer"); await app.click(".app-track"); expect(document.querySelector(".time-popover")).toBeNull();
-  await app.navigate("/app/tasks?task=studio-a%3Atask-initial-chat-2"); await app.settle(); await app.click('[aria-label="Recorded task time"]'); await app.click('[aria-label="Pause task timer"]'); const paused = app.element(".task-timer output").textContent; await app.settle(1100); expect(app.element(".task-timer output").textContent).toBe(paused); await app.click(".task-timer button:nth-of-type(2)"); await app.settle(); expect(app.element(".task-time-records").querySelectorAll("[data-time-entry-id]")).toHaveLength(2); expect(app.element(".task-time-records").textContent).toContain("01:00:00");
+  await app.navigate("/app/tasks?task=studio-a%3Atask-initial-chat-2"); await app.settle(); await app.click('[aria-label="Recorded task time"]'); await app.click('[aria-label="Pause task timer"]'); const paused = app.element(".task-timer output").textContent; await app.settle(1100); expect(app.element(".task-timer output").textContent).toBe(paused); await app.click(".task-timer button:nth-of-type(2)");
+  // 이유 : 타이머 저장과 작업 기록 재조회를 모두 마친 행 수를 검사한다.
+  await app.waitFor(() => expect(app.element(".task-time-records").querySelectorAll("[data-time-entry-id]")).toHaveLength(2)); expect(app.element(".task-time-records").textContent).toContain("01:00:00");
 });
 // 기능 : Escape 초점 복귀와 IME 조합 종료 전 닫기 방지를 별도로 검증한다.
 it("G32 returns popover focus on Escape and ignores composing Escape", async () => {

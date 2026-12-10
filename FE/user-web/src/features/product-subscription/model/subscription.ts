@@ -40,9 +40,9 @@ export function subscriptionQuote(cycle: BillingCycle): SubscriptionQuote {
 }
 // 기능 : 가상 표본만 검증하며 실제 카드·보안코드를 입력/저장 계약에 포함하지 않는다.
 export function paymentFixtureError(value: PaymentFixture) {
-  if (!value) return "Select a virtual card. Do not enter real payment details.";
-  if (value === "virtual-expired") return "This virtual card is expired. Select the valid virtual card.";
-  if (value !== "virtual-valid") return "This virtual card is invalid. Select the valid virtual card.";
+  if (!value) return "Enter your card details.";
+  if (value === "virtual-expired") return "This card has expired. Check the expiry date.";
+  if (value !== "virtual-valid") return "Check your card number, expiry date and security code.";
   return null;
 }
 // 기능 : 주입 시계의 UTC 날짜에서 월말·윤일을 clamp한 다음 주기 경계를 계산한다.

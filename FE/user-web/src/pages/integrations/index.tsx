@@ -1,14 +1,14 @@
-import type { ChangeEvent, MouseEvent } from "react";
-import { useContext, useEffect, useRef, useState } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { CloudDownload } from "lucide-react";
-import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { BookkeepingEntryContext,ExpenseImportPanel,useBookkeepingEntry,useBookkeepingStore } from "@/features/bookkeeping";
 import { SettingsNavigation } from "@/features/company-settings";
-import { usePreviewEnvironment, type Scenario } from "@/features/preview";
-import { BookkeepingEntryContext, ExpenseImportPanel, useBookkeepingEntry, useBookkeepingStore } from "@/features/bookkeeping";
+import { usePreviewEnvironment } from "@/features/preview";
 import "@/styles/company-settings.css";
 import "@/styles/expense-import.css";
+import { CloudDownload } from "lucide-react";
+import type { MouseEvent } from "react";
+import { useContext,useEffect,useRef,useState } from "react";
+import { Link,Navigate,useLocation,useNavigate } from "react-router-dom";
 
 const integrations: [string, string][] = [
   ["Gmail", "Use your Google Account email address for client notifications."],
@@ -27,7 +27,7 @@ const integrations: [string, string][] = [
 const unsupported = ["workspaceId", "userId", "fileId", "requestId", "mapping", "importType"];
 // 기능 : 설정 탐색·로컬 Expenses 가져오기와 미지원 외부 연동 경계를 조합한다.
 export function IntegrationsPage() {
-  const location = useLocation(), navigate = useNavigate(), { state: preview } = usePreviewEnvironment(), { store, state } = useBookkeepingStore();
+  const location = useLocation(), navigate = useNavigate(), { state: preview } = usePreviewEnvironment(), { state } = useBookkeepingStore();
   const entry = useBookkeepingEntry(), source = useContext(BookkeepingEntryContext)!, context = entry.key;
   const boundaryVersion = useRef(0), version = boundaryVersion.current;
   const [boundaryState, setBoundaryState] = useState<{ context: string; value: string | null }>({ context, value: null });
@@ -47,7 +47,6 @@ export function IntegrationsPage() {
   // 기능 : 이전 방문의 다운로드 진입 링크가 새 화면을 덮지 않게 한다.
   function guardDownload(event: MouseEvent) { if (!entry.isCurrent()) event.preventDefault(); }
   // 기능 : 현재 방문의 시나리오 제어만 저장소에 전달한다.
-  function changeScenario(event: ChangeEvent<HTMLSelectElement>) { if (entry.isCurrent()) store.setScenario(event.target.value as Scenario); }
   return <section className="company-settings integrations-settings"><SettingsNavigation/><div className="integrations-content">
     <h2 tabIndex={-1} ref={heading}>Integrations</h2>
     {invalid ? <div role="alert"><p>Invalid import URL. Files and mappings must be selected in the current workspace.</p><Button onClick={recover}>Return to Integrations &amp; Data</Button></div> : <>
@@ -56,8 +55,8 @@ export function IntegrationsPage() {
       <ExpenseImportPanel key={entry.key}/>
       <section className="expense-csv-downloads"><h2>Download Data (CSV)</h2><div>{["Invoices", "Projects", "Expenses", "Clients", "Time Tracked"].map(name => name === "Expenses" ? <Link key={name} onClick={guardDownload} to={{ pathname: "/app/bookkeeping", search: (() => { const params = new URLSearchParams(location.search); params.set("tab", "expenses"); ["expense", "income", "bank"].forEach(key => params.delete(key)); return params.toString(); })(), hash: location.hash }} state={{ ...location.state, importReturn: { actorId: preview.session?.id, workspaceId: preview.workspaceId, pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } }}><CloudDownload size={16}/>{name}</Link> : <button key={name} onClick={() => setBoundary(`${name} download`)}><CloudDownload size={16}/>{name}</button>)}</div><p>Expenses opens the existing list and export preparation. No files are downloaded here.</p></section>
     </>}
-    <details className="company-tools"><summary>Local import scenarios</summary><label>Bookkeeping scenario<select value={state.scenario} onChange={changeScenario}>{["normal", "slow", "read-error", "write-error", "empty", "denied"].map(value => <option key={value}>{value}</option>)}</select></label><p>Expense import is atomic and local to this workspace. No bank connection, upload or external integration runs.</p></details>
-    {boundary && <Dialog key={`${entry.key}:${version}`} canRestoreFocus={entry.isCurrent} title={boundary} onClose={() => setBoundary(null)}><p>This integration or download is not available in this preview. No account was connected and no file or message was sent.</p><Button variant="secondary" onClick={() => setBoundary(null)}>Close</Button></Dialog>}
+
+    {boundary && <Dialog key={`${entry.key}:${version}`} canRestoreFocus={entry.isCurrent} title={boundary} onClose={() => setBoundary(null)}><p>This integration or download is currently unavailable.</p><Button variant="secondary" onClick={() => setBoundary(null)}>Close</Button></Dialog>}
   </div></section>;
 }
 // 기능 : 이전 탐색 경로를 실제 가져오기 화면으로 연결하면서 query/hash/state를 보존한다.

@@ -12,5 +12,5 @@ export function TaskTimeToggle({ entries, expanded, onToggle }: { entries: Entri
 }
 // 기능 : 기존 기록의 멤버·시간·날짜를 읽기 전용으로 펼치고 다른 동명 작업의 기록은 합치지 않는다.
 export function TaskTimeRecords({ entries, members }: { entries: Entries; members: TeamRow[] }) {
-  return <div className="task-time-records">{entries.map(entry => { const member = members.find(item => item.id === entry.memberId); return <div key={entry.id} data-time-entry-id={entry.id}><strong><span className="task-avatar">{member ? taskInitials(member.name) : "—"}</span>{member?.name ?? "Recorded member"}</strong><span>{duration(entry.seconds)}</span><small>{new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(entry.day + "T00:00:00Z"))}</small></div>; })}</div>;
+  return <div className="task-time-records">{entries.map(entry => { const member = members.find(item => item.id === entry.memberId); return <div key={entry.id} data-time-entry-id={entry.id}><strong><span className="task-avatar">{member ? taskInitials(member.name) : "—"}</span>{member?.name ?? "Team member"}</strong><span>{duration(entry.seconds)}</span><small>{new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(entry.day + "T00:00:00Z"))}</small></div>; })}</div>;
 }

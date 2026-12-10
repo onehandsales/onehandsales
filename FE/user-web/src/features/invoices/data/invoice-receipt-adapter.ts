@@ -17,7 +17,7 @@ export function invoiceReceiptAdapter(access: Access) {
       const connection = await access.payments?.read(scope, signal); await access.wait(scope, signal, true);
       if (generation !== access.generation()) throw new DOMException("Payment context changed", "AbortError");
       if (!connection?.cardPayments) throw new Error("Please enable credit card payments for this invoice.");
-      throw new Error("Manual recording for subscriptions is not supported in this local preview. No payment was recorded.");
+      throw new Error("Manual recording for subscriptions is not supported here. No payment was recorded.");
     }
     if (row.revision !== captured.revision) throw new Error("Invoice changed. Close and reopen Record Payment to review the balance.");
     const amountMinor = validateReceipt(row, captured.input, access.now()); access.fail();

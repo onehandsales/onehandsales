@@ -32,7 +32,7 @@ export function useInvoiceDetails(initial: InvoiceDocument, scope: PreviewScope,
     if (Object.keys(problems).length) return;
     attempt.current ??= { input: { ...latest.current, content: copyContent(latest.current.content!) }, revision: savedRef.current.revision, id: crypto.randomUUID() }; const captured = attempt.current;
     const result = await mutation.run(signal => store.updateDocument(scope, initial.id, captured.revision, captured.input, captured.id, signal));
-    if (result && current()) { savedRef.current = result; setSaved(result); latest.current = details(result); setDraft(latest.current); dirtyRef.current = false; setDirty(false); attempt.current = null; epoch.current++; setResetKey(value => value + 1); setNotice('Invoice changes saved locally.'); }
+    if (result && current()) { savedRef.current = result; setSaved(result); latest.current = details(result); setDraft(latest.current); dirtyRef.current = false; setDirty(false); attempt.current = null; epoch.current++; setResetKey(value => value + 1); setNotice('Invoice changes saved.'); }
   }
   // 기능 : 직접 연결 발송/입금의 확정 결과만 현재 문서에 반영한다.
   function acceptSaved(row: InvoiceDocument) { if (!current() || row.id !== initial.id) return; savedRef.current = row; setSaved(row); latest.current = details(row); setDraft(latest.current); dirtyRef.current = false; setDirty(false); attempt.current = null; epoch.current++; setResetKey(value => value + 1); setNotice(''); }

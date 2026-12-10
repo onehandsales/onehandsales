@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
-import { MoreHorizontal } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { usePreviewEnvironment } from "@/features/preview";
-import { useTasks } from "../hooks/use-tasks";
+import { MoreHorizontal } from "lucide-react";
+import type { KeyboardEvent } from "react";
+import { useEffect,useRef,useState } from "react";
 import { useTaskMutation } from "../hooks/use-task-mutation";
-import type { Task, TaskLifecycleAction } from "../model/task-types";
+import { useTasks } from "../hooks/use-tasks";
+import type { Task,TaskLifecycleAction } from "../model/task-types";
 
 type ActionVisit = { key: string; kind: "menu" | "delete" | "information"; title?: string };
 
@@ -81,10 +81,10 @@ export function TaskActions({ task, label = "Task actions" }: { task: Task; labe
       <button role="menuitem" type="button" onClick={() => transition("information", "Copy Link")}>Copy Link</button>
       <button role="menuitem" type="button" aria-disabled={!allowed || mutation.pending} onClick={() => void perform("archive")}>{mutation.pending ? "Archiving…" : "Archive"}</button>
       <button role="menuitem" type="button" aria-disabled={!allowed || mutation.pending} onClick={() => { if (allowed) transition("delete"); }}>Delete</button>
-      {!allowed && <p className="task-permission-note">Only the workspace owner can archive or delete tasks in this preview.</p>}
+      {!allowed && <p className="task-permission-note">Only the workspace owner can archive or delete tasks at this time.</p>}
       {mutation.error && <p role="alert">{mutation.error}</p>}{mutation.pending && <button type="button" onClick={() => cancelPending(true)}>Cancel archive</button>}
     </div>}
     {visit?.kind === "delete" && visit.key === entry.key && <Dialog className="task-delete-dialog" title="Confirm Deletion" onClose={() => closeCurrent()}><p>Are you sure you want to permanently delete this task?</p><p className="task-delete-target sr-only">{task.title}</p>{mutation.error && <p role="alert">{mutation.error}</p>}<button className="task-delete-confirm" type="button" disabled={mutation.pending} onClick={() => void perform("delete")}>{mutation.pending ? "Deleting…" : "Delete Task"}</button>{mutation.pending && <button type="button" className="task-delete-cancel" onClick={() => cancelPending()}>Cancel deletion</button>}</Dialog>}
-    {visit?.kind === "information" && visit.key === entry.key && <Dialog title={visit.title!} onClose={() => closeCurrent()}>{visit.title === "Copy Link" ? <><label>Local task URL<input readOnly value={url.href} onFocus={event => event.currentTarget.select()} /></label><button type="button" onClick={() => void copyLink()}>Copy local link</button><p role="status">{copied ? "Local link copied." : "Copy the local URL. No external link is opened."}</p></> : <p>Following and notifications are not available in this preview.</p>}<button type="button" onClick={() => closeCurrent()}>Return to task</button></Dialog>}
+    {visit?.kind === "information" && visit.key === entry.key && <Dialog title={visit.title!} onClose={() => closeCurrent()}>{visit.title === "Copy Link" ? <><label>Task link<input readOnly value={url.href} onFocus={event => event.currentTarget.select()} /></label><button type="button" onClick={() => void copyLink()}>Copy link</button><p role="status">{copied ? "Link copied." : "Copy the link to this task."}</p></> : <p>Following and notifications are not available at this time.</p>}<button type="button" onClick={() => closeCurrent()}>Return to task</button></Dialog>}
   </div>;
 }

@@ -79,13 +79,13 @@ it('G62 blocks a retained menu entry immediately after normal publish', async ()
 // 기능 : 확정 입금 뒤 재조회가 끝나면 실제 메뉴 진입점으로 소유 초점을 돌린다.
 it('G62 restores receipt focus after committed readback', async () => {
   await ready(); await act(async () => button('Review payment').click()); const originalRead = vi.mocked(store.read).getMockImplementation()!; let release!: () => void; const hold = new Promise<void>(resolve => { release = resolve; }); vi.mocked(store.read).mockImplementation(async (...args) => { await hold; return originalRead(...args); });
-  await act(async () => { button('Confirm local payment').focus(); button('Confirm local payment').click(); }); await app.waitFor(() => expect(document.querySelector('.invoice-receipt-dialog')).toBeNull()); await act(async () => release()); await app.waitFor(() => expect(app.element<HTMLButtonElement>('[aria-label="Invoice actions"]').disabled).toBe(false)); expect(document.activeElement === app.element('[aria-label="Invoice actions"]')).toBe(true);
+  await act(async () => { button('Confirm payment').focus(); button('Confirm payment').click(); }); await app.waitFor(() => expect(document.querySelector('.invoice-receipt-dialog')).toBeNull()); await act(async () => release()); await app.waitFor(() => expect(app.element<HTMLButtonElement>('[aria-label="Invoice actions"]').disabled).toBe(false)); expect(document.activeElement === app.element('[aria-label="Invoice actions"]')).toBe(true);
 });
 
 // 기능 : 확정 뒤 조회가 진행되어도 외부 초점과 새 이력은 이전 복귀 예약보다 우선한다.
 it.each(['external', 'new-history'])('G62 discards pending return focus for %s', async boundary => {
   await ready(); await act(async () => button('Review payment').click()); const originalRead = vi.mocked(store.read).getMockImplementation()!; let release!: () => void; const hold = new Promise<void>(resolve => { release = resolve; }); vi.mocked(store.read).mockImplementation(async (...args) => { await hold; return originalRead(...args); });
-  await act(async () => { button('Confirm local payment').focus(); button('Confirm local payment').click(); }); await app.waitFor(() => expect(document.querySelector('.invoice-receipt-dialog')).toBeNull());
+  await act(async () => { button('Confirm payment').focus(); button('Confirm payment').click(); }); await app.waitFor(() => expect(document.querySelector('.invoice-receipt-dialog')).toBeNull());
   if (boundary === 'new-history') await act(async () => { await router.navigate(router.state.location.pathname + router.state.location.search + router.state.location.hash); });
   const outside = app.element<HTMLAnchorElement>('a[href="/app/tasks"]'); outside.focus(); await act(async () => release()); await app.waitFor(() => expect(app.element<HTMLButtonElement>('[aria-label="Invoice actions"]').disabled).toBe(false)); expect(document.activeElement === outside).toBe(true);
 });

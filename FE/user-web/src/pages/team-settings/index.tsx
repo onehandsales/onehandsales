@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Dialog } from "@/components/ui/dialog";
 import { SettingsNavigation } from "@/features/company-settings/components/settings-navigation";
-import { useTeam, InviteDialog, RemoveDialog, TeamTable, TeamTools } from "@/features/team";
 import type { TeamRow } from "@/features/team";
+import { InviteDialog,RemoveDialog,TeamTable,useTeam } from "@/features/team";
 import "@/styles/company-settings.css";
 import "@/styles/team-settings.css";
+import { useEffect,useRef,useState } from "react";
+import { Link,useLocation,useNavigate,useSearchParams } from "react-router-dom";
 // 기능 : 설정 Team 목록과 query 기반 초대·행별 제거 확인을 기존 앱 셸 안에 조합한다.
 export function TeamSettingsPage() {
   const focusedControl = useRef<HTMLElement | null>(null);
@@ -27,13 +27,13 @@ export function TeamSettingsPage() {
   function showUnavailable(value: string) { if (team.entry.isCurrent()) setUnavailable(value); }
   const inviteQuery = new URLSearchParams(search); inviteQuery.set("invite", "1");
   return <section onFocusCapture={event => { focusedControl.current = event.target; }} className="company-settings team-settings" data-team-fixture={team.scope ? team.store.fixture(team.scope.workspaceId) : "inviting"}><SettingsNavigation /><div className="team-content"><div className="team-heading"><h2 className="sr-only">Team</h2>{team.canEdit ? <Link ref={inviteLink} className="team-primary" to={{ pathname: location.pathname, search: inviteQuery.toString(), hash: location.hash }} state={location.state} onClick={event => { if (!team.entry.isCurrent()) event.preventDefault(); }} preventScrollReset>Invite Member</Link> : <button type="button" className="team-primary" disabled>Invite Member</button>}</div>
-    {!team.canEdit && !team.denied && <p className="team-readonly" role="status">{team.state.scenario === "empty" ? "Empty preview. Choose Normal to restore the local team." : "This local member can view the team. Only the owner can change invitations."}</p>}
+    {!team.canEdit && !team.denied && <p className="team-readonly" role="status">{team.state.scenario === "empty" ? "No team members yet." : "This member can view the team. Only the owner can change invitations."}</p>}
     {team.loading ? <p role="status" className="team-read-state">Loading team…</p> : team.error ? <div role="alert" className="team-read-state"><h3>{team.denied ? "Team access unavailable" : "Team could not be loaded"}</h3><p>{team.error}</p><button type="button" onClick={team.reload}>Retry team</button></div> : team.rows.length === 0 ? <p role="status" className="team-read-state">No team members to display.</p> : <TeamTable key={team.entry.key} rows={team.rows} canEdit={team.canEdit} onRemove={selectTarget} onUnavailable={showUnavailable} />}
-    </div>{team.scope && <TeamTools rows={team.rows} store={team.store} state={team.state} scope={team.scope} owner={team.owner} />}
+    </div>
     {inviteOpen && team.scope && team.canEdit && <InviteDialog key={team.entry.key} store={team.store} scope={team.scope} onClose={closeInvite} onSuccess={() => { noticeAfterNavigation.current = "Invite sent."; closeInvite(); }} />}
-    {inviteOpen && !team.canEdit && <Dialog title="Invitation unavailable" onClose={closeInvite}><p>Inviting is unavailable in this local role or preview state.</p><button type="button" onClick={closeInvite}>Return to team</button></Dialog>}
+    {inviteOpen && !team.canEdit && <Dialog title="Invitation unavailable" onClose={closeInvite}><p>Inviting is unavailable in your current role.</p><button type="button" onClick={closeInvite}>Return to team</button></Dialog>}
     {target && team.scope && team.canEdit && <RemoveDialog key={team.entry.key + target.id} store={team.store} scope={team.scope} target={target} onClose={() => selectTarget(null)} onSuccess={removed} />}
-    {unavailable && <Dialog title={unavailable} onClose={() => showUnavailable("")}><p>This action’s result is not available in the recorded preview. The team is unchanged and no email has been sent.</p><button type="button" onClick={() => showUnavailable("")}>Return to team</button></Dialog>}
+    {unavailable && <Dialog title={unavailable} onClose={() => showUnavailable("")}><p>This action is currently unavailable. No changes have been made.</p><button type="button" onClick={() => showUnavailable("")}>Return to team</button></Dialog>}
     {notice && <div role="status" className="company-save-notice team-notice"><span aria-hidden="true">✓</span>{notice}<button type="button" aria-label="Dismiss team message" onClick={() => { if (team.entry.isCurrent()) setNotice(""); }}>×</button></div>}
   </section>;
 }

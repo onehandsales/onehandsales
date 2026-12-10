@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
-import { useContracts } from "../hooks/use-contracts";
+import { useEffect,useId,useRef,useState } from "react";
 import { useContractComposition } from "../hooks/use-contract-composition";
 import { useContractMutation } from "../hooks/use-contract-mutation";
+import { useContracts } from "../hooks/use-contracts";
 import type { Contract } from "../model/contract-types";
 // 기능 : 전환 snapshot과 확정 결과를 조회에서 분리하고 현재 모달의 요청만 반영한다.
 export function ContractConversion({row,onClose,onDone}:{row:Contract;onClose():void;onDone():void}) {
@@ -15,5 +15,5 @@ export function ContractConversion({row,onClose,onDone}:{row:Contract;onClose():
   function close(){if(mutation.close())onClose();}
   // 기능 : 첫 유효 전환만 실행하고 확정 이후에는 재조회 실패와 별개로 완료한다.
   async function confirm(){if(!ready||!query.isCurrent()||!mutation.current()||mutation.locked()||committed.current||composition.blocked())return;owner.current=document.activeElement;const result=await mutation.run(async signal=>{const saved=await query.store.convert(query.scope,snapshot.id,snapshot.revision,snapshot.intent,signal);committed.current=true;return saved;});if(result)onDone();}
-  return <Dialog title="Convert Contract Type" className="contract-conversion" onClose={close}><form aria-describedby={descriptionId} onCompositionStart={composition.start} onCompositionEnd={composition.end} onKeyDown={event=>{if(event.key==="Enter"&&(composition.blocked()||event.nativeEvent.isComposing||event.keyCode===229)){composition.confirm();event.preventDefault();}}} onSubmit={event=>{event.preventDefault();void confirm();}}><div id={descriptionId} className="contract-conversion-warning"><p>By converting this contract, you will be able to edit the entire contract. However, structured editing will be unavailable.</p><p>This action cannot be undone.</p></div><small>Type conversion is supported here. The unrecorded text editing tools are unavailable in this preview.</small>{mutation.error&&<p ref={error} role="alert" tabIndex={-1}>{mutation.error}</p>}<button type="submit" className="contract-primary" disabled={mutation.pending||!ready}>{mutation.pending?"Converting…":"Confirm Change"}</button></form></Dialog>;
+  return <Dialog title="Convert Contract Type" className="contract-conversion" onClose={close}><form aria-describedby={descriptionId} onCompositionStart={composition.start} onCompositionEnd={composition.end} onKeyDown={event=>{if(event.key==="Enter"&&(composition.blocked()||event.nativeEvent.isComposing||event.keyCode===229)){composition.confirm();event.preventDefault();}}} onSubmit={event=>{event.preventDefault();void confirm();}}><div id={descriptionId} className="contract-conversion-warning"><p>By converting this contract, you will be able to edit the entire contract. However, structured editing will be unavailable.</p><p>This action cannot be undone.</p></div><small>Text editing is currently unavailable.</small>{mutation.error&&<p ref={error} role="alert" tabIndex={-1}>{mutation.error}</p>}<button type="submit" className="contract-primary" disabled={mutation.pending||!ready}>{mutation.pending?"Converting…":"Confirm Change"}</button></form></Dialog>;
 }

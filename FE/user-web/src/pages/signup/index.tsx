@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
-import type { FormEvent, KeyboardEvent, MouseEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { AuthIntentSummary } from "@/features/mock-auth";
 import { Dialog } from "@/components/ui/dialog";
-import { usePublicExperience, publicOriginState } from "@/features/public-web";
+import { LocalCaptcha,PasswordField,SignupProgress,useSignup,type AuthEntrySource } from "@/features/mock-auth";
 import type { PublicIntent } from "@/features/public-web";
-import { useSignup, AuthIntentSummary, AuthTools, LocalCaptcha, PasswordField, SignupProgress, type AuthEntrySource } from "@/features/mock-auth";
+import { publicOriginState,usePublicExperience } from "@/features/public-web";
+import type { FormEvent,KeyboardEvent,MouseEvent } from "react";
+import { useRef,useState } from "react";
+import { Link,useLocation,useNavigate } from "react-router-dom";
 
 // 기능 : 브라우저 이력별 공개 인계를 읽고 가입 폼의 비밀 초안을 다른 이력과 분리한다.
 export function SignupPage({ entrySource }: { entrySource: AuthEntrySource }) {
@@ -33,8 +34,6 @@ function SignupScreen({ entrySource, intentId, intent }: { entrySource: AuthEntr
   function openGoogle(event: MouseEvent<HTMLButtonElement>) { if (!form.entry.isCurrent()) return; event.currentTarget.focus({ preventScroll: true }); setSocial(form.entry.lifetime); }
   // 기능 : 오래된 안내의 닫기 이벤트가 새 방문의 상태를 변경하지 않게 한다.
   function closeGoogle() { if (form.entry.isCurrent()) setSocial(null); }
-  // 기능 : 명시적으로 선택한 Google 표본만 로컬 가입에 전달한다.
-  function submitGoogle() { if (!form.entry.isCurrent()) return; setSocial(null); void form.submit("google"); }
   return <><section className="auth-card auth-signup" aria-labelledby="signup-title"><h1 id="signup-title">Create your free account</h1>
     <button className="auth-social" type="button" onClick={openGoogle} disabled={form.pending}><img src="/bonsai-auth/google.png" alt="" width="24" height="24" />Sign up with Google</button>
     <div className="auth-divider"><span>or</span></div>
@@ -51,7 +50,7 @@ function SignupScreen({ entrySource, intentId, intent }: { entrySource: AuthEntr
     </form>
     {form.pending && <SignupProgress onCancel={form.cancel} returnFocusRef={submitButton} />}
   </section>
-  <div className="auth-below"><AuthIntentSummary intent={intent} />{!intent && <p className="auth-hint">직접 URL·새 탭·새로고침에서는 인계가 초기화됩니다.</p>}<button className="auth-secondary" type="button" onClick={cancelSignup}>{intent?.invoice ? "Back to invoice" : "Cancel and clear draft"}</button><AuthTools /></div>
-  {social === form.entry.lifetime && <Dialog title="Google signup · local preview" description="No Google account or OAuth service is opened. Continue with the sample identity below, or cancel." onClose={closeGoogle}><p>Google Preview · google-preview@example.test</p><button className="auth-primary" type="button" onClick={submitGoogle}>Continue with sample Google identity</button><button type="button" onClick={closeGoogle}>Cancel</button></Dialog>}
+  <div className="auth-below"><AuthIntentSummary intent={intent} /><button className="auth-secondary" type="button" onClick={cancelSignup}>{intent?.invoice ? "Back to invoice" : "Cancel"}</button></div>
+  {social === form.entry.lifetime && <Dialog title="Sign up with Google" onClose={closeGoogle}><p>Google sign-up is currently unavailable. Please create an account with your email.</p><button type="button" onClick={closeGoogle}>Back to signup</button></Dialog>}
   </>;
 }

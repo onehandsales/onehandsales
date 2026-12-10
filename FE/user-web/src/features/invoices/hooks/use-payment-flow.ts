@@ -11,7 +11,7 @@ export type PaymentScreen = "methods" | "bonsai" | "connecting" | "stripe" | "re
 export function usePaymentFlow(scope: PreviewScope, onClose: () => void) {
   const { store } = useInvoicePaymentStore(); const { actorId, workspaceId, revision } = scope; const { runtime } = usePreviewEnvironment(); const query = usePaymentConnection(scope); const mutation = useInvoiceMutation(query.entry);
   const [screen, setScreen] = useState<PaymentScreen>("methods"); const stage = useRef<PaymentScreen>("methods"); const epoch = useRef(0); const phase = epoch.current; const [, refreshPhase] = useReducer((value: number) => value + 1, 0);
-  const [account, setAccount] = useState<MockStripeAccount>("stripe-demo-a"); const accountRef = useRef(account); const accountEdited = useRef(false);
+  const accountRef = useRef<MockStripeAccount>("stripe-demo-a");
   const [challenge, setChallenge] = useState<PaymentAttempt | null>(null); const [code, setCode] = useState(""); const codeRef = useRef("");
   const [notice, setNotice] = useState<{ text: string } | null>(null); const noticeRef = useRef(notice); const [clock, setClock] = useState(store.now());
   const attemptId = useRef(crypto.randomUUID()); const started = useRef(false); const composing = useRef(false); const endGuard = useRef(false); const imeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -44,8 +44,8 @@ export function usePaymentFlow(scope: PreviewScope, onClose: () => void) {
     const target = root.current?.querySelector<HTMLElement>(selector) ?? root.current?.closest('dialog')?.querySelector<HTMLElement>('[data-dialog-heading]');
     target?.focus(); focusOrigin.current = target ?? null;
   }
-  // 기능 : 현재 저장 계정을 재연결 기본값으로 사용하되 편집한 선택은 유지한다.
-  useEffect(function initialAccount() { if (query.data && !accountEdited.current && !started.current && query.isCurrent()) { accountRef.current = query.data.accountId; setAccount(query.data.accountId); } }, [query]);
+  // 기능 : 현재 저장 계정을 다음 연결 시도의 기본값으로 사용한다.
+  useEffect(function initialAccount() { if (query.data && !started.current && query.isCurrent()) { accountRef.current = query.data.accountId; } }, [query]);
   // 기능 : 타이머·현재 시도·IME 예약은 방문 또는 결제 범위 종료 때 즉시 정리한다.
   useEffect(function lifetime() {
     const capturedScope = { actorId, workspaceId, revision }; const signal = query.entry.lifetime.controller.signal; const timer = setInterval(() => { if (query.entry.isCurrent()) setClock(store.now()); }, 1000);
@@ -62,11 +62,11 @@ export function usePaymentFlow(scope: PreviewScope, onClose: () => void) {
   }
   // 기능 : 확정 연결은 후속 조회와 분리하고 같은 시도를 다시 실행하지 않는다.
   function connected(result: PaymentConnection) {
-    accountRef.current = result.accountId; setAccount(result.accountId); tell("You've successfully connected your demo Stripe account. Local preview only.");
+    accountRef.current = result.accountId; tell("You've successfully connected your Stripe account.");
     move("methods"); updateCode(""); setChallenge(null); store.cancel(scope, attemptId.current); started.current = false; attemptId.current = crypto.randomUUID();
   }
-  // 기능 : 같은 렌더의 선택 직후 제출도 최신 제공 데모 코드만 사용한다.
-  function chooseCode(value: string) { if (!writable() || !['bonsai','stripe'].includes(stage.current)) return; if (["", "123456", "654321", "000000"].includes(value)) { mutation.cancel(); updateCode(value); tell(""); } }
+  // 기능 : 같은 렌더의 입력 직후 제출도 최신 여섯 자리 코드를 사용한다.
+  function chooseCode(value: string) { if (!writable() || !['bonsai','stripe'].includes(stage.current)) return; if (/^[0-9 ]{0,6}$/.test(value)) { mutation.cancel(); updateCode(value); tell(""); } }
   // 기능 : 현재 단계의 첫 코드 snapshot으로 두 확인과 반환을 순차 실행한다.
   async function submit(event: FormEvent) {
     event.preventDefault(); if (!writable()) return; const id = attemptId.current; const selected = codeRef.current; const step = stage.current; if (step !== 'bonsai' && step !== 'stripe') return;
@@ -85,24 +85,22 @@ export function usePaymentFlow(scope: PreviewScope, onClose: () => void) {
   // 기능 : 실패한 반환만 같은 시도 ID로 재실행하며 확정 후에는 조회만 복구한다.
   async function retryReturn() { if (!writable() || stage.current !== 'returning' || !mutation.error) return; const id = attemptId.current; ownFocus('.payment-returning'); const result = await mutation.run(signal => store.complete(scope, id, signal)); if (result && alive(id)) connected(result); }
   // 기능 : 현재 Bonsai 단계의 재전송만 로컬 시간으로 처리한다.
-  async function renew() { if (!writable() || stage.current !== 'bonsai') return; const id = attemptId.current; ownFocus(); const result = await mutation.run(signal => store.resend(scope, id, signal)); if (result && alive(id)) { setChallenge(result); updateCode(""); setClock(store.now()); tell("Demo code renewed locally. No email was sent."); } }
+  async function renew() { if (!writable() || stage.current !== 'bonsai') return; const id = attemptId.current; ownFocus(); const result = await mutation.run(signal => store.resend(scope, id, signal)); if (result && alive(id)) { setChallenge(result); updateCode(""); setClock(store.now()); tell("A new code is ready."); } }
   // 기능 : 현재 시도만 취소하고 다음 의도를 새 ID와 단계 수명으로 연다.
   function cancelAttempt() { if (!current()) return; ownFocus(); mutation.cancel(); store.cancel(scope, attemptId.current); attemptId.current = crypto.randomUUID(); started.current = false; setChallenge(null); move("methods"); updateCode(""); tell(""); composing.current = false; }
   // 기능 : 전체 닫기는 같은 열기의 요청과 시도를 동기 취소하고 한 번만 전달한다.
   function close() { if (!current() || !mutation.close()) return; store.cancel(scope, attemptId.current); onClose(); restoreTarget.current = query.entry.source.getKey(); }
   // 기능 : 명시 닫기의 실제 목적지에서만 진입점 초점을 복원한다.
   function canRestoreFocus() { return restoreTarget.current !== null && query.entry.source.getKey() === restoreTarget.current && runtime.getSnapshot().revision === scope.revision && store.getSnapshot().contextRevision === query.entry.context; }
-  // 기능 : 계정 연속 선택은 ref에 누적하고 시작한 의도의 계정은 바꾸지 않는다.
-  function chooseAccount(value: MockStripeAccount) { if (!writable() || stage.current !== 'methods' || started.current || !query.isCurrent() || !query.isSuccess || !['stripe-demo-a','stripe-demo-b'].includes(value)) return; accountEdited.current = true; accountRef.current = value; setAccount(value); tell(""); }
   // 기능 : 첫 카드 변경 snapshot과 실패 의도를 고정하고 정상 publish 뒤 재조회까지 새 쓰기를 막는다.
   async function toggleCard() {
     if (!writable() || stage.current !== 'methods' || !query.isSuccess || !query.isCurrent() || !query.data || started.current) return;
     toggle.current ??= { id: query.data.id, revision: query.data.revision, enabled: !query.data.cardPayments, intent: crypto.randomUUID() }; const captured = toggle.current;
     tell(""); ownFocus(); const result = await mutation.run(signal => store.toggle(scope, captured.id, captured.revision, captured.enabled, captured.intent, signal));
-    if (result && mutation.current() && toggle.current === captured) { toggle.current = null; tell("You successfully updated your default payment methods. Local preview only."); }
+    if (result && mutation.current() && toggle.current === captured) { toggle.current = null; tell("You successfully updated your default payment methods."); }
   }
   // 기능 : 외부 Dashboard 대신 현재 연결의 기존 로컬 안내만 표시한다.
-  function dashboard() { if (current() && query.isSuccess && query.isCurrent()) tell("Stripe Dashboard is external. This preview keeps you here; no real account is opened."); }
+  function dashboard() { if (current() && query.isSuccess && query.isCurrent()) tell("Stripe Dashboard is currently unavailable."); }
   // 기능 : 이전 안내 닫기는 새 안내를 지우지 않는다.
   function dismissNotice() { if (!current() || noticeRef.current !== notice) return false; tell(""); return true; }
   // 기능 : 실패한 현재 조회만 복구하고 진행 초점은 상태 영역에 유지한다.
@@ -113,5 +111,5 @@ export function usePaymentFlow(scope: PreviewScope, onClose: () => void) {
   function compositionEnd() { if (!current()) return; composing.current = false; endGuard.current = true; if (imeTimer.current) clearTimeout(imeTimer.current); imeTimer.current = setTimeout(() => { endGuard.current = false; imeTimer.current = null; }, 0); }
   // 기능 : 229와 네이티브 조합 Enter까지 기본 제출을 막는다.
   function keyDown(event: KeyboardEvent) { if (event.key === "Enter" && (composing.current || endGuard.current || event.nativeEvent.isComposing || event.keyCode === 229)) { event.preventDefault(); compositionEnd(); } }
-  return { query, root, focus, canFocus, canRestoreFocus, current, screen, account, challenge, code, notice: notice?.text ?? "", clock, pending: mutation.pending, error: mutation.error, lockedAccount: started.current, start, submit, retryReturn, renew, close, cancelAttempt, chooseCode, chooseAccount, toggleCard, dashboard, dismissNotice, retryQuery, formEvents: { onKeyDown: keyDown, onCompositionStart: compositionStart, onCompositionEnd: compositionEnd } };
+  return { query, root, focus, canFocus, canRestoreFocus, current, screen, challenge, code, notice: notice?.text ?? "", clock, pending: mutation.pending, error: mutation.error, start, submit, retryReturn, renew, close, cancelAttempt, chooseCode, toggleCard, dashboard, dismissNotice, retryQuery, formEvents: { onKeyDown: keyDown, onCompositionStart: compositionStart, onCompositionEnd: compositionEnd } };
 }

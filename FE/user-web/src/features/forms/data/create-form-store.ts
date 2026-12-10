@@ -31,8 +31,8 @@ export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, p
   function assertScope(scope: PreviewScope, writing = false) {
     const current = runtime.getSnapshot();
     if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Form scope changed", "AbortError");
-    if (invitationAccess(current) || state.scenario === "denied") throw new PreviewError("denied", "Forms are unavailable in this access scenario.");
-    if (writing && current.session.role !== "owner") throw new Error("Only the workspace owner can change forms in this preview.");
+    if (invitationAccess(current) || state.scenario === "denied") throw new PreviewError("denied", "Forms are unavailable for your account.");
+    if (writing && current.session.role !== "owner") throw new Error("Only the workspace owner can change forms at this time.");
   }
   // 기능 : 지연 중 취소·접근 범위·시나리오 변경을 확인해 오래된 실행을 폐기한다.
   async function wait(scope: PreviewScope, signal: AbortSignal, writing = false) {
@@ -59,11 +59,11 @@ export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, p
     if (selections.has(key) && selections.get(key) !== templateId) throw new Error("Retry the original template selection.");
     selections.set(key, templateId);
     await wait(scope, signal, true);
-    if (state.scenario === "empty") throw new Error("Creation is unavailable in the empty preview.");
+    if (state.scenario === "empty") throw new Error("Creation is currently unavailable.");
     const replay = intents.get(key);
     if (replay) { if (replay.templateId !== templateId) throw new Error("Retry the original template selection."); return current(scope, replay.id)!; }
     const template = templateId ? formTemplates().find(value => value.id === templateId) : null;
-    if (templateId && !template?.content) throw new Error("The full content of this template is not available in the recorded sample.");
+    if (templateId && !template?.content) throw new Error("The content of this template is currently unavailable.");
     if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to create form. Your selection is preserved. Please try again."); }
     const id = `${scope.workspaceId}:form-${++sequence}`;
     const content = template?.content ? copyContent(template.content) : { title: "Untitled Form", description: "", questions: [] };
@@ -78,7 +78,7 @@ export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, p
     const inputIssue = contentIssue(id, content); if (inputIssue) throw new Error(inputIssue);
     const input = contentInputs.get(key) ?? {content:copyContent(content), revision}; contentInputs.set(key,input); const snapshot = copyContent(input.content);
     saveTargets.set(key, id); await wait(scope, signal, true);
-    if (state.scenario === "empty") throw new Error("Editing is unavailable in the empty preview.");
+    if (state.scenario === "empty") throw new Error("Editing is currently unavailable.");
     const row = rows(scope.workspaceId).find(value => value.id === id); if (!row) throw new Error("Form unavailable.");
     if (savedIntents.has(key)) return copyForm(row);
     if (row.revision !== input.revision) throw new Error("This form changed. Cancel your edits and reopen the saved version.");
@@ -93,7 +93,7 @@ export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, p
     saveTargets.set(key, id); return key;
   }
   // 기능 : 쓰기 장애와 빈 시나리오를 실제 저장 직전에 구분한다.
-  function checkWrite() { if (state.scenario === "empty") throw new Error("Changes are unavailable in the empty preview."); if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to save form. Your draft is preserved. Please try again."); } }
+  function checkWrite() { if (state.scenario === "empty") throw new Error("Changes are currently unavailable."); if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to save form. Your draft is preserved. Please try again."); } }
   // 기능 : 설정만 별도 버전으로 저장하고 편집 내용·게시 snapshot·응답을 보존한다.
   async function saveSettings(scope: PreviewScope, id: string, settings: FormSettings, revision: number, intent: string, signal: AbortSignal) {
     const key = bindCommand(scope, id, "settings", intent); const inputIssue = settingsIssue(settings); if(inputIssue) throw new Error(inputIssue);
@@ -150,7 +150,7 @@ export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, p
     if (expected !== generation) throw new DOMException("Public form changed", "AbortError");
     if (state.scenario === "read-error" && !failed) { failed = true; throw new Error("Unable to load this public form. Please retry."); }
     const form = rows(workspaceId).find(value => value.id === id);
-    if (!form?.published || ["empty", "denied"].includes(state.scenario)) throw new Error("This published form is unavailable in the local preview.");
+    if (!form?.published || ["empty", "denied"].includes(state.scenario)) throw new Error("This published form is unavailable.");
     return { id: form.id, workspaceId, published: copyPublished(form.published) };
   }
   // 기능 : 공개 성공 화면은 자기 제출 의도의 영수증만 조회하며 응답 본문이나 고객을 반환하지 않는다.
@@ -166,7 +166,7 @@ export function createFormStore(runtime: PreviewRuntime, clients: ClientStore, p
     if (published.published.version !== version) throw new Error("This form has a newer published version. Reload the form before submitting.");
     const errors = submissionIssues(published.published, input); const first = Object.values(errors)[0]; if (first) throw new Error(first);
     const shared = input.shareId ? (shares.get(workspaceId) ?? []).find(value => value.id === input.shareId && value.formId === id) : null;
-    if (input.shareId && (!shared || !clients.client(workspaceId, shared.clientId))) throw new Error("This mock recipient link is unavailable. Use the public link or request a new shared link.");
+    if (input.shareId && (!shared || !clients.client(workspaceId, shared.clientId))) throw new Error("This recipient link is unavailable. Use the public link or request a new shared link.");
     checkWrite();
     const responseId = `${workspaceId}:form-response-${++sequence}`; const createdAt = now();
     const response: FormResponse = { id: responseId, formId: id, workspaceId, createdAt, displayName: `${input.firstName.trim()} ${input.lastName.trim()}`, firstName: input.firstName.trim(), lastName: input.lastName.trim(), email: input.email.trim(), clientId: shared?.clientId ?? null, projectId: shared?.projectId || null, shareId: shared?.id ?? null, source: "submitted", snapshot: copyPublished(published.published), answers: input.answers };

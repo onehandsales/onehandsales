@@ -55,7 +55,7 @@ export function useExpenseImport() {
   // 기능 : 명시적 취소는 현재 초안만 폐기하고 확정된 비용·영수증은 조회 복구 대상으로 유지한다.
   function clear() {
     if (!isCurrent()) return; active.current?.abort(); active.current = null; clearComposition(); focusOrigin.current = document.activeElement;
-    if (committed.current) { update({ phase: "saved-error", error: "Expenses were saved locally. Read the saved result to verify them." }); return; }
+    if (committed.current) { update({ phase: "saved-error", error: "Expenses were saved. Read the saved result to verify them." }); return; }
     candidate.current = null; intent.current = null; update({ selection: null, mapping: { ...emptyCsvMapping }, error: "", issues: [], phase: "file" });
   }
   // 기능 : 확정 ID의 조회만 실행하며 후속 조회 오류로 저장 의도를 재실행하지 않는다.

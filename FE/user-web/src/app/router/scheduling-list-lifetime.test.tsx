@@ -62,10 +62,10 @@ it("isolates share reopen, current slug and delayed clipboard outcomes", async (
 
 // 기능 : 업그레이드 안내의 현재 닫기만 실제 진입점으로 복귀하며 외부 초점을 유지한다.
 it("returns the upgrade close to its own trigger and ignores an older close", async () => {
-  await prepare(); const selector = ".scheduling-tools button"; await act(async () => app.element(".scheduling-tools").setAttribute("open", ""));
-  await act(async () => app.element(selector).focus()); await app.click(selector); await app.settle();
+  await prepare(); const selector = ".scheduling-columns .scheduling-primary";
+  await act(async () => app.element(selector).focus()); await app.navigate("/app/scheduling?scheduleView=upgrade"); await app.settle();
   const oldClose = handler(app.element(".scheduling-upgrade .dialog__close")); await app.click(".scheduling-upgrade .dialog__close"); await app.settle();
-  expect(document.activeElement).toBe(app.element(selector)); await app.click(selector); await app.settle(); await act(async () => oldClose()); expect(document.querySelector(".scheduling-upgrade")).not.toBeNull();
+  expect(document.activeElement).toBe(app.element(selector)); await app.navigate("/app/scheduling?scheduleView=upgrade"); await app.settle(); await act(async () => oldClose()); expect(document.querySelector(".scheduling-upgrade")).not.toBeNull();
   const external = app.element(".scheduling-tools summary"); await act(async () => external.focus()); await app.click(".scheduling-upgrade .dialog__close"); await app.settle(); expect(document.activeElement).toBe(external);
 });
 // 기능 : 복사 안내를 키보드로 닫으면 현재 복사 버튼으로 복귀하고 외부 초점은 유지한다.

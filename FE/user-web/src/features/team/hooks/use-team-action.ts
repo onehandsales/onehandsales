@@ -16,7 +16,7 @@ export function useTeamAction(entry?: ReturnType<typeof useTeamEntry>) {
     const signal = entry ? AbortSignal.any([current.signal, entry.lifetime.controller.signal]) : current.signal;
     // 이유 : 재시도 직후 오류 영역을 없애면 버튼이 이동해 두 번째 클릭이 배경 취소로 바뀐다. 오류는 다음 결과까지 유지한다.
     try { await action(signal); if (request.current === current && !signal.aborted && (!entry || entry.isCurrent())) { closed.current = true; onSuccess(); } }
-    catch (reason) { if (request.current === current && !signal.aborted && (!entry || entry.isCurrent()) && !(reason instanceof DOMException && reason.name === "AbortError")) setError(reason instanceof Error ? reason.message : "Unable to update the local team."); }
+    catch (reason) { if (request.current === current && !signal.aborted && (!entry || entry.isCurrent()) && !(reason instanceof DOMException && reason.name === "AbortError")) setError(reason instanceof Error ? reason.message : "Unable to update the team."); }
     finally { if (request.current === current) { request.current = null; setPending(false); } }
   }
   // 기능 : 닫기 의도를 동기적으로 확정해 정리 전 재제출과 중복 닫기를 거부한다.

@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from "react";
-import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
+import { LockKeyhole,ShieldCheck } from "lucide-react";
+import { useEffect,useId,useRef,type KeyboardEvent } from "react";
 import type { useBankConnection } from "../hooks/use-bank-connection";
 
 // 기능 : 원본 Plaid 격자 표식을 로컬 벡터로 표시하고 외부 자산 요청을 하지 않는다.
@@ -24,11 +24,11 @@ export function BankConnectionDialog({ form, onClose }: { form: ReturnType<typeo
       <h3>Share your account data<br />with Bonsai using <strong>Plaid</strong></h3>
       <div className="ledger-plaid-benefit"><ShieldCheck aria-hidden="true" /><div><h4>Share your data securely</h4><p>You’ll be taken to your bank to authenticate and share your data.</p></div></div>
       <div className="ledger-plaid-benefit"><LockKeyhole aria-hidden="true" /><div><h4>You’re always in control</h4><p>Plaid doesn’t store your login details and you can stop sharing your data at any time.</p></div></div>
-      <div ref={progress} tabIndex={-1} className="ledger-bank-progress" role="group" aria-label="Local bank connection attempt" data-bank-attempt={form.attempt?.id}>
-        {!form.canContinue && <p id={permissionId}>Only the workspace owner can continue a bank connection in this preview.</p>}
-        {form.phase === "pending" && <p role="status">Preparing local connection preview…</p>}
-        {form.phase === "failed" && <p role="alert">{form.error || "The local connection attempt failed. No bank account was connected. Retry keeps the same attempt."}</p>}
-        {form.phase === "unsupported" && <p role="status">Bank authentication is not available in this local preview. No bank account is connected and no data has been shared.</p>}
+      <div ref={progress} tabIndex={-1} className="ledger-bank-progress" role="group" aria-label="Bank connection" data-bank-attempt={form.attempt?.id}>
+        {!form.canContinue && <p id={permissionId}>Only the workspace owner can connect a bank account.</p>}
+        {form.phase === "pending" && <p role="status">Preparing connection…</p>}
+        {form.phase === "failed" && <p role="alert">{form.error || "The connection failed. No bank account was connected. Please try again."}</p>}
+        {form.phase === "unsupported" && <p role="status">Bank authentication is currently unavailable. No bank account has been connected.</p>}
         {form.phase === "unsupported" ? <button ref={action} className="ledger-plaid-action" onClick={onClose}>Back to bank connections</button> : <button ref={action} className="ledger-plaid-action" disabled={form.phase === "pending" || !form.canContinue} aria-busy={form.phase === "pending" || undefined} aria-describedby={!form.canContinue ? permissionId : undefined} onClick={proceed}>{form.phase === "failed" ? "Retry connection" : "Continue"}</button>}
       </div>
     </div>

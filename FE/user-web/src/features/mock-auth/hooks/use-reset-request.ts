@@ -57,14 +57,14 @@ export function useResetRequest(source: AuthEntrySource) {
     if (!entry.isCurrent() || request.current || composing.current) return;
     setIssue(null);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.length > 256) { setIssue({ field: "email", message: "Enter a valid email address." }); return; }
-    if (!captcha) { setIssue({ field: "captcha", message: "Complete the local preview check." }); return; }
+    if (!captcha) { setIssue({ field: "captcha", message: "Confirm that you are not a robot." }); return; }
     const controller = new AbortController(); request.current = controller; setPending(true);
     const signal = AbortSignal.any([controller.signal, entry.lifetime.controller.signal]);
     try {
       const result = await store.requestReset(email, captcha, entry.revision, signal);
       if (!signal.aborted && entry.isCurrent() && store.getSnapshot().resetChallenge === result) { planTransitionFocus("receipt"); setSent(true); setCaptcha(false); }
     } catch (failure) {
-      if (!signal.aborted && entry.isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setIssue({ field: "form", message: failure instanceof Error ? failure.message : "Unable to prepare the local request." });
+      if (!signal.aborted && entry.isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setIssue({ field: "form", message: failure instanceof Error ? failure.message : "Unable to prepare your request." });
     } finally { if (request.current === controller) { request.current = null; setPending(false); } }
   }
   // 기능 : 현재 안내의 도전만 폐기하고 실제 재발송과 구분된 새 요청 입력을 연다.

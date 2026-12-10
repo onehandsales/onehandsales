@@ -34,16 +34,18 @@ export function useAccountDeletion({ entry, authVersion, isCurrent, canConfirm }
   // 기능 : 가상 확인 여부만 전달하고 첫 요청의 저장·취소·실패를 현재 모달에서 처리한다.
   async function submit() {
     if (!current() || !canConfirm() || request.current || composition.blocked() || !preview.session || !preview.workspaceId || (displayedIntent && displayedIntent !== intent.current)) return false;
-    if (valueRef.current !== "DELETE-PREVIEW") { reportError("Enter DELETE-PREVIEW only. Do not enter a real password."); return true; }
+    if (!valueRef.current) { reportError("Enter your current password."); return true; }
     const scope = { actorId: preview.session.id, workspaceId: preview.workspaceId, revision: preview.revision };
     const controller = new AbortController(); request.current = controller; setPending(true); setError("");
     const signal = AbortSignal.any([controller.signal, entry.lifetime.controller.signal]);
     try {
+      if (!await store.verifyPassword(scope.actorId, valueRef.current, scope.revision, signal)) throw new Error("The password is incorrect. Please try again.");
+      if (!current()) return false;
       intent.current ??= store.deletion.begin(scope);
       await store.deletion.confirm(scope, intent.current, true, signal);
       // 이유 : 확정 세션 종료/빈 로그인은 공통 접근 경계가 처리하며 과거 화면을 다시 갱신하지 않는다.
       valueRef.current = "";
-    } catch (failure) { if (!signal.aborted && current() && request.current === controller && !(failure instanceof DOMException && failure.name === "AbortError")) reportError(failure instanceof Error ? failure.message : "Unable to confirm locally. Retry this request."); }
+    } catch (failure) { if (!signal.aborted && current() && request.current === controller && !(failure instanceof DOMException && failure.name === "AbortError")) reportError(failure instanceof Error ? failure.message : "Unable to confirm. Retry this request."); }
     finally { if (request.current === controller && current()) { request.current = null; setPending(false); } }
     return true;
   }

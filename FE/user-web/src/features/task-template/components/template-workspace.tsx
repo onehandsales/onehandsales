@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { CheckCircle2, MoreHorizontal, Pencil } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
+import { CheckCircle2,MoreHorizontal,Pencil } from "lucide-react";
+import { useEffect,useRef,useState } from "react";
+import { Link,useLocation,useNavigate,useSearchParams } from "react-router-dom";
 import { useTemplateEntry } from "../hooks/use-template-entry";
 import { useTemplateReadRetry } from "../hooks/use-template-read-retry";
 import { useTemplates } from "../hooks/use-templates";
 import type { TaskTemplate } from "../model/template-types";
+import { TemplateFileCard } from "./template-files";
 import { TemplateNameDialog } from "./template-name-dialog";
 import { TemplateTaskEditor } from "./template-task-editor";
-import { TemplateFileCard } from "./template-files";
 
 // 기능 : 빈 안내 그림은 실제 템플릿 데이터와 분리하고 이름 생성으로 진입한다.
 function TemplateIntro({ onCreate, disabled }: { onCreate: () => void; disabled: boolean }) {
@@ -65,12 +65,12 @@ export function TemplateWorkspace() {
   function createFromOptions() { if (!renderedOption || optionIntent.current !== renderedOption) return; optionIntent.current = null; openDialog("new"); }
 
   if (query.isPending) return <p className="template-read-state" role="status">Loading task templates…</p>;
-  if (query.isError || query.state.scenario === "denied") return <div className="template-read-state" role="alert"><h2>Task templates unavailable</h2><p>{query.error?.message ?? "Task templates are unavailable in this local access scenario."}</p><button type="button" onClick={retry}>Retry templates</button></div>;
+  if (query.isError || query.state.scenario === "denied") return <div className="template-read-state" role="alert"><h2>Task templates unavailable</h2><p>{query.error?.message ?? "Task templates are unavailable for your account."}</p><button type="button" onClick={retry}>Retry templates</button></div>;
   const template = id ? query.data?.find(item => item.id === id) ?? query.store.current(query.scope, id) : null;
   const existingTask = template?.tasks.find(task => task.id === taskId);
   const returnParams = new URLSearchParams(params); returnParams.delete("template"); returnParams.delete("templateTask"); returnParams.delete("templateDialog");
   return <>
-    {!query.editable && <p className="template-read-state">Only the workspace owner can edit task templates in this preview.</p>}
+    {!query.editable && <p className="template-read-state">Only the workspace owner can edit task templates at this time.</p>}
     {requested && !template ? <div className="template-read-state" role="alert"><h2>Task template unavailable</h2><p>This template is missing or outside this workspace.</p><Link to={{ pathname: location.pathname, search: returnParams.toString(), hash: location.hash }} state={retainedState()} preventScrollReset>Return to templates</Link></div> : template ? <div className="template-workspace">
       <header className="template-heading"><div><h2>{template.name}</h2><button type="button" aria-label="Edit template name" disabled={!query.editable} onClick={() => openDialog("rename")}><Pencil size={16} /></button><button type="button" aria-label="Template options" onClick={openOptions}><MoreHorizontal size={18} /></button></div><button ref={newTask} type="button" className="task-primary" disabled={!query.editable} onClick={() => openDialog("task")}>New Task</button></header>
       {!template.tasks.length ? <div className="task-template-empty">No tasks created yet.<br />Create a <button type="button" disabled={!query.editable} onClick={() => openDialog("task")}>new task</button>.</div> : <div className="template-task-list">{template.tasks.map(task => <details key={task.id} data-template-task-id={task.id}><summary>{task.title}</summary><div className="template-task-detail">{task.description && <p>{task.description}</p>}<div className="template-file-list">{task.files.map(file => <TemplateFileCard key={`${entryKey}:${file.id}`} entry={file} isCurrent={entry.isCurrent} />)}</div><ul>{task.subtasks.map(child => <li key={child.id}>{child.completed ? "✓" : "○"} {child.title}</li>)}</ul><button type="button" disabled={!query.editable} onClick={() => openDialog("task", task.id)}>Edit task</button></div></details>)}</div>}

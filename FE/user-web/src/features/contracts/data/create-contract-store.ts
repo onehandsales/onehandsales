@@ -22,8 +22,8 @@ export function createContractStore(runtime: PreviewRuntime, clients: ClientStor
   function assertScope(scope: PreviewScope, writing = false) {
     const current = runtime.getSnapshot();
     if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Contract scope changed", "AbortError");
-    if (state.scenario === "denied" || invitationAccess(current)) throw new PreviewError("denied", "Contracts are unavailable in this access scenario.");
-    if(writing && (current.session.role !== "owner" || state.scenario === "empty")) throw new Error("Only the workspace owner can change contracts outside the empty preview.");
+    if (state.scenario === "denied" || invitationAccess(current)) throw new PreviewError("denied", "Contracts are unavailable for your account.");
+    if(writing && (current.session.role !== "owner" || state.scenario === "empty")) throw new Error("Only the workspace owner can change contracts.");
   }
   // 기능 : 조회 상태와 연결 원본의 변경 버전을 구독자에게 알린다.
   function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }
@@ -57,7 +57,7 @@ export function createContractStore(runtime: PreviewRuntime, clients: ClientStor
   async function convert(scope: PreviewScope,id:string,revision:number,intent:string,signal:AbortSignal) {
     assertScope(scope,true);const expected=generation;await abortableDelay(state.scenario==="slow"?1500:150,signal);signal.throwIfAborted();assertScope(scope,true);if(expected!==generation)throw new DOMException("Contract request replaced","AbortError");
     const row=rows(scope.workspaceId).find(value=>value.id===id);if(!row)throw new Error("Contract unavailable.");const key=`${scope.workspaceId}:${scope.actorId}:convert:${id}:${intent}`;
-    if(submissions.has(key))return copyContract(row);if(row.status!=="Drafted")throw new Error("Finalized contracts are read-only in this preview.");if(row.type==="Fully Editable")return copyContract(row);if(row.revision!==revision)throw new Error("Contract changed. Close this dialog and try again.");
+    if(submissions.has(key))return copyContract(row);if(row.status!=="Drafted")throw new Error("Finalized contracts are read-only at this time.");if(row.type==="Fully Editable")return copyContract(row);if(row.revision!==revision)throw new Error("Contract changed. Close this dialog and try again.");
     if(state.scenario==="write-error"&&!failed){failed=true;throw new Error("Unable to convert. Your contract is unchanged. Please try again.");}
     row.type="Fully Editable";row.revision++;submissions.set(key,id);publish();return copyContract(row);
   }
@@ -69,7 +69,7 @@ export function createContractStore(runtime: PreviewRuntime, clients: ClientStor
   async function sign(scope:PreviewScope,id:string,revision:number,input:string,intent:string,signal:AbortSignal) {
     const name=input.trim();if(!name||name.length>200)throw new Error("Enter a signature name of 1–200 characters.");
     assertScope(scope,true);const expected=generation;await abortableDelay(state.scenario==="slow"?1500:150,signal);signal.throwIfAborted();assertScope(scope,true);if(expected!==generation)throw new DOMException("Contract request replaced","AbortError");
-    const row=rows(scope.workspaceId).find(value=>value.id===id);if(!row)throw new Error("Contract unavailable.");if(row.authorId!==scope.actorId)throw new Error("Only this contract's author can sign in this preview.");
+    const row=rows(scope.workspaceId).find(value=>value.id===id);if(!row)throw new Error("Contract unavailable.");if(row.authorId!==scope.actorId)throw new Error("Only this contract's author can sign at this time.");
     const key=`${scope.workspaceId}:${scope.actorId}:sign:${id}:${intent}`;if(submissions.has(key))return copyContract(row);
     if(row.signature){if(row.signature.name===name)return copyContract(row);throw new Error("This contract is already finalized.");}
     if(row.status!=="Drafted"||row.revision!==revision)throw new Error("Contract changed. Close this dialog and try again.");

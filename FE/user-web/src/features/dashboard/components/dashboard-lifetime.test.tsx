@@ -171,7 +171,7 @@ it.each(["time", "projects"] as const)("G72 extra review keeps empty activity di
     return data;
   });
   await act(async () => dependencies[1][domain].setScenario("denied"));
-  await app.waitFor(() => expect(app.element(domain === "time" ? '[aria-label="Dashboard time"]' : '[aria-label="Project timeline"]').textContent).toContain("unavailable"));
+  await app.waitFor(() => expect(app.element(domain === "time" ? '[aria-label="Dashboard time"]' : '[aria-label="Project timeline"]').textContent).toContain(domain === "projects" ? "permission" : "unavailable"));
   expect(app.element('[aria-label="Dashboard activity"]').textContent?.includes("No activity yet.")).toBe(domain === "time");
 });
 // 기능 : 열린 메일에 이전 열기가 중복 도착해도 닫기 의도가 무효화되지 않는다.

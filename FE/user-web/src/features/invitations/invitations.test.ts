@@ -43,7 +43,7 @@ describe("G18 invitation membership boundaries", () => {
     const value = setup(); value.preview.openSession({ id: "preview-b", name: "Inviter fixture", role: "owner", workspaces: [{ id: "external-studio", name: "External studio" }] });
     const target = await value.team.invite({ actorId: "preview-b", workspaceId: "external-studio", revision: value.preview.getSnapshot().revision }, { email: "alex@example.test", role: "Collaborator", projectIds: [] }, new AbortController().signal);
     value.preview.setSession("preview-a"); await value.auth.acceptInvitation({ target, name: "", password: "" }, value.preview.getSnapshot().revision, new AbortController().signal, name => value.team.accept(target, name));
-    expect(value.preview.getSnapshot().session?.role).toBe("member"); await expect(value.team.read({ actorId: "preview-a", workspaceId: "external-studio", revision: value.preview.getSnapshot().revision }, new AbortController().signal)).rejects.toThrow("unavailable");
+    expect(value.preview.getSnapshot().session?.role).toBe("member"); await expect(value.team.read({ actorId: "preview-a", workspaceId: "external-studio", revision: value.preview.getSnapshot().revision }, new AbortController().signal)).rejects.toThrow("permission");
     value.preview.setWorkspace("studio-a"); expect(value.preview.getSnapshot().session?.role).toBe("owner"); expect(invitationAccess(value.preview.getSnapshot())).toBeUndefined();
   });
 });

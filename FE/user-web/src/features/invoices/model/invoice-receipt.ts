@@ -11,7 +11,7 @@ export function validateReceipt(row: InvoiceDocument, input: InvoiceReceiptInput
   if (!/^\d{1,10}(\.\d{1,2})?$/.test(input.amount)) invalidReceipt("amount", "Enter a positive USD amount with at most two decimal places.");
   const [whole, fraction = ""] = input.amount.split("."); const amountMinor = Number(BigInt(whole!) * 100n + BigInt(fraction.padEnd(2, "0")));
   if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || amountMinor > row.totalMinor - row.paidMinor) invalidReceipt("amount", "Payment must be greater than zero and no more than the outstanding balance.");
-  try { if (invoiceDay(input.day) > invoiceDay(new Date(now).toISOString().slice(0, 10))) throw new Error("Date paid cannot be in the future in this local preview."); } catch (reason) { invalidReceipt("day", (reason as Error).message); }
+  try { if (invoiceDay(input.day) > invoiceDay(new Date(now).toISOString().slice(0, 10))) throw new Error("Date paid cannot be in the future here."); } catch (reason) { invalidReceipt("day", (reason as Error).message); }
   if (!["bank", "cash", "check", "other"].includes(input.method) || typeof input.notify !== "boolean") invalidReceipt("method", "Choose a supported payment method and notification option.");
   if (input.note.length > 5000 || input.message.length > 5000) invalidReceipt(input.note.length > 5000 ? "note" : "message", "Use up to 5000 characters for notes and messages.");
   return amountMinor;

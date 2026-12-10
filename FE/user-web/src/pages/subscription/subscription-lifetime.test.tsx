@@ -167,6 +167,6 @@ it.each(["checkout", "verification"])("recovers a current lookup inside the acti
   const dialog = step === "verification" ? ".subscription-verification" : ".subscription-checkout";
   expect(element(dialog).querySelector("[data-retry-current-subscription]")).toBeTruthy();
   await click(`${dialog} [data-retry-current-subscription]`); await waitFor(() => expect(flow.isReady()).toBe(true));
-  expect(flow.fixture).toBe("virtual-valid"); expect(flow.step).toBe(step); expect(flow.query.data?.receipts).toHaveLength(0);
+  if (step === "verification") expect(flow.fixture).toBe("virtual-valid"); else expect(element<HTMLInputElement>("[data-card-number]").value.replace(/\s/g, "")).toBe("4242424242424242"); expect(flow.step).toBe(step); expect(flow.query.data?.receipts).toHaveLength(0);
   expect(document.activeElement).toBe(element(`${dialog} [data-dialog-heading]`));
 });

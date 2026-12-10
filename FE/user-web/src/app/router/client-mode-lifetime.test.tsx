@@ -22,7 +22,7 @@ it("rejects old gate close and choose after reopening", async () => {
   await app.click(".client-mode-enable"); const close = handler(app.element('[aria-label="Close dialog"]')), choose = handler(app.element(".client-mode-choose"));
   await app.click('[aria-label="Close dialog"]'); await app.click(".client-mode-enable");
   await act(async () => { choose({}); close({}); });
-  expect(app.element("#client-mode-boundary").textContent).toBe("Local preview — no purchase or mode change.");
+  expect(app.element("#client-mode-boundary").textContent).toBe("Your account mode has not changed.");
 });
 // 기능 : 조합 종료 확정 입력은 진입이나 Business 안내를 실행하지 않는다.
 it("blocks composition-end clicks at entry and within the gate", async () => {
@@ -30,8 +30,8 @@ it("blocks composition-end clicks at entry and within the gate", async () => {
   await act(async () => { trigger.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); trigger.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })); trigger.click(); });
   expect(document.querySelector("dialog")).toBeNull(); await app.click(".client-mode-enable"); const choose = app.element(".client-mode-choose");
   await act(async () => { choose.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); choose.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })); const key = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true }); choose.dispatchEvent(key); expect(key.defaultPrevented).toBe(true); choose.click(); });
-  expect(app.element("#client-mode-boundary").textContent).not.toContain("stops at");
-  await app.click('[aria-label="Close dialog"]'); await app.click(".client-mode-enable"); await app.click(".client-mode-choose"); expect(app.element("#client-mode-boundary").textContent).toContain("stops at");
+  expect(app.element("#client-mode-boundary").textContent).not.toContain("currently unavailable");
+  await app.click('[aria-label="Close dialog"]'); await app.click(".client-mode-enable"); await app.click(".client-mode-choose"); expect(app.element("#client-mode-boundary").textContent).toContain("currently unavailable");
 });
 // 기능 : 복구한 오류의 이전 Retry는 새 조회나 게이트 초기화를 만들지 않는다.
 it("rejects recovered retries and prevents duplicate reads before rendering", async () => {
@@ -54,9 +54,11 @@ it("rejects obsolete URL recovery after a different visit", async () => {
 it("keeps owned focus through retry progress and repeated failure", async () => {
   await app.choose(".company-tools select", "read-error"); await app.settle();
   // 기능 : 현재 조회만 한 번 더 실패시켜 복구 단계를 분리한다.
-  vi.spyOn(store, "read").mockImplementationOnce(async () => { await new Promise(resolve => setTimeout(resolve, 100)); throw new PreviewError("read", "Repeated read failure"); });
+  let failRead!: () => void;
+  vi.spyOn(store, "read").mockImplementationOnce(() => new Promise((_, reject) => { failRead = () => reject(new PreviewError("read", "Repeated read failure")); }));
   await act(async () => app.element(".company-read-state button").focus()); await app.click(".company-read-state button");
   await app.waitFor(() => expect(document.activeElement).toBe(app.element('[role="status"].company-read-state')));
+  await act(async () => failRead());
   await app.waitFor(() => expect(document.activeElement).toBe(app.element(".company-read-state button")));
   await app.click(".company-read-state button"); await app.waitFor(() => expect(document.activeElement).toBe(app.element(".client-mode-enable")));
   await app.click(".client-mode-enable"); await act(async () => app.element(".company-tools summary").focus()); await app.click('[aria-label="Close dialog"]'); expect(document.activeElement).toBe(app.element(".company-tools summary"));

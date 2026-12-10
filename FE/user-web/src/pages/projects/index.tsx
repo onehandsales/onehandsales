@@ -1,19 +1,19 @@
-import { ViewedObject } from "@/features/global-search";
-import { ProjectInvoices } from "@/features/invoices";
-import "@/styles/invoices.css";
-import { ProjectContracts } from "@/features/contracts";
-import { ProjectProposals } from "@/features/proposals";
-import { projectBillingSummary } from "@/features/projects/model/project-settings";
-import { TaskBoard, TaskTools, ProjectTaskSummary, useTasks } from "@/features/tasks";
-import "@/styles/tasks.css";
-import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useNavigationType, useParams, useSearchParams } from "react-router-dom";
+import { ProjectExpenseSummary } from "@/features/bookkeeping";
 import { Dialog } from "@/components/ui/dialog";
-import { invitationAccess, usePreviewEnvironment } from "@/features/preview";
-import { CollaborationProject, CollaborationProjects } from "@/features/invitations";
-import { ProjectActivity, ProjectDirectory, ProjectDetail, ProjectTools, useProjects, useProjectEntry, ProjectTimePanel, projectDuration } from "@/features/projects";
-import "@/styles/projects.css";
+import { ViewedObject } from "@/features/global-search";
+import { CollaborationProject,CollaborationProjects } from "@/features/invitations";
+import { ProjectInvoices, ProjectTimesheets, ProjectInvoiceSummary, useInvoices, invoiceBalances } from "@/features/invoices";
+import { invitationAccess,usePreviewEnvironment } from "@/features/preview";
+import { ProjectActivity,ProjectDetail,ProjectDirectory,ProjectTimePanel,projectDuration,useProjectEntry,useProjects } from "@/features/projects";
+import { projectBillingSummary } from "@/features/projects/model/project-settings";
+import { ProjectDocuments } from "./project-documents";
+import { ProjectTaskSummary,TaskBoard,useTasks } from "@/features/tasks";
 import "@/styles/collaboration.css";
+import "@/styles/invoices.css";
+import "@/styles/projects.css";
+import "@/styles/tasks.css";
+import { useEffect,useRef,useState } from "react";
+import { Link,useLocation,useNavigate,useNavigationType,useParams,useSearchParams } from "react-router-dom";
 // 기능 : 고객·전체·초대 접근의 같은 프로젝트 원본을 실제 경로에 조합한다.
 export function ProjectsPage() {
   const query = useProjects(); const tasks = useTasks(); const [params] = useSearchParams(); const { projectId } = useParams(); const { state } = usePreviewEnvironment(); const access = invitationAccess(state); const location = useLocation(); const navigate = useNavigate(); const entry = useProjectEntry(); const [notice, setNotice] = useState<{ title: string; key: string; id: number } | null>(null); const noticeId = useRef(0); const [dismissed, setDismissed] = useState(""); const visibleNotice = notice?.key === entry.key ? notice : null;
@@ -34,9 +34,20 @@ export function ProjectsPage() {
   // 기능 : 프로젝트 수정 성공은 이전 생성 알림을 대체하고 닫은 뒤에도 재생하지 않는다.
   function consumeCreationNotice() { if (entry.isCurrent() && created) setDismissed(created); }
   const accepted = (location.state as { invitationAccepted?: string } | null)?.invitationAccepted;
-  return <section className="projects-page">{projectId && project && !query.isFetching && !query.isError && <ViewedObject kind="Project" id={project.id}/>}{query.isPending ? <p role="status" className="clients-read-state">Loading projects…</p> : query.isError ? <div className="clients-read-state" role="alert"><h1>Projects unavailable</h1><p>{query.error.message}</p><button onClick={() => void query.refetch()}>Retry projects</button></div> : projectId ? project ? access ? <CollaborationProject project={project} taskBoard={taskBoard} taskSummary={taskSummary} unbilled={projectDuration((project.recordedOverview?.unbilledSeconds ?? 0) + projectBillingSummary(project, "unbilled").seconds)} billed={projectDuration((project.recordedOverview?.billedSeconds ?? 0) + projectBillingSummary(project, "billed").seconds)} activity={<ProjectActivity project={project} />} timePanel={<ProjectTimePanel project={project} onUnavailable={showNotice} taskNames={taskNames} onTask={openTask} restricted />} /> : <ProjectDetail invoices={<ProjectInvoices projectId={project.id} />} documents={<><ProjectProposals projectId={project.id} /><ProjectContracts projectId={project.id} /></>} key={`${query.scope.actorId}:${query.scope.workspaceId}:${query.scope.revision}:${project.id}`} project={project} onUnavailable={showNotice} onUpdated={consumeCreationNotice} taskBoard={taskBoard} taskSummary={taskSummary} taskNames={taskNames} onTask={openTask} /> : <div className="clients-read-state"><h1>Project unavailable</h1><p>This project is missing or outside your assigned workspace scope.</p><Link to="/app/projects">Return to projects</Link></div> : access ? <CollaborationProjects key={location.key} projects={query.data} /> : <ProjectDirectory key={`${query.scope.actorId}:${query.scope.workspaceId}:${query.scope.revision}`} projects={query.data} onUnavailable={showNotice} />}
-    {!access && <ProjectTools />}{project && <TaskTools />}{visibleNotice && <Dialog title={visibleNotice.title} onClose={closeNotice}><p>This action is not available in this preview. Your project remains unchanged.</p><button onClick={closeNotice}>Return to project</button></Dialog>}
+  return <section className="projects-page">{projectId && project && !query.isFetching && !query.isError && <ViewedObject kind="Project" id={project.id}/>}{query.isPending ? <p role="status" className="clients-read-state">Loading projects…</p> : query.isError ? <div className="clients-read-state" role="alert"><h1>Projects unavailable</h1><p>{query.error.message}</p><button onClick={() => void query.refetch()}>Retry projects</button></div> : projectId ? project ? access ? <CollaborationProject project={project} taskBoard={taskBoard} taskSummary={taskSummary} unbilled={projectDuration((project.recordedOverview?.unbilledSeconds ?? 0) + projectBillingSummary(project, "unbilled").seconds)} billed={projectDuration((project.recordedOverview?.billedSeconds ?? 0) + projectBillingSummary(project, "billed").seconds)} activity={<ProjectActivity project={project} />} timePanel={<ProjectTimePanel project={project} onUnavailable={showNotice} taskNames={taskNames} onTask={openTask} restricted />} /> : <ProjectDetail expenseSummary={<ProjectExpenseSummary projectId={project.id} />} invoiceSummary={<ProjectInvoiceSummary projectId={project.id} />} timesheets={<ProjectTimesheets projectId={project.id} />} invoices={<ProjectInvoices projectId={project.id} />} documents={<ProjectDocuments projectId={project.id} />} key={`${query.scope.actorId}:${query.scope.workspaceId}:${query.scope.revision}:${project.id}`} project={project} onUnavailable={showNotice} onUpdated={consumeCreationNotice} taskBoard={taskBoard} taskSummary={taskSummary} taskNames={taskNames} onTask={openTask} /> : <div className="clients-read-state"><h1>Project unavailable</h1><p>This project is missing or outside your assigned workspace scope.</p><Link to="/app/projects">Return to projects</Link></div> : access ? <CollaborationProjects key={location.key} projects={query.data} /> : <ProjectDirectoryWithBalances key={`${query.scope.actorId}:${query.scope.workspaceId}:${query.scope.revision}`} projects={query.data} onUnavailable={showNotice} />}
+    {visibleNotice && <Dialog title={visibleNotice.title} onClose={closeNotice}><p>This action is currently unavailable. Your project has not changed.</p><button onClick={closeNotice}>Return to project</button></Dialog>}
     {created && query.data?.some(item => item.id === created) && (!projectId || projectId === created) && created !== dismissed && navigationType !== "POP" && <div className="client-notice" role="status">✓ Project created successfully<button aria-label="Dismiss project message" onClick={() => setDismissed(created)}>×</button></div>}
     {access && accepted === access.teamRowId && accepted !== dismissed && <div className="collaboration-notice" role="status">✓ Your password was set successfully. You are now signed in.<button aria-label="Dismiss invitation message" onClick={() => setDismissed(accepted)}>×</button></div>}
   </section>;
+}
+
+// 기능 : 프로젝트 표의 금액은 저장된 청구서에서 읽으며 조회 중 값을 확정된 0으로 표시하지 않는다.
+function ProjectDirectoryWithBalances({ projects, onUnavailable }: { projects: import("@/features/projects").ProjectView[]; onUnavailable: (title: string) => void }) {
+  const query = useInvoices();
+  const today = new Date(query.store.now()).toISOString().slice(0, 10);
+  const rows = projects.map(project => {
+    const totals = invoiceBalances(query.data?.invoices.filter(row => row.projectId === project.id) ?? [], today);
+    return { ...project, money: { ...project.money, dueMinor: query.isPending || query.isError ? NaN : totals.outstanding + totals.overdue, paidMinor: query.isPending || query.isError ? NaN : totals.paid } };
+  });
+  return <>{query.isError && <p role="alert">{query.error.message}<button onClick={() => void query.retry()}>Retry invoice balances</button></p>}<ProjectDirectory projects={rows} onUnavailable={onUnavailable} /></>;
 }

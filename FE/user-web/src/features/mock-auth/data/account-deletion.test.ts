@@ -28,7 +28,7 @@ it("confirms once, preserves accounts and rereads the same receipt without a sec
   expect(s.runtime.getSnapshot().session).toBeNull(); expect(result.result).toBe("local-confirmation"); expect(s.auth.getSnapshot().loginVariant).toBe("account-confirmation"); expect(s.auth.getSnapshot().notice).toBeNull();
   expect(s.auth.getAccount(scope.actorId)).toEqual(before); s.runtime.setSession("preview-a"); expect(s.auth.deletion.read(s.scope())).toEqual(result);
   const returned = s.auth.deletion.read(s.scope())!; Reflect.set(returned.scope, "actorId", "preview-b"); Reflect.set(returned, "requestId", "changed"); expect(s.auth.deletion.read(s.scope())).toEqual(result);
-  expect(Object.keys(result).sort()).toEqual(["accountId", "requestId", "result", "scope", "sessionRevision"]); expect(JSON.stringify(result)).not.toContain("DELETE-PREVIEW");
+  expect(Object.keys(result).sort()).toEqual(["accountId", "requestId", "result", "scope", "sessionRevision"]); expect(JSON.stringify(result)).not.toContain("PreviewOnly123!");
   s.runtime.setSession("preview-b"); expect(s.auth.deletion.read(s.scope())).toBeNull(); s.runtime.reset(); s.runtime.setSession("preview-a"); expect(s.auth.deletion.read(s.scope())).toBeNull();
 });
 // 기능 : 검증 오류와 처리 실패는 세션을 유지하고 같은 의도의 재시도만 완료한다.

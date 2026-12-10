@@ -1,13 +1,13 @@
+import { appNavigation } from "@/features/app-shell/navigation";
 import { useMockAuth } from "@/features/mock-auth";
 import { usePreviewEnvironment } from "@/features/preview";
-import { useEffect, useRef } from "react";
-import { Outlet, ScrollRestoration, useLocation, useMatches } from "react-router-dom";
-import { introductionRoutes } from "@/features/public-introduction";
 import { commercialRoutes } from "@/features/public-commercial";
+import { companyPath,companyRoutes,useCompanyHistory,type CompanyHistoryRouter } from "@/features/public-company";
 import { contentRoutes } from "@/features/public-content";
-import { companyRoutes, companyPath, useCompanyHistory, type CompanyHistoryRouter } from "@/features/public-company";
+import { introductionRoutes } from "@/features/public-introduction";
 import { templateRoutes } from "@/features/public-template";
-import { appNavigation } from "@/features/app-shell/navigation";
+import { useEffect,useRef } from "react";
+import { Outlet,ScrollRestoration,useLocation,useMatches } from "react-router-dom";
 
 // 기능 : 객체 ID나 데이터에 손대지 않고 기존 내부 탐색 경로의 문서 제목을 구분한다.
 function workspaceTitle(pathname: string): string | undefined {
@@ -52,7 +52,7 @@ export function RouteFrame({ companyHistoryRouter }: { companyHistoryRouter: Com
     const authTitle = /^\/onboarding\/*$/i.test(pathname) ? "Business setup" : /^\/login\/*$/i.test(pathname) ? "Log in" : /^\/two-factor\/*$/i.test(pathname) ? "Two-factor login" : /^\/password\/reset\/*$/i.test(pathname) ? "Reset Your Password" : /^\/password\/new\/*$/i.test(pathname) ? "New Password" : /^\/verify-email\/request\/*$/i.test(pathname) ? "Resend Verification Email" : undefined;
     // 이유 : 인증·초대 경계가 대신 표시되면 와일드카드 경로라도 404 제목으로 확정하지 않는다.
     const renderedNotFound = notFound && document.getElementById("main-content")?.matches(".public-not-found, .app-not-found");
-    document.title = renderedNotFound ? "Page Not Found | Bonsai" : internal ? `${internal} | Bonsai` : `${authTitle ?? companyTitle ?? [...introductionRoutes, ...commercialRoutes, ...contentRoutes, ...templateRoutes, { path: "/invoice-generator", title: "Invoice Generator" }, { path: "/help", title: "Help Center" }, { path: "/support", title: "Contact Us" }].find(route => route.path === pathname)?.title ?? "OneHand CRM"} · Bonsai UI preview`;
+    document.title = renderedNotFound ? "Page Not Found | Bonsai" : internal ? `${internal} | Bonsai` : `${authTitle ?? companyTitle ?? [...introductionRoutes, ...commercialRoutes, ...contentRoutes, ...templateRoutes, { path: "/invoice-generator", title: "Invoice Generator" }, { path: "/help", title: "Help Center" }, { path: "/support", title: "Contact Us" }].find(route => route.path === pathname)?.title ?? "OneHand CRM"} · Bonsai`;
     if (!sameDocument && !document.querySelector("dialog[open]")) document.querySelector<HTMLElement>("#main-content")?.focus({ preventScroll: true });
   }, [pathname, notFound, recoveryEntry, recoveryRevision, focusIdentity]);
   return <><a className="skip-link" href="#main-content">Skip to content</a><Outlet /><ScrollRestoration storageKey="onehand.preview.scroll" getKey={scrollHistoryKey} /></>;

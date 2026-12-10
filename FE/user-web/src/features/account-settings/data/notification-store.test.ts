@@ -33,7 +33,7 @@ it("rejects invalid timer input, foreign IDs and unavailable access", async () =
  for(const value of ["", " ", "0", "-1", "1.5", "x", "10081", "1e2", "9".repeat(20)]) { const input = intent(original, `invalid-${value}`); await expect(finish(s.store.save(s.scope(), { ...input, draft: { ...input.draft, timerMinutes: value } }, signal()))).rejects.toThrow("whole number"); }
  await expect(finish(s.store.save(s.scope(), { ...intent(original), settingsId: "preview-b:notification-settings" }, signal()))).rejects.toThrow("own");
  expect(await finish(s.store.read(s.scope(), signal()))).toEqual(original); s.store.setScenario("read-error"); await expect(finish(s.store.read(s.scope(), signal()))).rejects.toThrow("load"); expect(await finish(s.store.read(s.scope(), signal()))).toEqual(original);
- s.store.setScenario("denied"); await expect(finish(s.store.read(s.scope(), signal()))).rejects.toThrow("unavailable"); s.store.setScenario("missing"); await expect(finish(s.store.read(s.scope(), signal()))).rejects.toThrow("missing");
+ s.store.setScenario("denied"); await expect(finish(s.store.read(s.scope(), signal()))).rejects.toThrow("unavailable"); s.store.setScenario("missing"); await expect(finish(s.store.read(s.scope(), signal()))).rejects.toThrow("Notification settings are unavailable.");
  } finally { s.stop(); } });
 // 기능 : 취소·다른 사용자·작업공간·시나리오로 바뀐 늦은 저장을 차단한다.
 it("does not commit cancelled or stale requests", async () => { const s = setup(); try { const original = await finish(s.store.read(s.scope(), signal())); s.store.setScenario("slow"); const controller = new AbortController(); const pending = s.store.save(s.scope(), intent(original), controller.signal); controller.abort(); await expect(finish(pending)).rejects.toThrow();

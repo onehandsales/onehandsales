@@ -19,5 +19,5 @@ export function AuthNotice({ entry, entrySource }: { entry: ReturnType<typeof us
   // 기능 : 오래된 닫기 이벤트가 새 범위의 안내를 지우지 못하게 한다.
   function dismiss() { if (entry.isCurrent() && store.getSnapshot().notice === notice) store.clearNotice(); }
   if (!notice) return null;
-  return <div className="auth-notice" role="status"><CircleCheck size={18} aria-hidden="true" /><span>{notice === "password-reset" ? "Your new password has been set successfully." : notice === "signed-out" ? "Signed out successfully." : "Your local session expired. Please log in again."}</span><button type="button" aria-label="Dismiss authentication notice" onClick={dismiss}><X size={20} /></button></div>;
+  return <div className="auth-notice" role="status"><CircleCheck size={18} aria-hidden="true" /><span>{notice === "password-reset" ? "Your new password has been set successfully." : notice === "signed-out" ? "Signed out successfully." : "Your session expired. Please log in again."}</span><button type="button" aria-label="Dismiss authentication notice" onClick={dismiss}><X size={20} /></button></div>;
 }

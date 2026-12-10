@@ -73,7 +73,7 @@ describe('G29 action lifetime', () => {
       await click('.task-actions dialog .dialog__close'); await click(trigger); await click(`${card} [role="menuitem"]:nth-child(2)`);
       await act(async () => { finish(); close(); });
       expect(document.querySelector('.task-actions dialog')).not.toBeNull();
-      expect(element('.task-actions dialog [role="status"]').textContent).not.toContain('Local link copied.');
+      expect(element('.task-actions dialog [role="status"]').textContent).not.toContain('Link copied.');
     } finally { if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor); else Reflect.deleteProperty(navigator, 'clipboard'); }
   });
 });

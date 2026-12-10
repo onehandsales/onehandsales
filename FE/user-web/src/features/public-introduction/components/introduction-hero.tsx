@@ -9,7 +9,7 @@ function DemoLink() {
   const [open, setOpen] = useState(false);
   return <><button type="button" className="public-button intro-outline" onClick={() => setOpen(true)}>Book a demo</button>
     {open && <Dialog title="Book a demo" onClose={() => setOpen(false)}>
-      <p>데모 예약 화면은 아직 제공되지 않습니다. 이 미리보기에서는 예약이나 이메일을 전송하지 않습니다.</p>
+      <p>Demo booking is currently unavailable.</p>
       <button type="button" className="public-button" onClick={() => setOpen(false)}>Back to introduction</button>
     </Dialog>}</>;
 }

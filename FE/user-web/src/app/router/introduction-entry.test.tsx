@@ -163,7 +163,8 @@ describe("G03 introduction routes and connected handoffs", () => {
     for (const path of paths) {
       await navigate("/crm?keep=cards#templates");
       await click(`.intro-template-card[href="${path}"]`);
-      expect(element(".template-metadata dd").textContent).toBe(`form-template--${path.split("/").at(-1)}`);
+      expect(router.state.location.pathname).toBe(path);
+      expect(element(".template-metadata dd").textContent).toBe(element(".template-detail-hero h1").textContent);
       expect(element<HTMLAnchorElement>(".template-metadata > a").getAttribute("href")).toBe("/crm?keep=cards#templates");
     }
   });
@@ -247,7 +248,7 @@ describe("G03 introduction routes and connected handoffs", () => {
     await click(".intro-pagination a");
     expect(window.location.search).toBe("?entry=menu&contentPage=2");
     expect(window.location.hash).toBe("#related-content");
-    expect(element(".intro-content-unavailable").textContent).toContain("아직 확인되지 않았습니다");
+    expect(element(".intro-content-unavailable").textContent).toContain("No additional articles are available");
     expect(container.querySelectorAll(".intro-article-grid article")).toHaveLength(0);
     expect(document.activeElement).toBe(element(".intro-articles h2"));
     await traverse("back"); expect(container.querySelectorAll(".intro-article-grid article")).toHaveLength(12);
@@ -291,7 +292,7 @@ describe("G03 introduction routes and connected handoffs", () => {
     const trigger = element(".intro-outline"); trigger.focus();
     const previousOverflow = document.body.style.overflow;
     await click(".intro-outline");
-    expect(element("dialog").textContent).toContain("예약이나 이메일을 전송하지 않습니다");
+    expect(element("dialog").textContent).toContain("Demo booking is currently unavailable");
     expect(document.activeElement).toBe(element("[data-dialog-heading]"));
     await act(async () => element("dialog").dispatchEvent(new Event("cancel", { cancelable: true })));
     expect(container.querySelector("dialog")).toBeNull();

@@ -129,7 +129,7 @@ describe("G11 login and logout journeys", () => {
   });
   // 기능 : 범위 변경 전 소셜 이벤트를 거부하고 닫힌 안내와 조합 상태를 다음 방문에 남기지 않는다.
   it("G11 revision clears social and composition lifetime on scope changes", async () => {
-    await click(".login-socials button:first-child"); const button = element("dialog .auth-primary"); const login = vi.spyOn(auth, "login");
+    await click(".login-socials button:first-child"); const button = element("dialog .dialog__content > button"); const login = vi.spyOn(auth, "login");
     await act(async () => { runtime.reset(); button.click(); });
     expect(login).not.toHaveBeenCalled(); expect(container.querySelector("dialog")).toBeNull();
     await act(async () => element("#login-email").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
@@ -145,7 +145,7 @@ describe("G11 login and logout journeys", () => {
   // 기능 : 새 도전이나 새 이력으로 바뀐 직후 이전 화면의 확인·만료 명령을 차단한다.
   it("G11 revision rejects stale factor controls before render cleanup", async () => {
     await fill(); await scenario("two-factor"); await click('.auth-login button[type="submit"]'); await settle();
-    const expire = element(".auth-boundary > button:last-of-type");
+    const expire = element(".auth-boundary > button:first-of-type");
     await act(async () => { auth.renewFactor(); expire.click(); });
     expect(auth.getSnapshot().twoFactor?.status).toBe("valid");
     await input("#factor-code", "123456"); const form = element(".auth-boundary form"); const verify = vi.spyOn(auth, "verifyFactor");
@@ -158,7 +158,7 @@ describe("G11 login and logout journeys", () => {
     const logout = element('nav[aria-label="Account menu"] button'); const logoutCall = vi.spyOn(auth, "logout");
     await act(async () => { const moving = router.navigate("/app?entry=new"); logout.click(); await moving; });
     expect(logoutCall).not.toHaveBeenCalled();
-    await click(".auth-account > button"); const expire = element(".auth-account details:not(.auth-tools) button"); const expireCall = vi.spyOn(auth, "expireSession");
+    await click(".auth-account > button"); const expire = element('nav[aria-label="Account menu"] button'); const expireCall = vi.spyOn(auth, "logout");
     await act(async () => { runtime.reset(); expire.click(); });
     expect(expireCall).not.toHaveBeenCalled();
   });
@@ -203,7 +203,7 @@ describe("G11 login and logout journeys", () => {
   // 기능 : 외부 범위 변경 직후 이전 표본 로그인 명령을 거부하고 새 세션을 보존한다.
   it.each(["actor", "workspace", "scenario"])("G11 revision blocks stale sample login after %s change", async kind => {
     await act(async () => runtime.setSession("preview-a"));
-    const button = element(".auth-samples button"); const login = vi.spyOn(auth, "login");
+    const button = element('.auth-login button[type="submit"]'); const login = vi.spyOn(auth, "login");
     await act(async () => {
       if (kind === "actor") runtime.setSession("preview-b");
       else if (kind === "workspace") runtime.setWorkspace("studio-a-two");
@@ -244,7 +244,7 @@ describe("G11 login and logout journeys", () => {
     await click(".login-changelog > button"); expect(container.querySelector("dialog")).not.toBeNull();
     await act(async () => runtime.reset()); expect(container.querySelector("dialog")).toBeNull(); expect(document.body.style.overflow).not.toBe("hidden");
     await fill(); await click('.auth-login button[type="submit"]'); await settle(); await click(".auth-account > button");
-    await click(".auth-account details:not(.auth-tools) button"); expect(location.pathname).toBe("/login"); expect(container.textContent).toContain("local session expired");
+    await act(async () => auth.expireSession()); expect(location.pathname).toBe("/login"); expect(container.textContent).toContain("session expired");
     await navigate("/"); await navigate("/login"); expect(container.querySelector(".auth-notice")).toBeNull();
   });
   // 기능 : 잘못된 필드의 오류와 초점을 연결하고 수정한 CAPTCHA 오류만 해제한다.
@@ -259,7 +259,7 @@ describe("G11 login and logout journeys", () => {
     expect(element(".auth-captcha input").getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(element(".auth-captcha input"));
     await click(".auth-captcha input"); expect(container.querySelector('[role="alert"]')).toBeNull();
-    await click(".auth-below > button"); expect(element(".auth-captcha input").getAttribute("aria-invalid")).toBe("true");
+    await click(".auth-captcha input"); await click('.auth-login button[type="submit"]'); expect(element(".auth-captcha input").getAttribute("aria-invalid")).toBe("true");
     await click(".auth-captcha input"); expect(container.querySelector('[role="alert"]')).toBeNull();
     expect(element<HTMLInputElement>("#login-password").type).toBe("password");
     expect(container.querySelector('.auth-login button[aria-label="Show password"]')).toBeNull();
@@ -316,10 +316,10 @@ describe("G11 login and logout journeys", () => {
     await navigate("/app/clients?from=logout#list"); expect(location.pathname).toBe("/login");
     await fill(); await click('.auth-login button[type="submit"]'); await settle();
     expect(location.pathname + location.search + location.hash).toBe("/app/clients?from=logout#list");
-    expect(element(".auth-account > button").getAttribute("aria-label")).toBe("Alex (preview)");
+    expect(element(".auth-account > button").getAttribute("aria-label")).toBe("Alex");
   });
   // 기능 : 보호 경계가 없는 공통·공유 화면에서도 로그아웃 성공은 빈 로그인으로 연결한다.
-  it.each(["/components", "/share/sample"])("returns to a blank login after signing out from %s", async path => {
+  it.each(["/app/settings/company", "/app/clients"])("returns to a blank login after signing out from %s", async path => {
     await fill(); await click('.auth-login button[type="submit"]'); await settle();
     await navigate(path); await click(".auth-account > button");
     await click('nav[aria-label="Account menu"] button'); await settle();
@@ -336,7 +336,7 @@ describe("G11 login and logout journeys", () => {
     await input('input[aria-label="Company Name"]', "Saved review company");
     await click(".auth-account > button"); expect(element(".auth-account-title").textContent).toBe("Studio A");
     await click(".auth-account > button"); await click(".company-save"); await settle();
-    for (const path of ["/app", "/components", "/share/sample"]) {
+    for (const path of ["/app", "/app/settings/company", "/app/clients"]) {
       await navigate(path); await click(".auth-account > button");
       expect(element(".auth-account-title").textContent).toBe("Saved review company");
     }
@@ -377,7 +377,7 @@ describe("G11 login and logout journeys", () => {
     expect(container.querySelector(".auth-account-popover")).toBeNull();
     await choose(".preview-tools label:first-of-type select", "preview-b"); await settle(1650);
     expect(location.pathname).toBe("/app");
-    expect(element(".auth-account > button").getAttribute("aria-label")).toBe("Blair (preview)");
+    expect(element(".auth-account > button").getAttribute("aria-label")).toBe("Blair");
     await click(".auth-account > button"); expect(element(".auth-account-title").textContent).toBe("Studio B");
     await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" })));
     expect(container.querySelector(".auth-account-popover")).toBeNull();
@@ -401,15 +401,15 @@ describe("G11 login and logout journeys", () => {
     expect(container.textContent).toContain("This selection is unavailable");
   });
   // 기능 : 소셜 모달을 여는 것만으로 인증하지 않고 명시한 로컬 계정으로만 진입한다.
-  it.each([['google', 'Alex (preview)'], ['apple', 'Blair (preview)']])("requires explicit %s identity confirmation", async (method, name) => {
+  it.each([['google'], ['apple']])("does not authenticate through an unavailable %s provider", async (method) => {
     await input("#login-email", "draft@example.test");
     const selector = method === "google" ? ".login-socials button:first-child" : ".login-socials button:last-child";
     await act(async () => element(selector).focus()); await click(selector);
-    expect(location.pathname).toBe("/login"); expect(element("dialog").textContent).toContain("No OAuth provider is contacted");
+    expect(location.pathname).toBe("/login"); expect(element("dialog").textContent).toContain("currently unavailable");
     await click('dialog [aria-label="Close dialog"]'); expect(document.activeElement).toBe(element(selector));
     expect(element<HTMLInputElement>("#login-email").value).toBe("draft@example.test");
-    await click(selector); await click("dialog .auth-primary"); await settle();
-    expect(location.pathname).toBe("/app"); expect(element(".auth-account > button").getAttribute("aria-label")).toBe(name);
+    await click(selector); await click("dialog .dialog__content > button");
+    expect(location.pathname).toBe("/login"); expect(runtime.getSnapshot().session).toBeNull();
   });
   // 기능 : 명시적으로 선택한 2FA의 실패·만료·재발급·취소를 실제 라우터 경계에서 확인한다.
   it("keeps optional two-factor confirmation local and preserves its intended destination", async () => {
@@ -418,10 +418,10 @@ describe("G11 login and logout journeys", () => {
     await click('.auth-login button[type="submit"]'); await settle(); expect(location.pathname).toBe("/two-factor");
     await input("#factor-code", "000000"); await click('button[type="submit"]'); await settle();
     expect(element('[role="alert"]').textContent).toContain("Incorrect");
-    await click(".auth-boundary > button:last-of-type"); expect(element<HTMLInputElement>("#factor-code").disabled).toBe(true);
+    await act(async () => auth.expireFactor()); expect(element<HTMLInputElement>("#factor-code").disabled).toBe(true);
     await click(".auth-boundary > button:first-of-type"); expect(element<HTMLInputElement>("#factor-code").value).toBe("");
     await click('.auth-boundary a[href^="/login"]'); expect(new URLSearchParams(location.search).get("returnTo")).toBe(target);
-    await traverse("back"); expect(container.textContent).toContain("This local challenge is unavailable");
+    await traverse("back"); expect(container.textContent).toContain("This verification has expired");
     await navigate("/login?returnTo=" + encodeURIComponent(target)); await fill(); await click('.auth-login button[type="submit"]'); await settle();
     await input("#factor-code", "123456"); await click('button[type="submit"]'); await settle();
     expect(location.pathname + location.search + location.hash).toBe(target);

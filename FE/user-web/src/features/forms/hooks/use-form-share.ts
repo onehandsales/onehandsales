@@ -10,10 +10,10 @@ import { useFormShareCopy } from "./use-form-share-copy";
 export type ShareTab = "link" | "embed" | "email";
 type Intent = { input: FormShareDraft; id: string; saved: FormShare | null };
 // 기능 : 공유 초안·첫 확인 의도·확정 이력 조회를 현재 모달과 분리하여 소유한다.
-export function useFormShare(form: WorkspaceForm, scope: PreviewScope, canRead: () => boolean, isOpen: () => boolean, onSent: (record: FormShare) => void) {
+export function useFormShare(form: WorkspaceForm, scope: PreviewScope, canRead: () => boolean, isOpen: () => boolean, onSent: (record: FormShare) => void, clientId?: string) {
   const {store} = useFormStore(); const {runtime} = usePreviewEnvironment(); const mutation = useFormMutation();
-  const [panel,setPanel] = useState({tab:"link" as ShareTab,hideHeader:false}); const panelRef = useRef(panel);
-  const [draft,setDraft] = useState(emptyFormShare); const draftRef = useRef(draft);
+  const [panel,setPanel] = useState({tab:(clientId ? "email" : "link") as ShareTab,hideHeader:false}); const panelRef = useRef(panel);
+  const [draft,setDraft] = useState(() => ({ ...emptyFormShare(), clientId: clientId ?? "" })); const draftRef = useRef(draft);
   const [target,setTarget] = useState<Intent | null>(null); const active = useRef<Intent | null>(null);
   const [lookupError,setLookupError] = useState(""); const [validation,setValidation] = useState("");
   const status = useRef<HTMLDivElement>(null); const focus = useRef<Element|null|undefined>(undefined);
@@ -50,7 +50,7 @@ export function useFormShare(form: WorkspaceForm, scope: PreviewScope, canRead: 
     if (!current() || active.current!==selection || !selection.saved || mutation.isBusy()) return;
     setLookupError(""); const result=await mutation.run(async signal=>{const data=await store.read(scope,signal);const record=data.shares.find(value=>value.id===selection.saved!.id && value.formId===form.id);if(!record)throw new Error("Saved share lookup unavailable.");return record;});
     if (!current() || active.current!==selection) return;
-    if(result) onSent(result); else {setLookupError("Mock send is saved. Retry the saved share lookup without sending again.");focusStatus();}
+    if(result) onSent(result); else {setLookupError("The form was sent. Retry loading its delivery status.");focusStatus();}
   }
   // 기능 : 유효한 첫 확인에서 수신 대상 전체를 고정하고 같은 실패만 재시도한다.
   async function submit() {

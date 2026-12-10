@@ -17,9 +17,9 @@ export function createServiceStore(runtime: PreviewRuntime): ServiceStore {
   function assertScope(scope: PreviewScope, writing = false) {
     const current = runtime.getSnapshot();
     if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Service scope changed", "AbortError");
-    if (state.scenario === "denied" || invitationAccess(current)) throw new PreviewError("denied", "Services are unavailable in this access scenario.");
-    if (writing && current.session.role !== "owner") throw new Error("Only the workspace owner can change services in this preview.");
-    if (writing && state.scenario === "empty") throw new Error("Choose normal before saving outside the empty preview.");
+    if (state.scenario === "denied" || invitationAccess(current)) throw new PreviewError("denied", "Services are unavailable for your account.");
+    if (writing && current.session.role !== "owner") throw new Error("Only the workspace owner can change services at this time.");
+    if (writing && state.scenario === "empty") throw new Error("Saving is currently unavailable.");
   }
   // 기능 : 지연 뒤에도 문맥·취소를 재검증하여 늦은 저장을 차단한다.
   async function wait(scope: PreviewScope, signal: AbortSignal, writing = false) { assertScope(scope, writing); const expected = generation; await abortableDelay(state.scenario === "slow" ? 1500 : 150, signal); signal.throwIfAborted(); assertScope(scope, writing); if (expected !== generation) throw new DOMException("Service request replaced", "AbortError"); }

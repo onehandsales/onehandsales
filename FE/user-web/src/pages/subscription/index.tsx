@@ -1,11 +1,11 @@
-import { useEffect, useRef } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { SettingsNavigation } from "@/features/company-settings";
 import { usePreviewEnvironment } from "@/features/preview";
-import { SubscriptionPanel, SubscriptionEntryContext, type SubscriptionEntrySource, useSubscriptionStore, type BillingCycle, type PlanId } from "@/features/product-subscription";
+import { SubscriptionEntryContext,SubscriptionPanel,useSubscriptionStore,type BillingCycle,type PlanId,type SubscriptionEntrySource } from "@/features/product-subscription";
 import "@/styles/company-settings.css";
 import "@/styles/product-subscription.css";
+import { useEffect,useRef } from "react";
+import { Link,Navigate,useLocation,useNavigate } from "react-router-dom";
 const reserved = ["workspaceId", "userId", "subscriptionId", "requestId", "receiptId", "card", "payment"];
 // 기능 : 설정·가격의 진입 문맥을 검증하고 개인/작업공간 대상 URL을 실제 복구한다.
 export function SubscriptionPage({ entrySource }: { entrySource: SubscriptionEntrySource }) {
@@ -23,7 +23,7 @@ export function SubscriptionPage({ entrySource }: { entrySource: SubscriptionEnt
   function isCurrent() { return entrySource.getKey() === location.key && runtime.getSnapshot().revision === preview.revision && store.getSnapshot().contextRevision === state.contextRevision; }
   // 기능 : 잘못된 대상/선택 조건만 제거하며 다른 query/hash/state는 보존한다.
   function recover() { if (!isCurrent()) return; recovery.current = document.activeElement as HTMLElement; [...reserved, "plan", "cycle"].forEach(key => params.delete(key)); void navigate({ pathname: "/app/settings/subscription", search: params.toString(), hash: location.hash }, { replace: true, state: location.state }); }
-  return <SubscriptionEntryContext.Provider value={entrySource}><section className="company-settings"><SettingsNavigation/><div className="subscription-page-heading"><h2 ref={heading} tabIndex={-1} className="sr-only">Subscription settings</h2>{validEntry && <><p>Pricing selection is an earlier preview. Confirm the Starter price and billing cycle here before saving.</p><Link data-return-pricing onClick={event => { if (!isCurrent()) event.preventDefault(); }} to={{ pathname: "/preview/subscription", search: typeof returnEntry.search === "string" ? returnEntry.search : "", hash: typeof returnEntry.hash === "string" ? returnEntry.hash : "" }} state={returnEntry.state}>Back to pricing selection</Link></>}</div>
+  return <SubscriptionEntryContext.Provider value={entrySource}><section className="company-settings"><SettingsNavigation/><div className="subscription-page-heading"><h2 ref={heading} tabIndex={-1} className="sr-only">Subscription settings</h2>{validEntry && <><Link data-return-pricing onClick={event => { if (!isCurrent()) event.preventDefault(); }} to={{ pathname: "/preview/subscription", search: typeof returnEntry.search === "string" ? returnEntry.search : "", hash: typeof returnEntry.hash === "string" ? returnEntry.hash : "" }} state={returnEntry.state}>Back to pricing selection</Link></>}</div>
     {invalid ? <div className="product-subscription" role="alert"><p>Invalid subscription URL. Choose a plan in the current workspace.</p><Button onClick={recover}>Return to subscription settings</Button></div> : <SubscriptionPanel key={`${location.key}:${preview.revision}:${state.contextRevision}`} initialPlan={(plan ?? "professional") as PlanId} initialCycle={(cycle ?? "yearly") as BillingCycle}/>}
   </section></SubscriptionEntryContext.Provider>;
 }

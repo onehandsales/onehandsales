@@ -76,7 +76,7 @@
 .proposal-packages > div { display: flex; justify-content: space-between; padding: 20px; border: 1px solid #d3dcd4; }
 .proposal-total { text-align: right; font-size: 20px; }
 .app-shell:has(.proposal-editor-screen) { display: block; padding-left: 0; }
-.app-shell:has(.proposal-editor-screen) > .app-sidebar-desktop, .app-shell:has(.proposal-editor-screen) > .app-toolbar, .app-shell:has(.proposal-editor-screen) > .app-local-tools { display: none; }
+.app-shell:has(.proposal-editor-screen) > .app-sidebar-desktop, .app-shell:has(.proposal-editor-screen) > .app-toolbar { display: none; }
 .app-shell:has(.proposal-editor-screen) > .app-main { margin: 0; padding: 0; width: 100%; }
 .proposal-workspace:has(.proposal-editor-screen) { padding: 0; }
 .proposal-editor-screen { height: 100dvh; background: #fbfcfa; }

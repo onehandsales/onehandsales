@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from "react";
-import type { ChangeEvent, CompositionEvent, FocusEvent, KeyboardEvent } from "react";
 import { ChevronDown } from "lucide-react";
+import type { ChangeEvent,CompositionEvent,FocusEvent,KeyboardEvent } from "react";
+import { useEffect,useId,useRef,useState } from "react";
 import { industries } from "../model/company-types";
 
 // 기능 : 원본에 보인 업종만 검색·키보드·목록 선택으로 제공하고 미수록 자유 입력을 저장하지 않는다.
@@ -40,6 +40,6 @@ export function IndustryPicker({ value, onChange, isCurrent }: { value: string; 
   }
   return <div className="setup-field setup-picker" ref={root} onBlur={blur}>
     <label htmlFor={id}>What kind of work does your business do?</label><div className="setup-picker-input"><input ref={input} id={id} role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={open ? id + "-list" : undefined} aria-activedescendant={open && options[active] ? id + "-" + active : undefined} value={open ? query : value} placeholder="Type or select an option" autoComplete="off" maxLength={80} onCompositionStart={compose} onCompositionEnd={compose} onClick={openList} onChange={search} onKeyDown={keyDown} /><ChevronDown size={14} aria-hidden="true" /></div>
-    {open && <ul id={id + "-list"} role="listbox" aria-label="Observed industries">{options.map((option, index) => <li role="option" aria-selected={value === option} className={index === active ? "is-active" : ""} id={id + "-" + index} key={option} onPointerDown={event => event.preventDefault()} onPointerMove={() => highlight(index)} onClick={() => choose(option)}>{option}</li>)}{!options.length && <li role="presentation">No recorded option matches.</li>}</ul>}
+    {open && <ul id={id + "-list"} role="listbox" aria-label="Industries">{options.map((option, index) => <li role="option" aria-selected={value === option} className={index === active ? "is-active" : ""} id={id + "-" + index} key={option} onPointerDown={event => event.preventDefault()} onPointerMove={() => highlight(index)} onClick={() => choose(option)}>{option}</li>)}{!options.length && <li role="presentation">No results found.</li>}</ul>}
   </div>;
 }

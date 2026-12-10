@@ -1,16 +1,16 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ChevronLeft, Folder, Menu } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
-import type { ContractData } from "../model/contract-types";
-import { contractBasicsIssue, selectContractClient } from "../model/contract-basics";
-import { useContracts } from "../hooks/use-contracts";
-import { useContractDraft } from "../hooks/use-contract-draft";
+import { ChevronLeft,Folder,Menu } from "lucide-react";
+import { useEffect,useId,useRef,useState } from "react";
+import { Link,useLocation,useNavigate } from "react-router-dom";
 import { useContractComposition } from "../hooks/use-contract-composition";
-import { contractPaymentDateField, validateContractPayment } from "../model/contract-payment";
+import { useContractDraft } from "../hooks/use-contract-draft";
 import { useContractPaymentDraft } from "../hooks/use-contract-payment-draft";
-import { ContractPaymentFields, ContractInvoiceFields } from "./contract-payment-fields";
-import { ContractBasicFields, ContractScopeFields, contractLocationHint, contractScopeHint } from "./contract-basic-fields";
+import { useContracts } from "../hooks/use-contracts";
+import { contractBasicsIssue,selectContractClient } from "../model/contract-basics";
+import { contractPaymentDateField,validateContractPayment } from "../model/contract-payment";
+import type { ContractData } from "../model/contract-types";
+import { ContractBasicFields,ContractScopeFields,contractLocationHint,contractScopeHint } from "./contract-basic-fields";
+import { ContractInvoiceFields,ContractPaymentFields } from "./contract-payment-fields";
 
 // 기능 : 계약 선택과 단계별 초안을 저장된 계약과 분리하고 취소·이탈 시 폐기한다.
 export function ContractWizard({ data, projectId, onClose }: { data: ContractData; projectId: string; onClose(): void }) {
@@ -77,7 +77,7 @@ export function ContractWizard({ data, projectId, onClose }: { data: ContractDat
     <fieldset disabled={query.isFetching || query.isError || !query.editable} className="contract-step-fieldset"><div className="contract-create-fields"><label>Template<select aria-label="Contract Template" value={draft.templateId} onChange={event => setDraft(current => ({ ...current, templateId: event.target.value }))}><option value="">Select…</option>{data.templates.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
       <div className="contract-suggested"><button type="button" aria-expanded={suggested} onClick={toggleSuggested}>Suggested Templates <span>{suggested ? "⌃" : "⌄"}</span></button>{suggested && <div>{data.templates.filter(row => row.name !== "General").map(row => <button type="button" key={row.id} onClick={() => selectSuggested(row.id)}>{row.name}</button>)}</div>}</div>
       <label>Client<select aria-label="Contract Client" value={draft.clientId} onChange={event => setDraft(current => selectContractClient(current, event.target.value, data))}><option value="">Select…</option>{data.clients.clients.map(row => <option key={row.id} value={row.id}>{row.displayName}</option>)}</select></label>
-      {draft.clientId.endsWith(":client-sample") && <p className="contract-sample-note">Send your contract to your sample client and it will be signed automatically.<small>Recorded sample message. This local preview does not send or automatically sign contracts.</small></p>}
+      {draft.clientId.endsWith(":client-sample") && <p className="contract-sample-note">Send your contract to your sample client and it will be signed automatically.</p>}
       <label>Project<select aria-label="Contract Project" value={draft.projectId} onChange={event => { const id = event.currentTarget.value; setDraft(value => value.projectId === id ? value : { ...value, projectId: id }); }}><option value="">Select…</option>{data.projects.filter(row => row.clientId === draft.clientId).map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
       {error && <p id={errorId} ref={errorRef} tabIndex={-1} className="contract-error" role="alert">{error}</p>}
     </div></fieldset><footer><button disabled={query.isFetching || query.isError || !query.editable} type="submit" className="contract-primary">Create Contract</button><button type="button" className="contract-link" onClick={close}>Cancel</button></footer>
@@ -87,7 +87,7 @@ export function ContractWizard({ data, projectId, onClose }: { data: ContractDat
     <main className="contract-step"><header><h1 ref={heading} tabIndex={-1}>{["", "BASIC INFO", "SCOPE OF WORK", "PAYMENT", "INVOICING SETTINGS"][step]}</h1><span>{step} OF 4</span></header>
       <form ref={formRef} aria-describedby={error ? errorId : undefined} {...formEvents} onSubmit={event => { event.preventDefault(); next(); }} onKeyDown={event => { if (event.key === "Enter" && (composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229)) { composition.confirm(); event.preventDefault(); } }}>
         <fieldset disabled={mutation.pending || query.isFetching || query.isError || !query.editable} className="contract-step-fieldset"><div className={step===4 ? "contract-invoice-layout" : "contract-step-columns"}><div>{step === 1 ? <ContractBasicFields draft={draft} onChange={setDraft} onHint={showHint} onError={showError} /> : step === 2 ? <ContractScopeFields draft={draft} onChange={setDraft} onHint={showHint} onError={showError} /> : step === 3 ? <ContractPaymentFields draft={payment} onChange={setPayment} error={error} /> : <ContractInvoiceFields draft={payment} onChange={setPayment} />}{(error || mutation.error) && <p id={errorId} ref={errorRef} tabIndex={-1} className="contract-error" role="alert">{error || mutation.error}</p>}</div>{step < 4 && <aside className="contract-hint">{hint}</aside>}</div>
-        <footer className="contract-step-actions"><button type="submit" className="contract-primary">{mutation.pending ? "Creating…" : step === 3 ? "Create Contract" : "Continue"}</button>{step === 3 && <small>By creating a contract, you accept our <span>Terms of Use</span>. Local preview only.</small>}<button type="button" className="contract-link" onClick={back}>‹ {step === 1 ? "CHANGE SELECTION" : "GO BACK"}</button></footer></fieldset>
+        <footer className="contract-step-actions"><button type="submit" className="contract-primary">{mutation.pending ? "Creating…" : step === 3 ? "Create Contract" : "Continue"}</button>{step === 3 && <small>By creating a contract, you accept our <span>Terms of Use</span>.</small>}<button type="button" className="contract-link" onClick={back}>‹ {step === 1 ? "CHANGE SELECTION" : "GO BACK"}</button></footer></fieldset>
       </form>
     </main>
   </div>;

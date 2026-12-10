@@ -25,7 +25,7 @@ export function useExpenseImage(entry: ReturnType<typeof useBookkeepingEntry>, i
       const bitmap = await createImageBitmap(file); bitmap.close(); controller.signal.throwIfAborted();
       if (!isCurrent() || isLocked() || request.current !== controller) return;
       onChange({ id: `ledger-file:${crypto.randomUUID()}`, name: file.name, file }); attempt.current = null; setError("");
-    } catch { if (!controller.signal.aborted && isCurrent() && request.current === controller) { selected.error = "Unable to read this local image. Retry or choose another file."; setError(selected.error); } }
+    } catch { if (!controller.signal.aborted && isCurrent() && request.current === controller) { selected.error = "Unable to read this image. Retry or choose another file."; setError(selected.error); } }
     finally { if (request.current === controller) { request.current = null; if (isCurrent()) setReading(false); } }
   }
   // 기능 : 현재 파일 읽기와 오류만 지우며 기존 첨부와 다른 입력을 유지한다.

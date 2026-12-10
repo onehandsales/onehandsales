@@ -6,7 +6,7 @@ import { useInvoiceMutation } from "./use-invoice-mutation";
 import { invoiceCreateErrors } from "../model/invoice-document";
 import type { InvoiceCreateDraft, InvoiceDocument } from "../model/invoice-types";
 // 기능 : 생성 방문의 최신 입력·첫 의도·현재 선택지·확정 ID와 소유 초점을 관리한다.
-export function useInvoiceCreation(scope: PreviewScope, projectId: string | null, onCreated: (row: InvoiceDocument) => void) {
+export function useInvoiceCreation(scope: PreviewScope, projectId: string | null, onCreated: (row: InvoiceDocument) => void, clientId?: string | null) {
   const { store, state } = useInvoiceStore(); const mutation = useInvoiceMutation(); const cache = useQueryClient();
   const [draft, setDraft] = useState(() => store.initialDraft(scope)); const latest = useRef(draft);
   const attempt = useRef<{ input: InvoiceCreateDraft; id: string } | null>(null); const committed = useRef(false); const selectionChanged = useRef(false);
@@ -21,8 +21,8 @@ export function useInvoiceCreation(scope: PreviewScope, projectId: string | null
   function writable() { return currentChoices() && choices.isSuccess && !mutation.locked() && !committed.current; }
   // 기능 : 프로젝트 진입 기본 선택은 최초 관계 편집 전까지만 적용한다.
   function input() {
-    const value = latest.current; const requested = choices.data?.projects.find(row => row.id === projectId);
-    return { ...value, clientId: requested && !selectionChanged.current && !value.projectId ? requested.clientId : value.clientId, projectId: value.projectId || (!selectionChanged.current ? requested?.id : null) || choices.data?.projects.find(row => row.clientId === value.clientId)?.id || "" };
+    const value = latest.current; const client = !selectionChanged.current && choices.data?.clients.clients.some(row => row.id === clientId) ? clientId! : value.clientId; const requested = choices.data?.projects.find(row => row.id === projectId);
+    return { ...value, clientId: requested && !selectionChanged.current && !value.projectId ? requested.clientId : client, projectId: value.projectId || (!selectionChanged.current ? requested?.id : null) || choices.data?.projects.find(row => row.clientId === client)?.id || "" };
   }
   // 기능 : 렌더 전 변경도 최신 초안에 누적하며 명시 수정은 실패 의도를 끝낸다.
   function edit(value: InvoiceCreateDraft) { latest.current = value; attempt.current = null; mutation.cancel(); setErrors({}); setDraft(value); }

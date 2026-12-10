@@ -17,7 +17,7 @@ async function ready() { await app.waitFor(() => expect(document.querySelector('
 async function select() { await ready(); await act(async () => button('Add My Hours').click()); }
 // 기능 : 연속 선택과 날짜 입력은 마지막 전체 초안을 사용한다.
 it('G59 preserves consecutive selection and range edits', async () => {
-  await select(); const one = handler(app.element('[aria-label="Include time studio-a:project-time-1"]'), 'onChange'), two = handler(app.element('[aria-label="Include time studio-a:project-time-2"]'), 'onChange');
+  await select(); const one = handler(app.element('[data-source-time-id="studio-a:project-time-1"] input'), 'onChange'), two = handler(app.element('[data-source-time-id="studio-a:project-time-2"] input'), 'onChange');
   await act(async () => { one(); two(); }); expect(document.querySelectorAll('.invoice-time-option input:checked')).toHaveLength(0);
   const from = handler(app.element('[aria-label="Time from"]'), 'onChange'), to = handler(app.element('[aria-label="Time to"]'), 'onChange'); await act(async () => { from({ target: { value: '2024-02-01' } }); to({ target: { value: '2024-02-29' } }); }); expect(app.element<HTMLInputElement>('[aria-label="Time from"]').value).toBe('2024-02-01');
 });
@@ -35,7 +35,7 @@ it('G59 rejects old close and navigation controls without stealing focus', async
 
 // 기능 : 준비 중 선택/중복 제출은 첫 snapshot을 바꾸지 않으며 외부 초점을 보존한다.
 it('G59 locks the first preparation and preserves external focus', async () => {
-  await select(); const prepare = handler(button('Add Unbilled Time', app.element('.invoice-time-dialog'))), toggle = handler(app.element('[aria-label="Include time studio-a:project-time-1"]'), 'onChange'); const write = vi.spyOn(store, 'prepareTime');
+  await select(); const prepare = handler(button('Add Unbilled Time', app.element('.invoice-time-dialog'))), toggle = handler(app.element('[data-source-time-id="studio-a:project-time-1"] input'), 'onChange'); const write = vi.spyOn(store, 'prepareTime');
   await act(async () => { prepare(); toggle(); prepare(); }); expect(write).toHaveBeenCalledTimes(1); expect(write.mock.calls[0]![2].ids).toHaveLength(2); const external = app.element<HTMLAnchorElement>('a[href="/app/tasks"]'); external.focus();
   await app.waitFor(() => expect(document.querySelector('.invoice-time-dialog')).toBeNull()); expect(document.activeElement).toBe(external); expect(document.querySelectorAll('[data-time-id]')).toHaveLength(2);
 });

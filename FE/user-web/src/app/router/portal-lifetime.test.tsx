@@ -35,7 +35,7 @@ it("preserves the open header draft during company publication", async () => {
 it("recovers a committed result without repeating its write", async () => {
   const writes = vi.spyOn(store, "save"), read = vi.mocked(store.read).getMockImplementation()!; let fail = true;
   vi.spyOn(store, "read").mockImplementation(async (...args) => { const result = await read(...args); if (fail && result.settings.revision > 0) throw new Error("readback failed"); return result; });
-  await app.click(".portal-enable"); await app.waitFor(() => expect(app.element(".client-portal [role=alert]").textContent).toContain("readback failed")); expect(app.element("[data-settings-id]").textContent).toContain("revision 1");
+  await app.click(".portal-enable"); await app.waitFor(() => expect(app.element(".client-portal [role=alert]").textContent).toContain("readback failed")); expect(app.element("[data-settings-id]").getAttribute("data-settings-revision")).toBe("1");
   fail = false; await app.click(".client-portal [role=alert] button"); await app.settle(); expect(writes).toHaveBeenCalledTimes(1); expect(app.element(".client-notice").textContent).toContain("settings updated");
 });
 // 기능 : 저장 안내의 이전 닫기는 새 안내나 외부 초점을 변경하지 않는다.

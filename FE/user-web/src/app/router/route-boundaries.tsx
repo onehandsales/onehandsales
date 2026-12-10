@@ -1,8 +1,7 @@
-import { invitationAccess } from "@/features/preview";
-import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
-import { usePreviewEnvironment } from "@/features/preview";
-import { QueryScope } from "../providers/query-scope";
 import { useMockAuth } from "@/features/mock-auth";
+import { invitationAccess,usePreviewEnvironment } from "@/features/preview";
+import { Link,Navigate,Outlet,useLocation } from "react-router-dom";
+import { QueryScope } from "../providers/query-scope";
 
 // 기능 : 기존 내부 별칭을 교체할 때 조회 조건·해시·복귀 상태를 그대로 전달한다.
 export function WorkspaceAlias({ pathname }: { pathname: "/app/clients" | "/app/projects" | "/app/tasks" | "/app/settings/team" }) {
@@ -29,7 +28,7 @@ export function WorkspaceBoundary() {
   if (!invitationAccess(state) && !store.getAccount(state.session.id)?.setupComplete) return <Navigate replace to={"/onboarding?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} state={location.state} />;
   if (invitationAccess(state)) {
     const pathname = invitedWorkspacePath(location.pathname);
-    if (!pathname) return <main className="page-content" id="main-content" tabIndex={-1}><h1>Workspace access restricted</h1><p>This local invitation allows assigned projects and tasks. Company, financial and team management pages are unavailable.</p><Link to="/app/projects">Return to assigned projects</Link></main>;
+    if (!pathname) return <main className="page-content" id="main-content" tabIndex={-1}><h1>Workspace access restricted</h1><p>This invitation allows assigned projects and tasks. Company, financial and team management pages are unavailable.</p><Link to="/app/projects">Return to assigned projects</Link></main>;
     if (pathname !== location.pathname) return <Navigate replace to={{ pathname, search: location.search, hash: location.hash }} state={location.state} />;
   }
   return <Outlet />;
@@ -43,5 +42,5 @@ export function SharedBoundary() { return <QueryScope><Outlet /></QueryScope>; }
 
 // 기능 : 렌더링 실패를 일반 목 조회 오류와 구분하고 수동 복구 경로를 제공한다.
 export function RouteFailure() {
-  return <main className="page-content"><h1>The preview could not be displayed.</h1><a href="/">Reload preview</a></main>;
+  return <main className="page-content"><h1>The page could not be displayed.</h1><a href="/">Reload page</a></main>;
 }

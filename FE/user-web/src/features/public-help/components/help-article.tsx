@@ -1,21 +1,21 @@
-import { Link, useLocation } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
-import { findHelpArticle, helpArticlePath, helpRelatedIds } from "../data/help-catalog";
+import { Link,useLocation } from "react-router-dom";
+import { findHelpArticle,helpArticlePath,helpRelatedIds } from "../data/help-catalog";
+import { safeHelpOrigin } from "../data/help-navigation";
 import { portalSections } from "../data/portal-sections";
+import { useHelpNotice } from "../hooks/use-help-notice";
 import { useHelpReading } from "../hooks/use-help-reading";
 import { HelpFeedback } from "./help-feedback";
 import { HelpOutbound } from "./help-outbound";
-import { useHelpNotice } from "../hooks/use-help-notice";
-import { safeHelpOrigin } from "../data/help-navigation";
 import { PortalArticleBody } from "./portal-article-body";
 // 기능 : 확인된 포털 기사와 다른 기사 참조의 미수록 상태를 같은 로컬 경로 체계에서 표시한다.
 export function HelpArticle({ id }: { id: string }) {
   const article = findHelpArticle(id); const location = useLocation(); const reading = useHelpReading(id);
   const notice = useHelpNotice();
   const origin = safeHelpOrigin(location.state?.helpOrigin) ?? safeHelpOrigin(location.state?.supportOrigin) ?? "/help";
-  if (!article) return <section className="help-container help-index"><h1>Article not found</h1><p>This article ID is not included in the local reference.</p><Link to="/help">Back to Help Center</Link></section>;
+  if (!article) return <section className="help-container help-index"><h1>Article not found</h1><p>This article is currently unavailable.</p><Link to="/help">Back to Help Center</Link></section>;
   return <div className="help-container help-detail"><nav className="help-breadcrumb" aria-label="Help breadcrumb"><Link to={{ pathname: "/help", search: location.search, hash: location.hash }} state={location.state}>All Collections</Link> › <Link to={{ pathname: `/help/collections/${article.collectionId}`, search: location.search, hash: location.hash }} state={location.state}>{article.collectionId === "96965" ? "General Questions & Overview" : "Invoicing & Getting Paid"}</Link>{article.bodyAvailable && <> › <Link to={{ pathname: "/help/collections/2521928", search: location.search, hash: location.hash }} state={location.state}>Business Plan Features</Link></>} ›<span>{article.title}</span></nav>
-    <div className="help-article-grid"><article><h1>{article.title}</h1>{article.bodyAvailable ? <><p className="help-subtitle">What is my branded client portal and how can I use it with my clients?</p><p className="help-updated">Updated over a week ago</p><PortalArticleBody open={notice.openNotice} /><section className="help-related"><h2>Related Articles</h2><div>{helpRelatedIds.map(relatedId => <Link key={relatedId} to={helpArticlePath(relatedId)} state={{ helpOrigin: location.pathname + location.search + location.hash, helpReturnState: location.state }}>{findHelpArticle(relatedId)?.title}<ChevronRight aria-hidden="true" size={15} /></Link>)}</div></section><HelpFeedback key={article.id} articleId={article.id} /><p className="help-reference-note">Historical reference content. The update label is copied from the capture, not today's date. Account access, plans and messages are not changed by this article.</p></> : <section className="help-missing"><h2>Article body not provided</h2><p>The reference confirms this title and article ID, but does not include its body. No answer or support result has been invented.</p><p>Reference destination: <span className="help-source-url">{article.sourceHref}</span></p></section>}<Link className="help-back" to={origin} state={location.state?.helpReturnState ?? null}>Back to previous help page</Link></article>
+    <div className="help-article-grid"><article><h1>{article.title}</h1>{article.bodyAvailable ? <><p className="help-subtitle">What is my branded client portal and how can I use it with my clients?</p><p className="help-updated">Updated over a week ago</p><PortalArticleBody open={notice.openNotice} /><section className="help-related"><h2>Related Articles</h2><div>{helpRelatedIds.map(relatedId => <Link key={relatedId} to={helpArticlePath(relatedId)} state={{ helpOrigin: location.pathname + location.search + location.hash, helpReturnState: location.state }}>{findHelpArticle(relatedId)?.title}<ChevronRight aria-hidden="true" size={15} /></Link>)}</div></section><HelpFeedback key={article.id} articleId={article.id} /></> : <section className="help-missing"><h2>Article body not provided</h2><p>The reference confirms this title and article ID, but does not include its body. No answer or support result has been invented.</p><p>Reference destination: <span className="help-source-url">{article.sourceHref}</span></p></section>}<Link className="help-back" to={origin} state={location.state?.helpReturnState ?? null}>Back to previous help page</Link></article>
       {article.bodyAvailable && <aside className="help-toc" aria-label="On this page">{portalSections.map(section => <Link key={section.id} to={{ pathname: location.pathname, search: location.search, hash: `#${section.id}` }} state={location.state} replace preventScrollReset aria-current={reading.active === section.id ? "location" : undefined} onClick={event => reading.visitSection(event, section.id)}>{section.title}</Link>)}</aside>}
     </div>{notice.notice && <HelpOutbound kind={notice.notice} onClose={notice.closeNotice} />}</div>;
 }

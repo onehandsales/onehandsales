@@ -38,8 +38,8 @@ export function setupError(draft: SetupDraft, step: SetupStep) {
   if (step === 1 && (!draft.businessType || !draft.currency || !draft.revenue)) return "Select a business type, currency and revenue range.";
   if (step === 3) {
     const invalid = invalidInviteIndexes(draft.invites);
-    if (invalid.malformed.length) return "Enter a valid sample email or leave the field empty.";
-    if (invalid.duplicate.length) return "Each sample teammate email must be different.";
+    if (invalid.malformed.length) return "Enter a valid email or leave the field empty.";
+    if (invalid.duplicate.length) return "Each teammate email must be different.";
   }
   if (step === 4 && !draft.purposes.length) return "Choose at least one purpose.";
   return "";

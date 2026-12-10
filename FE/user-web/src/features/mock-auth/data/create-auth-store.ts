@@ -61,7 +61,7 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   async function prepare(revision: number, signal: AbortSignal, submittedGeneration: number) {
     assertCurrent(revision, signal); await authDelay(state.scenario === "slow" ? 1500 : 350, signal); assertCurrent(revision, signal);
     if (generation !== submittedGeneration) throw new DOMException("Authentication scenario changed", "AbortError");
-    if (failureArmed) { failureArmed = false; throw new Error("This local attempt failed. Your input is still here. Please try again."); }
+    if (failureArmed) { failureArmed = false; throw new Error("This attempt failed. Your input is still here. Please try again."); }
   }
   // 기능 : 유효한 가상 가입을 한 번 저장하고 메일 도전 또는 새 세션으로 연결한다.
   async function register(input: SignupInput, revision: number, signal: AbortSignal): Promise<SignupResult> {
@@ -72,7 +72,7 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     const verification = state.scenario === "verify-email";
     const passwordDigest = input.method === "password" ? await digestSample(input.password) : "";
     await prepare(revision, signal, submittedGeneration);
-    if (records.has(email)) throw new Error("This email already has a local preview account. Log in or use another sample email.");
+    if (records.has(email)) throw new Error("An account with this email already exists. Log in or use another email.");
     const id: ActorId = `preview-user-${++sequence}`; const workspaceId = `studio-user-${sequence}`;
     const account: AuthAccount = { id, name, email, method: input.method, verified: !verification, setupComplete: false, session: { id, name, role: "owner", workspaces: [{ id: workspaceId, name: "New business" }] } };
     records.set(email, { account, passwordDigest });
@@ -83,11 +83,11 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   // 기능 : 이메일을 보내지 않고 현재 메모리 도전만 확인해 같은 가상 계정 세션을 연다.
   async function verifyEmail(challengeId: string, revision: number, signal: AbortSignal) {
     const submittedGeneration = generation; const challenge = state.emailChallenge;
-    if (!challenge || challenge.id !== challengeId || challenge.status !== "valid" || challenge.revision !== revision) throw new Error("This local verification link is unavailable or expired.");
+    if (!challenge || challenge.id !== challengeId || challenge.status !== "valid" || challenge.revision !== revision) throw new Error("This verification link is unavailable or expired.");
     await prepare(revision, signal, submittedGeneration);
     if (state.emailChallenge !== challenge) throw new DOMException("Verification cancelled", "AbortError");
     const record = [...records.values()].find(entry => entry.account.id === challenge.actorId);
-    if (!record) throw new Error("Local preview account not found.");
+    if (!record) throw new Error("Account not found.");
     record.account = { ...record.account, verified: true }; openAccount(record.account, challenge.intent); return structuredClone(record.account);
   }
   // 기능 : 미수록 메일 만료를 명시적 목 상태로 전환한다.
@@ -103,14 +103,14 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     const submittedGeneration = generation; const factorRequired = state.scenario === "two-factor";
     const intent = input.intent ? structuredClone(input.intent) : undefined; const returnTo = previewReturnPath(input.returnTo);
     const email = input.method === "google" ? (records.has("google-preview@example.test") ? "google-preview@example.test" : "alex@example.test") : input.method === "apple" ? "blair@example.test" : input.email.trim().toLowerCase();
-    if (!input.captcha) throw new Error("Complete the local preview check.");
+    if (!input.captcha) throw new Error("Confirm that you are not a robot.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 256) throw new Error("Enter a valid email address.");
-    if (input.method === "password" && (!input.password || input.password.length > 128)) throw new Error("Enter a sample password (up to 128 characters).");
+    if (input.method === "password" && (!input.password || input.password.length > 128)) throw new Error("Enter your password (up to 128 characters).");
     const passwordDigest = input.method === "password" ? await digestSample(input.password) : "";
     await prepare(revision, signal, submittedGeneration);
     const record = records.get(email);
-    if (!record || (input.method === "password" && record.passwordDigest !== passwordDigest)) throw new Error("The sample email or password is incorrect. Please try again.");
-    if (!record.account.verified) throw new Error("Complete the local email verification before logging in.");
+    if (!record || (input.method === "password" && record.passwordDigest !== passwordDigest)) throw new Error("The email or password is incorrect. Please try again.");
+    if (!record.account.verified) throw new Error("Verify your email before logging in.");
     if (factorRequired) publish({ twoFactor: { id: `factor-preview-${++challengeSequence}`, actorId: record.account.id, revision, status: "valid", attempts: 0, returnTo, intent }, notice: null });
     else openAccount(record.account, intent);
     return { kind: factorRequired ? "two-factor" : "session", account: structuredClone(record.account), committedRevision: preview.getSnapshot().revision, returnTo };
@@ -118,14 +118,14 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   // 기능 : 미수록 2FA를 샘플 코드와 일회용 메모리 도전으로 확인한다.
   async function verifyFactor(code: string, revision: number, signal: AbortSignal): Promise<LoginResult> {
     const submittedGeneration = generation; const challenge = state.twoFactor;
-    if (!challenge || challenge.revision !== revision || challenge.status !== "valid") throw new Error("This sample code has expired or is unavailable.");
+    if (!challenge || challenge.revision !== revision || challenge.status !== "valid") throw new Error("This code has expired or is unavailable.");
     await prepare(revision, signal, submittedGeneration);
     if (state.twoFactor !== challenge) throw new DOMException("Two-factor challenge changed", "AbortError");
     if (code !== "123456") {
       const attempts = challenge.attempts + 1; publish({ twoFactor: { ...challenge, attempts, status: attempts >= 3 ? "expired" : "valid" } });
-      throw new Error(attempts >= 3 ? "This sample code has expired. Request another local code." : "Incorrect sample code. Use 123456 for this preview.");
+      throw new Error(attempts >= 3 ? "This code has expired. Request another code." : "Incorrect code. Please try again.");
     }
-    const account = getAccount(challenge.actorId); if (!account) throw new Error("Local account unavailable.");
+    const account = getAccount(challenge.actorId); if (!account) throw new Error("Account unavailable.");
     openAccount(account, challenge.intent);
     return { kind: "session", account, committedRevision: preview.getSnapshot().revision, returnTo: challenge.returnTo };
   }
@@ -148,7 +148,7 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   async function requestReset(emailInput: string, captcha: boolean, revision: number, signal: AbortSignal): Promise<ResetChallenge> {
     const email = emailInput.trim().toLowerCase(); const submittedGeneration = generation;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 256) throw new Error("Enter a valid email address.");
-    if (!captcha) throw new Error("Complete the local preview check.");
+    if (!captcha) throw new Error("Confirm that you are not a robot.");
     // 1. 유효한 새 요청 의도를 받은 즉시 이전 링크와 저장을 폐기하며 실패·취소해도 옛 링크는 되살리지 않는다.
     assertCurrent(revision, signal); const attempt = ++resetSequence;
     if (state.resetChallenge) publish({ resetChallenge: null });
@@ -162,12 +162,12 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   // 기능 : 유효한 일회성 로컬 도전만 같은 계정의 digest를 바꾸고 자동 로그인하지 않는다.
   async function resetPassword(challengeId: string, password: string, revision: number, signal: AbortSignal) {
     const challenge = state.resetChallenge; const submittedGeneration = generation;
-    if (!challenge || challenge.id !== challengeId || challenge.revision !== revision || challenge.status !== "valid" || !challenge.actorId) throw new Error("This local reset link is unavailable, expired or already used.");
+    if (!challenge || challenge.id !== challengeId || challenge.revision !== revision || challenge.status !== "valid" || !challenge.actorId) throw new Error("This reset link is unavailable, expired or already used.");
     if (password.length > 128 || passwordStrength(password) !== "Strong") throw new Error("Password is too weak");
     const passwordDigest = await digestSample(password); await prepare(revision, signal, submittedGeneration);
     if (state.resetChallenge !== challenge) throw new DOMException("Reset link changed", "AbortError");
     const record = records.get(challenge.email);
-    if (!record || record.account.id !== challenge.actorId) throw new Error("This local reset link is unavailable.");
+    if (!record || record.account.id !== challenge.actorId) throw new Error("This reset link is unavailable.");
     record.passwordDigest = passwordDigest; generation += 1;
     if (preview.getSnapshot().session) preview.setSession(null);
     publish({ resetChallenge: { ...challenge, status: "used" }, notice: "password-reset", loginVariant: "reset" }); return preview.getSnapshot().revision;
@@ -185,13 +185,13 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     const submittedGeneration = generation; const target = structuredClone(input.target); const email = target.email.toLowerCase();
     const current = preview.getSnapshot().session; const record = records.get(email);
     if (current && (!record || record.account.id !== current.id)) throw new Error("This invitation belongs to another email. Sign out before continuing.");
-    if (!current && record) throw new Error("This email already has a local account. Log in to accept this invitation.");
+    if (!current && record) throw new Error("This email already has an account. Log in to accept this invitation.");
     if (record?.account.session.workspaces.some(workspace => workspace.id === target.workspaceId)) throw new Error("This account already belongs to this workspace.");
     const name = record?.account.name ?? input.name.trim();
     if (!record) { const errors = validateSignup(email, name, input.password, true); if (Object.keys(errors).length) throw new Error(Object.values(errors)[0]); }
     const passwordDigest = record?.passwordDigest ?? await digestSample(input.password);
     await prepare(revision, signal, submittedGeneration);
-    if (!record && records.has(email)) throw new Error("This email already has a local account. Log in to continue.");
+    if (!record && records.has(email)) throw new Error("This email already has an account. Log in to continue.");
     // 1. 실패 가능한 초대 검사를 먼저 마친다. 이후에는 await 없이 두 저장소와 세션을 연결한다.
     const joined = claim(name);
     if (joined.role === "Owner") throw new Error("An owner invitation is unavailable.");
@@ -205,5 +205,13 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   function getSnapshot() { return state; }
   // 기능 : 계정 상태 구독을 등록하고 종료 시 제거한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function unsubscribe() { listeners.delete(listener); }; }
-  return { deletion, getSnapshot, subscribe, connect, setScenario, acceptInvitation, register, verifyEmail, expireEmailChallenge, cancelEmailChallenge, getAccount, completeSetup, login, verifyFactor, expireFactor, renewFactor, cancelFactor, logout, expireSession, clearNotice, requestReset, resetPassword, expireReset, cancelReset };
+  // 기능 : 현재 계정의 비밀번호를 메모리 digest와 비교하고 중간 세션 변경·취소를 거부한다.
+  async function verifyPassword(id: ActorId, password: string, revision: number, signal: AbortSignal) {
+    assertCurrent(revision, signal);
+    const record = [...records.values()].find(value => value.account.id === id);
+    const digest = await digestSample(password);
+    assertCurrent(revision, signal);
+    return preview.getSnapshot().session?.id === id && !!record && record.passwordDigest === digest;
+  }
+  return { deletion, verifyPassword, getSnapshot, subscribe, connect, setScenario, acceptInvitation, register, verifyEmail, expireEmailChallenge, cancelEmailChallenge, getAccount, completeSetup, login, verifyFactor, expireFactor, renewFactor, cancelFactor, logout, expireSession, clearNotice, requestReset, resetPassword, expireReset, cancelReset };
 }

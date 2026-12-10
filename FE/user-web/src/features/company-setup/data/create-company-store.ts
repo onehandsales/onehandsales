@@ -37,14 +37,14 @@ export function createCompanyStore(preview: PreviewRuntime, auth: AuthStore): Co
   function setScenario(scenario: CompanyScenario) { generation++; failureArmed = scenario === "fail-once"; state = { ...state, scenario }; publish(); }
   // 기능 : 입력·실행 차수·취소를 검사한 뒤 같은 회사와 가입 완료 상태를 한 번 확정한다.
   async function finish(scope: PreviewScope, signal: AbortSignal) {
-    assertScope(scope); if (preview.getSnapshot().session?.role !== "owner") throw new Error("Only the local owner can complete setup.");
+    assertScope(scope); if (preview.getSnapshot().session?.role !== "owner") throw new Error("Only the owner can complete setup.");
     // 이유 : 완료한 회사의 설정·브랜딩은 과거 설문 재제출로 초기화하지 않는다.
     if (companies.get(scope.workspaceId)?.setupComplete) throw new DOMException("Company setup already completed", "AbortError");
     const key = scope.actorId + "/" + scope.workspaceId; const submitted = drafts.get(key); const draftValue = draft(scope); const submittedGeneration = generation;
     for (const step of [0, 1, 3, 4] as SetupStep[]) { const error = setupError(draftValue, step); if (error) throw new Error(error); }
     await authDelay(state.scenario === "slow" ? 1500 : 350, signal); signal.throwIfAborted(); assertScope(scope);
     if (submittedGeneration !== generation || submitted !== drafts.get(key)) throw new DOMException("Setup draft changed", "AbortError");
-    if (failureArmed) { failureArmed = false; throw new Error("Unable to save this local setup. Your answers are still here. Please try again."); }
+    if (failureArmed) { failureArmed = false; throw new Error("Unable to save your setup. Your answers are still here. Please try again."); }
     const value: Company = { industry: draftValue.industry, name: draftValue.name.trim(), country: draftValue.country, businessType: draftValue.businessType, currency: draftValue.currency, revenue: draftValue.revenue, invites: draftValue.invites.map(email => email.trim().toLowerCase()).filter(Boolean), purposes: [...draftValue.purposes], id: "company-" + scope.workspaceId, workspaceId: scope.workspaceId, setupComplete: true, ...settingsSeed(scope.workspaceId, scope.actorId) };
     companies.set(scope.workspaceId, value); generation++; auth.completeSetup(scope.actorId); publish(); return structuredClone(value);
   }
@@ -56,19 +56,19 @@ export function createCompanyStore(preview: PreviewRuntime, auth: AuthStore): Co
   async function readSettings(scope: PreviewScope, signal: AbortSignal) {
     assertScope(scope); const expected = generation; await authDelay(state.settingsScenario === "slow" ? 1500 : 120, signal); signal.throwIfAborted(); assertScope(scope);
     if (expected !== generation) throw new DOMException("Company read changed", "AbortError");
-    if (state.settingsScenario === "denied") throw new CompanyReadError("denied", "Company settings are unavailable in this local permission scenario.");
-    if (state.settingsScenario === "read-error" && settingsFailure) { settingsFailure = false; throw new CompanyReadError("read", "Unable to load the local company. Please try again."); }
-    const value = company(scope.workspaceId); if (!value || state.settingsScenario === "empty") throw new CompanyReadError("missing", "No company details are available in this local scenario."); return value;
+    if (state.settingsScenario === "denied") throw new CompanyReadError("denied", "You do not have permission to view company settings.");
+    if (state.settingsScenario === "read-error" && settingsFailure) { settingsFailure = false; throw new CompanyReadError("read", "Unable to load company details. Please try again."); }
+    const value = company(scope.workspaceId); if (!value || state.settingsScenario === "empty") throw new CompanyReadError("missing", "No company details are available."); return value;
   }
   // 기능 : 승인된 전체 초안만 같은 회사 ID에 저장하고 중복·충돌·다른 계정의 늦은 결과를 거부한다.
   async function saveSettings(scope: PreviewScope, input: CompanySettings, expectedRevision: number, signal: AbortSignal) {
-    assertScope(scope); const owner = preview.getSnapshot().session; if (owner?.role !== "owner" || state.settingsScenario === "denied") throw new Error("Only the local owner can edit company settings.");
+    assertScope(scope); const owner = preview.getSnapshot().session; if (owner?.role !== "owner" || state.settingsScenario === "denied") throw new Error("Only the owner can edit company settings.");
     const value = structuredClone(input); const error = settingsError(value); if (error) throw new Error(error); const expected = generation;
     await authDelay(state.settingsScenario === "slow" ? 1500 : 300, signal); signal.throwIfAborted(); assertScope(scope);
     if (expected !== generation) throw new DOMException("Company save changed", "AbortError");
     const existing = companies.get(scope.workspaceId); if (!existing || existing.settingsRevision !== expectedRevision) throw new Error("Company details changed. Reload the saved company before trying again.");
-    if ([...companies.values()].some(item => item.workspaceId !== scope.workspaceId && item.slug === value.slug)) throw new Error("This local profile URL is already used. Choose another URL.");
-    if (state.settingsScenario === "save-error" && settingsFailure) { settingsFailure = false; throw new Error("Unable to save the local company. Your changes are still here. Please try again."); }
+    if ([...companies.values()].some(item => item.workspaceId !== scope.workspaceId && item.slug === value.slug)) throw new Error("This profile URL is already used. Choose another URL.");
+    if (state.settingsScenario === "save-error" && settingsFailure) { settingsFailure = false; throw new Error("Unable to save company details. Your changes are still here. Please try again."); }
     // 이유 : 조회 결과에 포함된 다른 기능의 오래된 브랜드 필드를 회사 전체 저장으로 덮지 않는다.
     const saved: Company = { ...existing, name: value.name.trim() || owner.name, country: value.country, currency: value.currency, address: value.address, logo: value.logo, publicProfile: value.publicProfile, slug: value.slug, contactId: existing.contactId, detailsComplete: true, settingsRevision: existing.settingsRevision + 1 };
     companies.set(scope.workspaceId, saved); publish(); return structuredClone(saved);
@@ -77,7 +77,7 @@ export function createCompanyStore(preview: PreviewRuntime, auth: AuthStore): Co
   async function saveBranding(scope: PreviewScope, input: BrandSave, signal: AbortSignal) {
     // 1. 제출 값과 실행 문맥을 고정하고 목 권한·지원 옵션을 확인한다.
     assertScope(scope);
-    if (preview.getSnapshot().session?.role !== "owner" || state.settingsScenario === "denied") throw new Error("Only the local owner can edit branding.");
+    if (preview.getSnapshot().session?.role !== "owner" || state.settingsScenario === "denied") throw new Error("Only the owner can edit branding.");
     const value = structuredClone(input); const error = brandingError(value.defaults); if (error) throw new Error(error);
     const expected = generation;
     await authDelay(state.settingsScenario === "slow" ? 1500 : 300, signal); signal.throwIfAborted(); assertScope(scope);

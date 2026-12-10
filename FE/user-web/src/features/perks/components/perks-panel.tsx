@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type CompositionEvent, type MouseEvent } from "react";
-import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { perkReferenceUrl, type PerkCard, type PerkCta } from "../model/perks";
-import { usePerks } from "../hooks/use-perks";
+import { Dialog } from "@/components/ui/dialog";
 import type { PreviewVisit } from "@/features/preview";
 import { useInteractionComposition } from "@/lib/use-interaction-composition";
+import { useEffect,useRef,useState,type CompositionEvent,type MouseEvent } from "react";
+import { usePerks } from "../hooks/use-perks";
+import { type PerkCard,type PerkCta } from "../model/perks";
 type Selection = { id: number; card: PerkCard; cta: PerkCta; readId: number };
 // 기능 : 확인한 카드/CTA와 참고 주소를 읽기 전용으로 안내하고 외부 신청·혜택 적용은 실행하지 않는다.
 function PerkDestination({ selection, visit, onClose, isCurrent }: { selection: Selection; visit: PreviewVisit; onClose: () => void; isCurrent: () => boolean }) {
@@ -17,11 +17,8 @@ function PerkDestination({ selection, visit, onClose, isCurrent }: { selection: 
   function start(event: CompositionEvent) { event.stopPropagation(); composition.start(); }
   // 기능 : 현재 모달의 종료 확정 키만 한 처리 구간 동안 보호한다.
   function end(event: CompositionEvent) { event.stopPropagation(); composition.end(); }
-  const url = perkReferenceUrl(cta.referenceUrl);
   return <div onKeyDownCapture={composition.guard} onCompositionStart={start} onCompositionEnd={end}><Dialog title={card.brand + " — " + cta.label} onClose={close} canRestoreFocus={visit.isCurrent} footer={<Button onClick={back}>Back to perk</Button>}>
-    <p>Historical offer preview. Current availability and your eligibility are unverified.</p><p>{cta.evidence}</p>
-    <dl><dt>Reference destination</dt><dd>{url ?? (cta.referenceUrl ? "Unsupported reference address" : "Destination unverified")}</dd><dt>Reference checked</dt><dd>December 1, 2026 · public information only</dd></dl>
-    <p>This local preview does not open an application, apply a discount or change your subscription.</p>
+    <p>This offer is currently unavailable.</p>
   </Dialog></div>;
 }
 // 기능 : 다섯 공통 카드와 조회 상태를 표시하고 모달·조합·재시도 초점을 화면 수명 안에서만 관리한다.
@@ -53,8 +50,8 @@ export function PerksPanel({ visit, onModalChange }: { visit: PreviewVisit; onMo
   // 기능 : 카드 조합 종료 직후 확정 키를 보호한다.
   function endComposition(event: CompositionEvent) { event.stopPropagation(); composition.end(); }
   return <section onKeyDownCapture={composition.guard} onCompositionStart={startComposition} onCompositionEnd={endComposition}>
-    <div className="perks-intro"><h1 ref={heading} tabIndex={-1}>Bonsai Perks</h1><p>We’ve partnered with some of the best companies in the industry to offer you exclusive<br className="perks-wide-break"/> deals on software, certifications, and more to help you grow your business.</p><small>Historical offer preview · Current availability and eligibility are unverified.</small></div>
-    {query.isFetching ? <p className="perks-state" role="status">Loading perks…</p> : query.isError ? <div className="perks-state" role="alert"><p>{query.error.message}</p><Button onClick={retry}>Retry perks</Button></div> : !query.data?.cards.length ? <p className="perks-state" role="status">No perks are available in this preview.</p> : <div className="perks-grid" data-perks-catalog={query.data.id} data-perks-actor={query.data.actorId} data-perks-workspace={query.data.workspaceId}>
+    <div className="perks-intro"><h1 ref={heading} tabIndex={-1}>Bonsai Perks</h1><p>We’ve partnered with some of the best companies in the industry to offer you exclusive<br className="perks-wide-break"/> deals on software, certifications, and more to help you grow your business.</p></div>
+    {query.isFetching ? <p className="perks-state" role="status">Loading perks…</p> : query.isError ? <div className="perks-state" role="alert"><p>{query.error.message}</p><Button onClick={retry}>Retry perks</Button></div> : !query.data?.cards.length ? <p className="perks-state" role="status">No perks are available at this time.</p> : <div className="perks-grid" data-perks-catalog={query.data.id} data-perks-actor={query.data.actorId} data-perks-workspace={query.data.workspaceId}>
       {query.data.cards.map(card => <article key={card.id} className="perk-card" data-perk-id={card.id}>
         <div role="img" aria-label={card.brand} className={"perk-brand perk-brand-" + card.providerId}>{card.providerId === "consulting-success" ? <><span aria-hidden="true" className="perk-consulting-mark"/><span>consulting<br/>success</span></> : card.brand}</div>
         <h2>{card.heading}</h2><p>{card.body}</p><h3>Perk:</h3><p>{card.perk}{card.inlineCta && <><button type="button" className="perk-inline" data-perk-cta={card.inlineCta.id} onClick={event => open(event, card, card.inlineCta!)}>{card.inlineCta.label}</button>.</>}</p>

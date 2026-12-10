@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, type MouseEvent } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { PreviewTools, usePreviewEnvironment, usePreviewVisit, type PreviewVisitSource } from "@/features/preview";
-import { PerksPanel, perksDashboardOrigin, requestPerksReturn } from "@/features/perks";
+import { PerksPanel,perksDashboardOrigin,requestPerksReturn } from "@/features/perks";
+import { usePreviewEnvironment,usePreviewVisit,type PreviewVisitSource } from "@/features/preview";
 import { useInteractionComposition } from "@/lib/use-interaction-composition";
 import "@/styles/perks.css";
+import { useCallback,useEffect,useRef,type MouseEvent } from "react";
+import { Link,Navigate,useLocation,useNavigate } from "react-router-dom";
 const reserved = ["actorId", "userId", "accountId", "workspaceId", "perkId", "providerId", "ctaId", "token", "returnTo"];
 // 기능 : 로그인된 독립 혜택 페이지에서 대상 URL 복구와 명시적 대시보드 이동을 조합한다.
 export function PerksPage({ entrySource }: { entrySource: PreviewVisitSource }) {
@@ -43,7 +43,7 @@ export function PerksPage({ entrySource }: { entrySource: PreviewVisitSource }) 
   return <main id="main-content" className="perks-page" tabIndex={-1} onKeyDownCapture={composition.guard} onCompositionStart={composition.start} onCompositionEnd={composition.end}>
     <header className="perks-header"><img src="/bonsai-auth/logo.png" alt="bonsai" width="120"/><Link data-perks-dashboard to={dashboard} state={origin?.state ?? null} onClick={toDashboard}>Go to Dashboard</Link></header>
     {invalid ? <section className="perks-state" role="alert"><h1>Invalid perks URL</h1><p>Open the shared perks catalog for your current account and workspace.</p><Button onClick={recover}>Return to perks</Button></section> : <PerksPanel key={visit.key} visit={visit} onModalChange={syncModal}/>}
-    <footer className="perks-tools"><PreviewTools/></footer>
+
   </main>;
 }
 // 기능 : 기존 placeholder·대소문자·끝 슬래시를 표준 보호 경로로 바꾸고 query/hash/state는 보존한다.

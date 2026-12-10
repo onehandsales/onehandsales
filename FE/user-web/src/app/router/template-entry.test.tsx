@@ -1,3 +1,4 @@
+import { loginThroughForm } from "@/test/auth-flow";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -456,8 +457,8 @@ describe("G06 template routes and connected handoffs", () => {
   it("continues the selected template after local login with full return URL", async () => {
     const url = quote + "?entry=login#quote-section-2";
     await navigate(url); await click(".template-detail-hero .public-button"); await click('.auth-header a[href="/login"]');
-    await click(".auth-samples button:first-of-type"); await settle(700);
-    expect(element(".auth-boundary").textContent).toContain("templates are not copied to an account");
+    await loginThroughForm(container); await settle(700);
+    expect(element(".auth-boundary").textContent).toContain("Your template selection has been saved");
     await click(".auth-boundary .auth-primary"); expect(currentUrl()).toBe(url);
     expect(element('.template-breadcrumb a:nth-of-type(2)').getAttribute("href")).toBe("/templates");
   });
@@ -470,13 +471,13 @@ describe("G06 template routes and connected handoffs", () => {
     expect(files).toHaveLength(15); expect(new Set(files.map(a => a.pathname)).size).toBe(15);
     expect(files.every(a => a.origin === location.origin && /\.(pdf|docx|xlsx)$/.test(a.download))).toBe(true);
     const trigger = element(".invoice-download-card nav button"); trigger.focus(); await click(".invoice-download-card nav button");
-    expect(element("dialog").textContent).toContain("실제 Google 로그인이나 문서 복사를 실행하지 않았습니다");
+    expect(element("dialog").textContent).toContain("currently unavailable");
     await act(async () => element("dialog").dispatchEvent(new Event("cancel", { cancelable: true })));
     expect(container.querySelector("dialog")).toBeNull(); expect(document.activeElement).toBe(trigger);
     await click(".invoice-download-card nav button"); await click(".dialog__close"); expect(document.activeElement).toBe(trigger);
     const unconfirmed = element(".invoice-format-comparison button.invoice-inline-link");
     unconfirmed.focus(); await click(".invoice-format-comparison button.invoice-inline-link");
-    expect(element("dialog").textContent).toContain("연결 목적지와 이후 화면은 확인되지 않았습니다");
+    expect(element("dialog").textContent).toContain("This link is currently unavailable");
     await click(".dialog__close"); expect(document.activeElement).toBe(unconfirmed);
     expect(currentUrl()).toBe(url + "#download-invoice");
     await click('.invoice-industries .invoice-inline-link'); expect(location.pathname).toBe("/invoice-template/contractor");

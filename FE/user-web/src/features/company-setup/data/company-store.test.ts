@@ -16,7 +16,7 @@ describe("local business setup", () => {
     await expect(company.finish(scope, signal())).rejects.toThrow("answers are still here"); await company.finish(scope, signal());
     const saved = company.company(scope.workspaceId); preview.setSession("preview-b");
     const current = preview.getSnapshot(); const member = { actorId: current.session!.id, workspaceId: current.workspaceId!, revision: current.revision };
-    await expect(company.finish(member, signal())).rejects.toThrow("Only the local owner");
+    await expect(company.finish(member, signal())).rejects.toThrow("Only the owner");
     expect(company.company(scope.workspaceId)).toEqual(saved);
   });
   // 기능 : 설정 완료 후 오래된 설문 재제출이 같은 회사의 최신 설정을 초기화하지 못하게 한다.

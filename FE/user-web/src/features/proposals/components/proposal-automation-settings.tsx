@@ -1,12 +1,11 @@
-import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ChangeEvent, type MouseEvent, type FocusEvent } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Workflow } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { usePreviewEnvironment } from "@/features/preview";
+import { Workflow } from "lucide-react";
+import { useLayoutEffect,useRef,useState,type ChangeEvent,type FocusEvent,type FormEvent,type KeyboardEvent,type MouseEvent } from "react";
+import { Link,useLocation } from "react-router-dom";
 import { useAutomationStore } from "../data/proposal-automation-context";
-import { useAutomationEntry } from "../hooks/use-automation-query";
 import { useAutomationReminder } from "../hooks/use-proposal-automation";
-import type { AutomationEvent, AutomationScenario, AutomationSettings } from "../model/proposal-automation";
+import type { AutomationEvent,AutomationSettings } from "../model/proposal-automation";
 import type { Proposal } from "../model/proposal-types";
 import { ProposalAutomationForm } from "./proposal-automation-form";
 
@@ -56,9 +55,9 @@ function ProposalAutomationSettings({ proposal, onClose, onSaved }: { proposal: 
     else if (save.close()) onClose();
   }
   // 기능 : 상위 확정 결과만 안내하며 하위 전환 중 이전 제출은 저장하지 않는다.
-  async function submit(event: FormEvent) { event.preventDefault(); if (!currentScreen() || childRef.current || save.busy()) return; const active = document.activeElement; submitFocus.current = content.current?.contains(active) ? active : null; if (await editor.submit()) { if (!currentScreen()) return; onSaved('Automation settings saved. Local preview only; no reminder sent.'); if (save.close()) onClose(); } }
+  async function submit(event: FormEvent) { event.preventDefault(); if (!currentScreen() || childRef.current || save.busy()) return; const active = document.activeElement; submitFocus.current = content.current?.contains(active) ? active : null; if (await editor.submit()) { if (!currentScreen()) return; onSaved('Automation settings saved.'); if (save.close()) onClose(); } }
   // 기능 : 같은 하위 열기의 저장 성공만 상위 미저장 초안을 폐기하고 문서로 돌아간다.
-  function ruleSaved() { if (!currentScreen() || childRef.current !== child || child?.controller.signal.aborted) return; onSaved('Your automation has been successfully created. Local rule saved; nothing sent or booked.'); child?.controller.abort(); if (save.close()) onClose(); }
+  function ruleSaved() { if (!currentScreen() || childRef.current !== child || child?.controller.signal.aborted) return; onSaved('Your automation has been successfully created.'); child?.controller.abort(); if (save.close()) onClose(); }
   // 기능 : 현재 실패 조회의 초점을 진행 상태에 남기며 외부 초점은 보존한다.
   function retry() { if (!currentScreen() || !query.isError || !query.isCurrent()) return; if (status.current?.contains(document.activeElement)) { retryFocus.current = true; status.current.focus(); } void query.retry(); }
   // 기능 : 상위 화면의 현재 체크만 리마인더 입력으로 전달한다.
@@ -73,7 +72,7 @@ function ProposalAutomationSettings({ proposal, onClose, onSaved }: { proposal: 
           <h3>Custom Automations</h3>{settings.rules.length ? <AutomationRuleList settings={settings} events={query.prepared?.events ?? []} isCurrent={() => currentScreen() && !childRef.current && query.isCurrent() && !query.isError && !save.busy()}/> : <div className="automation-empty"><p>No automated actions added to this yet.</p><button type="button" className="proposal-link" ref={createButton} disabled={disabled} onClick={() => openRule('create')}>Create New Automation</button></div>}
           {proposal.archivedAt !== null && <p>Archived proposal · Automation is read-only.</p>}
         </section>
-        {editor.committed && <p role="status">Settings saved locally. Checking the saved setting; no reminder sent.</p>}
+        {editor.committed && <p role="status">Settings saved. Checking the saved setting; no reminder sent.</p>}
         {save.error && <p role="alert" tabIndex={-1} data-save-error>{save.error}</p>}
         <footer className="automation-footer"><button type="button" className="proposal-link" ref={addButton} disabled={disabled} onClick={() => openRule('add')}><Workflow size={18} aria-hidden="true"/>Add New Automation</button><button type="submit" className="proposal-primary" disabled={save.pending || (!editor.committed && (!editable || !ready))}>{save.pending ? editor.committed ? 'Checking saved settings…' : 'Saving…' : editor.committed ? 'Retry saved settings' : 'Save Changes'}</button></footer>
       </form>}
@@ -84,12 +83,5 @@ function ProposalAutomationSettings({ proposal, onClose, onSaved }: { proposal: 
 function AutomationRuleList({ settings, events, isCurrent }: { settings: AutomationSettings; events: AutomationEvent[]; isCurrent: () => boolean }) {
   // 기능 : 이전 조회·방문의 링크는 기본 이동 전에 차단한다.
   function navigate(event: MouseEvent<HTMLAnchorElement>) { if (!isCurrent()) event.preventDefault(); }
-  return <ul className="automation-rules">{settings.rules.map(rule => { const event = events.find(row => row.id === rule.eventTypeId && row.available); return <li key={rule.id} data-rule-id={rule.id} data-event-type-id={rule.eventTypeId}><strong>{rule.header}</strong><p>When this proposal is accepted → Schedule an event using Bonsai</p><p className="automation-message">{rule.message}</p>{event ? <Link to={event.path} onClick={navigate}>{event.name} · View Booking Page</Link> : <p role="status">Referenced event type unavailable · {rule.eventTypeId}</p>}<small>Saved locally · Execution not enabled</small></li>; })}</ul>;
-}
-// 기능 : 현재 방문에서만 목 시나리오를 변경하고 이전 제어가 새 입력을 폐기하지 못하게 한다.
-export function ProposalAutomationControls({ onScenarioChange }: { onScenarioChange: () => void }) {
-  const { store, state } = useAutomationStore(); const entry = useAutomationEntry();
-  // 기능 : 현재 범위의 시나리오 의도만 반영하고 안내를 초기화한다.
-  function changeScenario(event: ChangeEvent<HTMLSelectElement>) { if (!entry.current()) return; store.setScenario(event.target.value as AutomationScenario); onScenarioChange(); }
-  return <details className="client-tools"><summary>Automation preview controls</summary><label>Automation scenario<select aria-label="Automation scenario" value={state.scenario} onChange={changeScenario}>{['normal', 'slow', 'read-error', 'write-error', 'empty', 'denied', 'unavailable-event'].map(value => <option key={value}>{value}</option>)}</select></label></details>;
+  return <ul className="automation-rules">{settings.rules.map(rule => { const event = events.find(row => row.id === rule.eventTypeId && row.available); return <li key={rule.id} data-rule-id={rule.id} data-event-type-id={rule.eventTypeId}><strong>{rule.header}</strong><p>When this proposal is accepted → Schedule an event using Bonsai</p><p className="automation-message">{rule.message}</p>{event ? <Link to={event.path} onClick={navigate}>{event.name} · View Booking Page</Link> : <p role="status">Referenced event type unavailable.</p>}</li>; })}</ul>;
 }

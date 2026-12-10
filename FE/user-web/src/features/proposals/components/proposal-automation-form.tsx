@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, type FormEvent, type KeyboardEvent, type FocusEvent } from "react";
 import { ArrowRight } from "lucide-react";
+import { useLayoutEffect,useRef,type FocusEvent,type FormEvent,type KeyboardEvent } from "react";
 import { useAutomationRule } from "../hooks/use-proposal-automation";
-import { automationLength, type AutomationEvent } from "../model/proposal-automation";
+import { automationLength,type AutomationEvent } from "../model/proposal-automation";
 import type { Proposal } from "../model/proposal-types";
 
 // 기능 : 단일 자동화 모달 안에 규칙 입력을 표시하고 하위 저장 의도를 hook에 전달한다.
@@ -47,7 +47,7 @@ export function ProposalAutomationForm({ proposal, events, screen, onSaved }: { 
   // 기능 : 조합 확정 키가 같은 처리 구간의 폼 제출로 이어지지 않게 막는다.
   function keyDown(event: KeyboardEvent) { if (event.key === "Enter" && (save.composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229)) { save.composition.confirm(); event.preventDefault(); } }
   return <>
-    <p className="automation-description">This will only apply to this proposal. You may want to add a <span className="automation-global" title="Global automation is outside this local preview.">global automation</span> instead.</p>
+    <p className="automation-description">This will only apply to this proposal. You may want to add a <span className="automation-global" title="Global automation is currently unavailable.">global automation</span> instead.</p>
     <form ref={form} aria-describedby={save.error ? "automation-rule-error" : undefined} onFocusCapture={rememberFieldFocus} onBlurCapture={releaseFieldFocus} onSubmit={event => void submit(event)} onCompositionStart={save.composition.start} onCompositionEnd={save.composition.end} onKeyDown={keyDown}>
       <fieldset disabled={!editable || !ready || editor.locked || save.pending}>
         <div className="automation-trigger"><label>Trigger<select value={draft.trigger} onChange={() => undefined}><option value="proposal-accepted">When this proposal is accepted</option></select></label><ArrowRight aria-hidden="true" size={18}/><label>Automatic Action<select value={draft.action} onChange={() => undefined}><option value="schedule-event">Schedule an event using Bonsai</option></select></label></div>
@@ -56,7 +56,7 @@ export function ProposalAutomationForm({ proposal, events, screen, onSaved }: { 
       {!options.length && <p role="status">No saved event types. Create one in Scheduling before adding this rule.</p>}
       {unavailable && <p role="alert">This event type is unavailable. Select an available type.</p>}
       <div ref={status} tabIndex={-1} className="automation-query-status">{query.isFetching ? <p role="status">Loading event types…</p> : query.isError ? <p role="alert">{query.error.message}<button type="button" onClick={retry}>Retry event types</button></p> : null}</div>
-      {editor.committed && <p role="status">Automation saved locally. Checking the saved rule ID; nothing sent or booked.</p>}
+      {editor.committed && <p role="status">Automation saved. Checking the saved rule ID; nothing sent or booked.</p>}
       {save.error && <p id="automation-rule-error" role="alert" tabIndex={-1}>{save.error}</p>}
       <footer className="automation-footer">{editor.locked && !editor.committed && !save.pending && <button type="button" disabled={!editable || !ready} onClick={editInputs}>Edit inputs</button>}<button className="proposal-primary" type="submit" disabled={save.pending || (!editor.committed && (!editable || !ready))}>{save.pending ? editor.committed ? "Checking saved automation…" : "Saving…" : editor.committed ? "Retry saved automation" : editor.locked ? "Retry Save Automation" : "Save Automation"}</button></footer>
     </form>

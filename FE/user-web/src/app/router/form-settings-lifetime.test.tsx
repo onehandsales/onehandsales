@@ -13,7 +13,7 @@ const app = setupPreviewApp("/app/forms", true);
 // 기능 : 이전 렌더의 제어를 보관해 React 정리 전 경합을 재현한다.
 function handler(node: HTMLElement, name = "onClick") { const key = Object.keys(node).find(value => value.startsWith("__reactProps"))!; return (node as unknown as Record<string, Record<string, (event?: unknown) => void>>)[key]![name]!; }
 // 기능 : 현재 화면 문구로 조작 대상을 구분한다.
-function button(text: string) { const node = Array.from(app.element(".forms-workspace").querySelectorAll("button")).find(value => value.textContent?.trim() === text); if (!node) throw new Error(text); return node; }
+function button(text: string) { const node = Array.from(document.querySelectorAll<HTMLButtonElement>(".forms-workspace button, [data-test-workbench] button")).find(value => value.textContent?.trim() === text); if (!node) throw new Error(text); return node; }
 // 기능 : 현재 범위의 원본 폼 수를 UI 조회와 독립적으로 확인한다.
 async function rows() { const state = runtime.getSnapshot(); return (await store.read({actorId:state.session!.id, workspaceId:state.workspaceId!, revision:state.revision},new AbortController().signal)).forms; }
 

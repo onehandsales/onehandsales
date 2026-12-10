@@ -19,11 +19,11 @@ it('preserves one-time failure after aborted read and isolates returned metadata
  const cancelled=s.source.read(s.scope(),controller.signal).catch(error=>error); controller.abort();
  expect(await cancelled).toMatchObject({name:'AbortError'});
  await expect(finish(s.read())).rejects.toMatchObject({kind:'read'});
- const value=await finish(s.read()); value!.code='changed'; value!.invitesSent=99;
- expect(await finish(s.read())).toMatchObject({code:'mock-studio-a-preview-a',invitesSent:0});
+ const value=await finish(s.read()), code=value!.code; expect(code).toMatch(/^[a-f0-9]{32}$/); expect(code).not.toContain(s.scope().actorId); expect(code).not.toContain(s.scope().workspaceId); value!.code='changed'; value!.invitesSent=99;
+ expect(await finish(s.read())).toMatchObject({code,invitesSent:0});
 });
 it('keeps stable distinct actor/workspace records and counts without mutating runtime',async()=>{
- const s=setup(), before=s.runtime.getSnapshot(), first=await finish(s.read());expect(await finish(s.read())).toEqual(first);expect(s.runtime.getSnapshot()).toBe(before);expect(first).toMatchObject({invitesSent:0,successfulReferrals:0,freeMonths:0});
+ const s=setup(), before=s.runtime.getSnapshot(), first=await finish(s.read());expect(await finish(s.read())).toEqual(first);expect(await finish(createReferralSource(s.runtime).read(s.scope(), new AbortController().signal))).toEqual(first);expect(s.runtime.getSnapshot()).toBe(before);expect(first).toMatchObject({invitesSent:0,successfulReferrals:0,freeMonths:0});
  s.runtime.setWorkspace(before.session!.workspaces[1]!.id);const other=await finish(s.read());expect(other!.id).not.toBe(first!.id);s.runtime.setSession('preview-b');expect((await finish(s.read()))!.code).not.toBe(first!.code);
  s.runtime.setSession('preview-a');expect(await finish(s.read())).toEqual(first);s.runtime.reset();s.runtime.setSession('preview-a');expect(await finish(s.read())).toEqual(first);
 });

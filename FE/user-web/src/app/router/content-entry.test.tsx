@@ -433,7 +433,7 @@ describe("G05 content routes and connected handoffs", () => {
     expect(container.querySelector(".template-catalog")).not.toBeNull();
     await traverse("back"); expect(currentUrl()).toBe(origin);
     const trigger = element(".article-source-link"); trigger.focus(); await click(".article-source-link");
-    expect(element("dialog").textContent).toContain("연결 목적지와 이후 화면은 확인되지 않았습니다");
+    expect(element("dialog").textContent).toContain("currently unavailable");
     await click(".dialog__close"); expect(document.activeElement).toBe(trigger); expect(currentUrl()).toBe(origin);
   });
 

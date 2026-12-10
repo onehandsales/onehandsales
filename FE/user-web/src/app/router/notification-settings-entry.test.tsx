@@ -42,15 +42,15 @@ it("validates blank, zero and decimal timers, guards synthetic IME and restores 
  await choose(".company-tools select", "normal"); await settle(); await choose(".company-tools select", "read-error"); await settle(); await click(".company-read-state button"); const moved = element<HTMLElement>(".company-account-nav a"); await act(async () => moved.focus()); await settle(); expect(document.activeElement).toBe(moved);
 });
 // 기능 : 브라우저 권한은 명시적 모의 선택만 사용하며 실제 권한 API를 호출하지 않는다.
-it("simulates cancel, denial, unsupported and allow separately from user preferences", async () => {
+it("simulates cancel, block and allow separately from user preferences", async () => {
  const permission = vi.fn(); vi.stubGlobal("Notification", { requestPermission: permission }); await click('[name="articles"]');
  await click(".notification-enable"); await act(async () => element("dialog").dispatchEvent(new Event("cancel", { bubbles: true, cancelable: true }))); expect(document.activeElement).toBe(element(".notification-enable")); expect(checked("articles")).toBe(false);
- await click(".notification-enable"); await click(".notification-permission-actions button:nth-child(2)"); expect(element(".notification-browser").textContent).toContain("denied"); expect(element("[data-notification-revision]").getAttribute("data-notification-revision")).toBe("0");
- await click(".notification-enable"); await click(".notification-permission-actions button:nth-child(3)"); expect(element(".notification-browser").textContent).toContain("unsupported");
+ await click(".notification-enable"); await click(".notification-permission-actions button:nth-child(2)"); expect(element(".notification-browser").textContent).toContain("blocked"); expect(element("[data-notification-revision]").getAttribute("data-notification-revision")).toBe("0");
+ await click(".notification-enable"); await click(".notification-permission-actions button:nth-child(3)"); expect(element(".notification-browser").textContent).toContain("blocked");
  await click(".notification-enable"); await act(async () => element(".notification-permission-actions button").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }))); await click(".notification-permission-actions button"); expect(document.querySelector("dialog")).not.toBeNull(); await click('[aria-label="Close dialog"]');
- await click(".notification-enable"); await click(".notification-permission-actions button"); expect(element(".notification-browser").textContent).toContain("granted"); expect(permission).not.toHaveBeenCalled();
+ await click(".notification-enable"); await click(".notification-permission-actions button"); expect(element(".notification-browser").textContent).toContain("enabled"); expect(permission).not.toHaveBeenCalled();
  await click(".company-save"); await waitFor(() => expect(router.state.location.pathname).toBe("/app/settings/profile")); await navigate("/app/settings/notifications"); await settle(); expect(checked("articles")).toBe(false);
- await choose(".preview-tools label:first-of-type select", "preview-b"); await settle(); expect(checked("articles")).toBe(true); expect(element("[data-notification-id]").getAttribute("data-notification-id")).toBe("preview-b:notification-settings"); expect(element(".notification-browser").textContent).toContain("granted");
+ await choose(".preview-tools label:first-of-type select", "preview-b"); await settle(); expect(checked("articles")).toBe(true); expect(element("[data-notification-id]").getAttribute("data-notification-id")).toBe("preview-b:notification-settings"); expect(element(".notification-browser").textContent).toContain("enabled");
 });
 // 기능 : 늦은 완료·권한 제한·기존 탐색 URL 복구에서 이전 사용자 초안이 새 화면에 남지 않는다.
 it("drops stale saves on user change and repairs the old URL with its context", async () => {

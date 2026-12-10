@@ -1,14 +1,14 @@
-import { useEffect, useId, useRef, useState } from "react";
-import type { FormEvent } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Dialog } from "@/components/ui/dialog";
 import { useProjects } from "@/features/projects";
 import { useTasks } from "@/features/tasks";
-import { useTemplates } from "../hooks/use-templates";
-import { useTemplateMutation } from "../hooks/use-template-mutation";
-import { useTemplateApplyEntry } from "../hooks/use-template-apply-entry";
-import { useTemplateReadRetry } from "../hooks/use-template-read-retry";
+import type { FormEvent } from "react";
+import { useEffect,useId,useRef,useState } from "react";
+import { Link,useLocation,useNavigate,useSearchParams } from "react-router-dom";
 import { applyTaskTemplate } from "../data/apply-task-template";
+import { useTemplateApplyEntry } from "../hooks/use-template-apply-entry";
+import { useTemplateMutation } from "../hooks/use-template-mutation";
+import { useTemplateReadRetry } from "../hooks/use-template-read-retry";
+import { useTemplates } from "../hooks/use-templates";
 // 기능 : 적용 선택·실패 초안을 URL 모달 수명에 묶고 실제 작업 원본으로 원자 복사한다.
 export function TemplateApplyHost() {
   const templates = useTemplates(); const projects = useProjects(); const tasks = useTasks(); const entry = useTemplateApplyEntry(); const mutation = useTemplateMutation(entry);
@@ -42,7 +42,7 @@ export function TemplateApplyHost() {
   // 기능 : 실패한 선택지 조회만 다시 요청하며 이미 고른 ID는 유지한다.
   function retry() { if (!isOpen()) return; const previous = document.activeElement; if (retryReads()) retriedChoices.current = previous; }
   return <Dialog className="template-apply-dialog template-dialog" title="Select Task Template" onClose={close}>
-    {loading ? <p className="template-apply-state" role="status">Loading templates and projects…</p> : error || unavailable ? <div className="template-apply-state" role="alert"><p>{error?.message ?? "Task templates cannot be applied in this access scenario."}</p><button type="button" onClick={retry}>Retry template choices</button><button type="button" onClick={close}>Return to task board</button></div> : <form ref={root} onSubmit={submit}>
+    {loading ? <p className="template-apply-state" role="status">Loading templates and projects…</p> : error || unavailable ? <div className="template-apply-state" role="alert"><p>{error?.message ?? "Task templates cannot be applied for your account."}</p><button type="button" onClick={retry}>Retry template choices</button><button type="button" onClick={close}>Return to task board</button></div> : <form ref={root} onSubmit={submit}>
       <div className="template-apply-fields"><p>Use one of your <Link to="/app/tasks?tab=Templates">Task Templates</Link> to add a preset list of Tasks to one of your projects.</p>
         <label>Template Name<select ref={templateField} aria-label="Template Name" className={templateId ? undefined : "is-empty"} value={templateId} disabled={mutation.pending} onChange={event => choose("template", event.currentTarget.value)}><option value="">Select...</option>{templates.data?.map((row, index) => <option key={row.id} value={row.id}>{row.name}{templates.data!.filter(other => other.name === row.name).length > 1 ? ` (${index + 1})` : ""}</option>)}</select></label>
         {!templates.data?.length && <p className="template-apply-note">No task templates yet. <Link to="/app/tasks?tab=Templates">Create a task template</Link>.</p>}

@@ -1,7 +1,7 @@
-import { useState } from "react";
-import type { KeyboardEvent } from "react";
-import { Check, CircleHelp } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
+import { Check,CircleHelp } from "lucide-react";
+import type { KeyboardEvent } from "react";
+import { useState } from "react";
 
 import { useAccountComposition } from "../hooks/use-account-composition";
 
@@ -19,13 +19,13 @@ export function ClientModeGate({ onClose, isCurrent, canRestoreFocus, entryKey }
     <img className="client-mode-leaves client-mode-leaves-left" src="/bonsai-company/636e402149cf125413320bca_branch%202.webp" alt=""/>
     <div className="client-mode-plan" onCompositionStart={event => { event.stopPropagation(); composition.start(); }} onCompositionEnd={event => { event.stopPropagation(); composition.end(); }} onKeyDown={event => { if (event.key === "Enter" || event.key === " " || event.keyCode === 229) event.stopPropagation(); guardComposition(event); }}>
       <section className="client-mode-business" aria-labelledby="client-mode-business-title">
-        <span className="client-mode-plan-check"><Check aria-hidden="true" size={18}/><span className="sr-only">Business is highlighted in this preview</span></span>
+        <span className="client-mode-plan-check"><Check aria-hidden="true" size={18}/><span className="sr-only">Business is highlighted at this time</span></span>
         <p>For teams and agencies</p><h3 id="client-mode-business-title">Business</h3><hr/>
         <h4>Included in Business:</h4><ul>{benefits.map(benefit => <li key={benefit}><Check size={18} aria-hidden="true"/>{benefit}</li>)}</ul>
       </section>
       <button type="button" className="client-mode-choose" onClick={explainBoundary} aria-describedby="client-mode-boundary">Choose Business</button>
-      <p id="client-mode-boundary" className="client-mode-boundary" role="status">{boundary ? "This local preview stops at plan selection. No purchase or account mode change has been made." : "Local preview — no purchase or mode change."}</p>
-      <button type="button" className="client-mode-help" aria-label="About this local preview" onClick={explainBoundary}><CircleHelp aria-hidden="true"/></button>
+      <p id="client-mode-boundary" className="client-mode-boundary" role="status">{boundary ? "This account mode is currently unavailable." : "Your account mode has not changed."}</p>
+      <button type="button" className="client-mode-help" aria-label="Account mode" onClick={explainBoundary}><CircleHelp aria-hidden="true"/></button>
     </div>
   </Dialog>;
 }

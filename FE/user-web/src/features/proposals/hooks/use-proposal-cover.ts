@@ -10,10 +10,10 @@ export function useProposalCover(isCurrent:()=>boolean,onChange:(file:File)=>voi
  function abort(){request.current?.abort();request.current=null;attempt.current=null;issue.current="";}
  useEffect(function lifetime(){const signal=entry.lifetime.controller.signal;signal.addEventListener('abort',abort);return ()=>{signal.removeEventListener('abort',abort);abort();};},[entry]);
  // 기능 : 선택 취소는 이전 표지를 유지하고 실제 새 파일만 검증·디코딩한다.
- async function select(file?:File){if(!file||!latest.current.isCurrent())return;abort();attempt.current=file;setReading(false);issue.current=!["image/png","image/jpeg","image/webp"].includes(file.type)||!file.size||file.size>2*1024*1024?"Choose a PNG, JPEG or WebP image up to 2 MB (local preview limit).":"";setError(issue.current);latest.current.onActivity();if(issue.current)return;
+ async function select(file?:File){if(!file||!latest.current.isCurrent())return;abort();attempt.current=file;setReading(false);issue.current=!["image/png","image/jpeg","image/webp"].includes(file.type)||!file.size||file.size>2*1024*1024?"Choose a PNG, JPEG or WebP image up to 2 MB.":"";setError(issue.current);latest.current.onActivity();if(issue.current)return;
   const controller=new AbortController();request.current=controller;setReading(true);latest.current.onActivity();
   try {const bitmap=await createImageBitmap(file);bitmap.close();controller.signal.throwIfAborted();if(request.current===controller&&entry.isCurrent()&&latest.current.isCurrent()){latest.current.onChange(file);attempt.current=null;}}
-  catch {if(!controller.signal.aborted&&request.current===controller&&entry.isCurrent()){issue.current="Unable to read this local image. Retry or keep the previous image.";setError(issue.current);}}
+  catch {if(!controller.signal.aborted&&request.current===controller&&entry.isCurrent()){issue.current="Unable to read this image. Retry or keep the previous image.";setError(issue.current);}}
   finally {if(request.current===controller){request.current=null;if(entry.isCurrent()){setReading(false);latest.current.onActivity();}}}
  }
  // 기능 : 현재 읽기·실패만 취소하고 저장된 표지와 다른 스타일 입력은 유지한다.

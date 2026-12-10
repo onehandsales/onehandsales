@@ -48,7 +48,7 @@ export function useInvitation(target: TeamRow | null, source: AuthEntrySource) {
       const projectId = snapshot.target.projectIds[0]; setPassword("");
       void navigate(projectId ? `/app/projects/${encodeURIComponent(projectId)}` : "/app/projects", { replace: true, state: { invitationAccepted: snapshot.target.id } });
     } catch (failure) {
-      if (!signal.aborted && isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setError(failure instanceof Error ? failure.message : "Unable to accept the local invitation.");
+      if (!signal.aborted && isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setError(failure instanceof Error ? failure.message : "Unable to accept the invitation.");
     } finally { if (request.current === controller) { request.current = null; setPending(false); } }
   }
   // 기능 : 현재 다른 계정의 로그아웃만 허용하고 성공 시 초대 주소에서 새 입력 수명을 시작한다.
@@ -59,7 +59,7 @@ export function useInvitation(target: TeamRow | null, source: AuthEntrySource) {
     try {
       const revision = await auth.logout(state.revision, signal);
       if (!controller.signal.aborted && entry.isSameEntry() && runtime.getSnapshot().revision === revision && !runtime.getSnapshot().session) { setPassword(""); setError(""); }
-    } catch (failure) { if (!signal.aborted && isCurrent()) setError(failure instanceof Error ? failure.message : "Unable to sign out locally."); }
+    } catch (failure) { if (!signal.aborted && isCurrent()) setError(failure instanceof Error ? failure.message : "Unable to sign out."); }
     finally { if (request.current === controller) { request.current = null; setPending(false); } }
   }
   // 기능 : 페이지의 명시 취소는 현재 초대의 입력과 처리만 폐기한다.

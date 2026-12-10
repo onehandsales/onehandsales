@@ -16,6 +16,6 @@ export function FormTemplateCard({ row, pending, editable, isCurrent, onPreview,
       {status === "error" ? <span>Preview image unavailable</span> : <span className="form-hover-preview">Preview</span>}
     </button>
     {status === "error" && <button type="button" onClick={retry}>Retry image</button>}
-    <h3 title={row.title}>{row.title}</h3><button className="form-text-action" type="button" disabled={pending || !editable || !row.content} onClick={onUse} title={row.content ? undefined : "Full template content is not recorded."}>Use Template</button>
+    <h3 title={row.title}>{row.title}</h3><button className="form-text-action" type="button" disabled={pending || !editable || !row.content} onClick={onUse} title={row.content ? undefined : "Template content is unavailable."}>Use Template</button>
   </article>;
 }

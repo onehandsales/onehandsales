@@ -6,7 +6,6 @@ export { ProjectCreateLink } from "./components/project-create-link";
 export { ClientProjects } from "./components/client-projects";
 export { ProjectBoard } from "./components/project-board";
 export { ProjectOverview } from "./components/project-overview";
-export { ProjectTools } from "./components/project-tools";
 export type { Project, ProjectView, ProjectStore } from "./model/project-types";
 
 export { ProjectTable } from "./components/project-table";

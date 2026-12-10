@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import type { FormAlignment, FormSettings } from "../model/form-types";
-import { formColorFields, validFormColor } from "../model/form-settings";
+import { useEffect,useRef,useState } from "react";
 import { formFileError } from "../model/form-editing";
+import { formColorFields,validFormColor } from "../model/form-settings";
+import type { FormAlignment,FormSettings } from "../model/form-types";
 type ColorKey = typeof formColorFields[number]["key"];
 // 기능 : 색 선택기의 임시값·열림 token과 소유 초점을 설정 저장 수명에서 분리한다.
 function FormColorInput({id,label,value,onApply,isCurrent,onIssue}: {id:string;label:string;value:string;onApply(value:string):void;isCurrent():boolean;onIssue(key:string,issue:string):void}) {
@@ -33,11 +33,11 @@ export function FormSettingsPanel({ value, onChange, isCurrent, onColorIssue }: 
   // 기능 : 각 정렬 선택은 해당 속성만 변경한다.
   function alignment(key: "logoAlignment" | "titleAlignment" | "submitAlignment", label: string) { return <label className="form-setting-row">{label}<select value={value[key]} onChange={event => current() && onChange({ [key]: event.target.value as FormAlignment })}>{["left", "center", "right"].map(align => <option key={align} value={align}>{align[0]!.toUpperCase() + align.slice(1)}</option>)}</select></label>; }
   return <div className="form-settings-fields">
-    <label>Background Image<input type="file" accept=".png,.jpg,.jpeg,.webp" onChange={event => { chooseFile("background", event.target.files?.[0]); event.target.value = ""; }} /></label>{(value.background || value.coverPreset) && <div className="form-image-file"><span>{value.background?.name ?? "Sample cover (approximation)"}</span><button type="button" aria-label="Remove background image" onClick={() => { if(current()) onChange(next => next.background?.id === value.background?.id && next.coverPreset === value.coverPreset ? {...next,background:null,coverPreset:false}:next); }}>×</button></div>}
+    <label>Background Image<input type="file" accept=".png,.jpg,.jpeg,.webp" onChange={event => { chooseFile("background", event.target.files?.[0]); event.target.value = ""; }} /></label>{(value.background || value.coverPreset) && <div className="form-image-file"><span>{value.background?.name ?? "Default cover"}</span><button type="button" aria-label="Remove background image" onClick={() => { if(current()) onChange(next => next.background?.id === value.background?.id && next.coverPreset === value.coverPreset ? {...next,background:null,coverPreset:false}:next); }}>×</button></div>}
     <label className="form-setting-row">Display Logo<input type="checkbox" role="switch" checked={value.displayLogo} onChange={event => current() && onChange({ displayLogo: event.target.checked })} /></label>
     <label>Logo image<input type="file" accept=".png,.jpg,.jpeg,.webp" onChange={event => { chooseFile("logo", event.target.files?.[0]); event.target.value = ""; }} /></label>{value.logo && <div className="form-image-file"><span>{value.logo.name}</span><button type="button" aria-label="Remove logo image" onClick={() => { if(current()) onChange(next => next.logo?.id === value.logo?.id ? {...next,logo:null}:next); }}>×</button></div>}
     {alignment("logoAlignment", "Logo Alignment")}{alignment("titleAlignment", "Form Title Alignment")}<label>Font<select value={value.font} disabled><option>Arial</option></select></label>
     {formColorFields.map(field => <FormColorInput key={field.key} id={`form-color-${field.key}`} isCurrent={current} onIssue={onColorIssue} label={field.label} value={value[field.key]} onApply={color => current() && onChange({ [field.key as ColorKey]: color })} />)}
-    {alignment("submitAlignment", "Submit Alignment")}<label className="form-setting-row">CAPTCHA<input type="checkbox" role="switch" checked={value.captcha} onChange={event => current() && onChange({ captcha: event.target.checked })} /></label><small>Local mock check only; no external CAPTCHA service. Images stay in memory (up to 2 MB).</small>{fileError && <p role="alert">{fileError}</p>}
+    {alignment("submitAlignment", "Submit Alignment")}<label className="form-setting-row">CAPTCHA<input type="checkbox" role="switch" checked={value.captcha} onChange={event => current() && onChange({ captcha: event.target.checked })} /></label>{fileError && <p role="alert">{fileError}</p>}
   </div>;
 }

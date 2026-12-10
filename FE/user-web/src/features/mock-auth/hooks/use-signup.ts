@@ -4,7 +4,6 @@ import { authReturnQuery, usePreviewEnvironment } from "@/features/preview";
 import type { PublicIntent } from "@/features/public-web";
 import { useMockAuth } from "../data/auth-context";
 import { validateSignup } from "../model/auth-validation";
-import type { AuthAccount } from "../model/auth-types";
 import { useAuthEntry, type AuthEntrySource } from "./use-auth-entry";
 
 // 기능 : 가입 초안·검증·취소 가능한 제출을 페이지 수명에 묶고 선택한 인계만 새 세션으로 전달한다.
@@ -30,13 +29,12 @@ export function useSignup(source: AuthEntrySource, intent?: PublicIntent) {
   function edit(field: "email" | "name" | "password", value: string) { if (!entry.isCurrent()) return; cancel(); setFailure(""); if (field === "email") setEmail(value); else if (field === "name") setName(value); else setPassword(value); setErrors(previous => ({ ...previous, [field]: undefined })); }
   // 기능 : 로컬 봇 확인을 바꾸면 이전 제출과 해당 오류를 해제하고 다른 입력은 보존한다.
   function editCaptcha(value: boolean) { if (!entry.isCurrent()) return; cancel(); setFailure(""); setCaptcha(value); setErrors(previous => ({ ...previous, captcha: undefined })); }
-  // 기능 : 검증을 통과한 가상 계정만 생성하고 미수록 소셜 분기는 명시적인 샘플 선택을 사용한다.
-  async function submit(method: AuthAccount["method"] = "password") {
+  // 기능 : 검증을 통과한 이메일 가입 입력으로 목 계정을 생성한다.
+  async function submit() {
     if (!entry.isCurrent() || request.current || composing.current) return;
     // 1. 화면 입력과 선택 인계를 제출 시점에 고정하고 중복 실행을 잠근다.
-    const social = method !== "password";
-    const submitted = { email: social ? "google-preview@example.test" : email, name: social ? "Google Preview" : name, password, method, intent };
-    const validation = validateSignup(submitted.email, submitted.name, social ? "LocalSocial123!" : password, social || captcha);
+    const submitted = { email, name, password, method: "password" as const, intent };
+    const validation = validateSignup(submitted.email, submitted.name, password, captcha);
     setErrors(validation); setFailure(""); if (Object.keys(validation).length) { setFocusAttempt(previous => previous + 1); return; }
     const controller = new AbortController(); request.current = controller; setPending(true);
     const signal = AbortSignal.any([controller.signal, entry.lifetime.controller.signal]);
@@ -47,7 +45,7 @@ export function useSignup(source: AuthEntrySource, intent?: PublicIntent) {
       const current = runtime.getSnapshot();
       if (controller.signal.aborted || !entry.isSameEntry() || (result.kind === "session" ? current.revision !== result.committedRevision || current.session?.id !== result.account.id : signal.aborted)) return;
       setPassword(""); void navigate((result.kind === "verify-email" ? "/verify-email" : "/onboarding") + authReturnQuery(location.search), { replace: true, state: result.kind === "verify-email" ? location.state : undefined });
-    } catch (error) { if (!signal.aborted && entry.isCurrent() && !(error instanceof DOMException && error.name === "AbortError")) setFailure(error instanceof Error ? error.message : "Unable to create this local account."); }
+    } catch (error) { if (!signal.aborted && entry.isCurrent() && !(error instanceof DOMException && error.name === "AbortError")) setFailure(error instanceof Error ? error.message : "Unable to create your account."); }
     finally { if (request.current === controller) { request.current = null; setPending(false); } }
   }
   // 이유 : 범위 초기화 효과가 실행되기 전 렌더에도 이전 사용자의 폼을 표시하지 않는다.

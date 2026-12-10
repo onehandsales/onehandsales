@@ -30,7 +30,7 @@ describe("mock signup ownership and cancellation", () => {
   it("allows only one concurrent signup and rejects a duplicate after logout", async () => {
     const { auth, preview } = setup(); const results = await Promise.allSettled([auth.register(sample(), 0, signal()), auth.register(sample(), 0, signal())]);
     expect(results.filter(result => result.status === "fulfilled")).toHaveLength(1);
-    preview.setSession(null); await expect(auth.register(sample(), preview.getSnapshot().revision, signal())).rejects.toThrow("already has");
+    preview.setSession(null); await expect(auth.register(sample(), preview.getSnapshot().revision, signal())).rejects.toThrow("already exists");
   });
   it("cancels before commit on abort, scenario change and Reset, without reserving the email", async () => {
     const { auth, preview } = setup(); auth.setScenario("slow");

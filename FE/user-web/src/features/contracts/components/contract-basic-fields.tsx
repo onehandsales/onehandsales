@@ -1,4 +1,4 @@
-import { contractBusinessTypes, contractFileError, selectContractCountry } from "../model/contract-basics";
+import { contractBusinessTypes,contractFileError,selectContractCountry } from "../model/contract-basics";
 import type { ContractBasics } from "../model/contract-types";
 type Props = { draft: ContractBasics; onChange(value: (current: ContractBasics) => ContractBasics): void; onHint(value: string): void; onError(value: string): void };
 export const contractLocationHint = "Select your location by clicking the bold text. Each country and state / province has different laws regarding work.";
@@ -22,6 +22,6 @@ export function ContractBasicFields({ draft, onChange, onHint }: Props) {
 export function ContractScopeFields({ draft, onChange, onHint, onError }: Props) {
   return <div className="contract-scope-fields"><label>What am I, the "Designer", being hired to do?<textarea aria-label="Contract scope of work" placeholder="The Designer will assist the Client to develop a company logo, brand and product messaging for marketing purposes." value={draft.scopeText} maxLength={4000} onFocus={() => onHint(contractScopeHint)} onChange={event => onChange(current => ({ ...current, scopeText: event.target.value }))} /></label>
     <label className="contract-attach"><strong>OPTIONAL</strong><span>Click to attach an additional statement of work file</span><input type="file" aria-label="Attach statement of work" accept="application/pdf,text/plain,image/png,image/jpeg,image/webp" onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (!file) return; const error = contractFileError(file); onError(error); if (!error) onChange(current => ({ ...current, attachment: { id: crypto.randomUUID(), name: file.name, file } })); }} /></label>
-    {draft.attachment && <div className="contract-local-file" data-attachment-id={draft.attachment.id}>{draft.attachment.name} · Local file only <button type="button" aria-label="Remove statement of work" onClick={() => onChange(current => current.attachment?.id === draft.attachment?.id ? { ...current, attachment: null } : current)}>Remove</button></div>}
+    {draft.attachment && <div className="contract-local-file" data-attachment-id={draft.attachment.id}>{draft.attachment.name} <button type="button" aria-label="Remove statement of work" onClick={() => onChange(current => current.attachment?.id === draft.attachment?.id ? { ...current, attachment: null } : current)}>Remove</button></div>}
   </div>;
 }

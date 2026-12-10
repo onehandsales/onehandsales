@@ -18,14 +18,14 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
   // 기능 : 불변 실행 스냅샷으로 모든 타이머 소비자를 갱신한다.
   function publish(patch: Partial<TimeState> = {}) { state = { ...state, ...patch, version: state.version + 1 }; listeners.forEach(listener => listener()); }
   // 기능 : 현재 세션·작업공간·권한 시나리오를 직접 호출에서도 확인한다.
-  function assertScope(scope: PreviewScope) { const current = runtime.getSnapshot(); if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Time scope changed", "AbortError"); if (state.scenario === "denied") throw new PreviewError("denied", "Time tracking is unavailable for this access scenario."); }
+  function assertScope(scope: PreviewScope) { const current = runtime.getSnapshot(); if (current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Time scope changed", "AbortError"); if (state.scenario === "denied") throw new PreviewError("denied", "Time tracking is unavailable for this account."); }
   // 기능 : 현재 가상 세션의 초대/소유자 신원을 작업공간의 팀 행으로 해석한다.
   function activeMemberId(workspaceId: string) { const current = runtime.getSnapshot(); return invitationAccess(current)?.teamRowId ?? (current.session?.role === "owner" ? team.joinedMembers(workspaceId).find(row => row.role === "Owner")?.id ?? "" : ""); }
   // 기능 : 직접 시간 조작에서는 실행 범위를 검증한 뒤 현재 팀 신원을 반환한다.
   function memberId(scope: PreviewScope) { assertScope(scope); return activeMemberId(scope.workspaceId); }
   // 기능 : 저장 직전 프로젝트·작업·멤버 관계와 업무일·요율을 검증한다.
   function validate(scope: PreviewScope, fields: TimeFields, delegated = false) {
-    assertScope(scope); if (state.scenario === "empty") throw new Error("Choose normal before adding time outside the empty preview."); const project = projects.current(scope, fields.projectId); if (!project) throw new Error("Select an available project.");
+    assertScope(scope); if (state.scenario === "empty") throw new Error("Adding time is currently unavailable."); const project = projects.current(scope, fields.projectId); if (!project) throw new Error("Select an available project.");
     const task = fields.taskId ? tasks.current(scope, fields.taskId) : null;
     if (fields.taskId && (!task || task.projectId !== project.id)) throw new Error("Select an available task in this project.");
     if (!fields.memberId || fields.memberId !== memberId(scope) && !(delegated && runtime.getSnapshot().session?.role === "owner") || !tasks.members(scope, project.id).some(row => row.id === fields.memberId)) throw new PreviewError("denied", "Choose an allowed joined project membership.");
@@ -36,7 +36,7 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
   }
   // 기능 : 기존 실행이 있으면 덮지 않고 새 작업 실행을 명시적으로 거부한다.
   function start(scope: PreviewScope, taskId = "") {
-    assertScope(scope); if (state.scenario === "empty") throw new Error("Choose normal before starting time outside the empty preview."); if (!memberId(scope)) throw new PreviewError("denied", "Your account has no joined project membership for time tracking."); if (state.pending) throw new Error("Wait for the current save.");
+    assertScope(scope); if (state.scenario === "empty") throw new Error("Starting the timer is currently unavailable."); if (!memberId(scope)) throw new PreviewError("denied", "Your account has no joined project membership for time tracking."); if (state.pending) throw new Error("Wait for the current save.");
     if (state.timer) { if (state.timer.fields.taskId !== taskId) throw new Error("Finish or discard the active timer before starting another task."); return; }
     const task = taskId ? tasks.current(scope, taskId) : null; if (taskId && !task) throw new Error("This task is unavailable.");
     const project = task ? projects.current(scope, task.projectId) : null;

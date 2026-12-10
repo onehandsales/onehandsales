@@ -9,7 +9,7 @@ function answerIssue(question: FormQuestion, answer: FormAnswer | undefined) {
   if (["content", "download"].includes(question.type)) return answer != null && answer !== "" ? "This element does not accept answers." : "";
   const empty = answer == null || typeof answer === "string" && !answer.trim() || Array.isArray(answer) && !answer.length;
   if (empty) return question.required ? question.type === "number" ? "Please enter a number value" : "Please answer this required question." : "";
-  if (question.type === "upload") { if (!answer || typeof answer !== "object" || Array.isArray(answer) || !(answer.file instanceof Blob) || !answer.id.startsWith(question.id + ":answer-file-") || !answer.name.trim() || answer.name.length > 200) return "Choose a valid local attachment."; return formFileError(answer.file); }
+  if (question.type === "upload") { if (!answer || typeof answer !== "object" || Array.isArray(answer) || !(answer.file instanceof Blob) || !answer.id.startsWith(question.id + ":answer-file-") || !answer.name.trim() || answer.name.length > 200) return "Choose a valid attachment."; return formFileError(answer.file); }
   if (isChoice(question.type)) { const values = question.type === "multiple" ? Array.isArray(answer) ? answer : null : typeof answer === "string" ? [answer] : null; return !values || values.length !== new Set(values).size || values.some(id => !question.options.some(option => option.id === id)) ? "Choose valid options for this question." : ""; }
   if (typeof answer !== "string") return "Enter a text value for this question.";
   const value = answer.trim(); if (value.length > 4000) return "Use at most 4,000 characters.";
@@ -27,7 +27,7 @@ export function submissionIssues(published: PublishedForm, input: FormSubmission
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim()) || input.email.length > 254) errors.email = "Enter a valid email address.";
   for (const question of published.content.questions) { const error = answerIssue(question, input.answers[question.id]); if (error) errors[question.id] = error; }
   if (Object.keys(input.answers).some(id => !published.content.questions.some(question => question.id === id))) errors.form = "An answer belongs to a different form version.";
-  if (published.settings.captcha && input.captcha !== true) errors.captcha = "Confirm the local mock CAPTCHA check.";
+  if (published.settings.captcha && input.captcha !== true) errors.captcha = "Confirm that you are not a robot.";
   return errors;
 }
 // 기능 : 제출 요청 중 외부 초안 수정이 저장되는 답변을 바꾸지 않도록 복사한다.

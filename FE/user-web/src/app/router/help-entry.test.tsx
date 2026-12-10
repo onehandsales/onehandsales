@@ -1,3 +1,4 @@
+import { loginThroughForm } from "@/test/auth-flow";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -80,7 +81,7 @@ describe("B06 G08 residual boundaries", () => {
     const origin = "/support?keep=chat#channels"; const state = { marker: "original" };
     await navigate(origin, state); await click(".support-channels article:nth-child(2) button"); await click('dialog a[href^="/login"]');
     await click('.auth-header a[href^="/signup"]'); await click('.auth-header a[href^="/login"]');
-    await click(".auth-local-notice a");
+    await click(".auth-return a");
     expect(currentUrl()).toBe(origin); expect(router.state.location.state).toEqual(state);
     expect(container.querySelector("dialog")).toBeNull();
   });
@@ -177,7 +178,7 @@ describe("B06 G08 residual boundaries", () => {
     await click('.help-feedback button[aria-label="Helpful"]'); await act(async () => vi.advanceTimersByTime(100));
     expect(element('.help-feedback [role="alert"]').textContent).toContain("could not be saved");
     await click('.help-feedback [role="alert"] button'); await act(async () => vi.advanceTimersByTime(100));
-    expect(element('.help-feedback [role="status"]').textContent).toContain("saved in this local preview");
+    expect(element('.help-feedback [role="status"]').textContent).toContain("saved here");
   });
   // 기능 : 성공 완료 직후 남은 이전 취소 버튼 이벤트가 이미 저장한 표시를 되돌리지 않는지 확인한다.
   it("ignores a stale cancel after feedback has already succeeded", async () => {
@@ -186,7 +187,7 @@ describe("B06 G08 residual boundaries", () => {
     const cancel = element('.help-feedback [role="status"] button');
     await act(async () => { vi.advanceTimersByTime(100); cancel.focus(); cancel.click(); });
     expect(element('.help-feedback button[aria-label="Helpful"]').getAttribute("aria-pressed")).toBe("true");
-    expect(element('.help-feedback [role="status"]').textContent).toContain("saved in this local preview");
+    expect(element('.help-feedback [role="status"]').textContent).toContain("saved here");
     expect(document.activeElement).toBe(element('.help-feedback button[aria-label="Helpful"]'));
   });
   // 기능 : 평가 취소로 제거된 버튼의 초점이 평가 선택으로 복구되는지 확인한다.
@@ -380,7 +381,7 @@ describe("G08 help, article and support journeys", () => {
     expect(element('.help-feedback [role="alert"]').textContent).toContain("could not be saved");
     expect(element('.help-feedback button[aria-label="Helpful"]').getAttribute("aria-pressed")).toBe("true");
     await click('.help-feedback [role="alert"] button'); await settle();
-    expect(element('.help-feedback [role="status"]').textContent).toContain("saved in this local preview");
+    expect(element('.help-feedback [role="status"]').textContent).toContain("saved here");
     await click(".help-related a"); await click(".help-back");
     await navigate(article + "-how-can-i-use-my-client-portal");
     expect(element('.help-feedback button[aria-label="Helpful"]').getAttribute("aria-pressed")).toBe("true");
@@ -406,7 +407,7 @@ describe("G08 help, article and support journeys", () => {
   it("keeps video, branding, email and feature requests as explicit local references", async () => {
     await navigate(article); expect(container.querySelectorAll(".help-branding-image")).toHaveLength(1);
     expect(container.querySelectorAll(".help-article-body input, .help-article-body iframe")).toHaveLength(0);
-    await click(".help-inline-link"); expect(document.querySelector('dialog')?.textContent).toContain("belongs to G16");
+    await click(".help-inline-link"); expect(document.querySelector('dialog')?.textContent).toContain("Manage your portal and document branding");
     await click(".dialog__close"); await click(".help-topbar nav > button");
     expect(document.querySelector('dialog')?.textContent).toContain("https://bonsai.cnflx.io/");
     await navigate(article + "?entry=footer"); expect(document.querySelector('dialog')).toBeNull();
@@ -421,7 +422,7 @@ describe("G08 help, article and support journeys", () => {
     await click(".support-channels article:nth-child(2) button"); await click('dialog a[href^="/login"]');
     expect(currentUrl()).toBe("/login?returnTo=%2Fapp"); await traverse("back"); expect(currentUrl()).toBe(origin);
     await navigate("/help?entry=account#top"); await settle(); await click('.help-topbar a[href^="/login"]');
-    expect(location.pathname).toBe("/login"); await click(".auth-samples button:first-of-type"); await settle(750);
+    expect(location.pathname).toBe("/login"); await loginThroughForm(container); await settle(750);
     expect(location.pathname).toBe("/app"); await traverse("back"); expect(currentUrl()).toBe("/help?entry=account#top");
     await click('.help-footer a[href="/app"]'); expect(location.pathname).toBe("/app");
   });

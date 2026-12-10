@@ -11,7 +11,7 @@ export function validateSignup(email: string, name: string, password: string, ca
   if (!name.trim() || name.length > 100) errors.name = "Enter your full name (up to 100 characters).";
   if (password.length < 10) errors.password = "The password must be no less than 10 characters long.";
   else if (password.length > 128) errors.password = "Use no more than 128 characters.";
-  else if (passwordStrength(password) !== "Strong") errors.password = "Password is too weak. Use a varied sample password.";
-  if (!captcha) errors.captcha = "Complete the local preview check.";
+  else if (passwordStrength(password) !== "Strong") errors.password = "Password is too weak. Use upper and lowercase letters, numbers or symbols.";
+  if (!captcha) errors.captcha = "Confirm that you are not a robot.";
   return errors;
 }

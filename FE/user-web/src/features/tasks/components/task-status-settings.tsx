@@ -1,14 +1,14 @@
-import { useEffect, useId, useRef, useState } from "react";
-import type { DragEvent, KeyboardEvent, FocusEvent } from "react";
-import { CircleCheck, GripVertical, Plus } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { usePreviewEnvironment } from "@/features/preview";
-import { useTasks } from "../hooks/use-tasks";
+import { CircleCheck,GripVertical,Plus } from "lucide-react";
+import type { DragEvent,FocusEvent,KeyboardEvent } from "react";
+import { useEffect,useId,useRef,useState } from "react";
 import { useTaskComposition } from "../hooks/use-task-composition";
-import { TaskNotice } from "./task-notice";
 import { useTaskMutation } from "../hooks/use-task-mutation";
-import { taskStatusPalette, taskStatusStyle } from "../model/task-status-values";
-import type { TaskStatus, TaskStatusDefinition } from "../model/task-types";
+import { useTasks } from "../hooks/use-tasks";
+import { taskStatusPalette,taskStatusStyle } from "../model/task-status-values";
+import type { TaskStatus,TaskStatusDefinition } from "../model/task-types";
+import { TaskNotice } from "./task-notice";
 
 // 기능 : 원본 상태 정의 모달에서 이름·팔레트·순서를 저장하고 실패 초안과 취소 수명을 분리한다.
 export function TaskStatusSettingsDialog({ onClose }: { onClose: () => void }) {
@@ -67,7 +67,7 @@ export function TaskStatusSettingsDialog({ onClose }: { onClose: () => void }) {
   // 기능 : 현재 실패 snapshot만 재시도하고 이전 성공이나 새 입력에는 적용하지 않는다.
   function retry() { if (failure && failure === failed.current) void save(); }
   return <Dialog title="Status Settings" className="task-status-dialog" onClose={close}><div className="task-status-definitions" ref={root}>
-    {!allowed && <p role="status">Only the workspace owner can edit these settings in this preview.</p>}
+    {!allowed && <p role="status">Only the workspace owner can edit these settings at this time.</p>}
     {draft.map(item => <div key={item.id} className={`task-definition${item.id === "Done" ? " is-done" : ""}`} onDragOver={event => event.preventDefault()} onDrop={event => drop(event, item.id)} onKeyDown={event => keydown(event, item)}>
       {item.id !== "Done" && <button type="button" className="task-definition-grip" aria-label={`Reorder ${item.name}`} title="Move status (Alt + Arrow Up/Down)" draggable={!locked} disabled={locked} onDragStart={() => { dragging.current = item.id; }} onDragEnd={() => { dragging.current = null; }} onClick={() => reorder(item.id)}><GripVertical size={15} /></button>}
       <div className="task-definition-input" style={taskStatusStyle(item)}><span aria-hidden="true" /><input aria-label={`Status name ${item.id}`} value={item.name} maxLength={40} disabled={locked} aria-describedby={mutation.error ? errorId : undefined} onFocus={() => { if (isCurrent()) setEditing(item.id); }} onChange={event => rename(item.id, event.currentTarget.value)} onCompositionStart={event => { event.stopPropagation(); composition.start(); }} onCompositionEnd={event => { event.stopPropagation(); composition.end(); }} onBlur={blur} /></div>
@@ -77,6 +77,6 @@ export function TaskStatusSettingsDialog({ onClose }: { onClose: () => void }) {
     {mutation.pending && <p role="status">Saving status settings…</p>}
     {mutation.error && <div role="alert" id={errorId}><p>{mutation.error}</p><button type="button" disabled={mutation.pending} onClick={retry}>Retry status save</button><button type="button" onClick={reload}>Reload saved statuses</button></div>}
   </div>{notice && <div className="task-feedback" role="status"><CircleCheck size={16} aria-hidden="true" /><span>{notice}</span><button type="button" aria-label="Dismiss status message" onClick={() => setNotice("")}>×</button></div>}
-    {unavailable && <TaskNotice label="Return to status settings" title="Add Status" onClose={() => setUnavailable(false)}><p>Adding or deleting status definitions is not available in this preview. Existing tasks and statuses remain unchanged.</p></TaskNotice>}
+    {unavailable && <TaskNotice label="Return to status settings" title="Add Status" onClose={() => setUnavailable(false)}><p>Adding or deleting status definitions is not available at this time. Existing tasks and statuses remain unchanged.</p></TaskNotice>}
   </Dialog>;
 }

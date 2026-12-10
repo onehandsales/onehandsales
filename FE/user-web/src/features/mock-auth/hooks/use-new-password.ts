@@ -57,7 +57,7 @@ export function useNewPassword(source: AuthEntrySource) {
       }
     } catch (failure) {
       if (!signal.aborted && isCurrentChallenge() && !(failure instanceof DOMException && failure.name === "AbortError")) {
-        const message = failure instanceof Error ? failure.message : "Unable to save the sample password.";
+        const message = failure instanceof Error ? failure.message : "Unable to save your password.";
         setError(message); if (message === "Password is too weak") setPassword("");
       }
     } finally { release(); if (request.current === controller) { request.current = null; setPending(false); } }

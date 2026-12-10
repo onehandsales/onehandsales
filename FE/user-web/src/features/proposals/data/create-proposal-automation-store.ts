@@ -22,7 +22,7 @@ export function createProposalAutomationStore(runtime: PreviewRuntime, proposals
     const row = proposals.current(scope, id);
     if (!row || row.workspaceId !== scope.workspaceId) throw new Error("Proposal unavailable.");
     if (writing && (current.session.role !== "owner" || row.archivedAt !== null)) throw new Error("Only the owner can change automation on an unarchived proposal.");
-    if (writing && state.scenario === "empty") throw new Error("Choose normal before saving outside the empty preview.");
+    if (writing && state.scenario === "empty") throw new Error("Saving is currently unavailable.");
     return row;
   }
   // 기능 : 미설정 문서는 기본 체크값만 반환하며 조회로 저장 객체를 생성하지 않는다.

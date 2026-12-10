@@ -35,7 +35,7 @@ it("G63 preserves expense records across preference changes and separates missin
   await app.click(".ledger-filter-top>button"); await app.click(".ledger-filter-grid>label>button"); await app.input('[aria-label="Expense start date"]', "2024-02-30"); await act(async () => app.element('[aria-label="Expense start date"]').dispatchEvent(new FocusEvent("focusout", { bubbles: true }))); expect(app.element(".ledger-filter-panel [role=alert]").textContent).toContain("valid"); expect(router.state.location.search).not.toContain("2024-02-30");
   await app.input('[aria-label="Expense start date"]', "2024-01-01"); await app.choose('[aria-label="Expense filter Currency"]', "EUR"); await app.settle(500); expect(document.body.textContent).toContain("No expenses match the applied filters.");
   await app.choose('[aria-label="Bookkeeping scenario"]', "read-error"); await app.waitFor(() => expect(document.body.textContent).toContain("Unable to load bookkeeping")); await press("Retry bookkeeping"); await app.waitFor(() => expect(document.body.textContent).toContain("No expenses match the applied filters."));
-  await app.choose('[aria-label="Bookkeeping scenario"]', "denied"); await app.waitFor(() => expect(document.body.textContent).toContain("unavailable in this access scenario")); expect(document.querySelectorAll("[data-expense-id]")).toHaveLength(0);
+  await app.choose('[aria-label="Bookkeeping scenario"]', "denied"); await app.waitFor(() => expect(document.body.textContent).toContain("unavailable for your account")); expect(document.querySelectorAll("[data-expense-id]")).toHaveLength(0);
 });
 
 // 기능 : 다른 탭의 상세·빈 ID·동시 상세를 오류로 구분하고 복구 시 실제 URL에서 제거한다.

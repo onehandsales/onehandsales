@@ -1,13 +1,12 @@
-import { consumePerksReturn, hasPerksReturn } from "@/features/perks";
 import { usePersonalName } from "@/features/account-settings";
-import { invitationAccess, previewReturnPath } from "@/features/preview";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { consumePerksReturn,hasPerksReturn } from "@/features/perks";
+import { invitationAccess,previewReturnPath,usePreviewEnvironment } from "@/features/preview";
 import type { MouseEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { usePreviewEnvironment } from "@/features/preview";
+import { useCallback,useEffect,useRef,useState } from "react";
+import { Link,useLocation,useNavigate } from "react-router-dom";
 import { useMockAuth } from "../data/auth-context";
-import { AuthPendingCancel, AuthTools } from "./auth-controls";
-import { useAuthEntry, type AuthEntrySource } from "../hooks/use-auth-entry";
+import { useAuthEntry,type AuthEntrySource } from "../hooks/use-auth-entry";
+import { AuthPendingCancel } from "./auth-controls";
 
 // 기능 : 현재 계정 메뉴·혜택 진입/복귀와 취소·실패 가능한 로그아웃을 한 실행 범위에 연결한다.
 export function AccountMenu({ entrySource, compact = false, workspaceName }: { entrySource: AuthEntrySource; compact?: boolean; workspaceName?: string }) {
@@ -35,7 +34,6 @@ export function AccountMenu({ entrySource, compact = false, workspaceName }: { e
   // 기능 : 현재 방문·세션에서만 메뉴를 열거나 닫는다.
   function toggle() { if (!entry.isCurrent()) return; if (open) close(); else setOpen(true); }
   // 기능 : 이전 메뉴의 만료 이벤트가 새 세션을 종료하지 못하게 한다.
-  function expireSession() { if (entry.isCurrent()) store.expireSession(); }
   // 기능 : 이전 계정 메뉴의 링크와 버튼이 새 방문을 이동시키거나 명령을 실행하지 못하게 한다.
   function guardMenu(event: MouseEvent<HTMLElement>) { if (!entry.isCurrent()) { event.preventDefault(); event.stopPropagation(); } }
   // 기능 : 경로·사용자 변경과 이탈에서 메뉴 초안을 폐기한다.
@@ -65,13 +63,13 @@ export function AccountMenu({ entrySource, compact = false, workspaceName }: { e
       if (!entry.isSameEntry() || current.revision !== committedRevision || current.session) return;
       void navigate("/login" + (returnTo === "/app" ? "" : "?returnTo=" + encodeURIComponent(returnTo)), { replace: true });
     }
-    catch (failure) { if (!signal.aborted && entry.isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setError(failure instanceof Error ? failure.message : "Unable to log out locally."); }
+    catch (failure) { if (!signal.aborted && entry.isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setError(failure instanceof Error ? failure.message : "Unable to log out."); }
     finally { if (request.current === controller) { request.current = null; setPending(false); } }
   }
   if (!preview.session) return null;
   return <div className="auth-account" ref={container}><button type="button" ref={trigger} aria-label={personalName} title={personalName} aria-expanded={open} aria-controls="account-popover" onClick={toggle}>{compact ? <span className="app-account-initials" aria-hidden="true">{invited ? personalName.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() : personalName.slice(0, 2).toUpperCase()}</span> : <>{personalName} <span aria-hidden="true">⌄</span></>}</button>
     {open && <div id="account-popover" className="auth-account-popover"><p className={invited ? "auth-account-title invited-account-title" : "auth-account-title"}>{title}</p><nav aria-label="Account menu" onClickCapture={guardMenu}><Link to="/help">Help Center</Link>{!invited && <><Link data-perks-entry to="/app/perks" state={{ perksOrigin: { actorId: preview.session?.id, workspaceId: preview.workspaceId, pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } }}>Perks</Link><Link to="/app/settings/team">Team</Link><Link to="/app/pending/subscription">Subscription</Link></>}<Link to={{ pathname: "/app/settings/profile", search: location.search, hash: location.hash }} state={location.state}>Settings</Link><button ref={logoutButton} type="button" disabled={pending} onClick={() => { void logout(); }}>{pending ? "Signing out…" : "Logout"}</button></nav>
       {pending && <AuthPendingCancel className="auth-cancel-logout" onCancel={cancelLogout} returnFocusRef={logoutButton}>Cancel logout</AuthPendingCancel>}{error && <p role="alert" className="auth-error">{error}</p>}
-      <AuthTools /><details><summary>Local session expiry</summary><button type="button" onClick={expireSession}>Expire local session</button></details></div>}
+      </div>}
   </div>;
 }

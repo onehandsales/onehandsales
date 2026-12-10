@@ -12,7 +12,7 @@ export function validateDelivery(row: InvoiceDocument, input: InvoiceDeliveryInp
   validateInvoiceDetails(row); const content = validateInvoiceContent(row.content, row.id, row.workspaceId);
   if (!content.items.length || invoiceTotals(content).total <= 0) throw new Error("Save at least one item with a positive invoice total before sending.");
   if (row.status === "Scheduled") throw new Error("Disable auto-sending before changing this delivery.");
-  if (row.paidMinor > 0) throw new Error("This local preview does not send invoices with recorded payments.");
+  if (row.paidMinor > 0) throw new Error("Invoices with recorded payments cannot be sent again.");
   if (!["send", "schedule"].includes(input.mode) || !input.contactIds.length || new Set(input.contactIds).size !== input.contactIds.length) throw new Error("Choose valid invoice recipients.");
   if (!input.subject.trim() || input.subject.length > 200 || input.message.length > 5000) throw new Error("Enter a subject (up to 200 characters) and message up to 5000 characters.");
   if (input.attachmentIds.some(id => !content.attachments.some(file => file.id === id)) || new Set(input.attachmentIds).size !== input.attachmentIds.length) throw new Error("Choose attachments from the saved invoice.");

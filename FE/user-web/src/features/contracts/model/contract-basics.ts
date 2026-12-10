@@ -27,11 +27,11 @@ export function contractFileError(file: Blob): string {
 }
 // 기능 : 단계별 초안을 같은 ID 관계와 명시한 목 지원 범위로 검증한다.
 export function contractBasicsIssue(draft: ContractBasics, data: ContractData, step: number): string {
-  if (!data.templates.some(row => row.id === draft.templateId && row.available)) return "Choose the Design template. Other template contents are not available in this preview.";
+  if (!data.templates.some(row => row.id === draft.templateId && row.available)) return "Choose the Design template. Other template contents are not available at this time.";
   if (!data.clients.clients.some(row => row.id === draft.clientId)) return "Select a client from this workspace.";
   if (!data.projects.some(row => row.id === draft.projectId && row.clientId === draft.clientId)) return "Select a project belonging to this client.";
   if (step < 1) return "";
-  if (draft.country !== "US" || draft.region !== "CA") return "Select the supported United States / California sample.";
+  if (draft.country !== "US" || draft.region !== "CA") return "Select United States and California.";
   if (draft.throughCompany && !contractBusinessTypes.includes(draft.businessType)) return "Select your company type.";
   const names = [draft.clientName, draft.throughCompany ? draft.companyName : draft.representative];
   if (names.some(name => !name.trim() || name.trim().length > 200)) return "Enter party names of 1–200 characters.";

@@ -22,8 +22,8 @@ export function createPortalStore(runtime: PreviewRuntime, company: Pick<Company
   function guard(scope: PreviewScope, expected: number, write = false) {
     const current = runtime.getSnapshot();
     if (expected !== generation || current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Portal context changed", "AbortError");
-    if (state.scenario === "denied" || current.scenario === "denied" || (write && current.session?.role !== "owner")) throw new Error("Portal settings access is unavailable for this local role.");
-    if (state.scenario === "missing") throw new Error("Portal settings were not found in this local scenario.");
+    if (state.scenario === "denied" || current.scenario === "denied" || (write && current.session?.role !== "owner")) throw new Error("You do not have permission to view portal settings.");
+    if (state.scenario === "missing") throw new Error("Portal settings were not found.");
   }
   // 기능 : 시나리오 변경은 이전 요청을 폐기하되 저장된 설정을 덮어쓰지 않는다.
   function setScenario(scenario: PortalScenario) { generation++; failed = false; state = { ...state, contextRevision: state.contextRevision + 1, scenario }; publish(); }
@@ -53,7 +53,7 @@ export function createPortalStore(runtime: PreviewRuntime, company: Pick<Company
     if (!intent.requestId || value.id !== intent.settingsId || value.revision !== intent.revision) throw new Error("Saved portal settings changed. Reload before changing them.");
     if (Object.keys(intent.patch).length !== 1) throw new Error("Change one portal setting at a time.");
     const patch = intent.patch;
-    if ("enabled" in patch ? typeof patch.enabled !== "boolean" : "bonsaiBranding" in patch ? typeof patch.bonsaiBranding !== "boolean" : !("header" in patch) || (patch.header !== null && (!(patch.header instanceof File) || !["image/png", "image/jpeg", "image/webp"].includes(patch.header.type) || !patch.header.size || patch.header.size > 2 * 1024 * 1024))) throw new Error("Invalid local portal setting.");
+    if ("enabled" in patch ? typeof patch.enabled !== "boolean" : "bonsaiBranding" in patch ? typeof patch.bonsaiBranding !== "boolean" : !("header" in patch) || (patch.header !== null && (!(patch.header instanceof File) || !["image/png", "image/jpeg", "image/webp"].includes(patch.header.type) || !patch.header.size || patch.header.size > 2 * 1024 * 1024))) throw new Error("Invalid portal setting.");
     if (state.scenario === "save-error" && !failed) { failed = true; throw new Error("Unable to save portal settings. Retry keeps the original change."); }
     const next = { ...value };
     if ("enabled" in patch) next.enabled = patch.enabled;

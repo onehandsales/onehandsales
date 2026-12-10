@@ -6,7 +6,7 @@ export function teamProjects(workspaceId: string): TeamProject[] { return ["Cons
 export function teamSeed(workspaceId: string, fixture: TeamFixture): TeamRow[] {
   const common = { workspaceId, revision: 0 }; const design = `${workspaceId}:team-project-2`;
   const rows: TeamRow[] = [
-    { ...common, id: `${workspaceId}:member-owner`, name: "Alex (preview)", email: "owner@example.test", role: "Owner", projectIds: [], allProjects: true, status: "joined", joinedOn: "Feb 1, 2024" },
+    { ...common, id: `${workspaceId}:member-owner`, name: "Alex", email: "owner@example.test", role: "Owner", projectIds: [], allProjects: true, status: "joined", joinedOn: "Feb 1, 2024" },
     { ...common, id: `${workspaceId}:invite-jane`, name: "Jane Smith", email: "jane@example.test", role: fixture === "inviting" ? "Partner" : "Collaborator", projectIds: [], allProjects: fixture === "inviting", status: "pending", joinedOn: null },
   ];
   if (fixture === "removing") rows.push(

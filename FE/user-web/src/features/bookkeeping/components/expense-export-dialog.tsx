@@ -1,6 +1,6 @@
-import { useEffect, useRef, type KeyboardEvent } from "react";
-import { CloudDownload } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
+import { CloudDownload } from "lucide-react";
+import { useEffect,useRef,type KeyboardEvent } from "react";
 import type { useExpenseExport } from "../hooks/use-expense-export";
 
 // 기능 : 관찰된 문서·잎·구름 삽화를 코드로 표시하며 원본 자산 일치 인증과 구분한다.
@@ -30,8 +30,8 @@ export function ExpenseExportDialog({ form }: { form: ReturnType<typeof useExpen
     <div ref={stateRef} className="ledger-export-state" role="group" aria-label="Export preparation" tabIndex={-1} aria-busy={form.pending}>
       {form.phase === "generating" ? <><p role="status">Generating file, please wait...</p><div className="ledger-export-dots" aria-hidden="true"><i /><i /><i /><i /></div></> : form.phase === "error" ? <><p role="alert">{form.error || "Unable to prepare this export."}</p><button ref={actionRef} className="ledger-primary" onClick={retry} disabled={form.pending}>Retry generation</button></> : <><p role="status">Your file is ready to be downloaded.</p><button ref={actionRef} className="ledger-primary" onClick={() => void form.inspect()} disabled={form.pending}>{form.pending ? "Opening preview…" : "Download"}</button>{form.error && <p role="alert">{form.error}</p>}</>}
     </div>
-    <p className="ledger-export-policy">Local preview only · No file is saved.<br />All applied filter results; page and row selection do not limit this export.</p>
+
     {form.result && <p className="ledger-export-count" data-export-id={form.result.id}>{form.result.rows.length} expenses · {form.result.byteLength} bytes{form.result.emptyReason === "all" ? " · No expenses yet." : form.result.emptyReason === "filters" ? " · No expenses match the applied filters." : ""}</p>}
-    {form.phase === "preview" && form.result && <section className="ledger-export-preview" aria-label="CSV preview"><h3>CSV preview · File not saved</h3><pre tabIndex={0}>{form.result.csv}</pre></section>}
+    {form.phase === "preview" && form.result && <section className="ledger-export-preview" aria-label="CSV preview"><h3>CSV preview</h3><pre tabIndex={0}>{form.result.csv}</pre></section>}
   </div></Dialog>;
 }

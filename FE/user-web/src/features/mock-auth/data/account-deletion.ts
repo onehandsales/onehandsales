@@ -12,7 +12,7 @@ export function createAccountDeletion(runtime: PreviewRuntime, prepare: (revisio
   function guard(scope: PreviewScope) {
     const current = runtime.getSnapshot();
     if (!current.session || current.session.id !== scope.actorId || current.workspaceId !== scope.workspaceId || current.revision !== scope.revision) throw new DOMException("Account context changed", "AbortError");
-    if (current.scenario === "denied") throw new Error("Account confirmation is unavailable in this access scenario.");
+    if (current.scenario === "denied") throw new Error("Account confirmation is unavailable for your account.");
   }
   // 기능 : 모달 표시와 구분해 최초 유효 확인에서만 새 요청 ID를 발급한다.
   function begin(scope: PreviewScope) {

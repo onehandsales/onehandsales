@@ -90,7 +90,7 @@ it.each(['task-untitled','task-initial-chat-2'])('preserves focus after Done for
   if(task!=='task-untitled') await app.click('[aria-label="Recorded task time"]');
   await app.click('[aria-label="Start task timer"]'); await app.settle(1050); await app.click('[aria-label="Pause task timer"]');
   const done=app.element('.task-timer>button:nth-of-type(2)'); await act(async()=>done.focus()); await app.click('.task-timer>button:nth-of-type(2)'); await app.settle();
-  expect(document.activeElement === app.element(task==='task-untitled'?'[aria-label="Recorded task time"]':'[aria-label="Start task timer"]')).toBe(true);
+  await app.waitFor(() => expect(document.activeElement === app.element(task==='task-untitled'?'[aria-label="Recorded task time"]':'[aria-label="Start task timer"]')).toBe(true));
 });
 // 기능 : 작업 완료 대기 중 다른 입력으로 옮긴 초점을 다시 타이머로 가져오지 않는다.
 it('keeps focus moved to the title while the task timer completes', async()=>{

@@ -211,8 +211,8 @@ describe("G12 password reset journeys", () => {
   });
   // 기능 : 제거되는 만료 버튼의 초점만 링크 상태 안내로 복원하고 외부 초점은 보존한다.
   it.each([false, true])("G12 revision handles removed expiry focus with external focus %s", async outside => {
-    await openReset(); const expire = element(".auth-reset-controls > button"); const external = element(".auth-reset-verification");
-    await act(async () => { (outside ? external : expire).focus(); expire.click(); });
+    await openReset(); const expire = element("#new-password"); const external = element(".auth-reset-verification");
+    await act(async () => { (outside ? external : expire).focus(); auth.expireReset(); });
     expect(document.activeElement).toBe(outside ? external : element("[data-reset-unavailable]"));
   });
   // 기능 : 라우터가 허용한 별칭에서도 복구 헤더·제목·동일 도전과 별도 인증 안내를 유지한다.
@@ -236,7 +236,7 @@ describe("G12 password reset journeys", () => {
   });
   // 기능 : 링크 교체 직후 이전 만료 버튼은 새 도전을 만료시키지 않는다.
   it("G12 revision rejects old expiry after challenge replacement", async () => {
-    await openReset(); const expire = element(".auth-reset-controls > button"); const expiry = vi.spyOn(auth, "expireReset");
+    await openReset(); const expire = element('.auth-reset button[type="submit"]'); const expiry = vi.spyOn(auth, "resetPassword");
     const release = auth.subscribe(() => { if (auth.getSnapshot().resetChallenge?.actorId === "preview-b") expire.click(); });
     await act(async () => { await auth.requestReset("blair@example.test", true, runtime.getSnapshot().revision, new AbortController().signal); }); release();
     expect(expiry).not.toHaveBeenCalled(); expect(auth.getSnapshot().resetChallenge?.actorId).toBe("preview-b");
@@ -338,7 +338,7 @@ describe("G12 password reset journeys", () => {
     await click('.auth-reset button[type="submit"]'); await settle();
     expect(container.querySelector("#reset-email")).toBeNull(); expect(container.querySelector('a[href^="/password/new"]')).toBeNull();
     expect(element(".auth-reset-message").textContent).toContain("We've sent you an email");
-    expect(container.textContent).toContain("no email");
+    expect(container.textContent).toContain("Try another email address");
     await navigate("/login"); await login(oldPassword, "unknown@example.test"); expect(location.pathname).toBe("/login");
   });
   // 기능 : 약한 입력만 비우고 재입력 중 오류를 유지하며 성공 뒤 같은 ID와 새 암호로만 로그인한다.
@@ -359,7 +359,7 @@ describe("G12 password reset journeys", () => {
     await navigate("/password/new" + query, usedState); expect(container.querySelector("#new-password")).toBeNull();
     await navigate("/login" + query); await login(oldPassword); expect(container.textContent).toContain("incorrect");
     await login(newPassword); expect(location.pathname + location.search + location.hash).toBe(destination);
-    expect(element(".auth-account > button").getAttribute("aria-label")).toBe("Alex (preview)");
+    expect(element(".auth-account > button").getAttribute("aria-label")).toBe("Alex");
   });
   // 기능 : 일반 실패·취소는 새 암호를 보존하고 중복·조합 제출과 이탈 뒤 지연 저장을 막는다.
   it("retains failed drafts, cancels saves and blocks duplicate or composing submissions", async () => {
@@ -395,8 +395,8 @@ describe("G12 password reset journeys", () => {
     await navigate("/password/new" + query); expect(container.querySelector("#new-password")).toBeNull();
     await click('.auth-reset a[href^="/password/reset"]'); expect(location.search).toBe(query);
     await openReset(); const original = router.state.location.state;
-    await click(".auth-reset-controls > button"); expect(container.querySelector("#new-password")).toBeNull();
-    await click('.auth-reset a[href^="/password/reset"]'); await click(".auth-reset-controls > button");
+    await act(async () => auth.expireReset()); expect(container.querySelector("#new-password")).toBeNull();
+    await click('.auth-reset a[href^="/password/reset"]'); await click("#reset-another-request"); await input("#reset-email", "alex@example.test");
     await click(".auth-captcha input"); await click('.auth-reset button[type="submit"]'); await settle();
     await click('a[href^="/password/new"]'); const replacement = router.state.location.state;
     expect(replacement.resetChallengeId).not.toBe(original.resetChallengeId);

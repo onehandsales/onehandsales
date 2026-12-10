@@ -55,7 +55,7 @@ describe("document brand defaults", () => {
   it("rejects member writes and unavailable crown settings without altering roles or public profile", async () => {
     const { store, scope, draft, preview } = setup(); const invalid = { ...draft("none"), defaults: { ...draft("none").defaults, color: "#000000" } };
     // 이유 : 타입 외부의 잘못된 입력도 저장 경계에서 거부되는지 확인한다.
-    await expect(finish(store.saveBranding(scope, invalid as ReturnType<typeof draft>, signal()))).rejects.toThrow("not available");
+    await expect(finish(store.saveBranding(scope, invalid as ReturnType<typeof draft>, signal()))).rejects.toThrow("currently unavailable");
     preview.setSession("preview-b"); const other: PreviewScope = { actorId: "preview-b", workspaceId: "studio-b", revision: preview.getSnapshot().revision };
     await expect(finish(store.saveBranding(other, draft("plant"), signal()))).rejects.toThrow("owner"); expect(store.company("studio-b")?.publicProfile).toBe(true); expect(preview.getSnapshot().session?.role).toBe("member");
   });

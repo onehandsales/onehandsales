@@ -8,9 +8,9 @@ import { useBookkeepingEntry } from "./use-bookkeeping-entry";
 import { useBookkeepingMutation } from "./use-bookkeeping-mutation";
 import { useExpenseImage } from "./use-expense-image";
 // 기능 : 열기별 비용 초안·조합·이미지·최초 제출 의도를 저장 원본과 분리한다.
-export function useExpenseDraft(scope: PreviewScope, onSaved: (row: LedgerExpense) => void, onClose: () => void) {
+export function useExpenseDraft(scope: PreviewScope, onSaved: (row: LedgerExpense) => void, onClose: () => void, projectId?: string) {
   const { store, state } = useBookkeepingStore(); const entry = useBookkeepingEntry(); const mutation = useBookkeepingMutation(entry);
-  const [draft, setDraft] = useState(store.initialExpenseDraft); const latest = useRef(draft);
+  const [draft, setDraft] = useState(() => ({ ...store.initialExpenseDraft(), ...(projectId ? { projectId } : {}) })); const latest = useRef(draft);
   const [noteOpen, setNoteOpen] = useState(false); const [intent] = useState(() => crypto.randomUUID()); const attempted = useRef<ExpenseDraft | null>(null);
   const visit = useMemo(() => ({ key: entry.key, closed: false }), [entry.key]); const composing = useRef(false); const compositionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const element = useRef<HTMLFormElement>(null); const [invalid, setInvalid] = useState<keyof ExpenseDraft | null>(null); const client = useQueryClient();

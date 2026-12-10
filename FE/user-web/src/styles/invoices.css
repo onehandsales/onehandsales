@@ -25,7 +25,7 @@
 .invoice-search { display:flex; align-items:center; gap:8px; border:1px solid #d8deda; border-radius:4px; padding:10px 12px; width:250px; color:#8b918e; }
 .invoice-search input { min-width:0; width:100%; outline:none; color:#17231b; }
 .invoice-search:focus-within { outline:2px solid #3f942a; outline-offset:3px; }
-.invoice-table-scroll { overflow:auto; }
+.invoice-table-scroll { position:relative; overflow:auto; }
 .invoice-table { width:100%; min-width:830px; border-collapse:collapse; font-size:12px; }
 .invoice-table th { font-weight:400; color:#858d88; text-align:left; padding:0 10px 16px; border-bottom:1px solid #e1e5e2; white-space:nowrap; }
 .invoice-table th button { display:flex; gap:5px; align-items:center; }

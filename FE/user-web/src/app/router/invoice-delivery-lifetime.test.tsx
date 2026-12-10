@@ -76,13 +76,13 @@ it('G61 preserves already external focus on confirmation Back', async () => {
 it('G61 restores delivery focus after committed readback', async () => {
   await ready(); await app.click('.invoice-delivery-dialog [aria-label="Close dialog"]'); await act(async () => { button('Send Now').focus(); button('Send Now').click(); }); await app.waitFor(() => expect(document.querySelector('[aria-label="Invoice recipient"]')).not.toBeNull()); await act(async () => button('Review delivery').click());
   const originalRead = vi.mocked(store.read).getMockImplementation()!; let release!: () => void; const hold = new Promise<void>(resolve => { release = resolve; }); vi.mocked(store.read).mockImplementation(async (...args) => { await hold; return originalRead(...args); });
-  await act(async () => { button('Confirm local send').focus(); button('Confirm local send').click(); }); await app.waitFor(() => expect(document.querySelector('.invoice-delivery-dialog')).toBeNull()); await act(async () => release()); await app.waitFor(() => expect(button('Send Again').disabled).toBe(false)); expect(document.activeElement === button('Send Again')).toBe(true);
+  await act(async () => { button('Confirm send').focus(); button('Confirm send').click(); }); await app.waitFor(() => expect(document.querySelector('.invoice-delivery-dialog')).toBeNull()); await act(async () => release()); await app.waitFor(() => expect(button('Send Again').disabled).toBe(false)); expect(document.activeElement === button('Send Again')).toBe(true);
 });
 
 // 기능 : 확정 뒤 조회가 진행되어도 외부 초점과 새 이력은 이전 복귀 예약보다 우선한다.
 it.each(['external', 'new-history'])('G61 discards pending return focus for %s', async boundary => {
   await ready(); await act(async () => button('Review delivery').click()); const originalRead = vi.mocked(store.read).getMockImplementation()!; let release!: () => void; const hold = new Promise<void>(resolve => { release = resolve; }); vi.mocked(store.read).mockImplementation(async (...args) => { await hold; return originalRead(...args); });
-  await act(async () => { button('Confirm local send').focus(); button('Confirm local send').click(); }); await app.waitFor(() => expect(document.querySelector('.invoice-delivery-dialog')).toBeNull());
+  await act(async () => { button('Confirm send').focus(); button('Confirm send').click(); }); await app.waitFor(() => expect(document.querySelector('.invoice-delivery-dialog')).toBeNull());
   if (boundary === 'new-history') await act(async () => { await router.navigate(router.state.location.pathname + router.state.location.search + router.state.location.hash); });
   const outside = app.element<HTMLAnchorElement>('a[href="/app/tasks"]'); outside.focus(); await act(async () => release()); await app.waitFor(() => expect(app.element<HTMLButtonElement>('[aria-label="Invoice actions"]').disabled).toBe(false)); expect(document.activeElement === outside).toBe(true);
 });

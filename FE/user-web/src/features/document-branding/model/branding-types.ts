@@ -8,5 +8,5 @@ export type DocumentBrandSnapshot = { companyId: string; defaultsRevision: numbe
 export function initialBrandDefaults(): BrandDefaults { return { header: "none", logoSize: "small-square", font: null, color: "#22AD01", whiteLabel: "bonsai" }; }
 // 기능 : 미관찰 옵션이 목 저장소의 확정 기본값으로 유입되지 않게 검사한다.
 export function brandingError(value: BrandDefaults) {
-  return !["none", "abstract", "plant"].includes(value.header) || value.logoSize !== "small-square" || value.font !== null || value.color !== "#22AD01" || value.whiteLabel !== "bonsai" ? "This option is not available in the recorded preview." : "";
+  return !["none", "abstract", "plant"].includes(value.header) || value.logoSize !== "small-square" || value.font !== null || value.color !== "#22AD01" || value.whiteLabel !== "bonsai" ? "This option is currently unavailable." : "";
 }

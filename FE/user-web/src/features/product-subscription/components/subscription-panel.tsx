@@ -1,20 +1,20 @@
-import { useCancellation } from "../hooks/use-cancellation";
-import { CancellationDialog } from "./cancellation-dialog";
-import { cancellationDate } from "../model/cancellation";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { invitationAccess, usePreviewEnvironment } from "@/features/preview";
+import { invitationAccess,usePreviewEnvironment } from "@/features/preview";
+import { LockKeyhole } from "lucide-react";
+import { useEffect,useRef,useState,type MouseEvent } from "react";
+import { Link,useLocation } from "react-router-dom";
 import { useSubscriptionStore } from "../data/subscription-context";
+import { useCancellation } from "../hooks/use-cancellation";
 import { useSubscription } from "../hooks/use-subscription";
-import { planChoices, subscriptionPlanFeatures, subscriptionMoney, subscriptionScenarios, type BillingCycle, type PlanId, type SubscriptionReceipt, type SubscriptionScenario } from "../model/subscription";
+import { cancellationDate } from "../model/cancellation";
+import { planChoices,subscriptionMoney,subscriptionPlanFeatures,type BillingCycle,type PlanId,type SubscriptionReceipt } from "../model/subscription";
+import { CancellationDialog } from "./cancellation-dialog";
 import { SubscriptionCheckout } from "./subscription-checkout";
 
 // 기능 : 저장 구독·영수증 재조회와 가입·기간 말 해지 예약을 연결하고 플랜 변경/추가 상품은 실행 경계로 남긴다.
 export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: PlanId; initialCycle: BillingCycle }) {
-  const location = useLocation(), { state: preview } = usePreviewEnvironment(), { store, state } = useSubscriptionStore(), flow = useSubscription(initialPlan, initialCycle);
+  const location = useLocation(), { state: preview } = usePreviewEnvironment(), { state } = useSubscriptionStore(), flow = useSubscription(initialPlan, initialCycle);
   const [boundary, setBoundary] = useState<string | null>(null), auxiliary = useRef(0), [receipt, setReceipt] = useState<SubscriptionReceipt | null>(null);
   const heading = useRef<HTMLHeadingElement>(null), root = useRef<HTMLDivElement>(null), focusAfterRead = useRef(false), receiptFocus = useRef<string | null>(null), previousStep = useRef(flow.step);
   const read = flow.query.data, loading = flow.query.isPending || flow.query.isFetching, denied = !!invitationAccess(preview) || preview.scenario === "denied" || state.scenario === "denied";
@@ -78,34 +78,34 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
         <div><h3>{saved.cycle === "monthly" ? "Monthly" : "Yearly"} Subscription <strong>{subscriptionMoney(saved.totalMinor)}</strong></h3>
           {read?.cancellation ? <div data-cancellation-id={read.cancellation.id}>
             <p>You've canceled your subscription and it will end after the current billing period on <strong><time dateTime={read.cancellation.endsAt}>{cancellationDate(read.cancellation.endsAt)}</time></strong>. To stop your subscription from canceling, <button className="subscription-text-link" onClick={event => openBoundary("Withdraw scheduled cancellation", event.currentTarget)}>click here</button>.</p>
-            <p className="subscription-mock-note">Local schedule · {read.cancellation.id}. Current plan retained; no real cancellation or access revocation.</p>
-            <button className="subscription-text-link" data-open-cancellation-feedback disabled={!canWrite} onClick={openCancellationFeedback}>Cancellation feedback</button>
-            {read.feedback && <p className="subscription-mock-note" data-feedback-id={read.feedback.id}>Local feedback saved · {read.feedback.id}</p>}
+
+            <button className="subscription-text-link" data-open-cancellation-feedback data-feedback-id={read.feedback?.id} disabled={!canWrite} onClick={openCancellationFeedback}>Cancellation feedback</button>
+
           </div> : <>
-            <p>Next mock period: <time>{saved.periodEnd}</time> · Virtual card. No future charge is scheduled.</p>
+            <p>Next billing period: <time>{saved.periodEnd}</time></p>
             <p>You can <button className="subscription-text-link" onClick={event => openBoundary("Payment methods", event.currentTarget)}>manage your payment methods</button>, <button className="subscription-text-link" onClick={event => openBoundary("Upgrade plans", event.currentTarget)}>upgrade plans</button> or <button data-open-cancellation disabled={!canWrite} className="subscription-text-link" onClick={openCancellation}>cancel your subscription</button>.</p>
             <p>Want to change your billing cycle? <button className="subscription-text-link" onClick={event => openBoundary("Change billing cycle", event.currentTarget)}>Switch to {saved.cycle === "monthly" ? "yearly" : "monthly"} plan</button></p>
           </>}
-          <p className="subscription-mock-note">Local subscription · {saved.status} · {saved.id}. {saved.currency} · {saved.priceVersion}. No payment or product entitlement changed.</p>
+
         </div>
       </section>
     </> : <section className="subscription-trial">
       <div className="subscription-documents" aria-hidden="true"><span>Proposal</span><span>Contract</span><span>Invoice <LockKeyhole size={48}/></span></div>
-      <div><h3>Your free trial has ended</h3><p>Keep your business running smoothly by upgrading to a paid plan.</p><Button data-open-subscription disabled={!canWrite} onClick={openCheckout}>Choose Plan</Button><p className="subscription-mock-note">Local trial-ended scenario. Existing workspace features remain available.</p><button className="subscription-text-link" onClick={event => openBoundary("Contact Support", event.currentTarget)}>Contact Support</button></div>
+      <div><h3>Your free trial has ended</h3><p>Keep your business running smoothly by upgrading to a paid plan.</p><Button data-open-subscription disabled={!canWrite} onClick={openCheckout}>Choose Plan</Button><button className="subscription-text-link" onClick={event => openBoundary("Contact Support", event.currentTarget)}>Contact Support</button></div>
     </section>}
     {!loading && !flow.query.error && <>
-      {!canWrite && <p>Read-only subscription preview. Only the workspace owner can confirm a mock subscription.</p>}
+      {!canWrite && <p>Only the workspace owner can manage the subscription.</p>}
       <h2>Subscription Plans</h2><div className="subscription-offers">{planChoices.map(plan => <section key={plan.id}><h3>{plan.name}</h3><p className="subscription-offer-price">${plan.monthly}<small> per month</small></p><hr/><ul>{subscriptionPlanFeatures[plan.id].map(feature => <li key={feature}>✓ {feature}</li>)}</ul><Button disabled={!!saved && plan.id === "starter"} variant={plan.id === "starter" ? "secondary" : "primary"} onClick={event => openBoundary(`${plan.name} plan`, event.currentTarget)}>{saved && plan.id === "starter" ? "Current Plan" : "Plan details"}</Button></section>)}</div>
       <section className="subscription-addon"><div><h3>Bonsai Tax</h3><p className="subscription-offer-price">$10<small> per month</small></p><Button onClick={event => openBoundary("Bonsai Tax", event.currentTarget)}>Start Free Trial</Button></div><ul><li>Auto-import expenses from 5,000+ credit cards and banks.</li><li>Find tax deductions automatically to save hundreds a year.</li><li>Quarterly estimated tax and annual filing reminders.</li><li>Schedule C download and a secure accountant-only link.</li></ul></section>
       <section className="subscription-addon"><div><h3>Team Seat</h3><p className="subscription-offer-price">$10<small> per month</small></p><Button onClick={event => openBoundary("Team Seat", event.currentTarget)}>Invite Member</Button></div><ul><li>Collaborate on projects and tasks</li><li>Track your team’s time and workload</li><li>Manage team access to client details and documents</li><li>Allow members to send proposals, contracts and invoices</li></ul></section>
-      <h2>Subscription Receipts</h2>{read?.receipts.length ? <div className="subscription-receipts">{read.receipts.map(item => <button key={item.id} data-receipt-id={item.id} onClick={event => openReceipt(item, event.currentTarget)}><span>{item.periodStart} – {item.periodEnd}</span><span>{subscriptionMoney(item.totalMinor)} Invoice</span><span>Plan</span></button>)}</div> : <p>No local subscription receipts.</p>}
+      <h2>Subscription Receipts</h2>{read?.receipts.length ? <div className="subscription-receipts">{read.receipts.map(item => <button key={item.id} data-receipt-id={item.id} onClick={event => openReceipt(item, event.currentTarget)}><span>{item.periodStart} – {item.periodEnd}</span><span>{subscriptionMoney(item.totalMinor)} Invoice</span><span>Plan</span></button>)}</div> : <p>No receipts yet.</p>}
     </>}
-    {flow.success && <div className="subscription-success" role="status">Your subscription has been updated! <span>Local mock saved and reloaded · {flow.success}</span><button aria-label="Dismiss subscription notice" onClick={dismissSuccess}>×</button></div>}
-    {cancellation.notice && cancellation.step === "closed" && <div className="subscription-success" data-cancellation-notice role="status">Your subscription will be canceled at the end of the billing cycle.<span>Local schedule saved and reloaded · {cancellation.notice}</span><button aria-label="Dismiss cancellation notice" onClick={dismissCancellationNotice}>×</button></div>}
-    <details className="company-tools"><summary>Local subscription scenarios</summary><label>Subscription scenario<select data-subscription-scenario value={state.scenario} onChange={event => { if (flow.entry.isCurrent()) store.setScenario(event.target.value as SubscriptionScenario); }}>{subscriptionScenarios.map(value => <option key={value}>{value}</option>)}</select></label><p>UTC clock: 2024-02-08T12:00:00Z. Historical USD prices. Memory only; refresh, new tab or Reset clears these records.</p></details>
+    {flow.success && <div className="subscription-success" role="status">Your subscription has been updated! <button aria-label="Dismiss subscription notice" onClick={dismissSuccess}>×</button></div>}
+    {cancellation.notice && cancellation.step === "closed" && <div className="subscription-success" data-cancellation-notice role="status">Your subscription will be canceled at the end of the billing cycle.<button aria-label="Dismiss cancellation notice" onClick={dismissCancellationNotice}>×</button></div>}
+
     {flow.step !== "closed" && <SubscriptionCheckout flow={flow}/>}
     {cancellation.step !== "closed" && <CancellationDialog flow={cancellation}/>}
-    {boundary && <Dialog title={boundary} onClose={closeAuxiliary} canRestoreFocus={flow.entry.isCurrent}><p>This preview does not execute plan changes, cancellation withdrawal, promotions, paid seats, add-ons or external support. The current subscription and total are unchanged.</p>{boundary === "Team Seat" && <Link to={{ pathname: "/app/settings/team", search: location.search, hash: location.hash }} state={location.state}>Open existing team settings</Link>}<Button variant="secondary" onClick={closeAuxiliary}>Close</Button></Dialog>}
-    {receipt && <Dialog className="subscription-receipt" title="Subscription receipt · local mock" onClose={closeAuxiliary} canRestoreFocus={flow.entry.isCurrent}><dl className="subscription-receipt-detail"><dt>Receipt</dt><dd>{receipt.id}</dd><dt>Subscription</dt><dd>{receipt.subscriptionId}</dd><dt>Request</dt><dd>{receipt.requestId}</dd><dt>Recorded at (UTC)</dt><dd>{receipt.createdAt}</dd><dt>Period</dt><dd>{receipt.periodStart} – {receipt.periodEnd}</dd><dt>Amount</dt><dd>{subscriptionMoney(receipt.totalMinor)} {receipt.currency}</dd><dt>Status</dt><dd>{receipt.status}</dd></dl><p>Read-only local record. No payment approval, PDF generation or file download is performed.</p><Button variant="secondary" onClick={closeAuxiliary}>Close receipt</Button></Dialog>}
+    {boundary && <Dialog title={boundary} onClose={closeAuxiliary} canRestoreFocus={flow.entry.isCurrent}><p>This option is currently unavailable. Your subscription has not changed.</p>{boundary === "Team Seat" && <Link to={{ pathname: "/app/settings/team", search: location.search, hash: location.hash }} state={location.state}>Open existing team settings</Link>}<Button variant="secondary" onClick={closeAuxiliary}>Close</Button></Dialog>}
+    {receipt && <Dialog className="subscription-receipt" title="Subscription receipt" onClose={closeAuxiliary} canRestoreFocus={flow.entry.isCurrent}><dl className="subscription-receipt-detail" data-request-id={receipt.requestId}><dt>Date</dt><dd>{receipt.createdAt}</dd><dt>Period</dt><dd>{receipt.periodStart} – {receipt.periodEnd}</dd><dt>Amount</dt><dd>{subscriptionMoney(receipt.totalMinor)} {receipt.currency}</dd><dt>Status</dt><dd>Recorded</dd></dl><Button variant="secondary" onClick={closeAuxiliary}>Close receipt</Button></Dialog>}
   </div>;
 }

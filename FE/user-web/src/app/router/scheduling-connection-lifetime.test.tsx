@@ -19,11 +19,11 @@ it("G49 isolates composition confirmation from connection submission", async()=>
   await open();await app.click(".calendar-consent input");const group=app.element(".calendar-consent-body").parentElement!,submit=handler(app.element(".calendar-consent .scheduling-primary"));const link=vi.spyOn(store,"linkCalendar");
   await act(async()=>{handler(group,"onCompositionStart")();handler(group,"onCompositionEnd")();handler(group,"onKeyDownCapture")({key:"Enter",keyCode:229,nativeEvent:{isComposing:false},preventDefault(){},stopPropagation(){}});submit();});expect(link).not.toHaveBeenCalled();await act(async()=>submit());await app.waitFor(()=>expect(document.querySelector(".scheduling-empty-types")).not.toBeNull());expect(link).toHaveBeenCalledTimes(1);
 });
-// 기능 : 최신 계정·동의를 한 처리 구간에서 고정하고 중복 연결을 차단한다.
+// 기능 : 최신 동의를 한 처리 구간에서 고정하고 기본 연결 계정과 중복 방지를 확인한다.
 it("G49 snapshots latest inputs and locks before the pending render", async () => {
   await open(); const link = vi.spyOn(store, "linkCalendar"), submit = handler(app.element(".calendar-consent .scheduling-primary"));
-  await act(async () => { handler(app.element(".calendar-consent select"), "onChange")({target:{value:"sample-secondary"}}); handler(app.element(".calendar-consent input"), "onChange")({target:{checked:true}}); submit(); submit(); });
-  await app.waitFor(()=>expect(document.querySelector(".scheduling-empty-types")).not.toBeNull()); expect(link).toHaveBeenCalledTimes(1); expect(link.mock.calls[0]![1].accountId).toBe("sample-secondary"); expect(document.querySelector(".scheduling-empty-types")).not.toBeNull(); expect(router.state.location.search).toBe("?from=dashboard"); expect(router.state.location.hash).toBe("#calendar");
+  await act(async () => { handler(app.element(".calendar-consent input"), "onChange")({target:{checked:true}}); submit(); submit(); });
+  await app.waitFor(()=>expect(document.querySelector(".scheduling-empty-types")).not.toBeNull()); expect(link).toHaveBeenCalledTimes(1); expect(link.mock.calls[0]![1]).toMatchObject({ accountId: "sample-primary", consent: true }); expect(document.querySelector(".scheduling-empty-types")).not.toBeNull(); expect(router.state.location.search).toBe("?from=dashboard"); expect(router.state.location.hash).toBe("#calendar");
 });
 // 기능 : 이전 열림·실제 새 이력·권한 변경 직후의 쓰기를 차단한다.
 it("G49 rejects old close and submit before history and role cleanup", async () => {

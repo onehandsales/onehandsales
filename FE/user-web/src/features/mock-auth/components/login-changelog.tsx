@@ -12,9 +12,9 @@ export function LoginChangelog({ entry }: { entry: ReturnType<typeof useAuthEntr
   function close() { if (entry.isCurrent()) setOpened(null); }
   // 기능 : 현재 업데이트 버튼을 초점 복귀점으로 정하고 해당 방문의 안내를 연다.
   function open(event: MouseEvent<HTMLButtonElement>) { if (!entry.isCurrent()) return; event.currentTarget.focus({ preventScroll: true }); setOpened(entry.lifetime); }
-  return <><aside className="login-changelog" aria-labelledby="changelog-title"><h2 id="changelog-title">The Changelog</h2><div className="login-changelog-scroll" tabIndex={0} aria-label="Historical changelog excerpts">
+  return <><aside className="login-changelog" aria-labelledby="changelog-title"><h2 id="changelog-title">The Changelog</h2><div className="login-changelog-scroll" tabIndex={0} aria-label="Changelog">
     {updates.map(update => <p key={update.title}><span className={update.badge ? "is-improvement" : undefined}>{update.badge ?? "New"}</span> <strong>{update.title}</strong> {update.body}</p>)}
   </div><button type="button" onClick={open}>Bonsai updates</button></aside>
-    {opened === entry.lifetime && <Dialog title="Historical Bonsai updates" description="These excerpts come from the reference screen. Full update articles and their original destinations were not supplied." onClose={close}><p>No external updates service is opened.</p><button type="button" onClick={close}>Back to login</button></Dialog>}
+    {opened === entry.lifetime && <Dialog title="Bonsai updates" description="These excerpts come from the reference screen. Full update articles and their original destinations were not supplied." onClose={close}><p>No external updates service is opened.</p><button type="button" onClick={close}>Back to login</button></Dialog>}
   </>;
 }

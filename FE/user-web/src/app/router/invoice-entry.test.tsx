@@ -1,3 +1,4 @@
+import { loginThroughForm } from "@/test/auth-flow";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -110,7 +111,7 @@ describe("G07 invoice generator and connected handoffs", () => {
   // 기능 : 인증 뒤 빠른 연속 복원은 선택된 초안을 한 번만 인계한다.
   it("restores an authenticated invoice only once on repeated activation", async function repeatedRestore() {
     await fillInvoice(); await submit(); await settle(); await click('.auth-header a[href="/login"]');
-    await click(".auth-samples button:first-of-type"); await settle(700);
+    await loginThroughForm(container); await settle(700);
     expect(Object.keys(publicState.intents)).toHaveLength(0);
     const trigger = element(".auth-boundary .auth-primary");
     await act(async () => { trigger.click(); trigger.click(); });
@@ -122,7 +123,7 @@ describe("G07 invoice generator and connected handoffs", () => {
   // 기능 : 화면에 남은 이전 인증 버튼은 변경된 사용자의 초안을 복원하지 않는다.
   it("rejects an authenticated restore after an unrendered account change", async function staleRestore() {
     await fillInvoice(); await submit(); await settle(); await click('.auth-header a[href="/login"]');
-    await click(".auth-samples button:first-of-type"); await settle(700);
+    await loginThroughForm(container); await settle(700);
     const trigger = element(".auth-boundary .auth-primary");
     await act(async () => { runtime.setSession("preview-b"); trigger.click(); });
     expect(location.pathname).toBe("/auth/continue"); expect(Object.keys(publicState.intents)).toHaveLength(0);
@@ -137,7 +138,7 @@ describe("G07 invoice generator and connected handoffs", () => {
   ])("preserves the shared %s consumer on explicit restoration", async function sharedRestore(kind, origin, selector, destination) {
     await navigate(origin!); await click(selector!);
     const before = publicState.intents[router.state.location.state.publicIntentId]!;
-    await click('.auth-header a[href="/login"]'); await click(".auth-samples button:first-of-type"); await settle(700);
+    await click('.auth-header a[href="/login"]'); await loginThroughForm(container); await settle(700);
     const trigger = element(".auth-boundary .auth-primary"); await act(async () => { trigger.click(); trigger.click(); });
     expect(currentUrl()).toBe(destination); expect(Object.keys(publicState.intents)).toHaveLength(1);
     const after = Object.values(publicState.intents)[0]!;
@@ -149,7 +150,7 @@ describe("G07 invoice generator and connected handoffs", () => {
   // 기능 : 명시 복원 직후 이동이 중단되어도 다시 선택한 복원은 실행할 수 있다.
   it.each(["entry", "back"])("permits another explicit restore after interrupted %s navigation", async function interruptedRestore(kind) {
     await fillInvoice(); await submit(); await settle(); await click('.auth-header a[href="/login"]');
-    await click(".auth-samples button:first-of-type"); await settle(700);
+    await loginThroughForm(container); await settle(700);
     const returnState = router.state.location.state;
     await act(async () => {
       element(".auth-boundary .auth-primary").click();
@@ -276,7 +277,7 @@ describe("G07 invoice generator and connected handoffs", () => {
       await click('.auth-header a[href="/signup"]'); await click(".auth-below > .auth-secondary");
       expect(router.state.location.state).toEqual(state);
     } else {
-      await click(".auth-samples button:first-of-type"); await settle(700);
+      await loginThroughForm(container); await settle(700);
       await click(".auth-boundary .auth-primary");
       expect(router.state.location.state).toEqual(state);
     }
@@ -393,8 +394,8 @@ describe("G07 invoice generator and connected handoffs", () => {
     const url = "/invoice-generator?entry=login#draft"; await navigate(url); await fillInvoice();
     const id = element('tbody tr:nth-child(1) input[id$="-description"]').id;
     await submit(); await settle(); await click('.auth-header a[href="/login"]');
-    await click(".auth-samples button:first-of-type"); await settle(700);
-    expect(element(".auth-boundary").textContent).toContain("without generating a PDF");
+    await loginThroughForm(container); await settle(700);
+    expect(element(".auth-boundary").textContent).toContain("Your invoice draft is ready to continue");
     await click(".auth-boundary .auth-primary"); expect(currentUrl()).toBe(url);
     expect(element('tbody tr:nth-child(1) input[id$="-description"]').id).toBe(id);
     expect(element('[data-testid="invoice-total"]').textContent).toBe("11.50");
@@ -467,15 +468,13 @@ describe("G07 invoice generator and connected handoffs", () => {
     await input('.auth-signup input[type="password"]', "SampleOnly123!"); await click('.auth-signup input[type="checkbox"]');
     await click('.auth-signup button[type="submit"]'); await settle(900);
     expect(location.pathname).toBe("/onboarding");
-    expect(element(".invoice-handoff-summary").textContent).toContain("11.50");
     await input('.setup-picker input', "Design"); await click('.setup-picker [role="option"]');
     await input("#business-name", "Invoice Studio"); await click(".setup-next");
     await select("#business-type", "Unregistered Business"); await select("#business-revenue", "RM0 - RM50,000");
-    await click(".setup-next"); expect(element(".setup-missing").textContent).toContain("not recorded");
     await click(".setup-next"); await click(".setup-next"); await click(".setup-next"); await settle(500);
-    expect(location.pathname).toBe("/app"); await click(".setup-dashboard-note summary");
-    await click('.setup-dashboard-note a[href="/auth/continue"]');
-    expect(element(".auth-boundary").textContent).toContain("11.50"); await click(".auth-boundary .auth-primary");
+    expect(location.pathname).toBe("/app");
+    await click('.setup-dashboard a[href="/auth/continue"]');
+    expect(element(".auth-boundary").textContent).toContain("11.50"); await click(".auth-boundary button");
     expect(currentUrl()).toBe(url); expect(element('[data-testid="invoice-total"]').textContent).toBe("11.50");
     expect(container.querySelectorAll("tbody tr")).toHaveLength(1);
     expect(element<HTMLInputElement>("#invoice-client-name").value).toBe("Jane Studio");

@@ -20,7 +20,7 @@ export function useOnboarding(source: SetupEntrySource) {
   const firstInvalid = draft ? ([0, 1, 3, 4] as SetupStep[]).find(value => !!setupError(draft, value)) ?? 4 : 0;
   const allowed = Math.min(draft?.furthest ?? 0, firstInvalid);
   const rawStep = params.get("step"); const requested = rawStep !== null && /^[0-4]$/.test(rawStep) ? Number(rawStep) : rawStep === null && navigationType === "POP" ? 0 : draft?.step ?? 0;
-  const step = Math.min(requested, allowed) as SetupStep; const storedStep = draft?.step;
+  const candidate = Math.min(requested, allowed); const step = (candidate === 2 ? 3 : candidate) as SetupStep; const storedStep = draft?.step;
   const [error, setError] = useState(""); const [pending, setPending] = useState(false);
   const request = useRef<AbortController | null>(null); const composing = useRef(false); const restoreSubmitFocus = useRef(false);
   const renderedRequest = request.current;
@@ -54,6 +54,8 @@ export function useOnboarding(source: SetupEntrySource) {
   // 기능 : 현재 방문에서만 단계 이동을 확정하고 같은 클릭의 중복 이동을 거부한다.
   function go(next: SetupStep) {
     if (!scope || !entry.isCurrent()) return;
+    // 이유 : 미수록 설문을 새 화면으로 만들지 않고 확인된 앞뒤 단계만 연결한다.
+    if (next === 2) next = step === 3 ? 1 : 3;
     stopRequest(); const latest = store.draft(scope); store.edit(scope, { step: next, furthest: Math.max(latest.furthest, next) as SetupStep });
     const query = new URLSearchParams(params); if (next) query.set("step", String(next)); else query.delete("step");
     if (returnTo !== "/app") query.set("returnTo", returnTo); else query.delete("returnTo");

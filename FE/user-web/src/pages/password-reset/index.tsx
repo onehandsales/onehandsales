@@ -1,7 +1,7 @@
-import { useRef, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { AuthPendingCancel,LocalCaptcha,useNewPassword,useResetRequest,type AuthEntrySource } from "@/features/mock-auth";
 import { authReturnQuery } from "@/features/preview";
-import { AuthPendingCancel, AuthTools, LocalCaptcha, useResetRequest, useNewPassword, type AuthEntrySource } from "@/features/mock-auth";
+import { useRef,type FormEvent,type KeyboardEvent,type MouseEvent } from "react";
+import { Link,useLocation } from "react-router-dom";
 
 // 기능 : 인증 메일 재발송과 구분한 비밀번호 복구 요청·가상 안내를 조립한다.
 export function ResetRequestPage({ entrySource }: { entrySource: AuthEntrySource }) {
@@ -21,7 +21,7 @@ export function ResetRequestPage({ entrySource }: { entrySource: AuthEntrySource
   // 기능 : 브라우저 기본 제출을 막고 현재 방문의 목 처리만 실행한다.
   function handleSubmit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void form.submit(); }
   return <><section className="auth-card auth-reset"><h1>Reset Your Password</h1>
-    {form.sent ? <div className="auth-reset-message" role="status" tabIndex={-1} aria-describedby="reset-local-notice">
+    {form.sent ? <div className="auth-reset-message" role="status" tabIndex={-1}>
       <p>We've sent you an email with a link to reset your password.</p><p>It should arrive in the next few minutes.</p><p>Don't forget to check your spam folder if you can't find the email.</p>
     </div> : <form noValidate aria-busy={form.pending} onCompositionStart={startComposition} onCompositionEnd={endComposition} onKeyDown={handleKeyDown} onSubmit={handleSubmit}>
       <fieldset disabled={form.pending}>
@@ -31,18 +31,18 @@ export function ResetRequestPage({ entrySource }: { entrySource: AuthEntrySource
         </div>
         <LocalCaptcha checked={form.captcha} onChange={form.editCaptcha} error={form.issue?.field === "captcha" ? form.issue.message : undefined} />
         {form.issue?.field === "form" && <p role="alert" className="auth-error-box">{form.issue.message}</p>}
-        <button ref={submitButton} type="submit" className="auth-primary">{form.pending ? "Preparing local request…" : "Send password reset email"}</button>
+        <button ref={submitButton} type="submit" className="auth-primary">{form.pending ? "Preparing request…" : "Send password reset email"}</button>
       </fieldset>
     </form>}
     <Link onClick={guardLink} className="auth-reset-verification" to={"/verify-email/request" + returnQuery} state={location.state}>Resend Verification Email</Link>
   </section>
   <div className="auth-reset-controls">
     {form.pending && <AuthPendingCancel onCancel={form.cancel} returnFocusRef={submitButton} className="auth-reset-cancel">Cancel request</AuthPendingCancel>}
-    {form.sent && <><p id="reset-local-notice">Local simulation · no email was sent. The message above reproduces the reference. Only a local sample link is prepared.</p>
-      {form.challenge?.actorId && form.challenge.status === "valid" ? <Link onClick={guardLink} to={"/password/new" + returnQuery} state={{ ...location.state, resetChallengeId: form.challenge.id }}>Open local reset link</Link> : <p>No valid local sample link is available for this address.</p>}
-      <button id="reset-another-request" type="button" onClick={form.restart}>Prepare another local request</button>
+    {form.sent && <>
+      {form.challenge?.actorId && form.challenge.status === "valid" ? <Link onClick={guardLink} to={"/password/new" + returnQuery} state={{ ...location.state, resetChallengeId: form.challenge.id }}>Continue to reset password</Link> : <p>Please check your email address and try again.</p>}
+      <button id="reset-another-request" type="button" onClick={form.restart}>Try another email address</button>
     </>}
-    <Link onClick={guardLink} to={"/login" + returnQuery} state={location.state}>Cancel and return to login</Link><AuthTools />
+    <Link onClick={guardLink} to={"/login" + returnQuery} state={location.state}>Cancel and return to login</Link>
   </div></>;
 }
 
@@ -71,12 +71,12 @@ export function NewPasswordPage({ entrySource }: { entrySource: AuthEntrySource 
         </div>
         <button ref={submitButton} className="auth-primary" type="submit">{form.pending ? "Saving locally…" : "Save New Password"}</button>
       </fieldset>
-    </form> : <div role="status" tabIndex={-1} data-reset-unavailable><p>This local reset link is unavailable, expired or already used.</p><Link onClick={guardLink} to={"/password/reset" + returnQuery} state={location.state}>Request a new local link</Link></div>}
+    </form> : <div role="status" tabIndex={-1} data-reset-unavailable><p>This reset link is unavailable, expired or already used.</p><Link onClick={guardLink} to={"/password/reset" + returnQuery} state={location.state}>Request a new link</Link></div>}
     <Link onClick={guardLink} className="auth-reset-verification" to={"/verify-email/request" + returnQuery} state={location.state}>Resend Verification Email</Link>
   </section>
-  <div className="auth-reset-controls"><p>Use a sample password: at least 10 characters and three character types. This rule is a mock assumption.</p>
+  <div className="auth-reset-controls"><p>Use at least 10 characters with a mix of letters, numbers and symbols.</p>
     {form.pending && <AuthPendingCancel onCancel={form.cancel} returnFocusRef={submitButton} className="auth-reset-cancel">Cancel password change</AuthPendingCancel>}
-    {form.valid && <button type="button" onClick={form.expire}>Expire local reset link</button>}
-    <Link onClick={guardLink} to={"/login" + returnQuery} state={location.state}>Cancel and return to login</Link><AuthTools />
+
+    <Link onClick={guardLink} to={"/login" + returnQuery} state={location.state}>Cancel and return to login</Link>
   </div></>;
 }
