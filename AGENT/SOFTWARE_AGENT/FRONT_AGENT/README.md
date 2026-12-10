@@ -1,3 +1,9 @@
+## 현재 User Web 작업 — 2026-12-10
+
+[UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)·[TOSS_UXUI_PLAN](../../../TODO/TOSS_UXUI_PLAN/README.md)에 따라 토스의 깔끔함·단순함과 ko/ja/en(기본 ko)으로 전환한다. 현재 승인 묶음은 TG00→TG04이며 Goal마다 구현·검토/보완·필수 검증·문서화 후 개별 커밋한다. 문서 전용 Goal에는 제품 검사를 강제하지 않는다. TG05 이후·실API·BE/DB/API 설계·push/배포는 이번 범위 밖이다.
+
+아래 날짜별 G 기록은 이력이다. 기존 완료/잔여는 [최신 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md#product-ux-review-20261210)에서 확인한다. 기술 규칙은 그대로 적용하고 Bonsai 단일 시각 재현 문구만 026으로 대체한다. UWR-001/002 종료·VoiceOver 제외를 유지한다.
+
 > 최신 G84 잔여 정리 — 2026-12-01: 1213cc71 기준 잔여 범위를 완료된 로컬 자동 검증·추가 브라우저 검증·원본/환경 부족·별도 확장으로 분류했다. 원본 대응표의 오래된 미착수33행과 R/확장 대기 표현을 정정했다. R01~R22 전체·전체 FE 완료는 미완료다. 이번은 문서/환경 대조만 수행했으며 164파일943/943은 직전 코드 실행 기록이다. Playwright CDP 연결도 임시 폴더를 생성하므로 무산출물 환경 확보 후 공통5경로 검증을 우선 배정했다. [분류·배정·환경 조건](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-remaining-scope-20261201).
 
 > 이전 G84 후속 검토 — 2026-12-01: 35d7f846 후속 검토에서 대시보드 별칭의 비용 저장 후 복귀 누락과 경로 효과의 모달 초점 유실을 수정했다. 기존6통과·신규3실패를 재현한 뒤 관련4파일37/37·app/node 타입·src lint·메모리build가 통과했다. 수정 후 별도 전체 src 164파일943/943·미처리0(891.23초)을 확인했다. 원본2장 재열람; 실제 브라우저/OS·엄격 시각·R01~R22 전체·미배정 확장·전체 FE 완료는 미완료이며 과거 실패 이력을 보존한다. [실행 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-followup-review-20261201).
@@ -86,8 +92,8 @@
 
 ## 1. 지금 적용할 방향
 
-- 제품·UX 기준은 Bonsai다. [PM 036](../../PM_AGENT/DECISIONS/036_bonsai_benchmark_transition.md), [UX 025](../../UXUI_AGENT/DECISIONS/025_uxui_bonsai_reference.md)를 먼저 읽는다.
-- 현재는 **Bonsai UX/UI만 전체 재현하는 단계**다. Gummble 시안을 기준으로 폰트·크기·색상·배치·플로우를 따르며, 인증을 포함한 모든 실제 API 연결과 Backend·DB 설계는 진행하지 않는다. [결정 006](DECISIONS/006_bonsai_uxui_only_phase.md)을 우선 적용한다.
+- 현재 시각·언어 기준은 [UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)이다. [PM 036](../../PM_AGENT/DECISIONS/036_bonsai_benchmark_transition.md)과 Bonsai 자료는 기존 업무 근거로 읽는다.
+- 현재는 **토스 방향 FE 전환 단계**다. 기존 업무 플로우를 보존하면서 디자인과 세 언어를 Goal별로 적용한다. 인증을 포함한 모든 실제 API 연결과 Backend·DB 설계는 진행하지 않는다. [결정 006](DECISIONS/006_bonsai_uxui_only_phase.md)의 완전 독립 목 경계는 계속 적용한다.
 - 컴포넌트 책임, 상태 소유권, 데이터 접근 경계를 분리한다. 목록·상세·편집의 mock 데이터도 일관되게 동작해야 한다.
 - 새로 작성하거나 동작을 수정하는 컴포넌트·함수·hook은 **한글 책임 주석**을 작성한다.
 - 현재 구현과 목표를 구분한다. G01에서 User Web 기본 진입을 독립 목으로 교체했다. Backend·DB·Admin 변경은 없으며 전체 화면 구현과는 구분한다.

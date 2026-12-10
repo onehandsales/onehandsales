@@ -4,7 +4,7 @@
 
 OneHand CRM의 현재 UX/UI 방향은 **토스의 깔끔함과 단순함**이다. [026 — UX/UI 전환 결정](DECISIONS/026_uxui_toss_clarity_simplicity.md)을 정본으로 삼는다. 기존 Bonsai 자료는 업무 기능과 연결 흐름을 보존하는 근거다.
 
-이번 갱신은 UXUI 문서 정비와 [Goal 계획](../../TODO/TOSS_UXUI_PLAN/README.md) 연결이다. FE 전환·제품 검증·사용자 검수는 수행하지 않았으며, 다음 구현 요청의 실행 승인을 대신하지 않는다.
+문서 계획 이후 사용자가 [묶음 1 TG00~TG04](../../TODO/TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md)의 순차 작업·검토/보완·검증·개별 커밋을 승인했다. 실제 완료 범위는 각 Goal의 결과를 따른다. TG05 이후와 사용자 전체 검수는 아직 승인 실행/완료로 간주하지 않는다.
 
 ## 먼저 읽기
 

@@ -1,4 +1,12 @@
-# User Web — Bonsai UX/UI 목 기반
+# User Web — 토스 방향 UX/UI 전환
+
+현재 기준(2026-12-10): [TOSS_UXUI_PLAN](../../TODO/TOSS_UXUI_PLAN/README.md)·[UX 026](../../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md). 토스의 깔끔함·단순함 + 한국어 기본/일본어/영어를 적용하며 기존 Bonsai 업무와 목 인증/데이터 연결을 보존한다. 현재 승인 실행은 TG00~TG04이고 상태·검증·커밋은 [Goal 순서](../../TODO/TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md)와 각 결과를 따른다.
+
+실제 API·서버 저장·외부 서비스·DB/API 설계·배포는 제외한다. 기존 검수 앱의 자동 갱신/초기화를 피하려면 별도 작업 폴더와 검증 환경을 사용하고 기존 프로세스·개인 브라우저·증거를 보존한다. 새 환경의 포트/세션은 직접 확인한다.
+
+아래 G31까지의 설명·경로·개발 제어는 **당시 이력**이다. 현재 화면/가입·검증은 [최신 G84 결과](../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-product-ux-review-20261210)와 실제 router를 기준으로 한다. 삭제된 개발 페이지/계정 바로가기를 복원하지 않는다. 목 데이터는 같은 앱 문서에서 유지될 수 있으나 새 문서·provider 재생성 시 초기화될 수 있다.
+
+## 이전 Bonsai 목 구현·실행 기록
 
 최신 상태: G30 커밋 12b20736 이후 G31 템플릿 적용·독립 복사·실패/취소·이력 누락을 보완하고 두 차례 검토와 G30 연결 회귀를 수행했다. 단위100/100, 개발 영향57/58 후 수정 대상9/9, 빌드 전체160/161 후 최신 빌드 대상9/9 통과. 최초 hash 복귀 실패와 수정 후 통과를 구분한다. 원본7상태 비교·자료/시각/환경 대기는 유지하며 G32 이후는 미착수다. [G31 결과](../../TODO/BONSAI_FE_MOCK_PLAN/RESULTS/G31_RESULT.md). 이전 수치는 당시 기록이다.
 

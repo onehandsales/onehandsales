@@ -1,6 +1,8 @@
 # 006. Bonsai UX/UI 전용 구현 단계
 
-결정일: 2026-11-20 KST · 상태: 사용자 지시 반영
+결정일: 2026-11-20 KST · 상태: 당시 Bonsai 재현 이력 / 독립 목 경계 유지
+
+2026-12-10 현재 시각·언어 기준은 [UX 026](../../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)·[TOSS_UXUI_PLAN](../../../../TODO/TOSS_UXUI_PLAN/README.md)이다. 아래 원본 픽셀 재현 지시는 현재 방향으로 대체됐으며 인증/업무의 완전 독립 목·실제 API/DB 제외 원칙은 유지한다. 아래 본문은 당시 결정의 근거로 보존한다.
 
 ## 현재 작업
 
