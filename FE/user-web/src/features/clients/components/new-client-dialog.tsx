@@ -1,3 +1,6 @@
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Form } from "@/components/ui/form";
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react";
 import { useClientEntry } from "../hooks/use-client-entry";
 import { Dialog } from "@/components/ui/dialog";
@@ -11,7 +14,7 @@ export function NewClientDialog(props: ClientDialogProps) {
   const entry = useClientEntry();
   return <ClientDialogForm key={entry.key} {...props} entry={entry} />;
 }
-// 기능 : 원본 고객 폼과 태그 선택에 현재 방문의 입력·취소·제출만 적용한다.
+// 기능 : 공통 입력·버튼을 기존 고객 validator와 태그 선택·방문별 취소/제출에 연결한다.
 function ClientDialogForm({ store, scope, tags, onClose, onCreated, preparation, entry }: ClientDialogProps & { entry: ReturnType<typeof useClientEntry> }) {
   const form = useClientCreation(store, scope, onCreated, entry); const composing = useRef(false); const [tagOpen, setTagOpen] = useState(false);
   const tagTrigger = useRef<HTMLButtonElement>(null); const errorId = useId(); const tagsId = useId();
@@ -35,14 +38,14 @@ function ClientDialogForm({ store, scope, tags, onClose, onCreated, preparation,
     if (issue) event.currentTarget.querySelector<HTMLInputElement>(`input[name="${issue.field}"]`)?.focus();
     void form.submit();
   }
-  return <Dialog className="client-dialog" title="New Client" description="Simply adding a client will not notify them in any way." onClose={close} footer={!preparation && <button className="client-primary" type="submit" form="new-client-form" disabled={form.pending}>{form.pending ? "Adding Client…" : "Add Client"}</button>}>
-    {preparation || <form id="new-client-form" noValidate aria-busy={form.pending} onClickCapture={guard} onChangeCapture={guard} onKeyDownCapture={guard} data-has-input={!!(form.draft.companyName || form.draft.contactName || form.draft.email)} onSubmit={handleSubmit} onCompositionStart={() => { if (form.isActive()) composing.current = true; }} onCompositionEnd={() => { if (form.isActive()) composing.current = false; }} onKeyDown={handleKeyDown}>
-      <label>Company Name<input name="companyName" aria-invalid={invalid === "companyName" || undefined} aria-describedby={invalid === "companyName" ? errorId : undefined} placeholder="Smith Co." maxLength={200} value={form.draft.companyName} disabled={form.pending} onChange={event => { const companyName = event.currentTarget.value; form.setDraft(current => ({ ...current, companyName })); }} /></label>
-      <label>Contact Name <span aria-hidden="true">*</span><input name="contactName" aria-invalid={invalid === "contactName" || undefined} aria-describedby={invalid === "contactName" ? errorId : undefined} placeholder="Jane Smith" required maxLength={200} value={form.draft.contactName} disabled={form.pending} onChange={event => { const contactName = event.currentTarget.value; form.setDraft(current => ({ ...current, contactName })); }} /></label>
-      <label>Email <span aria-hidden="true">*</span><input name="email" aria-invalid={invalid === "email" || undefined} aria-describedby={invalid === "email" ? errorId : undefined} type="email" placeholder="jane@smith.com" required maxLength={254} value={form.draft.email} disabled={form.pending} onChange={event => { const email = event.currentTarget.value; form.setDraft(current => ({ ...current, email })); }} /></label>
+  return <Dialog className="client-dialog" title="New Client" description="Simply adding a client will not notify them in any way." onClose={close} footer={!preparation && <Button type="submit" form="new-client-form" pending={form.pending} pendingLabel={{ key: "common.saving" }}>Add Client</Button>}>
+    {preparation || <Form id="new-client-form" noValidate pending={form.pending} onClickCapture={guard} onChangeCapture={guard} onKeyDownCapture={guard} data-has-input={!!(form.draft.companyName || form.draft.contactName || form.draft.email)} onSubmit={handleSubmit} onCompositionStart={() => { if (form.isActive()) composing.current = true; }} onCompositionEnd={() => { if (form.isActive()) composing.current = false; }} onKeyDown={handleKeyDown}>
+      <Field label="Company Name" name="companyName" aria-invalid={invalid === "companyName" || undefined} aria-describedby={invalid === "companyName" ? errorId : undefined} placeholder="Smith Co." maxLength={200} value={form.draft.companyName} disabled={form.pending} onChange={event => { const companyName = event.currentTarget.value; form.setDraft(current => ({ ...current, companyName })); }} />
+      <Field label="Contact Name" name="contactName" aria-invalid={invalid === "contactName" || undefined} aria-describedby={invalid === "contactName" ? errorId : undefined} placeholder="Jane Smith" required maxLength={200} value={form.draft.contactName} disabled={form.pending} onChange={event => { const contactName = event.currentTarget.value; form.setDraft(current => ({ ...current, contactName })); }} />
+      <Field label="Email" name="email" aria-invalid={invalid === "email" || undefined} aria-describedby={invalid === "email" ? errorId : undefined} type="email" placeholder="jane@smith.com" required maxLength={254} value={form.draft.email} disabled={form.pending} onChange={event => { const email = event.currentTarget.value; form.setDraft(current => ({ ...current, email })); }} />
       <fieldset disabled={form.pending}><legend>Tags</legend><div className="client-tag-selection">{tags.filter(tag => form.draft.tagIds.includes(tag.id)).map(tag => <span className="client-tag" key={tag.id}>{tag.name}</span>)}<button ref={tagTrigger} type="button" className="client-text-action" aria-controls={tagOpen ? tagsId : undefined} aria-expanded={tagOpen} onClick={() => setTagOpen(value => !value)}>{form.draft.tagIds.length ? "EDIT" : "+ Add Tag"}</button></div>
       {tagOpen && <div id={tagsId} className="client-tag-options">{tags.map(tag => <label key={tag.id}><input type="checkbox" checked={form.draft.tagIds.includes(tag.id)} onChange={event => { const checked = event.currentTarget.checked; form.setDraft(current => ({ ...current, tagIds: checked ? [...current.tagIds, tag.id] : current.tagIds.filter(id => id !== tag.id) })); }} />{tag.name}</label>)}<button type="button" onClick={closeTags}>Done</button></div>}</fieldset>
       {form.error && <p id={errorId} role="alert" className="client-error">{form.error}</p>}
-    </form>}
+    </Form>}
   </Dialog>;
 }
