@@ -34,7 +34,7 @@ describe("G73 administrator portal", () => {
   it("review: restores retry focus without taking focus from another control", async () => {
     await choose('[aria-label="Portal scenario"]', "save-error"); await settle(); await click(".portal-enable"); await settle();
     const retry = element('[role="alert"] button'); await act(async () => { retry.focus(); retry.click(); }); await settle();
-    expect(document.activeElement === element(".portal-enable")).toBe(true);
+    await waitFor(() => expect(document.activeElement === element(".portal-enable")).toBe(true));
     await choose('[aria-label="Portal scenario"]', "save-error"); await settle(); await click(".client-portal-switch button:last-child"); await settle();
     const again = element('[role="alert"] button'); await act(async () => { again.focus(); again.click(); element(".client-portal-url").focus(); }); await settle();
     expect(document.activeElement === element(".client-portal-url")).toBe(true);
@@ -64,10 +64,10 @@ describe("G73 administrator portal", () => {
   // 기능 : 비낙관적 토글·중복 방지·재조회·안내 닫기·독립 브랜딩을 검증한다.
   it("saves access once and preserves branding across reentry and notice dismissal", async () => {
     await click(".client-portal-brand button"); await settle();
-    expect(element(".client-portal-brand button").getAttribute("aria-pressed")).toBe("false");
+    await waitFor(() => { expect(element<HTMLButtonElement>(".client-portal-brand button").disabled).toBe(false); expect(element(".client-portal-brand button").getAttribute("aria-pressed")).toBe("false"); });
     const enable = element<HTMLButtonElement>(".portal-enable"); await act(async () => { enable.focus(); enable.click(); enable.click(); });
     expect(enable.getAttribute("aria-pressed")).toBe("false"); expect(enable.disabled).toBe(true); await settle();
-    expect(element(".portal-enable").textContent).toBe("Enabled"); expect(element("[data-settings-id]").getAttribute("data-settings-revision")).toBe("2");
+    await waitFor(() => { expect(element<HTMLButtonElement>(".portal-enable").disabled).toBe(false); expect(element(".portal-enable").textContent).toBe("Enabled"); expect(element("[data-settings-id]").getAttribute("data-settings-revision")).toBe("2"); });
     await click('[aria-label="Dismiss portal saved message"]'); expect(document.activeElement === enable).toBe(true); expect(document.querySelector(".client-notice")).toBeNull();
     await navigate("/app/clients"); await settle(); await navigate("/app/clients?tab=portal"); await settle(); expect(element(".portal-enable").getAttribute("aria-pressed")).toBe("true"); expect(element(".client-portal-brand button").getAttribute("aria-pressed")).toBe("false");
     await click(".client-portal-switch button:last-child"); await settle(); expect(element(".client-portal-switch button:last-child").textContent).toBe("Disabled");

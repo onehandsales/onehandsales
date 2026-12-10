@@ -3,6 +3,15 @@ import { expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "./router";
 const app = setupPreviewApp("/app/contracts");
+// 기능 : 프로젝트 문서 카드로 연 계약의 프로젝트 링크는 원래 query·hash·이력 상태로 복귀한다.
+it("review-20261210: returns from a linked contract to the same project visit", async () => {
+  await createDraft(); await app.click('[aria-label="Close contract guide"]');
+  const id = app.element('.contract-editor').dataset.contractId!, origin = '/app/projects/studio-a%3Ateam-project-2?tab=Overview&keep=contract#documents', state = { retained: 'contract-origin' };
+  await act(async () => router.navigate(origin, { state })); await app.waitFor(() => expect(document.querySelector(`.project-contracts [data-contract-id="${id}"] a`)).not.toBeNull());
+  await app.click(`.project-contracts [data-contract-id="${id}"] a`); await app.waitFor(() => expect(document.querySelector('.contract-toolbar')).not.toBeNull());
+  await app.click('.contract-toolbar > a:nth-of-type(2)');
+  expect(location.pathname + location.search + location.hash).toBe(origin); expect(router.state.location.state).toEqual(state);
+});
 // 기능 : 계약 화면의 명시적인 버튼으로 사용자 동작을 전달한다.
 async function clickText(text: string) { await app.waitFor(() => { const ready=Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(row=>row.textContent?.trim()===text); expect(ready).toBeDefined(); expect(ready?.disabled).toBe(false); }); const button=Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(row=>row.textContent?.trim()===text); if(!button) throw new Error(`Missing ${text}`); await act(async()=>button.click()); }
 // 기능 : 실제 선택 ID로 계약 기본 정보 단계를 연다.

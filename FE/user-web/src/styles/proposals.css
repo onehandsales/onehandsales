@@ -49,7 +49,6 @@
 .proposal-template-search { display: flex; gap: 12px; align-items: center; border: 1px solid #c9cfcb; border-radius: 6px; padding: 8px 10px; margin-top: -42px; color: #929b96; }
 .proposal-template-search input { border: 0; width: 100%; background: none; font-size: 16px; }
 .proposal-template-search button { border: 0; background: none; display: flex; }
-.proposal-catalog-note { font-size: 12px; color: #6e796f; margin: 12px 0 18px; }
 .proposal-template-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
 .proposal-template-grid article { border: 1px solid #ddd; border-radius: 5px; padding: 14px; text-align: center; display: grid; gap: 8px; align-content: start; }
 .proposal-template-grid article > strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -101,9 +100,6 @@
 .proposal-color-dot.is-border { background: #edf0f1; }
 .proposal-preview-dialog .dialog__content { padding: 40px; }
 .has-editor > .proposal-tools { position: fixed; bottom: 0; right: 8px; z-index: 2; background: white; font-size: 11px; padding: 4px; opacity: .8; }
-.project-proposals ul { list-style: none; padding: 10px 20px; margin: 0; }
-.project-proposals li { display: flex; gap: 12px; justify-content: space-between; padding: 12px 0; font-size: 14px; }
-.project-proposals a { color: #3d8d24; }
 @media(max-width:1100px) { .proposal-workspace { padding: 28px; } .proposal-introduction { gap: 20px; } .proposal-intro-art { padding-left: 10px; } .proposal-intro-art > div { width: 230px; } .proposal-intro-art .proposal-intro-template { margin-left: 40px; } .proposal-template-browser .dialog__content { padding: 30px; } .proposal-catalog { grid-template-columns: 200px minmax(0,1fr); gap: 24px; } .proposal-editor-toolbar { gap: 12px; overflow-x: auto; } .proposal-save-state { display: none; } .proposal-editor-body { grid-template-columns: minmax(0,1fr) 280px; } .proposal-overview,.proposal-style-placeholder { padding: 22px 18px; } .proposal-document-header { padding: 80px 30px; } .proposal-document h1 { font-size: 32px; } .proposal-parties,.proposal-document > section { padding: 30px; } }
 @media(max-width:700px) { .proposal-introduction { grid-template-columns: 1fr; } .proposal-introduction > div:last-child { padding: 20px; } .proposal-intro-art { display: none; } .proposal-catalog { display: block; } .proposal-catalog aside { margin-bottom: 65px; } .proposal-catalog aside > button { display: inline-flex; width: auto; font-size: 13px; padding: 8px; } .proposal-template-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; } .proposal-editor-body { display: block; overflow-y: auto; } .proposal-paper-scroll { overflow: visible; padding: 20px 10px; } .proposal-inspector { overflow: visible; } .proposal-list { display: block; overflow-x: auto; } .proposal-list-filters { flex-wrap: wrap; } .proposal-dates { flex-wrap: wrap; } }
 

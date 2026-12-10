@@ -55,6 +55,8 @@ function element<T extends HTMLElement = HTMLElement>(selector: string): T {
 }
 // 기능 : 실제 로컬 지연과 React 갱신을 기다리며 navigation을 대체하지 않는다.
 async function settle(ms = 240) { await act(async () => { await new Promise(resolve => setTimeout(resolve, ms)); }); }
+// 기능 : 고정 지연 대신 조회된 목록이 준비된 시점까지 기다린다.
+async function waitFor(assertion: () => void) { const deadline = Date.now() + 3000; while (true) { await settle(50); try { assertion(); return; } catch (error) { if (Date.now() >= deadline) throw error; } } }
 // 기능 : 실제 링크나 버튼의 기본 클릭 경로를 실행한다.
 async function click(selector: string) { await act(async () => element(selector).click()); }
 // 기능 : 실제 앱 라우터로 독립 진입을 수행한다.
@@ -328,7 +330,7 @@ describe("G05 content routes and connected handoffs", () => {
   // 기능 : 목록의 전체 출발 URL과 기사 query가 목차·추천 왕복에서 유지되는지 확인한다.
   it("retains list origin through TOC and a recommended article round trip", async () => {
     const origin = "/blog?category=Start+a+business&q=marketing&entry=footer#articles";
-    await navigate(origin); await settle(130); await click(".blog-card > a");
+    await navigate(origin); await waitFor(() => expect(container.querySelector(".blog-card > a")).not.toBeNull()); await click(".blog-card > a");
     expect(element<HTMLAnchorElement>(".article-back").getAttribute("href")).toBe(origin);
     await act(async () => router.navigate(articlePath + "?entry=list", { replace: true, state: router.state.location.state }));
     await click('.article-toc a[href*="find-your-niche"]');
@@ -343,7 +345,7 @@ describe("G05 content routes and connected handoffs", () => {
   // 기능 : 가입·로그인 왕복과 취소 뒤에도 기사와 최초 목록의 복귀가 분리되는지 확인한다.
   it("restores article query, hash and origin after signup cancellation", async () => {
     const origin = "/blog?q=marketing#articles";
-    await navigate(origin); await settle(130); await click(".blog-card > a");
+    await navigate(origin); await waitFor(() => expect(container.querySelector(".blog-card > a")).not.toBeNull()); await click(".blog-card > a");
     await act(async () => router.navigate(articlePath + "?entry=list#find-your-niche", { replace: true, state: router.state.location.state }));
     const article = currentUrl(); await click(".article-banner a");
     await click('.auth-header a[href="/login"]'); await traverse("back");
@@ -441,7 +443,7 @@ describe("G05 content routes and connected handoffs", () => {
   it("returns through template cancellation to the article and its exact list state", async () => {
     const list = "/blog?q=marketing&keep=nested#articles";
     const state = { audit: { source: "nested-list", values: [1, 2] } };
-    await act(async () => router.navigate(list, { state })); await settle(130); await click(".blog-card > a");
+    await act(async () => router.navigate(list, { state })); await waitFor(() => expect(container.querySelector(".blog-card > a")).not.toBeNull()); await click(".blog-card > a");
     const articleState = structuredClone(router.state.location.state);
     await click('.article-intro a[href="/templates/contracts"]'); await settle(130);
     const catalog = currentUrl(); await click(".template-card");

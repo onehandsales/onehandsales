@@ -33,7 +33,7 @@ export function dashboardTimeline(data: DashboardData): TimelineItem[] {
 }
 export type DashboardActivity = { workspaceId: string; targetKind: "Project" | "Task" | "Contract" | "Proposal" | "Form" | "FormResponse" | "Invoice"; targetId: string; id: string; at: number; actorId: string | null; actor: string; title: string; action: string; path: string | null; email?: { to: string; subject: string; message: string } };
 // 기능 : 저장된 사건 ID·시각만 활동으로 투영하고 같은 문구의 다른 사건은 합치지 않는다.
-export function dashboardActivities(data: DashboardData): DashboardActivity[] {
+export function dashboardActivities(data: DashboardData, projectId?: string): DashboardActivity[] {
   const rows: DashboardActivity[] = [];
   for (const project of data.projects ?? []) {
     rows.push({ workspaceId: project.workspaceId, targetKind: "Project", targetId: project.id, id: `project:${project.id}:created`, at: dashboardTimestamp(project.created.at), actorId: null, actor: project.created.actor, title: project.created.name, action: project.origin === "seed" ? "created project" : "created project", path: `/app/projects/${encodeURIComponent(project.id)}` });
@@ -57,8 +57,21 @@ export function dashboardActivities(data: DashboardData): DashboardActivity[] {
   for (const row of data.forms?.shares ?? []) rows.push({ workspaceId: row.workspaceId, targetKind: "Form", targetId: row.formId, id: `share:${row.id}`, at: row.createdAt, actorId: null, actor: "Workspace member", title: data.forms?.forms.find(form => form.id === row.formId)?.content.title ?? "Form", action: "shared form", path: `/app/forms/${encodeURIComponent(row.formId)}`, email: { to: row.email, subject: "Form invitation", message: row.message } });
   for (const row of data.invoices?.documents ?? []) for (const delivery of row.deliveries) {
     const base = { workspaceId: row.workspaceId, targetKind: "Invoice" as const, targetId: row.id, actorId: delivery.actorId, actor: "Workspace member", title: `Invoice #${row.number}`, path: `/app/invoices/${encodeURIComponent(row.id)}` };
-    rows.push({ ...base, id: `invoice:${row.id}:${delivery.id}`, at: delivery.createdAt, action: delivery.mode === "send" ? "mock-sent" : "scheduled delivery of", email: { to: delivery.recipients.map(recipient => recipient.email).join(", "), subject: delivery.subject, message: delivery.message } });
+    rows.push({ ...base, id: `invoice:${row.id}:${delivery.id}`, at: delivery.createdAt, action: delivery.mode === "send" ? "sent invoice" : "scheduled delivery of", email: { to: delivery.recipients.map(recipient => recipient.email).join(", "), subject: delivery.subject, message: delivery.message } });
     if (delivery.cancelledAt !== null) rows.push({ ...base, id: `invoice:${row.id}:${delivery.id}:cancelled`, at: delivery.cancelledAt, actorId: null, action: "cancelled scheduled delivery of" });
   }
-  return rows.filter(row => Number.isFinite(row.at)).sort((a, b) => b.at - a.at || a.id.localeCompare(b.id));
+  return rows.filter(row => Number.isFinite(row.at) && (projectId === undefined || activityBelongsToProject(row, data, projectId))).sort((a, b) => b.at - a.at || a.id.localeCompare(b.id));
+}
+
+// 기능 : 문서·응답·공유 사건의 명시적 프로젝트 관계만 사용하고 같은 폼의 다른 프로젝트 발송을 섞지 않는다.
+function activityBelongsToProject(row: DashboardActivity, data: DashboardData, projectId: string) {
+  switch (row.targetKind) {
+    case "Project": return row.targetId === projectId;
+    case "Task": return !!data.tasks?.some(task => task.id === row.targetId && task.projectId === projectId);
+    case "Contract": return !!data.contracts?.contracts.some(contract => contract.id === row.targetId && contract.basics.projectId === projectId);
+    case "Proposal": return !!data.proposals?.proposals.some(proposal => proposal.id === row.targetId && proposal.projectId === projectId);
+    case "Invoice": return !!data.invoices?.documents.some(invoice => invoice.id === row.targetId && invoice.projectId === projectId);
+    case "FormResponse": return !!data.forms?.responses.some(response => response.id === row.targetId && response.projectId === projectId);
+    case "Form": return !!data.forms?.shares.some(share => `share:${share.id}` === row.id && share.projectId === projectId);
+  }
 }

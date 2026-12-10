@@ -309,7 +309,7 @@ describe("G08 help, article and support journeys", () => {
     await click('.help-toc a[href$="#portal-branding"]');
     expect(currentUrl()).toBe(article + "?entry=faq&lang=en#portal-branding");
     expect(window.history.length).toBe(length);
-    await click(".help-related a"); expect(element(".help-missing").textContent).toContain("Article body not provided");
+    await click(".help-related a"); expect(element(".help-missing").textContent).toContain("Article unavailable");
     await click(".help-back"); expect(currentUrl()).toBe(article + "?entry=faq&lang=en#portal-branding");
     await click(".help-back"); expect(currentUrl()).toBe(origin);
   });
@@ -404,14 +404,14 @@ describe("G08 help, article and support journeys", () => {
   }, 10000);
 
   // 기능 : 영상·브랜드·지원 안내가 실제 제어·전송으로 바뀌지 않고 헤더·푸터 모달도 이력에서 닫히는지 확인한다.
-  it("keeps video, branding, email and feature requests as explicit local references", async () => {
+  it("keeps unsupported destinations inside the app with product-facing messages", async () => {
     await navigate(article); expect(container.querySelectorAll(".help-branding-image")).toHaveLength(1);
     expect(container.querySelectorAll(".help-article-body input, .help-article-body iframe")).toHaveLength(0);
     await click(".help-inline-link"); expect(document.querySelector('dialog')?.textContent).toContain("Manage your portal and document branding");
     await click(".dialog__close"); await click(".help-topbar nav > button");
-    expect(document.querySelector('dialog')?.textContent).toContain("https://bonsai.cnflx.io/");
+    expect(document.querySelector('dialog')?.textContent).toContain("Feature requests are currently unavailable.");
     await navigate(article + "?entry=footer"); expect(document.querySelector('dialog')).toBeNull();
-    await click(".help-footer nav button"); expect(document.querySelector('dialog')?.textContent).toContain("mailto:support@hellobonsai.com");
+    await click(".help-footer nav button"); expect(document.querySelector('dialog')?.textContent).toContain("support@hellobonsai.com");
     await traverse("back"); expect(document.querySelector('dialog')).toBeNull();
     expect([...container.querySelectorAll<HTMLAnchorElement>('a')].filter(link => /^(https?:|mailto:)/.test(link.getAttribute("href") ?? ""))).toHaveLength(0);
   });

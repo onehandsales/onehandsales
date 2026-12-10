@@ -69,7 +69,7 @@ export function NewPasswordPage({ entrySource }: { entrySource: AuthEntrySource 
         <div className="auth-field"><label className="sr-only" htmlFor="new-password">New Password</label>
           <input id="new-password" type="password" placeholder="New Password" autoComplete="new-password" maxLength={128} aria-invalid={!!form.error} aria-describedby={form.error ? "reset-password-error" : undefined} value={form.password} onChange={event => form.edit(event.target.value)} />
         </div>
-        <button ref={submitButton} className="auth-primary" type="submit">{form.pending ? "Saving locally…" : "Save New Password"}</button>
+        <button ref={submitButton} className="auth-primary" type="submit">{form.pending ? "Saving…" : "Save New Password"}</button>
       </fieldset>
     </form> : <div role="status" tabIndex={-1} data-reset-unavailable><p>This reset link is unavailable, expired or already used.</p><Link onClick={guardLink} to={"/password/reset" + returnQuery} state={location.state}>Request a new link</Link></div>}
     <Link onClick={guardLink} className="auth-reset-verification" to={"/verify-email/request" + returnQuery} state={location.state}>Resend Verification Email</Link>

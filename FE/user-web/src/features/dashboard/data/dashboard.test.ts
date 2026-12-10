@@ -119,3 +119,23 @@ it("G72 final preserves source data and prepared exports across dashboard reads,
   await expect(s.ledger.readExpenseExport(ledgerScope(s.runtime), "g72-before", signal())).rejects.toThrow();
   s.runtime.reset(); s.runtime.setSession("preview-a"); const reset = ledgerScope(s.runtime); expect((await s.store.read(reset, signal())).time!.entries).toEqual(before.time!.entries); await expect(s.ledger.readExpenseExport(reset, "g72-before", signal())).rejects.toThrow(); s.disconnect();
 });
+
+// 기능 : 같은 폼의 서로 다른 프로젝트 발송은 사건 ID별로 분리하며 전역 활동은 모두 보존한다.
+it("review-20261210: isolates project activity by each share instead of the shared form", async () => {
+  const s = setup(); try {
+    const form = await s.forms.create(s.scope, null, "review-form", signal());
+    await s.forms.publishForm(s.scope, form.id, form.revision, form.settingsRevision, "review-publish", signal());
+    const choices = await s.forms.shareChoices(s.scope, signal());
+    const sent = [];
+    for (const projectId of ["studio-a:team-project-1", "studio-a:team-project-2"]) {
+      const project = choices.projects.find(row => row.id === projectId)!, client = choices.clients.clients.find(row => row.id === project.clientId)!;
+      sent.push(await s.forms.sendForm(s.scope, form.id, { clientId: client.id, projectId, contactId: client.contactIds[0]!, message: projectId }, projectId, signal()));
+    }
+    const data = await s.store.read(s.scope, signal());
+    for (const share of sent) {
+      const events = dashboardActivities(data, share.projectId).filter(row => row.targetId === form.id);
+      expect(events.map(row => row.id)).toEqual([`share:${share.id}`]); expect(events[0]?.email?.message).toBe(share.projectId);
+    }
+    expect(dashboardActivities(data).filter(row => row.targetId === form.id)).toHaveLength(3);
+  } finally { s.disconnect(); }
+});

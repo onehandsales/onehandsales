@@ -52,7 +52,7 @@ it("G44 exposes thumbnail retry and keyboard tabs without creating a form", asyn
 it("G44 renders an empty catalog independently from unmatched search", async () => {
   await app.choose('[aria-label="Form scenario"]', "empty"); await app.settle();
   await app.navigate("/app/forms?create=template"); await app.settle();
-  expect(document.body.textContent).toContain("No template samples are available.");
+  expect(document.body.textContent).toContain("No templates are available.");
   expect(app.element<HTMLButtonElement>(".form-blank-card button").disabled).toBe(true);
 });
 

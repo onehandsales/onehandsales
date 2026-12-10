@@ -5,7 +5,7 @@ export function profileErrors(draft: ProfileDraft) {
   if (!draft.firstName.trim() || draft.firstName.trim().length > 120) errors.firstName = "Enter a first name (1–120 characters).";
   if (draft.lastName.trim().length > 120) errors.lastName = "Use at most 120 characters.";
   if (draft.title.trim().length > 160) errors.title = "Use at most 160 characters.";
-  if (draft.email.length > 254 || !/^[^\s@]+@[^\s@]+\.(test|invalid)$/i.test(draft.email.trim())) errors.email = "Use a fictional .test or .invalid email. Login credentials are unchanged.";
+  if (draft.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) errors.email = "Enter a valid email address (up to 254 characters).";
   if (draft.photo && (!(draft.photo instanceof File) || !["image/png", "image/jpeg", "image/webp"].includes(draft.photo.type) || !draft.photo.size || draft.photo.size > 2 * 1024 * 1024)) errors.photo = "Choose a PNG, JPEG or WebP image up to 2 MB.";
   return errors;
 }

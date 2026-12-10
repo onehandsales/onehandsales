@@ -26,7 +26,7 @@ export function ClientModePage() {
     recovery.current = { key: entry.source.getKey(), revision: entry.lifetime.revision, context: entry.lifetime.context, origin };
   }
   // 기능 : 이전 방문의 시나리오 선택을 차단하고 같은 선택의 no-op을 유지한다.
-  return <section className="company-settings client-mode-settings"><SettingsNavigation/><div className="company-settings-layout" ref={layout}><AccountNavigation/>{invalid ? <div className="company-settings-panel company-read-state" role="alert"><h2>Invalid Client Mode URL</h2><p>Client Mode shows your current account. Account selectors and mode or plan overrides are not supported in this URL.</p><button type="button" onClick={recoverUrl}>Return to your Client Mode</button></div> : <ClientModePanel key={entry.key} mode={mode}/>}</div>
+  return <section className="company-settings client-mode-settings"><SettingsNavigation/><div className="company-settings-layout" ref={layout}><AccountNavigation/>{invalid ? <div className="company-settings-panel company-read-state" role="alert"><h2>Invalid Client Mode URL</h2><p>This Client Mode link is invalid. Return to your account settings to continue.</p><button type="button" onClick={recoverUrl}>Return to your Client Mode</button></div> : <ClientModePanel key={entry.key} mode={mode}/>}</div>
 
   </section>;
 }

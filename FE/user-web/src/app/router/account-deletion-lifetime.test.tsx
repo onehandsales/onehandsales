@@ -16,7 +16,9 @@ it("submits the latest confirmation before rendering and locks duplicate input",
   await app.click(".account-delete-trigger"); const writes = vi.spyOn(store.deletion, "confirm");
   const change = handler(app.element("#account-deletion-input"), "onChange"), submit = handler(app.element(".account-deletion-dialog form"), "onSubmit");
   await act(async () => { change({ target: { value: "PreviewOnly123!" } }); submit({ preventDefault() {} }); change({ target: { value: "stale" } }); submit({ preventDefault() {} }); });
-  expect(writes).toHaveBeenCalledTimes(1); expect(app.element<HTMLInputElement>("#account-deletion-input").value).toBe("PreviewOnly123!");
+  expect(app.element<HTMLInputElement>("#account-deletion-input").value).toBe("PreviewOnly123!");
+  // 이유 : 비밀번호 digest 확인은 비동기이며 중복 제출 잠금은 그 전부터 유지되어야 한다.
+  await app.waitFor(() => expect(writes).toHaveBeenCalledTimes(1));
   await app.click('[aria-label="Close dialog"]'); await app.settle(); expect(router.state.location.pathname).toContain("profile");
 });
 // 기능 : 조합 종료 확정 키는 목 세션 종료를 실행하지 않는다.

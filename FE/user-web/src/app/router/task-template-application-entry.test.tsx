@@ -31,6 +31,28 @@ async function selectSource(id: string) {
 }
 // 기능 : 실제 앱에서 적용의 주소·실패·취소·반복 의도와 권한 경계를 검증한다.
 describe("G31 template application entries", () => {
+  // 기능 : 프로젝트 개요의 빈 작업 안내가 실제 적용 창과 원래 방문으로 연결되는지 검증한다.
+  it("review-20261210: applies a template from an empty project overview and preserves cancellation", async () => {
+    const id = await source(), project = "studio-a:team-project-1", origin = `/app/projects/${encodeURIComponent(project)}?tab=Overview&keep=template#summary`, state = { retained: "overview" };
+    await act(async () => router.navigate(origin, { state })); await settle();
+    const trigger = '.project-task-summary .project-empty :is(button,a):last-child';
+    await waitFor(() => expect(element(trigger).textContent).toBe("from a template"));
+    await act(async () => element(trigger).focus()); await click(trigger); await waitFor(() => expect(element<HTMLSelectElement>(projectSelect).value).toBe(project));
+    await click(".template-apply-dialog .dialog__close"); await waitFor(() => expect(location.pathname + location.search + location.hash).toBe(origin));
+    expect(router.state.location.state).toEqual(state);
+    await waitFor(() => expect(document.activeElement).toBe(element(trigger)));
+    await click(trigger); await waitFor(() => expect(element<HTMLSelectElement>(projectSelect).value).toBe(project)); await choose(templateSelect, id); await click(applyButton);
+    await waitFor(() => expect(document.querySelector('.template-apply-dialog')).toBeNull());
+    expect(location.pathname + location.search + location.hash).toBe(origin); expect(router.state.location.state).toEqual(state);
+    await waitFor(() => expect(element('.task-summary-counts').textContent).toContain('1 Task'));
+  });
+  // 기능 : 개요의 상태 집계 선택은 외부 query·해시·이력 상태를 유지한다.
+  it("review-20261210: preserves project context when opening a task summary bucket", async () => {
+    await act(async () => router.navigate(`/app/projects/${encodeURIComponent(projectId)}?tab=Overview&keep=bucket#summary`, { state: { retained: true } }));
+    await waitFor(() => expect(element<HTMLButtonElement>('.task-summary-counts button').disabled).toBe(false)); await click('.task-summary-counts button');
+    expect(location.hash).toBe('#summary'); expect(new URLSearchParams(location.search).get('keep')).toBe('bucket'); expect(router.state.location.state).toEqual({ retained: true });
+    expect(new URLSearchParams(location.search).get('tab')).toBe('Tasks');
+  });
   it("preserves external URL and history state on entry and direct close", async () => {
     await source();
     const path = "/app/tasks?source=client#board";

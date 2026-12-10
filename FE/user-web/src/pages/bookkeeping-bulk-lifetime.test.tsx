@@ -34,7 +34,7 @@ it("G65 ignores the previous close after reopening", async () => {
 // 기능 : 렌더 전 선택값을 첫 snapshot에 넣고 중복/후속 입력을 거부한다.
 it("G65 captures immediate kind changes and locks a single submission", async () => {
   await open(); const personal = props(button("Personal")).onClick!, business = props(button("Business")).onClick!, submit = props(app.element("dialog form")).onSubmit!;
-  await act(async () => { personal(); submit({ preventDefault() {} }); business(); submit({ preventDefault() {} }); }); await app.waitFor(() => expect(document.querySelector("dialog[open]")).toBeNull()); expect(writes).toHaveBeenCalledOnce(); expect(app.element('[data-expense-id$="travel"]').textContent).toContain("Personal");
+  await act(async () => { personal(); submit({ preventDefault() {} }); business(); submit({ preventDefault() {} }); }); await app.waitFor(() => expect(document.querySelector("dialog[open]")).toBeNull()); expect(writes).toHaveBeenCalledOnce(); await app.waitFor(() => expect(app.element('[data-expense-id$="travel"]').textContent).toContain("Personal"));
 });
 // 기능 : 연속 조합과 조합 종료/229 직후의 제출을 다음 유효 의도와 구분한다.
 it("G65 defers composition-end and keyCode229 submission", async () => {

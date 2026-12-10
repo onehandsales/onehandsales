@@ -50,7 +50,6 @@ button.service-danger { background: #a31e23; color: white; border-color: #a31e23
 .service-template-search { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid #cbd0cd; border-radius: 6px; color: #969e9a; margin-top: -42px; }
 .service-template-search input { border: 0; width: 100%; background: transparent; font-size: 16px; outline-offset: 4px; }
 .service-template-search button { background: none; border: 0; padding: 0; display: flex; }
-.service-sample-note { font-size: 12px; color: #69736e; margin: 12px 0 18px; }
 .service-template-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 180px 36px; align-items: start; gap: 16px; padding: 26px 0 32px; border-bottom: 1px solid #ddd; font-size: 16px; }
 .service-template-row strong { font-weight: 600; }
 .service-template-row p { line-height: 1.4; margin: 12px 0 0; }

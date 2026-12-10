@@ -99,3 +99,40 @@ it("links a shared form response only to its recipient client", async () => {
   await app.navigate('/app/clients/studio-a%3Aclient-sample'); await app.settle();
   expect(app.element('.client-forms').textContent).not.toContain('Client Response');
 }, 15000);
+
+// 기능 : 정상 작성·게시·공유·응답 사건이 같은 프로젝트 문서와 활동에 연결되고 왕복 상태를 유지한다.
+it("review-20261210: connects a project form card, sent email and submitted response", async () => {
+  const project = "/app/projects/studio-a%3Ateam-project-2?tab=Overview&keep=form#documents", state = { retained: "project form" };
+  await app.navigate("/app/forms"); await clickText("New Form");
+  await app.waitFor(() => expect(app.element<HTMLButtonElement>(".form-new-options button:first-child").disabled).toBe(false)); await app.click(".form-new-options button:first-child");
+  await app.waitFor(() => expect(document.querySelector("#form-title")).not.toBeNull());
+  await app.input("#form-title", "Cleaning requirements"); await clickText("Save form");
+  await clickText("Publish form"); await clickText("Confirm publication", "dialog");
+  await app.waitFor(() => expect(document.querySelector(".form-publish-dialog")).toBeNull());
+  const formId = app.element("[data-form-editor]").dataset.formId!;
+  await clickText("Share Your Form"); await clickText("Send Email", "dialog");
+  await app.waitFor(() => expect(app.element<HTMLSelectElement>(".form-share-dialog fieldset select").options.length).toBeGreaterThan(1));
+  await app.choose(".form-share-dialog fieldset select", "studio-a:client-doe");
+  await app.choose(".form-share-dialog fieldset label:nth-child(2) select", "studio-a:team-project-2");
+  await app.choose("#form-share-contact", app.element<HTMLSelectElement>("#form-share-contact").options[1]!.value);
+  await act(async () => { const node = app.element<HTMLTextAreaElement>("#form-share-message"); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(node, "Please describe the cleaning zones."); node.dispatchEvent(new Event("input", { bubbles: true })); });
+  await clickText("Send form", "dialog"); await clickText("Send form", "dialog");
+  await app.waitFor(() => expect(document.querySelector("[data-share-id] a")).not.toBeNull());
+  const shareId = app.element("[data-share-id]").dataset.shareId!, sharePath = app.element<HTMLAnchorElement>("[data-share-id] a").getAttribute("href")!;
+  await act(async () => router.navigate(project, { state }));
+  await app.waitFor(() => expect(app.element(`.project-forms [data-form-id="${formId}"]`).textContent).toContain("Incomplete"));
+  await app.waitFor(() => expect(document.querySelector(`[data-activity-id="share:${shareId}"]`)).not.toBeNull());
+  await app.click(`[data-activity-id="share:${shareId}"] button`); expect(app.element("dialog").textContent).toContain("Please describe the cleaning zones."); await app.click('[aria-label="Close dialog"]');
+  await app.click(`.project-forms [data-form-id="${formId}"] a`);
+  await app.waitFor(() => expect(document.querySelector(".form-editor-toolbar")).not.toBeNull());
+  await app.click(".form-editor-toolbar a"); expect(location.pathname + location.search + location.hash).toBe(project); expect(router.state.location.state).toEqual(state);
+  await app.navigate(sharePath); await app.waitFor(() => expect(document.querySelector('[name="firstName"]')).not.toBeNull());
+  await app.input('[name="firstName"]', "Project"); await app.input('[name="lastName"]', "Client"); await app.input('[name="email"]', "client@company.com"); await clickText("Submit");
+  await app.waitFor(() => expect(document.querySelector("[data-receipt-id]")).not.toBeNull()); const responseId = app.element("[data-receipt-id]").dataset.receiptId!;
+  await app.navigate(project);
+  await app.waitFor(() => expect(app.element(`.project-forms [data-form-id="${formId}"]`).textContent).toContain("1 Response"));
+  await app.waitFor(() => expect(document.querySelector(`[data-activity-id="response:${responseId}"]`)).not.toBeNull());
+  await app.navigate("/app/projects/studio-a%3Ateam-project-1");
+  await app.waitFor(() => expect(app.element("[aria-label=\"Project activity\"]").textContent).toContain("created project"));
+  expect(document.querySelector(`.project-forms [data-form-id="${formId}"]`)).toBeNull(); expect(document.querySelector(`[data-activity-id="share:${shareId}"]`)).toBeNull(); expect(document.querySelector(`[data-activity-id="response:${responseId}"]`)).toBeNull();
+}, 20000);

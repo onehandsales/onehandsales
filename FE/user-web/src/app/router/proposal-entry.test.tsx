@@ -3,6 +3,30 @@ import { expect,it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "./router";
 const app=setupPreviewApp("/app/proposals");
+// 기능 : 프로젝트에서 연 제안서 선택 취소는 문서 생성 없이 원래 탭과 상태로 복귀한다.
+it("review-20261210: cancels project proposal creation back to its original visit", async () => {
+  const origin = '/app/projects/studio-a%3Ateam-project-2?tab=Overview&keep=proposal#documents', state = { retained: 'project' };
+  await act(async () => router.navigate(origin, { state }));
+  await app.waitFor(() => expect(app.element('[aria-label="Create project proposal"]').getAttribute('aria-disabled')).toBe('false'));
+  await app.click('[aria-label="Create project proposal"]'); await app.waitFor(() => expect(document.querySelector('.proposal-template-browser')).not.toBeNull());
+  await app.click('.proposal-template-browser .dialog__close');
+  expect(location.pathname + location.search + location.hash).toBe(origin); expect(router.state.location.state).toEqual(state);
+  await app.waitFor(() => expect(document.querySelector('.project-documents')).not.toBeNull()); expect(document.querySelector('.project-proposals [data-proposal-id]')).toBeNull();
+});
+// 기능 : 프로젝트에서 생성한 제안서의 저장·복귀가 같은 문서 ID와 원래 방문 상태를 보존한다.
+it("review-20261210: saves a project proposal and returns to the original document list", async () => {
+  const origin = '/app/projects/studio-a%3Ateam-project-2?tab=Overview&keep=saved#documents', state = { retained: 'saved-origin' };
+  await act(async () => router.navigate(origin, { state }));
+  await app.waitFor(() => expect(app.element('[aria-label="Create project proposal"]').getAttribute('aria-disabled')).toBe('false'));
+  await app.click('[aria-label="Create project proposal"]'); await app.waitFor(() => expect(document.querySelector('[aria-label="Preview Creative Design Brief"]')).not.toBeNull());
+  await app.click('[aria-label="Preview Creative Design Brief"]'); await clickText('Use Template');
+  expect(app.element<HTMLSelectElement>('[aria-label="Proposal Project"]').value).toBe('studio-a:team-project-2');
+  await clickText('Create Proposal'); await app.waitFor(() => expect(document.querySelector('.proposal-editor-screen')).not.toBeNull());
+  const id = app.element('.proposal-editor-screen').dataset.proposalId;
+  await app.click('.proposal-editor-toolbar > a:nth-of-type(2)');
+  expect(location.pathname + location.search + location.hash).toBe(origin); expect(router.state.location.state).toEqual(state);
+  await app.waitFor(() => expect(app.element('.project-proposals [data-proposal-id]').dataset.proposalId).toBe(id));
+});
 // 기능 : 현재 조회가 준비된 실제 활성 버튼으로만 사용자 의도를 전달한다.
 async function clickText(text:string){let button:HTMLButtonElement|undefined;await app.waitFor(()=>{button=Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(row=>row.textContent?.trim()===text);expect(button).toBeDefined();expect(button?.disabled).toBe(false);});await act(async()=>button!.click());}
 // 기능 : 관찰된 템플릿을 미리 본 뒤 기존 고객·프로젝트를 선택한다.

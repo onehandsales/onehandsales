@@ -107,7 +107,7 @@ describe("G21 project creation", () => {
     await click(submit); await settle(); await settle();
     await click('[data-project-id="studio-a:project-new-1"] a'); await settle();
     expect(element(".project-context-row > a").getAttribute("href")).toContain("studio-a%3Aclient-new-1");
-    await click(".project-context-row > a"); await settle(); expect(element(".client-project-list").textContent).toContain("Nested project");
+    await click(".project-context-row > a"); await waitFor(() => expect(element(".client-project-list").textContent).toContain("Nested project"));
   });
   // 기능 : 준비 완료가 같은 모달과 사용자가 선택한 닫기 초점을 유지하는지 확인한다.
   it("G21 batch preserves the preparation dialog and close focus", async () => {

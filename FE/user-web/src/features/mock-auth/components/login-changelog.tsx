@@ -15,6 +15,6 @@ export function LoginChangelog({ entry }: { entry: ReturnType<typeof useAuthEntr
   return <><aside className="login-changelog" aria-labelledby="changelog-title"><h2 id="changelog-title">The Changelog</h2><div className="login-changelog-scroll" tabIndex={0} aria-label="Changelog">
     {updates.map(update => <p key={update.title}><span className={update.badge ? "is-improvement" : undefined}>{update.badge ?? "New"}</span> <strong>{update.title}</strong> {update.body}</p>)}
   </div><button type="button" onClick={open}>Bonsai updates</button></aside>
-    {opened === entry.lifetime && <Dialog title="Bonsai updates" description="These excerpts come from the reference screen. Full update articles and their original destinations were not supplied." onClose={close}><p>No external updates service is opened.</p><button type="button" onClick={close}>Back to login</button></Dialog>}
+    {opened === entry.lifetime && <Dialog title="Bonsai updates" description="Update details are currently unavailable." onClose={close}><button type="button" onClick={close}>Back to login</button></Dialog>}
   </>;
 }

@@ -24,7 +24,7 @@ export function createAccountDeletion(runtime: PreviewRuntime, prepare: (revisio
   async function confirm(scope: PreviewScope, input: DeletionIntent, confirmed: boolean, signal: AbortSignal) {
     guard(scope); signal.throwIfAborted();
     const intent = intents.get(input.requestId);
-    if (!confirmed) throw new Error("Use the fictional confirmation value shown in the dialog.");
+    if (!confirmed) throw new Error("Confirm account deletion before continuing.");
     if (!intent || intent.accountId !== scope.actorId || input.accountId !== intent.accountId || input.scope.actorId !== scope.actorId || input.scope.workspaceId !== scope.workspaceId || input.scope.revision !== scope.revision || intent.scope.revision !== scope.revision) throw new Error("This account confirmation request is no longer available.");
     const cancellation = cancellations.get(intent.requestId);
     if (!cancellation) throw new DOMException("Account confirmation cancelled", "AbortError");

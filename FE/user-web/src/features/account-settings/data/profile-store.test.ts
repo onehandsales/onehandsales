@@ -43,10 +43,10 @@ it("rejects cancelled, stale, denied and foreign profile requests", async () => 
     s.store.setScenario("denied"); await expect(finish(s.store.read(s.scope(), new AbortController().signal))).rejects.toThrow("unavailable"); expect(s.store.display(s.scope())).toBeNull();
   } finally { s.stop(); }
 });
-// 기능 : 사진 파일·가상 이메일·필수 이름 검증은 기존 저장값을 훼손하지 않는다.
+// 기능 : 사진 파일·이메일 형식·필수 이름 검증은 기존 저장값을 훼손하지 않는다.
 it("validates input without committing credentials or invalid photo bytes", async () => {
   const s = setup(); try { const p = await finish(s.store.read(s.scope(), new AbortController().signal));
-    for (const patch of [{ firstName: "   " }, { email: "person@gmail.com" }, { title: "x".repeat(161) }, { photo: new File([], "empty.png", { type: "image/png" }) }]) {
+    for (const patch of [{ firstName: "   " }, { email: "not-an-email" }, { title: "x".repeat(161) }, { photo: new File([], "empty.png", { type: "image/png" }) }]) {
       const input = intent(p, crypto.randomUUID()); await expect(finish(s.store.save(s.scope(), { ...input, draft: { ...input.draft, ...patch } }, new AbortController().signal))).rejects.toThrow();
     }
     expect(await finish(s.store.read(s.scope(), new AbortController().signal))).toEqual(p);
@@ -80,5 +80,19 @@ it("keeps stored identity and revision out of editable input", async () => {
     const saved = await finish(s.store.save(s.scope(), { ...input, draft }, signal));
     expect(saved.id).toBe(previous.id); expect(saved.userId).toBe(previous.userId); expect(saved.revision).toBe(1);
     expect(await finish(s.store.read(s.scope(), signal))).toEqual(saved);
+  } finally { s.stop(); }
+});
+
+// 기능 : 정상 이메일 가입값을 내부 ID로 바꾸지 않고 개인 이메일 저장·재조회를 검증한다.
+it("review-20261210: preserves a normal signup email and saves a valid profile address", async () => {
+  vi.useRealTimers(); const s = setup();
+  try {
+    await s.auth.register({ email: "review@company.com", name: "Review User", password: "ReviewSecure123!", method: "password" }, s.runtime.getSnapshot().revision, new AbortController().signal);
+    const first = await s.store.read(s.scope(), new AbortController().signal);
+    expect(first.email).toBe("review@company.com"); const account = s.auth.getAccount(first.userId);
+    const input = intent(first); input.draft.email = "contact@company.co.kr";
+    await s.store.save(s.scope(), input, new AbortController().signal);
+    expect((await s.store.read(s.scope(), new AbortController().signal)).email).toBe("contact@company.co.kr");
+    expect(s.auth.getAccount(first.userId)).toEqual(account);
   } finally { s.stop(); }
 });

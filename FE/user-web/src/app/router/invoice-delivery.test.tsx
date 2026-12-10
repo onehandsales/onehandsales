@@ -2,6 +2,14 @@ import { act } from "react";
 import { expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 const app = setupPreviewApp("/app/invoices?outside=keep#delivery");
+// 기능 : 실제 발송으로 생긴 대시보드 사건은 개발 상태 문자열 대신 업무 표현과 같은 청구서 링크를 표시한다.
+it("review-20261210: displays sent invoice activity without internal delivery status", async () => {
+  const id = await create(); await click('Send Now'); await app.waitFor(() => expect(document.querySelector('[aria-label="Invoice recipient"]')).not.toBeNull());
+  await click('Review delivery'); await click('Confirm send'); await app.waitFor(() => expect(document.querySelector('.invoice-delivery-dialog')).toBeNull());
+  await app.navigate('/app'); await app.waitFor(() => expect(document.querySelector(`.dashboard-activities [data-target-id="${id}"]`)).not.toBeNull());
+  const row = app.element(`.dashboard-activities [data-target-id="${id}"]`); expect(row.textContent).toContain('sent invoice'); expect(row.textContent).not.toMatch(/mock|preview|studio-a/i);
+  expect(row.querySelector('a')?.getAttribute('href')).toBe(`/app/invoices/${encodeURIComponent(id)}`);
+});
 // 기능 : 실제 키보드 활성화처럼 버튼에 초점을 둔 뒤 실행한다.
 async function focusClick(text: string, within = "body") { await act(async () => { const node = [...document.querySelectorAll<HTMLButtonElement>(`${within} button`)].find(value => value.textContent?.trim() === text); if (!node) throw new Error(`Missing ${text}`); node.focus(); node.click(); }); await app.settle(); }
 // 기능 : 표시 이름으로 현재 화면의 사용자 버튼을 실행한다.

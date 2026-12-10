@@ -21,9 +21,9 @@ export function createProfileStore(runtime: PreviewRuntime, auth: Pick<AuthStore
   // 기능 : 기존 가상 계정의 표시만 초기 복사하고 회사별 프로필을 만들지 않는다.
   function saved(scope: PreviewScope): Profile {
     const existing = records.get(scope.actorId); if (existing) return { ...existing };
-    const account = auth.getAccount(scope.actorId); const name = account?.name ?? runtime.getSnapshot().session?.name ?? "Preview user";
-    const [firstName = "Preview", ...rest] = name.split(" ");
-    return { id: `${scope.actorId}:profile`, userId: scope.actorId, revision: 0, firstName, lastName: rest.join(" "), email: account?.email.endsWith(".test") || account?.email.endsWith(".invalid") ? account.email : `${scope.actorId}@example.test`, title: "", photo: null, photoId: null };
+    const account = auth.getAccount(scope.actorId); const name = account?.name ?? runtime.getSnapshot().session?.name ?? "Account";
+    const [firstName = "Account", ...rest] = name.split(" ");
+    return { id: `${scope.actorId}:profile`, userId: scope.actorId, revision: 0, firstName, lastName: rest.join(" "), email: account?.email ?? "", title: "", photo: null, photoId: null };
   }
   // 기능 : 계정 메뉴는 현재 본인의 저장된 표시값만 읽고 조회 활동을 만들지 않는다.
   function display(scope: PreviewScope) { try { guard(scope, generation); return saved(scope); } catch { return null; } }
