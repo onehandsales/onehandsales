@@ -72,8 +72,8 @@ describe("G19 client journeys", () => {
   it("G19 batch preserves fail-once state across cancelled reads and writes", async () => {
     await choose(".client-tools select", "read-error");
     await act(async () => { void router.navigate("/app/settings/profile"); await new Promise(resolve => setTimeout(resolve, 250)); });
-    await navigate("/app/clients"); await settle(); expect(element(".clients-read-state").textContent).toContain("Unable to load clients");
-    await click(".clients-read-state button"); await settle();
+    await navigate("/app/clients"); await settle(); expect(element(".status-panel").textContent).toContain("Unable to load clients");
+    await click(".status-panel button"); await settle();
     await choose(".client-tools select", "write-error"); await click(".client-list-tools a"); await settle(); await fillClient("Cancelled");
     await act(async () => { element("#new-client-form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); void router.navigate("/app/clients"); await new Promise(resolve => setTimeout(resolve, 250)); });
     await click(".client-list-tools a"); await settle(); await fillClient("Retry"); await click('[form="new-client-form"]'); await settle();
@@ -131,7 +131,7 @@ describe("G19 client journeys", () => {
   // 기능 : 한 번 생성한 고객과 태그가 목록·상세·프로젝트 선택에 같은 ID로 전달된다.
   it("creates once after retry and keeps the saved customer across list and project selection", async () => {
     await choose(".client-tools select", "write-error"); await click(".client-list-tools a"); await settle(); await fillClient();
-    await click(".client-tag-selection button"); await click(".client-tag-options label:first-child input"); await click(".client-tag-options button");
+    await click(".client-tag-selection button"); await click(".client-tag-popover label:first-child input"); await click(".client-tag-popover button");
     await click('[form="new-client-form"]'); await settle();
     expect(element('#new-client-form [role="alert"]').textContent).toContain("inputs are preserved");
     await click('[form="new-client-form"]'); await click('[form="new-client-form"]'); await settle(); await settle();
@@ -149,8 +149,8 @@ describe("G19 client journeys", () => {
   // 기능 : 태그 선택의 Escape는 모달 전체가 아니라 선택창만 닫고 진입 버튼으로 복귀한다.
   it("closes only the tag chooser on Escape and preserves the client draft", async () => {
     await click(".client-list-tools a"); await settle(); await fillClient(); await click(".client-tag-selection button");
-    const event = await key(".client-tag-options input", "Escape");
-    expect(event.defaultPrevented).toBe(true); expect(document.querySelector(".client-tag-options")).toBeNull();
+    const event = await key(".client-tag-popover input", "Escape");
+    expect(event.defaultPrevented).toBe(true); expect(document.querySelector(".client-tag-popover")).toBeNull();
     expect(element<HTMLDialogElement>(".client-dialog").open).toBe(true);
     expect(document.activeElement).toBe(element(".client-tag-selection button"));
     expect(element<HTMLInputElement>('#new-client-form input[type="email"]').value).toBe("review@example.test");
@@ -177,7 +177,7 @@ describe("G19 client journeys", () => {
   // 기능 : 생성 성공 안내는 해당 고객에게만 나타나고 이력으로 다시 방문해도 재생하지 않는다.
   it("does not replay a creation notice on history return or a different customer", async () => {
     await click(".client-list-tools a"); await settle(); await fillClient(); await click('[form="new-client-form"]'); await settle(); await settle();
-    expect(element(".client-notice").textContent).toContain("successfully added 1 client");
+    expect(element(".client-notice").textContent).toContain("Client added successfully.");
     await navigate("/app/clients"); await act(async () => router.navigate(-1)); await settle();
     expect(element("h1").textContent).toBe("Review Company"); expect(document.querySelector(".client-notice")).toBeNull();
     await act(async () => router.navigate("/app/clients/studio-a%3Aclient-sample", { state: { createdClientId: "studio-a:client-new-1" } })); await settle();
@@ -215,7 +215,7 @@ describe("G19 client journeys", () => {
     await click(".client-portal-caption a"); await settle(); expect(window.location.pathname).toBe("/app/settings/branding");
     await act(async () => router.navigate(-1)); await settle(); expect(element(".client-portal-preview")).toBeTruthy();
     await click('.clients-heading a[href$="tab=automations"]'); expect(element(".client-automation h2").textContent).toBe("Workflow Automation");
-    await click(".client-automation .client-primary"); expect(element("dialog h2").textContent).toBe("New Automation"); await click("dialog .dialog__close");
+    await click(".client-automation .client-primary"); expect(element("dialog h2").textContent).toBe("Action unavailable"); await click("dialog .dialog__close");
     await click('.clients-heading a[href$="tab=settings"]'); expect(document.querySelectorAll(".client-tag-row")).toHaveLength(2);
     expect(element(".client-fields-section").textContent).toContain("3 Fields");
   });

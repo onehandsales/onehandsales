@@ -10,3 +10,4 @@ export type { ClientStore } from "./model/client-types";
 export { NewClientDialog } from "./components/new-client-dialog";
 export { ClientEntryContext } from "./model/client-entry-context";
 export { useClientEntry } from "./hooks/use-client-entry";
+export { clientFailureMessage } from "./model/client-display";
