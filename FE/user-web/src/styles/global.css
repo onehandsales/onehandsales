@@ -85,6 +85,13 @@
 .skip-link { position: fixed; top: -100px; left: 12px; z-index: 10; background: var(--color-surface); padding: 12px; }
 .skip-link:focus { top: 12px; }
 
+.language-selector { display: inline-flex; align-items: center; gap: 6px; color: var(--color-muted); flex-shrink: 0; }
+.language-selector select { min-height: 44px; max-width: 132px; padding: 8px 4px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-ink); font: 500 14px/1.5 var(--font-ui); cursor: pointer; }
+.language-selector svg { flex-shrink: 0; }
+.language-footer { display: flex; justify-content: flex-end; padding: 12px 24px; background: var(--color-surface); border-top: 1px solid var(--color-divider); }
+.dialog__language { display: flex; justify-content: flex-end; padding: 12px 24px 0; }
+@media (max-width: 720px) { .dialog__language { padding-right: 48px; } }
+
 @media (max-width: 720px) {
   .preview-header { padding: 20px; gap: 12px; }
   .preview-header nav { width: 100%; margin: 0; gap: 8px 20px; }

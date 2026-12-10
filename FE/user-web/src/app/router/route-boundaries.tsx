@@ -1,3 +1,5 @@
+import { LanguageSelector } from "@/components/ui/language-selector";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useMockAuth } from "@/features/mock-auth";
 import { invitationAccess,usePreviewEnvironment } from "@/features/preview";
 import { Link,Navigate,Outlet,useLocation } from "react-router-dom";
@@ -42,5 +44,6 @@ export function SharedBoundary() { return <QueryScope><Outlet /></QueryScope>; }
 
 // 기능 : 렌더링 실패를 일반 목 조회 오류와 구분하고 수동 복구 경로를 제공한다.
 export function RouteFailure() {
-  return <main className="page-content"><h1>The page could not be displayed.</h1><a href="/">Reload page</a></main>;
+  const { t } = useLocale();
+  return <main className="page-content"><h1>{t({ key: "route.failure" })}</h1><a href="/">{t({ key: "route.reload" })}</a><LanguageSelector /></main>;
 }

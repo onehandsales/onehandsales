@@ -2,11 +2,14 @@ import { useEffect, useId, useRef } from "react";
 import type { ReactNode, MouseEvent, PointerEvent, SyntheticEvent, KeyboardEvent } from "react";
 import { X } from "lucide-react";
 import { lockPageScroll } from "@/lib/lock-page-scroll";
+import { LanguageSelector } from "./language-selector";
+import { useLocale } from "@/lib/i18n/use-locale";
 
 type DialogProps = { className?: string; title: string; description?: string; children: ReactNode; footer?: ReactNode; canRestoreFocus?: () => boolean; onClose: () => void };
 
 // 기능 : 네이티브 모달의 초점·배경 비활성·닫기와 스크롤 수명을 공통으로 관리한다.
 export function Dialog({ title, description, children, footer, onClose, canRestoreFocus, className = "" }: DialogProps) {
+  const { t } = useLocale();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -83,7 +86,8 @@ export function Dialog({ title, description, children, footer, onClose, canResto
     onCancel={handleCancel} onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerCancel={handlePointerCancel}
     onClick={handleBackdrop} onKeyDown={handleKeyDown}>
     <div className="dialog__surface">
-      <button type="button" className="dialog__close" aria-label="Close dialog" onClick={onClose}><X aria-hidden="true" size={24} strokeWidth={1} /></button>
+      <button type="button" className="dialog__close" aria-label={t({ key: "dialog.close" })} onClick={onClose}><X aria-hidden="true" size={20} strokeWidth={1.75} /></button>
+      <div className="dialog__language"><LanguageSelector /></div>
       <div className="dialog__content">
         <h2 id={titleId} tabIndex={-1} data-dialog-heading>{title}</h2>
         {description && <p id={descriptionId} className="dialog__description">{description}</p>}
