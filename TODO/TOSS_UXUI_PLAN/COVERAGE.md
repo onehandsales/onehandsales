@@ -136,6 +136,24 @@
 
 현재 파일이 없는 `trash` 등의 빈 폴더를 신규 화면으로 약속하지 않는다. 공유 컴포넌트·lib·mocks·테스트의 영향은 소비 기능과 TG02/03/04/40이 검토한다. 공통 하단이나 CSS만 바꾸고 각 기능의 모달·인증·오류 상태를 생략하지 않는다.
 
+### 1.1. 페이지 목록 밖의 공통 진입·상태·자산
+
+feature/page/style 표만으로 초기 HTML·경로 제목·조회 캐시·공유 도구를 빠뜨리지 않도록 직접 담당을 둔다. 아래 파일과 기능 내부의 model/data/JSON도 실제 렌더되는 문구를 대조한다. 내부 진단·사용자 원문까지 무차별 번역하는 것은 아니다.
+
+| 실제 경계 | 담당·검토 |
+| --- | --- |
+| [index.html](../../FE/user-web/index.html) | TG01 폰트 preload·theme, TG02 초기 lang, TG05 초기 제품 제목/개발 문구, TG41 초기 로딩 확인 |
+| [main.tsx](../../FE/user-web/src/main.tsx), [app.tsx](../../FE/user-web/src/app/app.tsx) | TG02 언어 초기화·provider 배치·초기 표시, TG40 초기 진입 회귀 |
+| [AppProviders](../../FE/user-web/src/app/providers/app-providers.tsx), [QueryScope](../../FE/user-web/src/app/providers/query-scope.tsx) | TG02 언어 전환 중 store·query·진행 요청 수명, TG40 통합 |
+| [RouteFrame](../../FE/user-web/src/app/layouts/route-frame.tsx) | TG05 문서 제목·skip link·초점/스크롤, TG02 locale 변경과 경로 이동 효과 분리 |
+| [route-boundaries](../../FE/user-web/src/app/router/route-boundaries.tsx) | TG05 렌더링 오류/권한 안내, TG29·39 실제 접근/인증 경계 보존 |
+| [auth-layout](../../FE/user-web/src/app/layouts/auth-layout.tsx), [public-layout](../../FE/user-web/src/app/layouts/public-layout.tsx), [help-layout](../../FE/user-web/src/app/layouts/help-layout.tsx), [app-shell](../../FE/user-web/src/app/layouts/app-shell.tsx) | TG38~39 / TG33 / TG35 / TG05 각각 공통 틀·언어·좁은 폭 확인 |
+| [공통 UI](../../FE/user-web/src/components/ui) | TG03 입력/버튼, TG04 dialog/status, TG01 이미지/아이콘 표시. 각 기능의 별도 구현도 함께 확인 |
+| [composition](../../FE/user-web/src/lib/use-interaction-composition.ts), [scroll lock](../../FE/user-web/src/lib/lock-page-scroll.ts) | TG03 IME, TG04 중첩 오버레이/스크롤, TG41 회귀 |
+| [object URL](../../FE/user-web/src/lib/use-object-url.ts), [abortable delay](../../FE/user-web/src/lib/abortable-delay.ts) | TG08·26 파일 선택 수명, TG02·40 취소·지연 중 언어 전환. 필요한 변경만 수행 |
+| [mock runtime/seed](../../FE/user-web/src/mocks) | TG00·02·40 데이터 수명 보존, 앱 기본 표시와 사용자/fixture 원문을 구분 |
+| [public 자산](../../FE/user-web/public) | TG01 폰트/브랜드, TG33~37 공개 이미지. 기존 원본·제공 파일·증거 보존, 사용하지 않는 preload 참조와 글리프 확인 |
+
 ## 2. 경로와 직접 진입
 
 정본은 [router](../../FE/user-web/src/app/router/router.tsx)와 route catalog다. 동적 경로는 생성한 실제 ID를 사용하며 과거 ID가 현재 메모리에 있다고 가정하지 않는다.
