@@ -48,7 +48,7 @@
 @media(max-width:700px) { .ledger-income-dialog h2 { padding:24px; }.ledger-income-kind { position:static;margin:15px 24px;justify-content:center; }.ledger-income-fields { grid-template-columns:1fr;padding:24px;gap:20px; }.ledger-income-dialog footer { padding:20px 24px; }.ledger-income-empty { padding:25px 15px; } }
 
 /* 기능 : 원본 생성/준비 모달의 배치와 메모리 CSV 열람의 접근 가능한 크기를 분리한다. */
-.dialog.ledger-export-dialog { width:460px;max-width:calc(100vw - 48px);top:60px;transform:translateX(-50%);color:#192b1f;font-family:"Bonsai Public Gellix",Arial,sans-serif; }
+.dialog.ledger-export-dialog { width:460px;max-width:calc(100vw - 48px);top:60px;transform:translateX(-50%);color:#192b1f;font-family:var(--font-ui); }
 .ledger-export-dialog::backdrop { background:#000d;backdrop-filter:blur(4px); }
 .ledger-export-dialog .dialog__content { padding:60px;display:flex;flex-direction:column; }
 .ledger-export-dialog h2 { order:1;text-align:center;font-size:22px;line-height:28px;font-weight:600;margin:28px 0 42px; }

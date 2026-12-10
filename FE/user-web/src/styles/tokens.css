@@ -1,47 +1,64 @@
-/* G01 비교 근거: RESULTS/G00_RESULT.md. 숫자는 1440×900 비교용 추정 CSS 값이다. */
-@font-face {
-  font-family: "Outfit Preview";
-  src: url("/fonts/outfit-latin-variable.ttf") format("truetype");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
+/* TG01: 토스의 단순함을 참고한 OneHand CRM 공통 기준. 공식 TDS 수치/자산이 아니다. */
 :root {
-  /* 원본 family 미확인: Outfit은 단층 a·기하형 글리프를 비교하기 위한 임시 대체다. */
-  --font-ui: "Outfit Preview", "Malgun Gothic", Arial, sans-serif;
+  /* 설치된 OS 글꼴을 사용해 별도 다운로드 없이 한글·가나·한자·영문을 표시한다. */
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Malgun Gothic", Arial, sans-serif;
   --font-body: 14px;
+  --font-caption: 13px;
   --font-control: 16px;
   --font-dialog-title: 22px;
   --font-page-title: 32px;
-  --line-body: 1.5;
+  --line-body: 1.6;
+  --line-heading: 1.4;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
-  --weight-dialog-title: 500;
-  --color-surface: #fcfcfc;
-  --color-canvas: #f9f9f9;
-  --color-ink: #091713;
-  --color-muted: #626962;
-  --color-placeholder: #afb3b0;
-  --color-border: #c7ccca;
-  --color-divider: #e6eae7;
-  --color-primary: #1b9f00;
-  --color-primary-bottom: #1b9801;
-  --color-danger: #a31e23;
-  --color-focus: #30651f;
+  --weight-dialog-title: 600;
+  --color-surface: #ffffff;
+  --color-canvas: #f7f8fa;
+  --color-ink: #191f28;
+  --color-muted: #58616f;
+  --color-placeholder: #687383;
+  --color-border: #8b95a1;
+  --color-divider: #e5e8eb;
+  --color-primary: #1b64da;
+  --color-primary-hover: #1655bd;
+  /* 기존 소비자 호환용 별칭이며 그라디언트 역할은 폐기한다. */
+  --color-primary-bottom: var(--color-primary);
+  --color-primary-soft: #edf4ff;
+  --color-danger: #c12b3b;
+  --color-danger-soft: #fff0f1;
+  --color-success: #13754d;
+  --color-success-soft: #eaf7f0;
+  --color-warning: #815600;
+  --color-warning-soft: #fff7df;
+  --color-focus: #1b64da;
+  --color-hover: #f2f4f6;
+  --color-disabled: #e5e8eb;
+  --color-on-disabled: #687383;
+  /* 기존 간격 이름을 유지하고 새 화면에서 필요한 중간 단계를 보충한다. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 20px;
   --space-5: 40px;
   --space-6: 60px;
-  --control-height: 40px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --control-height: 44px;
   --button-height: 46px;
-  --radius-control: 6px;
-  --radius-panel: 10px;
-  --dialog-width: 460px;
+  --radius-control: 10px;
+  --radius-panel: 16px;
+  --radius-dialog: 20px;
+  --icon-size: 20px;
+  --icon-stroke: 1.75;
+  --dialog-width: 480px;
   --dialog-top: 60px;
-  --shadow-panel: 0 5px 18px rgb(9 23 19 / 6%);
-  --shadow-dialog: 0 8px 24px rgb(0 0 0 / 12%);
-  --overlay-color: rgb(0 0 0 / 84%);
+  --shadow-panel: 0 4px 16px rgb(25 31 40 / 6%);
+  --shadow-dialog: 0 16px 48px rgb(25 31 40 / 18%);
+  --shadow-popover: 0 8px 28px rgb(25 31 40 / 14%);
+  --overlay-color: rgb(25 31 40 / 42%);
+  --layer-menu: 20;
+  --layer-feedback: 40;
+  --motion-fast: 140ms;
 }

@@ -1,4 +1,4 @@
-.company-settings,.company-details-dialog,.local-company-profile { --public-font:"Bonsai Public Gellix",Arial,sans-serif; font-family:var(--public-font); color:#092019; }
+.company-settings,.company-details-dialog,.local-company-profile { --public-font:var(--font-ui); font-family:var(--public-font); color:#092019; }
 .company-settings input,.company-settings select,.company-details-dialog input,.company-details-dialog select { display:block; width:100%; min-width:0; height:40px; margin-top:12px; border:1px solid #c7ceca; border-radius:5px; padding:8px 10px; background:#fff; color:#16251f; font:400 15px/22px var(--public-font); }
 .company-settings input:focus,.company-settings select:focus,.company-details-dialog input:focus,.company-details-dialog select:focus { outline:1px solid #209b00; border-color:#209b00; }
 .company-settings label,.company-details-dialog label,.company-field-title { display:block; font-size:14px; line-height:20px; font-weight:600; margin:0; }

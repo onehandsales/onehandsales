@@ -7,7 +7,7 @@
 .public-web {
   --public-ink: #003026; --public-green: #16a000; --public-muted: #597469;
   --public-surface: #fcfcfc; --public-border: #d0d6d2; --public-orange: #ee8146;
-  --public-font: "Bonsai Public Gellix", Arial, sans-serif;
+  --public-font: var(--font-ui);
   --public-page-width: 1064px; --public-wide-width: 1280px;
   --public-control-radius: 36px; --public-panel-radius: 60px;
   color: var(--public-ink); background: var(--public-surface); font: 500 16px/1.5 var(--public-font);

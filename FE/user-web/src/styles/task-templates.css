@@ -1,5 +1,5 @@
 /* G30: 원본 PNG를 1440 좌표로 정규화한 값이며 정확한 폰트·DPR은 별도 미확인이다. */
-.template-workspace,.template-read-state { margin:40px 60px; font-family:"Bonsai Public Gellix",Arial,sans-serif; color:#14291c; }
+.template-workspace,.template-read-state { margin:40px 60px; font-family:var(--font-ui); color:#14291c; }
 .template-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:20px; }
 .template-heading>div { display:flex; align-items:center; min-width:0; gap:12px; }
 .template-heading h2 { margin:0; font-size:22px; line-height:28px; font-weight:600; overflow-wrap:anywhere; }
@@ -16,7 +16,7 @@
 .template-task-detail p { white-space:pre-wrap; }
 .template-task-detail ul { padding-left:0; list-style:none; }
 .template-task-detail li { padding:6px 0; }
-.dialog.template-dialog { top:60px; transform:translateX(-50%); font-family:"Bonsai Public Gellix",Arial,sans-serif; color:#14291c; }
+.dialog.template-dialog { top:60px; transform:translateX(-50%); font-family:var(--font-ui); color:#14291c; }
 .dialog.template-name-dialog { width:400px; }
 .dialog.template-editor-dialog { width:600px; }
 .template-dialog>.dialog__surface { background:white; border-radius:5px; max-height:calc(100dvh - 100px); }
