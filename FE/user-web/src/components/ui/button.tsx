@@ -10,7 +10,7 @@ export function Button({ variant = "primary", pending = false, pendingLabel, dis
   const busyLabel = typeof pendingLabel === "string" ? pendingLabel : pendingLabel ? t(pendingLabel) : undefined;
   return <button {...props} type={type} className={clsx("button", "button--" + variant, className)}
     disabled={disabled || pending} aria-busy={pending || props["aria-busy"]}>
-    {pending && <LoaderCircle size={20} strokeWidth={1.75} className="button__spinner" aria-hidden="true" />}
+    {pending && <LoaderCircle size={20} strokeWidth={1.75} className="ui-icon button__spinner" aria-hidden="true" />}
     <span className="button__label">{pending && busyLabel ? busyLabel : children}</span>
     {pending && !busyLabel && <span className="sr-only">{t({ key: "common.loading" })}</span>}
   </button>;

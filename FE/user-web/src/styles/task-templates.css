@@ -6,7 +6,7 @@
 .template-heading>div>button { border:0; background:none; color:#8da883; padding:4px; display:flex; flex-shrink:0; }
 .template-heading>.task-primary { flex-shrink:0; }
 .task-template-empty { text-align:center; border:1px solid #e9ede7; border-radius:8px; padding:36px 20px; color:#6a876e; line-height:28px; }
-.template-text-button { background:none; border:0; color:#55a72b; cursor:pointer; font:600 16px/20px "Bonsai Public Gellix",Arial; }
+.template-text-button { background:none; border:0; color:#55a72b; cursor:pointer; font:600 16px/20px var(--font-ui); }
 .task-template-empty>button { background:none; border:0; padding:0; color:#55a72b; cursor:pointer; font:inherit; }
 .template-task-list>details { border-top:1px solid #e8ede5; border-bottom:1px solid #e8ede5; }
 .template-task-list summary { cursor:pointer; padding:12px 0; font-size:16px; line-height:22px; font-weight:600; list-style:none; display:flex; justify-content:space-between; gap:16px; overflow-wrap:anywhere; }
@@ -23,7 +23,7 @@
 .template-dialog>.dialog__surface>.dialog__content { padding:0; }
 .template-dialog>.dialog__surface>.dialog__content>h2 { margin:0; padding:32px 20px; font-size:24px; line-height:32px; font-weight:600; text-align:center; border-bottom:1px solid #edf0e9; }
 .template-dialog label { display:grid; gap:8px; font-size:14px; line-height:20px; font-weight:600; min-width:0; }
-.template-dialog input:not([type=checkbox]):not([type=file]),.template-dialog textarea { width:100%; min-width:0; box-sizing:border-box; border:1px solid #d1d6ce; border-radius:4px; padding:10px; background:white; color:#14291c; font:400 16px/20px "Bonsai Public Gellix",Arial; }
+.template-dialog input:not([type=checkbox]):not([type=file]),.template-dialog textarea { width:100%; min-width:0; box-sizing:border-box; border:1px solid #d1d6ce; border-radius:4px; padding:10px; background:white; color:#14291c; font:400 16px/20px var(--font-ui); }
 .template-dialog input::placeholder,.template-dialog textarea::placeholder { color:#adb5b0; }
 .template-dialog textarea { height:100px; resize:vertical; }
 .template-name-dialog form { padding:40px; }
@@ -38,7 +38,7 @@
 .template-file-card { width:160px; height:84px; position:relative; border:1px solid #cbbec1; border-radius:5px; background:#fff6f9; margin-bottom:20px; box-shadow:0 2px 3px #0002; }
 .template-file-preview { width:100%; height:100%; padding:0; border:0; background:none; overflow:hidden; border-radius:4px; cursor:pointer; }
 .template-file-preview>img { width:100%; height:100%; object-fit:cover; }
-.template-file-preview>span { position:absolute; inset:12px 25px 10px 12px; font:600 12px/17px "Bonsai Public Gellix",Arial; color:#55a72b; text-align:left; overflow-wrap:anywhere; overflow:hidden; }
+.template-file-preview>span { position:absolute; inset:12px 25px 10px 12px; font:600 12px/17px var(--font-ui); color:#55a72b; text-align:left; overflow-wrap:anywhere; overflow:hidden; }
 .template-file-preview>svg { position:absolute; right:0; bottom:0; padding:5px; width:32px; height:28px; background:#7ab879; color:white; border-radius:5px 0 4px 0; }
 .template-file-remove { position:absolute; right:4px; top:4px; padding:2px; background:#fffc; color:#c99999; border:0; border-radius:3px; display:flex; cursor:pointer; }
 .template-files>.template-text-button { min-height:32px; padding:6px 12px; }
@@ -51,8 +51,8 @@
 .template-subtask-form input { flex:1; border:0!important; padding:2px!important; font-size:14px!important; }
 .template-subtask-form button { border:0; background:#55a72b; color:white; border-radius:4px; padding:6px 16px; font-size:12px; font-weight:600; }
 .template-editor-footer { padding:20px; border-top:1px solid #edf0e9; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-.template-danger { border:0; background:none; color:#ed5d5c; font:400 14px/20px "Bonsai Public Gellix",Arial; cursor:pointer; }
-.template-feedback { position:fixed; z-index:30; right:28px; bottom:90px; display:flex; gap:12px; align-items:center; width:400px; max-width:calc(100vw - 32px); min-height:56px; padding:14px; border-top:3px solid #55a72b; background:white; color:#14291c; border-radius:4px; box-shadow:0 2px 12px #0001; font:600 16px/22px "Bonsai Public Gellix",Arial; }
+.template-danger { border:0; background:none; color:#ed5d5c; font:400 14px/20px var(--font-ui); cursor:pointer; }
+.template-feedback { position:fixed; z-index:30; right:28px; bottom:90px; display:flex; gap:12px; align-items:center; width:400px; max-width:calc(100vw - 32px); min-height:56px; padding:14px; border-top:3px solid #55a72b; background:white; color:#14291c; border-radius:4px; box-shadow:0 2px 12px #0001; font:600 16px/22px var(--font-ui); }
 .template-feedback>svg { color:#55a72b; flex-shrink:0; }.template-feedback>span { flex:1; overflow-wrap:anywhere; }.template-feedback>button { border:0; background:none; color:#a1b09f; font-size:20px; }
 .template-dialog [role=alert] { color:#a33630; overflow-wrap:anywhere; font-size:14px; line-height:20px; }
 .template-image-dialog img { max-width:100%; max-height:60dvh; object-fit:contain; }
@@ -82,7 +82,7 @@
 .template-apply-fields>p:first-child { margin:0 0 40px; font-size:18px; line-height:24px; font-weight:600; color:#748777; text-align:center; }
 .template-apply-fields a { color:#55a72b; text-decoration:none; }
 .template-apply-fields>label+label { margin-top:40px; }
-.template-apply-fields select { width:100%; min-width:0; height:40px; border:1px solid #cfd4ce; border-radius:5px; background:white; color:#14291c; padding:8px 10px; font:400 16px/22px "Bonsai Public Gellix",Arial; }
+.template-apply-fields select { width:100%; min-width:0; height:40px; border:1px solid #cfd4ce; border-radius:5px; background:white; color:#14291c; padding:8px 10px; font:400 16px/22px var(--font-ui); }
 .template-apply-footer { position:relative; padding:20px; border-top:1px solid #edf0e9; }
 .template-apply-footer>.task-primary { width:100%; height:46px; }
 .template-apply-cancel { position:absolute; right:20px; top:-30px; background:none; border:0; font-size:12px; color:#3e7025; }
@@ -104,5 +104,5 @@
 .task-template-link { position:relative; }
 .task-new-group:has(>.task-template-link) { overflow:visible; }
 .task-new-group:has(>.task-template-link)>.task-primary { border-radius:6px 0 0 6px; }
-.task-template-hint { position:absolute; top:calc(100% + 8px); right:0; white-space:nowrap; padding:10px 14px; color:white; background:#14241b; border-radius:3px; font:600 14px/20px "Bonsai Public Gellix",Arial; z-index:5; }
+.task-template-hint { position:absolute; top:calc(100% + 8px); right:0; white-space:nowrap; padding:10px 14px; color:white; background:#14241b; border-radius:3px; font:600 14px/20px var(--font-ui); z-index:5; }
 @media(max-width:760px) { .task-new-group:has(>.task-template-link) { position:relative; }.task-template-link { position:static; }.task-template-hint { left:0; right:auto; max-width:calc(100vw - 48px); white-space:normal; width:max-content; } }

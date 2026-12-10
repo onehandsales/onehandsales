@@ -12,7 +12,7 @@ export function LanguageSelector() {
     if (isLocale(event.currentTarget.value)) setLocale(event.currentTarget.value);
   }
   return <div className="language-selector">
-    <Languages size={20} strokeWidth={1.75} aria-hidden="true" />
+    <Languages size={20} strokeWidth={1.75} className="ui-icon" aria-hidden="true" />
     <SelectField label={t({ key: "language.label" })} labelHidden value={locale} onChange={changeLanguage}>{locales.map(language => <option key={language} value={language} lang={language}>{localeNames[language]}</option>)}</SelectField>
   </div>;
 }

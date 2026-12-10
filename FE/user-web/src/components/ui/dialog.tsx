@@ -98,7 +98,7 @@ export function Dialog({ title, description, children, footer, onClose, canResto
     onClick={handleBackdrop} onKeyDown={handleKeyDown} onCompositionStartCapture={composition.start} onCompositionEndCapture={composition.end}>
     <div className="dialog__surface">
       <div className="dialog__header"><LanguageSelector />
-        <button type="button" className="dialog__close" aria-label={t({ key: "dialog.close" })} disabled={!dismissible} onClick={() => closeRef.current()}><X aria-hidden="true" size={20} strokeWidth={1.75} /></button>
+        <button type="button" className="dialog__close" aria-label={t({ key: "dialog.close" })} disabled={!dismissible} onClick={() => closeRef.current()}><X className="ui-icon" aria-hidden="true" size={20} strokeWidth={1.75} /></button>
       </div>
       <div className="dialog__content">
         <h2 id={titleId} tabIndex={-1} data-dialog-heading>{title}</h2>

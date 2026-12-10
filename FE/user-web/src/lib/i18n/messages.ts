@@ -14,6 +14,7 @@ export const ko = {
   "common.dismiss": "알림 닫기",
   "common.loading": "불러오는 중",
   "common.saving": "저장 중",
+  "common.processing": "처리 중",
   "common.saved": "저장했어요",
   "common.error": "처리하지 못했어요",
   "common.errorMessage": "잠시 후 다시 시도해 주세요.",
@@ -73,7 +74,7 @@ export const ja: Resources = {
 
   "language.label": "言語", "navigation.skip": "本文へ移動", "dialog.close": "閉じる",
   "common.cancel": "キャンセル", "common.save": "保存", "common.confirm": "確認", "common.retry": "再試行",
-  "common.dismiss": "通知を閉じる", "common.loading": "読み込み中", "common.saving": "保存中",
+  "common.dismiss": "通知を閉じる", "common.loading": "読み込み中", "common.saving": "保存中", "common.processing": "処理中",
   "common.saved": "保存しました", "common.error": "処理できませんでした", "common.errorMessage": "しばらくしてからもう一度お試しください。",
   "common.empty": "まだ内容がありません", "common.required": "必須項目",
   "validation.required": "この項目を入力してください。", "validation.email": "メールアドレスを確認してください。",
@@ -99,7 +100,7 @@ export const en: Resources = {
 
   "language.label": "Language", "navigation.skip": "Skip to content", "dialog.close": "Close dialog",
   "common.cancel": "Cancel", "common.save": "Save", "common.confirm": "Confirm", "common.retry": "Try again",
-  "common.dismiss": "Dismiss notification", "common.loading": "Loading", "common.saving": "Saving",
+  "common.dismiss": "Dismiss notification", "common.loading": "Loading", "common.saving": "Saving", "common.processing": "Processing",
   "common.saved": "Saved", "common.error": "Something went wrong", "common.errorMessage": "Please try again in a moment.",
   "common.empty": "Nothing here yet", "common.required": "Required",
   "validation.required": "Enter a value.", "validation.email": "Check the email address.",

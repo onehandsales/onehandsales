@@ -12,7 +12,7 @@ export function ConfirmDialog({ title, description, confirmLabel, onConfirm, onC
   const canCancel = !pending || cancelWhilePending;
   return <Dialog title={text(title)} description={text(description)} onClose={onClose} dismissible={canCancel} initialFocusRef={cancel}
     footer={<div className="dialog__actions"><Button ref={cancel} variant="secondary" disabled={!canCancel} onClick={onClose}>{t({ key: "common.cancel" })}</Button>
-      <Button variant={danger ? "danger" : "primary"} pending={pending} pendingLabel={{ key: "common.saving" }} onClick={onConfirm}>{text(confirmLabel)}</Button></div>}>
+      <Button variant={danger ? "danger" : "primary"} pending={pending} pendingLabel={{ key: "common.processing" }} onClick={onConfirm}>{text(confirmLabel)}</Button></div>}>
     {children}
   </Dialog>;
 }
