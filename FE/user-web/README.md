@@ -1,6 +1,6 @@
 # User Web — 토스 방향 UX/UI 전환
 
-현재 기준(2026-12-10): [TOSS_UXUI_PLAN](../../TODO/TOSS_UXUI_PLAN/README.md)·[UX 026](../../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md). 토스의 깔끔함·단순함 + 한국어 기본/일본어/영어를 적용하며 기존 Bonsai 업무와 목 인증/데이터 연결을 보존한다. 현재 승인 실행은 TG00~TG04이고 상태·검증·커밋은 [Goal 순서](../../TODO/TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md)와 각 결과를 따른다.
+현재 기준(2026-12-10): [TOSS_UXUI_PLAN](../../TODO/TOSS_UXUI_PLAN/README.md)·[UX 026](../../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md). 토스의 깔끔함·단순함 + 한국어 기본/일본어/영어를 적용하며 기존 Bonsai 업무와 목 인증/데이터 연결을 보존한다. 이전 TG00~TG08의 개발/검증/커밋을 보존하며 현재는 토스 중심 화면 재구성의 문서 재정비다. 대표 시안 확인 뒤 공통 UI·담당 화면에 적용하는 [새 순서](../../TODO/TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md#redesign-sequence)를 따른다. 이번 문서 작업에서 FE 소스·테스트·설정은 변경하지 않는다.
 
 실제 API·서버 저장·외부 서비스·DB/API 설계·배포는 제외한다. 기존 검수 앱의 자동 갱신/초기화를 피하려면 별도 작업 폴더와 검증 환경을 사용하고 기존 프로세스·개인 브라우저·증거를 보존한다. 새 환경의 포트/세션은 직접 확인한다.
 

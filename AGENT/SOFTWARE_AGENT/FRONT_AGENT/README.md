@@ -1,6 +1,6 @@
 ## 현재 User Web 작업 — 2026-12-10
 
-[UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)·[TOSS_UXUI_PLAN](../../../TODO/TOSS_UXUI_PLAN/README.md)에 따라 토스의 깔끔함·단순함과 ko/ja/en(기본 ko)으로 전환한다. 묶음 1 TG00→TG04는 완료했고 현재 승인 묶음은 TG05→TG08이며 Goal마다 구현·검토/보완·필수 검증·문서화 후 개별 커밋한다. 문서 전용 Goal에는 제품 검사를 강제하지 않는다. TG09 이후·실API·BE/DB/API 설계·push/배포는 이번 범위 밖이다.
+[UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)·[TOSS_UXUI_PLAN](../../../TODO/TOSS_UXUI_PLAN/README.md)에 따라 토스의 깔끔함·단순함과 ko/ja/en(기본 ko)으로 전환한다. 이전 TG00~TG08 개발 이력을 보존하며 현재는 탐색·화면 구성·입력 경험까지 재구성하기 위한 문서 재정비다. 후속 구현은 TG00/TG01 대표 시안·사용자 방향 확인부터 진행한다. 현재 문서 작업으로 제품 구현/검증/커밋을 시작하지 않는다. 이후 승인된 Goal은 검토/수정·필수 검증·기록 후 개별 커밋하는 방식을 유지한다. 문서 전용 Goal에는 제품 검사를 강제하지 않는다. TG09 이후·실API·BE/DB/API 설계·push/배포는 이번 범위 밖이다.
 
 아래 날짜별 G 기록은 이력이다. 기존 완료/잔여는 [최신 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md#product-ux-review-20261210)에서 확인한다. 기술 규칙은 그대로 적용하고 Bonsai 단일 시각 재현 문구만 026으로 대체한다. UWR-001/002 종료·VoiceOver 제외를 유지한다.
 

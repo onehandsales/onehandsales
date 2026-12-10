@@ -6,7 +6,7 @@
 
 | 문서 | 역할 |
 | --- | --- |
-| [UX_UI_DIRECTION](UX_UI_DIRECTION.md) | 시각·사용성 방향, 토스 공식 출처와 적용 한계 |
+| [UX_UI_DIRECTION](UX_UI_DIRECTION.md) | 화면 재구성 방향·실제 토스 참조·공식 지침·대표 시안/디자인 판정 기준 |
 | [UX_WRITING_GUIDE](UX_WRITING_GUIDE.md) | 한국어·일본어·영어의 명확한 문구, 한국어 기본값과 업무 의미 보존 |
 | [BONSAI_BENCHMARK_RESEARCH](BONSAI_BENCHMARK_RESEARCH.md) | 확보한 분석·원본·공식 업무 근거와 과거 조사 이력 |
 | [GUMMBLE_RESEARCH_GUIDE](GUMMBLE_RESEARCH_GUIDE.md) | 기존 자료 우선 확인, 필요 시 보충 조사와 출처 구분 |
@@ -18,6 +18,6 @@
 
 [KIT_SELECTION_UX](KIT_SELECTION_UX.md)는 과거 전략 기록이다. 새 온보딩 선행 조건으로 적용하지 않는다.
 
-현재 상태는 [최신 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md), [G84 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-product-ux-review-20261210), [실제 라우터](../../../FE/user-web/src/app/router/router.tsx)를 함께 확인한다. PM의 과거 목표나 화면 목록만으로 현행 구현을 판단하지 않는다.
+현재 상태는 [토스 전환·재작업 순서](../../../TODO/TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md#redesign-sequence), [이전 Bonsai 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md), [G84 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-product-ux-review-20261210), [실제 라우터](../../../FE/user-web/src/app/router/router.tsx)를 함께 확인한다. PM의 과거 목표나 화면 목록만으로 현행 구현을 판단하지 않는다.
 
 관련 기준: [UX 검토](../UX_REVIEW_CHECKLIST.md), [엔지니어링 검토](../../SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md).
