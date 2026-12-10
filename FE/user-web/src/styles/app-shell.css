@@ -42,11 +42,11 @@
  .app-mobile-toggle { display:grid; place-items:center; border:0; border-radius:var(--radius-control); background:transparent; color:var(--color-muted); width:44px; height:44px; padding:0; flex-shrink:0; cursor:pointer; }
  .app-toolbar .app-search { width:44px; height:44px; padding:0; justify-content:center; flex-shrink:0; }
  .app-track,.app-toolbar .app-search { position:relative; }
- .app-track>span,.app-toolbar .app-search>span { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+ .app-track>span:not(.time-toolbar-pause),.app-toolbar .app-search>span { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
  .app-toolbar .app-new { padding-inline:10px; font-size:14px; }
  .app-toolbar .app-new .ui-icon { display:none; }
 }
 
-.app-toolbar .app-track { min-height:44px; color:var(--color-muted); font:inherit; }
-.app-toolbar .app-track>svg { color:var(--color-primary); width:24px; height:24px; }
-.app-toolbar .time-toolbar-pause { color:var(--color-primary); }
+.app-toolbar .app-track { min-width:44px; min-height:44px; justify-content:center; border-radius:var(--radius-control); color:var(--color-muted); font:inherit; }
+.app-toolbar .time-tracker>.app-track>svg { color:var(--color-primary); width:24px; height:24px; }
+.app-toolbar .time-toolbar-pause { background:var(--color-danger); color:var(--color-surface); box-shadow:0 0 0 4px var(--color-danger-soft); }
