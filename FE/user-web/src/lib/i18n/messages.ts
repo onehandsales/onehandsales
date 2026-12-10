@@ -1,6 +1,8 @@
+import { dashboardKo, dashboardJa, dashboardEn } from "./dashboard-messages";
 import { navigationKo, navigationJa, navigationEn } from "./navigation-messages";
 export const ko = {
   ...navigationKo,
+  ...dashboardKo,
   "create.new": "새로 만들기", "create.menu": "새 업무 만들기", "create.client": "고객", "create.project": "프로젝트", "create.invoice": "청구서", "create.proposal": "제안서", "create.contract": "계약서", "create.form": "폼", "create.expense": "비용",
   "feedback.clientCreated": "고객을 추가했어요.",
   "clientField.deleteTitle": "고객 필드를 삭제할까요?", "clientField.deleteAction": "필드 삭제",
@@ -70,6 +72,7 @@ export type MessageKey = keyof typeof ko;
 type Resources = { [K in MessageKey]: typeof ko[K] extends string ? string : { one: string; other: string } };
 export const ja: Resources = {
   ...navigationJa,
+  ...dashboardJa,
   "create.new": "新規作成", "create.menu": "新しい業務を作成", "create.client": "顧客", "create.project": "プロジェクト", "create.invoice": "請求書", "create.proposal": "提案書", "create.contract": "契約書", "create.form": "フォーム", "create.expense": "経費",
   "feedback.clientCreated": "顧客を追加しました。",
   "clientField.deleteTitle": "顧客フィールドを削除しますか？", "clientField.deleteAction": "フィールドを削除",
@@ -97,6 +100,7 @@ export const ja: Resources = {
 };
 export const en: Resources = {
   ...navigationEn,
+  ...dashboardEn,
   "create.new": "New", "create.menu": "Create new", "create.client": "Client", "create.project": "Project", "create.invoice": "Invoice", "create.proposal": "Proposal", "create.contract": "Contract", "create.form": "Form", "create.expense": "Expense",
   "feedback.clientCreated": "Client added successfully.",
   "clientField.deleteTitle": "Delete client field?", "clientField.deleteAction": "Delete field",

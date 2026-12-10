@@ -1,3 +1,4 @@
+import { PreviewError } from "@/features/preview";
 import type { PreviewRuntime, PreviewScope } from "@/features/preview";
 import type { ProjectStore } from "@/features/projects";
 import type { TaskStore } from "@/features/tasks";
@@ -7,6 +8,7 @@ import type { ContractStore } from "@/features/contracts";
 import type { FormStore } from "@/features/forms";
 import type { TimeStore } from "@/features/time-tracking";
 
+type DashboardReadError = { source: string; message: string; kind?: PreviewError["kind"] };
 export type DashboardSources = { projects: ProjectStore; tasks: TaskStore; invoices: InvoiceStore; proposals: ProposalStore; contracts: ContractStore; forms: FormStore; time: TimeStore };
 // 기능 : 공개 도메인 조회만 조합하고 영역별 실패·현재 접근 문맥·늦은 결과를 분리한다.
 export function createDashboardStore(runtime: PreviewRuntime, sources: DashboardSources, now: () => number = Date.now) {
@@ -21,7 +23,7 @@ export function createDashboardStore(runtime: PreviewRuntime, sources: Dashboard
     const results = await Promise.allSettled([sources.projects.read(scope, signal), sources.tasks.read(scope, signal), sources.invoices.read(scope, signal), sources.proposals.read(scope, signal), sources.contracts.read(scope, signal), sources.forms.read(scope, signal), sources.time.read(scope, signal)] as const);
     signal.throwIfAborted(); assertScope(scope); if (version !== expected) throw new DOMException("Dashboard data changed", "AbortError");
     const names = ["Projects", "Tasks", "Invoices", "Proposals", "Contracts", "Forms", "Time"];
-    const errors = results.flatMap((result, index) => result.status === "rejected" ? [{ source: names[index]!, message: result.reason instanceof Error ? result.reason.message : "Unable to load this section." }] : []);
+    const errors: DashboardReadError[] = results.flatMap((result, index) => result.status === "rejected" ? [{ source: names[index]!, kind: result.reason instanceof PreviewError ? result.reason.kind : undefined, message: result.reason instanceof Error ? result.reason.message : "Unable to load this section." }] : []);
     return { projects: value(results[0]), tasks: value(results[1]), invoices: value(results[2]), proposals: value(results[3]), contracts: value(results[4]), forms: value(results[5]), time: value(results[6]), errors };
   }
   // 기능 : 실패 영역은 null로 남겨 성공한 빈 목록과 구분한다.

@@ -31,7 +31,8 @@ describe("TG02 locale boundary", () => {
         expect(texts).toHaveLength(sourceTexts.length);
         texts.forEach((text, index) => {
           expect(text.trim()).not.toBe("");
-          expect(text.match(/\{\w+\}/g) ?? []).toEqual(sourceTexts[index]?.match(/\{\w+\}/g) ?? []);
+          // 이유 : 언어별 어순은 달라도 변수의 종류와 등장 횟수는 같아야 한다.
+          expect((text.match(/\{\w+\}/g) ?? []).sort()).toEqual((sourceTexts[index]?.match(/\{\w+\}/g) ?? []).sort());
         });
       }
     }

@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import type { ReactNode, MouseEvent } from "react";
 import { usePreviewEnvironment } from "@/features/preview";
@@ -11,9 +12,10 @@ export function DashboardLink({ to, children, state = {}, current, ...props }: {
 }
 // 기능 : 같은 사용자·작업공간의 대시보드 별칭을 표준 경로로 되돌리고 확정 조회 문맥을 보존한다.
 export function DashboardReturn() {
+  const { t } = useLocale();
   const entry = useDashboardEntry(); const location = useLocation(); const navigate = useNavigate(); const { state } = usePreviewEnvironment(); const origin = location.state?.dashboardOrigin;
   if (!origin || origin.actorId !== state.session?.id || origin.workspaceId !== state.workspaceId || typeof origin.pathname !== "string" || !/^\/app\/*$/i.test(origin.pathname) || typeof origin.search !== "string" || typeof origin.hash !== "string") return null;
   // 기능 : 현재 방문에서만 저장한 대시보드 출발 문맥으로 복귀한다.
   function back() { if (entry.isCurrent()) void navigate({ pathname: "/app", search: origin.search, hash: origin.hash }, { state: origin.state }); }
-  return <button className="search-return" onClick={back}>Back to dashboard</button>;
+  return <button className="search-return" onClick={back}>{t({ key: "dash.return" })}</button>;
 }

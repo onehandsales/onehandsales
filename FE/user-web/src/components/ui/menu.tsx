@@ -1,8 +1,8 @@
 import type { KeyboardEvent, MouseEvent, ReactNode, RefObject } from "react";
 import { Popover } from "./popover";
-type MenuProps = { anchorRef: RefObject<HTMLElement | null>; surfaceRef?: RefObject<HTMLDivElement | null>; label: string; onClose: () => void; children: ReactNode };
+type MenuProps = { className?: string; anchorRef: RefObject<HTMLElement | null>; surfaceRef?: RefObject<HTMLDivElement | null>; label: string; onClose: () => void; children: ReactNode };
 // 기능 : 기존 링크/버튼 의미를 보존하며 메뉴의 방향키·경계 이동·Space 실행을 제공한다.
-export function Menu({ children, ...props }: MenuProps) {
+export function Menu({ children, className = "", ...props }: MenuProps) {
   // 기능 : aria-disabled 링크도 포인터/Enter의 실제 이동을 차단한다.
   function guardDisabled(event: MouseEvent<HTMLDivElement>) {
     if (event.target instanceof Element && event.target.closest('[role="menuitem"][aria-disabled="true"]')) { event.preventDefault(); event.stopPropagation(); }
@@ -19,5 +19,5 @@ export function Menu({ children, ...props }: MenuProps) {
     const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (index + (event.key === "ArrowUp" ? -1 : 1) + items.length) % items.length;
     items[next]?.focus();
   }
-  return <Popover {...props} role="menu" className="ui-menu" initialFocus="first" onKeyDown={navigate} onClickCapture={guardDisabled}>{children}</Popover>;
+  return <Popover {...props} role="menu" className={"ui-menu " + className} initialFocus="first" onKeyDown={navigate} onClickCapture={guardDisabled}>{children}</Popover>;
 }

@@ -1,7 +1,10 @@
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { Menu } from "@/components/ui/menu";
 import { Dialog } from "@/components/ui/dialog";
 import { usePreviewEnvironment } from "@/features/preview";
 import { MoreHorizontal } from "lucide-react";
-import type { KeyboardEvent } from "react";
 import { useEffect,useRef,useState } from "react";
 import { useTaskMutation } from "../hooks/use-task-mutation";
 import { useTasks } from "../hooks/use-tasks";
@@ -10,7 +13,8 @@ import type { Task,TaskLifecycleAction } from "../model/task-types";
 type ActionVisit = { key: string; kind: "menu" | "delete" | "information"; title?: string };
 
 // 기능 : 카드·패널의 같은 작업 메뉴에서 보관과 확인 후 삭제를 구분하고 열림별 요청·초점을 관리한다.
-export function TaskActions({ task, label = "Task actions" }: { task: Task; label?: string }) {
+export function TaskActions({ task, label }: { task: Task; label?: string }) {
+  const { t } = useLocale();
   const query = useTasks(); const mutation = useTaskMutation(); const { entry } = mutation; const { state: preview } = usePreviewEnvironment();
   const [visit, setVisit] = useState<ActionVisit | null>(null); const active = useRef<ActionVisit | null>(null);
   const [copied, setCopied] = useState(false); const copying = useRef<object | null>(null); const saving = useRef<object | null>(null);
@@ -56,35 +60,18 @@ export function TaskActions({ task, label = "Task actions" }: { task: Task; labe
     catch { if (isCurrent() && copying.current === attempt) setCopied(false); }
     finally { if (copying.current === attempt) copying.current = null; }
   }
-  const closeRef = useRef(closeCurrent);
-  // 기능 : 메뉴 구독에는 최신 닫기 함수를 전달한다.
-  useEffect(function updateClose() { closeRef.current = closeCurrent; });
   // 기능 : 방문·범위 전환 시 안내와 이전 요청 표시를 정리한다.
   useEffect(function resetVisit() { active.current = null; saving.current = null; copying.current = null; setVisit(null); setCopied(false); }, [entry.key]);
-  // 기능 : 메뉴 첫 항목과 바깥 클릭을 해당 열림에 연결하고 구독을 정리한다.
-  useEffect(function bindMenu() {
-    if (!open) return; root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-    // 기능 : 바깥 클릭은 새로 선택한 제어의 초점을 유지하며 메뉴만 닫는다.
-    function outside(event: PointerEvent) { if (event.target instanceof Node && !root.current?.contains(event.target)) closeRef.current(); }
-    document.addEventListener("pointerdown", outside);
-    return function cleanup() { document.removeEventListener("pointerdown", outside); };
-  }, [open, visit]);
-  // 기능 : 메뉴 탐색과 Escape를 처리하되 닫힌 메뉴의 키 입력은 거부한다.
-  function keydown(event: KeyboardEvent) {
-    if (!open || !isCurrent()) return;
-    if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeCurrent(true); }
-    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) { event.preventDefault(); const buttons = [...root.current!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]; const index = buttons.indexOf(document.activeElement as HTMLButtonElement); buttons[event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (index + (event.key === "ArrowUp" ? -1 : 1) + buttons.length) % buttons.length]?.focus(); }
-  }
-  return <div className="task-actions" ref={root} onKeyDown={keydown}><button type="button" ref={trigger} aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={toggle}><MoreHorizontal size={20} /></button>
-    {open && <div className="task-action-menu" role="menu" aria-label="Task actions menu">
-      <button role="menuitem" type="button" onClick={() => transition("information", "Following tasks")}>Unfollow</button>
-      <button role="menuitem" type="button" onClick={() => transition("information", "Copy Link")}>Copy Link</button>
-      <button role="menuitem" type="button" aria-disabled={!allowed || mutation.pending} onClick={() => void perform("archive")}>{mutation.pending ? "Archiving…" : "Archive"}</button>
-      <button role="menuitem" type="button" aria-disabled={!allowed || mutation.pending} onClick={() => { if (allowed) transition("delete"); }}>Delete</button>
-      {!allowed && <p className="task-permission-note">Only the workspace owner can archive or delete tasks at this time.</p>}
-      {mutation.error && <p role="alert">{mutation.error}</p>}{mutation.pending && <button type="button" onClick={() => cancelPending(true)}>Cancel archive</button>}
-    </div>}
-    {visit?.kind === "delete" && visit.key === entry.key && <Dialog className="task-delete-dialog" title="Confirm Deletion" onClose={() => closeCurrent()}><p>Are you sure you want to permanently delete this task?</p><p className="task-delete-target sr-only">{task.title}</p>{mutation.error && <p role="alert">{mutation.error}</p>}<button className="task-delete-confirm" type="button" disabled={mutation.pending} onClick={() => void perform("delete")}>{mutation.pending ? "Deleting…" : "Delete Task"}</button>{mutation.pending && <button type="button" className="task-delete-cancel" onClick={() => cancelPending()}>Cancel deletion</button>}</Dialog>}
-    {visit?.kind === "information" && visit.key === entry.key && <Dialog title={visit.title!} onClose={() => closeCurrent()}>{visit.title === "Copy Link" ? <><label>Task link<input readOnly value={url.href} onFocus={event => event.currentTarget.select()} /></label><button type="button" onClick={() => void copyLink()}>Copy link</button><p role="status">{copied ? "Link copied." : "Copy the link to this task."}</p></> : <p>Following and notifications are not available at this time.</p>}<button type="button" onClick={() => closeCurrent()}>Return to task</button></Dialog>}
+  return <div className="task-actions" ref={root}><button type="button" ref={trigger} aria-label={label ?? t({ key: "taskAction.actions" })} aria-haspopup="menu" aria-expanded={open} onClick={toggle}><MoreHorizontal size={20} /></button>
+    {open && <Menu className="task-action-menu" anchorRef={trigger} label={t({ key: "taskAction.menu" })} onClose={() => closeCurrent()}>
+      <button role="menuitem" type="button" onClick={() => transition("information", "Following tasks")}>{t({ key: "taskAction.unfollow" })}</button>
+      <button role="menuitem" type="button" onClick={() => transition("information", "Copy Link")}>{t({ key: "taskAction.copy" })}</button>
+      <button role="menuitem" type="button" aria-disabled={!allowed || mutation.pending} onClick={() => void perform("archive")}>{t({ key: mutation.pending ? "taskAction.archiving" : "taskAction.archive" })}</button>
+      <button role="menuitem" type="button" aria-disabled={!allowed || mutation.pending} onClick={() => { if (allowed) transition("delete"); }}>{t({ key: "taskAction.delete" })}</button>
+      {!allowed && <p className="task-permission-note">{t({ key: "taskAction.permission" })}</p>}
+      {mutation.error && <p role="alert">{t({ key: "dash.saveError" })}</p>}{mutation.pending && <button type="button" onClick={() => cancelPending(true)}>{t({ key: "taskAction.cancelArchive" })}</button>}
+    </Menu>}
+    {visit?.kind === "delete" && visit.key === entry.key && <Dialog className="task-delete-dialog" title={t({ key: "taskAction.confirmDelete" })} onClose={() => closeCurrent()}><p>{t({ key: "taskAction.deleteWarning" })}</p><p className="task-delete-target sr-only">{task.title}</p>{mutation.error && <p role="alert">{t({ key: "dash.saveError" })}</p>}<Button variant="danger" className="task-delete-confirm" type="button" disabled={mutation.pending} onClick={() => void perform("delete")}>{t({ key: mutation.pending ? "taskAction.deleting" : "taskAction.deleteTask" })}</Button>{mutation.pending && <Button variant="quiet" type="button" className="task-delete-cancel" onClick={() => cancelPending()}>{t({ key: "taskAction.cancelDelete" })}</Button>}</Dialog>}
+    {visit?.kind === "information" && visit.key === entry.key && <Dialog title={t({ key: visit.title === "Copy Link" ? "taskAction.copy" : "taskAction.following" })} onClose={() => closeCurrent()}>{visit.title === "Copy Link" ? <><Field label={{ key: "taskAction.link" }} readOnly value={url.href} onFocus={event => event.currentTarget.select()} /><Button type="button" onClick={() => void copyLink()}>{t({ key: "taskAction.copyAction" })}</Button><p role="status">{t({ key: copied ? "taskAction.copied" : "taskAction.copyHelp" })}</p></> : <p>{t({ key: "taskAction.followingUnavailable" })}</p>}<Button variant="quiet" type="button" onClick={() => closeCurrent()}>{t({ key: "taskAction.return" })}</Button></Dialog>}
   </div>;
 }
