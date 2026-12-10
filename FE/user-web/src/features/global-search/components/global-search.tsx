@@ -1,3 +1,7 @@
+import { useLocale } from "@/lib/i18n/use-locale";
+import { PreviewError } from "@/features/preview";
+import { Button } from "@/components/ui/button";
+import { searchItemText } from "../model/search-presentation";
 import { useCallback, useContext, useEffect, useId, useRef, useState, type RefObject } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Search, LoaderCircle } from "lucide-react";
@@ -12,6 +16,7 @@ import "./global-search.css";
 
 // 기능 : 검색 버튼·단축키와 각 열기의 취소 신호를 연결하고 같은 렌더의 재열기도 독립시킨다.
 export function GlobalSearch() {
+  const { t } = useLocale();
   const entry = useSearchEntry();
   const [opening, setOpening] = useState<{ key: string; id: number; controller: AbortController } | null>(null);
   const opened = useRef<typeof opening>(null);
@@ -39,34 +44,36 @@ export function GlobalSearch() {
     function key(event: KeyboardEvent) { if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k" || event.isComposing || event.keyCode === 229 || event.repeat || (event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))) return; if (open()) event.preventDefault(); }
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   }, [open]);
-  return <><button type="button" className="app-search global-search-trigger" onClick={open} aria-haspopup="dialog"><Search size={22} aria-hidden="true"/><span>Search</span></button>{opening && opening.key === entry.key && <SearchDialog key={opening.id} contentRef={content} controller={opening.controller} onClose={close}/>}</>;
+  return <><button type="button" className="app-search global-search-trigger" onClick={open} aria-haspopup="dialog"><Search className="ui-icon" aria-hidden="true"/><span>{t({ key: "search.open" })}</span></button>{opening && opening.key === entry.key && <SearchDialog key={opening.id} contentRef={content} controller={opening.controller} onClose={close}/>}</>;
 }
 
 // 기능 : 열기별 검색 결과와 접근 가능한 선택을 표시하고 자기 모달의 읽기 참조를 부모에 제공한다.
 function SearchDialog({ controller, onClose, contentRef }: { controller: AbortController; onClose: () => boolean; contentRef: RefObject<HTMLDivElement | null> }) {
+  const { t, locale } = useLocale();
   const search = useSearchDialog(controller, onClose); const listId = useId();
   const { rows, navigation, active, busy, count, query } = search;
-  return <Dialog title="Search Bonsai" className="global-search-dialog" onClose={onClose} footer={<><kbd>⌘</kbd> <kbd>K</kbd> to open <kbd>ESC</kbd> to close</>}>
+  return <Dialog title={t({ key: "search.title" })} className="global-search-dialog" onClose={onClose} footer={<span>{t({ key: "search.shortcut" })}</span>}>
     <div ref={contentRef} onKeyDown={search.keyDown}>
-      <div className="global-search-input"><Search aria-hidden="true"/><input ref={search.input} aria-label="Search Bonsai" placeholder="Search…" value={search.draft} maxLength={500} role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls={listId} aria-activedescendant={!busy && !query.isError && count ? `${listId}-${active}` : undefined} onChange={search.change} onCompositionStart={search.startComposition} onCompositionEnd={search.endComposition}/>{busy && <LoaderCircle aria-hidden="true" className="search-spinner"/>}</div>
-      {!search.draft.trim() && <h3>Recently Viewed</h3>}
-      {busy && <p role="status" className="search-status">Searching… Results are not selectable yet.</p>}
-      {query.isError && !busy && <div role="alert" className="search-status">{query.error.message}<button type="button" onClick={search.retry}>Retry search</button></div>}
-      <div id={listId} role="listbox" aria-label={search.committed ? "Search results" : "Recently Viewed"} aria-busy={busy} className="global-search-results">
-        {navigation && <button type="button" className="search-navigation" id={`${listId}-0`} role="option" aria-selected={active === 0} disabled={busy || query.isError} onFocus={() => search.select(0)} onMouseEnter={() => search.select(0)} onClick={() => search.choose()}><span className="search-kind">Go To →</span><strong>Contracts</strong></button>}
-        {!query.isError && rows.map((row, index) => { const position = index + (navigation ? 1 : 0); return <button type="button" key={searchIdentity(row)} id={`${listId}-${position}`} role="option" aria-selected={active === position} disabled={busy} onFocus={() => search.select(position)} onMouseEnter={() => search.select(position)} onClick={() => search.choose(row)} data-search-kind={row.kind} data-search-id={row.id}><span><strong>{row.title}</strong><small>{row.relation}</small></span><span className="search-row-meta"><b className="search-kind">{row.kind}</b><small>{row.detail}</small></span></button>; })}
+      <div className="global-search-input"><Search className="ui-icon" aria-hidden="true"/><input ref={search.input} aria-label={t({ key: "search.title" })} placeholder={t({ key: "search.placeholder" })} value={search.draft} maxLength={500} role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls={listId} aria-activedescendant={!busy && !query.isError && count ? `${listId}-${active}` : undefined} onChange={search.change} onCompositionStart={search.startComposition} onCompositionEnd={search.endComposition}/>{busy && <LoaderCircle aria-hidden="true" className="ui-icon search-spinner"/>}</div>
+      {!search.draft.trim() && <h3>{t({ key: "search.recent" })}</h3>}
+      {busy && <p role="status" className="search-status">{t({ key: "search.loading" })}</p>}
+      {query.isError && !busy && <div role="alert" className="search-status">{t({ key: query.error instanceof PreviewError && query.error.kind === "denied" ? "search.denied" : "search.error" })}<Button variant="secondary" onClick={search.retry}>{t({ key: "search.retry" })}</Button></div>}
+      <div id={listId} role="listbox" aria-label={t({ key: search.committed ? "search.results" : "search.recent" })} aria-busy={busy} className="global-search-results">
+        {navigation && <button type="button" className="search-navigation" id={`${listId}-0`} role="option" aria-selected={active === 0} disabled={busy || query.isError} onFocus={() => search.select(0)} onMouseEnter={() => search.select(0)} onClick={() => search.choose()}><span className="search-kind">{t({ key: "search.goTo" })}</span><strong>{t({ key: "nav.contracts" })}</strong></button>}
+        {!query.isError && rows.map((row, index) => { const position = index + (navigation ? 1 : 0); const text = searchItemText(row, locale); return <button type="button" key={searchIdentity(row)} id={`${listId}-${position}`} role="option" aria-selected={active === position} disabled={busy} onFocus={() => search.select(position)} onMouseEnter={() => search.select(position)} onClick={() => search.choose(row)} data-search-kind={row.kind} data-search-id={row.id}><span><strong>{text.title}</strong><small>{row.relation}</small></span><span className="search-row-meta"><b className="search-kind">{t({ key: `search.kind.${row.kind}` })}</b><small>{text.detail}</small></span></button>; })}
       </div>
-      {!busy && !query.isError && !count && <p role="status" className="search-status">{search.committed ? "No results found." : "No recently viewed items yet."}</p>}
+      {!busy && !query.isError && !count && <p role="status" className="search-status">{t({ key: search.committed ? "search.empty" : "search.noRecent" })}</p>}
     </div>
   </Dialog>;
 }
 
 // 기능 : 현재 문서·사용자·방문의 안전한 검색 출발 정보만 한 번 복원한다.
 export function SearchReturn() {
+  const { t } = useLocale();
   const location = useLocation(); const navigate = useNavigate(); const { state } = usePreviewEnvironment(); const store = useContext(SearchContext);
   const entry = useSearchEntry(); const used = useRef<typeof entry.lifetime | null>(null);
   const origin = searchOrigin(location.state?.searchReturn, state, store?.documentId ?? "");
   // 기능 : 이동 직후 이전 복귀 버튼과 연속 클릭이 새 방문을 바꾸지 못하게 한다.
   function back() { if (!origin || !entry.isCurrent() || used.current === entry.lifetime) return; used.current = entry.lifetime; void navigate({ pathname: origin.pathname, search: origin.search, hash: origin.hash }, { state: origin.state }); }
-  return origin ? <button type="button" className="search-return" onClick={back}>Back to search origin</button> : null;
+  return origin ? <button type="button" className="search-return" onClick={back}>{t({ key: "search.return" })}</button> : null;
 }

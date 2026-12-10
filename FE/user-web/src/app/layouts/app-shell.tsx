@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { Dialog } from "@/components/ui/dialog";
 import { AccountEntryContext } from "@/features/account-settings";
 import { CreateMenu } from "@/features/app-shell/create-menu";
@@ -36,13 +37,14 @@ import { QueryScope } from "../providers/query-scope";
 
 // 기능 : 내부 메뉴·검색·전역 생성과 복귀 제어에 실제 방문과 공통 접근 문맥을 공급한다.
 export function AppShell({ getEntryKey, entrySource }: { getEntryKey: () => string; entrySource: AuthEntrySource }) {
+  const { t } = useLocale();
   const location = useLocation(); const [params] = useSearchParams();
   const { state: preview } = usePreviewEnvironment(); const invited = !!invitationAccess(preview);
   const { store: companies } = useCompanySetup();
   const { collapsed, mobileOpen, desktopSidebar, mobileTrigger, toggleSidebar, openMobile, closeMobile, guardNavigation } = useWorkspaceNavigation(getEntryKey);
   return <FormEntryContext.Provider value={entrySource}><AccountEntryContext.Provider value={entrySource}><PortalEntryContext.Provider value={entrySource}><InvoiceEntryContext.Provider value={entrySource}><ContractEntryContext.Provider value={entrySource}><ProposalEntryContext.Provider value={entrySource}><ServiceEntryContext.Provider value={entrySource}><DashboardEntryContext.Provider value={entrySource}><BookkeepingEntryContext.Provider value={entrySource}><TimeEntryContext.Provider value={entrySource}><TemplateEntryContext.Provider value={entrySource}><TaskEntryContext.Provider value={entrySource}><SearchEntryContext.Provider value={entrySource}><ProjectEntryContext.Provider value={entrySource}><ClientEntryContext.Provider value={entrySource}><TeamEntryContext.Provider value={entrySource}><CompanyEntryContext.Provider value={entrySource}><div className={`app-shell${collapsed ? " has-collapsed-sidebar" : ""}${invited ? " is-invited" : ""}`}>
     <aside onClickCapture={guardNavigation} ref={desktopSidebar} className="app-sidebar-desktop"><AppSidebar collapsed={collapsed} onToggle={toggleSidebar} /></aside>
-    <header className="app-toolbar"><button type="button" className="app-mobile-toggle" ref={mobileTrigger} aria-label="Open workspace menu" aria-expanded={mobileOpen} onClick={openMobile}><Menu size={22} aria-hidden="true" /></button><QueryScope key={preview.revision + ":search"}><GlobalSearch /></QueryScope><div className="app-toolbar-actions">{!invited && <Link className="app-upgrade" to="/app/pending/subscription">Upgrade Now</Link>}<QueryScope key={preview.revision + ":time"}><TimerTracker /></QueryScope>{!invited && <CreateMenu getEntryKey={getEntryKey} />}<AccountMenu entrySource={entrySource} compact workspaceName={companies.company(preview.workspaceId ?? "")?.name} /></div></header>
+    <header className="app-toolbar"><button type="button" className="app-mobile-toggle" ref={mobileTrigger} aria-label={t({ key: "nav.open" })} aria-expanded={mobileOpen} onClick={openMobile}><Menu className="ui-icon" aria-hidden="true" /></button><QueryScope key={preview.revision + ":search"}><GlobalSearch /></QueryScope><div className="app-toolbar-actions">{!invited && <Link className="app-upgrade" to="/app/pending/subscription">{t({ key: "nav.upgrade" })}</Link>}<QueryScope key={preview.revision + ":time"}><TimerTracker /></QueryScope>{!invited && <CreateMenu getEntryKey={getEntryKey} />}<AccountMenu entrySource={entrySource} compact workspaceName={companies.company(preview.workspaceId ?? "")?.name} /></div></header>
     <main id="main-content" className="app-main" tabIndex={-1}><SearchReturn /><DashboardReturn /><ReferralReturnFocus getEntryKey={getEntryKey} /><Outlet /></main>
 
     {!invited && params.get("create") === "client" && <QueryScope key={preview.revision + ":" + location.key}><ClientCreateHost /></QueryScope>}
@@ -52,6 +54,6 @@ export function AppShell({ getEntryKey, entrySource }: { getEntryKey: () => stri
     {params.has("applyTemplate") && !params.has("task") && !params.has("create") && <QueryScope key={preview.revision + ":template-apply:" + location.key}><TemplateApplyHost /></QueryScope>}
     {params.get("timeEntry") === "new" && <QueryScope key={preview.revision + ":manual-time:" + location.key}><TimeEntryHost /></QueryScope>}
     <TaskFeedback /><TaskBatchFeedback /><TimeFeedback />
-    {mobileOpen && <Dialog className="workspace-menu-dialog" title="Workspace menu" onClose={closeMobile}><div onClickCapture={guardNavigation}><AppSidebar mobile /></div></Dialog>}
+    {mobileOpen && <Dialog className="workspace-menu-dialog" title={t({ key: "nav.menu" })} onClose={closeMobile}><div onClickCapture={guardNavigation}><AppSidebar mobile /></div></Dialog>}
   </div></CompanyEntryContext.Provider></TeamEntryContext.Provider></ClientEntryContext.Provider></ProjectEntryContext.Provider></SearchEntryContext.Provider></TaskEntryContext.Provider></TemplateEntryContext.Provider></TimeEntryContext.Provider></BookkeepingEntryContext.Provider></DashboardEntryContext.Provider></ServiceEntryContext.Provider></ProposalEntryContext.Provider></ContractEntryContext.Provider></InvoiceEntryContext.Provider></PortalEntryContext.Provider></AccountEntryContext.Provider></FormEntryContext.Provider>;
 }

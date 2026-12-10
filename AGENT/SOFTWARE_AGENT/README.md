@@ -1,6 +1,6 @@
 # SOFTWARE_AGENT
 
-현재 FE 전환 기준(2026-12-10): [UX 026](../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)과 [TOSS_UXUI_PLAN](../../TODO/TOSS_UXUI_PLAN/README.md)의 토스 방향·ko/ja/en·한국어 기본값을 우선한다. TG00~TG04만 실행 승인됐으며 목 인증/업무·기존 데이터 연결을 유지한다. 아래 Bonsai 전환·API/DB 제안은 이전 제품/장기 설계 자료이고 이번 FE의 설계 선행 조건이 아니다. 구조·책임·검증 기술 규칙은 유지한다.
+현재 FE 전환 기준(2026-12-10): [UX 026](../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)과 [TOSS_UXUI_PLAN](../../TODO/TOSS_UXUI_PLAN/README.md)의 토스 방향·ko/ja/en·한국어 기본값을 우선한다. 묶음 1 TG00~TG04 완료 후 묶음 2 TG05~TG08이 실행 승인됐으며 목 인증/업무·기존 데이터 연결을 유지한다. 아래 Bonsai 전환·API/DB 제안은 이전 제품/장기 설계 자료이고 이번 FE의 설계 선행 조건이 아니다. 구조·책임·검증 기술 규칙은 유지한다.
 
 참고 기준 갱신: 2026-11-17. 과거 구현·검증 날짜는 아래 기록을 따른다.
 

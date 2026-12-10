@@ -1,3 +1,6 @@
+import { Popover } from "@/components/ui/popover";
+import { LanguageSelector } from "@/components/ui/language-selector";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { usePersonalName } from "@/features/account-settings";
 import { consumePerksReturn,hasPerksReturn } from "@/features/perks";
 import { invitationAccess,previewReturnPath,usePreviewEnvironment } from "@/features/preview";
@@ -10,6 +13,7 @@ import { AuthPendingCancel } from "./auth-controls";
 
 // 기능 : 현재 계정 메뉴·혜택 진입/복귀와 취소·실패 가능한 로그아웃을 한 실행 범위에 연결한다.
 export function AccountMenu({ entrySource, compact = false, workspaceName }: { entrySource: AuthEntrySource; compact?: boolean; workspaceName?: string }) {
+  const { t } = useLocale();
   const personalName = usePersonalName();
   const { state: preview, runtime } = usePreviewEnvironment(); const { store, state } = useMockAuth(); const location = useLocation(); const navigate = useNavigate(); const invited = !!invitationAccess(preview);
   const [open, setOpen] = useState(false); const [pending, setPending] = useState(false); const [error, setError] = useState(""); const container = useRef<HTMLDivElement>(null); const trigger = useRef<HTMLButtonElement>(null); const request = useRef<AbortController | null>(null);
@@ -25,7 +29,7 @@ export function AccountMenu({ entrySource, compact = false, workspaceName }: { e
     queueMicrotask(restore); return function dispose() { active = false; };
   }, [location.key, location.pathname, location.search, location.hash, preview, runtime, entry]);
   // 기능 : 다시 열린 메뉴에서만 Perks 링크를 한 번 강조하고 일반 이력 이동에서는 반복하지 않는다.
-  useEffect(function focusPerksLink() { if (open && perksFocus.current) { perksFocus.current = false; const focused = document.activeElement; if (entry.isCurrent() && (focused === document.body || focused?.id === "main-content" || !focused?.isConnected)) container.current?.querySelector<HTMLElement>("[data-perks-entry]")?.focus(); } }, [open, entry]);
+  useEffect(function focusPerksLink() { if (open && perksFocus.current) { perksFocus.current = false; const focused = document.activeElement; if (entry.isCurrent() && (focused === document.body || focused?.id === "main-content" || container.current?.contains(focused) || !focused?.isConnected)) container.current?.querySelector<HTMLElement>("[data-perks-entry]")?.focus(); } }, [open, entry]);
   const title = workspaceName ?? preview.session?.workspaces.find(workspace => workspace.id === preview.workspaceId)?.name;
   // 기능 : 현재 로그아웃 시도만 취소하고 같은 가상 세션을 유지한다.
   function cancelLogout() { if (!entry.isCurrent()) return; request.current?.abort(); request.current = null; setPending(false); }
@@ -40,16 +44,6 @@ export function AccountMenu({ entrySource, compact = false, workspaceName }: { e
   useEffect(function resetMenu() { request.current?.abort(); request.current = null; setPending(false); setOpen(false); setError(""); return function cancelOnLeave() { request.current?.abort(); }; }, [location.key, preview.revision]);
   // 기능 : 시나리오 변경을 이전 로그아웃 요청의 취소로 처리한다.
   useEffect(function cancelScenario() { request.current?.abort(); request.current = null; setPending(false); }, [state.scenario, entry.lifetime]);
-  // 기능 : 외부 클릭과 Escape로 팝오버를 닫고 Escape에서는 시작 버튼으로 초점을 돌린다.
-  useEffect(function dismissMenu() {
-    if (!open) return;
-    // 기능 : 메뉴 밖 포인터 입력을 감지한다.
-    function pointer(event: PointerEvent) { if (!container.current?.contains(event.target as Node)) close(); }
-    // 기능 : 키보드 닫기를 처리한다.
-    function key(event: KeyboardEvent) { if (event.key === "Escape") { event.preventDefault(); close(true); } }
-    document.addEventListener("pointerdown", pointer); document.addEventListener("keydown", key);
-    return function removeListeners() { document.removeEventListener("pointerdown", pointer); document.removeEventListener("keydown", key); };
-  }, [open, close]);
   // 기능 : 현재 로그아웃 성공만 보호·공개 화면 모두에서 빈 로그인으로 연결한다.
   async function logout() {
     // 1. 로그아웃 전의 안전한 내부 복귀 목적지를 고정하고 중복 시도를 막는다.
@@ -67,9 +61,9 @@ export function AccountMenu({ entrySource, compact = false, workspaceName }: { e
     finally { if (request.current === controller) { request.current = null; setPending(false); } }
   }
   if (!preview.session) return null;
-  return <div className="auth-account" ref={container}><button type="button" ref={trigger} aria-label={personalName} title={personalName} aria-expanded={open} aria-controls="account-popover" onClick={toggle}>{compact ? <span className="app-account-initials" aria-hidden="true">{invited ? personalName.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() : personalName.slice(0, 2).toUpperCase()}</span> : <>{personalName} <span aria-hidden="true">⌄</span></>}</button>
-    {open && <div id="account-popover" className="auth-account-popover"><p className={invited ? "auth-account-title invited-account-title" : "auth-account-title"}>{title}</p><nav aria-label="Account menu" onClickCapture={guardMenu}><Link to="/help">Help Center</Link>{!invited && <><Link data-perks-entry to="/app/perks" state={{ perksOrigin: { actorId: preview.session?.id, workspaceId: preview.workspaceId, pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } }}>Perks</Link><Link to="/app/settings/team">Team</Link><Link to="/app/pending/subscription">Subscription</Link></>}<Link to={{ pathname: "/app/settings/profile", search: location.search, hash: location.hash }} state={location.state}>Settings</Link><button ref={logoutButton} type="button" disabled={pending} onClick={() => { void logout(); }}>{pending ? "Signing out…" : "Logout"}</button></nav>
-      {pending && <AuthPendingCancel className="auth-cancel-logout" onCancel={cancelLogout} returnFocusRef={logoutButton}>Cancel logout</AuthPendingCancel>}{error && <p role="alert" className="auth-error">{error}</p>}
-      </div>}
+  return <div className="auth-account" ref={container}><button type="button" ref={trigger} aria-label={personalName} title={personalName} aria-expanded={open} aria-controls={open ? "account-popover" : undefined} aria-haspopup="dialog" onClick={toggle}>{compact ? <span className="app-account-initials" aria-hidden="true">{invited ? personalName.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() : personalName.slice(0, 2).toUpperCase()}</span> : <>{personalName} <span aria-hidden="true">⌄</span></>}</button>
+    {open && <Popover id="account-popover" className="auth-account-popover" anchorRef={trigger} label={t({ key: "account.menu" })} initialFocus="first" onClose={() => close()}><p className={invited ? "auth-account-title invited-account-title" : "auth-account-title"}>{title}</p><nav aria-label={t({ key: "account.menu" })} onClickCapture={guardMenu}><Link to="/help">{t({ key: "account.help" })}</Link>{!invited && <><Link data-perks-entry to="/app/perks" state={{ perksOrigin: { actorId: preview.session?.id, workspaceId: preview.workspaceId, pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } }}>{t({ key: "account.perks" })}</Link><Link to="/app/settings/team">{t({ key: "account.team" })}</Link><Link to="/app/pending/subscription">{t({ key: "account.subscription" })}</Link></>}<Link to={{ pathname: "/app/settings/profile", search: location.search, hash: location.hash }} state={location.state}>{t({ key: "account.settings" })}</Link><button ref={logoutButton} type="button" disabled={pending} onClick={() => { void logout(); }}>{t({ key: pending ? "account.loggingOut" : "account.logout" })}</button></nav>
+      {pending && <AuthPendingCancel className="auth-cancel-logout" onCancel={cancelLogout} returnFocusRef={logoutButton}>{t({ key: "account.cancelLogout" })}</AuthPendingCancel>}{error && <p role="alert" className="auth-error">{t({ key: "account.logoutError" })}</p>}
+      <LanguageSelector /></Popover>}
   </div>;
 }

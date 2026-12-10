@@ -1,3 +1,5 @@
+import { mockNativePopover } from "./native-popover";
+import type { Locale } from "@/lib/i18n/locale";
 import { act, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, vi } from "vitest";
@@ -5,8 +7,9 @@ import { App } from "@/app/app";
 import { router } from "@/app/router/router";
 
 // 기능 : 실제 앱/저장소와 선택적 StrictMode로 연결을 검증하고 브라우저 미지원 기능만 대체한다.
-export function setupPreviewApp(startPath: string, strict = false) {
+export function setupPreviewApp(startPath: string, strict = false, locale: Locale = "en") {
   let container: HTMLDivElement; let root: Root;
+  let restorePopover: () => void; let previousLocale: string | null;
   const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
   const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
   const originalScroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
@@ -33,6 +36,8 @@ export function setupPreviewApp(startPath: string, strict = false) {
   async function waitFor(assertion: () => void, timeout = 3000) { const deadline = Date.now() + timeout; while (true) { await settle(100); try { assertion(); return; } catch (error) { if (Date.now() >= deadline) throw error; } } }
   // 기능 : 각 테스트에 새 공급자를 만들고 명시적인 로컬 소유자 문맥으로 진입한다.
   beforeEach(async () => {
+    previousLocale = localStorage.getItem("onehand.locale"); localStorage.setItem("onehand.locale", locale);
+    restorePopover = mockNativePopover();
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }));
     vi.stubGlobal("scrollTo", () => {});
     vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} unobserve() {} });
@@ -47,7 +52,8 @@ export function setupPreviewApp(startPath: string, strict = false) {
   });
   // 기능 : 지연 작업과 공급자·브라우저 대체를 해제하여 다음 실행에 상태가 남지 않게 한다.
   afterEach(async () => {
-    await act(async () => root.unmount()); container.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals();
+    await act(async () => root.unmount()); container.remove(); restorePopover();
+    if (previousLocale === null) localStorage.removeItem("onehand.locale"); else localStorage.setItem("onehand.locale", previousLocale); vi.restoreAllMocks(); vi.unstubAllGlobals();
     if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow); else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
     if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose); else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
     if (originalScroll) Object.defineProperty(HTMLElement.prototype, "scrollIntoView", originalScroll); else Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");

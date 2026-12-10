@@ -23,6 +23,7 @@ function invitedWorkspacePath(pathname: string): string | null {
 
 // 기능 : 내부 세션·초대 권한과 라우터의 주소 표기를 일치시키고 G76 종료는 빈 로그인으로 보낸다.
 export function WorkspaceBoundary() {
+  const { t } = useLocale();
   const { state } = usePreviewEnvironment();
   const { store, state: auth } = useMockAuth();
   const location = useLocation();
@@ -30,7 +31,7 @@ export function WorkspaceBoundary() {
   if (!invitationAccess(state) && !store.getAccount(state.session.id)?.setupComplete) return <Navigate replace to={"/onboarding?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} state={location.state} />;
   if (invitationAccess(state)) {
     const pathname = invitedWorkspacePath(location.pathname);
-    if (!pathname) return <main className="page-content" id="main-content" tabIndex={-1}><h1>Workspace access restricted</h1><p>This invitation allows assigned projects and tasks. Company, financial and team management pages are unavailable.</p><Link to="/app/projects">Return to assigned projects</Link></main>;
+    if (!pathname) return <main className="page-content" id="main-content" tabIndex={-1}><h1>{t({ key: "recovery.restricted" })}</h1><p>{t({ key: "recovery.restrictedMessage" })}</p><Link to="/app/projects">{t({ key: "recovery.projects" })}</Link></main>;
     if (pathname !== location.pathname) return <Navigate replace to={{ pathname, search: location.search, hash: location.hash }} state={location.state} />;
   }
   return <Outlet />;
@@ -45,5 +46,5 @@ export function SharedBoundary() { return <QueryScope><Outlet /></QueryScope>; }
 // 기능 : 렌더링 실패를 일반 목 조회 오류와 구분하고 수동 복구 경로를 제공한다.
 export function RouteFailure() {
   const { t } = useLocale();
-  return <main className="page-content"><h1>{t({ key: "route.failure" })}</h1><a href="/">{t({ key: "route.reload" })}</a><LanguageSelector /></main>;
+  return <main id="main-content" tabIndex={-1} className="page-content"><h1>{t({ key: "route.failure" })}</h1><a href="/">{t({ key: "route.reload" })}</a><LanguageSelector /></main>;
 }

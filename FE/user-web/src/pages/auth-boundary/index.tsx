@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { AuthIntentSummary } from "@/features/mock-auth";
 import { AccountNavigation,SettingsNavigation } from "@/features/company-settings";
 import { useMockAuth } from "@/features/mock-auth";
@@ -41,7 +42,8 @@ export function AuthFuturePage() {
 }
 // 기능 : 구현된 Client Mode와 분리하여 아직 미지원인 계정 메뉴 목적지만 가상 인계로 표시한다.
 export function AppFuturePage() {
+  const { t } = useLocale();
   const location = useLocation(); const { pathname } = location;
-  if (["client-messages", "notifications", "security", "integrations", "subscription"].some(name => pathname === "/app/pending/" + name)) return <section className="company-settings"><SettingsNavigation/><div className="company-settings-layout"><AccountNavigation/><div className="company-settings-panel company-read-state"><h2>Settings</h2><p>This setting is currently unavailable.</p><Link to={{ pathname: "/app/settings/profile", search: location.search, hash: location.hash }} state={location.state}>Return to Profile Settings</Link></div></div></section>;
-  return <section className="page-content"><h1>Feature unavailable</h1><p>This feature is currently unavailable.</p><Link to="/app">Return to workspace</Link></section>;
+  if (["client-messages", "notifications", "security", "integrations", "subscription"].some(name => pathname === "/app/pending/" + name)) return <section className="company-settings"><SettingsNavigation/><div className="company-settings-layout"><AccountNavigation/><div className="company-settings-panel company-read-state"><h2>{t({ key: "account.settings" })}</h2><p>{t({ key: "recovery.settingMessage" })}</p><Link to={{ pathname: "/app/settings/profile", search: location.search, hash: location.hash }} state={location.state}>{t({ key: "recovery.profile" })}</Link></div></div></section>;
+  return <section className="page-content"><h1>{t({ key: "recovery.unavailable" })}</h1><p>{t({ key: "recovery.unavailableMessage" })}</p><Link to="/app">{t({ key: "recovery.workspace" })}</Link></section>;
 }

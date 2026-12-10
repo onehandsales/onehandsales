@@ -15,7 +15,8 @@ export function RouteFrame({ companyHistoryRouter }: { companyHistoryRouter: Com
   useCompanyHistory(companyHistoryRouter);
   const { t } = useLocale();
   const { pathname, key } = useLocation();
-  const matches = useMatches(); const leaf = matches.at(-1);
+  const matches = useMatches();
+  const workspaceShell = matches.some(match => (match.handle as { workspaceShell?: boolean } | undefined)?.workspaceShell); const leaf = matches.at(-1);
   const identify = (leaf?.handle as { focusIdentity?: (params: Readonly<Record<string, string | undefined>>) => string } | undefined)?.focusIdentity;
   const focusIdentity = identify && leaf ? identify(leaf.params) : null; const priorIdentity = useRef<string | null>(null);
   const notFound = matches.some(match => (match.handle as { notFound?: boolean } | undefined)?.notFound);
@@ -36,5 +37,5 @@ export function RouteFrame({ companyHistoryRouter }: { companyHistoryRouter: Com
     const sameDocument = focusIdentity !== null && priorIdentity.current === focusIdentity; priorIdentity.current = focusIdentity;
     if (!sameDocument && !document.querySelector("dialog[open]")) document.querySelector<HTMLElement>("#main-content")?.focus({ preventScroll: true });
   }, [pathname, notFound, recoveryEntry, recoveryRevision, focusIdentity]);
-  return <><a className="skip-link" href="#main-content">{t({ key: "navigation.skip" })}</a><Outlet /><footer className="language-footer"><LanguageSelector /></footer><ScrollRestoration storageKey="onehand.preview.scroll" getKey={scrollHistoryKey} /></>;
+  return <><a className="skip-link" href="#main-content">{t({ key: "navigation.skip" })}</a><Outlet />{!workspaceShell && <footer className="language-footer"><LanguageSelector /></footer>}<ScrollRestoration storageKey="onehand.preview.scroll" getKey={scrollHistoryKey} /></>;
 }

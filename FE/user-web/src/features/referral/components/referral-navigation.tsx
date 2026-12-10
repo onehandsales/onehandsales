@@ -30,9 +30,9 @@ export function ReferralReturnFocus({ ready = true, isCurrent, getEntryKey }: { 
   return null;
 }
 // 기능 : 추천 진입에 현재 URL/state와 사용자·작업공간의 복귀 문맥을 전달한다.
-export function ReferralLink({ children, title }: { children: ReactNode; title?: string }) {
+export function ReferralLink({ children, title, label = "Get 1 Month Free" }: { children: ReactNode; title?: string; label?: string }) {
   const location = useLocation(), { state } = usePreviewEnvironment();
-  return <Link data-referral-entry to="/app/referral" aria-label="Get 1 Month Free" title={title} state={{ referralEntry: { actorId: state.session?.id, workspaceId: state.workspaceId, pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } }}>{children}</Link>;
+  return <Link data-referral-entry to="/app/referral" aria-label={label} title={title} state={{ referralEntry: { actorId: state.session?.id, workspaceId: state.workspaceId, pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } }}>{children}</Link>;
 }
 // 기능 : 기존 Affiliate 공개 화면에서 같은 사용자·작업공간의 추천 화면으로만 돌아간다.
 export function ReferralAffiliateReturn() {

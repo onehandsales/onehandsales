@@ -34,7 +34,7 @@
 @media(max-width:1000px) { .login-columns { width:740px; grid-template-columns:minmax(0,300px) minmax(0,400px); gap:40px; }.auth-layout--login { padding-top:88px; }.auth-login { padding:48px 28px; min-height:auto; }.auth-login h1 { margin-bottom:32px; }.auth-layout--login .auth-header nav { font-size:14px; gap:20px; } }
 @media(max-width:720px) { .login-columns { display:flex; flex-direction:column-reverse; gap:32px; width:400px; }.login-columns>div,.login-changelog { width:100%; }.auth-login { padding:30px 22px; }.auth-login h1 { font-size:24px; }.login-changelog-scroll { height:280px; }.auth-notice { bottom:20px; right:16px; font-size:14px; }.login-recovery { font-size:15px; margin-top:30px; } }
 
-.auth-account { position:relative; margin-left:auto; } .auth-account > button { border:0; background:transparent; padding:10px; font-size:14px; } .auth-account-popover { position:absolute; right:0; top:100%; z-index:80; width:200px; max-width:calc(100vw - 24px); padding:8px; border:1px solid #e3e3e3; border-radius:5px; background:white; box-shadow:0 4px 12px #0002; color:#333; } .auth-account-popover nav { display:flex; flex-direction:column; align-items:stretch; gap:0; } .auth-account-popover nav a, .auth-account-popover nav button { text-decoration:none; text-align:left; color:#333; padding:9px 12px; font-size:14px; border:0; background:white; } .auth-account-popover nav :is(a,button):hover { background:#f4f4f4; } .auth-account-popover nav button:last-child { border-top:1px solid #eee; } .auth-account-popover details, .auth-account-popover button { font-size:12px; } .auth-account-popover select { max-width:100%; }
+.auth-account { position:relative; margin-left:auto; } .auth-account > button { border:0; background:transparent; padding:10px; font-size:14px; } .auth-account-popover.ui-popover { position:fixed; inset:auto; width:280px; padding:8px; border:1px solid var(--color-divider); border-radius:var(--radius-panel); color:var(--color-ink); background:var(--color-surface); box-shadow:var(--shadow-popover); } .auth-account-popover nav { display:flex; flex-direction:column; align-items:stretch; gap:0; } .auth-account-popover nav a, .auth-account-popover nav button { text-decoration:none; text-align:left; color:#333; padding:9px 12px; font-size:14px; border:0; background:white; } .auth-account-popover nav :is(a,button):hover { background:#f4f4f4; } .auth-account-popover nav button:last-child { border-top:1px solid #eee; } .auth-account-popover details, .auth-account-popover button { font-size:12px; } .auth-account-popover select { max-width:100%; }
 
 .auth-login h1 { margin-bottom:40px; }.auth-login .auth-divider { margin:21px 0 20px; font-size:14px; line-height:20px; }.login-changelog h2 { line-height:20px; padding:14px; }.login-changelog>button { line-height:16px; padding:9px; }
 
@@ -47,3 +47,10 @@
 .auth-reset-new { padding-bottom:60px; }.auth-reset-error { margin-bottom:44px; }
 @media(max-width:540px) { .auth-reset-new { padding-bottom:36px; } }
 .auth-account-title { margin:0 0 4px; padding:9px 12px; border-bottom:1px solid #eee; font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+
+.auth-account-popover.ui-popover nav :is(a,button) { display:block; min-height:44px; padding:12px; border:0; border-radius:var(--radius-control); color:var(--color-ink); background:transparent; font:inherit; text-align:left; }
+.auth-account-popover.ui-popover nav :is(a,button):hover { background:var(--color-hover); }
+.auth-account-popover.ui-popover nav button:disabled { opacity:.55; cursor:wait; }
+.auth-account-popover.ui-popover .language-selector { margin:8px 4px 0; padding-top:12px; border-top:1px solid var(--color-divider); }
+.auth-account-popover.ui-popover .auth-error { margin:8px; color:var(--color-danger); }
+.auth-account-popover.ui-popover .auth-cancel-logout { min-height:44px; padding:8px 12px; border:0; background:transparent; color:var(--color-primary); font:inherit; }

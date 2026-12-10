@@ -1,3 +1,5 @@
+import { LocaleProvider } from "@/lib/i18n/locale-provider";
+import { mockNativePopover } from "@/test/native-popover";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,15 +12,17 @@ let container: HTMLDivElement;
 let root: Root;
 let wide = true;
 let runtime: PreviewRuntime;
+let restorePopover: () => void;
 // 기능 : 화면 정리 전 실행 범위 변경을 실제 공급자에서 관찰한다.
 function ScopeProbe() { runtime = usePreviewEnvironment().runtime; return null; }
 // 기능 : 실제 앱 공급자와 라우터에 범위 관찰자만 조립한다.
-function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
+function App() { return <LocaleProvider storage={{ getItem: () => "en", setItem: () => {} }}><AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders></LocaleProvider>; }
 const listeners = new Set<() => void>();
 const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
 // 기능 : 실제 라우터와 저장소를 조립하고 jsdom에 없는 브라우저 표시 기능만 대체한다.
 beforeEach(async () => {
+  restorePopover = mockNativePopover();
   wide = true; listeners.clear();
   vi.stubGlobal("matchMedia", (query: string) => ({ get matches() { return query === "(min-width: 761px)" && wide; }, media: query, addEventListener(_type: string, callback: () => void) { listeners.add(callback); }, removeEventListener(_type: string, callback: () => void) { listeners.delete(callback); } }));
   vi.stubGlobal("scrollTo", () => {});
@@ -34,7 +38,7 @@ beforeEach(async () => {
 });
 // 기능 : 렌더와 브라우저 대체를 정리하여 실행 간 상태가 새지 않게 한다.
 afterEach(async () => {
-  await act(async () => root.unmount()); container.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals();
+  await act(async () => root.unmount()); container.remove(); restorePopover(); vi.restoreAllMocks(); vi.unstubAllGlobals();
   if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow); else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
   if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose); else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
 });
@@ -146,10 +150,10 @@ describe("G14 app shell and recovery", () => {
     await act(async () => runtime.openSession({ id: "preview-user-999", name: "Unconfigured", role: "owner", workspaces: [{ id: "g14-new", name: "New" }] }));
     await navigate("/app/wrong-g14"); expect(location.pathname).toBe("/onboarding");
     await act(async () => runtime.setSession("preview-a")); await navigate("/app/wrong-g14");
-    expect(document.title).toContain("Page Not Found");
+    expect(document.title).toContain("Page not found");
     await act(async () => runtime.openSession({ id: "preview-a", name: "Restricted", role: "member", workspaces: [{ id: "studio-a", name: "Studio A" }], memberships: { "studio-a": { role: "member", invitation: { teamRowId: "g14-invite", role: "Collaborator", projectIds: [], allProjects: false } } } }));
     expect(element("h1").textContent).toBe("Workspace access restricted");
-    expect(container.querySelector(".app-not-found")).toBeNull(); expect(document.title).not.toContain("Page Not Found");
+    expect(container.querySelector(".app-not-found")).toBeNull(); expect(document.title).not.toContain("Page not found");
     await click("main a");
     expect(Array.from(container.querySelectorAll('.app-sidebar-desktop nav a'), node => node.getAttribute("aria-label"))).toEqual(["Projects", "Tasks"]);
     expect(container.querySelector(".app-sidebar-bottom")).toBeNull();
@@ -268,7 +272,7 @@ describe("G14 app shell and recovery", () => {
   it("titles both 404 variants and drops unsafe recovery intent", async () => {
     for (const path of ["/wrong-g14", "/APP/wrong-g14/"]) {
       await act(async () => router.navigate(path + "?create=expense#origin", { state: { task: "unsafe" } }));
-      expect(document.title).toContain("Page Not Found");
+      expect(document.title).toContain("Page not found");
       expect(document.activeElement).toBe(element("#main-content"));
       await click('main a');
       expect(router.state.location.search).toBe(""); expect(router.state.location.hash).toBe(""); expect(router.state.location.state).toBeNull();
@@ -307,7 +311,7 @@ describe("G14 app shell and recovery", () => {
     expect(element(".app-not-found a").getAttribute("href")).toBe("/app"); await click(".app-not-found a");
     expect(element(".app-shell")).toBeTruthy();
     await navigate("/unknown-g14"); expect(container.querySelector(".app-shell")).toBeNull();
-    expect(element('.public-not-found a[href="/"]').textContent).toBe("GO TO HOMEPAGE");
+    expect(element('.public-not-found a[href="/"]').textContent).toBe("Go Home");
     await click('.public-not-found a[href="/support"]'); expect(location.pathname).toBe("/support");
   });
 });

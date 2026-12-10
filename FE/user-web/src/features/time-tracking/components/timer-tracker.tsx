@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useEffect, useRef, useState } from "react";
 import { CirclePlay, Pause, Play, Trash2, MessageSquare } from "lucide-react";
 import { projectDuration, useProjects } from "@/features/projects/data-access";
@@ -8,6 +9,7 @@ import { useTimeReadRetry } from "../hooks/use-time-read-retry";
 import { useTimeComposition } from "../hooks/use-time-composition";
 // 기능 : 닫기와 정지를 분리하고 실행 표시나 열린 팝오버에 필요한 프로젝트만 조회한다.
 export function TimerTracker() {
+  const { t } = useLocale();
   const timer = useTimer(); const entry = timer.entry;
   const [opening, setOpening] = useState<{ key: string; id: number; controller: AbortController } | null>(null);
   const opened = useRef<typeof opening>(null); const sequence = useRef(0);
@@ -21,7 +23,7 @@ export function TimerTracker() {
   // 기능 : 외부 클릭은 팝오버만 닫고 실행 원본은 유지한다.
   useEffect(function outside() { if (!open) return; const outside = (event: PointerEvent) => { if (event.target instanceof Node && !root.current?.contains(event.target) && entry.isCurrent() && opened.current === opening) { opening?.controller.abort(); opened.current = null; setOpening(null); } }; document.addEventListener("pointerdown", outside); return () => document.removeEventListener("pointerdown", outside); }, [open, opening, entry]);
   return <div className="time-tracker" ref={root} onKeyDown={event => { if (event.key === "Escape" && !event.nativeEvent.isComposing && event.keyCode !== 229 && close()) { event.preventDefault(); trigger.current?.focus(); } }}>
-    <button ref={trigger} type="button" className="app-track" aria-expanded={open} aria-controls="global-time-popover" onClick={toggle}>{timer.state.timer?.startedAt != null ? <span className="time-toolbar-pause"><Pause size={17} fill="currentColor" /></span> : <CirclePlay size={27} aria-hidden="true" />}<span>{timer.state.timer ? <>{projectDuration(timer.seconds)}<small>{projects.data?.find(project => project.id === timer.state.timer?.fields.projectId)?.name ?? "Select a project"}</small></> : "Track Time"}</span></button>
+    <button ref={trigger} type="button" className="app-track" aria-expanded={open} aria-controls="global-time-popover" onClick={toggle}>{timer.state.timer?.startedAt != null ? <span className="time-toolbar-pause"><Pause size={17} fill="currentColor" /></span> : <CirclePlay size={27} aria-hidden="true" />}<span>{timer.state.timer ? <>{projectDuration(timer.seconds)}<small>{projects.data?.find(project => project.id === timer.state.timer?.fields.projectId)?.name ?? t({ key: "nav.selectProject" })}</small></> : t({ key: "nav.trackTime" })}</span></button>
     {open && opening && <TimePanelContext.Provider value={{ isCurrent: () => entry.isCurrent() && opened.current === opening && !opening.controller.signal.aborted, signal: opening.controller.signal }}><TimerPopover key={opening.id} /></TimePanelContext.Provider>}
   </div>;
 }
