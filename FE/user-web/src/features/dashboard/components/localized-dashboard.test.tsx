@@ -18,6 +18,19 @@ beforeEach(function observeDashboard() {
 });
 describe("TG06 localized dashboard", () => {
   const app = setupPreviewApp("/app?timeFrom=2024-02-06&timeTo=2024-02-07&keep=tg06#origin", true, "ko");
+  // 기능 : 준비 안내를 숨기고 다시 보일 때 선택한 항목과 보이는 제어의 초점을 유지한다.
+  it("reopens the setup checklist with the selected item and visible focus", async () => {
+    await app.click(".workspace-setup > summary");
+    await app.click(".setup-checklist nav button:nth-child(2)");
+    const hide = app.element(".setup-hide");
+    await act(async () => { hide.focus(); hide.click(); });
+    const show = app.element(".setup-show");
+    expect(document.activeElement).toBe(show);
+    await act(async () => show.click());
+    expect(app.element<HTMLDetailsElement>(".workspace-setup").open).toBe(true);
+    expect(document.activeElement).toBe(app.element(".workspace-setup > summary"));
+    expect(app.element(".setup-checklist nav button:nth-child(2)").getAttribute("aria-pressed")).toBe("true");
+  });
   // 기능 : 기간 초안·같은 사건 ID·원본 금액은 언어 변경과 무관하게 보존한다.
   it("keeps period drafts, activity identity and amounts without refetching on locale changes", async () => {
     await app.waitFor(() => expect(app.element('.dashboard-time-totals').textContent).toContain("01:00:07"));

@@ -47,7 +47,7 @@ export function ClientDetail({ client, data, onUnavailable, onUpdated, projectPa
         </aside>
       )}
       <div className="client-detail-work">
-        <nav className="client-work-tabs" aria-label={t({ key: "workspace.clientWork" })}>{views.map(value => <Link key={value} to={viewPath(value)} state={{ ...location.state, createdClientId: undefined }} preventScrollReset aria-current={view === value ? "page" : undefined}>{t({ key: `workspace.${value}` })}</Link>)}</nav>
+        <nav className="client-work-tabs" aria-label={t({ key: "workspace.clientWork" })}>{views.map(value => <Link key={value} to={viewPath(value)} state={{ ...location.state, createdClientId: undefined }} preventScrollReset data-client-work-tab="" aria-current={view === value ? "page" : undefined}>{t({ key: `workspace.${value}` })}</Link>)}</nav>
         <div className="client-work-panel" role="region" aria-label={t({ key: "workspace.projects" })} hidden={view !== "projects"}>{projectPanel}</div>
         <div className="client-work-panel" role="region" aria-label={t({ key: "workspace.invoices" })} hidden={view !== "invoices"}>{invoicePanel}</div>
         <div className="client-work-panel" role="region" aria-label={t({ key: "workspace.forms" })} hidden={view !== "forms"}>{formPanel}</div>

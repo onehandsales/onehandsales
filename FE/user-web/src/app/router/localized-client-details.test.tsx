@@ -48,6 +48,23 @@ it("returns focus to the customer project trigger after cancelling its route mod
   expect(window.location.search + window.location.hash).toBe('?keep=TG08#detail');
   expect(app.element('.client-project-list').textContent).not.toContain('취소 Cancel 取消');
 });
+// 기능 : 세부 보기의 링크를 바꾸면 교체된 활성 링크로 돌아가고 사용자가 옮긴 초점은 유지한다.
+it("restores the selected customer view link only when its previous focus was lost", async () => {
+  const invoice = '.client-work-tabs a[href*="section=invoices"]';
+  await app.waitFor(() => expect(document.querySelector(invoice)).not.toBeNull());
+  const previous = app.element(invoice);
+  await act(async () => { previous.focus(); previous.click(); });
+  await app.waitFor(() => expect(app.element(invoice).getAttribute("aria-current")).toBe("page"));
+  expect(previous.isConnected).toBe(false);
+  expect(document.activeElement).toBe(app.element(invoice));
+  expect(location.search + location.hash).toBe("?keep=TG08&section=invoices#detail");
+
+  const outside = app.element(".auth-account > button");
+  const next = app.element('.client-work-tabs a[href*="section=forms"]');
+  await act(async () => { next.focus(); next.click(); outside.focus(); });
+  expect(app.element('.client-work-tabs a[aria-current="page"]').getAttribute("href")).toContain("section=forms");
+  expect(document.activeElement).toBe(outside);
+});
 // 기능 : 정상 계정 메뉴 또는 열린 모달에서 언어만 변경한다.
 async function language(locale: string) {
   if (document.querySelector("dialog .language-selector select")) { await app.choose("dialog .language-selector select", locale); return; }
