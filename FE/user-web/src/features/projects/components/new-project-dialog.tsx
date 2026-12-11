@@ -1,3 +1,6 @@
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useCallback, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react";
 import { useProjectEntry } from "../hooks/use-project-entry";
 import { Link } from "react-router-dom";
@@ -16,6 +19,7 @@ export function NewProjectDialog(props: ProjectDialogProps) {
 }
 // 기능 : 고객과 프로젝트 생성의 독립 초안을 연결하고 현재 방문의 조작만 반영한다.
 function ProjectDialogForm({ initial, onClose, onCreated, preparation, entry }: ProjectDialogProps & { entry: ReturnType<typeof useProjectEntry> }) {
+  const { t, locale } = useLocale();
   const clients = useClients(); const { store: team } = useTeamStore(); const form = useProjectCreation(initial, onCreated, entry); const composing = useRef(false); const [newClient, setNewClient] = useState(false); const member = team.joinedMembers(clients.scope.workspaceId).find(row => row.role === "Owner");
   const errorId = useId(); const issue = projectDraftIssue(form.draft); const invalid = form.error === issue?.message ? issue.field : undefined;
   const phase = useRef(0); const renderedPhase = phase.current; const composition = useRef(0);
@@ -47,8 +51,41 @@ function ProjectDialogForm({ initial, onClose, onCreated, preparation, entry }: 
   function close() { if (!isActive()) return; phase.current++; form.cancel(); onClose(); }
   if (newClient && clients.data) return <NewClientDialog store={clients.store} scope={clients.scope} tags={clients.data.tags} onClose={closeClient} onCreated={createdClient} />;
   const sample = form.draft.clientId === `${clients.scope.workspaceId}:client-sample`;
-  return <Dialog className="project-dialog" title="New Project" onClose={close} footer={!preparation && <><button className="client-primary" type="submit" form="new-project-form" disabled={form.pending}>{form.pending ? "Creating Project…" : "Create Project"}</button><p className="project-dialog-support">Have questions? <Link to="/support" onClick={guard}>Contact Support</Link></p></>}>{preparation || <form id="new-project-form" noValidate aria-busy={form.pending} onClickCapture={guard} onChangeCapture={guard} onKeyDownCapture={guard} onCompositionStart={startComposition} onCompositionEnd={endComposition} onKeyDown={handleKeyDown} onSubmit={handleSubmit}>
-    {initial.origin !== "client" && clients.data && <div className="project-client-field"><ProjectClientPicker data={clients.data} value={form.draft.clientId} disabled={form.pending} isCurrent={isActive} errorId={invalid === "clientId" ? errorId : undefined} onChange={clientId => form.setDraft(value => ({ ...value, clientId }))} onNew={openClient} />{sample && <p className="project-sample-note">This is your sample client. The proposals, contracts and invoices sent for this project will automatically be accepted or paid.<span className="sr-only"></span></p>}</div>}
-    <label className="project-title-field">Project Title<input name="name" aria-invalid={invalid === "name" || undefined} aria-describedby={invalid === "name" ? errorId : undefined} maxLength={200} placeholder={initial.origin === "client" ? "Design Project" : "Consulting Project"} value={form.draft.name} disabled={form.pending} onChange={event => { const name = event.currentTarget.value; form.setDraft(value => ({ ...value, name })); }} /></label><div className="project-team-field"><span>Project Team</span><p><span className="project-member-avatar">{member?.name.replace(/\(preview\)/g, "").trim().split(/\s+/).slice(0, 2).map(word => word[0]?.toUpperCase()).join("")}</span>{member?.name ?? "Team unavailable"}</p></div>{form.error && <p id={errorId} className="client-error" role="alert">{form.error}</p>}
-  </form>}</Dialog>;
+  const error = invalid ? t({ key: invalid === "name" ? "project.titleError" : "project.clientError" })
+    : locale === "en" ? form.error : t({ key: "project.createError" });
+  return <Dialog className="project-dialog" title={t({ key: "project.new" })} onClose={close}
+    footer={!preparation && <>
+      <div className="project-dialog-actions">
+        <Button variant="secondary" onClick={close}>{t({ key: "common.cancel" })}</Button>
+        <Button type="submit" form="new-project-form" pending={form.pending} pendingLabel={{ key: "project.creating" }}>{t({ key: "project.create" })}</Button>
+      </div>
+      <p className="project-dialog-support">{t({ key: "project.supportHint" })} <Link to="/support" onClick={guard}>{t({ key: "project.support" })}</Link></p>
+    </>}>
+    {preparation || <form id="new-project-form" noValidate aria-busy={form.pending} onClickCapture={guard}
+      onChangeCapture={guard} onKeyDownCapture={guard} onCompositionStart={startComposition}
+      onCompositionEnd={endComposition} onKeyDown={handleKeyDown} onSubmit={handleSubmit}>
+      <div className="project-title-field">
+        <Field label={{ key: "project.titleField" }} name="name" required
+          aria-invalid={invalid === "name" || undefined} aria-describedby={invalid === "name" ? errorId : undefined}
+          maxLength={200} placeholder={t({ key: initial.origin === "client" ? "project.designExample" : "project.consultingExample" })}
+          value={form.draft.name} disabled={form.pending} onChange={event => {
+            const name = event.currentTarget.value;
+            form.setDraft(value => ({ ...value, name }));
+          }} />
+      </div>
+      {initial.origin !== "client" && clients.data && <div className="project-client-field">
+        <ProjectClientPicker data={clients.data} value={form.draft.clientId} disabled={form.pending} isCurrent={isActive}
+          errorId={invalid === "clientId" ? errorId : undefined} onChange={clientId => form.setDraft(value => ({ ...value, clientId }))} onNew={openClient} />
+        {sample && <p className="project-sample-note">{t({ key: "project.sample" })}</p>}
+      </div>}
+      <div className="project-team-field">
+        <span>{t({ key: "project.team" })}</span>
+        <p>
+          {member && <span className="project-member-avatar" aria-hidden="true">{member.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]?.toUpperCase()).join("")}</span>}
+          {member?.name ?? t({ key: "project.teamUnavailable" })}
+        </p>
+      </div>
+      {form.error && <p id={errorId} className="client-error" role="alert">{error}</p>}
+    </form>}
+  </Dialog>;
 }

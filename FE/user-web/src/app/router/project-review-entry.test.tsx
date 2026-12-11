@@ -8,7 +8,7 @@ const { element, click, input, settle, waitFor } = setupPreviewApp("/app/project
 describe("G21-G24 additional review", () => {
   // 기능 : 생성 결과를 한 번 보여준 뒤 표를 왕복해도 사용자 스크롤을 보존하고 생성 안내를 재생하지 않는다.
   it("consumes creation state before toggling views and retains the board position", async () => {
-    await click(".project-list-tools a"); await settle();
+    await click(".project-directory-heading a"); await settle();
     await input(".project-title-field input", "Review project");
     await click(".project-client-trigger"); await click('.project-client-menu [role="option"]:first-child');
     await click('[form="new-project-form"]');

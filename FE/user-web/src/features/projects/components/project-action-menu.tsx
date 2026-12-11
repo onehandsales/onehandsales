@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useCallback, useEffect, useLayoutEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { MoreHorizontal } from "lucide-react";
@@ -6,7 +7,7 @@ import { useProjectEntry } from "../hooks/use-project-entry";
 type Action = { label: string; run: () => void };
 // 기능 : 행 메뉴의 열림 수명·방문·초점을 확인하여 닫힌 메뉴의 이전 조작을 거부한다.
 export function ProjectActionMenu({ name, actions, label, width = 160 }: { name: string; actions: Action[]; label?: string; width?: number }) {
-  const entry = useProjectEntry(); const generation = useRef(0); const openedEntry = useRef<string | null>(null);
+  const entry = useProjectEntry(); const { t } = useLocale(); const generation = useRef(0); const openedEntry = useRef<string | null>(null);
   const [position, setPosition] = useState<{ top: number; left: number; generation: number; entry: string } | null>(null);
   const trigger = useRef<HTMLButtonElement>(null); const menu = useRef<HTMLDivElement>(null); const id = useId(); const anchor = useRef<DOMRect | null>(null); const viewport = useRef({ width: 0, height: 0 });
   // 기능 : 현재 방문에서 아직 닫히지 않은 메뉴의 조작인지 확인한다.
@@ -37,5 +38,5 @@ export function ProjectActionMenu({ name, actions, label, width = 160 }: { name:
   function keydown(event: KeyboardEvent) { if (!isOpen()) return; if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(true); } if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) { event.preventDefault(); const items = Array.from(menu.current?.querySelectorAll<HTMLButtonElement>("button") ?? []); const current = items.findIndex(item => item === document.activeElement); items[event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (current + (event.key === "ArrowUp" ? -1 : 1) + items.length) % items.length]?.focus(); } }
   // 기능 : 현재 메뉴에서 선택한 동작을 한 번만 실행한다.
   function run(action: Action) { if (!isOpen()) return; close(true); action.run(); }
-  return <><button ref={trigger} type="button" className="project-actions-trigger" aria-label={label ?? `Actions for ${name}`} aria-expanded={!!position} aria-haspopup="menu" aria-controls={position ? id : undefined} onClick={toggle} onKeyDown={event => { if (!position && event.key === "ArrowDown") { event.preventDefault(); toggle(); } }}><MoreHorizontal size={20} aria-hidden="true" /></button>{position && createPortal(<div ref={menu} id={id} role="menu" aria-label={`Project actions for ${name}`} className="project-action-menu" style={{ top: position.top, left: position.left, width }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget) && !trigger.current?.contains(event.relatedTarget)) close(); }} onKeyDown={keydown}>{actions.map(action => <button key={action.label} type="button" role="menuitem" onClick={() => run(action)}>{action.label}</button>)}</div>, document.body)}</>;
+  return <><button ref={trigger} type="button" className="project-actions-trigger" aria-label={label ?? t({ key: "project.actionsFor", values: { name } })} aria-expanded={!!position} aria-haspopup="menu" aria-controls={position ? id : undefined} onClick={toggle} onKeyDown={event => { if (!position && event.key === "ArrowDown") { event.preventDefault(); toggle(); } }}><MoreHorizontal size={20} aria-hidden="true" /></button>{position && createPortal(<div ref={menu} id={id} role="menu" aria-label={t({ key: "project.menuFor", values: { name } })} className="project-action-menu" style={{ top: position.top, left: position.left, width }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget) && !trigger.current?.contains(event.relatedTarget)) close(); }} onKeyDown={keydown}>{actions.map(action => <button key={action.label} type="button" role="menuitem" onClick={() => run(action)}>{action.label}</button>)}</div>, document.body)}</>;
 }
