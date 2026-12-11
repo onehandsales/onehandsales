@@ -1,3 +1,5 @@
+import { useLocale } from "@/lib/i18n/use-locale";
+import { taskStatusLabel } from "../model/task-status-labels";
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { useTaskEntry } from "../hooks/use-task-entry";
@@ -8,6 +10,7 @@ import { TaskStatusSettingsDialog } from "./task-status-settings";
 
 // 기능 : 작업 상태 선택과 정의 설정을 분리하고 메뉴의 키보드·외부 클릭·초점 복귀를 관리한다.
 export function TaskStatusPicker({ items, value, disabled, onChange }: { items: TaskStatusDefinition[]; value: TaskStatus; disabled: boolean; onChange: (value: TaskStatus) => void }) {
+  const { t, locale } = useLocale();
   const entry = useTaskEntry(); const [visit, setVisit] = useState<object | null>(null); const active = useRef<object | null>(null); const open = !!visit; const [settings, setSettings] = useState(false);
   const root = useRef<HTMLDivElement>(null); const trigger = useRef<HTMLButtonElement>(null);
   const selected = items.find(item => item.id === value)!;
@@ -43,8 +46,8 @@ export function TaskStatusPicker({ items, value, disabled, onChange }: { items: 
   // 기능 : 상태 설정은 메뉴 트리거를 복귀 대상으로 삼는 별도 모달로 연다.
   function openSettings() { if (!isOpen()) return; closeMenu(); setSettings(true); }
   return <div ref={root} className="task-status-picker" onKeyDown={keydown}>
-    <button type="button" ref={trigger} className="task-status" style={taskStatusStyle(selected)} aria-label="Task status" aria-haspopup="listbox" aria-expanded={open} aria-disabled={disabled} onClick={toggleMenu}><span aria-hidden="true">●</span><span>{selected.name}</span><ChevronDown size={14} /></button>
-    {open && <div className="task-status-menu"><div role="listbox" aria-label="Task status options">{items.map(item => <button key={item.id} type="button" role="option" aria-selected={item.id === value} style={taskStatusStyle(item)} onClick={() => choose(item.id)}><i aria-hidden="true" />{item.name}</button>)}</div><button type="button" className="task-status-settings-link" onClick={openSettings}><Settings size={15} />Settings</button></div>}
+    <button type="button" ref={trigger} className="task-status" style={taskStatusStyle(selected)} aria-label={t({ key: "taskWork.taskStatus" })} aria-haspopup="listbox" aria-expanded={open} aria-disabled={disabled} onClick={toggleMenu}><span aria-hidden="true">●</span><span>{taskStatusLabel(locale, selected)}</span><ChevronDown size={14} /></button>
+    {open && <div className="task-status-menu"><div role="listbox" aria-label={t({ key: "taskWork.statusOptions" })}>{items.map(item => <button key={item.id} type="button" role="option" aria-selected={item.id === value} style={taskStatusStyle(item)} onClick={() => choose(item.id)}><i aria-hidden="true" />{taskStatusLabel(locale, item)}</button>)}</div><button type="button" className="task-status-settings-link" onClick={openSettings}><Settings size={15} aria-hidden="true" />{t({ key: "projectDetail.settings" })}</button></div>}
     {settings && <TaskStatusSettingsDialog onClose={() => { if (entry.isCurrent()) setSettings(false); }} />}
   </div>;
 }

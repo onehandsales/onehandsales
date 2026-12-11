@@ -4,7 +4,7 @@ import {setupPreviewApp} from "@/test/preview-app";
 const task="studio-a:task-initial-chat-1";
 const {element,click,input,choose,navigate,settle,waitFor}=setupPreviewApp(`/app/tasks?task=${task}`,true);
 const name='[aria-label="Status name To Do"]';
-const closer='.task-status-dialog > .dialog__surface > .dialog__close';
+const closer='.task-status-dialog > .dialog__surface > .dialog__header > .dialog__close';
 // 기능 : 이전 상태 제어의 실제 클릭 이벤트를 보존한다.
 function oldClick(node:HTMLElement){return (node as unknown as Record<string,{onClick:()=>void}>)[Object.keys(node).find(k=>k.startsWith('__reactProps$'))!]!.onClick;}
 // 기능 : 실제 상태 메뉴를 거쳐 정의 모달을 연다.
