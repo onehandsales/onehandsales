@@ -181,3 +181,96 @@
   .project-list-tools .client-search { flex-basis: 100%; max-width: none; }
   .project-view-switch { margin-inline-start: 0; }
 }
+
+/* 상세 화면의 업무 연결과 요약을 각각 읽을 수 있는 너비로 배치한다. */
+.project-detail {
+  width: min(100%, var(--workspace-page-width));
+  margin-inline: auto;
+  padding: 32px var(--workspace-page-gutter) 56px;
+  min-width: 0;
+}
+.project-detail .project-detail-heading { padding: 0; border: 0; }
+.project-detail .project-context-row { margin: 0 0 10px; }
+.project-detail .project-context-row a { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; color: var(--color-muted); }
+.project-detail .project-title-row h1 {
+  margin: 0;
+  color: var(--workspace-heading);
+  font-size: var(--workspace-page-title);
+  line-height: 1.2;
+  font-weight: var(--workspace-title-weight);
+  overflow-wrap: anywhere;
+}
+.project-detail .project-title-row { margin: 0; }
+.project-detail .project-title-row > button,
+.project-detail .project-stage-control > .project-stage { min-height: 44px; border-radius: 10px; }
+.project-header-tools { display: flex; align-items: center; gap: 12px; margin-block: 8px 12px; }
+.project-header-tools .button__label { display: inline-flex; align-items: center; gap: 6px; }
+.project-detail .project-detail-heading nav {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: auto;
+  background: var(--workspace-subtle);
+}
+.project-detail .project-detail-heading nav button {
+  flex-shrink: 0;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  color: var(--color-muted);
+}
+.project-detail .project-detail-heading nav button[aria-current] { color: var(--workspace-heading); background: var(--color-surface); }
+.project-detail .project-overview-grid {
+  padding: 24px 0 0;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.project-work-sections, .project-overview-summary { display: grid; align-content: start; gap: 24px; min-width: 0; }
+.project-detail .project-work-sections > section { margin: 0; min-width: 0; }
+.project-detail .project-overview-summary .project-financial-grid { margin: 0; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.project-detail .project-summary-box { margin: 0; background: var(--workspace-subtle); border: 0; border-radius: 16px; }
+.project-detail .project-summary-box p { overflow-wrap: anywhere; gap: 8px; }
+.project-detail .project-activity, .project-detail .project-documents { border-top: 1px solid var(--color-divider); padding-top: 16px; }
+.project-detail .project-empty { border: 0; border-radius: 12px; background: var(--workspace-subtle); color: var(--color-muted); }
+.project-detail .project-settings-layout,
+.project-detail .project-team-layout,
+.project-detail .project-time-layout { padding: 24px 0 0; gap: 20px; }
+.project-detail .project-settings-card, .project-detail .project-reminders { border: 0; border-radius: 16px; background: var(--workspace-subtle); }
+.project-detail .project-settings-card :is(input:not([type="checkbox"]), select, textarea) { min-height: 44px; border-radius: 8px; }
+.project-detail .project-stage-feedback { max-width: min(300px, 82vw); overflow-wrap: anywhere; }
+.project-detail .project-document-list li { min-width: 0; }
+.project-detail .project-document-list li p, .project-detail .project-document-list li a { overflow-wrap: anywhere; }
+.project-detail .project-team-layout a, .project-detail .project-time-layout a { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .project-detail .project-overview-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .project-detail { padding-block: 20px 40px; }
+  .project-detail .project-title-row { flex-wrap: wrap; }
+  .project-detail .project-stage-control { margin-inline-start: 0; }
+  .project-detail .project-settings-card { padding: 16px; }
+  .project-detail .project-name-editor input { min-width: 0; }
+  .project-detail .project-stage-menu { left: 0; right: auto; }
+}
+.project-task-start { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.project-task-start a, .project-task-summary > a { min-height: 44px; display: inline-flex; align-items: center; }
+.project-document-create { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.project-detail .project-settings-layout { display: block; max-width: 680px; }
+.project-detail .project-settings-card { padding: 24px; }
+.project-detail .project-settings-card .project-reminders { margin-top: 16px; padding: 16px 0 0; border-top: 1px solid var(--color-divider); border-radius: 0; }
+.project-detail .project-settings-card footer { margin-top: 16px; }
+@media (max-width: 600px) {
+  .project-detail .project-settings-card { padding: 16px; }
+}
+.project-detail .project-detail-heading { background: transparent; }
+.project-detail .project-title-row > button, .project-detail .project-people button { color: var(--workspace-heading); }
+.project-detail .project-title-row > button { min-width: 44px; }
+.project-detail .project-task-start a, .project-detail .project-task-summary > a { color: var(--color-primary); }
+@media (max-width: 600px) {
+  .project-detail .project-detail-heading nav { flex-wrap: wrap; overflow: visible; }
+  .project-detail .project-detail-heading nav button { padding-inline: 10px; }
+}

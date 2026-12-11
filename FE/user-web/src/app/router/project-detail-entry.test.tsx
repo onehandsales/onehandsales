@@ -79,7 +79,7 @@ describe("G24 project detail entry", () => {
   it("keeps composing names open and resets composition after cancellation", async () => {
     await click('[aria-label="Edit project name"]'); await compositionEscape('[aria-label="Project name"]'); expect(document.querySelector(".project-name-editor")).not.toBeNull();
     await click('[aria-label="Cancel project name edit"]'); await click('[aria-label="Edit project name"]'); await input('[aria-label="Project name"]', "Renamed cleaning"); await click(".project-name-editor .client-primary"); await saved("Renamed cleaning");
-    expect(element(".project-title-row h1").textContent).toBe("Renamed cleaning"); expect(element(".project-activity").textContent).toContain("Design Project with Doe");
+    expect(element(".project-title-row h1").textContent).toBe("Renamed cleaning"); await waitFor(() => expect(element(".project-activity").textContent).toContain("Design Project with Doe"));
     await navigate(`${path}?visit=2`); expect(document.querySelector(".project-updated-notice")).toBeNull();
     await navigate("/app/projects?view=list"); await settle(); expect(element('[data-project-id="studio-a:team-project-2"]').textContent).toContain("Renamed cleaning");
   }, 10000);
