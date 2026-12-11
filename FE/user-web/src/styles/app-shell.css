@@ -44,8 +44,8 @@
 .app-main :is(h1,h2,a,button,[tabindex]) { scroll-margin-top:calc(var(--workspace-toolbar-height) + 12px); }
 .app-shell :focus-visible { outline:3px solid var(--color-focus); outline-offset:3px; }
 
-/* 기존 전체 화면 편집기의 작업 공간을 보존한다. */
-.app-shell:has(:is(.contract-wizard,.contract-editor,.proposal-editor-screen)) { display:block; }
+/* 제안서의 전체 화면 편집 영역을 보존한다. */
+.app-shell:has(.proposal-editor-screen) { display:block; }
 
 .app-sidebar-desktop {
   position:sticky;

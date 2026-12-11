@@ -1,3 +1,4 @@
+import { contractKo, contractJa, contractEn } from "./contract-messages";
 import { proposalKo, proposalJa, proposalEn } from "./proposal-messages";
 import { serviceKo, serviceJa, serviceEn } from "./service-messages";
 import { timeTrackingKo, timeTrackingJa, timeTrackingEn } from "./time-tracking-messages";
@@ -26,6 +27,7 @@ export const ko = {
   ...timeTrackingKo,
   ...serviceKo,
   ...proposalKo,
+  ...contractKo,
   ...taskWorkKo,
   ...projectDetailKo,
   ...projectDirectoryKo,
@@ -109,6 +111,7 @@ export const ja: Resources = {
   ...timeTrackingJa,
   ...serviceJa,
   ...proposalJa,
+  ...contractJa,
   ...taskWorkJa,
   ...projectDetailJa,
   ...projectDirectoryJa,
@@ -150,6 +153,7 @@ export const en: Resources = {
   ...timeTrackingEn,
   ...serviceEn,
   ...proposalEn,
+  ...contractEn,
   ...taskWorkEn,
   ...projectDetailEn,
   ...projectDirectoryEn,

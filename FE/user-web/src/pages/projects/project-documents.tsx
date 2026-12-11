@@ -28,8 +28,23 @@ export function ProjectDocuments({ projectId }: { projectId: string }) {
   const state = { ...location.state, proposalReturnTo: location.pathname + location.search + location.hash, projectDocumentOrigin: { actorId: proposals.scope.actorId, workspaceId: proposals.scope.workspaceId, projectId, pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } };
   const queries = [proposals, contracts, forms];
   const proposalReady = !proposals.isPending && !proposals.isFetching && !proposals.isError;
+  const contractReady = !contracts.isPending && !contracts.isFetching && !contracts.isError;
   return <section className="project-documents">
-    <div className="client-panel-title"><h2>{t({ key: "projectDetail.documents" })}</h2>{proposals.editable && <Link className="client-secondary project-document-create" aria-label={t({ key: "projectDetail.newProposal" })} aria-disabled={!proposalReady} onClick={event => { if (!proposalReady || !proposals.isCurrent()) event.preventDefault(); }} state={state} to={`/app/proposals?project=${encodeURIComponent(projectId)}&create=proposal`}><Plus size={16} aria-hidden="true" /> {t({ key: "projectDetail.newProposal" })}</Link>}</div>
+    <div className="client-panel-title">
+      <h2>{t({ key: "projectDetail.documents" })}</h2>
+      <div className="project-document-actions">
+        {contracts.editable && <Link className="client-secondary project-document-create" aria-disabled={!contractReady}
+          onClick={event => { if (!contractReady || !contracts.isCurrent()) event.preventDefault(); }}
+          state={state} to={`/app/contracts?project=${encodeURIComponent(projectId)}&create=contract`}>
+          <Plus size={16} aria-hidden="true" />{t({ key: "contract.new" })}
+        </Link>}
+        {proposals.editable && <Link className="client-secondary project-document-create" aria-label={t({ key: "projectDetail.newProposal" })}
+          aria-disabled={!proposalReady} onClick={event => { if (!proposalReady || !proposals.isCurrent()) event.preventDefault(); }}
+          state={state} to={`/app/proposals?project=${encodeURIComponent(projectId)}&create=proposal`}>
+          <Plus size={16} aria-hidden="true" />{t({ key: "projectDetail.newProposal" })}
+        </Link>}
+      </div>
+    </div>
     {queries.some(query => query.isPending) && <p role="status">{t({ key: "projectDetail.documentsLoading" })}</p>}
     {proposals.isError && <p role="alert">{locale === "en" ? proposals.error.message : t({ key: "common.errorMessage" })}<button onClick={() => void proposals.retry()}>{t({ key: "projectDetail.retryProposals" })}</button></p>}
     {contracts.isError && <p role="alert">{locale === "en" ? contracts.error.message : t({ key: "common.errorMessage" })}<button onClick={() => void contracts.retry()}>{t({ key: "projectDetail.retryContracts" })}</button></p>}

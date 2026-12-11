@@ -17,9 +17,9 @@ async function open() { await app.settle(); await act(async () => button("Create
 // 기능 : 기본 정보의 같은 처리 구간 입력과 즉시 이동이 전체 값을 보존하는지 확인한다.
 it("G40 retains consecutive basic fields before Continue", async () => {
   await open(); await act(async () => button("Create Contract").click());
-  const region = handler(app.element('[aria-label="Contract state"]'), "onChange"), type = handler(app.element('[aria-label="Contract business type"]'), "onChange"), name = handler(app.element('[aria-label="Contract company name"]'), "onChange"), submit = handler(app.element('.contract-step form'), "onSubmit");
+  const region = handler(app.element('[name="Contract state"]'), "onChange"), type = handler(app.element('[name="Contract business type"]'), "onChange"), name = handler(app.element('[name="Contract company name"]'), "onChange"), submit = handler(app.element('.contract-step form'), "onSubmit");
   await act(async () => { region({ target: { value: "CA" } }); type({ target: { value: "sole proprietorship" } }); name({ target: { value: "연속 회사" } }); submit({ preventDefault() {} }); });
-  expect(app.element('.contract-step h1').textContent).toBe("SCOPE OF WORK"); await act(async () => button("‹ GO BACK").click()); expect(app.element<HTMLInputElement>('[aria-label="Contract company name"]').value).toBe("연속 회사"); expect(app.element<HTMLSelectElement>('[aria-label="Contract state"]').value).toBe("CA");
+  expect(app.element('.contract-step h1').textContent).toBe("SCOPE OF WORK"); await act(async () => button("‹ GO BACK").click()); expect(app.element<HTMLInputElement>('[name="Contract company name"]').value).toBe("연속 회사"); expect(app.element<HTMLSelectElement>('[name="Contract state"]').value).toBe("CA");
 });
 // 기능 : 같은 단계로 돌아와도 이전 단계 방문의 Continue와 Cancel은 재사용하지 않는다.
 it("G40 retires previous step and closed wizard controls", async () => {
@@ -42,12 +42,12 @@ it("G40 consumes only current failed query Retry", async () => {
 });
 // 기능 : 파일 교체와 같은 구간의 업무 입력을 보존하고 예전 Remove는 새 첨부를 지우지 않는다.
 it("G40 preserves attachment replacement, text and stale Remove boundaries", async () => {
-  await open(); await act(async () => button("Create Contract").click()); await app.choose('[aria-label="Contract state"]', "CA"); await app.choose('[aria-label="Contract business type"]', "sole proprietorship"); await act(async () => button("Continue").click());
-  const choose = handler(app.element('[aria-label="Attach statement of work"]'), "onChange");
+  await open(); await act(async () => button("Create Contract").click()); await app.choose('[name="Contract state"]', "CA"); await app.choose('[name="Contract business type"]', "sole proprietorship"); await act(async () => button("Continue").click());
+  const choose = handler(app.element('[name="Attach statement of work"]'), "onChange");
   await act(async () => choose({ target: { files: [new File(["first"], "first.txt", { type: "text/plain" })], value: "" } })); const remove = handler(button("Remove"));
-  const text = handler(app.element('[aria-label="Contract scope of work"]'), "onChange");
+  const text = handler(app.element('[name="Contract scope of work"]'), "onChange");
   await act(async () => { choose({ target: { files: [new File(["second"], "second.txt", { type: "text/plain" })], value: "" } }); text({ target: { value: "최신 업무 범위" } }); remove(); });
-  expect(app.element('.contract-local-file').textContent).toContain("second.txt"); expect(app.element<HTMLTextAreaElement>('[aria-label="Contract scope of work"]').value).toBe("최신 업무 범위");
+  expect(app.element('.contract-local-file').textContent).toContain("second.txt"); expect(app.element<HTMLTextAreaElement>('[name="Contract scope of work"]').value).toBe("최신 업무 범위");
   await act(async () => choose({ target: { files: [new File([], "empty.txt", { type: "text/plain" })], value: "" } })); expect(app.element('.contract-local-file').textContent).toContain("second.txt");
   await act(async () => button("Continue").click()); await act(async () => button("‹ GO BACK").click()); expect(app.element('.contract-local-file').textContent).toContain("second.txt");
 });
@@ -64,50 +64,50 @@ it("G40 restores owned cancel focus and preserves an external focus", async () =
 });
 
 // 기능 : 지급 단계까지 저장 없이 이동한다.
-async function paymentStep() { await open(); await act(async () => button("Create Contract").click()); await app.choose('[aria-label="Contract state"]', "CA"); await app.choose('[aria-label="Contract business type"]', "sole proprietorship"); await act(async () => button("Continue").click()); await act(async () => handler(app.element('[aria-label="Contract scope of work"]'), "onChange")({ target: { value: "Payment snapshot scope" } })); await act(async () => button("Continue").click()); }
+async function paymentStep() { await open(); await act(async () => button("Create Contract").click()); await app.choose('[name="Contract state"]', "CA"); await app.choose('[name="Contract business type"]', "sole proprietorship"); await act(async () => button("Continue").click()); await act(async () => handler(app.element('[name="Contract scope of work"]'), "onChange")({ target: { value: "Payment snapshot scope" } })); await act(async () => button("Continue").click()); }
 // 기능 : 같은 렌더의 지급 변경과 최종 청구 옵션이 하나의 생성 snapshot에 반영된다.
 it("G41 retains last payment fields and invoice toggle before submission", async () => {
   await paymentStep(); const create = vi.spyOn(store, "create");
-  const rate = handler(app.element('[aria-label="Contract hourly rate"]'), "onChange"), deposit = handler(app.element('[aria-label="Contract deposit"]'), "onChange"), days = handler(app.element('[aria-label="Contract payment days"]'), "onChange"), submit = handler(app.element('.contract-step form'), "onSubmit");
+  const rate = handler(app.element('[name="Contract hourly rate"]'), "onChange"), deposit = handler(app.element('[name="Contract deposit"]'), "onChange"), days = handler(app.element('[name="Contract payment days"]'), "onChange"), submit = handler(app.element('.contract-step form'), "onSubmit");
   await act(async () => { rate({ target: { value: "31.25" } }); deposit({ target: { value: "0" } }); days({ target: { value: "30" } }); submit({ preventDefault() {} }); });
   expect(app.element('.contract-step h1').textContent).toBe("INVOICING SETTINGS"); expect(create).not.toHaveBeenCalled();
-  const toggle = handler(app.element('[aria-label="Schedule contract invoices"]'), "onChange"), save = handler(app.element('.contract-step form'), "onSubmit"), back = handler(button("‹ GO BACK"));
+  const toggle = handler(app.element('.contract-invoice-fields [role="switch"]'), "onChange"), save = handler(app.element('.contract-step form'), "onSubmit"), back = handler(button("‹ GO BACK"));
   await act(async () => { toggle({ target: { checked: false } }); save({ preventDefault() {} }); toggle({ target: { checked: true } }); back(); save({ preventDefault() {} }); });
   await app.waitFor(() => expect(document.querySelector('.contract-editor')).not.toBeNull()); expect(create).toHaveBeenCalledTimes(1); const result = await create.mock.results[0]!.value;
   expect(result.payment).toMatchObject({rateMinor:3125,depositMinor:0,days:30,autoSend:false}); expect(result.signature).toBeNull(); expect(result.customerSignature).toBeNull(); expect(result.sentAt).toBeNull();
 });
 // 기능 : 보증금의 실제 빈 오류를 첫 필드에 연결하고 0 입력 후 명시 검증에서 해소한다.
 it("G41 focuses deposit errors and accepts zero on the next validation", async () => {
-  await paymentStep(); await act(async () => button("Create Contract").click()); const deposit = app.element('[aria-label="Contract deposit"]'); expect(document.activeElement).toBe(deposit); expect(deposit.getAttribute("aria-invalid")).toBe("true"); await app.input('[aria-label="Contract deposit"]', "0"); expect(document.querySelector('.contract-deposit-error')).not.toBeNull(); await act(async () => button("Create Contract").click()); expect(app.element('.contract-step h1').textContent).toBe("INVOICING SETTINGS");
+  await paymentStep(); await act(async () => button("Create Contract").click()); const deposit = app.element('[name="Contract deposit"]'); expect(document.activeElement).toBe(deposit); expect(deposit.getAttribute("aria-invalid")).toBe("true"); await app.input('[name="Contract deposit"]', "0"); expect(document.querySelector('.contract-error')).toBeNull(); await act(async () => button("Create Contract").click()); expect(app.element('.contract-step h1').textContent).toBe("INVOICING SETTINGS");
 });
 
 // 기능 : 저장 실패의 같은 입력은 같은 의도로 재시도하고 중간 변경은 잠금으로 차단한다.
 it("G41 retries a frozen creation intent with the same ID", async () => {
-  await app.choose('[aria-label="Contract scenario"]', "write-error"); await paymentStep(); await app.input('[aria-label="Contract deposit"]', "0"); await act(async () => button("Create Contract").click()); const create = vi.spyOn(store, "create");
+  await app.choose('[aria-label="Contract scenario"]', "write-error"); await paymentStep(); await app.input('[name="Contract deposit"]', "0"); await act(async () => button("Create Contract").click()); const create = vi.spyOn(store, "create");
   const save = handler(app.element('.contract-step form'), "onSubmit"); await act(async () => save({preventDefault(){}})); await app.waitFor(() => expect(document.querySelector('.contract-error')?.textContent).toContain("preserved"));
   await act(async () => handler(app.element('.contract-step form'), "onSubmit")({preventDefault(){}})); await app.waitFor(() => expect(document.querySelector('.contract-editor')).not.toBeNull()); expect(create).toHaveBeenCalledTimes(2); expect(create.mock.calls[0]![3]).toBe(create.mock.calls[1]![3]);
 });
 // 기능 : 생성 확정 후 조회 실패는 같은 저장 ID의 조회로만 복구한다.
 it("G41 keeps committed creation when its next query fails", async () => {
-  await paymentStep(); await app.input('[aria-label="Contract deposit"]', "0"); await act(async () => button("Create Contract").click()); const original = store.create; const read = vi.mocked(store.read).getMockImplementation()!; let committed = false;
+  await paymentStep(); await app.input('[name="Contract deposit"]', "0"); await act(async () => button("Create Contract").click()); const original = store.create; const read = vi.mocked(store.read).getMockImplementation()!; let committed = false;
   vi.spyOn(store, "read").mockImplementation((...args) => committed ? Promise.reject(new Error("Committed read failed")) : read(...args));
   const create = vi.spyOn(store, "create").mockImplementation(async (...args) => { const row = await original(...args); committed = true; return row; });
-  const oldSave = handler(app.element('.contract-step form'), "onSubmit"); await act(async () => oldSave({preventDefault(){}})); await app.waitFor(() => expect(document.body.textContent).toContain("Committed read failed"));
+  const oldSave = handler(app.element('.contract-step form'), "onSubmit"); await act(async () => oldSave({preventDefault(){}})); await app.waitFor(() => expect(document.body.textContent).toContain("Unable to load contracts."));
   const row = await create.mock.results[0]!.value; expect(decodeURIComponent(router.state.location.pathname)).toContain(row.id); expect(document.body.textContent).not.toContain("Contract unavailable."); await act(async () => oldSave({preventDefault(){}})); expect(create).toHaveBeenCalledTimes(1); committed = false; await act(async () => button("Retry loading contracts").click()); await app.waitFor(() => expect(document.querySelector('.contract-editor')?.getAttribute("data-contract-id")).toBe(row.id)); expect(create).toHaveBeenCalledTimes(1);
 });
 // 기능 : 생성 요청 직후 취소와 새 이력은 이전 최종 Submit을 다시 실행하지 않는다.
 it("G41 cancels pending creation and blocks the previous final submit", async () => {
-  await paymentStep(); await app.input('[aria-label="Contract deposit"]', "0"); await act(async () => button("Create Contract").click()); const create = vi.spyOn(store, "create"); const save = handler(app.element('.contract-step form'), "onSubmit"), cancel = handler(app.element('[aria-label="Exit contract setup"]'));
+  await paymentStep(); await app.input('[name="Contract deposit"]', "0"); await act(async () => button("Create Contract").click()); const create = vi.spyOn(store, "create"); const save = handler(app.element('.contract-step form'), "onSubmit"), cancel = handler(app.element('[aria-label="Exit contract setup"]'));
   await act(async () => { save({preventDefault(){}}); cancel(); save({preventDefault(){}}); }); await app.settle(); expect(create).toHaveBeenCalledTimes(1); expect(document.querySelector('.contract-editor')).toBeNull(); expect(document.body.textContent).toContain("Create a Contract");
 });
 
 // 기능 : 유효한 종료일 옆의 잘못된 시작일 오류는 시작 필드에 연결한다.
 it("G41 focuses the invalid start date without moving stored dates", async () => {
-  await paymentStep(); await app.input('[aria-label="Contract deposit"]', "0"); await app.input('[aria-label="Contract start date"]', ""); await act(async () => button("Create Contract").click()); expect(document.activeElement).toBe(app.element('[aria-label="Contract start date"]')); expect(app.element<HTMLInputElement>('[aria-label="Contract end date"]').value).toBe("2024-03-08");
+  await paymentStep(); await app.input('[name="Contract deposit"]', "0"); await app.input('[name="Contract start date"]', ""); await act(async () => button("Create Contract").click()); expect(document.activeElement).toBe(app.element('[name="Contract start date"]')); expect(app.element<HTMLInputElement>('[name="Contract end date"]').value).toBe("2024-03-08");
 });
 
 // 기능 : 실제 생성 경로로 저장된 초안을 준비한다.
-async function createDraft() { await paymentStep(); await app.input('[aria-label="Contract deposit"]', "0"); await act(async () => button("Create Contract").click()); await act(async () => button("Continue").click()); await app.waitFor(() => expect(document.querySelector('.contract-editor')).not.toBeNull()); await app.settle(); }
+async function createDraft() { await paymentStep(); await app.input('[name="Contract deposit"]', "0"); await act(async () => button("Create Contract").click()); await act(async () => button("Continue").click()); await app.waitFor(() => expect(document.querySelector('.contract-editor')).not.toBeNull()); await app.settle(); }
 // 기능 : 추천과 필터의 같은 방문 재열기에서 이전 선택·Toggle을 거부한다.
 it("G40 final isolates reopened suggested templates and project filter controls", async()=>{
   await open();const toggle=Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(node=>node.textContent?.includes('Suggested Templates'))!;await act(async()=>toggle.click());const oldSelect=handler(app.element('.contract-suggested div button:last-child')),oldToggle=handler(toggle);await act(async()=>toggle.click());await act(async()=>toggle.click());await act(async()=>{oldToggle();oldSelect();});expect(toggle.getAttribute('aria-expanded')).toBe('true');expect(app.element<HTMLSelectElement>('[aria-label="Contract Template"]').value).toBe('contract-template:design');
@@ -118,7 +118,7 @@ it("G40–G43 final returns the signed contract from dashboard activity and sear
   await createDraft();const id=app.element('.contract-editor').getAttribute('data-contract-id')!;
   await act(async()=>button("Convert to Fully Editable").click());await act(async()=>button("Confirm Change").click());await app.waitFor(()=>expect(document.querySelector('[data-contract-type="Fully Editable"]')).not.toBeNull());await app.settle();await act(async()=>button("Sign Contract").click());await app.input('[aria-label="Contract signature name"]',"Connected author");await act(async()=>button("Confirm Signature").click());await app.waitFor(()=>expect(document.querySelector('.contract-status')?.textContent).toContain("Finalized"));
   const origin='/app?external=contracts&ledgerFrom=2024-01-01&ledgerTo=2024-02-29#origin';const state={marker:"contract-return"};await act(async()=>{await router.navigate(origin,{state});});await app.waitFor(()=>expect(document.querySelectorAll(`.dashboard-activities [data-target-id="${id}"]`)).toHaveLength(2));await app.click(`.dashboard-activities [data-target-id="${id}"] a`);await app.waitFor(()=>expect(document.querySelector('.contract-editor')?.getAttribute('data-contract-id')).toBe(id));expect(app.element('[data-author-signature]').textContent).toBe("Connected author");await app.click('.search-return');expect(router.state.location.pathname+router.state.location.search+router.state.location.hash).toBe(origin);expect(router.state.location.state).toEqual(state);
-  await app.click('.global-search-trigger');await app.input('[aria-label="Search Bonsai"]',"Design Contract");await app.waitFor(()=>expect(app.element<HTMLButtonElement>('[data-search-kind="Contract"]').disabled).toBe(false));await app.click('[data-search-kind="Contract"]');await app.waitFor(()=>expect(document.querySelector('.contract-editor')?.getAttribute('data-contract-id')).toBe(id));expect(app.element('.search-return').textContent).toBe("Back to search origin");await app.click('.search-return');expect(router.state.location.pathname+router.state.location.search+router.state.location.hash).toBe(origin);expect(router.state.location.state).toEqual(state);
+  await app.click('.global-search-trigger');await app.input('[aria-label="Search OneHand CRM"]',"Design Contract");await app.waitFor(()=>expect(app.element<HTMLButtonElement>('[data-search-kind="Contract"]').disabled).toBe(false));await app.click('[data-search-kind="Contract"]');await app.waitFor(()=>expect(document.querySelector('.contract-editor')?.getAttribute('data-contract-id')).toBe(id));expect(app.element('.search-return').textContent).toBe("Back to search origin");await app.click('.search-return');expect(router.state.location.pathname+router.state.location.search+router.state.location.hash).toBe(origin);expect(router.state.location.state).toEqual(state);
 });
 // 기능 : 이름의 마지막 입력을 즉시 확정하고 렌더 전 후속 입력과 중복 제출을 차단한다.
 it("G43 captures the latest signature name and locks the submitted intent", async () => {
@@ -150,7 +150,7 @@ it("G43 rejects overlong names and replaces an edited failed intent", async()=>{
 // 기능 : 서명 확정 뒤 실패 조회는 같은 계약 조회로 복구하고 과거 Confirm을 다시 저장하지 않는다.
 it("G43 preserves committed signature across query failure and restores owned focus", async()=>{
   await createDraft();await act(async()=>{button("Sign Contract").focus();button("Sign Contract").click();});await app.input('[aria-label="Contract signature name"]',"Committed author");const original=store.sign,read=vi.mocked(store.read).getMockImplementation()!;let fail=false;
-  vi.spyOn(store,"read").mockImplementation(async(...args)=>{const data=await read(...args);if(fail)throw new Error("Signed query failed");return data;});const sign=vi.spyOn(store,"sign").mockImplementation(async(...args)=>{const row=await original(...args);fail=true;return row;});const submit=handler(app.element('.contract-sign-dialog form'),"onSubmit");await act(async()=>{button("Confirm Signature").focus();submit({preventDefault(){}});});await app.waitFor(()=>expect(document.body.textContent).toContain("Signed query failed"));expect(document.activeElement).toBe(button("Retry loading contracts"));await act(async()=>submit({preventDefault(){}}));expect(sign).toHaveBeenCalledTimes(1);const row=await sign.mock.results[0]!.value;expect(row.signature.name).toBe("Committed author");expect(row.sentAt).toBeNull();expect(row.customerSignature).toBeNull();fail=false;await act(async()=>button("Retry loading contracts").click());await app.waitFor(()=>expect(document.querySelector('.contract-status')?.textContent).toContain("Finalized"));expect(document.querySelector('[data-customer-signature="empty"]')?.textContent).toBe("");expect(document.querySelector('.contract-settings')).toBeNull();
+  vi.spyOn(store,"read").mockImplementation(async(...args)=>{const data=await read(...args);if(fail)throw new Error("Signed query failed");return data;});const sign=vi.spyOn(store,"sign").mockImplementation(async(...args)=>{const row=await original(...args);fail=true;return row;});const submit=handler(app.element('.contract-sign-dialog form'),"onSubmit");await act(async()=>{button("Confirm Signature").focus();submit({preventDefault(){}});});await app.waitFor(()=>expect(document.body.textContent).toContain("Unable to load contracts."));expect(document.activeElement).toBe(button("Retry loading contracts"));await act(async()=>submit({preventDefault(){}}));expect(sign).toHaveBeenCalledTimes(1);const row=await sign.mock.results[0]!.value;expect(row.signature.name).toBe("Committed author");expect(row.sentAt).toBeNull();expect(row.customerSignature).toBeNull();fail=false;await act(async()=>button("Retry loading contracts").click());await app.waitFor(()=>expect(document.querySelector('.contract-status')?.textContent).toContain("Finalized"));expect(document.querySelector('[data-customer-signature="empty"]')?.textContent).toBe("");expect(document.querySelector('.contract-settings')).toBeNull();
 });
 // 기능 : 실제 이력·범위 변경 직후 서명 쓰기를 막고 취소한 실패 의도는 실패 상태를 소비하지 않는다.
 it("G43 blocks stale route and scope signatures and cancels pending failure", async()=>{
@@ -176,7 +176,7 @@ it("G42 retains conversion result across query failure and IME boundaries", asyn
   await createDraft(); await act(async () => button("Convert to Fully Editable").click()); const original = store.convert; const read = vi.mocked(store.read).getMockImplementation()!; let fail = false;
   vi.spyOn(store, "read").mockImplementation(async (...args) => { const value=await read(...args); if(fail)throw new Error("Conversion query failed"); return value; }); const convert=vi.spyOn(store,"convert").mockImplementation(async (...args)=>{const row=await original(...args);fail=true;return row;});
   const form=app.element('.contract-conversion form'),submit=handler(form,"onSubmit"); await act(async()=>{handler(form,"onCompositionStart")();handler(form,"onCompositionEnd")();submit({preventDefault(){}});}); expect(convert).not.toHaveBeenCalled();
-  await act(async()=>{submit({preventDefault(){}});submit({preventDefault(){}});}); await app.waitFor(()=>expect(document.body.textContent).toContain("Conversion query failed")); expect(convert).toHaveBeenCalledTimes(1); expect(document.body.textContent).toContain("Contract has been successfully updated"); expect(button("Preview").disabled).toBe(true); await act(async()=>submit({preventDefault(){}})); expect(convert).toHaveBeenCalledTimes(1); fail=false; await act(async()=>button("Retry loading contracts").click()); await app.waitFor(()=>expect(document.querySelector('[data-contract-type="Fully Editable"]')).not.toBeNull());
+  await act(async()=>{submit({preventDefault(){}});submit({preventDefault(){}});}); await app.waitFor(()=>expect(document.body.textContent).toContain("Unable to load contracts.")); expect(convert).toHaveBeenCalledTimes(1); expect(document.body.textContent).toContain("Contract has been successfully updated"); expect(button("Preview").disabled).toBe(true); await act(async()=>submit({preventDefault(){}})); expect(convert).toHaveBeenCalledTimes(1); fail=false; await act(async()=>button("Retry loading contracts").click()); await app.waitFor(()=>expect(document.querySelector('[data-contract-type="Fully Editable"]')).not.toBeNull());
 });
 // 기능 : 전환 취소/완료의 소유 초점과 외부 초점을 구분한다.
 it("G42 returns owned conversion focus and preserves outside focus", async () => {
