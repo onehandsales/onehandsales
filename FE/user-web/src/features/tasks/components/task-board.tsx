@@ -1,16 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { formatDateOnly } from "@/lib/i18n/formatters";
 import { useLocale } from "@/lib/i18n/use-locale";
-import { taskBucketLabels, taskStatusLabel } from "../model/task-status-labels";
+import { readTaskBucket, taskBucketLabels, taskStatusLabel } from "../model/task-status-labels";
 import { invitationAccess,usePreviewEnvironment } from "@/features/preview";
 import { Columns3,ListFilter,Plus,Search } from "lucide-react";
-import { useEffect,useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation,useSearchParams } from "react-router-dom";
 import { useTaskBoardScroll } from "../hooks/use-task-board-scroll";
 import { useTaskDirectory } from "../hooks/use-task-directory";
 import { useTaskReadRetry } from "../hooks/use-task-read-retry";
 import { useTasks } from "../hooks/use-tasks";
 import { taskStatusStyle } from "../model/task-status-values";
+import { taskStatuses } from "../model/task-types";
 import { taskInitials,taskReferenceDay } from "../model/task-values";
 import { TaskActions } from "./task-actions";
 import { TaskFilters } from "./task-filters";
@@ -21,7 +22,19 @@ import { TaskTemplateLink } from "./task-template-link";
 export function TaskBoard({ projectId }: { projectId?: string }) {
   const { t, locale } = useLocale();
   const { state: preview } = usePreviewEnvironment(); const invited = !!invitationAccess(preview);
-  const query = useTasks(); const board = useTaskBoardScroll(query.scope, !!query.data && !query.isError); const [params] = useSearchParams(); const location = useLocation(); const directory = useTaskDirectory(); const updateFilters = directory.update; const value = params.get("taskQ") ?? ""; const search = directory.value; const [filterOpen, setFilterOpen] = useState(false); const [notice, setNotice] = useState(false); const selectedStatus = params.get("taskStage") ?? ""; const selectedProject = params.get("taskProjectFilter") ?? ""; const bucket = params.get("taskBucket") ?? "";
+  const query = useTasks();
+  const board = useTaskBoardScroll(query.scope, !!query.data && !query.isError);
+  const [params] = useSearchParams();
+  const location = useLocation();
+  const directory = useTaskDirectory();
+  const updateFilters = directory.update;
+  const value = params.get("taskQ") ?? "";
+  const searchField = useRef<HTMLInputElement>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [notice, setNotice] = useState(false);
+  const selectedStatus = taskStatuses.find(status => status === params.get("taskStage")) ?? "";
+  const selectedProject = params.get("taskProjectFilter") ?? "";
+  const bucket = readTaskBucket(params.get("taskBucket"));
   // 기능 : 이력 이동 시 검색 조합·미적용 필터와 안내를 폐기한다.
   useEffect(function discardMovedDrafts() { setFilterOpen(false); setNotice(false); }, [location.key, directory.scopeKey]);
   const retry = useTaskReadRetry([query]);
@@ -29,7 +42,14 @@ export function TaskBoard({ projectId }: { projectId?: string }) {
   const definitions = query.state.scenario === "denied" ? [] : query.store.statuses(query.scope).items;
   const projects = [...new Map(source.map(task => [task.projectId, task.projectName])).entries()];
   const hasFilters = !!(selectedStatus || selectedProject || bucket);
-  const bucketKey = taskBucketLabels[bucket as keyof typeof taskBucketLabels];
+  const bucketKey = bucket && taskBucketLabels[bucket];
+
+  // 기능 : 현재 보드의 필터만 지우고 제거되는 지우기 버튼 대신 검색에 초점을 둔다.
+  function clearFilters(summaryOnly = false) {
+    if (!directory.isCurrent()) return;
+    updateFilters(summaryOnly ? { taskBucket: "" } : { taskQ: "", taskStage: "", taskProjectFilter: "", taskBucket: "" });
+    searchField.current?.focus();
+  }
 
   // 기능 : 고정 목 기준일의 상대 표현과 협업자 달력 날짜를 현재 언어로 보여준다.
   function dueLabel(day: string) {
@@ -53,7 +73,7 @@ export function TaskBoard({ projectId }: { projectId?: string }) {
         <div className="task-query-tools">
           <label className="task-search">
             <Search size={18} aria-hidden="true" />
-            <input aria-label={t({ key: "taskWork.search" })} placeholder={t({ key: "taskWork.find" })} value={search}
+            <input ref={searchField} aria-label={t({ key: "taskWork.search" })} placeholder={t({ key: "taskWork.find" })} value={directory.value}
               onChange={event => directory.change(event.currentTarget.value)} onCompositionStart={directory.start} onCompositionEnd={event => directory.finish(event.currentTarget.value)} />
           </label>
           <Button variant="secondary" className="task-toolbar-button" aria-pressed={hasFilters} onClick={() => { if (directory.isCurrent()) setFilterOpen(true); }}>
@@ -62,11 +82,11 @@ export function TaskBoard({ projectId }: { projectId?: string }) {
           <Button variant="quiet" className="task-toolbar-button" onClick={() => directory.isCurrent() && setNotice(true)}>
             <Columns3 size={17} aria-hidden="true" /> {t({ key: "taskWork.board" })}
           </Button>
-          {(value || hasFilters) && <Button variant="quiet" onClick={() => updateFilters({ taskQ: "", taskStage: "", taskProjectFilter: "", taskBucket: "" })}>{t({ key: "project.clear" })}</Button>}
+          {(value || hasFilters) && <Button variant="quiet" onClick={() => clearFilters()}>{t({ key: "project.clear" })}</Button>}
         </div>
       </div>
       {bucketKey && <div className="task-bucket">
-        {t({ key: bucketKey })}<button aria-label={t({ key: "taskWork.clearBucket" })} onClick={() => updateFilters({ taskBucket: "" })}>×</button>
+        {t({ key: bucketKey })}<button type="button" aria-label={t({ key: "taskWork.clearBucket" })} onClick={() => clearFilters(true)}>×</button>
       </div>}
       {!matches.length && <p role="status" className="task-empty">{t({ key: value || hasFilters ? "taskWork.noMatch" : "taskWork.empty" })}</p>}
       <div className="task-board" ref={board} role="region" aria-label={t({ key: "taskWork.boardRegion" })} tabIndex={0}>

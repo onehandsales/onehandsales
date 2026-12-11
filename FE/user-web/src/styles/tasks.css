@@ -168,3 +168,7 @@
 .task-detail-dialog .subtask-item.is-complete .subtask-title { color: var(--color-muted); }
 .task-detail-dialog .task-timer > button,
 .task-detail-dialog .task-time-toggle { color: var(--color-primary); }
+
+.project-task-start { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.project-task-start a, .project-task-summary > a { min-height: 44px; display: inline-flex; align-items: center; }
+.project-detail .project-task-start a, .project-detail .project-task-summary > a { color: var(--color-primary); }

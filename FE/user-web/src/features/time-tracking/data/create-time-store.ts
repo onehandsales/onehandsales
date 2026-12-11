@@ -1,9 +1,9 @@
+import { TimeEntryError } from "../model/time-entry-error";
 import { invitationAccess, PreviewError } from "@/features/preview";
 import type { PreviewRuntime, PreviewScope, Scenario } from "@/features/preview";
 import type { ProjectStore } from "@/features/projects";
-import type { ProjectTimeEntry } from "@/features/projects/model/project-types";
-import { projectDay, projectRate } from "@/features/projects/model/project-settings";
-import type { TaskStore } from "@/features/tasks/model/task-types";
+import { projectDay, projectRate, type ProjectTimeEntry } from "@/features/projects/data-access";
+import type { TaskStore } from "@/features/tasks";
 import type { TeamStore } from "@/features/team";
 import { abortableDelay } from "@/lib/abortable-delay";
 import { timerSeconds, timeAmount, manualSeconds } from "../model/time-types";
@@ -25,13 +25,21 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
   function memberId(scope: PreviewScope) { assertScope(scope); return activeMemberId(scope.workspaceId); }
   // 기능 : 저장 직전 프로젝트·작업·멤버 관계와 업무일·요율을 검증한다.
   function validate(scope: PreviewScope, fields: TimeFields, delegated = false) {
-    assertScope(scope); if (state.scenario === "empty") throw new Error("Adding time is currently unavailable."); const project = projects.current(scope, fields.projectId); if (!project) throw new Error("Select an available project.");
+    assertScope(scope); if (state.scenario === "empty") throw new Error("Adding time is currently unavailable."); const project = projects.current(scope, fields.projectId); if (!project) throw new TimeEntryError("project", "Select an available project.", "projectId");
     const task = fields.taskId ? tasks.current(scope, fields.taskId) : null;
-    if (fields.taskId && (!task || task.projectId !== project.id)) throw new Error("Select an available task in this project.");
+    if (fields.taskId && (!task || task.projectId !== project.id)) throw new TimeEntryError("task", "Select an available task in this project.", "taskId");
     if (!fields.memberId || fields.memberId !== memberId(scope) && !(delegated && runtime.getSnapshot().session?.role === "owner") || !tasks.members(scope, project.id).some(row => row.id === fields.memberId)) throw new PreviewError("denied", "Choose an allowed joined project membership.");
-    const day = projectDay(fields.day); if (!day) throw new Error("Choose a date.");
-    const rateMissing = !fields.rate.trim(); const rateMinor = rateMissing ? 0 : projectRate(fields.rate);
-    if (fields.note.length > 4000) throw new Error("Keep notes within 4,000 characters.");
+    let day: string | null;
+    try { day = projectDay(fields.day); }
+    catch (reason) { if (!(reason instanceof Error)) throw reason; throw new TimeEntryError("date", reason.message, "day"); }
+    if (!day) throw new TimeEntryError("dateRequired", "Choose a date.", "day");
+    const rateMissing = !fields.rate.trim();
+    let rateMinor = 0;
+    if (!rateMissing) {
+      try { rateMinor = projectRate(fields.rate); }
+      catch (reason) { if (!(reason instanceof Error)) throw reason; throw new TimeEntryError("rate", reason.message, "rate"); }
+    }
+    if (fields.note.length > 4000) throw new TimeEntryError("notes", "Keep notes within 4,000 characters.", "note");
     return { taskName: task?.title ?? "", day, rateMissing, rateMinor };
   }
   // 기능 : 기존 실행이 있으면 덮지 않고 새 작업 실행을 명시적으로 거부한다.
@@ -58,13 +66,13 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
     if (state.pending) throw new Error("This timer is already being saved.");
     if (!state.timer || state.timer.id !== timerId) throw new Error("This timer is no longer available.");
     pause(scope); const timer = state.timer!; const seconds = timerSeconds(timer, now());
-    if (!seconds) throw new Error("Track at least one second before saving."); validate(scope, timer.fields);
+    if (!seconds) throw new TimeEntryError("timerMinimum", "Track at least one second before saving."); validate(scope, timer.fields);
     const expected = generation; publish({ pending: true });
     try {
       await abortableDelay(state.scenario === "slow" ? 1500 : 150, signal); signal.throwIfAborted(); assertScope(scope);
       if (expected !== generation || state.timer?.id !== timerId || state.timer.revision !== timer.revision) throw new DOMException("Timer changed", "AbortError");
       const values = validate(scope, timer.fields);
-      if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to save time. Your timer is preserved. Please try again."); }
+      if (state.scenario === "write-error" && !failed) { failed = true; throw new TimeEntryError("timerSave", "Unable to save time. Your timer is preserved. Please try again."); }
       const entry: ProjectTimeEntry = { ...values, id: timerId, taskId: timer.fields.taskId, memberId: timer.fields.memberId, seconds, amountMinor: timeAmount(seconds, values.rateMinor), note: timer.fields.note, source: "timer", billable: true, billingStatus: "unbilled" };
       const result = projects.appendTime(scope, timer.fields.projectId, entry); saved.set(saveKey, result); publish({ timer: null, notice: "Time entry saved." }); return structuredClone(result);
     } finally { if (expected === generation) publish({ pending: false }); }
@@ -103,13 +111,13 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
   // 기능 : 수동 입력 한 의도를 원자 저장하고 실행 타이머와 기존 행을 변경하지 않는다.
   async function manual(scope: PreviewScope, input: ManualTimeDraft, submissionId: string, signal: AbortSignal) {
     assertScope(scope); signal.throwIfAborted(); const draft = { ...input }; const seconds = manualSeconds(draft);
-    if (!draft.withoutTimer) throw new Error("Starting a timer from this form is not available. Select ‘Log these hours without starting a timer’ to add hours.");
+    if (!draft.withoutTimer) throw new TimeEntryError("manualMode", "Starting a timer from this form is not available. Select ‘Log these hours without starting a timer’ to add hours.", "withoutTimer");
     validate(scope, draft, true); const expected = generation; const key = `${scope.actorId}:${scope.workspaceId}:${submissionId}`; const signature = JSON.stringify(draft);
     await abortableDelay(state.scenario === "slow" ? 1500 : 150, signal); signal.throwIfAborted(); assertScope(scope);
     if (expected !== generation) throw new DOMException("Time entry scope changed", "AbortError");
     const values = validate(scope, draft, true); const prior = manualSaved.get(key);
     if (prior) { if (prior.signature !== signature) throw new Error("This submission already saved another time entry. Open a new entry."); return structuredClone(prior.entry); }
-    if (state.scenario === "write-error" && !failed) { failed = true; throw new Error("Unable to save time. Your inputs are preserved. Please try again."); }
+    if (state.scenario === "write-error" && !failed) { failed = true; throw new TimeEntryError("manualSave", "Unable to save time. Your inputs are preserved. Please try again."); }
     const entry: ProjectTimeEntry = { ...values, id: `${scope.workspaceId}:time-manual-${++sequence}`, taskId: draft.taskId, memberId: draft.memberId, seconds, amountMinor: timeAmount(seconds, values.rateMinor), note: draft.note, source: "manual", billable: true, billingStatus: "unbilled" };
     const result = projects.appendTime(scope, draft.projectId, entry); manualSaved.set(key, { signature, entry: result }); publish({ notice: "Your time entry has been created." }); return structuredClone(result);
   }

@@ -1,4 +1,14 @@
 export const taskDetailKo = {
+  "taskDetail.invalidProject": "시간을 기록할 프로젝트를 선택해 주세요.",
+  "taskDetail.invalidTask": "선택한 프로젝트에 속한 할 일을 선택해 주세요.",
+  "taskDetail.requiredDate": "시간을 기록할 날짜를 선택해 주세요.",
+  "taskDetail.notesTooLong": "메모는 4,000자 이내로 입력해 주세요.",
+  "taskDetail.invalidHours": "시간은 0~9999 사이의 정수로 입력해 주세요.",
+  "taskDetail.invalidMinutes": "분은 0~59 사이의 정수로 입력해 주세요.",
+  "taskDetail.invalidSeconds": "초는 0~59 사이의 정수로 입력해 주세요.",
+  "taskDetail.manualModeError": "시간을 저장하려면 타이머 없이 시간을 기록하는 옵션을 선택해 주세요.",
+  "taskDetail.manualSaveError": "시간을 저장하지 못했어요. 입력한 값은 유지됐으니 다시 시도해 주세요.",
+  "taskDetail.timerSaveError": "시간을 저장하지 못했어요. 타이머의 값은 유지됐으니 다시 시도해 주세요.",
   "taskDetail.timerMinimum": "1초 이상 기록한 뒤 저장해 주세요.",
   "taskDetail.taskPicker": "할 일",
   "taskDetail.subtasks": "하위 작업",
@@ -72,10 +82,20 @@ export const taskDetailKo = {
   "taskDetail.dismissTime": "시간 기록 알림 닫기",
   "taskDetail.chooseDate": "날짜 선택",
   "taskDetail.noPickerMatches": "조건에 맞는 {name} 항목이 없어요.",
-  "taskDetail.durationError": "1초 이상 기록해 주세요. 분과 초는 0~59 사이로 입력해 주세요.",
+  "taskDetail.durationError": "1초 이상 입력해 주세요.",
 } as const;
 
 export const taskDetailJa = {
+  "taskDetail.invalidProject": "時間を記録するプロジェクトを選択してください。",
+  "taskDetail.invalidTask": "選択したプロジェクト内のタスクを選んでください。",
+  "taskDetail.requiredDate": "時間を記録する日付を選んでください。",
+  "taskDetail.notesTooLong": "メモは4,000文字以内で入力してください。",
+  "taskDetail.invalidHours": "時は0〜9999の整数で入力してください。",
+  "taskDetail.invalidMinutes": "分は0〜59の整数で入力してください。",
+  "taskDetail.invalidSeconds": "秒は0〜59の整数で入力してください。",
+  "taskDetail.manualModeError": "時間を保存するには、タイマーを使わずに記録するオプションを選んでください。",
+  "taskDetail.manualSaveError": "時間を保存できませんでした。入力した値を保持しているので、もう一度お試しください。",
+  "taskDetail.timerSaveError": "時間を保存できませんでした。タイマーを保持しているので、もう一度お試しください。",
   "taskDetail.timerMinimum": "1秒以上記録してから保存してください。",
   "taskDetail.taskPicker": "タスク",
   "taskDetail.subtasks": "サブタスク",
@@ -153,6 +173,16 @@ export const taskDetailJa = {
 };
 
 export const taskDetailEn = {
+  "taskDetail.invalidProject": "Select an available project.",
+  "taskDetail.invalidTask": "Select an available task in this project.",
+  "taskDetail.requiredDate": "Choose a date.",
+  "taskDetail.notesTooLong": "Keep notes within 4,000 characters.",
+  "taskDetail.invalidHours": "Enter HR as a whole number from 0 to 9999.",
+  "taskDetail.invalidMinutes": "Enter MIN as a whole number from 0 to 59.",
+  "taskDetail.invalidSeconds": "Enter SEC as a whole number from 0 to 59.",
+  "taskDetail.manualModeError": "Starting a timer from this form is not available. Select ‘Log these hours without starting a timer’ to add hours.",
+  "taskDetail.manualSaveError": "Unable to save time. Your inputs are preserved. Please try again.",
+  "taskDetail.timerSaveError": "Unable to save time. Your timer is preserved. Please try again.",
   "taskDetail.timerMinimum": "Track at least one second before saving.",
   "taskDetail.taskPicker": "Task",
   "taskDetail.subtasks": "Subtasks",
@@ -226,5 +256,5 @@ export const taskDetailEn = {
   "taskDetail.dismissTime": "Dismiss time entry notification",
   "taskDetail.chooseDate": "Choose date",
   "taskDetail.noPickerMatches": "No matching {name}.",
-  "taskDetail.durationError": "Enter a valid duration.",
+  "taskDetail.durationError": "Enter at least one second.",
 };

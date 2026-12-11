@@ -1,3 +1,4 @@
+import type { ProjectNotice } from "../model/project-notice";
 import { GitBranch, Plus } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,7 @@ const tabLabels = {
 const actionKeys = ["projectDetail.previewClient", "projectDetail.previewCollaborator", "project.complete", "projectDetail.archive", "projectDetail.delete"] as const;
 
 // 기능 : 고객과 프로젝트 이름을 먼저 보여주고 단계·팀·작업 메뉴와 상세 보기를 연결한다.
-export function ProjectHeader({ project, tab, onTab, onUnavailable, onUpdated }: { project: ProjectView; tab: ProjectTab; onTab: (tab: ProjectTab) => void; onUnavailable: (name: string) => void; onUpdated: () => void }) {
+export function ProjectHeader({ project, tab, onTab, onUnavailable, onUpdated }: { project: ProjectView; tab: ProjectTab; onTab: (tab: ProjectTab) => void; onUnavailable: (notice: ProjectNotice) => void; onUpdated: () => void }) {
   const location = useLocation();
   const { t } = useLocale();
   const [firstMember] = useProjectMembers(project);
@@ -37,11 +38,11 @@ export function ProjectHeader({ project, tab, onTab, onUnavailable, onUpdated }:
       <ProjectActionMenu name={project.name} width={232} label={t({ key: "projectDetail.actions" })}
         actions={actionKeys.map(key => {
           const label = t({ key });
-          return { label, run: () => onUnavailable(label) };
+          return { label, run: () => onUnavailable({ key }) };
         })} />
     </div>
     <div className="project-header-tools">
-      <Button variant="quiet" onClick={() => onUnavailable(t({ key: "projectDetail.automations" }))}>
+      <Button variant="quiet" onClick={() => onUnavailable({ key: "projectDetail.automations" })}>
         <GitBranch size={16} aria-hidden="true" />{t({ key: "projectDetail.automations" })}
       </Button>
       <span className="project-people">

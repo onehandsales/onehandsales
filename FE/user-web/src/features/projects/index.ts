@@ -22,3 +22,4 @@ export { useProjectMembers } from "./hooks/use-project-members";
 
 export { ProjectEntryContext } from "./model/project-entry-context";
 export { useProjectEntry } from "./hooks/use-project-entry";
+export { formatProjectNotice, type ProjectNotice } from "./model/project-notice";

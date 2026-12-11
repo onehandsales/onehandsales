@@ -1,4 +1,5 @@
 export const projectDirectoryKo = {
+  "project.namedAction": "{projectName} · {action}",
   "project.createError": "프로젝트를 만들지 못했어요. 입력한 내용은 그대로예요. 다시 시도해 주세요.",
   "project.views": "프로젝트 보기",
   "project.boardView": "보드",
@@ -95,6 +96,7 @@ export const projectDirectoryKo = {
 } as const;
 
 export const projectDirectoryJa = {
+  "project.namedAction": "{projectName} ─ {action}",
   "project.createError": "プロジェクトを作成できませんでした。入力内容を保持しています。もう一度お試しください。",
   "project.views": "プロジェクトの表示",
   "project.boardView": "ボード",
@@ -191,6 +193,7 @@ export const projectDirectoryJa = {
 };
 
 export const projectDirectoryEn = {
+  "project.namedAction": "{action} — {projectName}",
   "project.createError": "Unable to create project. Your inputs are preserved. Please try again.",
   "project.views": "Project views",
   "project.boardView": "Board View",

@@ -1,3 +1,4 @@
+import type { ProjectNotice } from "../model/project-notice";
 import { useLocale } from "@/lib/i18n/use-locale";
 import type { ReactNode } from "react";
 import { useEffect,useLayoutEffect,useRef,useState } from "react";
@@ -12,7 +13,7 @@ import { ProjectSettingsForm } from "./project-settings-form";
 import { ProjectTeamPanel } from "./project-team-panel";
 import { ProjectTimePanel } from "./project-time-panel";
 // 기능 : 같은 프로젝트의 URL 탭·설정 저장·개요 복귀를 조합하고 후속 업무와의 경계를 표시한다.
-export function ProjectDetail({ project, onUnavailable, onUpdated, taskBoard, taskSummary, taskNames, onTask, documents, invoices, timesheets, invoiceSummary, expenseSummary, activity }: { project: ProjectView; onUnavailable: (name: string) => void; onUpdated: () => void; taskBoard: ReactNode; documents?: ReactNode; activity?: ReactNode; invoices?: ReactNode; timesheets?: ReactNode; invoiceSummary?: ReactNode; expenseSummary?: ReactNode; taskSummary: ReactNode; taskNames: Record<string, string>; onTask: (id: string) => void }) {
+export function ProjectDetail({ project, onUnavailable, onUpdated, taskBoard, taskSummary, taskNames, onTask, documents, invoices, timesheets, invoiceSummary, expenseSummary, activity }: { project: ProjectView; onUnavailable: (notice: ProjectNotice) => void; onUpdated: () => void; taskBoard: ReactNode; documents?: ReactNode; activity?: ReactNode; invoices?: ReactNode; timesheets?: ReactNode; invoiceSummary?: ReactNode; expenseSummary?: ReactNode; taskSummary: ReactNode; taskNames: Record<string, string>; onTask: (id: string) => void }) {
   const { t } = useLocale();
   const detail = useRef<HTMLDivElement>(null);
   const focusSection = useRef(false);
