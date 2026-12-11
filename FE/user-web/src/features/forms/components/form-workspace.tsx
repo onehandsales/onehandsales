@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { formatInstant } from "@/lib/i18n/formatters";
 import { Search } from "lucide-react";
 import { useLocale } from "@/lib/i18n/use-locale";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, type ChangeEvent, type MouseEvent } from "react";
 import { Link,useLocation,useNavigate,useParams,useSearchParams } from "react-router-dom";
 import { useForms } from "../hooks/use-forms";
 import { FormEditor } from "./form-editor";
@@ -12,8 +12,8 @@ import { FormTemplateBrowser } from "./form-template-browser";
 // 기능 : 폼 생성 진입·저장 ID 재조회·문맥별 상태를 내부 업무 라우트와 연결한다.
 export function FormWorkspace() {
   const { t, locale } = useLocale();
-  const [search, setSearch] = useState("");
   const query = useForms(); const { formId } = useParams(); const [params] = useSearchParams(); const location = useLocation(); const navigate = useNavigate();
+  const search = params.get("formSearch") ?? "";
   const data = query.data ?? query.retained;
   const row = data?.forms.find(value => value.id === formId);
   // 기능 : 재조회 중 목록 검색은 유지하되 상세·삭제는 현재 방문의 첫 조회를 기다린다.
@@ -40,7 +40,9 @@ export function FormWorkspace() {
     rememberDestination("#form-title", owner, owned);
   }
   // 기능 : 폼 전용 query 변경에서도 기존 외부 query·hash·state를 보존한다.
-  function update(values: Record<string, string | null>) { if (!query.entry.isCurrent()) return; const next = new URLSearchParams(params); Object.entries(values).forEach(([key, value]) => { if (value) next.set(key, value); else next.delete(key); }); void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { state: location.state }); }
+  function update(values: Record<string, string | null>, replace = false) { if (!query.entry.isCurrent()) return; const next = new URLSearchParams(params); Object.entries(values).forEach(([key, value]) => { if (value) next.set(key, value); else next.delete(key); }); void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { state: location.state, replace }); }
+  // 기능 : 목록 검색어를 현재 주소에 기록해 브라우저로 복귀할 때 같은 결과를 찾을 수 있게 한다.
+  function changeSearch(event: ChangeEvent<HTMLInputElement>) { update({ formSearch: event.currentTarget.value }, true); }
   // 기능 : 목록 진입 링크는 폼 전용 조회 조건을 정리하고 외부 문맥을 보존한다.
   function entrySearch(responses = false) { const next = new URLSearchParams(params); ["formView", "responseSearch", "responseOrder", "responseId", "responseAction"].forEach(key => next.delete(key)); if (responses) next.set("formView", "responses"); return next.toString(); }
   // 기능 : 생성 대화상자를 닫으며 생성 전 탐색 상태만 제거한다.
@@ -61,7 +63,7 @@ export function FormWorkspace() {
       {!!data?.forms.length && <label className="forms-search">
         <Search size={18} aria-hidden="true" />
         <input type="search" aria-label={t({ key: "formEditor.searchList" })} placeholder={t({ key: "formEditor.searchListHint" })}
-          value={search} onChange={event => setSearch(event.target.value)} />
+          value={search} onChange={changeSearch} />
       </label>}
       {forms.length ? <div className="forms-list-scroll" role="region" tabIndex={0} aria-label={t({ key: "formEditor.forms" })}>
         <div className="forms-list" role="table" aria-label={t({ key: "formEditor.forms" })}>
@@ -85,7 +87,7 @@ export function FormWorkspace() {
             </time>
           </article>)}
         </div>
-      </div> : <p className="forms-empty" role="status">{t({ key: search ? "formEditor.noMatchingForms" : "formEditor.empty" })}</p>}
+      </div> : <p className="forms-empty" role="status">{t({ key: data?.forms.length && search.trim() ? "formEditor.noMatchingForms" : "formEditor.empty" })}</p>}
       {params.has("create") && !["form", "template"].includes(params.get("create")!) && <div role="alert">{t({ key: "formEditor.invalidCreation" })}<button onClick={closeCreate}>{t({ key: "formEditor.reset" })}</button></div>}
       {["form", "template"].includes(params.get("create") ?? "") && data && <FormTemplateBrowser key={query.state.contextRevision} templates={data.templates} scope={query.scope} editable={query.editable && ready} onClose={closeCreate} onCreated={created} />}
     </>}

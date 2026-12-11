@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PreviewScope } from "@/features/preview";
 import { useFormStore } from "../data/form-context";
-import { contentIssue, moveQuestion, newQuestion } from "../model/form-editing";
+import { formContentProblem, moveQuestion, newQuestion } from "../model/form-editing";
 import type { FormContent, FormQuestion, QuestionType, WorkspaceForm } from "../model/form-types";
 import { copyContent } from "../model/form-values";
 import { useFormMutation } from "./use-form-mutation";
@@ -24,7 +24,9 @@ export function useFormEditor(row: WorkspaceForm, scope: PreviewScope, canWrite:
   function canChange() { return isCurrent() && canWrite() && !mutation.isBusy() && !attempt.current?.saved; }
   // 기능 : 소유 초점만 렌더 후 복귀시키고 외부로 옮긴 초점을 보존한다.
   function focusField(id: string) { const owner = document.activeElement; if (owner === document.body || owner?.closest("[data-form-editor]")) focus.current = {id, owner}; }
+  // 기능 : 현재 조회와 초안이 활성화된 뒤에만 소유한 초점을 돌려준다.
   useEffect(function restoreFocus() { const target = focus.current; if (!target || mutation.pending || !mutation.isCurrent()) return; const node = document.getElementById(target.id); if (!node || node.matches(":disabled")) return; focus.current = null; if (document.activeElement === target.owner || document.activeElement === document.body) node.focus(); });
+  // 기능 : 폼을 닫으면 남은 오류 초점 요청을 폐기한다.
   useEffect(function disposeFocus() { return function clearFocus() { focus.current = null; }; }, []);
   // 기능 : 부분 입력을 최신 초안에 합치고 수정 후에는 새 저장 의도로 전환한다.
   function change(patch: Partial<FormContent> | ((value: FormContent) => FormContent)) {
@@ -55,18 +57,13 @@ export function useFormEditor(row: WorkspaceForm, scope: PreviewScope, canWrite:
   // 기능 : 첫 유효 전체 초안을 고정해 저장하고 오류는 첫 관련 입력에 설명한다.
   async function save() {
     if (!canChange() || composition.blocked() || !changed.current) return;
-    const issue = contentIssue(row.id,latest.current); setValidation(issue);
-    if (issue) { const value = latest.current; const question = value.questions.find(q => contentIssue(row.id,{title:"Valid",description:"",questions:[q]}));
-      const option = question?.options.find(o => !o.label.trim() || o.label.length > 500);
-      const field = !value.title.trim() || value.title.length > 200 ? "form-title"
-        : value.description.length > 4000 ? "form-description"
-        : option ? `${option.id}:label`
-        : question ? `${question.id}:title` : null;
-      setInvalidField(field);
-      focusField(field ?? "form-content-status");
+    const issue = formContentProblem(row.id, latest.current);
+    setValidation(issue?.message ?? "");
+    setInvalidField(issue?.field ?? null);
+    if (issue) {
+      focusField(issue.field ?? "form-content-status");
       return;
     }
-    setInvalidField(null);
     const target = attempt.current ?? {content:copyContent(latest.current),revision:revision.current,intent:crypto.randomUUID()}; attempt.current = target;
     const saved = await mutation.run(signal => store.saveContent(scope,row.id,target.content,target.revision,target.intent,signal));
     if (!isCurrent() || attempt.current !== target) return;

@@ -104,3 +104,5 @@
   .form-dialog-actions { flex-wrap: wrap; gap: 6px; }
   .form-toolbar-spacer { display: none; }
 }
+
+.form-editor-toolbar a[aria-disabled="true"] { color: var(--color-on-disabled); cursor: not-allowed; }

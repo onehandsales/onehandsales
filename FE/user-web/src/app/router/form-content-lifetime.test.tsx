@@ -65,6 +65,39 @@ it("G45 isolates reopened preview and the first invalid input focus", async () =
   const option=app.element<HTMLInputElement>(".form-option-editor input"); await app.input("#form-title","Valid"); await app.input(".form-option-editor input",""); await act(async () => button("Save form").click()); expect(document.activeElement?.id).toBe(option.id);
 });
 
+// 기능 : 첨부 누락과 접힌 설명의 오류가 저장 없이 각 입력으로 초점을 돌리는지 확인한다.
+it("TG22 focuses missing attachments and opens invalid question descriptions", async () => {
+  await create();
+  await act(async () => button("♧Files Download").click());
+  const question = app.element<HTMLElement>(".form-question-editor:last-of-type");
+  await app.input(".form-question-editor:last-of-type .form-question-title", "참고 파일");
+  await act(async () => button("Save form").click());
+  const file = question.querySelector<HTMLInputElement>('input[type="file"]')!;
+  expect(document.activeElement).toBe(file);
+  expect(file.getAttribute("aria-describedby")).toBe("form-content-error");
+  expect((await rows())[0]!.revision).toBe(0);
+
+  await act(async () => handler(file, "onChange")({ target: { files: [new File(["안내"], "파일.txt", { type: "text/plain" })], value: "" } }));
+  const toggle = question.querySelector<HTMLButtonElement>('[aria-label^="Settings for"]')!;
+  await act(async () => toggle.click());
+  const description = question.querySelector<HTMLTextAreaElement>("textarea")!;
+  await act(async () => handler(description, "onChange")({ target: { value: "長".repeat(4001) } }));
+  await act(async () => toggle.click());
+  expect(question.querySelector("textarea")).toBeNull();
+
+  await act(async () => button("Save form").click());
+  const revealed = question.querySelector<HTMLTextAreaElement>("textarea")!;
+  expect(document.activeElement).toBe(revealed);
+  expect(revealed.getAttribute("aria-describedby")).toBe("form-content-error");
+  await act(async () => handler(revealed, "onChange")({ target: { value: "원문 유지" } }));
+  expect(document.activeElement).toBe(revealed);
+  await act(async () => button("Save form").click());
+  await app.waitFor(() => expect(app.element(".form-save-status").textContent).toBe("Saved draft"));
+  const saved = (await rows())[0]!.content.questions.at(-1)!;
+  expect(saved.description).toBe("원문 유지");
+  expect(saved.attachment?.name).toBe("파일.txt");
+});
+
 // 기능 : 타입 전환 직전 파일 제어는 같은 질문 ID의 새 타입을 오염시키지 않는다.
 it("G45 review rejects previous file controls after question type changes",async()=>{
   await create();await app.click('.form-element-buttons button:nth-child(8)');await app.input('.form-question-editor:last-of-type .form-question-title',"Reference");

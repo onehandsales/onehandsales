@@ -195,6 +195,10 @@ export const formKo = {
   "formEditor.errorTitle": "폼 제목을 1~200자로 입력해 주세요.",
   "formEditor.errorQuestion": "질문 제목은 1~1,000자, 설명은 4,000자 이내로 입력해 주세요.",
   "formEditor.errorOption": "선택지 문구를 1~500자로 입력해 주세요.",
+  "formEditor.errorOptionCount": "선택형 질문에는 선택지를 1~50개 넣어 주세요.",
+  "formEditor.errorAttachment": "다운로드할 파일을 선택해 주세요.",
+  "formEditor.errorFileType": "PDF, 텍스트, PNG, JPEG, WebP 파일을 선택해 주세요.",
+  "formEditor.errorFileSize": "2MB 이하의 파일을 선택해 주세요.",
   "formEditor.errorDescription": "설명은 4,000자, 항목은 100개 이내로 입력해 주세요.",
   "formEditor.readFailed": "폼을 불러오지 못했어요.",
 } as const;
@@ -396,6 +400,10 @@ export const formJa = {
   "formEditor.errorTitle": "フォームのタイトルを 1～200 文字で入力してください。",
   "formEditor.errorQuestion": "質問タイトルは 1～1,000 文字、説明は 4,000 文字以内にしてください。",
   "formEditor.errorOption": "選択肢の文言を 1～500 文字で入力してください。",
+  "formEditor.errorOptionCount": "選択式の質問には選択肢を1～50件入れてください。",
+  "formEditor.errorAttachment": "ダウンロード用のファイルを選択してください。",
+  "formEditor.errorFileType": "PDF、テキスト、PNG、JPEG、WebPのファイルを選択してください。",
+  "formEditor.errorFileSize": "2 MB以下のファイルを選択してください。",
   "formEditor.errorDescription": "説明は 4,000 文字、項目は 100 件以内にしてください。",
   "formEditor.readFailed": "フォームを読み込めませんでした。",
 };
@@ -597,6 +605,10 @@ export const formEn = {
   "formEditor.errorTitle": "Enter a form title of 1–200 characters.",
   "formEditor.errorQuestion": "Enter each question title (up to 1,000 characters) and keep descriptions within 4,000 characters.",
   "formEditor.errorOption": "Enter option labels of 1–500 characters.",
+  "formEditor.errorOptionCount": "Add 1–50 options to each choice question.",
+  "formEditor.errorAttachment": "Choose a file for each Files Download element.",
+  "formEditor.errorFileType": "Choose a PDF, text, PNG, JPEG or WebP file.",
+  "formEditor.errorFileSize": "Choose a file up to 2 MB.",
   "formEditor.errorDescription": "Use up to 4,000 description characters and 100 elements at this time.",
   "formEditor.readFailed": "Unable to load forms.",
 };

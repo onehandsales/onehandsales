@@ -48,6 +48,10 @@ export function formErrorLabel(error: string) {
     case "Enter each question title (up to 1,000 characters) and keep descriptions within 4,000 characters.": return "formEditor.errorQuestion";
     case "Enter option labels of 1–500 characters.": return "formEditor.errorOption";
     case "Use up to 4,000 description characters and 100 elements at this time.": return "formEditor.errorDescription";
+    case "Add 1–50 options to each choice question.": return "formEditor.errorOptionCount";
+    case "Choose a file for each Files Download element.": return "formEditor.errorAttachment";
+    case "Choose a PDF, text, PNG, JPEG or WebP file.": return "formEditor.errorFileType";
+    case "Choose a file up to 2 MB.": return "formEditor.errorFileSize";
     default: return "formEditor.failure";
   }
 }
