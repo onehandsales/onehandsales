@@ -1,8 +1,10 @@
 .global-search-trigger { display:flex; align-items:center; gap:10px; min-height:44px; padding:10px 12px; border:0; border-radius:var(--radius-control); background:var(--color-canvas); color:var(--color-muted); font:inherit; cursor:pointer; }
+.search-trigger-shortcut { margin-inline-start:12px; padding:2px 6px; border:1px solid var(--color-divider); border-radius:6px; background:var(--color-surface); font:inherit; font-size:12px; white-space:nowrap; }
+@media(max-width:1100px) { .search-trigger-shortcut { display:none; } }
 .global-search-dialog { --dialog-width:680px; }
 .global-search-dialog .dialog__content { padding-top:8px; }
 .global-search-dialog .dialog__content>h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.global-search-input { display:flex; align-items:center; gap:12px; margin:4px 0 20px; padding:12px 14px; border:1px solid var(--color-border); border-radius:var(--radius-control); color:var(--color-muted); }
+.global-search-input { display:flex; align-items:center; gap:12px; margin:4px 0 20px; padding:12px 14px; border:1px solid var(--color-control-border); border-radius:var(--radius-control); color:var(--color-muted); background:var(--color-control-surface); }
 .global-search-input:focus-within { border-color:var(--color-primary); box-shadow:0 0 0 1px var(--color-primary); }
 .global-search-input input { width:100%; min-width:0; padding:0; border:0; background:transparent; color:var(--color-ink); font:500 16px/1.5 var(--font-ui); outline:none; }
 .global-search-input input::placeholder { color:var(--color-placeholder); }

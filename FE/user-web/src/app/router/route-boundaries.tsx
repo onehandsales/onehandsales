@@ -3,6 +3,8 @@ import { useLocale } from "@/lib/i18n/use-locale";
 import { useMockAuth } from "@/features/mock-auth";
 import { invitationAccess,usePreviewEnvironment } from "@/features/preview";
 import { Link,Navigate,Outlet,useLocation } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import "@/styles/not-found.css";
 import { QueryScope } from "../providers/query-scope";
 
 // 기능 : 기존 내부 별칭을 교체할 때 조회 조건·해시·복귀 상태를 그대로 전달한다.
@@ -46,5 +48,21 @@ export function SharedBoundary() { return <QueryScope><Outlet /></QueryScope>; }
 // 기능 : 렌더링 실패를 일반 목 조회 오류와 구분하고 수동 복구 경로를 제공한다.
 export function RouteFailure() {
   const { t } = useLocale();
-  return <main id="main-content" tabIndex={-1} className="page-content"><h1>{t({ key: "route.failure" })}</h1><a href="/">{t({ key: "route.reload" })}</a><LanguageSelector /></main>;
+  const main = useRef<HTMLElement>(null);
+  const title = t({ key: "route.failure" });
+  // 기능 : 화면 오류가 열린 직후 복구 안내에 초점을 둔다.
+  useEffect(function focusRecovery() { main.current?.focus({ preventScroll: true }); }, []);
+  // 기능 : 언어를 바꾸면 오류 문서 제목만 현재 언어로 갱신한다.
+  useEffect(function nameRecovery() { document.title = title + " | OneHand CRM"; }, [title]);
+  return (
+    <main id="main-content" ref={main} tabIndex={-1} className="route-failure">
+      <div>
+        <h1>{title}</h1>
+        <div className="route-failure-actions">
+          <a className="button button--primary" href="/">{t({ key: "route.reload" })}</a>
+          <LanguageSelector />
+        </div>
+      </div>
+    </main>
+  );
 }

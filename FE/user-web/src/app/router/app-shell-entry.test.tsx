@@ -7,6 +7,7 @@ import { RouterProvider } from "react-router-dom";
 import { AppProviders } from "../providers/app-providers";
 import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
 import { router } from "./router";
+import { RouteFailure } from "./route-boundaries";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -266,5 +267,24 @@ describe("G14 app shell and recovery", () => {
     await navigate("/unknown-g14"); expect(container.querySelector(".app-shell")).toBeNull();
     expect(element('.public-not-found a[href="/"]').textContent).toBe("Go Home");
     await click('.public-not-found a[href="/support"]'); expect(location.pathname).toBe("/support");
+  });
+
+  // 기능 : 렌더 오류의 복구 안내에 처음 초점을 두고 언어 변경 뒤에는 사용자 초점을 유지한다.
+  it("keeps recovery focus when the render failure is translated", async () => {
+    await act(async () => root.render(
+      <LocaleProvider storage={{ getItem: () => "ko", setItem: () => {} }}>
+        <RouteFailure />
+      </LocaleProvider>,
+    ));
+    expect(document.activeElement).toBe(element("main"));
+    const picker = element<HTMLSelectElement>("main select");
+    picker.focus();
+    await act(async () => {
+      picker.value = "en";
+      picker.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(document.activeElement).toBe(picker);
+    expect(document.title).toBe("The page could not be displayed. | OneHand CRM");
+    expect(element<HTMLAnchorElement>("main a").getAttribute("href")).toBe("/");
   });
 });

@@ -27,7 +27,6 @@
   background: var(--color-surface);
 }
 .app-brand { display:flex; align-items:center; gap:9px; color:var(--color-ink); text-decoration:none; font-size:23px; font-weight:800; letter-spacing:-.8px; flex-shrink:0; }
-.app-brand-mark { display:grid; place-items:center; width:30px; height:32px; border-radius:11px 11px 15px 11px; background:var(--color-primary); color:white; font-size:30px; font-weight:800; line-height:1; padding-bottom:4px; }
 .app-toolbar-actions { display:flex; align-items:center; gap:8px; margin-left:auto; min-width:0; }
 .app-toolbar .app-menu-trigger,.app-toolbar .app-search,.app-toolbar .app-track {
   display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:12px; min-width:44px; min-height:44px; background:transparent; color:var(--color-muted); font:inherit; cursor:pointer;
@@ -62,7 +61,7 @@
 }
 .workspace-menu-dialog { --dialog-width:560px; }
 .workspace-menu nav { display:grid; gap:20px; }
-.workspace-menu h2 { margin:0 0 6px; padding:0 12px; color:var(--color-muted); font-size:12px; font-weight:650; }
+.workspace-menu h2 { margin:0 0 8px; padding:0 12px; color:var(--color-muted); font-size:13px; font-weight:650; }
 .workspace-menu section>div { display:grid; gap:2px; }
 .workspace-menu a {
   display:flex;
@@ -99,7 +98,6 @@
   .app-shell { --workspace-page-gutter:20px; --workspace-page-title:32px; }
   .app-toolbar { gap:4px; padding-inline:8px; }
   .app-brand { font-size:20px; gap:6px; }
-  .app-brand-mark { width:26px; height:28px; font-size:26px; border-radius:9px 9px 13px 9px; }
   .app-toolbar-actions { gap:2px; }
   .app-toolbar .app-search,.app-toolbar .app-new { width:44px; padding:0; }
   .app-toolbar .app-search>span { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

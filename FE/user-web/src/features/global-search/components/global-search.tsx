@@ -44,7 +44,16 @@ export function GlobalSearch() {
     function key(event: KeyboardEvent) { if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k" || event.isComposing || event.keyCode === 229 || event.repeat || (event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))) return; if (open()) event.preventDefault(); }
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   }, [open]);
-  return <><button type="button" className="app-search global-search-trigger" onClick={open} aria-haspopup="dialog"><Search className="ui-icon" aria-hidden="true"/><span>{t({ key: "search.open" })}</span></button>{opening && opening.key === entry.key && <SearchDialog key={opening.id} contentRef={content} controller={opening.controller} onClose={close}/>}</>;
+  const searchOpen = opening?.key === entry.key;
+  return <>
+    <button type="button" className="app-search global-search-trigger" onClick={open}
+      aria-haspopup="dialog" aria-expanded={searchOpen} aria-keyshortcuts="Control+K Meta+K">
+      <Search className="ui-icon" aria-hidden="true" />
+      <span>{t({ key: "search.open" })}</span>
+      <kbd className="search-trigger-shortcut" aria-hidden="true">Ctrl/⌘ K</kbd>
+    </button>
+    {searchOpen && <SearchDialog key={opening.id} contentRef={content} controller={opening.controller} onClose={close} />}
+  </>;
 }
 
 // 기능 : 열기별 검색 결과와 접근 가능한 선택을 표시하고 자기 모달의 읽기 참조를 부모에 제공한다.

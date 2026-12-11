@@ -6,4 +6,9 @@
 .public-not-found p,.app-not-found p { color:var(--color-muted); line-height:var(--line-body); }
 .public-not-found nav,.app-not-found nav { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:32px; }
 .public-not-found a,.app-not-found a { text-decoration:none; }
+.route-failure { min-height:80dvh; display:grid; place-items:center; padding:48px 24px; background:linear-gradient(var(--color-primary-soft), var(--color-surface) 55%); color:var(--color-ink); }
+.route-failure > div { width:min(100%, 560px); }
+.route-failure h1 { font-size:clamp(26px, 4vw, 40px); letter-spacing:-.035em; }
+.route-failure-actions { display:flex; align-items:center; flex-wrap:wrap; gap:16px; margin-top:24px; }
+.route-failure-actions > a { text-decoration:none; }
 @media(max-width:600px) { .public-not-found h1,.app-not-found h1 { font-size:26px; } .public-not-found nav,.app-not-found nav { flex-direction:column; } }
