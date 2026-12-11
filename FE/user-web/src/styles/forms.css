@@ -106,3 +106,86 @@
 }
 
 .form-editor-toolbar a[aria-disabled="true"] { color: var(--color-on-disabled); cursor: not-allowed; }
+
+/* TG23 공유와 응답 UI는 조회 상태 및 공개 폼의 게시 스타일을 유지한다. */
+.form-share-dialog .form-share-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+}
+.form-share-dialog .form-share-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 8px 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.form-share-dialog .form-share-tabs button[aria-selected="true"] {
+  color: var(--color-primary);
+  border: 0;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+.form-share-panel { display: grid; gap: 12px; min-width: 0; }
+.form-share-panel p { margin: 0; }
+.form-share-panel > a { width: fit-content; padding-block: 8px; }
+.form-share-panel .form-share-copy { padding: 0; gap: 8px; background: transparent; }
+.form-share-panel .form-share-copy :is(input, textarea) { min-width: 0; }
+.form-share-panel .form-share-copy--embed > button { align-self: flex-start; }
+.form-share-panel .form-share-hide { justify-content: flex-start; gap: 8px; }
+.form-share-email fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.form-share-email .form-share-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+.form-share-email .form-share-confirm { border-radius: var(--radius-control); background: var(--color-primary-soft); }
+.form-share-email .form-share-message textarea { min-height: 92px; }
+.form-responses-list { margin: 20px 0 0; padding: 0; }
+.form-responses-scroll { overflow-x: auto; border-radius: var(--radius-panel); border: 1px solid var(--color-divider); }
+.form-responses-scroll table { min-width: 490px; }
+.form-responses-list .form-response-search { width: min(340px, 100%); margin-bottom: 16px; }
+.form-responses-scroll td:nth-child(2), .form-responses-scroll td:nth-child(3) { overflow-wrap: anywhere; }
+.form-response-text { overflow-wrap: anywhere; }
+
+.public-form-view { background: var(--color-canvas); min-height: calc(100dvh - 60px); }
+.public-form-view .form-public-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px clamp(20px, 6vw, 84px);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-divider);
+}
+.public-form-view .form-public-status:empty { display: none; }
+.public-form-view .form-public-status { max-width: 720px; margin-inline: auto; padding: 20px 24px; }
+.public-form-view > .form-document-background { min-height: 0; padding: 36px 20px; }
+.public-form-view[data-embedded="true"] > .form-document-background { padding: 12px; }
+.public-form-view .form-document {
+  max-width: 720px;
+  padding: clamp(20px, 5vw, 52px);
+  border-radius: var(--workspace-panel, 24px);
+  box-shadow: var(--shadow-panel);
+  overflow-wrap: anywhere;
+}
+.public-form-view .form-public-intro { margin-bottom: 26px; padding-bottom: 20px; border-bottom: 1px solid var(--color-divider); }
+.public-form-view .form-public-intro .form-description { margin-bottom: 0; }
+.form-public-section-title { margin: 0 0 12px; font-size: 18px; }
+.public-form-view .form-contact-fields > div { display: grid; min-width: 0; align-content: start; gap: 5px; }
+.public-form-view .form-public-entry fieldset { min-width: 0; }
+.public-form-view .form-answer { min-width: 0; padding-block: 16px; }
+.public-form-view .form-answer:last-of-type { margin-bottom: 20px; }
+.public-form-view .form-response-success { text-align: center; }
+.public-form-view .form-response-success > svg { color: var(--color-success); margin-bottom: 14px; }
+.public-form-view .form-signup-prompt { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--color-divider); }
+@media (max-width: 540px) {
+  .public-form-view > .form-document-background { padding: 20px 12px; }
+  .form-share-dialog .form-share-tabs button { flex-direction: column; font-size: 13px; }
+  .form-share-panel .form-share-copy { flex-wrap: wrap; }
+  .form-share-panel .form-share-copy > :is(input, textarea) { flex-basis: 100%; }
+}

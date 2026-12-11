@@ -55,3 +55,33 @@ export function formErrorLabel(error: string) {
     default: return "formEditor.failure";
   }
 }
+
+type DeliveryError = Extract<MessageKey, `formDelivery.error${string}` | `formDelivery.retryReceipt${string}`>;
+
+// 기능 : 응답 검증과 재조회에 저장된 기존 문구에서 표시 언어만 결정한다.
+export function formDeliveryIssue(error: string): DeliveryError | "formEditor.errorFileType" | "formEditor.errorFileSize" {
+  switch (error) {
+    case "Enter a name of 1–200 characters.": return "formDelivery.errorName";
+    case "Enter a valid email address.": return "formDelivery.errorEmail";
+    case "Please answer this required question.": return "formDelivery.errorRequired";
+    case "Please enter a number value": return "formDelivery.errorNumber";
+    case "Choose a valid attachment.": return "formDelivery.errorAttachment";
+    case "Choose valid options for this question.": return "formDelivery.errorOptions";
+    case "Enter a text value for this question.": return "formDelivery.errorText";
+    case "Use at most 4,000 characters.": return "formDelivery.errorLength";
+    case "Enter a valid date from 1900 to 9999 (YYYY-MM-DD).": return "formDelivery.errorDate";
+    case "Choose a rating from 1 to 5.": return "formDelivery.errorRating";
+    case "Enter a valid phone number.": return "formDelivery.errorPhone";
+    case "Enter an http or https website address.": return "formDelivery.errorWebsite";
+    case "An answer belongs to a different form version.": return "formDelivery.errorVersion";
+    case "Confirm that you are not a robot.": return "formDelivery.errorCaptcha";
+    case "Choose a PDF, text, PNG, JPEG or WebP file.": return "formEditor.errorFileType";
+    case "Choose a file up to 2 MB.": return "formEditor.errorFileSize";
+    case "Use a file name of at most 200 characters.":
+    case "Use a file name of 1–200 characters.": return "formDelivery.errorFileName";
+    case "This recipient link is unavailable. Use the public link or request a new shared link.": return "formDelivery.errorRecipientLink";
+    case "Response is saved. Retry receipt lookup without submitting again.": return "formDelivery.retryReceiptSaved";
+    case "Unable to check this visit's receipt. Retry receipt lookup.": return "formDelivery.retryReceiptUnknown";
+    default: return "formDelivery.errorSubmit";
+  }
+}

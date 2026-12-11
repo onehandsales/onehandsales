@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { useEffect, useRef, type ChangeEvent, type MouseEvent } from "react";
 import { Link,useLocation,useNavigate,useParams,useSearchParams } from "react-router-dom";
+import { readFormProjectOrigin } from "../model/form-project-origin";
 import { useForms } from "../hooks/use-forms";
 import { FormEditor } from "./form-editor";
 import { FormResponses } from "./form-responses";
@@ -16,6 +17,8 @@ export function FormWorkspace() {
   const search = params.get("formSearch") ?? "";
   const data = query.data ?? query.retained;
   const row = data?.forms.find(value => value.id === formId);
+  const origin = formId ? readFormProjectOrigin(location.state, query.scope, formId, data) : null;
+  const responses = data?.responses.filter(value => value.formId === formId && (!origin || value.projectId === origin.projectId)) ?? [];
   // 기능 : 재조회 중 목록 검색은 유지하되 상세·삭제는 현재 방문의 첫 조회를 기다린다.
   const responseList = params.get("formView") === "responses" && !params.has("responseId") && !params.has("responseAction");
   const returning = useRef<{key: string; selector: string | null; owner: Element | null} | null>(null);
@@ -54,7 +57,7 @@ export function FormWorkspace() {
   return <section className="forms-workspace">
     <div ref={query.status} tabIndex={-1} aria-label={t({ key: "formEditor.queryStatus" })}>
     {query.isError && <div role="alert">{locale === "en" ? query.error.message : t({ key: "formEditor.readFailed" })}<button onClick={() => void query.retry()}>{t({ key: "formEditor.retryLoad" })}</button></div>}
-    {query.state.scenario === "denied" ? <p role="alert">{t({ key: "formEditor.denied" })}</p> : query.isPending ? <p role="status">{t({ key: "formEditor.loading" })}</p> : query.isError && !data ? null : formId ? !query.prepared && !(row && responseList && query.responsePrepared) ? <p role="status">{t({ key: "formEditor.loadingForm" })}</p> : row ? params.has("formView") && params.get("formView") !== "responses" ? <p role="alert">{t({ key: "formEditor.invalid" })}<button onClick={() => update({ formView: null })}>{t({ key: "formEditor.reset" })}</button></p> : params.get("formView") === "responses" ? <FormResponses key={`${row.id}:${query.scope.revision}:${query.state.scenario}`} scope={query.scope} editable={query.editable} canRead={() => ready && query.isCurrent()} form={row} responses={data?.responses.filter(value => value.formId === row.id) ?? []} /> : <FormEditor key={`${row.id}:${query.scope.revision}:${query.state.scenario}:${location.key}`} row={row} scope={query.scope} editable={query.editable && ready} canWrite={() => query.editable && ready && query.isCurrent()} canRead={() => ready && query.isCurrent()} /> : query.isFetching ? <p role="status">{t({ key: "formEditor.loadingForm" })}</p> : <div role="alert">{t({ key: "formEditor.missing" })} <Link onClick={guardLink} to={{ pathname: "/app/forms", search: location.search, hash: location.hash }} state={location.state}>{t({ key: "formEditor.return" })}</Link></div> : <>
+    {query.state.scenario === "denied" ? <p role="alert">{t({ key: "formEditor.denied" })}</p> : query.isPending ? <p role="status">{t({ key: "formEditor.loading" })}</p> : query.isError && !data ? null : formId ? !query.prepared && !(row && responseList && query.responsePrepared) ? <p role="status">{t({ key: "formEditor.loadingForm" })}</p> : row ? params.has("formView") && params.get("formView") !== "responses" ? <p role="alert">{t({ key: "formEditor.invalid" })}<button onClick={() => update({ formView: null })}>{t({ key: "formEditor.reset" })}</button></p> : params.get("formView") === "responses" ? <FormResponses key={`${row.id}:${query.scope.revision}:${query.state.scenario}`} scope={query.scope} editable={query.editable} canRead={() => ready && query.isCurrent()} form={row} responses={responses} /> : <FormEditor key={`${row.id}:${query.scope.revision}:${query.state.scenario}:${location.key}`} row={row} scope={query.scope} editable={query.editable && ready} canWrite={() => query.editable && ready && query.isCurrent()} canRead={() => ready && query.isCurrent()} /> : query.isFetching ? <p role="status">{t({ key: "formEditor.loadingForm" })}</p> : <div role="alert">{t({ key: "formEditor.missing" })} <Link onClick={guardLink} to={{ pathname: "/app/forms", search: location.search, hash: location.hash }} state={location.state}>{t({ key: "formEditor.return" })}</Link></div> : <>
       <header className="forms-heading">
         <h1>{t({ key: "formEditor.forms" })}</h1>
         <Button className="form-primary" disabled={!query.editable || !ready}
