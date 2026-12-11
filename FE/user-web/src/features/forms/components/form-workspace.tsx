@@ -1,4 +1,8 @@
-import { useEffect,useRef,type MouseEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { formatInstant } from "@/lib/i18n/formatters";
+import { Search } from "lucide-react";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Link,useLocation,useNavigate,useParams,useSearchParams } from "react-router-dom";
 import { useForms } from "../hooks/use-forms";
 import { FormEditor } from "./form-editor";
@@ -7,6 +11,8 @@ import { FormTemplateBrowser } from "./form-template-browser";
 
 // 기능 : 폼 생성 진입·저장 ID 재조회·문맥별 상태를 내부 업무 라우트와 연결한다.
 export function FormWorkspace() {
+  const { t, locale } = useLocale();
+  const [search, setSearch] = useState("");
   const query = useForms(); const { formId } = useParams(); const [params] = useSearchParams(); const location = useLocation(); const navigate = useNavigate();
   const data = query.data ?? query.retained;
   const row = data?.forms.find(value => value.id === formId);
@@ -41,14 +47,46 @@ export function FormWorkspace() {
   function closeCreate() { if (!query.entry.isCurrent()) return; const owner = document.activeElement, owned = !!owner?.closest(".form-template-dialog, .form-new-dialog"); update({ create: null, template: null, templateTab: null, templateSearch: null, templateType: null, templateIndustry: null, templatePage: null }); rememberDestination(".forms-heading button", owner, owned); }
   // 기능 : 조회 중이거나 이탈한 행의 기존 링크 이동을 차단한다.
   function guardLink(event: MouseEvent<HTMLAnchorElement>) { if (!query.isCurrent() || query.isPlaceholderData || query.isFetching) event.preventDefault(); }
+  const forms = (data?.forms ?? []).filter(form => form.content.title.toLowerCase().includes(search.trim().toLowerCase()));
   const ready = !query.isFetching && !query.isPlaceholderData && query.isSuccess;
   return <section className="forms-workspace">
-    <div ref={query.status} tabIndex={-1} aria-label="Forms query status">
-    {query.isError && <div role="alert">{query.error.message}<button onClick={() => void query.retry()}>Retry loading forms</button></div>}
-    {query.state.scenario === "denied" ? <p role="alert">Forms are unavailable for your account.</p> : query.isPending ? <p role="status">Loading forms…</p> : query.isError && !data ? null : formId ? !query.prepared && !(row && responseList && query.responsePrepared) ? <p role="status">Loading form…</p> : row ? params.has("formView") && params.get("formView") !== "responses" ? <p role="alert">Invalid form view.<button onClick={() => update({ formView: null })}>Reset form view</button></p> : params.get("formView") === "responses" ? <FormResponses key={`${row.id}:${query.scope.revision}:${query.state.scenario}`} scope={query.scope} editable={query.editable} canRead={() => ready && query.isCurrent()} form={row} responses={data?.responses.filter(value => value.formId === row.id) ?? []} /> : <FormEditor key={`${row.id}:${query.scope.revision}:${query.state.scenario}:${location.key}`} row={row} scope={query.scope} editable={query.editable && ready} canWrite={() => query.editable && ready && query.isCurrent()} canRead={() => ready && query.isCurrent()} /> : query.isFetching ? <p role="status">Loading form…</p> : <div role="alert">Form unavailable. <Link onClick={guardLink} to={{ pathname: "/app/forms", search: location.search, hash: location.hash }} state={location.state}>Return to forms</Link></div> : <>
-      <header className="forms-heading"><h1>Forms</h1><button className="form-primary" disabled={!query.editable || !ready} onClick={() => { if (query.isCurrent()) update({ create: "form" }); }}>New Form</button></header>
-      <div className="forms-list" role="table" aria-label="Forms"><div className="forms-list-columns" role="row"><span role="columnheader">Title</span><span role="columnheader"># Responses</span><span role="columnheader"># Questions</span><span role="columnheader">Created</span></div>{data?.forms.length ? data.forms.map(form => <article key={form.id} data-form-id={form.id} role="row"><span role="cell"><Link onClick={guardLink} to={{ pathname: `/app/forms/${encodeURIComponent(form.id)}`, search: entrySearch(), hash: location.hash }} state={location.state}>{form.content.title}</Link></span><span role="cell"><Link onClick={guardLink} className="form-response-count" to={{ pathname: `/app/forms/${encodeURIComponent(form.id)}`, search: entrySearch(true), hash: location.hash }} state={location.state}>{data.responses.filter(value => value.formId === form.id).length} Response</Link></span><span role="cell">{form.content.questions.filter(question => !["content", "download"].includes(question.type)).length} Questions</span><time role="cell" dateTime={new Date(form.createdAt).toISOString()}>{new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "Asia/Seoul" }).format(form.createdAt)}</time></article>) : <p>No forms yet.</p>}</div>
-      {params.has("create") && !["form", "template"].includes(params.get("create")!) && <div role="alert">Invalid form creation view.<button onClick={closeCreate}>Reset form view</button></div>}
+    <div ref={query.status} tabIndex={-1} aria-label={t({ key: "formEditor.queryStatus" })}>
+    {query.isError && <div role="alert">{locale === "en" ? query.error.message : t({ key: "formEditor.readFailed" })}<button onClick={() => void query.retry()}>{t({ key: "formEditor.retryLoad" })}</button></div>}
+    {query.state.scenario === "denied" ? <p role="alert">{t({ key: "formEditor.denied" })}</p> : query.isPending ? <p role="status">{t({ key: "formEditor.loading" })}</p> : query.isError && !data ? null : formId ? !query.prepared && !(row && responseList && query.responsePrepared) ? <p role="status">{t({ key: "formEditor.loadingForm" })}</p> : row ? params.has("formView") && params.get("formView") !== "responses" ? <p role="alert">{t({ key: "formEditor.invalid" })}<button onClick={() => update({ formView: null })}>{t({ key: "formEditor.reset" })}</button></p> : params.get("formView") === "responses" ? <FormResponses key={`${row.id}:${query.scope.revision}:${query.state.scenario}`} scope={query.scope} editable={query.editable} canRead={() => ready && query.isCurrent()} form={row} responses={data?.responses.filter(value => value.formId === row.id) ?? []} /> : <FormEditor key={`${row.id}:${query.scope.revision}:${query.state.scenario}:${location.key}`} row={row} scope={query.scope} editable={query.editable && ready} canWrite={() => query.editable && ready && query.isCurrent()} canRead={() => ready && query.isCurrent()} /> : query.isFetching ? <p role="status">{t({ key: "formEditor.loadingForm" })}</p> : <div role="alert">{t({ key: "formEditor.missing" })} <Link onClick={guardLink} to={{ pathname: "/app/forms", search: location.search, hash: location.hash }} state={location.state}>{t({ key: "formEditor.return" })}</Link></div> : <>
+      <header className="forms-heading">
+        <h1>{t({ key: "formEditor.forms" })}</h1>
+        <Button className="form-primary" disabled={!query.editable || !ready}
+          onClick={() => { if (query.isCurrent()) update({ create: "form" }); }}>{t({ key: "formEditor.new" })}</Button>
+      </header>
+      {!!data?.forms.length && <label className="forms-search">
+        <Search size={18} aria-hidden="true" />
+        <input type="search" aria-label={t({ key: "formEditor.searchList" })} placeholder={t({ key: "formEditor.searchListHint" })}
+          value={search} onChange={event => setSearch(event.target.value)} />
+      </label>}
+      {forms.length ? <div className="forms-list-scroll" role="region" tabIndex={0} aria-label={t({ key: "formEditor.forms" })}>
+        <div className="forms-list" role="table" aria-label={t({ key: "formEditor.forms" })}>
+          <div className="forms-list-columns" role="row">
+            <span role="columnheader">{t({ key: "formEditor.title" })}</span>
+            <span role="columnheader">{t({ key: "formEditor.responsesHead" })}</span>
+            <span role="columnheader">{t({ key: "formEditor.questionsHead" })}</span>
+            <span role="columnheader">{t({ key: "formEditor.created" })}</span>
+          </div>
+          {forms.map(form => <article key={form.id} data-form-id={form.id} role="row">
+            <span role="cell"><Link onClick={guardLink} aria-disabled={!ready}
+              to={{ pathname: `/app/forms/${encodeURIComponent(form.id)}`, search: entrySearch(), hash: location.hash }} state={location.state}>
+              {form.content.title}</Link></span>
+            <span role="cell"><Link onClick={guardLink} aria-disabled={!ready} className="form-response-count"
+              to={{ pathname: `/app/forms/${encodeURIComponent(form.id)}`, search: entrySearch(true), hash: location.hash }} state={location.state}>
+              {data?.responses.filter(value => value.formId === form.id).length ?? 0} {t({ key: "formEditor.response" })}
+            </Link></span>
+            <span role="cell">{form.content.questions.filter(question => !["content", "download"].includes(question.type)).length} {t({ key: "formEditor.questions" })}</span>
+            <time role="cell" dateTime={new Date(form.createdAt).toISOString()}>
+              {formatInstant(locale, form.createdAt, "Asia/Seoul", { dateStyle: "medium" })}
+            </time>
+          </article>)}
+        </div>
+      </div> : <p className="forms-empty" role="status">{t({ key: search ? "formEditor.noMatchingForms" : "formEditor.empty" })}</p>}
+      {params.has("create") && !["form", "template"].includes(params.get("create")!) && <div role="alert">{t({ key: "formEditor.invalidCreation" })}<button onClick={closeCreate}>{t({ key: "formEditor.reset" })}</button></div>}
       {["form", "template"].includes(params.get("create") ?? "") && data && <FormTemplateBrowser key={query.state.contextRevision} templates={data.templates} scope={query.scope} editable={query.editable && ready} onClose={closeCreate} onCreated={created} />}
     </>}
     </div>

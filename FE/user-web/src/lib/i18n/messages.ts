@@ -1,3 +1,4 @@
+import { formKo, formJa, formEn } from "./form-editor-messages";
 import { billingKo, billingJa, billingEn } from "./billing-messages";
 import { invoiceKo, invoiceJa, invoiceEn } from "./invoice-messages";
 import { contractKo, contractJa, contractEn } from "./contract-messages";
@@ -32,6 +33,7 @@ export const ko = {
   ...contractKo,
   ...invoiceKo,
   ...billingKo,
+  ...formKo,
   ...taskWorkKo,
   ...projectDetailKo,
   ...projectDirectoryKo,
@@ -118,6 +120,7 @@ export const ja: Resources = {
   ...contractJa,
   ...invoiceJa,
   ...billingJa,
+  ...formJa,
   ...taskWorkJa,
   ...projectDetailJa,
   ...projectDirectoryJa,
@@ -162,6 +165,7 @@ export const en: Resources = {
   ...contractEn,
   ...invoiceEn,
   ...billingEn,
+  ...formEn,
   ...taskWorkEn,
   ...projectDetailEn,
   ...projectDirectoryEn,

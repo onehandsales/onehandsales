@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { Dialog } from "@/components/ui/dialog";
 import type { PreviewScope } from "@/features/preview";
 import { Code,Link as LinkIcon,Mail } from "lucide-react";
@@ -9,6 +10,7 @@ import { publicFormPath } from "../model/form-sharing";
 import type { FormShare,WorkspaceForm } from "../model/form-types";
 // 기능 : 공유 열림·성공 안내·진입점 초점을 현재 방문과 실제 열림에 연결한다.
 export function FormShareButton({ form, scope, canRead, disabled = false }: { form: WorkspaceForm; scope: PreviewScope; canRead: () => boolean; disabled?: boolean }) {
+  const { t } = useLocale();
   const entry=useFormEntry(); const [open,setOpen]=useState<object|null>(null); const active=useRef<object|null>(null); const [sent,setSent]=useState<FormShare|null>(null);const notice=useRef<FormShare|null>(null);const trigger=useRef<HTMLButtonElement>(null);const focus=useRef<Element|null|undefined>(undefined);
   // 기능 : 현재 조회가 끝난 진입점으로 소유 초점만 복귀한다.
   useEffect(function restore(){if(focus.current===undefined||!entry.isCurrent()||!canRead()||trigger.current?.matches(":disabled"))return;const owner=focus.current;focus.current=undefined;if(document.activeElement===owner||document.activeElement===document.body)trigger.current?.focus();});
@@ -18,7 +20,7 @@ export function FormShareButton({ form, scope, canRead, disabled = false }: { fo
   function show(){if(!entry.isCurrent()||disabled||!canRead()||!form.published||active.current)return;const token={};active.current=token;setOpen(token);notice.current=null;setSent(null);}
   // 기능 : 닫기와 완료는 해당 열림만 정리하고 외부로 옮긴 초점은 유지한다.
   function close(record?:FormShare){if(!entry.isCurrent()||!open||active.current!==open)return;const owner=document.activeElement;if(owner===document.body||owner?.closest(".form-share-dialog"))focus.current=owner;active.current=null;setOpen(null);if(record){notice.current=record;setSent(record);}}
-  return <><button ref={trigger} type="button" className="form-primary" disabled={disabled || !form.published || !canRead()} onClick={show}>Share Your Form</button>{sent&&<p role="status" data-share-id={sent.id}>Form sent to {sent.email}. <Link onClick={event=>{if(!entry.isCurrent()||!canRead()||notice.current!==sent)event.preventDefault();}} to={`${publicFormPath(form.workspaceId,form.id)}?share=${encodeURIComponent(sent.id)}`}>Open form</Link></p>}{open&&<FormShareDialog form={form} scope={scope} canRead={canRead} isOpen={()=>entry.isCurrent()&&active.current===open} onClose={()=>close()} onSent={close}/>}</>;
+  return <><button ref={trigger} type="button" className="form-primary" disabled={disabled || !form.published || !canRead()} onClick={show}>{t({ key: "formEditor.shareForm" })}</button>{sent&&<p role="status" data-share-id={sent.id}>Form sent to {sent.email}. <Link onClick={event=>{if(!entry.isCurrent()||!canRead()||notice.current!==sent)event.preventDefault();}} to={`${publicFormPath(form.workspaceId,form.id)}?share=${encodeURIComponent(sent.id)}`}>Open form</Link></p>}{open&&<FormShareDialog form={form} scope={scope} canRead={canRead} isOpen={()=>entry.isCurrent()&&active.current===open} onClose={()=>close()} onSent={close}/>}</>;
 }
 // 기능 : 원본 공유 탭·링크·코드와 별도 목 이메일 단계를 표시한다.
 export function FormShareDialog({ form, scope, canRead, isOpen, onClose, onSent, clientId }: { form: WorkspaceForm; scope: PreviewScope; canRead:()=>boolean; isOpen:()=>boolean; onClose:()=>void; onSent:(record:FormShare)=>void; clientId?: string }) {
