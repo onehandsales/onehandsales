@@ -69,6 +69,10 @@ export function Dialog({ title, description, children, footer, onClose, canResto
     event.stopPropagation();
     closeRef.current();
   }
+  // 기능 : 표시된 닫기 버튼은 해당 렌더의 닫기 의도를 전달해 이전 단계가 새 단계의 모달을 닫지 않게 한다.
+  function handleCloseButton() {
+    if (dismissible) onClose();
+  }
   // 기능 : 실제 순차 초점 대상만 순환시켜 비활성·포인터 전용 요소를 건너뛰고 disclosure도 접근한다.
   function handleKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
     if (["Enter", "Escape"].includes(event.key) && (composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229)) { event.preventDefault(); event.stopPropagation(); return; }
@@ -98,7 +102,7 @@ export function Dialog({ title, description, children, footer, onClose, canResto
     onClick={handleBackdrop} onKeyDown={handleKeyDown} onCompositionStartCapture={composition.start} onCompositionEndCapture={composition.end}>
     <div className="dialog__surface">
       <div className="dialog__header"><LanguageSelector />
-        <button type="button" className="dialog__close" aria-label={t({ key: "dialog.close" })} disabled={!dismissible} onClick={() => closeRef.current()}><X className="ui-icon" aria-hidden="true" size={20} strokeWidth={1.75} /></button>
+        <button type="button" className="dialog__close" aria-label={t({ key: "dialog.close" })} disabled={!dismissible} onClick={handleCloseButton}><X className="ui-icon" aria-hidden="true" size={20} strokeWidth={1.75} /></button>
       </div>
       <div className="dialog__content">
         <h2 id={titleId} tabIndex={-1} data-dialog-heading>{title}</h2>

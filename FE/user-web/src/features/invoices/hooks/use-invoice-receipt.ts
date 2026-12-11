@@ -37,7 +37,7 @@ export function useInvoiceReceipt(row: InvoiceDocument, scope: PreviewScope, onS
   // 기능 : 현재 모달만 닫아 요청/초안을 폐기하며 확정 receipt는 되돌리지 않는다.
   function close() { if (!current() || !mutation.close()) return; epoch.current++; composing.current = false; ended.current = false; if (timer.current) clearTimeout(timer.current); focus.current = null; onClose(); }
   // 기능 : 확인 Back은 오류를 지우고 입력/첫 실패 의도를 유지한다.
-  function back() { if (!writable() || !confirm) return; mutation.cancel(); setError(''); setInvalid(''); requestFocus('[aria-label="Payment amount"]'); epoch.current++; setConfirm(false); }
+  function back() { if (!writable() || !confirm) return; mutation.cancel(); setError(''); setInvalid(''); requestFocus('[name="amount"]'); epoch.current++; setConfirm(false); }
   // 기능 : 현재 필드의 첫 오류를 설명과 연결한다.
   function field(name: string) { return { name, 'aria-invalid': invalid === name, 'aria-describedby': invalid === name ? 'invoice-receipt-error' : undefined }; }
   // 기능 : 새 조합을 이전 종료 예약과 분리한다.

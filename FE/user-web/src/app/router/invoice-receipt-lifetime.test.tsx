@@ -56,7 +56,7 @@ it('G62 preserves committed receipts across a read failure', async () => {
   await ready(); const originalRead = vi.mocked(store.read).getMockImplementation()!, original = store.recordPayment;
   const record = vi.spyOn(store, 'recordPayment').mockImplementation(async (...args) => { vi.mocked(store.read).mockRejectedValue(new Error('committed receipt read unavailable')); return original(...args); });
   await act(async () => submit()({ preventDefault() {} })); await act(async () => submit()({ preventDefault() {} })); await app.waitFor(() => expect(document.body.textContent).toContain('committed receipt read unavailable'));
-  const saved = await record.mock.results[0]!.value; vi.mocked(store.read).mockImplementation(originalRead); await act(async () => button('Retry invoice').click()); await app.waitFor(() => expect(document.querySelector('[data-payment-record-id]')?.getAttribute('data-payment-record-id')).toBe(saved.receipts[0].id)); expect(record).toHaveBeenCalledTimes(1); expect(document.body.textContent).toContain('● Paid');
+  const saved = await record.mock.results[0]!.value; vi.mocked(store.read).mockImplementation(originalRead); await act(async () => button('Retry invoice').click()); await app.waitFor(() => expect(document.querySelector('[data-payment-record-id]')?.getAttribute('data-payment-record-id')).toBe(saved.receipts[0].id)); expect(record).toHaveBeenCalledTimes(1); expect(document.body.textContent).toContain('Paid');
 });
 // 기능 : 늦은 입금 오류는 외부 초점을 보존하고 범위 변경 직후 이전 확인을 차단한다.
 it('G62 preserves external error focus and rejects replaced scope callbacks', async () => {

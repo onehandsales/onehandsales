@@ -50,7 +50,7 @@ export function useInvoiceDelivery(row: InvoiceDocument, scope: PreviewScope, di
   // 기능 : 닫기는 해당 초안/요청만 폐기하고 확정 예약이나 발송 기록은 유지한다.
   function close() { if (!current() || !stage) return false; mutation.cancel(); move(null); attempt.current = null; focus.current = null; clearComposition(); setError(''); setInvalid(''); return true; }
   // 기능 : Back은 첫 실패 의도를 보존하고 입력 단계의 실제 수신자에 초점을 돌린다.
-  function back() { if (!writable() || stage !== 'confirm') return false; mutation.cancel(); setError(''); setInvalid(''); requestFocus('[aria-label="Invoice recipient"]'); move('compose'); return true; }
+  function back() { if (!writable() || stage !== 'confirm') return false; mutation.cancel(); setError(''); setInvalid(''); requestFocus('[name="contactIds"]'); move('compose'); return true; }
   // 기능 : 최신 전체 초안에 연속 입력을 누적하며 명시 수정만 실패 의도를 끝낸다.
   function change<K extends keyof InvoiceDeliveryInput>(name: K, value: InvoiceDeliveryInput[K]) {
     if (!writable() || stage !== 'compose' || !choicesCurrent() || !choices.isSuccess) return;
@@ -71,7 +71,7 @@ export function useInvoiceDelivery(row: InvoiceDocument, scope: PreviewScope, di
   // 기능 : 입력 검증 뒤 첫 snapshot을 고정하고 최종 확인에서만 같은 의도로 목 저장한다.
   async function submit(event: FormEvent) {
     event.preventDefault(); if (!writable() || !stage || isDirty() || composing.current || ended.current) return;
-    if (stage === 'intro') { requestFocus('[data-delivery-query], [aria-label="Invoice recipient"]'); move('compose'); return; }
+    if (stage === 'intro') { requestFocus('[data-delivery-query], [name="contactIds"]'); move('compose'); return; }
     if (stage === 'compose') {
       if (!choicesCurrent() || !choices.isSuccess) return;
       const input = { ...latest.current, contactIds: touched.current ? [...latest.current.contactIds] : [...selected], attachmentIds: [...latest.current.attachmentIds] };
@@ -89,8 +89,8 @@ export function useInvoiceDelivery(row: InvoiceDocument, scope: PreviewScope, di
   // 기능 : 새 문서 편집은 이전 발송 안내를 지운다.
   useEffect(function discardFeedback() { if (dirty) { setNotice(''); setError(''); } }, [dirty]);
   // 기능 : 단계/오류/조회 복구는 소유 초점만 이동하고 외부 초점은 보존한다.
-  useEffect(function restoreFocus() { const pending = focus.current; if (!pending || !current()) return; if (document.activeElement !== pending.origin && document.activeElement !== document.body) { focus.current = null; return; } const node = form.current?.querySelector<HTMLElement>(pending.selector); if (node) { node.focus(); focus.current = choices.isFetching && node.hasAttribute('data-delivery-query') ? { origin: node, selector: '[aria-label="Invoice recipient"], [data-delivery-query]' } : null; } });
+  useEffect(function restoreFocus() { const pending = focus.current; if (!pending || !current()) return; if (document.activeElement !== pending.origin && document.activeElement !== document.body) { focus.current = null; return; } const node = form.current?.querySelector<HTMLElement>(pending.selector); if (node) { node.focus(); focus.current = choices.isFetching && node.hasAttribute('data-delivery-query') ? { origin: node, selector: '[name="contactIds"], [data-delivery-query]' } : null; } });
   // 기능 : 해제 시 IME 타이머와 예약 초점을 정리한다.
   useEffect(function cleanup() { return () => { if (timer.current) clearTimeout(timer.current); focus.current = null; }; }, []);
-  return { stage, back, error: error || mutation.error, invalid, notice, draft, selected, contacts, choices, active, open, close, change, toggleAttachment, submit, pending: mutation.pending, dismissError, retryChoices, current, writable, form, entry: mutation.entry, formEvents: { onCompositionStart: compositionStart, onCompositionEnd: compositionEnd, onKeyDown: keyDown } };
+  return { stage, back, canEditCompose: writable() && choices.isSuccess && choicesCurrent(), error: error || mutation.error, invalid, notice, draft, selected, contacts, choices, active, open, close, change, toggleAttachment, submit, pending: mutation.pending, dismissError, retryChoices, current, writable, form, entry: mutation.entry, formEvents: { onCompositionStart: compositionStart, onCompositionEnd: compositionEnd, onKeyDown: keyDown } };
 }

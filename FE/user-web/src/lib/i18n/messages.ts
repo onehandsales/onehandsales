@@ -1,3 +1,4 @@
+import { billingKo, billingJa, billingEn } from "./billing-messages";
 import { invoiceKo, invoiceJa, invoiceEn } from "./invoice-messages";
 import { contractKo, contractJa, contractEn } from "./contract-messages";
 import { proposalKo, proposalJa, proposalEn } from "./proposal-messages";
@@ -30,6 +31,7 @@ export const ko = {
   ...proposalKo,
   ...contractKo,
   ...invoiceKo,
+  ...billingKo,
   ...taskWorkKo,
   ...projectDetailKo,
   ...projectDirectoryKo,
@@ -115,6 +117,7 @@ export const ja: Resources = {
   ...proposalJa,
   ...contractJa,
   ...invoiceJa,
+  ...billingJa,
   ...taskWorkJa,
   ...projectDetailJa,
   ...projectDirectoryJa,
@@ -158,6 +161,7 @@ export const en: Resources = {
   ...proposalEn,
   ...contractEn,
   ...invoiceEn,
+  ...billingEn,
   ...taskWorkEn,
   ...projectDetailEn,
   ...projectDirectoryEn,
