@@ -43,5 +43,5 @@ export function useServiceDraft(row: Service | null, categories: ServiceCategory
   useEffect(function focusFailure() { if (mutation.error && mutation.current() && (document.activeElement === focusOwner.current || document.activeElement === document.body)) form.current?.querySelector<HTMLElement>('[role="alert"]')?.focus(); }, [mutation.error, mutation]);
   // 기능 : 첫 오류 필드와 설명을 일관된 접근성 속성으로 연결한다.
   function field(name: keyof ServiceDraft) { return { name, 'aria-invalid': issue?.field === name || undefined, 'aria-describedby': issue?.field === name ? errorId : undefined }; }
-  return { draft, change, close, submit, keyDown, composition, mutation, form, field, errorId, error: issue?.message || mutation.error };
+  return { draft, change, close, submit, keyDown, composition, mutation, form, field, errorId, issue, committed: !!intent.current?.saved, error: issue?.message || mutation.error };
 }

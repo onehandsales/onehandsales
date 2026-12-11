@@ -86,7 +86,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [bookkeeping] = useState(() => createBookkeepingStore(runtime, invoices, projects, clients));
   // 기능 : 장부와 청구서 입금의 읽기 연결을 앱 수명에 묶는다.
   useEffect(function connectBookkeeping() { return bookkeeping.connect(); }, [bookkeeping]);
-  const [proposals] = useState(() => createProposalStore(runtime, clients, projects, company, auth));
+  const [proposals] = useState(() => createProposalStore(runtime, clients, projects, company, auth, undefined, services));
   // 기능 : 제안서 원본과 기존 고객·프로젝트·브랜드 조회를 연결한다.
   useEffect(function connectProposalScope() { return proposals.connect(); }, [proposals]);
   const [automations] = useState(() => createProposalAutomationStore(runtime, proposals, scheduling));

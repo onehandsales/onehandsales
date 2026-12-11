@@ -7,6 +7,7 @@ import type { PreviewRuntime, PreviewScope, Scenario } from "@/features/preview"
 import type { ClientStore } from "@/features/clients";
 import type { ProjectStore } from "@/features/projects";
 import type { CompanyStore } from "@/features/company-setup";
+import type { ServiceStore } from "@/features/services";
 import type { AuthStore } from "@/features/mock-auth";
 import { abortableDelay } from "@/lib/abortable-delay";
 import type { Proposal, ProposalDraft, ProposalState, ProposalStore } from "../model/proposal-types";
@@ -14,7 +15,7 @@ import { copyProposal, proposalDraftIssue } from "../model/proposal-values";
 import { proposalTemplates } from "./proposal-templates";
 
 // 기능 : 구형 Proposal 초안을 기존 고객·프로젝트 원본과 독립된 값 복사로 연결한다.
-export function createProposalStore(runtime: PreviewRuntime, clients: ClientStore, projects: ProjectStore, company: CompanyStore, auth: AuthStore, now: () => number = Date.now): ProposalStore {
+export function createProposalStore(runtime: PreviewRuntime, clients: ClientStore, projects: ProjectStore, company: CompanyStore, auth: AuthStore, now: () => number = Date.now, services?: Pick<ServiceStore, "current">): ProposalStore {
   const workspaces=new Map<string,Proposal[]>(); const submissions=new Map<string,string>(); const listeners=new Set<()=>void>();
   let state:ProposalState={version:0,contextRevision:0,scenario:"normal"}; let previous=runtime.getSnapshot(); let generation=0; let sequence=0; let failed=false;
   // 기능 : 소개 그림을 실제 문서로 만들지 않고 빈 제안서 원본을 준비한다.
@@ -55,6 +56,27 @@ export function createProposalStore(runtime: PreviewRuntime, clients: ClientStor
   async function saveStyle(scope:PreviewScope,id:string,revision:number,input:ProposalStyle,submission:string,signal:AbortSignal){const style=validateProposalStyle(input);await wait(scope,signal,true);const row=rows(scope.workspaceId).find(row=>row.id===id);if(!row)throw new Error("Proposal unavailable.");const key=`${scope.workspaceId}:${scope.actorId}:style:${id}:${submission}`;if(submissions.has(key))return copyProposal(row);if(row.revision!==revision)throw new Error("Proposal changed. Close this editor and try again.");if(row.status!=="Drafted"||row.archivedAt!==null)throw new Error("Sent proposals are read-only at this time.");failWrite();row.style=style;row.revision++;submissions.set(key,id);publish();return copyProposal(row);}
   // 기능 : 저장 대상과 버전을 확인하고 재시도의 동일 결과를 구분한다.
   function mutationRow(scope:PreviewScope,id:string,revision:number,key:string){const row=rows(scope.workspaceId).find(row=>row.id===id);if(!row)throw new Error("Proposal unavailable.");if(submissions.has(key))return {row,replay:true};if(row.revision!==revision)throw new Error("Proposal changed. Close this dialog and try again.");return {row,replay:false};}
+  // 기능 : 같은 작업공간과 통화의 서비스 값을 제안서 항목으로 한 번만 복사한다.
+  async function addService(scope: PreviewScope, id: string, revision: number, serviceId: string, serviceRevision: number, submission: string, signal: AbortSignal) {
+    await wait(scope, signal, true);
+    const key = `${scope.workspaceId}:${scope.actorId}:add-service:${id}:${submission}`;
+    const { row, replay } = mutationRow(scope, id, revision, key);
+    if (replay) return copyProposal(row);
+    if (row.status !== "Drafted" || row.archivedAt !== null) throw new Error("Only an editable draft can include a service.");
+    const service = services?.current(scope, serviceId);
+    if (!service || service.workspaceId !== scope.workspaceId || service.currency !== row.currency || service.revision !== serviceRevision) {
+      throw new Error("Choose an available service in the proposal currency.");
+    }
+    failWrite();
+    row.packages.push({
+      id: `${id}:service:${submission}`, serviceId: service.id, title: service.name,
+      description: service.description, amountMinor: service.priceMinor, unit: service.unit,
+    });
+    row.revision++;
+    submissions.set(key, id);
+    publish();
+    return copyProposal(row);
+  }
   // 기능 : 독립 만료 확정은 발송 상태와 메일 초안에 영향을 주지 않는다.
   async function setExpiration(scope:PreviewScope,id:string,revision:number,date:string|null,submission:string,signal:AbortSignal){if(date!==null)proposalDate(date);await wait(scope,signal,true);const key=`${scope.workspaceId}:${scope.actorId}:expiration:${id}:${submission}`;const {row,replay}=mutationRow(scope,id,revision,key);if(replay)return copyProposal(row);assertMutable(row);failWrite();row.expirationDate=date;row.revision++;submissions.set(key,id);publish();return copyProposal(row);}
   // 기능 : 이메일 호출 없이 목 발송 ID·입력·만료·Sent를 한 번에 저장한다.
@@ -75,5 +97,5 @@ export function createProposalStore(runtime: PreviewRuntime, clients: ClientStor
   function subscribe(listener:()=>void){listeners.add(listener);return function cleanup(){listeners.delete(listener);};}
   // 기능 : 외부 구독에 안정된 버전을 제공한다.
   function getSnapshot(){return state;}
-  return {connect,subscribe,getSnapshot,setScenario,read,current,create,saveStyle,setExpiration,send,accept,archive,now};
+  return {connect,subscribe,getSnapshot,setScenario,read,current,create,addService,saveStyle,setExpiration,send,accept,archive,now};
 }

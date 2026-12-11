@@ -1,3 +1,6 @@
+import { formatMoney } from "@/lib/i18n/formatters";
+import { translate } from "@/lib/i18n/translate";
+import type { Locale } from "@/lib/i18n/locale";
 import type { ServiceDraft, ServiceValues } from "./service-types";
 
 // 기능 : 기존 목 입력 계약의 첫 오류와 해당 필드를 함께 반환한다.
@@ -20,6 +23,9 @@ export function serviceDraft(values?: ServiceValues): ServiceDraft {
   return values ? { name: values.name, description: values.description, currency: values.currency, unit: values.unit, categoryId: values.categoryId, price: (values.priceMinor / 100).toFixed(2) } : { name: "", description: "", currency: "USD", unit: "fixed", categoryId: null, price: "" };
 }
 // 기능 : 통화와 단위를 합치되 원시 최소 통화 단위의 저장값은 변경하지 않는다.
-export function servicePrice(values: Pick<ServiceValues, "currency" | "priceMinor" | "unit">) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: values.currency }).format(values.priceMinor / 100) + (values.unit === "fixed" ? "" : ` / ${values.unit}`);
+export function servicePrice(values: Pick<ServiceValues, "currency" | "priceMinor" | "unit">, locale: Locale = "en") {
+  const price = formatMoney(locale, values.priceMinor / 100, values.currency);
+  if (values.unit === "fixed") return price;
+  const unit = { hour: "service.hourRate", day: "service.dayRate", item: "service.itemRate" } as const;
+  return price + " / " + translate(locale, { key: unit[values.unit] });
 }

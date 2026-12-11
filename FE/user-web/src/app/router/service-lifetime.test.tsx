@@ -124,7 +124,7 @@ it("G35 aborts the read before history cleanup and blocks a stale row action", a
 it("G35 retries saved ID lookup without creating another service", async () => {
   await app.navigate('/app/services?view=new'); await app.settle(); await app.input('[aria-label="Service Name"]','Committed'); await app.input('[aria-label="Service Price"]','1');
   const save = vi.spyOn(store,'save'); vi.spyOn(store,'current').mockImplementationOnce(() => { throw new Error('Lookup unavailable'); });
-  await act(async () => button('Save Service').click()); await app.settle(); expect(app.element('.service-editor [role="alert"]').textContent).toContain('Lookup');
+  await act(async () => button('Save Service').click()); await app.settle(); expect(app.element('.service-editor [role="alert"]').textContent).toContain('already saved');
   await act(async () => button('Save Service').click()); await app.settle(); await app.settle();
   expect(save).toHaveBeenCalledTimes(1); expect(app.element('.service-table tbody').children).toHaveLength(11);
 });
@@ -174,7 +174,7 @@ it("G35 separates each failed lookup Retry while retaining the committed copy ID
   await act(async () => button('View Templates').click()); const copy = vi.spyOn(store,'copy'); const current = vi.spyOn(store,'current');
   current.mockImplementationOnce(() => { throw new Error('First lookup failed'); }).mockImplementationOnce(() => { throw new Error('Second lookup failed'); });
   await app.click('.service-add'); await app.settle(); const oldRetry = handler(button('Retry addition'));
-  await act(async () => oldRetry()); await app.settle(); expect(app.element('.service-templates [role="alert"]').textContent).toContain('Second'); const count = current.mock.calls.length;
+  await act(async () => oldRetry()); await app.settle(); expect(app.element('.service-templates [role="alert"]').textContent).toContain('already saved'); expect(current).toHaveBeenCalledTimes(2); const count = current.mock.calls.length;
   await act(async () => oldRetry()); await app.settle(); expect(current).toHaveBeenCalledTimes(count);
   await act(async () => button('Retry addition').click()); await app.settle(); expect(copy).toHaveBeenCalledTimes(1); expect(app.element('.service-toast').dataset.serviceId).toContain('service-created');
 });
