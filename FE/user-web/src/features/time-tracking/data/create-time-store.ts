@@ -74,7 +74,7 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
       const values = validate(scope, timer.fields);
       if (state.scenario === "write-error" && !failed) { failed = true; throw new TimeEntryError("timerSave", "Unable to save time. Your timer is preserved. Please try again."); }
       const entry: ProjectTimeEntry = { ...values, id: timerId, taskId: timer.fields.taskId, memberId: timer.fields.memberId, seconds, amountMinor: timeAmount(seconds, values.rateMinor), note: timer.fields.note, source: "timer", billable: true, billingStatus: "unbilled" };
-      const result = projects.appendTime(scope, timer.fields.projectId, entry); saved.set(saveKey, result); publish({ timer: null, notice: "Time entry saved." }); return structuredClone(result);
+      const result = projects.appendTime(scope, timer.fields.projectId, entry); saved.set(saveKey, result); publish({ timer: null, notice: "saved" }); return structuredClone(result);
     } finally { if (expected === generation) publish({ pending: false }); }
   }
   // 기능 : 보관 실행의 접근 관계만 재검증하고 미완성 날짜·요율 등 입력 초안은 보존한다.
@@ -99,7 +99,7 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
     previous = next; publish({ timer, pending: false, notice: "", scenario: "normal", contextRevision: state.contextRevision + 1 });
   }
   // 기능 : 세션 전환은 onScope에 맡기고 같은 차수의 대상 보관·삭제만 실행에 반영한다.
-  function onRelations() { const timer = state.timer; if (timer && runtime.getSnapshot().revision !== timer.scope.revision) return; if (timer?.fields.taskId) { try { if (!tasks.current(timer.scope, timer.fields.taskId)) { generation++; publish({ timer: null, pending: false, notice: "The timer was discarded because its task is unavailable." }); return; } } catch { generation++; publish({ timer: null, pending: false, notice: "The timer is no longer accessible." }); return; } } publish(); }
+  function onRelations() { const timer = state.timer; if (timer && runtime.getSnapshot().revision !== timer.scope.revision) return; if (timer?.fields.taskId) { try { if (!tasks.current(timer.scope, timer.fields.taskId)) { generation++; publish({ timer: null, pending: false, notice: "taskRemoved" }); return; } } catch { generation++; publish({ timer: null, pending: false, notice: "accessLost" }); return; } } publish(); }
   // 기능 : 도메인 구독을 앱 수명에 연결하고 모두 해제한다.
   function connect() { previous = runtime.getSnapshot(); const stops = [runtime.subscribe(onScope), tasks.subscribe(onRelations), team.subscribe(onRelations), projects.subscribe(onRelations)]; return () => stops.forEach(stop => stop()); }
   // 기능 : 오류 시나리오는 저장된 시간이나 실행 초안을 삭제하지 않는다.
@@ -119,7 +119,7 @@ export function createTimeStore(runtime: PreviewRuntime, projects: ProjectStore,
     if (prior) { if (prior.signature !== signature) throw new Error("This submission already saved another time entry. Open a new entry."); return structuredClone(prior.entry); }
     if (state.scenario === "write-error" && !failed) { failed = true; throw new TimeEntryError("manualSave", "Unable to save time. Your inputs are preserved. Please try again."); }
     const entry: ProjectTimeEntry = { ...values, id: `${scope.workspaceId}:time-manual-${++sequence}`, taskId: draft.taskId, memberId: draft.memberId, seconds, amountMinor: timeAmount(seconds, values.rateMinor), note: draft.note, source: "manual", billable: true, billingStatus: "unbilled" };
-    const result = projects.appendTime(scope, draft.projectId, entry); manualSaved.set(key, { signature, entry: result }); publish({ notice: "Your time entry has been created." }); return structuredClone(result);
+    const result = projects.appendTime(scope, draft.projectId, entry); manualSaved.set(key, { signature, entry: result }); publish({ notice: "saved" }); return structuredClone(result);
   }
   // 기능 : 프로젝트의 확정 시간만 조회해 현재 관계 이름을 투영하며 역사 행과 저장 ID를 보존한다.
   async function read(scope: PreviewScope, signal: AbortSignal) {

@@ -6,6 +6,7 @@ import type { ProjectView } from "@/features/projects";
 import type { TaskView, TaskStore } from "@/features/tasks";
 import { taskStatusLabel } from "@/features/tasks/data-access";
 import { formatDateOnly } from "@/lib/i18n/formatters";
+import { Button } from "@/components/ui/button";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { useManualTime } from "../hooks/use-manual-time";
 import { useTimeComposition } from "../hooks/use-time-composition";
@@ -125,8 +126,8 @@ export function ManualTimeForm({ initial, scope, projects, tasks, taskStore, own
       </fieldset>
       {form.error && <p ref={errorRef} id={errorId} className="manual-time-error" role="alert" tabIndex={-1}>{t(timeErrorMessage(form.error))}</p>}
       <footer>
-        <button type="button" className="manual-cancel" onClick={close}>{t({ key: "common.cancel" })}</button>
-        <button type="submit" className="client-primary" disabled={form.pending}>{t({ key: form.pending ? "taskDetail.addingTime" : "taskDetail.saveTime" })}</button>
+        <Button variant="secondary" className="manual-cancel" onClick={close}>{t({ key: "common.cancel" })}</Button>
+        <Button type="submit" pending={form.pending} pendingLabel={{ key: "taskDetail.addingTime" }}>{t({ key: "taskDetail.saveTime" })}</Button>
       </footer>
     </form>
   </Dialog>;

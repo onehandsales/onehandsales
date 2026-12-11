@@ -40,3 +40,18 @@ it("G32 keeps global timer fields on failure and saves one project-only entry on
   await app.click('.time-picker:first-child input'); await app.click('.time-picker:first-child [role="option"]:nth-child(2)'); await app.input('[aria-label="Rate"]', '20'); await app.settle(1100); await app.click('[aria-label="Pause timer"]'); await app.click('.time-done'); await app.settle(); expect(app.element('.time-error').textContent).toContain('preserved'); expect(app.element<HTMLInputElement>('[aria-label="Rate"]').value).toBe('20');
   await app.click('.time-done'); await app.settle(); const ids = Array.from(app.element('.time-unbilled').querySelectorAll('[data-time-entry-id]')).map(row => row.getAttribute('data-time-entry-id')); expect(ids).toHaveLength(3); expect(new Set(ids).size).toBe(3); expect(ids.some(id => id?.includes('time-timer'))).toBe(true);
 });
+
+// 기능 : 기존 시간이 있는 작업으로 돌아와 기록을 열지 않아도 같은 실행을 제어한다.
+it("shows a running task timer even when existing records are collapsed", async () => {
+  const path = "/app/tasks?task=studio-a%3Atask-initial-chat-2";
+  await app.navigate(path);
+  await app.settle();
+  await app.click('[aria-label="Recorded task time"]');
+  await app.click('[aria-label="Start task timer"]');
+  await app.navigate("/app");
+  await app.navigate(path);
+  await app.waitFor(() => expect(document.querySelector('[aria-label="Pause task timer"]')).not.toBeNull());
+  expect(document.querySelector(".task-time-records")).toBeNull();
+  await app.click('[aria-label="Pause task timer"]');
+  expect(app.element('.task-timer [aria-label="Resume task timer"]')).toBeTruthy();
+});

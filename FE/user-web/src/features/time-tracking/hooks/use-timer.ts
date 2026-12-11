@@ -29,5 +29,5 @@ export function useTimer(boundary?: { isCurrent: () => boolean; signal: () => Ab
   function act(action: () => void, allowPending = false) { if (!isCurrentTimer() || !allowPending && store.getSnapshot().pending) return false; try { action(); setFailure(null); return true; } catch (reason) { setFailure(reason instanceof Error ? reason : new Error("Unable to update timer.")); return false; } }
   // 기능 : 연속 제출은 한 요청으로 제한하고 실패 시 같은 타이머로 재시도한다.
   async function done() { if (!isCurrentTimer() || !state.timer || pending.current || store.getSnapshot().pending) return; const controller = new AbortController(); const signal = AbortSignal.any([controller.signal, entry.signal(), ...(boundary ? [boundary.signal()] : [])]); pending.current = controller; setFailure(null); try { await store.done(scope, state.timer.id, signal); } catch (reason) { if (!signal.aborted && entry.isCurrent()) setFailure(reason instanceof Error ? reason : new Error("Unable to save time.")); } finally { if (pending.current === controller) pending.current = null; } }
-  return { store, state, scope, error: failure?.message ?? "", failure, act, change, done, entry, isCurrentTimer, seconds: timerSeconds(state.timer, store.now()) };
+  return { store, state, scope, failure, act, change, done, entry, isCurrentTimer, seconds: timerSeconds(state.timer, store.now()) };
 }

@@ -1,3 +1,4 @@
+import { timeTrackingKo, timeTrackingJa, timeTrackingEn } from "./time-tracking-messages";
 import { taskTemplateKo, taskTemplateJa, taskTemplateEn } from "./task-template-messages";
 import { taskDetailKo, taskDetailJa, taskDetailEn } from "./task-detail-messages";
 import { taskWorkKo, taskWorkJa, taskWorkEn } from "./task-work-messages";
@@ -20,6 +21,7 @@ export const ko = {
   ...dashboardKo,
   ...taskTemplateKo,
   ...taskDetailKo,
+  ...timeTrackingKo,
   ...taskWorkKo,
   ...projectDetailKo,
   ...projectDirectoryKo,
@@ -100,6 +102,7 @@ export const ja: Resources = {
   ...dashboardJa,
   ...taskTemplateJa,
   ...taskDetailJa,
+  ...timeTrackingJa,
   ...taskWorkJa,
   ...projectDetailJa,
   ...projectDirectoryJa,
@@ -138,6 +141,7 @@ export const en: Resources = {
   ...dashboardEn,
   ...taskTemplateEn,
   ...taskDetailEn,
+  ...timeTrackingEn,
   ...taskWorkEn,
   ...projectDetailEn,
   ...projectDirectoryEn,
