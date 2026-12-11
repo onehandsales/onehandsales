@@ -18,13 +18,21 @@ export function TimeFilters({ initial, rows, onApply, onClose, isCurrent }: { in
   const entry = useTimeEntry(); const composition = useTimeComposition(entry.key, isCurrent);
   const errorRef = useRef<HTMLParagraphElement>(null); const errorId = useId(); const owner = useRef<Element | null>(null);
   // 기능 : 연속 필터 변경을 최신 초안에 병합하되 닫힌 창의 입력은 거부한다.
-  function change(patch: Partial<Filters>) { if (!isCurrent()) return; latest.current = { ...latest.current, ...patch }; setDraft(latest.current); }
+  function change(patch: Partial<Filters>) {
+    if (!isCurrent()) return;
+    const next = { ...latest.current, ...patch };
+    latest.current = next;
+    setDraft(next);
+    if (error) setError(timeFilterIssue(next));
+  }
   // 기능 : 현재 창의 확정 입력만 검증하고 적용하며 오류 초점의 소유권을 기록한다.
   function apply() { if (!isCurrent() || composition.blocked()) return; const message = timeFilterIssue(latest.current); owner.current = document.activeElement; setError(message); if (!message) onApply(latest.current); }
   // 기능 : 예약 프레임 없이 오류 표시 뒤 현재 소유자에게만 초점을 제공한다.
   useEffect(function errorFocus() { if (error && isCurrent() && (document.activeElement === owner.current || document.activeElement === document.body)) errorRef.current?.focus(); }, [error, isCurrent]);
   // 기능 : 같은 이름도 ID별 선택지로 보존한다.
   function choices(key: "project" | "task" | "member") { return [...new Map(rows.map(row => [row[`${key}Id`], key === "project" ? row.projectName : key === "task" ? row.taskTitle : row.memberName])).entries()].filter(([id]) => !!id); }
+  const invalidDates = error === "time.badDate" || error === "time.dateOrder";
+  const invalidBilling = error === "time.billingError";
   return <Dialog title={t({ key: "time.filtersTitle" })} onClose={onClose} className="time-filters-dialog">
     <form aria-describedby={error ? errorId : undefined} onSubmit={event => { event.preventDefault(); apply(); }}
       onCompositionStart={composition.start} onCompositionEnd={composition.end} onBlur={composition.clear} onKeyDownCapture={event => {
@@ -43,7 +51,7 @@ export function TimeFilters({ initial, rows, onApply, onClose, isCurrent }: { in
         </label>;
       })}
       <label>{t({ key: "time.billing" })}
-        <select aria-label={t({ key: "time.filterBilling" })} value={draft.billing} onChange={event => change({ billing: event.target.value })}>
+        <select aria-label={t({ key: "time.filterBilling" })} aria-invalid={invalidBilling || undefined} aria-describedby={invalidBilling ? errorId : undefined} value={draft.billing} onChange={event => change({ billing: event.target.value })}>
           <option value="">{t({ key: "time.allStatuses" })}</option>
           <option value="unbilled">{t({ key: "projectDetail.unbilled" })}</option>
           <option value="billed">{t({ key: "projectDetail.billed" })}</option>
@@ -54,6 +62,7 @@ export function TimeFilters({ initial, rows, onApply, onClose, isCurrent }: { in
         {(["from", "to"] as const).map(field => {
           const label = t({ key: field === "from" ? "time.fromDate" : "time.toDate" });
           return <label key={field}>{label}<input type="date" aria-label={label} min="1900-01-01" max="9999-12-31" value={draft[field]}
+            aria-invalid={invalidDates || undefined} aria-describedby={invalidDates ? errorId : undefined}
             onChange={event => change({ [field]: event.target.value })} /></label>;
         })}
       </div>

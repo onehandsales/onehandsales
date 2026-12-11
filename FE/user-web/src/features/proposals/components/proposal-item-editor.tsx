@@ -19,6 +19,9 @@ export function ProposalItemEditor({ proposal, item, onClose }: { proposal: Prop
   const form = useRef<HTMLFormElement>(null);
   const latest = useRef(draft);
   const submission = useRef<string | null>(null);
+  const current = query.data?.proposals.find(row => row.id === proposal.id);
+  const conflict = query.isSuccess && !query.isFetching && !query.isPlaceholderData && current?.revision !== proposal.revision;
+  const canSave = query.isCurrent() && !query.isError && !conflict;
 
   // 기능 : 실제 편집만 저장 식별자를 갱신하고 재시도 중에는 같은 초안을 유지한다.
   function change(field: keyof ProposalItemDraft, value: string) {
@@ -34,7 +37,7 @@ export function ProposalItemEditor({ proposal, item, onClose }: { proposal: Prop
 
   // 기능 : 오류 필드의 초점을 복구하고 허용된 현재 문서 차수에서만 저장을 실행한다.
   async function save() {
-    if (!query.isCurrent() || !mutation.current() || mutation.locked() || composition.blocked()) return;
+    if (!canSave || !query.isCurrent() || !mutation.current() || mutation.locked() || composition.blocked()) return;
     const snapshot = { ...latest.current };
     const error = proposalItemIssue(snapshot);
     setIssue(error);
@@ -66,12 +69,18 @@ export function ProposalItemEditor({ proposal, item, onClose }: { proposal: Prop
           </label>;
         })}
       </fieldset>
-      {(issue || mutation.error) && <p id="proposal-item-error" className="proposal-error" role="alert">
+      <div ref={query.status} tabIndex={-1}>
+        {query.isError && <div role="alert"><p>{t({ key: "proposal.readError" })}</p>
+          <Button variant="secondary" onClick={() => void query.retry()}>{t({ key: "proposal.retry" })}</Button></div>}
+        {query.isFetching && !query.isError && !mutation.pending && <p role="status">{t({ key: "proposal.loading" })}</p>}
+      </div>
+      {conflict && <p className="proposal-error" role="alert">{t({ key: "proposal.editConflict" })}</p>}
+      {(issue || mutation.error && !conflict) && <p id="proposal-item-error" className="proposal-error" role="alert">
         {t({ key: issue?.key ?? "proposal.failed" })}
       </p>}
       <div className="service-dialog-actions">
         <Button variant="secondary" onClick={close}>{t({ key: "common.cancel" })}</Button>
-        <Button type="submit" pending={mutation.pending} pendingLabel={{ key: "common.saving" }}>{t({ key: "proposal.itemSave" })}</Button>
+        <Button type="submit" disabled={!canSave} pending={mutation.pending} pendingLabel={{ key: "common.saving" }}>{t({ key: "proposal.itemSave" })}</Button>
       </div>
     </form>
   </Dialog>;

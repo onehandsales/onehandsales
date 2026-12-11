@@ -36,7 +36,7 @@ function ProposalCover({ file, theme }: { file: File | null; theme: string }) {
 }
 
 // 기능 : 템플릿과 저장 문서에서 같은 본문·브랜드를 표시하고 편집기를 열 때만 항목에 조작을 제공한다.
-export function ProposalDocument({ proposal, template, onEditItem }: { proposal?: Proposal; template?: ProposalTemplate; onEditItem?: (item: ProposalPackage) => void }) {
+export function ProposalDocument({ proposal, template, onEditItem, disableItemEditing = false }: { proposal?: Proposal; template?: ProposalTemplate; onEditItem?: (item: ProposalPackage) => void; disableItemEditing?: boolean }) {
   const { t, locale } = useLocale();
   const row = proposal ?? template;
   if (!row) return null;
@@ -73,7 +73,7 @@ export function ProposalDocument({ proposal, template, onEditItem }: { proposal?
       {row.packages.map(item => <div key={item.id} data-package-id={item.id}>
         <div><strong>{item.title}</strong>{item.description && <p className="proposal-package-description">{item.description}</p>}</div>
         <span>{item.unit ? servicePrice({ currency, priceMinor: item.amountMinor, unit: item.unit }, locale) : proposalAmount({ packages: [item], currency }, locale)}</span>
-        {onEditItem && <button type="button" className="button button--quiet" aria-label={t({ key: "proposal.editItem", values: { name: item.title } })}
+        {onEditItem && <button type="button" className="button button--quiet" disabled={disableItemEditing} data-proposal-item-edit={item.id} aria-label={t({ key: "proposal.editItem", values: { name: item.title } })}
           onClick={() => onEditItem(item)}>{t({ key: "service.rowEdit" })}</button>}
       </div>)}
       <p className="proposal-total">{t({ key: "proposal.total" })} {proposalAmount({ packages: row.packages, currency }, locale)} {currency}</p>

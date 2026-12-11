@@ -40,8 +40,12 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
   useEffect(function restoreStyleFocus(){const owner=focus.current;if(!owner||mutation.pending)return;focus.current=null;const active=document.activeElement;if(!mutation.current()||(active!==owner&&active!==document.body))return;if(mutation.error)root.current?.querySelector<HTMLElement>('.proposal-style-editor [aria-invalid="true"], .proposal-style-editor [role="alert"]')?.focus();else root.current?.querySelector<HTMLButtonElement>('.proposal-style-actions button')?.focus();},[saved,mutation.pending,mutation.error,mutation]);
   const locked=proposal.status==="Accepted"||proposal.archivedAt!==null;
   const displayed=style?{...proposal,style}:proposal;
-  const [servicePicker,setServicePicker]=useState(false);const [item,setItem]=useState<ProposalPackage|null>(null);const [automation,setAutomation]=useState(false);const [preview,setPreview]=useState<Proposal|null>(null);const [expiration,setExpiration]=useState(false);const [sending,setSending]=useState(false);const [notice,setNotice]=useState("");const noticeId=useRef(0);const renderedNotice=noticeId.current;const modal=useRef<string|null>(null);const location=useLocation();const from=(location.state as {proposalReturnTo?:unknown}|null)?.proposalReturnTo;const origin=readProjectDocumentOrigin(location.state,query.scope,proposal.projectId);const back=origin?origin.pathname+origin.search+origin.hash:proposalReturnPath(from);
+  const [servicePicker,setServicePicker]=useState<Proposal|null>(null);const [item,setItem]=useState<{proposal:Proposal; item:ProposalPackage}|null>(null);const [automation,setAutomation]=useState(false);const [preview,setPreview]=useState<Proposal|null>(null);const [expiration,setExpiration]=useState(false);const [sending,setSending]=useState(false);const [notice,setNotice]=useState("");const noticeId=useRef(0);const renderedNotice=noticeId.current;const modal=useRef<string|null>(null);const location=useLocation();const from=(location.state as {proposalReturnTo?:unknown}|null)?.proposalReturnTo;const origin=readProjectDocumentOrigin(location.state,query.scope,proposal.projectId);const back=origin?origin.pathname+origin.search+origin.hash:proposalReturnPath(from);
   const { state: automationState } = useAutomationStore();
+  const returnFocus = useRef<{
+    target: { kind: "send" | "expiration" | "automation" | "services" } | { kind: "item"; id: string };
+    owner: Element | null;
+  } | null>(null);
   // 기능 : 자동화 접근 문맥이 바뀌면 이전 문맥의 저장 안내를 폐기한다.
   useEffect(function clearAutomationContextNotice() { noticeId.current++; setNotice(""); }, [automationState.accessRevision]);
   // 기능 : 실제 방문이 바뀐 직후 이전 상세의 목록·프로젝트 링크 이동을 차단한다.
@@ -56,35 +60,70 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
   function openServices() {
     if (!canOpen() || !query.editable || locked || proposal.status !== "Drafted") return;
     modal.current = "services";
-    setServicePicker(true);
+    setServicePicker(proposal);
   }
   // 기능 : 현재 서비스 추가 열기만 닫고 독립 저장 결과가 있을 때 문서를 동기화한다.
   function closeServices(row?: Proposal) {
     if (!mutation.current() || modal.current !== "services") return;
     modal.current = null;
-    setServicePicker(false);
+    rememberFocus({ kind: "services" });
+    setServicePicker(null);
     if (row) setSaved(row);
   }
   // 기능 : 같은 문서에 있는 항목만 독립 편집기로 열고 다른 업무 제어와 겹치지 않게 한다.
   function openItem(selected: ProposalPackage) {
     if (!canOpen() || !query.editable || locked || proposal.status !== "Drafted" || !proposal.packages.some(row => row.id === selected.id)) return;
     modal.current = "item";
-    setItem(selected);
+    setItem({ proposal, item: selected });
   }
   // 기능 : 현재 항목 편집기만 닫고 저장된 경우에만 본문과 합계를 갱신한다.
   function closeItem(row?: Proposal) {
-    if (!mutation.current() || modal.current !== "item") return;
+    if (!mutation.current() || modal.current !== "item" || !item) return;
+    rememberFocus({ kind: "item", id: item.item.id });
     modal.current = null;
     setItem(null);
     if (row) setSaved(row);
   }
   // 기능 : 성공 안내를 사건별로 구분해 이전 닫기가 다음 성공 안내를 지우지 못하게 한다.
   function announce(message:string){if(!mutation.current())return;noticeId.current++;setNotice(message);}
-  // 기능 : 모달 닫기 뒤 조회 중에는 상태 영역을 거쳐 소유한 초점만 해당 진입점으로 복구한다.
-  const returnFocus=useRef<{kind:string;owner:Element|null}|null>(null);
+  // 기능 : 닫는 모달에서 소유한 초점만 현재 제안서의 진입점으로 돌려준다.
+  function rememberFocus(target: NonNullable<typeof returnFocus.current>["target"]) {
+    const owner = document.activeElement;
+    if (owner === document.body || owner?.closest("dialog")) returnFocus.current = { target, owner };
+  }
+
   // 기능 : 발송·만료·자동화의 현재 열기만 종료하고 소유 초점 복귀를 예약한다.
-  function closeDelivery(kind:"send"|"expiration"|"automation"){if(!mutation.current()||modal.current!==kind)return;const active=document.activeElement;if(active===document.body||active?.closest('dialog'))returnFocus.current={kind,owner:active};modal.current=null;if(kind==="send")setSending(false);else if(kind==="expiration")setExpiration(false);else setAutomation(false);}
-  useEffect(function restoreDeliveryFocus(){const target=returnFocus.current;if(!target)return;const active=document.activeElement;if(!mutation.current()||(active!==target.owner&&active!==document.body&&active?.isConnected)){returnFocus.current=null;return;}if(!query.isCurrent()||query.isError){root.current?.focus();target.owner=root.current;return;}returnFocus.current=null;root.current?.querySelector<HTMLElement>(`[data-proposal-open="${target.kind}"]`)?.focus();});
+  function closeDelivery(kind: "send" | "expiration" | "automation") {
+    if (!mutation.current() || modal.current !== kind) return;
+    rememberFocus({ kind });
+    modal.current = null;
+    if (kind === "send") setSending(false);
+    else if (kind === "expiration") setExpiration(false);
+    else setAutomation(false);
+  }
+
+  // 기능 : 저장 후 재조회가 끝났을 때 여전히 소유한 초점만 원래 항목이나 버튼에 복구한다.
+  useEffect(function restoreEditorFocus() {
+    const restoration = returnFocus.current;
+    if (!restoration) return;
+    const active = document.activeElement;
+    if (!mutation.current() || (active !== restoration.owner && active !== document.body && active !== root.current && active?.isConnected)) {
+      returnFocus.current = null;
+      return;
+    }
+    if (!query.isCurrent() || query.isError) {
+      root.current?.focus({ preventScroll: true });
+      restoration.owner = root.current;
+      return;
+    }
+    returnFocus.current = null;
+    const target = restoration.target;
+    const control = target.kind === "item"
+      ? Array.from(root.current?.querySelectorAll<HTMLButtonElement>("[data-proposal-item-edit]") ?? []).find(button => button.dataset.proposalItemEdit === target.id)
+      : root.current?.querySelector<HTMLButtonElement>(`[data-proposal-open="${target.kind}"]`);
+    if (control && !control.disabled) control.focus();
+    else root.current?.focus({ preventScroll: true });
+  });
   const editableDraft = proposal.status === "Drafted" && !locked;
   const canEdit = editableDraft && query.editable && query.isCurrent() && !query.isError;
   const busy = mutation.pending || !!style || editing;
@@ -114,7 +153,7 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
     </header>
     {proposal.archivedAt !== null && <p className="proposal-archived" role="status">{t({ key: "proposal.archivedHint" })}</p>}
     <div className="proposal-editor-body">
-      <div className="proposal-paper-scroll"><ProposalDocument proposal={displayed} onEditItem={canEdit && !busy ? openItem : undefined} /></div>
+      <div className="proposal-paper-scroll"><ProposalDocument proposal={displayed} onEditItem={editableDraft && query.editable ? openItem : undefined} disableItemEditing={!canEdit || busy} /></div>
       <aside className="proposal-inspector">
         <h2>{t({ key: "proposal.overview" })}</h2>
         <div className="proposal-overview">
@@ -127,7 +166,7 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
           </button></p>}
         </div>
         {proposal.status === "Drafted" ? <>
-          <button type="button" className="button button--secondary proposal-add-service" disabled={!canEdit || busy} onClick={openServices}>
+          <button type="button" className="button button--secondary proposal-add-service" data-proposal-open="services" disabled={!canEdit || busy} onClick={openServices}>
             {t({ key: "service.addToProposal" })}
           </button>
           <h2>{t({ key: "proposal.style" })}</h2>
@@ -147,8 +186,8 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
         </>}
       </aside>
     </div>
-    {item && <ProposalItemEditor proposal={proposal} item={item} onClose={closeItem} />}
-    {servicePicker && <ProposalServicePicker proposal={proposal} onClose={closeServices} />}
+    {item && <ProposalItemEditor proposal={item.proposal} item={item.item} onClose={closeItem} />}
+    {servicePicker && <ProposalServicePicker proposal={servicePicker} onClose={closeServices} />}
     {automation&&<ProposalAutomationEntry proposal={proposal} onClose={()=>closeDelivery("automation")} onSaved={announce}/>}
     {notice&&<div role="status" className="proposal-toast">{notice}<button aria-label={t({ key: "proposal.dismiss" })} onClick={()=>{if(mutation.current()&&renderedNotice===noticeId.current)announce("");}}>×</button></div>}
     {expiration&&<ProposalExpiration proposal={proposal} onClose={()=>closeDelivery("expiration")} onSaved={row=>{setSaved(row);announce("The expiration date for your proposal has been updated.");}}/>}

@@ -57,3 +57,21 @@ it("G34 defers IME search and preserves cancelled filters and legacy URL context
   await app.navigate('/app/pending/time-tracking?context=keep#time'); await app.settle(); expect(router.state.location.pathname).toBe('/app/time-tracking'); expect(router.state.location.hash).toBe('#time'); const field = app.element('[aria-label="Search time entries"]'); await act(async () => field.dispatchEvent(new CompositionEvent('compositionstart',{ bubbles:true }))); await app.input('[aria-label="Search time entries"]','한글'); expect(router.state.location.search).not.toContain('q='); await act(async () => field.dispatchEvent(new CompositionEvent('compositionend',{ bubbles:true }))); expect(new URLSearchParams(router.state.location.search).get('q')).toBe('한글');
   await app.click('.time-list-toolbar>button:first-of-type'); await app.input('[aria-label="From date"]','2024-02-06'); await app.click('.time-filters-dialog footer button:first-child'); await app.settle(); expect(router.state.location.search).not.toContain('from=');
 });
+
+// 기능 : 기간 오류를 날짜 입력 둘에 연결하고 오류를 고쳐도 입력 초점을 유지한다.
+it("associates a reversed time filter period with both date inputs", async () => {
+  await app.click(".time-list-toolbar > button:first-of-type");
+  const from = '[aria-label="From date"]';
+  const to = '[aria-label="To date"]';
+  await app.input(from, "2024-02-08");
+  await app.input(to, "2024-02-07");
+  await app.click('.time-filters-dialog [type="submit"]');
+  const error = app.element(".time-filters-dialog [role=alert]");
+  expect(app.element(from).getAttribute("aria-describedby")).toBe(error.id);
+  expect(app.element(to).getAttribute("aria-describedby")).toBe(error.id);
+  await act(async () => { app.element(from).focus(); });
+  await app.input(from, "2024-02-06");
+  expect(document.querySelector(".time-filters-dialog [role=alert]")).toBeNull();
+  expect(app.element(from).hasAttribute("aria-invalid")).toBe(false);
+  expect(document.activeElement).toBe(app.element(from));
+});

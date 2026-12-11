@@ -1,4 +1,5 @@
 export const proposalKo = {
+  "proposal.editConflict": "열어 둔 사이 제안서가 변경됐어요. 닫은 뒤 최신 제안서에서 다시 편집해 주세요.",
   "proposal.themeClassic": "클래식",
   "proposal.themeCover": "커버",
   "proposal.themeSplash": "스플래시",
@@ -182,6 +183,7 @@ export const proposalKo = {
 } as const;
 
 export const proposalJa = {
+  "proposal.editConflict": "編集中に提案書が更新されました。閉じてから最新の提案書を編集してください。",
   "proposal.themeClassic": "クラシック",
   "proposal.themeCover": "カバー",
   "proposal.themeSplash": "スプラッシュ",
@@ -365,6 +367,7 @@ export const proposalJa = {
 } as const;
 
 export const proposalEn = {
+  "proposal.editConflict": "This proposal changed while you were editing. Close this window and reopen the latest version.",
   "proposal.themeClassic": "Classic",
   "proposal.themeCover": "Cover",
   "proposal.themeSplash": "Splash",
