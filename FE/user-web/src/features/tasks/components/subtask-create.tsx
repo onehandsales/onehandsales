@@ -1,3 +1,5 @@
+import { useLocale } from "@/lib/i18n/use-locale";
+import { Button } from "@/components/ui/button";
 import { useTaskComposition } from "../hooks/use-task-composition";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTasks } from "../hooks/use-tasks";
@@ -5,6 +7,7 @@ import { useTaskMutation } from "../hooks/use-task-mutation";
 
 // 기능 : Save 이전의 새 하위 입력을 원본과 분리하고 실패·취소·중복 제출을 처리한다.
 export function SubtaskCreate({ taskId, onClose }: { taskId: string; onClose: () => void }) {
+  const { t, locale } = useLocale();
   const query = useTasks(); const action = useTaskMutation(); const [title, setTitle] = useState(""); const input = useRef<HTMLInputElement>(null); const submissionId = useRef(crypto.randomUUID()); const composition = useTaskComposition(action.entry.key, action.entry.isCurrent);
   const errorId = useId(); const invalid = !!action.error && !title.trim();
   const closed = useRef(false);
@@ -20,7 +23,7 @@ export function SubtaskCreate({ taskId, onClose }: { taskId: string; onClose: ()
   // 기능 : 새 입력 취소는 진행 요청과 미저장 제목만 폐기한다.
   function cancel() { if (!action.entry.isCurrent() || closed.current) return; closed.current = true; action.cancel(); onClose(); }
   return <div className="subtask-create" onKeyDown={event => { if ((composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229) && ["Enter", "Escape"].includes(event.key)) { event.preventDefault(); event.stopPropagation(); return; } if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); cancel(); } }}>
-    <form className="subtask-input-row" onSubmit={event => { event.preventDefault(); void save(); }}><span className="subtask-empty-check" aria-hidden="true" /><input ref={input} aria-invalid={invalid || undefined} aria-describedby={action.error ? errorId : undefined} aria-label="New subtask title" placeholder="Enter your subtask..." maxLength={200} value={title} disabled={action.pending} onChange={event => change(event.currentTarget.value)} onBlur={() => { composition.clear(); }} onCompositionStart={event => { event.stopPropagation(); composition.start(); }} onCompositionEnd={event => { event.stopPropagation(); composition.end(); }} onKeyDown={event => { if (event.key === "Enter" && (event.nativeEvent.isComposing || composition.blocked() || event.keyCode === 229)) event.preventDefault(); }} /><button type="submit" disabled={action.pending}>{action.pending ? "Saving…" : "Save"}</button></form>
-    <button type="button" className="subtask-cancel" onClick={cancel}>Cancel subtask</button>{action.error && <p id={errorId} role="alert" className="subtask-error">{action.error}</p>}
+    <form className="subtask-input-row" onSubmit={event => { event.preventDefault(); void save(); }}><span className="subtask-empty-check" aria-hidden="true" /><input ref={input} aria-invalid={invalid || undefined} aria-describedby={action.error ? errorId : undefined} aria-label={t({ key: "taskDetail.newSubtask" })} placeholder={t({ key: "taskDetail.subtaskHint" })} maxLength={200} value={title} disabled={action.pending} onChange={event => change(event.currentTarget.value)} onBlur={() => { composition.clear(); }} onCompositionStart={event => { event.stopPropagation(); composition.start(); }} onCompositionEnd={event => { event.stopPropagation(); composition.end(); }} onKeyDown={event => { if (event.key === "Enter" && (event.nativeEvent.isComposing || composition.blocked() || event.keyCode === 229)) event.preventDefault(); }} /><Button type="submit" pending={action.pending} pendingLabel={{ key: "taskDetail.subtaskSaving" }}>{t({ key: "common.save" })}</Button></form>
+    <button type="button" className="subtask-cancel" onClick={cancel}>{t({ key: "taskDetail.cancelSubtask" })}</button>{action.error && <p id={errorId} role="alert" className="subtask-error">{locale === "en" ? action.error : t({ key: invalid ? "taskDetail.subtaskBlank" : "taskDetail.subtaskError" })}</p>}
   </div>;
 }

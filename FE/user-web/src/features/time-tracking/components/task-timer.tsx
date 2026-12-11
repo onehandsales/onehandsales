@@ -1,9 +1,11 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { projectDuration } from "@/features/projects/data-access";
 import { useTimer } from "../hooks/use-timer";
 // 기능 : 작업 상세가 전역 타이머와 같은 실행 ID를 조작하고 기존 기록 합계와 실행 시간을 구분한다.
 export function TaskTimer({ taskId, children, boundary, focusFallback }: { taskId: string; children?: ReactNode; boundary?: { isCurrent: () => boolean; signal: () => AbortSignal }; focusFallback?: () => HTMLElement | null }) {
+  const { t, locale } = useLocale();
   const { store, state, scope, error, act, done, seconds, entry, isCurrentTimer } = useTimer(boundary); const active = state.timer?.fields.taskId === taskId ? state.timer : null; const running = active?.startedAt !== null && !!active;
   const primary = useRef<HTMLButtonElement>(null); const focusOwner = useRef<HTMLElement | null>(null); const removalFocus = useRef<HTMLElement | null>(null);
   const binding = useRef({ boundary, focusFallback, store }); binding.current = { boundary, focusFallback, store };
@@ -15,5 +17,5 @@ export function TaskTimer({ taskId, children, boundary, focusFallback }: { taskI
   function finish() { if (!isCurrentTimer() || state.pending || store.getSnapshot().pending) return; focusOwner.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; void done(); }
   // 기능 : 폐기는 진행 중 저장도 취소하되 제거되는 제어의 초점만 복구한다.
   function discard() { if (boundary && !boundary.isCurrent()) return; focusOwner.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; if (!act(() => store.discard(scope), true)) focusOwner.current = null; }
-  return <div className="task-timer"><button ref={primary} type="button" disabled={state.pending || !!state.timer && !active || state.scenario === "denied"} aria-label={active ? running ? "Pause task timer" : "Resume task timer" : "Start task timer"} className={running ? "is-running" : ""} onClick={() => act(() => active ? running ? store.pause(scope) : store.resume(scope) : store.start(scope, taskId))}>{running ? <Pause size={18} fill="currentColor" /> : <Play size={16} fill="currentColor" />}</button>{active ? <output>{projectDuration(seconds)}</output> : children}{active && !running && <><button type="button" disabled={state.pending} onClick={finish}>{state.pending ? "Saving…" : "Done"}</button><button type="button" onClick={discard}>Discard</button></>}{error && <p role="alert">{error}</p>}</div>;
+  return <div className="task-timer"><button ref={primary} type="button" disabled={state.pending || !!state.timer && !active || state.scenario === "denied"} aria-label={t({ key: active ? running ? "taskDetail.pauseTimer" : "taskDetail.resumeTimer" : "taskDetail.startTimer" })} className={running ? "is-running" : ""} onClick={() => act(() => active ? running ? store.pause(scope) : store.resume(scope) : store.start(scope, taskId))}>{running ? <Pause size={18} fill="currentColor" /> : <Play size={16} fill="currentColor" />}</button>{active ? <output>{projectDuration(seconds)}</output> : children}{active && !running && <><button type="button" disabled={state.pending} onClick={finish}>{t({ key: state.pending ? "taskDetail.savingTimer" : "taskDetail.finishTimer" })}</button><button type="button" onClick={discard}>{t({ key: "taskDetail.discardTimer" })}</button></>}{error && <p role="alert">{error === "Track at least one second before saving." ? t({ key: "taskDetail.timerMinimum" }) : locale === "en" ? error : t({ key: "common.errorMessage" })}</p>}</div>;
 }

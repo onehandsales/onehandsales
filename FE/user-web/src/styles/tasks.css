@@ -126,3 +126,45 @@
   background: var(--workspace-subtle);
 }
 .task-board-content .task-card > a > span, .task-board-content .task-card > a > div { color: var(--color-muted); }
+
+/* 상세에서 하위 작업과 활동을 독립 섹션으로 읽고 모바일에서도 입력 영역을 확보한다. */
+.dialog.task-detail-dialog {
+  width: min(690px, 100%);
+  height: 100dvh;
+  box-shadow: -8px 0 36px rgb(29 38 52 / 12%);
+}
+.task-detail-dialog .task-panel {
+  padding: 4px 32px 32px;
+  color: var(--workspace-heading);
+}
+.task-detail-dialog .task-panel-title h2,
+.task-detail-dialog .task-panel-title input { color: var(--workspace-heading); font-weight: var(--workspace-title-weight); }
+.task-detail-dialog .task-properties { padding: 12px; border-radius: 12px; background: var(--workspace-subtle); }
+.task-detail-dialog :is(.task-description, .task-subtasks, .task-files, .task-activity) {
+  padding: 20px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.task-detail-dialog .task-activity { border-bottom: 0; }
+.task-detail-dialog :is(.task-subtasks, .task-files, .task-activity) h3 { font-size: 17px; margin: 0 0 12px; }
+.task-detail-dialog .task-comment-form { padding: 12px; border-radius: 12px; margin-bottom: 20px; background: var(--workspace-subtle); }
+.task-detail-dialog .task-comment-form textarea { min-height: 76px; background: var(--color-surface); border-radius: 10px; }
+.task-detail-dialog .task-comment-actions, .task-detail-dialog button.subtask-delete { min-width: 44px; min-height: 44px; }
+.task-detail-dialog .subtask-row { margin: 0; min-height: 48px; gap: 8px; }
+.task-detail-dialog .subtask-row .subtask-title { min-width: 0; }
+.task-detail-dialog .subtask-input-row { margin-inline: 0; flex-wrap: wrap; }
+.task-detail-dialog .subtask-input-row input { min-width: 140px; }
+.task-detail-dialog .task-add { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--color-primary); }
+.task-detail-dialog .task-event { margin: 0 0 12px; min-width: 0; }
+.task-detail-dialog .task-event > div { min-width: 0; overflow-wrap: anywhere; }
+.task-detail-dialog .task-comment-form > div { min-width: 0; }
+.task-detail-dialog .task-timer > button { min-width: 44px; min-height: 44px; }
+@media (max-width: 600px) {
+  .task-detail-dialog .task-panel { padding: 4px 16px 24px; }
+  .task-detail-dialog .task-timer { flex-wrap: wrap; }
+}
+.task-detail-dialog :is(input, textarea, button, a):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.task-detail-dialog .task-muted,
+.task-detail-dialog .subtask-item.is-complete .subtask-title { color: var(--color-muted); }
+.task-detail-dialog .task-timer > button,
+.task-detail-dialog .task-time-toggle { color: var(--color-primary); }

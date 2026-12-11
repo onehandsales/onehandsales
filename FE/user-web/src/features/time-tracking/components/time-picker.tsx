@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useId, useRef, useState } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { useTimeEntry } from "../hooks/use-time-entry";
@@ -5,7 +6,8 @@ import { useTimeComposition } from "../hooks/use-time-composition";
 type Option = { id: string; label: string; detail?: string };
 // 기능 : 시간 선택기의 검색·조합·열기 의도를 분리하고 현재 목록의 ID만 확정한다.
 export function TimePicker({ label, value, options, placeholder, onChange, disabled, clearable = false, errorId }: { label: string; value: string; options: Option[]; placeholder: string; onChange: (id: string) => void; disabled?: boolean; clearable?: boolean; errorId?: string }) {
-  const id = useId(); const entry = useTimeEntry(); const composition = useTimeComposition(entry.key, entry.isCurrent);
+  const id = useId();
+  const { t, locale } = useLocale(); const entry = useTimeEntry(); const composition = useTimeComposition(entry.key, entry.isCurrent);
   const [opening, setOpening] = useState<{ key: string } | null>(null); const opened = useRef<typeof opening>(null);
   const [search, setSearch] = useState(""); const [active, setActive] = useState(0); const input = useRef<HTMLInputElement>(null);
   const open = !!opening && opening.key === entry.key;
@@ -26,7 +28,7 @@ export function TimePicker({ label, value, options, placeholder, onChange, disab
       if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) { event.preventDefault(); show(); setActive(index => event.key === "Home" ? 0 : event.key === "End" ? Math.max(0, visible.length - 1) : !open ? event.key === "ArrowDown" ? 0 : Math.max(0, visible.length - 1) : Math.max(0, Math.min(visible.length - 1, index + (event.key === "ArrowDown" ? 1 : -1)))); }
       if (event.key === "Enter") { event.preventDefault(); if (open && visible[active]) choose(visible[active]); else show(); }
       if (event.key === "Escape" && open) { event.preventDefault(); event.stopPropagation(); close(); }
-    }} /><ChevronDown size={16} aria-hidden="true" />{clearable && value && <button className="time-picker-clear" type="button" disabled={disabled} aria-label={`Clear ${label.toLowerCase()}`} onClick={() => choose({ id: "", label: "" }, true)}><X size={14} /></button>}</div>
-    {open && <ul id={id + "-options"} role="listbox" aria-label={label}>{visible.map((option, index) => <li key={option.id} id={id + "-option-" + index} role="option" aria-selected={option.id === value} className={index === active ? "is-active" : ""} onPointerDown={event => event.preventDefault()} onClick={() => choose(option)}>{option.label}{option.detail && <small>{option.detail}</small>}</li>)}{!visible.length && <li role="presentation">No matching {label.toLowerCase()}.</li>}</ul>}
+    }} /><ChevronDown size={16} aria-hidden="true" />{clearable && value && <button className="time-picker-clear" type="button" disabled={disabled} aria-label={t({ key: "projectDetail.clearDate", values: { label: locale === "en" ? label.toLowerCase() : label } })} onClick={() => choose({ id: "", label: "" }, true)}><X size={14} /></button>}</div>
+    {open && <ul id={id + "-options"} role="listbox" aria-label={label}>{visible.map((option, index) => <li key={option.id} id={id + "-option-" + index} role="option" aria-selected={option.id === value} className={index === active ? "is-active" : ""} onPointerDown={event => event.preventDefault()} onClick={() => choose(option)}>{option.label}{option.detail && <small>{option.detail}</small>}</li>)}{!visible.length && <li role="presentation">{t({ key: "taskDetail.noPickerMatches", values: { name: locale === "en" ? label.toLowerCase() : label } })}</li>}</ul>}
   </div>;
 }
