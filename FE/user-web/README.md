@@ -1,8 +1,6 @@
 # User Web — 토스 방향 UX/UI 전환
 
-**최신 실행 승인 — 2026-12-11:** 재작업 묶음 1 TG00→TG01의 실제 대표 화면 구현·개발 검증이 승인됐다. 직전 문서 재정비분은 별도 커밋하고 TG00도 개별 커밋한다. TG01은 사용자 디자인 방향 확인 전까지 완료 처리·완료 커밋하지 않는다. TG02 이후는 시작하지 않는다. 아래 2026-12-10의 문서 전용 범위는 당시 이력이다.
-
-현재 기준(2026-12-10): [TOSS_UXUI_PLAN](../../TODO/TOSS_UXUI_PLAN/README.md)·[UX 026](../../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md). 토스의 깔끔함·단순함 + 한국어 기본/일본어/영어를 적용하며 기존 Bonsai 업무와 목 인증/데이터 연결을 보존한다. 이전 TG00~TG08의 개발/검증/커밋을 보존하며 현재는 토스 중심 화면 재구성의 문서 재정비다. 대표 시안 확인 뒤 공통 UI·담당 화면에 적용하는 [새 순서](../../TODO/TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md#redesign-sequence)를 따른다. 이번 문서 작업에서 FE 소스·테스트·설정은 변경하지 않는다.
+2026-12-11 현재 기준은 [TOSS_UXUI_PLAN](../../TODO/TOSS_UXUI_PLAN/README.md)과 [UX 026](../../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)이다. 토스 공개 웹을 참고하고 한국어 기본/일본어/영어와 기존 업무·목 인증·데이터 연결을 유지한다. 다음 구현은 [TG01 대표 시안 재작업](../../TODO/TOSS_UXUI_PLAN/TG01.md#toss-web-revision)이다. 기존 대표 화면, 개발 검증과 접속 주소는 [첫 시안 인계 이력](../../TODO/TOSS_UXUI_PLAN/TG01.md#representative-review-20261211)에서 확인한다.
 
 실제 API·서버 저장·외부 서비스·DB/API 설계·배포는 제외한다. 기존 검수 앱의 자동 갱신/초기화를 피하려면 별도 작업 폴더와 검증 환경을 사용하고 기존 프로세스·개인 브라우저·증거를 보존한다. 새 환경의 포트/세션은 직접 확인한다.
 

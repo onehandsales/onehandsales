@@ -1,12 +1,10 @@
 # OneHand CRM
 
-**최신 실행 승인 — 2026-12-11:** 재작업 묶음 1 TG00→TG01의 실제 대표 화면 구현·개발 검증이 승인됐다. 직전 문서 재정비분은 별도 커밋하고 TG00도 개별 커밋한다. TG01은 사용자 디자인 방향 확인 전까지 완료 처리·완료 커밋하지 않는다. TG02 이후는 시작하지 않는다. 아래 2026-12-10의 문서 전용 범위는 당시 이력이다.
+## 최신 작업 기준 — 2026-12-11
 
-## 최신 작업 기준 — 2026-12-10
+현재 User Web은 [토스 공개 웹과 사용자 이미지](AGENT/UXUI_AGENT/PLANNING/UX_UI_DIRECTION.md#toss-reference-register)를 참고해 공개·인증·로그인 후 CRM 화면을 재구성한다. [사용자 결정 UX 026](AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)과 [TOSS_UXUI_PLAN](TODO/TOSS_UXUI_PLAN/README.md)을 따른다. Bonsai 자료는 업무 기능·필수 정보·상태·연결의 보존 근거다. 한국어 기본/일본어/영어와 목 인증·업무를 유지한다.
 
-현재 User Web은 토스의 깔끔함·단순함을 기준으로 탐색·정보 배치·입력/완료 경험까지 재구성한다. [사용자 후속 결정 UX 026](AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-redesign-20261210)과 [TOSS_UXUI_PLAN](TODO/TOSS_UXUI_PLAN/README.md)이 현재 기준이다. Bonsai 자료는 업무 기능·필수 정보·상태·연결의 보존 근거이며 기존 화면 배치를 고정하지 않는다. 한국어 기본/일본어/영어와 목 인증·업무를 유지한다.
-
-이전 TG00~TG08 개발 결과·커밋을 보존하고, 이번에는 계획 문서를 재정비한다. 대표 화면 방향 확인 뒤 공통 UI·전체 화면에 적용하며 실제 API/서버·외부 연동·명세/DB/API 설계는 별도 요청이다. 최신 작업 트리는 `onehandsales-toss-batch1` / `codex/toss-batch-1`이며 원본에 임의 병합하지 않는다.
+다음 구현은 [TG01 대표 시안 재작업](TODO/TOSS_UXUI_PLAN/TG01.md#toss-web-revision)이다. 새 시안의 사용자 방향 확인 뒤 공통 UI와 담당 화면으로 확대한다. 이전 개발 결과와 첫 시안의 검증은 이력으로 보존한다. 실제 API/서버·외부 연동·명세/DB/API 설계는 별도 요청이다. 작업 위치는 `onehandsales-toss-batch1`의 `codex/toss-batch-1`이다.
 
 아래는 2026-11-17의 제품 전환 배경이다. 그 안의 조사 미착수·Bonsai 단일 UX·설계 병행 표현은 당시 기록으로 읽고 현재 실행 지시로 적용하지 않는다.
 
@@ -69,4 +67,4 @@ FE/admin-web/ 관리자 권한 확인 앱
 
 환경·실행 명령은 [BE README](BE/README.md), [FE README](FE/README.md), [환경 정책](AGENT/SOFTWARE_AGENT/COMMON/ENVIRONMENT.md)을 따른다. 환경 파일의 비밀값을 문서·로그에 넣지 않는다.
 
-에이전트 작업은 [AGENTS.md](AGENTS.md)와 [AGENT 사용 규칙](AGENT/AGENT_USAGE_RULES.md)을 먼저 읽는다. 사용자 요청 범위가 문서 점검이면 코드 변경·DB 배포·커밋을 자동 수행하지 않는다.
+에이전트 작업은 [AGENT 문서 지도](AGENT/README.md)와 [프론트엔드 작업 기준](AGENT/SOFTWARE_AGENT/FRONT_AGENT/README.md)을 먼저 읽는다. 사용자 요청 범위가 문서 점검이면 코드 변경·DB 배포·커밋을 자동 수행하지 않는다.

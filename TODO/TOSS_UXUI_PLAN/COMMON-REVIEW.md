@@ -5,7 +5,7 @@
 <a id="redesign-review"></a>
 ## 새 방향의 디자인·기능을 각각 판정
 
-토스 참고 근거와 대표 시안은 [UX 방향](../../AGENT/UXUI_AGENT/PLANNING/UX_UI_DIRECTION.md#toss-reference-register), 순서는 [재작업 묶음](GOAL-WORK-ORDER.md#redesign-sequence)을 따른다.
+[토스 공개 웹 6곳과 사용자 이미지의 적용 기준](../../AGENT/UXUI_AGENT/PLANNING/UX_UI_DIRECTION.md#toss-reference-register)과 [TG01 재작업](TG01.md#toss-web-revision)을 기준으로 대표 시안을 검토한다. 화면에서 실제로 달라진 제목·본문 정렬·탐색·목록 밀도·입력 흐름을 첫 시안과 비교한다. 한국어·일본어·영어의 문구와 빈 상태·오류·저장·취소는 실제 동작과 함께 확인한다.
 
 | 판정 | 필요한 근거 | 통과로 대신할 수 없는 것 |
 | --- | --- | --- |

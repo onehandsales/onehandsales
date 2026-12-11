@@ -1,12 +1,8 @@
 # AGENT
 
-**최신 실행 승인 — 2026-12-11:** 재작업 묶음 1 TG00→TG01의 실제 대표 화면 구현·개발 검증이 승인됐다. 직전 문서 재정비분은 별도 커밋하고 TG00도 개별 커밋한다. TG01은 사용자 디자인 방향 확인 전까지 완료 처리·완료 커밋하지 않는다. TG02 이후는 시작하지 않는다. 아래 2026-12-10의 문서 전용 범위는 당시 이력이다.
+제품·UX·Software 문서의 진입점이다. User Web의 현재 기준은 [UX 026의 토스 공개 웹 결정](UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)과 [TOSS_UXUI_PLAN](../TODO/TOSS_UXUI_PLAN/README.md)이다. Bonsai 자료는 업무 흐름·정보·상태의 보존에 사용하며 목 인증·업무와 한국어 기본/일본어/영어를 유지한다.
 
-제품·UX·Software 문서의 정본 공간이다. 현재 User Web은 **토스의 깔끔함·단순함 + 한국어 기본/일본어/영어**로 전환한다. [UX 026](UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)과 [TOSS_UXUI_PLAN](../TODO/TOSS_UXUI_PLAN/README.md)을 우선하며 Bonsai 자료는 업무 흐름·정보·상태 보존 근거다. 과거 Kit·Bonsai 단일 시각 재현 결정은 이력으로 구분한다.
-
-갱신: 2026-12-10 · 토스 중심 화면 재구성 문서 기준 동기화
-
-이전 묶음 1·2 TG00~TG08은 당시 기준의 개발 완료 이력이다. 최신 사용자는 탐색·정보 배치·입력/완료 경험까지 토스처럼 재구성하도록 결정했다. 현재 승인 범위는 UXUI_AGENT·TOSS_UXUI_PLAN과 현재 진입 안내의 문서 재정비다. 대표 시안의 방향 확인 뒤 전체에 적용하며 새 제품 재작업·검증·커밋은 이번에 실행하지 않는다. 인증/업무는 목이며 실제 API·외부 연동·DB/API 설계·push/배포는 제외한다. 아래 과거 역할/전환 자료보다 최신 사용자 지시와 현재 UX 결정을 우선한다.
+2026-12-11 기준 다음 구현은 [TG01 대표 시안 재작업](../TODO/TOSS_UXUI_PLAN/TG01.md#toss-web-revision)이다. 첫 시안의 개발 검증과 이전 묶음 1·2의 개발 결과는 이력으로 남긴다.
 
 ## 시작 순서
 
