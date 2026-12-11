@@ -1,12 +1,27 @@
-import type { ProjectTimeEntry } from "@/features/projects/model/project-types";
-import { projectDay } from "@/features/projects/model/project-settings";
+import type { ProjectTimeEntry } from "@/features/projects/data-access";
+import { projectDay } from "@/features/projects/data-access";
 export type TimeRow = ProjectTimeEntry & { projectId: string; projectName: string; clientName: string; taskTitle: string; taskAvailable: boolean; memberName: string };
 export type TimeReportData = { entries: TimeRow[]; historicalSummary: boolean };
 export type TimeFilters = { search: string; project: string; task: string; member: string; billing: string; from: string; to: string };
 // 기능 : 목록과 보고서의 URL 조건을 구분하고 원본 기간을 보고서 목 기본값으로 제공한다.
 export function timeFilters(params: URLSearchParams): TimeFilters { const insights = params.get("tab") === "insights"; return { search: params.get("q") ?? "", project: params.get("timeProjectFilter") ?? "", task: params.get("timeTaskFilter") ?? "", member: params.get("timeMemberFilter") ?? "", billing: params.get("billing") ?? "", from: params.get("from") ?? (insights ? "2024-01-23" : ""), to: params.get("to") ?? (insights ? "2024-02-06" : "") }; }
-// 기능 : 잘못된 기간·청구 상태를 무결과로 숨기지 않는다.
-export function timeFilterError(filters: TimeFilters) { try { projectDay(filters.from); projectDay(filters.to); if (filters.from && filters.to && filters.from > filters.to) return "Start date must be on or before end date."; if (!["", "unbilled", "billed", "nonbillable"].includes(filters.billing)) return "Choose a valid billing filter."; return ""; } catch (error) { return (error as Error).message; } }
+// 기능 : 날짜 또는 청구 필터 오류를 현재 표시 언어와 독립된 키로 구분한다.
+export function timeFilterIssue(filters: TimeFilters) {
+  try { projectDay(filters.from); projectDay(filters.to); } catch { return "time.badDate"; }
+  if (filters.from && filters.to && filters.from > filters.to) return "time.dateOrder";
+  if (!["", "unbilled", "billed", "nonbillable"].includes(filters.billing)) return "time.billingError";
+  return "";
+}
+const filterErrors = {
+  "time.badDate": "Enter a valid date.",
+  "time.dateOrder": "Start date must be on or before end date.",
+  "time.billingError": "Choose a valid billing filter.",
+} as const;
+// 기능 : 모델에서 검증 실패 사유를 유지하고 화면은 별도 메시지 키를 사용한다.
+export function timeFilterError(filters: TimeFilters) {
+  const issue = timeFilterIssue(filters);
+  return issue ? filterErrors[issue] : "";
+}
 // 기능 : 날짜 양끝을 포함하고 ID와 표시 검색을 분리하여 기록을 선택한다.
 export function filterTime(rows: TimeRow[], filters: TimeFilters) { const error = timeFilterError(filters); if (error) throw new Error(error); const text = filters.search.trim().toLowerCase(); return rows.filter(row => (!filters.project || row.projectId === filters.project) && (!filters.task || row.taskId === filters.task) && (!filters.member || row.memberId === filters.member) && (!filters.from || row.day >= filters.from) && (!filters.to || row.day <= filters.to) && (!filters.billing || timeBilling(row) === filters.billing) && (!text || [row.taskTitle, row.note, row.projectName, row.clientName, row.memberName].join(" ").toLowerCase().includes(text))); }
 // 기능 : 청구 가능 여부와 청구 진행 상태를 구분하며 입금 상태를 만들지 않는다.

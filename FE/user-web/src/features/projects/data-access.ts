@@ -3,3 +3,4 @@ export { useProjects } from "./hooks/use-projects";
 export { projectDay, projectDuration, projectRate } from "./model/project-settings";
 export { readProjectDocumentOrigin } from "./model/project-document-origin";
 export type { ProjectTimeEntry } from "./model/project-types";
+export { projectDate, projectMoney } from "./model/project-view";
