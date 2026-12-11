@@ -1,6 +1,6 @@
 # User Web — 토스 방향 UX/UI 전환
 
-2026-12-11 현재 기준은 [TOSS_UXUI_PLAN](../../TODO/TOSS_UXUI_PLAN/README.md)과 [UX 026](../../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)이다. 토스 공개 웹을 참고하고 한국어 기본/일본어/영어와 기존 업무·목 인증·데이터 연결을 유지한다. TG01 새 대표 시안은 **디자인 방향을 확정했다**. [최신 결과](../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)와 [검토 주소·조작 순서](../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-web-preview-review)를 확인한다.
+2026-12-11 현재 [TG01 디자인 방향](../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)에 따라 공통 UI와 탐색·홈·고객 화면을 재작업했다. 한국어가 기본이며 일본어·영어를 함께 지원한다. [재작업 묶음 2 검증 결과](../../TODO/TOSS_UXUI_PLAN/TG08.md#batch2-redesign-final-review)와 [검토 주소·조작 순서](../../TODO/TOSS_UXUI_PLAN/TG08.md#batch2-redesign-user-review)를 확인한다.
 
 실제 API·서버 저장·외부 서비스·DB/API 설계·배포는 제외한다. 기존 검수 앱의 자동 갱신/초기화를 피하려면 별도 작업 폴더와 검증 환경을 사용하고 기존 프로세스·개인 브라우저·증거를 보존한다. 새 환경의 포트/세션은 직접 확인한다.
 
