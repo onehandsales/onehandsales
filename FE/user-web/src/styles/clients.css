@@ -210,8 +210,7 @@ button.client-pill { cursor: pointer; }
 .client-dialog .client-create-group { border-top:1px solid var(--color-divider); margin:0 0 24px; padding-top:8px; }
 .client-dialog .client-create-group>.field { margin:0 0 16px; }
 .client-dialog .client-create-group>legend { color:var(--color-muted); padding-right:10px; }
-.client-dialog .field__input { background:var(--workspace-subtle); border-color:transparent; border-radius:12px; min-height:50px; }
-.client-dialog .field__input[aria-invalid=true] { border-color:var(--color-danger); background:var(--color-danger-soft); }
+.client-dialog .field__input { min-height:50px; }
 .client-optional { font-weight:400; font-size:12px; margin-left:8px; }
 .client-create-sheet .dialog__footer { display:flex; padding:16px 32px max(20px, env(safe-area-inset-bottom)); gap:10px; }
 .client-create-sheet .dialog__footer>.button { width:auto; flex:1; min-height:48px; border-radius:12px; }

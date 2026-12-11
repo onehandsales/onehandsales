@@ -19,6 +19,8 @@
   --color-muted: #58616f;
   --color-placeholder: #687383;
   --color-border: #8b95a1;
+  --color-control-border: #798594;
+  --color-control-surface: #f5f7fa;
   --color-divider: #e5e8eb;
   --color-primary: #1b64da;
   --color-primary-hover: #1655bd;
@@ -47,7 +49,7 @@
   --space-32: 32px;
   --control-height: 44px;
   --button-height: 46px;
-  --radius-control: 10px;
+  --radius-control: 12px;
   --radius-panel: 16px;
   --radius-dialog: 20px;
   --icon-size: 20px;
