@@ -51,7 +51,8 @@
   --button-height: 46px;
   --radius-control: 12px;
   --radius-panel: 16px;
-  --radius-dialog: 20px;
+  --radius-dialog: 24px;
+  --radius-popover: 16px;
   --icon-size: 20px;
   --icon-stroke: 1.75;
   --dialog-width: 480px;
@@ -59,7 +60,7 @@
   --shadow-panel: 0 4px 16px rgb(25 31 40 / 6%);
   --shadow-dialog: 0 16px 48px rgb(25 31 40 / 18%);
   --shadow-popover: 0 8px 28px rgb(25 31 40 / 14%);
-  --overlay-color: rgb(25 31 40 / 42%);
+  --overlay-color: rgb(25 31 40 / 38%);
   --layer-menu: 20;
   --layer-feedback: 40;
   --motion-fast: 140ms;
