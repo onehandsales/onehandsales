@@ -10,9 +10,18 @@ export function ClientBusinessReturn() {
   const location = useLocation(); const entry = useClientEntry(); const { state } = usePreviewEnvironment(); const { t } = useLocale();
   // 기능 : 이전 방문에서 남은 복귀 클릭은 차단하고 현재 링크의 브라우저 기본 동작을 유지한다.
   function handleReturn(event: MouseEvent<HTMLAnchorElement>) { if (!entry.isCurrent()) event.preventDefault(); }
-  const origin = location.state?.clientWorkOrigin;
-  if (!/^\/app\/(projects|forms)(?:\/|$)/.test(location.pathname) || !origin || origin.actorId !== state.session?.id || origin.workspaceId !== state.workspaceId || typeof origin.pathname !== "string" || !/^\/app\/clients\/[^/]+$/.test(origin.pathname) || typeof origin.search !== "string" || typeof origin.hash !== "string") return null;
-  const target = origin.pathname + origin.search + origin.hash;
+  const origin: unknown = location.state?.clientWorkOrigin;
+  if (!/^\/app\/(projects|forms)(?:\/|$)/i.test(location.pathname) || !state.session || !state.workspaceId ||
+      !origin || typeof origin !== "object") return null;
+  const candidate = origin as Record<string, unknown>;
+  const { actorId, workspaceId, pathname, search, hash, state: returnState } = candidate;
+  if (actorId !== state.session.id || workspaceId !== state.workspaceId ||
+      typeof pathname !== "string" || !/^\/app\/clients\/[^/?#]+\/*$/i.test(pathname) ||
+      typeof search !== "string" || (search !== "" && !search.startsWith("?")) ||
+      typeof hash !== "string" || (hash !== "" && !hash.startsWith("#"))) return null;
+  const target = pathname + search + hash;
   if (previewReturnPath(target) !== target) return null;
-  return <Link className="client-business-return" to={{ pathname: origin.pathname, search: origin.search, hash: origin.hash }} state={origin.state} onClick={handleReturn}><ArrowLeft size={18} aria-hidden="true" />{t({ key: "workspace.returnClient" })}</Link>;
+  return <Link className="client-business-return" to={{ pathname, search, hash }} state={returnState} onClick={handleReturn}>
+    <ArrowLeft size={18} aria-hidden="true" />{t({ key: "workspace.returnClient" })}
+  </Link>;
 }

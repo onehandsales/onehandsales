@@ -186,6 +186,7 @@ button.client-pill { cursor: pointer; }
 .client-identity-tags { display:flex; gap:4px; flex-wrap:wrap; margin-top:8px; }
 .client-image-control .client-large-avatar { border:0; border-radius:20px; width:76px; height:76px; background:var(--color-primary-soft); color:var(--color-primary); }
 .client-detail-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(204px, 26%); align-items:start; gap:28px; }
+.client-detail-grid:not(:has(.client-summary-contact)) { grid-template-columns:minmax(0,1fr); }
 .client-detail-work { grid-column:1; grid-row:1; min-width:0; }
 .client-summary-contact { grid-column:2; display:flex; align-items:start; gap:10px; min-width:0; padding:16px; border-radius:14px; background:var(--workspace-subtle); color:var(--color-muted); overflow-wrap:anywhere; font-size:13px; }
 .client-summary-contact .ui-icon { margin-top:2px; flex-shrink:0; color:var(--color-primary); }
@@ -194,7 +195,7 @@ button.client-pill { cursor: pointer; }
 .client-summary-contact strong { color:var(--color-ink); font-size:16px; }
 .client-work-tabs { display:flex; flex-wrap:wrap; gap:4px 18px; margin:0 0 20px; border-bottom:1px solid var(--color-divider); }
 .client-work-tabs a { display:flex; align-items:center; justify-content:center; min-height:48px; padding:8px 5px; border-bottom:3px solid transparent; color:var(--color-muted); font-size:15px; font-weight:650; text-decoration:none; overflow-wrap:anywhere; }
-.client-work-tabs a[aria-current] { border-color:var(--color-primary); color:var(--color-primary); }
+.client-work-tabs a[aria-current] { border-color:var(--color-primary); color:var(--color-primary); background:var(--color-primary-soft); border-radius:var(--radius-control) var(--radius-control) 0 0; }
 .client-work-tabs a:hover { color:var(--color-primary); }
 .client-work-panel[hidden] { display:none; }
 .client-work-panel>section,.client-info-panels>section { background:var(--color-surface); border:0; padding:12px 0 18px; min-width:0; }
@@ -251,4 +252,4 @@ button.client-pill { cursor: pointer; }
   .client-create-sheet .dialog__footer { padding-inline:20px; }
 }
 
-.client-business-return { display:flex; align-items:center; gap:8px; width:fit-content; margin:24px 32px 0; color:var(--color-primary); text-decoration:none; font-weight:600; }
+.client-business-return { display:flex; align-items:center; gap:8px; width:fit-content; min-height:44px; margin:16px var(--workspace-page-gutter) 0; color:var(--color-primary); text-decoration:none; font-weight:600; }

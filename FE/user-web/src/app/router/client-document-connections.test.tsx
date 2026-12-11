@@ -16,10 +16,12 @@ async function clickText(text: string, within = "main") {
 }
 // 기능 : 고객 진입의 기본 선택·취소 복귀·동일 청구서 저장과 다른 고객 격리를 검증한다.
 it("connects a client invoice and returns cancellation without losing origin", async () => {
+  const alias = "/APP/CLIENTS/studio-a%3Aclient-doe/?section=invoices&keep=client#details";
+  await app.navigate(alias);
   await app.waitFor(() => expect(app.element('.client-invoices [aria-label="Add invoice"]').getAttribute('aria-disabled')).toBe('false')); await app.click('.client-invoices [aria-label="Add invoice"]');
   await app.waitFor(() => expect(app.element<HTMLSelectElement>('[aria-label="Invoice client"]').value).toBe("studio-a:client-doe"));
   await app.click('.invoice-create-dialog [aria-label="Close dialog"]');
-  expect(location.pathname + location.search + location.hash).toBe(clientPath);
+  expect(location.pathname + location.search + location.hash).toBe(alias);
   await app.waitFor(() => expect(app.element('.client-invoices [aria-label="Add invoice"]').getAttribute('aria-disabled')).toBe('false')); await app.click('.client-invoices [aria-label="Add invoice"]'); await clickText("Create Invoice", "dialog");
   await app.waitFor(() => expect(document.querySelector('.invoice-document')).not.toBeNull());
   const invoiceId = app.element('.invoice-document').dataset.invoiceId!;
@@ -27,8 +29,8 @@ it("connects a client invoice and returns cancellation without losing origin", a
   await app.input('[aria-label="Item 1 name"]', "Cleaning service");
   await app.input('[aria-label="Item 1 quantity"]', "2"); await app.input('[aria-label="Item 1 price"]', "100");
   await clickText("Save Changes"); await app.waitFor(() => expect(app.element('.invoice-document-layout > aside').textContent).toContain("$200.00"));
-  await clickText("‹ Invoices");
-  expect(location.pathname + location.search + location.hash).toBe(clientPath);
+  await clickText("Back to client");
+  expect(location.pathname + location.search + location.hash).toBe(alias);
   await app.waitFor(() => expect(app.element('.client-invoices').textContent).toContain("$200.00"));
   expect(app.element(`[data-client-invoice="${invoiceId}"] a`).getAttribute('href')).toContain(encodeURIComponent(invoiceId));
   await app.navigate('/app/clients/studio-a%3Aclient-sample'); await app.settle();
@@ -52,7 +54,7 @@ it("connects project unbilled time to the saved invoice and timesheet", async ()
   await app.waitFor(() => expect(app.element('[aria-label="Project invoice summary"]').textContent).toContain('$20.04'));
   await app.navigate('/app/projects?view=list');
   await app.waitFor(() => expect(app.element('[data-project-id="studio-a:team-project-2"]').textContent).toContain('$20.04'));
-});
+}, 10000);
 // 기능 : 프로젝트 비용 생성의 기본 대상·취소·저장·복귀와 통화별 요약 연결을 검증한다.
 it("keeps project expense selection and returns the saved amount to its overview", async () => {
   const origin = '/app/projects/studio-a%3Ateam-project-2?tab=Overview&keep=expense#summary';

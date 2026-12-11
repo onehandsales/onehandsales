@@ -9,6 +9,7 @@ import { useClientEntry } from "../hooks/use-client-entry";
 import type { ClientCompany,ClientData } from "../model/client-types";
 import { ClientFieldValues } from "./client-field-values";
 import { ClientImageControl } from "./client-image-control";
+import { previewReturnPath } from "@/features/preview";
 // 기능 : 고객 요약과 업무별 보기를 URL에 연결해 후속 업무에서 같은 고객·보기로 돌아오게 한다.
 export function ClientDetail({ client, data, onUnavailable, onUpdated, projectPanel, invoicePanel, formPanel }: { client: ClientCompany; data: ClientData; onUnavailable: (name: string) => void; projectPanel: ReactNode; invoicePanel: ReactNode; formPanel: ReactNode; onUpdated: () => void }) {
   const { t, locale } = useLocale();
@@ -17,7 +18,9 @@ export function ClientDetail({ client, data, onUnavailable, onUpdated, projectPa
   const views = ["projects", "invoices", "forms", "info"] as const;
   const view = views.find(value => value === params.get("section")) ?? "projects";
   const from = (location.state as { clientListFrom?: unknown } | null)?.clientListFrom;
-  const returnPath = typeof from === "string" && /^\/app\/clients(?:[?#]|$)/.test(from) ? from : "/app/clients";
+  const returnPath = typeof from === "string" && /^\/app\/clients\/*(?:[?#]|$)/i.test(from) && previewReturnPath(from) === from
+    ? from
+    : "/app/clients";
   // 기능 : 고객 보기만 변경하고 원래 고객 목록·검색·복귀 문맥은 보존한다.
   function viewPath(value: string) { const next = new URLSearchParams(params); if (value === "projects") next.delete("section"); else next.set("section", value); return { pathname: location.pathname, search: next.toString(), hash: location.hash }; }
   const contact = data.contacts.find(value => value.id === client.defaultContactId);

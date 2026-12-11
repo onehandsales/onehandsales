@@ -13,7 +13,9 @@ export function ClientCreateHost() {
   // 기능 : 생성 query만 제거하고 진입 페이지·검색·다른 선택은 보존한다.
   function close() { if (!entry.isCurrent()) return; const next = new URLSearchParams(params); next.delete("create"); void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { replace: true, preventScrollReset: true, state: location.state }); }
   const listParams = new URLSearchParams(params); listParams.delete("create");
-  const listFrom = location.pathname === "/app/clients" ? location.pathname + (listParams.size ? "?" + listParams : "") + location.hash : "/app/clients";
+  const listFrom = /^\/app\/clients\/*$/i.test(location.pathname)
+    ? location.pathname + (listParams.size ? "?" + listParams : "") + location.hash
+    : "/app/clients";
   // 기능 : 현재 생성 방문에서만 실패한 준비 조회를 다시 시도한다.
   function handleRetry() { if (entry.isCurrent()) void clients.refetch(); }
   // 기능 : 생성된 고객 상세에 목록 조건과 기존 복귀 문맥을 전달한다.
