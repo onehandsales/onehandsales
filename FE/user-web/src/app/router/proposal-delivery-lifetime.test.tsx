@@ -39,7 +39,7 @@ it('G38 retries only lookup after committed send and preserves external focus',a
 });
 // 기능 : 정상 발송 뒤 목록 재조회 오류가 성공 모달과 같은 발송 ID를 지우지 않는다.
 it('G38 retains committed result through publication read failure',async()=>{
- await create();await app.click('[data-proposal-open="send"]');vi.mocked(store.read).mockRejectedValueOnce(new Error('post-send read unavailable'));await app.click('[aria-label="Confirm proposal send"]');await app.waitFor(()=>expect(document.body.textContent).toContain('post-send read unavailable'));expect(document.querySelector('[data-send-result]')).not.toBeNull();const id=app.element('.proposal-editor-screen').dataset.proposalId!;await act(async()=>button('Retry loading proposals').click());await app.waitFor(()=>expect(document.body.textContent).not.toContain('post-send read unavailable'));expect(store.current(scope(),id)!.deliveries).toHaveLength(1);
+ await create();await app.click('[data-proposal-open="send"]');vi.mocked(store.read).mockRejectedValueOnce(new Error('post-send read unavailable'));await app.click('[aria-label="Confirm proposal send"]');await app.waitFor(()=>expect(document.body.textContent).toContain('Unable to load proposals.'));expect(document.querySelector('[data-send-result]')).not.toBeNull();const id=app.element('.proposal-editor-screen').dataset.proposalId!;await act(async()=>button('Retry loading proposals').click());await app.waitFor(()=>expect(document.body.textContent).not.toContain('Unable to load proposals.'));expect(store.current(scope(),id)!.deliveries).toHaveLength(1);
 });
 // 기능 : 발송 실패의 동일 의도 재시도와 즉시 이력 이탈·취소를 구분한다.
 it('G38 preserves retry intent and rejects departed send callbacks',async()=>{
@@ -58,7 +58,7 @@ it.each(['loading','error'])('extra review G38 closes its nested preview during 
  await create();const id=app.element('.proposal-editor-screen').dataset.proposalId!;await app.click('[data-proposal-open="send"]');await act(async()=>button('Show Email Preview').click());await act(async()=>button('View Proposal').click());const close=handler(app.element('.proposal-preview-dialog .dialog__close'));
  if(phase==='error')vi.mocked(store.read).mockRejectedValueOnce(new Error('preview publication read unavailable'));
  await act(async()=>{await store.create(scope(),{templateId:'proposal-template:creative-design',clientId:'studio-a:client-doe',clientName:'',clientEmail:'',projectId:'studio-a:team-project-2',projectName:''},crypto.randomUUID(),new AbortController().signal);});
- if(phase==='error')await app.waitFor(()=>expect(document.body.textContent).toContain('preview publication read unavailable'));
+ if(phase==='error')await app.waitFor(()=>expect(document.body.textContent).toContain('Unable to load proposals.'));
  expect(app.element<HTMLFieldSetElement>('.proposal-send fieldset').disabled).toBe(true);const external=app.element('[aria-label="Workspace proposals"]');await act(async()=>{external.focus();close();});expect(document.querySelector('.proposal-preview-dialog')).toBeNull();expect(document.querySelector('.proposal-send')).not.toBeNull();expect(document.activeElement).toBe(external);
  if(phase==='error')await act(async()=>button('Retry loading proposals').click());await app.waitFor(()=>expect(app.element<HTMLFieldSetElement>('.proposal-send fieldset').disabled).toBe(false));await act(async()=>button('View Proposal').click());await act(async()=>close());expect(document.querySelector('.proposal-preview-dialog')).not.toBeNull();await app.click('.proposal-preview-dialog .dialog__close');expect(store.current(scope(),id)!.deliveries).toHaveLength(0);
 });

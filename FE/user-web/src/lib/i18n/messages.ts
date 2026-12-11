@@ -1,3 +1,4 @@
+import { proposalKo, proposalJa, proposalEn } from "./proposal-messages";
 import { serviceKo, serviceJa, serviceEn } from "./service-messages";
 import { timeTrackingKo, timeTrackingJa, timeTrackingEn } from "./time-tracking-messages";
 import { taskTemplateKo, taskTemplateJa, taskTemplateEn } from "./task-template-messages";
@@ -24,6 +25,7 @@ export const ko = {
   ...taskDetailKo,
   ...timeTrackingKo,
   ...serviceKo,
+  ...proposalKo,
   ...taskWorkKo,
   ...projectDetailKo,
   ...projectDirectoryKo,
@@ -106,6 +108,7 @@ export const ja: Resources = {
   ...taskDetailJa,
   ...timeTrackingJa,
   ...serviceJa,
+  ...proposalJa,
   ...taskWorkJa,
   ...projectDetailJa,
   ...projectDirectoryJa,
@@ -146,6 +149,7 @@ export const en: Resources = {
   ...taskDetailEn,
   ...timeTrackingEn,
   ...serviceEn,
+  ...proposalEn,
   ...taskWorkEn,
   ...projectDetailEn,
   ...projectDirectoryEn,

@@ -98,3 +98,21 @@ it("copies a matching library service to the proposal once without repricing the
   expect(store.current(s, initial.id)).toEqual(saved);
   await expect(store.addService(s, initial.id, 1, service.id, 0, "stale", proposalSignal())).rejects.toThrow("available service");
 });
+
+// 기능 : 수정한 제안서 항목은 같은 ID를 유지하고 기존 서비스와 문서의 다른 항목에 전파되지 않는다.
+it("edits one stored proposal item without mutating the copied source", async () => {
+  const { store, services, s } = proposalSetup();
+  const row = await store.create(s, proposalInput, "draft-for-edit", proposalSignal());
+  const source = services.current(s, "studio-a:service-seed-4")!;
+  const enriched = await store.addService(s, row.id, 0, source.id, source.revision, "library-service", proposalSignal());
+  const copied = enriched.packages.at(-1)!;
+  const edits = { title: "Edit 원문", description: "文書内の説明", price: "72.50" };
+  await expect(store.saveItem(s, row.id, enriched.revision, copied.id, { ...edits, price: "1.234" }, "bad", proposalSignal())).rejects.toThrow("fields");
+  store.setScenario("write-error");
+  await expect(store.saveItem(s, row.id, enriched.revision, copied.id, edits, "same-edit", proposalSignal())).rejects.toThrow("preserved");
+  const saved = await store.saveItem(s, row.id, enriched.revision, copied.id, edits, "same-edit", proposalSignal());
+  expect(await store.saveItem(s, row.id, enriched.revision, copied.id, edits, "same-edit", proposalSignal())).toEqual(saved);
+  expect(saved.packages.at(-1)).toEqual({ ...copied, title: edits.title, description: edits.description, amountMinor: 7250 });
+  expect(saved.packages[0]).toEqual(enriched.packages[0]);
+  expect(services.current(s, source.id)).toEqual(source);
+});
