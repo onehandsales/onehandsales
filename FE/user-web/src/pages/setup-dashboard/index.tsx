@@ -13,7 +13,12 @@ import { ArrowRight,BadgeDollarSign,CalendarDays,FileText,Plus,Send,SquareCheck,
 import { useEffect,useRef,useState } from "react";
 import { Link,useLocation } from "react-router-dom";
 const checklist = ["dash.companyStep", "dash.teamStep", "dash.bookingStep", "dash.formStep", "dash.bookkeepingStep"] as const;
-const shortcuts = [{ title: "dash.invoiceShortcut", path: "invoice", Icon: BadgeDollarSign }, { title: "dash.proposalShortcut", path: "proposal", Icon: Send }, { title: "dash.contractShortcut", path: "contract", Icon: FileText }, { title: "dash.formShortcut", path: "form", Icon: FileText }] as const;
+const shortcuts = [
+  { title: "dash.invoiceShortcut", path: "/app/invoices?view=create", Icon: BadgeDollarSign },
+  { title: "dash.proposalShortcut", path: "/app/proposals?create=proposal", Icon: Send },
+  { title: "dash.contractShortcut", path: "/app/contracts?create=contract", Icon: FileText },
+  { title: "dash.formShortcut", path: "/app/forms?create=form", Icon: FileText },
+] as const;
 // 기능 : 정상 목 인증을 마친 계정을 같은 업무 홈으로 연결한다.
 export function WorkspaceEntryPage() { return <SetupDashboardPage />; }
 // 기능 : 업무 시작·핵심 요약·활동을 먼저 보여주고 준비 안내와 보조 도구를 이어서 제공한다.
@@ -42,8 +47,31 @@ export function SetupDashboardPage() {
     </header>
     <div className="setup-dashboard-body">
       {auth.handoff && <p className="setup-selection"><Link to="/auth/continue" state={{ authRevision: auth.handoff.revision, actorId: auth.handoff.actorId }}>{t({ key: "dash.reviewSelection" })}</Link></p>}
-      <section className="workspace-quick" aria-labelledby="workspace-quick-heading"><h2 id="workspace-quick-heading">{t({ key: "workspace.quick" })}</h2><div className="setup-shortcuts">{shortcuts.map(({ title, path, Icon }) => <DashboardLink key={path} to={path === "proposal" ? "/app/proposals?create=proposal" : path === "contract" ? "/app/contracts?create=contract" : path === "form" ? "/app/forms?create=form" : "/app/invoices?view=create"}><span className="workspace-shortcut-icon"><Icon size={24} aria-hidden="true" /></span><span>{t({ key: title })}</span><ArrowRight size={17} aria-hidden="true" /></DashboardLink>)}</div></section>
-      <div className="workspace-home-grid"><div><DashboardFinance /><section className="setup-dashboard-section workspace-tasks"><div className="setup-section-title"><h2>{t({ key: "dash.upcomingTasks" })}</h2><DashboardLink to="/app/tasks?task=new" state={{ taskPanelEntry: true }} aria-label={t({ key: "dash.addTask" })}><Plus size={20} aria-hidden="true" /></DashboardLink></div><DashboardTasks /></section></div><aside>{loading ? <div className="setup-empty activity"><span role="status" aria-label={t({ key: "dash.initialLoading" })} className="setup-loading"><i /><i /><i /><i /></span></div> : <DashboardActivity />}</aside></div>
+      <section className="workspace-quick" aria-labelledby="workspace-quick-heading">
+        <h2 id="workspace-quick-heading">{t({ key: "workspace.quick" })}</h2>
+        <div className="setup-shortcuts">
+          {shortcuts.map(({ title, path, Icon }) => (
+            <DashboardLink key={path} to={path}>
+              <span className="workspace-shortcut-icon"><Icon size={24} aria-hidden="true" /></span>
+              <span>{t({ key: title })}</span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </DashboardLink>
+          ))}
+        </div>
+      </section>
+      <div className="workspace-home-grid">
+        <div><DashboardFinance /></div>
+        <aside>{loading ? <div className="setup-empty activity"><span role="status" aria-label={t({ key: "dash.initialLoading" })} className="setup-loading"><i /><i /><i /><i /></span></div> : <DashboardActivity />}</aside>
+      </div>
+      <section className="setup-dashboard-section workspace-tasks" aria-labelledby="workspace-tasks-heading">
+        <div className="setup-section-title">
+          <h2 id="workspace-tasks-heading">{t({ key: "dash.upcomingTasks" })}</h2>
+          <DashboardLink to="/app/tasks?task=new" state={{ taskPanelEntry: true }} aria-label={t({ key: "dash.addTask" })}>
+            <Plus size={20} aria-hidden="true" />
+          </DashboardLink>
+        </div>
+        <DashboardTasks />
+      </section>
       <div className="workspace-home-insights">{loading ? <div className="setup-empty timeline"><span role="status" aria-label={t({ key: "dash.initialLoading" })} className="setup-loading"><i /><i /><i /><i /></span></div> : <DashboardTimeline />}<DashboardTime /></div>
       {hidden ? <button type="button" className="setup-show" onClick={() => setHidden(false)}>{t({ key: "dash.showGettingStarted" })}</button> : <details className="workspace-setup"><summary>{t({ key: "workspace.setup" })}</summary>
 {!loading && !hidden && <section className="setup-checklist" aria-label={t({ key: "dash.gettingStarted" })}><nav aria-label={t({ key: "dash.checklist" })}>{checklist.map((item, index) => <button key={item} type="button" aria-pressed={selected === index} className={((index === 0 && company.detailsComplete) || (index === 1 && teamInvited)) ? "is-done" : ""} onClick={() => setSelected(index)}><span>{((index === 0 && company.detailsComplete) || (index === 1 && teamInvited)) ? "✓" : index + 1}</span>{t({ key: item })}</button>)}</nav><div className="setup-checklist-detail"><button className="setup-hide" onClick={() => setHidden(true)} type="button">{t({ key: "dash.hide" })}</button>{selected === 2 ? <CalendarDays size={30} aria-hidden="true" /> : <SquareCheck size={30} aria-hidden="true" />}<h2 id="setup-checklist-heading" tabIndex={-1}>{t({ key: checklist[selected]! })}</h2>{selected === 0 ? <><p>{t({ key: "dash.companyHelp" })}</p><div><button className="setup-solid" type="button" onClick={() => setDetailsOpen(true)}>{t({ key: "dash.addDetails" })}</button><button type="button" onClick={() => setSelected(1)}>{t({ key: "dash.next" })}</button></div></> : selected === 2 ? <><p>{t({ key: "dash.bookingHelp" })}</p><div><Link className="setup-solid" to="/app/scheduling">{t({ key: "dash.getStarted" })}</Link><button type="button" onClick={() => setSelected(3)}>{t({ key: "dash.next" })}</button></div></> : selected === 3 ? <><p>{t({ key: "dash.formHelp" })}</p><div><Link className="setup-solid" to="/app/forms?create=form">{t({ key: "dash.createForm" })}</Link><button type="button" onClick={() => setSelected(4)}>{t({ key: "dash.next" })}</button></div></> : <><p>{t({ key: selected === 1 ? "dash.teamHelp" : "dash.bookkeepingHelp" })}</p><Link to={selected === 1 ? "/app/settings/team?invite=1" : "/app/bookkeeping"}>{t({ key: selected === 1 ? "nav.invite" : "dash.setUp" })}</Link></>}</div></section>}
