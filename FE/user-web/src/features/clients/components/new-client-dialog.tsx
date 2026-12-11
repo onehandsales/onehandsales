@@ -24,6 +24,7 @@ function ClientDialogForm({ store, scope, tags, onClose, onCreated, preparation,
   const tagTrigger = useRef<HTMLButtonElement>(null); const errorId = useId(); const tagsId = useId();
   const invalid = form.failure?.kind === "validation" ? form.failure.issue.field : undefined;
   const error = form.failure ? t(form.failure.kind === "validation" ? { key: `clients.${form.failure.issue.code}` } : clientFailureMessage(form.failure.reason, "create")) : null;
+  const errorNode = error ? <p id={errorId} role="alert" className="client-error">{error}</p> : null;
   // 기능 : 태그 선택만 닫고 모달의 입력과 진입 초점을 보존한다.
   function closeTags() { if (!form.isActive()) return; setTagOpen(false); tagTrigger.current?.focus(); }
   // 기능 : 바깥 포인터/초점 이동은 현재 선택한 대상의 초점을 유지하며 태그 팝오버만 닫는다.
@@ -44,14 +45,21 @@ function ClientDialogForm({ store, scope, tags, onClose, onCreated, preparation,
     if (issue) event.currentTarget.querySelector<HTMLInputElement>(`input[name="${issue.field}"]`)?.focus();
     void form.submit();
   }
-  return <Dialog className="client-dialog" title={t({ key: "clients.new" })} description={t({ key: "clients.noNotification" })} onClose={close} footer={!preparation && <Button type="submit" form="new-client-form" pending={form.pending} pendingLabel={{ key: "common.saving" }}>{t({ key: "clients.add" })}</Button>}>
+  return <Dialog className="client-dialog client-create-sheet" title={t({ key: "clients.new" })} description={t({ key: "clients.noNotification" })} onClose={close} footer={!preparation && <><Button variant="secondary" onClick={close}>{t({ key: "common.cancel" })}</Button><Button type="submit" form="new-client-form" pending={form.pending} pendingLabel={{ key: "common.saving" }}>{t({ key: "clients.add" })}</Button></>}>
     {preparation || <Form id="new-client-form" noValidate pending={form.pending} onClickCapture={guard} onChangeCapture={guard} onKeyDownCapture={guard} data-has-input={!!(form.draft.companyName || form.draft.contactName || form.draft.email)} onSubmit={handleSubmit} onCompositionStart={() => { if (form.isActive()) composing.current = true; }} onCompositionEnd={() => { if (form.isActive()) composing.current = false; }} onKeyDown={handleKeyDown}>
-      <Field label={{ key: "clients.companyName" }} name="companyName" aria-invalid={invalid === "companyName" || undefined} aria-describedby={invalid === "companyName" ? errorId : undefined} placeholder={t({ key: "clients.companyPlaceholder" })} maxLength={200} value={form.draft.companyName} disabled={form.pending} onChange={event => { const companyName = event.currentTarget.value; form.setDraft(current => ({ ...current, companyName })); }} />
+      <fieldset className="client-create-group"><legend>{t({ key: "workspace.contactInfo" })}</legend>
       <Field label={{ key: "clients.contactName" }} name="contactName" aria-invalid={invalid === "contactName" || undefined} aria-describedby={invalid === "contactName" ? errorId : undefined} placeholder={t({ key: "clients.namePlaceholder" })} required maxLength={200} value={form.draft.contactName} disabled={form.pending} onChange={event => { const contactName = event.currentTarget.value; form.setDraft(current => ({ ...current, contactName })); }} />
+      {invalid === "contactName" && errorNode}
       <Field label={{ key: "clients.email" }} name="email" aria-invalid={invalid === "email" || undefined} aria-describedby={invalid === "email" ? errorId : undefined} type="email" placeholder="jane@smith.com" required maxLength={254} value={form.draft.email} disabled={form.pending} onChange={event => { const email = event.currentTarget.value; form.setDraft(current => ({ ...current, email })); }} />
+      {invalid === "email" && errorNode}
+      </fieldset>
+      <fieldset className="client-create-group"><legend>{t({ key: "workspace.companyInfo" })}<span className="client-optional">{t({ key: "workspace.optional" })}</span></legend>
+      <Field label={{ key: "clients.companyName" }} name="companyName" aria-invalid={invalid === "companyName" || undefined} aria-describedby={invalid === "companyName" ? errorId : undefined} placeholder={t({ key: "clients.companyPlaceholder" })} maxLength={200} value={form.draft.companyName} disabled={form.pending} onChange={event => { const companyName = event.currentTarget.value; form.setDraft(current => ({ ...current, companyName })); }} />
+      {invalid === "companyName" && errorNode}
       <fieldset disabled={form.pending}><legend>{t({ key: "clients.tags" })}</legend><div className="client-tag-selection">{tags.filter(tag => form.draft.tagIds.includes(tag.id)).map(tag => <span className="client-tag" key={tag.id}>{clientTagLabel(tag, locale)}</span>)}<button ref={tagTrigger} type="button" className="client-text-action" aria-controls={tagOpen ? tagsId : undefined} aria-expanded={tagOpen} onClick={() => setTagOpen(value => !value)}>{t({ key: form.draft.tagIds.length ? "clients.editTags" : "clients.addTag" })}</button></div>
       {tagOpen && <Popover id={tagsId} className="client-tag-popover" label={t({ key: "clients.tags" })} anchorRef={tagTrigger} onClose={hideTags} initialFocus="first">{!tags.length && <p>{t({ key: "clients.noTags" })}</p>}{tags.map(tag => <label key={tag.id}><input type="checkbox" checked={form.draft.tagIds.includes(tag.id)} onChange={event => { const checked = event.currentTarget.checked; form.setDraft(current => ({ ...current, tagIds: checked ? [...current.tagIds, tag.id] : current.tagIds.filter(id => id !== tag.id) })); }} />{clientTagLabel(tag, locale)}</label>)}<Button variant="quiet" onClick={closeTags}>{t({ key: "common.confirm" })}</Button></Popover>}</fieldset>
-      {error && <p id={errorId} role="alert" className="client-error">{error}</p>}
+      </fieldset>
+      {!invalid && errorNode}
     </Form>}
   </Dialog>;
 }

@@ -19,9 +19,12 @@ export function ReferralReturnFocus({ ready = true, isCurrent, getEntryKey }: { 
       if (runtime.getSnapshot().revision !== focusIntent.revision) return;
       const active = document.activeElement;
       if (active !== document.body && active?.isConnected && active.id !== "main-content") return;
-      const mobile = !window.matchMedia("(min-width: 761px)").matches;
-      const selector = focusIntent.target === "affiliate" ? "[data-referral-affiliate]" : mobile ? ".app-mobile-toggle" : ".app-sidebar-desktop [data-referral-entry]";
-      (document.querySelector<HTMLElement>(selector) ?? document.querySelector<HTMLElement>(".referral-content h1"))?.focus({ preventScroll: true });
+      const sidebarEntry = document.querySelector<HTMLElement>(".app-sidebar-desktop [data-referral-entry]");
+      const selector = focusIntent.target === "affiliate" ? "[data-referral-affiliate]" : ".app-menu-trigger";
+      const target = focusIntent.target !== "affiliate" && sidebarEntry?.getClientRects().length
+        ? sidebarEntry
+        : document.querySelector<HTMLElement>(selector) ?? document.querySelector<HTMLElement>(".referral-content h1");
+      target?.focus({ preventScroll: true });
     }
     queueMicrotask(finish);
     // 기능 : 이 렌더에서 예약한 초점 이동만 취소한다.

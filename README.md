@@ -4,7 +4,7 @@
 
 현재 User Web은 [토스 공개 웹과 사용자 이미지](AGENT/UXUI_AGENT/PLANNING/UX_UI_DIRECTION.md#toss-reference-register)를 참고해 공개·인증·로그인 후 CRM 화면을 재구성한다. [사용자 결정 UX 026](AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)과 [TOSS_UXUI_PLAN](TODO/TOSS_UXUI_PLAN/README.md)을 따른다. Bonsai 자료는 업무 기능·필수 정보·상태·연결의 보존 근거다. 한국어 기본/일본어/영어와 목 인증·업무를 유지한다.
 
-다음 구현은 [TG01 대표 시안 재작업](TODO/TOSS_UXUI_PLAN/TG01.md#toss-web-revision)이다. 새 시안의 사용자 방향 확인 뒤 공통 UI와 담당 화면으로 확대한다. 이전 개발 결과와 첫 시안의 검증은 이력으로 보존한다. 실제 API/서버·외부 연동·명세/DB/API 설계는 별도 요청이다. 작업 위치는 `onehandsales-toss-batch1`의 `codex/toss-batch-1`이다.
+[TG01 새 대표 시안](TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)의 **디자인 방향을 확정했다**. 확정한 방향을 재작업 묶음 2에 적용한다. 이전 개발 결과와 첫 시안의 검증은 이력으로 보존한다. 실제 API/서버·외부 연동·명세/DB/API 설계는 별도 요청이다. 작업 위치는 `onehandsales-toss-batch1`의 `codex/toss-batch-1`이다.
 
 아래는 2026-11-17의 제품 전환 배경이다. 그 안의 조사 미착수·Bonsai 단일 UX·설계 병행 표현은 당시 기록으로 읽고 현재 실행 지시로 적용하지 않는다.
 

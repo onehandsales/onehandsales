@@ -1,3 +1,5 @@
+import { SelectField } from "@/components/ui/select-field";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { StatusPanel } from "@/components/ui/status-panel";
@@ -11,10 +13,11 @@ import { ClientInvoices } from "@/features/invoices";
 import { ClientProjects } from "@/features/projects";
 import "@/styles/clients.css";
 import { useEffect,useRef,useState,type SyntheticEvent } from "react";
-import { Link,useLocation,useNavigationType,useParams,useSearchParams } from "react-router-dom";
+import { Link,useLocation,useNavigate,useNavigationType,useParams,useSearchParams } from "react-router-dom";
 // 기능 : 고객 조회·포털 설정·상세 진입을 조합하고 최신 조회가 끝나기 전에는 새 고객을 누락으로 판정하지 않는다.
 export function ClientsPage() {
   const { t } = useLocale();
+  const navigate = useNavigate();
   const focusedControl = useRef<HTMLElement | null>(null);
   const { clientId } = useParams(); const [params] = useSearchParams(); const location = useLocation(); const clients = useClients(); const [unavailable, setUnavailable] = useState(""); const [dismissed, setDismissed] = useState("");
   const navigationType = useNavigationType(); const entry = useClientEntry();
@@ -44,8 +47,10 @@ export function ClientsPage() {
   function tabPath(id: string) { const next = new URLSearchParams(params); next.delete("portalPreview"); if (id === "clients") next.delete("tab"); else next.set("tab", id); return { pathname: "/app/clients", search: next.size ? `?${next}` : "", hash: location.hash }; }
   // 기능 : 실제 방문이나 범위가 바뀐 직후 남아 있는 이전 제어의 실행을 막는다.
   function guard(event: SyntheticEvent) { if (!entry.isCurrent()) { event.preventDefault(); event.stopPropagation(); } }
+  const createParams = new URLSearchParams(params); createParams.set("create", "client");
   const client = clients.data?.clients.find(value => value.id === clientId); const created = (location.state as { createdClientId?: string } | null)?.createdClientId;
-  return <section className="clients-page" onFocusCapture={event => { focusedControl.current = event.target; }} onClickCapture={guard} onChangeCapture={guard} onSubmitCapture={guard} onKeyDownCapture={guard}>{clientId && client && !clients.isFetching && !clients.isError && <ViewedObject kind="Client" id={client.id}/>}{!clientId && <header className="clients-heading"><h1>{t({ key: "clients.title" })}</h1><nav aria-label={t({ key: "clients.sections" })}>{(["clients", "portal", "automations", "settings"] as const).map(id => <Link key={id} to={tabPath(id ?? "clients")} state={location.state} aria-current={tab === id ? "page" : undefined}>{t({ key: id === "clients" ? "clients.title" : `clients.${id}` })}</Link>)}</nav></header>}
+  return <section className="clients-page" onFocusCapture={event => { focusedControl.current = event.target; }} onClickCapture={guard} onChangeCapture={guard} onSubmitCapture={guard} onKeyDownCapture={guard}>{clientId && client && !clients.isFetching && !clients.isError && <ViewedObject kind="Client" id={client.id}/>}{!clientId && <header className="clients-heading"><div className="clients-title-row"><h1>{t({ key: tab === "clients" ? "clients.title" : `clients.${tab}` as "clients.portal" | "clients.automations" | "clients.settings" })}</h1><div className="clients-heading-actions">{tab === "clients" && <Link className="button button--primary" to={{ search: createParams.toString(), hash: location.hash }} state={location.state} preventScrollReset><Plus className="ui-icon" aria-hidden="true" />{t({ key: "clients.new" })}</Link>}<SelectField label={{ key: "clients.sections" }} labelHidden value={tab} onChange={event => { if (entry.isCurrent()) void navigate(tabPath(event.target.value), { state: location.state }); }}>{(["clients", "portal", "automations", "settings"] as const).map(id => <option key={id} value={id}>{t({ key: id === "clients" ? tab === "clients" ? "clients.sections" : "clients.title" : `clients.${id}` })}</option>)}</SelectField></div></div></header>}
+
     {!clientId && tab === "portal" ? <ClientPortalTab /> : clients.isPending || (clientId && !client && clients.isFetching) ? <StatusPanel kind="loading" /> : clients.isError ? <StatusPanel kind="error" title={{ key: "clients.unavailable" }} message={clientFailureMessage(clients.error)} retrying={clients.isFetching} onRetry={() => void clients.refetch()} /> : clientId ? client ? <ClientDetail key={`${entryKey}:${client.id}`} client={client} data={clients.data} onUnavailable={showUnavailable} onUpdated={() => setDismissed(client.id)} projectPanel={<ClientProjects clientId={client.id} />} invoicePanel={<ClientInvoices clientId={client.id} />} formPanel={<ClientForms key={client.id} clientId={client.id} />} /> : <div className="clients-read-state"><h1>{t({ key: "clients.notFound" })}</h1><p>{t({ key: "clients.notFoundHelp" })}</p><Link to="/app/clients">{t({ key: "clients.return" })}</Link></div> : tab === "clients" ? <ClientList data={clients.data} onUnavailable={showUnavailable} /> : <ClientTabs key={entryKey} tab={tab} data={clients.data} onUnavailable={showUnavailable} />}
     {unavailable && <Dialog title={t({ key: "clients.actionTitle" })} onClose={() => showUnavailable("")}><p>{t({ key: "clients.actionUnavailable" })}</p><Button onClick={() => showUnavailable("")}>{t({ key: "common.confirm" })}</Button></Dialog>}
     {created && created === client?.id && created !== dismissed && navigationType !== "POP" && <Toast className="client-notice" message={{ key: "feedback.clientCreated" }} onDismiss={() => setDismissed(created)} />}

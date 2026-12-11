@@ -228,8 +228,7 @@ describe("G20 client editing journeys", () => {
   }, 25000);
   // 기능 : 이미지 형식·용량·읽기 실패와 최신 선택을 분리하고 취소 시 모든 미리보기 URL을 해제한다.
   it("validates files, retries decoding and ignores an older image selection", async () => {
-    const media = imageEnvironment(); await navigate(detail); await settle(); await click('[aria-label="Remove client image"]');
-    expect(element("dialog h2").textContent).toBe("No image to remove"); await click("dialog .dialog__close");
+    const media = imageEnvironment(); await navigate(detail); await settle(); expect(document.querySelector('[aria-label="Remove client image"]')).toBeNull();
     await act(async () => element('[aria-label="Update client image"]').focus()); await click('[aria-label="Update client image"]');
     await selectImage(new File(["svg"], "bad.svg", { type: "image/svg+xml" })); expect(element('dialog [role="alert"]').textContent).toContain("2 MB");
     await selectImage(new File([new Uint8Array(2 * 1024 * 1024 + 1)], "large.png", { type: "image/png" })); expect(media.decode).not.toHaveBeenCalled();

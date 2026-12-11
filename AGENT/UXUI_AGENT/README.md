@@ -1,10 +1,10 @@
 # UXUI_AGENT
 
-**현재 상태 · 2026-12-11**. 토스 공개 웹 참고 기준을 갱신했다. 첫 TG01 시안의 개발 결과는 이력으로 보존하며 새 방향의 대표 시안은 재작업이 필요하다.
+**현재 상태 · 2026-12-11**. 토스 공개 웹 참고 기준을 갱신했다. 첫 TG01 시안의 개발 결과는 이력으로 보존한다. [첫 진입 보완](../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)으로 가입·로그인·사업 설정을 OneHand CRM 구조로 바꾸고 홈과 연결했으며 **디자인 방향을 확정했다**.
 
 OneHand CRM은 **토스 공개 웹의 여백·정렬·정보 위계**를 참고해 공개·인증 화면과 로그인 후 업무 화면을 재구성한다. 사용자 방향은 [결정 026](DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)에 기록한다. 기존 Bonsai 자료는 업무 기능과 연결 흐름을 보존하는 근거다.
 
-이전 묶음 1 TG00~TG04·묶음 2 TG05~TG08의 개발·검증·커밋과 첫 시안의 결과는 각 Goal에 남긴다. [TG01](../../TODO/TOSS_UXUI_PLAN/TG01.md#toss-web-revision)에서 새 대표 시안을 사용자에게 보여주고 방향을 확인한 뒤 확대한다.
+이전 묶음 1 TG00~TG04·묶음 2 TG05~TG08의 개발·검증·커밋과 첫 시안의 결과는 각 Goal에 남긴다. [TG01 검토 순서](../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-web-preview-review)에서 새 대표 화면을 확인할 수 있다.
 
 ## 먼저 읽기
 

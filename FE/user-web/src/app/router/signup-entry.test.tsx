@@ -1,3 +1,5 @@
+import { LocaleProvider } from "@/lib/i18n/locale-provider";
+import { mockNativePopover } from "@/test/native-popover";
 import { act, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +10,7 @@ import { useMockAuth, type AuthStore } from "@/features/mock-auth";
 import { usePublicExperience } from "@/features/public-web";
 import { router } from "./router";
 
+let restorePopover: () => void;
 let container: HTMLDivElement;
 let root: Root;
 let runtime: PreviewRuntime;
@@ -16,13 +19,14 @@ let publicState: ReturnType<typeof usePublicExperience>;
 // 기능 : 실제 공급자의 범위·인증 변경을 렌더 정리 전에도 재현한다.
 function ScopeProbe() { runtime = usePreviewEnvironment().runtime; auth = useMockAuth().store; publicState = usePublicExperience(); return null; }
 // 기능 : 실제 앱 공급자와 라우터에 읽기용 검증 관찰자만 조립한다.
-function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
+function App() { return <LocaleProvider storage={{ getItem: () => "en", setItem: () => {} }}><AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders></LocaleProvider>; }
 const password = "SampleOnly123!";
 const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
 
 // 기능 : 실제 앱과 라우터를 사용하고 jsdom에 없는 화면 측정·네이티브 모달만 보완한다.
 beforeEach(async () => {
+  restorePopover = mockNativePopover();
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(min-width: 992px)", media: query, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("scrollTo", () => {});
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} unobserve() {} });
@@ -36,7 +40,7 @@ beforeEach(async () => {
 });
 // 기능 : 진행 중 요청·공급자·이벤트 대체를 정리해 각 검증을 독립시킨다.
 afterEach(async () => {
-  await act(async () => root?.unmount()); container?.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals();
+  await act(async () => root?.unmount()); container?.remove(); restorePopover(); vi.restoreAllMocks(); vi.unstubAllGlobals();
   if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow); else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
   if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose); else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
 });
@@ -188,7 +192,7 @@ describe("G10 signup journeys", () => {
     await act(async () => element("#signup-email").focus()); await click(".auth-social");
     await act(async () => element("dialog").dispatchEvent(new Event("cancel", { cancelable: true })));
     expect(document.activeElement).toBe(element(".auth-social"));
-    await click(".auth-social"); const outside = element(".auth-header p a");
+    await click(".auth-social"); const outside = element(".auth-header nav>a");
     await act(async () => { outside.focus(); element(".dialog__close").click(); });
     expect(document.activeElement).toBe(outside); expect(document.body.style.overflow).not.toBe("hidden");
   });
@@ -202,8 +206,8 @@ describe("G10 signup journeys", () => {
   // 기능 : 허용된 가입 별칭에서도 로그인 연결과 기존 출발 상태를 보존한다.
   it("renders the signup header for an accepted alias without changing its URL or state", async () => {
     await navigate("/SIGNUP/?keep=audit#origin", { sentinel: "G10" });
-    expect(element(".auth-header").textContent).toContain("Already have an account?");
-    expect(element<HTMLAnchorElement>(".auth-header p a").pathname).toBe("/login");
+    expect(element(".auth-header").textContent).toContain("OneHand CRM");
+    expect(element<HTMLAnchorElement>(".auth-header nav>a").pathname).toBe("/login");
     expect(router.state.location.state).toEqual({ sentinel: "G10" });
     expect(location.pathname + location.search + location.hash).toBe("/SIGNUP/?keep=audit#origin");
   });
@@ -243,7 +247,7 @@ describe("G10 signup journeys", () => {
   // 기능 : 실패로 진행 화면이 사라져도 사용자가 옮긴 외부 제어의 초점은 유지한다.
   it("does not steal external focus when the progress overlay ends", async () => {
     await fill(); await scenario("fail-once"); await click('.auth-signup button[type="submit"]');
-    const outside = element<HTMLAnchorElement>(".auth-header p a");
+    const outside = element<HTMLAnchorElement>(".auth-header nav>a");
     await act(async () => outside.focus()); await settle();
     expect(element(".auth-error-box").textContent).toContain("failed");
     expect(document.activeElement).toBe(outside);
@@ -461,4 +465,16 @@ describe("G10 signup journeys", () => {
     await input("#signup-email", "other-signup@example.test"); expect(container.querySelector(".auth-error-box")).toBeNull();
     await click('.auth-signup button[type="submit"]'); await settle(); expect(location.pathname).toBe("/onboarding");
   });
+});
+
+// 기능 : 가입 오류와 작성 중인 비밀 초안은 언어 변경으로 초기화하거나 다시 제출하지 않는다.
+it("TG01 keeps signup fields, errors and request count across three languages", async () => {
+  await fill(); await input("#signup-email", "invalid"); await click('.auth-signup button[type="submit"]');
+  const original = element<HTMLInputElement>("#signup-name"); const register = vi.spyOn(auth, "register");
+  for (const [locale, message] of [["ko", "이메일 주소"], ["ja", "メールアドレス"], ["en", "email address"]]) {
+    await act(async () => { const select = element<HTMLSelectElement>(".entry-header select"); select.value = locale!; select.dispatchEvent(new Event("change", { bubbles: true })); });
+    expect(element("#signup-name")).toBe(original); expect(original.value).toBe("검토 사용자");
+    expect(element<HTMLInputElement>(".auth-password input").value).toBe(password); expect(element<HTMLInputElement>(".auth-captcha input").checked).toBe(true);
+    expect(element("#signup-email-error").textContent).toContain(message); expect(register).not.toHaveBeenCalled();
+  }
 });

@@ -1,9 +1,26 @@
 import { loginThroughForm } from "@/test/auth-flow";
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import * as projectFeature from "@/features/projects";
+import type { PreviewRuntime } from "@/features/preview";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "./router";
 
+const projectFactory = projectFeature.createProjectStore;
+let projectStore: ReturnType<typeof projectFactory>, projectRuntime: PreviewRuntime;
+// 기능 : 역할별 화면 배치와 무관하게 실제 앱이 연결한 과거 프로젝트 원본을 관찰한다.
+beforeEach(() => {
+  vi.spyOn(projectFeature, "createProjectStore").mockImplementation((...args) => {
+    const store = projectFactory(...args), connect = store.connect;
+    vi.spyOn(store, "connect").mockImplementation(() => { projectStore = store; projectRuntime = args[0]; return connect(); });
+    return store;
+  });
+});
+// 기능 : 현재 역할로 읽을 수 있는 같은 프로젝트의 기록을 복사해 수락 전후 변경 여부를 비교한다.
+function recordedHistory() {
+  const state = projectRuntime.getSnapshot();
+  return structuredClone(projectStore.current({ actorId: state.session!.id, workspaceId: state.workspaceId!, revision: state.revision }, "studio-invitation:team-project-2")!.recordedOverview!.activities);
+}
 const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/settings/team", true);
 const workspace = "studio-invitation";
 const invitation = `/invite/${workspace}/${workspace}%3Ainvite-jon`;
@@ -108,8 +125,8 @@ describe("G18 invitation journeys", () => {
   it("accepts once and preserves recorded project history, task state and assigned access", async () => {
     await navigate("/components"); await choose(".preview-tools label:nth-of-type(2) select", workspace);
     await navigate(project); await settle();
-    const history = element(".collaboration-activity").textContent;
-    expect(document.querySelectorAll(".collaboration-activity li")).toHaveLength(3);
+    const history = recordedHistory();
+    expect(history).toHaveLength(3);
     await navigate("/app/settings/team"); await settle(); await navigate(invitation);
     await click(".invitation-fields .invitation-primary"); await settle();
     expect(document.querySelector('input[type="email"]')).toBeNull(); expect(document.querySelector(".auth-captcha")).toBeNull();
@@ -117,7 +134,9 @@ describe("G18 invitation journeys", () => {
     await fillInvitation(); expect(element(".invitation-avatar span").textContent).toBe("JS");
     await click(submit); await click(submit); await settle(); await settle();
     expect(window.location.pathname).toBe(project); expect(element(".collaboration-notice").textContent).toContain("password was set");
-    expect(element(".collaboration-activity").textContent).toBe(history);
+    expect(recordedHistory()).toEqual(history);
+    expect(document.querySelectorAll(".collaboration-activity li")).toHaveLength(history.length);
+    for (const row of history) expect(element(".collaboration-activity").textContent).toContain(row.title);
     expect(element(".collaboration-time").textContent).toContain("00:01:16"); expect(element(".collaboration-time").textContent).toContain("01:00:07");
     expect(Array.from(document.querySelectorAll(".collaboration-people span"), node => node.textContent)).toEqual(["JS", "JS", "JD"]);
     await click('.collaboration-heading nav button:nth-child(2)'); await settle();
@@ -125,7 +144,7 @@ describe("G18 invitation journeys", () => {
     expect(element('.task-board section[aria-label="Done"] .task-card').textContent).toContain("Initial Chat");
     expect(element(".task-card .task-overdue").textContent).toContain("Feb 06"); expect(element(".task-card .task-avatar").textContent).toBe("JD");
     await click('.collaboration-heading nav button:nth-child(3)'); expect(element(".project-time-layout").textContent).toContain("01:00:07");
-    await click('.app-sidebar a[href="/app/tasks"]'); await settle();
+    await click('.app-primary-nav a[href="/app/tasks"]'); await settle();
     expect(document.querySelectorAll(".task-card")).toHaveLength(1); expect(element(".task-card").textContent).toContain("Design Project with Doe Studio"); expect(document.querySelector(".task-template-link")).toBeNull();
     await navigate("/app/projects"); await settle(); expect(document.querySelectorAll(".collaboration-table-region tbody tr")).toHaveLength(1);
     expect(element(".collaboration-table-region tbody").textContent).toContain("Doe Company"); expect(element(".collaboration-date").textContent).toBe("Feb 6, 2024");
@@ -142,7 +161,7 @@ describe("G18 invitation journeys", () => {
     await navigate(invitation); expect(element(".invitation-unavailable h2").textContent).toBe("Invitation already accepted");
     await returnOwner(); expect(element(`[data-team-id="${workspace}:invite-jon"]`).textContent).not.toContain("Invite Pending");
     expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(5);
-    await navigate(project); await settle(); expect(element(".collaboration-activity").textContent).toBe(history);
+    await navigate(project); await settle(); expect(recordedHistory()).toEqual(history);
     await navigate("/components"); await choose(".preview-tools label:nth-of-type(2) select", "studio-a"); await navigate("/app/tasks"); await settle();
     expect(document.querySelectorAll(".task-card")).toHaveLength(3); expect(element(".task-template-link")).toBeTruthy();
   }, 15000);

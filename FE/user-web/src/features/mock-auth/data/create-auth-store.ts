@@ -1,3 +1,4 @@
+import { AuthFailure } from "../model/auth-error";
 import { createAccountDeletion } from "./account-deletion";
 import type { PreviewRuntime } from "@/features/preview/data/preview-data-source";
 import type { ActorId } from "@/features/preview/model/preview-types";
@@ -61,7 +62,7 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   async function prepare(revision: number, signal: AbortSignal, submittedGeneration: number) {
     assertCurrent(revision, signal); await authDelay(state.scenario === "slow" ? 1500 : 350, signal); assertCurrent(revision, signal);
     if (generation !== submittedGeneration) throw new DOMException("Authentication scenario changed", "AbortError");
-    if (failureArmed) { failureArmed = false; throw new Error("This attempt failed. Your input is still here. Please try again."); }
+    if (failureArmed) { failureArmed = false; throw new AuthFailure("retry", "This attempt failed. Your input is still here. Please try again."); }
   }
   // 기능 : 유효한 가상 가입을 한 번 저장하고 메일 도전 또는 새 세션으로 연결한다.
   async function register(input: SignupInput, revision: number, signal: AbortSignal): Promise<SignupResult> {
@@ -72,7 +73,7 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     const verification = state.scenario === "verify-email";
     const passwordDigest = input.method === "password" ? await digestSample(input.password) : "";
     await prepare(revision, signal, submittedGeneration);
-    if (records.has(email)) throw new Error("An account with this email already exists. Log in or use another email.");
+    if (records.has(email)) throw new AuthFailure("duplicate", "An account with this email already exists. Log in or use another email.");
     const id: ActorId = `preview-user-${++sequence}`; const workspaceId = `studio-user-${sequence}`;
     const account: AuthAccount = { id, name, email, method: input.method, verified: !verification, setupComplete: false, session: { id, name, role: "owner", workspaces: [{ id: workspaceId, name: "New business" }] } };
     records.set(email, { account, passwordDigest });
@@ -109,8 +110,8 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     const passwordDigest = input.method === "password" ? await digestSample(input.password) : "";
     await prepare(revision, signal, submittedGeneration);
     const record = records.get(email);
-    if (!record || (input.method === "password" && record.passwordDigest !== passwordDigest)) throw new Error("The email or password is incorrect. Please try again.");
-    if (!record.account.verified) throw new Error("Verify your email before logging in.");
+    if (!record || (input.method === "password" && record.passwordDigest !== passwordDigest)) throw new AuthFailure("credentials", "The email or password is incorrect. Please try again.");
+    if (!record.account.verified) throw new AuthFailure("unverified", "Verify your email before logging in.");
     if (factorRequired) publish({ twoFactor: { id: `factor-preview-${++challengeSequence}`, actorId: record.account.id, revision, status: "valid", attempts: 0, returnTo, intent }, notice: null });
     else openAccount(record.account, intent);
     return { kind: factorRequired ? "two-factor" : "session", account: structuredClone(record.account), committedRevision: preview.getSnapshot().revision, returnTo };

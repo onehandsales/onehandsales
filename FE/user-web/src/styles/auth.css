@@ -1,5 +1,4 @@
 .auth-layout { --auth-green:#168b00; min-height:100vh; padding:42px 20px 28px; background:#fbfcfb; color:#091613; font:16px/1.5 var(--font-ui); position:relative; isolation:isolate; }
-.auth-layout::before { content:""; position:absolute; z-index:-1; top:211px; left:0; right:0; height:655px; border-block:1px solid #cbd1ce; background:url('/bonsai-auth/leaves-left.png') left bottom/172px 175px no-repeat,url('/bonsai-auth/leaves-right.png') right bottom/325px 175px no-repeat; pointer-events:none; }
 .auth-header { display:flex; align-items:center; justify-content:space-between; position:absolute; top:20px; left:20px; right:20px; gap:20px; }
 .auth-header img { display:block; object-fit:contain; width:103px; height:22px; }
 .auth-header p { margin:0; font-size:14px; }.auth-header a,.auth-terms a { color:inherit; font-weight:600; }.auth-header a { white-space:nowrap; }

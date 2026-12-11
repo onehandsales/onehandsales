@@ -201,6 +201,6 @@ describe("G17 team journeys", () => {
     expect(window.location.pathname).toBe("/app/settings/team"); await fillInvite(); await click('[form="team-invite-form"]'); await settle();
     await navigate("/app"); await settle();
     expect(element('.setup-checklist nav button:nth-child(2)').classList.contains("is-done")).toBe(true);
-    await click('.app-sidebar a[href="/app/settings/team?invite=1"]'); expect(element("dialog h2").textContent).toBe("Invite Member");
+    await click(".app-menu-trigger"); await click('.workspace-menu a[href="/app/settings/team?invite=1"]'); expect(element("dialog h2").textContent).toBe("Invite Member");
   });
 });

@@ -1,9 +1,13 @@
+import { entryKo, entryJa, entryEn } from "./entry-messages";
+import { workspaceKo, workspaceJa, workspaceEn } from "./workspace-messages";
 import { portalKo, portalJa, portalEn } from "./portal-messages";
 import { clientDetailKo, clientDetailJa, clientDetailEn } from "./client-detail-messages";
 import { clientsKo, clientsJa, clientsEn } from "./client-messages";
 import { dashboardKo, dashboardJa, dashboardEn } from "./dashboard-messages";
 import { navigationKo, navigationJa, navigationEn } from "./navigation-messages";
 export const ko = {
+  ...entryKo,
+  ...workspaceKo,
   ...navigationKo,
   ...clientsKo,
   ...clientDetailKo,
@@ -77,6 +81,8 @@ export const ko = {
 export type MessageKey = keyof typeof ko;
 type Resources = { [K in MessageKey]: typeof ko[K] extends string ? string : { one: string; other: string } };
 export const ja: Resources = {
+  ...entryJa,
+  ...workspaceJa,
   ...navigationJa,
   ...clientsJa,
   ...clientDetailJa,
@@ -108,6 +114,8 @@ export const ja: Resources = {
   "page.templates": "テンプレート", "page.companyInfo": "会社情報", "page.invitation": "招待",
 };
 export const en: Resources = {
+  ...entryEn,
+  ...workspaceEn,
   ...navigationEn,
   ...clientsEn,
   ...clientDetailEn,

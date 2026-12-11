@@ -15,7 +15,7 @@ describe('G25–G29 final connected review', () => {
   }
   // 기능 : 부모와 자식 완료·담당자·댓글을 보존하며 동일 제목의 보관 및 삭제를 분리한다.
   it('connects a new client and project through tasks, children, comments, completion and lifecycle', async () => {
-    await click('.client-list-tools a'); await settle();
+    await click('.clients-heading-actions a'); await settle();
     await input('#new-client-form input[placeholder="Smith Co."]', 'Cleaning Company');
     await input('#new-client-form input[placeholder="Jane Smith"]', 'Cleaning Contact');
     await input('#new-client-form input[type="email"]', 'cleaning@example.test'); await click('[form="new-client-form"]');

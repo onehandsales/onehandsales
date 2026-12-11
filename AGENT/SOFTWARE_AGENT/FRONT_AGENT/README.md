@@ -1,6 +1,6 @@
 ## 현재 User Web 작업 — 2026-12-11
 
-[UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)·[TOSS_UXUI_PLAN](../../../TODO/TOSS_UXUI_PLAN/README.md)에 따라 토스 공개 웹을 참고하고 ko/ja/en(기본 ko)을 적용한다. TG00은 완료됐다. 다음 구현은 [TG01 대표 시안 재작업](../../../TODO/TOSS_UXUI_PLAN/TG01.md#toss-web-revision)이며 첫 시안과 이전 개발 검증은 이력으로 남긴다. 이후 승인된 Goal의 검토·수정·필수 검증·기록·개별 커밋 순서를 적용한다. 문서 변경은 링크와 근거를 검사하고, 제품 변경은 영향에 맞는 개발 검증을 수행한다.
+[UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)·[TOSS_UXUI_PLAN](../../../TODO/TOSS_UXUI_PLAN/README.md)에 따라 토스 공개 웹을 참고하고 ko/ja/en(기본 ko)을 적용한다. TG00은 완료됐다. [TG01 새 대표 시안](../../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)은 **디자인 방향 확정**이며 첫 시안과 이전 개발 검증은 이력으로 남긴다. 이후 승인된 Goal의 검토·수정·필수 검증·기록·개별 커밋 순서를 적용한다. 문서 변경은 링크와 근거를 검사하고, 제품 변경은 영향에 맞는 개발 검증을 수행한다.
 
 아래 날짜별 G 기록은 이력이다. 기존 완료/잔여는 [최신 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md#product-ux-review-20261210)에서 확인한다. 기술 규칙은 그대로 적용하고 Bonsai 단일 시각 재현 문구만 026으로 대체한다. UWR-001/002 종료·VoiceOver 제외를 유지한다.
 

@@ -1,3 +1,5 @@
+import { LocaleProvider } from "@/lib/i18n/locale-provider";
+import { mockNativePopover } from "@/test/native-popover";
 import { act, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +9,7 @@ import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
 import { useMockAuth, type AuthStore } from "@/features/mock-auth";
 import { router } from "./router";
 
+let restorePopover: () => void;
 let container: HTMLDivElement;
 let root: Root;
 let runtime: PreviewRuntime;
@@ -14,13 +17,14 @@ let auth: AuthStore;
 // 기능 : 실제 공급자의 변경을 렌더 정리 전에 재현하고 세션·도전 결과를 관찰한다.
 function ScopeProbe() { runtime = usePreviewEnvironment().runtime; auth = useMockAuth().store; return null; }
 // 기능 : 실제 앱 공급자와 라우터에 검증용 관찰자만 조립한다.
-function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
+function App() { return <LocaleProvider storage={{ getItem: () => "en", setItem: () => {} }}><AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders></LocaleProvider>; }
 const password = "PreviewOnly123!";
 const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
 
 // 기능 : 실제 앱과 라우터를 사용하고 jsdom에 없는 화면 측정·네이티브 모달만 보완한다.
 beforeEach(async () => {
+  restorePopover = mockNativePopover();
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(min-width: 992px)", media: query, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("scrollTo", () => {});
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} unobserve() {} });
@@ -34,7 +38,7 @@ beforeEach(async () => {
 });
 // 기능 : 진행 중 요청·공급자·이벤트 대체를 정리해 각 검증을 독립시킨다.
 afterEach(async () => {
-  await act(async () => root?.unmount()); container?.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals();
+  await act(async () => root?.unmount()); container?.remove(); restorePopover(); vi.restoreAllMocks(); vi.unstubAllGlobals();
   if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow); else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
   if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose); else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
 });
@@ -106,7 +110,7 @@ describe("G11 login and logout journeys", () => {
   // 기능 : 라우터가 허용한 별칭에서도 로그인 전용 헤더와 진행 중 추가 확인을 유지한다.
   it("G11 revision keeps login and factor aliases in their authentication boundary", async () => {
     await navigate("/LOGIN/?keep=a#origin");
-    expect(container.querySelector('.auth-layout--login nav[aria-label="Authentication"]')).not.toBeNull();
+    expect(container.querySelector('.onehand-entry nav[aria-label="Account navigation"]')).not.toBeNull();
     await fill(); await scenario("two-factor"); await click('.auth-login button[type="submit"]'); await settle();
     const challenge = auth.getSnapshot().twoFactor?.id;
     await navigate("/TWO-FACTOR/?keep=a#origin");
@@ -238,10 +242,10 @@ describe("G11 login and logout journeys", () => {
     const elsewhere = element('.auth-boundary a[href^="/login"]'); await act(async () => elsewhere.focus()); await settle(); expect(document.activeElement).toBe(elsewhere);
   });
   // 기능 : 안내 수명을 구분하고 사용자가 옮긴 외부 초점을 닫기 과정에서 보존한다.
-  it("G11 revision isolates social and changelog dialogs and local expiry notices", async () => {
+  it("G11 revision isolates social dialogs and local expiry notices", async () => {
     await click(".login-socials button:last-child"); const external = element("#login-email"); await act(async () => external.focus());
     await click('dialog [aria-label="Close dialog"]'); expect(document.activeElement).toBe(external);
-    await click(".login-changelog > button"); expect(container.querySelector("dialog")).not.toBeNull();
+    expect(container.querySelector(".login-changelog")).toBeNull(); await click(".login-socials button:first-child"); expect(container.querySelector("dialog")).not.toBeNull();
     await act(async () => runtime.reset()); expect(container.querySelector("dialog")).toBeNull(); expect(document.body.style.overflow).not.toBe("hidden");
     await fill(); await click('.auth-login button[type="submit"]'); await settle(); await click(".auth-account > button");
     await act(async () => auth.expireSession()); expect(location.pathname).toBe("/login"); expect(container.textContent).toContain("session expired");
@@ -298,7 +302,7 @@ describe("G11 login and logout journeys", () => {
     expect(element(".auth-account-title").textContent).toBe("Studio A");
     expect(Array.from(element('nav[aria-label="Account menu"]').children, node => node.textContent)).toEqual(["Help Center", "Perks", "Team", "Subscription", "Settings", "Logout"]);
     await scenario("fail-once"); await click('nav[aria-label="Account menu"] button'); await settle();
-    expect(element(".auth-account [role=alert]").textContent).toContain("failed");
+    expect(element(".auth-account [role=alert]").textContent).toContain("Unable to sign out");
     expect(location.pathname).toBe("/app");
     await scenario("slow"); await click('nav[aria-label="Account menu"] button');
     expect(document.activeElement).toBe(element(".auth-cancel-logout"));
@@ -379,7 +383,7 @@ describe("G11 login and logout journeys", () => {
     expect(location.pathname).toBe("/app");
     expect(element(".auth-account > button").getAttribute("aria-label")).toBe("Blair");
     await click(".auth-account > button"); expect(element(".auth-account-title").textContent).toBe("Studio B");
-    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" })));
+    await act(async () => element(".auth-account-popover").dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" })));
     expect(container.querySelector(".auth-account-popover")).toBeNull();
     expect(document.activeElement).toBe(element(".auth-account > button"));
     await click(".auth-account > button"); await act(async () => document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })));

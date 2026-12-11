@@ -1,6 +1,6 @@
 # SOFTWARE_AGENT
 
-2026-12-11 FE 전환 기준은 [UX 026](../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)과 [TOSS_UXUI_PLAN](../../TODO/TOSS_UXUI_PLAN/README.md)이다. 다음 구현은 [TG01 대표 시안 재작업](../../TODO/TOSS_UXUI_PLAN/TG01.md#toss-web-revision)이며 기존 목 인증·업무·다국어 기반·데이터 연결을 재사용한다. 이 문서의 구조·책임·검증 기준을 적용하고 API/DB 제안은 별도 설계 단계의 자료로 읽는다.
+2026-12-11 FE 전환 기준은 [UX 026](../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)과 [TOSS_UXUI_PLAN](../../TODO/TOSS_UXUI_PLAN/README.md)이다. [TG01 새 대표 시안](../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)은 **디자인 방향 확정**이며 기존 목 인증·업무·다국어 기반·데이터 연결을 재사용한다. 이 문서의 구조·책임·검증 기준을 적용하고 API/DB 제안은 별도 설계 단계의 자료로 읽는다.
 
 참고 기준 갱신: 2026-11-17. 과거 구현·검증 날짜는 아래 기록을 따른다.
 

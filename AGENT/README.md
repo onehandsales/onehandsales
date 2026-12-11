@@ -2,7 +2,7 @@
 
 제품·UX·Software 문서의 진입점이다. User Web의 현재 기준은 [UX 026의 토스 공개 웹 결정](UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)과 [TOSS_UXUI_PLAN](../TODO/TOSS_UXUI_PLAN/README.md)이다. Bonsai 자료는 업무 흐름·정보·상태의 보존에 사용하며 목 인증·업무와 한국어 기본/일본어/영어를 유지한다.
 
-2026-12-11 기준 다음 구현은 [TG01 대표 시안 재작업](../TODO/TOSS_UXUI_PLAN/TG01.md#toss-web-revision)이다. 첫 시안의 개발 검증과 이전 묶음 1·2의 개발 결과는 이력으로 남긴다.
+2026-12-11 기준 [TG01 새 대표 시안](../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)의 **디자인 방향을 확정했다**. 첫 시안의 개발 검증과 이전 묶음 1·2의 개발 결과는 이력으로 남긴다.
 
 ## 시작 순서
 

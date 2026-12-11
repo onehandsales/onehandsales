@@ -62,6 +62,7 @@ it("preserves raw client values, timer identity and session through localized fa
   await app.click(".app-track"); await app.click('[aria-label="Start timer"]'); await app.click(".app-track");
   const beforeTimer = timer.getSnapshot().timer;
   expect(beforeTimer?.startedAt).not.toBeNull();
+  await app.click('.client-work-tabs a[href*="section=info"]');
   await app.click('[data-field-id="studio-a:client-field-1"] button');
   await app.input(".client-value-form input", "원문 日本語 +82-123");
   const form = app.element(".client-value-form"), reads = vi.mocked(client.read).mock.calls.length;
@@ -76,7 +77,7 @@ it("preserves raw client values, timer identity and session through localized fa
   await app.click('.client-value-form [type="submit"]'); await app.click('.client-value-form [type="submit"]');
   await app.waitFor(() => expect(app.element(".client-field-value").textContent).toBe("원문 日本語 +82-123"));
   expect(client.edit).toHaveBeenCalledTimes(2);
-  expect(window.location.search + window.location.hash).toBe("?keep=TG08#detail");
+  expect(window.location.search + window.location.hash).toBe("?keep=TG08&section=info#detail");
   expect(app.element(".auth-account > button").getAttribute("aria-label")).toBe("Alex");
   expect(timer.getSnapshot().timer).toEqual(beforeTimer);
 });

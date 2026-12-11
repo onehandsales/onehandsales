@@ -1,3 +1,4 @@
+import { AuthFailure, type AuthFailureCode } from "../model/auth-error";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { authReturnQuery, usePreviewEnvironment } from "@/features/preview";
@@ -10,6 +11,7 @@ import { useAuthEntry, type AuthEntrySource } from "./use-auth-entry";
 export function useSignup(source: AuthEntrySource, intent?: PublicIntent) {
   const { store, state: auth } = useMockAuth(); const { state, runtime } = usePreviewEnvironment(); const navigate = useNavigate(); const location = useLocation();
   const [email, setEmail] = useState(intent?.email ?? ""); const [name, setName] = useState(""); const [password, setPassword] = useState(""); const [captcha, setCaptcha] = useState(false);
+  const [failureCode, setFailureCode] = useState<AuthFailureCode>("retry");
   const [focusAttempt, setFocusAttempt] = useState(0);
   const [errors, setErrors] = useState<ReturnType<typeof validateSignup>>({}); const [failure, setFailure] = useState(""); const [pending, setPending] = useState(false);
   const previousRevision = useRef(state.revision);
@@ -45,10 +47,10 @@ export function useSignup(source: AuthEntrySource, intent?: PublicIntent) {
       const current = runtime.getSnapshot();
       if (controller.signal.aborted || !entry.isSameEntry() || (result.kind === "session" ? current.revision !== result.committedRevision || current.session?.id !== result.account.id : signal.aborted)) return;
       setPassword(""); void navigate((result.kind === "verify-email" ? "/verify-email" : "/onboarding") + authReturnQuery(location.search), { replace: true, state: result.kind === "verify-email" ? location.state : undefined });
-    } catch (error) { if (!signal.aborted && entry.isCurrent() && !(error instanceof DOMException && error.name === "AbortError")) setFailure(error instanceof Error ? error.message : "Unable to create your account."); }
+    } catch (error) { if (!signal.aborted && entry.isCurrent() && !(error instanceof DOMException && error.name === "AbortError")) { setFailureCode(error instanceof AuthFailure ? error.code : "retry"); setFailure(error instanceof Error ? error.message : "Unable to create your account."); } }
     finally { if (request.current === controller) { request.current = null; setPending(false); } }
   }
   // 이유 : 범위 초기화 효과가 실행되기 전 렌더에도 이전 사용자의 폼을 표시하지 않는다.
   const visible = previousRevision.current === state.revision;
-  return { email: visible ? email : "", name: visible ? name : "", password: visible ? password : "", captcha: visible && captcha, editCaptcha, errors: visible ? errors : {}, failure: visible ? failure : "", pending: visible && pending, composing, edit, submit, cancel, entry };
+  return { email: visible ? email : "", name: visible ? name : "", password: visible ? password : "", failureCode, captcha: visible && captcha, editCaptcha, errors: visible ? errors : {}, failure: visible ? failure : "", pending: visible && pending, composing, edit, submit, cancel, entry };
 }

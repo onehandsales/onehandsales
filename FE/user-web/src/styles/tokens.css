@@ -62,3 +62,6 @@
   --layer-feedback: 40;
   --motion-fast: 140ms;
 }
+
+/* TG01 재작업 대표 시안의 잠정 값. 방향 확인 후 공통 확대 여부를 결정한다. */
+.app-shell { --workspace-canvas:#f2f4f6; --workspace-panel:24px; --workspace-control:14px; --workspace-title-weight:750; --workspace-segment:#e9edf1; --workspace-subtle:#f9fafb; --workspace-heading:#333d4b; }

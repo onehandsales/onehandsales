@@ -52,7 +52,8 @@ describe("TG06 localized dashboard", () => {
     await app.waitFor(() => expect(document.querySelector('[aria-label="ダッシュボードのアクティビティ"] [role=alert]')).toBeNull());
     const state = dependencies[0].getSnapshot();
     const scope = { actorId: state.session!.id, workspaceId: state.workspaceId!, revision: state.revision };
-    const data = await factory(...dependencies).read(scope, new AbortController().signal);
+    let data!: Awaited<ReturnType<ReturnType<typeof factory>["read"]>>;
+    await act(async () => { data = await factory(...dependencies).read(scope, new AbortController().signal); });
     const before = structuredClone(data), ko = dashboardActivities(data, undefined, 'ko'), ja = dashboardActivities(data, undefined, 'ja');
     expect(ko.map(row => row.id)).toEqual(ja.map(row => row.id));
     expect(ko.map(row => row.at)).toEqual(ja.map(row => row.at));

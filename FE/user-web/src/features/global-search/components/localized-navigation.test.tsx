@@ -9,7 +9,7 @@ describe("TG05 localized navigation", () => {
   const app = setupPreviewApp("/app/clients?keep=tg05#origin", true, "ko");
   // 기능 : 언어 전환은 같은 검색 입력/객체/원래 주소를 유지하고 표시만 바꾼다.
   it("keeps search input, result identity and return context across languages", async () => {
-    expect(app.element('.app-sidebar-desktop a[href="/app/clients"]').textContent).toBe("고객");
+    expect(app.element('.app-primary-nav a[href="/app/clients"]').textContent).toBe("고객");
     await app.click(".global-search-trigger");
     await app.input(".global-search-input input", "1001");
     await app.waitFor(() => expect(app.element<HTMLButtonElement>('[data-search-kind="Invoice"]').disabled).toBe(false));

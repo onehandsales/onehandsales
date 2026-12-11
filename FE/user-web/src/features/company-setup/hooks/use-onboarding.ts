@@ -51,7 +51,7 @@ export function useOnboarding(source: SetupEntrySource) {
   useEffect(function focusFailure() { if (error && !pending && entry.isCurrent() && ownsFocus()) (document.querySelector<HTMLElement>(".setup-form [aria-invalid=true]") ?? document.getElementById("setup-error"))?.focus(); }, [error, pending, entry]);
   // 기능 : 최신 저장소 초안에 변경을 합쳐 연속 선택과 팀 이메일 편집의 이전 값을 보존한다.
   function edit(patch: SetupEdit) { if (!scope || !entry.isCurrent()) return; stopRequest(); setError(""); store.edit(scope, typeof patch === "function" ? patch(store.draft(scope)) : patch); }
-  // 기능 : 현재 방문에서만 단계 이동을 확정하고 같은 클릭의 중복 이동을 거부한다.
+  // 기능 : 단계와 새 방문을 함께 확정해 다음 화면의 첫 입력 유실을 막고 오래된 조작은 거부한다.
   function go(next: SetupStep) {
     if (!scope || !entry.isCurrent()) return;
     // 이유 : 미수록 설문을 새 화면으로 만들지 않고 확인된 앞뒤 단계만 연결한다.
@@ -59,7 +59,8 @@ export function useOnboarding(source: SetupEntrySource) {
     stopRequest(); const latest = store.draft(scope); store.edit(scope, { step: next, furthest: Math.max(latest.furthest, next) as SetupStep });
     const query = new URLSearchParams(params); if (next) query.set("step", String(next)); else query.delete("step");
     if (returnTo !== "/app") query.set("returnTo", returnTo); else query.delete("returnTo");
-    void navigate({ pathname: location.pathname, search: query.size ? "?" + query : "", hash: location.hash }, { state: returnState });
+    // 이유 : 저장소 알림이 다음 필드를 먼저 그려도 이전 방문의 취소된 핸들러로 첫 입력을 받지 않는다.
+    void navigate({ pathname: location.pathname, search: query.size ? "?" + query : "", hash: location.hash }, { state: returnState, flushSync: true });
   }
   // 기능 : 현재 방문의 전체 답변을 한 번 저장하고 대시보드 진입에만 초기 표시 상태를 전달한다.
   async function next() {

@@ -37,5 +37,5 @@ export function RouteFrame({ companyHistoryRouter }: { companyHistoryRouter: Com
     const sameDocument = focusIdentity !== null && priorIdentity.current === focusIdentity; priorIdentity.current = focusIdentity;
     if (!sameDocument && !document.querySelector("dialog[open]")) document.querySelector<HTMLElement>("#main-content")?.focus({ preventScroll: true });
   }, [pathname, notFound, recoveryEntry, recoveryRevision, focusIdentity]);
-  return <><a className="skip-link" href="#main-content">{t({ key: "navigation.skip" })}</a><Outlet />{!workspaceShell && <footer className="language-footer"><LanguageSelector /></footer>}<ScrollRestoration storageKey="onehand.preview.scroll" getKey={scrollHistoryKey} /></>;
+  return <><a className="skip-link" href="#main-content">{t({ key: "navigation.skip" })}</a><Outlet />{!workspaceShell && !/^\/(?:login|signup|onboarding|two-factor|auth\/continue|verify-email(?:\/request)?|password\/(?:reset|new))\/*$/i.test(pathname) && <footer className="language-footer"><LanguageSelector /></footer>}<ScrollRestoration storageKey="onehand.preview.scroll" getKey={scrollHistoryKey} /></>;
 }

@@ -2,7 +2,7 @@
 
 갱신 · 2026-12-11 KST · 현재 UX 방향은 **토스 공개 웹의 여백·정렬·정보 위계** · 언어는 **한국어 기본 / 일본어 / 영어**
 
-**현재 계획은 [토스 방향 UX/UI·3개 언어 전환](TOSS_UXUI_PLAN/README.md)이다.** TG00은 완료했고 첫 시안 검증은 이력으로 보존한다. 다음 구현은 [TG01 대표 시안 재작업](TOSS_UXUI_PLAN/TG01.md#toss-web-revision)이다. 사용자가 새 시안의 방향을 확인한 뒤 [재작업 순서](TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md#redesign-sequence)에 따라 확대한다. 인증·업무는 계속 목으로 유지한다.
+**현재 계획은 [토스 방향 UX/UI·3개 언어 전환](TOSS_UXUI_PLAN/README.md)이다.** TG00은 완료했고 첫 시안 검증은 이력으로 보존한다. [TG01 새 대표 시안](TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)의 **디자인 방향을 확정했다**. 확정한 방향을 [재작업 순서](TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md#redesign-sequence)에 따라 확대 적용한다. 인증·업무는 계속 목으로 유지한다.
 
 새 계획은 6단계·43개 TG로 나누고 각 Goal에서 세 언어·업무 보존·개발 검증을 함께 다룬다. Bonsai 자료는 기능·필드·상태·연결의 근거로 보존하며 새 시각의 픽셀 기준으로 사용하지 않는다. 전체 개발 검증 후 사용자 웹 검수를 거쳐 별도 요청에서 요구사항 명세 → 기능 명세 → DB/API 설계를 진행한다.
 

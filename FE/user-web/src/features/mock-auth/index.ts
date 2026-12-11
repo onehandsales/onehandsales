@@ -3,6 +3,7 @@ export { AuthContext, useMockAuth } from "./data/auth-context";
 export type { AuthStore, AuthAccount, AuthScenario } from "./model/auth-types";
 export { LocalCaptcha, PasswordField, SignupProgress } from "./components/auth-controls";
 export { AuthIntentSummary } from "./components/auth-intent-summary";
+export { EntryIntro } from "./components/entry-intro";
 export { useSignup } from "./hooks/use-signup";
 export { useAuthEntry, type AuthEntrySource } from "./hooks/use-auth-entry";
 export { useEmailVerification } from "./hooks/use-email-verification";
