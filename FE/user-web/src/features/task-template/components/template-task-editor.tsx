@@ -1,3 +1,5 @@
+import { useLocale } from "@/lib/i18n/use-locale";
+import type { Message } from "@/lib/i18n/translate";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
@@ -11,7 +13,8 @@ import { useTemplateComposition } from "../hooks/use-template-composition";
 import { TemplateSubtasks } from "./template-subtasks";
 
 // 기능 : 구성 작업·첨부·하위 초안을 상위 Save Task에서 확정하고 전체 취소를 제공한다.
-export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: { templateId: string; existing?: TemplateTask; onSaved: (message: string) => void; onClose: () => void }) {
+export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: { templateId: string; existing?: TemplateTask; onSaved: (message: Message) => void; onClose: () => void }) {
+  const { t, locale } = useLocale();
   const query = useTemplates(); const mutation = useTemplateMutation(); const [draft, setDraft] = useState(() => existing ? copyTemplateTask(existing) : emptyTemplateTask());
   const [reading, setReading] = useState(false); const [, setChildDirty] = useState(false); const [localError, setLocalError] = useState(""); const [deleting, setDeleting] = useState(false);
   const [submission] = useState(() => crypto.randomUUID()); const composition = useTemplateComposition(mutation.entry.key, mutation.entry.isCurrent); const locked = mutation.pending || !query.editable; const [revision] = useState(existing?.revision ?? 0);
@@ -36,7 +39,7 @@ export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: {
   // 기능 : 저장·취소 제어의 초점만 오류 입력으로 복구하고 사용자가 옮긴 다른 초점은 보존한다.
   useEffect(function focusError() {
     if (deleting || (!error && !focusRequest) || mutation.pending || !mutation.entry.isCurrent()) return;
-    const selector = focusRequest ? 'input[name="title"]' : localError ? '[aria-label="New template subtask"]' : '[aria-invalid="true"], [role="alert"]';
+    const selector = focusRequest ? 'input[name="title"]' : localError ? '[data-template-subtask-input]' : '[aria-invalid="true"], [role="alert"]';
     if (document.activeElement === document.body || document.activeElement === focusOrigin.current) form.current?.querySelector<HTMLElement>(selector)?.focus(); setFocusRequest(false);
   }, [error, localError, mutation.pending, focusRequest, mutation.entry, deleting]);
   // 기능 : 하위 초안이 해소되면 상위 저장을 막던 안내도 함께 정리한다.
@@ -53,7 +56,7 @@ export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: {
     focusOrigin.current = form.current?.closest('dialog')?.contains(document.activeElement) && !(document.activeElement instanceof HTMLAnchorElement) ? document.activeElement : null;
     if (childDirtyRef.current) { setLocalError("Save or cancel the subtask input before saving this task."); return; }
     setLocalError(""); const result = await mutation.run(signal => query.store.saveTask(query.scope, templateId, existing?.id ?? null, revision, currentDraft.current, submission, signal));
-    if (result) onSaved("Template task saved.");
+    if (result) onSaved({ key: "taskTemplate.taskSaved" });
   }
   // 기능 : 미저장 작업 전체와 진행 요청을 폐기하고 템플릿으로 돌아간다.
   function close() { if (!mutation.entry.isCurrent()) return; onClose(); mutation.entry.lifetime.controller.abort(); }
@@ -67,19 +70,19 @@ export function TemplateTaskEditor({ templateId, existing, onSaved, onClose }: {
       try { await query.store.deleteTask(query.scope, templateId, existing.id, revision, AbortSignal.any([signal, intent.signal])); return true; }
       catch (reason) { if (intent.signal.aborted) return false; throw reason; }
     });
-    if (result && !intent.signal.aborted && deleteIntent.current === intent) onSaved("Template task deleted.");
+    if (result && !intent.signal.aborted && deleteIntent.current === intent) onSaved({ key: "taskTemplate.taskDeleted" });
   }
   // 기능 : 진행 상태 렌더 이전에도 현재 삭제 요청을 취소하고 기존 편집 초안은 보존한다.
   function cancelDelete() { if (!mutation.entry.isCurrent() || !renderedDelete || deleteIntent.current !== renderedDelete) return; renderedDelete.abort(); deleteIntent.current = null; mutation.cancel(); setDeleting(false); }
-  return <Dialog className="template-editor-dialog template-dialog" title="Edit Template Task" onClose={close}>
+  return <Dialog className="template-editor-dialog template-dialog" title={t({ key: "taskTemplate.taskEditor" })} onClose={close}>
     <form ref={form} onSubmit={submit} onKeyDown={handleKeyDown} onCompositionStart={composition.start} onCompositionEnd={composition.end} onBlur={composition.clear}>
-      <div className="template-editor-fields"><label>Title<input name="title" aria-invalid={titleInvalid} aria-describedby={titleInvalid ? errorId : undefined} placeholder="Update company branding and style guide" maxLength={200} value={draft.title} disabled={locked} onChange={event => change({ title: event.currentTarget.value })} /></label>
-        <label>Description<textarea aria-invalid={descriptionInvalid} aria-describedby={descriptionInvalid ? errorId : undefined} aria-label="Description" placeholder="Add a description..." maxLength={4000} value={draft.description} disabled={locked} onChange={event => change({ description: event.currentTarget.value })} /></label>
+      <div className="template-editor-fields"><label>{t({ key: "taskTemplate.taskTitle" })}<input name="title" aria-invalid={titleInvalid} aria-describedby={titleInvalid ? errorId : undefined} placeholder={t({ key: "taskTemplate.taskHint" })} maxLength={200} value={draft.title} disabled={locked} onChange={event => change({ title: event.currentTarget.value })} /></label>
+        <label>{t({ key: "taskTemplate.taskDescription" })}<textarea aria-invalid={descriptionInvalid} aria-describedby={descriptionInvalid ? errorId : undefined} aria-label={t({ key: "taskTemplate.taskDescription" })} placeholder={t({ key: "taskWork.descriptionHint" })} maxLength={4000} value={draft.description} disabled={locked} onChange={event => change({ description: event.currentTarget.value })} /></label>
         <TemplateFiles files={draft.files} disabled={locked} onChange={files => change({ files })} onReading={handleReading} isCurrent={mutation.entry.isCurrent} isLocked={() => !canEdit()} entryKey={mutation.entry.key} />
         <TemplateSubtasks items={draft.subtasks} disabled={locked} parentErrorId={localError ? errorId : undefined} isCurrent={mutation.entry.isCurrent} isLocked={() => !canEdit()} entryKey={mutation.entry.key} onChange={subtasks => { change({ subtasks }); setLocalError(""); }} onDraftChange={handleChildDraft} />
-        {error && <p id={errorId} role="alert" tabIndex={-1}>{error}</p>}
-      </div><footer className="template-editor-footer"><button type="button" className="template-danger" disabled={locked || reading} onClick={askDelete}>Delete Task</button><button ref={cancelButton} type="button" className="template-cancel-save" style={{ visibility: mutation.pending ? "visible" : "hidden" }} disabled={!mutation.pending} onClick={cancelSave}>Cancel save</button><button type="submit" className="task-primary" disabled={locked || reading}>{mutation.pending ? "Saving…" : "Save Task"}</button></footer>
-    </form><p className="template-dialog-support">Have questions? <Link to="/support">Contact Support</Link></p>
-    {deleting && <Dialog title="Delete template task" onClose={cancelDelete}><p>Delete “{existing?.title}” from this template? Existing project tasks will remain unchanged.</p>{mutation.error && <p role="alert">{mutation.error}</p>}<button type="button" onClick={cancelDelete}>Cancel</button><button type="button" disabled={mutation.pending} onClick={() => void remove()}>{mutation.pending ? "Deleting…" : "Delete template task"}</button></Dialog>}
+        {error && <p id={errorId} role="alert" tabIndex={-1}>{locale === "en" ? error : t({ key: localError ? "taskTemplate.childFirst" : titleInvalid ? "taskWork.titleError" : descriptionInvalid ? "projectDetail.descriptionError" : "common.errorMessage" })}</p>}
+      </div><footer className="template-editor-footer"><button type="button" className="template-form-cancel" onClick={close}>{t({ key: "common.cancel" })}</button>{existing && <button type="button" className="template-danger" disabled={locked || reading} onClick={askDelete}>{t({ key: "taskTemplate.deleteTask" })}</button>}<button ref={cancelButton} type="button" className="template-cancel-save" style={{ visibility: mutation.pending ? "visible" : "hidden" }} disabled={!mutation.pending} onClick={cancelSave}>{t({ key: "taskTemplate.cancelSave" })}</button><button type="submit" className="task-primary" disabled={locked || reading}>{t({ key: mutation.pending ? "taskTemplate.saving" : "taskTemplate.saveTask" })}</button></footer>
+    </form><p className="template-dialog-support">{t({ key: "project.supportHint" })} <Link to="/support">{t({ key: "project.support" })}</Link></p>
+    {deleting && <Dialog title={t({ key: "taskTemplate.deleteTitle" })} onClose={cancelDelete}><p>{t({ key: "taskTemplate.deleteConfirm", values: { name: existing?.title ?? "" } })}</p>{mutation.error && <p role="alert">{locale === "en" ? mutation.error : t({ key: "common.errorMessage" })}</p>}<button type="button" onClick={cancelDelete}>{t({ key: "common.cancel" })}</button><button type="button" disabled={mutation.pending} onClick={() => void remove()}>{t({ key: mutation.pending ? "taskTemplate.deleting" : "taskTemplate.deleteConfirmAction" })}</button></Dialog>}
   </Dialog>;
 }

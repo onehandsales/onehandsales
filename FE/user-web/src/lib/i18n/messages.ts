@@ -1,3 +1,4 @@
+import { taskTemplateKo, taskTemplateJa, taskTemplateEn } from "./task-template-messages";
 import { taskDetailKo, taskDetailJa, taskDetailEn } from "./task-detail-messages";
 import { taskWorkKo, taskWorkJa, taskWorkEn } from "./task-work-messages";
 import { projectDetailKo, projectDetailJa, projectDetailEn } from "./project-detail-messages";
@@ -17,6 +18,7 @@ export const ko = {
   ...clientDetailKo,
   ...portalKo,
   ...dashboardKo,
+  ...taskTemplateKo,
   ...taskDetailKo,
   ...taskWorkKo,
   ...projectDetailKo,
@@ -96,6 +98,7 @@ export const ja: Resources = {
   ...clientDetailJa,
   ...portalJa,
   ...dashboardJa,
+  ...taskTemplateJa,
   ...taskDetailJa,
   ...taskWorkJa,
   ...projectDetailJa,
@@ -133,6 +136,7 @@ export const en: Resources = {
   ...clientDetailEn,
   ...portalEn,
   ...dashboardEn,
+  ...taskTemplateEn,
   ...taskDetailEn,
   ...taskWorkEn,
   ...projectDetailEn,

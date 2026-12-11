@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { LocalImageCard as TemplateFileCard } from "@/components/ui/local-image-card";
 import { useEffect,useRef,useState } from "react";
 import type { TemplateFile } from "../model/template-types";
@@ -6,6 +7,7 @@ export { LocalImageCard as TemplateFileCard } from "@/components/ui/local-image-
 
 // 기능 : 파일 선택·실제 로컬 디코딩·재시도·취소를 상위 편집 초안에만 반영한다.
 export function TemplateFiles({ files, disabled, onChange, onReading, isCurrent, isLocked, entryKey }: { files: TemplateFile[]; disabled: boolean; onChange: (files: TemplateFile[]) => void; onReading: (reading: boolean) => void; isCurrent: () => boolean; isLocked: () => boolean; entryKey: string }) {
+  const { t, locale } = useLocale();
   const input = useRef<HTMLInputElement>(null); const request = useRef<AbortController | null>(null); const last = useRef<File | null>(null);
   const section = useRef<HTMLElement>(null); const add = useRef<HTMLButtonElement>(null); const retry = useRef<HTMLButtonElement>(null); const previousFocus = useRef<Element | null>(null);
   const latest = useRef(files); latest.current = files; const renderedRequest = request.current; const lastAttempt = useRef<object | null>(null); const renderedAttempt = lastAttempt.current;
@@ -41,10 +43,10 @@ export function TemplateFiles({ files, disabled, onChange, onReading, isCurrent,
   function handleSelection() { if (!isCurrent() || isLocked()) return; const file = input.current?.files?.[0]; if (input.current) input.current.value = ""; if (file) void select(file); }
   // 기능 : 해당 첨부 ID만 초안에서 제거하고 늦은 읽기 결과를 막는다.
   function remove(id: string) { if (!isCurrent() || isLocked()) return; stopRead(); latest.current = latest.current.filter(entry => entry.id !== id); onChange(latest.current); }
-  return <section ref={section} className="template-files"><h3>Files</h3><div className="template-file-list">{files.map(entry => <TemplateFileCard key={`${entryKey}:${entry.id}`} entry={entry} isCurrent={isCurrent} onRemove={disabled ? undefined : () => remove(entry.id)} />)}</div>
-    <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" aria-label="Template task file" className="sr-only" disabled={disabled} onChange={handleSelection} />
-    <button ref={add} className="template-text-button" type="button" disabled={disabled || reading} onClick={() => { if (isCurrent() && !isLocked() && !request.current) input.current?.click(); }}>＋ Add File</button>
-    {reading && <p role="status">Reading image… <button type="button" onClick={cancelRead}>Cancel reading</button></p>}
-    {error && <div role="alert"><p>{error}</p><button ref={retry} type="button" disabled={disabled || reading} onClick={retryRead}>Retry image</button></div>}
+  return <section ref={section} className="template-files"><h3>{t({ key: "taskDetail.files" })}</h3><div className="template-file-list">{files.map(entry => <TemplateFileCard key={`${entryKey}:${entry.id}`} entry={entry} isCurrent={isCurrent} onRemove={disabled ? undefined : () => remove(entry.id)} />)}</div>
+    <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" aria-label={t({ key: "taskTemplate.file" })} className="sr-only" disabled={disabled} onChange={handleSelection} />
+    <button ref={add} className="template-text-button" type="button" disabled={disabled || reading} onClick={() => { if (isCurrent() && !isLocked() && !request.current) input.current?.click(); }}>＋ {t({ key: "taskDetail.addFile" })}</button>
+    {reading && <p role="status">{t({ key: "taskTemplate.readImage" })} <button type="button" onClick={cancelRead}>{t({ key: "taskTemplate.cancelImage" })}</button></p>}
+    {error && <div role="alert"><p>{locale === "en" ? error : t({ key: error === "Choose a PNG, JPEG or WebP image." ? "taskTemplate.imageType" : error === "Choose an image up to 2 MB." ? "taskTemplate.imageSize" : "taskTemplate.imageError" })}</p><button ref={retry} type="button" disabled={disabled || reading} onClick={retryRead}>{t({ key: "taskTemplate.retryImage" })}</button></div>}
   </section>;
 }

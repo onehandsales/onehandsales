@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { Dialog } from "@/components/ui/dialog";
 import { useProjects } from "@/features/projects";
 import { useTasks } from "@/features/tasks";
@@ -11,6 +12,7 @@ import { useTemplateReadRetry } from "../hooks/use-template-read-retry";
 import { useTemplates } from "../hooks/use-templates";
 // 기능 : 적용 선택·실패 초안을 URL 모달 수명에 묶고 실제 작업 원본으로 원자 복사한다.
 export function TemplateApplyHost() {
+  const { t, locale } = useLocale();
   const templates = useTemplates(); const projects = useProjects(); const tasks = useTasks(); const entry = useTemplateApplyEntry(); const mutation = useTemplateMutation(entry);
   const [params] = useSearchParams(); const location = useLocation(); const navigate = useNavigate();
   const [templateId, setTemplateId] = useState(""); const [projectId, setProjectId] = useState(params.get("templateProject") ?? "");
@@ -41,18 +43,22 @@ export function TemplateApplyHost() {
   async function submit(event: FormEvent) { event.preventDefault(); if (!isOpen() || mutation.isPending() || loading || error || unavailable) return; const snapshot = { ...selection.current }; focusOrigin.current = root.current?.closest('dialog')?.contains(document.activeElement) && !(document.activeElement instanceof HTMLAnchorElement) ? document.activeElement : null; const result = await mutation.run(signal => applyTaskTemplate(templates.store, projects.store, tasks.store, templates.scope, snapshot.templateId, snapshot.projectId, snapshot.submission, signal)); if (result?.length && isOpen()) close(); }
   // 기능 : 실패한 선택지 조회만 다시 요청하며 이미 고른 ID는 유지한다.
   function retry() { if (!isOpen()) return; const previous = document.activeElement; if (retryReads()) retriedChoices.current = previous; }
-  return <Dialog className="template-apply-dialog template-dialog" title="Select Task Template" onClose={close}>
-    {loading ? <p className="template-apply-state" role="status">Loading templates and projects…</p> : error || unavailable ? <div className="template-apply-state" role="alert"><p>{error?.message ?? "Task templates cannot be applied for your account."}</p><button type="button" onClick={retry}>Retry template choices</button><button type="button" onClick={close}>Return to task board</button></div> : <form ref={root} onSubmit={submit}>
-      <div className="template-apply-fields"><p>Use one of your <Link to="/app/tasks?tab=Templates">Task Templates</Link> to add a preset list of Tasks to one of your projects.</p>
-        <label>Template Name<select ref={templateField} aria-label="Template Name" className={templateId ? undefined : "is-empty"} value={templateId} disabled={mutation.pending} onChange={event => choose("template", event.currentTarget.value)}><option value="">Select...</option>{templates.data?.map((row, index) => <option key={row.id} value={row.id}>{row.name}{templates.data!.filter(other => other.name === row.name).length > 1 ? ` (${index + 1})` : ""}</option>)}</select></label>
-        {!templates.data?.length && <p className="template-apply-note">No task templates yet. <Link to="/app/tasks?tab=Templates">Create a task template</Link>.</p>}
-        {selected && !selected.tasks.length && <p className="template-apply-note" role="status">This template has no tasks. <Link to={`/app/tasks?tab=Templates&template=${encodeURIComponent(selected.id)}`}>Add template tasks</Link>.</p>}
-        <label>Project<select aria-label="Template project" className={projectId ? undefined : "is-empty"} value={projectId} disabled={mutation.pending} onChange={event => choose("project", event.currentTarget.value)}><option value="">Select...</option>{projects.data?.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
-        {!projects.data?.length && <p className="template-apply-note">No accessible projects are available.</p>}
-        {projectId && !target && <p role="alert">This project is unavailable or outside your assigned scope.</p>}
-        {templateId && !selected && <p role="alert">This task template is no longer available.</p>}
-        {mutation.error && <p ref={errorRef} id={errorId} role="alert" tabIndex={-1}>{mutation.error}</p>}
-      </div><footer className={`template-apply-footer${templateId && !target ? " is-incomplete" : ""}`}><button type="submit" className="task-primary" aria-describedby={mutation.error ? errorId : undefined} disabled={mutation.pending || !selected?.tasks.length || !target}>{mutation.pending ? "Creating tasks…" : "Create New Tasks"}</button><button ref={cancelButton} className="template-apply-cancel" type="button" disabled={!mutation.pending} style={{ visibility: mutation.pending ? "visible" : "hidden" }} onClick={cancelCreation}>Cancel creation</button></footer>
-    </form>}<p className="template-dialog-support">Have questions? <Link to="/support">Contact Support</Link></p>
+  return <Dialog className="template-apply-dialog template-dialog" title={t({ key: "taskTemplate.selectTitle" })} onClose={close}>
+    {loading ? <p className="template-apply-state" role="status">{t({ key: "taskTemplate.loadingChoices" })}</p> : error || unavailable ? <div className="template-apply-state" role="alert"><p>{locale === "en" && error ? error.message : t({ key: "taskTemplate.applyRestricted" })}</p><button type="button" onClick={retry}>{t({ key: "taskTemplate.retryChoices" })}</button><button type="button" onClick={close}>{t({ key: "taskWork.returnBoard" })}</button></div> : <form ref={root} onSubmit={submit}>
+      <div className="template-apply-fields"><p>{t({ key: "taskTemplate.applyHelp" })} <Link to="/app/tasks?tab=Templates">{t({ key: "taskTemplate.tabs" })}</Link></p>
+        <label>{t({ key: "taskTemplate.name" })}<select ref={templateField} aria-label={t({ key: "taskTemplate.name" })} className={templateId ? undefined : "is-empty"} value={templateId} disabled={mutation.pending} onChange={event => choose("template", event.currentTarget.value)}><option value="">{t({ key: "project.select" })}</option>{templates.data?.map((row, index) => <option key={row.id} value={row.id}>{row.name}{templates.data!.filter(other => other.name === row.name).length > 1 ? ` (${index + 1})` : ""}</option>)}</select></label>
+        {!templates.data?.length && <p className="template-apply-note">{t({ key: "taskTemplate.empty" })} <Link to="/app/tasks?tab=Templates">{t({ key: "taskTemplate.createLink" })}</Link>.</p>}
+        {selected && !selected.tasks.length && <p className="template-apply-note" role="status">{t({ key: "taskTemplate.emptySelection" })} <Link to={`/app/tasks?tab=Templates&template=${encodeURIComponent(selected.id)}`}>{t({ key: "taskTemplate.addTasks" })}</Link>.</p>}
+        <label>{t({ key: "create.project" })}<select aria-label={t({ key: "taskTemplate.project" })} className={projectId ? undefined : "is-empty"} value={projectId} disabled={mutation.pending} onChange={event => choose("project", event.currentTarget.value)}><option value="">{t({ key: "project.select" })}</option>{projects.data?.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
+        {!projects.data?.length && <p className="template-apply-note">{t({ key: "taskTemplate.emptyProjects" })}</p>}
+        {projectId && !target && <p role="alert">{t({ key: "taskTemplate.missingProject" })}</p>}
+        {!!selected?.tasks.length && <section className="template-apply-preview" aria-label={t({ key: "page.tasks" })}>
+          <h3>{t({ key: "taskTemplate.templateCount", values: { count: selected.tasks.length } })}</h3>
+          <ol>{selected.tasks.map(task => <li key={task.id}>{task.title}</li>)}</ol>
+        </section>}
+        {templateId && !selected && <p role="alert">{t({ key: "taskTemplate.missingSelected" })}</p>}
+        {mutation.error && <p ref={errorRef} id={errorId} role="alert" tabIndex={-1}>{locale === "en" ? mutation.error : t({ key: "common.errorMessage" })}</p>}
+      </div><footer className={`template-apply-footer${templateId && !target ? " is-incomplete" : ""}`}><button ref={cancelButton} className="template-apply-cancel" type="button" onClick={mutation.pending ? cancelCreation : close}>{t({ key: mutation.pending ? "taskTemplate.cancelApply" : "common.cancel" })}</button><button type="submit" className="task-primary" aria-describedby={mutation.error ? errorId : undefined} disabled={mutation.pending || !selected?.tasks.length || !target}>{t({ key: mutation.pending ? "taskTemplate.applying" : "taskTemplate.apply" })}</button></footer>
+    </form>}<p className="template-dialog-support">{t({ key: "project.supportHint" })} <Link to="/support">{t({ key: "project.support" })}</Link></p>
   </Dialog>;
 }

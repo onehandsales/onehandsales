@@ -1,10 +1,12 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { useTemplateComposition } from "../hooks/use-template-composition";
 import type { TemplateSubtask } from "../model/template-types";
 // 기능 : 하위 Save는 상위 작업 초안에만 항목을 추가하며 실제 작업 저장과 분리한다.
 export function TemplateSubtasks({ items, disabled, parentErrorId, onChange, onDraftChange, isCurrent, isLocked, entryKey }: { isCurrent: () => boolean; isLocked: () => boolean; entryKey: string; items: TemplateSubtask[]; disabled: boolean; parentErrorId?: string; onChange: (items: TemplateSubtask[]) => void; onDraftChange: (dirty: boolean) => void }) {
-  const [adding, setAdding] = useState(items.length === 0); const [title, setTitle] = useState(""); const [error, setError] = useState(""); const composition = useTemplateComposition(entryKey, isCurrent); const latest = useRef(items); latest.current = items;
+  const [adding, setAdding] = useState(items.length === 0);
+  const { t } = useLocale(); const [title, setTitle] = useState(""); const [error, setError] = useState(""); const composition = useTemplateComposition(entryKey, isCurrent); const latest = useRef(items); latest.current = items;
   const draft = useRef(""); const cycle = useRef<object | null>(items.length === 0 ? {} : null); const renderedCycle = cycle.current;
   const input = useRef<HTMLInputElement>(null); const add = useRef<HTMLButtonElement>(null); const errorId = useId(); const submitted = useRef(false);
   // 기능 : 새 입력행마다 이전 저장·취소 이벤트와 구별되는 의도를 부여한다.
@@ -31,8 +33,8 @@ export function TemplateSubtasks({ items, disabled, parentErrorId, onChange, onD
     if (composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Enter") save(); else cancel();
   }
-  return <section className="template-subtasks"><h3>Subtasks</h3>{items.map(item => <label className="template-subtask" key={item.id}><input type="checkbox" aria-label={`Template subtask ${item.title}`} checked={item.completed} disabled={disabled} onChange={event => toggle(item.id, event.currentTarget.checked)} /><span>{item.title}</span></label>)}
-    {adding ? <div className="template-subtask-form"><span className="template-empty-check" aria-hidden="true" /><input ref={input} aria-invalid={!!error || !!parentErrorId} aria-describedby={error ? errorId : parentErrorId} aria-label="New template subtask" placeholder="Enter your subtask..." maxLength={200} value={title} disabled={disabled} onChange={event => change(event.currentTarget.value)} onCompositionStart={event => { event.stopPropagation(); composition.start(); }} onCompositionEnd={event => { event.stopPropagation(); composition.end(); }} onBlur={composition.clear} onKeyDown={handleKeyDown} /><button type="button" disabled={disabled} onClick={save}>Save</button></div> : <button ref={add} className="template-text-button" type="button" disabled={disabled} onClick={open}>＋ Add Subtask</button>}
-    {error && <p id={errorId} role="alert">{error}</p>}
+  return <section className="template-subtasks"><h3>{t({ key: "taskDetail.subtasks" })}</h3>{items.map(item => <label className="template-subtask" key={item.id}><input type="checkbox" aria-label={t({ key: "taskTemplate.childRow", values: { name: item.title } })} checked={item.completed} disabled={disabled} onChange={event => toggle(item.id, event.currentTarget.checked)} /><span>{item.title}</span></label>)}
+    {adding ? <div className="template-subtask-form"><span className="template-empty-check" aria-hidden="true" /><input ref={input} data-template-subtask-input aria-invalid={!!error || !!parentErrorId} aria-describedby={error ? errorId : parentErrorId} aria-label={t({ key: "taskTemplate.newChild" })} placeholder={t({ key: "taskDetail.subtaskHint" })} maxLength={200} value={title} disabled={disabled} onChange={event => change(event.currentTarget.value)} onCompositionStart={event => { event.stopPropagation(); composition.start(); }} onCompositionEnd={event => { event.stopPropagation(); composition.end(); }} onBlur={composition.clear} onKeyDown={handleKeyDown} /><button type="button" disabled={disabled} onClick={save}>{t({ key: "common.save" })}</button></div> : <button ref={add} className="template-text-button" type="button" disabled={disabled} onClick={open}>＋ {t({ key: "taskDetail.addSubtask" })}</button>}
+    {error && <p id={errorId} role="alert">{t({ key: "taskDetail.subtaskBlank" })}</p>}
   </section>;
 }

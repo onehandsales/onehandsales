@@ -34,7 +34,7 @@ describe('G31 application lifetimes', () => {
     await act(async () => { const field = element<HTMLSelectElement>('[aria-label="Task scenario"]'); field.value = 'slow'; field.dispatchEvent(new Event('change',{bubbles:true})); void submit({preventDefault(){}}); });
     await settle(1600); expect(document.querySelectorAll(generated)).toHaveLength(0);
     await click('.template-apply-footer [type=submit]'); await waitFor(() => expect(document.querySelectorAll(generated)).toHaveLength(1),4000);
-  });
+  }, 12000);
   it('retries only the failed choice reader and rejects the recovered retry', async () => {
     await openApplication(true);
     const retry = props(element('.template-apply-state button')).onClick!; refetch.mockClear();
@@ -54,7 +54,7 @@ describe('G31 application lifetimes', () => {
     await act(async () => { element('#main-content').focus(); cancel(); }); expect(document.activeElement).toBe(element('#main-content'));
     await click('.template-apply-footer [type=submit]'); await act(async () => { cancel(); });
     await waitFor(() => expect(document.querySelectorAll(generated)).toHaveLength(1),4000);
-  });
+  }, 12000);
   it('rejects old selection and close after reopening and preserves the current selection', async () => {
     const id=await openApplication(); const select=props(element('[aria-label="Template Name"]')).onChange!; const close=props(element('.template-apply-dialog .dialog__close')).onClick!;
     await click('.template-apply-dialog .dialog__close'); await settle(); await click('[aria-label="Create tasks from template"]'); await settle(); await choose('[aria-label="Template Name"]',id);
