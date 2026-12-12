@@ -22,6 +22,7 @@
 }
 .subscription-trial { justify-content: space-between; }
 .subscription-trial p, .subscription-access, .subscription-card-help { color: var(--color-muted); margin: 8px 0 0; }
+.subscription-plan-note { color: var(--color-muted); margin: 0 0 12px; }
 .subscription-status {
   border-radius: var(--radius-control);
   padding: 4px 10px;
@@ -129,9 +130,9 @@
 .subscription-benefits > span { display: flex; gap: 8px; align-items: start; }
 .subscription-benefits svg, .subscription-plan-heading svg { flex-shrink: 0; color: var(--color-primary); }
 .subscription-choose { margin-top: 16px; }
-.subscription-checkout-box { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: clamp(12px, 3vw, 28px); }
+.subscription-checkout-box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; gap: clamp(12px, 3vw, 28px); }
 .subscription-card-entry { display: grid; gap: 8px; min-width: 0; }
-.subscription-card-entry h3, .subscription-total h4 { margin: 0; }
+.subscription-card-entry h3, .subscription-total h3 { margin: 0; }
 .subscription-card-entry label, .cancellation-survey-body label { font-weight: var(--weight-semibold); }
 .subscription-card-entry input, .cancellation-survey-body textarea {
   width: 100%;

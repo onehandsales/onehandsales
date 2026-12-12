@@ -1,5 +1,9 @@
 export const subscriptionKo = {
-  "subscription.title": "제품 구독",
+  "subscription.starterAvailability": "현재 Starter 플랜을 신청할 수 있어요. 다른 플랜은 제공 기능을 비교할 수 있어요.",
+  "subscription.cardNameError": "카드 소유자 이름을 입력해 주세요.",
+  "subscription.cardNumberError": "카드 번호를 확인해 주세요.",
+  "subscription.cardExpiryError": "유효 기간을 월 / 년 형식으로 입력해 주세요.",
+  "subscription.cardCvcError": "카드 보안 코드를 확인해 주세요.",
   "subscription.pricingBack": "요금제 선택으로 돌아가기",
   "subscription.invalidUrl": "이 작업공간에서 플랜을 다시 선택해 주세요.",
   "subscription.recover": "구독 설정으로 돌아가기",
@@ -177,7 +181,11 @@ export const subscriptionKo = {
 } as const;
 
 export const subscriptionJa = {
-  "subscription.title": "製品サブスクリプション",
+  "subscription.starterAvailability": "現在申し込めるのはStarterプランです。他のプランの機能も比較できます。",
+  "subscription.cardNameError": "カード名義を入力してください。",
+  "subscription.cardNumberError": "カード番号を確認してください。",
+  "subscription.cardExpiryError": "有効期限を月 / 年の形式で入力してください。",
+  "subscription.cardCvcError": "カードのセキュリティコードを確認してください。",
   "subscription.pricingBack": "料金プランの選択に戻る",
   "subscription.invalidUrl": "このワークスペースでプランを選び直してください。",
   "subscription.recover": "サブスクリプション設定に戻る",
@@ -355,7 +363,11 @@ export const subscriptionJa = {
 } as const satisfies Record<keyof typeof subscriptionKo, string>;
 
 export const subscriptionEn = {
-  "subscription.title": "Product subscription",
+  "subscription.starterAvailability": "Starter is available to subscribe to. You can compare the features of the other plans.",
+  "subscription.cardNameError": "Enter the cardholder name.",
+  "subscription.cardNumberError": "Check your card number.",
+  "subscription.cardExpiryError": "Enter the expiry date in month / year format.",
+  "subscription.cardCvcError": "Check the card security code.",
   "subscription.pricingBack": "Back to pricing selection",
   "subscription.invalidUrl": "Invalid subscription URL. Choose a plan in the current workspace.",
   "subscription.recover": "Return to subscription settings",

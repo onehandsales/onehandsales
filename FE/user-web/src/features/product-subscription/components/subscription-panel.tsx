@@ -3,7 +3,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { invitationAccess,usePreviewEnvironment } from "@/features/preview";
 import { ArrowRight, CreditCard, ReceiptText } from "lucide-react";
 import { useLocale } from "@/lib/i18n/use-locale";
-import { useEffect,useRef,useState,type MouseEvent } from "react";
+import { useEffect,useRef,useState,type MouseEvent,type RefObject } from "react";
 import { Link,useLocation } from "react-router-dom";
 import { useSubscriptionStore } from "../data/subscription-context";
 import { useCancellation } from "../hooks/use-cancellation";
@@ -16,11 +16,11 @@ import { SubscriptionCheckout } from "./subscription-checkout";
 type Boundary = "upgrade" | "withdraw" | "paymentMethods" | "upgradePlans" | "switchMonth" | "switchYear" | "support" | "seat" | "tax" | PlanId;
 
 // 기능 : 저장 구독·영수증 재조회와 가입·기간 말 해지 예약을 연결하고 플랜 변경/추가 상품은 실행 경계로 남긴다.
-export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: PlanId; initialCycle: BillingCycle }) {
+export function SubscriptionPanel({ initialPlan, initialCycle, heading }: { initialPlan: PlanId; initialCycle: BillingCycle; heading: RefObject<HTMLHeadingElement | null> }) {
   const { locale, t } = useLocale();
   const location = useLocation(), { state: preview } = usePreviewEnvironment(), { state } = useSubscriptionStore(), flow = useSubscription(initialPlan, initialCycle);
   const [boundary, setBoundary] = useState<Boundary | null>(null), auxiliary = useRef(0), [receipt, setReceipt] = useState<SubscriptionReceipt | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null), root = useRef<HTMLDivElement>(null), focusAfterRead = useRef(false), receiptFocus = useRef<string | null>(null), previousStep = useRef(flow.step);
+  const root = useRef<HTMLDivElement>(null), focusAfterRead = useRef(false), receiptFocus = useRef<string | null>(null), previousStep = useRef(flow.step);
   const read = flow.query.data, loading = flow.query.isPending || flow.query.isFetching, denied = !!invitationAccess(preview) || preview.scenario === "denied" || state.scenario === "denied";
   const cancellation = useCancellation(read, flow.acceptRead, refreshSubscription, flow);
   const auxiliaryTicket = auxiliary.current, auxiliaryVisit = useRef(flow.entry.key);
@@ -35,7 +35,7 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
   useEffect(function restoreAfterCheckout() {
     const closed = (previousStep.current !== "closed" && flow.step === "closed") || (previousCancellationStep.current !== "closed" && cancellation.step === "closed"); previousStep.current = flow.step; previousCancellationStep.current = cancellation.step;
     if (flow.entry.isCurrent() && closed && (document.activeElement === document.body || !document.activeElement?.isConnected)) { if (loading) focusAfterRead.current = true; else heading.current?.focus(); }
-  }, [flow.step, cancellation.step, loading, flow.entry]);
+  }, [flow.step, cancellation.step, loading, flow.entry, heading]);
   // 기능 : 조회 뒤 현재 영수증 행·Retry·제목 중 유효한 복귀점으로 유실된 소유 초점만 돌린다.
   useEffect(function restoreReadFocus() {
     if (!flow.entry.isCurrent() || loading || !focusAfterRead.current) return;
@@ -43,7 +43,7 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
     if (document.activeElement !== document.body && document.activeElement?.isConnected) return;
     const row = id ? Array.from(root.current?.querySelectorAll<HTMLButtonElement>("[data-receipt-id]") ?? []).find(item => item.dataset.receiptId === id) : null;
     (flow.query.error ? root.current?.querySelector<HTMLElement>("[data-retry-subscription]") ?? heading.current : row ?? heading.current)?.focus();
-  }, [loading, flow.entry, flow.query.error, boundary, receipt]);
+  }, [loading, flow.entry, flow.query.error, boundary, receipt, heading]);
   // 기능 : 독립 저장 publish는 열린 초안을 유지하고 실행 중이 아닐 때 저장본만 다시 읽는다.
   useEffect(function refreshPublishedRead() {
     if (!loading && !flow.query.error && read && read.readVersion !== state.version && !["verifying", "saving", "reloading", "reload-error"].includes(flow.step) && !["saving", "reloading", "reload-error", "feedback-saving", "feedback-reloading", "feedback-reload-error"].includes(cancellation.step)) flow.refresh();

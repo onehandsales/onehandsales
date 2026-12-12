@@ -48,19 +48,29 @@ export function SubscriptionCheckout({ flow }: { flow: ReturnType<typeof useSubs
   function selectCycle(cycle: BillingCycle) { flow.selectCycle(cycle); }
   const audiences = { starter: "starterAudience", professional: "professionalAudience", business: "businessAudience" } as const;
   const selectedPlan = planChoices.find(plan => plan.id === flow.plan);
-  const error = flow.error && subscriptionError(flow.error, t);
   const planStep = flow.step === "plans";
-  const validity = flow.step === "checkout" && flow.error ? validateCardInput(card) : null;
-  const invalidField = validity && paymentFixtureError(validity.fixture) === flow.error ? validity.field : undefined;
+  const isCardError = flow.step === "checkout" && !!flow.error && paymentFixtureError(flow.fixture) === flow.error;
+  const validity = isCardError ? validateCardInput(card) : null;
+  const invalidField = validity?.field;
+  const cardErrorKeys = {
+    name: "subscription.cardNameError",
+    number: "subscription.cardNumberError",
+    expiry: "subscription.cardExpiryError",
+    cvc: "subscription.cardCvcError",
+  } as const;
+  const error = isCardError
+    ? invalidField && t({ key: validity?.fixture === "virtual-expired" ? "subscription.errCardExpiry" : cardErrorKeys[invalidField] })
+    : flow.error && subscriptionError(flow.error, t);
   // 기능 : 카드 입력의 현재 오류를 해당 입력과 합친다.
   function cardField(field: keyof CardInput) {
-    return { "data-card-field": field, "aria-invalid": invalidField === field, "aria-describedby": invalidField === field ? "subscription-checkout-error" : undefined };
+    return { "data-card-field": field, "aria-required": true, "aria-invalid": invalidField === field, "aria-describedby": invalidField === field ? "subscription-checkout-error" : undefined };
   }
   return <Dialog className={`subscription-checkout ${planStep ? "" : "checkout-form"}`} title={t({ key: planStep ? "subscription.chooseTitle" : "subscription.checkout" })} onClose={close} canRestoreFocus={flow.entry.isCurrent}>
     <div ref={root} onCompositionStart={composing.start} onCompositionEnd={composing.end} onKeyDown={guardComposition}>
       <div className="subscription-brand"><OneHandBrand/></div>
       {!verification && <SubscriptionLookupStatus flow={flow}/>}
       {planStep ? <>
+        <p className="subscription-plan-note">{t({ key: "subscription.starterAvailability" })}</p>
         <div className="subscription-plan-grid" role="group" aria-label={t({ key: "subscription.planGroup" })}>
           {planChoices.map(plan => <button type="button" key={plan.id} data-plan={plan.id} disabled={busy} className="subscription-plan" aria-pressed={flow.plan === plan.id} onClick={() => execute(() => flow.selectPlan(plan.id))}>
             <span className="subscription-plan-heading"><strong>{plan.name}</strong>{flow.plan === plan.id && <Check size={20} aria-hidden="true"/>}</span>
@@ -74,27 +84,8 @@ export function SubscriptionCheckout({ flow }: { flow: ReturnType<typeof useSubs
         {error && <p role="alert" className="subscription-error">{error}</p>}
         <Button className="subscription-choose" data-choose-plan disabled={busy} onClick={() => execute(flow.choose)}>{t({ key: "subscription.choose", values: { plan: selectedPlan?.name ?? "" } })}</Button>
       </> : <div className="subscription-checkout-box">
-        <section className="subscription-card-entry" aria-busy={busy}>
-          <h3 tabIndex={-1} data-step-heading>{t({ key: flow.step === "checkout" || verification ? "subscription.cardDetails" : "subscription.confirm" })}</h3>
-          {flow.step === "checkout" || verification ? <>
-            <p className="subscription-card-help">{t({ key: "subscription.cardHelp" })}</p>
-            <label htmlFor="cardholder-name">{t({ key: "subscription.cardName" })}</label>
-            <input {...cardField("name")} id="cardholder-name" autoComplete="off" value={card.name} maxLength={100} disabled={verification || busy} onChange={event => editCard("name", event.target.value)} />
-            <div className="subscription-card-fields">
-              <label>{t({ key: "subscription.cardNumber" })}<input {...cardField("number")} data-card-number aria-required="true" inputMode="numeric" autoComplete="off" maxLength={23} value={card.number} disabled={verification || busy} onChange={event => editCard("number", event.target.value)} /></label>
-              <label>{t({ key: "subscription.expiry" })}<input {...cardField("expiry")} id="subscription-expiry" inputMode="numeric" autoComplete="off" maxLength={7} placeholder="MM / YY" value={card.expiry} disabled={verification || busy} onChange={event => editCard("expiry", event.target.value)} /></label>
-              <label>{t({ key: "subscription.cvc" })}<input {...cardField("cvc")} id="subscription-cvc" type="password" inputMode="numeric" autoComplete="off" maxLength={4} placeholder="CVC" value={card.cvc} disabled={verification || busy} onChange={event => editCard("cvc", event.target.value)} /></label>
-            </div>
-            <Button data-subscribe onClick={begin} disabled={verification || busy}>{t({ key: "subscription.subscribe" })}</Button>
-          </> : <>
-            <p className="subscription-card-summary" data-subscription-request={flow.intent?.id}>{t({ key: "subscription.cardSummary", values: { lastFour: card.number.replace(/\s/g, "").slice(-4) } })}</p>
-            <Button data-confirm-subscription pending={busy} onClick={() => execute(() => { void flow.commit(); })}>{t({ key: flow.step === "saving" ? "subscription.saving" : flow.step === "reloading" ? "subscription.reloading" : flow.step === "reload-error" ? "subscription.retrySaved" : error ? "subscription.retrySave" : "subscription.subscribe" })}</Button>
-            {!["reload-error", "reloading"].includes(flow.step) && <button type="button" className="subscription-text-link" disabled={busy} onClick={() => execute(flow.editPayment)}>{t({ key: "subscription.editCard" })}</button>}
-          </>}
-          {error && !verification && <p id="subscription-checkout-error" role="alert" className="subscription-error">{error}</p>}
-        </section>
         <aside className="subscription-total">
-          <h4>{t({ key: "subscription.planDetails", values: { plan: "Starter" } })} <button type="button" className="subscription-text-link" disabled={busy || verification || flow.step === "reload-error"} onClick={() => execute(flow.backToPlans)}>{t({ key: "subscription.change" })}</button></h4>
+          <h3 tabIndex={-1} data-step-heading>{t({ key: "subscription.planDetails", values: { plan: "Starter" } })} <button type="button" className="subscription-text-link" disabled={busy || verification || flow.step === "reload-error"} onClick={() => execute(flow.backToPlans)}>{t({ key: "subscription.change" })}</button></h3>
           <div className="subscription-cycles" role="group" aria-label={t({ key: "subscription.cycleLabel" })}>
             {(["yearly", "monthly"] as const).map(cycle => <button type="button" data-cycle={cycle} key={cycle} disabled={busy || verification || flow.step === "reload-error"} aria-pressed={flow.cycle === cycle} onClick={() => execute(() => selectCycle(cycle))}>
               <b>{t({ key: `subscription.${cycle}` })}</b>
@@ -107,6 +98,25 @@ export function SubscriptionCheckout({ flow }: { flow: ReturnType<typeof useSubs
           <button type="button" className="subscription-text-link" aria-expanded={boundary} onClick={() => execute(() => setBoundary(value => !value))} disabled={busy || verification}>{t({ key: "subscription.promo" })}</button>
           {boundary && <p role="status">{t({ key: "subscription.promoUnavailable" })}</p>}
         </aside>
+        <section className="subscription-card-entry" aria-busy={busy}>
+          <h3>{t({ key: flow.step === "checkout" || verification ? "subscription.cardDetails" : "subscription.confirm" })}</h3>
+          {flow.step === "checkout" || verification ? <>
+            <p className="subscription-card-help">{t({ key: "subscription.cardHelp" })}</p>
+            <label htmlFor="cardholder-name">{t({ key: "subscription.cardName" })}</label>
+            <input {...cardField("name")} id="cardholder-name" autoComplete="off" value={card.name} maxLength={100} disabled={verification || busy} onChange={event => editCard("name", event.target.value)} />
+            <div className="subscription-card-fields">
+              <label>{t({ key: "subscription.cardNumber" })}<input {...cardField("number")} data-card-number inputMode="numeric" autoComplete="off" maxLength={23} value={card.number} disabled={verification || busy} onChange={event => editCard("number", event.target.value)} /></label>
+              <label>{t({ key: "subscription.expiry" })}<input {...cardField("expiry")} id="subscription-expiry" inputMode="numeric" autoComplete="off" maxLength={7} placeholder="MM / YY" value={card.expiry} disabled={verification || busy} onChange={event => editCard("expiry", event.target.value)} /></label>
+              <label>{t({ key: "subscription.cvc" })}<input {...cardField("cvc")} id="subscription-cvc" type="password" inputMode="numeric" autoComplete="off" maxLength={4} placeholder="CVC" value={card.cvc} disabled={verification || busy} onChange={event => editCard("cvc", event.target.value)} /></label>
+            </div>
+            <Button data-subscribe onClick={begin} disabled={verification || busy}>{t({ key: "subscription.continue" })}</Button>
+          </> : <>
+            <p className="subscription-card-summary" data-subscription-request={flow.intent?.id}>{t({ key: "subscription.cardSummary", values: { lastFour: card.number.replace(/\s/g, "").slice(-4) } })}</p>
+            <Button data-confirm-subscription pending={busy} onClick={() => execute(() => { void flow.commit(); })}>{t({ key: flow.step === "saving" ? "subscription.saving" : flow.step === "reloading" ? "subscription.reloading" : flow.step === "reload-error" ? "subscription.retrySaved" : error ? "subscription.retrySave" : "subscription.subscribe" })}</Button>
+            {!["reload-error", "reloading"].includes(flow.step) && <button type="button" className="subscription-text-link" disabled={busy} onClick={() => execute(flow.editPayment)}>{t({ key: "subscription.editCard" })}</button>}
+          </>}
+          {error && !verification && <p id="subscription-checkout-error" role="alert" className="subscription-error">{error}</p>}
+        </section>
       </div>}
       {verification && <Dialog className="subscription-verification" title={t({ key: "subscription.verifyTitle" })} onClose={cancelVerification} canRestoreFocus={flow.entry.isCurrent}>
         <SubscriptionLookupStatus flow={flow}/>
