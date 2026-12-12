@@ -1,3 +1,4 @@
+export type BrandOptionMessage = "company.logoSize" | "company.font" | "company.color" | "company.labelOwn" | "company.labelNone" | "company.headerNone" | "company.headerAbstract" | "company.headerPlant" | "company.headerDesk" | "company.headerCustom";
 export type HeaderPreset = "none" | "abstract" | "plant";
 // 의미 : 미관찰 왕관 옵션은 확정 정책으로 저장하지 않는 이번 목의 지원 범위다.
 export type BrandDefaults = { header: HeaderPreset; logoSize: "small-square"; font: null; color: "#22AD01"; whiteLabel: "bonsai" };

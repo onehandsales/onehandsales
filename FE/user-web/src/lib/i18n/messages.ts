@@ -1,3 +1,4 @@
+import { companyKo, companyJa, companyEn } from "./company-messages";
 import { ledgerKo, ledgerJa, ledgerEn } from "./ledger-messages";
 import { proposalDeliveryKo, proposalDeliveryJa, proposalDeliveryEn } from "./proposal-delivery-messages";
 import { schedulingKo, schedulingJa, schedulingEn } from "./scheduling-messages";
@@ -36,6 +37,7 @@ export const ko = {
   ...proposalKo,
   ...proposalDeliveryKo,
   ...ledgerKo,
+  ...companyKo,
   ...contractKo,
   ...invoiceKo,
   ...billingKo,
@@ -127,6 +129,7 @@ export const ja: Resources = {
   ...proposalJa,
   ...proposalDeliveryJa,
   ...ledgerJa,
+  ...companyJa,
   ...contractJa,
   ...invoiceJa,
   ...billingJa,
@@ -176,6 +179,7 @@ export const en: Resources = {
   ...proposalEn,
   ...proposalDeliveryEn,
   ...ledgerEn,
+  ...companyEn,
   ...contractEn,
   ...invoiceEn,
   ...billingEn,

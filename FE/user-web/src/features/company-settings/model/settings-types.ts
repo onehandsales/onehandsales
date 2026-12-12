@@ -4,11 +4,12 @@ export type SettingsScenario = "normal" | "slow" | "save-error" | "read-error" |
 export const emptyAddress: CompanyAddress = { line1: "", line2: "", city: "", postal: "", region: "" };
 export const companyCountries = ["Malaysia", "Singapore", "South Korea", "United States"];
 export const companyCurrencies = ["MYR", "USD", "SGD", "KRW"];
+export const companyProfileSlugError = "Use 1–60 lowercase letters, numbers or separated hyphens for the profile URL.";
 // 기능 : 원본 미확인 제한을 명시적인 로컬 입력 검증으로 적용한다.
 export function settingsError(value: CompanySettings) {
   if (value.name.length > 120) return "Use up to 120 characters for the company name.";
   if (!companyCountries.includes(value.country) || !companyCurrencies.includes(value.currency)) return "Choose an available country and currency.";
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.slug) || value.slug.length > 60) return "Use 1–60 lowercase letters, numbers or separated hyphens for the profile URL.";
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.slug) || value.slug.length > 60) return companyProfileSlugError;
   if (value.address && Object.values(value.address).some(text => text.length > 240)) return "Use up to 240 characters in each address field.";
   return "";
 }

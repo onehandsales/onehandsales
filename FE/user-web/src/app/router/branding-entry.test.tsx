@@ -157,7 +157,7 @@ describe("G16 branding journeys", () => {
     await header(5); expect(element("dialog h2").textContent).toBe("Custom Header");
     expect(element(".sample-invoice").dataset.header).toBe("none");
     await navigate("/app/settings/branding?popup=closed"); expect(document.querySelector("dialog")).toBeNull();
-    expect(element<HTMLInputElement>('.brand-white-label input:checked').parentElement?.textContent).toBe("Show Bonsai branding");
+    expect(element<HTMLInputElement>('.brand-white-label input:checked').parentElement?.textContent).toBe("Show service branding");
   });
   // 기능 : 처리 중 새 선택이 이전 저장보다 우선하며 이전 응답이 선택이나 저장값을 되돌리지 않게 한다.
   it("lets newer header intent cancel an older save", async () => {
