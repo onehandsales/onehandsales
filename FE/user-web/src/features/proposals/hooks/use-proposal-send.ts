@@ -21,8 +21,16 @@ export function useProposalSend(proposal:Proposal,onSaved:(row:Proposal)=>void,o
   // 기능 : 저장 전에는 현재 문서 권한·revision을 검사하고 확정 후에는 조회만 허용한다.
   function current(write=true){if(!mutation.current()||mutation.locked())return false;if(!write)return true;if(committed.current||completed.current||!query.editable||!query.isCurrent()||query.isError)return false;const row=query.store.current(query.scope,original.id);return !!row&&row.revision===original.revision&&row.archivedAt===null&&row.status!=="Accepted";}
   const composition=useProposalComposition(mutation.entry.key,()=>current(false));
-  // 기능 : 최신 입력에 부분 변경을 합쳐 연속 제목·본문·만료 입력을 보존한다.
-  function change(patch:Partial<ProposalEmailDraft>){if(!current())return;latest.current={...latest.current,...patch};intent.current=null;setDraft(latest.current);setInvalid("");setField("");}
+  // 기능 : 최신 입력에 변경을 합치고 수정 전 발송 의도와 오류를 정리한다.
+  function change(patch: Partial<ProposalEmailDraft>) {
+    if (!current()) return;
+    if (mutation.error) mutation.cancel();
+    latest.current = { ...latest.current, ...patch };
+    intent.current = null;
+    setDraft(latest.current);
+    setInvalid("");
+    setField("");
+  }
   // 기능 : 현재 입력을 검증하고 표시 언어와 독립적으로 오류 필드 소유 초점을 찾는다.
   function validate() {
     try {

@@ -48,7 +48,15 @@ it("G54 separates child persistence from parent drafts and keeps IDs through pub
   await clickText("↟ Automation"); await app.waitFor(() => expect(app.element(".automation-rules li")).toBeTruthy()); expect(app.element<HTMLInputElement>(".automation-standard input").checked).toBe(false);
   await app.click(".automation-rules a"); await app.waitFor(() => expect(router.state.location.pathname).toContain(encodeURIComponent(eventId))); await act(async () => router.navigate(-1));
   await app.waitFor(() => expect(app.element(".proposal-editor-screen").dataset.proposalId).toBe(proposalId)); expect(router.state.location.pathname).toBe(path); expect(document.querySelector(".automation-dialog")).toBeNull();
-  await clickText("↟ Automation"); await app.waitFor(() => expect(app.element(".automation-rules li").dataset.ruleId).toBe(id)); await app.click(".automation-settings-dialog .dialog__close");
+  await clickText("↟ Automation");
+  await app.waitFor(() => expect(app.element(".automation-rules li").dataset.ruleId).toBe(id));
+  await app.choose('[aria-label="Automation scenario"]', "unavailable-event");
+  await app.waitFor(() => expect(app.element(".automation-rules [role=status]").textContent).toContain("Referenced event type unavailable"));
+  expect(app.element<HTMLAnchorElement>(".automation-rules a").getAttribute("href")).toBe("/app/scheduling");
+  expect(app.element(".automation-rules li").dataset).toMatchObject({ ruleId: id, eventTypeId: eventId });
+  await app.choose('[aria-label="Automation scenario"]', "normal");
+  await app.waitFor(() => expect(app.element<HTMLAnchorElement>(".automation-rules a").getAttribute("href")).toContain(encodeURIComponent(eventId)));
+  await app.click(".automation-settings-dialog .dialog__close");
   expect(app.element(".proposal-status").textContent).toContain("Drafted"); await app.click(".proposal-editor-toolbar > a:nth-of-type(2)"); expect(router.state.location.search).toBe("?origin=automation"); expect(router.state.location.hash).toBe("#review");
 });
 // 기능 : IME·검증 실패·하위 닫기·상위 저장과 실패 재시도의 최초 입력 고정을 검증한다.

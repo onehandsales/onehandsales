@@ -127,7 +127,10 @@ function AutomationRuleList({ settings, events, isCurrent }: { settings: Automat
       <p>{t({ key: "proposalDelivery.triggerValue" })} · {t({ key: "proposalDelivery.ruleActionValue" })}</p>
       <p className="automation-message">{rule.message}</p>
       {event ? <Link to={event.path} onClick={navigate}>{t({ key: "proposalDelivery.ruleLink", values: { name: event.name } })}</Link> :
-        <p role="status">{t({ key: "proposalDelivery.ruleUnavailable" })}</p>}
+        <>
+          <p role="status">{t({ key: "proposalDelivery.ruleUnavailable" })}</p>
+          <Link to="/app/scheduling" onClick={navigate}>{t({ key: "proposalDelivery.manageTypes" })}</Link>
+        </>}
     </li>;
   })}</ul>;
 }

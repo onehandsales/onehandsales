@@ -131,7 +131,7 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
   return <div ref={root} tabIndex={-1} className="proposal-editor-screen" data-proposal-id={proposal.id}>
     <header className="proposal-editor-toolbar">
       <Link onClick={navigateCurrent} aria-label={t({ key: "proposal.workspace" })} to="/app/proposals" state={location.state}><Menu size={21} aria-hidden="true" /></Link>
-      <Link onClick={navigateCurrent} to={back} state={origin ? origin.state : location.state}><ChevronLeft size={18} aria-hidden="true" />{t({ key: origin ? "proposalDelivery.projectBack" : "proposal.title" })}</Link>
+      <Link data-proposal-return onClick={navigateCurrent} to={back} state={origin ? origin.state : location.state}><ChevronLeft size={18} aria-hidden="true" />{t({ key: origin ? "proposalDelivery.projectBack" : "proposal.title" })}</Link>
       <Link onClick={navigateCurrent} to={origin ? { pathname: origin.pathname, search: origin.search, hash: origin.hash } : `/app/projects/${encodeURIComponent(proposal.projectId)}`} state={origin ? origin.state : location.state}>
         <Folder size={20} aria-hidden="true" />{projectName}
       </Link>

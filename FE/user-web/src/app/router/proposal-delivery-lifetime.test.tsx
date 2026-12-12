@@ -19,7 +19,7 @@ async function open(){await app.settle();await act(async()=>button('Create a Pro
 // 기능 : 현재 생성 경로로 같은 Drafted 문서 편집기를 준비한다.
 async function create(){await open();await app.choose('[aria-label="Proposal Client"]','studio-a:client-doe');await app.choose('[aria-label="Proposal Project"]','studio-a:team-project-2');await act(async()=>button('Create Proposal').click());await app.waitFor(()=>expect(document.querySelector('.proposal-style-editor')).not.toBeNull());}
 // 기능 : 발송 확인을 연 뒤 현재 확인의 실제 제출을 실행한다.
-async function confirmDelivery(){await act(async()=>button('Review delivery').click());await app.click('[aria-label="Confirm proposal send"]');}
+async function confirmDelivery(){await act(async()=>button('Review delivery').click());await app.click('.proposal-send form button[type="submit"]');}
 // 기능 : 만료 입력·월 연속 이동·이전 달력과 재열기 이벤트의 저장 경계를 검사한다.
 it('G38 isolates expiration openings and advances every month intent',async()=>{
  await create();await app.click('[data-proposal-open="expiration"]');const oldClose=handler(button('Cancel Expiration'));await app.input('[aria-label="Proposal expiration date"]','2028-01-31');await app.click('[aria-label="Open expiration calendar"]');const day=handler(app.element('[aria-label="2028-01-01"]')),next=handler(app.element('[aria-label="Next expiration month"]'));await act(async()=>{next();next();day();});expect(document.querySelector('.proposal-calendar strong')?.textContent).toBe('March 2028');expect(app.element<HTMLInputElement>('[aria-label="Proposal expiration date"]').value).toBe('2028-01-31');
@@ -49,7 +49,7 @@ it('G38 retains committed result through publication read failure',async()=>{
 });
 // 기능 : 발송 실패의 동일 의도 재시도와 즉시 이력 이탈·취소를 구분한다.
 it('G38 preserves retry intent and rejects departed send callbacks',async()=>{
- await create();await app.choose('[aria-label="Proposal scenario"]','write-error');await app.waitFor(()=>expect(app.element<HTMLButtonElement>('[data-proposal-open="send"]').disabled).toBe(false));await app.click('[data-proposal-open="send"]');const send=vi.spyOn(store,'send');await confirmDelivery();await app.waitFor(()=>expect(document.querySelector('.proposal-send [role="alert"]')).not.toBeNull());await app.click('[aria-label="Confirm proposal send"]');await app.waitFor(()=>expect(document.querySelector('[data-send-result]')).not.toBeNull());expect(send.mock.calls[0]![4]).toBe(send.mock.calls[1]![4]);await act(async()=>button('Done').click());await app.waitFor(()=>expect(app.element<HTMLButtonElement>('[data-proposal-open="send"]').disabled).toBe(false));await app.click('[data-proposal-open="send"]');const submit=handler(app.element('.proposal-send form'),'onSubmit'),close=handler(button('Cancel Send'));await act(async()=>{void router.navigate('/app/proposals?keep=value#after');submit({preventDefault(){}});close();});await app.settle();expect(send).toHaveBeenCalledTimes(2);expect(router.state.location.hash).toBe('#after');
+ await create();await app.choose('[aria-label="Proposal scenario"]','write-error');await app.waitFor(()=>expect(app.element<HTMLButtonElement>('[data-proposal-open="send"]').disabled).toBe(false));await app.click('[data-proposal-open="send"]');const send=vi.spyOn(store,'send');await confirmDelivery();await app.waitFor(()=>expect(document.querySelector('.proposal-send [role="alert"]')).not.toBeNull());await act(async () => button("Retry saving delivery").click());await app.waitFor(()=>expect(document.querySelector('[data-send-result]')).not.toBeNull());expect(send.mock.calls[0]![4]).toBe(send.mock.calls[1]![4]);await act(async()=>button('Done').click());await app.waitFor(()=>expect(app.element<HTMLButtonElement>('[data-proposal-open="send"]').disabled).toBe(false));await app.click('[data-proposal-open="send"]');const submit=handler(app.element('.proposal-send form'),'onSubmit'),close=handler(button('Cancel Send'));await act(async()=>{void router.navigate('/app/proposals?keep=value#after');submit({preventDefault(){}});close();});await app.settle();expect(send).toHaveBeenCalledTimes(2);expect(router.state.location.hash).toBe('#after');
 });
 // 기능 : 조합 확정·취소된 발송은 일회 실패를 소비하지 않고 새 발송의 오류 초점과 입력을 보존한다.
 it('G38 blocks IME submit and cancels before consuming the one-shot failure',async()=>{
@@ -80,4 +80,26 @@ it('extra review G38 restores an owned preview focus after publication',async()=
   const external=app.element('[aria-label="Workspace proposals"]');if(leave)await act(async()=>external.focus());await app.waitFor(()=>expect(app.element<HTMLFieldSetElement>('.proposal-send fieldset').disabled).toBe(false));expect(document.activeElement).toBe(leave?external:button('View Proposal'));
  }
  expect(store.current(scope(),original.id)).toEqual(original);
+});
+
+// 기능 : 실패한 발송에서 초안을 수정하면 이전 오류가 지워지고 다음 확인이 독립 의도가 되는지 검사한다.
+it('TG18 clears a failed delivery after changing its draft', async () => {
+  await create();
+  await app.choose('[aria-label="Proposal scenario"]', 'write-error');
+  await app.waitFor(() => expect(app.element<HTMLButtonElement>('[data-proposal-open="send"]').disabled).toBe(false));
+  await app.click('[data-proposal-open="send"]');
+  const send = vi.spyOn(store, 'send');
+  await confirmDelivery();
+  await app.waitFor(() => expect(document.querySelector('.proposal-send [role="alert"]')).not.toBeNull());
+
+  await act(async () => button('Back to email').click());
+  await app.input('[aria-label="Proposal email Subject"]', 'Updated delivery subject');
+  expect(document.querySelector('.proposal-send [role="alert"]')).toBeNull();
+  await confirmDelivery();
+  await app.waitFor(() => expect(document.querySelector('[data-send-result]')).not.toBeNull());
+
+  const id = app.element('.proposal-editor-screen').dataset.proposalId!;
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(send.mock.calls[0]![4]).not.toBe(send.mock.calls[1]![4]);
+  expect(store.current(scope(), id)?.deliveries).toMatchObject([{ subject: 'Updated delivery subject' }]);
 });

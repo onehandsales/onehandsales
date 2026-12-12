@@ -188,8 +188,7 @@ export function ProposalSend({ proposal, onClose, onSaved }: { proposal: Proposa
           <Button variant="quiet" onClick={close}>{t({ key: "proposalDelivery.cancelSend" })}</Button>
           {reviewing && <Button variant="secondary" disabled={mutation.pending}
             onClick={() => transition(() => { resumeEditing.current = true; setPreview(false); setReviewing(false); })}>{t({ key: "proposalDelivery.editEmail" })}</Button>}
-          <Button type="submit" disabled={disabled} pending={mutation.pending} pendingLabel={{ key: "proposalDelivery.savingSend" }}
-            aria-label={reviewing ? t({ key: "proposalDelivery.confirmSend" }) : undefined}>
+          <Button type="submit" disabled={disabled} pending={mutation.pending} pendingLabel={{ key: "proposalDelivery.savingSend" }}>
             {t({ key: reviewing ? mutation.error ? "proposalDelivery.retrySend" : recorded ? "proposalDelivery.confirmReminder" : "proposalDelivery.confirmSend" : "proposalDelivery.review" })}
           </Button>
         </footer>
