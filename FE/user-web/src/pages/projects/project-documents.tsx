@@ -8,6 +8,7 @@ import type { MouseEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 const documentStatuses = { Drafted: "projectDetail.drafted", Sent: "projectDetail.sent", Accepted: "projectDetail.accepted", Finalized: "projectDetail.finalized" } as const;
+const proposalStatuses = { Drafted: "proposal.drafted", Sent: "proposal.sentStatus", Accepted: "proposal.acceptedStatus" } as const;
 const documentKinds = { Form: "create.form", Proposal: "create.proposal", Contract: "create.contract" } as const;
 
 type DocumentCardProps = {
@@ -54,7 +55,7 @@ export function ProjectDocuments({ projectId }: { projectId: string }) {
       const count = responses.filter(response => response.formId === row.id).length;
       return <DocumentCard key={row.id} kind="Form" id={row.id} title={row.content.title} status={count > 1 ? t({ key: "projectDetail.responses", values: { count } }) : t({ key: count === 1 ? "projectDetail.response" : "projectDetail.incomplete" })} createdAt={row.createdAt} state={state} to={`/app/forms/${encodeURIComponent(row.id)}?formView=responses`} ready={!forms.isFetching} current={forms.isCurrent} />;
     })}</ul>}
-    {!proposals.isError && !!proposalRows.length && <ul className="project-document-list project-proposals">{proposalRows.map(row => <DocumentCard key={row.id} kind="Proposal" id={row.id} title={row.title} status={t({ key: documentStatuses[row.status] }) + (row.archivedAt !== null ? ` · ${t({ key: "projectDetail.archived" })}` : "")} createdAt={row.createdAt} state={state} to={`/app/proposals/${encodeURIComponent(row.id)}`} ready={proposalReady} current={proposals.isCurrent} />)}</ul>}
+    {!proposals.isError && !!proposalRows.length && <ul className="project-document-list project-proposals">{proposalRows.map(row => <DocumentCard key={row.id} kind="Proposal" id={row.id} title={row.title} status={t({ key: proposalStatuses[row.status] }) + (row.archivedAt !== null ? ` · ${t({ key: "projectDetail.archived" })}` : "")} createdAt={row.createdAt} state={state} to={`/app/proposals/${encodeURIComponent(row.id)}`} ready={proposalReady} current={proposals.isCurrent} />)}</ul>}
     {!contracts.isError && !!contractRows.length && <ul className="project-document-list project-contracts">{contractRows.map(row => <DocumentCard key={row.id} kind="Contract" id={row.id} title={row.title} status={t({ key: documentStatuses[row.status] })} createdAt={row.createdAt} state={state} to={`/app/contracts/${encodeURIComponent(row.id)}`} ready={!contracts.isFetching} current={contracts.isCurrent} />)}</ul>}
   </section>;
 }

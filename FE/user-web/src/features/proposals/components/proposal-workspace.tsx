@@ -11,6 +11,8 @@ import { proposalAmount,proposalReturnPath } from "../model/proposal-values";
 import { ProposalCreate } from "./proposal-create";
 import { ProposalEditor } from "./proposal-editor";
 
+const statusKeys = { Drafted: "proposal.drafted", Sent: "proposal.sentStatus", Accepted: "proposal.acceptedStatus" } as const;
+
 // 기능 : 제안서 목록과 생성·상세 진입을 URL 및 같은 문서 저장소에 연결한다.
 export function ProposalWorkspace(){
   const { t, locale } = useLocale();
@@ -27,7 +29,6 @@ export function ProposalWorkspace(){
   useEffect(function restoreCreateFocus(){const target=focus.current;if(!target)return;if(target.destination!==query.entry.source.getKey()){focus.current=null;return;}const active=document.activeElement;if(active!==document.body&&active!==target.owner&&active?.id!=="main-content"&&active?.isConnected){focus.current=null;return;}if(!query.entry.isCurrent())return;if(!query.isCurrent()||(!query.prepared&&!query.isError)){query.status.current?.focus();target.owner=query.status.current;return;}focus.current=null;(query.status.current?.querySelector<HTMLElement>('button:not(:disabled)')??query.status.current)?.focus();});
   const input=useProposalSearch(search,query,value=>update({q:value},true));
   const detailData=query.data??query.preparedData;const row=detailData?.proposals.find(row=>row.id===proposalId);const retainedDetail=!!proposalId&&query.prepared&&!!row;const invalid=!!project&&!!query.data&&!query.data.projects.some(row=>row.id===project);const rows=(query.data?.proposals??[]).filter(row=>row.archivedAt===null&&(!project||row.projectId===project)&&row.title.toLowerCase().includes(search.toLowerCase()));
-  const statusKeys = { Drafted: "proposal.drafted", Sent: "proposal.sentStatus", Accepted: "proposal.acceptedStatus" } as const;
   const headings = ["proposal.listColumn", "proposal.client", "proposal.project", "proposal.amount", "proposal.status"] as const;
   return <section ref={query.status} tabIndex={-1} className={`proposal-workspace${proposalId ? " has-editor" : ""}`}>
     {retainedDetail && query.isError && <div role="alert">{t({ key: "proposal.readError" })}<Button variant="secondary" onClick={() => void query.retry()}>{t({ key: "proposal.retry" })}</Button></div>}

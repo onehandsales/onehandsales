@@ -9,7 +9,7 @@ import { readProjectDocumentOrigin } from "@/features/projects/data-access";
 import { Link,useLocation } from "react-router-dom";
 import { useProposalMutation } from "../hooks/use-proposal-mutation";
 import { useProposals } from "../hooks/use-proposals";
-import { proposalDateLabel } from "../model/proposal-delivery";
+import { proposalDisplayDate, type ProposalNotice } from "../model/proposal-delivery-copy";
 import type { ProposalStyle } from "../model/proposal-style";
 import { copyProposalStyle,sameProposalStyle } from "../model/proposal-style";
 import type { Proposal, ProposalPackage } from "../model/proposal-types";
@@ -40,7 +40,7 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
   useEffect(function restoreStyleFocus(){const owner=focus.current;if(!owner||mutation.pending)return;focus.current=null;const active=document.activeElement;if(!mutation.current()||(active!==owner&&active!==document.body))return;if(mutation.error)root.current?.querySelector<HTMLElement>('.proposal-style-editor [aria-invalid="true"], .proposal-style-editor [role="alert"]')?.focus();else root.current?.querySelector<HTMLButtonElement>('.proposal-style-actions button')?.focus();},[saved,mutation.pending,mutation.error,mutation]);
   const locked=proposal.status==="Accepted"||proposal.archivedAt!==null;
   const displayed=style?{...proposal,style}:proposal;
-  const [servicePicker,setServicePicker]=useState<Proposal|null>(null);const [item,setItem]=useState<{proposal:Proposal; item:ProposalPackage}|null>(null);const [automation,setAutomation]=useState(false);const [preview,setPreview]=useState<Proposal|null>(null);const [expiration,setExpiration]=useState(false);const [sending,setSending]=useState(false);const [notice,setNotice]=useState("");const noticeId=useRef(0);const renderedNotice=noticeId.current;const modal=useRef<string|null>(null);const location=useLocation();const from=(location.state as {proposalReturnTo?:unknown}|null)?.proposalReturnTo;const origin=readProjectDocumentOrigin(location.state,query.scope,proposal.projectId);const back=origin?origin.pathname+origin.search+origin.hash:proposalReturnPath(from);
+  const [servicePicker,setServicePicker]=useState<Proposal|null>(null);const [item,setItem]=useState<{proposal:Proposal; item:ProposalPackage}|null>(null);const [automation,setAutomation]=useState(false);const [preview,setPreview]=useState<Proposal|null>(null);const [expiration,setExpiration]=useState(false);const [sending,setSending]=useState(false);const [notice,setNotice]=useState<ProposalNotice | "">("");const noticeId=useRef(0);const renderedNotice=noticeId.current;const modal=useRef<string|null>(null);const location=useLocation();const from=(location.state as {proposalReturnTo?:unknown}|null)?.proposalReturnTo;const origin=readProjectDocumentOrigin(location.state,query.scope,proposal.projectId);const back=origin?origin.pathname+origin.search+origin.hash:proposalReturnPath(from);
   const { state: automationState } = useAutomationStore();
   const returnFocus = useRef<{
     target: { kind: "send" | "expiration" | "automation" | "services" } | { kind: "item"; id: string };
@@ -85,7 +85,7 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
     if (row) setSaved(row);
   }
   // 기능 : 성공 안내를 사건별로 구분해 이전 닫기가 다음 성공 안내를 지우지 못하게 한다.
-  function announce(message:string){if(!mutation.current())return;noticeId.current++;setNotice(message);}
+  function announce(message:ProposalNotice | ""){if(!mutation.current())return;noticeId.current++;setNotice(message);}
   // 기능 : 닫는 모달에서 소유한 초점만 현재 제안서의 진입점으로 돌려준다.
   function rememberFocus(target: NonNullable<typeof returnFocus.current>["target"]) {
     const owner = document.activeElement;
@@ -131,7 +131,7 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
   return <div ref={root} tabIndex={-1} className="proposal-editor-screen" data-proposal-id={proposal.id}>
     <header className="proposal-editor-toolbar">
       <Link onClick={navigateCurrent} aria-label={t({ key: "proposal.workspace" })} to="/app/proposals" state={location.state}><Menu size={21} aria-hidden="true" /></Link>
-      <Link onClick={navigateCurrent} to={back} state={origin ? origin.state : location.state}><ChevronLeft size={18} aria-hidden="true" />{t({ key: "proposal.title" })}</Link>
+      <Link onClick={navigateCurrent} to={back} state={origin ? origin.state : location.state}><ChevronLeft size={18} aria-hidden="true" />{t({ key: origin ? "proposalDelivery.projectBack" : "proposal.title" })}</Link>
       <Link onClick={navigateCurrent} to={origin ? { pathname: origin.pathname, search: origin.search, hash: origin.hash } : `/app/projects/${encodeURIComponent(proposal.projectId)}`} state={origin ? origin.state : location.state}>
         <Folder size={20} aria-hidden="true" />{projectName}
       </Link>
@@ -162,7 +162,7 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
           <p>{t({ key: "proposal.amount" })} <span>{proposalAmount(proposal, locale)}</span></p>
           {proposal.status !== "Accepted" && <p>{t({ key: "proposal.expiration" })} <button type="button" className="proposal-link" data-proposal-open="expiration"
             disabled={!query.editable || !query.isCurrent() || query.isError || busy || locked} onClick={() => openDelivery("expiration")}>
-            {proposal.expirationDate ? proposalDateLabel(proposal.expirationDate) : t({ key: "proposal.setExpiration" })}
+            {proposal.expirationDate ? proposalDisplayDate(proposal.expirationDate, locale) : t({ key: "proposal.setExpiration" })}
           </button></p>}
         </div>
         {proposal.status === "Drafted" ? <>
@@ -179,9 +179,9 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
           </div>
           <details className="proposal-activity">
             <summary>{t({ key: "proposal.activities" })}</summary>
-            {proposal.acceptance && <p>{t({ key: "proposal.paymentActivity", values: { date: proposalDateLabel(new Date(proposal.acceptance.acceptedAt).toISOString().slice(0,10)) } })}</p>}
-            {proposal.archivedAt !== null && <p>{t({ key: "proposal.archivedActivity", values: { date: proposalDateLabel(new Date(proposal.archivedAt).toISOString().slice(0,10)) } })}</p>}
-            {proposal.deliveries.map(row => <p key={row.id} data-delivery-id={row.id}>{t({ key: "proposal.emailActivity", values: { date: proposalDateLabel(new Date(row.sentAt).toISOString().slice(0,10)) } })}</p>)}
+            {proposal.acceptance && <p>{t({ key: "proposal.paymentActivity", values: { date: proposalDisplayDate(new Date(proposal.acceptance.acceptedAt).toISOString().slice(0,10), locale) } })}</p>}
+            {proposal.archivedAt !== null && <p>{t({ key: "proposal.archivedActivity", values: { date: proposalDisplayDate(new Date(proposal.archivedAt).toISOString().slice(0,10), locale) } })}</p>}
+            {proposal.deliveries.map(row => <p key={row.id} data-delivery-id={row.id}>{t({ key: "proposal.emailActivity", values: { date: proposalDisplayDate(new Date(row.sentAt).toISOString().slice(0,10), locale) } })}</p>)}
           </details>
         </>}
       </aside>
@@ -189,9 +189,9 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
     {item && <ProposalItemEditor proposal={item.proposal} item={item.item} onClose={closeItem} />}
     {servicePicker && <ProposalServicePicker proposal={servicePicker} onClose={closeServices} />}
     {automation&&<ProposalAutomationEntry proposal={proposal} onClose={()=>closeDelivery("automation")} onSaved={announce}/>}
-    {notice&&<div role="status" className="proposal-toast">{notice}<button aria-label={t({ key: "proposal.dismiss" })} onClick={()=>{if(mutation.current()&&renderedNotice===noticeId.current)announce("");}}>×</button></div>}
-    {expiration&&<ProposalExpiration proposal={proposal} onClose={()=>closeDelivery("expiration")} onSaved={row=>{setSaved(row);announce("The expiration date for your proposal has been updated.");}}/>}
-    {sending&&<ProposalSend proposal={proposal} onClose={()=>closeDelivery("send")} onSaved={row=>{setSaved(row);announce("Your proposal has been sent successfully.");}}/>}
+    {notice&&<div role="status" className="proposal-toast">{t({ key: notice })}<button aria-label={t({ key: "proposal.dismiss" })} onClick={()=>{if(mutation.current()&&renderedNotice===noticeId.current)announce("");}}>×</button></div>}
+    {expiration&&<ProposalExpiration proposal={proposal} onClose={()=>closeDelivery("expiration")} onSaved={row=>{setSaved(row);announce("proposalDelivery.dateSaved");}}/>}
+    {sending&&<ProposalSend proposal={proposal} onClose={()=>closeDelivery("send")} onSaved={row=>{setSaved(row);announce("proposalDelivery.sentNotice");}}/>}
     {preview&&<ProposalPreview proposal={preview} onClose={()=>setPreview(null)}/>}
   </div>;
 }

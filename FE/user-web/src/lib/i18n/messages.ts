@@ -1,3 +1,4 @@
+import { proposalDeliveryKo, proposalDeliveryJa, proposalDeliveryEn } from "./proposal-delivery-messages";
 import { schedulingKo, schedulingJa, schedulingEn } from "./scheduling-messages";
 import { formDeliveryKo, formDeliveryJa, formDeliveryEn } from "./form-delivery-messages";
 import { formKo, formJa, formEn } from "./form-editor-messages";
@@ -32,6 +33,7 @@ export const ko = {
   ...timeTrackingKo,
   ...serviceKo,
   ...proposalKo,
+  ...proposalDeliveryKo,
   ...contractKo,
   ...invoiceKo,
   ...billingKo,
@@ -121,6 +123,7 @@ export const ja: Resources = {
   ...timeTrackingJa,
   ...serviceJa,
   ...proposalJa,
+  ...proposalDeliveryJa,
   ...contractJa,
   ...invoiceJa,
   ...billingJa,
@@ -168,6 +171,7 @@ export const en: Resources = {
   ...timeTrackingEn,
   ...serviceEn,
   ...proposalEn,
+  ...proposalDeliveryEn,
   ...contractEn,
   ...invoiceEn,
   ...billingEn,

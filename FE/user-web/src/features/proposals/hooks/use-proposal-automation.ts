@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useRef, useState } from "react";
 import { automationIssue, initialAutomation, type AutomationInput, type AutomationSettings, type ProposalAutomation } from "../model/proposal-automation";
 import { useProposalAutomation } from "./use-automation-query";
@@ -5,8 +6,9 @@ import { useAutomationSave } from "./use-automation-save";
 
 // 기능 : 마지막 전체 입력·첫 제출 의도·확정 규칙 ID를 분리하여 재시도는 같은 결과만 조회한다.
 export function useAutomationRule(id: string, readOnly: boolean, screen: AbortSignal) {
+  const { t } = useLocale();
   const query = useProposalAutomation(id); const save = useAutomationSave(screen);
-  const [draft, setDraft] = useState(initialAutomation); const latest = useRef(draft);
+  const [draft, setDraft] = useState(() => ({ ...initialAutomation(), header: t({ key: "proposalDelivery.defaultRuleHeader" }), message: t({ key: "proposalDelivery.defaultRuleMessage" }) })); const latest = useRef(draft);
   const attempt = useRef<{ id: string; input: AutomationInput } | null>(null);
   const receipt = useRef<ProposalAutomation | null>(null); const [committed, setCommitted] = useState(false);
   const generation = useRef(0); const renderedGeneration = generation.current;

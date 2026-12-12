@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { act } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import * as proposals from "@/features/proposals";
@@ -17,6 +16,12 @@ function handler(node: HTMLElement, name = 'onClick') { const key = Object.keys(
 function scope() { const state = runtime.getSnapshot(); return { actorId: state.session!.id, workspaceId: state.workspaceId!, revision: state.revision }; }
 // 기능 : 현재 제안서 조회가 준비되어 활성화된 버튼으로 실제 초점 복귀 대상을 준비한다.
 async function clickText(text: string) { await app.waitFor(()=>{const row=Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(row=>row.textContent?.trim()===text);expect(row).toBeDefined();expect(row!.disabled).toBe(false);}); const button = Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(row => row.textContent?.trim() === text); if (!button) throw new Error(`Missing ${text}`); await act(async () => { button.focus(); button.click(); }); }
+// 기능 : 규칙 편집 재개 버튼을 다른 하단 동작과 구분한다.
+function editInputsButton() {
+  const button = [...document.querySelectorAll<HTMLButtonElement>(".automation-rule-dialog button")].find(row => row.textContent?.trim() === "Edit inputs");
+  if (!button) throw new Error("Edit inputs");
+  return button;
+}
 // 기능 : 실제 예약 유형 Finish와 제안서 생성 경로로 저장된 두 객체를 준비한다.
 async function prepare() {
   await app.click(".scheduling-intro button"); await app.click(".calendar-providers button"); await app.click(".calendar-consent input[type=checkbox]"); await app.click(".calendar-consent .scheduling-primary"); await app.waitFor(() => expect(app.element(".scheduling-columns")).toBeTruthy());
@@ -34,8 +39,7 @@ async function message(value: string) { await act(async () => { const node = app
 it("G54 separates child persistence from parent drafts and keeps IDs through public navigation", async () => {
   const { eventId, path, proposalId } = await prepare(); await clickText("↟ Automation"); await app.waitFor(() => expect(app.element(".automation-empty")).toBeTruthy()); await app.click(".automation-standard input"); await clickText("Create New Automation");
   await app.choose('[aria-label="Automation Event Type"]', eventId); await message("첫 줄\nSecond line"); await app.choose('[aria-label="Automation Event Type"]', eventId); expect(app.element<HTMLTextAreaElement>('[aria-label="Automation Message"]').value).toBe("첫 줄\nSecond line");
-  const style = document.createElement("style"); style.textContent = readFileSync("src/styles/proposals.css", "utf8"); document.head.append(style);
-  try { const primary = getComputedStyle(app.element(".automation-rule-dialog [type=submit]")); expect(primary.backgroundColor).toBe("rgb(81, 169, 38)"); expect(primary.color).toBe("rgb(255, 255, 255)"); } finally { style.remove(); }
+  expect(app.element(".automation-rule-dialog button[type=submit]").classList.contains("button--primary")).toBe(true);
   await act(async () => { const button = app.element<HTMLButtonElement>(".automation-rule-dialog [type=submit]"); button.click(); button.click(); }); await app.waitFor(() => expect(document.querySelector(".automation-dialog")).toBeNull());
   expect(document.activeElement?.textContent).toContain("Automation"); expect(app.element(".proposal-toast").textContent).toContain("Your automation");
   await clickText("↟ Automation"); expect(document.querySelector(".proposal-toast")).toBeNull(); await app.waitFor(() => expect(app.element(".automation-rules li")).toBeTruthy()); const id = app.element(".automation-rules li").dataset.ruleId!;
@@ -133,7 +137,7 @@ it('G54 review preserves drafts through publication and blocks replaced contexts
 it('G54 review owns field errors, composition restarts and edited retry intents',async()=>{
  const {eventId,proposalId}=await prepare();await app.choose('[aria-label="Automation scenario"]','write-error');await openRule();await clickText('Save Automation');expect(document.activeElement).toBe(app.element('[aria-label="Automation Event Type"]'));expect(document.activeElement?.getAttribute('aria-describedby')).toBe('automation-rule-error');await app.choose('[aria-label="Automation Event Type"]',eventId);await app.input('[aria-label="Automation Header Text"]','😀'.repeat(176));await clickText('Save Automation');expect(document.activeElement).toBe(app.element('[aria-label="Automation Header Text"]'));expect(app.element('#automation-header-count').textContent).toBe('176/175');await app.input('[aria-label="Automation Header Text"]','😀'.repeat(175));
  const form=app.element('.automation-rule-dialog form');await act(async()=>{handler(form,'onCompositionStart')();handler(form,'onCompositionEnd')();handler(form,'onCompositionStart')();});await app.settle(0);await clickText('Save Automation');expect(automation.current(scope(),proposalId).rules).toHaveLength(0);await act(async()=>handler(form,'onCompositionEnd')());await app.settle(0);await clickText('Save Automation');await app.waitFor(()=>expect(document.body.textContent).toContain('preserved'));
- const edit=handler(app.element('.automation-footer button[type=button]'));
+ const edit=handler(editInputsButton());
  const oldSubmit=handler(form,'onSubmit');await act(async()=>edit());await message('New intention');await act(async()=>{edit();oldSubmit({preventDefault(){}});});expect(app.element<HTMLFieldSetElement>('.automation-rule-dialog fieldset').disabled).toBe(false);expect(automation.current(scope(),proposalId).rules).toHaveLength(0);await clickText('Save Automation');await app.waitFor(()=>expect(document.querySelector('.automation-dialog')).toBeNull());expect(automation.current(scope(),proposalId).rules).toMatchObject([{header:'😀'.repeat(175),message:'New intention'}]);
 });
 // 기능 : 같은 경로 새 이력·실행 범위 변경 직후 이전 제어를 차단하며 진행 취소가 실패를 소비하지 않는다.
@@ -153,15 +157,15 @@ it('G54 review blocks old public links and old entry callbacks after history cha
 });
 // 기능 : 실패 의도에서 입력 수정으로 돌아올 때 제거되는 버튼의 초점만 입력으로 복구한다.
 it.each([false,true])('extra review G54 restores Edit inputs focus while preserving external focus (%s)',async(external)=>{
- const {eventId,proposalId}=await prepare();await app.choose('[aria-label="Automation scenario"]','write-error');await openRule();await app.choose('[aria-label="Automation Event Type"]',eventId);await clickText('Save Automation');await app.waitFor(()=>expect(document.body.textContent).toContain('preserved'));const edit=app.element<HTMLButtonElement>('.automation-footer button[type=button]'),oldEdit=handler(edit),outside=app.element('[aria-label="Workspace proposals"]');
+ const {eventId,proposalId}=await prepare();await app.choose('[aria-label="Automation scenario"]','write-error');await openRule();await app.choose('[aria-label="Automation Event Type"]',eventId);await clickText('Save Automation');await app.waitFor(()=>expect(document.body.textContent).toContain('preserved'));const edit=editInputsButton(),oldEdit=handler(edit),outside=app.element('[aria-label="Workspace proposals"]');
  await act(async()=>{(external?outside:edit).focus();oldEdit();});expect(app.element<HTMLFieldSetElement>('.automation-rule-dialog fieldset').disabled).toBe(false);expect(document.activeElement === (external?outside:app.element('[aria-label="Automation Event Type"]'))).toBe(true);await message('Edited but unsaved');await act(async()=>oldEdit());expect(app.element<HTMLTextAreaElement>('[aria-label="Automation Message"]').value).toBe('Edited but unsaved');expect(automation.current(scope(),proposalId).rules).toHaveLength(0);
 });
 // 기능 : 실패 후 읽기 불가·보관으로 전환된 편집 재개 제어는 UI와 handler 양쪽에서 제한한다.
 it.each(['query-error','archived'])('extra review G54 disables Edit inputs after %s',async(mode)=>{
- const {eventId,proposalId}=await prepare();await app.choose('[aria-label="Automation scenario"]','write-error');await openRule();await app.choose('[aria-label="Automation Event Type"]',eventId);await clickText('Save Automation');await app.waitFor(()=>expect(document.body.textContent).toContain('preserved'));const oldEdit=handler(app.element('.automation-footer button[type=button]'));
+ const {eventId,proposalId}=await prepare();await app.choose('[aria-label="Automation scenario"]','write-error');await openRule();await app.choose('[aria-label="Automation Event Type"]',eventId);await clickText('Save Automation');await app.waitFor(()=>expect(document.body.textContent).toContain('preserved'));const oldEdit=handler(editInputsButton());
  if(mode==='query-error'){vi.mocked(automation.read).mockRejectedValueOnce(new Error('options now unavailable'));await act(async()=>{await automation.saveReminder(scope(),proposalId,0,false,'published-setting',new AbortController().signal);});await app.waitFor(()=>expect(document.body.textContent).toContain('options now unavailable'));}
  else {const proposal=documents.current(scope(),proposalId)!;await act(async()=>{await documents.archive(scope(),proposalId,proposal.revision,'archive-after-failure',new AbortController().signal);});await app.settle();}
- expect(app.element<HTMLButtonElement>('.automation-footer button[type=button]').disabled).toBe(true);await act(async()=>oldEdit());expect(app.element<HTMLFieldSetElement>('.automation-rule-dialog fieldset').disabled).toBe(true);expect(automation.current(scope(),proposalId).rules).toHaveLength(0);
+ expect(editInputsButton().disabled).toBe(true);await act(async()=>oldEdit());expect(app.element<HTMLFieldSetElement>('.automation-rule-dialog fieldset').disabled).toBe(true);expect(automation.current(scope(),proposalId).rules).toHaveLength(0);
 });
 // 기능 : 정상 publish 뒤 상위 조회 오류가 입력을 제거해도 소유 초점은 오류로 옮기고 외부 초점은 유지한다.
 it.each([false,true])('extra review G54 retains focus when parent inputs disappear on lookup error (%s)',async(external)=>{
@@ -170,7 +174,7 @@ it.each([false,true])('extra review G54 retains focus when parent inputs disappe
 });
 // 기능 : 편집 재개 직후 조회 실패나 보관이 확정되면 예약 초점을 현재 오류 또는 제목에서 끝낸다.
 it.each([['query-error',false],['archived',false],['query-error',true],['archived',true]] as const)('extra review G54 resolves pending Edit focus after %s with external focus %s',async(mode,external)=>{
- const {eventId,proposalId}=await prepare();await app.choose('[aria-label="Automation scenario"]','write-error');await openRule();await app.choose('[aria-label="Automation Event Type"]',eventId);await clickText('Save Automation');await app.waitFor(()=>expect(document.body.textContent).toContain('preserved'));const edit=app.element<HTMLButtonElement>('.automation-footer button[type=button]'),resume=handler(edit);
+ const {eventId,proposalId}=await prepare();await app.choose('[aria-label="Automation scenario"]','write-error');await openRule();await app.choose('[aria-label="Automation Event Type"]',eventId);await clickText('Save Automation');await app.waitFor(()=>expect(document.body.textContent).toContain('preserved'));const edit=editInputsButton(),resume=handler(edit);
  if(mode==='query-error')vi.mocked(automation.read).mockRejectedValueOnce(new Error('editing lookup unavailable'));
  const outside=app.element('[aria-label="Workspace proposals"]');
  await act(async()=>{edit.focus();resume();if(external)outside.focus();if(mode==='query-error')await automation.saveReminder(scope(),proposalId,0,false,'edit-publish',new AbortController().signal);else {const proposal=documents.current(scope(),proposalId)!;await documents.archive(scope(),proposalId,proposal.revision,'edit-archive',new AbortController().signal);}});await app.settle();

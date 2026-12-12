@@ -1,11 +1,14 @@
-import { ArrowRight } from "lucide-react";
-import { useLayoutEffect,useRef,type FocusEvent,type FormEvent,type KeyboardEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { Link } from "react-router-dom";
+import { useLayoutEffect,useRef,type FocusEvent,type FormEvent,type KeyboardEvent,type MouseEvent } from "react";
 import { useAutomationRule } from "../hooks/use-proposal-automation";
 import { automationLength,type AutomationEvent } from "../model/proposal-automation";
 import type { Proposal } from "../model/proposal-types";
 
 // 기능 : 단일 자동화 모달 안에 규칙 입력을 표시하고 하위 저장 의도를 hook에 전달한다.
-export function ProposalAutomationForm({ proposal, events, screen, onSaved }: { proposal: Proposal; events: AutomationEvent[]; screen: AbortSignal; onSaved: () => void }) {
+export function ProposalAutomationForm({ proposal, events, screen, onSaved, onCancel }: { proposal: Proposal; events: AutomationEvent[]; screen: AbortSignal; onSaved: () => void; onCancel: () => void }) {
+  const { t, locale } = useLocale();
   const editor = useAutomationRule(proposal.id, proposal.archivedAt !== null, screen);
   const { query, save, draft, change, editable } = editor;
   const options = query.prepared?.events ?? events; const unavailable = !!draft.eventTypeId && !options.some(row => row.id === draft.eventTypeId && row.available);
@@ -18,7 +21,7 @@ export function ProposalAutomationForm({ proposal, events, screen, onSaved }: { 
   useLayoutEffect(function restoreEditedInput() {
     const prior = editFocus.current; if (!prior) return;
     if (!save.current() || (document.activeElement !== prior && document.activeElement !== document.body && document.activeElement?.isConnected)) { editFocus.current = null; return; }
-    const target = form.current?.querySelector<HTMLSelectElement>('[aria-label="Automation Event Type"]');
+    const target = form.current?.querySelector<HTMLSelectElement>('[data-automation-type]');
     if (ready && editable && !editor.locked && target && !target.matches(':disabled')) { editFocus.current = null; target.focus(); }
     else if (!query.isFetching && (query.isError || (ready && !editable))) { editFocus.current = null; const destination = query.isError ? status.current?.querySelector('button') : form.current?.closest('dialog')?.querySelector<HTMLElement>('[data-dialog-heading]'); destination?.focus(); }
     else { status.current?.focus(); editFocus.current = status.current; }
@@ -46,19 +49,73 @@ export function ProposalAutomationForm({ proposal, events, screen, onSaved }: { 
   function retry() { if (!save.current() || !query.isError || !query.isCurrent()) return; if (status.current?.contains(document.activeElement)) { retryFocus.current = true; status.current.focus(); } void query.retry(); }
   // 기능 : 조합 확정 키가 같은 처리 구간의 폼 제출로 이어지지 않게 막는다.
   function keyDown(event: KeyboardEvent) { if (event.key === "Enter" && (save.composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229)) { save.composition.confirm(); event.preventDefault(); } }
+  // 기능 : 현재 규칙 화면에서만 예약 유형 관리로 이동한다.
+  function openScheduling(event: MouseEvent<HTMLAnchorElement>) { if (!save.current() || save.busy()) event.preventDefault(); }
+
+  const availableTypes = options.some(row => row.available);
+  const duplicateNames = new Map<string, number>();
+  const validationKey = editor.field === "eventTypeId" ? unavailable ? "proposalDelivery.typeUnavailable" : "proposalDelivery.typeRequired" :
+    editor.field === "header" ? "proposalDelivery.headerError" : editor.field === "message" ? "proposalDelivery.messageError" : "proposalDelivery.ruleError";
+
   return <>
-    <p className="automation-description">This will only apply to this proposal. You may want to add a <span className="automation-global" title="Global automation is currently unavailable.">global automation</span> instead.</p>
-    <form ref={form} aria-describedby={save.error ? "automation-rule-error" : undefined} onFocusCapture={rememberFieldFocus} onBlurCapture={releaseFieldFocus} onSubmit={event => void submit(event)} onCompositionStart={save.composition.start} onCompositionEnd={save.composition.end} onKeyDown={keyDown}>
-      <fieldset disabled={!editable || !ready || editor.locked || save.pending}>
-        <div className="automation-trigger"><label>Trigger<select value={draft.trigger} onChange={() => undefined}><option value="proposal-accepted">When this proposal is accepted</option></select></label><ArrowRight aria-hidden="true" size={18}/><label>Automatic Action<select value={draft.action} onChange={() => undefined}><option value="schedule-event">Schedule an event using Bonsai</option></select></label></div>
-        <div className="automation-rule-fields"><div><label>Event Type<select aria-label="Automation Event Type" aria-invalid={editor.field === "eventTypeId" || undefined} aria-describedby={editor.field === "eventTypeId" ? "automation-rule-error" : undefined} value={draft.eventTypeId} onChange={event => change({ eventTypeId: event.target.value })}><option value="">Select...</option>{unavailable && !options.some(row => row.id === draft.eventTypeId) && <option value={draft.eventTypeId}>Unavailable event type</option>}{options.map(row => <option key={row.id} value={row.id} disabled={!row.available}>{row.name}{options.filter(item => item.name === row.name).length > 1 ? ` · ${row.id}` : ""}{!row.available ? " · Unavailable" : ""}</option>)}</select></label><label>Header Text<input aria-label="Automation Header Text" aria-invalid={editor.field === "header" || undefined} aria-describedby={`automation-header-count${editor.field === "header" ? " automation-rule-error" : ""}`} value={draft.header} onChange={event => change({ header: event.target.value })}/><span id="automation-header-count" className="automation-count">{automationLength(draft.header)}/175</span></label><label>Message<textarea aria-label="Automation Message" aria-invalid={editor.field === "message" || undefined} aria-describedby={`automation-message-count${editor.field === "message" ? " automation-rule-error" : ""}`} value={draft.message} onChange={event => change({ message: event.target.value })}/></label><p id="automation-message-count" className="automation-count">{automationLength(draft.message)}/175</p></div><aside>Let your clients schedule an event with you after the trigger is performed.</aside></div>
+    <p>{t({ key: "proposalDelivery.ruleScope" })}</p>
+    <dl className="automation-trigger proposal-delivery-review">
+      <div><dt>{t({ key: "proposalDelivery.trigger" })}</dt><dd>{t({ key: "proposalDelivery.triggerValue" })}</dd></div>
+      <div><dt>{t({ key: "proposalDelivery.ruleAction" })}</dt><dd>{t({ key: "proposalDelivery.ruleActionValue" })}</dd></div>
+    </dl>
+    <form ref={form} aria-describedby={save.error ? "automation-rule-error" : undefined} onFocusCapture={rememberFieldFocus} onBlurCapture={releaseFieldFocus}
+      onSubmit={submit} onCompositionStart={save.composition.start} onCompositionEnd={save.composition.end} onKeyDown={keyDown}>
+      <fieldset disabled={!editable || !ready || editor.locked || save.pending} className="automation-rule-fields">
+        <label>{t({ key: "proposalDelivery.bookingType" })}
+          <select data-automation-type aria-label={t({ key: "proposalDelivery.bookingTypeName" })} aria-invalid={editor.field === "eventTypeId" || unavailable}
+            aria-describedby={editor.field === "eventTypeId" ? "automation-rule-error" : unavailable ? "automation-missing-type" : undefined}
+            value={draft.eventTypeId} onChange={event => change({ eventTypeId: event.target.value })}>
+            <option value="">{t({ key: "proposalDelivery.chooseType" })}</option>
+            {unavailable && !options.some(row => row.id === draft.eventTypeId) && <option value={draft.eventTypeId} disabled>{t({ key: "proposalDelivery.missingType" })}</option>}
+            {options.map(row => {
+              const duplicate = options.some(other => other.id !== row.id && other.name === row.name);
+              const count = (duplicateNames.get(row.name) ?? 0) + 1;
+              duplicateNames.set(row.name, count);
+              const name = duplicate ? t({ key: "proposalDelivery.typeChoice", values: { name: row.name, count } }) : row.name;
+              return <option key={row.id} value={row.id} disabled={!row.available}>
+                {name}{row.available ? "" : " · " + t({ key: "proposalDelivery.unavailable" })}
+              </option>;
+            })}
+          </select>
+        </label>
+        <label>{t({ key: "proposalDelivery.header" })}<input aria-label={t({ key: "proposalDelivery.headerName" })}
+          aria-invalid={editor.field === "header"} aria-describedby={`automation-header-count${editor.field === "header" ? " automation-rule-error" : ""}`}
+          value={draft.header} onChange={event => change({ header: event.target.value })} />
+          <small id="automation-header-count" className="automation-count">{t({ key: "proposalDelivery.count", values: { used: automationLength(draft.header), limit: 175 } })}</small>
+        </label>
+        <label>{t({ key: "proposalDelivery.message" })}<textarea aria-label={t({ key: "proposalDelivery.messageName" })}
+          aria-invalid={editor.field === "message"} aria-describedby={`automation-message-count${editor.field === "message" ? " automation-rule-error" : ""}`}
+          value={draft.message} onChange={event => change({ message: event.target.value })} />
+          <small id="automation-message-count" className="automation-count">{t({ key: "proposalDelivery.count", values: { used: automationLength(draft.message), limit: 175 } })}</small>
+        </label>
       </fieldset>
-      {!options.length && <p role="status">No saved event types. Create one in Scheduling before adding this rule.</p>}
-      {unavailable && <p role="alert">This event type is unavailable. Select an available type.</p>}
-      <div ref={status} tabIndex={-1} className="automation-query-status">{query.isFetching ? <p role="status">Loading event types…</p> : query.isError ? <p role="alert">{query.error.message}<button type="button" onClick={retry}>Retry event types</button></p> : null}</div>
-      {editor.committed && <p role="status">Automation saved. Checking the saved rule ID; nothing sent or booked.</p>}
-      {save.error && <p id="automation-rule-error" role="alert" tabIndex={-1}>{save.error}</p>}
-      <footer className="automation-footer">{editor.locked && !editor.committed && !save.pending && <button type="button" disabled={!editable || !ready} onClick={editInputs}>Edit inputs</button>}<button className="proposal-primary" type="submit" disabled={save.pending || (!editor.committed && (!editable || !ready))}>{save.pending ? editor.committed ? "Checking saved automation…" : "Saving…" : editor.committed ? "Retry saved automation" : editor.locked ? "Retry Save Automation" : "Save Automation"}</button></footer>
+      {ready && !availableTypes && <p role="status">{t({ key: options.length ? "proposalDelivery.noAvailableTypes" : "proposalDelivery.emptyTypes" })}{" "}
+        <Link to="/app/scheduling" onClick={openScheduling}>{t({ key: "proposalDelivery.manageTypes" })}</Link></p>}
+      {unavailable && !editor.field && <p id="automation-missing-type" role="alert">{t({ key: "proposalDelivery.typeUnavailable" })}</p>}
+      <div ref={status} tabIndex={-1} className="automation-query-status">
+        {query.isFetching ? <p role="status">{t({ key: "proposalDelivery.loadingTypes" })}</p> : query.isError ? <p role="alert">
+          {locale === "en" ? query.error.message : t({ key: "proposalDelivery.readTypesError" })}{" "}
+          <Button variant="secondary" onClick={retry}>{t({ key: "proposalDelivery.retryTypes" })}</Button>
+        </p> : null}
+      </div>
+      {editor.committed && <p role="status">{t({ key: "proposalDelivery.rulePending" })}</p>}
+      {save.error && <p id="automation-rule-error" role="alert" tabIndex={-1}>
+        {!editor.field && locale === "en" ? save.error : t({ key: validationKey })}
+      </p>}
+      <footer className="automation-footer proposal-delivery-footer">
+        <Button variant="quiet" onClick={onCancel}>{t({ key: "common.cancel" })}</Button>
+        {editor.locked && !editor.committed && !save.pending && <Button variant="secondary" disabled={!editable || !ready} onClick={editInputs}>{t({ key: "proposalDelivery.editInputs" })}</Button>}
+        <Button type="submit" pending={save.pending}
+          pendingLabel={{ key: editor.committed ? "proposalDelivery.ruleChecking" : "proposalDelivery.confirmBusy" }}
+          disabled={!editor.committed && (!editable || !ready || !availableTypes)}>
+          {t({ key: editor.committed ? "proposalDelivery.retrySavedRule" : editor.locked ? "proposalDelivery.retryRule" : "proposalDelivery.saveRule" })}
+        </Button>
+      </footer>
     </form>
   </>;
 }

@@ -1,3 +1,4 @@
+import type { ProposalNotice } from "../model/proposal-delivery-copy";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
@@ -6,7 +7,7 @@ import type { Proposal } from "../model/proposal-types";
 import { ProposalConfirmation } from "./proposal-confirmation";
 type Action={kind:"accept"|"archive";proposal:Proposal;id:number};
 // 기능 : 현재 조회의 메뉴와 열기별 확인 대상을 분리하고 소유한 초점만 복구한다.
-export function ProposalActions({proposal,disabled,canAct,onSaved}:{proposal:Proposal;disabled:boolean;canAct():boolean;onSaved(row:Proposal,message:string):void}) {
+export function ProposalActions({proposal,disabled,canAct,onSaved}:{proposal:Proposal;disabled:boolean;canAct():boolean;onSaved(row:Proposal,message:ProposalNotice):void}) {
  const { t } = useLocale();
  const query=useProposals();const [open,setOpen]=useState(false);const opened=useRef(false);const epoch=useRef(0);const rendered=epoch.current;const [action,setAction]=useState<Action|null>(null);const actionRef=useRef<Action|null>(null);const ref=useRef<HTMLDivElement>(null);const trigger=useRef<HTMLButtonElement>(null);const menuId=useId();const focused=useRef(-1);const restore=useRef<Element|null|undefined>(undefined);
  // 기능 : 메뉴 명령은 실제 현재 문서와 조회·권한이 모두 일치할 때만 허용한다.

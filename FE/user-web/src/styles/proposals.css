@@ -256,3 +256,118 @@
   .automation-rule-fields label + label { margin-top: 24px; }
   .automation-footer { padding: 16px 20px; }
 }
+
+/* 기능 : 발송·만료·자동화에서는 설명, 입력, 확인, 저장 순서를 공통 모달 안에 둔다. */
+.proposal-send.dialog { width: 660px; }
+.proposal-expiration.dialog, .proposal-confirmation.dialog { width: 500px; }
+.automation-dialog.dialog {
+  top: var(--dialog-gap);
+  color: var(--color-ink);
+}
+.automation-dialog.dialog::backdrop { background: var(--dialog-overlay, rgb(15 23 42 / 45%)); }
+.proposal-send .dialog__content, .proposal-expiration .dialog__content,
+.proposal-confirmation .dialog__content, .automation-dialog .dialog__content {
+  padding: 16px clamp(16px, 4vw, 32px) 24px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+:is(.proposal-send, .proposal-expiration, .proposal-confirmation, .automation-dialog) .dialog__content > h2 {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  font-size: clamp(21px, 4vw, 26px);
+  font-weight: 700;
+}
+.proposal-expiration .dialog__description { margin-bottom: 18px; }
+.proposal-send-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 4px;
+  background: var(--color-canvas);
+  border-radius: var(--radius-control);
+}
+.proposal-send-tabs button {
+  justify-content: center;
+  min-width: 0;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.proposal-send-tabs button[aria-pressed="true"] {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-panel);
+}
+.proposal-delivery-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-block: 16px; }
+.proposal-delivery-fields label:last-child { grid-column: 1 / -1; }
+.proposal-delivery-fields label, .proposal-delivery-body, .proposal-delivery-date-label { display: grid; align-content: start; min-width: 0; gap: 6px; font-weight: 600; }
+.proposal-delivery-fields small { color: var(--color-muted); font-weight: 400; }
+:is(.proposal-delivery-fields, .proposal-delivery-body, .automation-rule-fields) :is(input, textarea, select),
+.proposal-confirmation select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 9px 12px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  font: inherit;
+  font-weight: 400;
+}
+.proposal-delivery-body textarea { min-height: 132px; resize: vertical; }
+.proposal-delivery-review, .proposal-send .proposal-email-preview {
+  padding: clamp(14px, 3vw, 22px);
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--color-canvas);
+}
+.proposal-delivery-review h3, .proposal-delivery-review p { margin: 0 0 10px; }
+.proposal-delivery-review :last-child { margin-bottom: 0; }
+.proposal-delivery-review dl {
+  display: grid;
+  grid-template-columns: minmax(70px, max-content) minmax(0, 1fr);
+  gap: 8px 16px;
+  margin-block: 16px;
+}
+.proposal-delivery-review dt { color: var(--color-muted); }
+.proposal-delivery-review dd { min-width: 0; margin: 0; }
+.proposal-delivery-message, .automation-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+.proposal-delivery-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--color-divider);
+}
+.proposal-confirmation button[type=submit] { width: auto; margin: 0; }
+.proposal-confirmation label { margin: 12px 0; gap: 6px; }
+.proposal-delivery-feedback button + button { margin-inline-start: 8px; }
+.proposal-send .proposal-email-preview { text-align: start; }
+.proposal-send .proposal-email-preview h3 { margin-block: 12px; }
+.proposal-send .proposal-preview-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 12px; }
+.proposal-expiration .proposal-date-input { margin-top: 8px; }
+.proposal-expiration .proposal-calendar button[aria-pressed="true"] { color: var(--color-primary); background: var(--color-primary-soft); }
+.automation-settings-body { display: grid; gap: 12px; padding: 12px 0; }
+.automation-dialog .automation-standard { padding: 0; border: 0; background: transparent; }
+.automation-standard input { accent-color: var(--color-primary); }
+.automation-empty { padding: 8px 0 0; border: 0; text-align: start; color: var(--color-muted); }
+.automation-dialog :is([role=alert], form > [role=status]) { margin: 12px 0; }
+.automation-trigger { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.automation-trigger dt, .automation-trigger dd { margin: 0; }
+.automation-dialog fieldset.automation-rule-fields { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-block: 16px; }
+.automation-rule-fields label + label { margin: 0; }
+.automation-rule-fields .automation-count { color: var(--color-muted); }
+.automation-rules li { border-color: var(--color-divider); border-radius: var(--radius-control); }
+
+@media (max-width: 520px) {
+  .proposal-delivery-fields, .automation-trigger { grid-template-columns: minmax(0, 1fr); }
+  .proposal-delivery-review dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .proposal-delivery-review dd + dt { margin-top: 8px; }
+}
