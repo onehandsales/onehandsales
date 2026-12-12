@@ -88,7 +88,7 @@ it("discards checkout through an immediate leave and POP to the same history ent
 
 // 기능 : 같은 history 복귀의 보조 안내는 남지 않고 다른 방문의 초점을 예약하지 않는다.
 it("discards auxiliary dialogs through the same history round trip", async () => {
-  await click(".subscription-trial .subscription-text-link"); expect(element("dialog").textContent).toContain("Contact Support");
+  await click("[data-subscription-support]"); expect(element("dialog").textContent).toContain("Contact Support");
   await act(async () => { await router.navigate("/app/settings/profile"); await router.navigate(-1); });
   await waitFor(() => expect(flow.isReady()).toBe(true)); expect(document.querySelector("dialog")).toBeNull();
 });
@@ -113,13 +113,13 @@ it("restores owned lookup focus on failure and recovery without stealing externa
 // 기능 : 이탈한 모달 정리가 앱 공통 진입점으로 이전 방문의 초점을 복귀시키지 않는다.
 it("does not restore an expired dialog trigger across history changes", async () => {
   const outside = element(".preview-tools label:first-of-type select"); await act(async () => outside.focus());
-  await click(".subscription-trial .subscription-text-link"); const focus = vi.spyOn(outside, "focus");
+  await click("[data-subscription-support]"); const focus = vi.spyOn(outside, "focus");
   await act(async () => { await router.navigate("/app/settings/subscription?keep=2#billing"); });
   await waitFor(() => expect(flow.isReady()).toBe(true)); expect(focus).not.toHaveBeenCalled();
 });
 
 // 기능 : 클릭이 초점을 옮기지 않아도 가입/안내의 실제 진입점으로 복귀하고 외부 이동은 보존한다.
-it.each(["[data-open-subscription]", ".subscription-trial .subscription-text-link"])("returns to the actual unfocused dialog trigger %s", async trigger => {
+it.each(["[data-open-subscription]", "[data-subscription-support]"])("returns to the actual unfocused dialog trigger %s", async trigger => {
   const button = element(trigger), outside = element(".preview-tools label:first-of-type select");
   await act(async () => outside.focus()); await click(trigger); await click("dialog .dialog__close");
   expect(document.activeElement).toBe(button);

@@ -69,7 +69,7 @@ TG00 → TG01 대표 방향 확인 → 공통 기반 → 고객 전체 적용 �
 | 29 | 4 | [TG28 회사·문서 브랜딩·공개 프로필](TG28.md) | [TG08](TG08.md), [TG17](TG17.md), [TG19](TG19.md), [TG20](TG20.md), [TG24](TG24.md) | [개발 검증 완료](TG28.md#tg28-batch8-result) · 웹 검수 대기 |
 | 30 | 4 | [TG29 팀·초대·협업자 접근](TG29.md) | [TG05](TG05.md), [TG10](TG10.md) | [개발 검증 완료](TG29.md#tg29-batch8-result) · 웹 검수 대기 |
 | 31 | 4 | [TG30 개인 설정·알림·Client Mode·연동 안내](TG30.md) | [TG05](TG05.md), [TG29](TG29.md) | [개발 검증 완료](TG30.md#tg30-batch8-result) · 웹 검수 대기 |
-| 32 | 4 | [TG31 제품 구독·해지 예약](TG31.md) | [TG30](TG30.md) | 미착수 |
+| 32 | 4 | [TG31 제품 구독·해지 예약](TG31.md) | [TG30](TG30.md) | [새 방향 검증 완료](TG31.md#tg31-batch9-result) |
 | 33 | 4 | [TG32 추천·혜택·Affiliate 복귀](TG32.md) | [TG31](TG31.md) | 미착수 |
 | 34 | 5 | [TG33 공개 공통 탐색·랜딩·제품 소개](TG33.md) | [TG08](TG08.md) | 미착수 |
 | 35 | 5 | [TG34 공개 가격·후기·회사·문의·정책](TG34.md) | [TG33](TG33.md), [TG31](TG31.md), [TG32](TG32.md) | 미착수 |

@@ -23,7 +23,7 @@ export function setupPreviewApp(startPath: string, strict = false, locale: Local
   async function choose(selector: string, value: string) {
     if (selector === "[data-virtual-card]") {
       await input("#cardholder-name", "Alex"); await input("[data-card-number]", value === "virtual-invalid" ? "4242424242424241" : "4242424242424242");
-      await input('[aria-label="Expiry date"]', value === "virtual-expired" ? "01 / 20" : "12 / 99"); await input('[aria-label="Security code"]', "123"); return;
+      await input("#subscription-expiry", value === "virtual-expired" ? "01 / 20" : "12 / 99"); await input("#subscription-cvc", "123"); return;
     }
     if (/Bonsai demo code|Stripe demo code/.test(selector)) { for (let index = 0; index < 6; index++) await input(`[aria-label="Digit ${index + 1}"]`, value[index] ?? ""); return; }
     await act(async () => { const node = element<HTMLSelectElement>(selector); node.value = value; node.dispatchEvent(new Event("change", { bubbles: true })); });

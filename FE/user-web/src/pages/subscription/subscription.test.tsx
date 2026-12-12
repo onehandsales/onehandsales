@@ -4,7 +4,7 @@ import { onlineManager } from "@tanstack/react-query";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "@/app/router/router";
 const {element,click,choose,navigate,waitFor}=setupPreviewApp("/app/settings/subscription?keep=1#billing");
-const close='.subscription-checkout>.dialog__surface>.dialog__close';
+const close='.subscription-checkout>.dialog__surface>.dialog__header>.dialog__close';
 // 기능 : 실제 플랜 선택·가상 카드 검증을 거쳐 추가 확인에 진입한다.
 async function start(cycle="monthly") { await waitFor(()=>expect(element<HTMLButtonElement>('[data-open-subscription]').disabled).toBe(false));await act(async()=>element('[data-open-subscription]').focus());await click('[data-open-subscription]');await click('[data-plan="starter"]');await click('[data-choose-plan]');await click(`[data-cycle="${cycle}"]`);await choose('[data-virtual-card]',"virtual-valid");await click('[data-subscribe]'); }
 // 기능 : 추가 확인 완료가 구독 저장과 다른 단계임을 유지하며 요약에 도달한다.
@@ -40,7 +40,7 @@ it("restores plan heading focus when returning from checkout without clearing vi
 // 기능 : 가상 오류·IME 조합 중 실행·취소 뒤 조합 폐기를 검증한다.
 it("rejects virtual errors and blocks synthetic IME without keeping composition after cancel",async()=>{
  await click('[data-open-subscription]');await click('[data-plan="starter"]');await click('[data-choose-plan]');await click('[data-subscribe]');expect(element('[role="alert"]').textContent).toContain("Check your card number");expect(document.activeElement===element('[data-card-number]')).toBe(true);
- await choose('[data-virtual-card]',"virtual-expired");await click('[data-subscribe]');expect(element('[role="alert"]').textContent).toContain("expired");await choose('[data-virtual-card]',"virtual-valid");
+ await choose('[data-virtual-card]',"virtual-expired");await click('[data-subscribe]');expect(element('[role="alert"]').textContent).toContain("expired");expect(document.activeElement).toBe(element("#subscription-expiry"));await choose('[data-virtual-card]',"virtual-valid");
  await act(async()=>element('[data-subscribe]').dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true})));await click('[data-subscribe]');expect(document.querySelector('[data-human]')).toBeNull();await click(close);
  await start();await act(async()=>element('[data-human]').dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true})));await click('.subscription-verification .dialog__close');await click('[data-subscribe]');expect(element('[data-human]')).toBeTruthy();
 });

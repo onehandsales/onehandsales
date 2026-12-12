@@ -28,5 +28,3 @@ export function feedbackError(answer: string) {
   if (answer.trim().length > 2000) return "Use 2,000 characters or fewer. Your cancellation remains scheduled.";
   return null;
 }
-// 기능 : 저장된 날짜 전용 종료 경계를 UTC에서 표시하며 요청일로 재계산하지 않는다.
-export function cancellationDate(date: string) { return new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`)); }
