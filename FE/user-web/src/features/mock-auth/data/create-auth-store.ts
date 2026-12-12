@@ -7,6 +7,7 @@ import { PREVIEW_SESSIONS } from "@/mocks/preview-seed";
 import type { AuthAccount, AuthScenario, AuthSnapshot, AuthStore, SignupInput, SignupResult, LoginInput, LoginResult, ResetChallenge } from "../model/auth-types";
 import { validateSignup, passwordStrength } from "../model/auth-validation";
 import { authDelay } from "./auth-delay";
+import type { TeamRow } from "@/features/team";
 import type { PublicIntent } from "@/features/public-web";
 
 type AccountRecord = { account: AuthAccount; passwordDigest: string };
@@ -199,9 +200,25 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     const id: ActorId = record?.account.id ?? `preview-user-${++sequence}`;
     const oldSession = record?.account.session;
     const memberships = { ...Object.fromEntries((oldSession?.workspaces ?? []).map(workspace => [workspace.id, { role: oldSession!.role }])), ...oldSession?.memberships, [joined.workspaceId]: { role: "member" as const, invitation: { teamRowId: joined.id, role: joined.role, projectIds: [...joined.projectIds], allProjects: joined.allProjects } } };
-    const account: AuthAccount = { id, email, name, method: record?.account.method ?? "password", verified: true, setupComplete: record?.account.setupComplete ?? true, session: { id, name, role: "member", memberships, workspaces: [{ id: joined.workspaceId, name: "Joe Studio" }, ...(oldSession?.workspaces ?? [])] } };
+    const account: AuthAccount = { id, email, name, method: record?.account.method ?? "password", verified: true, setupComplete: record?.account.setupComplete ?? true, session: { id, name, role: "member", memberships, workspaces: [{ id: joined.workspaceId, name: joined.workspaceId === "studio-a" ? "Joe Studio" : "Team workspace" }, ...(oldSession?.workspaces ?? [])] } };
     records.set(email, { account, passwordDigest }); openAccount(account); return { ...structuredClone(account), committedRevision: preview.getSnapshot().revision };
   };
+  // 기능 : 현재 소유자가 제거한 초대 행과 일치하는 목 접근만 회수하고 로그인 계정은 보존한다.
+  function revokeTeamInvitation(member: TeamRow) {
+    const now = preview.getSnapshot();
+    if (now.session?.role !== "owner" || now.workspaceId !== member.workspaceId || member.status !== "joined" || member.role === "Owner")
+      throw new Error("Only the owner can change this team.");
+    const record = records.get(member.email.toLowerCase());
+    const session = record?.account.session;
+    const grant = session?.memberships?.[member.workspaceId]?.invitation;
+    if (!record || !session || !grant || grant.teamRowId !== member.id) return;
+    const memberships = { ...session.memberships };
+    delete memberships[member.workspaceId];
+    const workspaces = session.workspaces.filter(workspace => workspace.id !== member.workspaceId);
+    const role = memberships[workspaces[0]?.id ?? ""]?.role ?? "member";
+    // 이유 : 다른 작업공간의 역할과 비밀번호는 접근 해제의 대상에 포함되지 않는다.
+    record.account = { ...record.account, session: { ...session, memberships, workspaces, role } };
+  }
   // 기능 : React 구독에는 안정된 스냅샷 참조를 제공한다.
   function getSnapshot() { return state; }
   // 기능 : 계정 상태 구독을 등록하고 종료 시 제거한다.
@@ -214,5 +231,5 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     assertCurrent(revision, signal);
     return preview.getSnapshot().session?.id === id && !!record && record.passwordDigest === digest;
   }
-  return { deletion, verifyPassword, getSnapshot, subscribe, connect, setScenario, acceptInvitation, register, verifyEmail, expireEmailChallenge, cancelEmailChallenge, getAccount, completeSetup, login, verifyFactor, expireFactor, renewFactor, cancelFactor, logout, expireSession, clearNotice, requestReset, resetPassword, expireReset, cancelReset };
+  return { deletion, verifyPassword, getSnapshot, subscribe, connect, setScenario, acceptInvitation, revokeTeamInvitation, register, verifyEmail, expireEmailChallenge, cancelEmailChallenge, getAccount, completeSetup, login, verifyFactor, expireFactor, renewFactor, cancelFactor, logout, expireSession, clearNotice, requestReset, resetPassword, expireReset, cancelReset };
 }

@@ -5,7 +5,7 @@ import { createTeamStore } from "@/features/team/data/create-team-store";
 import { invitationAccess } from "@/features/preview";
 // 기능 : 같은 workspace·초대 ID를 가진 소유자 팀과 초대 수락자를 독립 목 실행에 준비한다.
 function setup() {
-  const preview = createPreviewRuntime(); const auth = createAuthStore(preview); const team = createTeamStore(preview); team.connect(); auth.connect(); preview.setSession("preview-a");
+  const preview = createPreviewRuntime(); const auth = createAuthStore(preview); const team = createTeamStore(preview, auth.revokeTeamInvitation); team.connect(); auth.connect(); preview.setSession("preview-a");
   const scope = { actorId: "preview-a" as const, workspaceId: "studio-a", revision: preview.getSnapshot().revision }; team.setFixture(scope, "removing"); preview.setSession(null);
   return { preview, auth, team, target: team.invitation("studio-a", "studio-a:invite-jon")! };
 }
@@ -38,6 +38,28 @@ describe("G18 invitation membership boundaries", () => {
     value.preview.setSession("preview-b"); const account = await value.auth.acceptInvitation({ target, name: "", password: "" }, value.preview.getSnapshot().revision, new AbortController().signal, name => value.team.accept(target, name)); expect(account.id).toBe("preview-b"); expect(invitationAccess(value.preview.getSnapshot())?.teamRowId).toBe(target.id);
     value.preview.setWorkspace("studio-b"); expect(invitationAccess(value.preview.getSnapshot())).toBeUndefined(); expect(value.preview.getSnapshot().session?.role).toBe("member");
     value.preview.setWorkspace("studio-a"); expect(invitationAccess(value.preview.getSnapshot())?.teamRowId).toBe(target.id);
+  });
+  // 기능 : 수락한 멤버 제거에서 다른 작업공간과 로그인 계정의 원래 권한이 유지되는지 확인한다.
+  it("revokes the accepted invitation on repeat login without removing other workspaces", async () => {
+    const { preview, team, auth } = setup();
+    const signal = new AbortController().signal;
+    preview.setSession("preview-a");
+    const scope = { actorId: "preview-a" as const, workspaceId: "studio-a", revision: preview.getSnapshot().revision };
+    const target = await team.invite(scope, { email: "blair@example.test", role: "Collaborator", projectIds: ["studio-a:team-project-2"] }, signal);
+    preview.setSession("preview-b");
+    await auth.acceptInvitation({ target, name: "", password: "" }, preview.getSnapshot().revision, signal, name => team.accept(target, name));
+    const joined = team.invitation(scope.workspaceId, target.id)!;
+    await expect(team.remove({ ...scope, actorId: "preview-b", revision: preview.getSnapshot().revision }, joined, signal)).rejects.toThrow("Only the owner");
+    preview.setSession("preview-a");
+    const attempts = await Promise.allSettled([0, 1].map(() => team.remove({ ...scope, revision: preview.getSnapshot().revision }, joined, signal)));
+    expect(attempts.filter(row => row.status === "fulfilled")).toHaveLength(1);
+    expect(team.invitation(scope.workspaceId, target.id)).toBeNull();
+    preview.setSession(null);
+    await auth.login({ email: "blair@example.test", password: "PreviewOnly123!", method: "password", captcha: true, returnTo: "/app" }, preview.getSnapshot().revision, signal);
+    expect(preview.getSnapshot().workspaceId).toBe("studio-b");
+    expect(preview.getSnapshot().session?.role).toBe("member");
+    expect(invitationAccess(preview.getSnapshot())).toBeUndefined();
+    expect(() => preview.setWorkspace("studio-a")).toThrow("unavailable");
   });
   it("keeps a previously owned workspace owner-only and denies the invited workspace team store", async () => {
     const value = setup(); value.preview.openSession({ id: "preview-b", name: "Inviter fixture", role: "owner", workspaces: [{ id: "external-studio", name: "External studio" }] });

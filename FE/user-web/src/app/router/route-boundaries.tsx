@@ -1,6 +1,6 @@
 import { LanguageSelector } from "@/components/ui/language-selector";
 import { useLocale } from "@/lib/i18n/use-locale";
-import { useMockAuth } from "@/features/mock-auth";
+import { AccountMenu, useMockAuth, type AuthEntrySource } from "@/features/mock-auth";
 import { invitationAccess,usePreviewEnvironment } from "@/features/preview";
 import { Link,Navigate,Outlet,useLocation } from "react-router-dom";
 import { useEffect, useRef } from "react";
@@ -24,12 +24,16 @@ function invitedWorkspacePath(pathname: string): string | null {
 }
 
 // 기능 : 내부 세션·초대 권한과 라우터의 주소 표기를 일치시키고 G76 종료는 빈 로그인으로 보낸다.
-export function WorkspaceBoundary() {
+export function WorkspaceBoundary({ entrySource }: { entrySource: AuthEntrySource }) {
   const { t } = useLocale();
   const { state } = usePreviewEnvironment();
   const { store, state: auth } = useMockAuth();
   const location = useLocation();
   if (!state.session) return <Navigate replace to={auth.loginVariant === "account-confirmation" ? "/login" : "/login?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} />;
+  if (!state.workspaceId) return <main className="page-content" id="main-content" tabIndex={-1}>
+    <h1>{t({ key: "team.noWorkspace" })}</h1><p>{t({ key: "team.noWorkspaceHint" })}</p>
+    <AccountMenu entrySource={entrySource} />
+  </main>;
   if (!invitationAccess(state) && !store.getAccount(state.session.id)?.setupComplete) return <Navigate replace to={"/onboarding?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} state={location.state} />;
   if (invitationAccess(state)) {
     const pathname = invitedWorkspacePath(location.pathname);

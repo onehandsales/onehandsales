@@ -28,7 +28,7 @@ describe("G17 team journeys", () => {
     await click("dialog .dialog__close"); await remove("smith@example.test");
     await act(async () => { oldRemove(); }); await settle(); await settle();
     expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(5);
-    expect(element(".team-remove-body strong").textContent).toBe("smith@example.test");
+    expect(element(".team-remove-body p").textContent).toContain("smith@example.test");
     await click(".team-danger"); await settle(); await settle();
     expect(document.querySelector('[data-team-id="studio-a:invite-smith"]')).toBeNull();
     expect(element('[data-team-id="studio-a:invite-jon"]').textContent).toContain("Invite Pending");
@@ -41,7 +41,7 @@ describe("G17 team journeys", () => {
     await act(async () => { oldClose(); oldRemove(); await new Promise(resolve => setTimeout(resolve, 450)); }); await settle();
     expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(5);
     await remove("smith@example.test"); await act(async () => { oldClose(); });
-    expect(element(".team-remove-body strong").textContent).toBe("smith@example.test");
+    expect(element(".team-remove-body p").textContent).toContain("smith@example.test");
     await click("dialog .dialog__close");
     expect(document.activeElement).toBe(element('[aria-label="Actions for smith@example.test"]'));
   });
@@ -158,7 +158,7 @@ describe("G17 team journeys", () => {
     await click('[form="team-invite-form"]'); await click('[form="team-invite-form"]'); await settle(); await settle();
     const row = element('[data-team-id="studio-a:invite-new-1"]'); expect(row.textContent).toContain("Invite Pending"); expect(row.textContent).toContain("1 Project");
     expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(3); expect(document.activeElement).toBe(element(".team-heading a"));
-    expect(element(".team-notice").textContent).toContain("Invite sent.");
+    expect(element(".team-notice").textContent).toContain("Invitation created.");
     await navigate("/app/settings/team"); expect(document.querySelector(".team-notice")).toBeNull();
     await click(".team-heading a"); await fillInvite(); await click('[form="team-invite-form"]'); await settle();
     expect(element(".team-invite-fields [role=alert]").textContent).toContain("already exists");
@@ -175,7 +175,7 @@ describe("G17 team journeys", () => {
   // 기능 : 제거 취소·실패·재시도는 대상 ID만 변경하고 동명 가입 멤버와 다른 초대를 보존한다.
   it("removes only the selected invitation and restores focus after cancel or success", async () => {
     await choose(".team-tools label:nth-of-type(2) select", "removing"); await settle();
-    await remove("jon@example.test"); expect(element(".team-remove-body strong").textContent).toBe("jon@example.test");
+    await remove("jon@example.test"); expect(element(".team-remove-body p").textContent).toContain("jon@example.test");
     await click("dialog .dialog__close"); expect(document.activeElement).toBe(element('[aria-label="Actions for jon@example.test"]'));
     expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(5);
     await choose(scenario, "remove-error"); await settle(); await remove("jon@example.test"); await click(".team-danger"); await settle();
@@ -184,9 +184,9 @@ describe("G17 team journeys", () => {
     expect(document.querySelector('[data-team-id="studio-a:invite-jon"]')).toBeNull();
     expect(element('[data-team-id="studio-a:member-jon"]').textContent).toContain("Feb 8, 2024");
     expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(4); expect(document.activeElement).toBe(element(".team-heading a"));
-    expect(element(".team-notice").textContent).toContain("Team member removed.");
+    expect(element(".team-notice").textContent).toContain("Invitation canceled.");
     await navigate("/app/settings/team?visit=after-removal"); await settle(); expect(document.querySelector(".team-notice")).toBeNull();
-    await remove("jon2@example.test"); expect(element("dialog h2").textContent).toBe("Remove joined member");
+    await remove("jon2@example.test"); expect(element("dialog h2").textContent).toBe("Remove this member?");
     await click("dialog .dialog__close"); expect(document.querySelectorAll(".team-table tbody tr")).toHaveLength(4);
     await choose(scenario, "slow"); await settle(1600); await remove("smith@example.test"); await click(".team-danger");
     await navigate("/app/settings/team?visit=cancel-removal"); await settle(1600);

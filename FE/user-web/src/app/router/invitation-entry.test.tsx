@@ -49,7 +49,7 @@ describe("G18 invitation journeys", () => {
     const state = { invitationAccepted: `${workspace}:invite-jon`, source: { id: "Case-ID", from: "/app/projects?keep=list" } };
     const tabState = { source: state.source };
     await act(async () => router.navigate(`${project}?keep=audit#origin`, { state })); await settle();
-    expect(element(".collaboration-notice").textContent).toContain("signed in");
+    expect(element(".collaboration-notice").textContent).toContain("Invitation accepted.");
     await click('.collaboration-heading nav button:nth-child(2)');
     expect(window.location.search).toBe("?keep=audit&tab=Tasks");
     expect(window.location.hash).toBe("#origin"); expect(router.state.location.state).toEqual(tabState);

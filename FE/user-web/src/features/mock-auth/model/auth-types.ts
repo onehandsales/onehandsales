@@ -39,5 +39,6 @@ export type AuthStore = {
   completeSetup(id: ActorId): void;
   getAccount(id: ActorId): AuthAccount | undefined;
   verifyPassword(id: ActorId, password: string, revision: number, signal: AbortSignal): Promise<boolean>;
+  revokeTeamInvitation(member: TeamRow): void;
   acceptInvitation(input: { target: TeamRow; name: string; password: string }, revision: number, signal: AbortSignal, claim: (name: string) => TeamRow): Promise<AuthAccount & { committedRevision: number }>;
 };

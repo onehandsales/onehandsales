@@ -105,7 +105,7 @@ export const router = createBrowserRouter([{
       ...introductionRoutes.map(route => ({ path: route.path, element: <IntroductionPage key={route.id} id={route.id} /> })),
       ...[...new Set([...publicDestinations, ...introductionPendingDestinations, ...commercialPendingDestinations].map(item => item.path.split(/[?#]/)[0] ?? "/"))].filter(path => path !== "/signup" && path !== "/login" && path !== "/help" && path !== "/support" && path !== "/invoice-generator" && !path.startsWith("/blog") && !publicDestinations.some(item => item.goal === "G06" && item.path.split(/[?#]/)[0] === path) && ![...introductionRoutes, ...commercialRoutes, ...templateRoutes, ...companyRoutes].some(route => route.path === path)).map(path => ({ path, element: <PublicPendingPage /> })),
     ] },
-    { element: <WorkspaceBoundary />, children: [
+    { element: <WorkspaceBoundary entrySource={authEntrySource} />, children: [
       { element: <WorkspaceContentScope />, children: [{ path: "/app/perks", element: <PerksPage entrySource={authEntrySource} /> }, { path: "/app/pending/perks", element: <PerksRedirect /> }] },
       { element: <WorkspaceContentScope />, children: [{ path: "/app/referral", element: <ReferralPage entrySource={authEntrySource} /> }, { path: "/app/pending/referral", element: <ReferralRedirect /> }] },
       { handle: { workspaceShell: true }, element: <AppShell getEntryKey={readRouteEntryKey} entrySource={authEntrySource} />, children: [
