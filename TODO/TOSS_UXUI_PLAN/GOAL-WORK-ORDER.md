@@ -72,7 +72,7 @@ TG00 → TG01 대표 방향 확인 → 공통 기반 → 고객 전체 적용 �
 | 31 | 4 | [TG30 개인 설정·알림·Client Mode·연동 안내](TG30.md) | [TG05](TG05.md), [TG29](TG29.md) | [개발 검증 완료](TG30.md#tg30-batch8-result) · 웹 검수 대기 |
 | 32 | 4 | [TG31 제품 구독·해지 예약](TG31.md) | [TG30](TG30.md) | [새 방향 검증 완료](TG31.md#tg31-batch9-result) |
 | 33 | 4 | [TG32 추천·혜택·Affiliate 복귀](TG32.md) | [TG31](TG31.md) | [새 방향 검증 완료](TG32.md#tg32-batch9-result) |
-| 34 | 5 | [TG33 공개 공통 탐색·랜딩·제품 소개](TG33.md) | [TG08](TG08.md) | 미착수 |
+| 34 | 5 | [TG33 공개 공통 탐색·랜딩·제품 소개](TG33.md) | [TG08](TG08.md) | [개발 검증 완료](TG33.md#tg33-redesign-result) |
 | 35 | 5 | [TG34 공개 가격·후기·회사·문의·정책](TG34.md) | [TG33](TG33.md), [TG31](TG31.md), [TG32](TG32.md) | 미착수 |
 | 36 | 5 | [TG35 블로그·도움말·검색·기사](TG35.md) | [TG33](TG33.md) | 미착수 |
 | 37 | 5 | [TG36 공개 템플릿 탐색·상세·파일 안내](TG36.md) | [TG33](TG33.md) | 미착수 |

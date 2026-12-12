@@ -91,7 +91,7 @@ export const router = createBrowserRouter([{
     { element: <QueryScope><HelpLayout getEntryKey={readRouteEntryKey} /></QueryScope>, children: [
       { path: "/help", element: <HelpPage /> }, { path: "/help/collections/:collectionId", element: <HelpPage /> }, { path: "/help/articles/:articleId", element: <HelpPage /> },
     ] },
-    { element: <QueryScope><PublicLayout /></QueryScope>, children: [
+    { handle: { hasLanguageSelector: true }, element: <QueryScope><PublicLayout /></QueryScope>, children: [
       { path: "/", element: <PublicPage /> },
       { path: "/pricing", element: <PricingPage /> },
       { path: "/support", element: <SupportPage /> },

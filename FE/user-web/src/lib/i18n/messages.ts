@@ -1,3 +1,4 @@
+import { publicSiteKo, publicSiteJa, publicSiteEn } from "./public-site-messages";
 import { benefitsKo, benefitsJa, benefitsEn } from "./benefits-messages";
 import { subscriptionKo, subscriptionJa, subscriptionEn } from "./subscription-messages";
 import { personalKo, personalJa, personalEn } from "./personal-messages";
@@ -44,6 +45,10 @@ export const ko = {
   ...personalKo,
   ...subscriptionKo,
   ...benefitsKo,
+  ...publicSiteKo,
+  "page.publicCrm": "고객 관리",
+  "page.publicConsulting": "컨설팅 업무 관리",
+  "page.publicBusiness": "소규모 사업 관리",
   ...teamKo,
   ...companyKo,
   ...contractKo,
@@ -140,6 +145,10 @@ export const ja: Resources = {
   ...personalJa,
   ...subscriptionJa,
   ...benefitsJa,
+  ...publicSiteJa,
+  "page.publicCrm": "顧客管理",
+  "page.publicConsulting": "コンサルティング業務管理",
+  "page.publicBusiness": "小規模事業の管理",
   ...teamJa,
   ...companyJa,
   ...contractJa,
@@ -194,6 +203,10 @@ export const en: Resources = {
   ...personalEn,
   ...subscriptionEn,
   ...benefitsEn,
+  ...publicSiteEn,
+  "page.publicCrm": "CRM software",
+  "page.publicConsulting": "Consulting work",
+  "page.publicBusiness": "Small business management",
   ...teamEn,
   ...companyEn,
   ...contractEn,

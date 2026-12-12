@@ -22,14 +22,17 @@ function SocialDestinationLink({ path, children, className }: { path: string; ch
 
 // 기능 : 일반 공개 메뉴는 기본 로컬 링크로 연결하고 소셜 안내에만 출발 이력·범위 보호를 적용한다.
 export function PublicLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+  const origin = usePublicOrigin();
   const path = localPublicPath(href);
   return path === "/outbound/linkedin" || path === "/outbound/twitter"
     ? <SocialDestinationLink path={path} className={className}>{children}</SocialDestinationLink>
-    : <Link to={path} className={className}>{children}</Link>;
+    : <Link to={path} state={{ publicPendingOrigin: origin }} className={className}>{children}</Link>;
 }
 
-// 기능 : 가입 CTA의 출처·복귀 상태를 한 번 인계하고 즉시 화면을 전환해 재진입 잠금을 남기지 않는다.
-export function SignupLink({ source, children, className = "public-button", intentOptions }: { source: string; children: ReactNode; className?: string; intentOptions?: PublicIntentOptions }) {
+type AuthLinkProps = { source: string; children: ReactNode; className?: string; intentOptions?: PublicIntentOptions };
+
+// 기능 : 공개 진입의 출발 상태를 고정해 기존 인증 화면으로 한 번만 인계한다.
+export function PublicAuthLink({ source, children, className, intentOptions, destination }: AuthLinkProps & { destination: "/login" | "/signup" }) {
   const { start } = usePublicExperience();
   const { pathname, search, hash, state } = useLocation();
   const navigate = useNavigate();
@@ -38,11 +41,16 @@ export function SignupLink({ source, children, className = "public-button", inte
   function handleClick(event: React.MouseEvent<HTMLAnchorElement>) {
     if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
       event.preventDefault();
-      if (pathname === "/signup" || navigating.current) return;
+      if (pathname === destination || navigating.current) return;
       navigating.current = true;
       const publicIntentId = start(source, pathname, false, { returnTo: pathname + search + hash, returnState: state, ...intentOptions });
-      void navigate("/signup", { state: { publicIntentId }, flushSync: true });
+      void navigate(destination, { state: { publicIntentId }, flushSync: true });
     }
   }
-  return <Link to="/signup" className={className} onClick={handleClick}>{children}</Link>;
+  return <Link to={destination} className={className} onClick={handleClick}>{children}</Link>;
+}
+
+// 기능 : 공개 가입 행동에 공통 버튼 표현과 기존 가입 인계 목적지를 제공한다.
+export function SignupLink({ className = "public-button", ...props }: AuthLinkProps) {
+  return <PublicAuthLink {...props} className={className} destination="/signup" />;
 }

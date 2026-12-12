@@ -122,7 +122,7 @@ describe("G03 introduction routes and connected handoffs", () => {
     await act(async () => runtime.setSession("preview-a"));
     expect(element<HTMLInputElement>(".intro-hero input").value).toBe("");
     expect(element("#crm-faq-1-answer").hidden).toBe(true);
-    expect(element(".public-auth-links").textContent).toContain("Go to dashboard");
+    expect(element(".public-auth-links").textContent).toContain("대시보드로 이동");
     expect(document.activeElement).toBe(element("#main-content"));
     await input("owner@example.test"); await click("#crm-faq-2-question");
     const nextWorkspace = runtime.getSnapshot().session!.workspaces.find(item => item.id !== runtime.getSnapshot().workspaceId)!.id;
@@ -224,7 +224,7 @@ describe("G03 introduction routes and connected handoffs", () => {
     expect(container.querySelector("dialog")).toBeNull();
     expect(document.body.style.overflow).toBe(previousOverflow);
     expect(document.activeElement).toBe(element("#main-content"));
-    await click(".intro-outline"); expect(element("dialog").textContent).toContain("Book a demo");
+    await click(".intro-outline"); expect(element("dialog").textContent).toContain("데모 예약");
     await click(".dialog__close");
   });
 
@@ -248,7 +248,7 @@ describe("G03 introduction routes and connected handoffs", () => {
     await click(".intro-pagination a");
     expect(window.location.search).toBe("?entry=menu&contentPage=2");
     expect(window.location.hash).toBe("#related-content");
-    expect(element(".intro-content-unavailable").textContent).toContain("No additional articles are available");
+    expect(element(".intro-content-unavailable").textContent).toContain("더 제공되는 글이 없어요");
     expect(container.querySelectorAll(".intro-article-grid article")).toHaveLength(0);
     expect(document.activeElement).toBe(element(".intro-articles h2"));
     await traverse("back"); expect(container.querySelectorAll(".intro-article-grid article")).toHaveLength(12);
@@ -292,7 +292,7 @@ describe("G03 introduction routes and connected handoffs", () => {
     const trigger = element(".intro-outline"); trigger.focus();
     const previousOverflow = document.body.style.overflow;
     await click(".intro-outline");
-    expect(element("dialog").textContent).toContain("Demo booking is currently unavailable");
+    expect(element("dialog").textContent).toContain("현재 데모를 예약할 수 없어요");
     expect(document.activeElement).toBe(element("[data-dialog-heading]"));
     await act(async () => element("dialog").dispatchEvent(new Event("cancel", { cancelable: true })));
     expect(container.querySelector("dialog")).toBeNull();
@@ -321,7 +321,7 @@ describe("G03 introduction routes and connected handoffs", () => {
   // 기능 : 소개별 초안 격리와 오류 수정·가입 로그인 왕복·이전 인계 취소를 검증한다.
   it("isolates CRM and consulting drafts, retries invalid input and cancels the older intent", async () => {
     await navigate("/crm"); await input("긴한국어입력".repeat(20)); await click(".intro-hero form button");
-    expect(element('[role="alert"]').textContent).toContain("valid email");
+    expect(element('[role="alert"]').textContent).toContain("이메일 주소를 확인");
     await input("crm@example.test"); await click(".intro-hero form button");
     await click('.auth-header a[href="/login"]'); expect(element<HTMLInputElement>("#login-email").value).toBe("crm@example.test");
     await traverse("back");
@@ -332,17 +332,17 @@ describe("G03 introduction routes and connected handoffs", () => {
     await navigate("/software/consulting"); expect(element<HTMLInputElement>(".intro-hero input").value).toBe("consulting@example.test");
   });
 
-  // 기능 : 원본 제목·정적 목업·문구 불일치를 유지하고 스크롤로 세션이 생기지 않는지 검증한다.
-  it("retains observed titles and static mockups without creating a session on scroll", async () => {
-    for (const [path, title] of [["/software/small-businesses", "Small business management software"], ["/software/consulting", "The business software for consultants"], ["/crm", "CRM Software to keep clients & projects organized"]]) {
+  // 기능 : 소개 제목과 업무 설명이 현재 제품과 일치하고 스크롤이 세션을 만들지 않는지 확인한다.
+  it("shows localized titles and scoped features without creating a session on scroll", async () => {
+    for (const [path, title] of [["/software/small-businesses", "서비스 사업에 필요한 일을 한곳에서"], ["/software/consulting", "상담부터 계약까지 이어서 관리하세요"], ["/crm", "고객과 프로젝트를 함께 관리하세요"]]) {
       await navigate(path!); expect(element("h1").textContent).toBe(title);
-      expect(container.querySelector(".intro-hero-art button, .intro-hero-art input, .intro-banner-art button, .intro-banner-art input")).toBeNull();
+      expect(container.querySelector(".onehand-hero-visual button, .onehand-hero-visual input, .onehand-intro-workflow button")).toBeNull();
       await act(async () => window.dispatchEvent(new Event("scroll")));
-      expect(element(".public-auth-links").textContent).toContain("Log in");
+      expect(element(".public-auth-links").textContent).toContain("로그인");
     }
     await navigate("/software/consulting");
-    const features = Array.from(container.querySelectorAll(".intro-feature-grid article"));
-    expect(features.filter(node => node.querySelector("h3")?.textContent === "Time tracking")).toHaveLength(2);
-    expect(features[0]?.textContent).toContain("Set up recurring invoicing and get paid on time.");
+    const features = Array.from(container.querySelectorAll(".onehand-intro-group article"));
+    expect(features.filter(node => node.querySelector("h3")?.textContent === "시간 기록")).toHaveLength(1);
+    expect(features[0]?.textContent).toContain("다음 할 일, 담당자와 기한을 정리해요.");
   });
 });

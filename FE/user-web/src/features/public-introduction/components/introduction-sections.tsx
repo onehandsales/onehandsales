@@ -1,53 +1,59 @@
-import { PublicLink, SignupLink } from "@/features/public-web";
-import { introductionAssets } from "../data/introduction-data";
+import { ArrowRight, CircleCheck } from "lucide-react";
+import { PublicLink, SignupLink, publicLabel } from "@/features/public-web";
+import { useLocale } from "@/lib/i18n/use-locale";
 import type { IntroductionContent } from "../data/introduction-data";
+import { featureCopy, introBanners, introTiles } from "../data/introduction-copy";
 
-// 기능 : 소개 이미지와 기능 요약을 실제 업무 조작 없이 표시한다.
+// 기능 : 해당 고객군이 사용할 수 있는 업무 기능과 가입 진입을 제공한다.
 export function IntroductionOverview({ page }: { page: IntroductionContent }) {
-  return <section className="intro-overview public-container">
-    <h2>{page.overviewTitle}</h2>
-    {page.overviewImage && <img className="intro-overview-image" src={page.overviewImage} alt={`${page.title} dashboard illustration`} />}
-    <div className={`intro-feature-grid ${page.id === "crm" ? "intro-feature-cards" : ""}`}>
-      {page.features.map((feature, index) => <article key={`${feature.title}-${index}`}><img src={feature.icon} alt="" /><h3>{feature.title}</h3><p>{feature.text}</p></article>)}
-    </div>
-    {page.id !== "crm" && <SignupLink source={`${page.id}-overview`}>Try it for free</SignupLink>}
+  const { locale, t } = useLocale();
+  const features = [...new Map(page.features.map(feature => [feature.title, feature])).values()];
+  return <section className="onehand-section public-wide">
+    <header className="onehand-section-heading"><h2>{t({ key: "publicSite.included" })}</h2></header>
+    <div className="onehand-intro-group">{features.map(feature =>
+      <article className="onehand-public-card" key={feature.title}><CircleCheck className="onehand-feature-icon" size={22} aria-hidden="true"/>
+        <h3>{publicLabel(feature.title, locale)}</h3><p>{featureCopy[feature.title]?.[locale]}</p></article>
+    )}</div>
+    {page.id !== "crm" && <SignupLink className="public-feature-link" source={`${page.id}-overview`}>{t({ key: "publicSite.startFree" })}<ArrowRight size={17} aria-hidden="true"/></SignupLink>}
   </section>;
 }
 
-// 기능 : 원본 인물·인용·직함을 소개별 정적인 후기 카드로 표시한다.
+// 기능 : 출처를 표시한 인용문과 원래 작성자를 짧은 참고 영역으로 보여 준다.
 export function IntroductionTestimonial({ page }: { page: IntroductionContent }) {
+  const { t } = useLocale();
   const paragraphs = page.testimonial.paragraphs;
-  return <section className={`intro-testimonial-section ${page.id === "crm" ? "has-contour" : ""}`}>
-    <figure className="intro-testimonial public-container">
-      <img src={page.testimonial.image} alt={paragraphs.at(-1)} />
-      <figcaption><blockquote>{paragraphs.slice(0, -1).map((paragraph, index) => <p key={paragraph}>{index === 0 ? "“" : ""}{paragraph}{index === paragraphs.length - 2 ? "”" : ""}</p>)}</blockquote><p className="intro-attribution">{paragraphs.at(-1)}</p></figcaption>
+  return <section className="onehand-section public-wide">
+    <header className="onehand-section-heading"><h2>{t({ key: "publicSite.archivedReviews" })}</h2><p>{t({ key: "publicSite.archivedQuote" })}</p></header>
+    <figure className="onehand-public-card onehand-quote">
+      <img src={page.testimonial.image} alt="" width="56" height="56" loading="lazy"/>
+      <figcaption><blockquote lang="en">{paragraphs.slice(0, -1).map(paragraph => <p key={paragraph}>{paragraph}</p>)}</blockquote><p lang="en">{paragraphs.at(-1)}</p></figcaption>
     </figure>
   </section>;
 }
 
-// 기능 : 관찰된 장식·홍보 이미지와 보관본 보완 본문을 소개별 가입 인계와 함께 표시한다.
+// 기능 : 고객군별 대표 업무와 기존 가입 출처를 같은 순서로 연결한다.
 export function IntroductionBanners({ page }: { page: IntroductionContent }) {
-  return <div className={`intro-banners ${page.id === "crm" ? "public-container intro-crm-banners" : "public-wide"}`}>
-    {page.banners.map((banner, index) => <section className={`intro-banner intro-banner-${index} ${index % 2 === (page.id === "crm" ? 0 : 1) ? "is-reversed" : ""}`} key={banner.title}>
-      {page.id === "consulting" && index === 1 && <img className="intro-collaboration-leaf" src={introductionAssets.leaf} alt="" />}
-      <div className="intro-banner-art">
-        {banner.leaf && <img className="intro-banner-leaf" src={introductionAssets.bannerLeaf} alt="" />}
-        {banner.images.map((image, imageIndex) => <img key={image} className={`intro-banner-image intro-banner-image-${imageIndex}`} src={image} alt={imageIndex === 0 ? `${banner.title} illustration` : ""} />)}
-      </div>
-      <div className="intro-banner-copy"><h2>{banner.title}</h2>{banner.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}<SignupLink source={`${page.id}-feature-${index}`}>Get started</SignupLink></div>
-    </section>)}
-  </div>;
+  const { locale, t } = useLocale();
+  return <section className="onehand-section public-wide">
+    <header className="onehand-section-heading"><h2>{t({ key: "publicSite.workflows" })}</h2></header>
+    <div className="onehand-workflow-rows">{introBanners[page.id].map(({ title, body }, index) =>
+      <article key={title.en}><div><h3>{title[locale]}</h3><p>{body[locale]}</p></div>
+        <SignupLink className="public-feature-link" source={`${page.id}-feature-${index}`}>{t({ key: "publicSite.start" })}<ArrowRight size={18} aria-hidden="true"/></SignupLink>
+      </article>
+    )}</div>
+  </section>;
 }
 
-// 기능 : 소개에 연결된 두 기능 카드를 제품 경계 또는 가입 경계로 인계한다.
+// 기능 : 기존 관련 기능 또는 가입 경로를 카드로 표시한다.
 export function IntroductionTiles({ page }: { page: IntroductionContent }) {
-  return <section className={`${page.id === "crm" ? "public-container intro-explore" : "public-wide intro-stat-tiles"}`}>
-    {page.id === "crm" && <h2>Keep exploring Bonsai’s<br />features</h2>}
-    <div className="intro-tile-grid">{page.tiles.map((tile, index) => <article key={tile.title}>
-      <img src={tile.image} alt={page.id === "crm" ? "" : `${tile.title} illustration`} />
-      <h3>{tile.title}</h3><p>{tile.text}</p>
-      {page.id === "crm" ? <PublicLink href={tile.href} className="public-button">View more</PublicLink> : <SignupLink source={`${page.id}-tile-${index}`}>Get started</SignupLink>}
-      {index === 1 && <img className="intro-tile-leaf" src={introductionAssets.leaf} alt="" />}
-    </article>)}</div>
+  const { locale, t } = useLocale();
+  return <section className="onehand-section public-wide">
+    <header className="onehand-section-heading"><h2>{t({ key: "publicSite.relatedFeatures" })}</h2></header>
+    <div className="onehand-action-grid">{introTiles[page.id].map(({ title, body }, index) =>
+      <article key={title.en} className="onehand-public-card"><h3>{title[locale]}</h3><p>{body[locale]}</p>
+        {page.id === "crm" ? <PublicLink href={page.tiles[index]!.href} className="public-feature-link">{t({ key: "publicSite.viewMore" })}<ArrowRight size={18} aria-hidden="true"/></PublicLink>
+          : <SignupLink className="public-feature-link" source={`${page.id}-tile-${index}`}>{t({ key: "publicSite.start" })}<ArrowRight size={18} aria-hidden="true"/></SignupLink>}
+      </article>
+    )}</div>
   </section>;
 }

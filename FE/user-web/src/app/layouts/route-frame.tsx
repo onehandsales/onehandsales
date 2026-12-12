@@ -26,7 +26,7 @@ export function RouteFrame({ companyHistoryRouter }: { companyHistoryRouter: Com
   // 기능 : 독립 화면을 열 수 있는 작업공간에서만 그 화면의 언어 선택을 사용한다.
   const pageHasLanguage = routeHandle?.hasLanguageSelector === "workspace"
     ? Boolean(preview.workspaceId && !invitationAccess(preview))
-    : routeHandle?.hasLanguageSelector;
+    : matches.some(match => (match.handle as { hasLanguageSelector?: boolean } | undefined)?.hasLanguageSelector === true);
   const recoveryRevision = notFound ? preview.revision : null;
   const { store: auth } = useMockAuth();
   // 기능 : 실제 경로 이탈 때만 미활성 이메일 도전을 폐기해 StrictMode 효과 재연결과 구분한다.

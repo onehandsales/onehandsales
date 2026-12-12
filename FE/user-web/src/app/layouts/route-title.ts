@@ -25,6 +25,9 @@ export function routeTitleKey(pathname: string, notFound = false): PageKey {
     const section = parts[1] === "settings" || parts[1] === "pending" ? parts[2] : parts[1];
     return section && Object.hasOwn(sections, section) ? sections[section]! : "page.workspace";
   }
+  if (parts[0] === "crm") return "page.publicCrm";
+  if (parts[0] === "software" && parts[1] === "consulting") return "page.publicConsulting";
+  if (parts[0] === "software" && parts[1] === "small-businesses") return "page.publicBusiness";
   const first = parts[0];
   if (first?.includes("-template")) return "page.templates";
   return first && Object.hasOwn(publicPages, first) ? publicPages[first]! : "page.home";
