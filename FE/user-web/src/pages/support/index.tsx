@@ -1,10 +1,53 @@
+import { BookOpen, ChevronRight, LayoutGrid, Mail } from "lucide-react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { CommercialAudiences } from "@/features/public-commercial";
 import { helpArticlePath, helpFaqLinks, HelpOutbound, useHelpNotice } from "@/features/public-help";
+import { publicLabel } from "@/features/public-web";
+import { useLocale } from "@/lib/i18n/use-locale";
 import "@/styles/public-help.css";
-// 기능 : 접수 폼 없이 원본의 지원 채널·FAQ 링크를 로컬 도움말과 가상 앱으로 연결한다.
+
+// 기능 : 문의 안내와 도움말을 원래 경로·출발 문맥으로 연결한다.
 export function SupportPage() {
-  const notice = useHelpNotice(); const location = useLocation();
-  if (location.pathname !== "/support") return <Navigate to={{ pathname: "/support", search: location.search, hash: location.hash }} state={location.state} replace />;
-  return <><CommercialAudiences /><div className="support-page"><section className="support-hero"><h1>How can we help?</h1><p>Get in touch with us or search for answers in our help<br className="support-desktop-break" /> center.</p></section><section className="support-channels" aria-label="Support channels"><article><img src="/bonsai-public/635ea64cc7a1a7fca876b7cc_Send.svg" alt="" /><h2>Send us an email</h2><p>Reach us at<br />support@hellobonsai.com.</p><button type="button" onClick={event => notice.openNotice("email", event.currentTarget)}>Email us</button></article><article><img src="/bonsai-help/support-chat.svg" alt="" /><h2>Chat with us</h2><p>Use the in-app chat on the bottom right to get in touch quickly.</p><button type="button" onClick={event => notice.openNotice("app", event.currentTarget)}>Go to the app</button></article><article><img src="/bonsai-help/support-help.svg" alt="" /><h2>Help Center</h2><p>Browse through our documentation and customer's frequent questions.</p><Link to="/help" state={{ supportOrigin: location.pathname + location.search + location.hash, helpReturnState: location.state }}>Visit our help center</Link></article></section><section className="support-faq"><img className="support-branch" src="/bonsai-help/support-branch.webp" alt="" /><div><h2>Frequently asked questions</h2><ul>{helpFaqLinks.map(item => <li key={item.id}><Link to={helpArticlePath(item.id)} state={{ supportOrigin: location.pathname + location.search + location.hash, helpReturnState: location.state }}>{item.label}</Link></li>)}</ul></div></section></div>{notice.notice && <HelpOutbound kind={notice.notice} onClose={notice.closeNotice} />}</>;
+  const { locale, t } = useLocale();
+  const notice = useHelpNotice();
+  const location = useLocation();
+  if (location.pathname !== "/support") {
+    return <Navigate to={{ pathname: "/support", search: location.search, hash: location.hash }} state={location.state} replace/>;
+  }
+  const helpOrigin = { supportOrigin: location.pathname + location.search + location.hash, helpReturnState: location.state };
+  return <><CommercialAudiences/>
+    <div className="support-page public-container">
+      <section className="support-hero">
+        <h1>{t({ key: "commercialSite.support" })}</h1>
+        <p>{t({ key: "commercialSite.supportIntro" })}</p>
+      </section>
+      <section id="channels" className="support-channels" aria-label={t({ key: "commercialSite.channels" })}>
+        <article>
+          <Mail aria-hidden="true"/>
+          <h2>{t({ key: "commercialSite.emailSupport" })}</h2>
+          <p>{t({ key: "commercialSite.emailDescription" })}</p>
+          <button type="button" className="public-feature-link" onClick={event => notice.openNotice("email", event.currentTarget)}>{t({ key: "commercialSite.emailCta" })}</button>
+        </article>
+        <article>
+          <LayoutGrid aria-hidden="true"/>
+          <h2>{t({ key: "commercialSite.appSupport" })}</h2>
+          <p>{t({ key: "commercialSite.appDescription" })}</p>
+          <button type="button" className="public-feature-link" onClick={event => notice.openNotice("app", event.currentTarget)}>{t({ key: "commercialSite.appCta" })}</button>
+        </article>
+        <article>
+          <BookOpen aria-hidden="true"/>
+          <h2>{publicLabel("Help Center", locale)}</h2>
+          <p>{t({ key: "commercialSite.helpDescription" })}</p>
+          <Link className="public-feature-link" to="/help" state={helpOrigin}>{t({ key: "commercialSite.helpCta" })}</Link>
+        </article>
+      </section>
+      <section className="support-faq">
+        <h2>{t({ key: "commercialSite.faq" })}</h2>
+        <ul>{helpFaqLinks.map(item => <li key={item.id}>
+          <Link to={helpArticlePath(item.id)} state={helpOrigin}>{publicLabel(item.label, locale)}<ChevronRight size={18} aria-hidden="true"/></Link>
+        </li>)}</ul>
+      </section>
+    </div>
+    {notice.notice && <HelpOutbound kind={notice.notice} onClose={notice.closeNotice} source="support"/>}
+  </>;
 }

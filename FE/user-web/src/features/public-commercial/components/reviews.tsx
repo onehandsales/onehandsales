@@ -1,13 +1,16 @@
+import { Play } from "lucide-react";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { readReviewSummary } from "../data/review-copy";
 import { useRef } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Dialog } from "@/components/ui/dialog";
 import { SignupLink, usePublicExperience } from "@/features/public-web";
-import { commercialAssets, reviewCards, reviewDestinations } from "../data/commercial-data";
+import { reviewPoster, reviewCards, reviewDestinations } from "../data/commercial-data";
 import { useReviewVideo } from "../hooks/use-review-video";
 
 // 기능 : 확인된 후기 외부 주소와 복귀 상태를 실제 외부 호출 없이 로컬 안내 화면에 인계한다.
-function ReviewLink({ id, children, label, className }: { id: string; children: ReactNode; label?: string; className?: string }) {
+function ReviewLink({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
   const { start } = usePublicExperience();
   const { pathname, search, hash, state } = useLocation();
   const navigate = useNavigate();
@@ -24,45 +27,51 @@ function ReviewLink({ id, children, label, className }: { id: string; children: 
     const publicIntentId = start(`reviews-${id}`, pathname, false, { returnTo: pathname + search + hash, returnState: state });
     void navigate(path, { state: { publicIntentId }, flushSync: true });
   }
-  return <Link to={path} onClick={handleClick} aria-label={label} className={className}>{children}</Link>;
+  return <Link to={path} onClick={handleClick} className={className}>{children}</Link>;
 }
 
-// 기능 : 과거 후기 제목·홍보 수치·평점 자산과 가입·후기 출처의 로컬 진입을 제공한다.
+// 기능 : 참고 후기와 출처를 표시하고 기존 가입 경로를 유지한다.
 export function ReviewsHero() {
-  const { pathname, search, hash } = useLocation();
+  const { t } = useLocale();
   return <section className="reviews-heading public-container">
-    <h1>What Bonsai customers say</h1>
-    <p>500,000+ business owners and professionals <br />choose Bonsai to grow their business. Here’s why.</p>
+    <h1>{t({ key: "commercialSite.reviewTitle" })}</h1>
+    <p>{t({ key: "commercialSite.reviewIntro" })}</p>
     <div className="reviews-ratings">
-      <ReviewLink id="g2" label="Bonsai reviews on G2"><img src={commercialAssets.g2} alt="G2: five stars, Top performer" /></ReviewLink>
-      <ReviewLink id="capterra" label="Bonsai reviews on Capterra"><img src={commercialAssets.capterra} alt="Capterra: Best app for entrepreneurs, 4.7" /></ReviewLink>
+      <ReviewLink id="g2" className="public-text-link">{t({ key: "commercialSite.g2" })}</ReviewLink>
+      <ReviewLink id="capterra" className="public-text-link">{t({ key: "commercialSite.capterra" })}</ReviewLink>
     </div>
-    <SignupLink source="reviews-hero" intentOptions={{ returnTo: pathname + search + hash }}>Start free</SignupLink>
+    <SignupLink source="reviews-hero">{t({ key: "publicSite.startFree" })}</SignupLink>
   </section>;
 }
 
-// 기능 : 원본 포스터와 미제공 영상 안내를 표시하고 새 이력·사용자 범위에서는 이전 안내를 닫는다.
+// 기능 : 자료의 포스터에서 미제공 영상 안내를 열고 초점을 복귀한다.
 export function ReviewVideo() {
+  const { t } = useLocale();
   const { open, setOpen, posterRef } = useReviewVideo();
-  return <section className="review-video public-container" aria-label="Customer video">
-    <button ref={posterRef} type="button" className="review-video-poster" aria-label="Open customer video" onClick={() => setOpen(true)}>
-      <img className="review-poster-image" src={commercialAssets.poster} alt="Mary Mitchell customer interview poster" width="1400" height="788" />
-      <img className="review-play" src={commercialAssets.play} alt="" width="60" height="60" />
+  return <section className="review-video public-container" aria-label={t({ key: "commercialSite.video" })}>
+    <button ref={posterRef} type="button" className="review-video-poster" aria-label={t({ key: "commercialSite.videoOpen" })} onClick={() => setOpen(true)}>
+      <img className="review-poster-image" src={reviewPoster} alt="" width="1400" height="788" loading="lazy"/>
+      <span className="review-play"><Play size={22} aria-hidden="true"/>{t({ key: "commercialSite.videoOpen" })}</span>
     </button>
-    {open && <Dialog title="Customer video unavailable" onClose={() => setOpen(false)}>
-      <p>This video is currently unavailable.</p>
-      <button type="button" className="public-button" onClick={() => setOpen(false)}>Back to reviews</button>
+    {open && <Dialog title={t({ key: "commercialSite.videoTitle" })} onClose={() => setOpen(false)}>
+      <p>{t({ key: "commercialSite.videoUnavailable" })}</p>
+      <button type="button" className="public-button" onClick={() => setOpen(false)}>{t({ key: "commercialSite.backReviews" })}</button>
     </Dialog>}
   </section>;
 }
 
-// 기능 : 관찰·보관본으로 확인한 후기의 이름·직무·본문·순서를 정적 카드로 재현한다.
+// 기능 : 후기와 출처를 같은 앵커에 보존하고 영어 원문과 현지어 요약을 표시한다.
 export function ReviewGrid() {
+  const { locale, t } = useLocale();
   return <section className="review-section public-container">
-    <h2>Bonsai helps business owners <br />across all types of industries</h2>
-    <div className="review-grid">{reviewCards.map(card => <article className="review-card" id={card.id} key={card.id}>
-      <h3>{card.name}, {card.sourceHref ? <ReviewLink id={card.id}>{card.role}</ReviewLink> : <span>{card.role}</span>}</h3>
-      <p>{card.text}</p>
-    </article>)}</div>
+    <h2>{t({ key: "commercialSite.reviewsList" })}</h2>
+    <div className="review-grid">{reviewCards.map(card => {
+      const localized = readReviewSummary(card.id, locale);
+      const role = localized?.[0] ?? card.role;
+      return <article className="review-card" id={card.id} key={card.id}>
+        <h3>{card.name} <span>{card.sourceHref ? <ReviewLink id={card.id}>{role}</ReviewLink> : role}</span></h3>
+        {localized ? <><p>{localized[1]}</p><details><summary>{t({ key: "commercialSite.reviewOriginal" })}</summary><p lang="en">{card.text}</p></details></> : <p lang="en">{card.text}</p>}
+      </article>;
+    })}</div>
   </section>;
 }

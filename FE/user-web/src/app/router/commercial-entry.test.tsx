@@ -164,7 +164,7 @@ describe("G04 commercial routes and connected handoffs", () => {
     const path = kind === "review" ? "/reviews?keep=audit#review-11-brianna" : "/pricing?billing=monthly&keep=audit#plans";
     const state = { entry: { selected: [kind] } };
     await act(async () => router.navigate(path, { state }));
-    await click(kind === "review" ? ".reviews-ratings a" : ".is-recommended .pricing-bottom-cta");
+    await click(kind === "review" ? ".reviews-ratings a" : ".pricing-plan[aria-labelledby=plan-professional] .pricing-bottom-cta");
     const intent = publicState.intents[router.state.location.state.publicIntentId];
     expect(intent?.returnState).toEqual(state);
     state.entry.selected.push("later");
@@ -241,7 +241,7 @@ describe("G04 commercial routes and connected handoffs", () => {
     const state = { entry: { source: "owner-price" } };
     const origin = "/pricing?billing=yearly&keep=audit#plans";
     await act(async () => router.navigate(origin, { state }));
-    await click(".is-recommended .pricing-bottom-cta");
+    await click(".pricing-plan[aria-labelledby=plan-professional] .pricing-bottom-cta");
     const intentId = router.state.location.state.publicIntentId;
     await click(".public-pending a.public-button");
     expect(window.location.pathname + window.location.search).toBe("/app/settings/subscription?plan=professional&cycle=yearly");
@@ -268,7 +268,7 @@ describe("G04 commercial routes and connected handoffs", () => {
     for (const path of paths) {
       await click(`a[href="${path}"]`);
       expect(window.location.pathname).toBe(path);
-      expect(element(".public-pending").textContent).toContain("currently unavailable");
+      expect(element(".public-pending").textContent).toContain("지금은 원래 출처를 열 수 없어요");
       await click(".public-pending button");
       expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
       expect(router.state.location.state).toEqual(state);
@@ -329,7 +329,7 @@ describe("G04 commercial routes and connected handoffs", () => {
   it("uses the latest billing value and ignores duplicate plan submission", async () => {
     await act(async () => {
       element('input[value="monthly"]').click(); element('input[value="yearly"]').click();
-      const first = element('.is-recommended .pricing-plan-summary a');
+      const first = element('.pricing-plan[aria-labelledby=plan-professional] .pricing-plan-summary a');
       const second = element('.pricing-plan:last-child .pricing-bottom-cta');
       first.click(); second.click();
     });
@@ -364,7 +364,7 @@ describe("G04 commercial routes and connected handoffs", () => {
     await navigate("/pricing?billing=yearly"); await click('.pricing-plan:last-child .pricing-bottom-cta');
     expect(window.location.pathname).toBe("/preview/subscription");
     expect(element(".plan-handoff-summary").textContent).toContain("$792 USD");
-    expect(element(".plan-handoff-summary").textContent).toContain("Review your plan and billing cycle");
+    expect(element(".plan-handoff-summary").textContent).toContain("계속하기 전에 플랜과 청구 주기를 확인해 주세요");
     await click(".public-pending button");
     expect(window.location.pathname + window.location.search).toBe("/pricing?billing=yearly");
     await click('.pricing-plan:last-child .pricing-bottom-cta');
@@ -375,7 +375,7 @@ describe("G04 commercial routes and connected handoffs", () => {
       select.dispatchEvent(new Event("change", { bubbles: true }));
     });
     await traverse("back"); expect(container.querySelector(".plan-handoff-summary")).toBeNull();
-    await navigate("/pricing?billing=monthly"); await click('.is-recommended .pricing-bottom-cta');
+    await navigate("/pricing?billing=monthly"); await click('.pricing-plan[aria-labelledby=plan-professional] .pricing-bottom-cta');
     expect(element(".plan-handoff-summary").textContent).toContain("$39 USD");
     await navigate("/components"); await click(".preview-tools button");
     await traverse("back"); expect(container.querySelector(".plan-handoff-summary")).toBeNull();
@@ -408,7 +408,7 @@ describe("G04 commercial routes and connected handoffs", () => {
     const trigger = element(".review-video-poster"); trigger.focus();
     const overflow = document.body.style.overflow;
     await click(".review-video-poster");
-    expect(element("dialog").textContent).toContain("This video is currently unavailable");
+    expect(element("dialog").textContent).toContain("현재 이 영상을 재생할 수 없어요");
     expect(container.querySelector("video, iframe, audio")).toBeNull();
     expect(document.activeElement).toBe(element("[data-dialog-heading]"));
     await act(async () => element("dialog").dispatchEvent(new Event("cancel", { cancelable: true })));
@@ -418,9 +418,19 @@ describe("G04 commercial routes and connected handoffs", () => {
     expect(container.querySelector("dialog")).toBeNull(); expect(document.body.style.overflow).toBe(overflow);
   });
 
+  // 기능 : 선택 없는 직접 URL에서는 로그인 상태여도 임의 플랜을 인계하지 않는다.
+  it("requires a retained selection before entering signed-in subscription settings", async () => {
+    await act(async () => runtime.setSession("preview-a"));
+    await navigate("/preview/subscription");
+    expect(element(".public-pending").textContent).toContain("요금 페이지에서 플랜과 청구 주기를 선택해 주세요");
+    expect(container.querySelector(".public-pending a.public-button")).toBeNull();
+    await click(".public-pending button");
+    expect(window.location.pathname).toBe("/pricing");
+  });
+
   // 기능 : 새 공급자 수명에서는 이력 ID가 있어도 이전 메모리 선택을 재사용하지 않는지 확인한다.
   it("discards handoff memory on provider remount while retaining the URL cycle", async () => {
-    await navigate("/pricing?billing=monthly"); await click('.is-recommended .pricing-bottom-cta');
+    await navigate("/pricing?billing=monthly"); await click('.pricing-plan[aria-labelledby=plan-professional] .pricing-bottom-cta');
     await act(async () => root.unmount()); root = createRoot(container);
     await act(async () => root.render(<TestApp />));
     expect(container.querySelector(".plan-handoff-summary")).toBeNull();

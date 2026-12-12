@@ -1,3 +1,4 @@
+import { commercialSiteKo, commercialSiteJa, commercialSiteEn } from "./commercial-site-messages";
 import { publicSiteKo, publicSiteJa, publicSiteEn } from "./public-site-messages";
 import { benefitsKo, benefitsJa, benefitsEn } from "./benefits-messages";
 import { subscriptionKo, subscriptionJa, subscriptionEn } from "./subscription-messages";
@@ -46,6 +47,7 @@ export const ko = {
   ...subscriptionKo,
   ...benefitsKo,
   ...publicSiteKo,
+  ...commercialSiteKo,
   "page.publicCrm": "고객 관리",
   "page.publicConsulting": "컨설팅 업무 관리",
   "page.publicBusiness": "소규모 사업 관리",
@@ -146,6 +148,7 @@ export const ja: Resources = {
   ...subscriptionJa,
   ...benefitsJa,
   ...publicSiteJa,
+  ...commercialSiteJa,
   "page.publicCrm": "顧客管理",
   "page.publicConsulting": "コンサルティング業務管理",
   "page.publicBusiness": "小規模事業の管理",
@@ -204,6 +207,7 @@ export const en: Resources = {
   ...subscriptionEn,
   ...benefitsEn,
   ...publicSiteEn,
+  ...commercialSiteEn,
   "page.publicCrm": "CRM software",
   "page.publicConsulting": "Consulting work",
   "page.publicBusiness": "Small business management",

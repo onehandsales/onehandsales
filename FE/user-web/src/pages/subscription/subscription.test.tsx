@@ -80,5 +80,23 @@ it("retries offline and leaves a live focus target alone",async()=>{
 });
 // 기능 : G04 인계는 선택을 재확인하고 취소 복귀하며 G77 Business를 자동 가입하지 않는다.
 it("links public pricing handoff to a separate plan selection and returns its context",async()=>{
- await act(async()=>router.navigate('/preview/subscription?source=pricing#plans',{state:{extra:8}}));await click('.public-pending a.public-button');await waitFor(()=>expect(element('[data-open-subscription]')).toBeTruthy());await click('[data-open-subscription]');await click('[data-plan="business"]');await click('[data-choose-plan]');expect(element('[role="alert"]').textContent).toContain('Choose Starter');await click(close);await click('[data-return-pricing]');expect(window.location.search).toBe('?source=pricing');expect(window.location.hash).toBe('#plans');expect(router.state.location.state).toEqual({extra:8});
+  const origin = "/pricing?source=pricing#plans";
+  await act(async () => router.navigate(origin, { state: { extra: 8 } }));
+  await click('[aria-labelledby="plan-business"] .pricing-bottom-cta');
+  const handoff = router.state.location.state;
+  await act(async () => router.navigate("/preview/subscription?source=pricing#plans", { state: handoff, replace: true }));
+  await click(".public-pending a.public-button");
+  await waitFor(() => expect(element("[data-open-subscription]")).toBeTruthy());
+  await click("[data-open-subscription]");
+  await click('[data-plan="business"]');
+  await click("[data-choose-plan]");
+  expect(element('[role="alert"]').textContent).toContain("Choose Starter");
+  await click(close);
+  await click("[data-return-pricing]");
+  expect(window.location.search).toBe("?source=pricing");
+  expect(window.location.hash).toBe("#plans");
+  expect(router.state.location.state).toEqual(handoff);
+  await click(".public-pending button");
+  expect(location.pathname + location.search + location.hash).toBe(origin);
+  expect(router.state.location.state).toEqual({ extra: 8 });
 });

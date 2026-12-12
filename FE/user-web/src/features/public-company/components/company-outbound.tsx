@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { publicHistoryIndex,usePublicExperience,usePublicOrigin } from "@/features/public-web";
 import type { ReactNode } from "react";
 import { Link,useLocation,useNavigate } from "react-router-dom";
@@ -19,6 +20,7 @@ export function CompanyOutboundLink({ id, children, className }: { id: CompanyDe
 }
 // 기능 : 확인된 외부 목적지를 안내하고 실제 전송 없이 이전 로컬 화면으로 돌아간다.
 export function CompanyOutbound({ id }: { id: string }) {
+  const { t } = useLocale();
   const destination = findCompanyDestination(id); const location = useLocation(); const navigate = useNavigate();
   const { scope } = usePublicExperience();
   const claimNavigation = useCompanyNavigationGuard();
@@ -30,8 +32,13 @@ export function CompanyOutbound({ id }: { id: string }) {
     if (origin && index !== undefined && index > origin.index) void navigate(origin.index - index);
     else void navigate(destination?.origin ?? "/", { replace: true, flushSync: true });
   }
-  return <section className="company-outbound public-container"><h1>{destination?.title ?? "Destination not found"}</h1>
-    {destination ? <><p>{destination.description}</p><dl><dt>Contact</dt><dd>{destination.source}</dd></dl></> : <p>This page is unavailable.</p>}
-    <button type="button" className="public-button" onClick={returnToSource}>Go back</button><Link to="/">Back to landing</Link>
+  return <section className="company-outbound company-heading public-container">
+    <h1>{t({ key: destination?.title ?? "commercialSite.outboundMissing" })}</h1>
+    <p>{t({ key: destination?.description ?? "commercialSite.outboundUnavailable" })}</p>
+    {destination && <dl><dt>{t({ key: "commercialSite.externalDestination" })}</dt><dd><bdi>{destination.source}</bdi></dd></dl>}
+    <div className="company-actions">
+      <button type="button" className="public-button" onClick={returnToSource}>{t({ key: "publicSite.backPage" })}</button>
+      <Link className="public-feature-link" to="/">{t({ key: "publicSite.backHome" })}</Link>
+    </div>
   </section>;
 }

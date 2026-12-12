@@ -1,3 +1,4 @@
+import { companyPath, companyTitleKey } from "@/features/public-company";
 import type { MessageKey } from "@/lib/i18n/messages";
 type PageKey = Extract<MessageKey, `page.${string}`>;
 const sections: Record<string, PageKey> = {
@@ -18,8 +19,13 @@ const publicPages: Record<string, PageKey> = {
   about: "page.companyInfo", careers: "page.companyInfo", affiliates: "page.referral", u: "page.profile",
 };
 // 기능 : 경로의 업무 식별자/검색값을 바꾸지 않고 문서 제목의 공통 의미만 선택한다.
-export function routeTitleKey(pathname: string, notFound = false): PageKey {
+export function routeTitleKey(pathname: string, notFound = false) {
   if (notFound) return "page.notFound";
+  const company = companyPath(pathname);
+  const companyTitle = company && companyTitleKey(company);
+  if (companyTitle) return companyTitle;
+  if (pathname.startsWith("/outbound/reviews/")) return "commercialSite.reviewsList";
+  if (pathname === "/preview/subscription") return "commercialSite.selectionTitle";
   const parts = pathname.toLowerCase().split("/").filter(Boolean);
   if (parts[0] === "app") {
     const section = parts[1] === "settings" || parts[1] === "pending" ? parts[2] : parts[1];

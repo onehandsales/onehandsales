@@ -8,5 +8,5 @@ export function CompanyPage() {
   const { pathname } = useLocation();
   const path = companyPath(pathname);
   if (path?.startsWith("/outbound/")) return <CompanyOutbound key={path} id={path.slice("/outbound/".length)} />;
-  return <><ReferralAffiliateReturn /><CommercialAudiences />{path === "/affiliates" ? <AffiliateContent /> : path === "/careers" ? <CareersContent /> : <LegalContent key={path} kind={path === "/legal/privacy" ? "privacy" : "terms"} />}</>;
+  return <>{path === "/affiliates" && <div className="affiliate-return-area public-container"><ReferralAffiliateReturn /></div>}<CommercialAudiences />{path === "/affiliates" ? <AffiliateContent /> : path === "/careers" ? <CareersContent /> : <LegalContent key={path} kind={path === "/legal/privacy" ? "privacy" : "terms"} />}</>;
 }

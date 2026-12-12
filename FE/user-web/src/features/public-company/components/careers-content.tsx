@@ -1,11 +1,37 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import content from "../data/company-content.json";
 import { CompanyCards } from "./company-cards";
 import { CompanyOutboundLink } from "./company-outbound";
-// 기능 : 과거 채용 소개·사진·혜택·가치를 표시하고 실제 지원은 실행하지 않는다.
-export function CareersContent() {
-  return <div className="careers-content public-container"><section className="careers-gallery"><div className="careers-copy"><h1>We are hiring<br />a world-class team<br />to build the future of work</h1><p>We’re a growing team of ambitious leaders and talented doers who love tackling big challenges and operating at high velocity. If you feel like this is you, we'd love for you apply to one of our open positions below.</p><CompanyOutboundLink id="careers" className="public-button">View open positions</CompanyOutboundLink></div>{content.careers.photos.map((src, index) => <img key={src} src={src} alt={`Bonsai team activity from the historical careers page, photo ${index + 1}`} />)}</section>
-    <section className="careers-benefits"><h2>Our benefits</h2><CompanyCards cards={content.careers.cards.slice(0, 6)} /></section><img className="careers-group" src={content.careers.groups[0]} alt="Group wearing Bonsai sweatshirts" />
-    <section className="careers-values"><h2>Our values</h2><CompanyCards cards={content.careers.cards.slice(6)} /></section><img className="careers-group is-outdoor" src={content.careers.groups[1]} alt="Group gathered near an outdoor fountain" />
 
+// 기능 : 채용 자료의 소개·혜택·가치와 원래 공고 주소 안내를 연결한다.
+export function CareersContent() {
+  const { t } = useLocale();
+  return <div className="careers-content public-container">
+    <section className="careers-gallery">
+      <div className="careers-copy company-heading">
+        <h1>{t({ key: "commercialSite.careers" })}</h1>
+        <p>{t({ key: "commercialSite.careersIntro" })}</p>
+        <CompanyOutboundLink id="careers" className="public-button">{t({ key: "commercialSite.careersOpen" })}</CompanyOutboundLink>
+      </div>
+      <div className="careers-photos">
+        {content.careers.photos.slice(0, 4).map(src => <img key={src} src={src} alt="" loading="lazy"/>)}
+      </div>
+    </section>
+    <section id="benefits" className="careers-benefits">
+      <h2>{t({ key: "commercialSite.benefits" })}</h2>
+      <CompanyCards cards={content.careers.cards.slice(0, 6)}/>
+    </section>
+    <img className="careers-group" src={content.careers.groups[0]} alt={t({ key: "commercialSite.teamPhoto" })} loading="lazy"/>
+    <section id="values" className="careers-values">
+      <h2>{t({ key: "commercialSite.values" })}</h2>
+      <CompanyCards cards={content.careers.cards.slice(6)}/>
+    </section>
+    <img className="careers-group is-outdoor" src={content.careers.groups[1]} alt={t({ key: "commercialSite.teamPhoto" })} loading="lazy"/>
+    <details className="careers-more-photos">
+      <summary>{t({ key: "commercialSite.morePhotos" })}</summary>
+      <div className="careers-photos">
+        {content.careers.photos.slice(4).map(src => <img key={src} src={src} alt={t({ key: "commercialSite.teamPhoto" })} loading="lazy"/>)}
+      </div>
+    </details>
   </div>;
 }
