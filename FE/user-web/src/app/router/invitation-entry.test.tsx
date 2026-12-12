@@ -31,6 +31,8 @@ async function openInvitation() {
   await navigate("/components"); await choose(".preview-tools label:nth-of-type(2) select", workspace);
   await navigate("/app/settings/team"); await settle();
   await navigate(invitation);
+  expect(document.querySelectorAll(".invitation-header select")).toHaveLength(1);
+  expect(document.querySelector(".language-footer select")).toBeNull();
   expect(element(".invitation-fields h2").textContent).toBe("Invitation email does not match");
   await click(".invitation-fields .invitation-primary"); await settle();
 }

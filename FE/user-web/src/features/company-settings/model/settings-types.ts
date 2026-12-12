@@ -1,5 +1,6 @@
+import type { PreviewScope } from "@/features/preview/model/preview-types";
 export type CompanyAddress = { line1: string; line2: string; city: string; postal: string; region: string };
-export type CompanySettings = { name: string; country: string; currency: string; address: CompanyAddress | null; logo: File | null; publicProfile: boolean; slug: string; contactId: string };
+export type CompanySettings = { name: string; country: string; currency: string; address: CompanyAddress | null; logo: File | null; publicProfile: boolean; slug: string; contactId: PreviewScope["actorId"] };
 export type SettingsScenario = "normal" | "slow" | "save-error" | "read-error" | "empty" | "denied" | "logo-error";
 export const emptyAddress: CompanyAddress = { line1: "", line2: "", city: "", postal: "", region: "" };
 export const companyCountries = ["Malaysia", "Singapore", "South Korea", "United States"];

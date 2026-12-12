@@ -6,7 +6,10 @@ import type { InviteDraft, TeamFixture, TeamRow, TeamScenario, TeamState, TeamSt
 import { teamProjects, teamSeed } from "./team-seed";
 import { INVITATION_WORKSPACE_ID } from "@/mocks/invitation-seed";
 // 기능 : 작업공간별 초대 원본을 메모리에 보관하고 취소·중복·세션 경합을 저장 직전에 검사한다.
-export function createTeamStore(preview: PreviewRuntime, revokeAccess?: (member: TeamRow) => void): TeamStore {
+export function createTeamStore(preview: PreviewRuntime, { registeredOwner, revokeAccess }: {
+  registeredOwner?: (workspaceId: string) => Pick<TeamRow, "name" | "email"> | undefined;
+  revokeAccess?: (member: TeamRow) => void;
+} = {}): TeamStore {
   let projectSource: Parameters<TeamStore["connectProjects"]>[0] | null = null;
   const teams = new Map<string, TeamRow[]>(); const fixtures = new Map<string, TeamFixture>(); const listeners = new Set<() => void>();
   let state: TeamState = { version: 0, contextRevision: 0, scenario: "normal" }; let previous = preview.getSnapshot(); let generation = 0; let counter = 0; let fail = false;
@@ -16,8 +19,18 @@ export function createTeamStore(preview: PreviewRuntime, revokeAccess?: (member:
   function assertScope(scope: PreviewScope) { const now = preview.getSnapshot(); if (now.revision !== scope.revision || now.session?.id !== scope.actorId || now.workspaceId !== scope.workspaceId) throw new DOMException("Team scope changed", "AbortError"); }
   // 기능 : 원본 구성이 다른 두 시나리오를 작업공간별로 구분한다.
   function fixture(id: string) { return fixtures.get(id) ?? (id === INVITATION_WORKSPACE_ID ? "removing" : "inviting"); }
-  // 기능 : 새 작업공간에는 독립 seed를 한 번만 생성한다.
-  function rows(id: string) { let value = teams.get(id); if (!value) { value = teamSeed(id, fixture(id)); teams.set(id, value); } return value; }
+  // 기능 : 기존 팀 행 ID와 검증 데이터를 유지하면서 일반 가입 작업공간의 소유자 이름·이메일을 연결한다.
+  function rows(id: string) {
+    const previousRows = teams.get(id);
+    const value = previousRows ?? teamSeed(id, fixture(id));
+    const owner = registeredOwner?.(id);
+    const ownerRow = value.find(row => row.role === "Owner");
+    const updated = owner && ownerRow && (owner.name !== ownerRow.name || owner.email !== ownerRow.email)
+      ? value.map(row => row === ownerRow ? { ...ownerRow, ...owner } : row)
+      : value;
+    if (updated !== previousRows) teams.set(id, updated);
+    return updated;
+  }
   // 기능 : 저장 권한을 UI와 별개로 목 저장 경계에서도 확인한다.
   function assertWrite(scope: PreviewScope) { assertScope(scope); if (preview.getSnapshot().session?.role !== "owner" || state.scenario === "denied") throw new Error("Only the owner can change this team."); }
   // 기능 : 취소·실행 차수·문맥을 비동기 작업 이후 재검사한다.

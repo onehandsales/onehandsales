@@ -39,7 +39,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   // 기능 : 고객 저장소 문맥 구독을 앱 수명에 연결한다.
   useEffect(function connectClientScope() { return clients.connect(); }, [clients]);
   const [auth] = useState(() => createAuthStore(runtime));
-  const [team] = useState(() => createTeamStore(runtime, auth.revokeTeamInvitation));
+  const [team] = useState(() => createTeamStore(runtime, { registeredOwner: auth.registeredWorkspaceOwner, revokeAccess: auth.revokeTeamInvitation }));
   // 기능 : 팀 저장소의 문맥 구독을 앱 수명에 연결한다.
   useEffect(function connectTeamScope() { return team.connect(); }, [team]);
   const [projects] = useState(() => createProjectStore(runtime, clients, team));

@@ -10,7 +10,7 @@ export function useCompanyEditor(onSaved?: () => void) {
   const entry = useCompanyEntry();
   const { state: preview } = usePreviewEnvironment(); const { store, state } = useCompanySetup();
   const [draft, setDraft] = useState<CompanySettings | null>(null); const draftRef = useRef<CompanySettings | null>(null); const savedRevision = useRef(0);
-  const [savedProfile, setSavedProfile] = useState({ slug: "", enabled: false });
+  const [baseline, setBaseline] = useState<CompanySettings | null>(null);
   const [loading, setLoading] = useState(true); const [pending, setPending] = useState(false); const [error, setError] = useState(""); const [readKind, setReadKind] = useState(""); const [saved, setSaved] = useState(false); const [retry, setRetry] = useState(0);
   const request = useRef<AbortController | null>(null); const composing = useRef(false); const canEdit = preview.session?.role === "owner";
   const renderedRequest = request.current;
@@ -32,7 +32,7 @@ export function useCompanyEditor(onSaved?: () => void) {
     if (draftRef.current && !["read-error", "empty", "denied"].includes(state.settingsScenario)) return function cancelSave() { request.current?.abort(); };
     const controller = new AbortController(); const signal = AbortSignal.any([controller.signal, entry.lifetime.controller.signal]); request.current = controller; draftRef.current = null; setDraft(null); setLoading(true);
     void store.readSettings({ actorId: preview.session.id, workspaceId: preview.workspaceId, revision: preview.revision }, signal).then(value => {
-      if (signal.aborted || !entry.isCurrent()) return; savedRevision.current = value.settingsRevision; draftRef.current = value; setDraft(value); setSavedProfile({ slug: value.slug, enabled: value.publicProfile });
+      if (signal.aborted || !entry.isCurrent()) return; savedRevision.current = value.settingsRevision; draftRef.current = value; setDraft(value); setBaseline(value);
     }).catch((failure: unknown) => { if (!signal.aborted && entry.isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) { setError(failure instanceof Error ? failure.message : "Unable to read company."); setReadKind(failure instanceof CompanyReadError ? failure.kind : "read"); } }).finally(() => { if (request.current === controller) { request.current = null; if (entry.isCurrent()) setLoading(false); } });
     return function cancelOnLeave() { controller.abort(); request.current?.abort(); };
   }, [entry, preview.revision, preview.session, preview.workspaceId, retry, state.settingsScenario, store]);
@@ -48,7 +48,7 @@ export function useCompanyEditor(onSaved?: () => void) {
     focusOwner.current = document.activeElement;
     const message = settingsError(draftRef.current); if (message) { setError(message); return; }
     const controller = new AbortController(); const signal = AbortSignal.any([controller.signal, entry.lifetime.controller.signal]); request.current = controller; setPending(true); setSaved(false);
-    try { const value = await store.saveSettings(scope, draftRef.current, savedRevision.current, signal); if (!signal.aborted && entry.isCurrent()) { savedRevision.current = value.settingsRevision; draftRef.current = value; setDraft(value); setSavedProfile({ slug: value.slug, enabled: value.publicProfile }); setError(""); setSaved(true); onSaved?.(); } }
+    try { const value = await store.saveSettings(scope, draftRef.current, savedRevision.current, signal); if (!signal.aborted && entry.isCurrent()) { savedRevision.current = value.settingsRevision; draftRef.current = value; setDraft(value); setBaseline(value); setError(""); setSaved(true); onSaved?.(); } }
     catch (failure) { if (!signal.aborted && entry.isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setError(failure instanceof Error ? failure.message : "Unable to save company."); }
     finally { if (request.current === controller) { request.current = null; if (entry.isCurrent()) setPending(false); } }
   }
@@ -64,5 +64,5 @@ export function useCompanyEditor(onSaved?: () => void) {
   useEffect(function focusSaveError() { if (error && draft && !pending && entry.isCurrent() && (document.activeElement === focusOwner.current || document.activeElement === document.body)) errorSummary.current?.focus(); }, [error, draft, pending, entry]);
   // 기능 : 취소 버튼이 사라질 때 그 버튼의 초점만 현재 활성 저장 버튼으로 돌린다.
   useEffect(function focusAfterCancel() { if (pending || !restoreSubmit.current) return; restoreSubmit.current = false; if (entry.isCurrent() && document.activeElement === document.body) document.querySelector<HTMLButtonElement>(`button[form="${form.current?.id}"]`)?.focus(); }, [pending, entry]);
-  return { entry, form, errorSummary, reloadButton, draft, savedProfile, loading, pending, error, readKind, saved, dismissSaved, setComposing, keyDown, submit, canEdit, edit, save, cancel: cancelSaving, reload, companyId: scope ? "company-" + scope.workspaceId : "" };
+  return { entry, form, errorSummary, reloadButton, draft, baseline, loading, pending, error, readKind, saved, dismissSaved, setComposing, keyDown, submit, canEdit, edit, save, cancel: cancelSaving, reload, companyId: scope ? "company-" + scope.workspaceId : "" };
 }

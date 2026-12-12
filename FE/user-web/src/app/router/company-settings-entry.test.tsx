@@ -119,6 +119,21 @@ describe("G15 company settings journeys", () => {
     await navigate("/app/settings/company?visit=again");
     expect(document.body.querySelector(".company-save-notice")).toBeNull();
   });
+  // 기능 : 저장된 공개 프로필을 미리 본 뒤에도 회사 이름·공개 상태의 편집값과 호출 위치를 보존한다.
+  it("keeps company edits while previewing the stored public profile", async () => {
+    const name = '[aria-label="Company Name"]';
+    await input(name, "Uncommitted company name");
+    await click(".company-profile-toggle button:last-child");
+    const trigger = element<HTMLAnchorElement>(".profile-saved-link");
+    await act(async () => trigger.focus());
+    await click(".profile-saved-link");
+    expect(window.location.pathname).toBe("/app/settings/company");
+    expect(element("dialog h3").textContent).toBe("Studio A");
+    await click("dialog .dialog__footer button");
+    expect(document.activeElement).toBe(trigger);
+    expect(element<HTMLInputElement>(name).value).toBe("Uncommitted company name");
+    expect(element(".company-profile-toggle button:last-child").getAttribute("aria-pressed")).toBe("true");
+  });
   // 기능 : 비활성 초안을 취소하면 공개 상태가 유지되고 저장한 비활성은 공유 접근과 독립적으로 적용된다.
   it("keeps profile URL and shared access independent of saved visibility", async () => {
     const slug = element<HTMLInputElement>('[aria-label="Profile URL slug"]').value;

@@ -381,6 +381,7 @@ describe("G13 local business setup journeys", () => {
     expect(container.querySelector('.setup-form')).toBeNull();
     await click('.auth-account > button'); await click('#account-popover a[href="/app/settings/team"]'); await settle();
     expect(location.pathname).toBe("/app/settings/team");
+    expect(element(".team-table tbody tr:first-child").textContent).toContain("setup@example.test");
     expect(container.textContent).not.toContain("sample@example.test");
   }, 10000);
 });

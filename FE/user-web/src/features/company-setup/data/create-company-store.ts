@@ -17,7 +17,7 @@ export function createCompanyStore(preview: PreviewRuntime, auth: AuthStore): Co
   // 기능 : 독립 G01 작업공간의 회사 fixture를 고정 ID로 준비한다.
   function seed() { companies.clear(); for (const session of PREVIEW_SESSIONS) for (const workspace of session.workspaces) companies.set(workspace.id, { ...structuredClone(initialSetup), id: "company-" + workspace.id, workspaceId: workspace.id, name: workspace.name, industry: "Design", invites: [], setupComplete: true, ...settingsSeed(workspace.id, session.id) }); }
   // 기능 : 원본 계정과 구분한 목 공개 주소·회사 편집 초기 상태를 만든다.
-  function settingsSeed(workspaceId: string, actorId: string) { return { detailsComplete: false, settingsRevision: 0, branding: initialBrandDefaults(), brandingRevision: 0, address: null, logo: null, publicProfile: true, slug: workspaceId, contactId: actorId }; }
+  function settingsSeed(workspaceId: string, actorId: PreviewScope["actorId"]) { return { detailsComplete: false, settingsRevision: 0, branding: initialBrandDefaults(), brandingRevision: 0, address: null, logo: null, publicProfile: true, slug: workspaceId, contactId: actorId }; }
   seed();
   // 기능 : 안정된 외부 스냅샷을 갱신해 같은 회사 소비 화면을 다시 그린다.
   function publish() { state = { ...state, version: state.version + 1 }; listeners.forEach(listener => listener()); }

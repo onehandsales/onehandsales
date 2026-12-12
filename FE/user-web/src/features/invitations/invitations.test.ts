@@ -5,7 +5,7 @@ import { createTeamStore } from "@/features/team/data/create-team-store";
 import { invitationAccess } from "@/features/preview";
 // 기능 : 같은 workspace·초대 ID를 가진 소유자 팀과 초대 수락자를 독립 목 실행에 준비한다.
 function setup() {
-  const preview = createPreviewRuntime(); const auth = createAuthStore(preview); const team = createTeamStore(preview, auth.revokeTeamInvitation); team.connect(); auth.connect(); preview.setSession("preview-a");
+  const preview = createPreviewRuntime(); const auth = createAuthStore(preview); const team = createTeamStore(preview, { revokeAccess: auth.revokeTeamInvitation }); team.connect(); auth.connect(); preview.setSession("preview-a");
   const scope = { actorId: "preview-a" as const, workspaceId: "studio-a", revision: preview.getSnapshot().revision }; team.setFixture(scope, "removing"); preview.setSession(null);
   return { preview, auth, team, target: team.invitation("studio-a", "studio-a:invite-jon")! };
 }

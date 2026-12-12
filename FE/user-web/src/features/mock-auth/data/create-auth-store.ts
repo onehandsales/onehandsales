@@ -182,6 +182,16 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   function completeSetup(id: ActorId) { const record = [...records.values()].find(entry => entry.account.id === id); if (record) { record.account = { ...record.account, setupComplete: true }; publish({}); } }
   // 기능 : 공개 소비자가 credential 저장소를 직접 수정하지 못하도록 계정 복사본만 제공한다.
   function getAccount(id: ActorId) { const account = [...records.values()].find(record => record.account.id === id)?.account; return account ? structuredClone(account) : undefined; }
+  // 기능 : 일반 가입으로 만든 작업공간의 소유자 표시만 제공하고 검증용 표본의 팀 구성은 유지한다.
+  function registeredWorkspaceOwner(workspaceId: string) {
+    for (const { account } of records.values()) {
+      if (!account.verified || PREVIEW_SESSIONS.some(seed => seed.id === account.id)) continue;
+      const { session, name, email } = account;
+      const role = session.memberships?.[workspaceId]?.role ?? session.role;
+      if (role === "owner" && session.workspaces.some(workspace => workspace.id === workspaceId)) return { name, email };
+    }
+    return undefined;
+  }
   // 기능 : 초대 대상과 현재 계정을 대조한 뒤 팀 수락·계정·작업공간 세션을 한 동기 구간에서 반영한다.
   const acceptInvitation: AuthStore["acceptInvitation"] = async function acceptInvitation(input, revision, signal, claim) {
     const submittedGeneration = generation; const target = structuredClone(input.target); const email = target.email.toLowerCase();
@@ -231,5 +241,5 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     assertCurrent(revision, signal);
     return preview.getSnapshot().session?.id === id && !!record && record.passwordDigest === digest;
   }
-  return { deletion, verifyPassword, getSnapshot, subscribe, connect, setScenario, acceptInvitation, revokeTeamInvitation, register, verifyEmail, expireEmailChallenge, cancelEmailChallenge, getAccount, completeSetup, login, verifyFactor, expireFactor, renewFactor, cancelFactor, logout, expireSession, clearNotice, requestReset, resetPassword, expireReset, cancelReset };
+  return { deletion, verifyPassword, getSnapshot, subscribe, connect, setScenario, acceptInvitation, registeredWorkspaceOwner, revokeTeamInvitation, register, verifyEmail, expireEmailChallenge, cancelEmailChallenge, getAccount, completeSetup, login, verifyFactor, expireFactor, renewFactor, cancelFactor, logout, expireSession, clearNotice, requestReset, resetPassword, expireReset, cancelReset };
 }

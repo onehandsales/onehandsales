@@ -1,4 +1,7 @@
 export const companyKo = {
+  "company.savedProfilePreview": "저장된 공개 프로필",
+  "company.previewKeepsDraft": "저장된 정보가 표시돼요. 편집 중인 내용은 그대로예요.",
+  "company.resumeEditing": "편집 계속하기",
   "company.companyHeading": "회사 정보",
   "company.companyIntro": "문서와 공개 프로필에 표시할 회사 정보를 관리해요.",
   "company.companyIdentity": "기본 정보",
@@ -135,6 +138,9 @@ export const companyKo = {
 } as const;
 
 export const companyJa = {
+  "company.savedProfilePreview": "保存済みの公開プロフィール",
+  "company.previewKeepsDraft": "保存した情報が表示されます。編集中の内容はそのまま残ります。",
+  "company.resumeEditing": "編集を続ける",
   "company.companyHeading": "会社情報",
   "company.companyIntro": "書類や公開プロフィールに表示する会社情報を管理します。",
   "company.companyIdentity": "基本情報",
@@ -271,6 +277,9 @@ export const companyJa = {
 } as const;
 
 export const companyEn = {
+  "company.savedProfilePreview": "Saved public profile",
+  "company.previewKeepsDraft": "This preview shows saved information. Your edits are still here.",
+  "company.resumeEditing": "Continue editing",
   "company.companyHeading": "Company Settings",
   "company.companyIntro": "Manage the information shown on documents and your public profile.",
   "company.companyIdentity": "Business information",
