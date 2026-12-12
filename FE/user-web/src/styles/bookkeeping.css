@@ -396,3 +396,19 @@
     border-top-color: var(--color-primary);
   }
 }
+
+/* 기능 : 현재 범위로 만든 CSV의 상태와 원문 미리보기를 같은 대화 상자에서 읽는다. */
+.dialog.ledger-export-dialog {
+  width: 560px;
+  max-width: calc(100vw - 24px);
+  color: var(--color-ink);
+}
+.ledger-export-dialog::backdrop { background: var(--color-overlay, rgb(19 32 50 / 44%)); backdrop-filter: none; }
+.ledger-export-dialog .dialog__content { padding: clamp(16px, 4vw, 28px); }
+.ledger-export-dialog h2 { margin: 4px 30px 12px 0; text-align: start; }
+.ledger-export-symbol { display: block; margin: 0 0 8px; color: var(--color-primary); }
+.ledger-export-state, .ledger-export-preview pre { background: var(--color-canvas); border-radius: var(--radius-control); }
+.ledger-export-state { min-height: 0; padding: 16px; }
+.ledger-export-state .ledger-primary { background: var(--color-primary); }
+.ledger-export-dots i { background: var(--color-primary); }
+.ledger-export-dialog :focus-visible { outline-color: var(--color-focus); }

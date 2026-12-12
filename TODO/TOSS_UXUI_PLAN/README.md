@@ -1,6 +1,6 @@
 # 토스 방향 UX/UI·3개 언어 전환 계획
 
-**현재 상태 · 2026-12-12**. 확인된 OneHand CRM 디자인 방향으로 재작업 묶음 1~6의 개발 범위를 마쳤다. [TG18 제안서 발송·내부 수락·예약 안내 설정](TG18.md#tg18-redesign-result)과 [FRONT_AGENT 추가 검토](TG18.md#tg18-front-agent-followup)을 개발 검증하고 사용자 직접 검수를 기다린다. [묶음 6 FRONT_AGENT 추가 검토](TG23.md#batch6-front-agent-followup), [묶음 6 검증·사용자 인계](TG24.md#batch6-final-review), [묶음 5 FRONT_AGENT 검토](TG22.md#batch5-front-agent-followup), [묶음 4 검토](TG17.md#batch4-front-agent-followup)를 참고한다. TG25 이후는 별도 요청을 따른다.
+**현재 상태 · 2026-12-12**. 확인된 OneHand CRM 디자인 방향으로 재작업 묶음 1~7의 개발 범위를 마쳤다. 최신 주소와 검수 순서는 [묶음 7 장부 인계](TG27.md#batch7-final-review)에 있다. [TG18 제안서 발송·내부 수락·예약 안내 설정](TG18.md#tg18-redesign-result)과 [FRONT_AGENT 추가 검토](TG18.md#tg18-front-agent-followup)을 개발 검증하고 사용자 직접 검수를 기다린다. [묶음 6 FRONT_AGENT 추가 검토](TG23.md#batch6-front-agent-followup), [묶음 6 검증·사용자 인계](TG24.md#batch6-final-review), [묶음 5 FRONT_AGENT 검토](TG22.md#batch5-front-agent-followup), [묶음 4 검토](TG17.md#batch4-front-agent-followup)를 참고한다. TG28 이후는 별도 요청을 따른다.
 
 대상 · `FE/user-web`의 공개·인증·로그인 후 업무·공유 화면. 이전 TG00~TG08의 개발 이력과 현재 43개 Goal을 이어간다.
 

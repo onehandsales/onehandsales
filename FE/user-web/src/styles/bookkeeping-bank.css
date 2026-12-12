@@ -58,3 +58,38 @@
 .ledger-bank-support { position:absolute; bottom:16px; right:20px; color:#98a39c; font-size:12px; }
 .ledger-bank-support a { color:#56aa2c; text-decoration:underline; }
 @media(max-width:600px) { .ledger-bank-support { position:static; display:block; margin-top:24px; } }
+
+/* 기능 : 같은 비용 조건으로 복귀하는 은행 안내와 실제 연결 상태를 구분한다. */
+.ledger-bank-page {
+  padding: clamp(16px, 4vw, 48px);
+  min-height: calc(100dvh - 70px);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+.ledger-bank-page .ledger-bank-nav, .ledger-bank-page .ledger-bank-card, .ledger-bank-page .ledger-bank-status {
+  width: min(100%, 720px);
+  margin-inline: auto;
+  max-width: none;
+}
+.ledger-bank-page .ledger-bank-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ledger-bank-page .ledger-bank-nav a { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; color: var(--color-primary); }
+.ledger-bank-page .ledger-bank-card, .ledger-bank-page .ledger-bank-status {
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  padding: clamp(20px, 5vw, 48px);
+}
+.ledger-bank-page .ledger-bank-card { min-height: 0; }
+.ledger-bank-card h1 { margin: 12px 0 8px; font-size: clamp(24px, 4vw, 38px); line-height: 1.25; }
+.ledger-bank-card p, .ledger-plaid-content > p { margin: 0 0 16px; color: var(--color-muted); }
+.ledger-bank-page .ledger-bank-status { margin-top: 12px; padding-block: 12px; }
+.ledger-bank-icon { color: var(--color-primary); }
+.ledger-bank-page .ledger-primary, .ledger-plaid-dialog .ledger-plaid-action {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary, white);
+  border-radius: var(--radius-control);
+  min-height: 44px;
+}
+.ledger-bank-page :focus-visible, .ledger-plaid-dialog :focus-visible { outline-color: var(--color-focus); }
+.ledger-plaid-content > svg { margin-bottom: 12px; }

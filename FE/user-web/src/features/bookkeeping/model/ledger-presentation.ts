@@ -16,12 +16,21 @@ const errorKeys = [
   "ledger.imageReadFailed", "ledger.imageNameError", "ledger.badExpenseImage", "ledger.imageTypeError", "ledger.imageSizeError",
   "ledger.categoryWorkspace", "ledger.projectWorkspace", "ledger.businessCategory", "ledger.reloadExpense", "ledger.reloadCategories",
   "ledger.reloadBulk", "ledger.availableCategory",
+  "ledger.exportWriteError", "ledger.exportScopeError", "ledger.bankReadError", "ledger.bankSessionError", "ledger.bankFail",
+  "ledger.invalidCsvFile", "ledger.csvLocalReadError", "ledger.csvDecodeError", "ledger.csvControlError", "ledger.csvMinColumns",
+  "ledger.csvNoRows", "ledger.csvQuotes", "ledger.csvBadBillable", "ledger.csvBadName", "ledger.csvBadAmount", "ledger.csvBadDate",
+  "ledger.csvBadCurrency", "ledger.csvRequiredMapping", "ledger.csvSavedLookup", "ledger.csvSavedRead",
+  "ledger.csvTextSize", "ledger.csvTableLimit", "ledger.csvCellLimit", "ledger.csvRowLimit", "ledger.csvImportUnavailable",
 ] as const satisfies readonly (keyof typeof ledgerEn & LedgerPlainKey)[];
 const errorKeyByText: ReadonlyMap<string, LedgerPlainKey> = new Map(errorKeys.map(key => [ledgerEn[key], key]));
 
 // 기능 : 목 저장소가 반환한 오류를 현재 언어에서 설명하고 기존 데이터 계약을 보존한다.
 export function ledgerError(locale: Locale, error: string) {
   const key = errorKeyByText.get(error);
+  const columns = /^Line (\d+) has (\d+) columns; expected (\d+)\.$/.exec(error);
+  if (columns) return translate(locale, { key: "ledger.csvColumnCount", values: { line: columns[1]!, found: columns[2]!, expected: columns[3]! } });
+  const quotes = /^Malformed CSV near line (\d+)\. Check quotation marks\.$/.exec(error);
+  if (quotes) return translate(locale, { key: "ledger.csvMalformedLine", values: { line: quotes[1]! } });
   return key ? translate(locale, { key }) : locale === "en" ? error : translate(locale, { key: "ledger.unknownError" });
 }
 
