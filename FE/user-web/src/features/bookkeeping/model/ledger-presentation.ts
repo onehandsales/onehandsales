@@ -11,6 +11,11 @@ const errorKeys = [
   "ledger.validCategory", "ledger.validProject", "ledger.validPage",
   "ledger.incomeAmountFormat", "ledger.incomeAmountZero", "ledger.incomeDayFormat", "ledger.incomeCurrencyTax",
   "ledger.incomeDeletePending", "ledger.incomeSaveMissing",
+  "ledger.editBilled", "ledger.expenseConflict", "ledger.expenseNameError", "ledger.expenseIntervalError", "ledger.expenseUnitError",
+  "ledger.expenseNoteError", "ledger.categoryNameError", "ledger.categoryColorError", "ledger.bulkFailed", "ledger.bulkClosed",
+  "ledger.imageReadFailed", "ledger.imageNameError", "ledger.badExpenseImage", "ledger.imageTypeError", "ledger.imageSizeError",
+  "ledger.categoryWorkspace", "ledger.projectWorkspace", "ledger.businessCategory", "ledger.reloadExpense", "ledger.reloadCategories",
+  "ledger.reloadBulk", "ledger.availableCategory",
 ] as const satisfies readonly (keyof typeof ledgerEn & LedgerPlainKey)[];
 const errorKeyByText: ReadonlyMap<string, LedgerPlainKey> = new Map(errorKeys.map(key => [ledgerEn[key], key]));
 

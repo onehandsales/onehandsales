@@ -275,3 +275,124 @@
 .ledger-expense-search { width: min(100%, 370px); padding-block: 4px; padding-inline: 10px 4px; }
 .ledger-expense-search > svg { flex: none; }
 .ledger-body .ledger-expense-search > button { padding: 6px 10px; min-height: 34px; }
+
+/* 기능 : 비용의 필수 입력, 업무 연결, 메모·첨부를 구획으로 나누고 저장 제어를 한곳에 모은다. */
+.ledger-expense-dialog .dialog__surface { width: 840px; }
+.ledger-expense-dialog h2, .ledger-category-dialog h2, .ledger-bulk-dialog h2 {
+  margin: 0;
+  padding: 24px 56px 16px 24px;
+  border: 0;
+  text-align: start;
+}
+.ledger-expense-kind, .ledger-bulk-kind {
+  position: static;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 24px 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+}
+.ledger-bulk-kind { margin: 0 0 20px; }
+:is(.ledger-expense-kind, .ledger-bulk-kind) button {
+  min-height: 44px;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+:is(.ledger-expense-kind, .ledger-bulk-kind) [aria-pressed="true"] {
+  color: var(--color-primary);
+  border-color: var(--color-divider);
+  border-radius: var(--radius-control);
+}
+.ledger-expense-fields { grid-template-columns: minmax(0, 1fr) minmax(180px, .42fr); gap: 16px; padding: 0 24px; }
+.ledger-expense-main, .ledger-expense-aside {
+  padding: 18px;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--color-canvas);
+}
+.ledger-expense-row { gap: 12px; margin-bottom: 16px; }
+.ledger-expense-money { grid-template-columns: minmax(0, 1.2fr) minmax(75px, .65fr) minmax(0, 1fr); align-items: start; }
+.ledger-expense-project { border-color: var(--color-divider); padding-top: 16px; }
+.ledger-expense-dialog label { gap: 6px; }
+.ledger-expense-dialog :is(input:not([type="checkbox"]), select, textarea), .ledger-bulk-dialog select, .ledger-category-dialog input {
+  border-color: var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+}
+.ledger-expense-dialog input[type="date"] { font-size: 14px; }
+.ledger-expense-dialog .ledger-check {
+  border: 0;
+  padding: 4px 0;
+  font-size: inherit;
+  min-height: 44px;
+}
+.ledger-check input, .ledger-personal input, .ledger-selectable input[type="checkbox"] { accent-color: var(--color-primary); }
+.ledger-expense-repeat-help { color: var(--color-muted); }
+.ledger-expense-aside .ledger-add-note, .ledger-image-input, .ledger-expense-dialog summary { color: var(--color-primary); }
+.ledger-image-input {
+  background: var(--color-surface);
+  border-color: var(--color-divider);
+  border-radius: var(--radius-control);
+  min-height: 44px;
+  margin-bottom: 12px;
+}
+.ledger-expense-aside .ledger-add-note { margin: 12px 0; min-height: 44px; }
+.ledger-expense-aside small { margin-top: 12px; color: var(--color-muted); }
+.ledger-expense-help { margin: 14px 24px; }
+.ledger-expense-dialog summary { font-style: normal; }
+.ledger-expense-dialog footer, .ledger-bulk-dialog footer, .ledger-category-dialog footer, .ledger-detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ledger-bulk-dialog h2 { padding: 0 20px 16px 0; }
+.ledger-bulk-dialog .ledger-primary, .ledger-category-dialog .ledger-primary { width: auto; margin: 0; }
+.ledger-category-dialog form { padding: 0 24px 24px; }
+.ledger-category-dialog label { display: grid; gap: 6px; }
+.ledger-category-dialog input { text-align: start; font-size: inherit; }
+.ledger-palette { margin: 16px 0; border: 1px solid var(--color-divider); box-shadow: none; }
+.ledger-palette button { min-block-size: 28px; }
+.ledger-detail-amount { margin: 0 0 16px; font-weight: 700; font-size: 26px; overflow-wrap: anywhere; }
+.ledger-detail-amount small { font-size: 14px; color: var(--color-muted); }
+.ledger-expense-detail dl { background: var(--color-canvas); border-radius: var(--radius-panel); padding: 14px; }
+.ledger-expense-detail dl dt { color: var(--color-muted); }
+.ledger-expense-detail :is(h2, dd, figcaption) { overflow-wrap: anywhere; }
+.ledger-detail-actions { margin-top: 16px; }
+.ledger-bulk-bar { background: var(--color-ink); border-radius: var(--radius-panel); }
+:is(.ledger-expense-dialog, .ledger-category-dialog, .ledger-bulk-dialog, .ledger-expense-detail) .ledger-primary {
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+:is(.ledger-expense-dialog, .ledger-category-dialog, .ledger-bulk-dialog, .ledger-expense-detail) :focus-visible,
+.ledger-image-input:focus-within { outline-color: var(--color-focus); }
+
+@media (max-width: 760px) {
+  .ledger-expense-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .ledger-expense-fields { padding: 0 14px; }
+  .ledger-expense-main, .ledger-expense-aside { padding: 14px; }
+  .ledger-expense-money { grid-template-columns: minmax(0, 1fr); }
+  .ledger-expense-dialog footer { padding-inline: 14px; }
+}
+.ledger-table .ledger-badge {
+  display: inline-block;
+  border-inline-start: 3px solid var(--color-border);
+  color: var(--color-ink);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* 기능 : 좁은 화면의 저장 안내가 기록 행과 다음 행동을 가리지 않게 한다. */
+@media (max-width: 700px) {
+  .ledger-body .ledger-notice {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin: 0 0 12px;
+    border-top-color: var(--color-primary);
+  }
+}

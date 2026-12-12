@@ -9,6 +9,7 @@ import { useBookkeepingNavigation } from "../hooks/use-bookkeeping-navigation";
 import { useExpenseExport } from "../hooks/use-expense-export";
 import { useExpenseFilters } from "../hooks/use-expense-filters";
 import { useExpenseSelection } from "../hooks/use-expense-selection";
+import { canEditExpense } from "../model/expense-values";
 import type { LedgerExpense } from "../model/bookkeeping-types";
 import { emptyExpenseFilters,expenseFilterPatch } from "../model/expense-filters";
 import { BankConnectionWorkspace } from "./bank-connection-workspace";
@@ -82,6 +83,7 @@ function BookkeepingContent({ query, nav, filters, onBankEnter }: { onBankEnter(
   const [bulkOpen, setBulkOpen] = useState(false); const bulkOpenRef = useRef(false); const bulkTrigger = useRef<HTMLButtonElement>(null); const bulkFocus = useRef<number | null>(null);
   const selection = useExpenseSelection(canSelect);
   const [createdExpense, setCreatedExpense] = useState<string | null>(null);
+  const [editingExpense, setEditingExpense] = useState<LedgerExpense | null>(null);
   const [expenseOpen, setExpenseOpen] = useState(false); const newExpense = useRef<HTMLButtonElement>(null); const expenseId = new URLSearchParams(nav.location.search).get("expense");
   const menuLife = useRef({ open: false, cycle: 0 }); const menuCycle = menuLife.current.cycle;
   const [categoryOpen, setCategoryOpen] = useState(false); const [menu, setMenu] = useState(false); const [feedback, setFeedback] = useState<{ messages: Message[]; id: number; kind: "" | "bulk" }>({ messages: [], id: 0, kind: "" }); const notice = feedback.messages.map(t).join(" "); const noticeSequence = useRef(0); const noticePanel = useRef<HTMLDivElement>(null); const newCategory = useRef<HTMLButtonElement>(null); const expenseMenu = useRef<HTMLButtonElement>(null);
@@ -118,6 +120,20 @@ function BookkeepingContent({ query, nav, filters, onBankEnter }: { onBankEnter(
   function openCategory() { if (!query.entry.isCurrent() || !query.editable || !query.data || query.error || query.isFetching) return; newCategory.current?.focus(); setNotice(); setCategoryOpen(true); }
   // 기능 : 새 비용 입력은 직전 안내를 지우고 진입 초점을 보존한다.
   function openExpense() { if (!query.entry.isCurrent() || !query.editable || !query.data || query.error || query.isFetching) return; newExpense.current?.focus(); setNotice(); setCreatedExpense(null); setExpenseOpen(true); }
+  // 기능 : 현재 조회의 같은 비용만 편집하고 상세 주소와 선택 문맥을 보존한다.
+  function openExpenseEdit(row: LedgerExpense) {
+    if (!query.entry.isCurrent() || !query.editable || query.isFetching || query.error
+      || query.store.getSnapshot().version !== query.state.version || row.id !== expenseId || !canEditExpense(row)) return;
+    setNotice();
+    setEditingExpense(row);
+  }
+
+  // 기능 : 수정 결과의 같은 ID를 목록·합계와 상세에서 다시 읽는다.
+  function finishExpenseEdit() {
+    if (!query.entry.isCurrent()) return;
+    setEditingExpense(null);
+    setNotice([{ key: "ledger.expenseUpdated" }]);
+  }
   // 기능 : 저장된 비용 ID를 유지하며 실제 목록에 적용된 기간·통화로만 범위 밖 안내를 판단한다.
   function onExpenseSaved(row: LedgerExpense) {
     if (!query.entry.isCurrent()) return;
@@ -161,7 +177,8 @@ function BookkeepingContent({ query, nav, filters, onBankEnter }: { onBankEnter(
     {(nav.tab === "income" || nav.tab === "overview") && <IncomeWorkspace data={query.data} scope={query.scope} pending={query.isFetching} error={!!query.error} editable={query.editable} tab={nav.tab} period={nav.period} incomeId={new URLSearchParams(nav.location.search).get("income")} onNavigate={nav.update} open={incomeOpen} onOpen={openIncome} onClose={() => setIncomeOpen(false)} />}
     {bulkOpen && query.data && <BulkExpenseEditor scope={query.scope} targets={selection.targets} rows={query.data.expenses} categories={query.data.categories} onClose={closeBulk} onSaved={onBulkSaved} />}
     {expenseOpen && query.data && <ExpenseEditor scope={query.scope} categories={query.data.categories} onClose={() => setExpenseOpen(false)} onSaved={onExpenseSaved} />}
-    {expenseId && query.data && !query.error && !query.isFetching && <ExpenseDetail projectLoading={filters.choices.isFetching} projectName={filters.choices.data?.projects.find(project => project.id === query.data?.expenses.find(row => row.id === expenseId)?.projectId)?.name} row={query.data.expenses.find(row => row.id === expenseId)} categories={query.data.categories} onClose={() => nav.update({ expense: null }, true)} />}
+    {editingExpense && query.data && <ExpenseEditor existing={editingExpense} scope={query.scope} categories={query.data.categories} onClose={() => setEditingExpense(null)} onSaved={finishExpenseEdit} />}
+    {!editingExpense && expenseId && query.data && !query.error && !query.isFetching && <ExpenseDetail onEdit={query.editable ? openExpenseEdit : undefined} projectLoading={filters.choices.isFetching} projectName={filters.choices.data?.projects.find(project => project.id === query.data?.expenses.find(row => row.id === expenseId)?.projectId)?.name} row={query.data.expenses.find(row => row.id === expenseId)} categories={query.data.categories} onClose={() => nav.update({ expense: null }, true)} />}
     {exportForm.phase !== "closed" && <ExpenseExportDialog form={exportForm} />}
     {categoryOpen && <CategoryEditor scope={query.scope} onClose={() => setCategoryOpen(false)} onSaved={row => { setCategoryOpen(false); setNotice([{ key: "ledger.categoryAdded", values: { name: row.name } }]); }} />}
   </>;

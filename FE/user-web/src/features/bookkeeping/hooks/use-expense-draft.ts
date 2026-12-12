@@ -2,16 +2,16 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PreviewScope } from "@/features/preview";
 import { useBookkeepingStore } from "../data/bookkeeping-context";
-import { copyExpense, expenseValues, ExpenseValidationError } from "../model/expense-values";
+import { copyExpense, expenseDraftFromRow, expenseValues, ExpenseValidationError } from "../model/expense-values";
 import type { ExpenseDraft, LedgerExpense } from "../model/bookkeeping-types";
 import { useBookkeepingEntry } from "./use-bookkeeping-entry";
 import { useBookkeepingMutation } from "./use-bookkeeping-mutation";
 import { useExpenseImage } from "./use-expense-image";
 // 기능 : 열기별 비용 초안·조합·이미지·최초 제출 의도를 저장 원본과 분리한다.
-export function useExpenseDraft(scope: PreviewScope, onSaved: (row: LedgerExpense) => void, onClose: () => void, projectId?: string) {
+export function useExpenseDraft(scope: PreviewScope, onSaved: (row: LedgerExpense) => void, onClose: () => void, projectId?: string, existing?: LedgerExpense) {
   const { store, state } = useBookkeepingStore(); const entry = useBookkeepingEntry(); const mutation = useBookkeepingMutation(entry);
-  const [draft, setDraft] = useState(() => ({ ...store.initialExpenseDraft(), ...(projectId ? { projectId } : {}) })); const latest = useRef(draft);
-  const [noteOpen, setNoteOpen] = useState(false); const [intent] = useState(() => crypto.randomUUID()); const attempted = useRef<ExpenseDraft | null>(null);
+  const [draft, setDraft] = useState(() => existing ? expenseDraftFromRow(existing) : { ...store.initialExpenseDraft(), ...(projectId ? { projectId } : {}) }); const latest = useRef(draft);
+  const [noteOpen, setNoteOpen] = useState(() => !!existing?.note); const [intent] = useState(() => crypto.randomUUID()); const attempted = useRef<ExpenseDraft | null>(null);
   const visit = useMemo(() => ({ key: entry.key, closed: false }), [entry.key]); const composing = useRef(false); const compositionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const element = useRef<HTMLFormElement>(null); const [invalid, setInvalid] = useState<keyof ExpenseDraft | null>(null); const client = useQueryClient();
   const projectKey = ["ledger-project-choices", scope, state.scenario, state.version];
@@ -43,7 +43,7 @@ export function useExpenseDraft(scope: PreviewScope, onSaved: (row: LedgerExpens
     try { if (!attempted.current) { expenseValues(latest.current); attempted.current = copyExpense(latest.current); } }
     catch (reason) { if (reason instanceof ExpenseValidationError) { setInvalid(reason.field); element.current?.querySelector<HTMLElement>(`[data-expense-field="${reason.field}"]`)?.focus(); } mutation.setError((reason as Error).message); return; }
     const input = attempted.current;
-    const row = await mutation.run(async signal => { const saved = await store.createExpense(scope, input, intent, signal); const data = await store.read(scope, signal); const found = data.expenses.find(value => value.id === saved.id); if (!found) throw new Error("Saved expense could not be reloaded. Retry this request."); return found; });
+    const row = await mutation.run(async signal => { const saved = existing ? await store.updateExpense(scope, existing, input, intent, signal) : await store.createExpense(scope, input, intent, signal); const data = await store.read(scope, signal); const found = data.expenses.find(value => value.id === saved.id && value.revision === saved.revision); if (!found) throw new Error("Saved expense could not be reloaded. Retry this request."); return found; });
     if (row && isCurrent()) { visit.closed = true; onSaved(row); }
   }
   // 기능 : 닫기를 동기 확정하여 이전 취소가 재열린 폼을 닫지 않게 한다.

@@ -37,3 +37,29 @@ it("G64 releases abandoned failed snapshots without discarding concurrent or com
   expect((await store.createExpense(scope, fresh, "shared", signal())).id).toBe(result.id);
   store.setScenario("write-error"); const before = new AbortController(); const abandoned = store.createExpense(scope, fresh, "before-write", before.signal); before.abort(); await expect(abandoned).rejects.toMatchObject({ name: "AbortError" }); await expect(store.createExpense(scope, fresh, "still-fails", signal())).rejects.toThrow("preserved");
 });
+
+// 기능 : 비용 수정은 같은 ID에 한 번 반영하며 이전 revision과 분리된 작업공간을 거부한다.
+it("TG26 updates one expense with retry, revision and attachment preserved", async () => {
+  const { store, scope } = setupLedger();
+  const input = {
+    ...store.initialExpenseDraft(),
+    name: "비용 原文",
+    amount: "43.30",
+    projectId: "studio-a:team-project-2",
+    attachment: { id: "ledger-file:test-edit", name: "영수증.png", file: new Blob(["image"], { type: "image/png" }) },
+  };
+  const created = await store.createExpense(scope, input, "create", signal());
+  const updatedInput = { ...input, amount: "55.24", note: "수정 원문" };
+  store.setScenario("write-error");
+  await expect(store.updateExpense(scope, created, updatedInput, "edit", signal())).rejects.toThrow("preserved");
+  const [saved, retried] = await Promise.all([
+    store.updateExpense(scope, created, updatedInput, "edit", signal()),
+    store.updateExpense(scope, created, { ...input, name: "other attempt" }, "edit", signal()),
+  ]);
+  expect(saved).toEqual(retried);
+  expect(saved).toMatchObject({ id: created.id, revision: created.revision + 1, amountMinor: 5524, projectId: input.projectId, attachment: { name: "영수증.png" } });
+  await expect(store.updateExpense(scope, created, input, "stale", signal())).rejects.toThrow("changed");
+  await expect(store.updateExpense(scope, saved, { ...input, projectId: "foreign:project" }, "foreign-project", signal())).rejects.toThrow("unavailable");
+  const rows = (await store.read(scope, signal())).expenses.filter(row => row.id === created.id);
+  expect(rows).toEqual([saved]);
+});

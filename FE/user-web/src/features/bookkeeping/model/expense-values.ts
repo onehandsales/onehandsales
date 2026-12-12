@@ -1,5 +1,5 @@
 import { ledgerDay } from "./bookkeeping-values";
-import type { ExpenseDraft, LedgerFile } from "./bookkeeping-types";
+import type { ExpenseDraft, LedgerExpense, LedgerFile } from "./bookkeeping-types";
 export class ExpenseValidationError extends Error {
   // 기능 : 입력 오류와 첫 초점 대상 필드를 같은 검증 결과로 전달한다.
   constructor(public field: keyof ExpenseDraft, message: string) { super(message); }
@@ -25,4 +25,28 @@ export function expenseValues(input: ExpenseDraft) {
   if (input.note.length > 5000) throw new ExpenseValidationError("note", "Keep the note within 5,000 characters.");
   try { expenseAttachment(input.attachment); } catch (reason) { throw new ExpenseValidationError("attachment", (reason as Error).message); }
   return { name: input.name.trim(), amountMinor, currency: input.currency, day: input.day, personal: input.personal, billable: !input.personal && input.billable, recurring: input.recurring ? { interval: Number(input.interval), unit: input.unit as "days" | "weeks" | "months" | "years" } : null, note: input.note, attachment: input.attachment, hasReceipt: !!input.attachment };
+}
+
+// 기능 : 청구·환급 이력이 있는 비용은 원본 거래를 유지한다.
+export function canEditExpense(row: LedgerExpense) {
+  return !row.reimbursed && row.billingStatus !== "billed";
+}
+
+// 기능 : 저장한 날짜·금액·첨부를 같은 비용의 입력값으로 복구한다.
+export function expenseDraftFromRow(row: LedgerExpense): ExpenseDraft {
+  return {
+    name: row.name,
+    amount: (row.amountMinor / 100).toFixed(2),
+    currency: row.currency,
+    day: row.day,
+    categoryId: row.categoryId ?? "",
+    personal: row.personal,
+    billable: row.billable,
+    projectId: row.projectId ?? "",
+    recurring: !!row.recurring,
+    interval: row.recurring ? String(row.recurring.interval) : "",
+    unit: row.recurring?.unit ?? "",
+    note: row.note,
+    attachment: row.attachment ?? null,
+  };
 }
