@@ -32,6 +32,13 @@ export function TeamSettingsPage() {
   function showUnavailable(value: "" | "team.resend") { if (team.entry.isCurrent()) setUnavailable(value); }
   // 기능 : 초대 생성이 끝난 현재 방문의 목록으로 결과 안내를 한 번 전달한다.
   function invited() { noticeAfterNavigation.current = "team.inviteCreated"; closeInvite(); }
+  // 기능 : 목록 안의 안내를 닫고 닫기 버튼이 소유한 초점만 다음 초대 행동에 복구한다.
+  function dismissNotice() {
+    if (!team.entry.isCurrent()) return;
+    const restore = !!document.activeElement?.closest(".team-notice");
+    setNotice("");
+    if (restore) inviteLink.current?.focus();
+  }
   const inviteQuery = new URLSearchParams(search); inviteQuery.set("invite", "1");
   return (
     <section className="company-settings workspace-settings team-settings" onFocusCapture={event => { focusedControl.current = event.target; }}>
@@ -45,6 +52,10 @@ export function TeamSettingsPage() {
             {t({ key: "team.invite" })}
           </Link> : <Button className="team-primary" disabled>{t({ key: "team.invite" })}</Button>}
         </header>
+        {notice && <div className="team-notice">
+          <p role="status"><span aria-hidden="true">✓ </span>{t({ key: notice })}</p>
+          <button type="button" aria-label={t({ key: "team.dismissNotice" })} onClick={dismissNotice}>×</button>
+        </div>}
         {!team.owner && !team.denied && <p className="team-readonly" role="status">{t({ key: "team.readonly" })}</p>}
         {team.loading ? <p role="status" className="team-read-state">{t({ key: "team.loading" })}</p> :
           team.error ? <div role="alert" className="team-read-state">
@@ -64,9 +75,7 @@ export function TeamSettingsPage() {
       {unavailable && <Dialog title={t({ key: unavailable })} onClose={() => showUnavailable("")}>
         <p>{t({ key: "team.unavailableAction" })}</p><Button variant="secondary" onClick={() => showUnavailable("")}>{t({ key: "team.returnTeam" })}</Button>
       </Dialog>}
-      {notice && <div role="status" className="company-save-notice team-notice"><span aria-hidden="true">✓</span>{t({ key: notice })}
-        <button type="button" aria-label={t({ key: "team.dismissNotice" })} onClick={() => { if (team.entry.isCurrent()) setNotice(""); }}>×</button>
-      </div>}
+
     </section>
   );
 }
