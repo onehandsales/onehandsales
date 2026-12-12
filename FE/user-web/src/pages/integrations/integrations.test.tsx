@@ -59,8 +59,8 @@ it("G78 retries failed writes and committed lookups without duplicating expenses
 });
 // 기능 : URL 복구·모달 취소·허용된 읽기와 금지된 멤버 쓰기를 구분한다.
 it("G78 recovers invalid URLs, closes navigation notices and blocks non-owner imports", async () => {
-  await app.navigate("/app/settings/integrations?workspaceId=other&keep=yes#context"); await clickText("Return to Integrations & Data", true); await app.waitFor(() => expect(router.state.location.search).toBe("?keep=yes")); expect(document.activeElement === app.element(".integrations-content>h2")).toBe(true);
-  await clickText("Request an integration.", true); expect(document.querySelector("dialog[open]")).not.toBeNull(); await app.navigate("/app/settings/integrations?keep=changed"); expect(document.querySelector("dialog[open]")).toBeNull();
+  await app.navigate("/app/settings/integrations?workspaceId=other&keep=yes#context"); await clickText("Return to Integrations & Data", true); await app.waitFor(() => expect(router.state.location.search).toBe("?keep=yes")); expect(document.activeElement === app.element(".integrations-heading > h2")).toBe(true);
+  await clickText("Request an integration", true); expect(document.querySelector("dialog[open]")).not.toBeNull(); await app.navigate("/app/settings/integrations?keep=changed"); expect(document.querySelector("dialog[open]")).toBeNull();
   await app.choose(".preview-tools label:first-of-type select", "preview-b"); await app.waitFor(() => expect(app.element(".expense-csv").textContent).toContain("Only the workspace owner")); await app.choose('[aria-label="Import data type"]', "Expenses"); expect(app.element<HTMLInputElement>('input[type="file"]').disabled).toBe(true);
 });
 // 기능 : 더 늦은 파일 읽기가 새 선택을 덮어쓰지 않는지 FileReader 경합을 메모리에서 검증한다.

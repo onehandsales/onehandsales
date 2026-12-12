@@ -34,7 +34,7 @@ it("confirms once, preserves accounts and rereads the same receipt without a sec
 // 기능 : 검증 오류와 처리 실패는 세션을 유지하고 같은 의도의 재시도만 완료한다.
 it("rejects invalid confirmation and retries the original request after one failure", async () => {
   const s = setup(); s.auth.setScenario("fail-once"); const scope = s.scope(), request = s.auth.deletion.begin(scope);
-  await expect(s.auth.deletion.confirm(scope, request, false, signal())).rejects.toThrow("fictional");
+  await expect(s.auth.deletion.confirm(scope, request, false, signal())).rejects.toThrow("Confirm account deletion before continuing.");
   await expect(finish(s.auth.deletion.confirm(scope, request, true, signal()))).rejects.toThrow("failed"); expect(s.runtime.getSnapshot().session?.id).toBe(scope.actorId); expect(s.auth.deletion.read(scope)).toBeNull();
   expect((await finish(s.auth.deletion.confirm(scope, request, true, signal()))).requestId).toBe(request.requestId);
 });

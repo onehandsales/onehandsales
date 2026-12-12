@@ -72,3 +72,29 @@
 .account-deletion-dialog::backdrop { background:rgb(0 0 0 / 80%); }
 .account-deletion-dialog .dialog__close { top:2px; width:36px; height:36px; right:-60px; }
 @media(max-width:600px) { .account-deletion-dialog .dialog__close { top:8px; right:8px; } }
+
+.workspace-settings .personal-profile-fields { align-items: start; gap: 24px; }
+.workspace-settings .personal-profile-fields label { min-width: 0; color: var(--color-ink); }
+.workspace-settings .personal-profile-fields input:not([type="file"]), .workspace-settings .notification-timer input {
+  min-height: 44px;
+  color: var(--color-ink);
+  border-color: var(--color-control-border);
+  background: var(--color-control-surface);
+  border-radius: var(--radius-control);
+}
+.workspace-settings #profile-email-hint { color: var(--color-muted); }
+.workspace-settings .personal-photo-tile { border-radius: var(--radius-panel); background: var(--color-primary-soft); color: var(--color-primary); }
+.workspace-settings .personal-photo-overlay { overflow-wrap: anywhere; text-align: center; }
+.workspace-settings .personal-password-boundary summary { min-height: 44px; width: fit-content; color: var(--color-primary); }
+.workspace-settings .personal-delete-boundary { background: var(--color-surface); border-color: var(--color-divider); border-radius: var(--radius-panel); }
+.workspace-settings .account-delete-trigger { min-height: 44px; border-radius: var(--radius-control); color: var(--color-danger); background: var(--color-danger-soft); }
+.workspace-settings .notification-section-title { margin: 0 0 14px; font-size: 17px; font-weight: var(--weight-semibold); }
+.workspace-settings .notification-checks label { min-height: 44px; align-items: start; gap: 12px; color: var(--color-ink); }
+.workspace-settings .notification-checks input { accent-color: var(--color-primary); flex-shrink: 0; }
+.workspace-settings .notification-browser,
+.workspace-settings .notification-timer { border-color: var(--color-divider); }
+.workspace-settings .notification-enable { min-height: 44px; border-radius: var(--radius-control); color: var(--color-primary); }
+.account-deletion-dialog .dialog__surface { background: var(--color-surface); border-radius: var(--radius-dialog); }
+.account-deletion-dialog .account-deletion-warning { background: var(--color-danger-soft); color: var(--color-ink); padding: 12px; border-radius: var(--radius-control); }
+.account-deletion-dialog label { display: block; font-weight: var(--weight-semibold); margin-bottom: 6px; }
+.account-deletion-dialog .account-delete-confirm { min-height: 44px; border-radius: var(--radius-control); background: var(--color-danger); }

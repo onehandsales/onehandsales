@@ -1,3 +1,5 @@
+import { personalErrorCopy } from "../model/personal-copy";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Crown } from "lucide-react";
@@ -6,7 +8,8 @@ import { useAccountComposition } from "../hooks/use-account-composition";
 import { ClientModeGate } from "./client-mode-gate";
 
 // 기능 : 현재 계정 표본·조회 오류·게이트 진입을 표시하고 상위 설정에는 쓰지 않는다.
-export function ClientModePanel({ mode }: { mode: ReturnType<typeof useClientMode> }) {
+export function ClientModePanel({ mode, limited }: { mode: ReturnType<typeof useClientMode>; limited: boolean }) {
+  const { t } = useLocale();
   const { entry } = mode; const [open, setOpen] = useState<number | null>(null), active = useRef<number | null>(null), sequence = useRef(0);
   const trigger = useRef<HTMLButtonElement>(null), retry = useRef<HTMLButtonElement>(null), status = useRef<HTMLParagraphElement>(null), recovery = useRef<Element | null>(null);
   const composition = useAccountComposition(entry.key, entry.isCurrent);
@@ -29,12 +32,12 @@ export function ClientModePanel({ mode }: { mode: ReturnType<typeof useClientMod
   // 기능 : 현재 게이트의 임시 안내와 조합 상태만 폐기한다.
   function closeGate() { if (!currentGate()) return; active.current = null; composition.clear(); setOpen(null); }
   return <div className="company-settings-panel client-mode-panel" onCompositionStart={composition.start} onCompositionEnd={composition.end} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) composition.clear(); }} onKeyDown={guardComposition}>
-    <header><h2 tabIndex={-1}>Client Mode <Crown size={15} fill="currentColor" aria-hidden="true"/></h2></header>
-    {mode.loading ? <p ref={status} tabIndex={-1} className="company-read-state" role="status">Loading Client Mode…</p> : mode.error || !mode.record ? <div className="company-read-state" role="alert"><p>{mode.error ?? "Client Mode is unavailable."}</p>{mode.retryable && <button ref={retry} type="button" onClick={reload}>Retry Client Mode</button>}</div> : <div className="client-mode-body" data-client-mode-id={mode.record.id} data-account-id={mode.record.accountId}>
-      <p className="client-mode-current">Account mode: <strong>Contractor</strong></p>
-      <p>Your account is currently set to 'Contractor' mode, which means you can send contracts and invoices to your clients.</p>
-      <p>To switch to 'Client' mode, where you can manage contracts as a client and send payouts, you must enable dual-mode.</p>
-      <button ref={trigger} type="button" className="client-mode-enable" onClick={enter} aria-haspopup="dialog" aria-expanded={open !== null}>Enable Dual-Mode</button>
+    <header><h2 tabIndex={-1}>{t({ key: "personal.clientMode" })} <Crown size={15} fill="currentColor" aria-hidden="true"/></h2></header>
+    {mode.loading ? <p ref={status} tabIndex={-1} className="company-read-state" role="status">{t({ key: "personal.modeLoading" })}</p> : mode.error || !mode.record ? <div className="company-read-state" role="alert"><p>{personalErrorCopy(mode.error ?? "", { key: "personal.errMode" }, t)}</p>{mode.retryable && <button ref={retry} type="button" onClick={reload}>{t({ key: "personal.modeRetry" })}</button>}</div> : <div className="client-mode-body" data-client-mode-id={mode.record.id} data-account-id={mode.record.accountId}>
+      <p className="client-mode-current">{t({ key: "personal.modeCurrent", values: { mode: t({ key: "personal.modeContractor" }) } })}</p>
+      <p>{t({ key: "personal.modeCurrentHint" })}</p>
+      <p>{t({ key: "personal.modeHint" })}</p>{limited && <p className="client-mode-access">{t({ key: "personal.modeInvited" })}</p>}
+      <button ref={trigger} type="button" className="client-mode-enable" onClick={enter} aria-haspopup="dialog" aria-expanded={open !== null}>{t({ key: "personal.modeOpen" })}</button>
     </div>}
     {open !== null && !mode.loading && !mode.error && mode.record && <ClientModeGate key={open} entryKey={entry.key} isCurrent={currentGate} canRestoreFocus={mode.canOpen} onClose={closeGate}/>}
   </div>;

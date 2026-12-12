@@ -1,7 +1,10 @@
+import { personalErrorCopy } from "../model/personal-copy";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useEffect, useRef, useState } from "react";
 import { useObjectUrl } from "@/lib/use-object-url";
 // 기능 : 개인 사진의 로컬 디코딩·재시도·제거만 담당하고 저장은 상위 프로필에 맡긴다.
 export function ProfilePhoto({ file, initials, disabled, onChange, onBusy, onEdit, isCurrent }: { file: File | null; initials: string; disabled: boolean; onChange: (file: File | null) => void; onBusy: (busy: boolean) => void; onEdit: () => void; isCurrent: () => boolean }) {
+  const { t } = useLocale();
   const input = useRef<HTMLInputElement>(null); const trigger = useRef<HTMLButtonElement>(null); const generation = useRef(0); const alive = useRef(true); const last = useRef<File | null>(null);
   const renderedGeneration = generation.current;
   const [reading, setReading] = useState(false); const [error, setError] = useState(""); const url = useObjectUrl(file);
@@ -26,9 +29,9 @@ export function ProfilePhoto({ file, initials, disabled, onChange, onBusy, onEdi
   // 기능 : 제거는 사진 초안만 비우고 다른 입력·저장 파일은 Save 전까지 보존한다.
   function remove() { if (disabled || !alive.current || !isCurrent() || renderedGeneration !== generation.current) return; generation.current++; onBusy(false); last.current = null; setReading(false); setError(""); onChange(null); restoreFocus(); }
   return <div className="personal-photo"><div className="personal-photo-tile">
-    <input hidden ref={input} type="file" aria-label="Choose profile picture" accept="image/png,image/jpeg,image/webp" disabled={disabled} onChange={event => { const selected = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (selected) void read(selected); }}/>
-    <button ref={trigger} type="button" aria-label="Update Image" className="personal-photo-update" disabled={disabled} onClick={() => { if (!disabled && alive.current && isCurrent()) input.current?.click(); }}>{url ? <img src={url} alt="Personal profile preview"/> : <span className="personal-initials">{initials}</span>}<span className="personal-photo-overlay">Update<br/>Image</span>{reading && <span className="personal-photo-reading" role="status" aria-label="Reading image"/>}</button>
-    <button type="button" className="personal-photo-remove" aria-label="Remove profile picture" disabled={disabled} onClick={remove}>×</button></div>
-    {error && <div role="alert" className="company-error"><p>{error}</p><button type="button" disabled={disabled} onClick={retry}>Retry image</button><button type="button" disabled={disabled} onClick={() => { if (disabled || !alive.current || !isCurrent() || renderedGeneration !== generation.current) return; onBusy(false); generation.current++; setReading(false); setError(""); last.current = null; restoreFocus(); }}>Keep previous photo</button></div>}
+    <input hidden ref={input} type="file" aria-label={t({ key: "personal.photoChoose" })} accept="image/png,image/jpeg,image/webp" disabled={disabled} onChange={event => { const selected = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (selected) void read(selected); }}/>
+    <button ref={trigger} type="button" aria-label={t({ key: "personal.photoUpdate" })} className="personal-photo-update" disabled={disabled} onClick={() => { if (!disabled && alive.current && isCurrent()) input.current?.click(); }}>{url ? <img src={url} alt={t({ key: "personal.photoPreview" })}/> : <span className="personal-initials">{initials}</span>}<span className="personal-photo-overlay">{t({ key: "personal.photoUpdate" })}</span>{reading && <span className="personal-photo-reading" role="status" aria-label={t({ key: "personal.photoReading" })}/>}</button>
+    <button type="button" className="personal-photo-remove" aria-label={t({ key: "personal.photoRemove" })} disabled={disabled} onClick={remove}>×</button></div>
+    {error && <div role="alert" className="company-error"><p>{personalErrorCopy(error, { key: "personal.errPhoto" }, t)}</p><button type="button" disabled={disabled} onClick={retry}>{t({ key: "company.retryImage" })}</button><button type="button" disabled={disabled} onClick={() => { if (disabled || !alive.current || !isCurrent() || renderedGeneration !== generation.current) return; onBusy(false); generation.current++; setReading(false); setError(""); last.current = null; restoreFocus(); }}>{t({ key: "personal.photoKeep" })}</button></div>}
   </div>;
 }

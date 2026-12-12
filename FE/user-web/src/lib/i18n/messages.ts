@@ -1,3 +1,4 @@
+import { personalKo, personalJa, personalEn } from "./personal-messages";
 import { teamKo, teamJa, teamEn } from "./team-messages";
 import { companyKo, companyJa, companyEn } from "./company-messages";
 import { ledgerKo, ledgerJa, ledgerEn } from "./ledger-messages";
@@ -38,6 +39,7 @@ export const ko = {
   ...proposalKo,
   ...proposalDeliveryKo,
   ...ledgerKo,
+  ...personalKo,
   ...teamKo,
   ...companyKo,
   ...contractKo,
@@ -131,6 +133,7 @@ export const ja: Resources = {
   ...proposalJa,
   ...proposalDeliveryJa,
   ...ledgerJa,
+  ...personalJa,
   ...teamJa,
   ...companyJa,
   ...contractJa,
@@ -182,6 +185,7 @@ export const en: Resources = {
   ...proposalEn,
   ...proposalDeliveryEn,
   ...ledgerEn,
+  ...personalEn,
   ...teamEn,
   ...companyEn,
   ...contractEn,
