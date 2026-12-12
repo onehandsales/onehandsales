@@ -22,16 +22,22 @@ async function email() { await act(async () => button("Send Email").click()); aw
 // 기능 : 같은 처리 구간의 복사 중복과 닫힌 모달의 이전 호출을 차단한다.
 it("G47 locks clipboard synchronously and invalidates old modal controls", async () => {
   await open(); let resolve!: () => void; const writeText = vi.fn(() => new Promise<void>(done => { resolve = done; })); Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-  const copy = handler(button("COPY THIS LINK")), close = handler(app.element(".dialog__close"));
-  await act(async () => { copy(); copy(); }); expect(writeText).toHaveBeenCalledTimes(1);
+  const original = button("COPY THIS LINK");
+  const copy = handler(original), close = handler(app.element(".dialog__close"));
+  await act(async () => { copy({ currentTarget: original }); copy({ currentTarget: original }); }); expect(writeText).toHaveBeenCalledTimes(1);
   await act(async () => close()); await act(async () => button("Share Your Form").click());
-  await act(async () => { close(); copy(); resolve(); }); expect(document.querySelector(".form-share-dialog")).not.toBeNull(); expect(writeText).toHaveBeenCalledTimes(1); expect(document.querySelector(".form-share-dialog [role=status]")?.textContent ?? "").not.toContain("copied");
+  await act(async () => { close(); copy({ currentTarget: original }); resolve(); }); expect(document.querySelector(".form-share-dialog")).not.toBeNull(); expect(writeText).toHaveBeenCalledTimes(1); expect(document.querySelector(".form-share-dialog [role=status]")?.textContent ?? "").not.toContain("copied");
 });
 // 기능 : 탭을 왕복한 이전 복사 제어와 실제 새 이력 직후 제어를 폐기한다.
 it("G47 rejects old tab and history controls before React cleanup", async () => {
-  await open(); const writeText = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } }); const copy = handler(button("COPY THIS LINK"));
-  await act(async () => button("Embed Code").click()); await act(async () => button("Public Link").click()); await act(async () => copy()); expect(writeText).not.toHaveBeenCalled();
-  const fresh = handler(button("COPY THIS LINK")); await act(async () => { void router.navigate(router.state.location.pathname + "?formView=responses&next=1#end", { state: { kept: true } }); fresh(); }); expect(writeText).not.toHaveBeenCalled(); expect(router.state.location.hash).toBe("#end");
+  await open(); const writeText = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+  const original = button("COPY THIS LINK");
+  const copy = handler(original);
+  await act(async () => button("Embed Code").click()); await act(async () => button("Public Link").click());
+  await act(async () => copy({ currentTarget: original })); expect(writeText).not.toHaveBeenCalled();
+  const current = button("COPY THIS LINK");
+  const fresh = handler(current);
+  await act(async () => { void router.navigate(router.state.location.pathname + "?formView=responses&next=1#end", { state: { kept: true } }); fresh({ currentTarget: current }); }); expect(writeText).not.toHaveBeenCalled(); expect(router.state.location.hash).toBe("#end");
 });
 // 기능 : 조합 종료 확정과 연속 입력은 최신 초안을 유지하며 하나의 발송만 실행한다.
 it("G47 retains latest input and blocks composition-end confirmation", async () => {
@@ -58,4 +64,49 @@ it("G47 cancels a pending send without consuming the next write failure", async(
 // 기능 : 허용된 멤버는 게시 링크를 읽되 이메일 쓰기 명령은 실행할 수 없다.
 it("G47 allows member link inspection without mock sending", async()=>{
  await open();await app.click('.dialog__close');await act(async()=>runtime.openSession({...runtime.getSnapshot().session!,role:'member'}));await app.settle();await act(async()=>button('Share Your Form').click());expect(app.element<HTMLInputElement>('[aria-label="Public form link"]').value).toContain('/f/studio-a/');await act(async()=>button('Send Email').click());await app.settle();expect(button('Send form').disabled).toBe(true);const send=vi.spyOn(store,'sendForm');await act(async()=>handler(app.element('.form-share-dialog form'),'onSubmit')({preventDefault(){}}));expect(send).not.toHaveBeenCalled();
+});
+
+// 기능 : 모든 공유 탭이 유효한 패널을 가리키고 복사 실패 시 키보드 초점을 원문에 둔다.
+it("G47 keeps tab associations and selects the manual copy fallback", async () => {
+  await open();
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>(".form-share-dialog [role=tab]"));
+  expect(tabs).toHaveLength(3);
+  for (const tab of tabs) {
+    const panel = document.getElementById(tab.getAttribute("aria-controls")!);
+    expect(panel?.getAttribute("aria-labelledby")).toBe(tab.id);
+    expect(panel?.hidden).toBe(tab.getAttribute("aria-selected") !== "true");
+  }
+  const writeText = vi.fn().mockRejectedValue(new Error("denied"));
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+  const copy = button("COPY THIS LINK");
+  const link = app.element<HTMLInputElement>('[aria-label="Public form link"]');
+  await act(async () => { copy.focus(); copy.click(); });
+  expect(document.activeElement).toBe(link);
+  expect(link.selectionEnd).toBe(link.value.length);
+});
+
+// 기능 : 수신자 확인은 첫 잘못된 입력을 안내하며 올바르게 고치기 전 발송하지 않는다.
+it("G47 focuses invalid recipient inputs and clears their errors on correction", async () => {
+  await open();
+  await act(async () => button("Send Email").click());
+  await app.settle();
+  const send = vi.spyOn(store, "sendForm");
+  const client = app.element<HTMLSelectElement>("#form-share-client");
+  const contact = app.element<HTMLSelectElement>("#form-share-contact");
+
+  await act(async () => button("Send form").click());
+  expect(document.activeElement).toBe(client);
+  expect(client.getAttribute("aria-describedby")).toBe("form-share-status");
+  expect(app.element(".form-share-email [role=alert]").textContent).toBe("Select a client first.");
+  await app.choose("#form-share-client", client.options[1]!.value);
+
+  await act(async () => button("Send form").click());
+  expect(document.activeElement).toBe(contact);
+  expect(contact.getAttribute("aria-invalid")).toBe("true");
+  expect(app.element(".form-share-email [role=alert]").textContent).toContain("valid email address");
+  await app.choose("#form-share-contact", contact.options[1]!.value);
+  expect(contact.getAttribute("aria-invalid")).toBe("false");
+  await act(async () => button("Send form").click());
+  expect(document.querySelector(".form-share-confirm")).not.toBeNull();
+  expect(send).not.toHaveBeenCalled();
 });

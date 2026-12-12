@@ -47,7 +47,8 @@ it("connects project unbilled time to the saved invoice and timesheet", async ()
   await clickText("Add Unbilled Time"); await clickText("Add My Hours", "dialog"); await clickText("Add Unbilled Time", "dialog");
   await app.waitFor(() => expect(document.querySelector('.invoice-time-dialog')).toBeNull()); await clickText("Save Changes");
   await app.waitFor(() => expect(app.element('.invoice-document').textContent).toContain("Invoice changes saved"));
-  await clickText("‹ Invoices"); expect(location.pathname + location.search + location.hash).toBe(projectPath);
+  await clickText("Back to project", ".invoice-document-toolbar");
+  expect(location.pathname + location.search + location.hash).toBe(projectPath);
   await app.waitFor(() => expect(app.element('.project-timesheets a').getAttribute('href')).toContain(encodeURIComponent(id)));
   expect(app.element('.project-timesheets').textContent).toContain('1.00 Hours');
   await clickText('Overview');
