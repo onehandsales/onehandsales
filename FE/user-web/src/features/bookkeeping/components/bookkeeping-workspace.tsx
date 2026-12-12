@@ -1,8 +1,9 @@
+import { Menu } from "@/components/ui/menu";
 import type { Message } from "@/lib/i18n/translate";
 import { ledgerError } from "../model/ledger-presentation";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { CircleCheck } from "lucide-react";
-import { useEffect,useRef,useState,type MouseEvent } from "react";
+import { useEffect,useRef,useState,type KeyboardEvent,type MouseEvent } from "react";
 import { Link,useNavigate } from "react-router-dom";
 import { useBookkeeping } from "../hooks/use-bookkeeping";
 import { useBookkeepingNavigation } from "../hooks/use-bookkeeping-navigation";
@@ -81,10 +82,11 @@ function BookkeepingContent({ query, nav, filters, onBankEnter }: { onBankEnter(
   const actions = { "Edit Multiple": "ledger.multiEdit", "Import Expenses": "ledger.importExpenses", "Manage Categories": "ledger.categories", "Download CSV": "ledger.downloadCsv", "Delete All": "ledger.deleteAll" } as const;
   const exportForm = useExpenseExport(query.scope);
   const [incomeOpen, setIncomeOpen] = useState(false);
-  const [bulkOpen, setBulkOpen] = useState(false); const bulkOpenRef = useRef(false); const bulkTrigger = useRef<HTMLButtonElement>(null); const bulkFocus = useRef<number | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false); const bulkOpenRef = useRef(false); const bulkTrigger = useRef<HTMLButtonElement>(null); const bulkFocusOwner = useRef<Element | null>(null);
   const selection = useExpenseSelection(canSelect);
   const [createdExpense, setCreatedExpense] = useState<string | null>(null);
   const [editingExpense, setEditingExpense] = useState<LedgerExpense | null>(null);
+  const [focusExpenseEdit, setFocusExpenseEdit] = useState(false);
   const [expenseOpen, setExpenseOpen] = useState(false); const newExpense = useRef<HTMLButtonElement>(null); const expenseId = new URLSearchParams(nav.location.search).get("expense");
   const menuLife = useRef({ open: false, cycle: 0 }); const menuCycle = menuLife.current.cycle;
   const [categoryOpen, setCategoryOpen] = useState(false); const [menu, setMenu] = useState(false); const [feedback, setFeedback] = useState<{ messages: Message[]; id: number; kind: "" | "bulk" }>({ messages: [], id: 0, kind: "" }); const notice = feedback.messages.map(t).join(" "); const noticeSequence = useRef(0); const noticePanel = useRef<HTMLDivElement>(null); const newCategory = useRef<HTMLButtonElement>(null); const expenseMenu = useRef<HTMLButtonElement>(null);
@@ -94,15 +96,32 @@ function BookkeepingContent({ query, nav, filters, onBankEnter }: { onBankEnter(
   function dismissNotice() { if (!query.entry.isCurrent() || feedback.id !== noticeSequence.current) return; const owned = document.activeElement === document.body || noticePanel.current?.contains(document.activeElement); setNotice(); if (owned) (nav.tab === "categories" ? newCategory : newExpense).current?.focus(); }
   // 기능 : 조회/권한/현재 버전과 동기 모달 잠금을 통과한 표시 목록만 선택한다.
   function canSelect() { return query.entry.isCurrent() && query.store.getSnapshot().version === query.state.version && query.editable && !!query.data && !query.error && !query.isFetching && !!filters.result && !filters.busy && !bulkOpenRef.current; }
-  // 기능 : 선택 종료가 소유한 초점만 현재 방문의 비용 생성 버튼으로 복구한다.
+  // 기능 : 일괄 편집 종료가 소유하는 초점만 복구 대상으로 기록한다.
   function restoreBulkFocus() {
     const owner = document.activeElement;
-    if (owner !== document.body && !owner?.closest(".ledger-bulk-dialog, .ledger-bulk-bar, [data-bulk-cancel]")) return;
-    if (bulkFocus.current !== null) cancelAnimationFrame(bulkFocus.current);
-    bulkFocus.current = requestAnimationFrame(() => { bulkFocus.current = null; if (query.entry.isCurrent() && (document.activeElement === document.body || document.activeElement === owner)) newExpense.current?.focus(); });
+    if (owner === document.body || owner?.closest(".ledger-bulk-dialog, .ledger-bulk-bar, [data-bulk-cancel]")) {
+      bulkFocusOwner.current = owner;
+    }
   }
-  // 기능 : 방문 정리에서 선택 종료의 예약 초점을 해제한다.
-  useEffect(function cleanupBulkFocus() { return () => { if (bulkFocus.current !== null) cancelAnimationFrame(bulkFocus.current); }; }, [query.entry]);
+  // 기능 : 저장 뒤 새로 읽는 목록이 준비되면 남아 있는 소유 초점을 비용 추가로 돌려준다.
+  useEffect(function focusAfterBulk() {
+    const owner = bulkFocusOwner.current;
+    if (!owner) return;
+    if (selection.active || !query.entry.isCurrent()) {
+      bulkFocusOwner.current = null;
+      return;
+    }
+    const target = newExpense.current;
+    if (!target || target.disabled || target.hidden) return;
+    // 이유 : 닫힌 모달의 공통 복귀 처리가 먼저 끝난 뒤 초점을 확인한다.
+    const frame = requestAnimationFrame(() => {
+      if (bulkFocusOwner.current !== owner) return;
+      if (!target.isConnected || target.disabled) return;
+      bulkFocusOwner.current = null;
+      if (query.entry.isCurrent() && (document.activeElement === document.body || document.activeElement === owner)) target.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [selection.active, query.entry, query.editable, query.data, query.isFetching]);
   // 기능 : 현재 선택만 종료하며 이전 Cancel은 새 선택·안내·초점에 영향을 주지 않는다.
   function cancelSelection() { if (!selection.cancel()) return; setNotice(); restoreBulkFocus(); }
   // 기능 : 체크 선택은 허용된 수명에서만 안내를 폐기한다.
@@ -126,7 +145,15 @@ function BookkeepingContent({ query, nav, filters, onBankEnter }: { onBankEnter(
     if (!query.entry.isCurrent() || !query.editable || query.isFetching || query.error
       || query.store.getSnapshot().version !== query.state.version || row.id !== expenseId || !canEditExpense(row)) return;
     setNotice();
+    setFocusExpenseEdit(false);
     setEditingExpense(row);
+  }
+
+  // 기능 : 같은 상세에서 편집을 취소하면 수정 버튼으로 초점을 돌려준다.
+  function cancelExpenseEdit() {
+    if (!query.entry.isCurrent()) return;
+    setFocusExpenseEdit(true);
+    setEditingExpense(null);
   }
 
   // 기능 : 수정 결과의 같은 ID를 목록·합계와 상세에서 다시 읽는다.
@@ -148,11 +175,26 @@ function BookkeepingContent({ query, nav, filters, onBankEnter }: { onBankEnter(
   }
   // 기능 : 현재 메뉴 진입만 열고 닫으며 이전 항목 수명을 동기 폐기한다.
   function toggleExpenseMenu() { if (!query.entry.isCurrent() || menuCycle !== menuLife.current.cycle) return; menuLife.current = { open: !menuLife.current.open, cycle: menuCycle + 1 }; setMenu(menuLife.current.open); }
-  // 기능 : 항목 실행과 Escape는 메뉴 수명을 종료한다.
-  function closeExpenseMenu() { menuLife.current = { open: false, cycle: menuLife.current.cycle + 1 }; setMenu(false); }
+  // 기능 : 실제로 열린 현재 메뉴만 닫고 지연된 닫기 의도는 폐기한다.
+  function closeExpenseMenu() {
+    if (!query.entry.isCurrent() || !menuLife.current.open || menuCycle !== menuLife.current.cycle) return;
+    menuLife.current = { open: false, cycle: menuCycle + 1 };
+    setMenu(false);
+  }
+  // 기능 : 현재 조회와 쓰기 권한에 맞는 항목만 활성화한다.
+  function expenseActionDisabled(action: keyof typeof actions) {
+    if (!query.data || query.error || query.isFetching) return true;
+    if (action === "Edit Multiple") return !query.editable || !filters.result || filters.busy;
+    if (action === "Download CSV") return !filters.result || filters.busy;
+    return action === "Delete All";
+  }
+  // 기능 : 검색이나 메뉴에서 조합 중인 Enter가 업무 명령을 실행하지 않게 한다.
+  function guardExpenseActionKey(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229 || filters.composing.current)) event.preventDefault();
+  }
   // 기능 : 열린 현재 메뉴의 허용된 항목만 선택·이동·내보내기를 시작한다.
-  function chooseExpenseAction(label: string) {
-    if (!query.entry.isCurrent() || !menuLife.current.open || menuCycle !== menuLife.current.cycle || query.store.getSnapshot().version !== query.state.version || !query.data || query.isFetching || query.error) return;
+  function chooseExpenseAction(label: keyof typeof actions) {
+    if (!query.entry.isCurrent() || !menuLife.current.open || menuCycle !== menuLife.current.cycle || query.store.getSnapshot().version !== query.state.version || expenseActionDisabled(label)) return;
     if (label === "Download CSV") { openExport(); return; }
     if (label === "Import Expenses") {
       closeExpenseMenu();
@@ -173,7 +215,24 @@ function BookkeepingContent({ query, nav, filters, onBankEnter }: { onBankEnter(
   // 기능 : 정상 재조회 뒤에는 새 집계를 허용하되 이전 방문·버전의 제어는 차단한다.
   function overviewCurrent() { return query.entry.isCurrent() && query.store.getSnapshot().version === query.state.version && !!query.data && !query.error && !query.isFetching; }
   return <>{nav.tab === "overview" ? <OverviewPeriod value={nav.period} onApply={nav.applyPeriod} /> : nav.tab !== "expenses" && <LedgerPeriod value={nav.period} onApply={value => nav.update(value)} />}
-    {nav.tab === "categories" ? <div className="ledger-toolbar"><button onClick={() => nav.update({ tab: "expenses" })}>‹ {t({ key: "ledger.allExpenses" })}</button><button ref={newCategory} className="ledger-primary" disabled={!query.editable || !query.data || query.isFetching} onClick={openCategory}>{t({ key: "ledger.newCategory" })}</button></div> : nav.tab === "expenses" ? <div className="ledger-toolbar"><button ref={newExpense} data-new-expense className="ledger-primary" disabled={!query.editable || !query.data || query.isFetching} onClick={openExpense} hidden={selection.active}>{t({ key: "ledger.newExpense" })}</button>{!selection.active && <Link data-bank-entry="toolbar" onClick={enterBank} to={nav.bankTarget} state={nav.location.state}>{t({ key: "ledger.connectBank" })}</Link>}{selection.active && <button data-bulk-cancel onClick={cancelSelection}>{t({ key: "ledger.cancelEditing" })}</button>}<div className="ledger-menu" hidden={selection.active} onKeyDown={event => { if (event.key === "Escape" && query.entry.isCurrent() && menuLife.current.open && menuCycle === menuLife.current.cycle) { closeExpenseMenu(); expenseMenu.current?.focus(); } }}><button ref={expenseMenu} aria-label={t({ key: "ledger.expenseOptions" })} aria-expanded={menu} onClick={toggleExpenseMenu}>•••</button>{menu && <div>{(Object.keys(actions) as (keyof typeof actions)[]).map(label => <button key={label} disabled={!query.data || !!query.error || query.isFetching || (label === "Edit Multiple" ? !query.editable : (label === "Download CSV" ? !filters.result || filters.busy : label !== "Manage Categories" && label !== "Import Expenses"))} onKeyDown={event => { if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229 || filters.composing.current)) event.preventDefault(); }} onClick={() => chooseExpenseAction(label)}>{t({ key: actions[label] })}</button>)}</div>}</div></div> : null}
+    {nav.tab === "categories" ? <div className="ledger-toolbar">
+      <button onClick={() => nav.update({ tab: "expenses" })}>‹ {t({ key: "ledger.allExpenses" })}</button>
+      <button ref={newCategory} className="ledger-primary" disabled={!query.editable || !query.data || query.isFetching} onClick={openCategory}>{t({ key: "ledger.newCategory" })}</button>
+    </div> : nav.tab === "expenses" ? <div className="ledger-toolbar">
+      <button ref={newExpense} data-new-expense className="ledger-primary" disabled={!query.editable || !query.data || query.isFetching} onClick={openExpense} hidden={selection.active}>{t({ key: "ledger.newExpense" })}</button>
+      {!selection.active && <Link data-bank-entry="toolbar" onClick={enterBank} to={nav.bankTarget} state={nav.location.state}>{t({ key: "ledger.connectBank" })}</Link>}
+      {selection.active && <button data-bulk-cancel onClick={cancelSelection}>{t({ key: "ledger.cancelEditing" })}</button>}
+      <div className="ledger-menu" hidden={selection.active}>
+        <button type="button" ref={expenseMenu} aria-label={t({ key: "ledger.expenseOptions" })} aria-haspopup="menu" aria-expanded={menu} onClick={toggleExpenseMenu}>•••</button>
+        {menu && <Menu className="ledger-expense-actions" anchorRef={expenseMenu} label={t({ key: "ledger.expenseOptions" })} onClose={closeExpenseMenu}>
+          {(Object.keys(actions) as (keyof typeof actions)[]).map(label =>
+            <button type="button" role="menuitem" key={label} disabled={expenseActionDisabled(label)} onKeyDown={guardExpenseActionKey} onClick={() => chooseExpenseAction(label)}>
+              {t({ key: actions[label] })}
+            </button>
+          )}
+        </Menu>}
+      </div>
+    </div> : null}
     {notice && <div ref={noticePanel} className={`ledger-notice${nav.tab === "categories" || feedback.kind === "bulk" ? " ledger-category-notice" : createdExpense ? " ledger-expense-notice" : ""}`} role="status">{(nav.tab === "categories" || feedback.kind === "bulk" || createdExpense) && <CircleCheck aria-hidden="true" size={16} />}<span>{notice}</span>{createdExpense && <button onClick={() => { if (feedback.id === noticeSequence.current) nav.update({ tab: "expenses", expense: createdExpense }); }}>{t({ key: "ledger.viewExpense" })}</button>}<button aria-label={t({ key: "ledger.noticeDismiss" })} onClick={dismissNotice}>×</button></div>}
     {query.isFetching && <p role="status">{t({ key: "ledger.loading" })}</p>}{query.error ? <div role="alert">{ledgerError(locale, query.error.message)}<button onClick={retryBookkeeping}>{t({ key: "ledger.retry" })}</button></div> : query.data ? <>
       {nav.tab === "categories" && <LedgerCategories data={query.data} scope={query.scope} editable={query.editable && !query.isFetching} />}
@@ -185,8 +244,8 @@ function BookkeepingContent({ query, nav, filters, onBankEnter }: { onBankEnter(
     {(nav.tab === "income" || nav.tab === "overview") && <IncomeWorkspace data={query.data} scope={query.scope} pending={query.isFetching} error={!!query.error} editable={query.editable} tab={nav.tab} period={nav.period} incomeId={new URLSearchParams(nav.location.search).get("income")} onNavigate={nav.update} open={incomeOpen} onOpen={openIncome} onClose={() => setIncomeOpen(false)} />}
     {bulkOpen && query.data && <BulkExpenseEditor scope={query.scope} targets={selection.targets} rows={query.data.expenses} categories={query.data.categories} onClose={closeBulk} onSaved={onBulkSaved} />}
     {expenseOpen && query.data && <ExpenseEditor scope={query.scope} categories={query.data.categories} onClose={() => setExpenseOpen(false)} onSaved={onExpenseSaved} />}
-    {editingExpense && query.data && <ExpenseEditor existing={editingExpense} scope={query.scope} categories={query.data.categories} onClose={() => setEditingExpense(null)} onSaved={finishExpenseEdit} />}
-    {!editingExpense && expenseId && query.data && !query.error && !query.isFetching && <ExpenseDetail onEdit={query.editable ? openExpenseEdit : undefined} projectLoading={filters.choices.isFetching} projectName={filters.choices.data?.projects.find(project => project.id === query.data?.expenses.find(row => row.id === expenseId)?.projectId)?.name} row={query.data.expenses.find(row => row.id === expenseId)} categories={query.data.categories} onClose={() => nav.update({ expense: null }, true)} />}
+    {editingExpense && query.data && <ExpenseEditor existing={editingExpense} scope={query.scope} categories={query.data.categories} onClose={cancelExpenseEdit} onSaved={finishExpenseEdit} />}
+    {!editingExpense && expenseId && query.data && !query.error && !query.isFetching && <ExpenseDetail focusEdit={focusExpenseEdit} onEdit={query.editable ? openExpenseEdit : undefined} projectLoading={filters.choices.isFetching} projectName={filters.choices.data?.projects.find(project => project.id === query.data?.expenses.find(row => row.id === expenseId)?.projectId)?.name} row={query.data.expenses.find(row => row.id === expenseId)} categories={query.data.categories} onClose={() => nav.update({ expense: null }, true)} />}
     {exportForm.phase !== "closed" && <ExpenseExportDialog form={exportForm} />}
     {categoryOpen && <CategoryEditor scope={query.scope} onClose={() => setCategoryOpen(false)} onSaved={row => { setCategoryOpen(false); setNotice([{ key: "ledger.categoryAdded", values: { name: row.name } }]); }} />}
   </>;

@@ -9,9 +9,9 @@ import { useExpenseImport } from "../hooks/use-expense-import";
 import { csvMappingComplete, validateExpenseCsv } from "../model/expense-csv";
 import { displayLedgerDate, displayLedgerMoney, ledgerError } from "../model/ledger-presentation";
 import { ExpenseImportMapping } from "./expense-import-mapping";
-// 기능 : 인라인 가져오기 단계와 보이는 파일 선택 진입점을 제공하고 행 오류·저장 재조회를 분리한다.
 const importTypes = { Clients: "ledger.importClients", "Paid Invoices": "ledger.importPaidInvoices", "Time Entries": "ledger.importTimeEntries", Expenses: "ledger.expenses" } as const;
 type ImportType = keyof typeof importTypes;
+// 기능 : 인라인 가져오기 단계와 보이는 파일 선택 진입점을 제공하고 행 오류·저장 재조회를 분리한다.
 export function ExpenseImportPanel({ openExpenses = false }: { openExpenses?: boolean }) {
   const { t, locale } = useLocale();
   const form = useExpenseImport(), location = useLocation(); const [type, setType] = useState<ImportType | "">(openExpenses ? "Expenses" : ""); const [help, setHelp] = useState<"template" | "support" | null>(null); const fileInput = useRef<HTMLInputElement>(null), helpVersion = useRef(0); const version = helpVersion.current;

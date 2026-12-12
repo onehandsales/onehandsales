@@ -36,3 +36,21 @@ it("G64 discards invalid image and note drafts on cancel and history changes", a
   await act(async () => { const input = app.element<HTMLInputElement>('[aria-label="Expense image"]'); Object.defineProperty(input, "files", { configurable: true, value: [new File(["bad"], "file.txt", { type: "text/plain" })] }); input.dispatchEvent(new Event("change", { bubbles: true })); }); expect(app.element("dialog [role=alert]").textContent).toContain("PNG"); await app.click('[aria-label="Close dialog"]'); expect(document.activeElement?.textContent).toBe("New Expense"); await press("New Expense"); expect(document.querySelector("dialog [role=alert]")).toBeNull(); expect(document.querySelector('[aria-label="Expense notes"]')).toBeNull(); expect(app.element<HTMLInputElement>('[aria-label="Expense name"]').value).toBe("");
   await app.navigate("/app/bookkeeping?tab=income"); await act(async () => router.navigate(-1)); await app.settle(500); expect(document.querySelector("dialog[open]")).toBeNull(); expect(document.querySelectorAll("[data-expense-id]")).toHaveLength(3);
 });
+
+// 기능 : 개인용 비용을 업무용으로 바꿔도 수정 취소의 초점과 저장한 거래 ID를 보존한다.
+it("TG26 restores edit focus and clears the personal-only category for a business expense", async () => {
+  await app.waitFor(() => expect(document.querySelector('[data-expense-open$=":lunch"]')).not.toBeNull());
+  await app.click('[data-expense-open$=":lunch"]');
+  await press("Edit Expense");
+  await press("Business");
+  expect(app.element<HTMLSelectElement>('[aria-label="Expense category"]').value).toBe("");
+  await press("Cancel");
+  expect(document.activeElement?.textContent).toBe("Edit Expense");
+  await press("Edit Expense");
+  await press("Business");
+  await app.waitFor(() => expect(app.element<HTMLButtonElement>(".ledger-expense-dialog button[type=submit]").disabled).toBe(false));
+  await press("Save Expense");
+  await app.waitFor(() => expect(app.element('[data-saved-expense-id$=":lunch"]').textContent).toContain("Uncategorized"));
+  expect(app.element('[data-saved-expense-id$=":lunch"]').textContent).toContain("Business");
+  expect(document.querySelectorAll('[data-expense-id$=":lunch"]')).toHaveLength(1);
+});

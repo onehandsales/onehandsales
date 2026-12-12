@@ -32,14 +32,14 @@ export function canEditExpense(row: LedgerExpense) {
   return !row.reimbursed && row.billingStatus !== "billed";
 }
 
-// 기능 : 저장한 날짜·금액·첨부를 같은 비용의 입력값으로 복구한다.
+// 기능 : 저장된 값을 초안으로 복구하고 개인용 고정 분류는 업무용 선택에 가져오지 않는다.
 export function expenseDraftFromRow(row: LedgerExpense): ExpenseDraft {
   return {
     name: row.name,
     amount: (row.amountMinor / 100).toFixed(2),
     currency: row.currency,
     day: row.day,
-    categoryId: row.categoryId ?? "",
+    categoryId: row.personal ? "" : row.categoryId ?? "",
     personal: row.personal,
     billable: row.billable,
     projectId: row.projectId ?? "",

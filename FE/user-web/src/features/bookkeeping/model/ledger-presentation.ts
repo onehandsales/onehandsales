@@ -39,6 +39,7 @@ export function displayLedgerMoney(locale: Locale, minor: number, currency: stri
   return formatMoney(locale, minor / 100, currency);
 }
 
+// 기능 : 원래 업무일을 UTC 기준으로 현재 언어에 맞게 표시한다.
 export function displayLedgerDate(locale: Locale, day: string) {
   return formatDateOnly(locale, day);
 }
@@ -50,6 +51,7 @@ export function ledgerWeekdays(locale: Locale) {
   return Array.from({ length: 7 }, (_, index) => formatter.format(Date.UTC(2024, 0, 7 + index)));
 }
 
+// 기능 : 달력에 표시하는 월과 연도를 현재 언어로 표현한다.
 export function ledgerMonthLabel(locale: Locale, date: Date) {
   return new Intl.DateTimeFormat(intlLocales[locale], { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 }

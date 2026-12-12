@@ -14,8 +14,14 @@ async function click(text: string, within = "body") { await act(async () => { co
 async function textarea(selector: string, value: string) { await act(async () => { const node = app.element<HTMLTextAreaElement>(selector); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(node, value); node.dispatchEvent(new Event("input", { bubbles: true })); }); }
 // 기능 : 독립 문서와 70.04 USD 저장본을 준비한다.
 async function create(kind = "single") { await click("New Invoice"); await app.choose('[aria-label="Invoice client"]', "studio-a:client-doe"); await app.choose('[aria-label="Invoice project"]', "studio-a:team-project-2"); await app.choose('[aria-label="Invoice Type"]', kind); await click("Create Invoice"); await app.waitFor(() => expect(document.querySelector('.invoice-document')).not.toBeNull()); await click("+ Add New Row"); await app.input('[aria-label="Item 1 name"]', "Work"); await app.input('[aria-label="Item 1 price"]', "70.04"); await click("Save Changes"); return app.element('.invoice-document').dataset.invoiceId!; }
-// 기능 : 더보기 메뉴의 입금 경로를 연다.
-async function open() { await app.click('[aria-label="Invoice actions"]'); await click("Record Payment"); }
+// 기능 : 저장 후 현재 청구서 조회가 준비된 상태에서만 입금 제어를 실행한다.
+async function open() {
+  const trigger = '[aria-label="Invoice actions"]';
+  await app.waitFor(() => expect(app.element<HTMLButtonElement>(trigger).disabled).toBe(false));
+  await app.click(trigger);
+  await app.waitFor(() => expect(app.element<HTMLButtonElement>('.invoice-action-menu [role="menuitem"]').disabled).toBe(false));
+  await click("Record Payment");
+}
 // 기능 : 실패 후 같은 금액 재시도·부분납/완납·같은 ID 재조회·미리보기 잔액을 검증한다.
 it("G62 retries one partial payment then records an independent remaining payment", async () => {
   const id = await create(); await act(async () => injected.invoices!.setScenario("write-error")); await app.settle(400); await open(); await app.click('input[name="payment-size"]:not(:checked)'); await app.input('[aria-label="Payment amount"]', "0"); await click("Review payment"); expect(document.querySelector('.invoice-receipt-dialog')?.textContent).toContain("greater than zero");
