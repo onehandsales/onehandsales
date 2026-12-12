@@ -111,3 +111,167 @@
 
 /* B02: 좁은 필터 안에서는 두 달을 세로로 읽고 페이지 가로 넘침을 막는다. */
 @media(max-width:540px) { .ledger-filter-panel .ledger-calendars { grid-template-columns:minmax(0,1fr); }.ledger-filter-panel .ledger-range-body { grid-template-columns:minmax(0,1fr); } }
+
+/* 기능 : 장부의 기간과 통화, 합계, 거래 내용을 순서대로 읽고 좁은 화면에서 표만 가로 이동한다. */
+.ledger-workspace {
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  --ledger-gutter: clamp(16px, 4vw, 52px);
+}
+.ledger-header {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 54px) var(--ledger-gutter) 16px;
+}
+.ledger-header h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+.ledger-header button { margin-bottom: 12px; }
+.ledger-tabs {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 var(--ledger-gutter);
+  gap: 6px;
+  border: 0;
+}
+.ledger-tabs button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-weight: 650;
+  color: var(--color-muted);
+}
+.ledger-tabs [aria-current] { background: var(--color-primary-soft); color: var(--color-primary); }
+.ledger-body { max-width: 1360px; margin: 0 auto; padding: 22px var(--ledger-gutter) 48px; }
+.ledger-body :focus-visible, .ledger-tabs :focus-visible,
+.ledger-income-dialog :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+:is(.ledger-workspace, .ledger-income-dialog) .ledger-primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  border-radius: var(--radius-control);
+  color: var(--color-on-primary, white);
+}
+.ledger-body button:not(.ledger-primary), .ledger-overview-period > select,
+.ledger-period input, .ledger-period select {
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+}
+.ledger-body > [role="alert"], .ledger-body > [role="status"]:not(.ledger-notice) {
+  padding: 16px;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+.ledger-body > [role="alert"] button { margin-inline-start: 10px; }
+.ledger-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 270px); gap: 20px; align-items: start; }
+.ledger-overview-main, .ledger-overview aside.ledger-overview-reports {
+  background: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius-panel);
+  padding: clamp(16px, 2.5vw, 32px);
+}
+.ledger-overview-main > h2, .ledger-overview aside h2 { margin: 0 0 16px; border: 0; padding: 0; }
+.ledger-overview aside.ledger-overview-reports > section { margin-bottom: 20px; }
+.ledger-overview-period { justify-content: flex-start; flex-wrap: wrap; gap: 8px; border: 0; }
+.ledger-body .ledger-overview-period > button, .ledger-overview-period > select {
+  background: var(--color-surface);
+  min-height: 44px;
+}
+.ledger-overview-period svg:first-child { color: var(--color-primary); flex: none; }
+.ledger-overview .ledger-summary { padding: 0; margin: 0 0 20px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ledger-summary > div {
+  padding: 14px;
+  min-width: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  overflow-wrap: anywhere;
+}
+.ledger-summary > div:last-child { background: var(--color-primary-soft); }
+.ledger-summary span, .ledger-table small, .ledger-table th { color: var(--color-muted); }
+.ledger-summary > div strong { color: var(--color-ink) !important; font-variant-numeric: tabular-nums; }
+.ledger-expense-heading { flex-wrap: wrap; gap: 8px; }
+.ledger-expense-heading > div, .ledger-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.ledger-workspace .ledger-toolbar { margin-top: 0; margin-bottom: 16px; }
+.ledger-income-total {
+  padding: 16px;
+  border-radius: var(--radius-panel);
+  background: var(--color-primary-soft);
+  color: var(--color-ink);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.ledger-income-total strong { color: var(--color-primary); font-variant-numeric: tabular-nums; }
+.ledger-income-empty, .ledger-filter-empty, .ledger-expense-empty {
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+.ledger-expense-empty { display: block; text-align: center; }
+.ledger-workspace .ledger-table-scroll {
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  max-width: 100%;
+}
+.ledger-workspace .ledger-table th, .ledger-workspace .ledger-table td {
+  padding: 12px;
+  border-color: var(--color-divider);
+}
+.ledger-table td :is(a, .ledger-row-link) { color: var(--color-primary); }
+.ledger-incomes td:nth-child(2) { color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.ledger-expense-search { background: var(--color-surface); border-radius: var(--radius-control); }
+.ledger-expense-search:focus-within { outline-color: var(--color-focus); }
+.ledger-filter-panel {
+  position: static;
+  margin-top: 10px;
+  width: 100%;
+  max-width: 760px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-panel);
+  box-shadow: none;
+}
+.ledger-body .ledger-filter-chips button, .ledger-body .ledger-filter-top [aria-expanded="true"] {
+  border-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.ledger-body .ledger-calendar-grid [data-in-range="true"] { background: var(--color-primary-soft); }
+.ledger-body .ledger-calendar-grid [aria-pressed="true"],
+.ledger-income-calendar [aria-pressed="true"] { background: var(--color-primary) !important; }
+.ledger-income-dialog h2 { padding: 24px; border: 0; }
+.ledger-income-kind {
+  position: static;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 24px;
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+}
+.ledger-income-kind button { min-height: 44px; overflow-wrap: anywhere; color: var(--color-muted); }
+.ledger-income-kind [aria-pressed="true"] { color: var(--color-primary); border-color: var(--color-divider); }
+.ledger-income-fields { padding: 20px 24px; gap: 16px; }
+.ledger-income-fields aside { color: var(--color-muted); background: var(--color-canvas); border-radius: var(--radius-control); }
+.ledger-income-fields aside p { margin-bottom: 10px; }
+
+@media (max-width: 1200px) {
+  .ledger-overview .ledger-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 940px) {
+  .ledger-overview { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 460px) {
+  .ledger-overview-period { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ledger-overview-period button { min-width: 0; overflow-wrap: anywhere; }
+  .ledger-tabs button { padding-inline: 12px; }
+}
+.ledger-overview-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.ledger-body .ledger-income-navigation button { color: var(--color-primary); min-height: 44px; padding: 4px 8px; }
+.ledger-expense-empty { min-height: 0; }
+.ledger-expense-empty > div:last-child { padding: clamp(16px, 4vw, 32px); }
+.ledger-expense-empty .ledger-primary { display: inline-flex; margin: 4px; }
+.ledger-expense-search { width: min(100%, 370px); padding-block: 4px; padding-inline: 10px 4px; }
+.ledger-expense-search > svg { flex: none; }
+.ledger-body .ledger-expense-search > button { padding: 6px 10px; min-height: 34px; }

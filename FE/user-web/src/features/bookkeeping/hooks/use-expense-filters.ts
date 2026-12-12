@@ -35,7 +35,7 @@ export function useExpenseFilters(query: ReturnType<typeof useBookkeeping>, nav:
       resultFocus.current = null;
       if (!query.entry.isCurrent() || (document.activeElement !== document.body && document.activeElement !== intent.owner)) return;
       const button = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-ledger-result-control]")).find(node => node.dataset.ledgerResultControl === intent.control);
-      const target = button && !button.disabled ? button : document.querySelector<HTMLElement>('[aria-label="Expense pages"]');
+      const target = button && !button.disabled ? button : document.querySelector<HTMLElement>('[data-ledger-pagination]');
       target?.focus();
     });
     return () => cancelAnimationFrame(frame);
@@ -60,7 +60,7 @@ export function useExpenseFilters(query: ReturnType<typeof useBookkeeping>, nav:
     const values = expenseFilterPatch(next), search = new URLSearchParams(nav.location.search);
     Object.entries(values).forEach(([key, value]) => value === null ? search.delete(key) : search.set(key, value));
     const owner = document.activeElement;
-    resultFocus.current = owner === document.body || owner?.closest("[data-ledger-result-control], [aria-label='Expense pages']") ? { key: nav.location.key, search: search.toString(), control: patch.sort ? `sort-${patch.sort}` : Number(next.page) > Number(applied.page) ? "next" : "previous", owner } : null;
+    resultFocus.current = owner === document.body || owner?.closest("[data-ledger-result-control], [data-ledger-pagination]") ? { key: nav.location.key, search: search.toString(), control: patch.sort ? `sort-${patch.sort}` : Number(next.page) > Number(applied.page) ? "next" : "previous", owner } : null;
     close(); expected.current = null; nav.update(values);
   }
   // 기능 : 잘못된 URL도 필터 키 자체를 제거하여 복구하되 이전 Clear는 거부한다.
