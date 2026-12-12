@@ -2,7 +2,7 @@ import { LanguageSelector } from "@/components/ui/language-selector";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { routeTitleKey } from "./route-title";
 import { useMockAuth } from "@/features/mock-auth";
-import { usePreviewEnvironment } from "@/features/preview";
+import { invitationAccess, usePreviewEnvironment } from "@/features/preview";
 import { useCompanyHistory,type CompanyHistoryRouter } from "@/features/public-company";
 import { useEffect,useRef } from "react";
 import { Outlet,ScrollRestoration,useLocation,useMatches } from "react-router-dom";
@@ -17,12 +17,16 @@ export function RouteFrame({ companyHistoryRouter }: { companyHistoryRouter: Com
   const { pathname, key } = useLocation();
   const matches = useMatches();
   const workspaceShell = matches.some(match => (match.handle as { workspaceShell?: boolean } | undefined)?.workspaceShell); const leaf = matches.at(-1);
-  const routeHandle = leaf?.handle as { hasLanguageSelector?: boolean; focusIdentity?: (params: Readonly<Record<string, string | undefined>>) => string } | undefined;
+  const routeHandle = leaf?.handle as { hasLanguageSelector?: boolean | "workspace"; focusIdentity?: (params: Readonly<Record<string, string | undefined>>) => string } | undefined;
   const identify = routeHandle?.focusIdentity;
   const focusIdentity = identify && leaf ? identify(leaf.params) : null; const priorIdentity = useRef<string | null>(null);
   const notFound = matches.some(match => (match.handle as { notFound?: boolean } | undefined)?.notFound);
   const recoveryEntry = notFound ? key : null;
   const { state: preview } = usePreviewEnvironment();
+  // 기능 : 독립 화면을 열 수 있는 작업공간에서만 그 화면의 언어 선택을 사용한다.
+  const pageHasLanguage = routeHandle?.hasLanguageSelector === "workspace"
+    ? Boolean(preview.workspaceId && !invitationAccess(preview))
+    : routeHandle?.hasLanguageSelector;
   const recoveryRevision = notFound ? preview.revision : null;
   const { store: auth } = useMockAuth();
   // 기능 : 실제 경로 이탈 때만 미활성 이메일 도전을 폐기해 StrictMode 효과 재연결과 구분한다.
@@ -38,5 +42,5 @@ export function RouteFrame({ companyHistoryRouter }: { companyHistoryRouter: Com
     const sameDocument = focusIdentity !== null && priorIdentity.current === focusIdentity; priorIdentity.current = focusIdentity;
     if (!sameDocument && !document.querySelector("dialog[open]")) document.querySelector<HTMLElement>("#main-content")?.focus({ preventScroll: true });
   }, [pathname, notFound, recoveryEntry, recoveryRevision, focusIdentity]);
-  return <><a className="skip-link" href="#main-content">{t({ key: "navigation.skip" })}</a><Outlet />{!workspaceShell && !routeHandle?.hasLanguageSelector && !/^\/(?:login|signup|onboarding|two-factor|auth\/continue|verify-email(?:\/request)?|password\/(?:reset|new))\/*$/i.test(pathname) && <footer className="language-footer"><LanguageSelector /></footer>}<ScrollRestoration storageKey="onehand.preview.scroll" getKey={scrollHistoryKey} /></>;
+  return <><a className="skip-link" href="#main-content">{t({ key: "navigation.skip" })}</a><Outlet />{!workspaceShell && !pageHasLanguage && !/^\/(?:login|signup|onboarding|two-factor|auth\/continue|verify-email(?:\/request)?|password\/(?:reset|new))\/*$/i.test(pathname) && <footer className="language-footer"><LanguageSelector /></footer>}<ScrollRestoration storageKey="onehand.preview.scroll" getKey={scrollHistoryKey} /></>;
 }

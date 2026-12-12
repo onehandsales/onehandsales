@@ -80,7 +80,7 @@ const companyHistoryRouter: CompanyHistoryRouter = {
 
 export const router = createBrowserRouter([{
   element: <RouteFrame companyHistoryRouter={companyHistoryRouter} />, errorElement: <RouteFailure />, children: [
-    { path: "/referral/:code", element: <ReferralLandingPage /> },
+    { path: "/referral/:code", handle: { hasLanguageSelector: true }, element: <ReferralLandingPage /> },
     { path: "/book/:workspaceId/:eventTypeId/:slug?", handle: { focusIdentity: bookingFocusIdentity }, element: <PublicBookingPage entrySource={authEntrySource} /> },
     { path: "/f/:workspaceId/:formId", element: <PublicFormPage entrySource={authEntrySource} /> },
     { path: "/invite/:workspaceId/:invitationId", handle: { hasLanguageSelector: true }, element: <InvitationPage entrySource={authEntrySource} /> },
@@ -106,8 +106,8 @@ export const router = createBrowserRouter([{
       ...[...new Set([...publicDestinations, ...introductionPendingDestinations, ...commercialPendingDestinations].map(item => item.path.split(/[?#]/)[0] ?? "/"))].filter(path => path !== "/signup" && path !== "/login" && path !== "/help" && path !== "/support" && path !== "/invoice-generator" && !path.startsWith("/blog") && !publicDestinations.some(item => item.goal === "G06" && item.path.split(/[?#]/)[0] === path) && ![...introductionRoutes, ...commercialRoutes, ...templateRoutes, ...companyRoutes].some(route => route.path === path)).map(path => ({ path, element: <PublicPendingPage /> })),
     ] },
     { element: <WorkspaceBoundary entrySource={authEntrySource} />, children: [
-      { element: <WorkspaceContentScope />, children: [{ path: "/app/perks", element: <PerksPage entrySource={authEntrySource} /> }, { path: "/app/pending/perks", element: <PerksRedirect /> }] },
-      { element: <WorkspaceContentScope />, children: [{ path: "/app/referral", element: <ReferralPage entrySource={authEntrySource} /> }, { path: "/app/pending/referral", element: <ReferralRedirect /> }] },
+      { element: <WorkspaceContentScope />, children: [{ path: "/app/perks", handle: { hasLanguageSelector: "workspace" }, element: <PerksPage entrySource={authEntrySource} /> }, { path: "/app/pending/perks", element: <PerksRedirect /> }] },
+      { element: <WorkspaceContentScope />, children: [{ path: "/app/referral", handle: { hasLanguageSelector: "workspace" }, element: <ReferralPage entrySource={authEntrySource} /> }, { path: "/app/pending/referral", element: <ReferralRedirect /> }] },
       { handle: { workspaceShell: true }, element: <AppShell getEntryKey={readRouteEntryKey} entrySource={authEntrySource} />, children: [
       { element: <WorkspaceContentScope />, children: [
       { path: "/app/bookkeeping", element: <BookkeepingPage /> }, { path: "/app/pending/bookkeeping", element: <BookkeepingRedirect /> },

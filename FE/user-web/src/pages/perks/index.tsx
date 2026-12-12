@@ -1,13 +1,18 @@
+import { LanguageSelector } from "@/components/ui/language-selector";
+import { OneHandBrand } from "@/components/ui/onehand-brand";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { Button } from "@/components/ui/button";
 import { PerksPanel,perksDashboardOrigin,requestPerksReturn } from "@/features/perks";
 import { usePreviewEnvironment,usePreviewVisit,type PreviewVisitSource } from "@/features/preview";
 import { useInteractionComposition } from "@/lib/use-interaction-composition";
+import "@/styles/benefits.css";
 import "@/styles/perks.css";
 import { useCallback,useEffect,useRef,type MouseEvent } from "react";
 import { Link,Navigate,useLocation,useNavigate } from "react-router-dom";
 const reserved = ["actorId", "userId", "accountId", "workspaceId", "perkId", "providerId", "ctaId", "token", "returnTo"];
 // 기능 : 로그인된 독립 혜택 페이지에서 대상 URL 복구와 명시적 대시보드 이동을 조합한다.
 export function PerksPage({ entrySource }: { entrySource: PreviewVisitSource }) {
+  const { t } = useLocale();
   const location = useLocation(), navigate = useNavigate(), { state } = usePreviewEnvironment(), recovery = useRef<{ url: string; owned: boolean } | null>(null);
   const visit = usePreviewVisit(entrySource), composition = useInteractionComposition(visit.key, visit.isCurrent);
   const modal = useRef<{ key: string; open: boolean } | null>(null);
@@ -20,13 +25,13 @@ export function PerksPage({ entrySource }: { entrySource: PreviewVisitSource }) 
     let active = true;
     // 기능 : 외부 초점·새 이력·문맥 변경 이후 늦은 제목이나 복구 초점은 적용하지 않는다.
     function finish() {
-      if (!active || !visit.isCurrent()) return; document.title = "Bonsai Perks | Bonsai";
+      if (!active || !visit.isCurrent()) return; document.title = t({ key: "perks.title" }) + " | OneHand CRM";
       const intent = recovery.current; if (!intent || invalid) return; recovery.current = null;
       const focused = document.activeElement;
       if (intent.url === location.pathname + location.search + location.hash && intent.owned && (focused === document.body || focused?.id === "main-content" || !focused?.isConnected)) document.querySelector<HTMLElement>(".perks-intro h1")?.focus();
     }
     queueMicrotask(finish); return function dispose() { active = false; };
-  }, [location, invalid, visit]);
+  }, [location, invalid, visit, t]);
   // 기능 : 현재 오류의 예약 조건만 제거하고 무관한 URL·state·외부 초점을 유지한다.
   function recover(event: MouseEvent<HTMLButtonElement>) {
     if (!visit.isCurrent() || !invalid || composition.blocked()) return;
@@ -41,8 +46,14 @@ export function PerksPage({ entrySource }: { entrySource: PreviewVisitSource }) 
   }
   if (location.pathname !== "/app/perks") return <PerksRedirect/>;
   return <main id="main-content" className="perks-page" tabIndex={-1} onKeyDownCapture={composition.guard} onCompositionStart={composition.start} onCompositionEnd={composition.end}>
-    <header className="perks-header"><img src="/bonsai-auth/logo.png" alt="bonsai" width="120"/><Link data-perks-dashboard to={dashboard} state={origin?.state ?? null} onClick={toDashboard}>Go to Dashboard</Link></header>
-    {invalid ? <section className="perks-state" role="alert"><h1>Invalid perks URL</h1><p>Open the shared perks catalog for your current account and workspace.</p><Button onClick={recover}>Return to perks</Button></section> : <PerksPanel key={visit.key} visit={visit} onModalChange={syncModal}/>}
+    <header className="benefits-header perks-header">
+      <OneHandBrand/>
+      <div className="benefits-header-actions">
+        <LanguageSelector/>
+        <Link data-perks-dashboard to={dashboard} state={origin?.state ?? null} onClick={toDashboard}>{t({ key: "perks.dashboard" })}</Link>
+      </div>
+    </header>
+    {invalid ? <section className="perks-state" role="alert"><h1>{t({ key: "perks.invalid" })}</h1><p>{t({ key: "perks.invalidHelp" })}</p><Button onClick={recover}>{t({ key: "perks.recover" })}</Button></section> : <PerksPanel key={visit.key} visit={visit} onModalChange={syncModal}/>}
 
   </main>;
 }

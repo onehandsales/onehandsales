@@ -1,3 +1,4 @@
+import { benefitsKo, benefitsJa, benefitsEn } from "./benefits-messages";
 import { subscriptionKo, subscriptionJa, subscriptionEn } from "./subscription-messages";
 import { personalKo, personalJa, personalEn } from "./personal-messages";
 import { teamKo, teamJa, teamEn } from "./team-messages";
@@ -42,6 +43,7 @@ export const ko = {
   ...ledgerKo,
   ...personalKo,
   ...subscriptionKo,
+  ...benefitsKo,
   ...teamKo,
   ...companyKo,
   ...contractKo,
@@ -137,6 +139,7 @@ export const ja: Resources = {
   ...ledgerJa,
   ...personalJa,
   ...subscriptionJa,
+  ...benefitsJa,
   ...teamJa,
   ...companyJa,
   ...contractJa,
@@ -190,6 +193,7 @@ export const en: Resources = {
   ...ledgerEn,
   ...personalEn,
   ...subscriptionEn,
+  ...benefitsEn,
   ...teamEn,
   ...companyEn,
   ...contractEn,
