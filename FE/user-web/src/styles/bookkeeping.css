@@ -412,3 +412,26 @@
 .ledger-export-state .ledger-primary { background: var(--color-primary); }
 .ledger-export-dots i { background: var(--color-primary); }
 .ledger-export-dialog :focus-visible { outline-color: var(--color-focus); }
+
+/* 기능 : 실행할 수 있는 내보내기를 먼저 보여 주고 긴 안내 제목과 닫기 버튼의 영역을 분리한다. */
+.ledger-report-panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ledger-quickbooks, .ledger-tax-promo {
+  padding: 16px;
+  border-color: var(--color-divider);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+}
+.ledger-quickbooks-name { font-size: 16px; overflow-wrap: anywhere; min-width: 0; }
+.ledger-quickbooks p, .ledger-tax-promo p { margin: 8px 0; color: var(--color-muted); font-size: 14px; }
+.ledger-tax-promo h3 { margin: 0; font-size: 16px; }
+.ledger-body .ledger-report-panel-header .ledger-promo-close { position: static; padding: 7px; min-height: 36px; flex: none; }
+.ledger-body .ledger-overview-reports section > button:not(.ledger-promo-close) {
+  color: var(--color-primary); min-height: 44px; margin: 0; padding: 6px 0; font-size: 14px;
+}
+.ledger-body .ledger-overview-reports section > button:disabled { color: var(--color-muted); opacity: .75; }
+:is(.ledger-expense-kind, .ledger-bulk-kind) [aria-pressed="true"] {
+  background: var(--color-primary-soft); border-color: var(--color-primary-soft);
+}
+@media (max-width: 700px) {
+  .ledger-expense-dialog footer { position: sticky; bottom: 0; z-index: 1; background: var(--color-surface); }
+}

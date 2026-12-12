@@ -9,5 +9,25 @@ export function LedgerOverviewReports({onExport,disabled,isCurrent}:{onExport():
  function dismiss(){if(!isCurrent()||!promotion.current)return;const owned=promotion.current.contains(document.activeElement);setShow(false);if(owned)heading.current?.focus();}
  // 기능 : 현재 진입이 수락될 때만 복귀 초점을 남겨 이전 보고서 제어의 초점 탈취를 막는다.
  function exportExpenses(event:MouseEvent<HTMLButtonElement>){if(!disabled&&onExport())event.currentTarget.focus();}
- return <aside className="ledger-overview-reports">{show&&<section ref={promotion} className="ledger-quickbooks"><button className="ledger-promo-close" aria-label={t({ key: "ledger.dismissQuick" })} onClick={dismiss}><X size={20}/></button><strong className="ledger-quickbooks-name">{t({ key: "ledger.bankInfo" })}</strong><p>{t({ key: "ledger.quickHelp" })}</p><button disabled title={t({ key: "ledger.externalSoon" })}>{t({ key: "ledger.connectAccount" })} <ArrowRight size={18}/></button></section>}<section><h2 ref={heading} tabIndex={-1}>{t({ key: "ledger.financialReports" })}</h2><button disabled title={t({ key: "ledger.reportSoon" })}><File size={16}/>{t({ key: "ledger.profitStatement" })}</button><button disabled title={t({ key: "ledger.invoiceExportSoon" })}><File size={16}/>{t({ key: "ledger.invoiceCsv" })}</button><button disabled={disabled} onClick={exportExpenses}><File size={16}/>{t({ key: "ledger.expenseCsv" })}</button></section><section className="ledger-tax-promo"><h3>{t({ key: "ledger.taxInfo" })}</h3><p>{t({ key: "ledger.taxSoon" })}</p><button disabled title={t({ key: "ledger.taxSoon" })}>{t({ key: "ledger.freeTrial" })} <ArrowRight size={18}/></button></section></aside>;
+ return <aside className="ledger-overview-reports">
+   <section className="ledger-report-actions">
+     <h2 ref={heading} tabIndex={-1}>{t({ key: "ledger.financialReports" })}</h2>
+     <button disabled={disabled} onClick={exportExpenses}><File size={16} aria-hidden="true" />{t({ key: "ledger.expenseCsv" })}</button>
+     <button disabled title={t({ key: "ledger.reportSoon" })}><File size={16} aria-hidden="true" />{t({ key: "ledger.profitStatement" })}</button>
+     <button disabled title={t({ key: "ledger.invoiceExportSoon" })}><File size={16} aria-hidden="true" />{t({ key: "ledger.invoiceCsv" })}</button>
+   </section>
+   {show && <section ref={promotion} className="ledger-quickbooks">
+     <div className="ledger-report-panel-header">
+       <strong className="ledger-quickbooks-name">{t({ key: "ledger.bankInfo" })}</strong>
+       <button className="ledger-promo-close" aria-label={t({ key: "ledger.dismissQuick" })} onClick={dismiss}><X size={20} aria-hidden="true" /></button>
+     </div>
+     <p>{t({ key: "ledger.quickHelp" })}</p>
+     <button disabled title={t({ key: "ledger.externalSoon" })}>{t({ key: "ledger.connectAccount" })} <ArrowRight size={18} aria-hidden="true" /></button>
+   </section>}
+   <section className="ledger-tax-promo">
+     <h3>{t({ key: "ledger.taxInfo" })}</h3>
+     <p>{t({ key: "ledger.taxSoon" })}</p>
+     <button disabled title={t({ key: "ledger.taxSoon" })}>{t({ key: "ledger.freeTrial" })} <ArrowRight size={18} aria-hidden="true" /></button>
+   </section>
+ </aside>;
 }
