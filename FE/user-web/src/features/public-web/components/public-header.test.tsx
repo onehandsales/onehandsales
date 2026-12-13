@@ -66,6 +66,16 @@ async function key(target: HTMLElement, value: string) {
 }
 
 describe("public menu focus across pointer and keyboard input", () => {
+  // 기능 : 열린 패널을 트리거 바로 다음 DOM 순서에 두고 실제 링크를 탭으로 찾을 수 있게 한다.
+  it("places the open panel after its trigger inside the navigation", async () => {
+    const product = trigger("Product");
+    await act(async () => product.click());
+    const panel = element("#public-mega-menu");
+    expect(product.getAttribute("aria-controls")).toBe(panel.id);
+    expect(product.nextElementSibling).toBe(panel);
+    expect(panel.closest("nav")).toBe(element("#public-navigation"));
+  });
+
   // 기능 : 조합 중이거나 다른 제어가 소비한 Escape가 메뉴를 닫거나 초점을 빼앗지 않는지 확인한다.
   it.each(["composing", "legacy", "handled"])("preserves the menu on %s Escape", async function preserveComposition(kind) {
     await pointer(trigger("Product"), "pointerover");

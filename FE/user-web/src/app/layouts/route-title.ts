@@ -1,3 +1,4 @@
+import { matchPath } from "react-router-dom";
 import { companyPath, companyTitleKey } from "@/features/public-company";
 import type { MessageKey } from "@/lib/i18n/messages";
 type PageKey = Extract<MessageKey, `page.${string}`>;
@@ -24,8 +25,8 @@ export function routeTitleKey(pathname: string, notFound = false) {
   const company = companyPath(pathname);
   const companyTitle = company && companyTitleKey(company);
   if (companyTitle) return companyTitle;
-  if (pathname.startsWith("/outbound/reviews/")) return "commercialSite.reviewsList";
-  if (pathname === "/preview/subscription") return "commercialSite.selectionTitle";
+  if (matchPath("/outbound/reviews/:id", pathname)) return "commercialSite.reviewsList";
+  if (matchPath("/preview/subscription", pathname)) return "commercialSite.selectionTitle";
   const parts = pathname.toLowerCase().split("/").filter(Boolean);
   if (parts[0] === "app") {
     const section = parts[1] === "settings" || parts[1] === "pending" ? parts[2] : parts[1];

@@ -72,6 +72,16 @@ async function traverse(direction: "back" | "forward") {
     window.history[direction](); await changed;
   });
 }
+// 기능 : 후기 출처에서 원래 이력 복귀가 완료될 때까지 기다리고 연속 입력도 검증할 수 있게 한다.
+async function returnFromReview(activateTwice = false) {
+  const control = element(".public-pending button");
+  await act(async () => {
+    const changed = new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true }));
+    control.click();
+    if (activateTwice) control.click();
+    await changed;
+  });
+}
 // 기능 : 제어 입력에 네이티브 값 변경과 입력 이벤트를 전달한다.
 async function input(value: string) {
   const field = element<HTMLInputElement>(".intro-hero input");
@@ -269,12 +279,12 @@ describe("G04 commercial routes and connected handoffs", () => {
       await click(`a[href="${path}"]`);
       expect(window.location.pathname).toBe(path);
       expect(element(".public-pending").textContent).toContain("지금은 원래 출처를 열 수 없어요");
-      await click(".public-pending button");
+      await returnFromReview();
       expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
       expect(router.state.location.state).toEqual(state);
     }
     await act(async () => router.navigate(origin, { state }));
-    await click('.reviews-ratings a'); await click(".public-pending button");
+    await click('.reviews-ratings a'); await returnFromReview();
     expect(router.state.location.state).toEqual(state);
   });
 
@@ -384,10 +394,13 @@ describe("G04 commercial routes and connected handoffs", () => {
   // 기능 : 후기 출처 안내의 취소와 이력 복귀가 query·hash를 잃지 않는지 확인한다.
   it("keeps review origin query and hash through local outbound cancellation", async () => {
     const origin = "/reviews?entry=footer#review-11-brianna";
-    await navigate(origin); await click('.reviews-ratings a');
+    await navigate(origin);
+    const originKey = router.state.location.key;
+    await click('.reviews-ratings a');
     expect(window.location.pathname).toBe("/outbound/reviews/g2");
     await traverse("back"); await traverse("forward");
-    await click(".public-pending button");
+    await returnFromReview(true);
+    expect(router.state.location.key).toBe(originKey);
     expect(window.location.pathname + window.location.search + window.location.hash).toBe(origin);
     expect(container.querySelectorAll(".review-card")).toHaveLength(30);
     expect(container.querySelectorAll('.reviews-ratings a[href^="/outbound/reviews/"], .review-card a[href^="/outbound/reviews/"]')).toHaveLength(13);
@@ -416,6 +429,24 @@ describe("G04 commercial routes and connected handoffs", () => {
     await click(".review-video-poster"); await click(".dialog__close"); expect(document.activeElement).toBe(trigger);
     await click(".review-video-poster"); await navigate("/pricing"); await traverse("back");
     expect(container.querySelector("dialog")).toBeNull(); expect(document.body.style.overflow).toBe(overflow);
+  });
+
+  // 기능 : 등록된 별칭에는 같은 화면과 복귀를 제공하고 후기 ID는 원래 대소문자로 확인한다.
+  it("keeps pricing and review meaning across accepted URL aliases", async () => {
+    await navigate("/PRICING/?billing=monthly#plans");
+    expect(element('.public-header a[href="/pricing"]').getAttribute("aria-current")).toBe("page");
+    expect(element<HTMLInputElement>('input[name="billing"][value="monthly"]').checked).toBe(true);
+    await navigate("/PREVIEW/SUBSCRIPTION/");
+    expect(element(".public-pending h1").textContent).toBe("선택한 구독 플랜");
+    await click(".public-pending button");
+    expect(location.pathname).toBe("/pricing");
+
+    await navigate("/OUTBOUND/REVIEWS/g2/");
+    expect(element(".commercial-source-url dd").textContent).toBe("https://www.g2.com/products/bonsai/reviews");
+    await click(".public-pending button");
+    expect(location.pathname).toBe("/reviews");
+    await navigate("/outbound/reviews/G2/");
+    expect(container.querySelector(".commercial-source-url")).toBeNull();
   });
 
   // 기능 : 선택 없는 직접 URL에서는 로그인 상태여도 임의 플랜을 인계하지 않는다.

@@ -3,9 +3,9 @@ import { LanguageSelector } from "@/components/ui/language-selector";
 import { OneHandBrand } from "@/components/ui/onehand-brand";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { publicLabel } from "../model/public-label";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, matchPath, useLocation } from "react-router-dom";
 import navigation from "../data/navigation-content.json";
 import { publicAssets } from "../data/public-assets";
 import { usePublicMenu } from "../hooks/use-public-menu";
@@ -78,11 +78,16 @@ export function PublicHeader({ signedIn = false, signupIntentOptions }: { signed
           const label = publicLabel(name, locale);
           const path = "/" + name.toLowerCase();
           return name === "Pricing" || name === "Reviews"
-            ? <Link key={name} to={path} aria-current={pathname === path ? "page" : undefined}>{label}</Link>
-            : <button type="button" key={name} aria-expanded={menu.open === name} aria-controls={menu.open === name ? "public-mega-menu" : undefined}
-              onPointerEnter={event => menu.hover(name, event)} onClick={event => menu.toggle(name, event.currentTarget)}>
-              {label}<ChevronDown aria-hidden="true" size={14}/>
-            </button>;
+            ? <Link key={name} to={path} aria-current={matchPath(path, pathname) ? "page" : undefined}>{label}</Link>
+            : <Fragment key={name}>
+              <button type="button" aria-expanded={menu.open === name} aria-controls={menu.open === name ? "public-mega-menu" : undefined}
+                onPointerEnter={event => menu.hover(name, event)} onClick={event => menu.toggle(name, event.currentTarget)}>
+                {label}<ChevronDown aria-hidden="true" size={14}/>
+              </button>
+              {menu.open === name && <div id="public-mega-menu" className="public-mega-menu">
+                <div className="public-wide"><MegaMenu name={name}/></div>
+              </div>}
+            </Fragment>;
         })}
       </nav>
       <div className="public-auth-links">
@@ -92,6 +97,5 @@ export function PublicHeader({ signedIn = false, signupIntentOptions }: { signed
             <SignupLink source="header" intentOptions={signupIntentOptions}>{t({ key: "publicSite.startFree" })}</SignupLink></>}
       </div>
     </div>
-    {menu.open && <div id="public-mega-menu" className="public-mega-menu"><div className="public-wide"><MegaMenu key={menu.open} name={menu.open}/></div></div>}
   </header>;
 }

@@ -92,7 +92,7 @@
 .public-auth-links .public-button:hover { background: var(--color-primary-hover); }
 .public-auth-links .language-selector { padding: 0; flex-shrink: 0; }
 .public-mobile-toggle { display: none; }
-.public-web.onehand-public > .public-header > .public-mega-menu {
+.public-web.onehand-public > .public-header .public-mega-menu {
   position: absolute;
   width: 100%;
   inset: 100% 0 auto;
@@ -235,7 +235,7 @@
   .public-auth-links { grid-column: 2; grid-row: 1; }
   .public-header nav { display: none; }
   .public-header nav.is-mobile-open { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: start; }
-  .public-web.onehand-public > .public-header > .public-mega-menu { max-height: min(63dvh, calc(100dvh - var(--public-header-height) - 88px)); }
+  .public-web.onehand-public > .public-header .public-mega-menu { max-height: min(63dvh, calc(100dvh - var(--public-header-height) - 88px)); }
   .public-footer-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media (max-width: 720px) {

@@ -1,4 +1,4 @@
-import { Outlet, useLocation } from "react-router-dom";
+import { matchPath, Outlet, useLocation } from "react-router-dom";
 import { PublicFooter, PublicHeader, usePublicExperience } from "@/features/public-web";
 import type { PublicIntentOptions } from "@/features/public-web";
 import { usePreviewEnvironment } from "@/features/preview";
@@ -11,11 +11,11 @@ export function PublicLayout() {
   const location = useLocation(); const { pathname } = location;
   const { scope } = usePublicExperience();
   const { state } = usePreviewEnvironment();
-  const introduction = ["/crm", "/software/consulting", "/software/small-businesses"].includes(pathname);
+  const introduction = ["/crm", "/software/consulting", "/software/small-businesses"].some(path => matchPath(path, pathname));
   const company = companyPath(pathname);
   const signupIntentOptions: PublicIntentOptions | undefined = company ? { returnTo: pathname + location.search + location.hash, returnOrigin: readCompanyOrigin(location.state?.companyOriginEntry, scope), returnOriginKind: "company" } : undefined;
-  const commercial = ["/pricing", "/reviews"].includes(pathname);
+  const commercial = ["/pricing", "/reviews"].some(path => matchPath(path, pathname));
   const content = pathname === "/blog" || pathname.startsWith("/blog/") || pathname === "/invoice-generator";
   const template = pathname.startsWith("/templates") || templateRoutes.some(route => route.path === pathname) || pathname.includes("-template");
-  return <div className={`public-web onehand-public ${introduction ? "public-introduction" : ""} ${commercial ? "public-commercial" : ""} ${company ? "public-company" : ""} ${company === "/careers" ? "is-careers" : ""} ${company === "/affiliates" ? "is-affiliate" : ""} ${content ? "public-content" : ""} ${template ? "public-template" : ""} ${pathname === "/pricing" ? "is-pricing" : ""} ${pathname === "/software/small-businesses" ? "is-small-business" : ""}`}>{pathname === quotePath ? <TemplateDetailHeader /> : <PublicHeader key={pathname} signedIn={Boolean(state.session)} signupIntentOptions={signupIntentOptions} />}<main id="main-content" tabIndex={-1}><Outlet /></main><PublicFooter showLanguage={pathname === quotePath}/></div>;
+  return <div className={`public-web onehand-public ${introduction ? "public-introduction" : ""} ${commercial ? "public-commercial" : ""} ${company ? "public-company" : ""} ${company === "/careers" ? "is-careers" : ""} ${company === "/affiliates" ? "is-affiliate" : ""} ${content ? "public-content" : ""} ${template ? "public-template" : ""} ${matchPath("/pricing", pathname) ? "is-pricing" : ""} ${matchPath("/software/small-businesses", pathname) ? "is-small-business" : ""}`}>{pathname === quotePath ? <TemplateDetailHeader /> : <PublicHeader key={pathname} signedIn={Boolean(state.session)} signupIntentOptions={signupIntentOptions} />}<main id="main-content" tabIndex={-1}><Outlet /></main><PublicFooter showLanguage={pathname === quotePath}/></div>;
 }

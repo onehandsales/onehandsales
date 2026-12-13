@@ -5,7 +5,7 @@ import { useRef } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Dialog } from "@/components/ui/dialog";
-import { SignupLink, usePublicExperience } from "@/features/public-web";
+import { SignupLink, usePublicExperience, usePublicOrigin } from "@/features/public-web";
 import { reviewPoster, reviewCards, reviewDestinations } from "../data/commercial-data";
 import { useReviewVideo } from "../hooks/use-review-video";
 
@@ -14,6 +14,7 @@ function ReviewLink({ id, children, className }: { id: string; children: ReactNo
   const { start } = usePublicExperience();
   const { pathname, search, hash, state } = useLocation();
   const navigate = useNavigate();
+  const publicPendingOrigin = usePublicOrigin();
   const submitted = useRef(false);
   const destination = reviewDestinations.find(item => item.id === id);
   if (!destination) return <>{children}</>;
@@ -25,7 +26,7 @@ function ReviewLink({ id, children, className }: { id: string; children: ReactNo
     if (submitted.current) return;
     submitted.current = true;
     const publicIntentId = start(`reviews-${id}`, pathname, false, { returnTo: pathname + search + hash, returnState: state });
-    void navigate(path, { state: { publicIntentId }, flushSync: true });
+    void navigate(path, { state: { publicIntentId, publicPendingOrigin }, flushSync: true });
   }
   return <Link to={path} onClick={handleClick} className={className}>{children}</Link>;
 }
