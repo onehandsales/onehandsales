@@ -21,6 +21,7 @@
 .template-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; }
 .template-empty { padding: 24px; border-radius: var(--radius-panel); background: var(--color-canvas); }
 .template-empty p { margin-block: 10px !important; }
+.template-empty-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .template-detail-header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--color-divider); background: var(--color-surface); }
 .template-detail-header > div, .template-header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
 .template-detail-header > div { min-height: var(--public-header-height); padding-block: 6px; }

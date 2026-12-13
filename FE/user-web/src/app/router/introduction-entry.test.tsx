@@ -263,6 +263,7 @@ describe("G03 introduction routes and connected handoffs", () => {
     const articlePath = element<HTMLAnchorElement>(".intro-article-grid a").pathname;
     await click(".intro-article-grid a"); expect(window.location.pathname).toBe(articlePath);
     expect(element<HTMLAnchorElement>(".article-back").getAttribute("href")).toBe(origin);
+    expect(element(".article-back").textContent).toContain("소규모 사업 소개로 돌아가기");
     await act(async () => {
       const changed = new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true }));
       element(".article-back").click(); await changed;

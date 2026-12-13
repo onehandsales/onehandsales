@@ -21,7 +21,20 @@ function SignupScreen({ entrySource, intentId, intent }: { entrySource: AuthEntr
   const [social, setSocial] = useState<typeof form.entry.lifetime | null>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
   // 기능 : 명시적 취소에서 출발 초안을 정리하고 공개 페이지의 전체 주소·상태로 돌아간다.
-  function cancelSignup() { if (!form.entry.isCurrent()) return; form.cancel(); clear(intentId); void navigate(intent?.returnTo ?? "/", { replace: true, state: publicOriginState(intent?.returnOrigin, intent?.returnOriginKind, intent?.returnState) }); }
+  function cancelSignup() {
+    if (!form.entry.isCurrent()) return;
+    form.cancel();
+    clear(intentId);
+    const returnTo = intent?.returnTo ?? "/";
+    const returnsToInvoice = Boolean(intent?.invoice && /^\/invoice-generator(?:[?#]|$)/.test(returnTo));
+    void navigate(returnTo, {
+      replace: true,
+      state: publicOriginState(intent?.returnOrigin, intent?.returnOriginKind, intent?.returnState),
+      flushSync: returnsToInvoice,
+    });
+    // 이유 : 청구서 편집으로 돌아간 뒤 바로 확인을 이어갈 수 있도록 호출 버튼을 다시 노출한다.
+    if (returnsToInvoice) document.getElementById("invoice-download")?.focus();
+  }
   // 기능 : 네이티브 전송 없이 로컬 가입 검증과 제출을 시작한다.
   function submitSignup(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void form.submit(); }
   // 기능 : 입력 조합 중 Enter로 가입이 실행되는 것을 막는다.

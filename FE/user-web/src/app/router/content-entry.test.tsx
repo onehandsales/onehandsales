@@ -70,10 +70,11 @@ async function traverse(direction: "back" | "forward") {
   });
 }
 // 기능 : 실제 복귀 링크가 발생시키는 POP을 기다린다.
-async function returnToOrigin() {
+async function returnToOrigin(times = 1) {
   await act(async () => {
     const changed = new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true }));
-    element(".article-back").click(); await changed;
+    for (let index = 0; index < times; index += 1) element(".article-back").click();
+    await changed;
   });
 }
 // 기능 : 제어 입력에 네이티브 값과 입력 이벤트를 전달한다.
@@ -339,7 +340,12 @@ describe("G05 content routes and connected handoffs", () => {
     const parent = currentUrl();
     await click(".article-recommended .blog-card > a");
     expect(element<HTMLAnchorElement>(".article-back").getAttribute("href")).toBe(parent);
-    await returnToOrigin(); expect(currentUrl()).toBe(parent);
+    expect(element(".article-back").textContent).toContain("Back to previous article");
+    const go = vi.spyOn(window.history, "go");
+    await returnToOrigin(2);
+    expect(go).toHaveBeenCalledTimes(1);
+    go.mockRestore();
+    expect(currentUrl()).toBe(parent);
     await returnToOrigin(); expect(currentUrl()).toBe(origin);
   });
 

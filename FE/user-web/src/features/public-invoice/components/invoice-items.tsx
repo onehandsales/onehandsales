@@ -29,6 +29,8 @@ export function InvoiceItems({ items, totals, issues, onChange, onRemove }: Invo
           const label = t({ key: `publicInvoice.${field}` });
           const invalid = issues.some(issue => issue.field === id);
           const numeric = field !== "description";
+          const description = invalid ? `invoice-error-${id}`
+            : index === 0 && field === "description" && issues.some(issue => issue.field === "items") ? "invoice-error-items" : undefined;
           return <td key={field} data-label={label}>
             <label className="sr-only" htmlFor={id}>{t({ key: "publicInvoice.lineLabel", values: { index: index + 1, field: label } })}</label>
             <input id={id} type={numeric ? "number" : "text"}
@@ -36,7 +38,7 @@ export function InvoiceItems({ items, totals, issues, onChange, onRemove }: Invo
               step={field === "quantity" ? "0.001" : numeric ? "0.01" : undefined}
               maxLength={numeric ? undefined : 300}
               value={line[field]} onChange={event => onChange(line.id, field, event.currentTarget.value)}
-              aria-invalid={invalid} aria-describedby={invalid ? "invoice-issues" : undefined} />
+              aria-invalid={invalid} aria-describedby={description} />
           </td>;
         })}
         <td className="invoice-line-total" data-label={t({ key: "publicInvoice.total" })}>{cents != null ? formatInvoiceAmount(cents) : ""}</td>

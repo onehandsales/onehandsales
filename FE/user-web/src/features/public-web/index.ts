@@ -5,7 +5,7 @@ export { LandingHero, PublicAudiences } from "./components/landing-hero";
 export { ProductOverview, Testimonials, FinanceOverview, ClientExperience, ReviewHighlights, SupportAndTrial } from "./components/landing-sections";
 export { publicDestinations } from "./model/public-destinations";
 export { usePublicExperience } from "./data/public-context";
-export { usePublicOrigin } from "./hooks/use-public-origin";
+export { usePublicOrigin, usePublicOriginBack } from "./hooks/use-public-origin";
 export { publicHistoryIndex, readPublicOrigin, publicOriginState } from "./model/public-origin";
 export { SignupForm } from "./components/signup-form";
 export { ReviewRating } from "./components/landing-hero";

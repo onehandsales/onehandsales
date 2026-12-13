@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useLocale } from "@/lib/i18n/use-locale";
@@ -26,6 +26,15 @@ export function InvoiceGenerator() {
   const logoUrl = useObjectUrl(draft.logo ?? null);
   const hasNumbers = draft.items.some(item => item.quantity || item.unitPrice);
   const invalidDate = issues.some(issue => issue.field === "dueDate");
+  const missingItems = issues.some(issue => issue.field === "items");
+
+  // 기능 : 실제 파일을 고른 경우만 읽고 같은 파일을 다시 선택할 수 있게 입력을 비운다.
+  function selectLogo(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (file) void form.changeLogo(file);
+  }
+
 
   // 기능 : 편집 전의 0과 입력 후의 소수 두 자리 금액을 구분한다.
   function amount(value: bigint) { return hasNumbers ? formatInvoiceAmount(value) : "0"; }
@@ -56,11 +65,7 @@ export function InvoiceGenerator() {
             <input type="file" id="invoice-logo" accept={invoiceLogoTypes.join(",")} aria-label={t({ key: "publicInvoice.chooseLogo" })}
               aria-invalid={Boolean(form.logoError)}
               aria-describedby={form.logoError ? "invoice-logo-note invoice-logo-error" : "invoice-logo-note"}
-              onChange={event => {
-                const file = event.currentTarget.files?.[0];
-                event.currentTarget.value = "";
-                if (file) void form.changeLogo(file);
-              }} />
+              onChange={selectLogo} />
             <span aria-hidden="true">{t({ key: "publicInvoice.chooseLogo" })}</span>
           </div>
           <small id="invoice-logo-note">{t({ key: "publicInvoice.logoNote" })}</small>
@@ -74,8 +79,8 @@ export function InvoiceGenerator() {
         </div>
         <label htmlFor="dueDate">{t({ key: "publicInvoice.due" })}
           <input id="dueDate" type="date" min="1900-01-01" max="9999-12-31" value={draft.dueDate}
-            onChange={event => form.changeField("dueDate", event.currentTarget.value)}
-            aria-invalid={invalidDate} aria-describedby={invalidDate ? "invoice-issues" : undefined} />
+            onChange={event => form.changeField("dueDate", event.currentTarget.value, "dueDate")}
+            aria-invalid={invalidDate} aria-describedby={invalidDate ? "invoice-error-dueDate" : undefined} />
         </label>
         <label htmlFor="invoice-currency">{t({ key: "publicInvoice.currency" })}
           <select id="invoice-currency" value={draft.currency ?? ""} onChange={event => form.changeField("currency", event.currentTarget.value)}>
@@ -89,15 +94,15 @@ export function InvoiceGenerator() {
         <table className="invoice-generator-table" aria-labelledby="invoice-items-title">
           <InvoiceItems items={draft.items} totals={totals.lines} issues={issues} onChange={form.changeLine} onRemove={form.removeLine} />
         </table>
-        <Button id="invoice-add-item" variant="secondary" disabled={draft.items.length >= invoiceMaxLines} onClick={form.addLine}>{t({ key: "publicInvoice.add" })}</Button>
+        <Button id="invoice-add-item" variant="secondary" aria-describedby={missingItems ? "invoice-error-items" : undefined} disabled={draft.items.length >= invoiceMaxLines} onClick={form.addLine}>{t({ key: "publicInvoice.add" })}</Button>
       </section>
       <div className="invoice-settlement">
         <div className="invoice-rates">{rates.map(({ id, field, label, fallback }) => {
           const invalid = issues.some(issue => issue.field === id);
           return <label key={id} htmlFor={id}>{t({ key: `publicInvoice.${label}` })}
             <input type="number" id={id} min="0" max="100" step="0.01" value={draft[field] ?? fallback}
-              onChange={event => form.changeField(field, event.currentTarget.value)}
-              aria-invalid={invalid} aria-describedby={invalid ? "invoice-issues" : undefined} />
+              onChange={event => form.changeField(field, event.currentTarget.value, id)}
+              aria-invalid={invalid} aria-describedby={invalid ? `invoice-error-${id}` : undefined} />
           </label>;
         })}</div>
         <dl className="invoice-totals">
@@ -109,7 +114,7 @@ export function InvoiceGenerator() {
         </dl>
       </div>
       {issues.length > 0 && <ul id="invoice-issues" className="invoice-errors" role="alert">{issues.map(issue =>
-        <li key={issue.field}>{t({ key: `publicInvoice.${issue.code}` })}</li>
+        <li key={issue.field} id={`invoice-error-${issue.field}`}>{t({ key: `publicInvoice.${issue.code}` })}</li>
       )}</ul>}
       {form.failure && <p className="invoice-errors" role="alert">{t({ key: "publicInvoice.failure" })}</p>}
       {form.pending && <div className="invoice-pending">

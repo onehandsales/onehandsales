@@ -377,7 +377,26 @@ describe("G06 template routes and connected handoffs", () => {
     expect(element(".template-card").getAttribute("href")).toBe(quote);
   });
 
-  // 기능 : 빈 카탈로그·검색 무결과·실패와 재시도를 서로 다른 상태로 확인한다.
+  // 기능 : 무결과 화면에서 필터를 지워도 검색과 출발 문맥·초점이 유지되는지 확인한다.
+  it("clears zero-result filters on a type alias while preserving search, focus and other URL values", async () => {
+    await navigate("/templates/invoices?industry=Acting&q=itemized&keep=yes#catalog");
+    await settle();
+    expect(element(".template-empty h2").textContent).toBe("No matching templates");
+    const reset = [...container.querySelectorAll<HTMLButtonElement>(".template-empty button")].find(button => button.textContent === "Reset filters");
+    expect(reset).toBeDefined();
+    await act(async () => reset?.click());
+    const params = new URLSearchParams(location.search);
+    expect(params.get("industry")).toBeNull();
+    expect(params.get("type")).toBe("All");
+    expect(params.get("q")).toBe("itemized");
+    expect(params.get("keep")).toBe("yes");
+    expect(location.hash).toBe("#catalog");
+    expect(document.activeElement).toBe(element(".template-search input"));
+    await settle();
+    expect(element(".template-grid").textContent).toContain("Itemized");
+  });
+
+  // 기능 : 목 조회 실패 뒤 검색을 보존하고 전체 빈 데이터와 검색 결과 없음을 구분한다.
   it("preserves query after failure and distinguishes empty and no match", async () => {
     await scenario("read-error"); const url = "/templates?type=Quotes&q=ecommerce#catalog";
     await navigate(url); await settle(130); expect(element('[role="alert"]').textContent).toContain("could not be loaded");

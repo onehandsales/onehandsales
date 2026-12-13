@@ -88,5 +88,19 @@ export function useTemplateSearch() {
     const next = new URLSearchParams(params); next.delete("q"); next.delete("page");
     void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { flushSync: true, replace: true, preventScrollReset: true, state: location.state });
   }
-  return { type, industry, draft, setDraft, setComposing, clearSearch, select, result };
+  // 기능 : 검색과 출발 문맥은 유지한 채 유형·업종을 모두 선택 가능한 상태로 되돌린다.
+  function resetFilters() {
+    const next = new URLSearchParams(params);
+    next.delete("industry");
+    next.delete("page");
+    // 이유 : 유형 별칭의 경로 기본값보다 전체 유형을 우선한다.
+    if (location.pathname.split("/")[2]) next.set("type", "All"); else next.delete("type");
+    if (!composing && draft !== query) {
+      if (draft) next.set("q", draft); else next.delete("q");
+    }
+    void navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, {
+      flushSync: true, replace: true, preventScrollReset: true, state: location.state,
+    });
+  }
+  return { type, industry, draft, setDraft, setComposing, clearSearch, resetFilters, select, result };
 }

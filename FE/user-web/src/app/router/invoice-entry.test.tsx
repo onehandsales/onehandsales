@@ -239,8 +239,14 @@ describe("G07 invoice generator and connected handoffs", () => {
     const quantity = element('tbody tr:nth-child(2) input[id$="-quantity"]');
     expect(quantity.getAttribute("aria-invalid")).toBe("true"); await click('button[aria-label="Remove item 1"]');
     expect(quantity.isConnected).toBe(true); expect(quantity.getAttribute("aria-invalid")).toBe("true");
-    expect(quantity.getAttribute("aria-describedby")).toBe("invoice-issues");
+    const price = element('tbody tr:first-child input[id$="-unitPrice"]');
+    expect(quantity.getAttribute("aria-describedby")).toBe(`invoice-error-${quantity.id}`);
+    expect(price.getAttribute("aria-describedby")).toBe(`invoice-error-${price.id}`);
     expect(element("#invoice-issues").children).toHaveLength(2);
+    await input('tbody tr:first-child input[id$="-quantity"]', "2");
+    expect(quantity.getAttribute("aria-invalid")).toBe("false");
+    expect(price.getAttribute("aria-invalid")).toBe("true");
+    expect(element(`#invoice-error-${price.id}`).textContent).toContain("unit price");
   });
 
   // 기능 : 연속 행 추가가 최대 개수와 고유 ID를 지키고 기존 금액을 바꾸지 않는다.
@@ -351,7 +357,9 @@ describe("G07 invoice generator and connected handoffs", () => {
     await traverse("back"); expect(currentUrl()).toBe(url); await input('tbody tr:nth-child(1) input[id$="-unitPrice"]', "20");
     await traverse("forward"); expect(window.history.state.key).toBe(signupKey);
     expect(element(".invoice-handoff-summary").textContent).toContain("11.50");
+    expect(element(".auth-intent > h2").textContent).toBe("Your selected details");
     await click(".auth-below > .auth-secondary"); expect(currentUrl()).toBe(url);
+    expect(document.activeElement).toBe(element("#invoice-download"));
     expect(element<HTMLInputElement>('tbody tr:nth-child(1) input[id$="-unitPrice"]').value).toBe("20");
   });
 
@@ -384,7 +392,7 @@ describe("G07 invoice generator and connected handoffs", () => {
     await fillInvoice(); await input("#dueDate", ""); await submit();
     const date = element<HTMLInputElement>("#dueDate"); expect(document.activeElement).toBe(date);
     expect(date.getAttribute("aria-invalid")).toBe("true");
-    expect(date.getAttribute("aria-describedby")).toBe("invoice-issues");
+    expect(date.getAttribute("aria-describedby")).toBe("invoice-error-dueDate");
     expect(element('[data-testid="invoice-total"]').textContent).toBe("11.50");
     await input("#dueDate", "2024-02-29"); await submit(); await settle();
     expect(element(".invoice-handoff-summary").textContent).toContain("2024-02-29");

@@ -64,10 +64,20 @@ export function useInvoiceGenerator() {
   function cancelPending() { operation.current += 1; if (timer.current) clearTimeout(timer.current); submitted.current = false; setPending(false); }
   // 기능 : 준비 취소로 제거되는 버튼의 초점을 다시 제출할 수 있는 진입점으로 복구한다.
   function cancelHandoff() { cancelPending(); focusAfterRender("invoice-download"); }
-  // 기능 : 고객 정보·기한을 단일 초안에 반영하고 이전 검증 메시지를 지운다.
-  function changeField(field: TextField, value: string) { cancelPending(); setIssues([]); setFailure(false); update(current => ({ ...current, [field]: value })); }
-  // 기능 : 행 ID로 변경 대상을 찾아 삭제된 행이나 다른 행을 수정하지 않는다.
-  function changeLine(id: string, field: keyof Omit<InvoiceLine, "id">, value: string) { cancelPending(); setIssues([]); setFailure(false); update(current => ({ ...current, items: current.items.map(line => line.id === id ? { ...line, [field]: value } : line) })); }
+  // 기능 : 수정한 입력의 이전 오류만 지우면서 다른 필드의 검증 결과를 보존한다.
+  function changeField(field: TextField, value: string, inputId?: string) {
+    cancelPending();
+    if (inputId) setIssues(current => current.filter(issue => issue.field !== inputId));
+    setFailure(false);
+    update(current => ({ ...current, [field]: value }));
+  }
+  // 기능 : 같은 행의 편집값만 반영하고 다른 항목의 검증 결과를 보존한다.
+  function changeLine(id: string, field: keyof Omit<InvoiceLine, "id">, value: string) {
+    cancelPending();
+    setIssues(current => current.filter(issue => issue.field !== `${id}-${field}` && !(issue.field === "items" && value.trim())));
+    setFailure(false);
+    update(current => ({ ...current, items: current.items.map(line => line.id === id ? { ...line, [field]: value } : line) }));
+  }
   // 기능 : 새 고유 편집 행을 추가하며 기존 합계와 항목 ID를 보존한다.
   function addLine() {
     cancelPending(); setIssues([]); setFailure(false);
