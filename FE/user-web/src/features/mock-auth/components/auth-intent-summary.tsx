@@ -8,7 +8,7 @@ import { InvoiceHandoffSummary } from "@/features/public-invoice";
 export function AuthIntentSummary({ intent }: { intent?: PublicIntent }) {
   const { t } = useLocale();
   if (!intent) return null;
-  const title = intent.selection ? t({ key: "commercialSite.selectionTitle" }) : "Your selected details";
+  const title = (intent.selection || intent.invoice) ? t({ key: "commercialSite.selectionTitle" }) : "Your selected details";
   return <aside className="auth-intent" aria-label={title}><h2>{title}</h2>
     {intent.email && <p>{intent.email}</p>}
     {intent.selection && <PlanHandoffSummary selection={intent.selection} />}

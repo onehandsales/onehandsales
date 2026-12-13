@@ -1,7 +1,24 @@
 export type InvoiceLine = Readonly<{ id: string; description: string; quantity: string; unitPrice: string }>;
-export type InvoiceDraft = Readonly<{ id: string; clientName: string; clientAddress: string; dueDate: string; items: readonly InvoiceLine[] }>;
-export type InvoiceIssue = { field: string; message: string };
-export const invoiceTaxBasisPoints = 1500n;
+export type InvoiceDraft = Readonly<{
+  id: string;
+  clientName: string;
+  clientAddress: string;
+  dueDate: string;
+  items: readonly InvoiceLine[];
+  senderName?: string;
+  senderAddress?: string;
+  currency?: string;
+  logo?: File;
+  taxRate?: string;
+  discountRate?: string;
+}>;
+export type InvoiceIssue = {
+  field: string;
+  code: "errorDate" | "errorItems" | "errorDescription" | "errorQuantity" | "errorPrice" | "errorPercent" | "errorNumber";
+};
+export const invoiceDefaultTax = "15";
+export const invoiceDefaultDiscount = "0";
+export const invoiceCurrencies = ["KRW", "JPY", "USD", "EUR"] as const;
 export const invoiceMaxLines = 100;
 
 // 기능 : 캡처 기준의 고정 기한을 가진 공개 초안을 만들며 실제 고객·계정 청구서는 생성하지 않는다.
@@ -21,15 +38,23 @@ function roundUnits(value: bigint, divisor: bigint) { return (value + divisor / 
 export function formatInvoiceAmount(cents: bigint) { return `${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`; }
 // 기능 : 완전히 비어 있는 편집 행을 인계 대상 항목과 구분한다.
 export function isBlankLine(line: InvoiceLine) { return !line.description.trim() && !line.quantity.trim() && !line.unitPrice.trim(); }
-// 기능 : 행별 반올림·세금 반올림 후 합계를 구해 표시된 소계와 세금의 합이 총액과 일치하게 한다.
+// 기능 : 백분율의 소수 두 자리를 기준점 단위로 읽고 0~100%를 검증한다.
+function percentBasisPoints(value: string) {
+  const points = decimalUnits(value, 2);
+  return points !== null && points <= 10_000n ? points : null;
+}
+// 기능 : 행 합계에서 할인을 먼저 적용하고 할인 후 금액의 세금을 계산한다.
 export function calculateInvoice(draft: InvoiceDraft) {
   const lines = draft.items.map(line => {
-    const quantity = decimalUnits(line.quantity, 3); const price = decimalUnits(line.unitPrice, 2);
+    const quantity = decimalUnits(line.quantity, 3);
+    const price = decimalUnits(line.unitPrice, 2);
     return { id: line.id, cents: quantity === null || price === null ? null : roundUnits(quantity * price, 1000n) };
   });
   const subtotal = lines.reduce((sum, line) => sum + (line.cents ?? 0n), 0n);
-  const tax = roundUnits(subtotal * invoiceTaxBasisPoints, 10_000n);
-  return { lines, subtotal, tax, total: subtotal + tax };
+  const discount = roundUnits(subtotal * (percentBasisPoints(draft.discountRate ?? invoiceDefaultDiscount) ?? 0n), 10_000n);
+  const taxable = subtotal - discount;
+  const tax = roundUnits(taxable * (percentBasisPoints(draft.taxRate ?? invoiceDefaultTax) ?? 0n), 10_000n);
+  return { lines, subtotal, discount, tax, total: taxable + tax };
 }
 // 기능 : 실제 달력에 있는 ISO 날짜인지 확인하고 시간대에 따른 날짜 이동을 막는다.
 export function validInvoiceDate(value: string) {
@@ -40,13 +65,15 @@ export function validInvoiceDate(value: string) {
 // 기능 : 선택적 고객 정보와 완전한 항목을 검증하고 빈 편집 행은 오류 없이 남겨 둔다.
 export function validateInvoice(draft: InvoiceDraft): InvoiceIssue[] {
   const issues: InvoiceIssue[] = [];
-  if (!validInvoiceDate(draft.dueDate)) issues.push({ field: "dueDate", message: "Enter a valid due date." });
+  if (!validInvoiceDate(draft.dueDate)) issues.push({ field: "dueDate", code: "errorDate" });
   const active = draft.items.filter(line => !isBlankLine(line));
-  if (!active.length) issues.push({ field: "items", message: "Add at least one complete item." });
+  if (!active.length) issues.push({ field: "items", code: "errorItems" });
   for (const line of active) {
-    if (!line.description.trim()) issues.push({ field: `${line.id}-description`, message: "Enter an item description." });
-    if (decimalUnits(line.quantity, 3) === null) issues.push({ field: `${line.id}-quantity`, message: "Use a quantity from 0 to 1,000,000 with up to 3 decimal places." });
-    if (decimalUnits(line.unitPrice, 2) === null) issues.push({ field: `${line.id}-unitPrice`, message: "Use a unit price from 0 to 1,000,000 with up to 2 decimal places." });
+    if (!line.description.trim()) issues.push({ field: `${line.id}-description`, code: "errorDescription" });
+    if (decimalUnits(line.quantity, 3) === null) issues.push({ field: `${line.id}-quantity`, code: "errorQuantity" });
+    if (decimalUnits(line.unitPrice, 2) === null) issues.push({ field: `${line.id}-unitPrice`, code: "errorPrice" });
   }
+  if (percentBasisPoints(draft.discountRate ?? invoiceDefaultDiscount) === null) issues.push({ field: "invoice-discount-rate", code: "errorPercent" });
+  if (percentBasisPoints(draft.taxRate ?? invoiceDefaultTax) === null) issues.push({ field: "invoice-tax-rate", code: "errorPercent" });
   return issues;
 }

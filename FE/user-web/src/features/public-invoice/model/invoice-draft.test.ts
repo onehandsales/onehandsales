@@ -51,3 +51,21 @@ it("validates calendar-only dates without accepting timestamps", () => {
   for (const value of ["2024-02-29", "1900-01-01", "9999-12-31"]) expect(validInvoiceDate(value), value).toBe(true);
   for (const value of ["2023-02-29", "1900-02-29", "1899-12-31", "2024-04-31", "2024-02-15T00:00:00Z", "15/02/2024", ""]) expect(validInvoiceDate(value), value).toBe(false);
 });
+
+it("rounds the discount and then the tax without changing amount units for display currency", () => {
+  const draft = {
+    ...createInvoiceDraft(),
+    discountRate: "33.33",
+    taxRate: "8.25",
+    currency: "JPY",
+    items: [{ id: "x", description: "Test item", quantity: "1", unitPrice: "1.05" }],
+  };
+  const totals = calculateInvoice(draft);
+  expect([totals.subtotal, totals.discount, totals.tax, totals.total]).toEqual([105n, 35n, 6n, 76n]);
+  expect(calculateInvoice({ ...draft, currency: "USD" }).total).toBe(totals.total);
+  expect(calculateInvoice({ ...draft, discountRate: "100" }).total).toBe(0n);
+  expect(validateInvoice(draft)).toEqual([]);
+  expect(validateInvoice({ ...draft, discountRate: "100.01", taxRate: "0.005" }).map(issue => issue.field)).toEqual([
+    "invoice-discount-rate", "invoice-tax-rate",
+  ]);
+});

@@ -1,6 +1,6 @@
 # 토스 방향 UX/UI·3개 언어 전환 계획
 
-**현재 상태 · 2026-12-13**. 확인된 OneHand CRM 디자인 방향으로 재작업 묶음 10의 공개 사이트 개발 검증을 마쳤다. [묶음 10 추가 검토 및 주소](TG34.md#batch10-front-agent-followup)와 [업무 순서](TG34.md#batch10-final-review)에서 공개 탐색·요금·후기·회사·문의·정책과 구독·추천 연결을 확인할 수 있다. 이전 결과는 [묶음 9 구독·추천·혜택](TG32.md#batch9-front-agent-followup), [묶음 8 설정](TG30.md#batch8-front-agent-followup), [묶음 7 장부](TG27.md#batch7-final-review), [TG18 제안서](TG18.md#tg18-redesign-result), [묶음 6 폼·예약](TG24.md#batch6-final-review), [묶음 5 계약·청구·폼](TG22.md#batch5-front-agent-followup), [묶음 4 시간·서비스·제안서](TG17.md#batch4-front-agent-followup)에 보존했다. TG35 이후는 별도 요청을 따른다.
+**현재 상태 · 2026-12-13**. 확인된 OneHand CRM 디자인 방향으로 [재작업 묶음 11의 공개 자료·템플릿·청구서 생성기](TG37.md#batch11-final-review) 개발 검증을 마치고 사용자 검수를 기다린다. [묶음 10 추가 검토](TG34.md#batch10-front-agent-followup)와 [업무 순서](TG34.md#batch10-final-review)에서 공개 탐색·요금·후기·회사·문의·정책과 구독·추천 연결을 확인할 수 있다. 이전 결과는 [묶음 9 구독·추천·혜택](TG32.md#batch9-front-agent-followup), [묶음 8 설정](TG30.md#batch8-front-agent-followup), [묶음 7 장부](TG27.md#batch7-final-review), [TG18 제안서](TG18.md#tg18-redesign-result), [묶음 6 폼·예약](TG24.md#batch6-final-review), [묶음 5 계약·청구·폼](TG22.md#batch5-front-agent-followup), [묶음 4 시간·서비스·제안서](TG17.md#batch4-front-agent-followup)에 보존했다. TG38 이후는 별도 요청을 따른다.
 
 대상 · `FE/user-web`의 공개·인증·로그인 후 업무·공유 화면. 이전 TG00~TG08의 개발 이력과 현재 43개 Goal을 이어간다.
 

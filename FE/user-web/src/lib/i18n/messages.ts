@@ -1,3 +1,4 @@
+import { publicInvoiceKo, publicInvoiceJa, publicInvoiceEn } from "./public-invoice-messages";
 import { publicTemplatesKo, publicTemplatesJa, publicTemplatesEn } from "./public-templates-messages";
 import { resourcesKo, resourcesJa, resourcesEn } from "./public-resource-messages";
 import { commercialSiteKo, commercialSiteJa, commercialSiteEn } from "./commercial-site-messages";
@@ -50,6 +51,7 @@ export const ko = {
   ...benefitsKo,
   ...publicSiteKo,
   ...commercialSiteKo,
+  ...publicInvoiceKo,
   ...publicTemplatesKo,
   ...resourcesKo,
   "page.publicCrm": "고객 관리",
@@ -153,6 +155,7 @@ export const ja: Resources = {
   ...benefitsJa,
   ...publicSiteJa,
   ...commercialSiteJa,
+  ...publicInvoiceJa,
   ...publicTemplatesJa,
   ...resourcesJa,
   "page.publicCrm": "顧客管理",
@@ -214,6 +217,7 @@ export const en: Resources = {
   ...benefitsEn,
   ...publicSiteEn,
   ...commercialSiteEn,
+  ...publicInvoiceEn,
   ...publicTemplatesEn,
   ...resourcesEn,
   "page.publicCrm": "CRM software",
