@@ -12,9 +12,12 @@ it("G64 reports an outside-period expense only when the list actually restricts 
     if (filtered) { await app.navigate("/app/bookkeeping?tab=expenses&from=2024-01-01&to=2024-02-06&currency=USD"); await app.settle(500); }
     await press("New Expense"); await app.settle(500); await app.input('[aria-label="Expense name"]', filtered ? "Filtered expense" : "Visible expense");
     await app.input('[aria-label="Expense amount"]', "12"); await app.input('[aria-label="Expense date"]', "2026-11-29"); await app.choose('[aria-label="Expense currency"]', "EUR");
-    await press("Create Expense"); await app.waitFor(() => expect(document.querySelector("dialog[open]")).toBeNull());
-    expect(app.element(".ledger-notice").textContent?.includes("Outside the current period or currency.")).toBe(filtered);
-    expect(document.querySelectorAll('[data-expense-id*="created-"]')).toHaveLength(filtered ? 0 : 1);
+    await press("Create Expense");
+    await app.waitFor(() => {
+      expect(document.querySelector("dialog[open]")).toBeNull();
+      expect(app.element(".ledger-notice").textContent?.includes("Outside the current period or currency.")).toBe(filtered);
+      expect(document.querySelectorAll('[data-expense-id*="created-"]')).toHaveLength(filtered ? 0 : 1);
+    });
     await press("View expense"); await app.waitFor(() => expect(app.element("dialog").textContent).toContain(filtered ? "Filtered expense" : "Visible expense"));
     expect(app.element("[data-saved-expense-id]").textContent).toContain("€12.00"); await press("Back to expenses");
   }
@@ -26,7 +29,11 @@ it("G64 creates one expense after validation and retry, preserving IDs and navig
   await act(async () => { const input = app.element('[aria-label="Expense name"]'); input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); app.element("dialog form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); }); expect(document.querySelector("dialog [role=alert]")).toBeNull(); await act(async () => app.element('[aria-label="Expense name"]').dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })));
   await act(async () => { const label = Array.from(document.querySelectorAll("dialog label")).find(row => row.textContent === "Recurring Expense")!; (label.querySelector("input") as HTMLInputElement).click(); }); await press("Create Expense"); expect(app.element("dialog [role=alert]").textContent).toContain("greater than 0");
   await app.input('[aria-label="Repeat interval"]', "30"); await app.choose('[aria-label="Repeat unit"]', "days"); await press("Add Note"); await act(async () => { const area = app.element<HTMLTextAreaElement>('[aria-label="Expense notes"]'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(area, "Travel notes"); area.dispatchEvent(new Event("input", { bubbles: true })); });
-  await app.choose('[aria-label="Expense project"]', "studio-a:team-project-2"); expect(app.element<HTMLInputElement>('[aria-label="Repeat interval"]').value).toBe("30"); await press("Create Expense"); await app.waitFor(() => expect(app.element("dialog [role=alert]").textContent).toContain("preserved")); await press("Retry Create Expense"); await app.waitFor(() => expect(document.querySelector("dialog[open]")).toBeNull()); expect(document.activeElement?.textContent).toBe("New Expense"); expect(document.body.textContent).toContain("You created a new"); await press("View expense"); await app.waitFor(() => expect(document.querySelector("[data-saved-expense-id]")).not.toBeNull()); const id = app.element("[data-saved-expense-id]").dataset.savedExpenseId!;
+  await app.choose('[aria-label="Expense project"]', "studio-a:team-project-2"); expect(app.element<HTMLInputElement>('[aria-label="Repeat interval"]').value).toBe("30"); await press("Create Expense"); await app.waitFor(() => expect(app.element("dialog [role=alert]").textContent).toContain("preserved")); await press("Retry Create Expense");
+  await app.waitFor(() => {
+    expect(document.querySelector("dialog[open]")).toBeNull();
+    expect(document.activeElement?.textContent).toBe("New Expense");
+  }); expect(document.body.textContent).toContain("You created a new"); await press("View expense"); await app.waitFor(() => expect(document.querySelector("[data-saved-expense-id]")).not.toBeNull()); const id = app.element("[data-saved-expense-id]").dataset.savedExpenseId!;
   expect(app.element("dialog").textContent).toContain("30 days"); expect(app.element("dialog").textContent).toContain("Travel notes"); expect(router.state.location.search).toContain("keep=1"); expect(router.state.location.hash).toBe("#ledger"); await press("Back to expenses"); await app.waitFor(() => expect(document.querySelectorAll('[data-expense-id*="created-"]')).toHaveLength(1)); expect(document.activeElement?.textContent).toBe("New travel");
   await press("New travel"); expect(app.element("[data-saved-expense-id]").dataset.savedExpenseId).toBe(id); await press("Back to expenses"); await app.navigate(`/app/bookkeeping?tab=expenses&expense=${encodeURIComponent(id)}`); await app.waitFor(() => expect(app.element("[data-saved-expense-id]").dataset.savedExpenseId).toBe(id));
 });
@@ -50,7 +57,10 @@ it("TG26 restores edit focus and clears the personal-only category for a busines
   await press("Business");
   await app.waitFor(() => expect(app.element<HTMLButtonElement>(".ledger-expense-dialog button[type=submit]").disabled).toBe(false));
   await press("Save Expense");
-  await app.waitFor(() => expect(app.element('[data-saved-expense-id$=":lunch"]').textContent).toContain("Uncategorized"));
-  expect(app.element('[data-saved-expense-id$=":lunch"]').textContent).toContain("Business");
-  expect(document.querySelectorAll('[data-expense-id$=":lunch"]')).toHaveLength(1);
+  await app.waitFor(() => {
+    const saved = app.element('[data-saved-expense-id$=":lunch"]');
+    expect(saved.textContent).toContain("Uncategorized");
+    expect(saved.textContent).toContain("Business");
+    expect(document.querySelectorAll('[data-expense-id$=":lunch"]')).toHaveLength(1);
+  });
 });
