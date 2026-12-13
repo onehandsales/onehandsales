@@ -17,7 +17,24 @@ it("G60 previews saved service and time snapshots without saving, reordering or 
   await app.waitFor(() => expect(app.element<HTMLButtonElement>(addTime).disabled).toBe(false));
   await clickText("Add Unbilled Time", ".invoice-time-dialog"); await app.waitFor(() => expect(document.querySelector('.invoice-time-dialog')).toBeNull()); await clickText("Save Changes"); const order = [...document.querySelectorAll<HTMLElement>('[data-item-id]')].map(node => node.dataset.itemId);
   await clickText("Preview"); expect(app.element(".invoice-customer-preview").dataset.invoiceId).toBe(id); expect([...document.querySelectorAll<HTMLElement>('.invoice-readonly [data-item-id]')].map(node => node.dataset.itemId)).toEqual(order); expect(app.element(".invoice-payment-card").textContent).toContain("$70.04"); expect(router.state.location.search).toContain("outside=keep"); expect(router.state.location.hash).toBe("#anchor"); expect(router.state.location.state).toMatchObject({ from: "invoice-list" });
-  await app.click('[data-panel-trigger="timesheet"]'); await app.settle(); expect(document.querySelectorAll('.invoice-preview-panel [data-time-id]')).toHaveLength(2); expect(document.querySelectorAll('.invoice-preview-panel [data-task-id]')).toHaveLength(2); await clickText("Close", ".invoice-preview-panel");
+  const timesheetTrigger = '[data-panel-trigger="timesheet"]';
+  await app.click(timesheetTrigger);
+  const timesheet = app.element(".invoice-preview-panel");
+  const entries = [...timesheet.querySelectorAll<HTMLElement>("[data-time-id][data-task-id]")];
+  expect(entries).toHaveLength(2);
+  for (const [locale, rate, total] of [
+    ["ko", "US$20.00/시간", "US$70.04"],
+    ["ja", "$20.00/時間", "$70.04"],
+    ["en", "$20.00/hr", "$70.04"],
+  ] as const) {
+    await app.choose(".invoice-preview-panel .language-selector select", locale);
+    expect([...timesheet.querySelectorAll("[data-time-id]")]).toEqual(entries);
+    expect(entries[0]?.querySelector("td:nth-child(4)")?.textContent).toBe(rate);
+    expect(app.element(".invoice-payment-card > strong").textContent).toBe(total);
+    expect(app.element(".invoice-customer-preview").dataset.invoiceId).toBe(id);
+  }
+  await app.click(".invoice-preview-panel .dialog__close");
+  await app.waitFor(() => expect(document.activeElement).toBe(app.element(timesheetTrigger)));
   await clickText("Download PDF"); expect(document.querySelector('.invoice-preview-panel')?.textContent).toContain("no file is generated"); expect(document.querySelectorAll('a[download]')).toHaveLength(0); expect(print).not.toHaveBeenCalled(); await clickText("Close", ".invoice-preview-panel");
   const writeText = vi.fn().mockRejectedValueOnce(new Error("Denied")).mockResolvedValue(undefined); Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } }); await clickText("Share Invoice"); await clickText("Copy link"); expect(document.querySelector('.invoice-share-panel')?.textContent).toContain("permission was denied"); await clickText("Copy link"); expect(document.querySelector('.invoice-share-panel')?.textContent).toContain("Invoice link copied"); expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining(encodeURIComponent(id))); await act(async () => router.navigate(-1)); await app.settle(); expect(document.querySelector('.invoice-share-panel')).toBeNull(); await act(async () => router.navigate(1)); await app.settle(); expect(document.body.textContent).not.toContain("Invoice link copied"); await clickText("Close", ".invoice-share-panel");
   await clickText("‹ Back to invoice"); expect([...document.querySelectorAll<HTMLElement>('[data-item-id]')].map(node => node.dataset.itemId)).toEqual(order); expect(document.body.textContent).toContain("Drafted"); await app.input('[aria-label="Item 1 price"]', "99"); await clickText("Preview"); await clickText("Keep editing"); expect(app.element<HTMLInputElement>('[aria-label="Item 1 price"]').value).toBe("99"); await clickText("Preview"); await clickText("Preview saved version"); expect(app.element('.invoice-payment-card').textContent).toContain("$70.04"); await clickText("‹ Back to invoice"); expect(app.element<HTMLInputElement>('[aria-label="Item 1 price"]').value).toBe("50.00"); await app.click('.invoice-document-paper a[href*="/app/projects/"]'); await app.settle(); expect(router.state.location.search).toContain("outside=keep"); expect(router.state.location.hash).toBe("#anchor"); expect(router.state.location.state).toMatchObject({ from: "invoice-list" }); await app.click(`.project-invoices [data-invoice-id="${id}"] a`); await app.settle(); expect(app.element('.invoice-document').dataset.invoiceId).toBe(id); expect(router.state.location.search).toContain("outside=keep"); expect(router.state.location.state).toMatchObject({ from: "invoice-list" }); Reflect.deleteProperty(navigator, "clipboard");

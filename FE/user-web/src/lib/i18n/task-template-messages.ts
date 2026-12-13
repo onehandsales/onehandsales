@@ -73,7 +73,6 @@ export const taskTemplateKo = {
   "taskTemplate.cancelApply": "적용 취소",
   "taskTemplate.templateCount": "할 일 {count}개",
   "taskTemplate.openAppliedProject": "프로젝트 할 일 보기",
-  "taskTemplate.applied": "할 일을 만들었어요.",
   "taskTemplate.appliedCount": { one: "템플릿에서 할 일 {count}개를 만들었어요.", other: "템플릿에서 할 일 {count}개를 만들었어요." },
 } as const;
 
@@ -152,7 +151,6 @@ export const taskTemplateJa = {
   "taskTemplate.cancelApply": "適用をキャンセル",
   "taskTemplate.templateCount": "タスク {count} 件",
   "taskTemplate.openAppliedProject": "プロジェクトのタスクを見る",
-  "taskTemplate.applied": "タスクを作成しました。",
   "taskTemplate.appliedCount": { one: "テンプレートからタスクを{count}件作成しました。", other: "テンプレートからタスクを{count}件作成しました。" },
 };
 
@@ -231,6 +229,5 @@ export const taskTemplateEn = {
   "taskTemplate.cancelApply": "Cancel creation",
   "taskTemplate.templateCount": "{count} tasks",
   "taskTemplate.openAppliedProject": "View project tasks",
-  "taskTemplate.applied": "Tasks created successfully.",
   "taskTemplate.appliedCount": { one: "{count} task created from template.", other: "{count} tasks created from template." },
 };

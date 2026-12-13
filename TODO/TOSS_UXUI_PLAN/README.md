@@ -1,6 +1,6 @@
 # 토스 방향 UX/UI·3개 언어 전환 계획
 
-**현재 상태 · 2026-12-13**. TG40·TG41 개발 검증과 TG42 웹 검수 인계를 마쳤다. 사용자 직접 검수를 기다린다. [업무 통합](TG40.md#tg40-final-integration), [화면·접근성](TG41.md#tg41-final-coverage), [접속·직접 확인 순서](TG42.md#tg42-web-review)에서 현재 결과를 확인한다.
+**현재 상태 · 2026-12-13**. TG40·TG41 개발 검증과 TG42 웹 검수 인계를 마쳤다. 사용자 직접 검수를 기다린다. [업무 통합](TG40.md#tg40-final-integration), [화면·접근성](TG41.md#tg41-final-coverage), [추가 검토·최신 접속 주소](TG42.md#final-front-agent-followup)와 [직접 확인 순서](TG42.md#사용자-웹-검수-순서)를 참고한다.
 
 **이전 인증 검증**. [재작업 묶음 12의 회원가입·온보딩·로그인·복구](TG39.md#batch12-final-review) 개발 검증을 마치고 사용자 웹 검수를 기다린다. [TG38 가입·회사 초기 설정](TG38.md#tg38-batch12-result)과 [TG39 로그인·계정 복구](TG39.md#tg39-batch12-result)에서 결과를 확인할 수 있다. [FRONT_AGENT 추가 검토와 최신 검수 주소](TG39.md#batch12-front-agent-followup)에 복귀 초점과 확대 보완을 기록했다.
 
