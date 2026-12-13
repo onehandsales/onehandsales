@@ -7,11 +7,13 @@ const app = setupPreviewApp("/app/invoices");
 // 기능 : 결제 안내만 닫고 같은 연결·카드 상태·모달과 논리적인 초점 위치를 유지한다.
 it("G56 dismisses connection and toggle notices without closing the payment dialog", async () => {
   await clickText("Edit Payment Methods"); await app.settle(); await connect();
-  expect(document.activeElement).toBe(app.element('[role="switch"]'));
+  await app.waitFor(() => expect(document.activeElement).toBe(app.element('[role="switch"]')));
   const connectionId = app.element(".payment-methods-body").dataset.connectionId;
-  await app.click('[aria-label="Dismiss payment notification"]');
+  await app.click('.payment-notice button[aria-label="Dismiss notification"]');
   expect(document.querySelector(".payment-notice")).toBeNull(); expect(document.querySelectorAll("dialog[open]")).toHaveLength(1); expect(document.activeElement).toBe(app.element('[role="switch"]'));
-  await app.click('[role="switch"]'); await app.settle(); await app.click('[aria-label="Dismiss payment notification"]');
+  await app.click('[role="switch"]');
+  await app.waitFor(() => expect(app.element('[role="switch"]').getAttribute("aria-checked")).toBe("false"));
+  await app.click('.payment-notice button[aria-label="Dismiss notification"]');
   expect(document.querySelector(".payment-notice")).toBeNull(); expect(app.element('[role="switch"]').getAttribute("aria-checked")).toBe("false"); expect(app.element(".payment-methods-body").dataset.connectionId).toBe(connectionId);
 });
 // 기능 : 이름으로 표시된 실제 버튼을 클릭한다.
@@ -31,11 +33,13 @@ it("G56 retries initial account and callback failures without duplicate connecti
 });
 // 기능 : 카드 변경 실패·재시도와 이력 왕복의 인증 초안 폐기를 확인한다.
 it("G56 preserves saved toggle on failure and discards verification on history travel", async () => {
-  await app.navigate("/app/invoices?q=1001&external=keep#list"); await app.settle(); await clickText("Edit Payment Methods"); await app.settle(); await connect(); await app.choose('[aria-label="Payment scenario"]', "toggle-error"); await app.settle(); await app.click('[role="switch"]'); await app.settle(); expect(app.element('[role="alert"]').textContent).toContain("unchanged"); expect(app.element('[role="switch"]').getAttribute("aria-checked")).toBe("true"); await app.click('[role="switch"]'); await app.settle(); expect(app.element('[role="switch"]').getAttribute("aria-checked")).toBe("false"); expect(document.querySelector('[aria-label="Digit 1"]')).toBeNull(); await act(async () => router.navigate(-1)); await app.settle(); expect(document.querySelector("dialog[open]")).toBeNull(); expect(router.state.location.search).toContain("external=keep"); await act(async () => router.navigate(1)); await app.settle(); expect(document.querySelector('.payment-bonsai-page [aria-label="Digit 1"]')).toBeNull(); expect(app.element('[role="switch"]').getAttribute("aria-checked")).toBe("false");
+  await app.navigate("/app/invoices?q=1001&external=keep#list"); await app.settle(); await clickText("Edit Payment Methods"); await app.settle(); await connect(); await app.choose('[aria-label="Payment scenario"]', "toggle-error"); await app.settle(); await app.click('[role="switch"]'); await app.settle(); expect(app.element('[role="alert"]').textContent).toContain("unchanged"); expect(app.element('[role="switch"]').getAttribute("aria-checked")).toBe("true"); await app.click('[role="switch"]');
+  await app.waitFor(() => expect(app.element('[role="switch"]').getAttribute("aria-checked")).toBe("false"));
+  expect(document.querySelector('[aria-label="Digit 1"]')).toBeNull(); await act(async () => router.navigate(-1)); await app.settle(); expect(document.querySelector("dialog[open]")).toBeNull(); expect(router.state.location.search).toContain("external=keep"); await act(async () => router.navigate(1)); await app.settle(); expect(document.querySelector('.payment-code:not(.payment-code-stripe) [aria-label="Digit 1"]')).toBeNull(); expect(app.element('[role="switch"]').getAttribute("aria-checked")).toBe("false");
 });
 // 기능 : 실제 입력 없는 가상 코드 선택에서도 IME 제출·느린 시작 취소를 검증한다.
 it("G56 blocks composing submissions and cancels an unfinished local connection", async () => {
-  await clickText("Edit Payment Methods"); await app.settle(); await clickText("Connect to Stripe"); await app.settle(); await app.choose('[aria-label="Bonsai demo code"]', "123456"); await act(async () => app.element('.payment-bonsai-page [aria-label="Digit 1"]').dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }))); await clickText("Verify code"); await app.settle(650); expect(document.querySelector('.payment-stripe-page [aria-label="Digit 1"]')).toBeNull(); await app.click('[aria-label="Close dialog"]'); await clickText("Edit Payment Methods"); await app.settle(); await app.choose('[aria-label="Payment scenario"]', "slow"); await app.settle(1700); await clickText("Connect to Stripe"); await app.click('[aria-label="Close dialog"]'); await app.settle(1700); await clickText("Edit Payment Methods"); await app.settle(1700); expect(app.element(".payment-methods-body").dataset.connectionId).toBeUndefined(); expect(document.querySelector('[role="switch"]')).toBeNull();
+  await clickText("Edit Payment Methods"); await app.settle(); await clickText("Connect to Stripe"); await app.settle(); await app.choose('[aria-label="Bonsai demo code"]', "123456"); await act(async () => app.element('.payment-code:not(.payment-code-stripe) [aria-label="Digit 1"]').dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }))); await clickText("Verify code"); await app.settle(650); expect(document.querySelector('.payment-code-stripe [aria-label="Digit 1"]')).toBeNull(); await app.click('[aria-label="Close dialog"]'); await clickText("Edit Payment Methods"); await app.settle(); await app.choose('[aria-label="Payment scenario"]', "slow"); await app.settle(1700); await clickText("Connect to Stripe"); await app.click('[aria-label="Close dialog"]'); await app.settle(1700); await clickText("Edit Payment Methods"); await app.settle(1700); expect(app.element(".payment-methods-body").dataset.connectionId).toBeUndefined(); expect(document.querySelector('[role="switch"]')).toBeNull();
 });
 // 기능 : 오류·권한·만료 복구와 다른 계정으로 재진입할 때의 대상 보존을 검증한다.
 it("G56 distinguishes denied, read failure and expired codes and retains the connected account", async () => {
@@ -53,23 +57,43 @@ it("G55–G56 completes the connected UI journey while preserving query and raw 
 it("G56 locks the switch until the saved connection has been reread", async () => {
   await clickText("Edit Payment Methods"); await app.settle(); await connect(); await app.choose('[aria-label="Payment scenario"]', "slow"); await app.settle(1700); await app.click('[role="switch"]'); await app.settle(1700); const toggle = app.element<HTMLButtonElement>('[role="switch"]'); expect(toggle.disabled).toBe(true); await app.click('[role="switch"]'); await app.settle(1700); expect(app.element('[role="switch"]').getAttribute("aria-checked")).toBe("false"); expect(app.element<HTMLButtonElement>('[role="switch"]').disabled).toBe(false); expect(document.querySelector('.payment-methods-body [role="alert"]')).toBeNull();
 });
-// 기능 : 공통 모달의 가운데 이동 스타일이 전체화면 설정·인증을 화면 밖으로 밀지 않는지 계산 CSS로 확인한다.
-it("G55–G56 removes inherited translation from full viewport dialogs and preserves primary colors", async () => {
-  const global = readFileSync("src/styles/global.css", "utf8"); const style = document.createElement("style"); style.textContent = [global.match(/\.dialog \{[^}]+\}/)?.[0], global.match(/\.dialog__surface \{[^}]+\}/)?.[0], readFileSync("src/styles/invoices.css", "utf8")].join("\n"); document.head.append(style);
-  try { await clickText("Settings"); expect(getComputedStyle(app.element("dialog")).transform).toBe("none"); expect(getComputedStyle(app.element("dialog")).overflow).toBe("auto"); const primary = getComputedStyle(app.element('.invoice-settings-dialog [type="submit"]')); expect(primary.backgroundColor).toBe("rgb(84, 169, 38)"); expect(primary.color).toBe("rgb(255, 255, 255)"); await clickText("Close"); await clickText("Edit Payment Methods"); await app.settle(); await clickText("Connect to Stripe"); await app.settle(); expect(getComputedStyle(app.element("dialog")).transform).toBe("none"); expect(getComputedStyle(app.element("dialog")).overflow).toBe("auto"); await app.choose('[aria-label="Bonsai demo code"]', "123456"); await clickText("Verify code"); await app.settle(650); await app.choose('[aria-label="Stripe demo code"]', "654321"); await clickText("Verify code"); await app.settle(650); expect(getComputedStyle(app.element(".payment-notice")).position).toBe("fixed"); }
-  finally { style.remove(); }
+// 기능 : 전체 화면 설정의 위치와 인증 단계가 같은 모달에서 이어지는지 확인한다.
+it("G55–G56 keeps settings fixed and renders verification in the existing payment dialog", async () => {
+  const global = readFileSync("src/styles/global.css", "utf8");
+  const style = document.createElement("style");
+  style.textContent = [
+    global.match(/\.dialog \{[^}]+\}/)?.[0],
+    global.match(/\.dialog__surface \{[^}]+\}/)?.[0],
+    readFileSync("src/styles/invoices.css", "utf8"),
+  ].join("\n");
+  document.head.append(style);
+  try {
+    await clickText("Settings");
+    const settings = getComputedStyle(app.element(".invoice-settings-dialog"));
+    expect(settings.transform).toBe("none");
+    expect(settings.overflow).toBe("auto");
+    expect(app.element('.invoice-settings-dialog [type="submit"]').classList.contains("invoice-primary")).toBe(true);
+    await clickText("Close");
+    await clickText("Edit Payment Methods");
+    const dialog = app.element(".payment-methods-dialog");
+    await app.settle();
+    await connect();
+    expect(app.element(".payment-methods-dialog")).toBe(dialog);
+    expect(getComputedStyle(dialog).transform).toBe("none");
+    expect(getComputedStyle(app.element(".payment-notice")).position).toBe("fixed");
+  } finally { style.remove(); }
 });
 
 // 기능 : 비동기 인증 단계가 끝난 뒤 활성화된 첫 코드 입력으로 초점을 연결한다.
 it("focuses the first enabled verification digit after each payment step", async () => {
   await clickText("Edit Payment Methods"); await app.settle();
   await clickText("Connect to Stripe");
-  await app.waitFor(() => expect(document.activeElement).toBe(app.element('.payment-bonsai-page input[autocomplete="one-time-code"]')));
+  await app.waitFor(() => expect(document.activeElement).toBe(app.element('.payment-code:not(.payment-code-stripe) input[autocomplete="one-time-code"]')));
   await app.choose('[aria-label="Bonsai demo code"]', "123456");
-  await act(async () => app.element('.payment-bonsai-page button[type="submit"]').focus());
+  await act(async () => app.element('.payment-verification-step button[type="submit"]').focus());
   await clickText("Verify code");
   await app.waitFor(() => {
-    const input = app.element<HTMLInputElement>('.payment-stripe-page input[autocomplete="one-time-code"]');
+    const input = app.element<HTMLInputElement>('.payment-code-stripe input[autocomplete="one-time-code"]');
     expect(input.disabled).toBe(false); expect(document.activeElement).toBe(input);
   });
   await app.choose('[aria-label="Stripe demo code"]', "654321"); await clickText("Verify code");

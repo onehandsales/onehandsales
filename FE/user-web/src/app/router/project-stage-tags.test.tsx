@@ -156,7 +156,8 @@ describe("G23 stages and tags", () => {
   it("keeps the latest stage choice and cancels a later choice on navigation", async () => {
     await navigate("/app/projects/studio-a%3Ateam-project-2"); await settle(); await choose('[aria-label="Project scenario"]', "slow");
     await click(".project-stage-control > button"); await click('[role="menuitemradio"]:nth-child(2)'); await click(".project-stage-control > button"); await click('[role="menuitemradio"]:nth-child(3)'); await settle(3300);
-    expect(element(".project-stage-control > button").textContent).toContain("Contract Signed"); expect(element(".project-overview-grid").textContent).toContain("No documents");
+    expect(element(".project-stage-control > button").textContent).toContain("Contract Signed");
+    await waitFor(() => expect(element(".project-overview-grid").textContent).toContain("No documents"));
     await click(".project-stage-control > button"); await click('[role="menuitemradio"]:nth-child(5)'); await navigate("/app/projects/studio-a%3Ateam-project-2?visit=2"); await settle(3300);
     expect(element(".project-stage-control > button").textContent).toContain("Contract Signed");
   }, 15000);

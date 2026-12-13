@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { router } from "@/app/router/router";
 import { setupPreviewApp } from "@/test/preview-app";
 
-const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/projects", true);
+const { element, navigate, click, choose, input, settle, waitFor } = setupPreviewApp("/app/projects", true);
 const search = '[aria-label="Search projects"]';
 // 기능 : 실제 앱에서 보기 전환·검색·필터·표 메뉴의 연결과 이력 격리를 검증한다.
 describe("G22 project directory", () => {
@@ -126,7 +126,7 @@ describe("G22 project directory", () => {
     const ids = Array.from(document.querySelectorAll<HTMLElement>("[data-project-id]"), node => node.dataset.projectId).sort();
     expect(document.querySelectorAll(".project-column")).toHaveLength(5); element(".project-board").scrollLeft = 420;
     await click('[aria-label="Project views"] button:nth-child(2)'); expect(Array.from(document.querySelectorAll<HTMLElement>("[data-project-id]"), node => node.dataset.projectId).sort()).toEqual(ids);
-    expect(element(".project-table tbody tr td:nth-child(5)").textContent).toBe("$0.00");
+    await waitFor(() => expect(element(".project-table tbody tr td:nth-child(5)").textContent).toBe("$0.00"));
     await click(".project-table tbody tr .project-actions-trigger");
     expect(Array.from(document.querySelectorAll('[role="menuitem"]'), node => node.textContent)).toEqual(["View Project", "Mark Completed", "Archive Project", "Delete Project"]);
     await act(async () => document.querySelector<HTMLButtonElement>('[role="menuitem"]')!.click()); await settle(); expect(window.location.pathname).toContain("/app/projects/studio-a");

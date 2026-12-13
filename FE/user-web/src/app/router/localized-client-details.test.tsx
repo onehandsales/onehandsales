@@ -76,7 +76,7 @@ async function select(file: File) { await act(async () => { const input = app.el
 // 기능 : 값 실패/재시도 중 언어만 바꿔도 같은 입력·타이머·세션을 유지하고 쓰기를 반복하지 않는다.
 it("preserves raw client values, timer identity and session through localized failure and retry", async () => {
   await app.choose(".client-tools select", "write-error"); await app.settle();
-  await app.click(".app-track"); await app.click('[aria-label="Start timer"]'); await app.click(".app-track");
+  await app.click(".app-track"); await app.click('[aria-label="타이머 시작"]'); await app.click(".app-track");
   const beforeTimer = timer.getSnapshot().timer;
   expect(beforeTimer?.startedAt).not.toBeNull();
   await app.click('.client-work-tabs a[href*="section=info"]');

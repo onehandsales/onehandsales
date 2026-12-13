@@ -64,8 +64,10 @@ it("keeps the committed header ID through readback retry and IME", async () => {
   await app.click(".client-portal-upload"); await select(new File(["header"], "header.png", { type: "image/png" }));
   const form = app.element("dialog form");
   await act(async () => { form.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); form.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })); form.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true })); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
-  expect(writes).not.toHaveBeenCalled(); await app.click('dialog [type="submit"]'); await app.settle();
-  expect(app.element('dialog [type="submit"]').textContent).toBe("Retry saved header lookup"); const headerId = app.element("[data-header-id]").getAttribute("data-header-id"); expect(headerId).toBeTruthy();
+  expect(writes).not.toHaveBeenCalled();
+  await app.click('dialog [type="submit"]');
+  await app.waitFor(() => expect(app.element('dialog [type="submit"]').textContent).toBe("Retry saved header lookup"));
+  const headerId = app.element("[data-header-id]").getAttribute("data-header-id"); expect(headerId).toBeTruthy();
   fail = false; await act(async () => { const retry = app.element<HTMLButtonElement>('dialog [type="submit"]'); retry.focus(); retry.click(); }); await app.settle();
   expect(writes).toHaveBeenCalledTimes(1); expect(app.element("[data-header-id]").getAttribute("data-header-id")).toBe(headerId); expect(document.querySelector("dialog")).toBeNull(); expect(document.activeElement === app.element(".client-portal-upload")).toBe(true);
 });

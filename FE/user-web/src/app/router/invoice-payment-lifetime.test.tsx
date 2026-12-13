@@ -49,7 +49,9 @@ it('G56 separates completed connection from failed read and external focus', asy
 // 기능 : 이전 토글·안내 닫기는 새 저장을 실행하거나 외부 초점을 훔치지 않으며 재연결은 Off를 보존한다.
 it('G56 keeps toggle intent and reopened connection independent of old notices', async () => {
   await app.settle(); await connect(); const oldClose = handler(app.element('.payment-notice button')), oldToggle = handler(app.element('[role="switch"]')); const toggle = vi.spyOn(store,'toggle');
-  await act(async () => { oldToggle(); oldToggle(); }); await app.settle(); expect(toggle).toHaveBeenCalledTimes(1); expect(app.element('[role="switch"]').getAttribute('aria-checked')).toBe('false');
+  await act(async () => { oldToggle(); oldToggle(); });
+  await app.waitFor(() => expect(app.element('[role="switch"]').getAttribute('aria-checked')).toBe('false'));
+  expect(toggle).toHaveBeenCalledTimes(1);
   app.element('[aria-label="Search invoices"]').focus(); await act(async () => { oldClose(); oldToggle(); }); expect(toggle).toHaveBeenCalledTimes(1); expect(document.querySelector('.payment-notice')).not.toBeNull(); expect(document.activeElement).toBe(app.element('[aria-label="Search invoices"]'));
   await app.click('[aria-label="Close dialog"]'); await act(async () => button('Edit Payment Methods').click()); await app.settle(); expect(app.element('[role="switch"]').getAttribute('aria-checked')).toBe('false');
 });
