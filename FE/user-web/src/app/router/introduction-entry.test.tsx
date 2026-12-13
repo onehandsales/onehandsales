@@ -149,10 +149,10 @@ describe("G03 introduction routes and connected handoffs", () => {
     expect(publicState.intents[oldId]).toBeUndefined();
     expect(element<HTMLInputElement>("#signup-email").value).toBe("");
     await navigate("/crm"); await click(".intro-template-card");
-    expect(element(".template-metadata > a").textContent).toBe("Back to CRM");
+    expect(element(".template-metadata > a").textContent).toBe("CRM 소개로 돌아가기");
     await act(async () => runtime.reset());
     expect(element<HTMLAnchorElement>(".template-metadata > a").getAttribute("href")).toBe("/templates");
-    expect(element(".template-metadata > a").textContent).toBe("Back to templates");
+    expect(element(".template-metadata > a").textContent).toBe("템플릿으로 돌아가기");
   });
 
   // 기능 : 열두 CRM 카드가 기존 공개 템플릿 ID와 CRM 출발 정보를 유지하는지 실제 상세에서 확인한다.

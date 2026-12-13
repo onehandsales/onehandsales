@@ -1,3 +1,4 @@
+import { templateLabel } from "./template-copy";
 import catalog from "./catalog-content.json";
 import type { PublicTemplateSelection } from "@/features/public-web";
 
@@ -23,7 +24,7 @@ export function selectTemplates(type: TemplateType, industry: string, query: str
   const available = empty ? [] : catalog;
   const filtered = available.filter(item => (type === "All" || item.type === type || type === "Contracts" && item.path.startsWith("/contract-template/")) && (!industry || item.industry === industry));
   const search = query.trim().toLocaleLowerCase();
-  const matches = filtered.filter(item => item.title.toLocaleLowerCase().includes(search));
+  const matches = filtered.filter(item => (["en", "ko", "ja"] as const).some(locale => templateLabel(item.title, locale).toLocaleLowerCase().includes(search)));
   const pages = Math.max(1, Math.ceil(matches.length / templatePageSize));
   const page = Math.min(pages, Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1);
   return { items: matches.slice((page - 1) * templatePageSize, page * templatePageSize), page, pages, total: matches.length, empty: available.length === 0, noMatch: available.length > 0 && matches.length === 0 };

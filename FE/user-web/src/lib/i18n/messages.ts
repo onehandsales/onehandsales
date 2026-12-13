@@ -1,3 +1,4 @@
+import { publicTemplatesKo, publicTemplatesJa, publicTemplatesEn } from "./public-templates-messages";
 import { resourcesKo, resourcesJa, resourcesEn } from "./public-resource-messages";
 import { commercialSiteKo, commercialSiteJa, commercialSiteEn } from "./commercial-site-messages";
 import { publicSiteKo, publicSiteJa, publicSiteEn } from "./public-site-messages";
@@ -49,6 +50,7 @@ export const ko = {
   ...benefitsKo,
   ...publicSiteKo,
   ...commercialSiteKo,
+  ...publicTemplatesKo,
   ...resourcesKo,
   "page.publicCrm": "고객 관리",
   "page.publicConsulting": "컨설팅 업무 관리",
@@ -151,6 +153,7 @@ export const ja: Resources = {
   ...benefitsJa,
   ...publicSiteJa,
   ...commercialSiteJa,
+  ...publicTemplatesJa,
   ...resourcesJa,
   "page.publicCrm": "顧客管理",
   "page.publicConsulting": "コンサルティング業務管理",
@@ -211,6 +214,7 @@ export const en: Resources = {
   ...benefitsEn,
   ...publicSiteEn,
   ...commercialSiteEn,
+  ...publicTemplatesEn,
   ...resourcesEn,
   "page.publicCrm": "CRM software",
   "page.publicConsulting": "Consulting work",

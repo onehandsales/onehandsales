@@ -1,3 +1,4 @@
+import { LocaleProvider } from "@/lib/i18n/locale-provider";
 import { loginThroughForm } from "@/test/auth-flow";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -15,7 +16,7 @@ let publicState: ReturnType<typeof usePublicExperience>;
 // 기능 : 실제 앱 공급자의 실행 범위와 공개 인계를 읽어 외부 효과 없는 상태 변화를 확인한다.
 function ScopeProbe() { runtime = usePreviewEnvironment().runtime; publicState = usePublicExperience(); return null; }
 // 기능 : 제품과 같은 공급자·라우터 조립에 읽기 전용 관찰자만 추가한다.
-function TestApp() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
+function TestApp() { return <LocaleProvider storage={{ getItem: () => "en", setItem: () => {} }}><AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders></LocaleProvider>; }
 const quote = "/quote-template/ecommerce-website";
 const scrollDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
 const dialogMethods = ["showModal", "close"] as const;
