@@ -1,7 +1,7 @@
 import { BookOpen, ChevronRight, LayoutGrid, Mail } from "lucide-react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { CommercialAudiences } from "@/features/public-commercial";
-import { helpArticlePath, helpFaqLinks, HelpOutbound, useHelpNotice } from "@/features/public-help";
+import { helpArticlePath, helpFaqLinks, HelpOutbound, useHelpNotice, useHelpOriginState } from "@/features/public-help";
 import { publicLabel } from "@/features/public-web";
 import { useLocale } from "@/lib/i18n/use-locale";
 import "@/styles/public-help.css";
@@ -11,10 +11,10 @@ export function SupportPage() {
   const { locale, t } = useLocale();
   const notice = useHelpNotice();
   const location = useLocation();
+  const helpOrigin = useHelpOriginState();
   if (location.pathname !== "/support") {
     return <Navigate to={{ pathname: "/support", search: location.search, hash: location.hash }} state={location.state} replace/>;
   }
-  const helpOrigin = { supportOrigin: location.pathname + location.search + location.hash, helpReturnState: location.state };
   return <><CommercialAudiences/>
     <div className="support-page public-container">
       <section className="support-hero">
@@ -38,16 +38,16 @@ export function SupportPage() {
           <BookOpen aria-hidden="true"/>
           <h2>{publicLabel("Help Center", locale)}</h2>
           <p>{t({ key: "commercialSite.helpDescription" })}</p>
-          <Link className="public-feature-link" to="/help" state={helpOrigin}>{t({ key: "commercialSite.helpCta" })}</Link>
+          <Link className="public-feature-link" to="/help" state={{ ...helpOrigin, supportOrigin: helpOrigin.helpOrigin }}>{t({ key: "commercialSite.helpCta" })}</Link>
         </article>
       </section>
       <section className="support-faq">
         <h2>{t({ key: "commercialSite.faq" })}</h2>
         <ul>{helpFaqLinks.map(item => <li key={item.id}>
-          <Link to={helpArticlePath(item.id)} state={helpOrigin}>{publicLabel(item.label, locale)}<ChevronRight size={18} aria-hidden="true"/></Link>
+          <Link to={helpArticlePath(item.id)} state={{ ...helpOrigin, supportOrigin: helpOrigin.helpOrigin }}>{publicLabel(item.label, locale)}<ChevronRight size={18} aria-hidden="true"/></Link>
         </li>)}</ul>
       </section>
     </div>
-    {notice.notice && <HelpOutbound kind={notice.notice} onClose={notice.closeNotice} source="support"/>}
+    {notice.notice && <HelpOutbound kind={notice.notice} onClose={notice.closeNotice}/>}
   </>;
 }

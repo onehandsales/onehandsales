@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import type { MouseEvent, ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { publicHistoryIndex, readPublicOrigin, usePublicExperience, usePublicOrigin } from "@/features/public-web";
@@ -10,6 +11,7 @@ export function ArticleLink({ to, children }: { to: string; children: ReactNode 
 
 // 기능 : 같은 메모리의 출발 이력으로 복귀하고 직접 진입·새 탭·초기화는 기본 블로그로 연결한다.
 export function ArticleBackLink() {
+  const { t } = useLocale();
   const { state } = useLocation();
   const { scope } = usePublicExperience();
   const navigate = useNavigate();
@@ -22,5 +24,5 @@ export function ArticleBackLink() {
       event.preventDefault(); void navigate(origin.index - index);
     }
   }
-  return <Link className="article-back" to={origin?.path ?? "/blog"} onClick={handleBack}>← Back to Blog</Link>;
+  return <Link className="article-back" to={origin?.path ?? "/blog"} onClick={handleBack}>← {t({ key: "resources.backBlog" })}</Link>;
 }

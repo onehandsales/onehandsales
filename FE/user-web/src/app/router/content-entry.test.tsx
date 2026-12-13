@@ -1,3 +1,4 @@
+import { LocaleProvider } from "@/lib/i18n/locale-provider";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +15,7 @@ let publicState: ReturnType<typeof usePublicExperience>;
 // 기능 : 앱 공급자의 실제 실행 범위와 공개 인계를 관찰한다.
 function ScopeProbe() { runtime = usePreviewEnvironment().runtime; publicState = usePublicExperience(); return null; }
 // 기능 : 실제 앱 조립에 관찰자만 추가하고 라우팅·저장소는 대체하지 않는다.
-function TestApp() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
+function TestApp() { return <LocaleProvider storage={{ getItem: () => "en", setItem: () => {} }}><AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders></LocaleProvider>; }
 const originalScroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
 const dialogMethods = ["showModal", "close"] as const;
 const originalDialog = dialogMethods.map(name => Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, name));
