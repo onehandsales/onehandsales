@@ -455,6 +455,22 @@ describe("G10 signup journeys", () => {
     await click(".auth-boundary .auth-primary"); await settle(); expect(location.pathname).toBe("/onboarding");
   });
 
+  // 기능 : 이메일 확인이 실패한 뒤 취소 링크가 소유한 초점만 재시도로 되돌린다.
+  it.each([false, true])("preserves the right verification focus after a failure with outside focus %s", async outside => {
+    await fill(); await scenario("verify-email"); await click('.auth-signup button[type="submit"]'); await settle();
+    await scenario("fail-once");
+    const confirm = element(".auth-boundary .auth-primary");
+    const returnLink = element('.auth-boundary a[href="/signup"]');
+    const language = element(".entry-header select");
+    await act(async () => { confirm.focus(); confirm.click(); });
+    expect(document.activeElement).toBe(returnLink);
+    if (outside) await act(async () => language.focus());
+    await settle();
+    expect(element(".auth-boundary [role=alert]").textContent).toContain("Unable to verify your email");
+    expect(document.activeElement).toBe(outside ? language : confirm);
+    await click(".auth-boundary .auth-primary"); await settle(); expect(location.pathname).toBe("/onboarding");
+  });
+
   // 기능 : 같은 탭에서 세션을 끝내도 가상 계정은 남아 중복 이메일을 거절한다.
   it("rejects a duplicate account after ending the local session without losing corrections", async () => {
     await fill(); await click('.auth-signup button[type="submit"]'); await settle();

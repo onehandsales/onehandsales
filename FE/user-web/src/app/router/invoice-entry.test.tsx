@@ -275,21 +275,20 @@ describe("G07 invoice generator and connected handoffs", () => {
     await act(async () => { trigger.click(); outside.focus(); }); await settle(); expect(document.activeElement).toBe(outside);
   });
   // 기능 : 생성기에서 고정한 복귀 state가 가입 취소와 인증 후 명시 복원에서 유지되는지 확인한다.
-  it.each(["cancel signup", "cancel login", "login"])("preserves nested return state through %s handoff", async function returnState(mode) {
+  it.each(["cancel signup", "cancel login", "return after login", "login"])("preserves nested return state through %s handoff", async function returnState(mode) {
     const url = "/invoice-generator?keep=state#draft";
     const state = { audit: "generator", nested: { entry: "invoice-template" } };
     await navigate(url, state); await fillInvoice(); await submit(); await settle();
     await click('.auth-header a[href="/login"]');
-    if (mode !== "login") {
+    if (mode === "cancel signup" || mode === "cancel login") {
       if (mode === "cancel signup") await click('.auth-header a[href="/signup"]');
       await click(".auth-below > .auth-secondary");
-      expect(router.state.location.state).toEqual(state);
-      expect(document.activeElement).toBe(element("#invoice-download"));
     } else {
       await loginThroughForm(container); await settle(700);
-      await click(".auth-boundary .auth-primary");
-      expect(router.state.location.state).toEqual(state);
+      await click(mode === "return after login" ? ".auth-boundary .auth-secondary" : ".auth-boundary .auth-primary");
     }
+    expect(router.state.location.state).toEqual(state);
+    expect(document.activeElement).toBe(element("#invoice-download"));
     expect(currentUrl()).toBe(url); expect(element('[data-testid="invoice-total"]').textContent).toBe("11.50");
   });
 

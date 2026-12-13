@@ -27,17 +27,21 @@ export function AuthContinuePage() {
     // 이유 : 이전 화면의 이벤트가 실행돼도 문맥 변경과 중복 복원은 저장 직전에 차단한다.
     if (!intent || runtime.getSnapshot().revision !== preview.revision || restoredEntry.current === entry) return;
     restoredEntry.current = entry;
-    const publicIntentId = restore(intent); if (intent.invoice) restoreInvoice(intent.invoice);
+    // 1. 현재 선택과 공개 청구서 초안을 같은 방문에서 복원한다.
+    const publicIntentId = restore(intent);
+    if (intent.invoice) restoreInvoice(intent.invoice);
     const templateReturn = intent.template && intent.returnTo.split(/[?#]/)[0] === intent.template.path ? intent.returnTo : intent.template?.path;
     const invoiceReturn = intent.returnTo.split(/[?#]/)[0] === "/invoice-generator" ? intent.returnTo : "/invoice-generator";
     const to = original ? intent.returnTo : intent.selection ? subscriptionHandoffPath : templateReturn ?? (intent.invoice ? invoiceReturn : intent.returnTo);
-    // 이유 : 확인을 마친 같은 문서의 출발 이력만 새 인증 범위로 이어받는다.
+    // 2. 확인을 마친 같은 문서의 출발 이력만 새 인증 범위로 이어받는다.
     const savedOrigin = intent.returnOrigin;
     const sameDocument = savedOrigin?.scope.split(":")[0] === scope.split(":")[0];
     const origin = savedOrigin && sameDocument ? { ...savedOrigin, scope } : undefined;
     const returnState = publicOriginState(origin, intent.returnOriginKind, intent.returnState);
     const state = returnState && typeof returnState === "object" && !Array.isArray(returnState) ? returnState : {};
+    // 3. 목적지가 렌더된 뒤 청구서에서 사용하던 다음 행동으로 돌아간다.
     void navigate(to, { state: intent.invoice ? intent.returnState : { ...state, publicIntentId }, flushSync: true });
+    if (intent.invoice && to === invoiceReturn) document.getElementById("invoice-download")?.focus();
   }
   return <section className="auth-card auth-boundary entry-selection-confirmation" aria-labelledby="selection-title">
     <h1 id="selection-title">{t({ key: "entry.reviewSelection" })}</h1>

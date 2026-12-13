@@ -1,9 +1,10 @@
-/* OneHand의 공개 진입: 넓은 본문, 큰 소개 문장, 조용한 입력 영역을 분리한다. */
+/* 인증 헤더와 입력 카드는 좁은 화면에서도 읽기 순서를 유지한다. */
 .auth-layout.onehand-entry { --auth-green:var(--color-primary); min-height:100vh; padding:0 28px 48px; color:var(--color-ink); background:radial-gradient(ellipse 70% 55% at 15% 0%,#dfedff 0%,#f3f8ff 48%,transparent 100%),white; }
 .onehand-entry .entry-header,.onehand-setup .entry-header { position:relative; inset:auto; display:flex; justify-content:space-between; align-items:center; gap:20px; width:100%; max-width:1160px; min-height:96px; margin:auto; }
 .entry-header>a { text-decoration:none; display:inline-flex; align-items:center; min-height:44px; }
-.entry-header nav { display:flex; align-items:center; gap:24px; }
-.entry-header nav>a { display:grid; place-items:center; min-height:44px; padding:10px 16px; border-radius:12px; background:#edf2f7; color:#333d4b; font-size:14px; text-decoration:none; font-weight:650; }
+.onehand-entry .entry-header { flex-wrap: wrap; row-gap: 4px; }
+.entry-header nav { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px 24px; max-width:100%; margin-inline-start:auto; }
+.entry-header nav>a { display:grid; place-items:center; min-height:44px; padding:10px 16px; border-radius:12px; background:#edf2f7; color:#333d4b; font-size:14px; text-decoration:none; font-weight:650; white-space:normal; text-align:center; overflow-wrap:anywhere; max-width:100%; }
 .entry-header .language-selector { margin:0; padding:0; border:0; gap:4px; }
 .entry-header .language-selector select { min-height:44px; background:transparent; border-color:transparent; font-size:13px; padding-inline:8px 24px; }
 .entry-header .language-selector>svg { width:17px; height:17px; }
@@ -30,7 +31,7 @@
 .onehand-entry .auth-captcha { background:transparent; border:0; padding:0; gap:10px; min-height:44px; color:#4e5968; font-size:14px; }
 .onehand-entry .auth-captcha input { width:20px; height:20px; accent-color:var(--color-primary); }
 .onehand-entry .auth-terms { text-align:left; color:#627084; line-height:1.7; margin:0 0 22px; }
-.onehand-entry .auth-terms a { color:#4e5968; }
+.onehand-entry .auth-terms a { color:#4e5968; white-space:normal; }
 .onehand-entry .auth-primary { min-height:54px; border:0; border-radius:12px; color:white; background:var(--color-primary); font-size:16px; }
 .onehand-entry .auth-primary:hover { filter:brightness(.94); }
 .onehand-entry .auth-below { width:100%; max-width:440px; margin:12px auto 0; }
@@ -87,7 +88,7 @@
 }
 
 /* 인증 복구는 입력과 현재 결과를 해당 카드 안에서 연결한다. */
-.onehand-entry .auth-reset-controls { width: 100%; display: flex; justify-content: center; }
+.onehand-entry .auth-reset-controls { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 12px; }
 .onehand-entry .entry-recovery-card .auth-primary { background: var(--color-primary); }
 .onehand-entry .auth-reset-message {
   padding: 14px 16px;
