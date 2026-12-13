@@ -1,5 +1,6 @@
 import { useLocale } from "@/lib/i18n/use-locale";
 import { AuthIntentSummary } from "@/features/mock-auth";
+import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { LocalCaptcha,PasswordField,SignupProgress,useSignup,type AuthEntrySource } from "@/features/mock-auth";
 import type { PublicIntent } from "@/features/public-web";
@@ -50,6 +51,7 @@ function SignupScreen({ entrySource, intentId, intent }: { entrySource: AuthEntr
   // 기능 : 오래된 안내의 닫기 이벤트가 새 방문의 상태를 변경하지 않게 한다.
   function closeGoogle() { if (form.entry.isCurrent()) setSocial(null); }
   return <><section className="auth-card auth-signup" aria-labelledby="signup-title"><h1 id="signup-title">{t({ key: "entry.signupTitle" })}</h1><p className="entry-form-description">{t({ key: "entry.signupSub" })}</p>
+    <AuthIntentSummary intent={intent} />
     <form noValidate inert={form.pending} aria-busy={form.pending} onCompositionStart={beginComposition} onCompositionEnd={endComposition} onKeyDown={guardComposition} onSubmit={submitSignup}>
       <fieldset disabled={form.pending}>
         <div className="auth-field"><label htmlFor="signup-email">{t({ key: intent?.invoice ? "entry.workEmail" : "entry.email" })}</label><input id="signup-email" type="email" autoComplete="off" placeholder={intent?.invoice ? "you@company.com" : undefined} value={form.email} maxLength={256} onChange={event => form.edit("email", event.target.value)} aria-invalid={!!form.errors.email} aria-describedby={form.errors.email ? "signup-email-error" : undefined} />{form.errors.email && <p id="signup-email-error" className="auth-error">{t({ key: "entry.errorEmail" })}</p>}</div>
@@ -58,13 +60,13 @@ function SignupScreen({ entrySource, intentId, intent }: { entrySource: AuthEntr
         <LocalCaptcha localized checked={form.captcha} onChange={form.editCaptcha} error={form.errors.captcha ? t({ key: "entry.errorCaptcha" }) : undefined} />
         <p className="auth-terms">{t({ key: "entry.termsBefore" })} <Link to="/legal/terms" tabIndex={form.pending ? -1 : undefined} aria-disabled={form.pending || undefined} onClick={guardTerms}>{t({ key: "entry.terms" })}</Link>{t({ key: "entry.termsAfter" })}</p>
         {form.failure && <p className="auth-error auth-error-box" role="alert">{t({ key: form.failureCode === "duplicate" ? "entry.errorDuplicate" : "entry.errorRetry" })}</p>}
-        <button ref={submitButton} className="auth-primary" type="submit">{t({ key: "entry.create" })}</button>
+        <Button ref={submitButton} className="auth-primary" type="submit">{t({ key: "entry.create" })}</Button>
       </fieldset>
     </form>
     <div className="entry-secondary-auth"><button className="auth-social" type="button" onClick={openGoogle} disabled={form.pending}>{t({ key: "entry.googleSignup" })}</button></div>
     {form.pending && <SignupProgress onCancel={form.cancel} returnFocusRef={submitButton} />}
   </section>
-  <div className="auth-below"><AuthIntentSummary intent={intent} /><button className="auth-secondary" type="button" onClick={cancelSignup}>{t({ key: intent?.invoice ? "entry.backInvoice" : "common.cancel" })}</button></div>
+  <div className="auth-below"><button className="auth-secondary" type="button" onClick={cancelSignup}>{t({ key: intent?.invoice ? "entry.backInvoice" : "common.cancel" })}</button></div>
   {social === form.entry.lifetime && <Dialog title={t({ key: "entry.googleSignup" })} onClose={closeGoogle}><p>{t({ key: "entry.socialUnavailable" })}</p><button type="button" onClick={closeGoogle}>{t({ key: "entry.backSignup" })}</button></Dialog>}
   </>;
 }

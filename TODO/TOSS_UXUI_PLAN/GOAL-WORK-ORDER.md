@@ -79,7 +79,7 @@ TG00 → TG01 대표 방향 확인 → 공통 기반 → 고객 전체 적용 �
 | 36 | 5 | [TG35 블로그·도움말·검색·기사](TG35.md) | [TG33](TG33.md) | [개발 검증 완료](TG35.md#tg35-batch11-result) |
 | 37 | 5 | [TG36 공개 템플릿 탐색·상세·파일 안내](TG36.md) | [TG33](TG33.md) | [개발 검증 완료](TG36.md#tg36-batch11-result) |
 | 38 | 5 | [TG37 공개 청구서 생성기](TG37.md) | [TG33](TG33.md) | [개발 검증 완료](TG37.md#tg37-batch11-result) |
-| 39 | 5 | [TG38 회원가입·온보딩·회사 초기 설정](TG38.md) | [TG33](TG33.md), [TG34](TG34.md), [TG36](TG36.md), [TG37](TG37.md), [TG29](TG29.md) | 미착수 |
+| 39 | 5 | [TG38 회원가입·온보딩·회사 초기 설정](TG38.md) | [TG33](TG33.md), [TG34](TG34.md), [TG36](TG36.md), [TG37](TG37.md), [TG29](TG29.md) | [개발 검증 완료](TG38.md#tg38-batch12-result) |
 | 40 | 5 | [TG39 로그인·비밀번호·확인·2FA·로그아웃](TG39.md) | [TG38](TG38.md), [TG30](TG30.md) | 미착수 |
 | 41 | 6 | [TG40 세 언어 통합 업무·회귀 검증](TG40.md) | [TG06](TG06.md), [TG08](TG08.md), [TG10](TG10.md), [TG13](TG13.md), [TG15](TG15.md), [TG18](TG18.md), [TG19](TG19.md), [TG21](TG21.md), [TG23](TG23.md), [TG24](TG24.md), [TG27](TG27.md), [TG28](TG28.md), [TG29](TG29.md), [TG31](TG31.md), [TG32](TG32.md), [TG34](TG34.md), [TG35](TG35.md), [TG36](TG36.md), [TG37](TG37.md), [TG38](TG38.md), [TG39](TG39.md) | 미착수 |
 | 42 | 6 | [TG41 전체 화면·반응형·접근성·번역 검토](TG41.md) | [TG40](TG40.md) | 미착수 |

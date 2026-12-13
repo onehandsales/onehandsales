@@ -475,12 +475,17 @@ describe("G06 template routes and connected handoffs", () => {
 
   // 기능 : 로컬 로그인 이후 선택 상세의 query·hash를 유지하고 계정 문서 생성과 구분한다.
   it("continues the selected template after local login with full return URL", async () => {
-    const url = quote + "?entry=login#quote-section-2";
-    await navigate(url); await click(".template-detail-hero .public-button"); await click('.auth-header a[href="/login"]');
+    const origin = "/templates?type=Quotes&q=ecommerce&entry=login#catalog";
+    await navigate(origin); await settle();
+    await click('.template-card[href="/quote-template/ecommerce-website"]');
+    await click('.quote-reading a[href$="#quote-section-2"]');
+    const url = currentUrl();
+    await click(".template-detail-hero .public-button"); await click('.auth-header a[href="/login"]');
     await loginThroughForm(container); await settle(700);
     expect(element(".auth-boundary").textContent).toContain("Your template selection has been saved");
     await click(".auth-boundary .auth-primary"); expect(currentUrl()).toBe(url);
-    expect(element('.template-breadcrumb a:nth-of-type(2)').getAttribute("href")).toBe("/templates");
+    expect(element('.template-breadcrumb a:nth-of-type(2)').getAttribute("href")).toBe(origin);
+    await backToCatalog(); expect(currentUrl()).toBe(origin);
   });
 
   // 기능 : 청구서의 서로 다른 CTA·15개 로컬 링크·Google 안내 닫기와 생성기 왕복을 확인한다.

@@ -7,7 +7,7 @@ import { InvoiceHandoffSummary } from "@/features/public-invoice";
 // 기능 : 가입 전후 동일하게 선택한 공개 정보만 보여 주며 구독·문서 생성 성공으로 표현하지 않는다.
 export function AuthIntentSummary({ intent }: { intent?: PublicIntent }) {
   const { t } = useLocale();
-  if (!intent) return null;
+  if (!intent || (!intent.email && !intent.selection && !intent.template && !intent.invoice)) return null;
   const title = t({ key: intent.selection ? "commercialSite.selectionTitle" : "resources.selectionTitle" });
   return <aside className="auth-intent" aria-label={title}><h2>{title}</h2>
     {intent.email && <p>{intent.email}</p>}

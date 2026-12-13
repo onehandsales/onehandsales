@@ -5,15 +5,16 @@ import { useMockAuth } from "@/features/mock-auth";
 import { authReturnQuery,usePreviewEnvironment } from "@/features/preview";
 import { subscriptionHandoffPath } from "@/features/public-commercial";
 import { useInvoiceDraftStore } from "@/features/public-invoice";
-import { usePublicExperience } from "@/features/public-web";
+import { publicOriginState, usePublicExperience } from "@/features/public-web";
 import "@/styles/company-settings.css";
 import { useRef } from "react";
 import { Link,Navigate,useLocation,useNavigate } from "react-router-dom";
 
 // 기능 : 현재 계정·실행 이력에 귀속된 공개 선택만 복원해 실제 로컬 목적지로 연결한다.
 export function AuthContinuePage() {
+  const { t } = useLocale();
   const { state } = useMockAuth(); const { state: preview, runtime } = usePreviewEnvironment();
-  const location = useLocation(); const navigate = useNavigate(); const { restore } = usePublicExperience(); const { restore: restoreInvoice } = useInvoiceDraftStore();
+  const location = useLocation(); const navigate = useNavigate(); const { restore, scope } = usePublicExperience(); const { restore: restoreInvoice } = useInvoiceDraftStore();
   // 의미 : 같은 실행 문맥·이력에서 복원 버튼을 연속 눌러도 인계를 한 번만 만든다.
   const restoredEntry = useRef<string | null>(null);
   if (!preview.session) return <Navigate replace to="/login" />;
@@ -30,10 +31,23 @@ export function AuthContinuePage() {
     const templateReturn = intent.template && intent.returnTo.split(/[?#]/)[0] === intent.template.path ? intent.returnTo : intent.template?.path;
     const invoiceReturn = intent.returnTo.split(/[?#]/)[0] === "/invoice-generator" ? intent.returnTo : "/invoice-generator";
     const to = original ? intent.returnTo : intent.selection ? subscriptionHandoffPath : templateReturn ?? (intent.invoice ? invoiceReturn : intent.returnTo);
-    // 이유 : 청구서 복원은 원래 생성기의 출발 state를 유지하며 다른 공개 선택의 소비 계약은 바꾸지 않는다.
-    void navigate(to, { state: intent.invoice ? intent.returnState : { publicIntentId }, flushSync: true });
+    // 이유 : 확인을 마친 같은 문서의 출발 이력만 새 인증 범위로 이어받는다.
+    const savedOrigin = intent.returnOrigin;
+    const sameDocument = savedOrigin?.scope.split(":")[0] === scope.split(":")[0];
+    const origin = savedOrigin && sameDocument ? { ...savedOrigin, scope } : undefined;
+    const returnState = publicOriginState(origin, intent.returnOriginKind, intent.returnState);
+    const state = returnState && typeof returnState === "object" && !Array.isArray(returnState) ? returnState : {};
+    void navigate(to, { state: intent.invoice ? intent.returnState : { ...state, publicIntentId }, flushSync: true });
   }
-  return <section className="auth-card auth-boundary"><h1>Your selection</h1><AuthIntentSummary intent={intent} />{intent ? <><button className="auth-primary" type="button" onClick={() => resume()}>Continue with selected details</button><button className="auth-secondary" type="button" onClick={() => resume(true)}>Return to original page</button></> : <p>This selection is unavailable in the current account or browser history. Return to the public site to make a new selection.</p>}<Link to="/app">Continue to workspace</Link><Link to="/">Return to public site</Link></section>;
+  return <section className="auth-card auth-boundary entry-selection-confirmation" aria-labelledby="selection-title">
+    <h1 id="selection-title">{t({ key: "entry.reviewSelection" })}</h1>
+    {intent ? <>
+      <AuthIntentSummary intent={intent} />
+      <button className="auth-primary" type="button" onClick={() => resume()}>{t({ key: "entry.useSelection" })}</button>
+      <button className="auth-secondary" type="button" onClick={() => resume(true)}>{t({ key: "entry.returnToSource" })}</button>
+    </> : <p role="status">{t({ key: "entry.selectionUnavailable" })}</p>}
+    <div className="entry-recovery-links"><Link to="/app">{t({ key: "recovery.workspace" })}</Link><Link to="/">{t({ key: "entry.returnToPublic" })}</Link></div>
+  </section>;
 }
 // 기능 : 인증 메일 안내를 비밀번호 복구와 구분하고 실제 발송 없는 로그인 복귀를 제공한다.
 export function AuthFuturePage() {
