@@ -1,13 +1,13 @@
 import { useLocale } from "@/lib/i18n/use-locale";
-import { AuthIntentSummary } from "@/features/mock-auth";
+import { AuthEntryReturn, AuthIntentSummary } from "@/features/mock-auth";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { LocalCaptcha,PasswordField,SignupProgress,useSignup,type AuthEntrySource } from "@/features/mock-auth";
 import type { PublicIntent } from "@/features/public-web";
-import { publicOriginState,usePublicExperience } from "@/features/public-web";
+import { usePublicExperience } from "@/features/public-web";
 import type { FormEvent,KeyboardEvent,MouseEvent } from "react";
 import { useRef,useState } from "react";
-import { Link,useLocation,useNavigate } from "react-router-dom";
+import { Link,useLocation } from "react-router-dom";
 
 // 기능 : 브라우저 이력별 공개 인계를 읽고 가입 폼의 비밀 초안을 다른 이력과 분리한다.
 export function SignupPage({ entrySource }: { entrySource: AuthEntrySource }) {
@@ -18,23 +18,14 @@ export function SignupPage({ entrySource }: { entrySource: AuthEntrySource }) {
 // 기능 : 관찰된 가입 입력과 로컬 오류·취소를 연결하고 공개 출발 주소와 상태를 복원한다.
 function SignupScreen({ entrySource, intentId, intent }: { entrySource: AuthEntrySource; intentId?: string; intent?: PublicIntent }) {
   const { t } = useLocale();
-  const form = useSignup(entrySource, intent); const { clear } = usePublicExperience(); const navigate = useNavigate();
+  const form = useSignup(entrySource, intent);
   const [social, setSocial] = useState<typeof form.entry.lifetime | null>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
-  // 기능 : 명시적 취소에서 출발 초안을 정리하고 공개 페이지의 전체 주소·상태로 돌아간다.
+  // 기능 : 현재 방문의 가입 시도만 취소한다.
   function cancelSignup() {
-    if (!form.entry.isCurrent()) return;
+    if (!form.entry.isCurrent()) return false;
     form.cancel();
-    clear(intentId);
-    const returnTo = intent?.returnTo ?? "/";
-    const returnsToInvoice = Boolean(intent?.invoice && /^\/invoice-generator(?:[?#]|$)/.test(returnTo));
-    void navigate(returnTo, {
-      replace: true,
-      state: publicOriginState(intent?.returnOrigin, intent?.returnOriginKind, intent?.returnState),
-      flushSync: returnsToInvoice,
-    });
-    // 이유 : 청구서 편집으로 돌아간 뒤 바로 확인을 이어갈 수 있도록 호출 버튼을 다시 노출한다.
-    if (returnsToInvoice) document.getElementById("invoice-download")?.focus();
+    return true;
   }
   // 기능 : 네이티브 전송 없이 로컬 가입 검증과 제출을 시작한다.
   function submitSignup(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void form.submit(); }
@@ -66,7 +57,7 @@ function SignupScreen({ entrySource, intentId, intent }: { entrySource: AuthEntr
     <div className="entry-secondary-auth"><button className="auth-social" type="button" onClick={openGoogle} disabled={form.pending}>{t({ key: "entry.googleSignup" })}</button></div>
     {form.pending && <SignupProgress onCancel={form.cancel} returnFocusRef={submitButton} />}
   </section>
-  <div className="auth-below"><button className="auth-secondary" type="button" onClick={cancelSignup}>{t({ key: intent?.invoice ? "entry.backInvoice" : "common.cancel" })}</button></div>
+  <AuthEntryReturn intentId={intentId} intent={intent} cancel={cancelSignup} />
   {social === form.entry.lifetime && <Dialog title={t({ key: "entry.googleSignup" })} onClose={closeGoogle}><p>{t({ key: "entry.socialUnavailable" })}</p><button type="button" onClick={closeGoogle}>{t({ key: "entry.backSignup" })}</button></Dialog>}
   </>;
 }

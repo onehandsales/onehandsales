@@ -51,8 +51,15 @@ export function AuthContinuePage() {
 }
 // 기능 : 인증 메일 안내를 비밀번호 복구와 구분하고 실제 발송 없는 로그인 복귀를 제공한다.
 export function AuthFuturePage() {
-  const location = useLocation(); const verification = /^\/verify-email\/request\/*$/i.test(location.pathname);
-  return <section className="auth-card auth-boundary"><h1>{verification ? "Resend Verification Email" : "Password reset"}</h1><p>{verification ? "Verification email is currently unavailable. Please return to login." : "Return to login to reset your password."}</p><Link to={"/login" + authReturnQuery(location.search)} state={location.state}>Return to login</Link>{verification && <Link to={"/signup" + authReturnQuery(location.search)} state={location.state}>Create an account</Link>}</section>;
+  const { t } = useLocale();
+  const location = useLocation();
+  const query = authReturnQuery(location.search);
+  return <section className="auth-card auth-boundary entry-recovery-card" aria-labelledby="verify-request-title">
+    <h1 id="verify-request-title">{t({ key: "authRecovery.verifyRequestTitle" })}</h1>
+    <p className="entry-form-description">{t({ key: "authRecovery.verifyRequestIntro" })}</p>
+    <Link className="button button--primary auth-recovery-action" to={"/login" + query} state={location.state}>{t({ key: "entry.backLogin" })}</Link>
+    <Link className="entry-recovery-link" to={"/signup" + query} state={location.state}>{t({ key: "entry.create" })}</Link>
+  </section>;
 }
 // 기능 : 구현된 Client Mode와 분리하여 아직 미지원인 계정 메뉴 목적지만 가상 인계로 표시한다.
 export function AppFuturePage() {

@@ -120,12 +120,12 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   // 기능 : 미수록 2FA를 샘플 코드와 일회용 메모리 도전으로 확인한다.
   async function verifyFactor(code: string, revision: number, signal: AbortSignal): Promise<LoginResult> {
     const submittedGeneration = generation; const challenge = state.twoFactor;
-    if (!challenge || challenge.revision !== revision || challenge.status !== "valid") throw new Error("This code has expired or is unavailable.");
+    if (!challenge || challenge.revision !== revision || challenge.status !== "valid") throw new AuthFailure("factor-expired", "This code has expired or is unavailable.");
     await prepare(revision, signal, submittedGeneration);
     if (state.twoFactor !== challenge) throw new DOMException("Two-factor challenge changed", "AbortError");
     if (code !== "123456") {
       const attempts = challenge.attempts + 1; publish({ twoFactor: { ...challenge, attempts, status: attempts >= 3 ? "expired" : "valid" } });
-      throw new Error(attempts >= 3 ? "This code has expired. Request another code." : "Incorrect code. Please try again.");
+      throw new AuthFailure(attempts >= 3 ? "factor-expired" : "factor-incorrect", attempts >= 3 ? "This code has expired. Request another code." : "Incorrect code. Please try again.");
     }
     const account = getAccount(challenge.actorId); if (!account) throw new Error("Account unavailable.");
     openAccount(account, challenge.intent);
@@ -165,7 +165,7 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   async function resetPassword(challengeId: string, password: string, revision: number, signal: AbortSignal) {
     const challenge = state.resetChallenge; const submittedGeneration = generation;
     if (!challenge || challenge.id !== challengeId || challenge.revision !== revision || challenge.status !== "valid" || !challenge.actorId) throw new Error("This reset link is unavailable, expired or already used.");
-    if (password.length > 128 || passwordStrength(password) !== "Strong") throw new Error("Password is too weak");
+    if (password.length > 128 || passwordStrength(password) !== "Strong") throw new AuthFailure("weak-password", "Password is too weak");
     const passwordDigest = await digestSample(password); await prepare(revision, signal, submittedGeneration);
     if (state.resetChallenge !== challenge) throw new DOMException("Reset link changed", "AbortError");
     const record = records.get(challenge.email);

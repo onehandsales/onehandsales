@@ -1,3 +1,4 @@
+import { authRecoveryKo, authRecoveryJa, authRecoveryEn } from "./auth-recovery-messages";
 import { publicInvoiceKo, publicInvoiceJa, publicInvoiceEn } from "./public-invoice-messages";
 import { publicTemplatesKo, publicTemplatesJa, publicTemplatesEn } from "./public-templates-messages";
 import { resourcesKo, resourcesJa, resourcesEn } from "./public-resource-messages";
@@ -51,6 +52,7 @@ export const ko = {
   ...benefitsKo,
   ...publicSiteKo,
   ...commercialSiteKo,
+  ...authRecoveryKo,
   ...publicInvoiceKo,
   ...publicTemplatesKo,
   ...resourcesKo,
@@ -155,6 +157,7 @@ export const ja: Resources = {
   ...benefitsJa,
   ...publicSiteJa,
   ...commercialSiteJa,
+  ...authRecoveryJa,
   ...publicInvoiceJa,
   ...publicTemplatesJa,
   ...resourcesJa,
@@ -217,6 +220,7 @@ export const en: Resources = {
   ...benefitsEn,
   ...publicSiteEn,
   ...commercialSiteEn,
+  ...authRecoveryEn,
   ...publicInvoiceEn,
   ...publicTemplatesEn,
   ...resourcesEn,

@@ -224,7 +224,7 @@ describe("G11 login and logout journeys", () => {
     await click('.auth-boundary button[type="submit"]'); const attempt = verify.mock.calls[0]; if (!attempt) throw new Error("Factor request was not started"); const signal = attempt[2];
     await click(".auth-boundary > button:first-of-type"); expect(signal.aborted).toBe(true);
     await input("#factor-code", "123456"); await click('.auth-boundary button[type="submit"]'); await settle();
-    expect(element('[role="alert"]').textContent).toContain("failed"); expect(runtime.getSnapshot().session).toBeNull();
+    expect(element('[role="alert"]').textContent).toContain("Unable to verify the code. Please try again."); expect(runtime.getSnapshot().session).toBeNull();
     await scenario("slow"); await click('.auth-boundary button[type="submit"]'); await click('.auth-boundary a[href^="/login"]'); await settle(1650);
     expect(runtime.getSnapshot().session).toBeNull(); expect(auth.getSnapshot().twoFactor).toBeNull(); expect(location.pathname).toBe("/login");
   });
@@ -266,8 +266,11 @@ describe("G11 login and logout journeys", () => {
     await click(".auth-captcha input"); await click('.auth-login button[type="submit"]'); expect(element(".auth-captcha input").getAttribute("aria-invalid")).toBe("true");
     await click(".auth-captcha input"); expect(container.querySelector('[role="alert"]')).toBeNull();
     expect(element<HTMLInputElement>("#login-password").type).toBe("password");
-    expect(container.querySelector('.auth-login button[aria-label="Show password"]')).toBeNull();
+    await click('.auth-login button[aria-label="Show password"]');
+    expect(element<HTMLInputElement>("#login-password").type).toBe("text");
     expect(element<HTMLInputElement>("#login-password").value).toBe(password);
+    await click('.auth-login button[aria-label="Hide password"]');
+    expect(element<HTMLInputElement>("#login-password").type).toBe("password");
   });
   // 기능 : 처리 중 취소에 초점을 두고 취소·중복 제출·늦은 결과 뒤 같은 입력으로 복귀한다.
   it("restores cancellation focus and preserves the complete protected return path", async () => {
@@ -300,7 +303,7 @@ describe("G11 login and logout journeys", () => {
     await navigate("/app/clients?before=logout#list"); await navigate("/app");
     await click(".auth-account > button");
     expect(element(".auth-account-title").textContent).toBe("Studio A");
-    expect(Array.from(element('nav[aria-label="Account menu"]').children, node => node.textContent)).toEqual(["Help Center", "Perks", "Team", "Subscription", "Settings", "Logout"]);
+    expect(Array.from(element('nav[aria-label="Account menu"]').children, node => node.textContent)).toEqual(["Help Center", "Refer a friend", "Perks", "Team", "Subscription", "Settings", "Logout"]);
     await scenario("fail-once"); await click('nav[aria-label="Account menu"] button'); await settle();
     expect(element(".auth-account [role=alert]").textContent).toContain("Unable to sign out");
     expect(location.pathname).toBe("/app");

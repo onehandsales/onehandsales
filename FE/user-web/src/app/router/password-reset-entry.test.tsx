@@ -87,7 +87,7 @@ describe("G12 password reset journeys", () => {
   // 기능 : 재요청 준비 버튼이 사라지면 이메일로 초점을 복구하며 이미 선택한 외부 제어는 유지한다.
   it.each([false, true])("G12 followup restores another-request focus with outside focus %s", async outside => {
     await openReset(); await navigate("/password/reset" + query);
-    const restart = element(".auth-reset-controls > button"); const external = element(".auth-reset-verification");
+    const restart = element("#reset-another-request"); const external = element(".auth-reset-verification");
     await act(async () => { (outside ? external : restart).focus(); restart.click(); });
     expect(document.activeElement).toBe(outside ? external : element("#reset-email"));
     expect(element<HTMLInputElement>("#reset-email").value).toBe("alex@example.test");
@@ -185,7 +185,7 @@ describe("G12 password reset journeys", () => {
   // 기능 : 이전 요청 안내의 링크와 재요청 제어가 새 도전의 이력이나 상태를 폐기하지 않는다.
   it("G12 revision rejects obsolete Open and Prepare controls after a replacement", async () => {
     await openReset(); await navigate("/password/reset" + query);
-    const open = element('a[href^="/password/new"]'); const restart = element(".auth-reset-controls > button"); const cancel = vi.spyOn(auth, "cancelReset");
+    const open = element('a[href^="/password/new"]'); const restart = element("#reset-another-request"); const cancel = vi.spyOn(auth, "cancelReset");
     await act(async () => { const replacing = auth.requestReset("blair@example.test", true, runtime.getSnapshot().revision, new AbortController().signal); open.click(); restart.click(); await replacing; });
     expect(cancel).not.toHaveBeenCalled(); expect(location.pathname).toBe("/password/reset"); expect(auth.getSnapshot().resetChallenge?.actorId).toBe("preview-b");
   });
@@ -341,7 +341,7 @@ describe("G12 password reset journeys", () => {
     expect(container.textContent).toContain("failed");
     await click('.auth-reset button[type="submit"]'); await settle();
     expect(container.querySelector("#reset-email")).toBeNull(); expect(container.querySelector('a[href^="/password/new"]')).toBeNull();
-    expect(element(".auth-reset-message").textContent).toContain("We've sent you an email");
+    expect(element(".auth-reset-message").textContent).toContain("Please check your email address");
     expect(container.textContent).toContain("Try another email address");
     await navigate("/login"); await login(oldPassword, "unknown@example.test"); expect(location.pathname).toBe("/login");
   });
@@ -351,7 +351,8 @@ describe("G12 password reset journeys", () => {
     expect(container.querySelectorAll('.auth-reset input[type="password"]')).toHaveLength(1);
     await input("#new-password", "weak"); await click('.auth-reset button[type="submit"]'); await settle();
     expect(element<HTMLInputElement>("#new-password").value).toBe(""); expect(document.activeElement).toBe(element("#new-password"));
-    expect(element(".auth-reset-error").textContent).toBe("Whoops!Password is too weak");
+    expect(element(".auth-reset-error").textContent).toContain("The password is too weak");
+    expect(element("#new-password").getAttribute("aria-describedby")).toBe("reset-password-error");
     await input("#new-password", newPassword); expect(element(".auth-reset-error").textContent).toContain("too weak");
     await click('.auth-reset button[type="submit"]'); await settle();
     expect(location.pathname + location.search).toBe("/login" + query);

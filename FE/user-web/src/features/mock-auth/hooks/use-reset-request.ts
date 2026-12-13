@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMockAuth } from "../data/auth-context";
 import { useAuthEntry, type AuthEntrySource } from "./use-auth-entry";
 
-type ResetIssue = { field: "email" | "captcha" | "form"; message: string };
+type ResetIssue = { field: "email" | "captcha" | "form" };
 
 // 기능 : 현재 방문의 복구 요청만 허용하고 같은 화면의 초안과 다른 사용자 범위를 구분한다.
 export function useResetRequest(source: AuthEntrySource) {
@@ -56,15 +56,15 @@ export function useResetRequest(source: AuthEntrySource) {
   async function submit() {
     if (!entry.isCurrent() || request.current || composing.current) return;
     setIssue(null);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.length > 256) { setIssue({ field: "email", message: "Enter a valid email address." }); return; }
-    if (!captcha) { setIssue({ field: "captcha", message: "Confirm that you are not a robot." }); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.length > 256) { setIssue({ field: "email" }); return; }
+    if (!captcha) { setIssue({ field: "captcha" }); return; }
     const controller = new AbortController(); request.current = controller; setPending(true);
     const signal = AbortSignal.any([controller.signal, entry.lifetime.controller.signal]);
     try {
       const result = await store.requestReset(email, captcha, entry.revision, signal);
       if (!signal.aborted && entry.isCurrent() && store.getSnapshot().resetChallenge === result) { planTransitionFocus("receipt"); setSent(true); setCaptcha(false); }
     } catch (failure) {
-      if (!signal.aborted && entry.isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setIssue({ field: "form", message: failure instanceof Error ? failure.message : "Unable to prepare your request." });
+      if (!signal.aborted && entry.isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setIssue({ field: "form" });
     } finally { if (request.current === controller) { request.current = null; setPending(false); } }
   }
   // 기능 : 현재 안내의 도전만 폐기하고 실제 재발송과 구분된 새 요청 입력을 연다.

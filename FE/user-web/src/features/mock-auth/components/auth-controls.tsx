@@ -11,17 +11,31 @@ export function LocalCaptcha({ checked, onChange, error, localized = false }: { 
     <span>{localized ? t({ key: "entry.captcha" }) : "I'm not a robot"}</span></label>{error && <p id={id} className="auth-error" role="alert">{error}</p>}</div>;
 }
 // 기능 : 비밀번호 원문을 컴포넌트 밖에 저장하지 않고 보기 전환·강도·오류를 표시한다.
-export function PasswordField({ value, onChange, error, localized = false, strength = true, autoComplete = "new-password" }: { localized?: boolean; value: string; onChange: (value: string) => void; error?: string; strength?: boolean; autoComplete?: string }) {
+export function PasswordField({ value, onChange, error, localized = false, strength = true, autoComplete = "new-password", inputId, label, descriptionId, invalid = false }: {
+  localized?: boolean;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  strength?: boolean;
+  autoComplete?: string;
+  inputId?: string;
+  label?: string;
+  descriptionId?: string;
+  invalid?: boolean;
+}) {
   const { t } = useLocale();
-  const id = useId(); const [visible, setVisible] = useState(false); const rating = passwordStrength(value); const [blurred, setBlurred] = useState(false);
+  const generatedId = useId();
+  const id = inputId ?? generatedId;
+  const [visible, setVisible] = useState(false); const rating = passwordStrength(value); const [blurred, setBlurred] = useState(false);
   const shortError = strength && value.length > 0 && value.length < 10 && (blurred || !!error);
   const message = shortError ? (localized ? t({ key: "entry.errorShort" }) : "The password must be no less than 10 characters long.") : error;
   // 이유 : 원본 07의 재입력과 08의 Strong을 분리하며 확정 시점은 blur라는 명시적 목 가정이다.
   const showRating = strength && !shortError && (rating !== "Strong" || blurred);
-  return <div className="auth-field"><div className="auth-label-row"><label htmlFor={id}>{localized ? t({ key: "entry.password" }) : "Password"}</label>{showRating && <span className={rating === "Strong" ? "auth-strength" : "auth-error"}>{localized && rating ? t({ key: rating === "Strong" ? "entry.strong" : "entry.weak" }) : rating}</span>}</div>
-    <div className="auth-password">{shortError && <span id={id + "-tooltip"} className="auth-password-tooltip" role="alert">{message}</span>}<input id={id} type={visible ? "text" : "password"} value={value} maxLength={128} autoComplete={autoComplete} placeholder="••••••••••••" onChange={event => { setBlurred(false); onChange(event.target.value); }} onBlur={() => setBlurred(true)} aria-invalid={!!message} aria-describedby={shortError ? id + "-tooltip " + id + "-hint" : id + "-hint"} />
+  const descriptions = [shortError && id + "-tooltip", (strength || error) && id + "-hint", descriptionId].filter(Boolean);
+  return <div className="auth-field"><div className="auth-label-row"><label htmlFor={id}>{label ?? (localized ? t({ key: "entry.password" }) : "Password")}</label>{showRating && <span className={rating === "Strong" ? "auth-strength" : "auth-error"}>{localized && rating ? t({ key: rating === "Strong" ? "entry.strong" : "entry.weak" }) : rating}</span>}</div>
+    <div className="auth-password">{shortError && <span id={id + "-tooltip"} className="auth-password-tooltip" role="alert">{message}</span>}<input id={id} type={visible ? "text" : "password"} value={value} maxLength={128} autoComplete={autoComplete} placeholder="••••••••••••" onChange={event => { setBlurred(false); onChange(event.target.value); }} onBlur={() => setBlurred(true)} aria-invalid={invalid || Boolean(message)} aria-describedby={descriptions.join(" ") || undefined} />
       <button type="button" aria-label={localized ? t({ key: visible ? "entry.hidePassword" : "entry.showPassword" }) : visible ? "Hide password" : "Show password"} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={20} /> : <Eye size={20} />}</button></div>
-    <p id={id + "-hint"} className={error && !shortError ? "auth-error" : "auth-hint"}>{(shortError ? undefined : error) || (strength ? (localized ? t({ key: "entry.passwordHint" }) : "Your password must be at least 10 characters") : "")}</p></div>;
+    {(strength || error) && <p id={id + "-hint"} role={error && !shortError ? "alert" : undefined} className={error && !shortError ? "auth-error" : "auth-hint"}>{(shortError ? undefined : error) || (strength ? (localized ? t({ key: "entry.passwordHint" }) : "Your password must be at least 10 characters") : "")}</p>}</div>;
 }
 // 기능 : 진행 중 인증의 취소에 초점을 두고 취소·실패 뒤 유실된 초점만 제출 버튼으로 돌려준다.
 export function AuthPendingCancel({ onCancel, returnFocusRef, className, children }: { onCancel: () => void; returnFocusRef: RefObject<HTMLButtonElement | null>; className: string; children: string }) {

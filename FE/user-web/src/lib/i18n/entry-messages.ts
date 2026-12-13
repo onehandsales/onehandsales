@@ -1,10 +1,5 @@
 export const entryKo = {
-  "entry.eyebrow": "업무의 시작과 끝, 한곳에서", "setup.eyebrow": "나의 워크스페이스",
-  "entry.headline": "일에 집중하세요.\n관리는 OneHand가.",
-  "entry.description": "고객과의 첫 만남부터 마지막 청구까지.\n흩어져 있던 업무를 한곳에서 이어가세요.",
-  "entry.customer": "고객을 알고",
-  "entry.project": "업무를 이어가고",
-  "entry.invoice": "청구까지 간편하게",
+  "setup.eyebrow": "나의 워크스페이스",
   "entry.home": "OneHand CRM 홈",
   "entry.authNav": "계정 메뉴",
   "entry.signup": "시작하기",
@@ -125,12 +120,7 @@ export const entryKo = {
   "setup.skipTeam": "지금은 건너뛰기",
 } as const;
 export const entryJa: Record<keyof typeof entryKo, string> = {
-  "entry.eyebrow": "仕事のはじまりから終わりまで", "setup.eyebrow": "自分のワークスペース",
-  "entry.headline": "仕事に集中。\n管理はOneHandで。",
-  "entry.description": "顧客との出会いから最後の請求まで。\n日々の業務をひとつの場所で。",
-  "entry.customer": "顧客を知る",
-  "entry.project": "仕事をつなぐ",
-  "entry.invoice": "請求もスムーズに",
+  "setup.eyebrow": "自分のワークスペース",
   "entry.home": "OneHand CRM ホーム",
   "entry.authNav": "アカウントメニュー",
   "entry.signup": "はじめる",
@@ -251,12 +241,7 @@ export const entryJa: Record<keyof typeof entryKo, string> = {
   "setup.skipTeam": "今はスキップ",
 };
 export const entryEn: Record<keyof typeof entryKo, string> = {
-  "entry.eyebrow": "YOUR WORK, CONNECTED", "setup.eyebrow": "YOUR WORKSPACE",
-  "entry.headline": "More time for work.\nOne place to manage it.",
-  "entry.description": "From your first conversation to the final invoice.\nKeep your work connected.",
-  "entry.customer": "Know your clients",
-  "entry.project": "Keep work moving",
-  "entry.invoice": "Make billing simpler",
+  "setup.eyebrow": "YOUR WORKSPACE",
   "entry.home": "OneHand CRM home",
   "entry.authNav": "Account navigation",
   "entry.signup": "Sign up",

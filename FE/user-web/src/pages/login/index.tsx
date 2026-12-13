@@ -1,7 +1,7 @@
 import { useLocale } from "@/lib/i18n/use-locale";
-import { AuthIntentSummary } from "@/features/mock-auth";
+import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { AuthNotice,AuthPendingCancel,LocalCaptcha,useLogin,type AuthEntrySource } from "@/features/mock-auth";
+import { AuthEntryReturn, AuthIntentSummary, AuthNotice, AuthPendingCancel, LocalCaptcha, PasswordField, useLogin, type AuthEntrySource } from "@/features/mock-auth";
 import { authReturnQuery } from "@/features/preview";
 import type { PublicIntent } from "@/features/public-web";
 import { usePublicExperience } from "@/features/public-web";
@@ -12,10 +12,10 @@ import { Link,useLocation } from "react-router-dom";
 // 기능 : 로그인 이력마다 공개 인계를 연결하고 이전 비밀 초안을 재사용하지 않는다.
 export function LoginPage({ entrySource }: { entrySource: AuthEntrySource }) {
   const location = useLocation(); const { intents } = usePublicExperience(); const id = typeof location.state?.publicIntentId === "string" ? location.state.publicIntentId : undefined;
-  return <LoginScreen key={location.key} entrySource={entrySource} intent={id ? intents[id] : undefined} />;
+  return <LoginScreen key={location.key} entrySource={entrySource} intentId={id} intent={id ? intents[id] : undefined} />;
 }
 // 기능 : OneHand 로그인 입력과 기존 목 인증·복구·소셜 안내를 연결한다.
-function LoginScreen({ intent, entrySource }: { intent?: PublicIntent; entrySource: AuthEntrySource }) {
+function LoginScreen({ intent, intentId, entrySource }: { intent?: PublicIntent; intentId?: string; entrySource: AuthEntrySource }) {
   const { t } = useLocale();
   const location = useLocation(); const form = useLogin(entrySource, intent);
   const [social, setSocial] = useState<{ method: "google" | "apple"; lifetime: typeof form.entry.lifetime } | null>(null);
@@ -32,17 +32,57 @@ function LoginScreen({ intent, entrySource }: { intent?: PublicIntent; entrySour
   function openSocial(event: MouseEvent<HTMLButtonElement>, method: "google" | "apple") { if (!form.entry.isCurrent()) return; event.currentTarget.focus({ preventScroll: true }); setSocial({ method, lifetime: form.entry.lifetime }); }
   // 기능 : 오래된 안내의 닫기 이벤트를 거부한다.
   function closeSocial() { if (form.entry.isCurrent()) setSocial(null); }
-  return <><div className="login-columns"><div><section className="auth-card auth-login"><h1>{t({ key: "entry.loginTitle" })}</h1><p className="entry-form-description">{t({ key: "entry.loginSub" })}</p>
-    <form noValidate aria-busy={form.pending} onCompositionStart={beginComposition} onCompositionEnd={endComposition} onKeyDown={guardComposition} onSubmit={submit}>
-      <fieldset disabled={form.pending}><div className="auth-field"><label htmlFor="login-email">{t({ key: "entry.email" })}</label><input id="login-email" type="email" autoComplete="off" placeholder="you@company.com" maxLength={256} value={form.email} onChange={event => form.edit("email", event.target.value)} aria-invalid={form.issue?.field === "email"} aria-describedby={form.issue?.field === "email" ? "login-error" : undefined} /></div>
-        <div className="auth-field"><label htmlFor="login-password">{t({ key: "entry.password" })}</label><input id="login-password" type="password" autoComplete="off" placeholder={t({ key: "entry.password" })} maxLength={128} value={form.password} onChange={event => form.edit("password", event.target.value)} aria-invalid={form.issue?.field === "password"} aria-describedby={form.issue?.field === "password" ? "login-error" : undefined} /></div>
-        <LocalCaptcha localized checked={form.captcha} onChange={form.editCaptcha} error={form.issue?.field === "captcha" ? t({ key: "entry.errorCaptcha" }) : undefined} />{form.issue && form.issue.field !== "captcha" && <p id="login-error" className="auth-error-box" role="alert">{t({ key: form.issue.field === "email" ? "entry.errorEmail" : form.issue.field === "password" ? "entry.errorPassword" : form.issue.code === "credentials" ? "entry.errorCredentials" : form.issue.code === "unverified" ? "entry.errorVerify" : "entry.errorRetry" })}</p>}
-        <button ref={submitButton} className="auth-primary" type="submit">{t({ key: form.pending ? "entry.loggingIn" : "entry.login" })}</button></fieldset>
-    </form>
-    {form.pending && <AuthPendingCancel className="auth-cancel-login" onCancel={form.cancel} returnFocusRef={submitButton}>{t({ key: "entry.cancelLogin" })}</AuthPendingCancel>}
-    <div className="login-recovery"><Link to={"/password/reset" + authReturnQuery(location.search)} state={location.state}>{t({ key: "entry.reset" })}</Link><Link to={"/verify-email/request" + authReturnQuery(location.search)} state={location.state}>{t({ key: "entry.resend" })}</Link></div>
-    <div className="entry-secondary-auth login-socials"><button type="button" className="auth-social" disabled={form.pending} onClick={event => openSocial(event, "google")}>{t({ key: "entry.googleLogin" })}</button><button type="button" className="auth-social" disabled={form.pending} onClick={event => openSocial(event, "apple")}>{t({ key: "entry.appleLogin" })}</button></div>
-  </section><div className="auth-below"><AuthIntentSummary intent={intent} /></div></div></div>
-  {social?.lifetime === form.entry.lifetime && <Dialog title={t({ key: social.method === "google" ? "entry.googleLogin" : "entry.appleLogin" })} onClose={closeSocial}><p>{t({ key: "entry.socialUnavailable" })}</p><button type="button" onClick={closeSocial}>{t({ key: "entry.backLogin" })}</button></Dialog>}
-  <AuthNotice entry={form.entry} entrySource={entrySource} /></>;
+  // 기능 : 공개 화면으로 나가는 현재 시도의 로그인 요청을 취소한다.
+  function cancelLogin() {
+    if (!form.entry.isCurrent()) return false;
+    form.cancel();
+    return true;
+  }
+  const issue = form.issue;
+  const emailError = issue?.field === "email";
+  const passwordError = issue?.field === "password";
+  const formError = issue?.field === "form" ? t({
+    key: issue.code === "credentials" ? "entry.errorCredentials" : issue.code === "unverified" ? "entry.errorVerify" : "entry.errorRetry",
+  }) : undefined;
+
+  return <>
+    <section className="auth-card auth-login" aria-labelledby="login-title">
+      <h1 id="login-title">{t({ key: "entry.loginTitle" })}</h1>
+      <p className="entry-form-description">{t({ key: "entry.loginSub" })}</p>
+      <AuthIntentSummary intent={intent} />
+      <form noValidate aria-busy={form.pending} onCompositionStart={beginComposition} onCompositionEnd={endComposition} onKeyDown={guardComposition} onSubmit={submit}>
+        <fieldset disabled={form.pending}>
+          <div className="auth-field">
+            <label htmlFor="login-email">{t({ key: "entry.email" })}</label>
+            <input id="login-email" type="email" autoComplete="username" placeholder="you@company.com" maxLength={256}
+              value={form.email} onChange={event => form.edit("email", event.target.value)}
+              aria-invalid={emailError} aria-describedby={emailError ? "login-email-error" : undefined} />
+            {emailError && <p id="login-email-error" className="auth-error" role="alert">{t({ key: "entry.errorEmail" })}</p>}
+          </div>
+          <PasswordField key={form.entry.revision} inputId="login-password" autoComplete="current-password" strength={false} localized
+            value={form.password} onChange={value => form.edit("password", value)}
+            error={passwordError ? t({ key: "entry.errorPassword" }) : undefined} />
+          <LocalCaptcha localized checked={form.captcha} onChange={form.editCaptcha}
+            error={issue?.field === "captcha" ? t({ key: "entry.errorCaptcha" }) : undefined} />
+          {formError && <p id="login-error" className="auth-error-box" role="alert">{formError}</p>}
+          <Button ref={submitButton} className="auth-primary" type="submit" pending={form.pending} pendingLabel={{ key: "entry.loggingIn" }}>{t({ key: "entry.login" })}</Button>
+        </fieldset>
+      </form>
+      {form.pending && <AuthPendingCancel className="auth-cancel-login" onCancel={form.cancel} returnFocusRef={submitButton}>{t({ key: "entry.cancelLogin" })}</AuthPendingCancel>}
+      <div className="login-recovery entry-recovery-links">
+        <Link to={"/password/reset" + authReturnQuery(location.search)} state={location.state}>{t({ key: "entry.reset" })}</Link>
+        <Link to={"/verify-email/request" + authReturnQuery(location.search)} state={location.state}>{t({ key: "entry.resend" })}</Link>
+      </div>
+      <div className="entry-secondary-auth login-socials">
+        <Button variant="secondary" className="auth-social" type="button" disabled={form.pending} onClick={event => openSocial(event, "google")}>{t({ key: "entry.googleLogin" })}</Button>
+        <Button variant="secondary" className="auth-social" type="button" disabled={form.pending} onClick={event => openSocial(event, "apple")}>{t({ key: "entry.appleLogin" })}</Button>
+      </div>
+    </section>
+    {intent && <AuthEntryReturn intentId={intentId} intent={intent} cancel={cancelLogin} />}
+    {social?.lifetime === form.entry.lifetime && <Dialog title={t({ key: social.method === "google" ? "entry.googleLogin" : "entry.appleLogin" })} onClose={closeSocial}>
+      <p>{t({ key: "entry.socialUnavailable" })}</p>
+      <Button type="button" onClick={closeSocial}>{t({ key: "entry.backLogin" })}</Button>
+    </Dialog>}
+    <AuthNotice entry={form.entry} entrySource={entrySource} />
+  </>;
 }

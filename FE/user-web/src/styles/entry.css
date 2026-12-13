@@ -7,16 +7,7 @@
 .entry-header .language-selector { margin:0; padding:0; border:0; gap:4px; }
 .entry-header .language-selector select { min-height:44px; background:transparent; border-color:transparent; font-size:13px; padding-inline:8px 24px; }
 .entry-header .language-selector>svg { width:17px; height:17px; }
-.onehand-entry>main { max-width:1160px; margin:90px auto 40px; outline:none; }
-.onehand-entry--split>main { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:100px; align-items:start; }
-.entry-intro { padding:22px 0 60px; }
-.entry-eyebrow { font-size:12px; font-weight:700; letter-spacing:.1em; color:#456482; margin:0 0 28px; }
-.entry-intro h2,.setup-intro h2 { color:#191f28; font-size:clamp(38px,4.5vw,60px); line-height:1.3; letter-spacing:-.055em; font-weight:750; white-space:pre-line; margin:0; word-break:keep-all; overflow-wrap:anywhere; }
-.entry-intro-description { margin:28px 0 0; color:#566477; font-size:18px; line-height:1.8; white-space:pre-line; word-break:keep-all; }
-.entry-journey { margin:64px 0 0; padding:0; list-style:none; max-width:380px; }
-.entry-journey li { display:flex; align-items:center; gap:24px; min-height:66px; border-top:1px solid #dce4ed; color:#333d4b; font-size:16px; font-weight:550; }
-.entry-journey-number { color:#75859a; font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; }
-.entry-journey svg { margin-left:auto; color:#6888b0; }
+.onehand-entry>main { max-width:560px; margin-block:clamp(20px, 5vw, 64px) 40px; margin-inline:auto; outline:none; }
 .entry-form-area { min-width:0; }
 .onehand-entry .auth-card { width:100%; max-width:440px; padding:24px 0 0; margin:0 auto; border:0; background:transparent; box-shadow:none; border-radius:0; min-height:0; }
 .onehand-entry .auth-card h1 { margin:0 0 10px; font-size:30px; font-weight:750; line-height:1.4; letter-spacing:-.035em; text-align:left; color:#191f28; overflow-wrap:anywhere; }
@@ -46,11 +37,10 @@
 .onehand-entry .auth-secondary { border:0; color:#627084; background:transparent; min-height:44px; padding-inline:0; font-size:14px; }
 .onehand-entry .entry-secondary-auth { display:flex; flex-wrap:wrap; gap:12px 20px; justify-content:center; padding-top:24px; margin-top:26px; border-top:1px solid #e9edf3; }
 .onehand-entry .auth-social { width:auto; border:0; padding:8px 4px; min-height:44px; font-size:13px!important; color:#566477; font-weight:500!important; }
-.onehand-entry .login-columns { display:block; width:100%; margin:0; }
 .onehand-entry .login-recovery { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; margin:20px 0 0; color:#627084; font-size:13px; text-align:left; }
 .onehand-entry .login-recovery a { display:flex; align-items:center; min-height:44px; }
 .onehand-entry .auth-error-box { background:#fff2f1; color:var(--color-danger); border:0; border-radius:12px; font-size:14px; line-height:1.7; }
-.onehand-entry .auth-progress { inset:90px 0 0; background:#fffffffa; border-radius:16px; gap:20px; }
+.onehand-entry .auth-progress { inset:0; background:#fffffffa; border-radius:16px; gap:20px; }
 .onehand-entry .auth-progress p { font-size:22px; font-weight:650; }
 .onehand-entry .auth-progress button,.onehand-entry .auth-cancel-login { min-height:44px; color:var(--color-muted); font-size:14px!important; }
 .entry-spinner { color:var(--color-primary); animation:entry-turn 1s linear infinite; }
@@ -59,44 +49,65 @@
 .onehand-entry .auth-notice>svg { color:var(--color-primary); }
 .onehand-entry .auth-return { max-width:1160px; margin:32px auto; font-size:14px; color:var(--color-muted); }
 @media(prefers-reduced-motion:reduce) { .entry-spinner { animation:none; } }
-@media(max-width:1100px) { .onehand-entry--split>main { gap:48px; }.entry-intro h2 { font-size:44px; }.entry-intro-description { font-size:16px; } }
 @media(max-width:800px) {
   .auth-layout.onehand-entry { padding-inline:24px; }.onehand-entry .entry-header,.onehand-setup .entry-header { min-height:80px; }.entry-header nav { gap:8px; }
-  .onehand-entry>main { margin-top:36px; max-width:500px; }.onehand-entry--split>main { display:block; }
-  .entry-intro { padding:0 0 32px; }.entry-intro .entry-eyebrow { margin-bottom:18px; }.entry-intro h2 { font-size:38px; }
-  .entry-intro-description { margin-top:16px; font-size:15px; }.entry-journey { display:none; }
+  .onehand-entry>main { margin-top:36px; max-width:500px; }
   .onehand-entry .auth-card { border-top:1px solid #dde6f1; padding-top:32px; max-width:none; }.onehand-entry .auth-card h1 { font-size:26px; }
   .onehand-entry .auth-below { max-width:none; }.entry-form-description { margin-bottom:26px; }
 }
 @media(max-width:420px) {
   .entry-header .onehand-brand { font-size:18px; gap:6px; }.entry-header .onehand-brand-symbol { width:28px; height:28px; }
   .entry-header nav>a { padding-inline:10px; font-size:13px; }.entry-header .language-selector>svg { display:none; }
-  .entry-header .language-selector select { padding-inline:2px 18px; font-size:12px; }.entry-intro h2 { font-size:34px; }
+  .entry-header .language-selector select { padding-inline:2px 18px; font-size:12px; }
 }
 
 @media(max-width:360px) { .onehand-entry .entry-header,.onehand-setup .entry-header { flex-wrap:wrap; gap:4px 12px; padding-block:16px; }.entry-header nav { margin-left:auto; }.onehand-entry>main { margin-top:24px; } }
 
-/* 가입은 공개 선택과 입력을 같은 읽기 순서로 표시한다. */
-.onehand-entry--signup > main { max-width: 560px; margin-block: clamp(20px, 5vw, 64px) 40px; }
-.onehand-entry--signup .auth-signup {
+/* 계정 진입은 공개 선택과 필요한 입력을 같은 읽기 순서로 표시한다. */
+.onehand-entry .auth-card {
   max-width: none;
   padding: clamp(20px, 4vw, 42px);
   background: var(--color-surface);
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-panel);
 }
-.onehand-entry--signup .auth-below { max-width: none; display: flex; justify-content: center; }
-.onehand-entry--signup .auth-intent, .onehand-entry .entry-selection-confirmation .auth-intent {
+.onehand-entry .auth-below { max-width: none; display: flex; justify-content: center; }
+.onehand-entry .auth-intent {
   padding: 16px;
   border: 0;
   border-radius: var(--radius-control);
   background: var(--color-canvas);
 }
-.onehand-entry--signup .auth-intent .invoice-handoff-summary ul { max-height: 160px; overflow-y: auto; }
-.onehand-entry--signup .auth-progress { inset: 0; }
+.onehand-entry .auth-intent .invoice-handoff-summary ul { max-height: 160px; overflow-y: auto; }
 .onehand-entry .entry-selection-confirmation { max-width: 560px; }
 .entry-selection-confirmation .entry-recovery-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; }
 .entry-recovery-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-primary); }
 @media (max-width: 420px) {
-  .auth-layout.onehand-entry--signup { padding-inline: 16px; }
+  .auth-layout.onehand-entry { padding-inline: 16px; }
 }
+
+/* 인증 복구는 입력과 현재 결과를 해당 카드 안에서 연결한다. */
+.onehand-entry .auth-reset-controls { width: 100%; display: flex; justify-content: center; }
+.onehand-entry .entry-recovery-card .auth-primary { background: var(--color-primary); }
+.onehand-entry .auth-reset-message {
+  padding: 14px 16px;
+  margin: 0 0 16px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+.onehand-entry .auth-reset-error { margin: 0 0 16px; text-align: start; }
+.onehand-entry .auth-reset .auth-field { margin-bottom: 20px; }
+.entry-recovery-link, .onehand-entry .auth-reset-verification {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  width: fit-content;
+  margin-top: 14px;
+  color: var(--color-primary);
+  text-align: start;
+}
+.onehand-entry .auth-recovery-action { display: flex; width: 100%; justify-content: center; }
+.entry-verify-address { overflow-wrap: anywhere; margin-bottom: 16px; color: var(--color-muted); }
+.onehand-entry .login-socials .auth-social { flex: 1 1 148px; padding-inline: 12px; }
