@@ -1,5 +1,23 @@
 # Frontend Architecture
 
+기준: 2026-12-13 현재 소스 대조. 과거 제품 검증을 새로 실행한 기록은 아니다.
+
+## 현재 앱 경계
+
+`user-web`과 `admin-web`은 독립 package·라우터·의존성·빌드·테스트를 소유한다. 공통 frontend package나 앱 간 feature 직접 import를 추가하지 않는다.
+
+- **User Web**: React 19·TypeScript·Vite 7·React Router 7. `app`이 목 runtime과 저장소, provider를 조립하고 `pages`가 feature 공개 API와 공통 UI를 사용한다. UI → hook/model/data-source → 주입된 메모리 저장소의 책임을 구분한다. [상세 구조와 수명](user-web/ARCHITECTURE.md)을 따른다.
+- **Admin Web**: 별도 운영자 앱과 Backend API 경계. User Web의 목 전환 결과로 Admin/BE 검증을 대신하지 않는다.
+- **언어**: User Web은 `ko`, `ja`, `en`, 기본 `ko`다. LocaleProvider가 AppProviders 밖에 있고 언어 선택으로 runtime을 다시 생성하지 않는다. `/:locale` prefix를 일괄 사용하는 구조가 아니다.
+- **업무 연결**: 회사/고객/프로젝트/문서/시간/입금/장부 등은 AppProviders에서 연결한 같은 저장소와 ID를 사용한다. API·서버 영속성과 신규 DB 계약은 없다.
+- **시각 체계**: OneHand 로고·공통 토큰·공통 UI를 사용하고 [UX 026](../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)을 적용한다. Bonsai 자산의 보존 위치와 현재 화면 사용 여부는 구분한다.
+
+기존 `api-client`, Supabase·OAuth, Object/List API 중심 User Web 설명은 아래 역사 구조다. 실제 API 계약과 BE/DB 전환은 사용자 검수 후 별도 명세·설계 단계에서 다룬다. [엔지니어링 검토](../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)의 계층·상태·오류·접근성 규칙은 유지한다.
+
+## 이전 FE 아키텍처 — 이력
+
+아래는 당시 구조·실행 안내·검증 기록이다. 현재 실행에는 상단 안내를 사용한다. 과거 API·환경 변수·경로·개발 UI·미착수 설명은 현행 지시가 아니다.
+
 `FE`에는 독립적인 frontend 앱 두 개가 있다.
 
 - `user-web`: 사용자가 직접 쓰는 responsive OneHand CRM 앱

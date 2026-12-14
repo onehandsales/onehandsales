@@ -1,8 +1,8 @@
 # UX/UI 결정 적용 상태
 
-기준 갱신 · 2026-12-11
+기준 갱신 · 2026-12-13
 
-현재 UX/UI 정본은 [026의 토스 공개 웹 기준 보완](026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)이다. 사용자 방향, 기존 업무 보존, 한국어 기본과 일본어·영어 지원을 반영한다. 첫 시안의 개발 검증은 이력으로 남기고 [TG01의 새 대표 시안](../../../TODO/TOSS_UXUI_PLAN/TG01.md#toss-web-revision)을 다음 단계로 둔다.
+현재 UX/UI 정본은 [026의 토스 공개 웹 기준 보완](026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)이다. 사용자 방향, 기존 업무 보존, 한국어 기본과 일본어·영어 지원을 반영한다. [TG01 사용자 방향 확정](../../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved) 뒤 TG42까지 확대·검증·인계를 진행했다. [전체 사용자 검수](../../../TODO/TOSS_UXUI_PLAN/TG42.md)는 대기다. 첫 시안 결과는 이력으로 보존한다.
 
 025는 기존 Bonsai 재현 단계의 기록이다. 이전 결정은 당시 의도를 보존하며, 본문 안의 현재·미착수·필수·제외 표현을 새 작업의 지시로 적용하지 않는다.
 

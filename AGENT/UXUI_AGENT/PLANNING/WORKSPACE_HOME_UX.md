@@ -1,7 +1,7 @@
 # 홈·업무 공간 탐색
 
-기준 갱신: 2026-12-10
-상태: 이전 TG05/06 개발 이력 보존 / 새 탐색·홈 재구성 미착수
+기준 갱신: 2026-12-13
+상태: TG05·TG06 새 탐색·홈 개발 검증과 TG40 연결 검증 완료 / 사용자 직접 검수 대기
 
 [026](../DECISIONS/026_uxui_toss_clarity_simplicity.md)에 따라 현재 위치와 다음 업무를 쉽게 파악하도록 홈과 탐색을 정리한다. [앱 셸](../../../FE/user-web/src/app/layouts/app-shell.tsx), [라우터](../../../FE/user-web/src/app/router/router.tsx), [대시보드](../../../FE/user-web/src/features/dashboard), [검색](../../../FE/user-web/src/features/global-search)을 현재 구현 근거로 확인한다.
 
@@ -19,6 +19,6 @@
 
 계정 회사와 고객 회사, 내부 역할과 고객 공개 정보, 고객 포털과 운영자용 Admin Web을 구분한다. 미구현 집계·권한·알림을 새 디자인의 실제 기능처럼 표시하지 않는다.
 
-대시보드·검색·업무 화면 왕복에서 선택 대상·조회·스크롤·초점 등 필요한 맥락을 보존한다. 목 데이터 수명과 기존 프로세스 보존은 [최신 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md)를 따른다.
+대시보드·검색·업무 화면 왕복에서 선택 대상·조회·스크롤·초점 등 필요한 맥락을 보존한다. 목 데이터 수명과 기존 프로세스 보존은 [최종 인계](../../../TODO/TOSS_UXUI_PLAN/TG42.md)를 따른다.
 
-새 방향의 메뉴 순서·사이드바 폭·홈 구획은 TG01 대표 시안에서 먼저 검토하고 TG05/06에서 전체 적용한다. 이전 구현값은 자동 승계하지 않는다. 관련 문서: [화면 대조](USER_FLOW_AND_SCREENS.md), [UX/UI 방향](UX_UI_DIRECTION.md), [UX 검토](../UX_REVIEW_CHECKLIST.md).
+새 방향의 메뉴·홈 구획은 TG01 방향 확정 후 [TG05](../../../TODO/TOSS_UXUI_PLAN/TG05.md)·[TG06](../../../TODO/TOSS_UXUI_PLAN/TG06.md)에서 적용·검증했다. 이후 변경도 기존 업무 접근성과 연결 결과를 보존한다. 관련 문서: [화면 대조](USER_FLOW_AND_SCREENS.md), [UX/UI 방향](UX_UI_DIRECTION.md), [UX 검토](../UX_REVIEW_CHECKLIST.md).

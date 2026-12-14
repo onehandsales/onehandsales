@@ -1,5 +1,7 @@
 # Bonsai 전환 — DB / API / FE 의존
 
+> 적용 상태 — 2026-12-13: 아래는 기존 BE/DB와 Bonsai 업무 전환의 영향·설계 제안이다. 현재 목 FE의 개발 완료표나 확정 DB/API 설계가 아니다. [현재 상태](../../PM_AGENT/PLANNING/IMPLEMENTATION_STATUS.md)와 [다음 순서](../../PM_AGENT/PLANNING/ROADMAP.md)를 우선하며 실제 전환은 사용자 검수 이후 별도 요청으로 진행한다.
+
 Status: Plan / 실행 코드 미변경
 Updated: 2026-11-17
 

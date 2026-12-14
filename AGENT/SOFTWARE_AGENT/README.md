@@ -1,8 +1,8 @@
 # SOFTWARE_AGENT
 
-2026-12-11 FE 전환 기준은 [UX 026](../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)과 [TOSS_UXUI_PLAN](../../TODO/TOSS_UXUI_PLAN/README.md)이다. [TG01 새 대표 시안](../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)은 **디자인 방향 확정**이며 기존 목 인증·업무·다국어 기반·데이터 연결을 재사용한다. 이 문서의 구조·책임·검증 기준을 적용하고 API/DB 제안은 별도 설계 단계의 자료로 읽는다.
+2026-12-13 FE 전환 기준은 [UX 026](../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)과 [TOSS_UXUI_PLAN](../../TODO/TOSS_UXUI_PLAN/README.md)이다. [TG01 새 대표 시안](../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)은 **디자인 방향 확정**이며 기존 목 인증·업무·다국어 기반·데이터 연결을 재사용한다. TG42까지 개발 검증·인계를 마쳤고 사용자 직접 검수는 대기다. [현재 구현](../PM_AGENT/PLANNING/IMPLEMENTATION_STATUS.md)과 [최종 인계](../../TODO/TOSS_UXUI_PLAN/TG42.md#final-front-agent-followup)를 먼저 읽는다. 이 문서의 구조·책임·검증 기준은 유지하고 아래 BE/DB 제안은 별도 설계 단계의 자료로 읽는다.
 
-참고 기준 갱신: 2026-11-17. 과거 구현·검증 날짜는 아래 기록을 따른다.
+아래 BE/DB 기술 방향의 기존 기준일: 2026-11-17. 이번 갱신으로 BE/DB 구현·런타임을 재검증한 것은 아니다.
 
 Bonsai 전환을 위한 API·DB·FE/BE 구조와 검증 기준을 관리한다. 현재 코드는 이미 Workspace와 범용 CRM 코어를 포함한다. [현재 구현](../PM_AGENT/PLANNING/IMPLEMENTATION_STATUS.md)을 기준으로 하고 목표를 완료 상태로 표현하지 않는다.
 

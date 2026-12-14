@@ -1,5 +1,49 @@
 # User Web 구조
 
+기준: 2026-12-13 · 현재 코드와 TG42 인계 대조.
+
+## 현재 조립과 상태 소유권
+
+```text
+main → App → LocaleProvider → AppProviders → RouterProvider
+                               ├─ 메모리 runtime·업무 store 조립
+                               └─ pages → feature 공개 API → hook/model/data-source
+                                           └─ 공통 UI·i18n
+```
+
+[app.tsx](src/app/app.tsx)는 LocaleProvider 안에 AppProviders를 둔다. [AppProviders](src/app/providers/app-providers.tsx)는 useState 초기화로 runtime·인증·업무 저장소를 만들고 연결 효과를 정리한다. 언어 변경으로 provider를 key/remount하거나 저장소를 다시 만들지 않는다.
+
+고객·프로젝트·할 일·시간·서비스·제안서·계약·청구서·입금·장부·폼·예약·팀·설정·검색·대시보드는 저장소 주입으로 같은 원본과 ID를 참조한다. 실제 HTTP adapter와 서버 자동 fallback을 사용하지 않는다. preview runtime은 내부 명칭이며 사용자용 개발 시나리오 페이지를 뜻하지 않는다.
+
+## 현재 경로군
+
+| 영역 | 대표 경로 | 주의 |
+| --- | --- | --- |
+| 공개 | `/`, `/pricing`, `/reviews`, `/support`, `/blog`, `/help`, `/templates`, `/invoice-generator` | 회사·소개·템플릿의 일부 경로는 catalog에서 조립 |
+| 인증 | `/signup`, `/login`, `/onboarding`, `/auth/continue`, `/password/reset`, `/password/new`, `/verify-email`, `/two-factor` | 목 인증·공개 선택/보호 화면 복귀 |
+| 업무 | `/app`, `/app/clients`, `/app/projects`, `/app/tasks`, `/app/time-tracking`, `/app/services` | workspace·역할 범위, query/hash·목록 조건 보존 |
+| 문서·운영 | `/app/proposals`, `/app/contracts`, `/app/invoices`, `/app/forms`, `/app/scheduling`, `/app/bookkeeping` | 상세 ID와 기존 편집 상태·연결 보존 |
+| 설정·제품 | `/app/settings/*`, `/app/referral`, `/app/perks` | 계정/회사·개인·팀·제품 구독 구분 |
+| 공유 | `/f/:workspaceId/:formId`, `/book/:workspaceId/:eventTypeId/:slug?`, `/invite/:workspaceId/:invitationId`, `/u/:slug`, `/referral/:code` | 공개 범위와 새 문서에서의 목 수명 구분 |
+
+정확한 경로·별칭·존재하지 않는 경로 처리는 [router](src/app/router/router.tsx)를 따른다. `/components` 개발 진입은 현행 검수 경로가 아니다. URL 언어 prefix를 일괄 추가하지 않는다.
+
+## 언어·표현·브랜드
+
+[locale](src/lib/i18n/locale.ts)는 `ko/ja/en`, 기본 `ko`, 선호 키 `onehand.locale`을 사용한다. [언어 provider](src/lib/i18n/locale-provider.tsx)와 메시지/formatter는 표시를 담당하고 사용자 본문·enum·ID·통화·날짜 값 자체를 번역하지 않는다. localStorage에는 언어 선호를 저장하며 업무 영속성 계약으로 확대하지 않는다.
+
+[토큰](src/styles/tokens.css)은 OneHand의 자체 공통 값과 시스템 폰트 스택이다. [브랜드 컴포넌트](src/components/ui/onehand-brand.tsx)는 [기존 로고](public/brand/logo-mark.svg)를 사용한다. Bonsai/Gellix·하네스 학습 자료가 현재 폰트·공식 TDS 구현을 의미하지 않는다.
+
+## 수명·검증·후속 경계
+
+메모리 원본은 같은 앱 문서의 SPA/언어 이동에서 공유하며 새 문서·provider 재생성 시 초기화될 수 있다. 로그아웃의 세션/편집 범위와 저장한 업무 수명을 구분한다. 공개 초안·가입 인계·목 업무 데이터의 원본과 소유자를 섞지 않는다. 자세한 실행·목 수명은 [README](README.md), 검증/미실행은 [TG42](../../TODO/TOSS_UXUI_PLAN/TG42.md)를 따른다.
+
+FRONT_AGENT의 feature 공개 경계·상태 소유권·오류·비동기·접근성 규칙을 유지한다. 현재 FE 내부 타입을 확정 DB/API 계약으로 옮기지 않는다. 사용자 검수 후 별도 요구사항·기능 명세·DB/API 설계를 진행한다.
+
+## G01~G27 당시 구조·소스 역할 — 이력
+
+아래는 당시 구조·실행 안내·검증 기록이다. 현재 실행에는 상단 안내를 사용한다. 과거 API·환경 변수·경로·개발 UI·미착수 설명은 현행 지시가 아니다.
+
 G19 추가 기준. 기존 실제 인증·범용 CRM·SEO 생성 소스는 제거했고 Git 이력으로 확인한다. [G01 기반](../../TODO/BONSAI_FE_MOCK_PLAN/RESULTS/G01_RESULT.md)과 [G02 공개 웹](../../TODO/BONSAI_FE_MOCK_PLAN/RESULTS/G02_RESULT.md)와 [G03 소개](../../TODO/BONSAI_FE_MOCK_PLAN/RESULTS/G03_RESULT.md)의 실행 결과·검토·대기 항목을 구분한다.
 
 ## 책임과 의존

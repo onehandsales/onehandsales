@@ -1,5 +1,22 @@
 # FE
 
+2026-12-14 기준 User Web의 TG00~TG42 개발 검증·인계를 마쳤다. **사용자 직접 검수 순서 1·2를 확인했고 순서 3부터 이어간다.**
+
+| 앱 | 현재 역할 | 안내 |
+| --- | --- | --- |
+| User Web | OneHand CRM 공개·인증·업무·공유 화면, 한국어 기본/일본어/영어, 목 인증·업무 저장소 | [실행·검수·데이터 수명](user-web/README.md), [현재 구조](user-web/ARCHITECTURE.md) |
+| Admin Web | 별도 운영 앱. 이번 토스 UX/UI 전환·검증 대상 밖 | [기존 안내](admin-web/README.md) |
+
+토스 방향 User Web은 `onehandsales`의 `main`에 반영했다. `FE/user-web`의 기본 개발 포트는 5173이다. 통합 커밋은 `690ad44`이며, 5250은 이전에 시작한 사용자 검수 세션에 사용한다. [현재 전체 단계](../AGENT/PM_AGENT/PLANNING/IMPLEMENTATION_STATUS.md#current-stage-progress), [TG42 최종 검수 인계](../TODO/TOSS_UXUI_PLAN/TG42.md#final-front-agent-followup)를 기준으로 읽는다.
+
+User Web은 현재 Backend/Supabase 환경 변수 없이 목 인증·메모리 업무로 실행한다. Admin과 BE의 환경 요건은 별도다. 각 앱의 package와 의존성을 독립 관리하며 [FRONT_AGENT](../AGENT/SOFTWARE_AGENT/FRONT_AGENT/README.md)를 적용한다.
+
+기존 서버·브라우저·검수 데이터·원본 공유 캐시를 보존한다. 서버 시작·설치·타입 검사·빌드 전에 포트와 의존성/캐시 링크를 확인하고 필요한 검증 환경을 격리한다. User Web의 Vite `.vite`뿐 아니라 TypeScript `.tmp` 공유 링크도 확인한다. 2026-12-14 통합 직후 5173에서 홈·가입·로그인이 열리는 것을 Chrome에서 확인했다.
+
+## 이전 FE 실행·전환 안내 — 이력
+
+아래는 당시 구조·실행 안내·검증 기록이다. 현재 실행에는 상단 안내를 사용한다. 과거 API·환경 변수·경로·개발 UI·미착수 설명은 현행 지시가 아니다.
+
 현재 User Web: G30 커밋 12b20736 이후 G31 템플릿 적용·독립 복사·실패/취소·이력 누락을 보완하고 두 차례 검토와 G30 연결 회귀를 수행했다. 단위100/100, 개발 영향57/58 후 수정 대상9/9, 빌드 전체160/161 후 최신 빌드 대상9/9 통과. 최초 hash 복귀 실패와 수정 후 통과를 구분한다. 원본7상태 비교·자료/시각/환경 대기는 유지하며 G32 이후는 미착수다. [G31 결과](../TODO/BONSAI_FE_MOCK_PLAN/RESULTS/G31_RESULT.md). 이전 수치는 당시 기록이다.
 
 Frontend 앱은 제품 사용 면에 따라 분리한다.

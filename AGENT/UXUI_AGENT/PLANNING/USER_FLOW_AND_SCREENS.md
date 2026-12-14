@@ -1,9 +1,9 @@
 # 사용자 흐름과 화면 대조
 
-기준 갱신: 2026-12-10
+기준 갱신: 2026-12-13
 상태: UX 전환을 위한 기존 화면군 안내 / 새 기능 명세 아님
 
-[026](../DECISIONS/026_uxui_toss_clarity_simplicity.md)의 새 디자인 방향을 적용하되 기존 기능·상태·연결을 보존한다. 실제 진입점은 [라우터](../../../FE/user-web/src/app/router/router.tsx)와 각 feature, 구현·검증 범위는 [최신 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md)와 해당 G/BP/R 기록으로 확인한다.
+[026](../DECISIONS/026_uxui_toss_clarity_simplicity.md)의 새 디자인 방향을 적용하되 기존 기능·상태·연결을 보존한다. 실제 진입점은 [라우터](../../../FE/user-web/src/app/router/router.tsx)와 각 feature, 구현·검증 범위는 [TG42 인계](../../../TODO/TOSS_UXUI_PLAN/TG42.md), [TG별 대응](../../../TODO/TOSS_UXUI_PLAN/COVERAGE.md)과 연결된 기존 G/BP/R 기록으로 확인한다.
 
 ## 화면군
 

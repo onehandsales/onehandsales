@@ -1,12 +1,12 @@
 # User Web 구조와 의존 방향
 
-기준일: 2026-11-20 KST. 현재 소스와 신규 개발 기준을 구분한다.
+현재 상태 링크 갱신: 2026-12-13. 아래 계층·의존 기술 원칙은 2026-11-20부터 적용하며 현행 구현 범위는 [User Web 구조](../../../../FE/user-web/ARCHITECTURE.md)와 [TG42 인계](../../../../TODO/TOSS_UXUI_PLAN/TG42.md)를 따른다.
 
 ## 1. 현재 기술과 실행 구조
 
 [package.json](../../../../FE/user-web/package.json)의 선언은 React 19·TypeScript·Vite 7·React Router 7·TanStack Query 5·React Hook Form 7·Zod 4·Tailwind 3이다. 정확한 설치 버전은 lockfile 기준이며 문서의 major 표기는 업그레이드 지시가 아니다.
 
-G01에서 [router](../../../../FE/user-web/src/app/router/router.tsx)를 공개·가상 인증·내부·공유 최소 경계로 교체했다. [provider](../../../../FE/user-web/src/app/providers/app-providers.tsx)는 메모리 runtime만 조립하며 실제 인증을 호출하지 않는다. [현재 구조](../../../../FE/user-web/ARCHITECTURE.md)와 [검토 결과](../../../../TODO/BONSAI_FE_MOCK_PLAN/RESULTS/G01_RESULT.md)를 따른다.
+G01의 최소 경계에서 시작해 TG42까지 공개·인증·내부 업무·공유 화면을 확대한 [router](../../../../FE/user-web/src/app/router/router.tsx)를 현재 경로 정본으로 사용한다. [provider](../../../../FE/user-web/src/app/providers/app-providers.tsx)는 메모리 runtime만 조립하며 실제 인증을 호출하지 않는다. [현재 구조](../../../../FE/user-web/ARCHITECTURE.md)와 [G01 당시 검토 결과](../../../../TODO/BONSAI_FE_MOCK_PLAN/RESULTS/G01_RESULT.md)를 따른다.
 
 ## 2. 신규 기능의 권장 배치
 

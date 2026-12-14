@@ -1,6 +1,19 @@
 # Product Direction
 
 Status: Current product direction
+Updated: 2026-12-13
+
+**Bonsai 기반 업무 기능과 연결을 유지하면서 OneHand CRM의 이름·로고와 토스 공개 웹에서 참고한 UX/UI로 재구성한다.** [현행 결정](../DECISIONS/000_확정_결정.md)과 [UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)을 따른다.
+
+고객·프로젝트·작업·시간·제안서·계약·청구·입금·장부를 연결하며, 공개 자료·폼·예약·팀·설정도 기존 업무 범위 안에서 다룬다. 한국어 기본/일본어/영어와 사용자 입력 원문을 유지한다. 현재 검수 대상은 목 기반 FE이며 실제 서버·외부 동작을 완료로 표현하지 않는다.
+
+TG01 대표 방향을 확정한 뒤 TG42까지 개발 검증과 인계를 진행했다. 다음 행동은 사용자 직접 검수이며 [현재 단계](IMPLEMENTATION_STATUS.md#current-stage-progress)와 [후속 순서](ROADMAP.md)를 따른다. 타겟 업종·상업 정책·실제 권한/데이터 계약은 미결 질문을 확인한 뒤 별도로 명세화한다. 이 문서는 새 요구사항 명세가 아니다.
+
+## 2026-11-17 제품 방향 — 대체된 이력
+
+이 절은 당시 판단과 검증 기록이다. 상단의 현행 상태와 구분하며 과거 미착수·설계 병행 표현을 현재 실행 지시로 적용하지 않는다.
+
+Status: Current product direction
 Updated: 2026-11-17
 
 OneHand CRM은 **Bonsai 전체 기능·UX 재현 후 차별화**를 목표로 한다. [036 결정](../DECISIONS/036_bonsai_benchmark_transition.md)을 따른다.

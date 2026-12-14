@@ -1,5 +1,15 @@
 # Implementation Boundary
 
+## 현재 적용 경계 — 2026-12-13
+
+[현행 상태](../../PM_AGENT/PLANNING/IMPLEMENTATION_STATUS.md)는 TG00~TG42 목 FE 개발 검증·인계 완료와 사용자 직접 검수 대기를 구분한다. [UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)이 시각·상호작용 기준이며 Bonsai 자료는 업무 보존 근거다.
+
+지금은 User Web 목 인증·업무·한국어/일본어/영어를 유지한다. 요구사항 → 기능 명세 → DB → API 설계는 사용자 검수 후 별도 요청이다. 기존 소스의 타입·모델·권한·금액 규칙을 확정 서버 계약으로 간주하지 않는다. Admin/BE·실서비스 검증과 원본 저장소 병합은 이번 문서 갱신 범위가 아니다.
+
+## 2026-11-17 경계·제안 — 이력
+
+아래 실제 API 연결 허용·계약 병행 문구는 당시 제안이며 현재 실행 승인이 아니다.
+
 Updated: 2026-11-17
 
 ## 기존 구현 기록

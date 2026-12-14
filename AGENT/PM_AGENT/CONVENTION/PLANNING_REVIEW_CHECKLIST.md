@@ -1,5 +1,9 @@
 # 기획 검토 체크리스트
 
+현재 적용 보완 — 2026-12-13: [현행 결정](../DECISIONS/000_확정_결정.md)·[UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)을 따른다. 현재 User Web은 TG42 개발 검증·인계 후 사용자 웹 검수 대기다. 문서 전용 정비는 상태·근거·경로·충돌을 검사하며 아래 API/DB·서버 검토는 해당 구현을 승인받았을 때 적용한다. 명세·설계 미작성을 현 단계의 누락으로 처리하지 않는다.
+
+현재 `TOSS_UXUI_PLAN`은 폴더 안에 공통 문서와 `TG00.md`~`TG42.md`를 둔다. 아래 `COMMON`·`FE-TODO`·`BE-TODO` 예시 구조나 계약 산출물을 새로 만들지 않고 기존 Goal 결과와 PLANNING-REVIEW에 기록한다.
+
 참고 기준 갱신: 2026-11-17. 과거 구현·검증 날짜는 아래 기록을 따른다.
 
 ## 1. 목적
@@ -88,7 +92,7 @@ TODO 계획 문서를 검토할 때는 단순히 문서 항목이 채워졌는�
 - Backend 기준: `AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ARCHITECTURE/OVERVIEW.md`, `AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ARCHITECTURE/BACKEND.md`, `AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ARCHITECTURE/MODULAR_MONOLITH_AND_MSA.md`, `AGENT/SOFTWARE_AGENT/BACKEND_AGENT/CONVENTION/BACKEND.md`, `AGENT/SOFTWARE_AGENT/BACKEND_AGENT/CONVENTION/API_SPEC.md`, `AGENT/SOFTWARE_AGENT/BACKEND_AGENT/CONVENTION/API_CONTRACT.md`, `AGENT/SOFTWARE_AGENT/BACKEND_AGENT/CONVENTION/TRANSACTION.md`, `AGENT/SOFTWARE_AGENT/BACKEND_AGENT/CONVENTION/OBSERVABILITY.md`
 - User Web 기준: `AGENT/SOFTWARE_AGENT/FRONT_AGENT/ARCHITECTURE/FRONTEND_USER_WEB.md`, `AGENT/SOFTWARE_AGENT/FRONT_AGENT/CONVENTION/FRONTEND_USER_WEB.md`
 - Admin Web 기준: `AGENT/SOFTWARE_AGENT/FRONT_AGENT/ARCHITECTURE/ADMIN_WEB.md`, `AGENT/SOFTWARE_AGENT/FRONT_AGENT/CONVENTION/ADMIN_WEB.md`
-- UX/UI 기준: `AGENT/UXUI_AGENT/DECISIONS/025_uxui_bonsai_reference.md`, `AGENT/UXUI_AGENT/PLANNING/USER_FLOW_AND_SCREENS.md`, `AGENT/UXUI_AGENT/PLANNING/UX_UI_DIRECTION.md`, `AGENT/UXUI_AGENT/UX_REVIEW_CHECKLIST.md`, `AGENT/UXUI_AGENT/DECISIONS/*`
+- UX/UI 기준: `AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md`, `AGENT/UXUI_AGENT/PLANNING/USER_FLOW_AND_SCREENS.md`, `AGENT/UXUI_AGENT/PLANNING/UX_UI_DIRECTION.md`, `AGENT/UXUI_AGENT/UX_REVIEW_CHECKLIST.md`, `AGENT/UXUI_AGENT/DECISIONS/*`
 - 테스트/위험 흐름 기준: `AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ARCHITECTURE/TESTING.md`, `AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md`, `AGENT/SOFTWARE_AGENT/FRONT_AGENT/ARCHITECTURE/TESTING.md`, `AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md`
 
 Backend 구체화 검토:
@@ -112,20 +116,20 @@ Backend 구체화 검토:
 Frontend와 UX/UI 구체화 검토:
 
 - User Web은 `FE/user-web`의 Feature-Sliced 구조, TanStack Query, React Hook Form + Zod, URL search params 기준을 따르는가?
-- User Web은 일반 `/api/*` 계약만 호출하는가?
+- 현재 목 User Web은 실제 API를 호출하지 않는가? 실제 연동 승인 범위에서는 User API와 Admin API 계약을 구분하는가?
 - Admin Web은 `FE/admin-web`의 별도 앱, `adminApiClient`, `GET /admin/api/me` 기준을 따르는가?
 - FE 문서는 화면, 컴포넌트, 사용자 입력, loading/empty/error/success/권한 없음 상태, optimistic update rollback 가능 여부를 설명하는가?
-- UX/UI 문서는 공개 `/`, 로그인 후 `/app` 홈, `/app/more`, 계정/도움말 모달의 역할을 구분하는가?
+- UX/UI 문서는 실제 router의 공개·인증·내부 업무·공유 경로와 현재 메뉴/모달의 역할을 구분하는가? 과거 `/app/more`를 현재 필수 경로로 가정하지 않는가?
 - 화면·API·DB 계획이 Bonsai 원본과 공식 근거를 연결하고 현재 구현·목표·미확인을 구분하는가?
 - 고객·거래·견적·문서·프로젝트·청구·입금 개념과 기존 범용 Object/List/Record를 구분하는가?
-- 계획이 Bonsai 전체 기능·UX 대응 목표와 연결되는가?
+- 계획이 승인된 Bonsai 기반 업무 보존 범위와 OneHand의 토스 방향 UX/UI에 연결되는가? 미수록 업무를 자동 확대하지 않는가?
 - 기능 대응표의 어느 흐름·배치인지와 누락된 상태가 표시되어 있는가?
 - Workspace/Team의 현재 기반과 Bonsai의 계정·프로젝트·재무·고객 포털 권한을 구분하고 공유·비공개 범위를 검증하는가?
 - 업무별 연결·수정·발송·금액·상태·권한과 모듈별 보기 저장 계약이 있는가?
 - 빠른 등록 modal과 inline creation을 포함한다면 전체 상세 form이 아니라 최소 입력 흐름으로 설계되어 있는가?
-- 모바일 Table/Pipeline과 스크롤·포커스 동작을 실제 Bonsai 화면에 대조했는가?
+- 표·보드의 업무 행동은 Bonsai 근거로 보존하고, 좁은 폭·스크롤·초점은 현재 OneHand 화면과 UX 026 기준으로 검토했는가?
 - 사용자 용어와 번역이 원본 의미를 유지하며 미구현 기능을 제공 중이라고 쓰지 않는가?
-- 시각 요소의 근거가 Bonsai 캡처에 있고 원본과 차이가 기록되어 있는가?
+- 시각 구성은 토스 공개 웹·사용자 이미지의 참고 근거와 OneHand 적용 판단을 기록했는가? Bonsai 픽셀 재현을 현행 완료 조건으로 되살리지 않았는가?
 
 심각도 판정:
 

@@ -1,5 +1,8 @@
 # 036 — Bonsai 제품·UX 재현 전환
 
+> 적용 상태 갱신 — 2026-12-13: 아래는 2026-11-17의 전환 결정이다. 업무 기능·근거 보존은 이어가지만 Bonsai 단일 시각 재현과 FE/계약 병행 순서는 [현행 결정 000](000_확정_결정.md)·[UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)으로 대체됐다. TG42 이후 사용자 검수 대기이며 아래 TODO 제외·설계 착수 문구를 현재 지시로 적용하지 않는다.
+
+
 Status: Accepted
 Updated: 2026-11-17
 Origin: 사용자 결정

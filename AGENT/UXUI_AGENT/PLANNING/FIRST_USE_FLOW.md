@@ -1,13 +1,13 @@
 # 첫 사용 흐름
 
-기준 갱신: 2026-12-10
-상태: 기존 목 흐름 보존 기준 / 토스 방향 적용 미착수
+기준 갱신: 2026-12-13
+상태: TG38·TG39 가입/인증 개발 검증·TG29 초대 연결 완료 / 사용자 직접 검수 대기
 
 [026](../DECISIONS/026_uxui_toss_clarity_simplicity.md)에 따라 가입·로그인과 첫 업무를 쉽게 이해하도록 표현을 정리한다. 새로운 온보딩 필수 단계나 Kit 선택 정책을 추가하지 않는다.
 
 ## 현재 흐름의 근거
 
-현재 [라우터](../../../FE/user-web/src/app/router/router.tsx)에는 /signup, /login, /onboarding, 초대와 비밀번호·확인 관련 경로가 있다. 과거 /:locale/onboarding 설명을 현행 경로로 사용하지 않는다. 정상 가입 → 회사 설정과 로그인 방법은 [최신 G84 인계](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-product-ux-review-20261210)를 기준으로 실제 코드에 대조한다.
+현재 [라우터](../../../FE/user-web/src/app/router/router.tsx)에는 /signup, /login, /onboarding, 초대와 비밀번호·확인 관련 경로가 있다. 과거 /:locale/onboarding 설명을 현행 경로로 사용하지 않는다. 정상 가입 → 회사 설정과 로그인 방법은 [최신 TG42 인계](../../../TODO/TOSS_UXUI_PLAN/TG42.md#final-front-agent-followup)를 기준으로 실제 코드에 대조한다.
 
 신규 가입자·기존 사용자·초대 참여자·외부 공유 화면의 방문자를 구분한다. 회사 계정 설정과 고객 회사 등록을 혼동하지 않는다.
 
@@ -24,4 +24,4 @@
 
 목 저장소는 [AppProviders](../../../FE/user-web/src/app/providers/app-providers.tsx)에 조립된다. 같은 앱 문서의 이동과 새 문서·공급자 재생성의 수명을 구분한다. 새 환경에 과거 검수 ID가 남아 있다고 가정하거나 기존 데이터를 Reset하지 않는다.
 
-관련 문서: [화면 대조](USER_FLOW_AND_SCREENS.md), [문구](UX_WRITING_GUIDE.md), [최신 실행 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md).
+관련 문서: [화면 대조](USER_FLOW_AND_SCREENS.md), [문구](UX_WRITING_GUIDE.md), [TG39 인증 결과](../../../TODO/TOSS_UXUI_PLAN/TG39.md#batch12-front-agent-followup).

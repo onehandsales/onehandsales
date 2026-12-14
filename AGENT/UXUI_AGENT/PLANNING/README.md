@@ -1,6 +1,6 @@
 # UX 지침 안내
 
-기준 갱신: 2026-12-10
+기준 갱신: 2026-12-13
 
 현재 기준은 [026 — 토스의 깔끔함·단순함](../DECISIONS/026_uxui_toss_clarity_simplicity.md)이다. 아래 문서는 UX 적용 원칙과 기존 업무 보존 기준이며, 새 요구사항 명세·기능 명세·DB/API 설계가 아니다. 이번 갱신에서 FE는 변경하지 않았다.
 
@@ -18,6 +18,6 @@
 
 [KIT_SELECTION_UX](KIT_SELECTION_UX.md)는 과거 전략 기록이다. 새 온보딩 선행 조건으로 적용하지 않는다.
 
-현재 상태는 [토스 전환·재작업 순서](../../../TODO/TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md#redesign-sequence), [이전 Bonsai 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md), [G84 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-product-ux-review-20261210), [실제 라우터](../../../FE/user-web/src/app/router/router.tsx)를 함께 확인한다. PM의 과거 목표나 화면 목록만으로 현행 구현을 판단하지 않는다.
+TG42까지 개발 검증·인계 완료와 사용자 직접 검수 대기는 [최종 인계](../../../TODO/TOSS_UXUI_PLAN/TG42.md#final-front-agent-followup)를 따른다. 현재 상태는 [토스 전환·재작업 순서](../../../TODO/TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md#redesign-sequence), [이전 Bonsai 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md), [G84 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-product-ux-review-20261210), [실제 라우터](../../../FE/user-web/src/app/router/router.tsx)를 함께 확인한다. PM의 과거 목표나 화면 목록만으로 현행 구현을 판단하지 않는다.
 
 관련 기준: [UX 검토](../UX_REVIEW_CHECKLIST.md), [엔지니어링 검토](../../SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md).

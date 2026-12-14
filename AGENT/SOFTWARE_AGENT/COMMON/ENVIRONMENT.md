@@ -2,7 +2,7 @@
 
 이 저장소의 환경 변수 정본 문서는 이 파일이며, 실제 secret 값은 각 실행 단위의 `.env`에 둔다. `.env.example`, `.env.local`은 정본이 아니다.
 
-실제 secret 값은 문서, 이슈, 로그에 기록하지 않는다. 아래 목록은 현재 `BE`, `FE/user-web`, `FE/admin-web` 코드가 읽는 변수명과 용도만 정리한 것이다.
+실제 secret 값은 문서, 이슈, 로그에 기록하지 않는다. BE/Admin 아래 목록은 기존 기준을 보존한다. 2026-12-13 문서 정비에서는 User Web의 현재 소비 여부를 대조했고 BE/Admin 런타임은 재검증하지 않았다.
 
 ## Backend
 
@@ -48,6 +48,10 @@ SUPABASE_STORAGE_ERROR_REPORT_BUCKET
 - 로그인 국가 코드는 환경 변수가 아니라 배포 프록시 header에서 온다.
 
 ## User Web
+
+현재 목 User Web의 `src`에는 아래 VITE_API_URL·Supabase 변수 소비가 없다. 정상 가입·로그인·업무 저장은 메모리 runtime으로 동작하며 인증 키나 실제 API 주소를 요구하지 않는다. [현재 실행 안내](../../../FE/user-web/README.md)를 따른다.
+
+아래 이름은 실제 인증을 사용하던 이전 구조의 이력이다. 새 연동 승인이 있기 전 설정을 추가하거나 실제 서비스를 연결하지 않는다.
 
 ```text
 VITE_API_URL

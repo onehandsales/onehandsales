@@ -1,10 +1,43 @@
-# User Web — 토스 방향 UX/UI 전환
+# User Web — OneHand CRM
 
-2026-12-11 현재 [TG01 디자인 방향](../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)에 따라 공통 UI와 탐색·홈·고객 화면을 재작업했다. 한국어가 기본이며 일본어·영어를 함께 지원한다. [재작업 묶음 2 검증 결과](../../TODO/TOSS_UXUI_PLAN/TG08.md#batch2-redesign-final-review)와 [검토 주소·조작 순서](../../TODO/TOSS_UXUI_PLAN/TG08.md#batch2-redesign-user-review)를 확인한다.
+2026-12-14 기준 TG00~TG42의 준비·디자인·개발 검증·인계를 마쳤다. **사용자 직접 검수 순서 1·2를 확인했고 순서 3부터 이어간다.** [현재 단계](../../AGENT/PM_AGENT/PLANNING/IMPLEMENTATION_STATUS.md#current-stage-progress)와 [TG42 추가 검토·인계](../../TODO/TOSS_UXUI_PLAN/TG42.md#final-front-agent-followup)가 최신 근거다.
 
-실제 API·서버 저장·외부 서비스·DB/API 설계·배포는 제외한다. 기존 검수 앱의 자동 갱신/초기화를 피하려면 별도 작업 폴더와 검증 환경을 사용하고 기존 프로세스·개인 브라우저·증거를 보존한다. 새 환경의 포트/세션은 직접 확인한다.
+## 현재 범위
 
-아래 G31까지의 설명·경로·개발 제어는 **당시 이력**이다. 현재 화면/가입·검증은 [최신 G84 결과](../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-product-ux-review-20261210)와 실제 router를 기준으로 한다. 삭제된 개발 페이지/계정 바로가기를 복원하지 않는다. 목 데이터는 같은 앱 문서에서 유지될 수 있으나 새 문서·provider 재생성 시 초기화될 수 있다.
+OneHand 로고와 토스 공개 웹의 탐색·위계·여백을 참고한 공개·인증·내부 CRM·공유 화면이다. Bonsai 기반 기능·버튼의 역할·업무 연결은 유지한다. 한국어 기본, 일본어·영어를 지원한다. [현재 구조](ARCHITECTURE.md), [실제 라우터](src/app/router/router.tsx), [범위·잔여](../../TODO/TOSS_UXUI_PLAN/DECISIONS-AND-BLOCKERS.md)를 함께 읽는다.
+
+인증·업무는 목이며 실제 API·메일·결제·외부 연동은 없다. 개발용 계정 선택·Reset·오류 주입 페이지로 검수하지 않는다. 저장소 내부의 preview/mock 이름은 내부 구현이며 제품 진입점이 아니다.
+
+## 실행과 환경 보존
+
+- 작업 위치는 `onehandsales/FE/user-web`, 브랜치는 `main`이다. `690ad44`에서 토스 방향 커밋 `651ccd87`을 통합했다.
+- [package.json](package.json): Node `>=24 <25`, pnpm `8.14.1`. User Web 현재 `src`에는 `VITE_API_URL`·Supabase 환경 변수 소비가 없다. 정상 목 가입·로그인을 위해 외부 인증 키를 추가하지 않는다.
+- 선언된 명령: `pnpm dev`(기본 5173), `pnpm build`(TypeScript + Vite), `pnpm preview`(기본 4173). 이 포트는 기존 검수 서버의 주소가 아니다. 사용 중인 포트를 확인하고 별도 환경·포트로 실행한다.
+- 이전 `onehandsales-toss-batch1`의 `node_modules/.vite`와 `node_modules/.tmp`는 `onehandsales` 디렉터리를 가리키는 링크다. `.tmp`는 [app](tsconfig.app.json)·[node](tsconfig.node.json) 설정의 TypeScript 증분 정보 저장 위치여서 `typecheck`·`build`도 공유 위치에 쓸 수 있다. 실행 전 링크 대상을 다시 확인하고 기존 링크·캐시를 삭제하거나 덮어쓰지 않는다. 의존성·Vite 캐시·TypeScript 산출물·빌드 출력·브라우저 프로필을 격리한 환경을 사용한다.
+
+2026-12-14 통합 직후 별도 Chrome에서 5173의 홈·가입·로그인 화면과 세 언어 선택지가 열리는 것을 확인했다.
+
+## 사용자 검수와 정상 가입·로그인
+
+2026-12-14에 통합한 main을 [개발 서버 5173](http://127.0.0.1:5173/)에서 확인했다. 앞선 사용자 검수는 [5250](http://127.0.0.1:5250/)에서 진행했다. 그 탭에서 만든 목 계정과 업무 데이터로 이어서 검수할 때는 같은 5250 탭을 사용한다.
+
+정상 가입 화면에서 가상 이메일·이름·10자 이상 비밀번호와 화면의 강도 조건을 충족하고 사람 확인란을 선택한다. 온보딩의 회사·업종·팀/목적 단계를 완료한다. `review-final@example.test` / `OneHandReview!2026`은 **입력 예시**이며 미리 등록된 로그인 계정이 아니다. 같은 앱 문서에서 가입한 계정은 로그아웃 후 같은 자격 정보로 로그인한다.
+
+언어는 공개·인증 화면 상단, 내부 CRM 계정 메뉴와 제공되는 대화상자에서 선택한다. [TG42 업무 순서·기대 결과](../../TODO/TOSS_UXUI_PLAN/TG42.md#사용자-웹-검수-순서)로 공개/가입 → 고객/프로젝트 → 작업/시간 → 문서/입금/장부 → 폼/예약 → 설정/팀/구독을 확인한다. 사용자 관찰 결과는 각 TG의 개발 검증과 구분해 기록한다.
+
+## 목 데이터 수명
+
+같은 앱 문서에서 SPA 이동·정상 언어 변경 동안 계정·업무 저장소가 유지된다. 같은 문서에서 로그아웃·재로그인하면 저장한 업무는 유지되지만 편집 상태와 권한 범위는 다시 설정될 수 있다.
+
+새로고침·새 탭/문서·AppProviders 재생성·Reset·전체 HMR 갱신은 계정과 생성 데이터를 초기화할 수 있다. 생성한 폼/예약은 앱 안의 공개 보기로 확인하며 새 문서에 같은 ID가 있다고 가정하지 않는다. 언어 선호 `onehand.locale`의 출처별 localStorage 유지와 업무 영속성은 별개다. 검수 중인 기존 탭을 임의 새로고침하거나 Reset하지 않는다.
+
+## 개발 검증 기록
+
+`pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`, `pnpm test:e2e:preview`가 선언돼 있다. 명령 존재가 전체 통과를 뜻하지 않는다. Playwright 설정은 서버·test-results 산출물을 생성하므로 실행 전 격리와 기존 환경을 확인한다.
+
+실행 결과는 [TG40](../../TODO/TOSS_UXUI_PLAN/TG40.md#tg40-final-integration), [TG41](../../TODO/TOSS_UXUI_PLAN/TG41.md#tg41-final-coverage), [최종 추가 검토](../../TODO/TOSS_UXUI_PLAN/TG42.md#final-front-agent-followup)를 따른다. 전체 2,122건 실행의 5건 실패와 영향 검사 재실행 통과를 분리한다. Chrome 검증을 모든 브라우저·실기기·OS IME·원어민 감수 완료로 확대하지 않는다. VoiceOver 제외와 UWR-001·002 종료를 유지한다.
+
+아래 G31까지의 설명·경로·개발 제어·폰트 설명은 당시 이력이다. 현재 적용값·제품 상태와 구분하고 삭제된 개발 페이지/계정 바로가기를 복원하지 않는다.
 
 ## 이전 Bonsai 목 구현·실행 기록
 

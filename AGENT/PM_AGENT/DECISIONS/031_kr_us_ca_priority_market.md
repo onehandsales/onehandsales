@@ -1,5 +1,13 @@
 # 031 KR US CA Priority Market
 
+## 현재 적용 상태 — 2026-12-13
+
+**언어·경로 부분은 대체된 이력이다.** 현재 User Web은 [현행 결정 000](000_확정_결정.md)·[UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)에 따라 `ko`·`ja`·`en`을 지원하고 기본값은 `ko`다. [locale 소스](../../../FE/user-web/src/lib/i18n/locale.ts)와 [현재 경로·수명](../../../FE/user-web/ARCHITECTURE.md)을 따른다. 아래 일본어 보류·`en-us/en-ca`·locale prefix·과거 데이터 설정을 현재 FE 규칙으로 적용하지 않는다.
+
+세 언어 제공은 한국·일본·영미권의 출시 시장·통화·세금·법률 지원 정책 확정을 뜻하지 않는다. 시장/사업 정책은 별도로 확인하며, 당시 국가 선정과 구현 기록은 아래에 보존한다.
+
+## 2026-08~11 시장·언어 결정 — 이력
+
 참고 기준 갱신: 2026-11-17. 과거 구현·검증 날짜는 아래 기록을 따른다.
 
 Date: 2026-08-24

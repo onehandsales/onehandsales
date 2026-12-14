@@ -1,10 +1,10 @@
 # OneHand CRM
 
-## 최신 작업 기준 — 2026-12-11
+## 최신 작업 기준 — 2026-12-14
 
 현재 User Web은 [토스 공개 웹과 사용자 이미지](AGENT/UXUI_AGENT/PLANNING/UX_UI_DIRECTION.md#toss-reference-register)를 참고해 공개·인증·로그인 후 CRM 화면을 재구성한다. [사용자 결정 UX 026](AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)과 [TOSS_UXUI_PLAN](TODO/TOSS_UXUI_PLAN/README.md)을 따른다. Bonsai 자료는 업무 기능·필수 정보·상태·연결의 보존 근거다. 한국어 기본/일본어/영어와 목 인증·업무를 유지한다.
 
-[TG01 새 대표 시안](TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)의 **디자인 방향을 확정했다**. 확정한 방향을 재작업 묶음 2에 적용한다. 이전 개발 결과와 첫 시안의 검증은 이력으로 보존한다. 실제 API/서버·외부 연동·명세/DB/API 설계는 별도 요청이다. 작업 위치는 `onehandsales-toss-batch1`의 `codex/toss-batch-1`이다.
+[TG01 새 대표 시안](TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)의 **디자인 방향을 확정했다**. 확정한 방향으로 TG00~TG42의 준비·개발 검증·최종 인계를 마쳤고 **사용자 직접 웹 검수 순서 1·2를 확인했고 순서 3부터 이어간다**. [단계별 상태](AGENT/PM_AGENT/PLANNING/IMPLEMENTATION_STATUS.md#current-stage-progress)와 [최종 검수 인계](TODO/TOSS_UXUI_PLAN/TG42.md#final-front-agent-followup)를 먼저 읽는다. 이전 개발 결과와 첫 시안의 검증은 이력으로 보존한다. 실제 API/서버·외부 연동·명세/DB/API 설계는 별도 요청이다. 현재 작업 위치는 `onehandsales`의 `main`이다. 토스 방향 구현을 `690ad44`에서 통합했다. 기존 5250 탭에서 진행한 사용자 검수 기록은 TG42에 보존한다.
 
 아래는 2026-11-17의 제품 전환 배경이다. 그 안의 조사 미착수·Bonsai 단일 UX·설계 병행 표현은 당시 기록으로 읽고 현재 실행 지시로 적용하지 않는다.
 

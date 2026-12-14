@@ -2,12 +2,12 @@
 
 제품·UX·Software 문서의 진입점이다. User Web의 현재 기준은 [UX 026의 토스 공개 웹 결정](UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)과 [TOSS_UXUI_PLAN](../TODO/TOSS_UXUI_PLAN/README.md)이다. Bonsai 자료는 업무 흐름·정보·상태의 보존에 사용하며 목 인증·업무와 한국어 기본/일본어/영어를 유지한다.
 
-2026-12-11 기준 [TG01 새 대표 시안](../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)의 **디자인 방향을 확정했다**. 첫 시안의 개발 검증과 이전 묶음 1·2의 개발 결과는 이력으로 남긴다.
+2026-12-13 기준 [TG01 새 대표 시안](../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)의 **디자인 방향을 확정했다**. TG42까지 개발 검증과 최종 인계를 마쳤고 전체 사용자 직접 검수는 대기다. [현재 단계](PM_AGENT/PLANNING/IMPLEMENTATION_STATUS.md#current-stage-progress)와 [TG42 인계](../TODO/TOSS_UXUI_PLAN/TG42.md#final-front-agent-followup)를 우선 확인한다. 첫 시안·기존 G/BP 결과와 BE/DB 설계 초안은 이력과 적용 범위를 구분한다.
 
 ## 시작 순서
 
 1. 현재 사용자 요청과 실제 Git 상태. `AGENT_USAGE_RULES.md`는 현재 저장소에 없으므로 임의 복원하지 않는다.
-2. [현재 확정 결정](PM_AGENT/DECISIONS/000_확정_결정.md), [Bonsai 전환 결정](PM_AGENT/DECISIONS/036_bonsai_benchmark_transition.md)
+2. [현재 확정 결정](PM_AGENT/DECISIONS/000_확정_결정.md), [Bonsai 전환 배경(이력)](PM_AGENT/DECISIONS/036_bonsai_benchmark_transition.md)
 3. [제품 방향](PM_AGENT/PLANNING/PRODUCT_DIRECTION.md), [기능 대응표](PM_AGENT/PLANNING/BONSAI_FEATURE_PARITY_MATRIX.md)
 4. [현재 구현](PM_AGENT/PLANNING/IMPLEMENTATION_STATUS.md)
 5. [Gummble 조사 절차](UXUI_AGENT/PLANNING/GUMMBLE_RESEARCH_GUIDE.md), [현재 UX 기준](UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md), [화면·근거 조사](UXUI_AGENT/PLANNING/BONSAI_BENCHMARK_RESEARCH.md)

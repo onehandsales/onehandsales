@@ -1,5 +1,25 @@
 # Roadmap
 
+Status: Current progress and next steps
+Updated: 2026-12-13
+
+| 순서 | 현재 상태 | 근거/다음 행동 |
+| --- | --- | --- |
+| Bonsai FE 목 구현 G00~G84 | 당시 승인 범위 구현 완료 | [기존 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md) |
+| B01~B14 잔여 보완·판정과 웹 검수 | 승인 범위 개발 검증·발견 2건 사용자 재확인 종료 | [인계 이력](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md) |
+| 토스 방향 TG00~TG39 | 준비/대표 방향 확정·개발 검증 완료 | [Goal 결과와 실행 순서](../../../TODO/TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md) |
+| TG40~TG42 | 통합·화면 검증·추가 보완·웹 검수 인계 완료 | [최종 인계](../../../TODO/TOSS_UXUI_PLAN/TG42.md#final-front-agent-followup) |
+| 사용자 직접 웹 검수 | 대기 | 업무 순서에 따라 관찰, 새 발견은 해당 TG에 기록·수정·재확인 |
+| 요구사항 명세 | 미착수·별도 요청 | 검수 결과와 범위·정책 결정을 확인한 뒤 작성 |
+| 기능 명세 | 미착수·별도 요청 | 확정 요구의 행동·상태·오류·권한을 구체화 |
+| DB 설계 → API 설계 | 미착수·별도 요청 | 확정 명세를 기준으로 기존 BE와 의존 검토 |
+
+6단계와 43개 Goal의 도달점은 [진행표](IMPLEMENTATION_STATUS.md#current-stage-progress)에서 확인한다. 검수의 업무 순서 9개를 새 개발 묶음으로 해석하지 않는다. 미결 질문은 [결정·대기](../../../TODO/TOSS_UXUI_PLAN/DECISIONS-AND-BLOCKERS.md)에 보존하며 다음 단계의 완료로 승계하지 않는다. 실제 연동·merge·push·배포는 별도 요청이다.
+
+## 2026-11-17 제안 순서 — 이력
+
+이 절은 당시 판단과 검증 기록이다. 상단의 현행 상태와 구분하며 과거 미착수·설계 병행 표현을 현재 실행 지시로 적용하지 않는다.
+
 Status: Proposed execution order
 Updated: 2026-11-17
 

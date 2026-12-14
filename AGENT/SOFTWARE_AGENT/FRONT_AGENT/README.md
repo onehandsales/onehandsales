@@ -1,8 +1,8 @@
-## 현재 User Web 작업 — 2026-12-11
+## 현재 User Web 작업 — 2026-12-13
 
-[UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)·[TOSS_UXUI_PLAN](../../../TODO/TOSS_UXUI_PLAN/README.md)에 따라 토스 공개 웹을 참고하고 ko/ja/en(기본 ko)을 적용한다. TG00은 완료됐다. [TG01 새 대표 시안](../../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)은 **디자인 방향 확정**이며 첫 시안과 이전 개발 검증은 이력으로 남긴다. 이후 승인된 Goal의 검토·수정·필수 검증·기록·개별 커밋 순서를 적용한다. 문서 변경은 링크와 근거를 검사하고, 제품 변경은 영향에 맞는 개발 검증을 수행한다.
+[UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)·[TOSS_UXUI_PLAN](../../../TODO/TOSS_UXUI_PLAN/README.md)에 따라 토스 공개 웹을 참고하고 ko/ja/en(기본 ko)을 적용한다. TG00은 완료됐다. [TG01 새 대표 시안](../../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)은 **디자인 방향 확정**이며 첫 시안과 이전 개발 검증은 이력으로 남긴다. TG42까지 승인된 Goal의 개발 검증·최종 인계를 마쳤고 전체 사용자 검수는 대기다. [현재 FE 구조](../../../FE/user-web/ARCHITECTURE.md)와 [최종 추가 검토](../../../TODO/TOSS_UXUI_PLAN/TG42.md#final-front-agent-followup)를 먼저 읽는다. 후속 변경도 승인 범위의 검토·수정·필수 검증·기록 순서를 적용한다. 커밋은 사용자 요청 범위를 따른다. 문서 변경은 링크와 근거를 검사하고, 제품 변경은 영향에 맞는 개발 검증을 수행한다.
 
-아래 날짜별 G 기록은 이력이다. 기존 완료/잔여는 [최신 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md#product-ux-review-20261210)에서 확인한다. 기술 규칙은 그대로 적용하고 Bonsai 단일 시각 재현 문구만 026으로 대체한다. UWR-001/002 종료·VoiceOver 제외를 유지한다.
+아래 날짜별 G 기록은 이력이다. Bonsai 단계의 당시 완료/잔여는 [이전 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md#product-ux-review-20261210)에서 확인한다. 기술 규칙은 그대로 적용하고 Bonsai 단일 시각 재현 문구만 026으로 대체한다. UWR-001/002 종료·VoiceOver 제외를 유지한다.
 
 > 최신 G84 잔여 정리 — 2026-12-01: 1213cc71 기준 잔여 범위를 완료된 로컬 자동 검증·추가 브라우저 검증·원본/환경 부족·별도 확장으로 분류했다. 원본 대응표의 오래된 미착수33행과 R/확장 대기 표현을 정정했다. R01~R22 전체·전체 FE 완료는 미완료다. 이번은 문서/환경 대조만 수행했으며 164파일943/943은 직전 코드 실행 기록이다. Playwright CDP 연결도 임시 폴더를 생성하므로 무산출물 환경 확보 후 공통5경로 검증을 우선 배정했다. [분류·배정·환경 조건](../../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G84.md#g84-remaining-scope-20261201).
 
@@ -93,7 +93,7 @@
 ## 1. 지금 적용할 방향
 
 - 현재 시각·언어 기준은 [UX 026](../../UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md)이다. [PM 036](../../PM_AGENT/DECISIONS/036_bonsai_benchmark_transition.md)과 Bonsai 자료는 기존 업무 근거로 읽는다.
-- 현재는 **토스 방향 FE 전환 단계**다. 기존 업무 플로우를 보존하면서 디자인과 세 언어를 Goal별로 적용한다. 인증을 포함한 모든 실제 API 연결과 Backend·DB 설계는 진행하지 않는다. [결정 006](DECISIONS/006_bonsai_uxui_only_phase.md)의 완전 독립 목 경계는 계속 적용한다.
+- 현재는 **토스 방향 FE 개발 검증·인계 완료 후 사용자 웹 검수 대기**다. 기존 업무 플로우를 보존하며 디자인과 세 언어를 TG42까지 적용·검증한 기록을 유지한다. 인증을 포함한 모든 실제 API 연결과 Backend·DB 설계는 진행하지 않는다. [결정 006](DECISIONS/006_bonsai_uxui_only_phase.md)의 완전 독립 목 경계는 계속 적용한다.
 - 컴포넌트 책임, 상태 소유권, 데이터 접근 경계를 분리한다. 목록·상세·편집의 mock 데이터도 일관되게 동작해야 한다.
 - 새로 작성하거나 동작을 수정하는 컴포넌트·함수·hook은 **한글 책임 주석**을 작성한다.
 - 현재 구현과 목표를 구분한다. G01에서 User Web 기본 진입을 독립 목으로 교체했다. Backend·DB·Admin 변경은 없으며 전체 화면 구현과는 구분한다.
@@ -125,6 +125,10 @@
 | 규칙의 기술 근거와 현재 소스는 무엇인가 | [출처](REFERENCE_SOURCES.md) |
 
 ## 4. 현재 구현과 적용 방식
+
+현재 경로·인증/저장소·언어·로고·토큰은 [User Web 구조](../../../FE/user-web/ARCHITECTURE.md), 완료 범위와 미실행은 [TG42 인계](../../../TODO/TOSS_UXUI_PLAN/TG42.md)를 따른다. 아래 G01~G15 설명은 당시 구현·검증 이력이며 현재 전체 구현 상태로 읽지 않는다. 계층·책임·검증 기술 원칙은 계속 적용한다.
+
+### G01~G15 당시 기록
 
 User Web은 사용자 요청으로 전면 교체했다. G01의 공개·가상 인증·내부·공유 경계, 메모리 저장소·공통 UI 위에 G02 랜딩·공통 메뉴와 G03 Small business·Consulting·CRM 소개를 구현했다. 실제 AuthProvider·Supabase·Object/List/View·API client·정적 SEO 생성기는 제거했다. [G01 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/RESULTS/G01_RESULT.md)와 [G02 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/RESULTS/G02_RESULT.md)에 현재 검토·브라우저 증거가 있다. 공개 웹 Gellix WOFF는 확인했지만 내부 앱 폰트/아이콘 및 G02 픽셀 동일성은 대기이며 전체 Bonsai 구현 완료가 아니다. [G03 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/RESULTS/G03_RESULT.md)는 세 소개의 구현·검증과 미수록·시각·추가 환경 대기를 구분한다. [G04 결과](../../../TODO/BONSAI_FE_MOCK_PLAN/RESULTS/G04_RESULT.md)는 가격 두 주기·후기·로컬 인계 구현과 영상 재생·시각·환경 대기를 구분한다. G02/G03 잔여는 유지하며 실제 API/구독/결제 구현이 아니다. Admin은 이번 변경 대상이 아니다.
 
