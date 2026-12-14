@@ -1,10 +1,10 @@
 # UXUI_AGENT
 
-기준 갱신: 2026-12-10
+**현재 상태 · 2026-12-11**. 토스 공개 웹 참고 기준을 갱신했다. 첫 TG01 시안의 개발 결과는 이력으로 보존한다. [첫 진입 보완](../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)으로 가입·로그인·사업 설정을 OneHand CRM 구조로 바꾸고 홈과 연결했으며 **디자인 방향을 확정했다**.
 
-OneHand CRM의 현재 UX/UI 방향은 **토스의 깔끔함과 단순함**이다. [026 — UX/UI 전환 결정](DECISIONS/026_uxui_toss_clarity_simplicity.md)을 정본으로 삼는다. 기존 Bonsai 자료는 업무 기능과 연결 흐름을 보존하는 근거다.
+OneHand CRM은 **토스 공개 웹의 여백·정렬·정보 위계**를 참고해 공개·인증 화면과 로그인 후 업무 화면을 재구성한다. 사용자 방향은 [결정 026](DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)에 기록한다. 기존 Bonsai 자료는 업무 기능과 연결 흐름을 보존하는 근거다.
 
-이번 갱신은 UXUI 문서 정비와 [Goal 계획](../../TODO/TOSS_UXUI_PLAN/README.md) 연결이다. FE 전환·제품 검증·사용자 검수는 수행하지 않았으며, 다음 구현 요청의 실행 승인을 대신하지 않는다.
+이전 묶음 1 TG00~TG04·묶음 2 TG05~TG08의 개발·검증·커밋과 첫 시안의 결과는 각 Goal에 남긴다. [TG01 검토 순서](../../TODO/TOSS_UXUI_PLAN/TG01.md#tg01-web-preview-review)에서 새 대표 화면을 확인할 수 있다.
 
 ## 먼저 읽기
 
@@ -20,7 +20,8 @@ OneHand CRM의 현재 UX/UI 방향은 **토스의 깔끔함과 단순함**이다
 | 구분 | 현재 역할 |
 | --- | --- |
 | 사용자 결정 | 깔끔함·단순함의 UX/UI 전환 + 한국어·일본어·영어, 기본 한국어 |
-| 토스 공식 자료 | 정보 위계·공통 시각 체계·입력·피드백의 참고 기준 |
+| 토스 공개 웹 6곳과 사용자 이미지 | [확인한 화면](PLANNING/UX_UI_DIRECTION.md#toss-reference-register)의 정보 위계·구성. 채용 웹은 로그인 후 탐색·목록의 주 참고 |
+| design·ux-writing | [학습 자료의 적용 기준](PLANNING/UX_UI_DIRECTION.md#toss-design-writing)에 따라 토큰의 역할, 조작성, 상태와 문구 원칙 참고 |
 | Bonsai 분석·원본 | 기존 기능·필드·상태·업무 연결의 근거 |
 | 실제 FE + 최신 TODO | 현재 동작·완료 근거·미확인·잔여 확인 |
 | OneHand 적용 판단 | PC 업무에 맞는 표·탐색·정보 그룹화와 상세 표현 |
@@ -33,9 +34,9 @@ Bonsai 캡처는 이미 확보되어 있다. 로컬에는 134개 flow 분석과 
 
 - 현재 문서가 다루는 전환 대상은 FE/user-web이다. 공개·인증·내부 업무·공유 화면과 해당 상태를 함께 고려한다. 고객 화면과 운영자용 Admin Web은 구분한다.
 - 인증·업무의 목 동작과 목록·상세·검색·관련 화면의 데이터 연결을 보존한다. 실제 API·서버·외부 연동, Admin Web·Backend 변경은 포함하지 않는다.
-- 후속 사용자 결정으로 한국어·일본어·영어를 각 Goal에서 함께 지원한다. 기본 언어는 한국어다. 폰트·수치·개별 배치는 아직 구현값으로 확정하지 않았다.
+- 한국어·일본어·영어를 각 Goal에서 함께 지원하고 기본 언어는 한국어다. 기존 TG02 언어/목 수명 기반은 재사용하며 기존 폰트·토큰·개별 배치가 새 방향의 확정값은 아니다.
 - 기존 종료 발견, VoiceOver 제외, 미확인 정책·G06 Office·추가 범위는 [026의 보존 기준](DECISIONS/026_uxui_toss_clarity_simplicity.md)을 따른다.
-- [6단계·43개 Goal](../../TODO/TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md)은 착수 기준 → 공통 UI/다국어 → 대표 화면 → 전체 확대 → 개발 검증 → 사용자 웹 검수 인계로 나뉜다. 계획 문서화만 수행했으며 모든 TG 구현은 미착수다.
+- [6단계·43개 Goal](../../TODO/TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md)은 착수 기준 → TG01 대표 방향 확인 → 공통 UI/다국어 호환 → 담당 화면 전체 적용 → 통합 검증 → 사용자 웹 검수 인계로 이어진다. TG00~TG08은 이전 개발 완료/새 기준 재확인·재작업 대상이며 TG09 이후는 미착수다.
 
 ## 문서 사용 시 주의
 

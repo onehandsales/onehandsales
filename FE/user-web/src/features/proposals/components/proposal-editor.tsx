@@ -1,3 +1,6 @@
+import { useLocale } from "@/lib/i18n/use-locale";
+import { ProposalItemEditor } from "./proposal-item-editor";
+import { ProposalServicePicker } from "./proposal-service-picker";
 import { useAutomationStore } from "../data/proposal-automation-context";
 import { Dialog } from "@/components/ui/dialog";
 import { CheckCircle2,ChevronLeft,Eye,Folder,Menu } from "lucide-react";
@@ -6,10 +9,10 @@ import { readProjectDocumentOrigin } from "@/features/projects/data-access";
 import { Link,useLocation } from "react-router-dom";
 import { useProposalMutation } from "../hooks/use-proposal-mutation";
 import { useProposals } from "../hooks/use-proposals";
-import { proposalDateLabel } from "../model/proposal-delivery";
+import { proposalDisplayDate, type ProposalNotice } from "../model/proposal-delivery-copy";
 import type { ProposalStyle } from "../model/proposal-style";
 import { copyProposalStyle,sameProposalStyle } from "../model/proposal-style";
-import type { Proposal } from "../model/proposal-types";
+import type { Proposal, ProposalPackage } from "../model/proposal-types";
 import { copyProposal,proposalAmount,proposalReturnPath } from "../model/proposal-values";
 import { ProposalActions } from "./proposal-actions";
 import { ProposalAutomationEntry } from "./proposal-automation-settings";
@@ -20,6 +23,7 @@ import { ProposalStyleEditor } from "./proposal-style-editor";
 
 // 기능 : 같은 제안서 ID를 편집·미리보기에 사용하고 목록·프로젝트 이동에 검색 복귀 문맥을 보존한다.
 export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;projectName:string}){
+  const { t, locale } = useLocale();
   const query=useProposals();const mutation=useProposalMutation();const [saved,setSaved]=useState<Proposal|null>(null);const proposal=saved&&saved.revision>source.revision?saved:source;const [style,setStyle]=useState<ProposalStyle|null>(null);
   const baseRevision=useRef(proposal.revision);const styleRef=useRef(style);styleRef.current=style;const styleEpoch=useRef(0);const [styleKey,setStyleKey]=useState(0);const renderedStyle=styleEpoch.current;
   const [editing,setEditing]=useState(false);const editingRef=useRef(false);const intent=useRef<{id:string;style:ProposalStyle;revision:number}|null>(null);const focus=useRef<HTMLElement|null>(null);const root=useRef<HTMLDivElement>(null);
@@ -36,8 +40,12 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
   useEffect(function restoreStyleFocus(){const owner=focus.current;if(!owner||mutation.pending)return;focus.current=null;const active=document.activeElement;if(!mutation.current()||(active!==owner&&active!==document.body))return;if(mutation.error)root.current?.querySelector<HTMLElement>('.proposal-style-editor [aria-invalid="true"], .proposal-style-editor [role="alert"]')?.focus();else root.current?.querySelector<HTMLButtonElement>('.proposal-style-actions button')?.focus();},[saved,mutation.pending,mutation.error,mutation]);
   const locked=proposal.status==="Accepted"||proposal.archivedAt!==null;
   const displayed=style?{...proposal,style}:proposal;
-  const [automation,setAutomation]=useState(false);const [preview,setPreview]=useState<Proposal|null>(null);const [expiration,setExpiration]=useState(false);const [sending,setSending]=useState(false);const [notice,setNotice]=useState("");const noticeId=useRef(0);const renderedNotice=noticeId.current;const modal=useRef<string|null>(null);const location=useLocation();const from=(location.state as {proposalReturnTo?:unknown}|null)?.proposalReturnTo;const origin=readProjectDocumentOrigin(location.state,query.scope,proposal.projectId);const back=origin?origin.pathname+origin.search+origin.hash:proposalReturnPath(from);
+  const [servicePicker,setServicePicker]=useState<Proposal|null>(null);const [item,setItem]=useState<{proposal:Proposal; item:ProposalPackage}|null>(null);const [automation,setAutomation]=useState(false);const [preview,setPreview]=useState<Proposal|null>(null);const [expiration,setExpiration]=useState(false);const [sending,setSending]=useState(false);const [notice,setNotice]=useState<ProposalNotice | "">("");const noticeId=useRef(0);const renderedNotice=noticeId.current;const modal=useRef<string|null>(null);const location=useLocation();const from=(location.state as {proposalReturnTo?:unknown}|null)?.proposalReturnTo;const origin=readProjectDocumentOrigin(location.state,query.scope,proposal.projectId);const back=origin?origin.pathname+origin.search+origin.hash:proposalReturnPath(from);
   const { state: automationState } = useAutomationStore();
+  const returnFocus = useRef<{
+    target: { kind: "send" | "expiration" | "automation" | "services" } | { kind: "item"; id: string };
+    owner: Element | null;
+  } | null>(null);
   // 기능 : 자동화 접근 문맥이 바뀌면 이전 문맥의 저장 안내를 폐기한다.
   useEffect(function clearAutomationContextNotice() { noticeId.current++; setNotice(""); }, [automationState.accessRevision]);
   // 기능 : 실제 방문이 바뀐 직후 이전 상세의 목록·프로젝트 링크 이동을 차단한다.
@@ -48,25 +56,145 @@ export function ProposalEditor({proposal:source,projectName}:{proposal:Proposal;
   function canOpen(){return query.isCurrent()&&!query.isError&&mutation.current()&&!mutation.locked()&&!styleRef.current&&!editingRef.current&&!modal.current;}
   // 기능 : 새 만료·발송 열기를 동기 잠그고 부모의 실제 닫기에만 잠금을 해제한다.
   function openDelivery(kind:"send"|"expiration"){if(!canOpen()||!query.editable||locked)return;modal.current=kind;if(kind==="send")setSending(true);else setExpiration(true);}
+  // 기능 : 작성 중인 문서에서만 서비스 추가를 열고 스타일·다른 업무 모달과 겹치지 않게 한다.
+  function openServices() {
+    if (!canOpen() || !query.editable || locked || proposal.status !== "Drafted") return;
+    modal.current = "services";
+    setServicePicker(proposal);
+  }
+  // 기능 : 현재 서비스 추가 열기만 닫고 독립 저장 결과가 있을 때 문서를 동기화한다.
+  function closeServices(row?: Proposal) {
+    if (!mutation.current() || modal.current !== "services") return;
+    modal.current = null;
+    rememberFocus({ kind: "services" });
+    setServicePicker(null);
+    if (row) setSaved(row);
+  }
+  // 기능 : 같은 문서에 있는 항목만 독립 편집기로 열고 다른 업무 제어와 겹치지 않게 한다.
+  function openItem(selected: ProposalPackage) {
+    if (!canOpen() || !query.editable || locked || proposal.status !== "Drafted" || !proposal.packages.some(row => row.id === selected.id)) return;
+    modal.current = "item";
+    setItem({ proposal, item: selected });
+  }
+  // 기능 : 현재 항목 편집기만 닫고 저장된 경우에만 본문과 합계를 갱신한다.
+  function closeItem(row?: Proposal) {
+    if (!mutation.current() || modal.current !== "item" || !item) return;
+    rememberFocus({ kind: "item", id: item.item.id });
+    modal.current = null;
+    setItem(null);
+    if (row) setSaved(row);
+  }
   // 기능 : 성공 안내를 사건별로 구분해 이전 닫기가 다음 성공 안내를 지우지 못하게 한다.
-  function announce(message:string){if(!mutation.current())return;noticeId.current++;setNotice(message);}
-  // 기능 : 모달 닫기 뒤 조회 중에는 상태 영역을 거쳐 소유한 초점만 해당 진입점으로 복구한다.
-  const returnFocus=useRef<{kind:string;owner:Element|null}|null>(null);
-  // 기능 : 발송·만료·자동화의 현재 열기만 종료하고 소유 초점 복귀를 예약한다.
-  function closeDelivery(kind:"send"|"expiration"|"automation"){if(!mutation.current()||modal.current!==kind)return;const active=document.activeElement;if(active===document.body||active?.closest('dialog'))returnFocus.current={kind,owner:active};modal.current=null;if(kind==="send")setSending(false);else if(kind==="expiration")setExpiration(false);else setAutomation(false);}
-  useEffect(function restoreDeliveryFocus(){const target=returnFocus.current;if(!target)return;const active=document.activeElement;if(!mutation.current()||(active!==target.owner&&active!==document.body&&active?.isConnected)){returnFocus.current=null;return;}if(!query.isCurrent()||query.isError){root.current?.focus();target.owner=root.current;return;}returnFocus.current=null;root.current?.querySelector<HTMLElement>(`[data-proposal-open="${target.kind}"]`)?.focus();});
-  return <div ref={root} tabIndex={-1} className="proposal-editor-screen" data-proposal-id={proposal.id}>
-    <header className="proposal-editor-toolbar"><Link onClick={navigateCurrent} aria-label="Workspace proposals" to="/app/proposals" state={location.state}><Menu size={21}/></Link><Link onClick={navigateCurrent} to={back} state={origin?origin.state:location.state}><ChevronLeft size={18}/> Proposals</Link><Link onClick={navigateCurrent} to={origin?{pathname:origin.pathname,search:origin.search,hash:origin.hash}:`/app/projects/${encodeURIComponent(proposal.projectId)}`} state={origin?origin.state:location.state}><Folder size={20}/>{projectName}</Link><span className="proposal-save-state"><CheckCircle2 size={16}/> {mutation.pending?"Saving…":style?"Unsaved changes":"Changes Saved"}</span><div className="proposal-toolbar-spacer"/>{proposal.status==="Drafted"&&!locked&&<button disabled={!query.isCurrent()||mutation.pending} onClick={()=>{if(query.isCurrent()&&mutation.current()&&!mutation.locked())setPreview(copyProposal(displayed));}}><Eye size={20}/>Preview</button>}<button data-proposal-open="automation" disabled={!query.isCurrent()||query.isError||mutation.pending||!!style||editing} onClick={openAutomation}>↟ Automation</button>{proposal.status==="Accepted"?<button disabled title="PDF download is currently unavailable.">Download PDF</button>:<button className="proposal-primary" data-proposal-open="send" disabled={!query.editable||!query.isCurrent()||query.isError||mutation.pending||!!style||editing||locked} onClick={()=>openDelivery("send")}>{proposal.status==="Sent"?"Send Reminder":"Send Proposal"}</button>}<ProposalActions proposal={proposal} canAct={canOpen} disabled={!query.editable||mutation.pending||!!style||editing} onSaved={(row,message)=>{setSaved(row);announce(message);}}/></header>
-    {proposal.archivedAt!==null&&<p className="proposal-archived" role="status">Archived · Read-only. This proposal is retained in its project.</p>}
-    <div className="proposal-editor-body"><div className="proposal-paper-scroll"><ProposalDocument proposal={displayed}/></div><aside className="proposal-inspector"><h2>Overview</h2><div className="proposal-overview"><p>Status <strong className={`proposal-status${proposal.status==="Accepted"?" is-accepted":""}`}>● {proposal.status}</strong></p><p>Fee Structure <span>Single Option</span></p><p>Amount <span>{proposalAmount(proposal)}</span></p>{proposal.status!=="Accepted"&&<p>Expiration Date <button className="proposal-link" data-proposal-open="expiration" disabled={!query.editable||!query.isCurrent()||query.isError||mutation.pending||!!style||editing||locked} onClick={()=>openDelivery("expiration")}>{proposal.expirationDate?proposalDateLabel(proposal.expirationDate):"Set Expiration"}</button></p>}</div>{proposal.status==="Drafted"?<><h2>Style</h2><ProposalStyleEditor key={`${proposal.revision}:${styleKey}`} isCurrent={styleCurrent} onEditing={editStyle} value={style??proposal.style} editable={query.editable&&query.isCurrent()&&!query.isError&&!locked} pending={mutation.pending} error={mutation.error} onChange={changeStyle} onSave={()=>void saveStyle()} onCancel={cancelStyle}/></>:<><h2>Payments</h2><div className="proposal-overview"><p>Currency <span>USD</span></p>{proposal.status==="Accepted"&&<p>Upfront Payment <span>None</span></p>}</div><details className="proposal-activity"><summary>Activity</summary>{proposal.acceptance&&<p>Marked accepted internally · {proposalDateLabel(new Date(proposal.acceptance.acceptedAt).toISOString().slice(0,10))} · No client signature recorded</p>}{proposal.archivedAt!==null&&<p>Archived · {proposalDateLabel(new Date(proposal.archivedAt).toISOString().slice(0,10))}</p>}{proposal.deliveries.map(row=><p key={row.id} data-delivery-id={row.id}>Email sent · {proposalDateLabel(new Date(row.sentAt).toISOString().slice(0,10))}</p>)}</details></>}</aside></div>
+  function announce(message:ProposalNotice | ""){if(!mutation.current())return;noticeId.current++;setNotice(message);}
+  // 기능 : 닫는 모달에서 소유한 초점만 현재 제안서의 진입점으로 돌려준다.
+  function rememberFocus(target: NonNullable<typeof returnFocus.current>["target"]) {
+    const owner = document.activeElement;
+    if (owner === document.body || owner?.closest("dialog")) returnFocus.current = { target, owner };
+  }
 
+  // 기능 : 발송·만료·자동화의 현재 열기만 종료하고 소유 초점 복귀를 예약한다.
+  function closeDelivery(kind: "send" | "expiration" | "automation") {
+    if (!mutation.current() || modal.current !== kind) return;
+    rememberFocus({ kind });
+    modal.current = null;
+    if (kind === "send") setSending(false);
+    else if (kind === "expiration") setExpiration(false);
+    else setAutomation(false);
+  }
+
+  // 기능 : 저장 후 재조회가 끝났을 때 여전히 소유한 초점만 원래 항목이나 버튼에 복구한다.
+  useEffect(function restoreEditorFocus() {
+    const restoration = returnFocus.current;
+    if (!restoration) return;
+    const active = document.activeElement;
+    if (!mutation.current() || (active !== restoration.owner && active !== document.body && active !== root.current && active?.isConnected)) {
+      returnFocus.current = null;
+      return;
+    }
+    if (!query.isCurrent() || query.isError) {
+      root.current?.focus({ preventScroll: true });
+      restoration.owner = root.current;
+      return;
+    }
+    returnFocus.current = null;
+    const target = restoration.target;
+    const control = target.kind === "item"
+      ? Array.from(root.current?.querySelectorAll<HTMLButtonElement>("[data-proposal-item-edit]") ?? []).find(button => button.dataset.proposalItemEdit === target.id)
+      : root.current?.querySelector<HTMLButtonElement>(`[data-proposal-open="${target.kind}"]`);
+    if (control && !control.disabled) control.focus();
+    else root.current?.focus({ preventScroll: true });
+  });
+  const editableDraft = proposal.status === "Drafted" && !locked;
+  const canEdit = editableDraft && query.editable && query.isCurrent() && !query.isError;
+  const busy = mutation.pending || !!style || editing;
+  const stateKey = { Drafted: "proposal.drafted", Sent: "proposal.sentStatus", Accepted: "proposal.acceptedStatus" } as const;
+  return <div ref={root} tabIndex={-1} className="proposal-editor-screen" data-proposal-id={proposal.id}>
+    <header className="proposal-editor-toolbar">
+      <Link onClick={navigateCurrent} aria-label={t({ key: "proposal.workspace" })} to="/app/proposals" state={location.state}><Menu size={21} aria-hidden="true" /></Link>
+      <Link data-proposal-return onClick={navigateCurrent} to={back} state={origin ? origin.state : location.state}><ChevronLeft size={18} aria-hidden="true" />{t({ key: origin ? "proposalDelivery.projectBack" : "proposal.title" })}</Link>
+      <Link onClick={navigateCurrent} to={origin ? { pathname: origin.pathname, search: origin.search, hash: origin.hash } : `/app/projects/${encodeURIComponent(proposal.projectId)}`} state={origin ? origin.state : location.state}>
+        <Folder size={20} aria-hidden="true" />{projectName}
+      </Link>
+      <span className="proposal-save-state" role="status"><CheckCircle2 size={16} aria-hidden="true" /> {t({ key: mutation.pending ? "common.saving" : style ? "proposal.unsaved" : "proposal.saved" })}</span>
+      <div className="proposal-toolbar-spacer" />
+      {editableDraft && <button type="button" className="button button--secondary" disabled={!query.isCurrent() || mutation.pending}
+        onClick={() => { if (query.isCurrent() && mutation.current() && !mutation.locked()) setPreview(copyProposal(displayed)); }}>
+        <Eye size={18} aria-hidden="true" />{t({ key: "proposal.preview" })}
+      </button>}
+      <button type="button" data-proposal-open="automation" disabled={!query.isCurrent() || query.isError || busy} onClick={openAutomation}>
+        ↟ {t({ key: "proposal.automation" })}
+      </button>
+      {proposal.status === "Accepted" ? <button type="button" disabled title={t({ key: "proposal.pdfUnavailable" })}>{t({ key: "proposal.pdf" })}</button> :
+        <button type="button" className="proposal-primary" data-proposal-open="send"
+          disabled={!query.editable || !query.isCurrent() || query.isError || busy || locked} onClick={() => openDelivery("send")}>
+          {t({ key: proposal.status === "Sent" ? "proposal.reminder" : "proposal.send" })}
+        </button>}
+      <ProposalActions proposal={proposal} canAct={canOpen} disabled={!query.editable || busy} onSaved={(row, message) => { setSaved(row); announce(message); }} />
+    </header>
+    {proposal.archivedAt !== null && <p className="proposal-archived" role="status">{t({ key: "proposal.archivedHint" })}</p>}
+    <div className="proposal-editor-body">
+      <div className="proposal-paper-scroll"><ProposalDocument proposal={displayed} onEditItem={editableDraft && query.editable ? openItem : undefined} disableItemEditing={!canEdit || busy} /></div>
+      <aside className="proposal-inspector">
+        <h2>{t({ key: "proposal.overview" })}</h2>
+        <div className="proposal-overview">
+          <p>{t({ key: "proposal.status" })} <strong className={`proposal-status${proposal.status === "Accepted" ? " is-accepted" : ""}`}>{t({ key: stateKey[proposal.status] })}</strong></p>
+          <p>{t({ key: "proposal.feeStructure" })} <span>{t({ key: "proposal.single" })}</span></p>
+          <p>{t({ key: "proposal.amount" })} <span>{proposalAmount(proposal, locale)}</span></p>
+          {proposal.status !== "Accepted" && <p>{t({ key: "proposal.expiration" })} <button type="button" className="proposal-link" data-proposal-open="expiration"
+            disabled={!query.editable || !query.isCurrent() || query.isError || busy || locked} onClick={() => openDelivery("expiration")}>
+            {proposal.expirationDate ? proposalDisplayDate(proposal.expirationDate, locale) : t({ key: "proposal.setExpiration" })}
+          </button></p>}
+        </div>
+        {proposal.status === "Drafted" ? <>
+          <button type="button" className="button button--secondary proposal-add-service" data-proposal-open="services" disabled={!canEdit || busy} onClick={openServices}>
+            {t({ key: "service.addToProposal" })}
+          </button>
+          <h2>{t({ key: "proposal.style" })}</h2>
+          <ProposalStyleEditor key={`${proposal.revision}:${styleKey}`} isCurrent={styleCurrent} onEditing={editStyle} value={style ?? proposal.style}
+            editable={canEdit} pending={mutation.pending} error={mutation.error} onChange={changeStyle} onSave={() => void saveStyle()} onCancel={cancelStyle} />
+        </> : <>
+          <h2>{t({ key: "proposal.payments" })}</h2><div className="proposal-overview">
+            <p>{t({ key: "proposal.money" })} <span>{proposal.currency}</span></p>
+            {proposal.status === "Accepted" && <p>{t({ key: "proposal.upfront" })} <span>{t({ key: "proposal.none" })}</span></p>}
+          </div>
+          <details className="proposal-activity">
+            <summary>{t({ key: "proposal.activities" })}</summary>
+            {proposal.acceptance && <p>{t({ key: "proposal.paymentActivity", values: { date: proposalDisplayDate(new Date(proposal.acceptance.acceptedAt).toISOString().slice(0,10), locale) } })}</p>}
+            {proposal.archivedAt !== null && <p>{t({ key: "proposal.archivedActivity", values: { date: proposalDisplayDate(new Date(proposal.archivedAt).toISOString().slice(0,10), locale) } })}</p>}
+            {proposal.deliveries.map(row => <p key={row.id} data-delivery-id={row.id}>{t({ key: "proposal.emailActivity", values: { date: proposalDisplayDate(new Date(row.sentAt).toISOString().slice(0,10), locale) } })}</p>)}
+          </details>
+        </>}
+      </aside>
+    </div>
+    {item && <ProposalItemEditor proposal={item.proposal} item={item.item} onClose={closeItem} />}
+    {servicePicker && <ProposalServicePicker proposal={servicePicker} onClose={closeServices} />}
     {automation&&<ProposalAutomationEntry proposal={proposal} onClose={()=>closeDelivery("automation")} onSaved={announce}/>}
-    {notice&&<div role="status" className="proposal-toast">{notice}<button aria-label="Dismiss proposal notice" onClick={()=>{if(mutation.current()&&renderedNotice===noticeId.current)announce("");}}>×</button></div>}
-    {expiration&&<ProposalExpiration proposal={proposal} onClose={()=>closeDelivery("expiration")} onSaved={row=>{setSaved(row);announce("The expiration date for your proposal has been updated.");}}/>}
-    {sending&&<ProposalSend proposal={proposal} onClose={()=>closeDelivery("send")} onSaved={row=>{setSaved(row);announce("Your proposal has been sent successfully.");}}/>}
+    {notice&&<div role="status" className="proposal-toast">{t({ key: notice })}<button aria-label={t({ key: "proposal.dismiss" })} onClick={()=>{if(mutation.current()&&renderedNotice===noticeId.current)announce("");}}>×</button></div>}
+    {expiration&&<ProposalExpiration proposal={proposal} onClose={()=>closeDelivery("expiration")} onSaved={row=>{setSaved(row);announce("proposalDelivery.dateSaved");}}/>}
+    {sending&&<ProposalSend proposal={proposal} onClose={()=>closeDelivery("send")} onSaved={row=>{setSaved(row);announce("proposalDelivery.sentNotice");}}/>}
     {preview&&<ProposalPreview proposal={preview} onClose={()=>setPreview(null)}/>}
   </div>;
 }
 
 // 기능 : 미리보기의 닫기 의도를 열기별로 한 번만 소비하여 새 미리보기와 초점을 보존한다.
-function ProposalPreview({proposal,onClose}:{proposal:Proposal;onClose():void}){const lifetime=useProposalMutation();return <Dialog className="proposal-preview-dialog" title="Proposal Preview" onClose={()=>{if(lifetime.close())onClose();}}><ProposalDocument proposal={proposal}/></Dialog>;}
+function ProposalPreview({proposal,onClose}:{proposal:Proposal;onClose():void}){const { t } = useLocale();const lifetime=useProposalMutation();return <Dialog className="proposal-preview-dialog" title={t({ key: "proposal.previewTitle" })} onClose={()=>{if(lifetime.close())onClose();}}><ProposalDocument proposal={proposal}/></Dialog>;}

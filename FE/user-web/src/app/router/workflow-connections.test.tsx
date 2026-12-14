@@ -44,7 +44,7 @@ describe("G83 workflow return contexts", () => {
   // 기능 : 별칭 대시보드의 검색 결과와 실제 프로젝트 상세 왕복을 확인한다.
   it("returns a searched project to a dashboard alias without losing context", async () => {
     await act(async () => router.navigate('/APP/?keep=search#summary', { state: { context: 'g83-search' } }));
-    await app.click('.global-search-trigger'); await app.input('[aria-label="Search Bonsai"]', 'Design');
+    await app.click('.global-search-trigger'); await app.input('[aria-label="Search OneHand CRM"]', 'Design');
     await app.waitFor(() => expect(app.element<HTMLButtonElement>('[data-search-kind="Project"]').disabled).toBe(false));
     await app.click('[data-search-kind="Project"]');
     await app.waitFor(() => expect(app.element('.search-return').textContent).toBe('Back to search origin'));
@@ -55,7 +55,7 @@ describe("G83 workflow return contexts", () => {
   // 기능 : 라우터가 허용한 대문자 목록에서 시작한 검색도 같은 목록 문맥으로 복귀한다.
   it("review: returns search results to a mixed-case internal list", async () => {
     await act(async () => router.navigate('/APP/PROJECTS/?keep=list#summary', { state: { context: 'g83-list-search' } }));
-    await app.click('.global-search-trigger'); await app.input('[aria-label="Search Bonsai"]', 'Design');
+    await app.click('.global-search-trigger'); await app.input('[aria-label="Search OneHand CRM"]', 'Design');
     await app.waitFor(() => expect(app.element<HTMLButtonElement>('[data-search-kind="Project"]').disabled).toBe(false));
     await app.click('[data-search-kind="Project"]');
     await app.waitFor(() => expect(app.element('.search-return').textContent).toBe('Back to search origin'));

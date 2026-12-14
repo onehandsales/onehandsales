@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "@/app/router/router";
 const {element,click,choose,navigate,waitFor}=setupPreviewApp('/app/settings/subscription?keep=1#billing');
-const close='.subscription-cancellation>.dialog__surface>.dialog__close';
+const close='.subscription-cancellation>.dialog__surface>.dialog__header>.dialog__close';
 // 기능 : 미리 만든 표본을 주입하지 않고 G79 화면에서 구독·영수증을 실제 저장·재조회한다.
 async function subscribe(cycle="monthly") {
  await waitFor(()=>expect(element('[data-open-subscription]')).toBeTruthy());await click('[data-open-subscription]');await click('[data-plan="starter"]');await click('[data-choose-plan]');await click(`[data-cycle="${cycle}"]`);await choose('[data-virtual-card]','virtual-valid');await click('[data-subscribe]');await click('[data-human]');await click('[data-verify]');await waitFor(()=>expect(element('[data-confirm-subscription]')).toBeTruthy());await click('[data-confirm-subscription]');await waitFor(()=>expect(element('[data-open-cancellation]')).toBeTruthy());
@@ -19,7 +19,7 @@ async function schedule() {await click('[data-confirm-cancellation]');await wait
 it.each(['monthly','yearly'])('schedules %s and keeps the current plan and receipt after closing unanswered feedback',async cycle=>{
  const saved=await subscribe(cycle);await reason();expect(document.querySelector('[data-cancellation-id]')).toBeNull();await schedule();const id=element('[data-cancellation-id]').getAttribute('data-cancellation-id');expect(element('[data-subscription-id]').getAttribute('data-subscription-id')).toBe(saved.id);expect(element('[data-cancellation-id] time').getAttribute('datetime')).toBe(cycle==='yearly'?'2025-02-08':'2024-03-08');
  expect(element('[data-feedback-answer]').textContent).toBe('');await click(close);expect(element('[data-cancellation-id]').getAttribute('data-cancellation-id')).toBe(id);expect(element('[data-cancellation-notice]').textContent).toContain('end of the billing cycle');expect(document.querySelector('[data-feedback-id]')).toBeNull();expect(document.activeElement===element('.product-subscription>h2')).toBe(true);
- expect(element('[data-receipt-id]').getAttribute('data-receipt-id')).toBe(saved.receipt);expect(document.querySelectorAll('[data-receipt-id]')).toHaveLength(1);expect(element('.subscription-current header').textContent).toContain(cycle==='yearly'?'$252.00 yearly':'$25.00 monthly');
+ expect(element('[data-receipt-id]').getAttribute('data-receipt-id')).toBe(saved.receipt);expect(document.querySelectorAll('[data-receipt-id]')).toHaveLength(1);expect(element('.subscription-facts').textContent).toContain(cycle==='yearly'?'$252.00 USD':'$25.00 USD');expect(element('.subscription-facts').textContent).toContain(cycle==='yearly'?'Yearly':'Monthly');
  expect(window.location.search).toBe('?keep=1');expect(window.location.hash).toBe('#billing');await click('[aria-label="Dismiss cancellation notice"]');expect(element('[data-cancellation-id]')).toBeTruthy();
  await navigate('/app/settings/profile');await navigate('/app/settings/subscription');await waitFor(()=>expect(element('[data-cancellation-id]').getAttribute('data-cancellation-id')).toBe(id));expect(document.querySelector('[data-open-cancellation]')).toBeNull();
 });

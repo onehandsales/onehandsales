@@ -1,6 +1,10 @@
-import { useMockAuth } from "@/features/mock-auth";
+import { LanguageSelector } from "@/components/ui/language-selector";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { AccountMenu, useMockAuth, type AuthEntrySource } from "@/features/mock-auth";
 import { invitationAccess,usePreviewEnvironment } from "@/features/preview";
 import { Link,Navigate,Outlet,useLocation } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import "@/styles/not-found.css";
 import { QueryScope } from "../providers/query-scope";
 
 // 기능 : 기존 내부 별칭을 교체할 때 조회 조건·해시·복귀 상태를 그대로 전달한다.
@@ -20,15 +24,20 @@ function invitedWorkspacePath(pathname: string): string | null {
 }
 
 // 기능 : 내부 세션·초대 권한과 라우터의 주소 표기를 일치시키고 G76 종료는 빈 로그인으로 보낸다.
-export function WorkspaceBoundary() {
+export function WorkspaceBoundary({ entrySource }: { entrySource: AuthEntrySource }) {
+  const { t } = useLocale();
   const { state } = usePreviewEnvironment();
   const { store, state: auth } = useMockAuth();
   const location = useLocation();
   if (!state.session) return <Navigate replace to={auth.loginVariant === "account-confirmation" ? "/login" : "/login?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} />;
+  if (!state.workspaceId) return <main className="page-content" id="main-content" tabIndex={-1}>
+    <h1>{t({ key: "team.noWorkspace" })}</h1><p>{t({ key: "team.noWorkspaceHint" })}</p>
+    <AccountMenu entrySource={entrySource} />
+  </main>;
   if (!invitationAccess(state) && !store.getAccount(state.session.id)?.setupComplete) return <Navigate replace to={"/onboarding?returnTo=" + encodeURIComponent(location.pathname + location.search + location.hash)} state={location.state} />;
   if (invitationAccess(state)) {
     const pathname = invitedWorkspacePath(location.pathname);
-    if (!pathname) return <main className="page-content" id="main-content" tabIndex={-1}><h1>Workspace access restricted</h1><p>This invitation allows assigned projects and tasks. Company, financial and team management pages are unavailable.</p><Link to="/app/projects">Return to assigned projects</Link></main>;
+    if (!pathname) return <main className="page-content" id="main-content" tabIndex={-1}><h1>{t({ key: "recovery.restricted" })}</h1><p>{t({ key: "recovery.restrictedMessage" })}</p><Link to="/app/projects">{t({ key: "recovery.projects" })}</Link></main>;
     if (pathname !== location.pathname) return <Navigate replace to={{ pathname, search: location.search, hash: location.hash }} state={location.state} />;
   }
   return <Outlet />;
@@ -42,5 +51,22 @@ export function SharedBoundary() { return <QueryScope><Outlet /></QueryScope>; }
 
 // 기능 : 렌더링 실패를 일반 목 조회 오류와 구분하고 수동 복구 경로를 제공한다.
 export function RouteFailure() {
-  return <main className="page-content"><h1>The page could not be displayed.</h1><a href="/">Reload page</a></main>;
+  const { t } = useLocale();
+  const main = useRef<HTMLElement>(null);
+  const title = t({ key: "route.failure" });
+  // 기능 : 화면 오류가 열린 직후 복구 안내에 초점을 둔다.
+  useEffect(function focusRecovery() { main.current?.focus({ preventScroll: true }); }, []);
+  // 기능 : 언어를 바꾸면 오류 문서 제목만 현재 언어로 갱신한다.
+  useEffect(function nameRecovery() { document.title = title + " | OneHand CRM"; }, [title]);
+  return (
+    <main id="main-content" ref={main} tabIndex={-1} className="route-failure">
+      <div>
+        <h1>{title}</h1>
+        <div className="route-failure-actions">
+          <a className="button button--primary" href="/">{t({ key: "route.reload" })}</a>
+          <LanguageSelector />
+        </div>
+      </div>
+    </main>
+  );
 }

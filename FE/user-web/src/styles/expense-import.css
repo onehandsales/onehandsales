@@ -3,3 +3,72 @@
 @media(max-width:600px){.integrations-content{padding:24px 16px}.integrations-grid,.expense-csv-downloads>div{grid-template-columns:1fr}.expense-csv-info{padding:24px 16px}.expense-csv-mapping{display:flex;flex-direction:column}.expense-csv-actions{flex-wrap:wrap}.expense-csv-errors{padding:20px 12px}.expense-csv-errors ul{padding-left:20px}.integration-card{min-height:180px}.expense-csv-result>.button{margin:16px 0}}
 
 .expense-csv .visually-hidden{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+
+/* 기능 : 파일 선택, 열 연결, 검증 결과가 화면의 읽기 순서와 일치하도록 배치한다. */
+.integrations-content .expense-csv {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  scroll-margin-top: 16px;
+}
+.expense-csv :is(.expense-csv-info, .expense-csv-sample, .expense-csv-progress, .expense-csv-result, .expense-csv-validation) {
+  margin-block: 14px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.expense-csv-validation h3 { margin: 0 0 6px; font-size: 16px; }
+.expense-csv-validation p { margin: 0; }
+.expense-csv-validation ul, .expense-csv-errors ul {
+  max-height: 14rem;
+  margin: 8px 0 0;
+  padding-inline-start: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.expense-csv-mapping label, .expense-csv-mapping > div { min-width: 0; }
+.expense-csv :is(select, .expense-csv-file button) {
+  max-width: 100%;
+  border-radius: var(--radius-control);
+  border-color: var(--color-border);
+}
+.expense-csv [aria-invalid="true"] { border-color: var(--color-danger); }
+.expense-csv :focus-visible { outline-color: var(--color-focus); }
+.expense-csv :is(.expense-csv-link, .expense-csv-result a) { color: var(--color-primary); }
+.expense-csv .expense-csv-actions { flex-wrap: wrap; gap: 8px; }
+.expense-csv-file button { min-width: 0; overflow-wrap: anywhere; }
+
+.workspace-settings .integrations-content { padding: 32px var(--settings-gutter) 64px; }
+.workspace-settings .integrations-heading { margin-bottom: 24px; }
+.workspace-settings .integrations-heading h2, .workspace-settings .integration-services h2 { margin-bottom: 8px; }
+.workspace-settings .integrations-heading p { color: var(--color-muted); }
+.workspace-settings .integration-services { margin-top: 36px; }
+.workspace-settings .integrations-grid { margin-top: 16px; }
+.workspace-settings .integration-card {
+  min-height: 0;
+  padding: 16px;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border-color: var(--color-divider);
+  border-radius: var(--radius-panel);
+  overflow-wrap: anywhere;
+}
+.workspace-settings .integration-card > span { color: var(--color-muted); }
+.workspace-settings .integration-card-status {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 8px;
+  padding: 3px 8px;
+  border-radius: var(--radius-control);
+  background: var(--color-hover);
+  font-size: 13px;
+}
+.workspace-settings .integration-request button { min-height: 44px; color: var(--color-primary); }
+.workspace-settings .expense-csv-downloads p { color: var(--color-muted); margin-bottom: 12px; }
+.workspace-settings .expense-csv-downloads :is(a,button) { min-height: 44px; }

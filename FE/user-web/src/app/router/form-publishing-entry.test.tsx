@@ -13,7 +13,10 @@ it("G46 validates settings, cancels only the selected color and persists saved s
   await app.click('[aria-label="Choose Text Color"]'); await app.input('[aria-label="Text Color HEX"]', "#ff0000"); await button("Cancel color"); expect(app.element<HTMLInputElement>('.form-settings-fields input[role="switch"]').checked).toBe(false);
   await app.click('[aria-label="Choose Text Color"]'); await app.input('[aria-label="Text Color HEX"]', "invalid"); await button("Apply color"); await button("Save settings"); expect(document.querySelector(".form-error")?.textContent).toContain("valid HEX");
   await app.click('[aria-label="Choose Text Color"]'); await app.input('[aria-label="Text Color HEX"]', "#12345600"); await button("Apply color"); await button("Save settings"); await app.settle(); expect(document.querySelector(".form-save-status")?.textContent).toBe("Settings saved"); expect(document.querySelector(".form-publication-status")?.textContent).toBe("Not published");
-  await app.click(".form-editor-toolbar a"); await app.settle(); await app.click(".forms-list article a"); await app.settle(); await button("Settings"); expect(app.element<HTMLInputElement>('.form-settings-fields input[role="switch"]').checked).toBe(false); expect(app.element<HTMLElement>(".form-styled-document").style.getPropertyValue("--form-text")).toBe("#12345600");
+  await app.waitFor(() => expect(app.element(".form-editor-toolbar a").getAttribute("aria-disabled")).not.toBe("true"));
+  await app.click(".form-editor-toolbar a");
+  await app.waitFor(() => expect(app.element(".forms-list article a").getAttribute("aria-disabled")).not.toBe("true"));
+  await app.click(".forms-list article a"); await app.settle(); await button("Settings"); expect(app.element<HTMLInputElement>('.form-settings-fields input[role="switch"]').checked).toBe(false); expect(app.element<HTMLElement>(".form-styled-document").style.getPropertyValue("--form-text")).toBe("#12345600");
 });
 // 기능 : 게시 확인 취소·중복 확정과 후속 저장은 응답 생성이나 자동 재게시로 이어지지 않는다.
 it("G46 separates publication from saving and keeps response counts at zero", async () => {

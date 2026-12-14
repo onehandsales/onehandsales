@@ -8,6 +8,23 @@ const title = '[aria-label="Task title"]';
 const task = "studio-a:task-initial-chat-1";
 // 기능 : 생성과 재진입의 URL 문맥·요청 수명·입력 경계를 실제 앱에서 확인한다.
 describe("G25 task entries", () => {
+  // 기능 : 복원할 수 없는 상태·요약 쿼리에서 기본 보드를 열고 검색 초기화 초점을 확인한다.
+  it("keeps the board usable when a saved address contains retired filter values", async () => {
+    const cards = document.querySelectorAll(".task-card").length;
+    expect(cards).toBeGreaterThan(0);
+    await navigate("/app/tasks?taskStage=Retired&taskBucket=Archived");
+    expect(document.querySelectorAll(".task-card")).toHaveLength(cards);
+
+    const search = '[aria-label="Search tasks"]';
+    await input(search, "not found");
+    const clear = ".task-query-tools .button--quiet:last-child";
+    element(clear).focus();
+    await click(clear);
+    expect(document.activeElement).toBe(element(search));
+    expect(element<HTMLInputElement>(search).value).toBe("");
+    expect(document.querySelectorAll(".task-card")).toHaveLength(cards);
+  });
+
   // 기능 : 빈 생성 검증과 실패 재시도·중복 제출을 같은 작업 ID로 제한한다.
   it("keeps invalid and failed drafts accessible and retries creation once", async () => {
     await choose('[aria-label="Task scenario"]', "write-error"); await settle();

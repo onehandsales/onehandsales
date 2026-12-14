@@ -1,22 +1,26 @@
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { invitationAccess,usePreviewEnvironment } from "@/features/preview";
-import { LockKeyhole } from "lucide-react";
-import { useEffect,useRef,useState,type MouseEvent } from "react";
+import { ArrowRight, CreditCard, ReceiptText } from "lucide-react";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { useEffect,useRef,useState,type MouseEvent,type RefObject } from "react";
 import { Link,useLocation } from "react-router-dom";
 import { useSubscriptionStore } from "../data/subscription-context";
 import { useCancellation } from "../hooks/use-cancellation";
 import { useSubscription } from "../hooks/use-subscription";
-import { cancellationDate } from "../model/cancellation";
+import { subscriptionDate, subscriptionError, subscriptionFeature } from "../model/subscription-copy";
 import { planChoices,subscriptionMoney,subscriptionPlanFeatures,type BillingCycle,type PlanId,type SubscriptionReceipt } from "../model/subscription";
 import { CancellationDialog } from "./cancellation-dialog";
 import { SubscriptionCheckout } from "./subscription-checkout";
 
+type Boundary = "upgrade" | "withdraw" | "paymentMethods" | "upgradePlans" | "switchMonth" | "switchYear" | "support" | "seat" | "tax" | PlanId;
+
 // 기능 : 저장 구독·영수증 재조회와 가입·기간 말 해지 예약을 연결하고 플랜 변경/추가 상품은 실행 경계로 남긴다.
-export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: PlanId; initialCycle: BillingCycle }) {
+export function SubscriptionPanel({ initialPlan, initialCycle, heading }: { initialPlan: PlanId; initialCycle: BillingCycle; heading: RefObject<HTMLHeadingElement | null> }) {
+  const { locale, t } = useLocale();
   const location = useLocation(), { state: preview } = usePreviewEnvironment(), { state } = useSubscriptionStore(), flow = useSubscription(initialPlan, initialCycle);
-  const [boundary, setBoundary] = useState<string | null>(null), auxiliary = useRef(0), [receipt, setReceipt] = useState<SubscriptionReceipt | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null), root = useRef<HTMLDivElement>(null), focusAfterRead = useRef(false), receiptFocus = useRef<string | null>(null), previousStep = useRef(flow.step);
+  const [boundary, setBoundary] = useState<Boundary | null>(null), auxiliary = useRef(0), [receipt, setReceipt] = useState<SubscriptionReceipt | null>(null);
+  const root = useRef<HTMLDivElement>(null), focusAfterRead = useRef(false), receiptFocus = useRef<string | null>(null), previousStep = useRef(flow.step);
   const read = flow.query.data, loading = flow.query.isPending || flow.query.isFetching, denied = !!invitationAccess(preview) || preview.scenario === "denied" || state.scenario === "denied";
   const cancellation = useCancellation(read, flow.acceptRead, refreshSubscription, flow);
   const auxiliaryTicket = auxiliary.current, auxiliaryVisit = useRef(flow.entry.key);
@@ -31,7 +35,7 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
   useEffect(function restoreAfterCheckout() {
     const closed = (previousStep.current !== "closed" && flow.step === "closed") || (previousCancellationStep.current !== "closed" && cancellation.step === "closed"); previousStep.current = flow.step; previousCancellationStep.current = cancellation.step;
     if (flow.entry.isCurrent() && closed && (document.activeElement === document.body || !document.activeElement?.isConnected)) { if (loading) focusAfterRead.current = true; else heading.current?.focus(); }
-  }, [flow.step, cancellation.step, loading, flow.entry]);
+  }, [flow.step, cancellation.step, loading, flow.entry, heading]);
   // 기능 : 조회 뒤 현재 영수증 행·Retry·제목 중 유효한 복귀점으로 유실된 소유 초점만 돌린다.
   useEffect(function restoreReadFocus() {
     if (!flow.entry.isCurrent() || loading || !focusAfterRead.current) return;
@@ -39,7 +43,7 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
     if (document.activeElement !== document.body && document.activeElement?.isConnected) return;
     const row = id ? Array.from(root.current?.querySelectorAll<HTMLButtonElement>("[data-receipt-id]") ?? []).find(item => item.dataset.receiptId === id) : null;
     (flow.query.error ? root.current?.querySelector<HTMLElement>("[data-retry-subscription]") ?? heading.current : row ?? heading.current)?.focus();
-  }, [loading, flow.entry, flow.query.error, boundary, receipt]);
+  }, [loading, flow.entry, flow.query.error, boundary, receipt, heading]);
   // 기능 : 독립 저장 publish는 열린 초안을 유지하고 실행 중이 아닐 때 저장본만 다시 읽는다.
   useEffect(function refreshPublishedRead() {
     if (!loading && !flow.query.error && read && read.readVersion !== state.version && !["verifying", "saving", "reloading", "reload-error"].includes(flow.step) && !["saving", "reloading", "reload-error", "feedback-saving", "feedback-reloading", "feedback-reload-error"].includes(cancellation.step)) flow.refresh();
@@ -59,7 +63,7 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
   // 기능 : 예약 안내 닫기는 예약을 유지하고 현재 설정 제목으로 초점을 복귀한다.
   function dismissCancellationNotice() { if (!cancellation.isCurrent()) return; const owned = document.activeElement?.closest("[data-cancellation-notice]"); cancellation.setNotice(null); if (owned) heading.current?.focus(); }
   // 기능 : 현재 조회와 모달 수명에서만 안내를 열고 실제 진입 버튼을 복귀점으로 고정한다.
-  function openBoundary(value: string, trigger: HTMLButtonElement) { if (!flow.isCurrent() || !flow.isReady() || auxiliaryTicket !== auxiliary.current || boundary || receipt) return; trigger.focus(); auxiliary.current++; setBoundary(value); }
+  function openBoundary(value: Boundary, trigger: HTMLButtonElement) { if (!flow.isCurrent() || !flow.isReady() || auxiliaryTicket !== auxiliary.current || boundary || receipt) return; trigger.focus(); auxiliary.current++; setBoundary(value); }
   // 기능 : 현재 조회의 영수증을 읽기 전용으로 열고 실제 같은 행을 복귀점으로 고정한다.
   function openReceipt(value: SubscriptionReceipt, trigger: HTMLButtonElement) { if (!flow.isCurrent() || !flow.isReady() || auxiliaryTicket !== auxiliary.current || boundary || receipt || !read?.receipts.some(item => item.id === value.id)) return; trigger.focus(); auxiliary.current++; setReceipt(value); }
   // 기능 : 현재 보조 창만 닫고 조회로 사라진 진입점의 소유 초점은 같은 결과 재조회 뒤 복구한다.
@@ -70,42 +74,99 @@ export function SubscriptionPanel({ initialPlan, initialCycle }: { initialPlan: 
     auxiliary.current++; setBoundary(null); setReceipt(null);
   }
   const saved = read?.subscription;
+  const scheduled = read?.cancellation;
+  const planName = planChoices.find(plan => plan.id === saved?.planId)?.name;
+  const ending = scheduled?.endsAt ?? saved?.periodEnd;
+  const otherCycle = saved?.cycle === "yearly" ? "switchMonth" : "switchYear";
+  const boundaryPlan = planChoices.find(plan => plan.id === boundary);
+  const boundaryTitle = boundaryPlan
+    ? t({ key: "subscription.planDetails", values: { plan: boundaryPlan.name } })
+    : boundary && boundary !== "starter" && boundary !== "professional" && boundary !== "business"
+      ? t({ key: `subscription.${boundary}` })
+      : "";
   return <div ref={root} className="product-subscription" data-subscription-workspace={preview.workspaceId}>
-    <h2 ref={heading} tabIndex={-1}>Current Subscription</h2>
-    {loading ? <p role="status">Loading subscription…</p> : flow.query.error ? <div role="alert"><p>{flow.query.error.message}</p>{!denied && <Button data-retry-subscription onClick={retry}>Retry subscription lookup</Button>}</div> : saved ? <>
-      <section className="subscription-current" data-subscription-id={saved.id}>
-        <header><h3>Starter {!read?.cancellation && <button className="subscription-text-link" onClick={event => openBoundary("Upgrade to Professional", event.currentTarget)}>Upgrade to Professional</button>}</h3><span>{subscriptionMoney(saved.totalMinor)} {saved.cycle}</span></header>
-        <div><h3>{saved.cycle === "monthly" ? "Monthly" : "Yearly"} Subscription <strong>{subscriptionMoney(saved.totalMinor)}</strong></h3>
-          {read?.cancellation ? <div data-cancellation-id={read.cancellation.id}>
-            <p>You've canceled your subscription and it will end after the current billing period on <strong><time dateTime={read.cancellation.endsAt}>{cancellationDate(read.cancellation.endsAt)}</time></strong>. To stop your subscription from canceling, <button className="subscription-text-link" onClick={event => openBoundary("Withdraw scheduled cancellation", event.currentTarget)}>click here</button>.</p>
-
-            <button className="subscription-text-link" data-open-cancellation-feedback data-feedback-id={read.feedback?.id} disabled={!canWrite} onClick={openCancellationFeedback}>Cancellation feedback</button>
-
-          </div> : <>
-            <p>Next billing period: <time>{saved.periodEnd}</time></p>
-            <p>You can <button className="subscription-text-link" onClick={event => openBoundary("Payment methods", event.currentTarget)}>manage your payment methods</button>, <button className="subscription-text-link" onClick={event => openBoundary("Upgrade plans", event.currentTarget)}>upgrade plans</button> or <button data-open-cancellation disabled={!canWrite} className="subscription-text-link" onClick={openCancellation}>cancel your subscription</button>.</p>
-            <p>Want to change your billing cycle? <button className="subscription-text-link" onClick={event => openBoundary("Change billing cycle", event.currentTarget)}>Switch to {saved.cycle === "monthly" ? "yearly" : "monthly"} plan</button></p>
-          </>}
-
+    <h2 ref={heading} tabIndex={-1}>{t({ key: "subscription.current" })}</h2>
+    {loading ? <p className="subscription-surface" role="status">{t({ key: "subscription.loading" })}</p>
+      : flow.query.error ? <div className="subscription-surface" role="alert">
+        <p>{subscriptionError(flow.query.error.message, t)}</p>
+        {!denied && <Button data-retry-subscription onClick={retry}>{t({ key: "subscription.readRetry" })}</Button>}
+      </div>
+      : saved ? <section className="subscription-surface subscription-current" data-subscription-id={saved.id} data-cancellation-id={scheduled?.id}>
+        <header>
+          <CreditCard aria-hidden="true" size={24}/>
+          <h3>{planName}</h3>
+          <span className="subscription-status" data-scheduled={!!scheduled}>{t({ key: scheduled ? "subscription.scheduled" : "subscription.active" })}</span>
+        </header>
+        <dl className="subscription-facts">
+          <div><dt>{t({ key: "subscription.currentAmount" })}</dt><dd>{subscriptionMoney(saved.totalMinor)} {saved.currency}</dd></div>
+          <div><dt>{t({ key: "subscription.cycleLabel" })}</dt><dd>{t({ key: `subscription.${saved.cycle}` })}</dd></div>
+          <div><dt>{t({ key: scheduled ? "subscription.end" : "subscription.next" })}</dt><dd>{ending && <time dateTime={ending}>{subscriptionDate(ending, locale)}</time>}</dd></div>
+        </dl>
+        {scheduled ? <div className="subscription-actions">
+          <Button variant="secondary" onClick={event => openBoundary("withdraw", event.currentTarget)}>{t({ key: "subscription.withdraw" })}</Button>
+          <Button variant="secondary" data-open-cancellation-feedback data-feedback-id={read.feedback?.id} disabled={!canWrite} onClick={openCancellationFeedback}>{t({ key: "subscription.feedback" })}</Button>
+        </div> : <div className="subscription-actions">
+          <Button variant="secondary" onClick={event => openBoundary("paymentMethods", event.currentTarget)}>{t({ key: "subscription.paymentMethods" })}</Button>
+          <Button variant="secondary" onClick={event => openBoundary("upgrade", event.currentTarget)}>{t({ key: "subscription.upgrade" })}</Button>
+          <Button variant="secondary" onClick={event => openBoundary("upgradePlans", event.currentTarget)}>{t({ key: "subscription.upgradePlans" })}</Button>
+          <Button variant="secondary" onClick={event => openBoundary(otherCycle, event.currentTarget)}>{t({ key: `subscription.${otherCycle}` })}</Button>
+          <Button variant="secondary" data-open-cancellation disabled={!canWrite} onClick={openCancellation}>{t({ key: "subscription.openCancel" })}</Button>
+        </div>}
+      </section> : <section className="subscription-surface subscription-trial">
+        <div><h3>{t({ key: "subscription.trial" })}</h3><p>{t({ key: "subscription.trialDescription" })}</p></div>
+        <div className="subscription-actions">
+          <Button data-open-subscription disabled={!canWrite} onClick={openCheckout}>{t({ key: "subscription.choosePlan" })}<ArrowRight size={18} aria-hidden="true"/></Button>
+          <Button variant="secondary" data-subscription-support onClick={event => openBoundary("support", event.currentTarget)}>{t({ key: "subscription.support" })}</Button>
         </div>
-      </section>
-    </> : <section className="subscription-trial">
-      <div className="subscription-documents" aria-hidden="true"><span>Proposal</span><span>Contract</span><span>Invoice <LockKeyhole size={48}/></span></div>
-      <div><h3>Your free trial has ended</h3><p>Keep your business running smoothly by upgrading to a paid plan.</p><Button data-open-subscription disabled={!canWrite} onClick={openCheckout}>Choose Plan</Button><button className="subscription-text-link" onClick={event => openBoundary("Contact Support", event.currentTarget)}>Contact Support</button></div>
-    </section>}
+      </section>}
     {!loading && !flow.query.error && <>
-      {!canWrite && <p>Only the workspace owner can manage the subscription.</p>}
-      <h2>Subscription Plans</h2><div className="subscription-offers">{planChoices.map(plan => <section key={plan.id}><h3>{plan.name}</h3><p className="subscription-offer-price">${plan.monthly}<small> per month</small></p><hr/><ul>{subscriptionPlanFeatures[plan.id].map(feature => <li key={feature}>✓ {feature}</li>)}</ul><Button disabled={!!saved && plan.id === "starter"} variant={plan.id === "starter" ? "secondary" : "primary"} onClick={event => openBoundary(`${plan.name} plan`, event.currentTarget)}>{saved && plan.id === "starter" ? "Current Plan" : "Plan details"}</Button></section>)}</div>
-      <section className="subscription-addon"><div><h3>Bonsai Tax</h3><p className="subscription-offer-price">$10<small> per month</small></p><Button onClick={event => openBoundary("Bonsai Tax", event.currentTarget)}>Start Free Trial</Button></div><ul><li>Auto-import expenses from 5,000+ credit cards and banks.</li><li>Find tax deductions automatically to save hundreds a year.</li><li>Quarterly estimated tax and annual filing reminders.</li><li>Schedule C download and a secure accountant-only link.</li></ul></section>
-      <section className="subscription-addon"><div><h3>Team Seat</h3><p className="subscription-offer-price">$10<small> per month</small></p><Button onClick={event => openBoundary("Team Seat", event.currentTarget)}>Invite Member</Button></div><ul><li>Collaborate on projects and tasks</li><li>Track your team’s time and workload</li><li>Manage team access to client details and documents</li><li>Allow members to send proposals, contracts and invoices</li></ul></section>
-      <h2>Subscription Receipts</h2>{read?.receipts.length ? <div className="subscription-receipts">{read.receipts.map(item => <button key={item.id} data-receipt-id={item.id} onClick={event => openReceipt(item, event.currentTarget)}><span>{item.periodStart} – {item.periodEnd}</span><span>{subscriptionMoney(item.totalMinor)} Invoice</span><span>Plan</span></button>)}</div> : <p>No receipts yet.</p>}
+      {!canWrite && <p className="subscription-access" role="status">{t({ key: "subscription.ownerOnly" })}</p>}
+      <h2>{t({ key: "subscription.receipts" })}</h2>
+      <div className="subscription-surface subscription-receipts">
+        {read?.receipts.length ? read.receipts.map(item =>
+          <button type="button" key={item.id} data-receipt-id={item.id} onClick={event => openReceipt(item, event.currentTarget)}>
+            <ReceiptText size={20} aria-hidden="true"/>
+            <span><strong>{subscriptionMoney(item.totalMinor)} {item.currency}</strong><small>{subscriptionDate(item.periodStart, locale)} – {subscriptionDate(item.periodEnd, locale)}</small></span>
+            <ArrowRight size={18} aria-hidden="true"/>
+          </button>
+        ) : <p>{t({ key: "subscription.emptyReceipts" })}</p>}
+      </div>
+      <h2>{t({ key: "subscription.plans" })}</h2>
+      <div className="subscription-offers">{planChoices.map(plan =>
+        <section className="subscription-surface" key={plan.id}>
+          <h3>{plan.name}</h3>
+          <p className="subscription-price">{t({ key: "subscription.perMonth", values: { amount: "$" + plan.monthly } })}</p>
+          <ul>{subscriptionPlanFeatures[plan.id].map(feature => <li key={feature}>{subscriptionFeature(feature, t)}</li>)}</ul>
+          <Button disabled={saved?.planId === plan.id} variant="secondary" onClick={event => openBoundary(plan.id, event.currentTarget)}>
+            {t({ key: saved?.planId === plan.id ? "subscription.currentPlan" : "subscription.details" })}
+          </Button>
+        </section>
+      )}</div>
+      <div className="subscription-addons">{(["tax", "seat"] as const).map(addon =>
+        <section className="subscription-surface" key={addon}>
+          <h3>{t({ key: `subscription.${addon}` })}</h3>
+          <p className="subscription-price">{t({ key: "subscription.perMonth", values: { amount: "$10" } })}</p>
+          <ul>{([1, 2, 3, 4] as const).map(item => <li key={item}>{t({ key: `subscription.${addon}${item}` })}</li>)}</ul>
+          <Button variant="secondary" onClick={event => openBoundary(addon, event.currentTarget)}>{t({ key: addon === "tax" ? "subscription.startTrial" : "subscription.inviteMember" })}</Button>
+        </section>
+      )}</div>
     </>}
-    {flow.success && <div className="subscription-success" role="status">Your subscription has been updated! <button aria-label="Dismiss subscription notice" onClick={dismissSuccess}>×</button></div>}
-    {cancellation.notice && cancellation.step === "closed" && <div className="subscription-success" data-cancellation-notice role="status">Your subscription will be canceled at the end of the billing cycle.<button aria-label="Dismiss cancellation notice" onClick={dismissCancellationNotice}>×</button></div>}
+    {flow.success && <div className="subscription-success" role="status">{t({ key: "subscription.success" })}<button type="button" aria-label={t({ key: "subscription.dismiss" })} onClick={dismissSuccess}>×</button></div>}
+    {cancellation.notice && cancellation.step === "closed" && <div className="subscription-success" data-cancellation-notice role="status">{t({ key: "subscription.cancelSuccess" })}<button type="button" aria-label={t({ key: "subscription.dismissCancellation" })} onClick={dismissCancellationNotice}>×</button></div>}
 
     {flow.step !== "closed" && <SubscriptionCheckout flow={flow}/>}
-    {cancellation.step !== "closed" && <CancellationDialog flow={cancellation}/>}
-    {boundary && <Dialog title={boundary} onClose={closeAuxiliary} canRestoreFocus={flow.entry.isCurrent}><p>This option is currently unavailable. Your subscription has not changed.</p>{boundary === "Team Seat" && <Link to={{ pathname: "/app/settings/team", search: location.search, hash: location.hash }} state={location.state}>Open existing team settings</Link>}<Button variant="secondary" onClick={closeAuxiliary}>Close</Button></Dialog>}
-    {receipt && <Dialog className="subscription-receipt" title="Subscription receipt" onClose={closeAuxiliary} canRestoreFocus={flow.entry.isCurrent}><dl className="subscription-receipt-detail" data-request-id={receipt.requestId}><dt>Date</dt><dd>{receipt.createdAt}</dd><dt>Period</dt><dd>{receipt.periodStart} – {receipt.periodEnd}</dd><dt>Amount</dt><dd>{subscriptionMoney(receipt.totalMinor)} {receipt.currency}</dd><dt>Status</dt><dd>Recorded</dd></dl><Button variant="secondary" onClick={closeAuxiliary}>Close receipt</Button></Dialog>}
+    {cancellation.step !== "closed" && <CancellationDialog flow={cancellation} periodEnd={saved?.periodEnd}/>}
+    {boundary && <Dialog title={boundaryTitle} onClose={closeAuxiliary} canRestoreFocus={flow.entry.isCurrent} footer={<Button variant="secondary" onClick={closeAuxiliary}>{t({ key: "subscription.close" })}</Button>}>
+      <p>{t({ key: "subscription.unavailable" })}</p>
+      {boundary === "seat" && <Link to={{ pathname: "/app/settings/team", search: location.search, hash: location.hash }} state={location.state}>{t({ key: "subscription.teamSettings" })}</Link>}
+    </Dialog>}
+    {receipt && <Dialog className="subscription-receipt" title={t({ key: "subscription.receipt" })} onClose={closeAuxiliary} canRestoreFocus={flow.entry.isCurrent} footer={<Button variant="secondary" onClick={closeAuxiliary}>{t({ key: "subscription.closeReceipt" })}</Button>}>
+      <dl className="subscription-receipt-detail" data-request-id={receipt.requestId}>
+        <dt>{t({ key: "subscription.date" })}</dt><dd>{subscriptionDate(receipt.createdAt, locale)}</dd>
+        <dt>{t({ key: "subscription.period" })}</dt><dd>{subscriptionDate(receipt.periodStart, locale)} – {subscriptionDate(receipt.periodEnd, locale)}</dd>
+        <dt>{t({ key: "subscription.amount" })}</dt><dd>{subscriptionMoney(receipt.totalMinor)} {receipt.currency}</dd>
+        <dt>{t({ key: "subscription.status" })}</dt><dd>{t({ key: "subscription.recorded" })}</dd>
+      </dl>
+    </Dialog>}
   </div>;
 }

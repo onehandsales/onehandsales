@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
@@ -9,6 +10,7 @@ import { useTemplateComposition } from "../hooks/use-template-composition";
 
 // 기능 : 템플릿 컨테이너 이름의 생성·수정·취소를 구성 작업 저장과 분리한다.
 export function TemplateNameDialog({ existing, onSaved, onClose }: { existing?: TaskTemplate; onSaved: (template: TaskTemplate) => void; onClose: () => void }) {
+  const { t, locale } = useLocale();
   const query = useTemplates(); const mutation = useTemplateMutation(); const [name, setName] = useState(existing?.name ?? "");
   const [submission] = useState(() => crypto.randomUUID()); const [revision] = useState(existing?.revision ?? 0);
   const composition = useTemplateComposition(mutation.entry.key, mutation.entry.isCurrent);
@@ -34,11 +36,11 @@ export function TemplateNameDialog({ existing, onSaved, onClose }: { existing?: 
   }
   // 기능 : 진행 중 저장을 취소하고 미저장 이름만 폐기한다.
   function close() { if (!mutation.entry.isCurrent()) return; onClose(); mutation.entry.lifetime.controller.abort(); }
-  return <Dialog className="template-name-dialog template-dialog" title={existing ? "Edit Task Template" : "New Task Template"} onClose={close}>
-    <form ref={root} onSubmit={submit} onKeyDown={handleKeyDown} onCompositionStart={composition.start} onCompositionEnd={composition.end} onBlur={composition.clear}><label>Template Name<input ref={input} autoComplete="off" placeholder="Default Project Tasks" maxLength={120} value={name} disabled={mutation.pending || !query.editable} onChange={event => change(event.currentTarget.value)} aria-invalid={!!mutation.error} aria-describedby={mutation.error ? "template-name-error" : undefined} /></label>
-      {mutation.error && <p id="template-name-error" role="alert">{mutation.error}</p>}
-      <button type="submit" className="task-primary" disabled={mutation.pending || !query.editable}>{mutation.pending ? "Saving…" : existing ? "Save Template" : "Create Template"}</button>
-      {mutation.pending && <button ref={cancelButton} type="button" onClick={cancelSave}>Cancel save</button>}
-    </form><p className="template-dialog-support">Have questions? <Link to="/support">Contact Support</Link></p>
+  return <Dialog className="template-name-dialog template-dialog" title={t({ key: existing ? "taskTemplate.editTitle" : "taskTemplate.newTitle" })} onClose={close}>
+    <form ref={root} onSubmit={submit} onKeyDown={handleKeyDown} onCompositionStart={composition.start} onCompositionEnd={composition.end} onBlur={composition.clear}><label>{t({ key: "taskTemplate.name" })}<input ref={input} autoComplete="off" placeholder={t({ key: "taskTemplate.nameHint" })} maxLength={120} value={name} disabled={mutation.pending || !query.editable} onChange={event => change(event.currentTarget.value)} aria-invalid={!!mutation.error} aria-describedby={mutation.error ? "template-name-error" : undefined} /></label>
+      {mutation.error && <p id="template-name-error" role="alert">{locale === "en" ? mutation.error : t({ key: name.trim() ? "common.errorMessage" : "taskTemplate.nameError" })}</p>}
+      <button type="submit" className="task-primary" disabled={mutation.pending || !query.editable}>{t({ key: mutation.pending ? "taskTemplate.saving" : existing ? "taskTemplate.saveName" : "taskTemplate.createName" })}</button>
+      <button ref={cancelButton} className="template-form-cancel" type="button" onClick={mutation.pending ? cancelSave : close}>{t({ key: mutation.pending ? "taskTemplate.cancelSave" : "common.cancel" })}</button>
+    </form><p className="template-dialog-support">{t({ key: "project.supportHint" })} <Link to="/support">{t({ key: "project.support" })}</Link></p>
   </Dialog>;
 }

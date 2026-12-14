@@ -62,7 +62,18 @@ it("G84 denies a member's direct expense creation while keeping the page readabl
   await app.choose(".preview-tools label:first-of-type select", "preview-b");
   await app.navigate("/app?create=expense&keep=member");
   await app.waitFor(() => expect(document.querySelector("dialog")?.textContent).toContain("Only workspace owners"));
-  expect(document.querySelector('[aria-label="Expense name"]')).toBeNull();
+  const dialog = app.element("dialog");
+  for (const [locale, title, message] of [
+    ["ko", "비용 추가", "작업공간 소유자만 비용을 추가할 수 있어요."],
+    ["ja", "経費を追加", "経費を追加できるのはワークスペースの所有者だけです。"],
+    ["en", "New Expense", "Only workspace owners can create expenses in an editable workspace."],
+  ] as const) {
+    await app.choose("dialog .language-selector select", locale);
+    expect(app.element("dialog")).toBe(dialog);
+    expect(app.element("dialog [data-dialog-heading]").textContent).toBe(title);
+    expect(app.element('dialog [role="alert"]').textContent).toBe(message);
+    expect(dialog.querySelector("form")).toBeNull();
+  }
   await app.click('[aria-label="Close dialog"]');
   expect(router.state.location.search).toBe("?keep=member");
 });

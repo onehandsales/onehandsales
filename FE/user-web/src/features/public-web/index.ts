@@ -1,14 +1,15 @@
 export { PublicProvider } from "./components/public-provider";
 export { PublicHeader } from "./components/public-header";
 export { PublicFooter } from "./components/public-footer";
-export { LandingHero } from "./components/landing-hero";
+export { LandingHero, PublicAudiences } from "./components/landing-hero";
 export { ProductOverview, Testimonials, FinanceOverview, ClientExperience, ReviewHighlights, SupportAndTrial } from "./components/landing-sections";
 export { publicDestinations } from "./model/public-destinations";
 export { usePublicExperience } from "./data/public-context";
-export { usePublicOrigin } from "./hooks/use-public-origin";
+export { usePublicOrigin, usePublicOriginBack } from "./hooks/use-public-origin";
 export { publicHistoryIndex, readPublicOrigin, publicOriginState } from "./model/public-origin";
 export { SignupForm } from "./components/signup-form";
 export { ReviewRating } from "./components/landing-hero";
 export { PublicLink, SignupLink } from "./components/public-link";
 export { publicAssets } from "./data/public-assets";
 export type { PublicIntent, PublicPlanSelection, PublicTemplateSelection, PublicIntentOptions } from "./data/public-context";
+export { publicLabel } from "./model/public-label";

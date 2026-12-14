@@ -3,9 +3,9 @@
 .client-mode-body { padding:40px 30px 30px; font-size:16px; line-height:22px; }
 .client-mode-body>p { color:#898f8b; margin:0 0 12px; overflow-wrap:anywhere; }
 .client-mode-body>.client-mode-current { font-size:18px; line-height:26px; color:#091b15; margin-bottom:16px; }
-.client-mode-enable { margin-top:14px; background:#fff; color:#091b15; border:1px solid #e4e8e5; border-radius:6px; padding:10px 20px; min-height:40px; font:600 14px/20px "Bonsai Public Gellix",Arial,sans-serif; box-shadow:0 1px 2px #00000005; }
+.client-mode-enable { margin-top:14px; background:#fff; color:#091b15; border:1px solid #e4e8e5; border-radius:6px; padding:10px 20px; min-height:40px; font:600 14px/20px var(--font-ui); box-shadow:0 1px 2px #00000005; }
 .client-mode-panel button:focus-visible,.client-mode-gate button:focus-visible { outline:2px solid #276638; outline-offset:4px; }
-.client-mode-gate.dialog { inset:0; width:100%; height:100dvh; max-width:none; max-height:none; transform:none; margin:0; background:#fff; font-family:"Bonsai Public Gellix",Arial,sans-serif; color:#193f2f; }
+.client-mode-gate.dialog { inset:0; width:100%; height:100dvh; max-width:none; max-height:none; transform:none; margin:0; background:#fff; font-family:var(--font-ui); color:#193f2f; }
 .client-mode-gate::backdrop { background:#fff; backdrop-filter:none; }
 .client-mode-gate .dialog__surface { height:100%; max-height:none; border-radius:0; box-shadow:none; }
 .client-mode-gate .dialog__content { position:relative; min-height:100%; padding:88px 24px 64px; overflow:hidden; isolation:isolate; }
@@ -23,7 +23,7 @@
 .client-mode-business li { display:flex; align-items:center; gap:10px; font-size:16px; line-height:21px; }
 .client-mode-business li svg { color:#55aa30; flex-shrink:0; }
 .client-mode-plan-check { position:absolute; top:30px; right:30px; display:grid; place-items:center; width:24px; height:24px; background:#55aa30; color:#fff; border-radius:50%; }
-.client-mode-gate .client-mode-choose { display:block; width:300px; max-width:100%; min-height:46px; padding:10px 20px; margin:40px auto 0; border:1px solid #55aa30; border-radius:6px; background:#55aa30; color:#fff; font:600 16px/24px "Bonsai Public Gellix",Arial,sans-serif; cursor:pointer; }
+.client-mode-gate .client-mode-choose { display:block; width:300px; max-width:100%; min-height:46px; padding:10px 20px; margin:40px auto 0; border:1px solid #55aa30; border-radius:6px; background:#55aa30; color:#fff; font:600 16px/24px var(--font-ui); cursor:pointer; }
 .client-mode-gate .client-mode-choose:disabled { background:#55aa30; color:#fff; opacity:.55; cursor:not-allowed; }
 .client-mode-boundary { font-size:12px; line-height:18px; text-align:center; color:#64776a; margin:12px 0 0; }
 .client-mode-leaves { position:absolute; z-index:-1; pointer-events:none; width:500px; height:auto; }
@@ -31,3 +31,60 @@
 .client-mode-leaves-left { bottom:-120px; left:-290px; transform:rotate(180deg); }
 .client-mode-help { position:fixed; right:25px; bottom:25px; border:1px solid #d6dfd4; background:#fff; color:#09291b; border-radius:50%; width:40px; height:40px; display:grid; place-items:center; cursor:pointer; }
 @media(max-width:600px) { .client-mode-body { padding:28px 16px; }.client-mode-gate-logo { top:18px; left:18px; width:100px; }.client-mode-gate .dialog__content { padding:78px 16px 75px; }.client-mode-gate .dialog__content>h2 { font-size:26px; line-height:34px; }.client-mode-plan { margin-top:32px; }.client-mode-business { padding:24px; }.client-mode-plan-check { top:24px; right:24px; }.client-mode-leaves { opacity:.2; }.client-mode-help { right:16px; bottom:16px; } }
+
+.workspace-settings .client-mode-panel > header h2 svg { color: var(--color-primary); }
+.workspace-settings .client-mode-body > p { color: var(--color-muted); }
+.workspace-settings .client-mode-body > .client-mode-current { color: var(--color-ink); font-weight: var(--weight-semibold); }
+.workspace-settings .client-mode-enable {
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  border-color: transparent;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.workspace-settings .client-mode-access { padding: 10px 14px; border-radius: var(--radius-control); background: var(--color-hover); }
+.client-mode-gate.dialog {
+  inset: var(--dialog-gap) auto auto 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px));
+  height: auto;
+  margin: 0;
+  background: transparent;
+  color: var(--color-ink);
+}
+.client-mode-gate::backdrop { background: var(--overlay-color); }
+.client-mode-gate .dialog__surface {
+  height: auto;
+  max-height: calc(100dvh - 2 * var(--dialog-gap));
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-dialog);
+}
+.client-mode-gate .dialog__header > .dialog__close { position: static; width: 44px; height: 44px; }
+.client-mode-gate .dialog__content { min-height: 0; padding: 12px 24px 24px; overflow: auto; }
+.client-mode-gate .dialog__content > h2 { font-size: clamp(21px, 4vw, 28px); line-height: var(--line-heading); text-align: start; color: var(--color-ink); }
+.client-mode-gate .onehand-brand { margin-top: 12px; }
+.client-mode-plan { width: 100%; margin: 18px 0 0; }
+.client-mode-business {
+  min-height: 0;
+  border-color: var(--color-divider);
+  border-radius: var(--radius-panel);
+  background: var(--color-canvas);
+  padding: clamp(14px, 4vw, 24px);
+}
+.client-mode-business > p, .client-mode-gate .client-mode-boundary { color: var(--color-muted); }
+.client-mode-business h3 { color: var(--color-ink); }
+.client-mode-business hr { width: 100%; border-top-color: var(--color-divider); margin: 12px 0 16px; }
+.client-mode-business ul { gap: 10px; }
+.client-mode-business li svg, .client-mode-panel button:focus-visible, .client-mode-gate button:focus-visible { color: var(--color-primary); }
+.client-mode-gate .client-mode-plan-check { background: var(--color-primary); right: 16px; top: 16px; }
+.client-mode-gate .client-mode-choose {
+  width: 100%;
+  margin: 16px 0 0;
+  border-color: var(--color-primary);
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+.client-mode-gate .client-mode-boundary { margin: 10px 0 0; }
+.client-mode-gate .client-mode-help { position: static; color: var(--color-primary); min-width: 44px; min-height: 44px; }
+.client-mode-panel button:focus-visible, .client-mode-gate button:focus-visible { outline-color: var(--color-focus); }

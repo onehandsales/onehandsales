@@ -1,4 +1,8 @@
-import { authReturnQuery } from "@/features/preview/model/preview-return-path";
+import { OneHandBrand } from "@/components/ui/onehand-brand";
+import { LanguageSelector } from "@/components/ui/language-selector";
+import { useLocale } from "@/lib/i18n/use-locale";
+import "@/styles/entry.css";
+import { authReturnQuery } from "@/features/preview";
 import { safeHelpOrigin } from "@/features/public-help";
 import "@/styles/auth.css";
 import { Link,Outlet,useLocation } from "react-router-dom";
@@ -8,11 +12,12 @@ export function AuthLayout() {
   const location = useLocation();
   const helpOrigin = safeHelpOrigin(location.state?.helpAuthOrigin);
   const helpReturn = helpOrigin && /^\/(?:help|support)(?:[/?#]|$)/i.test(helpOrigin) ? helpOrigin : null;
-  const { pathname, state, search } = location; const query = authReturnQuery(search); const reset = /^\/password\/(?:reset|new)\/*$/i.test(pathname); const signup = /^\/signup\/*$/i.test(pathname); const loginFamily = /^\/(?:login|two-factor)\/*$/i.test(pathname) || reset || /^\/verify-email\/request\/*$/i.test(pathname);
-  return <div className={"auth-layout" + (loginFamily ? " auth-layout--login" : "") + (reset ? " auth-layout--reset" : "")}><a className="skip-link" href="#main-content">Skip to content</a>
-    <header className="auth-header"><Link to="/" aria-label="Bonsai home"><img src={loginFamily ? "/bonsai-auth/symbol.png" : "/bonsai-auth/logo.png"} alt="bonsai" width="112" height="22" /></Link>
-      {loginFamily ? <nav aria-label="Authentication"><Link to={"/login" + query} state={state}>Log In</Link><Link to={"/signup" + query} state={state}>Sign Up</Link></nav> : <p>{signup ? "Already have an account?" : "Don't have an account?"} <Link to={(signup ? "/login" : "/signup") + query} state={state}>{signup ? "Log in" : "Sign up"}</Link></p>}</header>
-    <main id="main-content" tabIndex={-1}><Outlet /></main>
-    {helpReturn && <div className="auth-return"><Link to={helpReturn} state={state?.helpAuthReturnState ?? null}>Back to help or support</Link></div>}
+  const { pathname, state, search } = location; const query = authReturnQuery(search); const signup = /^\/signup\/*$/i.test(pathname);
+  const { t } = useLocale();
+  return <div className="auth-layout onehand-entry">
+    <header className="auth-header entry-header"><Link to="/" aria-label={t({ key: "entry.home" })}><OneHandBrand /></Link>
+      <nav aria-label={t({ key: "entry.authNav" })}><LanguageSelector /><Link to={(signup ? "/login" : "/signup") + query} state={state}>{t({ key: signup ? "entry.login" : "entry.signup" })}</Link></nav></header>
+    <main id="main-content" tabIndex={-1}><div className="entry-form-area"><Outlet /></div></main>
+    {helpReturn && <div className="auth-return"><Link to={helpReturn} state={state?.helpAuthReturnState ?? null}>{t({ key: "entry.helpReturn" })}</Link></div>}
   </div>;
 }

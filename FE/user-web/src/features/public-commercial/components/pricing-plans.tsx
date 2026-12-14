@@ -1,14 +1,17 @@
+import { Check } from "lucide-react";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useRef } from "react";
 import type { MouseEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { usePreviewEnvironment } from "@/features/preview";
-import { usePublicExperience } from "@/features/public-web";
+import { publicLabel, usePublicExperience } from "@/features/public-web";
 import { createPlanSelection, pricingPlans, readBillingCycle } from "../data/pricing-data";
 import type { BillingCycle, PricingPlan } from "../data/pricing-data";
-import { commercialAssets, subscriptionHandoffPath } from "../data/commercial-data";
+import { subscriptionHandoffPath } from "../data/commercial-data";
 
 // 기능 : URL의 월·연 선택과 플랜 카드를 일치시키고 제출 시점의 선택만 로컬 인계한다.
 export function PricingPlans() {
+  const { locale, t } = useLocale();
   const [search] = useSearchParams();
   const billing = readBillingCycle(search.get("billing"));
   const { pathname, search: query, hash, state: returnState } = useLocation();
@@ -36,23 +39,45 @@ export function PricingPlans() {
   }
   return <>
     <section className="pricing-heading public-container">
-      <h1>Pick the best plan for <br />your business</h1>
-      <fieldset className="pricing-cycle"><legend className="sr-only">Billing cycle</legend>
-        <label className={billing === "monthly" ? "is-selected" : ""}><input type="radio" name="billing" value="monthly" checked={billing === "monthly"} onChange={() => selectBilling("monthly")} />Monthly</label>
-        <label className={billing === "yearly" ? "is-selected" : ""}><input type="radio" name="billing" value="yearly" checked={billing === "yearly"} onChange={() => selectBilling("yearly")} />Yearly <span>2 months for free</span></label>
+      <h1>{t({ key: "commercialSite.pricing" })}</h1>
+      <p>{t({ key: "commercialSite.pricingIntro" })}</p>
+      <fieldset id="plans" className="pricing-cycle">
+        <legend className="sr-only">{t({ key: "commercialSite.billingCycle" })}</legend>
+        <label className={billing === "monthly" ? "is-selected" : ""}>
+          <input type="radio" name="billing" value="monthly" checked={billing === "monthly"} onChange={() => selectBilling("monthly")} />
+          {t({ key: "commercialSite.monthlyCycle" })}
+        </label>
+        <label className={billing === "yearly" ? "is-selected" : ""}>
+          <input type="radio" name="billing" value="yearly" checked={billing === "yearly"} onChange={() => selectBilling("yearly")} />
+          {t({ key: "commercialSite.yearlyCycle" })}
+        </label>
       </fieldset>
     </section>
-    <div className="pricing-plans public-container" aria-label="Pricing plans">
-      {pricingPlans.map(plan => <article key={plan.id} className={`pricing-plan ${plan.id === "professional" ? "is-recommended" : ""}`} aria-labelledby={`plan-${plan.id}`}>
-        {plan.id === "professional" && <div className="pricing-recommendation">{billing === "yearly" ? "Best value for money" : "Most popular"}</div>}
-        <div className="pricing-plan-summary"><h2 id={`plan-${plan.id}`}>{plan.name}</h2>
-          <p className="pricing-amount" aria-live="polite"><span>$</span> <strong>{billing === "yearly" ? plan.yearlyEquivalent : plan.monthly}</strong> <small>/month</small></p>
-          <Link to={destination} onClick={event => handlePlan(event, plan)} className="public-button">Start for free</Link>
-          <p className="pricing-description">{plan.description}{billing === "yearly" && <><br />Billed annually.</>}</p>
-        </div>
-        <ul className="pricing-features">{plan.features.map((feature, index) => <li key={feature}><img src={commercialAssets.check} alt="" width="13" height="9" /><span className={index === 0 && plan.id !== "starter" ? "pricing-included" : ""}>{feature}{plan.featureNotes?.[feature] && <> <span className="pricing-feature-note">{plan.featureNotes[feature]}</span></>}</span></li>)}</ul>
-        <Link to={destination} onClick={event => handlePlan(event, plan)} className="public-button pricing-bottom-cta">Start for free</Link>
-      </article>)}
-    </div>
+    <section className="public-container pricing-comparison" aria-label={t({ key: "commercialSite.pricingPlans" })}>
+      <p className="pricing-reference">{t({ key: "commercialSite.pricingReference" })}</p>
+      <div className="pricing-plans">{pricingPlans.map(plan => {
+        const selection = createPlanSelection(plan, billing);
+        const action = t({ key: "commercialSite.choosePlan", values: { plan: plan.name } });
+        return <article key={plan.id} className="pricing-plan" aria-labelledby={`plan-${plan.id}`}>
+          <div className="pricing-plan-summary">
+            <h2 id={`plan-${plan.id}`}>{plan.name}</h2>
+            <p className="pricing-description">{t({ key: `commercialSite.${plan.id}` })}</p>
+            <div aria-live="polite" className="pricing-total">
+              <p className="pricing-amount">{t({ key: "commercialSite.monthlyPrice", values: { amount: `$${selection.displayedMonthlyAmount}` } })}</p>
+              {selection.derivedAnnualSubtotal !== null && <><p>{t({ key: "commercialSite.annualized" })}</p>
+                <p>{t({ key: "commercialSite.yearlyTotal", values: { amount: `$${selection.derivedAnnualSubtotal}` } })}</p></>}
+            </div>
+            <Link to={destination} onClick={event => handlePlan(event, plan)} className="public-button">{action}</Link>
+          </div>
+          <ul className="pricing-features">{plan.features.map((feature, index) => <li key={feature}>
+            <Check size={16} aria-hidden="true"/>
+            <span className={index === 0 && plan.id !== "starter" ? "pricing-included" : undefined}>
+              {publicLabel(feature, locale)}{plan.featureNotes?.[feature] && <> <span className="pricing-feature-note">{publicLabel(plan.featureNotes[feature], locale)}</span></>}
+            </span>
+          </li>)}</ul>
+          <Link to={destination} onClick={event => handlePlan(event, plan)} className="public-button pricing-bottom-cta">{action}</Link>
+        </article>;
+      })}</div>
+    </section>
   </>;
 }

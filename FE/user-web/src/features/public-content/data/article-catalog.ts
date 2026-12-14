@@ -1,3 +1,4 @@
+import { articleCopy } from "./article-copy";
 import { introductionArticles } from "@/features/public-introduction";
 
 export const blogCategories = ["General", "Finances", "Legal", "Taxes", "Finding work", "Start a business", "Marketing yourself", "Tools"] as const;
@@ -28,7 +29,10 @@ export function readCategory(value: string | null): BlogCategory | "" { return b
 export function selectArticles(category: BlogCategory | "", query: string, page: number, empty = false) {
   const categoryItems = empty ? [] : blogArticles.filter(article => !category || category === "General" || article.category === category);
   const needle = query.trim().toLocaleLowerCase();
-  const matches = categoryItems.filter(article => `${article.title} ${article.summary}`.toLocaleLowerCase().includes(needle));
+  const matches = categoryItems.filter(article => (["en", "ko", "ja"] as const).some(locale => {
+    const copy = articleCopy(article, locale);
+    return `${copy.title} ${copy.summary}`.toLocaleLowerCase().includes(needle);
+  }));
   const pages = Math.max(1, Math.ceil(matches.length / 6));
   const current = Math.max(1, Math.min(page, pages));
   return { items: matches.slice((current - 1) * 6, current * 6), total: matches.length, page: current, pages, categoryEmpty: categoryItems.length === 0 };

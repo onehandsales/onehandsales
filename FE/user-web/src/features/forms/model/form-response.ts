@@ -1,3 +1,5 @@
+import { formatInstant } from "@/lib/i18n/formatters";
+import type { Locale } from "@/lib/i18n/locale";
 import type { FormAnswer, FormQuestion, FormSubmission, PublishedForm } from "./form-types";
 import { formFileError, isChoice } from "./form-editing";
 // 기능 : 입력 초안은 연락처·질문 답변·로컬 CAPTCHA 확인을 저장 결과와 분리한다.
@@ -33,4 +35,8 @@ export function submissionIssues(published: PublishedForm, input: FormSubmission
 // 기능 : 제출 요청 중 외부 초안 수정이 저장되는 답변을 바꾸지 않도록 복사한다.
 export function copySubmission(value: FormSubmission): FormSubmission { return { ...value, answers: Object.fromEntries(Object.entries(value.answers).map(([id, answer]) => [id, Array.isArray(answer) ? [...answer] : answer && typeof answer === "object" ? { ...answer } : answer])) }; }
 // 기능 : 응답 표시 시각은 기존 목 표본과 동일한 서울 시간대로 통일한다.
-export function responseDate(at: number) { return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "Asia/Seoul" }).format(at) + " - " + new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Seoul" }).format(at); }
+export function responseDate(at: number, locale: Locale) {
+  const date = formatInstant(locale, at, "Asia/Seoul", { month: "short", day: "numeric", year: "numeric" });
+  const time = formatInstant(locale, at, "Asia/Seoul", { hour: "numeric", minute: "2-digit" });
+  return date + " - " + time;
+}

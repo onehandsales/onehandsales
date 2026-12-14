@@ -3,6 +3,26 @@ import { expect, it } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "./router";
 const app = setupPreviewApp("/app/tasks");
+// 기능 : 언어 전환 중에도 범위를 벗어난 시간 입력과 오류가 같은 필드를 가리키는지 확인한다.
+it("keeps the manual validation issue attached to seconds after a language change", async () => {
+  await app.navigate("/app/tasks?task=studio-a%3Atask-initial-chat-2");
+  await app.click('[aria-label="Recorded task time"]');
+  await app.click('[aria-label="Add time entry"]');
+  const duration = '.manual-time-dialog [name="seconds"]';
+  await app.input(duration, "60");
+  await app.click('.manual-time-dialog [type="submit"]');
+  await app.waitFor(() => {
+    expect(app.element(".manual-time-error").textContent).toContain("Enter SEC");
+    expect(document.activeElement).toBe(app.element(duration));
+  });
+  await app.choose(".manual-time-dialog .language-selector select", "ja");
+  const seconds = app.element<HTMLInputElement>(duration);
+  expect(seconds.value).toBe("60");
+  expect(seconds.getAttribute("aria-label")).toBe("秒");
+  expect(seconds.getAttribute("aria-invalid")).toBe("true");
+  expect(app.element(".manual-time-error").textContent).toContain("秒は0〜59");
+});
+
 // 기능 : 같은 프로젝트 재선택 후에도 작업·멤버·요율을 보존하고 저장된 ID와 금액을 재조회한다.
 it("G33 preserves manual fields and saved task identity when reselecting the current project", async () => {
   await app.navigate('/app/tasks?task=studio-a%3Atask-initial-chat-2'); await app.settle();

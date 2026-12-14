@@ -79,6 +79,57 @@ it('bundle preserves project creation return query hash and state',async()=>{
 // 기능 : 정상 publish 뒤 조회 오류는 기존 스타일 초안을 유지하되 각 입력 패널을 읽기 전용으로 표시한다.
 it.each(['fields','theme','color'])('extra review G37 disables %s while the current read has failed',async(panel)=>{
  await create();const id=app.element('.proposal-editor-screen').dataset.proposalId!,original=store.current(scope(),id)!;await app.input('[aria-label="Bottom Border Width"]','7');
- if(panel==='theme')await act(async()=>button('Classic').click());if(panel==='color')await app.click('[aria-label="Title Color"]');vi.mocked(store.read).mockRejectedValueOnce(new Error('style publication read unavailable'));await act(async()=>{await store.create(scope(),{templateId:original.templateId,clientId:original.clientId,projectId:original.projectId,clientName:'',clientEmail:'',projectName:''},crypto.randomUUID(),new AbortController().signal);});await app.waitFor(()=>expect(document.body.textContent).toContain('style publication read unavailable'));
+ if(panel==='theme')await act(async()=>button('Classic').click());if(panel==='color')await app.click('[aria-label="Title Color"]');vi.mocked(store.read).mockRejectedValueOnce(new Error('style publication read unavailable'));await act(async()=>{await store.create(scope(),{templateId:original.templateId,clientId:original.clientId,projectId:original.projectId,clientName:'',clientEmail:'',projectName:''},crypto.randomUUID(),new AbortController().signal);});await app.waitFor(()=>expect(document.body.textContent).toContain('Unable to load proposals.'));
  const selector=panel==='theme'?'[aria-label="Theme Cover"]':panel==='color'?'[aria-label="Color Hex"]':'[aria-label="Bottom Border Width"]';expect(app.element<HTMLInputElement>(selector).disabled).toBe(true);await act(async()=>button('Retry loading proposals').click());await app.waitFor(()=>expect(app.element<HTMLInputElement>(selector).disabled).toBe(false));expect(store.current(scope(),id)).toEqual(original);if(panel==='fields')expect(app.element<HTMLInputElement>(selector).value).toBe('7');
+});
+
+// 기능 : 제안서가 외부에서 바뀌었을 때 열린 항목 초안을 유지하고 오래된 저장을 차단한다.
+it("keeps the opened item draft without writing over a newer proposal revision", async () => {
+  await create();
+  const id = app.element(".proposal-editor-screen").dataset.proposalId!;
+  const original = store.current(scope(), id)!;
+  await app.click("[data-proposal-item-edit]");
+  await app.input('.proposal-item-editor [name="title"]', "Retained item draft");
+  const save = vi.spyOn(store, "saveItem");
+
+  await act(async () => {
+    await store.saveStyle(scope(), id, original.revision, { ...original.style, borderWidth: 2 }, "next-revision", new AbortController().signal);
+  });
+  await app.waitFor(() => {
+    expect(app.element(".proposal-item-editor [role=alert]").textContent).toContain("changed while you were editing");
+    expect(app.element<HTMLButtonElement>('.proposal-item-editor [type="submit"]').disabled).toBe(true);
+  });
+  expect(app.element<HTMLInputElement>('.proposal-item-editor [name="title"]').value).toBe("Retained item draft");
+  const form = app.element(".proposal-item-editor form");
+  await act(async () => { form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+  expect(save).not.toHaveBeenCalled();
+  expect(store.current(scope(), id)?.packages).toEqual(original.packages);
+});
+
+// 기능 : 항목 편집 중 재조회가 실패해도 초안과 재시도 후 모달 안의 초점을 보존한다.
+it("retains the item draft and dialog focus when retrying a failed read", async () => {
+  await create();
+  const id = app.element(".proposal-editor-screen").dataset.proposalId!;
+  const original = store.current(scope(), id)!;
+  await app.click("[data-proposal-item-edit]");
+  const dialog = app.element(".proposal-item-editor");
+  const input = app.element<HTMLInputElement>('.proposal-item-editor [name="title"]');
+  const submit = app.element<HTMLButtonElement>('.proposal-item-editor [type="submit"]');
+  await app.input('.proposal-item-editor [name="title"]', "Retained after retry");
+  vi.mocked(store.read).mockRejectedValueOnce(new Error("item publication read unavailable"));
+
+  await act(async () => {
+    await store.create(scope(), {
+      templateId: original.templateId, clientId: original.clientId, projectId: original.projectId,
+      clientName: "", clientEmail: "", projectName: "",
+    }, "unrelated-publication", new AbortController().signal);
+  });
+  await app.waitFor(() => expect(dialog.textContent).toContain("Unable to load proposals."));
+  expect(submit.disabled).toBe(true);
+  const retry = app.element<HTMLButtonElement>('.proposal-item-editor [role="alert"] button');
+  await act(async () => { retry.focus(); retry.click(); });
+  await app.waitFor(() => expect(submit.disabled).toBe(false));
+  expect(dialog.contains(document.activeElement)).toBe(true);
+  expect(input.value).toBe("Retained after retry");
+  expect(store.current(scope(), id)).toEqual(original);
 });

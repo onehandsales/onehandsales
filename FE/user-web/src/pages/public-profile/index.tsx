@@ -1,9 +1,29 @@
-import { useLogoUrl } from "@/features/company-settings/hooks/use-company-logo";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { PublicCompanySummary } from "@/features/company-settings/components/public-company-summary";
 import { useCompanySetup } from "@/features/company-setup/data/company-context";
-import "@/styles/company-settings.css";
-import { Link,useParams } from "react-router-dom";
-// 기능 : 로그인과 별도로 저장된 공개 여부를 확인하며 포털 접근 정책을 변경하지 않는다.
+import { useLocale } from "@/lib/i18n/use-locale";
+import "@/styles/workspace-settings.css";
+
+// 기능 : 저장된 공개 필드만 표시하고 설정에서 온 경우 같은 회사 설정으로 복귀한다.
 export function PublicProfilePage() {
-  const { slug = "" } = useParams(); const { store } = useCompanySetup(); const company = store.publicCompany(slug); const url = useLogoUrl(company?.logo ?? null);
-  return <main id="main-content" tabIndex={-1} className="local-company-profile">{company?.enabled ? <>{url && <img src={url} alt="Company logo" />}<h1>{company.name}</h1><p>{company.country}</p></> : <><h1>{company ? "This public profile is unavailable" : "Public profile not found"}</h1><p>{company ? "The company has disabled this public profile." : "This profile is currently unavailable."}</p></>}<nav><Link to="/">Public site</Link><Link to="/app/settings/company">Company settings</Link></nav></main>;
+  const { t } = useLocale();
+  const { slug = "" } = useParams();
+  const { state } = useLocation();
+  const { store } = useCompanySetup();
+  const company = store.publicCompany(slug);
+  const returnTo = state?.companySettingsReturn;
+  const fromSettings = returnTo?.pathname === "/app/settings/company";
+
+  return (
+    <main id="main-content" tabIndex={-1} className="workspace-public-profile">
+      <div className="workspace-public-profile-card">
+        <PublicCompanySummary company={company} heading="h1" />
+        <nav>
+          {fromSettings ? <Link to={{ pathname: returnTo.pathname, search: returnTo.search, hash: returnTo.hash }} state={returnTo.state}>
+            {t({ key: "company.companyHeading" })}
+          </Link> : <Link to="/">{t({ key: "company.publicSite" })}</Link>}
+        </nav>
+      </div>
+    </main>
+  );
 }

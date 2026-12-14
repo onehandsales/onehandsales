@@ -1,0 +1,125 @@
+.workspace-settings {
+  --settings-gutter: clamp(16px, 4vw, 58px);
+  min-height: 100dvh;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.workspace-settings .company-settings-header {
+  padding: 32px var(--settings-gutter) 0;
+  background: var(--color-surface);
+  border-color: var(--color-divider);
+}
+.workspace-settings .company-settings-header h1 { margin-bottom: 16px; }
+.workspace-settings .company-settings-header nav { gap: 8px clamp(12px, 3vw, 28px); }
+.workspace-settings .company-settings-header nav a {
+  padding: 10px 2px 12px;
+  color: var(--color-muted);
+  min-height: 44px;
+}
+.workspace-settings .company-settings-header nav a[aria-current] {
+  color: var(--color-primary);
+  border-bottom: 2px solid var(--color-primary);
+}
+.workspace-settings .company-settings-layout {
+  grid-template-columns: minmax(144px, 192px) minmax(0, 820px);
+  align-items: start;
+  padding: 32px var(--settings-gutter) 64px;
+}
+.workspace-settings .company-account-nav a { color: var(--color-muted); border-radius: var(--radius-control); font-size: 14px; }
+.workspace-settings .company-account-nav a[aria-current] { background: var(--color-primary-soft); color: var(--color-primary); }
+.workspace-settings .company-settings-panel,
+.workspace-settings .branding-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-panel);
+  min-width: 0;
+}
+.workspace-settings .company-settings-panel > header,
+.workspace-settings .branding-panel > header {
+  border-color: var(--color-divider);
+  align-items: flex-start;
+}
+.workspace-settings .button.company-save { background: var(--color-primary); }
+.workspace-settings .button.company-save:hover:enabled { background: var(--color-primary-hover); }
+.workspace-settings .button.company-save:disabled:not([aria-busy="true"]) { background: var(--color-disabled); color: var(--color-on-disabled); }
+.workspace-settings .company-settings-panel > header p,
+.workspace-settings .branding-panel > header p,
+.workspace-settings-description {
+  margin-top: 8px;
+  color: var(--color-muted);
+  line-height: var(--line-body);
+}
+.workspace-settings-section + .workspace-settings-section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--color-divider); }
+.workspace-settings-section > h3 { margin: 0 0 14px; font-size: 17px; font-weight: var(--weight-semibold); }
+.workspace-settings .company-settings-row,
+.workspace-settings .company-settings-row.profile-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.workspace-settings .company-settings-row.address-row { border: 0; padding: 20px 0 0; }
+.workspace-settings .company-settings-row.profile-row { margin-top: 16px; padding: 0; border: 0; }
+.workspace-settings .company-settings-logo { padding: 20px 0 0; }
+.workspace-settings .company-settings-logo > p { margin-top: 10px; }
+.workspace-settings .company-settings-panel :is(input:not([type="file"]), select),
+.workspace-settings .company-address-summary,
+.workspace-settings .brand-header-select [role="combobox"],
+.workspace-settings .brand-select-look,
+.workspace-settings .brand-color {
+  min-height: 44px;
+  border-color: var(--color-control-border);
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+  background: var(--color-control-surface);
+}
+.workspace-settings .company-settings-panel [aria-invalid="true"] { border-color: var(--color-danger); }
+.workspace-settings .company-profile-toggle { background: var(--color-hover); border-radius: var(--radius-control); }
+.workspace-settings .company-profile-toggle button { min-height: 44px; border-radius: var(--radius-control); color: var(--color-muted); }
+.workspace-settings .company-profile-toggle button[aria-pressed="true"] { color: var(--color-primary); border-color: var(--color-control-border); background: var(--color-surface); }
+.workspace-settings .company-profile-url { display: flex; align-items: center; background: var(--color-hover); border-radius: var(--radius-control); }
+.workspace-settings .company-profile-url input { width: 0; margin: 0; }
+.workspace-settings .profile-saved-link,
+.workspace-settings .company-edit-actions a,
+.workspace-public-profile a,
+.workspace-settings .portal-brand-return { color: var(--color-primary); font-weight: var(--weight-semibold); }
+.workspace-settings .profile-saved-link { display: inline-flex; margin-top: 8px; min-height: 44px; align-items: center; font-size: 14px; }
+.workspace-settings .company-profile-notice { margin-top: 6px; }
+.workspace-settings .company-save-notice { border-color: var(--color-divider); border-top-color: var(--color-success); }
+.workspace-settings .company-save-notice > button { min-width: 44px; min-height: 44px; }
+.workspace-settings .company-edit-actions .button--quiet { border-color: transparent; color: var(--color-primary); }
+.workspace-settings .branding-layout { padding: 32px var(--settings-gutter) 64px; }
+.workspace-settings .brand-columns { gap: clamp(18px, 4vw, 48px); align-items: start; }
+.workspace-settings .brand-preview {
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-panel);
+  background: var(--color-canvas);
+  min-width: 0;
+}
+.workspace-settings .brand-field > h4 { display: flex; align-items: center; gap: 8px; font-weight: var(--weight-semibold); }
+.workspace-settings .brand-preview > h3 { color: var(--color-ink); font-weight: var(--weight-semibold); }
+.workspace-settings .sample-invoice-title { font-size: clamp(18px, 3vw, 26px); font-weight: var(--weight-semibold); }
+.workspace-settings .branding-panel > form .brand-edit-actions { flex-wrap: wrap; }
+.workspace-public-profile { min-height: 100dvh; display: grid; align-items: start; justify-items: center; padding: clamp(32px, 9vw, 120px) 16px; background: var(--color-canvas); }
+.workspace-public-profile-card { width: min(100%, 640px); padding: clamp(26px, 6vw, 64px); background: var(--color-surface); border: 1px solid var(--color-divider); border-radius: var(--radius-panel); overflow-wrap: anywhere; }
+.workspace-public-profile-card h1 { margin-block: 12px; }
+.workspace-public-profile-card > img { display: block; width: 88px; height: 88px; object-fit: contain; margin-bottom: 18px; }
+.workspace-public-profile-card nav { margin-top: 22px; }
+.workspace-public-profile-card a { display: inline-flex; min-height: 44px; align-items: center; }
+@media (max-width: 700px) {
+  .workspace-settings .company-settings-header { padding-top: 20px; }
+  .workspace-settings .company-settings-layout, .workspace-settings .branding-layout { padding-top: 20px; }
+  .workspace-settings .company-settings-row, .workspace-settings .company-settings-row.profile-row { grid-template-columns: minmax(0,1fr); }
+  .workspace-settings .company-settings-panel > header, .workspace-settings .branding-panel > header { flex-wrap: wrap; }
+}
+
+.workspace-public-profile-preview {
+  padding: 20px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-panel);
+  overflow-wrap: anywhere;
+}
+.workspace-public-profile-preview img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin-bottom: 12px;
+}
+.workspace-public-profile-preview h3 { margin-bottom: 6px; font-weight: var(--weight-semibold); }

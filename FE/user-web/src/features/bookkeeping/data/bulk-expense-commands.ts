@@ -1,6 +1,6 @@
 import type { PreviewScope } from "@/features/preview";
 import type { BulkExpenseInput, LedgerData, LedgerExpense } from "../model/bookkeeping-types";
-import { copyExpense } from "../model/expense-values";
+import { canEditExpense, copyExpense } from "../model/expense-values";
 type Boundary = { data(id: string): LedgerData; assertScope(scope: PreviewScope, write?: boolean): void; wait(scope: PreviewScope, signal: AbortSignal, write?: boolean): Promise<void>; failWrite(): void; publish(): void };
 // 기능 : 고정 ID·revision의 선택 집합을 모두 검증한 후 분류만 원자 갱신한다.
 export function bulkExpenseCommands(boundary: Boundary) {
@@ -13,7 +13,7 @@ export function bulkExpenseCommands(boundary: Boundary) {
     const command = attempt.input; const data = boundary.data(scope.workspaceId);
     const category = command.personal ? data.categories.find(row => row.group === "PERSONAL" && row.locked) : data.categories.find(row => row.id === command.categoryId && row.group !== "PERSONAL");
     if ((command.personal || command.categoryId) && (!category || category.workspaceId !== scope.workspaceId)) throw new Error("Choose an available category in this workspace.");
-    const rows = command.targets.map(target => { const row = data.expenses.find(value => value.id === target.id && value.workspaceId === scope.workspaceId); if (!row || row.revision !== target.revision) throw new Error("An expense changed or is unavailable. Nothing was updated. Cancel editing and select again."); if (row.reimbursed || row.billingStatus === "billed") throw new Error("Billed or reimbursed expenses cannot be bulk edited. Nothing was updated."); return row; });
+    const rows = command.targets.map(target => { const row = data.expenses.find(value => value.id === target.id && value.workspaceId === scope.workspaceId); if (!row || row.revision !== target.revision) throw new Error("An expense changed or is unavailable. Nothing was updated. Cancel editing and select again."); if (!canEditExpense(row)) throw new Error("Billed or reimbursed expenses cannot be bulk edited. Nothing was updated."); return row; });
     boundary.failWrite(); const updated = rows.map(row => ({ ...row, categoryId: category?.id ?? null, personal: command.personal, billable: command.personal ? false : row.billable, revision: row.revision + 1 }));
     const byId = new Map(updated.map(row => [row.id, row])); data.expenses = data.expenses.map(row => byId.get(row.id) ?? row); attempt.result = updated.map(copyExpense); boundary.publish(); return updated.map(copyExpense);
   }

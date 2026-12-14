@@ -1,35 +1,52 @@
+import { ArrowRight, CalendarDays, FileText, UsersRound } from "lucide-react";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { publicAssets } from "../data/public-assets";
+import { publicLabel } from "../model/public-label";
 import { PublicLink } from "./public-link";
 import { SignupForm } from "./signup-form";
 
-// 기능 : 원본의 별·리뷰 집계 문구·플랫폼 이미지를 역사적 홍보 표시로 재현한다.
+// 기능 : 참조 자료의 평점 표시와 자료 출처를 함께 제공한다.
 export function ReviewRating({ compact = false }: { compact?: boolean }) {
+  const { t } = useLocale();
   return <div className={`public-rating ${compact ? "is-compact" : ""}`}>
-    <img src={publicAssets.stars} alt="5 stars" /><span>based on 1,000+ reviews from</span>
-    <img src={publicAssets.reviewBrands} alt="Review platforms" />
+    <img src={publicAssets.stars} alt={t({ key: "publicSite.ratingAlt" })}/>
+    <span>{t({ key: "publicSite.ratingSource" })}</span>
+    <img src={publicAssets.reviewBrands} alt={t({ key: "publicSite.ratingPlatforms" })}/>
   </div>;
 }
 
-// 기능 : 관련 인증 흐름 첫 캡처로 보완한 공개 hero와 정적인 알림 이미지를 조합한다.
+// 기능 : 작업공간 소개와 기존 고객군별 목적지를 현재 언어로 연결한다.
+export function PublicAudiences() {
+  const { locale, t } = useLocale();
+  return <nav className="public-audiences public-wide" aria-label={t({ key: "publicSite.businessTypes" })}>
+    <PublicLink href="/software/small-businesses">{publicLabel("Small businesses", locale)}</PublicLink>
+    <PublicLink href="/software/agencies">{publicLabel("Agencies", locale)}</PublicLink>
+    <PublicLink href="/software/freelancing">{publicLabel("Freelancers", locale)}</PublicLink>
+  </nav>;
+}
+
+// 기능 : OneHand CRM의 실제 업무 범위를 소개하고 이메일 초안을 가입에 전달한다.
 export function LandingHero() {
-  return <>
-    <nav className="public-audiences public-wide" aria-label="Business types">
-      <PublicLink href="/software/small-businesses">Small businesses</PublicLink><PublicLink href="/software/agencies">Agencies</PublicLink><PublicLink href="/software/freelancing">Freelancers</PublicLink>
-    </nav>
-    <section className="public-hero" data-reference="hero">
-      <div className="public-container public-hero-grid">
-        <div className="public-hero-copy"><h1>Run your entire<br />business in<br />one place</h1>
-          <p>The only business management tool that combines CRM, time tracking, project management, invoicing and payments.</p>
-          <SignupForm /><ReviewRating compact />
-        </div>
-        <div className="public-hero-art" role="img" aria-label="Business owner with illustrative paid invoice, new lead and expense notifications">
-          <img className="public-hero-branch" src={publicAssets.branch} alt="" />
-          <div className="public-hero-portrait"><div /><img src={publicAssets.girl} alt="" /></div>
-          <div className="public-notice notice-paid"><img src={publicAssets.paid} alt="" /><div><span>$4,500</span><strong>Invoice paid</strong></div></div>
-          <div className="public-notice notice-lead"><img src={publicAssets.lead} alt="" /><div><span>New lead</span><strong>Intake form completed</strong></div></div>
-          <div className="public-notice notice-expense"><img src={publicAssets.expense} alt="" /><div><span>$300</span><strong>Expense deducted</strong></div></div>
+  const { locale, t } = useLocale();
+  return <section className="onehand-landing-hero">
+    <div className="public-wide onehand-hero-grid">
+      <div className="onehand-hero-copy">
+        <h1>{t({ key: "publicSite.hero" })}</h1>
+        <p>{t({ key: "publicSite.heroDescription" })}</p>
+        <SignupForm/>
+        <PublicLink href="/crm" className="public-feature-link">
+          {t({ key: "publicSite.preview" })}<ArrowRight size={18} aria-hidden="true"/>
+        </PublicLink>
+      </div>
+      <div className="onehand-hero-visual">
+        <img src="/brand/onehand-workspace.webp" width="1320" height="880" alt={t({ key: "publicSite.heroPhoto" })} fetchPriority="high"/>
+        <div className="onehand-hero-topics">
+          <span><UsersRound size={18} aria-hidden="true"/>{publicLabel("Client Management", locale)}</span>
+          <span><CalendarDays size={18} aria-hidden="true"/>{publicLabel("Project Management", locale)}</span>
+          <span><FileText size={18} aria-hidden="true"/>{publicLabel("Invoicing", locale)}</span>
         </div>
       </div>
-    </section>
-  </>;
+    </div>
+    <PublicAudiences/>
+  </section>;
 }

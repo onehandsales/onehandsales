@@ -1,3 +1,4 @@
+import { LocaleProvider } from "@/lib/i18n/locale-provider";
 import { loginThroughForm } from "@/test/auth-flow";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -15,7 +16,7 @@ let publicState: ReturnType<typeof usePublicExperience>;
 // 기능 : 실제 앱 공급자의 실행 범위와 공개 인계를 읽어 외부 효과 없는 상태 변화를 확인한다.
 function ScopeProbe() { runtime = usePreviewEnvironment().runtime; publicState = usePublicExperience(); return null; }
 // 기능 : 제품과 같은 공급자·라우터 조립에 읽기 전용 관찰자만 추가한다.
-function TestApp() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
+function TestApp() { return <LocaleProvider storage={{ getItem: () => "en", setItem: () => {} }}><AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders></LocaleProvider>; }
 const quote = "/quote-template/ecommerce-website";
 const scrollDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
 const dialogMethods = ["showModal", "close"] as const;
@@ -376,7 +377,26 @@ describe("G06 template routes and connected handoffs", () => {
     expect(element(".template-card").getAttribute("href")).toBe(quote);
   });
 
-  // 기능 : 빈 카탈로그·검색 무결과·실패와 재시도를 서로 다른 상태로 확인한다.
+  // 기능 : 무결과 화면에서 필터를 지워도 검색과 출발 문맥·초점이 유지되는지 확인한다.
+  it("clears zero-result filters on a type alias while preserving search, focus and other URL values", async () => {
+    await navigate("/templates/invoices?industry=Acting&q=itemized&keep=yes#catalog");
+    await settle();
+    expect(element(".template-empty h2").textContent).toBe("No matching templates");
+    const reset = [...container.querySelectorAll<HTMLButtonElement>(".template-empty button")].find(button => button.textContent === "Reset filters");
+    expect(reset).toBeDefined();
+    await act(async () => reset?.click());
+    const params = new URLSearchParams(location.search);
+    expect(params.get("industry")).toBeNull();
+    expect(params.get("type")).toBe("All");
+    expect(params.get("q")).toBe("itemized");
+    expect(params.get("keep")).toBe("yes");
+    expect(location.hash).toBe("#catalog");
+    expect(document.activeElement).toBe(element(".template-search input"));
+    await settle();
+    expect(element(".template-grid").textContent).toContain("Itemized");
+  });
+
+  // 기능 : 목 조회 실패 뒤 검색을 보존하고 전체 빈 데이터와 검색 결과 없음을 구분한다.
   it("preserves query after failure and distinguishes empty and no match", async () => {
     await scenario("read-error"); const url = "/templates?type=Quotes&q=ecommerce#catalog";
     await navigate(url); await settle(130); expect(element('[role="alert"]').textContent).toContain("could not be loaded");
@@ -455,12 +475,17 @@ describe("G06 template routes and connected handoffs", () => {
 
   // 기능 : 로컬 로그인 이후 선택 상세의 query·hash를 유지하고 계정 문서 생성과 구분한다.
   it("continues the selected template after local login with full return URL", async () => {
-    const url = quote + "?entry=login#quote-section-2";
-    await navigate(url); await click(".template-detail-hero .public-button"); await click('.auth-header a[href="/login"]');
+    const origin = "/templates?type=Quotes&q=ecommerce&entry=login#catalog";
+    await navigate(origin); await settle();
+    await click('.template-card[href="/quote-template/ecommerce-website"]');
+    await click('.quote-reading a[href$="#quote-section-2"]');
+    const url = currentUrl();
+    await click(".template-detail-hero .public-button"); await click('.auth-header a[href="/login"]');
     await loginThroughForm(container); await settle(700);
     expect(element(".auth-boundary").textContent).toContain("Your template selection has been saved");
     await click(".auth-boundary .auth-primary"); expect(currentUrl()).toBe(url);
-    expect(element('.template-breadcrumb a:nth-of-type(2)').getAttribute("href")).toBe("/templates");
+    expect(element('.template-breadcrumb a:nth-of-type(2)').getAttribute("href")).toBe(origin);
+    await backToCatalog(); expect(currentUrl()).toBe(origin);
   });
 
   // 기능 : 청구서의 서로 다른 CTA·15개 로컬 링크·Google 안내 닫기와 생성기 왕복을 확인한다.

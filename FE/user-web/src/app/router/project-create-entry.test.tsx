@@ -13,7 +13,7 @@ async function key(value: string) { const event = new KeyboardEvent("keydown", {
 describe("G21 project creation", () => {
   // 기능 : 같은 틱의 조합 종료 제출과 이전 종료의 새 조합 해제를 막고 명시적 생성을 허용한다.
   it("G21 extra review rejects composition end submission until input settles", async () => {
-    await click(".project-list-tools a"); await settle(); await selectClient(); await input(".project-title-field input", "Composed project");
+    await click(".project-directory-heading a"); await settle(); await selectClient(); await input(".project-title-field input", "Composed project");
     await act(async () => {
       const title = element(".project-title-field input");
       title.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
@@ -30,7 +30,7 @@ describe("G21 project creation", () => {
   });
   // 기능 : 닫힌 고객 선택의 이전 행이 선택값과 외부 초점을 바꾸지 못하게 한다.
   it("G21 followup rejects closed client picker options", async () => {
-    await click(".project-list-tools a"); await settle(); await selectClient();
+    await click(".project-directory-heading a"); await settle(); await selectClient();
     await click(".project-client-trigger");
     const option = element<HTMLButtonElement>('.project-client-menu [role="option"]:nth-child(2)');
     const title = element<HTMLInputElement>(".project-title-field input");
@@ -43,7 +43,7 @@ describe("G21 project creation", () => {
   });
   // 기능 : 하위 고객 폼으로 전환한 직후 이전 부모 제출이 프로젝트를 생성하지 않게 한다.
   it("G21 followup suspends parent submission during nested client editing", async () => {
-    await click(".project-list-tools a"); await settle(); await selectClient();
+    await click(".project-directory-heading a"); await settle(); await selectClient();
     await input(".project-title-field input", "Parent draft"); await click(".project-client-trigger");
     const parent = element("#new-project-form");
     await act(async () => {
@@ -59,7 +59,7 @@ describe("G21 project creation", () => {
   });
   // 기능 : 부모 프로젝트 시나리오 교체 직후 하위 고객 요청이 늦게 저장되지 않는지 확인한다.
   it("G21 batch cancels nested client work when the parent context changes", async () => {
-    await click(".project-list-tools a"); await settle(); await click(".project-client-trigger"); await click(".project-new-client");
+    await click(".project-directory-heading a"); await settle(); await click(".project-client-trigger"); await click(".project-new-client");
     await input('#new-client-form input[name="contactName"]', "Aborted child"); await input('#new-client-form input[name="email"]', "child@example.test");
     await click('[form="new-client-form"]');
     await act(async () => {
@@ -84,7 +84,7 @@ describe("G21 project creation", () => {
   });
   // 기능 : 사용자 변경과 즉시 이력 복귀가 이전 조합·제출 잠금을 다음 생성에 남기지 않는다.
   it("G21 batch isolates actor changes and interrupted navigation", async () => {
-    await click(".project-list-tools a"); await settle(); await selectClient(); await input(".project-title-field input", "Old actor project");
+    await click(".project-directory-heading a"); await settle(); await selectClient(); await input(".project-title-field input", "Old actor project");
     const form = element("#new-project-form");
     await act(async () => {
       const actor = element<HTMLSelectElement>(".preview-tools label:first-of-type select"); actor.value = "preview-b"; actor.dispatchEvent(new Event("change", { bubbles: true }));
@@ -98,7 +98,7 @@ describe("G21 project creation", () => {
   });
   // 기능 : 프로젝트 하위에서 저장한 고객 ID를 그대로 선택하며 고객 취소와 프로젝트 취소를 분리한다.
   it("G21 batch creates one nested client and preserves the project draft", async () => {
-    await click(".project-list-tools a"); await settle(); await input(".project-title-field input", "Nested project");
+    await click(".project-directory-heading a"); await settle(); await input(".project-title-field input", "Nested project");
     await click(".project-client-trigger"); await click(".project-new-client");
     await input('#new-client-form input[name="contactName"]', "Nested Contact"); await input('#new-client-form input[name="email"]', "nested@example.test");
     await click('[form="new-client-form"]'); await click('[form="new-client-form"]'); await settle();
@@ -120,7 +120,7 @@ describe("G21 project creation", () => {
   });
   // 기능 : 실제 이동 직후 이전 화면의 제출과 닫기가 새 방문이나 저장 원본을 바꾸지 않는지 확인한다.
   it("G21 batch rejects stale submit and close before route cleanup", async () => {
-    await click(".project-list-tools a"); await settle(); await selectClient(); await input(".project-title-field input", "Stale project");
+    await click(".project-directory-heading a"); await settle(); await selectClient(); await input(".project-title-field input", "Stale project");
     const form = element("#new-project-form"); const close = element(".project-dialog .dialog__close");
     await act(async () => {
       await router.navigate("/app/projects?keep=new#visit", { state: { retained: "new" } });
@@ -133,10 +133,10 @@ describe("G21 project creation", () => {
   });
   // 기능 : 떠난 방문의 요청이 실패를 소비하지 않고 새 방문의 첫 제출에서만 일회 오류를 내는지 확인한다.
   it("G21 batch aborts pending writes before cleanup without consuming failure", async () => {
-    await choose('[aria-label="Project scenario"]', "write-error"); await click(".project-list-tools a"); await settle();
+    await choose('[aria-label="Project scenario"]', "write-error"); await click(".project-directory-heading a"); await settle();
     await selectClient(); await input(".project-title-field input", "Cancelled write"); await click(submit);
     await act(async () => { await router.navigate("/app/projects?visit=new"); await new Promise(resolve => setTimeout(resolve, 250)); });
-    await settle(); await click(".project-list-tools a"); await settle(); await selectClient(); await input(".project-title-field input", "Retry project");
+    await settle(); await click(".project-directory-heading a"); await settle(); await selectClient(); await input(".project-title-field input", "Retry project");
     await click(submit); await settle();
     expect(element('#new-project-form [role="alert"]').textContent).toContain("Unable to create");
     await click(submit); await settle(); await settle();
@@ -146,7 +146,7 @@ describe("G21 project creation", () => {
   it("preserves navigation context when cancelling from either entry", async () => {
     for (const path of ["/app/projects?keep=1#board", "/app/clients/studio-a%3Aclient-doe?keep=1#projects"]) {
       await act(async () => router.navigate(path, { state: { retained: true } })); await settle();
-      await click(path.includes("/clients/") ? '[aria-label="Add project"]' : ".project-list-tools a"); await settle();
+      await click(path.includes("/clients/") ? '[aria-label="Add project"]' : ".project-directory-heading a"); await settle();
       await click(".project-dialog .dialog__close");
       expect(window.location.pathname + window.location.search + window.location.hash).toBe(path);
       expect(router.state.location.state).toEqual({ retained: true });
@@ -154,7 +154,7 @@ describe("G21 project creation", () => {
   });
   // 기능 : 조합 Enter/Escape를 차단하고 고객 하위 폼을 다녀온 뒤 정상 제출한다.
   it("guards composing keys and clears composition on the nested client transition", async () => {
-    await click(".project-list-tools a"); await settle(); await input(".project-title-field input", "Composing title");
+    await click(".project-directory-heading a"); await settle(); await input(".project-title-field input", "Composing title");
     await act(async () => element(".project-title-field input").dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
     expect((await key("Escape")).defaultPrevented).toBe(true); expect((await key("Enter")).defaultPrevented).toBe(true);
     await click(".project-client-trigger"); await click(".project-new-client"); await click(".client-dialog .dialog__close");
@@ -163,7 +163,7 @@ describe("G21 project creation", () => {
   });
   // 기능 : 필수 오류는 수정할 입력과 연결되고 해당 제어로 초점이 이동한다.
   it("focuses and describes invalid title and client controls", async () => {
-    await click(".project-list-tools a"); await settle(); await click(submit); await settle();
+    await click(".project-directory-heading a"); await settle(); await click(submit); await settle();
     const title = element<HTMLInputElement>(".project-title-field input");
     expect(document.activeElement).toBe(title); expect(title.getAttribute("aria-invalid")).toBe("true");
     expect(document.getElementById(title.getAttribute("aria-describedby") ?? "")?.textContent).toContain("title");
@@ -193,7 +193,7 @@ describe("G21 project creation", () => {
   });
   // 기능 : 같은 URL의 새 이력에서 이전 생성 요청과 제목 초안을 폐기한다.
   it("cancels a delayed creation when its route entry is replaced", async () => {
-    await choose('[aria-label="Project scenario"]', "slow"); await click(".project-list-tools a"); await settle(1700);
+    await choose('[aria-label="Project scenario"]', "slow"); await click(".project-directory-heading a"); await settle(1700);
     await selectClient(); await input(".project-title-field input", "Aborted project"); await click(submit);
     await navigate("/app/projects?create=project&visit=2"); await settle(1700);
     expect(element<HTMLInputElement>(".project-title-field input").value).toBe("");

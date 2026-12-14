@@ -1,7 +1,7 @@
 # Gummble 보충 조사 기준
 
 기준 갱신: 2026-12-10
-상태: Bonsai 로컬 자료 확보 / 이번 문서 정비의 MCP·실계정 실행 없음
+상태: Bonsai 로컬 자료 보존 / 토스 MCP 이미지 읽기·참고 분류 수행 / 실계정 업무 실행 없음
 
 [026](../DECISIONS/026_uxui_toss_clarity_simplicity.md)에 따라 디자인 방향은 토스의 깔끔함·단순함이다. Gummble은 화면 사례·흐름을 확인하는 보충 수단이며, 사용 여부가 구현이나 정책의 완료 근거가 되지 않는다.
 
@@ -20,12 +20,12 @@ Bonsai 자료는 [로컬 분석 색인](../../../bonsai_analysis/README.md), [�
 5. 공식 자료와 다른 버전·계정 조건이 있으면 그 차이를 남긴다. 없는 화면을 제품의 지원/미지원으로 단정하지 않는다.
 6. 자료 부족이 기능 보존·디자인 변경에 주는 영향을 기록한다. 독립적으로 진행 가능한 화면의 작업을 전체 보류하지 않는다.
 
-현재 토스 Gummble 화면 수집을 수행했거나 특정 컬렉션의 충분성을 확인한 상태는 아니다. 공식 자료의 범위는 [UX/UI 방향](UX_UI_DIRECTION.md)을 따른다. 새 원본 수집·실계정 조작·다운로드 등은 해당 작업의 허용 범위에서만 수행한다.
+2026-12-10 재정비에서는 Toss iOS 카탈로그를 조회하고 이미지 4개를 직접 읽어 3개를 참고 화면으로 채택했다. 홈 검색에서 반환된 캐릭터 뽑기는 제외했으며 검색 이름과 실제 이미지의 차이를 구분했다. [iOS 조사 이력](UX_UI_DIRECTION.md#toss-ios-reference-history)에 ID·URL·관찰 내용·적용 한계를 남겼다. 현재 시각 참고는 [토스 공개 웹과 사용자 이미지](UX_UI_DIRECTION.md#toss-reference-register)다.
 
 ## 도구와 업무 실행의 구분
 
 [Gummble MCP 안내](https://docs.gummble.com/docs/mcp)의 서버 주소는 https://mcp.gummble.com/mcp 이다. 주소가 있다는 사실과 연결 성공·화면 확보·실계정 검증은 서로 다르다. Gummble의 디자인 조사와 실제 Bonsai 계정 데이터를 다루는 Bonsai MCP를 혼동하지 않는다.
 
-이번 문서 정비로 외부 계정·API·업무 실행을 요청하거나 새 보고서·증거 파일을 만들지 않는다. 기존 분석·TODO의 연결을 우선 활용한다.
+문서 근거를 위한 읽기 전용 MCP/공식 자료 조회와 제품의 외부 계정·API·업무 실행을 구분한다. 새 보고서·증거 파일을 만들지 않고 기존 분석·TODO의 연결을 우선 활용한다.
 
 관련 문서: [Bonsai 조사 이력](BONSAI_BENCHMARK_RESEARCH.md), [화면 대조](USER_FLOW_AND_SCREENS.md), [UX 검토](../UX_REVIEW_CHECKLIST.md).

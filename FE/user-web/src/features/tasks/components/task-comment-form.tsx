@@ -1,3 +1,5 @@
+import { useLocale } from "@/lib/i18n/use-locale";
+import { Button } from "@/components/ui/button";
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { taskInitials } from "../model/task-values";
@@ -7,6 +9,7 @@ import { useTaskComposition } from "../hooks/use-task-composition";
 
 // 기능 : 댓글 입력·제출 snapshot·요청별 취소와 조합 및 초점 수명을 분리한다.
 export function TaskCommentForm({ taskId, actorName }: { taskId: string; actorName: string }) {
+  const { t, locale } = useLocale();
   const { store, scope } = useTasks(); const mutation = useTaskMutation(); const [body, setBody] = useState("");
   const draft = useRef(""); const attempt = useRef<object | null>(null); const renderedAttempt = attempt.current;
   const composition = useTaskComposition(mutation.entry.key, mutation.entry.isCurrent);
@@ -40,12 +43,12 @@ export function TaskCommentForm({ taskId, actorName }: { taskId: string; actorNa
   }, [focusRequest, mutation.pending, mutation.entry]);
   // 기능 : 시나리오 변경은 본문을 보존하면서 이전 요청과 초점 의도를 버린다.
   useEffect(function bindEntry() { attempt.current = null; setFocusRequest(null); }, [mutation.entry.key]);
-  return <form ref={root} className="task-comment-form" aria-label="Add task comment" onSubmit={submit}>
+  return <form ref={root} className="task-comment-form" aria-label={t({ key: "taskDetail.commentForm" })} onSubmit={submit}>
     <span className="task-avatar" aria-hidden="true">{taskInitials(actorName)}</span>
-    <div><textarea ref={input} aria-label="Comment body" aria-describedby={mutation.error ? errorId : undefined} placeholder="Add a comment..." maxLength={4000} value={body} disabled={mutation.pending} onChange={event => change(event.currentTarget.value)} onCompositionStart={event => { event.stopPropagation(); composition.start(); }} onCompositionEnd={event => { event.stopPropagation(); composition.end(); }} onBlur={composition.clear} onKeyDown={event => { if ((composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229) && ["Enter", "Escape"].includes(event.key)) { event.preventDefault(); event.stopPropagation(); } }} />
-      <button className="task-primary" type="submit" disabled={!body.trim() || mutation.pending}>{mutation.pending ? "Adding Comment…" : "Add Comment"}</button>
-      {mutation.pending && <button className="task-comment-cancel" type="button" onClick={cancel}>Cancel comment submission</button>}
-      {mutation.error && <p id={errorId} role="alert">{mutation.error}</p>}
+    <div><textarea ref={input} aria-label={t({ key: "taskDetail.commentBody" })} aria-describedby={mutation.error ? errorId : undefined} placeholder={t({ key: "taskDetail.commentHint" })} maxLength={4000} value={body} disabled={mutation.pending} onChange={event => change(event.currentTarget.value)} onCompositionStart={event => { event.stopPropagation(); composition.start(); }} onCompositionEnd={event => { event.stopPropagation(); composition.end(); }} onBlur={composition.clear} onKeyDown={event => { if ((composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229) && ["Enter", "Escape"].includes(event.key)) { event.preventDefault(); event.stopPropagation(); } }} />
+      <Button type="submit" disabled={!body.trim()} pending={mutation.pending} pendingLabel={{ key: "taskDetail.commentSaving" }}>{t({ key: mutation.error ? "taskDetail.retryComment" : "taskDetail.addComment" })}</Button>
+      {mutation.pending && <button className="task-comment-cancel" type="button" onClick={cancel}>{t({ key: "taskDetail.commentCancel" })}</button>}
+      {mutation.error && <p id={errorId} role="alert">{locale === "en" ? mutation.error : t({ key: "taskDetail.commentError" })}</p>}
     </div>
   </form>;
 }

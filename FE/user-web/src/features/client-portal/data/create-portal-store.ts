@@ -1,3 +1,4 @@
+import { PortalError } from "../model/portal-types";
 import type { PreviewRuntime } from "@/features/preview";
 import type { PreviewScope } from "@/features/preview";
 import type { CompanyStore } from "@/features/company-setup";
@@ -22,8 +23,8 @@ export function createPortalStore(runtime: PreviewRuntime, company: Pick<Company
   function guard(scope: PreviewScope, expected: number, write = false) {
     const current = runtime.getSnapshot();
     if (expected !== generation || current.revision !== scope.revision || current.session?.id !== scope.actorId || current.workspaceId !== scope.workspaceId) throw new DOMException("Portal context changed", "AbortError");
-    if (state.scenario === "denied" || current.scenario === "denied" || (write && current.session?.role !== "owner")) throw new Error("You do not have permission to view portal settings.");
-    if (state.scenario === "missing") throw new Error("Portal settings were not found.");
+    if (state.scenario === "denied" || current.scenario === "denied" || (write && current.session?.role !== "owner")) throw new PortalError("denied", "You do not have permission to view portal settings.");
+    if (state.scenario === "missing") throw new PortalError("missing", "Portal settings were not found.");
   }
   // 기능 : 시나리오 변경은 이전 요청을 폐기하되 저장된 설정을 덮어쓰지 않는다.
   function setScenario(scenario: PortalScenario) { generation++; failed = false; state = { ...state, contextRevision: state.contextRevision + 1, scenario }; publish(); }
@@ -31,7 +32,7 @@ export function createPortalStore(runtime: PreviewRuntime, company: Pick<Company
   async function read(scope: PreviewScope, signal: AbortSignal) {
     const expected = generation; guard(scope, expected);
     await abortableDelay(state.scenario === "slow" ? 1200 : 90, signal); signal.throwIfAborted(); guard(scope, expected);
-    if (state.scenario === "read-error" && !failed) { failed = true; throw new Error("Unable to load portal settings. Retry the same workspace."); }
+    if (state.scenario === "read-error" && !failed) { failed = true; throw new PortalError("read", "Unable to load portal settings. Retry the same workspace."); }
     const brand = await company.readSettings(scope, signal); signal.throwIfAborted(); guard(scope, expected);
     return { settings: saved(scope.workspaceId), brand: { companyId: brand.id, revision: brand.brandingRevision, logo: brand.logo, color: brand.branding.color, font: brand.branding.font } };
   }
@@ -44,17 +45,17 @@ export function createPortalStore(runtime: PreviewRuntime, company: Pick<Company
     const intent = { ...input, patch: { ...input.patch } }; const expected = generation; guard(scope, expected, true);
     const key = `${scope.workspaceId}/${scope.actorId}/${intent.requestId}`;
     const original = attempts.get(key);
-    if (original && !sameIntent(original, intent)) throw new Error("This request already contains different settings. Keep the original retry or start a new request.");
+    if (original && !sameIntent(original, intent)) throw new PortalError("intent", "This request already contains different settings. Keep the original retry or start a new request.");
     attempts.set(key, intent);
     await abortableDelay(state.scenario === "slow" ? 1200 : 180, signal); signal.throwIfAborted(); guard(scope, expected, true);
     const done = committed.get(key);
-    if (done) { if (!sameIntent(done.intent, intent)) throw new Error("This request already saved different settings."); return copy(done.value); }
+    if (done) { if (!sameIntent(done.intent, intent)) throw new PortalError("intent", "This request already saved different settings."); return copy(done.value); }
     const value = saved(scope.workspaceId);
-    if (!intent.requestId || value.id !== intent.settingsId || value.revision !== intent.revision) throw new Error("Saved portal settings changed. Reload before changing them.");
-    if (Object.keys(intent.patch).length !== 1) throw new Error("Change one portal setting at a time.");
+    if (!intent.requestId || value.id !== intent.settingsId || value.revision !== intent.revision) throw new PortalError("changed", "Saved portal settings changed. Reload before changing them.");
+    if (Object.keys(intent.patch).length !== 1) throw new PortalError("invalid", "Change one portal setting at a time.");
     const patch = intent.patch;
-    if ("enabled" in patch ? typeof patch.enabled !== "boolean" : "bonsaiBranding" in patch ? typeof patch.bonsaiBranding !== "boolean" : !("header" in patch) || (patch.header !== null && (!(patch.header instanceof File) || !["image/png", "image/jpeg", "image/webp"].includes(patch.header.type) || !patch.header.size || patch.header.size > 2 * 1024 * 1024))) throw new Error("Invalid portal setting.");
-    if (state.scenario === "save-error" && !failed) { failed = true; throw new Error("Unable to save portal settings. Retry keeps the original change."); }
+    if ("enabled" in patch ? typeof patch.enabled !== "boolean" : "bonsaiBranding" in patch ? typeof patch.bonsaiBranding !== "boolean" : !("header" in patch) || (patch.header !== null && (!(patch.header instanceof File) || !["image/png", "image/jpeg", "image/webp"].includes(patch.header.type) || !patch.header.size || patch.header.size > 2 * 1024 * 1024))) throw new PortalError("invalid", "Invalid portal setting.");
+    if (state.scenario === "save-error" && !failed) { failed = true; throw new PortalError("save", "Unable to save portal settings. Retry keeps the original change."); }
     const next = { ...value };
     if ("enabled" in patch) next.enabled = patch.enabled;
     else if ("bonsaiBranding" in patch) next.bonsaiBranding = patch.bonsaiBranding;

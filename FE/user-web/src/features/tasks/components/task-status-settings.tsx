@@ -1,3 +1,5 @@
+import { useLocale } from "@/lib/i18n/use-locale";
+import { taskStatusLabel } from "../model/task-status-labels";
 import { Dialog } from "@/components/ui/dialog";
 import { usePreviewEnvironment } from "@/features/preview";
 import { CircleCheck,GripVertical,Plus } from "lucide-react";
@@ -12,6 +14,7 @@ import { TaskNotice } from "./task-notice";
 
 // 기능 : 원본 상태 정의 모달에서 이름·팔레트·순서를 저장하고 실패 초안과 취소 수명을 분리한다.
 export function TaskStatusSettingsDialog({ onClose }: { onClose: () => void }) {
+  const { t, locale } = useLocale();
   const query = useTasks(); const { state: preview } = usePreviewEnvironment(); const mutation = useTaskMutation();
   const [snapshot, setSnapshot] = useState(() => query.store.statuses(query.scope));
   const [draft, setDraft] = useState(snapshot.items); const [editing, setEditing] = useState<TaskStatus | null>(null);
@@ -22,14 +25,14 @@ export function TaskStatusSettingsDialog({ onClose }: { onClose: () => void }) {
   // 기능 : 최신 초안 변경은 이전 실패의 실행 권한을 무효화한다.
   function update(items: TaskStatusDefinition[]) { draftRef.current = items; failed.current = null; setDraft(items); }
   // 기능 : 현재 편집 행이 소유한 초점만 저장 뒤 복원한다.
-  function ownsFocus(id: TaskStatus) { const field = root.current?.querySelector<HTMLInputElement>(`[aria-label="Status name ${id}"]`); return document.activeElement === document.body || !!field?.closest(".task-definition")?.contains(document.activeElement); }
+  function ownsFocus(id: TaskStatus) { const field = Array.from(root.current?.querySelectorAll<HTMLInputElement>("[data-status-name]") ?? []).find(input => input.dataset.statusName === id); return document.activeElement === document.body || !!field?.closest(".task-definition")?.contains(document.activeElement); }
   const allowed = preview.session?.role === "owner"; const locked = mutation.pending || !allowed;
   const root = useRef<HTMLDivElement>(null); const errorId = useId();
   const [focusRequest, setFocusRequest] = useState<{ id: TaskStatus } | null>(null);
   // 기능 : 이름·팔레트 저장 후 입력이 활성화된 렌더에서 편집 초점을 복원한다.
   useEffect(function restoreNameFocus() {
     if (!focusRequest) return;
-    const field = root.current?.querySelector<HTMLInputElement>(`[aria-label="Status name ${focusRequest.id}"]`);
+    const field = Array.from(root.current?.querySelectorAll<HTMLInputElement>("[data-status-name]") ?? []).find(input => input.dataset.statusName === focusRequest.id);
     if (!closed.current && mutation.entry.isCurrent() && (document.activeElement === document.body || field?.closest(".task-definition")?.contains(document.activeElement))) field?.focus();
     setFocusRequest(null);
   }, [focusRequest, mutation.entry]);
@@ -59,24 +62,24 @@ export function TaskStatusSettingsDialog({ onClose }: { onClose: () => void }) {
     if (event.altKey && ["ArrowUp", "ArrowDown"].includes(event.key) && item.id !== "Done") { event.preventDefault(); reorder(item.id); }
   }
   // 기능 : 같은 편집 행 밖으로 초점을 옮길 때만 이름을 확정하고 팔레트를 닫는다.
-  function blur(event: FocusEvent<HTMLInputElement>) { composition.clear(); if (!isCurrent()) return; if (!event.currentTarget.parentElement?.parentElement?.contains(event.relatedTarget)) { void save(); setEditing(null); } }
+  function blur(event: FocusEvent<HTMLInputElement>) { composition.clear(); if (!isCurrent() || event.relatedTarget?.closest(".language-selector, .dialog__close")) return; if (!event.currentTarget.parentElement?.parentElement?.contains(event.relatedTarget)) { void save(); setEditing(null); } }
   // 기능 : 충돌 후 사용자 선택으로만 최신 정의를 불러와 편집 초안을 교체한다.
   function reload() { if (!isCurrent() || saving.current || !failure || failure !== failed.current) return; mutation.cancel(); const next = query.store.statuses(query.scope); setSnapshot(next); update(next.items); setEditing(null); }
   // 기능 : 모달 이탈은 진행 저장과 미저장 초안을 폐기하며 성공한 저장은 유지한다.
   function close() { if (!isCurrent()) return; closed.current = true; saving.current = null; mutation.cancel(); onClose(); }
   // 기능 : 현재 실패 snapshot만 재시도하고 이전 성공이나 새 입력에는 적용하지 않는다.
   function retry() { if (failure && failure === failed.current) void save(); }
-  return <Dialog title="Status Settings" className="task-status-dialog" onClose={close}><div className="task-status-definitions" ref={root}>
-    {!allowed && <p role="status">Only the workspace owner can edit these settings at this time.</p>}
+  return <Dialog title={t({ key: "taskWork.statusSettings" })} className="task-status-dialog" onClose={close}><div className="task-status-definitions" ref={root}>
+    {!allowed && <p role="status">{t({ key: "taskWork.statusPermission" })}</p>}
     {draft.map(item => <div key={item.id} className={`task-definition${item.id === "Done" ? " is-done" : ""}`} onDragOver={event => event.preventDefault()} onDrop={event => drop(event, item.id)} onKeyDown={event => keydown(event, item)}>
-      {item.id !== "Done" && <button type="button" className="task-definition-grip" aria-label={`Reorder ${item.name}`} title="Move status (Alt + Arrow Up/Down)" draggable={!locked} disabled={locked} onDragStart={() => { dragging.current = item.id; }} onDragEnd={() => { dragging.current = null; }} onClick={() => reorder(item.id)}><GripVertical size={15} /></button>}
-      <div className="task-definition-input" style={taskStatusStyle(item)}><span aria-hidden="true" /><input aria-label={`Status name ${item.id}`} value={item.name} maxLength={40} disabled={locked} aria-describedby={mutation.error ? errorId : undefined} onFocus={() => { if (isCurrent()) setEditing(item.id); }} onChange={event => rename(item.id, event.currentTarget.value)} onCompositionStart={event => { event.stopPropagation(); composition.start(); }} onCompositionEnd={event => { event.stopPropagation(); composition.end(); }} onBlur={blur} /></div>
-      {editing === item.id && <div className="task-status-palette" role="group" aria-label={`Color for ${item.name}`}>{taskStatusPalette.map((value, index) => <button key={value} type="button" aria-label={`Color ${index + 1}`} aria-pressed={item.color === value} disabled={locked} style={{ backgroundColor: value }} onPointerDown={event => event.preventDefault()} onClick={() => color(item.id, value)} />)}</div>}
-      {item.id === draft[1]?.id && <button type="button" className="task-add-status" onClick={() => { if (isCurrent()) setUnavailable(true); }}><Plus size={18} />Add Status</button>}
+      {item.id !== "Done" && <button type="button" className="task-definition-grip" aria-label={t({ key: "taskWork.reorder", values: { name: taskStatusLabel(locale, item) } })} title={t({ key: "taskWork.reorderHint" })} draggable={!locked} disabled={locked} onDragStart={() => { dragging.current = item.id; }} onDragEnd={() => { dragging.current = null; }} onClick={() => reorder(item.id)}><GripVertical size={15} /></button>}
+      <div className="task-definition-input" style={taskStatusStyle(item)}><span aria-hidden="true" /><input data-status-name={item.id} aria-label={t({ key: "taskWork.statusName", values: { name: taskStatusLabel(locale, { id: item.id, name: item.id }) } })} value={item.name} maxLength={40} disabled={locked} aria-describedby={mutation.error ? errorId : undefined} onFocus={() => { if (isCurrent()) setEditing(item.id); }} onChange={event => rename(item.id, event.currentTarget.value)} onCompositionStart={event => { event.stopPropagation(); composition.start(); }} onCompositionEnd={event => { event.stopPropagation(); composition.end(); }} onBlur={blur} /></div>
+      {editing === item.id && <div className="task-status-palette" role="group" aria-label={t({ key: "taskWork.statusColor", values: { name: taskStatusLabel(locale, item) } })}>{taskStatusPalette.map((value, index) => <button key={value} type="button" aria-label={t({ key: "taskWork.color", values: { value: index + 1 } })} aria-pressed={item.color === value} disabled={locked} style={{ backgroundColor: value }} onPointerDown={event => event.preventDefault()} onClick={() => color(item.id, value)} />)}</div>}
+      {item.id === draft[1]?.id && <button type="button" className="task-add-status" onClick={() => { if (isCurrent()) setUnavailable(true); }}><Plus size={18} aria-hidden="true" />{t({ key: "taskWork.addStatus" })}</button>}
     </div>)}
-    {mutation.pending && <p role="status">Saving status settings…</p>}
-    {mutation.error && <div role="alert" id={errorId}><p>{mutation.error}</p><button type="button" disabled={mutation.pending} onClick={retry}>Retry status save</button><button type="button" onClick={reload}>Reload saved statuses</button></div>}
-  </div>{notice && <div className="task-feedback" role="status"><CircleCheck size={16} aria-hidden="true" /><span>{notice}</span><button type="button" aria-label="Dismiss status message" onClick={() => setNotice("")}>×</button></div>}
-    {unavailable && <TaskNotice label="Return to status settings" title="Add Status" onClose={() => setUnavailable(false)}><p>Adding or deleting status definitions is not available at this time. Existing tasks and statuses remain unchanged.</p></TaskNotice>}
+    {mutation.pending && <p role="status">{t({ key: "taskWork.savingStatus" })}</p>}
+    {mutation.error && <div role="alert" id={errorId}><p>{locale === "en" ? mutation.error : t({ key: "common.errorMessage" })}</p><button type="button" disabled={mutation.pending} onClick={retry}>{t({ key: "taskWork.retryStatus" })}</button><button type="button" onClick={reload}>{t({ key: "taskWork.reloadStatus" })}</button></div>}
+  </div>{notice && <div className="task-feedback" role="status"><CircleCheck size={16} aria-hidden="true" /><span>{t({ key: "taskWork.statusSaved" })}</span><button type="button" aria-label={t({ key: "taskWork.dismissStatus" })} onClick={() => setNotice("")}>×</button></div>}
+    {unavailable && <TaskNotice label={t({ key: "taskWork.returnStatus" })} title={t({ key: "taskWork.addStatus" })} onClose={() => setUnavailable(false)}><p>{t({ key: "taskWork.statusUnavailable" })}</p></TaskNotice>}
   </Dialog>;
 }

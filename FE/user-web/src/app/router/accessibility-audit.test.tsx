@@ -1,5 +1,5 @@
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setupPreviewApp } from "@/test/preview-app";
 import { router } from "./router";
 
@@ -10,6 +10,16 @@ async function key(selector: string, value: string, composing = false) {
 }
 
 describe("G84 shared navigation accessibility", () => {
+  // 기능 : jsdom에서 실제 메뉴 항목의 표시 영역만 대체하고 Chrome에서 네이티브 초점을 확인한다.
+  beforeEach(function measureMenuItems() {
+    const measure = HTMLElement.prototype.getClientRects;
+    const rects = [new DOMRect(0, 0, 160, 44)];
+    vi.spyOn(HTMLElement.prototype, "getClientRects").mockImplementation(function menuItemRects(this: HTMLElement) {
+      return this.matches('[role="menuitem"]:not([hidden])')
+        ? Object.assign(rects, { item: (index: number) => rects[index] ?? null })
+        : measure.call(this);
+    });
+  });
   for (const [selector, value] of [
     [".preview-tools label:first-of-type select", "preview-b"],
     [".preview-tools label:nth-of-type(2) select", "studio-a-two"],
@@ -58,8 +68,8 @@ describe("G84 shared navigation accessibility", () => {
   });
   // 기능 : 내부 경로의 문서 제목이 공통 기본 제목에 덮이지 않고 화면을 구분한다.
   it("identifies the dashboard and invoice page in document titles", async () => {
-    expect(document.title).toContain("Dashboard");
+    expect(document.title).toBe("Workspace | OneHand CRM");
     await app.navigate("/app/invoices");
-    await app.waitFor(() => expect(document.title).toBe("Invoices | Bonsai"));
+    await app.waitFor(() => expect(document.title).toBe("Invoices | OneHand CRM"));
   });
 });

@@ -34,7 +34,7 @@ export function useSearchDialog(controller: AbortController, onClose: () => bool
   const queryKey = ["mock-global-search", scope.actorId, scope.workspaceId, scope.revision, version, committed];
   const query = useQuery({ queryKey, queryFn: ({ signal }) => store.read(scope, committed, AbortSignal.any([signal, controller.signal, entry.lifetime.controller.signal])), gcTime: 0, retry: false });
   const busy = composing || normalizeSearch(draft) !== committed || query.isFetching;
-  const rows = query.data ?? []; const navigation = !!committed && "contracts".includes(committed) && !query.isError;
+  const rows = query.data ?? []; const navigation = !!committed && ["contracts", "계약서", "契約書"].some(label => label.includes(committed)) && !query.isError;
   const count = rows.length + (navigation ? 1 : 0); const active = Math.min(selected, Math.max(0, count - 1));
   // 기능 : 렌더 전 입력·조합과 원본 버전까지 확인하여 이전 결과를 선택하지 못하게 한다.
   function selectable() { return current() && inputGeneration.current === renderedInput && !composition.current.active && !composition.current.settling && normalizeSearch(draftRef.current) === committed && !busy && !query.isError && !!query.data && store!.getSnapshot() === version; }

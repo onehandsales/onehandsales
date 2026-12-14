@@ -1,3 +1,6 @@
+import { PreviewError } from "@/features/preview";
+import type { Message } from "@/lib/i18n/translate";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import type { PreviewVisit } from "@/features/preview";
@@ -5,9 +8,23 @@ import { useInteractionComposition } from "@/lib/use-interaction-composition";
 import { useEffect,useRef,useState,type CompositionEvent,type MouseEvent } from "react";
 import { usePerks } from "../hooks/use-perks";
 import { type PerkCard,type PerkCta } from "../model/perks";
+const providers = { mindvalley: "mindvalley", firstbase: "firstbase", pollen: "pollen", "consulting-success": "consulting", stride: "stride" } as const;
+
+// 기능 : 카탈로그의 동일한 카드와 행동을 현재 언어의 설명으로 제공한다.
+function perkText(card: PerkCard, t: (message: Message) => string) {
+  const name = providers[card.providerId as keyof typeof providers];
+  return name ? {
+    heading: t({ key: `perks.${name}Title` }),
+    body: t({ key: `perks.${name}Body` }),
+    offer: t({ key: `perks.${name}Offer` }),
+    action: t({ key: `perks.${name}Cta` }),
+    inline: name === "mindvalley" ? t({ key: "perks.mindvalleyClass" }) : card.inlineCta?.label,
+  } : { heading: card.heading, body: card.body, offer: card.perk, action: card.cta.label, inline: card.inlineCta?.label };
+}
 type Selection = { id: number; card: PerkCard; cta: PerkCta; readId: number };
 // 기능 : 확인한 카드/CTA와 참고 주소를 읽기 전용으로 안내하고 외부 신청·혜택 적용은 실행하지 않는다.
 function PerkDestination({ selection, visit, onClose, isCurrent }: { selection: Selection; visit: PreviewVisit; onClose: () => void; isCurrent: () => boolean }) {
+  const { t } = useLocale();
   const { card, cta } = selection, composition = useInteractionComposition(visit.key + ":" + selection.id, isCurrent);
   // 기능 : 닫기와 Escape는 조합을 폐기하고 현재 안내만 종료한다.
   function close() { if (!isCurrent()) return; composition.clear(); onClose(); }
@@ -17,12 +34,18 @@ function PerkDestination({ selection, visit, onClose, isCurrent }: { selection: 
   function start(event: CompositionEvent) { event.stopPropagation(); composition.start(); }
   // 기능 : 현재 모달의 종료 확정 키만 한 처리 구간 동안 보호한다.
   function end(event: CompositionEvent) { event.stopPropagation(); composition.end(); }
-  return <div onKeyDownCapture={composition.guard} onCompositionStart={start} onCompositionEnd={end}><Dialog title={card.brand + " — " + cta.label} onClose={close} canRestoreFocus={visit.isCurrent} footer={<Button onClick={back}>Back to perk</Button>}>
-    <p>This offer is currently unavailable.</p>
-  </Dialog></div>;
+  const copy = perkText(card, t);
+  const action = cta === card.inlineCta ? copy.inline : copy.action;
+  return <div onKeyDownCapture={composition.guard} onCompositionStart={start} onCompositionEnd={end}>
+    <Dialog title={card.brand + " · " + action} onClose={close} canRestoreFocus={visit.isCurrent}
+      footer={<Button onClick={back}>{t({ key: "perks.back" })}</Button>}>
+      <p>{t({ key: "perks.unavailable" })}</p><p>{t({ key: "perks.eligibility" })}</p>
+    </Dialog>
+  </div>;
 }
 // 기능 : 다섯 공통 카드와 조회 상태를 표시하고 모달·조합·재시도 초점을 화면 수명 안에서만 관리한다.
 export function PerksPanel({ visit, onModalChange }: { visit: PreviewVisit; onModalChange: (open: boolean) => void }) {
+  const { t } = useLocale();
   const query = usePerks(visit), heading = useRef<HTMLHeadingElement>(null), retryFocus = useRef(false);
   const composition = useInteractionComposition(visit.key + ":" + query.readId, query.isCurrent), selected = useRef<Selection | null>(null), sequence = useRef(0);
   const [selection, setSelection] = useState<Selection | null>(null);
@@ -49,16 +72,36 @@ export function PerksPanel({ visit, onModalChange }: { visit: PreviewVisit; onMo
   function startComposition(event: CompositionEvent) { event.stopPropagation(); composition.start(); }
   // 기능 : 카드 조합 종료 직후 확정 키를 보호한다.
   function endComposition(event: CompositionEvent) { event.stopPropagation(); composition.end(); }
-  return <section onKeyDownCapture={composition.guard} onCompositionStart={startComposition} onCompositionEnd={endComposition}>
-    <div className="perks-intro"><h1 ref={heading} tabIndex={-1}>Bonsai Perks</h1><p>We’ve partnered with some of the best companies in the industry to offer you exclusive<br className="perks-wide-break"/> deals on software, certifications, and more to help you grow your business.</p></div>
-    {query.isFetching ? <p className="perks-state" role="status">Loading perks…</p> : query.isError ? <div className="perks-state" role="alert"><p>{query.error.message}</p><Button onClick={retry}>Retry perks</Button></div> : !query.data?.cards.length ? <p className="perks-state" role="status">No perks are available at this time.</p> : <div className="perks-grid" data-perks-catalog={query.data.id} data-perks-actor={query.data.actorId} data-perks-workspace={query.data.workspaceId}>
-      {query.data.cards.map(card => <article key={card.id} className="perk-card" data-perk-id={card.id}>
-        <div role="img" aria-label={card.brand} className={"perk-brand perk-brand-" + card.providerId}>{card.providerId === "consulting-success" ? <><span aria-hidden="true" className="perk-consulting-mark"/><span>consulting<br/>success</span></> : card.brand}</div>
-        <h2>{card.heading}</h2><p>{card.body}</p><h3>Perk:</h3><p>{card.perk}{card.inlineCta && <><button type="button" className="perk-inline" data-perk-cta={card.inlineCta.id} onClick={event => open(event, card, card.inlineCta!)}>{card.inlineCta.label}</button>.</>}</p>
-        <Button className="perk-cta" data-perk-cta={card.cta.id} onClick={event => open(event, card, card.cta)}>{card.cta.label}</Button>
-      </article>)}
-      <img className="perk-leaf perk-leaf-top" src="/bonsai-public/64eca0c573e65d3aa24f227c_leaf_1.webp" alt=""/><img className="perk-leaf perk-leaf-bottom" src="/bonsai-public/64eca0c573e65d3aa24f227c_leaf_1.webp" alt=""/>
-    </div>}
+  const denied = query.error instanceof PreviewError && query.error.kind === "denied";
+  return <section className="perks-content" onKeyDownCapture={composition.guard} onCompositionStart={startComposition} onCompositionEnd={endComposition}>
+    <div className="perks-intro">
+      <h1 ref={heading} tabIndex={-1}>{t({ key: "perks.title" })}</h1>
+      <p className="benefits-summary">{t({ key: "perks.description" })}</p>
+    </div>
+    {query.isFetching ? <p className="perks-state" role="status">{t({ key: "perks.loading" })}</p>
+      : query.isError ? <div className="perks-state" role="alert">
+        <p>{t({ key: denied ? "perks.denied" : "perks.readError" })}</p>
+        {!denied && <Button onClick={retry}>{t({ key: "perks.retry" })}</Button>}
+      </div>
+      : !query.data?.cards.length ? <p className="perks-state" role="status">{t({ key: "perks.empty" })}</p>
+      : <div className="perks-grid" data-perks-catalog={query.data.id} data-perks-actor={query.data.actorId} data-perks-workspace={query.data.workspaceId}>
+        {query.data.cards.map(card => {
+          const copy = perkText(card, t);
+          const secondary = card.inlineCta;
+          return <article key={card.id} className="benefits-surface perk-card" data-perk-id={card.id}>
+            <header><span className="perk-brand">{card.brand}</span><h2>{copy.heading}</h2><p>{copy.body}</p></header>
+            <div className="perk-offer">
+              <h3>{t({ key: "perks.details" })}</h3>
+              <p>{copy.offer}</p>
+              <p className="perk-eligibility">{t({ key: "perks.eligibility" })}</p>
+            </div>
+            <footer className="perk-actions">
+              <Button className="perk-cta" variant="secondary" data-perk-cta={card.cta.id} onClick={event => open(event, card, card.cta)}>{copy.action}</Button>
+              {secondary && <Button variant="quiet" data-perk-cta={secondary.id} onClick={event => open(event, card, secondary)}>{copy.inline}</Button>}
+            </footer>
+          </article>;
+        })}
+      </div>}
     {selection && current(selection) && <PerkDestination key={selection.id} selection={selection} visit={visit} isCurrent={() => current(selection)} onClose={() => close(selection)}/>}
   </section>;
 }

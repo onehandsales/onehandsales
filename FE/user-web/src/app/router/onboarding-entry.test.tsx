@@ -1,3 +1,5 @@
+import { LocaleProvider } from "@/lib/i18n/locale-provider";
+import { mockNativePopover } from "@/test/native-popover";
 import { act, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +10,7 @@ import { useCompanySetup, type CompanyStore } from "@/features/company-setup";
 import { useMockAuth, type AuthStore } from "@/features/mock-auth";
 import { router } from "./router";
 
+let restorePopover: () => void;
 let container: HTMLDivElement;
 let root: Root;
 let runtime: PreviewRuntime;
@@ -16,7 +19,7 @@ let auth: AuthStore;
 // 기능 : 실제 저장소와 실행 범위를 관찰해 렌더 정리 전의 오래된 이벤트를 재현한다.
 function ScopeProbe() { runtime = usePreviewEnvironment().runtime; company = useCompanySetup().store; auth = useMockAuth().store; return null; }
 // 기능 : 실제 앱 공급자와 라우터에 검증 관찰자만 조립한다.
-function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
+function App() { return <LocaleProvider storage={{ getItem: () => "en", setItem: () => {} }}><AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders></LocaleProvider>; }
 const password = "PreviewOnly123!";
 const destination = "/app?from=setup#summary";
 const query = "?returnTo=" + encodeURIComponent(destination);
@@ -26,6 +29,7 @@ const closeDescriptor = Object.getOwnPropertyDescriptor(HTMLDialogElement.protot
 
 // 기능 : 실제 공급자·라우터를 사용하고 jsdom에 없는 화면 API만 대체한다.
 beforeEach(async () => {
+  restorePopover = mockNativePopover();
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(min-width: 992px)", media: query, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("scrollTo", () => {});
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} unobserve() {} });
@@ -42,7 +46,7 @@ afterEach(async () => {
   for (const [prototype, name, descriptor] of [[HTMLElement.prototype, "scrollIntoView", scrollDescriptor], [HTMLDialogElement.prototype, "showModal", showDescriptor], [HTMLDialogElement.prototype, "close", closeDescriptor]] as const) {
     if (descriptor) Object.defineProperty(prototype, name, descriptor); else Reflect.deleteProperty(prototype, name);
   }
-  vi.restoreAllMocks(); vi.unstubAllGlobals();
+  restorePopover(); vi.restoreAllMocks(); vi.unstubAllGlobals();
 });
 // 기능 : 필수 화면 요소를 찾아 없으면 해당 시나리오를 실패시킨다.
 function element<T extends HTMLElement = HTMLElement>(selector: string): T {
@@ -140,13 +144,13 @@ describe("G13 local business setup journeys", () => {
     await register(); await reachTeam();
     await act(async () => {
       for (const [index, value] of ["ONE@example.test", "two@example.test"].entries()) {
-        const field = element<HTMLInputElement>(`.setup-invites input:nth-child(${index + 1})`);
+        const field = element<HTMLInputElement>(`.setup-invites .setup-field:nth-child(${index + 1}) input`);
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, value);
         field.dispatchEvent(new Event("input", { bubbles: true }));
       }
     });
-    expect(element<HTMLInputElement>(".setup-invites input:nth-child(1)").value).toBe("ONE@example.test");
-    expect(element<HTMLInputElement>(".setup-invites input:nth-child(2)").value).toBe("two@example.test");
+    expect(element<HTMLInputElement>(".setup-invites .setup-field:nth-child(1) input").value).toBe("ONE@example.test");
+    expect(element<HTMLInputElement>(".setup-invites .setup-field:nth-child(2) input").value).toBe("two@example.test");
     await act(async () => {
       const field = element(".setup-invites input"); field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
       element(".setup-form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
@@ -188,7 +192,7 @@ describe("G13 local business setup journeys", () => {
   });
   // 기능 : 업종 선택 직후 사용자가 외부로 초점을 옮기면 회사명 초점 예약을 폐기한다.
   it("G13 revision preserves external focus after an industry choice", async () => {
-    await register(); await click('[role="combobox"]'); const outside = element('.setup-local a[href="/"]');
+    await register(); await click('[role="combobox"]'); const outside = element('.setup-exit a[href="/"]');
     await act(async () => { element('[role="combobox"]').focus(); [...container.querySelectorAll<HTMLElement>('[role="option"]')].find(item => item.textContent === "Design")!.click(); outside.focus(); });
     expect(element("#business-name")).not.toBeNull(); expect(document.activeElement).toBe(outside);
   });
@@ -225,7 +229,7 @@ describe("G13 local business setup journeys", () => {
   // 기능 : 취소·실패 후 이미 외부 제어로 옮긴 초점을 다시 빼앗지 않는다.
   it.each(["cancel", "failure"])("G13 revision preserves external focus after %s", async mode => {
     await register(); await reachFinal(); await select(".setup-local select", mode === "cancel" ? "slow" : "fail-once"); await click(".setup-next");
-    const outside = element('.setup-local a[href="/"]');
+    const outside = element('.setup-exit a[href="/"]');
     await act(async () => { outside.focus(); if (mode === "cancel") element(".setup-cancel").click(); });
     await settle(); expect(document.activeElement).toBe(outside);
   });
@@ -269,14 +273,14 @@ describe("G13 local business setup journeys", () => {
     expect(router.state.location.state).toMatchObject({ reviewEntry: true });
     await traverse("back"); expect(element<HTMLInputElement>("#business-name").value).toContain("한국어");
     await traverse("forward"); expect(container.querySelector("#business-type")).not.toBeNull();
-    await click('.setup-local a[href="/"]'); await traverse("back");
+    await click('.setup-exit a[href="/"]'); await traverse("back");
     expect(new URLSearchParams(location.search).get("returnTo")).toBe(destination);
     expect(container.querySelector("#business-type")).not.toBeNull();
   });
   // 기능 : Pause 뒤 명시적 대시보드 선택은 사업 초안을 유지하면서 새 복귀 목적지를 사용한다.
   it("resumes the draft with a new destination when Go to dashboard is chosen after pause", async () => {
     await register(); await reachTeam(); await input('.setup-invites input', "paused@example.test");
-    await click('.setup-local a[href="/"]'); await click('.public-auth-links a[href="/app"]');
+    await click('.setup-exit a[href="/"]'); await click('.public-auth-links a[href="/app"]');
     expect(location.pathname).toBe("/onboarding"); expect(new URLSearchParams(location.search).get("returnTo")).toBe("/app");
     expect(element<HTMLInputElement>('.setup-invites input').value).toBe("paused@example.test");
     await click(".setup-next"); await click(".setup-next"); await settle();
@@ -302,14 +306,14 @@ describe("G13 local business setup journeys", () => {
   it("announces invalid and duplicate teammate suggestions without sending invitations", async () => {
     await register(); await reachTeam();
     expect(container.querySelectorAll(".setup-invites input")).toHaveLength(3);
-    await input('.setup-invites input:nth-child(1)', "invalid"); await click(".setup-next");
-    expect(document.activeElement).toBe(element('.setup-invites input:nth-child(1)'));
-    expect(element('.setup-invites input:nth-child(1)').getAttribute("aria-invalid")).toBe("true");
-    expect(element('.setup-invites input:nth-child(1)').getAttribute("aria-describedby")).toBe("setup-error");
-    await input('.setup-invites input:nth-child(1)', "SAMPLE@example.test");
-    await input('.setup-invites input:nth-child(2)', "sample@example.test"); await click(".setup-next");
+    await input('.setup-invites .setup-field:nth-child(1) input', "invalid"); await click(".setup-next");
+    expect(document.activeElement).toBe(element('.setup-invites .setup-field:nth-child(1) input'));
+    expect(element('.setup-invites .setup-field:nth-child(1) input').getAttribute("aria-invalid")).toBe("true");
+    expect(element('.setup-invites .setup-field:nth-child(1) input').getAttribute("aria-describedby")).toBe("setup-error");
+    await input('.setup-invites .setup-field:nth-child(1) input', "SAMPLE@example.test");
+    await input('.setup-invites .setup-field:nth-child(2) input', "sample@example.test"); await click(".setup-next");
     expect(element("#setup-error").textContent).toContain("different");
-    await input('.setup-invites input:nth-child(2)', ""); await click(".setup-next");
+    await input('.setup-invites .setup-field:nth-child(2) input', ""); await click(".setup-next");
     expect(container.querySelectorAll('.setup-purposes input')).toHaveLength(7);
   });
   // 기능 : 저장 중 같은 경로의 새 이력은 이전 요청을 취소하고 최신 목적지로만 완료한다.
@@ -328,7 +332,7 @@ describe("G13 local business setup journeys", () => {
     await click(".setup-cancel"); expect(document.activeElement).toBe(element(".setup-next"));
     await settle(1650); expect(location.pathname).toBe("/onboarding");
     await select(".setup-local select", "fail-once"); await click(".setup-next"); await settle();
-    expect(element("#setup-error").textContent).toContain("answers are still here");
+    expect(element("#setup-error").textContent).toContain("input is still here");
     expect(element<HTMLInputElement>('.setup-purposes input').checked).toBe(true);
     await act(async () => { element(".setup-next").click(); element(".setup-next").click(); }); await settle();
     expect(location.pathname + location.search + location.hash).toBe(destination);
@@ -355,7 +359,8 @@ describe("G13 local business setup journeys", () => {
     await click(".setup-next"); await settle();
     expect(container.querySelectorAll(".setup-loading")).toHaveLength(2);
     expect(container.querySelectorAll(".setup-loading i")).toHaveLength(8);
-    expect(element(".setup-greeting h1").textContent).toMatch(/^Good (morning|afternoon|evening), Joe\.$/u);
+    expect(element(".setup-greeting h1").textContent).toBe("Your work today");
+    expect(element(".workspace-home-greeting").textContent).toContain("Joe");
     await settle(1100); await settle(500);
     expect(container.textContent).toContain("No current activity in time frame."); expect(container.querySelectorAll("[data-activity-id]").length).toBeGreaterThan(0);
     expect(element(".dashboard-activities").textContent).toContain("created project");
@@ -376,6 +381,19 @@ describe("G13 local business setup journeys", () => {
     expect(container.querySelector('.setup-form')).toBeNull();
     await click('.auth-account > button'); await click('#account-popover a[href="/app/settings/team"]'); await settle();
     expect(location.pathname).toBe("/app/settings/team");
+    expect(element(".team-table tbody tr:first-child").textContent).toContain("setup@example.test");
     expect(container.textContent).not.toContain("sample@example.test");
-  });
+  }, 10000);
+});
+
+// 기능 : 설정 화면의 업종과 회사명은 표시 언어가 바뀌어도 같은 저장 값과 입력을 유지한다.
+it("TG01 preserves business draft and localizes industry labels", async () => {
+  await register(); await click('[role="combobox"]');
+  await act(async () => [...container.querySelectorAll<HTMLElement>('[role="option"]')].find(item => item.textContent === "Design")!.click());
+  await input("#business-name", "한손 山田 Studio"); const original = element("#business-name");
+  for (const [locale, label] of [["ko", "디자인"], ["ja", "デザイン"], ["en", "Design"]]) {
+    await select(".entry-header select", locale!);
+    expect(element("#business-name")).toBe(original); expect(element<HTMLInputElement>("#business-name").value).toBe("한손 山田 Studio");
+    expect(element<HTMLInputElement>('[role="combobox"]').value).toBe(label);
+  }
 });

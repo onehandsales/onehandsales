@@ -1,12 +1,13 @@
+import { AuthFailure, type AuthFailureCode } from "../model/auth-error";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { previewReturnPath, usePreviewEnvironment } from "@/features/preview";
+import { authReturnQuery, previewReturnPath, usePreviewEnvironment } from "@/features/preview";
 import type { PublicIntent } from "@/features/public-web";
 import { useMockAuth } from "../data/auth-context";
 import type { LoginInput } from "../model/auth-types";
 import { useAuthEntry, type AuthEntrySource } from "./use-auth-entry";
 
-type LoginIssue = { field: "email" | "password" | "captcha" | "form"; message: string };
+type LoginIssue = { field: "email" | "password" | "captcha" | "form"; message: string; code?: AuthFailureCode };
 
 // 기능 : 같은 가상 계정의 로그인 입력·실패·취소와 안전한 목적지 복귀를 관리한다.
 export function useLogin(source: AuthEntrySource, intent?: PublicIntent) {
@@ -48,9 +49,9 @@ export function useLogin(source: AuthEntrySource, intent?: PublicIntent) {
       const result = await store.login(input, preview.revision, signal); const current = runtime.getSnapshot();
       // 이유 : 성공 자체의 범위 전환은 허용하되 사용자 취소·이력 이탈·외부 범위 변경은 완료 이동을 막는다.
       if (controller.signal.aborted || !entry.isSameEntry() || current.revision !== result.committedRevision || (result.kind === "session" ? current.session?.id !== result.account.id : signal.aborted)) return;
-      setPassword(""); const to = result.kind === "two-factor" ? "/two-factor" : !result.account.setupComplete ? "/onboarding" + (result.returnTo === "/app" ? "" : "?returnTo=" + encodeURIComponent(result.returnTo)) : intent ? "/auth/continue" : result.returnTo;
+      setPassword(""); const to = result.kind === "two-factor" ? "/two-factor" + authReturnQuery(location.search) : !result.account.setupComplete ? "/onboarding" + (result.returnTo === "/app" ? "" : "?returnTo=" + encodeURIComponent(result.returnTo)) : intent ? "/auth/continue" : result.returnTo;
       void navigate(to, { replace: true, state: result.kind === "two-factor" ? location.state : { authRevision: result.committedRevision, actorId: result.account.id } });
-    } catch (failure) { if (!signal.aborted && entry.isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setIssue({ field: "form", message: failure instanceof Error ? failure.message : "Unable to log in." }); }
+    } catch (failure) { if (!signal.aborted && entry.isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setIssue({ field: "form", code: failure instanceof AuthFailure ? failure.code : "retry", message: failure instanceof Error ? failure.message : "Unable to log in." }); }
     finally { if (request.current === controller) { request.current = null; setPending(false); } }
   }
   const visible = previousRevision.current === preview.revision;

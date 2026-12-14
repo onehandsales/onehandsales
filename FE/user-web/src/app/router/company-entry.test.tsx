@@ -96,7 +96,7 @@ describe("G09 company and historical policy journeys", () => {
 
   // 기능 : 라우터가 허용한 주소 변형에서도 원래 문서와 스타일·제목을 선택하고 식별자는 변조하지 않는다.
   it("renders company aliases with the right document and preserves destination ID case", async () => {
-    for (const [path, selector, title] of [["/AFFILIATES/", ".affiliate-content", "Affiliate Program"], ["/CAREERS/", ".careers-content", "Careers"], ["/LEGAL/PRIVACY/", ".is-privacy", "Privacy"], ["/LEGAL/TERMS/", ".is-terms", "Terms & Conditions"], ["/OUTBOUND/careers/", ".company-outbound", "Open positions"]]) {
+    for (const [path, selector, title] of [["/AFFILIATES/", ".affiliate-content", "제휴 프로그램"], ["/CAREERS/", ".careers-content", "채용 안내"], ["/LEGAL/PRIVACY/", ".is-privacy", "개인정보 처리 안내"], ["/LEGAL/TERMS/", ".is-terms", "이용약관 안내"], ["/OUTBOUND/careers/", ".company-outbound", "채용 공고 안내"]]) {
       await navigate(path + "?keep=alias#source", { alias: path });
       expect(container.querySelector(selector!)).not.toBeNull();
       expect(container.querySelector(".public-company")).not.toBeNull();
@@ -255,11 +255,11 @@ describe("G09 company and historical policy journeys", () => {
     const items = Array.from(container.querySelectorAll(".policy-request-items li"), item => item.textContent);
     expect(items).toHaveLength(5); expect(items.at(-1)).toBe("- What processes are using this information");
     expect(element(".policy-copy").textContent).toContain("In particular, Bonsai offers a Google");
-    expect(element(".policy-omission").textContent).toContain("Some sections of this document are currently unavailable");
+    expect(element(".policy-omission").textContent).toContain("이 문서의 일부 구간은 확인할 수 없어요");
     expect(container.querySelectorAll('.privacy-bottom a[href="/outbound/cookie-policy"]')).toHaveLength(1);
     await click('.policy-links a[href="/legal/terms"]');
     expect(element(".policy-copy").textContent).toContain("Last Updated: June 30, 2020");
-    expect(element(".policy-omission").textContent).toContain("Some sections of this document are currently unavailable");
+    expect(element(".policy-omission").textContent).toContain("이 문서의 일부 구간은 확인할 수 없어요");
     expect(container.querySelector(".policy-copy form, .policy-copy input")).toBeNull();
     await traverse("back"); expect(location.pathname).toBe("/legal/privacy");
   });
@@ -320,7 +320,7 @@ describe("G09 company and historical policy journeys", () => {
     await navigate("/careers?entry=before-reload#benefits"); await click(".careers-copy a");
     await act(async () => root.unmount()); root = createRoot(container); await act(async () => root.render(<App />));
     expect(location.pathname).toBe("/outbound/careers"); await returnToSource(); expect(currentUrl()).toBe("/careers");
-    await navigate("/outbound/not-a-destination"); expect(container.textContent).toContain("does not exist");
+    await navigate("/outbound/not-a-destination"); expect(element(".public-not-found h1").textContent).toBe("페이지를 찾을 수 없어요");
     await click('a[href="/"]'); expect(location.pathname).toBe("/");
   });
 
@@ -331,7 +331,7 @@ describe("G09 company and historical policy journeys", () => {
     await navigate("/blog?q=company#results"); const key = router.state.location.key;
     await click('.public-footer a[href="/outbound/linkedin"]');
     await click('.public-auth-links a[href="/signup"]'); await click('.auth-terms a[href="/legal/terms"]');
-    expect(element(".policy-omission").textContent).toContain("Some sections of this document are currently unavailable");
+    expect(element(".policy-omission").textContent).toContain("이 문서의 일부 구간은 확인할 수 없어요");
     await traverse("back"); await click(".auth-below > .auth-secondary");
     expect(location.pathname).toBe("/outbound/linkedin"); await returnToSource();
     expect(currentUrl()).toBe("/blog?q=company#results"); expect(router.state.location.key).toBe(key);

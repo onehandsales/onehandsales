@@ -60,7 +60,7 @@ it.each(['retry','close'])('extra review G36 freezes a committed creation before
  await open();await app.choose('[aria-label="Proposal Client"]','studio-a:client-doe');await app.choose('[aria-label="Proposal Project"]','studio-a:team-project-2');
  const browse=handler(button('▦ Change Template')),change=handler(app.element('[aria-label="Proposal Client"]'),'onChange'),submit=handler(app.element('.proposal-create form'),'onSubmit');
  const original=store.current;let savedId='';vi.spyOn(store,'current').mockImplementation((scope,id)=>{const row=original(scope,id);if(row&&!savedId){savedId=id;throw new Error('created proposal lookup unavailable');}return row;});const create=vi.spyOn(store,'create');
- await act(async()=>submit({preventDefault(){}}));await app.waitFor(()=>expect(document.querySelector('.proposal-create [role="alert"]')?.textContent).toContain('created proposal lookup unavailable'));
+ await act(async()=>submit({preventDefault(){}}));await app.waitFor(()=>expect(document.querySelector('.proposal-create [role="alert"]')?.textContent).toContain('The proposal was created.'));
  await act(async()=>{browse();change({target:{value:'new'}});submit({preventDefault(){}});});
  expect(document.querySelector('.proposal-create')).not.toBeNull();expect(document.querySelector('.proposal-template-browser')).toBeNull();expect(app.element<HTMLFieldSetElement>('.proposal-create fieldset').disabled).toBe(true);expect(app.element<HTMLSelectElement>('[aria-label="Proposal Client"]').value).toBe('studio-a:client-doe');expect(document.body.textContent).toContain('The proposal was created. Retry only the saved proposal lookup.');
  const saved=original(scope(),savedId)!;expect(saved.recipient.email).toBeTruthy();

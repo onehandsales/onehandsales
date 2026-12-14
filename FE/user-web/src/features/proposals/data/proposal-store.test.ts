@@ -19,7 +19,7 @@ import { createProposalStore } from "./create-proposal-store";
 import { proposalTemplates } from "./proposal-templates";
 import { selectProposalClient, selectProposalProject } from "../model/proposal-values";
 // 기능 : 기존 고객·프로젝트·회사 저장소와 동일한 문서 실행 문맥을 준비한다.
-export function proposalSetup(){const runtime=createPreviewRuntime();const clients=createClientStore(runtime);const team=createTeamStore(runtime);const projects=createProjectStore(runtime,clients,team);const auth=createAuthStore(runtime);const company=createCompanyStore(runtime,auth);const store=createProposalStore(runtime,clients,projects,company,auth,()=>Date.UTC(2026,10,28,23,30));clients.connect();team.connect();projects.connect();company.connect();store.connect();runtime.setSession("preview-a");return {runtime,clients,projects,company,team,store,s:proposalScope(runtime)};}
+export function proposalSetup(){const runtime=createPreviewRuntime();const clients=createClientStore(runtime);const team=createTeamStore(runtime);const projects=createProjectStore(runtime,clients,team);const auth=createAuthStore(runtime);const company=createCompanyStore(runtime,auth);const services=createServiceStore(runtime);const store=createProposalStore(runtime,clients,projects,company,auth,()=>Date.UTC(2026,10,28,23,30),services);clients.connect();team.connect();projects.connect();company.connect();store.connect();runtime.setSession("preview-a");return {runtime,clients,projects,company,team,store,services,s:proposalScope(runtime)};}
 // 기능 : 저장 요청의 계정·workspace 버전을 고정한다.
 export function proposalScope(runtime:ReturnType<typeof createPreviewRuntime>){const state=runtime.getSnapshot();return {actorId:state.session!.id,workspaceId:state.workspaceId!,revision:state.revision};}
 // 기능 : 요청별 취소 신호를 제공한다.
@@ -76,3 +76,43 @@ it("G35–G39 integration preserves independent catalog copies, nested IDs, task
   expect(await projects.read(s,proposalSignal())).toEqual(beforeProjects);expect(await tasks.read(s,proposalSignal())).toEqual(beforeTasks);expect(templates.current(s,template.id)).toEqual(beforeTemplate);expect(time.getSnapshot().timer).toEqual(beforeTimer);expect(await clients.read(s,proposalSignal())).toEqual(beforeClients);
   const nested={...proposalInput,clientId:"new",clientName:"Independent client",clientEmail:"independent@example.test",projectId:"new",projectName:"Independent project"};const [nestedDoc,retry]=await Promise.all([store.create(s,nested,"nested",proposalSignal()),store.create(s,nested,"nested",proposalSignal())]);expect(nestedDoc).toEqual(retry);expect((await clients.read(s,proposalSignal())).clients).toHaveLength(beforeClients.clients.length+1);expect((await projects.read(s,proposalSignal())).length).toBe(beforeProjects.length+1);expect(nestedDoc.recipient.email).toBe(nested.clientEmail);expect(time.getSnapshot().timer).toEqual(beforeTimer);expect((await projects.read(s,proposalSignal())).find(row=>row.id===proposalInput.projectId)).toEqual(beforeProjects.find(row=>row.id===proposalInput.projectId));
 },15000);
+
+// 기능 : 서비스의 통화·복사 원본과 제안서 항목의 저장 차수·재시도·독립성을 확인한다.
+it("copies a matching library service to the proposal once without repricing the copy", async () => {
+  const { store, services, s } = proposalSetup();
+  const initial = await store.create(s, proposalInput, "original", proposalSignal());
+  const values = { name: "원문 service", description: "メモ 원문", unit: "hour" as const, currency: "USD" as const, categoryId: null, price: "39.25" };
+  const service = await services.save(s, null, 0, values, "service", proposalSignal());
+  const foreignCurrency = await services.save(s, null, 0, { ...values, currency: "EUR" }, "other", proposalSignal());
+  await expect(store.addService(s, initial.id, 0, foreignCurrency.id, 0, "foreign", proposalSignal())).rejects.toThrow("currency");
+  store.setScenario("write-error");
+  await expect(store.addService(s, initial.id, 0, service.id, 0, "add", proposalSignal())).rejects.toThrow("preserved");
+  const [saved, replay] = await Promise.all([
+    store.addService(s, initial.id, 0, service.id, 0, "add", proposalSignal()),
+    store.addService(s, initial.id, 0, service.id, 0, "add", proposalSignal()),
+  ]);
+  expect(saved).toEqual(replay);
+  expect(saved.packages).toHaveLength(initial.packages.length + 1);
+  expect(saved.packages.at(-1)).toMatchObject({ serviceId: service.id, title: values.name, description: values.description, unit: "hour", amountMinor: 3925 });
+  await services.save(s, service.id, 0, { ...values, price: "40.25" }, "reprice", proposalSignal());
+  expect(store.current(s, initial.id)).toEqual(saved);
+  await expect(store.addService(s, initial.id, 1, service.id, 0, "stale", proposalSignal())).rejects.toThrow("available service");
+});
+
+// 기능 : 수정한 제안서 항목은 같은 ID를 유지하고 기존 서비스와 문서의 다른 항목에 전파되지 않는다.
+it("edits one stored proposal item without mutating the copied source", async () => {
+  const { store, services, s } = proposalSetup();
+  const row = await store.create(s, proposalInput, "draft-for-edit", proposalSignal());
+  const source = services.current(s, "studio-a:service-seed-4")!;
+  const enriched = await store.addService(s, row.id, 0, source.id, source.revision, "library-service", proposalSignal());
+  const copied = enriched.packages.at(-1)!;
+  const edits = { title: "Edit 원문", description: "文書内の説明", price: "72.50" };
+  await expect(store.saveItem(s, row.id, enriched.revision, copied.id, { ...edits, price: "1.234" }, "bad", proposalSignal())).rejects.toThrow("fields");
+  store.setScenario("write-error");
+  await expect(store.saveItem(s, row.id, enriched.revision, copied.id, edits, "same-edit", proposalSignal())).rejects.toThrow("preserved");
+  const saved = await store.saveItem(s, row.id, enriched.revision, copied.id, edits, "same-edit", proposalSignal());
+  expect(await store.saveItem(s, row.id, enriched.revision, copied.id, edits, "same-edit", proposalSignal())).toEqual(saved);
+  expect(saved.packages.at(-1)).toEqual({ ...copied, title: edits.title, description: edits.description, amountMinor: 7250 });
+  expect(saved.packages[0]).toEqual(enriched.packages[0]);
+  expect(services.current(s, source.id)).toEqual(source);
+});

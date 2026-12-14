@@ -1,6 +1,7 @@
 import type { PreviewScope } from "@/features/preview";
 export type SearchKind = "Client" | "Project" | "Task" | "Invoice" | "Contract" | "Proposal";
-export type SearchItem = { kind: SearchKind; id: string; title: string; relation: string; detail: string; path: string; terms: string };
+export type SearchDisplay = { invoice?: { clientName: string; amount: number; currency: string; issued: string }; status?: string; customStatus?: boolean; date?: { kind: "started" | "due"; value: string } };
+export type SearchItem = { kind: SearchKind; id: string; title: string; relation: string; detail: string; path: string; terms: string; display?: SearchDisplay };
 export type SearchSource = { getContextKey?(): string | number; subscribe(listener: () => void): () => void; read(scope: PreviewScope, signal: AbortSignal): Promise<SearchItem[]> };
 // 기능 : 이름이나 번호가 같아도 객체 종류와 내부 ID로 독립 식별한다.
 export function searchIdentity(item: Pick<SearchItem, "kind" | "id">) { return `${item.kind}:${item.id}`; }

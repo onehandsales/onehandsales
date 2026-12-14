@@ -1,8 +1,8 @@
 # TODO
 
-갱신: 2026-12-10 KST · 현재 UX 방향: **토스의 깔끔함·단순함** · 언어: **한국어 기본 / 일본어 / 영어**
+갱신 · 2026-12-11 KST · 현재 UX 방향은 **토스 공개 웹의 여백·정렬·정보 위계** · 언어는 **한국어 기본 / 일본어 / 영어**
 
-**현재 계획은 [토스 방향 UX/UI·3개 언어 전환](TOSS_UXUI_PLAN/README.md)이다.** 이번 요청은 계획 문서 작성이며 FE 구현·제품 검증은 미착수다. 이후 전환도 인증·업무는 목으로 유지하고 실제 API·Backend·DB/API 설계는 제외한다.
+**현재 계획은 [토스 방향 UX/UI·3개 언어 전환](TOSS_UXUI_PLAN/README.md)이다.** TG00은 완료했고 첫 시안 검증은 이력으로 보존한다. [TG01 새 대표 시안](TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)의 **디자인 방향을 확정했다**. 확정한 방향을 [재작업 순서](TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md#redesign-sequence)에 따라 확대 적용한다. 인증·업무는 계속 목으로 유지한다.
 
 새 계획은 6단계·43개 TG로 나누고 각 Goal에서 세 언어·업무 보존·개발 검증을 함께 다룬다. Bonsai 자료는 기능·필드·상태·연결의 근거로 보존하며 새 시각의 픽셀 기준으로 사용하지 않는다. 전체 개발 검증 후 사용자 웹 검수를 거쳐 별도 요청에서 요구사항 명세 → 기능 명세 → DB/API 설계를 진행한다.
 
@@ -23,7 +23,7 @@
 
 ## 운영 규칙
 
-1. 사용자 요청 범위와 현재 Git 변경을 먼저 확인한다. 이번 요청은 TODO 문서 작성이며 구현이나 커밋 완료를 뜻하지 않는다.
+1. 사용자 요청 범위와 현재 Git 변경을 먼저 확인한다. 현재 문서 재정비와 이전 구현/커밋 이력을 구분한다. 문서 갱신은 후속 제품 재작업의 실행 승인이 아니다.
 2. [현재 UX 기준 026](../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md), [FRONT_AGENT](../AGENT/SOFTWARE_AGENT/FRONT_AGENT/README.md), [ENGINEERING_REVIEW_CHECKLIST](../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)를 읽는다. 옛 Bonsai 단일 시각 문구와 충돌하면 최신 방향을 우선하며 기술 규칙은 유지한다. Backend 계약은 이번 FE 착수 조건이 아니다.
 3. [현재 진행 순서](TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md)에 따라 사용자 요청 범위의 Goal을 실행하고 직접 선행 결과를 확인한다. 기존 G/B/R을 새 미착수 작업으로 바꾸지 않는다.
 4. 관찰·문서 근거·목 가정·실제 계정 검증을 구분한다. 정적 화면이나 목 검증만으로 Bonsai 전체 기능·실서버 연동 완료를 선언하지 않는다.

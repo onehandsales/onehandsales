@@ -1,3 +1,6 @@
+import { useLocale } from "@/lib/i18n/use-locale";
+import { templateLabel } from "../data/template-copy";
+import { invoiceTemplateSummary } from "../data/invoice-template-copy";
 import type { MouseEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Dialog } from "@/components/ui/dialog";
@@ -19,6 +22,7 @@ const benefits = [{ title: "Lasting Impression on Clients", Icon: SquareCheck },
 
 // 기능 : 원본 본문에서 관찰한 세 링크만 로컬 상세로 연결하고 제목 링크와 구분한다.
 function InvoiceCopy({ title }: { title: CopyTitle }) {
+  const { locale, t } = useLocale();
   const origin = usePublicOrigin();
   const linked = ["Printable Invoice Template", "Contractor Invoice Template", "Freelance Invoice Template"].includes(title);
   const link = linked ? observed[title].links[0] : undefined;
@@ -27,11 +31,14 @@ function InvoiceCopy({ title }: { title: CopyTitle }) {
     const index = link ? text.indexOf(link.text) : -1;
     return <p key={text}>{link && index >= 0 ? <>{text.slice(0, index)}<Link className="invoice-inline-link" to={new URL(link.href).pathname.replace(/\/$/, "")} state={{ templateOrigin: origin }}>{link.text}</Link>{text.slice(index + link.text.length)}</> : text}</p>;
   }
-  return <>{observed[title].paragraphs.filter(text => text !== "Invoices").map(paragraph)}</>;
+  const source = observed[title].paragraphs.filter(text => text !== "Invoices").map(paragraph);
+  const summary = invoiceTemplateSummary(title, locale);
+  return summary ? <><p>{summary}</p><details className="invoice-reference"><summary>{t({ key: "commercialSite.referenceOriginal" })}</summary><div lang="en">{source}</div></details></> : <div lang="en">{source}</div>;
 }
 
 // 기능 : Word 비교의 관찰된 링크를 표시하고 미확인 목적지는 로컬 안내로 구분한다.
 function InvoiceComparisonItem({ text }: { text: string }) {
+  const { t } = useLocale();
   const { notice: open, openNotice, closeNotice: closeBoundary } = useTemplateNotice<boolean>();
   const headingEnd = text.indexOf(":") + 1;
   const label = "invoicing software";
@@ -39,23 +46,24 @@ function InvoiceComparisonItem({ text }: { text: string }) {
   // 기능 : 목적지 근거가 없는 링크의 로컬 안내를 연다.
   function openBoundary(event: MouseEvent<HTMLButtonElement>) { openNotice(true, event.currentTarget); }
   return <li><strong>{text.slice(0, headingEnd)}</strong>{position < 0 ? text.slice(headingEnd) : <>{text.slice(headingEnd, position)}<button type="button" className="invoice-inline-link" onClick={openBoundary}>{label}</button>{text.slice(position + label.length)}</>}
-    {open && <Dialog title="Invoicing software" onClose={closeBoundary}><p>This link is currently unavailable.</p><button type="button" className="public-button" onClick={closeBoundary}>Back to invoice templates</button></Dialog>}
+    {open && <Dialog title={t({ key: "publicTemplates.software" })} onClose={closeBoundary}><p>{t({ key: "resources.linkMissing" })}</p><button type="button" className="public-button" onClick={closeBoundary}>{t({ key: "publicTemplates.backInvoice" })}</button></Dialog>}
   </li>;
 }
 
 // 기능 : 관찰된 청구서 소개·파일 형식·사용 사례를 조립하고 업무 기능은 로컬 인계로 구분한다.
 export function InvoiceTemplate() {
+  const { locale, t } = useLocale();
   const location = useLocation();
   const origin = usePublicOrigin();
   const options = useTemplateIntent({ id: "invoice-template", path: "/invoice-template", title: "Invoice Template", type: "Invoices" });
   return <div className="invoice-template public-container">
-    <section className="invoice-template-hero"><div><h1>Invoice Template</h1><p>Get started with the free customizable invoice template to create detailed invoices in minutes. Add branding, send invoices to clients, and get paid online.</p><div className="invoice-hero-actions"><SignupLink source="invoice-with-bonsai" className="public-button invoice-outline" intentOptions={options}>Invoice with Bonsai</SignupLink><Link className="public-button" to={{ pathname: location.pathname, search: location.search, hash: "#download-invoice" }} state={location.state}>Get Template</Link></div></div><img src="/bonsai-template/invoice-hero-observed.png" alt="Read-only invoice example" /></section>
-    <section className="invoice-concept"><h2>What is an Invoice Template and<br />Who Should Use it?</h2><div><InvoiceCopy title="What is an Invoice Template and Who Should Use it?" /></div><Link to="/invoice-generator" className="invoice-generator-link">Try our Online Invoice Generator for an easy way to create professional invoices. <ArrowRight aria-hidden="true" /></Link></section>
-    <section className="invoice-download-section"><h2>Downloadable Free Invoice Templates</h2><p>Want to create detailed invoices for your business? Now you can—with Bonsai’s free, downloadable invoice templates. Design, customize, edit, send, and share invoices with clients to get paid right away.</p><div className="invoice-varieties">{varieties.map(title => <article key={title}><h3><Check aria-hidden="true" /><Link state={{ templateOrigin: origin }} to={`/invoice-template/${title.split(" ")[0]?.toLowerCase()}`}>{title}</Link></h3><InvoiceCopy title={title} /></article>)}</div><InvoiceDownloads /></section>
-    <section className="invoice-formats" aria-label="Invoice formats">{formats.map(title => <article key={title}><h3><Check aria-hidden="true" />{title}</h3><InvoiceCopy title={title} /></article>)}</section>
-    <section className="invoice-industries" aria-label="Invoice examples">{[{ title: "Contractor Invoice Template" as const, image: "652d2a0529f6f7d9d27d1d5e.webp", path: "/a/independent-contractor-invoice" }, { title: "Freelance Invoice Template" as const, image: "652d2a06161daabd6b7d7038.webp", path: "/a/freelance-invoice-template" }].map(item => <article key={item.title}><div><h2>{item.title}</h2><InvoiceCopy title={item.title} /><Link state={{ templateOrigin: origin }} to={item.path} className="public-button">Get template</Link></div><img src={`/bonsai-template/${item.image}`} alt={`${item.title} read-only example`} loading="lazy" /></article>)}</section>
-    <section className="invoice-related"><h2>Downloadable Free Invoice Templates</h2><div>{related.map(title => <Link key={title} state={{ templateOrigin: origin }} to={templates.find(item => item.title === title)?.path ?? "/templates?type=Invoices"}><p><UserRoundPlus aria-hidden="true" />Task management</p><h3>{title}</h3><InvoiceCopy title={title} /><span className="template-arrow"><ArrowRight aria-hidden="true" size={17} /></span></Link>)}</div></section>
-    <section className="invoice-benefits"><h2>What are the Benefits of Using a<br />Great Invoice Template?</h2><p>There are many benefits to using invoice templates for your business. Forget about<br />designing your own invoices from scratch. The free, downloadable templates from Bonsai<br />empower you to create professional invoices in just a few clicks.</p><div>{benefits.map(({ title, Icon }) => <article key={title}><Icon aria-hidden="true" /><h3>{title}</h3>{title in observed ? <InvoiceCopy title={title as CopyTitle} /> : null}</article>)}</div></section>
-    <section className="invoice-format-comparison"><h3>Word Template: Pros and Cons</h3><InvoiceCopy title="Word Template: Pros and Cons" /><div>{observed["Word Template: Pros and Cons"].lists.map((list, index) => <article key={index}><h4>{index ? "Cons" : "Pros"}</h4><ul>{list.map(text => <InvoiceComparisonItem key={text} text={text} />)}</ul></article>)}</div><h3>Excel Template: Benefits and Limitations</h3></section>
+    <section className="invoice-template-hero"><div><h1>{t({ key: "publicTemplates.invoiceTitle" })}</h1><p>{t({ key: "publicTemplates.invoiceIntro" })}</p><div className="invoice-hero-actions"><SignupLink source="invoice-with-bonsai" className="public-button invoice-outline" intentOptions={options}>{t({ key: "publicTemplates.invoiceUse" })}</SignupLink><Link className="public-button" to={{ pathname: location.pathname, search: location.search, hash: "#download-invoice" }} state={location.state}>{t({ key: "publicTemplates.filesGet" })}</Link></div></div><img src="/bonsai-template/invoice-hero-observed.png" alt={t({ key: "publicTemplates.invoiceExample" })} /></section>
+    <section className="invoice-concept"><h2>{t({ key: "publicTemplates.invoiceDefinition" })}</h2><div><InvoiceCopy title="What is an Invoice Template and Who Should Use it?" /></div><Link to="/invoice-generator" className="invoice-generator-link">{t({ key: "publicTemplates.invoiceOnline" })} <ArrowRight aria-hidden="true" /></Link></section>
+    <section className="invoice-download-section"><h2>{t({ key: "publicTemplates.invoiceFiles" })}</h2><p>{t({ key: "publicTemplates.invoiceFilesNote" })}</p><div className="invoice-varieties">{varieties.map(title => <article key={title}><h3><Check aria-hidden="true" /><Link state={{ templateOrigin: origin }} to={`/invoice-template/${title.split(" ")[0]?.toLowerCase()}`}>{templateLabel(title, locale)}</Link></h3><InvoiceCopy title={title} /></article>)}</div><InvoiceDownloads /></section>
+    <section className="invoice-formats" aria-label={t({ key: "publicTemplates.invoiceFormats" })}>{formats.map(title => <article key={title}><h3><Check aria-hidden="true" />{templateLabel(title, locale)}</h3><InvoiceCopy title={title} /></article>)}</section>
+    <section className="invoice-industries" aria-label={t({ key: "publicTemplates.invoiceExamples" })}>{[{ title: "Contractor Invoice Template" as const, image: "652d2a0529f6f7d9d27d1d5e.webp", path: "/a/independent-contractor-invoice" }, { title: "Freelance Invoice Template" as const, image: "652d2a06161daabd6b7d7038.webp", path: "/a/freelance-invoice-template" }].map(item => <article key={item.title}><div><h2>{templateLabel(item.title, locale)}</h2><InvoiceCopy title={item.title} /><Link state={{ templateOrigin: origin }} to={item.path} className="public-button">{t({ key: "publicTemplates.get" })}</Link></div><img src={`/bonsai-template/${item.image}`} alt={t({ key: "publicTemplates.invoiceExample" })} loading="lazy" /></article>)}</section>
+    <section className="invoice-related"><h2>{t({ key: "publicTemplates.invoiceFiles" })}</h2><div>{related.map(title => <article key={title}><p><UserRoundPlus aria-hidden="true" />{templateLabel("Task management", locale)}</p><h3>{templateLabel(title, locale)}</h3><InvoiceCopy title={title} /><Link state={{ templateOrigin: origin }} to={templates.find(item => item.title === title)?.path ?? "/templates?type=Invoices"} className="public-text-link">{t({ key: "publicTemplates.get" })} <ArrowRight aria-hidden="true" size={17}/></Link></article>)}</div></section>
+    <section className="invoice-benefits"><h2>{t({ key: "publicTemplates.invoiceBenefits" })}</h2><div>{benefits.map(({ title, Icon }) => <article key={title}><Icon aria-hidden="true" /><h3>{templateLabel(title, locale)}</h3>{title in observed ? <InvoiceCopy title={title as CopyTitle} /> : null}</article>)}</div></section>
+    <section className="invoice-format-comparison"><h3>{t({ key: "publicTemplates.invoiceComparison" })}</h3><InvoiceCopy title="Word Template: Pros and Cons" /><div>{observed["Word Template: Pros and Cons"].lists.map((list, index) => <article key={index}><h4>{t({ key: index ? "publicTemplates.cons" : "publicTemplates.pros" })}</h4><ul lang="en">{list.map(text => <InvoiceComparisonItem key={text} text={text} />)}</ul></article>)}</div><h3>{t({ key: "publicTemplates.excelComparison" })}</h3></section>
   </div>;
 }

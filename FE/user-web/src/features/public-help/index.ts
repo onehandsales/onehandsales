@@ -10,3 +10,4 @@ export { helpFaqLinks, helpArticlePath, findHelpArticle } from "./data/help-cata
 export { useHelpNotice } from "./hooks/use-help-notice";
 export { canonicalHelpPath, safeHelpOrigin } from "./data/help-navigation";
 export { useHelpScopeFocus } from "./hooks/use-help-scope-focus";
+export { useHelpOriginState } from "./hooks/use-help-origin-state";

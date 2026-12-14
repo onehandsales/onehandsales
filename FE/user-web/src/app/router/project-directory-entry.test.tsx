@@ -3,10 +3,27 @@ import { describe, expect, it } from "vitest";
 import { router } from "@/app/router/router";
 import { setupPreviewApp } from "@/test/preview-app";
 
-const { element, navigate, click, choose, input, settle } = setupPreviewApp("/app/projects", true);
+const { element, navigate, click, choose, input, settle, waitFor } = setupPreviewApp("/app/projects", true);
 const search = '[aria-label="Search projects"]';
 // 기능 : 실제 앱에서 보기 전환·검색·필터·표 메뉴의 연결과 이력 격리를 검증한다.
 describe("G22 project directory", () => {
+  // 기능 : 정렬로 표의 초점을 잃거나 사라진 지우기 버튼에 초점이 남지 않는지 확인한다.
+  it("keeps focus at the sorted header and returns clear to the search field", async () => {
+    await navigate("/app/projects?view=list");
+    const sort = element<HTMLButtonElement>(".project-table th:first-child button");
+    sort.focus();
+    await click(".project-table th:first-child button");
+    expect(sort.parentElement?.getAttribute("aria-sort")).toBe("descending");
+    expect(document.activeElement).toBe(sort);
+
+    await input(search, "Design");
+    const clear = element<HTMLButtonElement>(".project-list-tools .client-text-action");
+    clear.focus();
+    await click(".project-list-tools .client-text-action");
+    expect(element<HTMLInputElement>(search).value).toBe("");
+    expect(document.activeElement).toBe(element(search));
+  });
+
   // 기능 : 같은 틱의 연속 메뉴 토글이 마지막 닫기·다시 열기 의도와 접근 상태를 유지한다.
   it("G22 extra review honors consecutive action menu toggles", async () => {
     const trigger = element<HTMLButtonElement>(".project-actions-trigger");
@@ -109,7 +126,7 @@ describe("G22 project directory", () => {
     const ids = Array.from(document.querySelectorAll<HTMLElement>("[data-project-id]"), node => node.dataset.projectId).sort();
     expect(document.querySelectorAll(".project-column")).toHaveLength(5); element(".project-board").scrollLeft = 420;
     await click('[aria-label="Project views"] button:nth-child(2)'); expect(Array.from(document.querySelectorAll<HTMLElement>("[data-project-id]"), node => node.dataset.projectId).sort()).toEqual(ids);
-    expect(element(".project-table tbody tr td:nth-child(5)").textContent).toBe("$0.00");
+    await waitFor(() => expect(element(".project-table tbody tr td:nth-child(5)").textContent).toBe("$0.00"));
     await click(".project-table tbody tr .project-actions-trigger");
     expect(Array.from(document.querySelectorAll('[role="menuitem"]'), node => node.textContent)).toEqual(["View Project", "Mark Completed", "Archive Project", "Delete Project"]);
     await act(async () => document.querySelector<HTMLButtonElement>('[role="menuitem"]')!.click()); await settle(); expect(window.location.pathname).toContain("/app/projects/studio-a");

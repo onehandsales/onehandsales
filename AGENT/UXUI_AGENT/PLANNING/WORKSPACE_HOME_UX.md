@@ -1,12 +1,13 @@
 # 홈·업무 공간 탐색
 
 기준 갱신: 2026-12-10
-상태: UX 전환 적용 원칙 / 메뉴 재설계 미착수
+상태: 이전 TG05/06 개발 이력 보존 / 새 탐색·홈 재구성 미착수
 
 [026](../DECISIONS/026_uxui_toss_clarity_simplicity.md)에 따라 현재 위치와 다음 업무를 쉽게 파악하도록 홈과 탐색을 정리한다. [앱 셸](../../../FE/user-web/src/app/layouts/app-shell.tsx), [라우터](../../../FE/user-web/src/app/router/router.tsx), [대시보드](../../../FE/user-web/src/features/dashboard), [검색](../../../FE/user-web/src/features/global-search)을 현재 구현 근거로 확인한다.
 
 ## 정보와 탐색
 
+- [토스 채용 메뉴와 회사 소개](UX_UI_DIRECTION.md#toss-reference-register)를 참고해 탐색 그룹·현재 위치·검색, 홈의 제목과 요약·핵심 행동을 배치한다. 탐색의 구체적인 위치와 넓이는 PC와 좁은 폭의 대표 화면에서 확인한다. 변경 전후 각 기능에 도달하는 경로와 복귀를 기록한다.
 - 홈의 제목·요약·최근 활동·업무 진입을 역할에 맞게 구분하고 저장된 목 데이터만 표시한다.
 - 업무별 메뉴와 계정·팀·설정을 구분한다. 현재 위치·선택 상태와 복귀 경로가 명확해야 한다.
 - 고객·프로젝트·작업·시간·문서·청구·장부 등 기존 진입점의 접근성을 보존한다. 메뉴를 정리해도 기능이 사라지지 않게 한다.
@@ -20,4 +21,4 @@
 
 대시보드·검색·업무 화면 왕복에서 선택 대상·조회·스크롤·초점 등 필요한 맥락을 보존한다. 목 데이터 수명과 기존 프로세스 보존은 [최신 인계](../../../TODO/BONSAI_PARITY/EXECUTION_PLAN.md)를 따른다.
 
-최종 메뉴 순서·사이드바 폭·홈 카드 수는 아직 확정하지 않았다. 관련 문서: [화면 대조](USER_FLOW_AND_SCREENS.md), [UX/UI 방향](UX_UI_DIRECTION.md), [UX 검토](../UX_REVIEW_CHECKLIST.md).
+새 방향의 메뉴 순서·사이드바 폭·홈 구획은 TG01 대표 시안에서 먼저 검토하고 TG05/06에서 전체 적용한다. 이전 구현값은 자동 승계하지 않는다. 관련 문서: [화면 대조](USER_FLOW_AND_SCREENS.md), [UX/UI 방향](UX_UI_DIRECTION.md), [UX 검토](../UX_REVIEW_CHECKLIST.md).

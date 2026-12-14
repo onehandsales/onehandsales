@@ -10,7 +10,7 @@ describe("G71 current search visit", () => {
   const app = setupPreviewApp("/app/projects?external=keep#origin", true);
   // 기능 : 현재 원본에서 확정된 프로젝트 결과를 준비한다.
   async function ready() {
-    await app.click(".global-search-trigger"); await app.input('[aria-label="Search Bonsai"]', "design");
+    await app.click(".global-search-trigger"); await app.input('[aria-label="Search OneHand CRM"]', "design");
     await app.waitFor(() => expect(app.element<HTMLButtonElement>('[data-search-kind="Project"]').disabled).toBe(false));
   }
   it("rejects an old result immediately after closing and after reopening", async () => {
@@ -18,7 +18,7 @@ describe("G71 current search visit", () => {
     await act(async () => { app.element('.global-search-dialog [aria-label="Close dialog"]').click(); choose(); });
     expect(router.state.location.pathname).toBe("/app/projects");
     await app.click(".global-search-trigger"); await act(async () => choose());
-    expect(router.state.location.pathname).toBe("/app/projects"); expect(app.element<HTMLInputElement>('[aria-label="Search Bonsai"]').value).toBe("");
+    expect(router.state.location.pathname).toBe("/app/projects"); expect(app.element<HTMLInputElement>('[aria-label="Search OneHand CRM"]').value).toBe("");
   });
   it("rejects previous rows immediately after route navigation", async () => {
     await ready(); const choose = handlers<{ onClick(): void }>(app.element('[data-search-kind="Project"]')).onClick;
@@ -30,14 +30,14 @@ describe("G71 current search visit", () => {
     const close = handlers<{ onClick(): void }>(app.element('.global-search-dialog [aria-label="Close dialog"]')).onClick;
     const choose = handlers<{ onClick(): void }>(app.element('[data-search-kind="Project"]')).onClick;
     await act(async () => { close(); app.element('.global-search-trigger').click(); });
-    expect(app.element<HTMLInputElement>('[aria-label="Search Bonsai"]').value).toBe('');
+    expect(app.element<HTMLInputElement>('[aria-label="Search OneHand CRM"]').value).toBe('');
     await act(async () => { close(); choose(); });
     expect(router.state.location.pathname).toBe('/app/projects');
     expect(app.element('.global-search-dialog')).toBeTruthy();
     await app.waitFor(() => expect(app.element('.global-search-dialog').textContent).toContain('No recently viewed items yet'));
-    await app.input('[aria-label="Search Bonsai"]', 'another');
+    await app.input('[aria-label="Search OneHand CRM"]', 'another');
     await act(async () => { app.element('.global-search-dialog [aria-label="Close dialog"]').click(); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true })); });
-    expect(app.element<HTMLInputElement>('[aria-label="Search Bonsai"]').value).toBe('');
+    expect(app.element<HTMLInputElement>('[aria-label="Search OneHand CRM"]').value).toBe('');
     const other = document.createElement('dialog'); other.open = true; document.body.append(other);
     try {
       await act(async () => { app.element('.global-search-dialog [aria-label="Close dialog"]').click(); app.element('.global-search-trigger').click(); });
@@ -45,7 +45,7 @@ describe("G71 current search visit", () => {
     } finally { other.remove(); }
   });
   it("blocks composition-end Enter and keeps a newer composition active", async () => {
-    await ready(); const field = app.element<HTMLInputElement>('[aria-label="Search Bonsai"]');
+    await ready(); const field = app.element<HTMLInputElement>('[aria-label="Search OneHand CRM"]');
     await act(async () => {
       field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
       field.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
@@ -62,7 +62,7 @@ describe("G71 current search visit", () => {
   });
   it("blocks previous results in the same turn as a new input", async () => {
     await ready(); const choose = handlers<{ onClick(): void }>(app.element('[data-search-kind="Project"]')).onClick;
-    const field = app.element<HTMLInputElement>('[aria-label="Search Bonsai"]');
+    const field = app.element<HTMLInputElement>('[aria-label="Search OneHand CRM"]');
     await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "no-result"); field.dispatchEvent(new Event("input", { bubbles: true })); choose(); });
     expect(router.state.location.pathname).toBe("/app/projects");
     await app.waitFor(() => expect(app.element(".global-search-dialog").textContent).toContain("No results found"));
@@ -75,7 +75,7 @@ describe("G71 current search visit", () => {
   });
   it("does not revive a saved row handler after the same search text is typed again", async () => {
     await ready(); const choose = handlers<{ onClick(): void }>(app.element('[data-search-kind="Project"]')).onClick;
-    await app.input('[aria-label="Search Bonsai"]', 'another'); await app.input('[aria-label="Search Bonsai"]', 'design');
+    await app.input('[aria-label="Search OneHand CRM"]', 'another'); await app.input('[aria-label="Search OneHand CRM"]', 'design');
     await act(async () => choose()); expect(router.state.location.pathname).toBe('/app/projects');
     await app.waitFor(() => expect(app.element<HTMLButtonElement>('[data-search-kind="Project"]').disabled).toBe(false));
     await app.click('[data-search-kind="Project"]'); expect(router.state.location.pathname).toContain('/app/projects/');
@@ -98,27 +98,27 @@ describe("G71 current search visit", () => {
     expect(router.state.location.pathname).toBe('/app/projects');
   });
   it("clears the search on domain scenario change and rejects stale input and close", async () => {
-    await ready(); const field = app.element<HTMLInputElement>('[aria-label="Search Bonsai"]');
+    await ready(); const field = app.element<HTMLInputElement>('[aria-label="Search OneHand CRM"]');
     const oldClose = handlers<{ onClick(): void }>(app.element('.global-search-dialog [aria-label="Close dialog"]')).onClick;
     await app.choose('[aria-label="Project scenario"]', 'slow');
     expect(document.querySelector('.global-search-dialog')).toBeNull();
-    await app.click('.global-search-trigger'); await app.input('[aria-label="Search Bonsai"]', 'new draft');
+    await app.click('.global-search-trigger'); await app.input('[aria-label="Search OneHand CRM"]', 'new draft');
     await act(async () => { oldClose(); field.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true })); });
-    expect(app.element<HTMLInputElement>('[aria-label="Search Bonsai"]').value).toBe('new draft');
+    expect(app.element<HTMLInputElement>('[aria-label="Search OneHand CRM"]').value).toBe('new draft');
   });
   it("rejects old events immediately after workspace change", async () => {
     await ready(); const choose = handlers<{ onClick(): void }>(app.element('[data-search-kind="Project"]')).onClick;
     const workspace = app.element<HTMLSelectElement>('.preview-tools label:nth-of-type(2) select');
     await act(async () => { workspace.value = 'studio-a-two'; workspace.dispatchEvent(new Event('change', { bubbles: true })); choose(); });
     expect(router.state.location.pathname).toBe('/app/projects'); expect(document.querySelector('.global-search-dialog')).toBeNull();
-    await app.click('.global-search-trigger'); expect(app.element<HTMLInputElement>('[aria-label="Search Bonsai"]').value).toBe('');
+    await app.click('.global-search-trigger'); expect(app.element<HTMLInputElement>('[aria-label="Search OneHand CRM"]').value).toBe('');
   });
   it("retries a real reader error without recording a visit and ignores a closed Retry", async () => {
     await app.navigate('/app/clients');
     const scenario = app.element<HTMLSelectElement>('.client-tools select');
     await act(async () => { scenario.value = 'read-error'; scenario.dispatchEvent(new Event('change', { bubbles: true })); void router.navigate('/app/projects'); });
     await app.click('.global-search-trigger');
-    await app.waitFor(() => expect(app.element('.global-search-dialog [role="alert"]').textContent).toContain('Unable to load clients'));
+    await app.waitFor(() => expect(app.element('.global-search-dialog [role="alert"]').textContent).toContain('Unable to load search results'));
     const button = app.element('.global-search-dialog [role="alert"] button');
     const retry = handlers<{ onClick(): void }>(button).onClick;
     const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
@@ -128,7 +128,7 @@ describe("G71 current search visit", () => {
     await act(async () => retry()); await app.settle(30);
     expect(app.element('.global-search-dialog').textContent).not.toContain('Searching…');
     await app.click('.global-search-dialog [aria-label="Close dialog"]'); await app.click('.global-search-trigger');
-    await app.input('[aria-label="Search Bonsai"]', 'design');
+    await app.input('[aria-label="Search OneHand CRM"]', 'design');
     await app.waitFor(() => expect(app.element<HTMLButtonElement>('[data-search-kind="Project"]').disabled).toBe(false));
     await act(async () => retry()); expect(app.element<HTMLButtonElement>('[data-search-kind="Project"]').disabled).toBe(false);
   });
@@ -145,7 +145,7 @@ describe("G71 current search visit", () => {
   });
   it("keeps focus outside the dialog and returns focus after explicit Escape", async () => {
     const trigger = app.element('.global-search-trigger'); await act(async () => trigger.focus()); await ready();
-    await act(async () => app.element('[aria-label="Search Bonsai"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    await act(async () => app.element('[aria-label="Search OneHand CRM"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     expect(document.querySelector('.global-search-dialog')).toBeNull(); expect(document.activeElement).toBe(trigger);
     await app.click('.global-search-trigger'); const outside = app.element('.preview-tools label:first-of-type select');
     await act(async () => outside.focus()); await app.settle(40); expect(document.activeElement).toBe(outside);
@@ -157,10 +157,10 @@ describe("G71 current search visit", () => {
     expect(document.querySelector('.global-search-dialog')).toBeNull();
     await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, repeat: true })));
     expect(document.querySelector('.global-search-dialog')).toBeNull();
-    await ready(); const input = app.element('[aria-label="Search Bonsai"]');
+    await ready(); const input = app.element('[aria-label="Search OneHand CRM"]');
     await act(async () => { input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); });
     expect(input.getAttribute('aria-activedescendant')).toBe(app.element('[role="option"][aria-selected="true"]').id);
     await app.navigate('/app/projects?external=keep#origin'); expect(document.querySelector('.global-search-dialog')).toBeNull();
-    await app.click('.global-search-trigger'); expect(app.element<HTMLInputElement>('[aria-label="Search Bonsai"]').value).toBe('');
+    await app.click('.global-search-trigger'); expect(app.element<HTMLInputElement>('[aria-label="Search OneHand CRM"]').value).toBe('');
   });
 });

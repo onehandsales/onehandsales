@@ -142,7 +142,7 @@ describe("public entry and auth handoff through the application router", () => {
     const field = ".public-signup-form input";
     await input(field, "긴한국어입력".repeat(20));
     await click(".public-signup-form button");
-    expect(element('[role="alert"]').textContent).toContain("valid email");
+    expect(element('[role="alert"]').textContent).toContain("이메일 주소를 확인");
     expect(element<HTMLInputElement>(field).value).toBe("긴한국어입력".repeat(20));
     await input(field, "landing@example.test");
     await act(async () => element(field).dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
@@ -213,18 +213,18 @@ describe("public entry and auth handoff through the application router", () => {
 
   it("keeps promotional mockups static, synchronizes manual selections and opens local footer destinations", async () => {
     expect(container.querySelector(".public-overview input, .public-overview button, .public-support-art input")).toBeNull();
-    expect(element('.public-testimonial-controls [aria-pressed="true"]').textContent).toContain("03");
+    expect(element('.public-testimonial-controls [aria-pressed="true"]').textContent).toBe("Alexandre");
     expect(element(".public-testimonial-copy").textContent).toContain("Alexandre");
     await click(".public-testimonial-controls button:first-child");
-    expect(element('.public-testimonial-controls [aria-pressed="true"]').textContent).toContain("01");
+    expect(element('.public-testimonial-controls [aria-pressed="true"]').textContent).toBe("Alison");
     expect(element(".public-testimonial-copy").textContent).toContain("Alison");
     expect(element<HTMLImageElement>(".public-testimonial-photo").alt).toContain("Alison");
     await click(".public-finance-options article:nth-child(2) button");
-    expect(element('.public-finance-options [aria-pressed="true"]').textContent).toBe("Banking");
-    expect(element(".public-finance-art").getAttribute("aria-label")).toContain("Banking");
+    expect(element('.public-finance-options [aria-pressed="true"]').textContent).toBe("은행 연결 안내");
+    expect(element(".public-finance-art").getAttribute("aria-label")).toContain("은행 연결 안내");
     await click(".public-experience-options button:first-child");
-    expect(element('.public-experience-options [aria-pressed="true"]').textContent).toContain("Client CRM");
-    expect(element<HTMLImageElement>(".public-experience-art .is-current").alt).toContain("Client CRM");
+    expect(element('.public-experience-options [aria-pressed="true"]').textContent).toContain("고객 CRM");
+    expect(element(".public-experience-art h3").textContent).toContain("고객 CRM");
     expect(container.querySelectorAll(".public-footer-grid > div")).toHaveLength(5);
     expect(container.querySelectorAll(".public-footer details")).toHaveLength(9);
     await click(".public-footer summary");

@@ -1,3 +1,4 @@
+import { AuthFailure } from "../model/auth-error";
 import { createAccountDeletion } from "./account-deletion";
 import type { PreviewRuntime } from "@/features/preview/data/preview-data-source";
 import type { ActorId } from "@/features/preview/model/preview-types";
@@ -6,6 +7,7 @@ import { PREVIEW_SESSIONS } from "@/mocks/preview-seed";
 import type { AuthAccount, AuthScenario, AuthSnapshot, AuthStore, SignupInput, SignupResult, LoginInput, LoginResult, ResetChallenge } from "../model/auth-types";
 import { validateSignup, passwordStrength } from "../model/auth-validation";
 import { authDelay } from "./auth-delay";
+import type { TeamRow } from "@/features/team";
 import type { PublicIntent } from "@/features/public-web";
 
 type AccountRecord = { account: AuthAccount; passwordDigest: string };
@@ -61,7 +63,7 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   async function prepare(revision: number, signal: AbortSignal, submittedGeneration: number) {
     assertCurrent(revision, signal); await authDelay(state.scenario === "slow" ? 1500 : 350, signal); assertCurrent(revision, signal);
     if (generation !== submittedGeneration) throw new DOMException("Authentication scenario changed", "AbortError");
-    if (failureArmed) { failureArmed = false; throw new Error("This attempt failed. Your input is still here. Please try again."); }
+    if (failureArmed) { failureArmed = false; throw new AuthFailure("retry", "This attempt failed. Your input is still here. Please try again."); }
   }
   // 기능 : 유효한 가상 가입을 한 번 저장하고 메일 도전 또는 새 세션으로 연결한다.
   async function register(input: SignupInput, revision: number, signal: AbortSignal): Promise<SignupResult> {
@@ -72,7 +74,7 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     const verification = state.scenario === "verify-email";
     const passwordDigest = input.method === "password" ? await digestSample(input.password) : "";
     await prepare(revision, signal, submittedGeneration);
-    if (records.has(email)) throw new Error("An account with this email already exists. Log in or use another email.");
+    if (records.has(email)) throw new AuthFailure("duplicate", "An account with this email already exists. Log in or use another email.");
     const id: ActorId = `preview-user-${++sequence}`; const workspaceId = `studio-user-${sequence}`;
     const account: AuthAccount = { id, name, email, method: input.method, verified: !verification, setupComplete: false, session: { id, name, role: "owner", workspaces: [{ id: workspaceId, name: "New business" }] } };
     records.set(email, { account, passwordDigest });
@@ -109,8 +111,8 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     const passwordDigest = input.method === "password" ? await digestSample(input.password) : "";
     await prepare(revision, signal, submittedGeneration);
     const record = records.get(email);
-    if (!record || (input.method === "password" && record.passwordDigest !== passwordDigest)) throw new Error("The email or password is incorrect. Please try again.");
-    if (!record.account.verified) throw new Error("Verify your email before logging in.");
+    if (!record || (input.method === "password" && record.passwordDigest !== passwordDigest)) throw new AuthFailure("credentials", "The email or password is incorrect. Please try again.");
+    if (!record.account.verified) throw new AuthFailure("unverified", "Verify your email before logging in.");
     if (factorRequired) publish({ twoFactor: { id: `factor-preview-${++challengeSequence}`, actorId: record.account.id, revision, status: "valid", attempts: 0, returnTo, intent }, notice: null });
     else openAccount(record.account, intent);
     return { kind: factorRequired ? "two-factor" : "session", account: structuredClone(record.account), committedRevision: preview.getSnapshot().revision, returnTo };
@@ -118,12 +120,12 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   // 기능 : 미수록 2FA를 샘플 코드와 일회용 메모리 도전으로 확인한다.
   async function verifyFactor(code: string, revision: number, signal: AbortSignal): Promise<LoginResult> {
     const submittedGeneration = generation; const challenge = state.twoFactor;
-    if (!challenge || challenge.revision !== revision || challenge.status !== "valid") throw new Error("This code has expired or is unavailable.");
+    if (!challenge || challenge.revision !== revision || challenge.status !== "valid") throw new AuthFailure("factor-expired", "This code has expired or is unavailable.");
     await prepare(revision, signal, submittedGeneration);
     if (state.twoFactor !== challenge) throw new DOMException("Two-factor challenge changed", "AbortError");
     if (code !== "123456") {
       const attempts = challenge.attempts + 1; publish({ twoFactor: { ...challenge, attempts, status: attempts >= 3 ? "expired" : "valid" } });
-      throw new Error(attempts >= 3 ? "This code has expired. Request another code." : "Incorrect code. Please try again.");
+      throw new AuthFailure(attempts >= 3 ? "factor-expired" : "factor-incorrect", attempts >= 3 ? "This code has expired. Request another code." : "Incorrect code. Please try again.");
     }
     const account = getAccount(challenge.actorId); if (!account) throw new Error("Account unavailable.");
     openAccount(account, challenge.intent);
@@ -163,7 +165,7 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   async function resetPassword(challengeId: string, password: string, revision: number, signal: AbortSignal) {
     const challenge = state.resetChallenge; const submittedGeneration = generation;
     if (!challenge || challenge.id !== challengeId || challenge.revision !== revision || challenge.status !== "valid" || !challenge.actorId) throw new Error("This reset link is unavailable, expired or already used.");
-    if (password.length > 128 || passwordStrength(password) !== "Strong") throw new Error("Password is too weak");
+    if (password.length > 128 || passwordStrength(password) !== "Strong") throw new AuthFailure("weak-password", "Password is too weak");
     const passwordDigest = await digestSample(password); await prepare(revision, signal, submittedGeneration);
     if (state.resetChallenge !== challenge) throw new DOMException("Reset link changed", "AbortError");
     const record = records.get(challenge.email);
@@ -180,6 +182,16 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
   function completeSetup(id: ActorId) { const record = [...records.values()].find(entry => entry.account.id === id); if (record) { record.account = { ...record.account, setupComplete: true }; publish({}); } }
   // 기능 : 공개 소비자가 credential 저장소를 직접 수정하지 못하도록 계정 복사본만 제공한다.
   function getAccount(id: ActorId) { const account = [...records.values()].find(record => record.account.id === id)?.account; return account ? structuredClone(account) : undefined; }
+  // 기능 : 일반 가입으로 만든 작업공간의 소유자 표시만 제공하고 검증용 표본의 팀 구성은 유지한다.
+  function registeredWorkspaceOwner(workspaceId: string) {
+    for (const { account } of records.values()) {
+      if (!account.verified || PREVIEW_SESSIONS.some(seed => seed.id === account.id)) continue;
+      const { session, name, email } = account;
+      const role = session.memberships?.[workspaceId]?.role ?? session.role;
+      if (role === "owner" && session.workspaces.some(workspace => workspace.id === workspaceId)) return { name, email };
+    }
+    return undefined;
+  }
   // 기능 : 초대 대상과 현재 계정을 대조한 뒤 팀 수락·계정·작업공간 세션을 한 동기 구간에서 반영한다.
   const acceptInvitation: AuthStore["acceptInvitation"] = async function acceptInvitation(input, revision, signal, claim) {
     const submittedGeneration = generation; const target = structuredClone(input.target); const email = target.email.toLowerCase();
@@ -198,9 +210,25 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     const id: ActorId = record?.account.id ?? `preview-user-${++sequence}`;
     const oldSession = record?.account.session;
     const memberships = { ...Object.fromEntries((oldSession?.workspaces ?? []).map(workspace => [workspace.id, { role: oldSession!.role }])), ...oldSession?.memberships, [joined.workspaceId]: { role: "member" as const, invitation: { teamRowId: joined.id, role: joined.role, projectIds: [...joined.projectIds], allProjects: joined.allProjects } } };
-    const account: AuthAccount = { id, email, name, method: record?.account.method ?? "password", verified: true, setupComplete: record?.account.setupComplete ?? true, session: { id, name, role: "member", memberships, workspaces: [{ id: joined.workspaceId, name: "Joe Studio" }, ...(oldSession?.workspaces ?? [])] } };
+    const account: AuthAccount = { id, email, name, method: record?.account.method ?? "password", verified: true, setupComplete: record?.account.setupComplete ?? true, session: { id, name, role: "member", memberships, workspaces: [{ id: joined.workspaceId, name: joined.workspaceId === "studio-a" ? "Joe Studio" : "Team workspace" }, ...(oldSession?.workspaces ?? [])] } };
     records.set(email, { account, passwordDigest }); openAccount(account); return { ...structuredClone(account), committedRevision: preview.getSnapshot().revision };
   };
+  // 기능 : 현재 소유자가 제거한 초대 행과 일치하는 목 접근만 회수하고 로그인 계정은 보존한다.
+  function revokeTeamInvitation(member: TeamRow) {
+    const now = preview.getSnapshot();
+    if (now.session?.role !== "owner" || now.workspaceId !== member.workspaceId || member.status !== "joined" || member.role === "Owner")
+      throw new Error("Only the owner can change this team.");
+    const record = records.get(member.email.toLowerCase());
+    const session = record?.account.session;
+    const grant = session?.memberships?.[member.workspaceId]?.invitation;
+    if (!record || !session || !grant || grant.teamRowId !== member.id) return;
+    const memberships = { ...session.memberships };
+    delete memberships[member.workspaceId];
+    const workspaces = session.workspaces.filter(workspace => workspace.id !== member.workspaceId);
+    const role = memberships[workspaces[0]?.id ?? ""]?.role ?? "member";
+    // 이유 : 다른 작업공간의 역할과 비밀번호는 접근 해제의 대상에 포함되지 않는다.
+    record.account = { ...record.account, session: { ...session, memberships, workspaces, role } };
+  }
   // 기능 : React 구독에는 안정된 스냅샷 참조를 제공한다.
   function getSnapshot() { return state; }
   // 기능 : 계정 상태 구독을 등록하고 종료 시 제거한다.
@@ -213,5 +241,5 @@ export function createAuthStore(preview: PreviewRuntime): AuthStore {
     assertCurrent(revision, signal);
     return preview.getSnapshot().session?.id === id && !!record && record.passwordDigest === digest;
   }
-  return { deletion, verifyPassword, getSnapshot, subscribe, connect, setScenario, acceptInvitation, register, verifyEmail, expireEmailChallenge, cancelEmailChallenge, getAccount, completeSetup, login, verifyFactor, expireFactor, renewFactor, cancelFactor, logout, expireSession, clearNotice, requestReset, resetPassword, expireReset, cancelReset };
+  return { deletion, verifyPassword, getSnapshot, subscribe, connect, setScenario, acceptInvitation, registeredWorkspaceOwner, revokeTeamInvitation, register, verifyEmail, expireEmailChallenge, cancelEmailChallenge, getAccount, completeSetup, login, verifyFactor, expireFactor, renewFactor, cancelFactor, logout, expireSession, clearNotice, requestReset, resetPassword, expireReset, cancelReset };
 }

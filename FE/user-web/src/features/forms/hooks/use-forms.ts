@@ -14,7 +14,8 @@ export function useForms() {
   const scope = { actorId: preview.session.id, workspaceId: preview.workspaceId, revision: preview.revision };
   const status = useRef<HTMLDivElement>(null); const location = useLocation();
   const params = new URLSearchParams(location.search);
-  const responseKey = params.get("formView") === "responses" && !params.has("responseId") && !params.has("responseAction") ? JSON.stringify([scope.actorId,scope.workspaceId,scope.revision,state.contextRevision,location.pathname]) : null;
+  // 이유 : 상세를 닫는 동안 같은 폼의 응답 목록을 읽기 전용으로 유지해 행 복귀 초점 요청을 보존한다.
+  const responseKey = params.get("formView") === "responses" ? JSON.stringify([scope.actorId,scope.workspaceId,scope.revision,state.contextRevision,location.pathname]) : null;
   const key = ["forms", scope.actorId, scope.workspaceId, scope.revision, state.contextRevision, state.version, entry.key];
   // 기능 : 조회는 개별 모달 수명과 분리하고 외부 범위 변경에만 즉시 취소한다.
   async function read(signal: AbortSignal) {

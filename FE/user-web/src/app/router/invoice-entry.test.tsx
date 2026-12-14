@@ -1,3 +1,4 @@
+import { LocaleProvider } from "@/lib/i18n/locale-provider";
 import { loginThroughForm } from "@/test/auth-flow";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -15,7 +16,7 @@ let publicState: ReturnType<typeof usePublicExperience>;
 // 기능 : 실제 공급자의 문맥 변경과 메모리 인계 수를 관찰한다.
 function ScopeProbe() { runtime = usePreviewEnvironment().runtime; publicState = usePublicExperience(); return null; }
 // 기능 : 앱과 같은 공급자·라우터 조립에 테스트 관찰자만 추가한다.
-function TestApp() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
+function TestApp() { return <LocaleProvider storage={{ getItem: () => "en", setItem: () => {} }}><AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders></LocaleProvider>; }
 const scrollDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
 
 // 기능 : 실제 앱·라우터를 연결하고 jsdom에 없는 레이아웃 기능만 대체한다.
@@ -238,8 +239,14 @@ describe("G07 invoice generator and connected handoffs", () => {
     const quantity = element('tbody tr:nth-child(2) input[id$="-quantity"]');
     expect(quantity.getAttribute("aria-invalid")).toBe("true"); await click('button[aria-label="Remove item 1"]');
     expect(quantity.isConnected).toBe(true); expect(quantity.getAttribute("aria-invalid")).toBe("true");
-    expect(quantity.getAttribute("aria-describedby")).toBe("invoice-issues");
+    const price = element('tbody tr:first-child input[id$="-unitPrice"]');
+    expect(quantity.getAttribute("aria-describedby")).toBe(`invoice-error-${quantity.id}`);
+    expect(price.getAttribute("aria-describedby")).toBe(`invoice-error-${price.id}`);
     expect(element("#invoice-issues").children).toHaveLength(2);
+    await input('tbody tr:first-child input[id$="-quantity"]', "2");
+    expect(quantity.getAttribute("aria-invalid")).toBe("false");
+    expect(price.getAttribute("aria-invalid")).toBe("true");
+    expect(element(`#invoice-error-${price.id}`).textContent).toContain("unit price");
   });
 
   // 기능 : 연속 행 추가가 최대 개수와 고유 ID를 지키고 기존 금액을 바꾸지 않는다.
@@ -268,19 +275,20 @@ describe("G07 invoice generator and connected handoffs", () => {
     await act(async () => { trigger.click(); outside.focus(); }); await settle(); expect(document.activeElement).toBe(outside);
   });
   // 기능 : 생성기에서 고정한 복귀 state가 가입 취소와 인증 후 명시 복원에서 유지되는지 확인한다.
-  it.each(["cancel", "login"])("preserves nested return state through %s handoff", async function returnState(mode) {
+  it.each(["cancel signup", "cancel login", "return after login", "login"])("preserves nested return state through %s handoff", async function returnState(mode) {
     const url = "/invoice-generator?keep=state#draft";
     const state = { audit: "generator", nested: { entry: "invoice-template" } };
     await navigate(url, state); await fillInvoice(); await submit(); await settle();
     await click('.auth-header a[href="/login"]');
-    if (mode === "cancel") {
-      await click('.auth-header a[href="/signup"]'); await click(".auth-below > .auth-secondary");
-      expect(router.state.location.state).toEqual(state);
+    if (mode === "cancel signup" || mode === "cancel login") {
+      if (mode === "cancel signup") await click('.auth-header a[href="/signup"]');
+      await click(".auth-below > .auth-secondary");
     } else {
       await loginThroughForm(container); await settle(700);
-      await click(".auth-boundary .auth-primary");
-      expect(router.state.location.state).toEqual(state);
+      await click(mode === "return after login" ? ".auth-boundary .auth-secondary" : ".auth-boundary .auth-primary");
     }
+    expect(router.state.location.state).toEqual(state);
+    expect(document.activeElement).toBe(element("#invoice-download"));
     expect(currentUrl()).toBe(url); expect(element('[data-testid="invoice-total"]').textContent).toBe("11.50");
   });
 
@@ -350,7 +358,9 @@ describe("G07 invoice generator and connected handoffs", () => {
     await traverse("back"); expect(currentUrl()).toBe(url); await input('tbody tr:nth-child(1) input[id$="-unitPrice"]', "20");
     await traverse("forward"); expect(window.history.state.key).toBe(signupKey);
     expect(element(".invoice-handoff-summary").textContent).toContain("11.50");
+    expect(element(".auth-intent > h2").textContent).toBe("Your selected details");
     await click(".auth-below > .auth-secondary"); expect(currentUrl()).toBe(url);
+    expect(document.activeElement).toBe(element("#invoice-download"));
     expect(element<HTMLInputElement>('tbody tr:nth-child(1) input[id$="-unitPrice"]').value).toBe("20");
   });
 
@@ -383,7 +393,7 @@ describe("G07 invoice generator and connected handoffs", () => {
     await fillInvoice(); await input("#dueDate", ""); await submit();
     const date = element<HTMLInputElement>("#dueDate"); expect(document.activeElement).toBe(date);
     expect(date.getAttribute("aria-invalid")).toBe("true");
-    expect(date.getAttribute("aria-describedby")).toBe("invoice-issues");
+    expect(date.getAttribute("aria-describedby")).toBe("invoice-error-dueDate");
     expect(element('[data-testid="invoice-total"]').textContent).toBe("11.50");
     await input("#dueDate", "2024-02-29"); await submit(); await settle();
     expect(element(".invoice-handoff-summary").textContent).toContain("2024-02-29");

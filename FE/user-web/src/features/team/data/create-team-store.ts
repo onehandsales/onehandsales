@@ -6,7 +6,10 @@ import type { InviteDraft, TeamFixture, TeamRow, TeamScenario, TeamState, TeamSt
 import { teamProjects, teamSeed } from "./team-seed";
 import { INVITATION_WORKSPACE_ID } from "@/mocks/invitation-seed";
 // 기능 : 작업공간별 초대 원본을 메모리에 보관하고 취소·중복·세션 경합을 저장 직전에 검사한다.
-export function createTeamStore(preview: PreviewRuntime): TeamStore {
+export function createTeamStore(preview: PreviewRuntime, { registeredOwner, revokeAccess }: {
+  registeredOwner?: (workspaceId: string) => Pick<TeamRow, "name" | "email"> | undefined;
+  revokeAccess?: (member: TeamRow) => void;
+} = {}): TeamStore {
   let projectSource: Parameters<TeamStore["connectProjects"]>[0] | null = null;
   const teams = new Map<string, TeamRow[]>(); const fixtures = new Map<string, TeamFixture>(); const listeners = new Set<() => void>();
   let state: TeamState = { version: 0, contextRevision: 0, scenario: "normal" }; let previous = preview.getSnapshot(); let generation = 0; let counter = 0; let fail = false;
@@ -16,8 +19,18 @@ export function createTeamStore(preview: PreviewRuntime): TeamStore {
   function assertScope(scope: PreviewScope) { const now = preview.getSnapshot(); if (now.revision !== scope.revision || now.session?.id !== scope.actorId || now.workspaceId !== scope.workspaceId) throw new DOMException("Team scope changed", "AbortError"); }
   // 기능 : 원본 구성이 다른 두 시나리오를 작업공간별로 구분한다.
   function fixture(id: string) { return fixtures.get(id) ?? (id === INVITATION_WORKSPACE_ID ? "removing" : "inviting"); }
-  // 기능 : 새 작업공간에는 독립 seed를 한 번만 생성한다.
-  function rows(id: string) { let value = teams.get(id); if (!value) { value = teamSeed(id, fixture(id)); teams.set(id, value); } return value; }
+  // 기능 : 기존 팀 행 ID와 검증 데이터를 유지하면서 일반 가입 작업공간의 소유자 이름·이메일을 연결한다.
+  function rows(id: string) {
+    const previousRows = teams.get(id);
+    const value = previousRows ?? teamSeed(id, fixture(id));
+    const owner = registeredOwner?.(id);
+    const ownerRow = value.find(row => row.role === "Owner");
+    const updated = owner && ownerRow && (owner.name !== ownerRow.name || owner.email !== ownerRow.email)
+      ? value.map(row => row === ownerRow ? { ...ownerRow, ...owner } : row)
+      : value;
+    if (updated !== previousRows) teams.set(id, updated);
+    return updated;
+  }
   // 기능 : 저장 권한을 UI와 별개로 목 저장 경계에서도 확인한다.
   function assertWrite(scope: PreviewScope) { assertScope(scope); if (preview.getSnapshot().session?.role !== "owner" || state.scenario === "denied") throw new Error("Only the owner can change this team."); }
   // 기능 : 취소·실행 차수·문맥을 비동기 작업 이후 재검사한다.
@@ -56,15 +69,24 @@ export function createTeamStore(preview: PreviewRuntime): TeamStore {
     const created: TeamRow = { id: `${scope.workspaceId}:invite-new-${++counter}`, workspaceId: scope.workspaceId, revision: 0, name: email, email, role, projectIds: role === "Partner" ? [] : [...new Set(value.projectIds)], allProjects: role === "Partner", status: "pending", joinedOn: null };
     teams.set(scope.workspaceId, [...existing, created]); publish(); return structuredClone(created);
   }
-  // 기능 : 이름·배열 위치 대신 같은 작업공간의 ID·이메일·revision으로 대기 초대만 제거한다.
+  // 기능 : 초대를 철회하거나 같은 팀원의 목 접근을 제거하고 다른 계정과 소유자를 보존한다.
   async function remove(scope: PreviewScope, target: TeamRow, signal: AbortSignal) {
-    assertWrite(scope); const value = structuredClone(target);
-    if (value.workspaceId !== scope.workspaceId || value.status === "joined") throw new Error("Only a pending invitation in this workspace can be removed.");
-    await wait(scope, signal, 300); assertWrite(scope);
-    const existing = rows(scope.workspaceId); const match = existing.find(row => row.id === value.id);
-    if (!match || match.email !== value.email || match.revision !== value.revision || match.status === "joined") throw new Error("This invitation has already changed or been removed. Close this dialog and check the team.");
+    // 1. 제출 대상을 고정하고 지연 전후에 같은 소유자가 요청했는지 확인한다.
+    assertWrite(scope);
+    const value = structuredClone(target);
+    if (value.workspaceId !== scope.workspaceId || value.role === "Owner") throw new Error("The workspace owner cannot be removed.");
+    await wait(scope, signal, 300);
+    assertWrite(scope);
+    // 2. 대기 초대가 수락되거나 행이 교체됐다면 대기 화면의 요청으로 새 상태를 덮지 않는다.
+    const existing = rows(scope.workspaceId);
+    const match = existing.find(row => row.id === value.id);
+    if (!match || match.email !== value.email || match.revision !== value.revision || match.role === "Owner")
+      throw new Error("This invitation has already changed or been removed. Close this dialog and check the team.");
     failOnce("remove-error", "Unable to remove the invitation. Please try again.");
-    teams.set(scope.workspaceId, existing.filter(row => row.id !== match.id)); publish();
+    // 3. 같은 동기 구간에서 인증 접근과 팀 행을 갱신한다.
+    if (match.status === "joined") revokeAccess?.(match);
+    teams.set(scope.workspaceId, existing.filter(row => row.id !== match.id));
+    publish();
   }
   // 기능 : 팀 변경 리스너와 해제를 한 쌍으로 제공한다.
   function subscribe(listener: () => void) { listeners.add(listener); return function unsubscribe() { listeners.delete(listener); }; }

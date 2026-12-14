@@ -86,5 +86,5 @@ export function useExpenseImport() {
   function newImport() { if (!isCurrent() || active.current) return; committed.current = null; candidate.current = null; intent.current = null; clearComposition(); focusOrigin.current = document.activeElement; update({ receipt: null, savedRows: [], selection: null, mapping: { ...emptyCsvMapping }, error: "", issues: [], phase: "file" }); }
   // 기능 : 종류·도움말 제어가 렌더 전 저장 잠금을 존중하도록 한다.
   function isBusy() { return active.current !== null; }
-  return { ...view, scope, canRead, canWrite, heading, isCurrent, isBusy, compositionStart, compositionEnd, compositionBlocked, changeMapping, chooseFile, retryRead, clear, submit, readSaved, editMapping, newImport, startMapping: editMapping };
+  return { ...view, scope, canRead, canWrite, entry, heading, isCurrent, isBusy, compositionStart, compositionEnd, compositionBlocked, changeMapping, chooseFile, retryRead, clear, submit, readSaved, editMapping, newImport, startMapping: editMapping };
 }

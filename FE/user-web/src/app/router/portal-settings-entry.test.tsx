@@ -68,7 +68,7 @@ describe("G73 administrator portal", () => {
     const enable = element<HTMLButtonElement>(".portal-enable"); await act(async () => { enable.focus(); enable.click(); enable.click(); });
     expect(enable.getAttribute("aria-pressed")).toBe("false"); expect(enable.disabled).toBe(true); await settle();
     await waitFor(() => { expect(element<HTMLButtonElement>(".portal-enable").disabled).toBe(false); expect(element(".portal-enable").textContent).toBe("Enabled"); expect(element("[data-settings-id]").getAttribute("data-settings-revision")).toBe("2"); });
-    await click('[aria-label="Dismiss portal saved message"]'); expect(document.activeElement === enable).toBe(true); expect(document.querySelector(".client-notice")).toBeNull();
+    await click('.client-notice .toast__close'); expect(document.activeElement === enable).toBe(true); expect(document.querySelector(".client-notice")).toBeNull();
     await navigate("/app/clients"); await settle(); await navigate("/app/clients?tab=portal"); await settle(); expect(element(".portal-enable").getAttribute("aria-pressed")).toBe("true"); expect(element(".client-portal-brand button").getAttribute("aria-pressed")).toBe("false");
     await click(".client-portal-switch button:last-child"); await settle(); expect(element(".client-portal-switch button:last-child").textContent).toBe("Disabled");
   });

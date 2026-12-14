@@ -29,7 +29,7 @@ describe("G30-G31 batch search and image connections", () => {
     const taskId=element('[data-task-id*="task-from-template-"]').dataset.taskId!; const result=`[data-search-kind="Task"][data-search-id="${taskId}"]`;
     expect(taskId).not.toBe(sourceId); expect(router.state.location.search).toBe('?source=batch'); expect(router.state.location.state).toEqual(originState);
     await click('.global-search-trigger'); await settle(); expect(document.querySelector(result)).toBeNull();
-    await input('[aria-label="Search Bonsai"]','Batch search visit'); await waitFor(() => expect(document.querySelector(result)).not.toBeNull()); await click(result);
+    await input('[aria-label="Search OneHand CRM"]','Batch search visit'); await waitFor(() => expect(document.querySelector(result)).not.toBeNull()); await click(result);
     await waitFor(() => expect(document.querySelector('[aria-label="Preview batch.png"]')).not.toBeNull());
     expect(new URLSearchParams(location.search).get('task')).toBe(taskId);
     expect(router.state.location.state.searchReturn).toMatchObject({pathname:'/app/tasks',search:'?source=batch',hash:'#origin',state:originState});
@@ -44,7 +44,7 @@ describe("G30-G31 batch search and image connections", () => {
     expect(element(result).textContent).toContain('Batch search visit'); await click(result); await settle();
     await click('.task-panel-title .task-actions > button'); await click('.task-panel-title [role="menuitem"]:nth-child(3)'); await waitFor(() => expect(document.querySelector('.task-dialog')).toBeNull());
     await click('.global-search-trigger'); await settle(); expect(document.querySelector(result)).toBeNull();
-    await input('[aria-label="Search Bonsai"]','Batch search visit'); await waitFor(() => expect(element('.search-status').textContent).toBe('No results found.'));
+    await input('[aria-label="Search OneHand CRM"]','Batch search visit'); await waitFor(() => expect(element('.search-status').textContent).toBe('No results found.'));
     await click('.global-search-dialog .dialog__close');
     await navigate(`/app/tasks?tab=Templates&template=${encodeURIComponent(templateId)}`); await settle();
     expect(element('[data-template-task-id]').dataset.templateTaskId).toBe(sourceId); expect(element('[data-template-task-id] summary').textContent).toBe('Batch search visit');

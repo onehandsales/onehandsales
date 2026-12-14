@@ -1,3 +1,6 @@
+import { usePreviewEnvironment } from "@/features/preview";
+import "@/styles/workspace-settings.css";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { ClientModePanel,useClientMode } from "@/features/account-settings";
 import { AccountNavigation,SettingsNavigation } from "@/features/company-settings";
 import "@/styles/client-mode.css";
@@ -8,7 +11,9 @@ import { Navigate,useLocation,useNavigate } from "react-router-dom";
 const unsupported = ["accountId", "userId", "workspaceId", "mode", "plan"];
 // 기능 : 본인 전용 설정 경로와 조회 시나리오를 조합하고 이력·문맥별 안내 초안을 폐기한다.
 export function ClientModePage() {
+  const { t } = useLocale();
   const location = useLocation(), navigate = useNavigate();
+  const { state } = usePreviewEnvironment();
   const search = new URLSearchParams(location.search), invalid = unsupported.some(key => search.has(key));
   const mode = useClientMode(!invalid), { entry } = mode;
   const layout = useRef<HTMLDivElement>(null), recovery = useRef<{ key: string; revision: number; context: number; origin: Element | null } | null>(null);
@@ -25,8 +30,7 @@ export function ClientModePage() {
     void navigate({ pathname: "/app/settings/client-mode", search: search.toString(), hash: location.hash }, { replace: true, state: location.state });
     recovery.current = { key: entry.source.getKey(), revision: entry.lifetime.revision, context: entry.lifetime.context, origin };
   }
-  // 기능 : 이전 방문의 시나리오 선택을 차단하고 같은 선택의 no-op을 유지한다.
-  return <section className="company-settings client-mode-settings"><SettingsNavigation/><div className="company-settings-layout" ref={layout}><AccountNavigation/>{invalid ? <div className="company-settings-panel company-read-state" role="alert"><h2>Invalid Client Mode URL</h2><p>This Client Mode link is invalid. Return to your account settings to continue.</p><button type="button" onClick={recoverUrl}>Return to your Client Mode</button></div> : <ClientModePanel key={entry.key} mode={mode}/>}</div>
+  return <section className="company-settings workspace-settings client-mode-settings"><SettingsNavigation/><div className="company-settings-layout" ref={layout}><AccountNavigation/>{invalid ? <div className="company-settings-panel company-read-state" role="alert"><h2>{t({ key: "personal.modeInvalidTitle" })}</h2><p>{t({ key: "personal.modeInvalidLink" })}</p><button type="button" onClick={recoverUrl}>{t({ key: "personal.modeReturn" })}</button></div> : <ClientModePanel key={entry.key} mode={mode} limited={state.session?.role !== "owner"}/>}</div>
 
   </section>;
 }

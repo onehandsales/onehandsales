@@ -1,20 +1,30 @@
-import { useEffect, useId, useRef } from "react";
-import type { ReactNode, MouseEvent, PointerEvent, SyntheticEvent, KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useId, useRef } from "react";
+import type { ReactNode, MouseEvent, PointerEvent, SyntheticEvent, KeyboardEvent, RefObject } from "react";
 import { X } from "lucide-react";
 import { lockPageScroll } from "@/lib/lock-page-scroll";
+import { LanguageSelector } from "./language-selector";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { useInteractionComposition } from "@/lib/use-interaction-composition";
 
-type DialogProps = { className?: string; title: string; description?: string; children: ReactNode; footer?: ReactNode; canRestoreFocus?: () => boolean; onClose: () => void };
+type DialogProps = { className?: string; title: string; description?: string; children: ReactNode; footer?: ReactNode; canRestoreFocus?: () => boolean; onClose: () => void; dismissible?: boolean; initialFocusRef?: RefObject<HTMLElement | null> };
 
 // 기능 : 네이티브 모달의 초점·배경 비활성·닫기와 스크롤 수명을 공통으로 관리한다.
-export function Dialog({ title, description, children, footer, onClose, canRestoreFocus, className = "" }: DialogProps) {
+export function Dialog({ title, description, children, footer, onClose, canRestoreFocus, className = "", dismissible = true, initialFocusRef }: DialogProps) {
+  const { t } = useLocale();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
   const closeRef = useRef(onClose); const restoreRef = useRef(canRestoreFocus);
   const backdropPointer = useRef<number | null>(null);
   const returnFocus = useRef<Element | null>(null);
+  const initialFocus = useRef(initialFocusRef);
+  const composition = useInteractionComposition(titleId, () => Boolean(ref.current?.open));
   // 기능 : 모달 생명주기를 재시작하지 않고 최신 닫기 의도를 보관한다.
-  useEffect(function updateCloseHandler() { closeRef.current = onClose; restoreRef.current = canRestoreFocus; }, [onClose, canRestoreFocus]);
+  useLayoutEffect(function updateCloseHandler() {
+    // 기능 : 기능이 정한 저장 중 닫기 정책을 모든 닫기 경로에 동일하게 적용한다.
+    closeRef.current = function closeIfAllowed() { if (dismissible) onClose(); };
+    restoreRef.current = canRestoreFocus;
+  }, [onClose, canRestoreFocus, dismissible]);
   // 기능 : 모달을 열고 초점과 페이지 스크롤을 모달 수명에 연결한다.
   useEffect(function openModal() {
     const dialog = ref.current;
@@ -24,7 +34,9 @@ export function Dialog({ title, description, children, footer, onClose, canResto
     dialog.showModal();
     const unlockScroll = lockPageScroll(document.body);
     // 이유 : 제목을 먼저 읽은 후 입력으로 이동하게 하며 정적 캡처에 없는 접근성 보완이다.
-    dialog.querySelector<HTMLElement>("[data-dialog-heading]")?.focus();
+    const requestedFocus = initialFocus.current?.current;
+    const target = requestedFocus?.isConnected && !requestedFocus.matches(":disabled") ? requestedFocus : dialog.querySelector<HTMLElement>("[data-dialog-heading]");
+    target?.focus();
     // 기능 : 종료 시 스크롤을 풀고 외부로 옮겨진 초점을 보존하며 유실된 초점만 호출 요소로 복구한다.
     return function restorePage() {
       dialog.close();
@@ -57,9 +69,15 @@ export function Dialog({ title, description, children, footer, onClose, canResto
     event.stopPropagation();
     closeRef.current();
   }
+  // 기능 : 표시된 닫기 버튼은 해당 렌더의 닫기 의도를 전달해 이전 단계가 새 단계의 모달을 닫지 않게 한다.
+  function handleCloseButton() {
+    if (dismissible) onClose();
+  }
   // 기능 : 실제 순차 초점 대상만 순환시켜 비활성·포인터 전용 요소를 건너뛰고 disclosure도 접근한다.
   function handleKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
+    if (["Enter", "Escape"].includes(event.key) && (composition.blocked() || event.nativeEvent.isComposing || event.keyCode === 229)) { event.preventDefault(); event.stopPropagation(); return; }
     if (event.key !== "Tab") return;
+    if (event.target instanceof Element && event.target.closest("[popover]")?.matches(":popover-open")) return;
     event.stopPropagation();
     const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
       'button, input, select, textarea, a[href], summary, [tabindex], [contenteditable="true"]',
@@ -81,9 +99,11 @@ export function Dialog({ title, description, children, footer, onClose, canResto
   return <dialog ref={ref} className={"dialog " + className} aria-labelledby={titleId}
     aria-describedby={description ? descriptionId : undefined}
     onCancel={handleCancel} onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerCancel={handlePointerCancel}
-    onClick={handleBackdrop} onKeyDown={handleKeyDown}>
+    onClick={handleBackdrop} onKeyDown={handleKeyDown} onCompositionStartCapture={composition.start} onCompositionEndCapture={composition.end}>
     <div className="dialog__surface">
-      <button type="button" className="dialog__close" aria-label="Close dialog" onClick={onClose}><X aria-hidden="true" size={24} strokeWidth={1} /></button>
+      <div className="dialog__header"><LanguageSelector />
+        <button type="button" className="dialog__close" aria-label={t({ key: "dialog.close" })} disabled={!dismissible} onClick={handleCloseButton}><X className="ui-icon" aria-hidden="true" size={20} strokeWidth={1.75} /></button>
+      </div>
       <div className="dialog__content">
         <h2 id={titleId} tabIndex={-1} data-dialog-heading>{title}</h2>
         {description && <p id={descriptionId} className="dialog__description">{description}</p>}

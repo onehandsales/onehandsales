@@ -1,4 +1,4 @@
-export const expensePresets = ["Last 30 Days", "This Month", "Last Month", "Last 90 Days", "Last 3 Months", "Last 6 Months", "Last 12 Months", "This Year", "Last Year"];
+export const expensePresets = ["Last 30 Days", "This Month", "Last Month", "Last 90 Days", "Last 3 Months", "Last 6 Months", "Last 12 Months", "This Year", "Last Year"] as const;
 // 기능 : 원본 미확인 경계를 UTC 달력일 양끝 포함 목 정책으로 계산하며 시계를 주입받는다.
 export function expenseDateRange(label: string, now: number) {
   const today = new Date(now); const y = today.getUTCFullYear(), m = today.getUTCMonth(), d = today.getUTCDate(); let from = new Date(Date.UTC(y, m, d)), to = new Date(from);

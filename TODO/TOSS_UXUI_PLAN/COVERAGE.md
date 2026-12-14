@@ -2,6 +2,21 @@
 
 기준: 2026-12-10, HEAD `e3cf46ea423b5dc70aca84d0d8881d9087a6d730`의 읽기 결과. **이 표는 담당 배정이며 기능 구현/검증 완료표가 아니다.** 파일이 존재하는 것과 모든 버튼/정책이 구현된 것은 다르다.
 
+<a id="redesign-coverage"></a>
+## 새 화면 재구성과 업무 대응
+
+아래 원본 flow·G/BP/R·코드 담당표는 유지한다. 첫 작성 시점의 파일 목록은 이후 구현 상태표가 아니며 새 착수에서 실제 코드와 대조한다. 이번 문서 기준 HEAD는 `e2a21b591f9318900011bb6638eb7e28c9d6287f`다. TG01 대표 시안 이후에도 해당 기능의 최종 구현/검증 담당 TG는 바뀌지 않는다.
+
+기능을 보존하면서 메뉴·탭·배치·입력 순서를 바꿀 수 있다. 각 담당 TG 결과에 다음 대응을 기록해 새 위치에서 누락된 기능이 없는지 확인한다. 이 문서는 새 업무 정책·기능 명세를 작성하는 곳이 아니다.
+
+| 기존 근거·행동 | 새 진입·화면 구성 | 필수 정보·상태/결과 | 연결·복귀 | 담당·검증 |
+| --- | --- | --- | --- | --- |
+| 실제 G/BP/R·flow·기존 기능 | 확인된 대표 방향에 따른 메뉴/검색/목록/상세·입력 경로 | 기존 입력·저장/취소·오류/재시도·같은 ID/금액 | 관련 화면과 원래 대상/조회 조건 | 해당 TG에 실제 결과/미실행 기록 |
+
+TG01의 참고 화면은 [토스 근거 목록](../../AGENT/UXUI_AGENT/PLANNING/UX_UI_DIRECTION.md#toss-reference-register), 디자인 완료 판단은 [공통 검토](COMMON-REVIEW.md#redesign-review)를 따른다. 업무 대응표를 통과했다고 토스 디자인 확인까지 완료한 것으로 처리하지 않는다.
+
+토스 채용 웹의 메뉴·목록 표현은 TG01의 내부 대표 시안과 TG05~TG08의 전체 적용에 연결한다. 메인·회사 소개·문화·브랜드 스토리·앱인토스에서 참고한 공개 화면의 제목·내비게이션·안내는 [TG33 공개 공통 화면](TG33.md)부터 해당 공개 Goal에서 적용한다. [TG38 가입·온보딩](TG38.md)과 [TG39 로그인·복구](TG39.md)는 기존 인증 동작에 확인된 공통 디자인과 문구 기준을 적용한다.
+
 ## 1. 현재 코드 영역
 
 공통 적용: TG01 토큰·글자, TG02 다국어·provider 수명, TG03 입력, TG04 오버레이. 아래 담당은 각 영역의 실제 화면/상태/본문을 맡는다. `features/preview`는 내부 목 실행 경계이며 개발 패널을 만들지 않는다. FE/admin-web은 범위 밖이다.
@@ -95,6 +110,7 @@
 | [account-settings.css](../../FE/user-web/src/styles/account-settings.css) | [TG30](TG30.md) |
 | [app-shell.css](../../FE/user-web/src/styles/app-shell.css) | [TG05](TG05.md) |
 | [auth.css](../../FE/user-web/src/styles/auth.css) | [TG38](TG38.md), [TG39](TG39.md) |
+| [benefits.css](../../FE/user-web/src/styles/benefits.css) | [TG32](TG32.md) |
 | [bookkeeping-bank.css](../../FE/user-web/src/styles/bookkeeping-bank.css) | [TG27](TG27.md) |
 | [bookkeeping.css](../../FE/user-web/src/styles/bookkeeping.css) | [TG25](TG25.md), [TG26](TG26.md), [TG27](TG27.md) |
 | [branding-settings.css](../../FE/user-web/src/styles/branding-settings.css) | [TG28](TG28.md) |
@@ -106,6 +122,7 @@
 | [company-setup.css](../../FE/user-web/src/styles/company-setup.css) | [TG38](TG38.md) |
 | [contracts.css](../../FE/user-web/src/styles/contracts.css) | [TG19](TG19.md) |
 | [dashboard.css](../../FE/user-web/src/styles/dashboard.css) | [TG06](TG06.md) |
+| [entry.css](../../FE/user-web/src/styles/entry.css) | [TG38](TG38.md), [TG39](TG39.md) |
 | [expense-import.css](../../FE/user-web/src/styles/expense-import.css) | [TG27](TG27.md) |
 | [forms.css](../../FE/user-web/src/styles/forms.css) | [TG22](TG22.md), [TG23](TG23.md) |
 | [global.css](../../FE/user-web/src/styles/global.css) | [TG01](TG01.md), [TG03](TG03.md), [TG04](TG04.md) |
@@ -113,6 +130,7 @@
 | [invoice-generator.css](../../FE/user-web/src/styles/invoice-generator.css) | [TG37](TG37.md) |
 | [invoices.css](../../FE/user-web/src/styles/invoices.css) | [TG20](TG20.md), [TG21](TG21.md) |
 | [not-found.css](../../FE/user-web/src/styles/not-found.css) | [TG05](TG05.md) |
+| [onehand-brand.css](../../FE/user-web/src/styles/onehand-brand.css) | [TG01](TG01.md) |
 | [perks.css](../../FE/user-web/src/styles/perks.css) | [TG32](TG32.md) |
 | [product-subscription.css](../../FE/user-web/src/styles/product-subscription.css) | [TG31](TG31.md) |
 | [projects.css](../../FE/user-web/src/styles/projects.css) | [TG09](TG09.md), [TG10](TG10.md) |
@@ -133,6 +151,7 @@
 | [team-settings.css](../../FE/user-web/src/styles/team-settings.css) | [TG29](TG29.md) |
 | [time-tracking.css](../../FE/user-web/src/styles/time-tracking.css) | [TG14](TG14.md), [TG15](TG15.md) |
 | [tokens.css](../../FE/user-web/src/styles/tokens.css) | [TG01](TG01.md) |
+| [workspace-settings.css](../../FE/user-web/src/styles/workspace-settings.css) | [TG27](TG27.md), [TG28](TG28.md), [TG29](TG29.md), [TG30](TG30.md), [TG31](TG31.md) |
 
 현재 파일이 없는 `trash` 등의 빈 폴더를 신규 화면으로 약속하지 않는다. 공유 컴포넌트·lib·mocks·테스트의 영향은 소비 기능과 TG02/03/04/40이 검토한다. 공통 하단이나 CSS만 바꾸고 각 기능의 모달·인증·오류 상태를 생략하지 않는다.
 
@@ -512,3 +531,9 @@ BP-001~017은 과거 검증을 재개하는 번호가 아니다. 새 스타일/�
 ## 7. 누락 발견 기록
 
 해당 TG 결과 절에 원본/코드/재현 근거·데이터 연결·영향 상태·기존 G/BP/R·필요 자료를 적고 이 표를 갱신한다. 출처 없는 화면이나 정책을 임의 생성해 “누락 없음”으로 만들지 않는다. TG40은 업무 연결, TG41은 전체 화면/번역/상태의 최종 대조를 맡는다.
+
+| 확인한 누락 | 실제 영향·근거 | 처리 |
+| --- | --- | --- |
+| [TG40 템플릿 적용 알림](TG40.md#tg40-final-integration) | 같은 프로젝트에 적용한 작업 2개는 유지됐고 한국어·일본어 UI에서 상태·링크 이름·닫기가 영어로 고정됐다. [G31](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G31.md), [BP-004](../BONSAI_PARITY/BACKLOG.md#BP-004) | 기존 피드백에서 메시지를 조회한다. 세 언어 전환 후 같은 결과와 ID를 확인했다. |
+| [TG41 비용 추가의 차단·준비·재시도](TG41.md#tg41-final-coverage) | 전역 비용 진입의 권한 제한과 최초 조회는 텍스트를 직접 렌더했다. [TG26](TG26.md), [BP-001](../BONSAI_PARITY/BACKLOG.md#BP-001) | 메시지 리소스에 연결했고 차단·재시도·취소·기존 저장 ID를 확인했다. |
+| [TG41 청구서 읽기 전용](TG41.md#tg41-final-coverage) | 시간 내역의 영어 레이블과 날짜·단위가 현재 언어에 맞게 갱신되지 않았다. [TG20](TG20.md), [TG21](TG21.md) | 표시를 현지화했으며 문서·시간 ID와 합계를 세 언어에서 재검증했다. |

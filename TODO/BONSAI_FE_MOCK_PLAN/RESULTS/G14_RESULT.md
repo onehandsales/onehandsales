@@ -241,7 +241,7 @@ Gummble `get_flow_screens_batch(include_images:false)`로 두 흐름의 순서·
 
 | ID·분류 | 기존 동작·원인 / 보완 | 근거 코드·완료 기준·검증 |
 | --- | --- | --- |
-| G14-D01 구현 결함 | `/APP/`, `/app/`는 Dashboard를 표시하지만 `NavLink end` 선택 표시가 없음. 메뉴 비교에만 대소문자/끝 슬래시를 허용 | [sidebar](../../../FE/user-web/src/features/app-shell/sidebar.tsx). Dashboard 및 상세의 상위 메뉴 `aria-current=page`; 실제 pathname/query/hash/state·객체 ID는 변경하지 않음. 별칭·프로젝트 대소문자 DOM |
+| G14-D01 구현 결함 | `/APP/`, `/app/`는 Dashboard를 표시하지만 `NavLink end` 선택 표시가 없음. 메뉴 비교에만 대소문자/끝 슬래시를 허용 | [현재 전체 메뉴](../../../FE/user-web/src/features/app-shell/workspace-menu.tsx)·[주요 탐색](../../../FE/user-web/src/app/layouts/app-shell.tsx) (당시 `sidebar.tsx`는 TG01 재작업에서 교체, 아래 명령은 당시 실행 이력). Dashboard 및 상세의 상위 메뉴 `aria-current=page`; 실제 pathname/query/hash/state·객체 ID는 변경하지 않음. 별칭·프로젝트 대소문자 DOM |
 | G14-D02 구현 결함 | runtime/라우터 확정 뒤 React 정리 전의 이전 링크·토글이 실행되며 연속 메뉴 클릭이 이력을 중복 생성. 현재 revision/라우터 key/마운트 확인을 추가 | [useWorkspaceNavigation](../../../FE/user-web/src/features/app-shell/use-workspace-navigation.ts), [AppShell](../../../FE/user-web/src/app/layouts/app-shell.tsx), [router](../../../FE/user-web/src/app/router/router.tsx). 사용자/workspace/시나리오/Reset 직후와 실제 이동 직후 이전 이벤트 거부, 새 방문 정상 재실행·수정 키 기본 링크 유지. 역할/범위/이력 DOM |
 | G14-D03 구현 결함 | 열린 모바일 메뉴에서 좁음→넓음→좁음이 같은 처리에 겹치면 숨겨진 데스크톱 버튼으로 초점 이동. 최종 폭과 현재 초점 소유권으로 결정 | navigation hook. 취소/Escape→보이는 진입점, 메뉴/POP 이동→본문, 새 방문/폭 변경→모달 정리. 최종 폭·외부 초점·같은 경로·POP DOM |
 | G14-D04 구현 결함 | Dialog 종료가 이미 다른 제어로 이동한 초점을 무조건 호출자로 되돌림. 모달 내부/유실 초점만 복구 | [Dialog](../../../FE/user-web/src/components/ui/dialog.tsx). 일반 취소 복귀와 외부 초점 보존을 동시에 유지하고 잠금 해제. 공통 Dialog4건 및 비용/도움말/인증 연결 회귀; native 관찰은 미실행 |

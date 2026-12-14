@@ -1,6 +1,6 @@
 import { previewReturnPath, type PreviewState } from "@/features/preview";
-export type ReferralEntry = { actorId: string; workspaceId: string; pathname: string; search: string; hash: string; state: unknown };
-export type FocusIntent = { actorId: string; workspaceId: string; revision: number; url: string; target: "entry" | "affiliate" };
+export type ReferralEntry = { actorId: string; workspaceId: string; pathname: string; search: string; hash: string; state: unknown; trigger?: "account" };
+export type FocusIntent = { actorId: string; workspaceId: string; revision: number; url: string; target: "entry" | "affiliate" | "account" };
 let pendingFocus: FocusIntent | null = null;
 // 기능 : 같은 사용자의 내부 출발 문맥만 복귀에 사용하고 경로 표기만 다른 자기 참조도 거부한다.
 export function referralEntry(value: unknown, preview: PreviewState): ReferralEntry | null {

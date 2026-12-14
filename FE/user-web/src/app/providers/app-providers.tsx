@@ -38,7 +38,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [clients] = useState(() => createClientStore(runtime));
   // 기능 : 고객 저장소 문맥 구독을 앱 수명에 연결한다.
   useEffect(function connectClientScope() { return clients.connect(); }, [clients]);
-  const [team] = useState(() => createTeamStore(runtime));
+  const [auth] = useState(() => createAuthStore(runtime));
+  const [team] = useState(() => createTeamStore(runtime, { registeredOwner: auth.registeredWorkspaceOwner, revokeAccess: auth.revokeTeamInvitation }));
   // 기능 : 팀 저장소의 문맥 구독을 앱 수명에 연결한다.
   useEffect(function connectTeamScope() { return team.connect(); }, [team]);
   const [projects] = useState(() => createProjectStore(runtime, clients, team));
@@ -59,7 +60,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
   useEffect(function connectTemplateScope() { return templates.connect(); }, [templates]);
   // 기능 : 작업 원본과 프로젝트·팀 관계 구독을 앱 수명에 연결한다.
   useEffect(function connectTaskScope() { return tasks.connect(); }, [tasks]);
-  const [auth] = useState(() => createAuthStore(runtime));
   const [subscription] = useState(() => createSubscriptionStore(runtime));
   // 기능 : 제품 구독만 독립 메모리 수명에 연결하며 결제 연결·업무 상태를 변경하지 않는다.
   useEffect(function connectSubscription() { return subscription.connect(); }, [subscription]);
@@ -86,7 +86,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [bookkeeping] = useState(() => createBookkeepingStore(runtime, invoices, projects, clients));
   // 기능 : 장부와 청구서 입금의 읽기 연결을 앱 수명에 묶는다.
   useEffect(function connectBookkeeping() { return bookkeeping.connect(); }, [bookkeeping]);
-  const [proposals] = useState(() => createProposalStore(runtime, clients, projects, company, auth));
+  const [proposals] = useState(() => createProposalStore(runtime, clients, projects, company, auth, undefined, services));
   // 기능 : 제안서 원본과 기존 고객·프로젝트·브랜드 조회를 연결한다.
   useEffect(function connectProposalScope() { return proposals.connect(); }, [proposals]);
   const [automations] = useState(() => createProposalAutomationStore(runtime, proposals, scheduling));

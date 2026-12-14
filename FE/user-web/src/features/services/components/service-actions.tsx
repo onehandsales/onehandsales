@@ -1,8 +1,10 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useEffect, useRef } from "react";
 import { MoreHorizontal } from "lucide-react";
 
 // 기능 : 서비스 행 메뉴를 키보드·바깥 클릭으로 닫고 선택한 행동만 전달한다.
 export function ServiceActions({ name, editable, current, onEdit, onDelete }: { name: string; editable: boolean; current(): boolean; onEdit(): void; onDelete(): void }) {
+  const { t } = useLocale();
   const ref = useRef<HTMLDetailsElement>(null);
   // 기능 : 메뉴 밖 포인터는 열린 메뉴만 닫으며 다른 화면의 이벤트를 막지 않는다.
   useEffect(function outsidePointer() {
@@ -18,5 +20,5 @@ export function ServiceActions({ name, editable, current, onEdit, onDelete }: { 
   function edit() { if (!current() || !editable) return; if (ref.current) ref.current.open = false; onEdit(); }
   // 기능 : 읽기 가능한 최신 행만 삭제 확인으로 전달한다.
   function remove() { if (!current() || !editable) return; if (ref.current) ref.current.open = false; onDelete(); }
-  return <details ref={ref} className="service-row-menu" onKeyDown={keyDown}><summary aria-label={`Actions for ${name}`}><MoreHorizontal size={18} /></summary><div><button disabled={!editable} onClick={edit}>Edit</button><button disabled={!editable} onClick={remove}>Delete</button></div></details>;
+  return <details ref={ref} className="service-row-menu" onKeyDown={keyDown}><summary aria-label={t({ key: "service.rowActions", values: { name } })}><MoreHorizontal size={18} aria-hidden="true" /></summary><div><button type="button" disabled={!editable} onClick={edit}>{t({ key: "service.rowEdit" })}</button><button type="button" disabled={!editable} onClick={remove}>{t({ key: "service.rowDelete" })}</button></div></details>;
 }

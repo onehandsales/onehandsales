@@ -8,7 +8,7 @@ const app = setupPreviewApp('/app/time-tracking', true);
 it('preserves search origin and saved time through task, manual entry and project links', async () => {
   const origin='/app/time-tracking?context=clock#origin'; const state={nested:{selection:'kept'}};
   await act(async()=>router.navigate(origin,{state}));
-  await app.click('.global-search-trigger'); await app.input('[aria-label="Search Bonsai"]','Initial Chat');
+  await app.click('.global-search-trigger'); await app.input('[aria-label="Search OneHand CRM"]','Initial Chat');
   const result='[data-search-kind="Task"][data-search-id="studio-a:task-initial-chat-2"]';
   await app.waitFor(()=>expect(app.element<HTMLButtonElement>(result).disabled).toBe(false)); await app.click(result); await app.settle();
   await app.click('[aria-label="Recorded task time"]'); await app.click('.task-add[aria-label="Add time entry"]'); await app.settle();

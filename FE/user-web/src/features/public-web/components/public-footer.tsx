@@ -1,24 +1,33 @@
+import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
+import { LanguageSelector } from "@/components/ui/language-selector";
+import { OneHandBrand } from "@/components/ui/onehand-brand";
+import { useLocale } from "@/lib/i18n/use-locale";
 import navigation from "../data/navigation-content.json";
-import { publicAssets } from "../data/public-assets";
+import { publicLabel } from "../model/public-label";
 import { PublicLink } from "./public-link";
 
-// 기능 : 원본 5열 푸터와 보관본에서 보완한 템플릿·비교 펼침을 표시한다.
-export function PublicFooter() {
-  return <footer className="public-footer public-wide" data-reference="landing-10-11">
-    <div className="public-footer-grid">{navigation.footerGroups.map(group => <div key={group.title}>
-      {group.title === "Company" && <Link className="public-footer-logo" to="/" aria-label="Bonsai home"><img src={publicAssets.logo} alt="bonsai" width="132" height="30" /></Link>}
-      <h2>{group.title}</h2>
-      {group.links.map(link => <PublicLink key={link.label} className={["Affiliate Program", "Reviews"].includes(link.label) ? "public-footer-separate" : undefined} href={link.sourceHref}>{link.label}</PublicLink>)}
-      {group.disclosures.map(item => <details key={item.label}><summary>{item.label}<img src={publicAssets.chevron} alt="" /></summary>
-        <div>{item.links.map(link => <PublicLink key={`${link.label}:${link.sourceHref}`} href={link.sourceHref}>{link.label}</PublicLink>)}</div>
-      </details>)}
-    </div>)}</div>
-    <div className="public-footer-social">
-      <div><PublicLink href="https://www.linkedin.com/company/bonsai/"><img src={publicAssets.linkedin} alt="LinkedIn" width="43" height="43" /></PublicLink>
-        <PublicLink href="https://twitter.com/bonsaiinc"><img src={publicAssets.twitter} alt="Twitter" width="43" height="43" /></PublicLink></div>
-      <p>FDIC insured up to $250k</p>
+// 기능 : 공개 자료와 정책 링크를 분류해 표시하고 기록된 외부 채널은 기존 안내로 연결한다.
+export function PublicFooter({ showLanguage = false }: { showLanguage?: boolean }) {
+  const { locale, t } = useLocale();
+  return <footer className="public-footer">
+    <div className="public-wide">
+      <div className="public-footer-brand">
+        <Link className="public-footer-logo" to="/" aria-label={t({ key: "publicSite.home" })}><OneHandBrand/></Link>
+        {showLanguage && <LanguageSelector/>}
+      </div>
+      <div className="public-footer-grid">{navigation.footerGroups.map(group => <div key={group.title}>
+        <h2>{publicLabel(group.title, locale)}</h2>
+        {group.links.map(link => <PublicLink key={link.label} href={link.sourceHref}>{publicLabel(link.label, locale)}</PublicLink>)}
+        {group.disclosures.map(item => <details key={item.label}><summary>{publicLabel(item.label, locale)}<ChevronDown size={15} aria-hidden="true"/></summary>
+          <div>{item.links.map(link => <PublicLink key={`${link.label}:${link.sourceHref}`} href={link.sourceHref}>{publicLabel(link.label, locale)}</PublicLink>)}</div>
+        </details>)}
+      </div>)}</div>
+      <div className="public-footer-social" aria-label={t({ key: "publicSite.sourceSocial" })}>
+        <span>OneHand CRM</span>
+        <div><PublicLink href="https://www.linkedin.com/company/bonsai/">Bonsai LinkedIn</PublicLink>
+          <PublicLink href="https://twitter.com/bonsaiinc">Bonsai X</PublicLink></div>
+      </div>
     </div>
-    <p className="public-legal">© 2023 Bonsai Technologies Inc - Bonsai partners with Stripe Payments Company for money transmission services and account services with funds held at Evolve Bank &amp; Trust, Member FDIC. Bonsai cards are issued by Celtic Bank.<br />Bonsai is not a law firm, and does not provide legal services, advice, or representation. Some product imagery is for illustrative purposes only and the actual product experience may differ.</p>
   </footer>;
 }

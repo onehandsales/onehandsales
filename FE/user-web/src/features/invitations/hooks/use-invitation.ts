@@ -32,7 +32,7 @@ export function useInvitation(target: TeamRow | null, source: AuthEntrySource) {
   // 기능 : 진행 중 수락만 중단하고 현재 입력은 명시적인 페이지 취소까지 유지한다.
   function cancelRequest() { if (!isCurrent()) return; request.current?.abort(); request.current = null; setPending(false); }
   // 기능 : 현재 방문의 입력 수정은 이전 제출을 취소하고 최신 초안을 보존한다.
-  function edit(field: "name" | "password", value: string) { if (!isCurrent()) return; cancelRequest(); if (field === "name") setName(value); else setPassword(value); }
+  function edit(field: "name" | "password", value: string) { if (!isCurrent()) return; cancelRequest(); setError(""); if (field === "name") setName(value); else setPassword(value); }
   // 기능 : 현재 초대와 입력 snapshot을 저장하고 자체 성공 revision의 허용 프로젝트만 연다.
   async function accept() {
     if (!isCurrent() || !target || request.current || composing.current) return;
@@ -46,7 +46,7 @@ export function useInvitation(target: TeamRow | null, source: AuthEntrySource) {
       // 이유 : 정상 수락의 범위 변경은 신호를 중단하므로 저장 결과 revision과 계정을 별도로 대조한다.
       if (controller.signal.aborted || !entry.isSameEntry() || current.revision !== result.committedRevision || current.session?.id !== result.id) return;
       const projectId = snapshot.target.projectIds[0]; setPassword("");
-      void navigate(projectId ? `/app/projects/${encodeURIComponent(projectId)}` : "/app/projects", { replace: true, state: { invitationAccepted: snapshot.target.id } });
+      void navigate(projectId ? `/app/projects/${encodeURIComponent(projectId)}` : "/app/projects", { replace: true, state: { invitationAccepted: snapshot.target.id, invitationRegistration: !account } });
     } catch (failure) {
       if (!signal.aborted && isCurrent() && !(failure instanceof DOMException && failure.name === "AbortError")) setError(failure instanceof Error ? failure.message : "Unable to accept the invitation.");
     } finally { if (request.current === controller) { request.current = null; setPending(false); } }

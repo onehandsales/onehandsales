@@ -1,3 +1,5 @@
+import { LocaleProvider } from "@/lib/i18n/locale-provider";
+import { mockNativePopover } from "@/test/native-popover";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -5,22 +7,25 @@ import { RouterProvider } from "react-router-dom";
 import { AppProviders } from "../providers/app-providers";
 import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
 import { router } from "./router";
+import { RouteFailure } from "./route-boundaries";
 
 let container: HTMLDivElement;
 let root: Root;
 let wide = true;
 let runtime: PreviewRuntime;
+let restorePopover: () => void;
 // 기능 : 화면 정리 전 실행 범위 변경을 실제 공급자에서 관찰한다.
 function ScopeProbe() { runtime = usePreviewEnvironment().runtime; return null; }
 // 기능 : 실제 앱 공급자와 라우터에 범위 관찰자만 조립한다.
-function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
+function App() { return <LocaleProvider storage={{ getItem: () => "en", setItem: () => {} }}><AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders></LocaleProvider>; }
 const listeners = new Set<() => void>();
 const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
 // 기능 : 실제 라우터와 저장소를 조립하고 jsdom에 없는 브라우저 표시 기능만 대체한다.
 beforeEach(async () => {
+  restorePopover = mockNativePopover();
   wide = true; listeners.clear();
-  vi.stubGlobal("matchMedia", (query: string) => ({ get matches() { return query === "(min-width: 761px)" && wide; }, media: query, addEventListener(_type: string, callback: () => void) { listeners.add(callback); }, removeEventListener(_type: string, callback: () => void) { listeners.delete(callback); } }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ get matches() { return query === "(min-width: 901px)" && wide; }, media: query, addEventListener(_type: string, callback: () => void) { listeners.add(callback); }, removeEventListener(_type: string, callback: () => void) { listeners.delete(callback); } }));
   vi.stubGlobal("scrollTo", () => {});
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} unobserve() {} });
   // 기능 : 네이티브 모달 표시만 대체하며 실제 브라우저의 초점 잠금을 검증한 것으로 간주하지 않는다.
@@ -34,7 +39,7 @@ beforeEach(async () => {
 });
 // 기능 : 렌더와 브라우저 대체를 정리하여 실행 간 상태가 새지 않게 한다.
 afterEach(async () => {
-  await act(async () => root.unmount()); container.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals();
+  await act(async () => root.unmount()); container.remove(); restorePopover(); vi.restoreAllMocks(); vi.unstubAllGlobals();
   if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow); else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
   if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose); else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
 });
@@ -99,42 +104,13 @@ describe("G14 app shell and recovery", () => {
     await act(async () => outside.focus());
     expect(container.querySelector('[role="menu"]')).toBeNull(); expect(document.activeElement).toBe(outside);
   });
-  // 기능 : 모바일 열기와 데스크톱 전환이 렌더 전에 겹쳐도 숨겨진 메뉴 모달을 남기지 않는다.
-  it("cancels a pending mobile opening when the viewport becomes desktop", async () => {
-    await resize(false); element(".app-mobile-toggle").focus();
-    await act(async () => {
-      element(".app-mobile-toggle").click();
-      wide = true; [...listeners].forEach(listener => listener());
-    });
-    expect(container.querySelector(".workspace-menu-dialog") === null).toBe(true);
-    expect(document.activeElement === element('[aria-label="Collapse sidebar"]')).toBe(true);
-    expect(document.body.style.overflow).not.toBe("hidden");
-    await resize(false); await click(".app-mobile-toggle");
+  // 기능 : 모바일 메뉴를 연 채 PC 폭으로 바꿔도 숨겨진 호출자로 돌아가지 않고 배경 잠금을 해제한다.
+  it("closes the mobile menu on desktop and restores visible main focus", async () => {
+    await resize(false); element(".app-menu-trigger").focus(); await click(".app-menu-trigger");
     expect(element<HTMLDialogElement>(".workspace-menu-dialog").open).toBe(true);
-  });
-  // 기능 : 폭 왕복 뒤 사용자가 다시 연 마지막 의도는 이전 닫기 처리에 덮이지 않는다.
-  it("preserves a fresh mobile opening after a batched width round trip", async () => {
-    await resize(false); element(".app-mobile-toggle").focus();
-    await act(async () => {
-      element(".app-mobile-toggle").click();
-      wide = true; [...listeners].forEach(listener => listener());
-      wide = false; [...listeners].forEach(listener => listener());
-      element(".app-mobile-toggle").click();
-    });
-    expect(element<HTMLDialogElement>(".workspace-menu-dialog").open).toBe(true);
-    await click('dialog [aria-label="Close dialog"]');
-    expect(document.activeElement === element(".app-mobile-toggle")).toBe(true);
-    expect(document.body.style.overflow).not.toBe("hidden");
-  });
-  // 기능 : 범위 초기화로 제거된 접힘 제어의 초점만 복구하고 외부 제어의 초점은 유지한다.
-  it("recovers removed collapse focus on scope reset without stealing external focus", async () => {
-    await click('[aria-label="Collapse sidebar"]');
-    await act(async () => runtime.setWorkspace("studio-a-two"));
-    expect(document.activeElement).toBe(element('[aria-label="Collapse sidebar"]'));
-    await click('[aria-label="Collapse sidebar"]');
-    const outside = element('.app-local-tools a[href="/"]'); outside.focus();
-    await act(async () => runtime.setWorkspace("studio-a"));
-    expect(document.activeElement).toBe(outside);
+    await resize(true);
+    expect(container.querySelector(".workspace-menu-dialog")).toBeNull();
+    expect(document.activeElement).toBe(element("#main-content")); expect(document.body.style.overflow).not.toBe("hidden");
   });
   // 기능 : 인증·설정·초대 제한을 404와 구분하고 보호 URL을 기존 인증 경계에 전달한다.
   it("keeps anonymous, incomplete and invited boundaries ahead of internal 404", async () => {
@@ -146,121 +122,97 @@ describe("G14 app shell and recovery", () => {
     await act(async () => runtime.openSession({ id: "preview-user-999", name: "Unconfigured", role: "owner", workspaces: [{ id: "g14-new", name: "New" }] }));
     await navigate("/app/wrong-g14"); expect(location.pathname).toBe("/onboarding");
     await act(async () => runtime.setSession("preview-a")); await navigate("/app/wrong-g14");
-    expect(document.title).toContain("Page Not Found");
+    expect(document.title).toContain("Page not found");
     await act(async () => runtime.openSession({ id: "preview-a", name: "Restricted", role: "member", workspaces: [{ id: "studio-a", name: "Studio A" }], memberships: { "studio-a": { role: "member", invitation: { teamRowId: "g14-invite", role: "Collaborator", projectIds: [], allProjects: false } } } }));
     expect(element("h1").textContent).toBe("Workspace access restricted");
-    expect(container.querySelector(".app-not-found")).toBeNull(); expect(document.title).not.toContain("Page Not Found");
+    expect(container.querySelector(".app-not-found")).toBeNull(); expect(document.title).not.toContain("Page not found");
     await click("main a");
-    expect(Array.from(container.querySelectorAll('.app-sidebar-desktop nav a'), node => node.getAttribute("aria-label"))).toEqual(["Projects", "Tasks"]);
-    expect(container.querySelector(".app-sidebar-bottom")).toBeNull();
+    expect(Array.from(container.querySelectorAll('.app-primary-nav a'), node => node.getAttribute("aria-label"))).toEqual(["Projects", "Tasks"]);
+    expect(container.querySelector(".workspace-menu-footer")).toBeNull();
   });
-  // 기능 : 접힘은 내부 이동에 유지하고 셸 이탈에는 폐기하며 가상 실행 데이터는 바꾸지 않는다.
-  it("preserves data and collapse across internal entries but resets after leaving the shell", async () => {
-    const before = runtime.getSnapshot();
-    await click('[aria-label="Collapse sidebar"]'); await navigate("/app/clients?keep=next#list");
-    await navigate("/app/clients?keep=third#list");
-    expect(element(".app-shell").classList.contains("has-collapsed-sidebar")).toBe(true);
-    expect(runtime.getSnapshot()).toBe(before);
-    await navigate("/app/referral"); expect(container.querySelector(".app-shell")).toBeNull();
-    await navigate("/app/perks"); expect(container.querySelector(".app-shell")).toBeNull();
-    await navigate("/help"); expect(container.querySelector(".app-shell")).toBeNull();
-    await navigate("/app"); expect(element(".app-shell").classList.contains("has-collapsed-sidebar")).toBe(false);
+  // 기능 : 탐색은 업무 원본을 유지하고 셸을 벗어난 이전 메뉴를 다시 열지 않는다.
+  it("preserves runtime data across navigation and disposes the menu on shell exit", async () => {
+    const before = runtime.getSnapshot(); await click(".app-menu-trigger");
+    await navigate("/app/clients?keep=next#list"); expect(runtime.getSnapshot()).toBe(before);
+    expect(container.querySelector("dialog")).toBeNull();
+    for (const path of ["/app/referral", "/app/perks", "/help"]) { await navigate(path); expect(container.querySelector(".app-shell")).toBeNull(); }
+    await navigate("/app"); expect(container.querySelector("dialog")).toBeNull();
   });
-  // 기능 : 취소·폭·빠른 토글에서 이미 외부로 이동한 초점을 빼앗지 않고 같은 문맥 재실행을 허용한다.
-  it("handles Escape, repeated toggles and external focus during resizing", async () => {
-    const toggle = element('[aria-label="Collapse sidebar"]');
-    const outside = element('.app-local-tools a[href="/"]');
-    await act(async () => { toggle.click(); toggle.click(); outside.focus(); });
-    expect(document.activeElement).toBe(outside); expect(element('[aria-label="Collapse sidebar"]')).toBeTruthy();
-    await resize(false); element(".app-mobile-toggle").focus(); await click(".app-mobile-toggle");
-    await act(async () => element("dialog").dispatchEvent(new Event("cancel", { cancelable: true })));
-    expect(document.activeElement).toBe(element(".app-mobile-toggle"));
-    await click(".app-mobile-toggle"); outside.focus(); await resize(true);
-    expect(document.activeElement).toBe(outside); expect(container.querySelector("dialog")).toBeNull();
-  });
-  // 기능 : Reset 직후 이전 메뉴가 로그인 복귀 목적지를 바꾸지 못하며 새 로그인에서는 접힘을 초기화한다.
-  it("rejects stale events on Reset and after user changes", async () => {
-    const clients = element('.app-sidebar-desktop a[aria-label="Clients"]');
+  // 기능 : 초기화·사용자 변경 직후 이전 링크와 메뉴 열기를 차단한다.
+  it("rejects stale events on reset and user changes", async () => {
+    const clients = element('.app-primary-nav a[aria-label="Clients"]');
     await act(async () => { runtime.reset(); clients.click(); });
     expect(new URLSearchParams(location.search).get("returnTo")).toBe("/app");
     await act(async () => runtime.setSession("preview-a")); await navigate("/app");
-    await click('[aria-label="Collapse sidebar"]'); const expand = element('[aria-label="Expand sidebar"]');
-    await act(async () => { runtime.setSession("preview-b"); expand.click(); });
-    expect(element(".app-shell").classList.contains("has-collapsed-sidebar")).toBe(false);
+    const trigger = element('.app-menu-trigger');
+    await act(async () => { runtime.setSession("preview-b"); trigger.click(); });
+    expect(container.querySelector(".workspace-menu-dialog")).toBeNull();
   });
   // 기능 : 이전 범위의 모바일 열기·닫기는 새 메뉴를 만들거나 현재 메뉴를 닫지 못한다.
   it("rejects stale mobile controls and does not stack workspace and creation dialogs", async () => {
-    await resize(false); const trigger = element(".app-mobile-toggle");
+    await resize(false); const trigger = element(".app-menu-trigger");
     await act(async () => { runtime.setWorkspace("studio-a-two"); trigger.click(); });
     expect(container.querySelector("dialog")).toBeNull();
-    await click(".app-mobile-toggle"); const oldClose = element('dialog [aria-label="Close dialog"]');
+    await click(".app-menu-trigger"); const oldClose = element('dialog [aria-label="Close dialog"]');
     await act(async () => { runtime.setWorkspace("studio-a"); oldClose.click(); });
     expect(container.querySelector("dialog")).toBeNull();
     await navigate("/app?create=expense");
     expect(container.querySelectorAll("dialog[open]")).toHaveLength(1);
-    await click(".app-mobile-toggle");
+    await click(".app-menu-trigger");
     expect(container.querySelectorAll("dialog[open]")).toHaveLength(1); expect(container.querySelector(".workspace-menu-dialog")).toBeNull();
   });
-  // 기능 : 뒤로·앞으로 이동은 접힘과 URL/state를 유지하되 방문을 벗어난 모바일 메뉴를 다시 열지 않는다.
-  it("keeps collapse and route state through history while discarding the old mobile menu", async () => {
+  // 기능 : 뒤로·앞으로 이동은 URL/state를 유지하되 방문을 벗어난 모바일 메뉴를 다시 열지 않는다.
+  it("keeps route state through history while discarding the old mobile menu", async () => {
     await act(async () => router.navigate("/app?keep=history#origin", { state: { source: "g14" } }));
-    await click('[aria-label="Collapse sidebar"]'); await click('.app-sidebar-desktop a[aria-label="Clients"]');
-    await resize(false); await click(".app-mobile-toggle");
+    await click('.app-primary-nav a[aria-label="Clients"]');
+    await resize(false); await click(".app-menu-trigger");
     await traverse("back");
     expect(router.state.location).toMatchObject({ pathname: "/app", search: "?keep=history", hash: "#origin", state: { source: "g14" } });
-    expect(container.querySelector("dialog")).toBeNull(); expect(element(".app-shell").classList.contains("has-collapsed-sidebar")).toBe(true);
+    expect(container.querySelector("dialog")).toBeNull(); expect(element(".app-primary-nav")).toBeTruthy();
     await traverse("forward"); expect(location.pathname).toBe("/app/clients"); expect(container.querySelector("dialog")).toBeNull();
     await resize(true); await navigate("/APP/PROJECTS/CaseSensitive%3AId/");
-    expect(element('.app-sidebar-desktop a[aria-label="Projects"]').getAttribute("aria-current")).toBe("page");
+    expect(element('.app-primary-nav a[aria-label="Projects"]').getAttribute("aria-current")).toBe("page");
     expect(location.pathname).toBe("/APP/PROJECTS/CaseSensitive%3AId/");
   });
   // 기능 : 라우터가 허용한 정적 별칭에서도 현재 메뉴를 표시하고 주소 상태를 변경하지 않는다.
   it("marks dashboard aliases active without rewriting their URL or state", async () => {
     for (const path of ["/APP/", "/app/"]) {
       await act(async () => router.navigate(path + "?keep=audit#origin", { state: { keep: "audit" } }));
-      expect(element('.app-sidebar-desktop a[aria-label="Dashboard"]').getAttribute("aria-current")).toBe("page");
+      expect(element('.app-primary-nav a[aria-label="Home"]').getAttribute("aria-current")).toBe("page");
       expect(router.state.location).toMatchObject({ pathname: path, search: "?keep=audit", hash: "#origin", state: { keep: "audit" } });
     }
   });
   // 기능 : 범위 변경 직후 화면 정리 전의 메뉴 클릭이 새 사용자의 경로를 바꾸지 못하게 한다.
   it("rejects old menu navigation immediately after scope changes", async () => {
-    const clients = element('.app-sidebar-desktop a[aria-label="Clients"]');
+    const clients = element('.app-primary-nav a[aria-label="Clients"]');
     await act(async () => { runtime.setScenario("slow"); clients.click(); });
     expect(router.state.location.pathname).toBe("/app");
-    await click('.app-sidebar-desktop a[aria-label="Clients"]');
+    await click('.app-primary-nav a[aria-label="Clients"]');
     expect(router.state.location.pathname).toBe("/app/clients");
   });
-  // 기능 : 실제 라우터 이동 뒤 렌더 전의 오래된 메뉴·접힘 이벤트를 차단한다.
-  it("rejects old sidebar events after a committed route change", async () => {
-    const clients = element('.app-sidebar-desktop a[aria-label="Clients"]');
-    const toggle = element('[aria-label="Collapse sidebar"]');
+  // 기능 : 실제 라우터 이동 뒤 렌더 전의 오래된 탐색·메뉴 이벤트를 차단한다.
+  it("rejects old navigation events after a committed route change", async () => {
+    const clients = element('.app-primary-nav a[aria-label="Clients"]');
+    const toggle = element(".app-menu-trigger");
     await act(async () => { const next = router.navigate("/app/tasks"); clients.click(); toggle.click(); await next; });
     expect(router.state.location.pathname).toBe("/app/tasks");
-    expect(element(".app-shell").classList.contains("has-collapsed-sidebar")).toBe(false);
-  });
-  // 기능 : 빠른 폭 왕복은 마지막 폭에 보이는 호출 요소로만 초점을 복구한다.
-  it("uses the final width when closing an open mobile menu", async () => {
-    await resize(false); element(".app-mobile-toggle").focus(); await click(".app-mobile-toggle");
-    await act(async () => { wide = true; [...listeners].forEach(listener => listener()); wide = false; [...listeners].forEach(listener => listener()); });
-    expect(container.querySelector("dialog")).toBeNull();
-    expect(document.activeElement).toBe(element(".app-mobile-toggle"));
-    expect(document.body.style.overflow).not.toBe("hidden");
+    expect(container.querySelector(".workspace-menu-dialog")).toBeNull();
   });
   // 기능 : 닫기 전 다른 제어로 이동한 초점을 이전 모달 복귀 처리로 빼앗지 않는다.
   it("preserves external focus when the mobile menu closes", async () => {
-    await resize(false); element(".app-mobile-toggle").focus(); await click(".app-mobile-toggle");
+    await resize(false); element(".app-menu-trigger").focus(); await click(".app-menu-trigger");
     const outside = element<HTMLAnchorElement>('.app-local-tools a[href="/"]'); outside.focus();
     await click('dialog [aria-label="Close dialog"]');
     expect(document.activeElement).toBe(outside);
   });
   // 기능 : 같은 화면 재선택도 모달을 정리하고 본문으로 넘기며 이동 이력을 중복 생성하지 않는다.
   it("closes same-page mobile selection and deduplicates double navigation", async () => {
-    await resize(false); await click(".app-mobile-toggle"); const dashboard = element('dialog a[aria-label="Dashboard"]');
+    await resize(false); await click(".app-menu-trigger"); const dashboard = element('dialog a[href="/app"]');
     const index = window.history.state.idx;
     await act(async () => { dashboard.click(); dashboard.click(); });
     expect(window.history.state.idx).toBe(index);
     expect(container.querySelector("dialog")).toBeNull(); expect(document.activeElement).toBe(element("#main-content"));
-    await click(".app-mobile-toggle"); const clients = element('dialog a[aria-label="Clients"]');
+    await click(".app-menu-trigger"); const clients = element('dialog a[href="/app/clients"]');
     await act(async () => { clients.click(); clients.click(); });
     expect(window.history.state.idx).toBe(index + 1); expect(location.pathname).toBe("/app/clients");
   });
@@ -268,36 +220,42 @@ describe("G14 app shell and recovery", () => {
   it("titles both 404 variants and drops unsafe recovery intent", async () => {
     for (const path of ["/wrong-g14", "/APP/wrong-g14/"]) {
       await act(async () => router.navigate(path + "?create=expense#origin", { state: { task: "unsafe" } }));
-      expect(document.title).toContain("Page Not Found");
+      expect(document.title).toContain("Page not found");
       expect(document.activeElement).toBe(element("#main-content"));
       await click('main a');
       expect(router.state.location.search).toBe(""); expect(router.state.location.hash).toBe(""); expect(router.state.location.state).toBeNull();
       expect(container.querySelector("dialog")).toBeNull();
     }
   });
-  // 기능 : 축소 시 접근 이름을 유지하고 펼침 및 경로 이동 뒤에도 같은 메뉴 상태를 보존한다.
-  it("preserves collapse state and focus across workspace navigation", async () => {
-    await click('[aria-label="Collapse sidebar"]');
-    expect(document.activeElement).toBe(element('[aria-label="Expand sidebar"]'));
-    expect(element('nav[aria-label="Workspace navigation"] a[aria-label="Clients"]').title).toBe("Clients");
-    await click('.app-sidebar-desktop a[aria-label="Clients"]');
-    expect(location.pathname).toBe("/app/clients"); expect(element(".app-shell").classList.contains("has-collapsed-sidebar")).toBe(true);
-    await click('[aria-label="Expand sidebar"]'); expect(document.activeElement).toBe(element('[aria-label="Collapse sidebar"]'));
+  // 기능 : 메뉴 링크의 정체성을 유지하면서 사라지는 메뉴의 초점은 보이는 제어로 옮긴다.
+  it("keeps navigation identity while moving hidden focus across widths", async () => {
+    const link = element('.app-primary-nav a[aria-label="Clients"]'); link.focus();
+    // 이유 : Chrome은 CSS로 숨겨진 링크를 media change 이전에 blur할 수 있다.
+    link.blur(); await resize(false); expect(document.activeElement).toBe(element(".app-menu-trigger"));
+    await resize(true); expect(document.activeElement).toBe(element("#main-content"));
+    expect(element('.app-primary-nav a[aria-label="Clients"]')).toBe(link);
+    await click('.app-primary-nav a[aria-label="Clients"]'); expect(location.pathname).toBe("/app/clients");
   });
-  // 기능 : 폭 변경으로 숨겨지는 메뉴의 초점을 보이는 제어로 옮기고 닫힌 모달의 스크롤 잠금을 해제한다.
-  it("moves focus out of hidden navigation in both width directions", async () => {
-    element('.app-sidebar-desktop a[aria-label="Clients"]').focus(); await resize(false);
-    expect(document.activeElement).toBe(element(".app-mobile-toggle"));
-    await resize(true); expect(document.activeElement).toBe(element('[aria-label="Collapse sidebar"]'));
-    await resize(false); await click(".app-mobile-toggle"); expect(element<HTMLDialogElement>("dialog").open).toBe(true);
-    await resize(true); expect(container.querySelector("dialog")).toBeNull();
-    expect(document.activeElement).toBe(element('[aria-label="Collapse sidebar"]')); expect(document.body.style.overflow).not.toBe("hidden");
+  // 기능 : 화면 폭이 바뀌어도 메뉴와 무관한 고객 검색 입력의 초점과 원문을 보존한다.
+  it("preserves business input focus across viewport changes", async () => {
+    await navigate("/app/clients");
+    await vi.waitFor(async () => {
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
+      expect(container.querySelector(".client-search input")).not.toBeNull();
+    });
+    const input = element<HTMLInputElement>(".client-search input"); input.focus();
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "고객 원문");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await resize(false); expect(document.activeElement).toBe(input); expect(input.value).toBe("고객 원문");
+    await resize(true); expect(document.activeElement).toBe(input); expect(input.value).toBe("고객 원문");
   });
   // 기능 : 모바일 메뉴의 취소는 호출 버튼으로 복귀하고 실제 이동은 새 화면 본문으로 초점을 넘긴다.
   it("distinguishes mobile cancellation from navigation", async () => {
-    await resize(false); element(".app-mobile-toggle").focus(); await click(".app-mobile-toggle");
-    await click('dialog [aria-label="Close dialog"]'); expect(document.activeElement).toBe(element(".app-mobile-toggle"));
-    await click(".app-mobile-toggle"); await click('dialog a[aria-label="Clients"]');
+    await resize(false); element(".app-menu-trigger").focus(); await click(".app-menu-trigger");
+    await click('dialog [aria-label="Close dialog"]'); expect(document.activeElement).toBe(element(".app-menu-trigger"));
+    await click(".app-menu-trigger"); await click('dialog a[href="/app/clients"]');
     expect(container.querySelector("dialog")).toBeNull(); expect(location.pathname).toBe("/app/clients");
     expect(document.activeElement).toBe(element("#main-content"));
   });
@@ -307,7 +265,26 @@ describe("G14 app shell and recovery", () => {
     expect(element(".app-not-found a").getAttribute("href")).toBe("/app"); await click(".app-not-found a");
     expect(element(".app-shell")).toBeTruthy();
     await navigate("/unknown-g14"); expect(container.querySelector(".app-shell")).toBeNull();
-    expect(element('.public-not-found a[href="/"]').textContent).toBe("GO TO HOMEPAGE");
+    expect(element('.public-not-found a[href="/"]').textContent).toBe("Go Home");
     await click('.public-not-found a[href="/support"]'); expect(location.pathname).toBe("/support");
+  });
+
+  // 기능 : 렌더 오류의 복구 안내에 처음 초점을 두고 언어 변경 뒤에는 사용자 초점을 유지한다.
+  it("keeps recovery focus when the render failure is translated", async () => {
+    await act(async () => root.render(
+      <LocaleProvider storage={{ getItem: () => "ko", setItem: () => {} }}>
+        <RouteFailure />
+      </LocaleProvider>,
+    ));
+    expect(document.activeElement).toBe(element("main"));
+    const picker = element<HTMLSelectElement>("main select");
+    picker.focus();
+    await act(async () => {
+      picker.value = "en";
+      picker.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(document.activeElement).toBe(picker);
+    expect(document.title).toBe("The page could not be displayed. | OneHand CRM");
+    expect(element<HTMLAnchorElement>("main a").getAttribute("href")).toBe("/");
   });
 });

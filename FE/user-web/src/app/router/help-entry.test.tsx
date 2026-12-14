@@ -1,3 +1,4 @@
+import { LocaleProvider } from "@/lib/i18n/locale-provider";
 import { loginThroughForm } from "@/test/auth-flow";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -13,7 +14,7 @@ let runtime: PreviewRuntime;
 // 기능 : 실제 실행 문맥을 관찰해 화면 이탈 없이 사용자·작업공간 경계를 검증한다.
 function ScopeProbe() { runtime = usePreviewEnvironment().runtime; return null; }
 // 기능 : 제품과 동일한 공급자·라우터에 실행 문맥 관찰자만 추가한다.
-function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
+function App() { return <LocaleProvider storage={{ getItem: () => "en", setItem: () => {} }}><AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders></LocaleProvider>; }
 const article = "/help/articles/4409019";
 const searchField = '.help-search input';
 const scrollDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
@@ -236,7 +237,16 @@ async function settle(ms = 130) { await act(async () => { await new Promise(reso
 // 기능 : 실제 라우터에서 URL과 진입 상태를 함께 전달한다.
 async function navigate(path: string, state?: unknown) { await act(async () => router.navigate(path, { state })); }
 // 기능 : 실제 링크·버튼의 DOM 클릭 이벤트를 전달한다.
-async function click(selector: string) { await act(async () => element(selector).click()); }
+async function click(selector: string) {
+  const entry = window.history.state?.usr?.helpOriginEntry;
+  const target = element(selector);
+  await act(async () => {
+    const willPop = selector === ".help-back" && entry?.path === target.getAttribute("href") && window.history.state.idx === entry.index + 1;
+    const changed = willPop ? new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true })) : undefined;
+    target.click();
+    await changed;
+  });
+}
 // 기능 : 제어 입력의 네이티브 값 변경을 전달한다.
 async function input(value: string) {
   await act(async () => {
@@ -319,8 +329,8 @@ describe("G08 help, article and support journeys", () => {
     for (const [url, selector] of [["/help?q=portal#results", ".help-result-list a"], ["/help?entry=popular#top", ".help-popular a"]] as const) {
       await navigate(url); await settle(); await click(selector);
       await click(".help-back"); expect(currentUrl()).toBe(url);
-      await traverse("back"); expect(location.pathname).toBe(article);
-      await traverse("forward"); expect(currentUrl()).toBe(url);
+      await traverse("forward"); expect(location.pathname).toBe(article);
+      await traverse("back"); expect(currentUrl()).toBe(url);
     }
   });
 

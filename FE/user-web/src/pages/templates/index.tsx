@@ -1,4 +1,5 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { TemplateCatalog, TemplateDetail, InvoiceTemplate, templates, templateTypes, templateRoutes, quotePath } from "@/features/public-template";
 import { CommercialAudiences } from "@/features/public-commercial";
 import { publicDestinations } from "@/features/public-web";
@@ -9,6 +10,7 @@ const registeredPaths = [...templateRoutes.map(route => route.path), ...template
 
 // 기능 : 등록된 공개 경로의 별칭을 교체하고 카탈로그·청구서 안내·상세의 경계를 조립한다.
 export function TemplatesPage() {
+  const { t } = useLocale();
   const location = useLocation();
   const { pathname } = location;
   const comparablePath = pathname.replace(/\/+$/, "").toLowerCase();
@@ -21,6 +23,6 @@ export function TemplatesPage() {
   const category = pathname.split("/")[2];
   const missingCategory = pathname.startsWith("/templates/") && Boolean(category) && !templateTypes.some(type => type.toLowerCase() === category);
   const missingDetail = !item && !pathname.startsWith("/templates") && pathname !== "/invoice-template";
-  const fallback = { id: pathname.slice(1).replaceAll("/", "--"), title: destination?.label ?? "Template", path: pathname, type: "Unconfirmed", industry: "", image: "", sourceImage: "", observedLabel: "" };
-  return <>{pathname !== quotePath && <CommercialAudiences />}{pathname === "/invoice-template" ? <InvoiceTemplate /> : item || missingDetail ? <TemplateDetail key={pathname} item={item ?? fallback} /> : missingCategory ? <section className="public-container template-unavailable"><h1>{pathname === "/templates/scopes-of-work" ? "Scope of Work Templates" : "Template category unavailable"}</h1><p>This category is currently unavailable.</p><a className="public-text-link" href="/templates">Browse all templates</a></section> : <TemplateCatalog />}</>;
+  const fallback = { id: pathname.slice(1).replaceAll("/", "--"), title: destination?.label ?? t({ key: "publicTemplates.template" }), path: pathname, type: "Unconfirmed", industry: "", image: "", sourceImage: "", observedLabel: "" };
+  return <>{pathname !== quotePath && <CommercialAudiences />}{pathname === "/invoice-template" ? <InvoiceTemplate /> : item || missingDetail ? <TemplateDetail key={pathname} item={item ?? fallback} /> : missingCategory ? <section className="public-container template-unavailable"><h1>{t({ key: pathname === "/templates/scopes-of-work" ? "publicTemplates.scopeOfWork" : "publicTemplates.categoryMissing" })}</h1><p>{t({ key: "publicTemplates.categoryMissingNote" })}</p><Link className="public-text-link" to="/templates">{t({ key: "publicTemplates.allTemplates" })}</Link></section> : <TemplateCatalog />}</>;
 }

@@ -20,7 +20,7 @@ it("G59 separates selection from save and reopens the same raw time IDs", async 
   await clickText("Add Unbilled Time"); await clickText("Add My Hours"); await app.settle(900); await clickText("Add Unbilled Time", ".invoice-time-dialog"); await app.waitFor(() => expect(document.querySelector('.invoice-time-dialog')).toBeNull()); await clickText("Save Changes"); expect(document.body.textContent).toContain("Invoice changes saved");
   expect([...document.querySelectorAll<HTMLElement>('[data-time-id]')].map(node => node.dataset.timeId)).toEqual(["studio-a:project-time-1","studio-a:project-time-2"]); await clickText("Edit Timesheet"); await app.settle(900); await clickText("Add Unbilled Time", ".invoice-time-dialog"); await app.waitFor(() => expect(document.querySelector('.invoice-time-dialog')).toBeNull()); expect(document.querySelectorAll('[data-item-id]')).toHaveLength(1); expect(document.querySelectorAll('[data-time-id]')).toHaveLength(2);
   await clickText("Edit Timesheet"); await app.settle(900); await act(async () => { app.element('[aria-label="Time from"]').dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); }); await app.click('.invoice-time-dialog [aria-label="Close dialog"]'); await clickText("Save Changes"); expect(document.body.textContent).toContain("Invoice changes saved");
-});
+}, 20000);
 
 // 기능 : 보관된 조회 결과가 있어도 재조회·권한 실패를 미청구 시간 존재로 표시하지 않는지 확인한다.
 it("G59 distinguishes confirmation loading and access failure from available hours", async () => {

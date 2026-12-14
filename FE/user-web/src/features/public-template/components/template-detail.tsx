@@ -1,35 +1,99 @@
-import { Link, useLocation } from "react-router-dom";
-import { SignupForm, SignupLink, publicAssets } from "@/features/public-web";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import type { MouseEvent } from "react";
+import { SignupForm, SignupLink } from "@/features/public-web";
+import { OneHandBrand } from "@/components/ui/onehand-brand";
+import { LanguageSelector } from "@/components/ui/language-selector";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { quotePath, templates, readTemplateType } from "../data/template-catalog";
 import type { PublicTemplate } from "../data/template-catalog";
-import copy from "../data/quote-content.json";
-import { Send } from "lucide-react";
+import { quoteCopy } from "../data/quote-copy";
+import { templateLabel } from "../data/template-copy";
 import { useTemplateCustomize } from "../hooks/use-template-customize";
 import { useTemplateIntent, useTemplateOrigin } from "../hooks/use-template-origin";
 
-// 기능 : 견적 상세의 관찰된 단순 헤더에서 같은 공개 템플릿을 가입에 인계한다.
+// 기능 : 견적 상세의 간결한 헤더에서 표시 언어와 동일 템플릿 가입 진입을 제공한다.
 export function TemplateDetailHeader() {
+  const { t } = useLocale();
   const item = templates.find(item => item.path === quotePath)!;
   const options = useTemplateIntent(item);
-  return <header className="template-detail-header"><div className="public-wide"><Link to="/" className="public-logo" aria-label="Bonsai home"><img src={publicAssets.logo} alt="bonsai" /></Link><SignupLink source="template-header" intentOptions={options}>Get template</SignupLink></div></header>;
+  return <header className="template-detail-header"><div className="public-wide">
+    <Link to="/" className="public-logo" aria-label={t({ key: "publicSite.home" })}><OneHandBrand/></Link>
+    <div className="template-header-actions"><LanguageSelector/><SignupLink source="template-header" intentOptions={options}>{t({ key: "publicTemplates.get" })}</SignupLink></div>
+  </div></header>;
 }
 
-// 기능 : 공개 상세를 출발 목록·CRM 이력에 연결하고 미수록 본문을 복제된 원문처럼 표시하지 않는다.
+// 기능 : 출발 목록·CRM 이력과 템플릿 미리보기·목차·가입 인계를 조립한다.
 export function TemplateDetail({ item }: { item: PublicTemplate }) {
+  const { locale, t } = useLocale();
   const location = useLocation();
+  const navigate = useNavigate();
   const known = item.path === quotePath;
   const { visible: customizeVisible, headingRef, customizeRef } = useTemplateCustomize(known);
   const { path: origin, fromCrm, goBack } = useTemplateOrigin();
   const options = useTemplateIntent(item);
+  const title = templateLabel(item.title, locale);
+  const titleLanguage = title === item.title && locale !== "en" ? "en" : undefined;
+  const type = templateLabel(item.type, locale);
+  const copy = quoteCopy(locale);
+  const backLabel = t({ key: fromCrm ? "publicTemplates.backCrm" : "publicTemplates.back" });
+  // 기능 : 키보드나 포인터로 목차를 선택하면 원래 앵커와 제목 초점을 함께 유지한다.
+  function visitSection(event: MouseEvent<HTMLAnchorElement>, index: number) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const id = `quote-section-${index}`;
+    event.preventDefault();
+    if (location.hash !== "#" + id) void navigate({ pathname: location.pathname, search: location.search, hash: "#" + id }, {
+      replace: true, state: location.state, preventScrollReset: true, flushSync: true,
+    });
+    const section = document.getElementById(id);
+    section?.scrollIntoView();
+    section?.querySelector("h2")?.focus({ preventScroll: true });
+  }
+
   return <div className={`template-detail ${known ? "is-observed-quote" : "is-metadata-detail"}`}>
-    <nav className="template-breadcrumb public-container" aria-label="Breadcrumb"><Link to="/">Home</Link><span>›</span><Link to={origin} onClick={goBack}>{fromCrm ? "CRM" : known ? "Quotes" : "Templates"}</Link><span>›</span><Link to={`/templates?type=${readTemplateType(item.type)}`}>{known ? "Quote templates" : item.type}</Link><span>›</span><span>{item.title}</span></nav>
-    <section className="template-detail-hero public-container"><h1 ref={headingRef} tabIndex={-1}>{item.title}</h1>{known && <p>Fully editable with custom branding and pre-written services. Send and get read receipts.</p>}<SignupLink source="template-hero" intentOptions={options}>Get template</SignupLink></section>
+    <nav className="template-breadcrumb public-container" aria-label={t({ key: "publicTemplates.breadcrumb" })}>
+      <Link to="/">{t({ key: "publicSite.home" })}</Link><span>›</span><Link to={origin} onClick={goBack}>{fromCrm ? "CRM" : t({ key: "publicTemplates.heading" })}</Link><span>›</span>
+      <Link to={`/templates?type=${readTemplateType(item.type)}`}>{type}</Link><span>›</span><span lang={titleLanguage}>{title}</span>
+    </nav>
+    <section className="template-detail-hero public-container">
+      <h1 ref={headingRef} tabIndex={-1} lang={titleLanguage}>{title}</h1>
+      {known && <p>{t({ key: "publicTemplates.quoteIntro" })}</p>}
+      <SignupLink source="template-hero" intentOptions={options}>{t({ key: "publicTemplates.get" })}</SignupLink>
+    </section>
     {known ? <>
-      <section className="template-trust public-container" aria-label="Template ratings"><p>Bonsai has helped create <strong>1,023,928</strong> documents and counting.</p><h2>Trusted by 500,000+<br />business owners</h2><div><img src="/bonsai-template/64ad4736c8a40abcb7cf43cd.svg" alt="G2 Top software" /><img src="/bonsai-template/64ad47362f435960a742f956.svg" alt="Capterra Best app for businesses 4.7" /></div></section>
-      <div className="quote-reading public-container"><aside><h2>Table of contents</h2>{copy.headings.map((heading, index) => <Link key={heading} replace state={location.state} to={{ pathname: location.pathname, search: location.search, hash: `#quote-section-${index}` }}>{heading}</Link>)}</aside><article>{copy.intro.map(text => <p key={text}>{text}</p>)}{copy.headings.map((heading, index) => <section key={heading} id={`quote-section-${index}`}><h2>{heading}</h2>{index === 2 ? <>{copy.pricing.map(text => <p key={text}>{text}</p>)}<figure><img src={item.image} alt="Read-only eCommerce Website Quotation example" /><figcaption><span aria-label="Five stars">★★★★★</span> Rating: 4.9</figcaption></figure></> : null}</section>)}</article></div>
-      <section className="quote-faq public-container"><h2>Frequently Asked Questions</h2><p>Questions about this template.</p>{copy.faq.map(faq => <section key={faq.question}><h3>{faq.question}</h3><p>{faq.answer}</p></section>)}</section>
-      <section className="quote-more public-container"><h2>Get more template for your business.</h2><p>Discover 1,000 additional templates to use in your industry.</p><div>No items found.</div><Link className="public-text-link" to={origin} onClick={goBack}>{fromCrm ? "Back to CRM" : "Back to templates"}</Link></section>
-      {customizeVisible && <div ref={customizeRef} className="template-customize"><div className="public-container"><h2><Send aria-hidden="true" size={18} />Customize your eCommerce Website Quotation Template</h2><SignupForm source="template-customize" buttonLabel="Customize" intentOptions={options} /></div></div>}
-    </> : <section className="template-metadata public-container">{item.image && <img src={item.image} alt={`${item.title} preview`} />}<h2>Template preview</h2><p>This template’s details are currently unavailable.</p><dl><dt>Template</dt><dd>{item.title}</dd><dt>Type</dt><dd>{item.type}</dd></dl><Link to={origin} onClick={goBack} className="public-text-link">{fromCrm ? "Back to CRM" : "Back to templates"}</Link></section>}
+      <div className="quote-reading public-container">
+        <aside><h2>{t({ key: "resources.contents" })}</h2>
+          {copy.headings.map((heading, index) => <Link key={index} replace state={location.state}
+            to={{ pathname: location.pathname, search: location.search, hash: `#quote-section-${index}` }}
+            onClick={event => visitSection(event, index)}>{heading}</Link>)}
+        </aside>
+        <article>{copy.intro.map(text => <p key={text}>{text}</p>)}
+          {copy.headings.map((heading, index) => <section key={index} id={`quote-section-${index}`}><h2 tabIndex={-1}>{heading}</h2>
+            {index === 2 ? <>{copy.pricing.map(text => <p key={text}>{text}</p>)}
+              <figure><img src={item.image} alt={t({ key: "publicTemplates.quoteExample" })}/><figcaption>{t({ key: "publicTemplates.quoteExample" })}</figcaption></figure>
+            </> : <p className="template-source-gap">{t({ key: "resources.sectionMissing" })}</p>}
+          </section>)}
+        </article>
+      </div>
+      <section className="quote-faq public-container"><h2>{t({ key: "publicTemplates.faq" })}</h2>
+        {copy.faq.map(({ question, answer }) => <section key={question}><h3>{question}</h3><p>{answer}</p></section>)}
+      </section>
+      <section className="quote-more public-container"><details className="template-trust">
+        <summary>{t({ key: "publicTemplates.archive" })}</summary>
+        <div lang="en"><p>Bonsai archive · 1,023,928 documents · 500,000+ business owners</p>
+          <img src="/bonsai-template/64ad4736c8a40abcb7cf43cd.svg" alt="G2 Top software"/>
+          <img src="/bonsai-template/64ad47362f435960a742f956.svg" alt="Capterra Best app for businesses 4.7"/>
+          <p>Quotation preview rating: 4.9</p>
+        </div></details>
+        <Link className="public-text-link" to={origin} onClick={goBack}>{backLabel}</Link>
+      </section>
+      {customizeVisible && <div ref={customizeRef} className="template-customize"><div className="public-container">
+        <h2>{t({ key: "publicTemplates.customizeTitle" })}</h2><SignupForm source="template-customize" buttonLabel={t({ key: "publicTemplates.customize" })} intentOptions={options}/>
+      </div></div>}
+    </> : <section className="template-metadata public-container">
+      {item.image && <img src={item.image} alt={t({ key: "publicTemplates.preview" })}/>}
+      <h2>{t({ key: "publicTemplates.preview" })}</h2><p>{t({ key: "publicTemplates.detailsMissing" })}</p>
+      <dl><dt>{t({ key: "publicTemplates.template" })}</dt><dd lang={titleLanguage}>{title}</dd><dt>{t({ key: "publicTemplates.type" })}</dt><dd>{type}</dd></dl>
+      <Link to={origin} onClick={goBack} className="public-text-link">{backLabel}</Link>
+    </section>}
   </div>;
 }

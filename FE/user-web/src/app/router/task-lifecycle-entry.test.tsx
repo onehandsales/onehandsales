@@ -9,7 +9,7 @@ const card = `[data-task-id="${task}"]`;
 // 기능 : 보관·삭제의 대상과 이탈·취소·실패 경계를 실제 앱에서 검사한다.
 describe('G29 lifecycle entries', () => {
   // 기능 : 지정한 카드의 동일 작업 메뉴만 연다.
-  async function menu() { await click(`${card} .task-actions>button`); }
+  async function menu() { await act(async () => element(`${card} .task-actions>button`).focus()); await click(`${card} .task-actions>button`); }
   // 기능 : 삭제 확인과 진행 중 요청은 같은 경로의 새 진입에서도 폐기한다.
   it('cancels pending archive and delete confirmations across navigation', async () => {
     await choose('[aria-label="Task scenario"]', 'slow'); await waitFor(() => { expect(element(card)).toBeDefined(); }, 5000);
@@ -27,7 +27,7 @@ describe('G29 lifecycle entries', () => {
     await choose('[aria-label="Task scenario"]', 'write-error'); await settle();
     await click(`${card} a`); await settle();
     await click('.task-panel-title .task-actions>button'); await click('.task-panel-title [role="menuitem"]:nth-child(3)');
-    await waitFor(() => { expect(element('.task-panel-title [role="alert"]').textContent).toContain('preserved'); });
+    await waitFor(() => { expect(element('.task-panel-title [role="alert"]').textContent).toContain('Unable to save this change'); });
     await act(async () => { const archive = element('.task-panel-title [role="menuitem"]:nth-child(3)'); archive.click(); archive.click(); });
     await waitFor(() => { expect(document.querySelector('.task-dialog')).toBeNull(); });
     expect(document.querySelector(card)).toBeNull(); expect(element(`[data-task-id="${other}"]`)).toBeDefined();
@@ -44,7 +44,7 @@ describe('G29 lifecycle entries', () => {
     await choose('[aria-label="Task scenario"]', 'write-error'); await settle();
     await menu(); await click(`${card} [role="menuitem"]:nth-child(4)`);
     await click('.task-delete-confirm');
-    await waitFor(() => { expect(element('.task-delete-dialog [role="alert"]').textContent).toContain('preserved'); });
+    await waitFor(() => { expect(element('.task-delete-dialog [role="alert"]').textContent).toContain('Unable to save this change'); });
     expect(element(card)).toBeDefined();
     await act(async () => { const confirm = element('.task-delete-confirm'); confirm.click(); confirm.click(); });
     await waitFor(() => { expect(document.querySelector(card)).toBeNull(); });

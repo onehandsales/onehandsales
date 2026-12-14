@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n/use-locale";
 import { consumeReferralFocus, peekReferralFocus, requestReferralFocus, type FocusIntent } from "../model/referral-navigation";
 import { useEffect, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -19,9 +20,12 @@ export function ReferralReturnFocus({ ready = true, isCurrent, getEntryKey }: { 
       if (runtime.getSnapshot().revision !== focusIntent.revision) return;
       const active = document.activeElement;
       if (active !== document.body && active?.isConnected && active.id !== "main-content") return;
-      const mobile = !window.matchMedia("(min-width: 761px)").matches;
-      const selector = focusIntent.target === "affiliate" ? "[data-referral-affiliate]" : mobile ? ".app-mobile-toggle" : ".app-sidebar-desktop [data-referral-entry]";
-      (document.querySelector<HTMLElement>(selector) ?? document.querySelector<HTMLElement>(".referral-content h1"))?.focus({ preventScroll: true });
+      const sidebarEntry = document.querySelector<HTMLElement>(".app-sidebar-desktop [data-referral-entry]");
+      const selector = focusIntent.target === "affiliate" ? "[data-referral-affiliate]" : focusIntent.target === "account" ? ".auth-account > button" : ".app-menu-trigger";
+      const target = focusIntent.target === "entry" && sidebarEntry?.getClientRects().length
+        ? sidebarEntry
+        : document.querySelector<HTMLElement>(selector) ?? document.querySelector<HTMLElement>(".referral-content h1");
+      target?.focus({ preventScroll: focusIntent.target !== "affiliate" });
     }
     queueMicrotask(finish);
     // 기능 : 이 렌더에서 예약한 초점 이동만 취소한다.
@@ -30,12 +34,14 @@ export function ReferralReturnFocus({ ready = true, isCurrent, getEntryKey }: { 
   return null;
 }
 // 기능 : 추천 진입에 현재 URL/state와 사용자·작업공간의 복귀 문맥을 전달한다.
-export function ReferralLink({ children, title }: { children: ReactNode; title?: string }) {
+export function ReferralLink({ children, title, label, trigger }: { children: ReactNode; title?: string; label?: string; trigger?: "account" }) {
+  const { t } = useLocale();
   const location = useLocation(), { state } = usePreviewEnvironment();
-  return <Link data-referral-entry to="/app/referral" aria-label="Get 1 Month Free" title={title} state={{ referralEntry: { actorId: state.session?.id, workspaceId: state.workspaceId, pathname: location.pathname, search: location.search, hash: location.hash, state: location.state } }}>{children}</Link>;
+  return <Link data-referral-entry to="/app/referral" aria-label={label ?? t({ key: "referral.title" })} title={title} state={{ referralEntry: { actorId: state.session?.id, workspaceId: state.workspaceId, pathname: location.pathname, search: location.search, hash: location.hash, state: location.state, ...(trigger && { trigger }) } }}>{children}</Link>;
 }
 // 기능 : 기존 Affiliate 공개 화면에서 같은 사용자·작업공간의 추천 화면으로만 돌아간다.
 export function ReferralAffiliateReturn() {
+  const { t } = useLocale();
   const location = useLocation(), { state } = usePreviewEnvironment(), entry = location.state?.referralAffiliate;
   const { scope } = usePublicExperience(), navigate = useNavigate(), claimNavigation = useCompanyNavigationGuard();
   if (companyPath(location.pathname) !== "/affiliates" || entry?.scope !== scope || entry?.actorId !== state.session?.id || entry?.workspaceId !== state.workspaceId || entry?.pathname !== "/app/referral" || typeof entry.search !== "string" || typeof entry.hash !== "string") return null;
@@ -49,5 +55,5 @@ export function ReferralAffiliateReturn() {
     requestReferralFocus(state, url, "affiliate");
     void navigate(url, { state: entry.state, flushSync: true });
   }
-  return <Link className="referral-affiliate-return" to={url} state={entry.state} onClick={back}>Back to referral link</Link>;
+  return <Link className="referral-affiliate-return" to={url} state={entry.state} onClick={back}>{t({ key: "referral.returnLink" })}</Link>;
 }

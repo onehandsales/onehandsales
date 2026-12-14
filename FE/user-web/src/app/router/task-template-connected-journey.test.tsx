@@ -51,9 +51,30 @@ describe("G30-G31 final connected review", () => {
     await click(".template-heading>.task-primary"); await input('input[name="title"]', "Schedule follow up"); await click('.template-editor-footer [type="submit"]');
     await waitFor(() => expect(document.querySelectorAll("[data-template-task-id]")).toHaveLength(2));
     await navigate(`${projectPath}?tab=Tasks`); await settle(); await apply(templateId, 2); const first = ids();
+    const dismiss = '.task-batch-feedback button';
+    await act(async () => element(dismiss).focus());
+    await click(dismiss);
+    expect(document.activeElement).toBe(element("#main-content"));
+    expect(document.querySelector(".task-batch-feedback")).toBeNull();
+    expect(ids()).toEqual(first);
     await apply(templateId, 4); const second = ids().filter(id => !first.includes(id));
     expect(new Set([...first, ...second]).size).toBe(4); expect(ids()).not.toContain(sourceTaskId);
-    await click('.task-batch-feedback [aria-label="View project tasks"]'); await settle(); expect(ids()).toHaveLength(4);
+    const feedback = element(".task-batch-feedback");
+    const appliedIds = ids();
+    await click(".auth-account > button");
+    for (const [locale, message, action] of [
+      ["ko", "템플릿에서 할 일 2개를 만들었어요.", "프로젝트 할 일 보기"],
+      ["ja", "テンプレートからタスクを2件作成しました。", "プロジェクトのタスクを見る"],
+      ["en", "2 tasks created from template.", "View project tasks"],
+    ] as const) {
+      await choose("#account-popover .language-selector select", locale);
+      expect(feedback.querySelector('[role="status"]')?.textContent).toBe(message);
+      expect(feedback.querySelector("a")?.textContent?.trim()).toBe(action);
+      expect(feedback.querySelector("a")?.hasAttribute("aria-label")).toBe(false);
+      expect(ids()).toEqual(appliedIds);
+    }
+    await click(".auth-account > button");
+    await click(".task-batch-feedback a"); await settle(); expect(ids()).toHaveLength(4);
     await click(`[data-task-id="${first[0]}"] a`); await settle();
     expect(new URLSearchParams(location.search).get("task")).toBe(first[0]);
     expect(element<HTMLTextAreaElement>('[aria-label="Task description"]').value).toBe("Prepare the customer visit");

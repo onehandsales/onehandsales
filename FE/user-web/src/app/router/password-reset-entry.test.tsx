@@ -1,3 +1,5 @@
+import { LocaleProvider } from "@/lib/i18n/locale-provider";
+import { mockNativePopover } from "@/test/native-popover";
 import { act, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +9,7 @@ import { usePreviewEnvironment, type PreviewRuntime } from "@/features/preview";
 import { useMockAuth, type AuthStore } from "@/features/mock-auth";
 import { router } from "./router";
 
+let restorePopover: () => void;
 let container: HTMLDivElement;
 let root: Root;
 let runtime: PreviewRuntime;
@@ -14,7 +17,7 @@ let auth: AuthStore;
 // 기능 : 실제 공급자의 도전·범위를 렌더 정리 전에도 관찰하여 오래된 이벤트를 재현한다.
 function ScopeProbe() { runtime = usePreviewEnvironment().runtime; auth = useMockAuth().store; return null; }
 // 기능 : 실제 앱과 같은 공급자·라우터에 읽기 전용 검증 관찰자만 조립한다.
-function App() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
+function App() { return <LocaleProvider storage={{ getItem: () => "en", setItem: () => {} }}><AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders></LocaleProvider>; }
 const oldPassword = "PreviewOnly123!";
 const newPassword = "Replacement123!";
 const destination = "/app/clients?from=reset#list";
@@ -22,6 +25,7 @@ const query = "?returnTo=" + encodeURIComponent(destination);
 
 // 기능 : 실제 앱 공급자와 라우터를 독립적으로 조립하고 jsdom에 없는 화면 API만 보완한다.
 beforeEach(async () => {
+  restorePopover = mockNativePopover();
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(min-width: 992px)", media: query, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("scrollTo", () => {});
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} unobserve() {} });
@@ -30,7 +34,7 @@ beforeEach(async () => {
   await act(async () => root.render(<App />));
 });
 // 기능 : 폼·메모리 저장소·진행 요청을 정리해 다음 시나리오에 상태를 넘기지 않는다.
-afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(async () => { await act(async () => root.unmount()); container.remove(); restorePopover(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 // 기능 : 필요한 화면 요소의 존재를 검증하고 접근할 수 있는 DOM을 반환한다.
 function element<T extends HTMLElement = HTMLElement>(selector: string): T {
   const target = container.querySelector<T>(selector);
@@ -83,7 +87,7 @@ describe("G12 password reset journeys", () => {
   // 기능 : 재요청 준비 버튼이 사라지면 이메일로 초점을 복구하며 이미 선택한 외부 제어는 유지한다.
   it.each([false, true])("G12 followup restores another-request focus with outside focus %s", async outside => {
     await openReset(); await navigate("/password/reset" + query);
-    const restart = element(".auth-reset-controls > button"); const external = element(".auth-reset-verification");
+    const restart = element("#reset-another-request"); const external = element(".auth-reset-verification");
     await act(async () => { (outside ? external : restart).focus(); restart.click(); });
     expect(document.activeElement).toBe(outside ? external : element("#reset-email"));
     expect(element<HTMLInputElement>("#reset-email").value).toBe("alex@example.test");
@@ -181,7 +185,7 @@ describe("G12 password reset journeys", () => {
   // 기능 : 이전 요청 안내의 링크와 재요청 제어가 새 도전의 이력이나 상태를 폐기하지 않는다.
   it("G12 revision rejects obsolete Open and Prepare controls after a replacement", async () => {
     await openReset(); await navigate("/password/reset" + query);
-    const open = element('a[href^="/password/new"]'); const restart = element(".auth-reset-controls > button"); const cancel = vi.spyOn(auth, "cancelReset");
+    const open = element('a[href^="/password/new"]'); const restart = element("#reset-another-request"); const cancel = vi.spyOn(auth, "cancelReset");
     await act(async () => { const replacing = auth.requestReset("blair@example.test", true, runtime.getSnapshot().revision, new AbortController().signal); open.click(); restart.click(); await replacing; });
     expect(cancel).not.toHaveBeenCalled(); expect(location.pathname).toBe("/password/reset"); expect(auth.getSnapshot().resetChallenge?.actorId).toBe("preview-b");
   });
@@ -220,9 +224,9 @@ describe("G12 password reset journeys", () => {
     await openReset(); const state = router.state.location.state; const id = auth.getSnapshot().resetChallenge?.id;
     await navigate("/PASSWORD/NEW/" + query, state);
     expect(auth.getSnapshot().resetChallenge?.id).toBe(id);
-    expect(container.querySelector(".auth-layout--reset")).not.toBeNull();
-    expect(document.title).toContain("New Password");
-    await navigate("/PASSWORD/RESET/" + query); expect(document.title).toContain("Reset Your Password");
+    expect(container.querySelector(".onehand-entry")).not.toBeNull();
+    expect(document.title).toContain("Reset password");
+    await navigate("/PASSWORD/RESET/" + query); expect(document.title).toContain("Reset password");
     await navigate("/VERIFY-EMAIL/REQUEST/" + query);
     expect(element("h1").textContent).toBe("Resend Verification Email");
     expect(container.textContent).not.toContain("next G12 task");
@@ -337,7 +341,7 @@ describe("G12 password reset journeys", () => {
     expect(container.textContent).toContain("failed");
     await click('.auth-reset button[type="submit"]'); await settle();
     expect(container.querySelector("#reset-email")).toBeNull(); expect(container.querySelector('a[href^="/password/new"]')).toBeNull();
-    expect(element(".auth-reset-message").textContent).toContain("We've sent you an email");
+    expect(element(".auth-reset-message").textContent).toContain("Please check your email address");
     expect(container.textContent).toContain("Try another email address");
     await navigate("/login"); await login(oldPassword, "unknown@example.test"); expect(location.pathname).toBe("/login");
   });
@@ -347,14 +351,15 @@ describe("G12 password reset journeys", () => {
     expect(container.querySelectorAll('.auth-reset input[type="password"]')).toHaveLength(1);
     await input("#new-password", "weak"); await click('.auth-reset button[type="submit"]'); await settle();
     expect(element<HTMLInputElement>("#new-password").value).toBe(""); expect(document.activeElement).toBe(element("#new-password"));
-    expect(element(".auth-reset-error").textContent).toBe("Whoops!Password is too weak");
+    expect(element(".auth-reset-error").textContent).toContain("The password is too weak");
+    expect(element("#new-password").getAttribute("aria-describedby")).toBe("reset-password-error");
     await input("#new-password", newPassword); expect(element(".auth-reset-error").textContent).toContain("too weak");
     await click('.auth-reset button[type="submit"]'); await settle();
     expect(location.pathname + location.search).toBe("/login" + query);
     expect(element<HTMLInputElement>("#login-email").value).toBe(""); expect(element<HTMLInputElement>("#login-password").value).toBe("");
     expect(element<HTMLInputElement>(".auth-captcha input").checked).toBe(false);
     expect(container.textContent).toContain("Your new password has been set successfully.");
-    expect(container.textContent).toContain("New Collaborators project view");
+    expect(container.querySelector(".login-changelog")).toBeNull(); expect(container.textContent).toContain("OneHand CRM");
     expect(location.href + JSON.stringify(history.state) + JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain(newPassword);
     await navigate("/password/new" + query, usedState); expect(container.querySelector("#new-password")).toBeNull();
     await navigate("/login" + query); await login(oldPassword); expect(container.textContent).toContain("incorrect");

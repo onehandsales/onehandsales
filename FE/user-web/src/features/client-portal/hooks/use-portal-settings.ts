@@ -1,3 +1,5 @@
+import type { Message } from "@/lib/i18n/translate";
+import { PortalError } from "../model/portal-types";
 import { useEffect, useRef, useState } from "react";
 import { usePreviewEnvironment } from "@/features/preview";
 import { usePortalStore } from "../data/portal-context";
@@ -9,7 +11,7 @@ import type { PortalData, PortalIntent, PortalPatch, PortalSettings } from "../m
 export function usePortalSettings() {
   const { state: preview } = usePreviewEnvironment(); const { store, state } = usePortalStore(); const entry = usePortalEntry();
   const [data, setData] = useState<PortalData | null>(null); const latest = useRef<PortalData | null>(null);
-  const [loading, setLoading] = useState(true); const [pending, setPending] = useState(false); const [error, setError] = useState(""); const [notice, setNotice] = useState(false);
+  const [loading, setLoading] = useState(true); const [pending, setPending] = useState(false); const [error, setError] = useState<Message | null>(null); const [notice, setNotice] = useState(false);
   const [retryRead, setRetryRead] = useState(0); const [epoch, setEpoch] = useState(0); const serial = useRef(0);
   const readRequest = useRef<AbortController | null>(null); const request = useRef<AbortController | null>(null);
   const intent = useRef<{ input: PortalIntent; saved: PortalSettings | null } | null>(null); const readError = useRef(false); const readVersion = useRef(-1);
@@ -28,18 +30,18 @@ export function usePortalSettings() {
   // 기능 : 요청 세대는 같은 처리 구간의 이전 취소·완료가 새 의도를 바꾸지 못하게 한다.
   function advance() { serial.current++; setEpoch(serial.current); }
   // 기능 : 취소는 확정값을 보존하며 저장 중 생략된 정상 publish의 조회만 복구한다.
-  function cancel() { if (!current()) return false; request.current?.abort(); request.current = null; intent.current = null; advance(); setPending(false); setError(""); setNotice(false); if (readError.current || readVersion.current !== store.getSnapshot().version) { setLoading(true); setRetryRead(value => value + 1); } return true; }
+  function cancel() { if (!current()) return false; request.current?.abort(); request.current = null; intent.current = null; advance(); setPending(false); setError(null); setNotice(false); if (readError.current || readVersion.current !== store.getSnapshot().version) { setLoading(true); setRetryRead(value => value + 1); } return true; }
   // 기능 : 현재 실패 조회 또는 명시 저장값 재조회만 새 읽기로 시작한다.
-  function reload() { if (!current() || readRequest.current || request.current || (!readError.current && !error)) return false; intent.current = null; advance(); setNotice(false); setError(""); setLoading(true); setRetryRead(value => value + 1); return true; }
+  function reload() { if (!current() || readRequest.current || request.current || (!readError.current && !error)) return false; intent.current = null; advance(); setNotice(false); setError(null); setLoading(true); setRetryRead(value => value + 1); return true; }
   // 기능 : 정상 publish는 표시와 헤더 초안을 유지한 채 조회하고 외부 방문은 별도 수명으로 폐기한다.
   useEffect(function load() {
     if (request.current) return;
     const controller = new AbortController(); readRequest.current?.abort(); readRequest.current = controller; setLoading(true); readError.current = false;
     const signal = AbortSignal.any([controller.signal, entry.lifetime.controller.signal]);
     // 기능 : 현재 조회만 결과를 표시하며 실패 의도와 파일 초안은 소유자가 유지한다.
-    function loaded(value: PortalData) { if (!signal.aborted && entry.isCurrent() && readRequest.current === controller) { accept(value); if (!intent.current) setError(""); } }
+    function loaded(value: PortalData) { if (!signal.aborted && entry.isCurrent() && readRequest.current === controller) { accept(value); if (!intent.current) setError(null); } }
     // 기능 : 현재 조회 실패를 기존 표시값과 구분해 변경 제어를 제한한다.
-    function failed(failure: unknown) { if (!signal.aborted && entry.isCurrent() && readRequest.current === controller) { readError.current = true; setError(failure instanceof Error ? failure.message : "Unable to load portal settings."); } }
+    function failed(failure: unknown) { if (!signal.aborted && entry.isCurrent() && readRequest.current === controller) { readError.current = true; setError({ key: `portalError.${failure instanceof PortalError ? failure.code : "read"}` }); } }
     // 기능 : 이전 조회의 finally는 다음 조회나 저장 잠금을 해제하지 않는다.
     function finished() { if (readRequest.current === controller) { readRequest.current = null; setLoading(false); } }
     void store.read(scope(), signal).then(loaded).catch(failed).finally(finished);
@@ -54,16 +56,16 @@ export function usePortalSettings() {
     if (!current() || !canEdit || request.current || readRequest.current || composition.blocked()) return false;
     if (patch) { if (!ready()) return false; intent.current = { input: { requestId: crypto.randomUUID(), settingsId: latest.current!.settings.id, revision: latest.current!.settings.revision, patch: { ...patch } }, saved: null }; }
     const attempt = intent.current; if (!attempt) return false;
-    const controller = new AbortController(); const signal = AbortSignal.any([controller.signal, entry.lifetime.controller.signal]); request.current = controller; advance(); setPending(true); setNotice(false); setError("");
+    const controller = new AbortController(); const signal = AbortSignal.any([controller.signal, entry.lifetime.controller.signal]); request.current = controller; advance(); setPending(true); setNotice(false); setError(null);
     // 기능 : 비동기 완료는 현재 방문의 동일 요청에만 적용한다.
     function owns() { return !signal.aborted && entry.isCurrent() && request.current === controller && intent.current === attempt; }
     try {
       const currentScope = scope();
       if (!attempt.saved) { const saved = await store.save(currentScope, attempt.input, signal); if (!owns()) return false; attempt.saved = saved; if (latest.current) accept({ ...latest.current, settings: saved }); }
       const fresh = await store.read(currentScope, signal); if (!owns()) return false;
-      if (fresh.settings.id !== attempt.input.settingsId) throw new Error("The saved portal ID could not be verified.");
+      if (fresh.settings.id !== attempt.input.settingsId) throw new PortalError("verify", "The saved portal ID could not be verified.");
       accept(fresh); intent.current = null; setNotice(true); return true;
-    } catch (failure) { if (owns()) { readError.current = !!attempt.saved; setError(failure instanceof Error ? failure.message : "Unable to save portal settings."); } return false; }
+    } catch (failure) { if (owns()) { readError.current = !!attempt.saved; setError({ key: `portalError.${failure instanceof PortalError ? failure.code : attempt.saved ? "verify" : "save"}` }); } return false; }
     finally { if (request.current === controller) { request.current = null; setPending(false); } }
   }
   // 기능 : 현재 성공 안내만 닫고 이전 닫기로 새 결과를 제거하지 않는다.

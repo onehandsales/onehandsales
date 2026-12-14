@@ -1,9 +1,12 @@
+import { companyErrorCopy } from "@/features/company-settings/model/settings-copy";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useEffect, useRef } from "react";
 import type { ChangeEvent, MouseEvent } from "react";
 import { useCompanyLogo } from "@/features/company-settings/hooks/use-company-logo";
 import { useCompanyEntry } from "@/features/company-settings/hooks/use-company-entry";
 // 기능 : G15와 같은 파일 검증을 재사용하되 브랜드 화면의 파일명·제거 표시로 편집한다.
 export function BrandLogoPicker({ file, disabled, onChange, onBusy, onStart }: { file: File | null; disabled: boolean; onChange: (file: File | null) => void; onBusy: (busy: boolean) => void; onStart: () => void }) {
+  const { t } = useLocale();
   const input = useRef<HTMLInputElement>(null); const logo = useCompanyLogo(onChange);
   const entry = useCompanyEntry(); const trigger = useRef<HTMLButtonElement>(null); const restore = useRef<HTMLElement | null>(null);
   // 기능 : 제거되거나 비활성 진행 제어에서 유실된 초점만 현재 파일 선택 버튼으로 복원한다.
@@ -20,9 +23,9 @@ export function BrandLogoPicker({ file, disabled, onChange, onBusy, onStart }: {
   function choose(event: ChangeEvent<HTMLInputElement>) { if (!entry.isCurrent() || disabled) return; const selected = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (selected) { onStart(); void logo.select(selected); } }
   // 기능 : 실패한 파일을 다시 읽기 전에 진행 중인 이전 저장을 취소한다.
   function retry() { if (!entry.isCurrent() || disabled) return; restore.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; onStart(); logo.retry(); }
-  return <div className="brand-logo-picker"><p>Company Logo</p><input hidden ref={input} type="file" aria-label="Choose company logo" accept="image/png,image/jpeg,image/webp" disabled={disabled} onChange={choose} />
-    <div className="brand-file-name"><button ref={trigger} type="button" disabled={disabled} onClick={open}>{file?.name ?? "Add An Image"}</button>{(file || logo.pending) && <button type="button" disabled={disabled} aria-label="Remove company logo" onClick={remove}>×</button>}</div>
-    {logo.pending && <p role="status">Reading image… <button type="button" onClick={cancel}>Cancel image</button></p>}
-    {logo.error && <div className="company-error" role="alert"><p>{logo.error}</p><button type="button" disabled={disabled} onClick={retry}>Retry image</button></div>}
+  return <div className="brand-logo-picker"><p>{t({ key: "company.brandLogo" })}</p><input hidden ref={input} type="file" aria-label={t({ key: "company.chooseLogo" })} accept="image/png,image/jpeg,image/webp" disabled={disabled} onChange={choose} />
+    <div className="brand-file-name"><button ref={trigger} type="button" disabled={disabled} onClick={open}>{file?.name ?? t({ key: "company.addImage" })}</button>{(file || logo.pending) && <button type="button" disabled={disabled} aria-label={t({ key: "company.removeLogo" })} onClick={remove}>×</button>}</div>
+    {logo.pending && <p role="status">{t({ key: "company.readingImage" })} <button type="button" onClick={cancel}>{t({ key: "company.cancelImage" })}</button></p>}
+    {logo.error && <div className="company-error" role="alert"><p>{companyErrorCopy(logo.error, { key: "company.errLogoRead" }, t)}</p><button type="button" disabled={disabled} onClick={retry}>{t({ key: "company.retryImage" })}</button></div>}
   </div>;
 }

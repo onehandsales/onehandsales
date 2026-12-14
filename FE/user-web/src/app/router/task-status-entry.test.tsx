@@ -22,7 +22,7 @@ describe("G28 status entries", () => {
     await settle(); expect(element('.task-definition input').getAttribute('aria-label')).toBe('Status name In Progress');
     await act(async () => element(name).focus());
     await act(async () => element(name).dispatchEvent(new CompositionEvent('compositionstart', {bubbles:true})));
-    await click('.task-status-dialog > .dialog__surface > .dialog__close');
+    await click('.task-status-dialog > .dialog__surface > .dialog__header > .dialog__close');
     await act(async () => element('[aria-label="Task title"]').focus()); await input('[aria-label="Task title"]', 'After status editor');
     await act(async () => element('[aria-label="Task title"]').dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true})));
     await settle(); await navigate(`/app/tasks?task=${task}&entry=next`); await settle();

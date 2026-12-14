@@ -1,10 +1,20 @@
 # OneHand CRM
 
+## 최신 작업 기준 — 2026-12-11
+
+현재 User Web은 [토스 공개 웹과 사용자 이미지](AGENT/UXUI_AGENT/PLANNING/UX_UI_DIRECTION.md#toss-reference-register)를 참고해 공개·인증·로그인 후 CRM 화면을 재구성한다. [사용자 결정 UX 026](AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md#toss-web-direction-20261211)과 [TOSS_UXUI_PLAN](TODO/TOSS_UXUI_PLAN/README.md)을 따른다. Bonsai 자료는 업무 기능·필수 정보·상태·연결의 보존 근거다. 한국어 기본/일본어/영어와 목 인증·업무를 유지한다.
+
+[TG01 새 대표 시안](TODO/TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)의 **디자인 방향을 확정했다**. 확정한 방향을 재작업 묶음 2에 적용한다. 이전 개발 결과와 첫 시안의 검증은 이력으로 보존한다. 실제 API/서버·외부 연동·명세/DB/API 설계는 별도 요청이다. 작업 위치는 `onehandsales-toss-batch1`의 `codex/toss-batch-1`이다.
+
+아래는 2026-11-17의 제품 전환 배경이다. 그 안의 조사 미착수·Bonsai 단일 UX·설계 병행 표현은 당시 기록으로 읽고 현재 실행 지시로 적용하지 않는다.
+
+## 이전 제품 방향 — 2026-11-17 이력
+
 Bonsai(hellobonsai.com)의 전체 제품 기능과 UX를 재현한 뒤 차별화하는 CRM 프로젝트다. 현재 코드는 범용 CRM 코어를 포함하며, Bonsai 업무 모델과 화면으로의 전환은 아직 조사·설계 단계다.
 
 2026-11-17 사용자 방향을 반영한 [PM 036](AGENT/PM_AGENT/DECISIONS/036_bonsai_benchmark_transition.md)을 따른다. 제품명과 저장소 이름은 유지한다. 과거 직군별 Kit 전략과 2026-11-14 개발 보류 기록은 [당시 회고](AGENT/PM_AGENT/PLANNING/PROJECT_RETROSPECTIVE.md) 등 역사 자료로 보존하며 현재 개발의 선행 조건으로 적용하지 않는다.
 
-## 현재 방향
+## 당시 방향
 
 - **제품·UX 기준**: Bonsai. 고객·거래에서 견적·합의 문서, 프로젝트·작업·시간, 청구·입금까지의 흐름을 재현한다.
 - **화면 조사**: Gummble MCP와 실제 Bonsai 계정. 공식 도움말로 업무 의미를, 공식 REST API 문서로 공개 계약을 대조한다. Gummble은 UX 조사 도구다.
@@ -57,4 +67,4 @@ FE/admin-web/ 관리자 권한 확인 앱
 
 환경·실행 명령은 [BE README](BE/README.md), [FE README](FE/README.md), [환경 정책](AGENT/SOFTWARE_AGENT/COMMON/ENVIRONMENT.md)을 따른다. 환경 파일의 비밀값을 문서·로그에 넣지 않는다.
 
-에이전트 작업은 [AGENTS.md](AGENTS.md)와 [AGENT 사용 규칙](AGENT/AGENT_USAGE_RULES.md)을 먼저 읽는다. 사용자 요청 범위가 문서 점검이면 코드 변경·DB 배포·커밋을 자동 수행하지 않는다.
+에이전트 작업은 [AGENT 문서 지도](AGENT/README.md)와 [프론트엔드 작업 기준](AGENT/SOFTWARE_AGENT/FRONT_AGENT/README.md)을 먼저 읽는다. 사용자 요청 범위가 문서 점검이면 코드 변경·DB 배포·커밋을 자동 수행하지 않는다.

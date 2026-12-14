@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PreviewScope } from "@/features/preview";
 import { useFormStore } from "../data/form-context";
-import { contentIssue, moveQuestion, newQuestion } from "../model/form-editing";
+import { formContentProblem, moveQuestion, newQuestion } from "../model/form-editing";
 import type { FormContent, FormQuestion, QuestionType, WorkspaceForm } from "../model/form-types";
 import { copyContent } from "../model/form-values";
 import { useFormMutation } from "./use-form-mutation";
@@ -13,6 +13,7 @@ export function useFormEditor(row: WorkspaceForm, scope: PreviewScope, canWrite:
   const [draft, setDraft] = useState(() => copyContent(row.content)); const latest = useRef(draft);
   const revision = useRef(row.revision); const changed = useRef(false);
   const [dirty, setDirty] = useState(false); const [message, setMessage] = useState(""); const [validation, setValidation] = useState("");
+  const [invalidField, setInvalidField] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0); const epoch = useRef(0); const renderedEpoch = resetKey;
   const attempt = useRef<{content: FormContent; revision: number; intent: string; saved?: WorkspaceForm} | null>(null);
   const [lookup, setLookup] = useState(false); const focus = useRef<{id: string; owner: Element | null} | null>(null);
@@ -23,12 +24,14 @@ export function useFormEditor(row: WorkspaceForm, scope: PreviewScope, canWrite:
   function canChange() { return isCurrent() && canWrite() && !mutation.isBusy() && !attempt.current?.saved; }
   // 기능 : 소유 초점만 렌더 후 복귀시키고 외부로 옮긴 초점을 보존한다.
   function focusField(id: string) { const owner = document.activeElement; if (owner === document.body || owner?.closest("[data-form-editor]")) focus.current = {id, owner}; }
+  // 기능 : 현재 조회와 초안이 활성화된 뒤에만 소유한 초점을 돌려준다.
   useEffect(function restoreFocus() { const target = focus.current; if (!target || mutation.pending || !mutation.isCurrent()) return; const node = document.getElementById(target.id); if (!node || node.matches(":disabled")) return; focus.current = null; if (document.activeElement === target.owner || document.activeElement === document.body) node.focus(); });
+  // 기능 : 폼을 닫으면 남은 오류 초점 요청을 폐기한다.
   useEffect(function disposeFocus() { return function clearFocus() { focus.current = null; }; }, []);
   // 기능 : 부분 입력을 최신 초안에 합치고 수정 후에는 새 저장 의도로 전환한다.
   function change(patch: Partial<FormContent> | ((value: FormContent) => FormContent)) {
     if (!canChange()) return; const next = typeof patch === "function" ? patch(latest.current) : {...latest.current, ...patch};
-    if (next === latest.current) return; mutation.cancel(); attempt.current = null; latest.current = next; changed.current = true; setDraft(next); setDirty(true); setValidation(""); setMessage("");
+    if (next === latest.current) return; mutation.cancel(); attempt.current = null; latest.current = next; changed.current = true; setDraft(next); setDirty(true); setValidation(""); setInvalidField(null); setMessage("");
   }
   // 기능 : 새 요소를 최신 질문 배열에 추가하고 제목 입력으로 이동한다.
   function add(type: QuestionType) { if (!canChange() || composition.blocked()) return; const question = newQuestion(row.id, type); change(value => ({...value, questions:[...value.questions, question]})); focusField(`${question.id}:title`); }
@@ -41,23 +44,26 @@ export function useFormEditor(row: WorkspaceForm, scope: PreviewScope, canWrite:
   // 기능 : 명시적 취소는 내용과 하위 임시 상태만 복원하고 이전 취소 제어를 폐기한다.
   function cancel() {
     if (!isCurrent()) return; mutation.cancel();
-    try { const saved = store.current(scope,row.id); if (!saved) throw new Error("Saved form unavailable."); latest.current = copyContent(saved.content); revision.current = saved.revision; setDraft(latest.current); changed.current = false; setDirty(false); attempt.current = null; setLookup(false); setValidation(""); setMessage(""); epoch.current++; setResetKey(epoch.current); composition.clear(); focusField("form-title"); }
+    try { const saved = store.current(scope,row.id); if (!saved) throw new Error("Saved form unavailable."); latest.current = copyContent(saved.content); revision.current = saved.revision; setDraft(latest.current); changed.current = false; setDirty(false); attempt.current = null; setLookup(false); setValidation(""); setInvalidField(null); setMessage(""); epoch.current++; setResetKey(epoch.current); composition.clear(); focusField("form-title"); }
     catch (reason) { setValidation(reason instanceof Error ? reason.message : "Unable to load saved form."); }
   }
   // 기능 : 확정된 저장은 재실행하지 않고 동일 ID의 현재 저장본만 확인한다.
   function verifySaved() {
     const target = attempt.current; if (!isCurrent() || !target?.saved) return;
-    try { const saved = store.current(scope,row.id); if (!saved || saved.revision < target.saved.revision) throw new Error("Saved form lookup unavailable."); latest.current = copyContent(saved.content); revision.current = saved.revision; setDraft(latest.current); changed.current = false; setDirty(false); setLookup(false); setValidation(""); setMessage("Saved draft"); attempt.current = null; epoch.current++; setResetKey(epoch.current); }
+    try { const saved = store.current(scope,row.id); if (!saved || saved.revision < target.saved.revision) throw new Error("Saved form lookup unavailable."); latest.current = copyContent(saved.content); revision.current = saved.revision; setDraft(latest.current); changed.current = false; setDirty(false); setLookup(false); setValidation(""); setInvalidField(null); setMessage("Saved draft"); attempt.current = null; epoch.current++; setResetKey(epoch.current); }
     catch (reason) { setLookup(true); setValidation(`Form content is saved. ${reason instanceof Error ? reason.message : "Retry the saved form lookup."}`); }
     focusField("form-content-status");
   }
   // 기능 : 첫 유효 전체 초안을 고정해 저장하고 오류는 첫 관련 입력에 설명한다.
   async function save() {
     if (!canChange() || composition.blocked() || !changed.current) return;
-    const issue = contentIssue(row.id,latest.current); setValidation(issue);
-    if (issue) { const value = latest.current; const question = value.questions.find(q => contentIssue(row.id,{title:"Valid",description:"",questions:[q]}));
-      const option = question?.options.find(o => !o.label.trim() || o.label.length > 500);
-      focusField(!value.title.trim() || value.title.length > 200 ? "form-title" : value.description.length > 4000 ? "form-description" : option ? `${option.id}:label` : question ? `${question.id}:title` : "form-content-status"); return; }
+    const issue = formContentProblem(row.id, latest.current);
+    setValidation(issue?.message ?? "");
+    setInvalidField(issue?.field ?? null);
+    if (issue) {
+      focusField(issue.field ?? "form-content-status");
+      return;
+    }
     const target = attempt.current ?? {content:copyContent(latest.current),revision:revision.current,intent:crypto.randomUUID()}; attempt.current = target;
     const saved = await mutation.run(signal => store.saveContent(scope,row.id,target.content,target.revision,target.intent,signal));
     if (!isCurrent() || attempt.current !== target) return;
@@ -65,5 +71,5 @@ export function useFormEditor(row: WorkspaceForm, scope: PreviewScope, canWrite:
   }
   // 기능 : 렌더 전 변경도 게시 확인 경계에 즉시 알린다.
   function isDirty() { return changed.current; }
-  return {isDirty,draft,dirty,message,resetKey,lookup,error:validation || mutation.error,pending:mutation.pending,composition,change,add,update,move,remove,cancel,save,verifySaved,isCurrent,canChange};
+  return {isDirty,draft,dirty,message,resetKey,lookup,invalidField,error:validation || mutation.error,pending:mutation.pending,composition,change,add,update,move,remove,cancel,save,verifySaved,isCurrent,canChange};
 }

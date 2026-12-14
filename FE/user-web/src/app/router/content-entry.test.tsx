@@ -1,3 +1,4 @@
+import { LocaleProvider } from "@/lib/i18n/locale-provider";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +15,7 @@ let publicState: ReturnType<typeof usePublicExperience>;
 // 기능 : 앱 공급자의 실제 실행 범위와 공개 인계를 관찰한다.
 function ScopeProbe() { runtime = usePreviewEnvironment().runtime; publicState = usePublicExperience(); return null; }
 // 기능 : 실제 앱 조립에 관찰자만 추가하고 라우팅·저장소는 대체하지 않는다.
-function TestApp() { return <AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders>; }
+function TestApp() { return <LocaleProvider storage={{ getItem: () => "en", setItem: () => {} }}><AppProviders><ScopeProbe /><RouterProvider router={router} /></AppProviders></LocaleProvider>; }
 const originalScroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
 const dialogMethods = ["showModal", "close"] as const;
 const originalDialog = dialogMethods.map(name => Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, name));
@@ -69,10 +70,11 @@ async function traverse(direction: "back" | "forward") {
   });
 }
 // 기능 : 실제 복귀 링크가 발생시키는 POP을 기다린다.
-async function returnToOrigin() {
+async function returnToOrigin(times = 1) {
   await act(async () => {
     const changed = new Promise<void>(resolve => window.addEventListener("popstate", () => resolve(), { once: true }));
-    element(".article-back").click(); await changed;
+    for (let index = 0; index < times; index += 1) element(".article-back").click();
+    await changed;
   });
 }
 // 기능 : 제어 입력에 네이티브 값과 입력 이벤트를 전달한다.
@@ -338,7 +340,12 @@ describe("G05 content routes and connected handoffs", () => {
     const parent = currentUrl();
     await click(".article-recommended .blog-card > a");
     expect(element<HTMLAnchorElement>(".article-back").getAttribute("href")).toBe(parent);
-    await returnToOrigin(); expect(currentUrl()).toBe(parent);
+    expect(element(".article-back").textContent).toContain("Back to previous article");
+    const go = vi.spyOn(window.history, "go");
+    await returnToOrigin(2);
+    expect(go).toHaveBeenCalledTimes(1);
+    go.mockRestore();
+    expect(currentUrl()).toBe(parent);
     await returnToOrigin(); expect(currentUrl()).toBe(origin);
   });
 

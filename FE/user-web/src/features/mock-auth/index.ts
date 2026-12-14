@@ -10,6 +10,7 @@ export { useLogin } from "./hooks/use-login";
 export { useTwoFactor } from "./hooks/use-two-factor";
 export { AuthNotice } from "./components/auth-notice";
 export { LoginChangelog } from "./components/login-changelog";
+export { AuthEntryReturn } from "./components/auth-entry-return";
 export { AuthPendingCancel } from "./components/auth-controls";
 export { AccountMenu } from "./components/account-menu";
 export { useResetRequest } from "./hooks/use-reset-request";
