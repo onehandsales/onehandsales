@@ -54,7 +54,7 @@ function SignupScreen({ entrySource, intentId, intent }: { entrySource: AuthEntr
         <Button ref={submitButton} className="auth-primary" type="submit">{t({ key: "entry.create" })}</Button>
       </fieldset>
     </form>
-    <div className="entry-secondary-auth"><button className="auth-social" type="button" onClick={openGoogle} disabled={form.pending}>{t({ key: "entry.googleSignup" })}</button></div>
+    <div className="entry-secondary-auth"><button className="auth-social" type="button" onClick={openGoogle} disabled={form.pending}><img className="auth-provider-logo" src="/brand/auth/google-g.png" alt="" width="20" height="20" /><span>{t({ key: "entry.googleSignup" })}</span></button></div>
     {form.pending && <SignupProgress onCancel={form.cancel} returnFocusRef={submitButton} />}
   </section>
   <AuthEntryReturn intentId={intentId} intent={intent} cancel={cancelSignup} />

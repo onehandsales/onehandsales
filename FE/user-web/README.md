@@ -1,6 +1,8 @@
 # User Web — OneHand CRM
 
-2026-12-14 기준 TG00~TG42의 준비·디자인·개발 검증·인계를 마쳤다. **사용자 직접 검수 순서 1·2를 확인했고 순서 3부터 이어간다.** [현재 단계](../../AGENT/PM_AGENT/PLANNING/IMPLEMENTATION_STATUS.md#current-stage-progress)와 [TG42 추가 검토·인계](../../TODO/TOSS_UXUI_PLAN/TG42.md#final-front-agent-followup)가 최신 근거다.
+**2026-12-15 현재 검수 주소: http://127.0.0.1:5173/**. 사용자 요청으로5249에서 확인한 최신 홈·로그인/가입·언어 메뉴·옅은 스크롤바를5173에 반영했다. 현재5173은 빌드 미리보기 서버이며 소스 수정이 자동 반영되는 개발 서버가 아니다. 이후 작업에서도 실행 중인 서버와 제공 파일을 먼저 확인한다. [현재 검수 환경](../../TODO/TOSS_UXUI_PLAN/TG42.md#tg42-sync-5173-20261215)을 따른다.
+
+2026-12-14 인계 이력: TG00~TG42의 준비·디자인·개발 검증·인계를 마치고 사용자 직접 검수 순서1·2를 확인했다. 이후 검수 결과는 [현재 단계](../../AGENT/PM_AGENT/PLANNING/IMPLEMENTATION_STATUS.md#current-stage-progress)와 [TG42](../../TODO/TOSS_UXUI_PLAN/TG42.md)를 따른다.
 
 ## 현재 범위
 
@@ -12,14 +14,14 @@ OneHand 로고와 토스 공개 웹의 탐색·위계·여백을 참고한 공�
 
 - 작업 위치는 `onehandsales/FE/user-web`, 브랜치는 `main`이다. `690ad44`에서 토스 방향 커밋 `651ccd87`을 통합했다.
 - [package.json](package.json): Node `>=24 <25`, pnpm `8.14.1`. User Web 현재 `src`에는 `VITE_API_URL`·Supabase 환경 변수 소비가 없다. 정상 목 가입·로그인을 위해 외부 인증 키를 추가하지 않는다.
-- 선언된 명령: `pnpm dev`(기본 5173), `pnpm build`(TypeScript + Vite), `pnpm preview`(기본 4173). 이 포트는 기존 검수 서버의 주소가 아니다. 사용 중인 포트를 확인하고 별도 환경·포트로 실행한다.
+- 선언된 명령: `pnpm dev`(기본 5173), `pnpm build`(TypeScript + Vite), `pnpm preview`(기본 4173). 현재5173에는 별도 빌드 미리보기 서버가 실행 중이므로 명령의 기본 포트만으로 실행 방식을 판단하지 않는다. 사용 중인 포트를 확인하고 기존 환경을 보존한다.
 - 이전 `onehandsales-toss-batch1`의 `node_modules/.vite`와 `node_modules/.tmp`는 `onehandsales` 디렉터리를 가리키는 링크다. `.tmp`는 [app](tsconfig.app.json)·[node](tsconfig.node.json) 설정의 TypeScript 증분 정보 저장 위치여서 `typecheck`·`build`도 공유 위치에 쓸 수 있다. 실행 전 링크 대상을 다시 확인하고 기존 링크·캐시를 삭제하거나 덮어쓰지 않는다. 의존성·Vite 캐시·TypeScript 산출물·빌드 출력·브라우저 프로필을 격리한 환경을 사용한다.
 
 2026-12-14 통합 직후 별도 Chrome에서 5173의 홈·가입·로그인 화면과 세 언어 선택지가 열리는 것을 확인했다.
 
 ## 사용자 검수와 정상 가입·로그인
 
-2026-12-14에 통합한 main을 [개발 서버 5173](http://127.0.0.1:5173/)에서 확인했다. 앞선 사용자 검수는 [5250](http://127.0.0.1:5250/)에서 진행했다. 그 탭에서 만든 목 계정과 업무 데이터로 이어서 검수할 때는 같은 5250 탭을 사용한다.
+최신 디자인은 새 탭의 [5173](http://127.0.0.1:5173/)에서 확인한다.5249와 같은 최신 빌드다. 기존 탭에서 만든 목 계정·업무를 이어갈 때는 해당 탭을 보존하며 새로고침하지 않는다. 이전5250 주소는 과거 검수 이력이며 현재 접속 주소로 안내하지 않는다.
 
 정상 가입 화면에서 가상 이메일·이름·10자 이상 비밀번호와 화면의 강도 조건을 충족하고 사람 확인란을 선택한다. 온보딩의 회사·업종·팀/목적 단계를 완료한다. `review-final@example.test` / `OneHandReview!2026`은 **입력 예시**이며 미리 등록된 로그인 계정이 아니다. 같은 앱 문서에서 가입한 계정은 로그아웃 후 같은 자격 정보로 로그인한다.
 

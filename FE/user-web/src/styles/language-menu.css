@@ -1,0 +1,27 @@
+/* 공개 페이지와 로그인·가입 헤더에서 같은 언어 메뉴를 사용한다. */
+.language-selector--menu .language-menu-trigger {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px;
+  background: transparent; color: #4e5968; font: inherit; font-size: 14px;
+  font-weight: 500; line-height: 1.5; white-space: nowrap; cursor: pointer;
+  transition: background-color 150ms;
+}
+.language-selector--menu .language-menu-trigger:is(:hover, [aria-expanded="true"]) { background: #f2f4f6; color: #191f28; }
+.language-menu-trigger svg { color: #8b95a1; transition: transform 150ms; }
+.language-menu-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.language-menu.ui-popover {
+  width: 172px; padding: 6px; border: 1px solid rgb(0 27 55 / 6%); border-radius: 16px;
+  background: #fff; color: #333d4b; box-shadow: 0 8px 32px rgb(0 27 55 / 12%), 0 2px 8px rgb(0 27 55 / 4%);
+}
+.language-menu > button {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px;
+  background: transparent; color: #333d4b; font: inherit; font-size: 14px;
+  font-weight: 500; line-height: 1.5; text-align: left; cursor: pointer;
+}
+.language-menu > button:hover { background: #f2f4f6; }
+.language-menu > button[aria-checked="true"] { color: #1b64da; background: #f0f6ff; font-weight: 600; }
+.language-selector--menu :is(.language-menu-trigger, .language-menu > button):focus-visible { outline: 2px solid #3182f6; outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  .language-selector--menu .language-menu-trigger, .language-menu-trigger svg { transition: none; }
+}

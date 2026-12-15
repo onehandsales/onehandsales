@@ -1,0 +1,57 @@
+@import "./public-type.css";
+
+/* 로그인·가입 두 경로만 공개 사이트의 서체·헤더·여백에 맞춘다. */
+.auth-layout.onehand-entry.public-auth-entry { padding: 0 0 48px; background: #fff; color: #191f28; }
+.public-auth-entry .entry-header {
+  position: relative; top: auto;
+  width: calc(100% - 2 * clamp(16px, 5vw, 60px)); max-width: 1224px;
+  min-height: 64px; padding-block: 0; gap: 8px 18px;
+  background: rgb(255 255 255 / 96%); backdrop-filter: blur(18px);
+}
+.public-auth-entry .entry-header .onehand-brand { font-size: 19px; gap: 6px; letter-spacing: -.04em; }
+.public-auth-entry .entry-header .onehand-brand-symbol { width: 29px; height: 29px; }
+.public-auth-entry .entry-header nav { gap: 10px; }
+.public-auth-entry .entry-header nav > a { min-height: 36px; padding: 8px 13px; border-radius: 10px; background: #f2f4f6; color: #333d4b; font-size: 14px; font-weight: 600; }
+.public-auth-entry .entry-header nav > a:hover { background: #e5e8eb; }
+.public-auth-entry .entry-header .language-selector > svg { display: none; }
+.public-auth-entry .entry-header .language-selector select { min-height: 44px; padding-inline: 8px 26px; font-size: 14px; color: #4e5968; }
+.public-auth-entry > main { width: calc(100% - 48px); max-width: 440px; margin: clamp(44px, 7vh, 76px) auto 0; }
+.public-auth-entry .auth-card { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.public-auth-entry .auth-card h1 { font-size: 32px; font-weight: 700; line-height: 1.4; letter-spacing: -.04em; margin-bottom: 12px; text-wrap: balance; }
+.public-auth-entry .entry-form-description { color: #6b7684; font-size: 16px; margin-bottom: 36px; }
+.public-auth-entry .auth-field { margin-bottom: 24px; }
+.public-auth-entry .auth-field label { color: #333d4b; font-weight: 600; }
+.public-auth-entry .auth-field input { min-height: 56px; background: #f9fafb; border-color: #d1d6db; border-radius: 12px; }
+.public-auth-entry .auth-field input:hover { border-color: #8b95a1; }
+.public-auth-entry .auth-field input:focus { border-color: var(--color-primary); background: #fff; }
+.public-auth-entry .auth-field input[aria-invalid="true"] { border-color: var(--color-danger); }
+.public-auth-entry .auth-primary { min-height: 56px; font-weight: 600; }
+.public-auth-entry .auth-hint, .public-auth-entry .auth-terms { color: #6b7684; }
+.public-auth-entry .auth-terms { margin-bottom: 24px; }
+.public-auth-entry .login-recovery { margin-top: 12px; }
+.public-auth-entry .login-recovery a { color: #4e5968; font-size: 13px; }
+.public-auth-entry .entry-secondary-auth { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 24px; margin-top: 24px; border-color: #e5e8eb; }
+.public-auth-entry .entry-secondary-auth .auth-social {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 44px; padding: 8px 48px; gap: 0;
+  border: 1px solid #747775; border-radius: 12px; background: #fff; color: #1f1f1f;
+  font-size: 18px !important; font-weight: 500 !important; line-height: 1.5;
+}
+.public-auth-entry .auth-social:hover { background: #f9fafb; }
+.public-auth-entry .auth-social:disabled { opacity: .5; }
+.public-auth-entry .auth-provider-logo { position: absolute; left: 16px; width: 20px; height: 20px; object-fit: contain; }
+.public-auth-entry .entry-secondary-auth .auth-social-apple { color: #000; border-color: #000; }
+.public-auth-entry .auth-social-apple .auth-provider-logo { left: 10.5px; width: 31px; height: 44px; }
+.public-auth-entry .auth-intent { margin-bottom: 28px; background: #f2f4f6; }
+.public-auth-entry .auth-below { margin-top: 16px; }
+.public-auth-entry .auth-return { width: calc(100% - 48px); max-width: 440px; }
+@media (max-width: 600px) {
+  .public-auth-entry > main { margin-top: 36px; }
+  .public-auth-entry .auth-card h1 { font-size: 28px; }
+  .public-auth-entry .entry-form-description { font-size: 15px; margin-bottom: 28px; }
+}
+@media (max-width: 360px) {
+  .public-auth-entry .entry-header { padding-block: 8px; }
+  .public-auth-entry > main { margin-top: 28px; }
+  .public-auth-entry .entry-secondary-auth .auth-social { padding-inline: 42px; font-size: 17px !important; }
+}

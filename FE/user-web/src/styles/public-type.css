@@ -1,4 +1,4 @@
-/* 공개 사이트·도움말에만 적용하는 로컬 서체다. 인증·업무 화면의 토큰은 바꾸지 않는다. */
+/* 공개 사이트·도움말·로그인/가입에 적용한다. 나머지 인증·업무 화면의 토큰은 유지한다. */
 @font-face {
   font-family: "OneHand Public";
   src: url("/fonts/pretendard/PretendardVariable.woff2") format("woff2");
@@ -13,7 +13,7 @@
   font-style: normal;
   font-display: swap;
 }
-:is(.public-web, .help-web) {
+:is(.public-web, .help-web, .public-auth-entry) {
   --font-ui: "OneHand Public", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
   --color-ink: #191f28;
   --color-muted: #4e5968;
@@ -27,6 +27,19 @@
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-:is(.public-web, .help-web):lang(ja) {
+:is(.public-web, .help-web, .public-auth-entry):lang(ja) {
   --font-ui: "OneHand Public JP", "OneHand Public", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+/* 공개·로그인/가입 문서의 스크롤바만 옅게 표시하고 고대비 모드에서는 브라우저 기본값을 따른다. */
+@media (forced-colors: none) {
+  html:has(:is(.public-web, .help-web, .public-auth-entry)) {
+    scrollbar-width: thin;
+    scrollbar-color: #e5e8eb transparent;
+  }
+  @supports not (scrollbar-width: thin) {
+    html:has(:is(.public-web, .help-web, .public-auth-entry))::-webkit-scrollbar { width: 6px; height: 6px; }
+    html:has(:is(.public-web, .help-web, .public-auth-entry))::-webkit-scrollbar-track { background: transparent; }
+    html:has(:is(.public-web, .help-web, .public-auth-entry))::-webkit-scrollbar-thumb { background: #e5e8eb; border-radius: 999px; }
+  }
 }

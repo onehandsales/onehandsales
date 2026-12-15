@@ -74,8 +74,8 @@ function LoginScreen({ intent, intentId, entrySource }: { intent?: PublicIntent;
         <Link to={"/verify-email/request" + authReturnQuery(location.search)} state={location.state}>{t({ key: "entry.resend" })}</Link>
       </div>
       <div className="entry-secondary-auth login-socials">
-        <Button variant="secondary" className="auth-social" type="button" disabled={form.pending} onClick={event => openSocial(event, "google")}>{t({ key: "entry.googleLogin" })}</Button>
-        <Button variant="secondary" className="auth-social" type="button" disabled={form.pending} onClick={event => openSocial(event, "apple")}>{t({ key: "entry.appleLogin" })}</Button>
+        <Button variant="secondary" className="auth-social" type="button" disabled={form.pending} onClick={event => openSocial(event, "google")}><img className="auth-provider-logo" src="/brand/auth/google-g.png" alt="" width="20" height="20" /><span>{t({ key: "entry.googleLogin" })}</span></Button>
+        <Button variant="secondary" className="auth-social auth-social-apple" type="button" disabled={form.pending} onClick={event => openSocial(event, "apple")}><img className="auth-provider-logo" src="/brand/auth/apple.svg" alt="" width="31" height="44" /><span>{t({ key: "entry.appleLogin" })}</span></Button>
       </div>
     </section>
     {intent && <AuthEntryReturn intentId={intentId} intent={intent} cancel={cancelLogin} />}

@@ -488,7 +488,8 @@ it("TG01 keeps signup fields, errors and request count across three languages", 
   await fill(); await input("#signup-email", "invalid"); await click('.auth-signup button[type="submit"]');
   const original = element<HTMLInputElement>("#signup-name"); const register = vi.spyOn(auth, "register");
   for (const [locale, message] of [["ko", "이메일 주소"], ["ja", "メールアドレス"], ["en", "email address"]]) {
-    await act(async () => { const select = element<HTMLSelectElement>(".entry-header select"); select.value = locale!; select.dispatchEvent(new Event("change", { bubbles: true })); });
+    await click(".entry-header .language-menu-trigger");
+    await click(`.entry-header [role="menuitemradio"][lang="${locale}"]`);
     expect(element("#signup-name")).toBe(original); expect(original.value).toBe("검토 사용자");
     expect(element<HTMLInputElement>(".auth-password input").value).toBe(password); expect(element<HTMLInputElement>(".auth-captcha input").checked).toBe(true);
     expect(element("#signup-email-error").textContent).toContain(message); expect(register).not.toHaveBeenCalled();

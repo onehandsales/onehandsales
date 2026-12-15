@@ -93,7 +93,7 @@ export function PublicHeader({ signedIn = false, signupIntentOptions }: { signed
         })}
       </nav>
       <div className="public-auth-links">
-        <LanguageSelector/>
+        <LanguageSelector variant="menu"/>
         {signedIn ? <Link className="public-button" to="/app">{t({ key: "publicSite.dashboard" })}</Link>
           : <><PublicAuthLink source="header-login" destination="/login" intentOptions={signupIntentOptions}>{t({ key: "entry.login" })}</PublicAuthLink>
             <SignupLink source="header" intentOptions={signupIntentOptions}>{t({ key: "publicSite.startFree" })}</SignupLink></>}

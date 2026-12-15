@@ -247,7 +247,7 @@ describe("public menu focus across pointer and keyboard input", () => {
 
   // 기능 : 폭이 좁아져 인증·언어 제어가 접힐 때 초점을 메뉴 버튼으로 복구하고 다시 접근할 수 있게 한다.
   it("recovers focused auth controls when the compact header hides them", async () => {
-    const language = element<HTMLSelectElement>(".public-auth-links select");
+    const language = element<HTMLButtonElement>(".public-auth-links .language-menu-trigger");
     await focus(language);
     await act(async () => { desktop = false; layoutListeners.forEach(listener => listener()); });
     const toggle = element<HTMLButtonElement>(".public-mobile-toggle");
