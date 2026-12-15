@@ -1,12 +1,12 @@
 /* 공개 카탈로그·견적 읽기·파일 선택에 TG33 공개 사이트 토큰을 적용한다. */
 .public-template :is(h1, h2, h3) { overflow-wrap: anywhere; }
-.template-catalog-hero, .template-detail-hero, .template-unavailable { padding-block: clamp(28px, 5vw, 72px); }
+.template-catalog-hero, .template-detail-hero, .template-unavailable { padding-block: clamp(48px, 7vw, 100px); }
 .public-web .template-catalog-hero p, .public-web .template-detail-hero p, .public-web .template-unavailable p { margin-block: 12px 18px; color: var(--color-muted); }
 .template-search { display: flex; flex-direction: column; gap: 6px; max-width: 550px; font-weight: 600; }
 .template-search input { width: 100%; min-height: 50px; padding: 10px 13px; border: 1px solid var(--color-divider); border-radius: var(--radius-control); background: var(--color-canvas); font: inherit; }
 .template-type-filters { display: flex; flex-wrap: wrap; gap: 7px; padding-block: 16px 24px; }
 .template-type-filters button, .template-pagination button, .template-empty button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: var(--radius-control); background: var(--color-canvas); cursor: pointer; }
-.template-type-filters button[aria-pressed="true"], .template-industries button[aria-pressed="true"] { color: var(--color-primary); background: var(--color-primary-soft); font-weight: 600; }
+.template-type-filters button[aria-pressed="true"], .template-industries button[aria-pressed="true"] { color: var(--color-ink); background: var(--color-hover); font-weight: 600; }
 .template-catalog-layout { display: grid; grid-template-columns: minmax(154px, 185px) minmax(0, 1fr); align-items: start; gap: 18px; padding-bottom: 50px; }
 .template-industries { position: sticky; top: calc(var(--public-header-height) + 12px); max-height: min(620px, calc(100dvh - var(--public-header-height) - 25px)); overflow-y: auto; display: grid; gap: 4px; border-radius: var(--radius-panel); padding: 10px; background: var(--color-canvas); }
 .template-industries button { border: 0; border-radius: var(--radius-control); min-height: 36px; background: transparent; padding: 5px 8px; text-align: start; cursor: pointer; }

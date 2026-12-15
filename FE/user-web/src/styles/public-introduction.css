@@ -2,17 +2,16 @@
 .intro-hero-actions { margin-top: 26px; }
 .public-web .intro-outline { background: var(--color-surface); border-color: var(--color-control-border); color: var(--color-ink) !important; }
 .public-web .intro-outline:hover { background: var(--color-hover); }
-.intro-templates, .intro-faq, .intro-articles { padding-block: clamp(28px, 5vw, 64px); }
-.intro-templates h2, .intro-faq h2, .intro-articles h2 { margin-bottom: 18px; }
-.intro-template-grid, .intro-article-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.intro-templates, .intro-faq, .intro-articles { padding-block: clamp(52px, 7vw, 100px); }
+.intro-templates h2, .intro-faq h2, .intro-articles h2 { margin-bottom: 36px; }
+.intro-template-grid, .intro-article-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
 .intro-template-card {
   min-width: 0;
   display: grid;
   align-content: start;
-  gap: 8px;
-  padding: 16px;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-panel);
+  gap: 12px;
+  padding: 24px 0;
+  border-top: 1px solid var(--color-divider);
   color: var(--color-ink);
   background: var(--color-surface);
   overflow-wrap: anywhere;
@@ -24,13 +23,13 @@
 .intro-resource-cta p { margin-block: 6px 12px; color: var(--color-muted); }
 .intro-templates > .public-button { margin-top: 14px; }
 .intro-faq-item { border-bottom: 1px solid var(--color-divider); }
-.intro-faq-item h3 button { padding: 12px 0; width: 100%; min-height: 48px; border: 0; background: transparent; text-align: start; }
+.intro-faq-item h3 button { padding: 24px 0; width: 100%; min-height: 48px; border: 0; background: transparent; text-align: start; }
 .intro-faq-item h3 button .intro-faq-chevron { float: inline-end; width: 10px; height: 10px; margin: 7px 7px 0 14px; border: solid var(--color-muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .intro-faq-item [aria-expanded="true"] .intro-faq-chevron { transform: rotate(225deg); }
 .intro-faq-item [role="region"] { padding-block: 0 14px; color: var(--color-muted); }
 .intro-faq-item [role="region"] a { margin-inline-end: 12px; }
 .intro-article-grid article { padding: 0 0 10px; min-width: 0; overflow-wrap: anywhere; }
-.intro-article-image { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-control); margin-bottom: 8px; }
+.intro-article-image { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 20px; margin-bottom: 18px; }
 .intro-article-grid h3 { font-size: 17px; }
 .intro-article-category, .intro-article-author { color: var(--color-muted); font-size: 14px; }
 .intro-article-author { display: flex; align-items: center; gap: 6px; margin-top: 4px !important; }

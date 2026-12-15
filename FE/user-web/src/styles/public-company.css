@@ -1,5 +1,5 @@
 /* 근거 : TG33 공개 제목·여백과 보관 자료의 구분을 회사 화면에 적용한다. */
-.public-company .company-heading { padding-block: clamp(36px, 6vw, 84px) clamp(28px, 5vw, 60px); }
+.public-company .company-heading { padding-block: clamp(56px, 8vw, 116px) clamp(40px, 6vw, 84px); }
 .public-company .company-heading > p { max-width: 57ch; margin-top: 16px; color: var(--color-muted); }
 .company-heading > .public-button, .company-actions { margin-top: 22px; }
 .company-actions { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
@@ -16,14 +16,13 @@
 .company-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 18px;
+  gap: 32px;
+  margin-top: 32px;
 }
 .company-cards article {
   min-width: 0;
-  padding: clamp(18px, 2.5vw, 28px);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-panel);
+  padding: 28px 0;
+  border-top: 1px solid var(--color-divider);
   overflow-wrap: anywhere;
 }
 .company-cards img { display: block; margin-bottom: 16px; }

@@ -1,6 +1,6 @@
 /* 근거 : TG33 공개 위계와 TG31 구독의 가격·주기 읽기 순서를 사용한다. */
 .pricing-heading,
-.reviews-heading { padding-block: clamp(32px, 6vw, 82px) 28px; }
+.reviews-heading { padding-block: clamp(56px, 8vw, 116px) 40px; }
 .public-web .pricing-heading > p,
 .public-web .reviews-heading > p { margin-top: 16px; max-width: 58ch; color: var(--color-muted); }
 .pricing-cycle {

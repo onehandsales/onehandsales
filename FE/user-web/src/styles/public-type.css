@@ -1,0 +1,32 @@
+/* 공개 사이트·도움말에만 적용하는 로컬 서체다. 인증·업무 화면의 토큰은 바꾸지 않는다. */
+@font-face {
+  font-family: "OneHand Public";
+  src: url("/fonts/pretendard/PretendardVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "OneHand Public JP";
+  src: url("/fonts/pretendard/PretendardJPVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+:is(.public-web, .help-web) {
+  --font-ui: "OneHand Public", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  --color-ink: #191f28;
+  --color-muted: #4e5968;
+  --color-canvas: #f7f8fa;
+  --color-divider: #e9ecef;
+  --color-control-border: #8b95a1;
+  --color-hover: #f2f4f6;
+  --color-primary-soft: #f0f6ff;
+  --radius-control: 12px;
+  --radius-panel: 24px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+:is(.public-web, .help-web):lang(ja) {
+  --font-ui: "OneHand Public JP", "OneHand Public", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
