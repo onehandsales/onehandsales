@@ -45,7 +45,7 @@ export function useHomeChapter(visual: HomeChapterVisual, copy: PublicStoryCopy)
         return;
       }
       const progress = motion.matches ? .5 : section.dataset.pinned === "true"
-        ? storyProgress(sectionRect.top, section.offsetHeight, stage.offsetHeight, 64)
+        ? storyProgress(sectionRect.top, section.offsetHeight, stage.offsetHeight, Number.parseFloat(getComputedStyle(stage).top) || 0)
         : clampStory((innerHeight - sectionRect.top) / (innerHeight + sectionRect.height));
       section.dataset.progress = progress.toFixed(5);
       const rect = surface.getBoundingClientRect();
@@ -76,7 +76,7 @@ export function useHomeChapter(visual: HomeChapterVisual, copy: PublicStoryCopy)
     canvas.addEventListener("contextlost", loseContext);
     canvas.addEventListener("contextrestored", restoreContext);
     const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(configure);
-    observer?.observe(content); observer?.observe(controls);
+    observer?.observe(content); observer?.observe(controls); observer?.observe(stage);
     document.fonts?.ready.then(() => { if (!disposed) configure(); });
     document.fonts?.addEventListener("loadingdone", configure);
     return () => {

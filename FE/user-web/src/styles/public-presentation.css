@@ -1,6 +1,15 @@
 /* 공개 사이트의 시각 구성만 담당한다. 인증·내부 업무 토큰과 데이터 수명은 유지한다. */
 .public-web { --public-header-height: 64px; --public-wide-width: 1224px; }
 .public-web.onehand-public > .public-header { border-bottom: 0; background: rgb(255 255 255 / 96%); backdrop-filter: blur(18px); }
+/* 홈의 헤더와 고정 장면이 같은 속도로 움직여 숨긴 헤더 자리에 빈 띠가 남지 않게 한다. */
+.public-web { --public-home-header-offset: var(--public-header-height, 64px); }
+.public-web.onehand-public > .public-header[data-home-scroll="true"] { transition: transform 200ms ease; }
+.public-web.onehand-public > .public-header[data-home-scroll="true"][data-scroll-hidden="true"] { transform: translateY(-100%); }
+.public-web.onehand-public > .public-header[data-home-scroll="true"]:focus-within { transform: translateY(0); }
+.public-web.onehand-public:has(> .public-header[data-home-scroll="true"][data-scroll-hidden="true"]) { --public-home-header-offset: 0px; }
+@media (prefers-reduced-motion: reduce) {
+  .public-web.onehand-public > .public-header[data-home-scroll="true"] { transition: none; }
+}
 .public-web .public-header-row { min-height: 64px; gap: 18px; }
 .public-web .public-header .onehand-brand { font-size: 19px; gap: 6px; letter-spacing: -.04em; }
 .public-web .public-header .onehand-brand-symbol { width: 29px; height: 29px; }

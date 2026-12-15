@@ -54,7 +54,7 @@
 .public-home .home-chapter:focus { outline: none; }
 @media (prefers-reduced-motion: no-preference) {
   .public-home .home-chapter[data-pinned="true"] { height: 170svh; }
-  .public-home .home-chapter[data-pinned="true"] .home-chapter-stage { position: sticky; top: 64px; height: calc(100svh - 64px); }
+  .public-home .home-chapter[data-pinned="true"] .home-chapter-stage { position: sticky; top: var(--public-home-header-offset, 64px); height: calc(100svh - var(--public-home-header-offset, 64px)); transition: top 200ms ease, height 200ms ease; }
   .public-home .home-chapter[data-pinned="true"] .home-chapter-surface { height: 100%; min-height: 0; }
 }
 @media (max-width: 899px) {

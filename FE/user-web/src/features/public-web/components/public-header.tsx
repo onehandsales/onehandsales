@@ -9,6 +9,7 @@ import { Link, matchPath, useLocation } from "react-router-dom";
 import navigation from "../data/navigation-content.json";
 import { publicAssets } from "../data/public-assets";
 import { usePublicMenu } from "../hooks/use-public-menu";
+import { useHomeHeaderScroll } from "../hooks/use-home-header-scroll";
 import { PublicAuthLink, PublicLink, SignupLink } from "./public-link";
 import type { PublicIntentOptions } from "../data/public-context";
 
@@ -67,7 +68,8 @@ export function PublicHeader({ signedIn = false, signupIntentOptions }: { signed
   const { locale, t } = useLocale();
   const { pathname } = useLocation();
   const menu = usePublicMenu();
-  return <header ref={menu.root} className="public-header" data-mobile-open={menu.mobileOpen} onBlur={menu.handleBlur}
+  useHomeHeaderScroll(menu.root, pathname === "/", Boolean(menu.open) || menu.mobileOpen);
+  return <header ref={menu.root} className="public-header" data-home-scroll={pathname === "/"} data-mobile-open={menu.mobileOpen} onBlur={menu.handleBlur}
     onFocus={menu.handleFocus} onPointerLeave={menu.leave}>
     <div className="public-header-row public-wide">
       <Link to="/" className="public-logo" aria-label={t({ key: "publicSite.home" })}><OneHandBrand/></Link>

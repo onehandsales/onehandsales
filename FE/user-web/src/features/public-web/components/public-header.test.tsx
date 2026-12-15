@@ -65,6 +65,64 @@ async function key(target: HTMLElement, value: string) {
   await act(async () => target.dispatchEvent(new KeyboardEvent("keydown", { key: value, bubbles: true, cancelable: true })));
 }
 
+// 기능 : 실제 프레임 경계까지 기다려 스크롤 방향과 헤더 표시 상태를 함께 확인한다.
+async function scrollToPosition(value: number) {
+  await act(async () => {
+    vi.stubGlobal("scrollY", value);
+    window.dispatchEvent(new Event("scroll"));
+    await new Promise(resolve => requestAnimationFrame(resolve));
+  });
+}
+
+describe("home header scroll", () => {
+  // 기능 : 아래로 내릴 때 숨고 작은 반동은 무시하며 위쪽과 문서 처음에서 복귀하는지 확인한다.
+  it("hides down, ignores jitter, and reveals up or at the top", async () => {
+    await scrollToPosition(160);
+    expect(element("header").dataset.scrollHidden).toBe("true");
+    await scrollToPosition(155);
+    expect(element("header").dataset.scrollHidden).toBe("true");
+    await scrollToPosition(120);
+    expect(element("header").dataset.scrollHidden).toBe("false");
+    await scrollToPosition(200);
+    await scrollToPosition(0);
+    expect(element("header").dataset.scrollHidden).toBe("false");
+  });
+
+  // 기능 : 화면 밖 헤더의 키보드 초점과 열린 메뉴를 숨기지 않는지 확인한다.
+  it("reveals on focus and preserves an open menu", async () => {
+    await scrollToPosition(160);
+    await focus(element(".public-logo"));
+    expect(element("header").dataset.scrollHidden).toBe("false");
+    await scrollToPosition(240);
+    expect(element("header").dataset.scrollHidden).toBe("false");
+    await focus(element("[data-outside]"));
+    await pointer(trigger("Product"), "pointerover");
+    await scrollToPosition(400);
+    expect(element("header").dataset.scrollHidden).toBe("false");
+    expect(container.querySelector("#public-mega-menu")).not.toBeNull();
+  });
+
+  // 기능 : 모바일도 같은 스크롤 동작을 제공하고 메뉴가 열린 동안에는 탐색을 유지한다.
+  it("supports mobile scroll while keeping the mobile menu visible", async () => {
+    await act(async () => { desktop = false; layoutListeners.forEach(listener => listener()); });
+    await scrollToPosition(160);
+    expect(element("header").dataset.scrollHidden).toBe("true");
+    await act(async () => element<HTMLButtonElement>(".public-mobile-toggle").click());
+    await scrollToPosition(280);
+    expect(element("header").dataset.scrollHidden).toBe("false");
+    expect(element("header").dataset.mobileOpen).toBe("true");
+  });
+
+  // 기능 : 공개 홈을 벗어나면 스크롤 숨김 상태와 리스너가 다른 공개 페이지에 남지 않는지 확인한다.
+  it("restores the regular header after navigating away from home", async () => {
+    await scrollToPosition(160);
+    await act(async () => { window.history.pushState(null, "", "/crm"); window.dispatchEvent(new PopStateEvent("popstate")); });
+    await scrollToPosition(320);
+    expect(element("header").dataset.homeScroll).toBe("false");
+    expect(element("header").dataset.scrollHidden).toBe("false");
+  });
+});
+
 describe("public menu focus across pointer and keyboard input", () => {
   // 기능 : 열린 패널을 트리거 바로 다음 DOM 순서에 두고 실제 링크를 탭으로 찾을 수 있게 한다.
   it("places the open panel after its trigger inside the navigation", async () => {
