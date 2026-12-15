@@ -211,8 +211,10 @@ describe("public entry and auth handoff through the application router", () => {
     expect(element<HTMLInputElement>(".public-signup-form input").value).toBe("unused@example.test");
   });
 
-  it("keeps promotional mockups static, synchronizes manual selections and opens local footer destinations", async () => {
-    expect(container.querySelector(".public-overview input, .public-overview button, .public-support-art input")).toBeNull();
+  it("keeps product previews decorative, synchronizes manual selections and opens local footer destinations", async () => {
+    expect(container.querySelector(".public-overview .home-chapter-visual input, .public-overview .home-chapter-visual button, .public-support-art input")).toBeNull();
+    expect(container.querySelectorAll('.public-overview canvas[aria-hidden="true"]')).toHaveLength(3);
+    expect(container.querySelectorAll(".public-overview .home-chapter-bottom button")).toHaveLength(3);
     expect(element('.public-testimonial-controls [aria-pressed="true"]').textContent).toBe("Alexandre");
     expect(element(".public-testimonial-copy").textContent).toContain("Alexandre");
     await click(".public-testimonial-controls button:first-child");

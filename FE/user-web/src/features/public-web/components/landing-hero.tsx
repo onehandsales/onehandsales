@@ -1,9 +1,11 @@
-import { ArrowRight, CalendarDays, FileText, UsersRound } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { publicAssets } from "../data/public-assets";
 import { publicLabel } from "../model/public-label";
 import { PublicLink } from "./public-link";
 import { SignupForm } from "./signup-form";
+import { HeroStory } from "./hero-story";
+import { HomeChapter } from "./home-chapter";
 
 // 기능 : 참조 자료의 평점 표시와 자료 출처를 함께 제공한다.
 export function ReviewRating({ compact = false }: { compact?: boolean }) {
@@ -25,28 +27,21 @@ export function PublicAudiences() {
   </nav>;
 }
 
-// 기능 : OneHand CRM의 실제 업무 범위를 소개하고 이메일 초안을 가입에 전달한다.
+// 기능 : 스크롤 제품 소개에 이어 기존 이메일 가입과 제품 탐색을 제공한다.
 export function LandingHero() {
-  const { locale, t } = useLocale();
+  const { t } = useLocale();
   return <section className="onehand-landing-hero">
-    <div className="public-wide onehand-hero-grid">
-      <div className="onehand-hero-copy">
-        <h1>{t({ key: "publicSite.hero" })}</h1>
-        <p>{t({ key: "publicSite.heroDescription" })}</p>
-        <SignupForm/>
-        <PublicLink href="/crm" className="public-feature-link">
-          {t({ key: "publicSite.preview" })}<ArrowRight size={18} aria-hidden="true"/>
-        </PublicLink>
-      </div>
-      <div className="onehand-hero-visual">
-        <img src="/brand/onehand-workspace.webp" width="1320" height="880" alt={t({ key: "publicSite.heroPhoto" })} fetchPriority="high"/>
-        <div className="onehand-hero-topics">
-          <span><UsersRound size={18} aria-hidden="true"/>{publicLabel("Client Management", locale)}</span>
-          <span><CalendarDays size={18} aria-hidden="true"/>{publicLabel("Project Management", locale)}</span>
-          <span><FileText size={18} aria-hidden="true"/>{publicLabel("Invoicing", locale)}</span>
+    <HeroStory/>
+    <HomeChapter id="onehand-home-intro" visual="welcome" number="01" next="home-clients">
+        <span className="home-chapter-kicker">OneHand CRM</span>
+        <h2 className="home-intro-heading">{t({ key: "publicSite.heroDescription" })}</h2>
+        <div className="onehand-hero-entry">
+          <SignupForm/>
+          <PublicLink href="/crm" className="public-feature-link">
+            {t({ key: "publicSite.preview" })}<ArrowRight size={18} aria-hidden="true"/>
+          </PublicLink>
         </div>
-      </div>
-    </div>
-    <PublicAudiences/>
+        <PublicAudiences/>
+    </HomeChapter>
   </section>;
 }

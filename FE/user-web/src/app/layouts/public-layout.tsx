@@ -5,6 +5,7 @@ import { usePreviewEnvironment } from "@/features/preview";
 import { templateRoutes, TemplateDetailHeader, quotePath } from "@/features/public-template";
 import { companyPath, readCompanyOrigin } from "@/features/public-company";
 import "@/styles/public-web.css";
+import "@/styles/public-presentation.css";
 
 // 기능 : 공개 레이아웃과 공통 탐색를 조립하고 회사 화면의 전체 URL과 외부 안내 복귀를 가입에 인계한다.
 export function PublicLayout() {

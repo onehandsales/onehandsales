@@ -29,5 +29,6 @@ export function PublicFooter({ showLanguage = false }: { showLanguage?: boolean 
           <PublicLink href="https://twitter.com/bonsaiinc">Bonsai X</PublicLink></div>
       </div>
     </div>
+    <div className="public-footer-wordmark" aria-hidden="true">OneHand CRM</div>
   </footer>;
 }

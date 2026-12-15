@@ -30,9 +30,10 @@ export function usePublicMenu() {
       // 이유 : CSS가 먼저 트리거를 숨기면 브라우저는 media change 전에 초점을 body로 옮긴다.
       const active = document.activeElement === document.body ? focused.current : document.activeElement;
       const inMenu = active instanceof Element && Boolean(active.closest("#public-navigation, #public-mega-menu"));
+      const inAuth = active instanceof Element && Boolean(active.closest(".public-auth-links"));
       const onMobileToggle = active instanceof Element && active.matches(".public-mobile-toggle");
       setOpen(null); setMobileOpen(false);
-      if (!desktop.matches && inMenu) root.current?.querySelector<HTMLButtonElement>(".public-mobile-toggle")?.focus();
+      if (!desktop.matches && (inMenu || inAuth)) root.current?.querySelector<HTMLButtonElement>(".public-mobile-toggle")?.focus();
       else if (desktop.matches && (inMenu || onMobileToggle)) root.current?.querySelector<HTMLButtonElement>("#public-navigation button")?.focus();
     }
     desktop.addEventListener("change", handleLayoutChange);

@@ -4,6 +4,7 @@ import { publicTemplatesKo, publicTemplatesJa, publicTemplatesEn } from "./publi
 import { resourcesKo, resourcesJa, resourcesEn } from "./public-resource-messages";
 import { commercialSiteKo, commercialSiteJa, commercialSiteEn } from "./commercial-site-messages";
 import { publicSiteKo, publicSiteJa, publicSiteEn } from "./public-site-messages";
+import { publicStoryKo, publicStoryJa, publicStoryEn } from "./public-story-messages";
 import { benefitsKo, benefitsJa, benefitsEn } from "./benefits-messages";
 import { subscriptionKo, subscriptionJa, subscriptionEn } from "./subscription-messages";
 import { personalKo, personalJa, personalEn } from "./personal-messages";
@@ -51,6 +52,7 @@ export const ko = {
   ...subscriptionKo,
   ...benefitsKo,
   ...publicSiteKo,
+  ...publicStoryKo,
   ...commercialSiteKo,
   ...authRecoveryKo,
   ...publicInvoiceKo,
@@ -156,6 +158,7 @@ export const ja: Resources = {
   ...subscriptionJa,
   ...benefitsJa,
   ...publicSiteJa,
+  ...publicStoryJa,
   ...commercialSiteJa,
   ...authRecoveryJa,
   ...publicInvoiceJa,
@@ -219,6 +222,7 @@ export const en: Resources = {
   ...subscriptionEn,
   ...benefitsEn,
   ...publicSiteEn,
+  ...publicStoryEn,
   ...commercialSiteEn,
   ...authRecoveryEn,
   ...publicInvoiceEn,

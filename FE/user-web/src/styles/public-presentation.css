@@ -1,0 +1,238 @@
+/* 공개 사이트의 시각 구성만 담당한다. 인증·내부 업무 토큰과 데이터 수명은 유지한다. */
+.public-web { --public-header-height: 64px; --public-wide-width: 1224px; }
+.public-web.onehand-public > .public-header { border-bottom: 0; background: rgb(255 255 255 / 96%); backdrop-filter: blur(18px); }
+.public-web .public-header-row { min-height: 64px; gap: 18px; }
+.public-web .public-header .onehand-brand { font-size: 19px; gap: 6px; letter-spacing: -.04em; }
+.public-web .public-header .onehand-brand-symbol { width: 29px; height: 29px; }
+.public-web .public-header nav { gap: 4px; }
+.public-web .public-header nav > :is(a, button) { padding-inline: 10px; color: #4e5968; font-size: 14px; font-weight: 550; }
+.public-web .public-header nav > button > svg { width: 11px; }
+.public-web .public-auth-links { gap: 10px; }
+.public-web .public-auth-links .language-selector > svg { display: none; }
+.public-web .public-auth-links .language-selector select { padding-inline: 8px 26px; }
+.public-web .public-auth-links .public-button { border-radius: 10px; min-height: 36px; padding: 8px 13px; }
+.public-web.onehand-public > .public-header .public-mega-menu { border-top: 1px solid #f2f4f6; box-shadow: 0 22px 38px -28px rgb(25 31 40 / 25%); }
+.public-web .public-menu-grid { padding-block: 38px 46px; gap: 38px; }
+.public-web .public-menu-grid h2 { color: #8b95a1; font-size: 13px; font-weight: 500; margin-bottom: 16px; }
+.public-web .public-menu-grid a { color: #333d4b; font-size: 16px; min-height: 42px; }
+.public-web .public-template-menu { padding-block: 26px; }
+.public-web .public-template-types { border: 0; padding: 14px; background: #f7f8fa; border-radius: 20px; }
+.public-web .public-template-types button[aria-selected="true"] { background: white; }
+
+/* 첫 화면은 한 장면과 한 문장에 집중하고, 기존 가입 폼은 바로 다음 구역에 둔다. */
+.public-home .onehand-landing-hero { background: white; padding: 0; }
+.public-home .onehand-hero-introduction { padding-block: clamp(72px, 10vw, 150px) 28px; text-align: center; }
+.public-home .onehand-hero-copy > p { margin: 0 auto; color: #333d4b; font-size: clamp(23px, 2.5vw, 36px); font-weight: 600; line-height: 1.65; max-width: 27em; text-wrap: balance; }
+.public-home .onehand-hero-entry { display: grid; justify-items: center; gap: 18px; margin-top: 38px; }
+.public-home .public-signup-form { margin-top: 0; text-align: start; width: min(100%, 520px); }
+.public-home .onehand-hero-entry > a { font-size: 16px; color: #4e5968; }
+.public-home .public-audiences { justify-content: center; padding-top: 18px; gap: 8px 36px; }
+.public-home .public-audiences a { font-size: 14px; color: #6b7684; }
+
+/* 각 업무를 큰 제품 시각 자료와 짧은 설명으로 소개하되 기존 목적지와 선택 상태는 유지한다. */
+.public-home .onehand-section { padding-block: clamp(80px, 10vw, 148px); }
+.public-home .onehand-section-heading { display: block; text-align: center; margin: 0 auto 64px; max-width: 880px; }
+.public-home .onehand-section-heading h2 { font-size: clamp(32px, 3.7vw, 56px); line-height: 1.3; font-weight: 720; text-wrap: balance; }
+.public-home .onehand-section-heading p { max-width: 38em; margin: 24px auto 0; font-size: 19px; line-height: 1.7; }
+.public-home .public-product-groups { gap: 26px; }
+.public-home .public-product-groups > article { padding: 0; border: 0; }
+.public-home .public-product-groups h3 { margin: 28px 4px 14px; font-size: 25px; }
+.public-home .public-product-groups ul { padding-inline: 4px; }
+.public-home .public-product-groups .public-feature-link { min-height: 42px; font-size: 16px; }
+.public-home .public-product-groups .public-feature-link svg { width: 16px; color: #8b95a1; }
+.public-home .public-experience, .public-home .public-finance { position: relative; isolation: isolate; }
+.public-home .public-experience::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--public-gutter)); z-index: -1; background: #f7f8fa; border-radius: 36px; }
+.public-home .onehand-feature-switch { border: 0; padding: 0; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); align-items: center; gap: 64px; }
+.public-home .onehand-feature-switch :is(.public-experience-options, .public-finance-options) { gap: 8px; }
+.public-home .onehand-feature-switch button { padding: 20px 24px; font-size: 23px; font-weight: 650; color: #8b95a1; border-radius: 16px; line-height: 1.45; }
+.public-home .onehand-feature-switch button[aria-pressed="true"] { color: #191f28; background: #e9edf2; }
+.public-home :is(.public-experience-art, .public-finance-art) > h3 { margin-top: 32px; }
+.public-home :is(.public-experience-art, .public-finance-art) > p { margin-top: 12px; font-size: 19px; max-width: 30em; }
+.public-home .public-testimonials { padding-bottom: 48px; border-top: 1px solid #e9ecef; }
+.public-home .public-testimonials .onehand-section-heading { margin-bottom: 36px; }
+.public-home .public-testimonials h2 { font-size: clamp(28px, 3vw, 42px); }
+.public-home .onehand-quote { border: 0; padding: 30px 0; max-width: 850px; margin-inline: auto; gap: 24px; }
+.public-home .onehand-quote blockquote { font-size: clamp(21px, 2.3vw, 30px); line-height: 1.6; letter-spacing: -.02em; }
+.public-home .public-testimonial-controls { justify-content: center; margin-top: 30px; }
+.public-home .public-testimonial-controls button { padding: 10px 20px; border-radius: 30px; }
+.public-home .public-testimonial-controls button[aria-pressed="true"] { background: #e9edf2; }
+.public-home .onehand-inline-section { justify-content: center; text-align: center; padding-bottom: 60px; font-size: 16px; }
+.public-home .onehand-action-grid { align-items: center; gap: 70px; }
+.public-home .public-support { border: 0; }
+.public-home .public-support h2 { font-size: clamp(28px, 3vw, 40px); }
+.public-home .public-trial-banner { background: #eef4fb; padding: 52px 40px; border-radius: 30px; }
+.public-home .public-trial-banner h2 { font-size: clamp(30px, 3.2vw, 46px); text-wrap: balance; }
+.public-home .public-trial-banner .public-button { margin-top: 28px; }
+
+/* 데이터·입력 제어가 없는 장식이며, 이름·금액을 실제 고객 정보처럼 만들지 않는다. */
+.public-product-art { --art-accent: #4484e8; position: relative; isolation: isolate; aspect-ratio: 1; width: 100%; border-radius: 28px; background: linear-gradient(145deg, #dceaff, #edf5ff 55%, #c7dcf7); overflow: hidden; display: grid; place-items: center; color: #333d4b; }
+.public-product-art.is-clients { --art-accent: #34a49b; background: linear-gradient(145deg, #d8eae7, #eaf4f1 50%, #cee6dd); }
+.public-product-art.is-finance { --art-accent: #6985dc; background: linear-gradient(145deg, #e3e8f7, #f3eff6 55%, #d8def3); }
+.public-product-art:is(.is-documents, .is-branding) { --art-accent: #8d7ac2; background: linear-gradient(145deg, #e7e2f4, #f6f1fa 55%, #e4ddf1); }
+.public-product-art.is-banking { --art-accent: #63968a; background: linear-gradient(145deg, #e0efeb, #f0f6f1 55%, #d7e7df); }
+.public-art-orbit { position: absolute; z-index: -1; width: 110%; aspect-ratio: 1; border: 1px solid rgb(255 255 255 / 45%); border-radius: 50%; transform: translate(20%, 25%); box-shadow: 0 0 0 35px rgb(255 255 255 / 12%), 0 0 0 70px rgb(255 255 255 / 12%); }
+.public-art-sheet { width: 80%; min-width: 0; padding: 24px 18px; border-radius: 18px; background: linear-gradient(130deg, #fff, #ffffffeb); box-shadow: 0 24px 50px -18px rgb(43 68 97 / 28%), inset 0 0 0 1px white; transform: perspective(900px) rotateY(-9deg) rotateX(4deg) rotateZ(-3deg); }
+.public-art-sheet-head { display: flex; gap: 9px; align-items: center; margin-bottom: 25px; font-size: 14px; line-height: 1.4; }
+.public-art-sheet-head strong { flex: 1; }
+.public-art-app-icon { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; background: var(--art-accent); color: white; }
+.public-art-dots { font-size: 21px; color: #8b95a1; }
+.public-art-person { display: flex; gap: 12px; align-items: center; padding-block: 15px; border-top: 1px solid #f2f4f6; }
+.public-art-avatar { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: #e4eefc; color: #618cc5; }
+.public-art-avatar.avatar-1 { background: #f8eadf; color: #bd9673; }
+.public-art-avatar.avatar-2 { background: #e4f0e8; color: #71a38b; }
+.public-art-lines { display: grid; gap: 8px; flex: 1; }
+.public-art-lines i { display: block; height: 7px; width: 75%; border-radius: 9px; background: #dce2e9; }
+.public-art-lines i + i { width: 50%; height: 5px; background: #edf0f4; }
+.public-art-status { width: 25px; height: 9px; border-radius: 8px; background: #dbeee9; }
+.public-art-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.public-art-column-title { display: block; height: 5px; width: 65%; background: #becce0; border-radius: 4px; margin: 4px 0 14px; }
+.public-art-task { margin-top: 9px; padding: 12px 7px; border: 1px solid #e9eef6; border-radius: 8px; background: #f7f9fc; }
+.public-art-task > i { display: block; height: 5px; width: 80%; background: #d3dfed; border-radius: 4px; margin-bottom: 6px; }
+.public-art-task > i + i { width: 55%; }
+.public-art-task > span { display: grid; place-items: center; margin-top: 20px; width: 18px; height: 18px; background: #e0eafb; color: #6c97d2; border-radius: 50%; }
+.public-art-invoice { padding: 0 8px 6px; }
+.public-art-invoice > svg { color: var(--art-accent); margin-bottom: 12px; }
+.public-art-invoice > .public-art-lines { width: 65%; }
+.public-art-invoice-rows { margin-top: 24px; }
+.public-art-invoice-rows > div, .public-art-invoice-total { display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid #edf0f4; padding-block: 12px; }
+.public-art-invoice-rows i, .public-art-invoice-total i { display: block; width: 45%; height: 6px; border-radius: 4px; background: #e1e6ef; }
+.public-art-invoice-rows i + i, .public-art-invoice-total i + i { width: 20%; }
+.public-art-invoice-total i { background: #9fb5dc; }
+.public-art-bank { min-height: 210px; display: grid; justify-items: center; align-content: center; gap: 26px; color: var(--art-accent); }
+.public-art-bank .public-art-lines { width: 65%; justify-items: center; }
+.public-art-chart { display: flex; align-items: end; justify-content: space-around; gap: 12px; height: 210px; padding: 20px 8px 0; border-bottom: 1px solid #dbe4f1; }
+.public-art-chart > i { flex: 1; max-width: 44px; border-radius: 8px 8px 0 0; background: linear-gradient(#7ca6e3, #dce8f9); }
+.public-art-document { min-height: 210px; padding: 4px 8px; color: var(--art-accent); }
+.public-art-document > svg { margin-bottom: 18px; }
+.public-art-document-brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: #333d4b; margin-bottom: 28px; }
+.public-art-document-lines { display: grid; gap: 12px; margin-block: 30px; }
+.public-art-document-lines i { display: block; width: 100%; height: 5px; border-radius: 4px; background: #e9e7ef; }
+.public-art-document-lines i:last-child { width: 55%; }
+.public-art-signature { width: 58px; height: 18px; border-bottom: 2px solid #a292c3; border-radius: 50%; transform: rotate(-12deg); }
+.public-art-seal { position: absolute; display: grid; place-items: center; bottom: 12%; right: 7%; width: 62px; height: 62px; border-radius: 21px; background: var(--art-accent); color: white; transform: rotate(10deg); box-shadow: 0 12px 28px -8px rgb(53 100 160 / 35%), inset 0 2px 2px rgb(255 255 255 / 40%); }
+.public-art-floating { position: absolute; display: flex; align-items: center; gap: 12px; width: 49%; top: 3%; left: -6%; padding: 15px; border-radius: 14px; background: #fffffff0; box-shadow: 0 10px 40px -12px #718aa54d; transform: rotate(-7deg); }
+.public-art-floating > svg { color: var(--art-accent); flex-shrink: 0; }
+.public-home :is(.public-experience-art, .public-finance-art) .public-product-art { aspect-ratio: 1.45; }
+.public-home :is(.public-experience-art, .public-finance-art) .public-art-sheet { width: 65%; padding: 30px; }
+.public-home :is(.public-experience-art, .public-finance-art) .public-art-sheet-head { font-size: 20px; }
+.public-home :is(.public-experience-art, .public-finance-art) .public-art-floating { width: 32%; top: 16%; left: 7%; }
+
+/* 소개 화면도 큰 제목과 독립된 제품 영역으로 정렬한다. 폼·데모·목적지는 원래 컴포넌트다. */
+.public-web.public-introduction .onehand-intro-hero { background: white; padding-block: 100px 64px; }
+.public-web.public-introduction .onehand-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 64px; }
+.public-web.public-introduction .onehand-hero-copy { text-align: center; }
+.public-web.public-introduction .onehand-hero-copy h1 { max-width: 15em; margin-inline: auto; }
+.public-web.public-introduction .onehand-hero-copy > p { max-width: 34em; margin-inline: auto; }
+.public-web.public-introduction .public-signup-form { margin-inline: auto; text-align: start; }
+.public-web.public-introduction .intro-hero-actions { justify-content: center; }
+.public-web.public-introduction .onehand-intro-workflow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 0; }
+.public-web.public-introduction .onehand-intro-workflow > div { min-height: 240px; flex-direction: column; justify-content: center; text-align: center; padding: 32px 20px; border: 0; border-radius: 28px; background: #f0f5fc; font-size: 22px; }
+.public-web.public-introduction .onehand-intro-workflow > div:nth-child(2) { background: #eff6f3; }
+.public-web.public-introduction .onehand-intro-workflow > div:nth-child(3) { background: #f3f1fa; }
+.public-web.public-introduction .onehand-intro-workflow svg { width: 36px; height: 36px; padding: 24px; border-radius: 25px; box-shadow: 0 12px 28px -16px #7289a8; }
+.public-web.public-introduction .onehand-hero-visual { width: 100%; max-width: none; border-radius: 32px; }
+.public-web.public-introduction .onehand-hero-visual > img { max-height: 540px; aspect-ratio: 2.2; object-position: 50% 40%; }
+.public-web.public-introduction .public-audiences { justify-content: center; }
+
+/* 기존 footerGroups·펼침 목록·참고 채널을 모두 보존한 큰 푸터. */
+:is(.public-web, .help-web) .public-footer { position: relative; isolation: isolate; overflow: hidden; padding: 90px 0 26px; color: white; background: radial-gradient(ellipse at 70% 60%, #8f879f77, transparent 60%), radial-gradient(ellipse at 15% 0%, #9aabb977, transparent 65%), linear-gradient(155deg, #364f6c, #4f627c 50%, #263d59); }
+:is(.public-web, .help-web) .public-footer > .public-wide { display: grid; grid-template-columns: minmax(180px, .7fr) minmax(0, 2.3fr); gap: 56px 48px; position: relative; z-index: 1; }
+:is(.public-web, .help-web) .public-footer-brand { align-content: start; align-items: start; justify-content: start; flex-direction: column; gap: 24px; margin: 0; }
+:is(.public-web, .help-web) .public-footer-logo { color: white; }
+:is(.public-web, .help-web) .public-footer .onehand-brand { color: white; font-size: 24px; }
+:is(.public-web, .help-web) .public-footer .onehand-brand-crm { color: #d3dfec; }
+:is(.public-web, .help-web) .public-footer .onehand-brand-symbol { background: white; padding: 5px; border-radius: 11px; width: 36px; height: 36px; }
+:is(.public-web, .help-web) .public-footer-grid { gap: 24px; }
+:is(.public-web, .help-web) .public-footer h2 { color: #c5d0df; font-size: 14px; font-weight: 500; margin-bottom: 20px; line-height: 1.5; }
+:is(.public-web, .help-web) .public-footer-grid a, :is(.public-web, .help-web) .public-footer summary { color: #f1f4f8; font-size: 14px; line-height: 1.6; min-height: 38px; }
+:is(.public-web, .help-web) .public-footer :is(a, summary):hover { color: white; text-decoration: underline; text-underline-offset: 5px; }
+:is(.public-web, .help-web) .public-footer details > div { border-color: #ffffff40; }
+:is(.public-web, .help-web) .public-footer-social { grid-column: 2; border-color: #ffffff26; padding-top: 26px; margin-top: 0; color: #d3ddea; font-size: 13px; }
+:is(.public-web, .help-web) .public-footer-social a { display: inline-flex; align-items: center; color: #e2e9f3; }
+:is(.public-web, .help-web) .public-footer-wordmark { margin: 60px 22px 0; text-align: center; color: #ffffff24; font-weight: 750; letter-spacing: -.07em; font-size: clamp(44px, 14.3vw, 230px); line-height: 1.05; white-space: nowrap; user-select: none; }
+:is(.public-web, .help-web) .public-footer :focus-visible { outline-color: white; }
+.help-web .public-footer .public-wide { width: min(1224px, calc(100% - 48px)); margin-inline: auto; }
+
+/* 지원 브라우저에서만 스크롤 장면 전환을 더한다. 기본 상태에서도 모든 내용이 보인다. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .public-home .public-product-art { animation: public-art-arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+  }
+}
+@keyframes public-art-arrive { from { transform: translateY(36px) scale(.96); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .public-home .public-product-art { animation: none; transform: none; }
+}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+  .public-web .public-header-row { width: calc(100% - 40px); gap: 8px; }
+  .public-web .public-header .onehand-brand { font-size: 16px; }
+  .public-web .public-header .onehand-brand-symbol { width: 25px; height: 25px; }
+  .public-web .public-header nav { gap: 0; }
+  .public-web .public-header nav > :is(a, button) { font-size: 13px; padding-inline: 6px; }
+  .public-web .public-auth-links { gap: 6px; }
+  .public-web .public-auth-links :is(a, select) { font-size: 12px; }
+}
+@media (max-width: 991px) {
+  .public-web .public-header-row { grid-template-columns: minmax(0, 1fr) auto; min-height: 64px; padding-block: 10px; gap: 0 12px; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .public-web .public-header-row .public-logo { grid-column: 1; grid-row: 1; }
+  .public-web .public-mobile-toggle { grid-column: 2; grid-row: 1; background: transparent; border-radius: 10px; }
+  .public-web .public-header nav { display: none; }
+  .public-web .public-header nav.is-mobile-open { display: flex; flex-direction: column; align-items: stretch; grid-row: 2; grid-column: 1 / -1; gap: 2px; padding-top: 18px; }
+  .public-web .public-header nav > :is(a, button) { font-size: 18px; min-height: 54px; justify-content: space-between; padding-inline: 12px; flex-shrink: 0; }
+  .public-web .public-header nav > button > svg { width: 16px; }
+  .public-web .public-auth-links { display: none; grid-row: 3; grid-column: 1 / -1; justify-content: start; flex-wrap: wrap; padding: 18px 12px 12px; border-top: 1px solid #e9ecef; margin-top: 16px; gap: 14px; }
+  .public-web .public-header[data-mobile-open="true"] .public-auth-links { display: flex; }
+  .public-web.onehand-public > .public-header .public-mega-menu { position: static; width: 100%; max-height: none; overflow: visible; border: 0; box-shadow: none; background: #f7f8fa; border-radius: 16px; }
+  .public-web .public-mega-menu > .public-wide { width: calc(100% - 32px); }
+  .public-web .public-menu-grid { gap: 20px 24px; padding-block: 24px; }
+  .public-web .public-menu-grid a { font-size: 14px; }
+  .public-web .public-menu-grid h2 { margin-bottom: 8px; }
+  .public-home .public-product-groups { gap: 20px; }
+  .public-home .public-product-groups h3 { font-size: 22px; }
+  .public-home .onehand-feature-switch { gap: 32px; }
+  .public-home .onehand-feature-switch button { font-size: 20px; padding: 18px; }
+  :is(.public-web, .help-web) .public-footer > .public-wide { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  :is(.public-web, .help-web) .public-footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
+  :is(.public-web, .help-web) .public-footer-social { grid-column: 1; }
+}
+@media (max-width: 720px) {
+  .public-home .onehand-hero-copy > p { font-size: 24px; }
+  .public-home .onehand-section-heading { margin-bottom: 40px; }
+  .public-home .onehand-section-heading h2 { font-size: 34px; }
+  .public-home .onehand-section-heading p { font-size: 17px; }
+  .public-home .public-product-groups { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .public-home .public-product-groups .public-product-art { aspect-ratio: 1.15; }
+  .public-home .public-product-groups h3 { font-size: 26px; }
+  .public-home .public-product-groups ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 22px; }
+  .public-home .public-product-groups li + li { margin-top: 0; }
+  .public-home .onehand-feature-switch { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .public-home .onehand-feature-switch :is(.public-experience-options, .public-finance-options) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .public-home .onehand-feature-switch button { font-size: 15px; padding: 12px 8px; text-align: center; border-radius: 12px; }
+  .public-home :is(.public-experience-art, .public-finance-art) .public-product-art { aspect-ratio: 1.2; min-height: 360px; }
+  .public-home :is(.public-experience-art, .public-finance-art) .public-art-sheet { width: 78%; padding: 22px; }
+  .public-home :is(.public-experience-art, .public-finance-art) .public-art-sheet-head { font-size: 16px; }
+  .public-home :is(.public-experience-art, .public-finance-art) .public-art-floating { display: none; }
+  .public-home .onehand-action-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .public-home .public-trial-banner { padding: 36px 28px; }
+  .public-web.public-introduction .onehand-intro-hero { padding-block: 64px 40px; }
+  .public-web.public-introduction .onehand-intro-workflow { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .public-web.public-introduction .onehand-intro-workflow > div { min-height: 120px; flex-direction: row; text-align: start; justify-content: start; padding: 24px; font-size: 19px; }
+  .public-web.public-introduction .onehand-intro-workflow svg { padding: 16px; width: 28px; height: 28px; }
+  .public-web.public-introduction .onehand-hero-visual > img { aspect-ratio: 1.25; }
+}
+@media (max-width: 500px) {
+  .public-web .public-header-row { width: calc(100% - 32px); }
+  .public-web .public-header .onehand-brand { font-size: 18px; }
+  .public-web .public-header nav.is-mobile-open { grid-row: 2; }
+  .public-home .onehand-hero-entry { margin-top: 28px; }
+  .public-home .public-email-pill { flex-direction: column; }
+  .public-home .public-email-pill input { flex-basis: auto; }
+  .public-home .public-audiences { gap: 0 18px; }
+  .public-home .onehand-section-heading h2 { font-size: 32px; }
+  .public-home .onehand-quote { grid-template-columns: minmax(0, 1fr); }
+  :is(.public-web, .help-web) .public-footer { padding-top: 56px; }
+  :is(.public-web, .help-web) .public-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+  :is(.public-web, .help-web) .public-footer-social { gap: 12px; }
+  :is(.public-web, .help-web) .public-footer-wordmark { margin: 42px 12px 0; font-size: 14vw; }
+}
