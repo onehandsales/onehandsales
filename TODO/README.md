@@ -2,7 +2,7 @@
 
 갱신 · 2026-12-16 KST · 현재 UX 방향은 **토스 공개 웹의 여백·정렬·정보 위계** · 언어는 **한국어 기본 / 일본어 / 영어**
 
-**현재 시작점은 [서비스 구현 계획](SERVICE_IMPLEMENTATION_PLAN/README.md)이다.** 진행 계획 문서화를 마쳤고 다음 작업은 요구사항 정의다. 현재 FE 전체 기능을 요구사항·기능명세·DB/API 설계·구현·연결·검증으로 이어간다. [단계별 진행표](SERVICE_IMPLEMENTATION_PLAN/EXECUTION_PLAN.md)를 사용한다.
+**현재 시작점은 [서비스 구현 계획](SERVICE_IMPLEMENTATION_PLAN/README.md)이다.** 1단계 요구 125개의 **작성·3차까지의 검토·보완을 마쳤고 현재 FE를 요구 기준으로 채택했다.** [2단계 기능명세](SERVICE_IMPLEMENTATION_PLAN/FUNCTIONAL_SPEC.md)는 **초안 작성 완료 · 별도 내용 검토 대기**다. 기존 28묶음은 참조/후속 확인 목록이며 일괄 사용자 결정 대기가 아니다. 다음은 기능명세 별도 검토이며 **3단계 데이터 관계·이후 DB/API 설계는 미착수**다.
 
 [토스 방향 UX/UI·3개 언어 전환](TOSS_UXUI_PLAN/README.md)의 TG00~TG42 개발 검증·인계를 마쳤고, [사용자 업무 순서1~9의 안내 범위 확인](TOSS_UXUI_PLAN/TG42.md#tg42-nine-result-20261215)을 완료했다. 최근 공개·인증 디자인 변경과5173 반영은 [최신 화면 인계](TOSS_UXUI_PLAN/TG42.md#tg42-sync-5173-20261215)에 기록했다. 인증·업무는 현재 목이며 실제 서비스 연결은 새 계획에서 진행한다. 기존 G/B/TG의 완료·대기 기록을 연결 근거로 사용한다.
 

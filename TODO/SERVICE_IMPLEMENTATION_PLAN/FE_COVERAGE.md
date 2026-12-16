@@ -1,0 +1,1114 @@
+# 1단계 FE와 원본 대응표
+
+2026-12-16 KST · 기준 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · **1단계 3차까지의 검토·보완 및 FE 기준 채택 완료 / 2단계 기능명세 초안 작성·별도 내용 검토 대기**
+
+이 표는 기능 목록의 근거다. 현행 router·catalog·provider·TS/TSX 목록과 정적 import 연결을 대조했다. import 연결에는 타입과 배럴 export도 포함하므로 실제 렌더·버튼 실행·브라우저 검증의 증거로 쓰지 않는다. model/store/hook/UI의 업무 경계는 [요구사항 정의서](REQUIREMENTS.md)에 정리했다.
+
+## 현재 feature 전체
+
+소스 수는 feature 아래 `.test/.spec` 및 선언 파일을 제외한 `.ts/.tsx` 수다. 별도 `test-setup` 보조 파일도 파일 수에는 포함하되 사용자 기능으로 세지 않는다. 빈 폴더는 Git으로 공유되지 않을 수 있어 목록은 이 작업 환경의 조사 결과다.
+
+| feature | 소스 수 | 정적 import 연결 수 | 요구 ID |
+| --- | ---: | ---: | --- |
+| [account-settings](<../../FE/user-web/src/features/account-settings>) | 30 | 30 | `REQ-SET-004`, `REQ-SET-005`, `REQ-SET-006`, `REQ-SET-007`, `REQ-SET-008` |
+| [app-shell](<../../FE/user-web/src/features/app-shell>) | 5 | 5 | `REQ-NAV-001` |
+| [bookkeeping](<../../FE/user-web/src/features/bookkeeping>) | 70 | 70 | `REQ-LED-001`, `REQ-LED-002`, `REQ-LED-003`, `REQ-LED-004`, `REQ-LED-005`, `REQ-LED-006`, `REQ-LED-007`, `REQ-LED-008` |
+| [client-portal](<../../FE/user-web/src/features/client-portal>) | 11 | 11 | `REQ-CLI-006` |
+| [clients](<../../FE/user-web/src/features/clients>) | 25 | 25 | `REQ-CLI-001`, `REQ-CLI-002`, `REQ-CLI-003`, `REQ-CLI-004`, `REQ-CLI-005` |
+| [company-settings](<../../FE/user-web/src/features/company-settings>) | 13 | 13 | `REQ-SET-001`, `REQ-SET-002`, `REQ-SET-003` |
+| [company-setup](<../../FE/user-web/src/features/company-setup>) | 8 | 8 | `REQ-AUTH-007`, `REQ-SET-001` |
+| [contracts](<../../FE/user-web/src/features/contracts>) | 29 | 28 | `REQ-CON-001`, `REQ-CON-002`, `REQ-CON-003`, `REQ-CON-004` |
+| [dashboard](<../../FE/user-web/src/features/dashboard>) | 19 | 19 | `REQ-NAV-003` |
+| [document-branding](<../../FE/user-web/src/features/document-branding>) | 6 | 6 | `REQ-SET-002` |
+| [forms](<../../FE/user-web/src/features/forms>) | 52 | 51 | `REQ-FRM-001`, `REQ-FRM-002`, `REQ-FRM-003`, `REQ-FRM-004`, `REQ-FRM-005`, `REQ-FRM-006`, `REQ-FRM-007`, `REQ-FRM-008` |
+| [global-search](<../../FE/user-web/src/features/global-search>) | 12 | 12 | `REQ-NAV-002` |
+| [invitations](<../../FE/user-web/src/features/invitations>) | 6 | 6 | `REQ-TEAM-003` |
+| [invoices](<../../FE/user-web/src/features/invoices>) | 61 | 61 | `REQ-INV-001`, `REQ-INV-002`, `REQ-INV-003`, `REQ-INV-004`, `REQ-INV-005`, `REQ-INV-006`, `REQ-INV-007`, `REQ-INV-008`, `REQ-INV-009` |
+| [mock-auth](<../../FE/user-web/src/features/mock-auth>) | 23 | 23 | `REQ-AUTH-001`, `REQ-AUTH-002`, `REQ-AUTH-003`, `REQ-AUTH-004`, `REQ-AUTH-005`, `REQ-AUTH-006`, `REQ-AUTH-007`, `REQ-SET-007` |
+| [perks](<../../FE/user-web/src/features/perks>) | 6 | 6 | `REQ-BEN-003` |
+| [preview](<../../FE/user-web/src/features/preview>) | 8 | 7 | `REQ-QUA-002`, `REQ-QUA-003`, `REQ-QUA-004`, `REQ-QUA-005` |
+| [product-subscription](<../../FE/user-web/src/features/product-subscription>) | 17 | 17 | `REQ-SUB-001`, `REQ-SUB-002`, `REQ-SUB-003`, `REQ-SUB-004` |
+| [projects](<../../FE/user-web/src/features/projects>) | 42 | 42 | `REQ-PRJ-001`, `REQ-PRJ-002`, `REQ-PRJ-003`, `REQ-PRJ-004`, `REQ-PRJ-005`, `REQ-PRJ-006` |
+| [proposals](<../../FE/user-web/src/features/proposals>) | 42 | 41 | `REQ-PRO-001`, `REQ-PRO-002`, `REQ-PRO-003`, `REQ-PRO-004`, `REQ-PRO-005`, `REQ-PRO-006` |
+| [public-commercial](<../../FE/user-web/src/features/public-commercial>) | 10 | 10 | `REQ-PUB-003`, `REQ-PUB-004` |
+| [public-company](<../../FE/user-web/src/features/public-company>) | 9 | 9 | `REQ-PUB-009`, `REQ-BEN-002` |
+| [public-content](<../../FE/user-web/src/features/public-content>) | 12 | 12 | `REQ-PUB-005` |
+| [public-help](<../../FE/user-web/src/features/public-help>) | 24 | 24 | `REQ-PUB-006`, `REQ-PUB-007`, `REQ-PUB-008` |
+| [public-introduction](<../../FE/user-web/src/features/public-introduction>) | 8 | 8 | `REQ-PUB-002` |
+| [public-invoice](<../../FE/user-web/src/features/public-invoice>) | 8 | 8 | `REQ-PUB-012` |
+| [public-template](<../../FE/user-web/src/features/public-template>) | 16 | 16 | `REQ-PUB-010`, `REQ-PUB-011` |
+| [public-web](<../../FE/user-web/src/features/public-web>) | 25 | 25 | `REQ-PUB-001`, `REQ-PUB-002` |
+| [referral](<../../FE/user-web/src/features/referral>) | 8 | 8 | `REQ-BEN-001`, `REQ-BEN-002` |
+| [scheduling](<../../FE/user-web/src/features/scheduling>) | 35 | 34 | `REQ-SCH-001`, `REQ-SCH-002`, `REQ-SCH-003`, `REQ-SCH-004`, `REQ-SCH-005` |
+| [services](<../../FE/user-web/src/features/services>) | 18 | 18 | `REQ-SVC-001`, `REQ-SVC-002`, `REQ-SVC-003` |
+| [task-template](<../../FE/user-web/src/features/task-template>) | 19 | 19 | `REQ-TSK-008`, `REQ-TSK-009`, `REQ-TSK-010` |
+| [tasks](<../../FE/user-web/src/features/tasks>) | 39 | 39 | `REQ-TSK-001`, `REQ-TSK-002`, `REQ-TSK-003`, `REQ-TSK-004`, `REQ-TSK-005`, `REQ-TSK-006`, `REQ-TSK-007` |
+| [team](<../../FE/user-web/src/features/team>) | 16 | 16 | `REQ-TEAM-001`, `REQ-TEAM-002`, `REQ-TEAM-003`, `REQ-TEAM-004` |
+| [time-tracking](<../../FE/user-web/src/features/time-tracking>) | 27 | 27 | `REQ-TIM-001`, `REQ-TIM-002`, `REQ-TIM-003`, `REQ-TIM-004` |
+
+구현 소스가 있는 feature 35개. 코드 없는 디렉터리 19개: `ai-weekly-report`, `app-i18n`, `auth`, `company`, `crm-list`, `crm-object`, `crm-view`, `error-report`, `follow-up-delivery`, `meeting-note`, `mobile-local-draft`, `public-contact-request`, `public-site`, `schedule`, `search`, `sidebar-order`, `support-request`, `view-favorite`, `workspace`.
+
+Admin Web `features/auth`는 `REQ-ADM-001`, `REQ-ADM-002`에 대응한다. 공통 `app`, `components/ui`, `lib/i18n`, `styles`, `mocks`, 초기 HTML·자산은 REQ-QUA-001~012 및 REQ-NAV-004에 대응한다. 개발용 실패 주입·Reset은 검증 수단이며 제품 기능에 포함하지 않는다.
+
+### 정적 연결이 없는 구현 파일
+
+현행 진입에서 발견되지 않은 파일은 삭제·복원하지 않았다. 아래 `test-setup`은 검사 보조 파일이며 `preview-keys`는 현행 import에 연결되지 않은 공통 파일이다. 사용자에게 제공 중인 별도 기능으로 집계하지 않는다.
+
+- [features/contracts/data/contract-test-setup.ts](<../../FE/user-web/src/features/contracts/data/contract-test-setup.ts>)
+- [features/forms/data/form-test-setup.ts](<../../FE/user-web/src/features/forms/data/form-test-setup.ts>)
+- [features/preview/data/preview-keys.ts](<../../FE/user-web/src/features/preview/data/preview-keys.ts>)
+- [features/proposals/data/automation-test-setup.ts](<../../FE/user-web/src/features/proposals/data/automation-test-setup.ts>)
+- [features/scheduling/data/scheduling-test-setup.ts](<../../FE/user-web/src/features/scheduling/data/scheduling-test-setup.ts>)
+
+## 페이지 단위 전체
+
+| page 단위 | 소스 수 | 현재 import 연결 | 대응 |
+| --- | ---: | --- | --- |
+| [account-settings](<../../FE/user-web/src/pages/account-settings>) | 1 | 있음 | `REQ-SET-004`, `REQ-SET-005`, `REQ-SET-007` |
+| [auth-boundary](<../../FE/user-web/src/pages/auth-boundary>) | 1 | 있음 | `REQ-AUTH-001`, `REQ-AUTH-003`, `REQ-AUTH-004`, `REQ-AUTH-007`, `REQ-PUB-003`, `REQ-PUB-010`, `REQ-PUB-012`, `REQ-NAV-004` |
+| [auth-handoff](<../../FE/user-web/src/pages/auth-handoff>) | 1 | 있음 | `REQ-AUTH-004` |
+| [blog](<../../FE/user-web/src/pages/blog>) | 1 | 있음 | `REQ-PUB-005` |
+| [bookkeeping.tsx](<../../FE/user-web/src/pages/bookkeeping.tsx>) | 1 | 있음 | `REQ-LED-001`, `REQ-LED-002`, `REQ-LED-003`, `REQ-LED-004`, `REQ-LED-005`, `REQ-LED-006`, `REQ-LED-007`, `REQ-LED-008` |
+| [branding-settings](<../../FE/user-web/src/pages/branding-settings>) | 1 | 있음 | `REQ-SET-002` |
+| [client-mode](<../../FE/user-web/src/pages/client-mode>) | 1 | 있음 | `REQ-SET-006` |
+| [clients](<../../FE/user-web/src/pages/clients>) | 1 | 있음 | `REQ-CLI-001`, `REQ-CLI-002`, `REQ-CLI-003`, `REQ-CLI-004`, `REQ-CLI-005`, `REQ-CLI-006` |
+| [collaboration](<../../FE/user-web/src/pages/collaboration>) | 1 | 없음 | 보관 코드. Q-003·REQ-TEAM-003/004의 비교 근거이며 현행 route는 아님 |
+| [company](<../../FE/user-web/src/pages/company>) | 1 | 있음 | `REQ-PUB-009`, `REQ-BEN-002` |
+| [company-settings](<../../FE/user-web/src/pages/company-settings>) | 1 | 있음 | `REQ-SET-001`, `REQ-SET-003` |
+| [contracts.tsx](<../../FE/user-web/src/pages/contracts.tsx>) | 1 | 있음 | `REQ-CON-001`, `REQ-CON-002`, `REQ-CON-003`, `REQ-CON-004` |
+| [forms.tsx](<../../FE/user-web/src/pages/forms.tsx>) | 1 | 있음 | `REQ-FRM-001`, `REQ-FRM-002`, `REQ-FRM-003`, `REQ-FRM-004`, `REQ-FRM-005`, `REQ-FRM-006`, `REQ-FRM-007`, `REQ-FRM-008` |
+| [help](<../../FE/user-web/src/pages/help>) | 1 | 있음 | `REQ-PUB-006`, `REQ-PUB-007` |
+| [integrations](<../../FE/user-web/src/pages/integrations>) | 1 | 있음 | `REQ-SET-008` |
+| [introduction](<../../FE/user-web/src/pages/introduction>) | 1 | 있음 | `REQ-PUB-002` |
+| [invitation](<../../FE/user-web/src/pages/invitation>) | 1 | 있음 | `REQ-TEAM-003` |
+| [invoice-generator](<../../FE/user-web/src/pages/invoice-generator>) | 1 | 있음 | `REQ-PUB-012` |
+| [invoices.tsx](<../../FE/user-web/src/pages/invoices.tsx>) | 1 | 있음 | `REQ-INV-001`, `REQ-INV-002`, `REQ-INV-003`, `REQ-INV-004`, `REQ-INV-005`, `REQ-INV-006`, `REQ-INV-007`, `REQ-INV-008`, `REQ-INV-009` |
+| [login](<../../FE/user-web/src/pages/login>) | 1 | 있음 | `REQ-AUTH-002`, `REQ-AUTH-003` |
+| [not-found](<../../FE/user-web/src/pages/not-found>) | 1 | 있음 | `REQ-NAV-004` |
+| [onboarding](<../../FE/user-web/src/pages/onboarding>) | 1 | 있음 | `REQ-AUTH-007` |
+| [password-reset](<../../FE/user-web/src/pages/password-reset>) | 1 | 있음 | `REQ-AUTH-005` |
+| [perks](<../../FE/user-web/src/pages/perks>) | 1 | 있음 | `REQ-BEN-003` |
+| [pricing](<../../FE/user-web/src/pages/pricing>) | 1 | 있음 | `REQ-PUB-003` |
+| [projects](<../../FE/user-web/src/pages/projects>) | 2 | 있음 | `REQ-PRJ-001`, `REQ-PRJ-002`, `REQ-PRJ-003`, `REQ-PRJ-004`, `REQ-PRJ-005`, `REQ-PRJ-006` |
+| [proposals.tsx](<../../FE/user-web/src/pages/proposals.tsx>) | 1 | 있음 | `REQ-PRO-001`, `REQ-PRO-002`, `REQ-PRO-003`, `REQ-PRO-004`, `REQ-PRO-005`, `REQ-PRO-006` |
+| [public](<../../FE/user-web/src/pages/public>) | 1 | 있음 | `REQ-PUB-001` |
+| [public-pending](<../../FE/user-web/src/pages/public-pending>) | 1 | 있음 | `REQ-NAV-004`, `REQ-PUB-002`, `REQ-PUB-009` |
+| [public-profile](<../../FE/user-web/src/pages/public-profile>) | 1 | 있음 | `REQ-SET-003` |
+| [referral](<../../FE/user-web/src/pages/referral>) | 1 | 있음 | `REQ-BEN-001`, `REQ-BEN-002` |
+| [reviews](<../../FE/user-web/src/pages/reviews>) | 1 | 있음 | `REQ-PUB-004` |
+| [scheduling.tsx](<../../FE/user-web/src/pages/scheduling.tsx>) | 1 | 있음 | `REQ-SCH-001`, `REQ-SCH-002`, `REQ-SCH-003`, `REQ-SCH-004`, `REQ-SCH-005` |
+| [services.tsx](<../../FE/user-web/src/pages/services.tsx>) | 1 | 있음 | `REQ-SVC-001`, `REQ-SVC-002`, `REQ-SVC-003` |
+| [setup-dashboard](<../../FE/user-web/src/pages/setup-dashboard>) | 1 | 있음 | `REQ-NAV-003`, `REQ-AUTH-007` |
+| [signup](<../../FE/user-web/src/pages/signup>) | 1 | 있음 | `REQ-AUTH-001`, `REQ-AUTH-002` |
+| [subscription](<../../FE/user-web/src/pages/subscription>) | 1 | 있음 | `REQ-SUB-001`, `REQ-SUB-002`, `REQ-SUB-003`, `REQ-SUB-004` |
+| [support](<../../FE/user-web/src/pages/support>) | 1 | 있음 | `REQ-PUB-008` |
+| [tasks](<../../FE/user-web/src/pages/tasks>) | 1 | 있음 | `REQ-TSK-001`, `REQ-TSK-002`, `REQ-TSK-003`, `REQ-TSK-004`, `REQ-TSK-005`, `REQ-TSK-006`, `REQ-TSK-007`, `REQ-TSK-008`, `REQ-TSK-009`, `REQ-TSK-010` |
+| [team-settings](<../../FE/user-web/src/pages/team-settings>) | 1 | 있음 | `REQ-TEAM-001`, `REQ-TEAM-002`, `REQ-TEAM-003`, `REQ-TEAM-004` |
+| [templates](<../../FE/user-web/src/pages/templates>) | 1 | 있음 | `REQ-PUB-010`, `REQ-PUB-011` |
+| [time-tracking.tsx](<../../FE/user-web/src/pages/time-tracking.tsx>) | 1 | 있음 | `REQ-TIM-001`, `REQ-TIM-002`, `REQ-TIM-003`, `REQ-TIM-004` |
+| [two-factor](<../../FE/user-web/src/pages/two-factor>) | 1 | 있음 | `REQ-AUTH-006` |
+
+페이지 소스 단위 43개 중 정적 연결 없는 단위는 `collaboration` 1개다. 코드 없는 페이지 디렉터리: `about`, `companies`, `contact`, `download`, `faq`, `features`, `home`, `landing`, `meeting-notes`, `more`, `privacy`, `product`, `public-home`, `schedules`, `security`, `settings`, `solutions`, `terms`, `workspace-list`, `workspace-loading`, `workspace-object-list`, `workspace-view`.
+
+Admin Web 페이지는 `pages/login`·`pages/home` 두 단위이며 `REQ-ADM-001`, `REQ-ADM-002`에 연결한다.
+
+## 등록 경로·동적 카탈로그
+
+고정 router 경로와 company/introduction/template/public 목적지 데이터에서 조립하는 패턴을 펼쳤다. `:id` 등은 패턴 1개로 세며 실제 생성된 ID를 전부 세지 않는다. query/hash는 같은 경로의 상태다. 템플릿 카탈로그의 다수 상세 주소가 포함되므로 경로 수는 서로 다른 업무 기능 수와 같지 않다. 안내 경계는 성공 기능을 의미하지 않는다.
+
+| 경로 패턴 | 등록 근거·경계 | 요구 ID |
+| --- | --- | --- |
+| `*` | router | `REQ-NAV-004` |
+| `/` | router | `REQ-PUB-001` |
+| `/a/action-priority-matrix-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/bookkeeping-excel-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/case-study-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/discovery-call-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/free-demand-letter-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/freelance-invoice-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/independent-contractor-invoice` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/interior-design-fee-structure-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/interior-design-portfolio-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/life-coach-bio-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/online-contract-maker` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/a/project-budget-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/project-kickoff-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/project-management-kanban-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/purchase-order-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/tear-sheet-templates` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/tier-pricing-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/a/vision-board-worksheet-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/affiliates` | 회사/외부 안내 카탈로그 | `REQ-PUB-009`, `REQ-BEN-002` |
+| `/alternatives/7-best-mint-alternatives` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/acuity-scheduling` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/asana-vs-monday` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/best-stripe-alternative-for-small-businesses` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/calendly` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/freshbooks` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/freshbooks-vs-quickbooks-vs-bonsai` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/monday` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/paperbell-vs-honeybook` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/quickbooks-alternative` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/quickbooks-vs-excel` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/quicken-vs-quickbooks` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/typeform` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/wave-vs-quickbooks-vs-bonsai` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/xero-vs-quickbooks-vs-bonsai` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/alternatives/zoho-books-vs-quickbooks` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/app` | router | `REQ-AUTH-007`, `REQ-NAV-001`, `REQ-NAV-003` |
+| `/app/*` | router | `REQ-NAV-004` |
+| `/app/bookkeeping` | router | `REQ-LED-001`, `REQ-LED-002`, `REQ-LED-003`, `REQ-LED-004`, `REQ-LED-005`, `REQ-LED-006`, `REQ-LED-007`, `REQ-LED-008` |
+| `/app/clients` | router | `REQ-CLI-001`, `REQ-CLI-002`, `REQ-CLI-003`, `REQ-CLI-004`, `REQ-CLI-005`, `REQ-CLI-006` |
+| `/app/clients/:clientId` | router | `REQ-CLI-001`, `REQ-CLI-002`, `REQ-CLI-003`, `REQ-CLI-004`, `REQ-CLI-005`, `REQ-CLI-006` |
+| `/app/contracts` | router | `REQ-CON-001`, `REQ-CON-002`, `REQ-CON-003`, `REQ-CON-004` |
+| `/app/contracts/:contractId` | router | `REQ-CON-001`, `REQ-CON-002`, `REQ-CON-003`, `REQ-CON-004` |
+| `/app/forms` | router | `REQ-FRM-001`, `REQ-FRM-002`, `REQ-FRM-003`, `REQ-FRM-004`, `REQ-FRM-005`, `REQ-FRM-006`, `REQ-FRM-007`, `REQ-FRM-008` |
+| `/app/forms/:formId` | router | `REQ-FRM-001`, `REQ-FRM-002`, `REQ-FRM-003`, `REQ-FRM-004`, `REQ-FRM-005`, `REQ-FRM-006`, `REQ-FRM-007`, `REQ-FRM-008` |
+| `/app/invitations/:workspaceId/:invitationId` | router | `REQ-TEAM-003` |
+| `/app/invoices` | router | `REQ-INV-001`, `REQ-INV-002`, `REQ-INV-003`, `REQ-INV-004`, `REQ-INV-005`, `REQ-INV-006`, `REQ-INV-007`, `REQ-INV-008`, `REQ-INV-009` |
+| `/app/invoices/:invoiceId` | router | `REQ-INV-001`, `REQ-INV-002`, `REQ-INV-003`, `REQ-INV-004`, `REQ-INV-005`, `REQ-INV-006`, `REQ-INV-007`, `REQ-INV-008`, `REQ-INV-009` |
+| `/app/pending/:destination` | router · 후속 안내 | `REQ-NAV-004` |
+| `/app/pending/booking` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/bookkeeping` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/client-mode` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/clients` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/contact-form` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/contract` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/contracts` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/expenses` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/form` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/forms` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/integrations` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/invoices` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/notifications` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/perks` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/projects` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/proposals` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/referral` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/scheduling` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/services` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/subscription` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/tasks` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/team` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/time-tracking` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/perks` | router | `REQ-BEN-003` |
+| `/app/projects` | router | `REQ-PRJ-001`, `REQ-PRJ-002`, `REQ-PRJ-003`, `REQ-PRJ-004`, `REQ-PRJ-005`, `REQ-PRJ-006` |
+| `/app/projects/:projectId` | router | `REQ-PRJ-001`, `REQ-PRJ-002`, `REQ-PRJ-003`, `REQ-PRJ-004`, `REQ-PRJ-005`, `REQ-PRJ-006` |
+| `/app/proposals` | router | `REQ-PRO-001`, `REQ-PRO-002`, `REQ-PRO-003`, `REQ-PRO-004`, `REQ-PRO-005`, `REQ-PRO-006` |
+| `/app/proposals/:proposalId` | router | `REQ-PRO-001`, `REQ-PRO-002`, `REQ-PRO-003`, `REQ-PRO-004`, `REQ-PRO-005`, `REQ-PRO-006` |
+| `/app/referral` | router | `REQ-BEN-001`, `REQ-BEN-002` |
+| `/app/scheduling` | router | `REQ-SCH-001`, `REQ-SCH-002`, `REQ-SCH-003`, `REQ-SCH-004`, `REQ-SCH-005` |
+| `/app/services` | router | `REQ-SVC-001`, `REQ-SVC-002`, `REQ-SVC-003` |
+| `/app/settings/branding` | router | `REQ-SET-002` |
+| `/app/settings/client-mode` | router | `REQ-SET-006` |
+| `/app/settings/company` | router | `REQ-SET-001`, `REQ-SET-003` |
+| `/app/settings/integrations` | router | `REQ-SET-008` |
+| `/app/settings/notifications` | router | `REQ-SET-005` |
+| `/app/settings/profile` | router | `REQ-SET-004`, `REQ-SET-007` |
+| `/app/settings/subscription` | router | `REQ-SUB-001`, `REQ-SUB-002`, `REQ-SUB-003`, `REQ-SUB-004` |
+| `/app/settings/team` | router | `REQ-TEAM-001`, `REQ-TEAM-002`, `REQ-TEAM-003`, `REQ-TEAM-004` |
+| `/app/tasks` | router | `REQ-TSK-001`, `REQ-TSK-002`, `REQ-TSK-003`, `REQ-TSK-004`, `REQ-TSK-005`, `REQ-TSK-006`, `REQ-TSK-007`, `REQ-TSK-008`, `REQ-TSK-009`, `REQ-TSK-010` |
+| `/app/time-tracking` | router | `REQ-TIM-001`, `REQ-TIM-002`, `REQ-TIM-003`, `REQ-TIM-004` |
+| `/auth/continue` | router · 공개 선택/초안 인계 | `REQ-AUTH-001`, `REQ-AUTH-003`, `REQ-AUTH-007`, `REQ-PUB-003`, `REQ-PUB-010`, `REQ-PUB-012` |
+| `/banking` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/blog` | router | `REQ-PUB-005` |
+| `/blog/:slug` | router | `REQ-PUB-005` |
+| `/book/:workspaceId/:eventTypeId/:slug?` | router | `REQ-SCH-005` |
+| `/bookkeeping` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/brief-template/advertising` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/agency` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/architecture` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/artist` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/branding` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/client` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/concept` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/consulting` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/content` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/copywriting` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/creative` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/event` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/fashion-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/graphic-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/house-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/interior-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/logo` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/media` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/packaging` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/pdf` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/photography` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/pr` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/product` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/project` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/research` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/social-media` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/strategy` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/title-block` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/ux` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/video` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/web-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/website` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/brief-template/word` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/careers` | 회사/외부 안내 카탈로그 | `REQ-PUB-009` |
+| `/contract-template/accounting-services-agreement-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/attorney-retainer-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/audit-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/bookkeeping-engagement-letter` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/bookkeeping-service-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/brand-ambassador` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/catering` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/client` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/co-marketing-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/coaching-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/consulting-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/consulting-agreement-by-consulting-success` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/consulting-engagement-letter-sample` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/consulting-retainer` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/corporate-bylaws` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/development-service-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/employee-termination-letter` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/equipment-sales-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/executive-coaching-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/freelance` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/freelance-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/freelance-trainer-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/freelance-website-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/freelance-wordpress-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/front-end-developer` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/ghostwriting-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/graphic-design-retainer` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/hair-brand-ambassador` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/health-coaching` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/home-staging` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/hourly-rate` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/illustration` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/independent-contractor-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/independent-contractor-consultant-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/independent-contractor-non-compete-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/influencer-collaboration-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/intellectual-property-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/interior-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/interior-design-retainer-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/interpreter` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/landscape-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/lead-generation` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/letter-of-intent` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/life-coaching` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/life-coaching-session` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/logo-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/marketing-agency` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/marketing-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/marketing-consultant-contract` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/master-service-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/mentoring` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/monthly-retainer-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/multi-member-operating-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/non-disclosure-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/one-page-consulting-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/online-contract-maker` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/operating-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/operating-agreement-amendment` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/payment-plan` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/performance-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/personal` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/personal-trainer` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/photography` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/ppc` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/product-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/product-development-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/professional-services-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/professional-services-retainer-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/project` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/project-management-contract` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/proofreading` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/publishing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/remodel` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/roofing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/sales-agency-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/sample-lawyer-engagement-letter` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/self-employed` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/seo` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/service` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/service-agreement-pdf` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/service-level-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/simple` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/singer` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/single-member-operating-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/small-business-partnership-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/social-media` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/software-development` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/software-maintenance-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/sports-coach` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/subcontractor-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/technical-writer` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/translation` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/ux` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/vendor` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/video-editing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/video-production` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/virtual-assistant` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/wedding-makeup` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/wedding-photography` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/wedding-planner` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/wedding-videography` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/writer-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contract-template/writing-partnership-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/contracts` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/crm` | 소개 카탈로그 | `REQ-PUB-002` |
+| `/f/:workspaceId/:formId` | router | `REQ-FRM-007` |
+| `/form-template/acupuncture-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/automotive-repair-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/body-contouring-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/business-client-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/business-coaching-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/business-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/business-partnership-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/business-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/chair-massage-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/chiropractic-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/client-contact-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/client-enrollment-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/client-feedback-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/client-info` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/client-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/client-registration-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/client-satisfaction-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/coach` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/coach-cancellation-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/coaching-evaluation-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/coaching-feedback-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/coaching-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/coaching-log` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/comprehensive-client-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/consultant-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/consulting-client-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/consulting-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/consulting-questionnaire-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/copywriting-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/cosmetology-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/counseling-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/creative-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/dental-new-patient-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/design-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/divorce-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/doula-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/estate-planning-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/event-planning-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/executive-coaching-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/food-pantry-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/graphic-design-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/graphic-design-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/hair-salon-client-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/health-coach-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/hypnosis-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/interior-design-client-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/interior-design-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/lash-extension-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/law-firm-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/life-coach-assessments` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/life-coach-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/logo-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/marketing-client-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/marketing-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/massage-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/mental-health-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/new-bookkeeping-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/nutrition-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/performance-coaching` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/personal-trainer-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/personal-training-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/photography-client-agreement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/photography-client-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/photography-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/physical-therapy-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/portfolio-contact-page` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/private-investigator-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/private-yoga-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/professional-organizer-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/professional-organizer-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/project-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/psychiatric-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/psychology-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/real-estate-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/real-estate-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/recruiter-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/recurring-credit-card-payment` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/reflexology-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/reiki-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/salon-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/seo-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/skincare-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/social-media-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/solar-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/spa-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/tax-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/tax-preparer-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/therapist-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/travel-agent-client-information` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/virtual-assistant-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/wax-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/web-design-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/web-development-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/website-design-form-for-client` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/website-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/wedding-photography-client-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/wedding-planner-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/wedding-planner-questionnaire` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/form-template/yoga-therapy-intake-form` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/forms` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/help` | router | `REQ-PUB-006`, `REQ-PUB-007` |
+| `/help/articles/:articleId` | router | `REQ-PUB-006`, `REQ-PUB-007` |
+| `/help/collections/:collectionId` | router | `REQ-PUB-006`, `REQ-PUB-007` |
+| `/invite/:workspaceId/:invitationId` | router | `REQ-TEAM-003` |
+| `/invoice-generator` | router | `REQ-PUB-012` |
+| `/invoice-template` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/basic` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/blank` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/contractor` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/custom` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/electrical` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/email` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/event` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/excel` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/export` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/filmmaking` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/finance` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/financial-advisor` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/florist` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/freelance` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/freelance-app` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/freelance-journalist` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/freelance-software` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/freelance-writer` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/freshbooks` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/google-docs` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/graphic-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/graphic-design-free-indesign` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/handyman` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/home-repair` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/hvac` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/illustrator` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/influencer` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/interim` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/interior-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/invoice-design-in-html` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/invoice-for-hours-worked-example` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/it-consultant` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/it-support` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/itemized-bill` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/janitorial` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/junk-removal` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/landscaping` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/law-firm` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/lawn-care` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/life-coaching` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/logo-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/modeling` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/moving` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/musician` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/notary` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/oil-change` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/painting-example` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/past-due` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/pc-repair` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/pdf` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/personal-trainer` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/personal-word` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/pest-control` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/photography` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/physical-therapy` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/plumbing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/printable` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/pro-forma` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/professional-services` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/project-management` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/property-management` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/public-relations` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/quickbooks` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/real-estate` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/recurring` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/remodeling` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/rental` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/retainer` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/roofing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/sage` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/sample` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/self-employed` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/seo` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/service-word` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/services-rendered` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/shopify` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/snow-removal` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/social-media` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/software-development` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/square` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/subcontractor` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/t-shirt` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/teaching` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/therapist` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/tire-shop` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/towing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/trades-and-home-service` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/training` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/translation` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/tree-removal` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/truck-repair` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/vat` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/video-production` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/wave` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/web-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/wedding` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/welding` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/window-tint` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/word` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/work` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoice-template/zoho` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/invoicing` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/legal/privacy` | 회사/외부 안내 카탈로그 | `REQ-PUB-009` |
+| `/legal/terms` | 회사/외부 안내 카탈로그 | `REQ-PUB-009` |
+| `/login` | router | `REQ-AUTH-002`, `REQ-AUTH-003` |
+| `/onboarding` | router | `REQ-AUTH-007` |
+| `/outbound/affiliate-application` | 회사/외부 안내 카탈로그 | `REQ-PUB-009`, `REQ-BEN-002` |
+| `/outbound/affiliate-contact` | 회사/외부 안내 카탈로그 | `REQ-PUB-009`, `REQ-BEN-002` |
+| `/outbound/careers` | 회사/외부 안내 카탈로그 | `REQ-PUB-009` |
+| `/outbound/cookie-policy` | 회사/외부 안내 카탈로그 | `REQ-PUB-009` |
+| `/outbound/linkedin` | 회사/외부 안내 카탈로그 | `REQ-PUB-009` |
+| `/outbound/privacy-contact` | 회사/외부 안내 카탈로그 | `REQ-PUB-009` |
+| `/outbound/reviews/capterra` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/reviews/g2` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/reviews/review-01-kimberly` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/reviews/review-02-laura` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/reviews/review-03-nick` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/reviews/review-04-phil` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/reviews/review-05-megan` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/reviews/review-06-raewyn` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/reviews/review-09-michael` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/reviews/review-11-brianna` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/reviews/review-12-karissa` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/reviews/review-13-omari` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/reviews/review-23-kevin` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-004` |
+| `/outbound/twitter` | 회사/외부 안내 카탈로그 | `REQ-PUB-009` |
+| `/password/new` | router | `REQ-AUTH-005` |
+| `/password/reset` | router | `REQ-AUTH-005` |
+| `/payments` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/preview/subscription` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-003`, `REQ-NAV-004` |
+| `/pricing` | router | `REQ-PUB-003` |
+| `/proposal-template/accounting-request-for-proposal` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/accounting-services` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/advertising-marketing-agency` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/artist` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/artist-residency` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/audit` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/bid` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/book` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/bookkeeping` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/brand-ambassador` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/branding` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/builder` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/building` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/business-marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/business-word-doc` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/coaching` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/collaboration` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/commercial-roofing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/consultant-fee-schedule` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/consulting-ppt` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/content-marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/content-writing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/contractor` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/creative` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/data-entry-proposal-letter` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/demolition` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/design-build` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/digital-marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/digital-marketing-agency` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/e-commerce` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/ecommerce-website-ppt` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/email-marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/engineering-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/event` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/event-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/executive-coaching` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/exhibition` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/facebook-marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/freelance` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/freelance-app-development` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/freelance-bid` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/freelance-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/freelance-proposal-letter` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/freelance-web-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/graphic-design-rfp` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/home-improvement` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/indesign` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/individual-consultant` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/influencer-marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/interior-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/landscape-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/lead-generation` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/life-coach` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/logo-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/management-consulting` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/market-research-ppt` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/marketing-communications` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/marketing-consulting` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/marketing-research` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/marketing-rfp` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/mentoring` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/modern` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/network-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/online` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/painting` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/photography` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/ppc` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/pr` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/product-development` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/product-marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/product-sales` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/professional` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/professional-services` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/project` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/project-management` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/quickbooks` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/recruitment` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/remodel` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/residential-construction` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/retainer` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/sem` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/sem-rfp` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/seo` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/services` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/simple` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/smm` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/social-media-marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/social-media-ppt` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/social-media-rfp` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/software-development` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/spec-sheet` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/translation` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/ux` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/video-production` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/virtual-assistant` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/web-development` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/website-redesign` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/website-word` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/wordpress-website` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposal-template/youtube-marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/proposals` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/quote-template/app-development` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/blank` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/coaching-package` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/consultant` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/contractor` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/creative` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/digital-marketing-pdf` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/ecommerce-website` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/editable` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/formal` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/freelance` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/graphic-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/html` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/interior-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/landscaping` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/logo-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/mobile-application-development` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/online` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/photography` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/price` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/sample` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/service` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/simple` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/social-media-marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/software-development` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/video-production-pdf` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/web-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/quote-template/work` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/rates/freelance` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/referral/:code` | router | `REQ-BEN-001`, `REQ-BEN-002` |
+| `/resources` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/resources/online-signature-maker` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/reviews` | router | `REQ-PUB-004` |
+| `/scheduling` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/scope-of-work-template/consulting-statement-of-work` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/scope-of-work-template/contractor-statement-of-work` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/scope-of-work-template/freelance-statement-of-work` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/scope-of-work-template/interior-design` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/scope-of-work-template/marketing` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/scope-of-work-template/project` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/scope-of-work-template/remodel` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/scope-of-work-template/software-development-sow` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/scope-of-work-template/statement-of-work-contract` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/scope-of-work-template/statement-of-work-pdf` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/scope-of-work-template/website-development` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/self-employment-tax` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/signup` | router | `REQ-AUTH-001`, `REQ-AUTH-002` |
+| `/software` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/accounting` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/agencies` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/architecture` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/beauty-wellness` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/coaching` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/consulting` | 소개 카탈로그 | `REQ-PUB-002` |
+| `/software/design` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/event-planning` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/freelancing` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/health` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/interior-design` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/legal` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/marketing` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/photography` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/professional-services` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/real-estate` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/recruiting` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/small-businesses` | 소개 카탈로그 | `REQ-PUB-002` |
+| `/software/software-development` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/virtual-assistant` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/software/writing` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/support` | router | `REQ-PUB-008` |
+| `/task-management` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/taxes` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/templates` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/templates/:type` | router | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/templates/agreements` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/templates/briefs` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/templates/contracts` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/templates/forms` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/templates/proposals` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/templates/quotes` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/templates/scopes-of-work` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
+| `/time-tracking` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
+| `/two-factor` | router | `REQ-AUTH-006` |
+| `/u/:slug` | router | `REQ-SET-003` |
+| `/verify-email` | router | `REQ-AUTH-004` |
+| `/verify-email/request` | router · 후속 안내 | `REQ-AUTH-004` |
+
+User Web 경로 패턴 664개. 별도 Admin Web: `/login`, `/`, `*` → `REQ-ADM-001`, `REQ-ADM-002`.
+
+경로 정본: [router](../../FE/user-web/src/app/router/router.tsx), [공개 목적지](../../FE/user-web/src/features/public-web/model/public-destinations.ts), [회사](../../FE/user-web/src/features/public-company/data/company-destinations.ts), [소개](../../FE/user-web/src/features/public-introduction/data/introduction-data.ts), [가격/후기](../../FE/user-web/src/features/public-commercial/data/commercial-data.ts), [템플릿](../../FE/user-web/src/features/public-template/data/template-catalog.ts).
+
+<a id="query-entries"></a>
+## 경로 개수에 드러나지 않는 업무 진입
+
+664개는 경로 패턴 수다. 같은 경로의 query·이력 state·열린 창에 실제 생성/수정 업무가 있으므로 아래 진입을 함께 대조했다. 이것은 현재 코드의 주요 업무 진입 색인이며 새 URL/API 계약이나 전체 쿼리 파라미터 명세가 아니다. 상태 소유권·저장 방식은 [2단계 기능명세 초안](FUNCTIONAL_SPEC.md#common-behavior)에 연결한다.
+
+| 현재 진입·상태 | 코드 근거 | 보존할 업무 / 요구 |
+| --- | --- | --- |
+| 전역 `create=client/project/expense` | [AppShell](../../FE/user-web/src/app/layouts/app-shell.tsx) | 고객/프로젝트/비용 생성과 취소, 전역 메뉴 복귀: REQ-NAV-001, REQ-CLI-001, REQ-PRJ-001, REQ-LED-003 |
+| 프로젝트 생성의 `projectOrigin/projectClient/projectStage` | [ProjectCreateHost](../../FE/user-web/src/features/projects/components/project-create-host.tsx) | 고객/보드 진입 문맥 인계: REQ-PRJ-001, REQ-CLI-003 |
+| 고객 `tab`·상세 `section`·목록 복귀 state | [고객 페이지](../../FE/user-web/src/pages/clients/index.tsx), [ClientDetail](../../FE/user-web/src/features/clients/components/client-detail.tsx) | 고객 목록/필드/포털과 프로젝트·청구서·폼·정보: REQ-CLI-002~006 |
+| 프로젝트 상세 `tab` | [ProjectDetail](../../FE/user-web/src/features/projects/components/project-detail.tsx) | 6개 탭과 문서/시간의 동일 프로젝트 연결: REQ-PRJ-006 |
+| `task/taskProject/taskStatus` | [TaskHost](../../FE/user-web/src/features/tasks/components/task-host.tsx) | 신규/기존 할 일, 자동 저장·하위 작업·댓글·시간: REQ-TSK-001~007, REQ-TIM-001~002 |
+| `tab=templates`·`applyTemplate/templateProject` | [할 일 페이지](../../FE/user-web/src/pages/tasks/index.tsx), [템플릿 적용 진입](../../FE/user-web/src/features/tasks/components/task-template-link.tsx) | 템플릿 편집/독립 복사/취소: REQ-TSK-008~010 |
+| `timeEntry=new/timeProject/timeTask`·전역 타이머 | [TimeEntryHost](../../FE/user-web/src/features/time-tracking/components/time-entry-host.tsx), [TimerTracker](../../FE/user-web/src/features/time-tracking/components/timer-tracker.tsx) | 수동 기록과 실행 타이머를 분리: REQ-TIM-001~002 |
+| 서비스 `tab/view/edit/delete`·분류/검색 | [ServiceWorkspace](../../FE/user-web/src/features/services/components/service-workspace.tsx) | 라이브러리·템플릿·수정/삭제: REQ-SVC-001~003 |
+| 제안/계약 `create`·`project` | [ProposalWorkspace](../../FE/user-web/src/features/proposals/components/proposal-workspace.tsx), [ContractWorkspace](../../FE/user-web/src/features/contracts/components/contract-workspace.tsx) | 동일 고객/프로젝트의 문서 생성: REQ-PRO-001, REQ-CON-001 |
+| 청구 `create/client/project/panel/view` | [InvoiceWorkspace](../../FE/user-web/src/features/invoices/components/invoice-workspace.tsx) | 생성·설정·미리보기·입금/결제 안내와 편집 복귀: REQ-INV-001~009 |
+| 폼 `create/template/formView/responseId/responseAction` | [FormWorkspace](../../FE/user-web/src/features/forms/components/form-workspace.tsx), [FormResponses](../../FE/user-web/src/features/forms/components/form-responses.tsx) | 편집·게시·공유·응답 열기/삭제: REQ-FRM-001~008 |
+| 공개 폼 `embed/share/hideHeader` | [PublicFormView](../../FE/user-web/src/features/forms/components/public-form-view.tsx) | 표시 형태와 공유 문맥을 권한/게시본과 구분: REQ-FRM-004~007 |
+| 예약 `scheduleView/eventType`·공개 `zone/month/date` | [SchedulingWorkspace](../../FE/user-web/src/features/scheduling/components/scheduling-workspace.tsx), [공개 예약 조회](../../FE/user-web/src/features/scheduling/hooks/use-public-booking.ts) | 유형 편집과 슬롯 조회: REQ-SCH-001~005 |
+| 장부 `tab/expense/income/bank`와 기간/통화 | [장부 탐색](../../FE/user-web/src/features/bookkeeping/hooks/use-bookkeeping-navigation.ts) | 수입/비용/CSV/은행 안내 복귀 및 집계: REQ-LED-001~008 |
+| 팀 `invite`·초대 주소, 제거 확인 창 | [팀 페이지](../../FE/user-web/src/pages/team-settings/index.tsx), [TeamRowMenu](../../FE/user-web/src/features/team/components/team-row-menu.tsx) | 초대·수락·대기자/가입 멤버 제거: REQ-TEAM-001~004 |
+| 공개 선택의 `publicIntentId`·인증 후 `/auth/continue` | [AuthContinuePage](../../FE/user-web/src/pages/auth-boundary/index.tsx) | 가격/템플릿/청구 초안의 현재 계정 인계; 메일 인증 화면과 구분: REQ-PUB-003, REQ-PUB-010, REQ-PUB-012, REQ-AUTH-001, REQ-AUTH-003, REQ-AUTH-007 |
+
+<a id="source-flows"></a>
+## Bonsai 원본 flow와 기존 G/TG 연결
+
+기존 COVERAGE의 F001~F134와 각 원본 분석의 업무 목적·종료/미확인 경계를 대조했다. 초기 TG 묶음의 일괄 배정을 개별 업무의 관련 요구로 교정했다. 아래 배정은 원본의 모든 버튼이 현재 구현됐다는 판정이 아니다. 원본 이미지를 이번에 전수 재검사하지 않았다. 고객 생성·문의·문서/청구·예약 등의 원본 관찰과 현재 코드의 목 처리·미구현 후속을 구분했다.
+
+미수록·확장·사업 정책은 [미결 질문](OPEN_QUESTIONS.md)에 유지한다. 요구·코드와의 별도 내용 검토 및 보완 후 재검토는 [실행 기록](EXECUTION_PLAN.md#stage1-review-20261216)에 기록했다. G/R/TG 링크를 통해 기존 완료·대기 기록을 보존한다.
+
+| 원본 F | 분석 파일 | 기존 G/R | 담당 TG | 관련 요구 | 원본과 현행의 경계 |
+| --- | --- | --- | --- | --- | --- |
+| [F001](../BONSAI_PARITY/COVERAGE.md#F001-requirements) | [404](<../../bonsai_analysis/flows/404/ANALYSIS.md>) | G14 | [TG05](../TOSS_UXUI_PLAN/TG05.md) | `REQ-NAV-004` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F002](../BONSAI_PARITY/COVERAGE.md#F002-requirements) | [Accepting an invitation](<../../bonsai_analysis/flows/Accepting an invitation/ANALYSIS.md>) | G18, R02 | [TG29](../TOSS_UXUI_PLAN/TG29.md) | `REQ-TEAM-003`, `REQ-AUTH-001`, `REQ-AUTH-003`, `REQ-PRJ-002`, `REQ-TSK-002` | 원본 계정/이메일 전후가 달라 단일 성공 세션의 증거 아님. 현재 기존 계정 수락은 FE 근거로 보완 |
+| [F003](../BONSAI_PARITY/COVERAGE.md#F003-requirements) | [Adding a new client](<../../bonsai_analysis/flows/Adding a new client/ANALYSIS.md>) | G19, R03 | [TG07](../TOSS_UXUI_PLAN/TG07.md) | `REQ-NAV-001`, `REQ-CLI-001`, `REQ-CLI-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F004](../BONSAI_PARITY/COVERAGE.md#F004-requirements) | [Affiliate Program](<../../bonsai_analysis/flows/Affiliate Program/ANALYSIS.md>) | G09, R01 | [TG32](../TOSS_UXUI_PLAN/TG32.md) | `REQ-PUB-009`, `REQ-BEN-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F005](../BONSAI_PARITY/COVERAGE.md#F005-requirements) | [Blog](<../../bonsai_analysis/flows/Blog/ANALYSIS.md>) | G05, R01 | [TG35](../TOSS_UXUI_PLAN/TG35.md) | `REQ-PUB-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F006](../BONSAI_PARITY/COVERAGE.md#F006-requirements) | [Blog/Blog detail](<../../bonsai_analysis/flows/Blog/Blog detail/ANALYSIS.md>) | G05, R01 | [TG35](../TOSS_UXUI_PLAN/TG35.md) | `REQ-PUB-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F007](../BONSAI_PARITY/COVERAGE.md#F007-requirements) | [Blog/Searching blog](<../../bonsai_analysis/flows/Blog/Searching blog/ANALYSIS.md>) | G05, R01 | [TG35](../TOSS_UXUI_PLAN/TG35.md) | `REQ-PUB-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F008](../BONSAI_PARITY/COVERAGE.md#F008-requirements) | [Bookkeeping](<../../bonsai_analysis/flows/Bookkeeping/ANALYSIS.md>) | G63, R15 | [TG25](../TOSS_UXUI_PLAN/TG25.md) | `REQ-LED-001`, `REQ-LED-002`, `REQ-LED-003`, `REQ-LED-004` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F009](../BONSAI_PARITY/COVERAGE.md#F009-requirements) | [Bookkeeping/Adding a bookkeeping category](<../../bonsai_analysis/flows/Bookkeeping/Adding a bookkeeping category/ANALYSIS.md>) | G63, R15 | [TG26](../TOSS_UXUI_PLAN/TG26.md) | `REQ-LED-004` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F010](../BONSAI_PARITY/COVERAGE.md#F010-requirements) | [Bookkeeping/Adding a recurring expense](<../../bonsai_analysis/flows/Bookkeeping/Adding a recurring expense/ANALYSIS.md>) | G64, R15 | [TG26](../TOSS_UXUI_PLAN/TG26.md) | `REQ-LED-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F011](../BONSAI_PARITY/COVERAGE.md#F011-requirements) | [Bookkeeping/Adding a recurring expense/Adding an image and note](<../../bonsai_analysis/flows/Bookkeeping/Adding a recurring expense/Adding an image and note/ANALYSIS.md>) | G64, R15 | [TG26](../TOSS_UXUI_PLAN/TG26.md) | `REQ-LED-003`, `REQ-QUA-009` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F012](../BONSAI_PARITY/COVERAGE.md#F012-requirements) | [Bookkeeping/Bookkeeping overview](<../../bonsai_analysis/flows/Bookkeeping/Bookkeeping overview/ANALYSIS.md>) | G69, R05, R15 | [TG25](../TOSS_UXUI_PLAN/TG25.md) | `REQ-LED-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F013](../BONSAI_PARITY/COVERAGE.md#F013-requirements) | [Bookkeeping/Bulk editing expenses](<../../bonsai_analysis/flows/Bookkeeping/Bulk editing expenses/ANALYSIS.md>) | G65, R15 | [TG26](../TOSS_UXUI_PLAN/TG26.md) | `REQ-LED-005` | 원본은 선택한 비용의 분류 변경 관찰이며 삭제 성공은 미관찰. FE 일괄 변경은 개인/사업·분류만 제공; 개인 전환 연결 처리의 개별/일괄 차이는 Q-018 |
+| [F014](../BONSAI_PARITY/COVERAGE.md#F014-requirements) | [Bookkeeping/Connect bank account](<../../bonsai_analysis/flows/Bookkeeping/Connect bank account/ANALYSIS.md>) | G70, R16 | [TG27](../TOSS_UXUI_PLAN/TG27.md) | `REQ-LED-008` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F015](../BONSAI_PARITY/COVERAGE.md#F015-requirements) | [Bookkeeping/Deleting an income](<../../bonsai_analysis/flows/Bookkeeping/Deleting an income/ANALYSIS.md>) | G67, R15 | [TG25](../TOSS_UXUI_PLAN/TG25.md) | `REQ-LED-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F016](../BONSAI_PARITY/COVERAGE.md#F016-requirements) | [Bookkeeping/Downloading expenses](<../../bonsai_analysis/flows/Bookkeeping/Downloading expenses/ANALYSIS.md>) | G68, R16 | [TG27](../TOSS_UXUI_PLAN/TG27.md) | `REQ-LED-006` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F017](../BONSAI_PARITY/COVERAGE.md#F017-requirements) | [Bookkeeping/Filtering expenses](<../../bonsai_analysis/flows/Bookkeeping/Filtering expenses/ANALYSIS.md>) | G66, R15, R20 | [TG25](../TOSS_UXUI_PLAN/TG25.md) | `REQ-LED-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F018](../BONSAI_PARITY/COVERAGE.md#F018-requirements) | [Careers](<../../bonsai_analysis/flows/Careers/ANALYSIS.md>) | G09, R01 | [TG34](../TOSS_UXUI_PLAN/TG34.md) | `REQ-PUB-009` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F019](../BONSAI_PARITY/COVERAGE.md#F019-requirements) | [Clients](<../../bonsai_analysis/flows/Clients/ANALYSIS.md>) | G19, R03 | [TG07](../TOSS_UXUI_PLAN/TG07.md) | `REQ-CLI-002`, `REQ-CLI-004`, `REQ-CLI-006` | 원본 자동화 소개는 실행 근거 아님. FE 목록은 검색/정렬·태그 표시이며 고급 필터/다중 선택은 현재 없음. 현재 설정/포털과 Q-015·025를 구분 |
+| [F020](../BONSAI_PARITY/COVERAGE.md#F020-requirements) | [Clients/Adding a client field](<../../bonsai_analysis/flows/Clients/Adding a client field/ANALYSIS.md>) | G20, R03, R20 | [TG08](../TOSS_UXUI_PLAN/TG08.md) | `REQ-CLI-004` | 필드 정의는 전체 고객 공통. 현재 값 편집·정의 삭제 영향은 FE 근거로 보완 |
+| [F021](../BONSAI_PARITY/COVERAGE.md#F021-requirements) | [Clients/Adding a new project (Clients)](<../../bonsai_analysis/flows/Clients/Adding a new project (Clients)/ANALYSIS.md>) | G21, R03 | [TG09](../TOSS_UXUI_PLAN/TG09.md) | `REQ-PRJ-001`, `REQ-PRJ-006`, `REQ-CLI-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F022](../BONSAI_PARITY/COVERAGE.md#F022-requirements) | [Clients/Enabling portal access](<../../bonsai_analysis/flows/Clients/Enabling portal access/ANALYSIS.md>) | G73, R17 | [TG08](../TOSS_UXUI_PLAN/TG08.md) | `REQ-CLI-006` | 포털 설정 저장까지만 관찰. 외부 고객 인증/실제 공개 성공은 미확인 |
+| [F023](../BONSAI_PARITY/COVERAGE.md#F023-requirements) | [Clients/Uploading a client image](<../../bonsai_analysis/flows/Clients/Uploading a client image/ANALYSIS.md>) | G20, R03, R20 | [TG08](../TOSS_UXUI_PLAN/TG08.md) | `REQ-CLI-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F024](../BONSAI_PARITY/COVERAGE.md#F024-requirements) | [Contact Us](<../../bonsai_analysis/flows/Contact Us/ANALYSIS.md>) | G08, R01 | [TG34](../TOSS_UXUI_PLAN/TG34.md) | `REQ-PUB-008` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F025](../BONSAI_PARITY/COVERAGE.md#F025-requirements) | [Copying referral link](<../../bonsai_analysis/flows/Copying referral link/ANALYSIS.md>) | G81 | [TG32](../TOSS_UXUI_PLAN/TG32.md) | `REQ-BEN-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F026](../BONSAI_PARITY/COVERAGE.md#F026-requirements) | [Creating a new contract](<../../bonsai_analysis/flows/Creating a new contract/ANALYSIS.md>) | G40, G41, R09 | [TG19](../TOSS_UXUI_PLAN/TG19.md) | `REQ-CON-001`, `REQ-CON-002`, `REQ-CON-003` | 생성 뒤 Sent 표시에 발송 과정이 생략됨. 현재 계약 발송 완료로 승격하지 않음 |
+| [F027](../BONSAI_PARITY/COVERAGE.md#F027-requirements) | [Creating a new contract/Contract guide tour](<../../bonsai_analysis/flows/Creating a new contract/Contract guide tour/ANALYSIS.md>) | G42, R09 | [TG19](../TOSS_UXUI_PLAN/TG19.md) | `REQ-CON-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F028](../BONSAI_PARITY/COVERAGE.md#F028-requirements) | [Creating a new contract/Converting contract type](<../../bonsai_analysis/flows/Creating a new contract/Converting contract type/ANALYSIS.md>) | G42, R09 | [TG19](../TOSS_UXUI_PLAN/TG19.md) | `REQ-CON-003` | Fully Editable 전환 관찰과 실제 자유 조항 편집 지원을 구분 |
+| [F029](../BONSAI_PARITY/COVERAGE.md#F029-requirements) | [Creating a new contract/Signing a contract](<../../bonsai_analysis/flows/Creating a new contract/Signing a contract/ANALYSIS.md>) | G43, R09 | [TG19](../TOSS_UXUI_PLAN/TG19.md) | `REQ-CON-004` | 작성자 서명만 관찰. 고객 서명/양측 체결 근거 아님 |
+| [F030](../BONSAI_PARITY/COVERAGE.md#F030-requirements) | [Creating a proposal](<../../bonsai_analysis/flows/Creating a proposal/ANALYSIS.md>) | G36, R09 | [TG17](../TOSS_UXUI_PLAN/TG17.md) | `REQ-PRO-001`, `REQ-PRO-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F031](../BONSAI_PARITY/COVERAGE.md#F031-requirements) | [Creating a proposal/Archiving a proposal](<../../bonsai_analysis/flows/Creating a proposal/Archiving a proposal/ANALYSIS.md>) | G39, R09 | [TG18](../TOSS_UXUI_PLAN/TG18.md) | `REQ-PRO-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F032](../BONSAI_PARITY/COVERAGE.md#F032-requirements) | [Creating a proposal/Changing theme](<../../bonsai_analysis/flows/Creating a proposal/Changing theme/ANALYSIS.md>) | G37, R09 | [TG17](../TOSS_UXUI_PLAN/TG17.md) | `REQ-PRO-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F033](../BONSAI_PARITY/COVERAGE.md#F033-requirements) | [Creating a proposal/Creating a new automation](<../../bonsai_analysis/flows/Creating a proposal/Creating a new automation/ANALYSIS.md>) | G54, R11, R12 | [TG18](../TOSS_UXUI_PLAN/TG18.md) | `REQ-PRO-006` | 자동화 설정 관찰. 과거 수락에 대한 즉시 실행 근거 없음 |
+| [F034](../BONSAI_PARITY/COVERAGE.md#F034-requirements) | [Creating a proposal/Editing header style](<../../bonsai_analysis/flows/Creating a proposal/Editing header style/ANALYSIS.md>) | G37, R09 | [TG17](../TOSS_UXUI_PLAN/TG17.md) | `REQ-PRO-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F035](../BONSAI_PARITY/COVERAGE.md#F035-requirements) | [Creating a proposal/Marking as accepted](<../../bonsai_analysis/flows/Creating a proposal/Marking as accepted/ANALYSIS.md>) | G39, R09 | [TG18](../TOSS_UXUI_PLAN/TG18.md) | `REQ-PRO-005` | 내부 수동 수락이며 실제 고객 수락과 구분 |
+| [F036](../BONSAI_PARITY/COVERAGE.md#F036-requirements) | [Creating a proposal/Sending a proposal](<../../bonsai_analysis/flows/Creating a proposal/Sending a proposal/ANALYSIS.md>) | G38, R09 | [TG18](../TOSS_UXUI_PLAN/TG18.md) | `REQ-PRO-004` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F037](../BONSAI_PARITY/COVERAGE.md#F037-requirements) | [Creating a proposal/Setting proposal expiration date](<../../bonsai_analysis/flows/Creating a proposal/Setting proposal expiration date/ANALYSIS.md>) | G38, R09 | [TG18](../TOSS_UXUI_PLAN/TG18.md) | `REQ-PRO-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F038](../BONSAI_PARITY/COVERAGE.md#F038-requirements) | [Dashboard](<../../bonsai_analysis/flows/Dashboard/ANALYSIS.md>) | G72, R05, R21 | [TG06](../TOSS_UXUI_PLAN/TG06.md) | `REQ-NAV-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F039](../BONSAI_PARITY/COVERAGE.md#F039-requirements) | [Dashboard/Adding company details](<../../bonsai_analysis/flows/Dashboard/Adding company details/ANALYSIS.md>) | G15 | [TG28](../TOSS_UXUI_PLAN/TG28.md) | `REQ-SET-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F040](../BONSAI_PARITY/COVERAGE.md#F040-requirements) | [Dashboard/Adding company details/Uploading company logo](<../../bonsai_analysis/flows/Dashboard/Adding company details/Uploading company logo/ANALYSIS.md>) | G15 | [TG28](../TOSS_UXUI_PLAN/TG28.md) | `REQ-SET-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F041](../BONSAI_PARITY/COVERAGE.md#F041-requirements) | [Dashboard/Adding income manually](<../../bonsai_analysis/flows/Dashboard/Adding income manually/ANALYSIS.md>) | G67, R15 | [TG25](../TOSS_UXUI_PLAN/TG25.md) | `REQ-LED-002`, `REQ-NAV-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F042](../BONSAI_PARITY/COVERAGE.md#F042-requirements) | [Dashboard/Connecting to Google Calendar](<../../bonsai_analysis/flows/Dashboard/Connecting to Google Calendar/ANALYSIS.md>) | G49, R11 | [TG24](../TOSS_UXUI_PLAN/TG24.md) | `REQ-SCH-001` | 원본 Cronofy 경유 관찰. 실제 공급자 채택은 Q-027, Google 동의 화면 미수록 |
+| [F043](../BONSAI_PARITY/COVERAGE.md#F043-requirements) | [Dashboard/Connecting to Google Calendar/Adding event details](<../../bonsai_analysis/flows/Dashboard/Connecting to Google Calendar/Adding event details/ANALYSIS.md>) | G50, R11 | [TG24](../TOSS_UXUI_PLAN/TG24.md) | `REQ-SCH-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F044](../BONSAI_PARITY/COVERAGE.md#F044-requirements) | [Dashboard/Connecting to Google Calendar/Editing advanced settings](<../../bonsai_analysis/flows/Dashboard/Connecting to Google Calendar/Editing advanced settings/ANALYSIS.md>) | G51, R11 | [TG24](../TOSS_UXUI_PLAN/TG24.md) | `REQ-SCH-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F045](../BONSAI_PARITY/COVERAGE.md#F045-requirements) | [Dashboard/Connecting to Google Calendar/Editing an event type](<../../bonsai_analysis/flows/Dashboard/Connecting to Google Calendar/Editing an event type/ANALYSIS.md>) | G52, R11 | [TG24](../TOSS_UXUI_PLAN/TG24.md) | `REQ-SCH-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F046](../BONSAI_PARITY/COVERAGE.md#F046-requirements) | [Dashboard/Connecting to Google Calendar/Editing branding & design](<../../bonsai_analysis/flows/Dashboard/Connecting to Google Calendar/Editing branding & design/ANALYSIS.md>) | G51, R11 | [TG24](../TOSS_UXUI_PLAN/TG24.md) | `REQ-SCH-002`, `REQ-SCH-004` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F047](../BONSAI_PARITY/COVERAGE.md#F047-requirements) | [Dashboard/Connecting to Google Calendar/Setting up availability](<../../bonsai_analysis/flows/Dashboard/Connecting to Google Calendar/Setting up availability/ANALYSIS.md>) | G50, R11 | [TG24](../TOSS_UXUI_PLAN/TG24.md) | `REQ-SCH-001`, `REQ-SCH-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F048](../BONSAI_PARITY/COVERAGE.md#F048-requirements) | [Dashboard/Connecting to Google Calendar/View booking page](<../../bonsai_analysis/flows/Dashboard/Connecting to Google Calendar/View booking page/ANALYSIS.md>) | G53, R11 | [TG24](../TOSS_UXUI_PLAN/TG24.md) | `REQ-SCH-005` | 슬롯 선택까지. 예약 확정·변경·취소는 Q-017 |
+| [F049](../BONSAI_PARITY/COVERAGE.md#F049-requirements) | [Dashboard/Create a contact form (template)](<../../bonsai_analysis/flows/Dashboard/Create a contact form (template)/ANALYSIS.md>) | G44, R10 | [TG22](../TOSS_UXUI_PLAN/TG22.md) | `REQ-FRM-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F050](../BONSAI_PARITY/COVERAGE.md#F050-requirements) | [Dashboard/Create a contact form (template)/Filtering contact templates](<../../bonsai_analysis/flows/Dashboard/Create a contact form (template)/Filtering contact templates/ANALYSIS.md>) | G44, R10 | [TG22](../TOSS_UXUI_PLAN/TG22.md) | `REQ-FRM-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F051](../BONSAI_PARITY/COVERAGE.md#F051-requirements) | [Dashboard/Create a contact form (template)/Searching templates](<../../bonsai_analysis/flows/Dashboard/Create a contact form (template)/Searching templates/ANALYSIS.md>) | G44, R10 | [TG22](../TOSS_UXUI_PLAN/TG22.md) | `REQ-FRM-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F052](../BONSAI_PARITY/COVERAGE.md#F052-requirements) | [Dashboard/Create a contact form (template)/Using a template](<../../bonsai_analysis/flows/Dashboard/Create a contact form (template)/Using a template/ANALYSIS.md>) | G44, R10 | [TG22](../TOSS_UXUI_PLAN/TG22.md) | `REQ-FRM-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F053](../BONSAI_PARITY/COVERAGE.md#F053-requirements) | [Dashboard/Hiding sidebar](<../../bonsai_analysis/flows/Dashboard/Hiding sidebar/ANALYSIS.md>) | G14 | [TG05](../TOSS_UXUI_PLAN/TG05.md) | `REQ-NAV-001` | 원본 아이콘 축소 사이드바. 현재 토스 방향 PC 메뉴/좁은 폭 전체 메뉴로 대체; 동일 배치 복원 요구 아님 |
+| [F054](../BONSAI_PARITY/COVERAGE.md#F054-requirements) | [Dashboard/Marking a task as complete](<../../bonsai_analysis/flows/Dashboard/Marking a task as complete/ANALYSIS.md>) | G28, R06 | [TG11](../TOSS_UXUI_PLAN/TG11.md) | `REQ-TSK-002`, `REQ-NAV-003` | 대시보드 완료가 전체/프로젝트의 같은 할 일에 반영되는 연결 포함 |
+| [F055](../BONSAI_PARITY/COVERAGE.md#F055-requirements) | [Filtering all templates](<../../bonsai_analysis/flows/Filtering all templates/ANALYSIS.md>) | G06, R01 | [TG36](../TOSS_UXUI_PLAN/TG36.md) | `REQ-PUB-010` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F056](../BONSAI_PARITY/COVERAGE.md#F056-requirements) | [Filtering all templates/Template detail](<../../bonsai_analysis/flows/Filtering all templates/Template detail/ANALYSIS.md>) | G06, R01 | [TG36](../TOSS_UXUI_PLAN/TG36.md) | `REQ-PUB-010` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F057](../BONSAI_PARITY/COVERAGE.md#F057-requirements) | [Forms](<../../bonsai_analysis/flows/Forms/ANALYSIS.md>) | G45, R10 | [TG22](../TOSS_UXUI_PLAN/TG22.md) | `REQ-FRM-001`, `REQ-FRM-006` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F058](../BONSAI_PARITY/COVERAGE.md#F058-requirements) | [Forms/Adding questions to a form](<../../bonsai_analysis/flows/Forms/Adding questions to a form/ANALYSIS.md>) | G45, R10 | [TG22](../TOSS_UXUI_PLAN/TG22.md) | `REQ-FRM-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F059](../BONSAI_PARITY/COVERAGE.md#F059-requirements) | [Forms/Form responses](<../../bonsai_analysis/flows/Forms/Form responses/ANALYSIS.md>) | G46, R10 | [TG23](../TOSS_UXUI_PLAN/TG23.md) | `REQ-FRM-006` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F060](../BONSAI_PARITY/COVERAGE.md#F060-requirements) | [Forms/Form responses/Giving a response](<../../bonsai_analysis/flows/Forms/Form responses/Giving a response/ANALYSIS.md>) | G48, R10 | [TG23](../TOSS_UXUI_PLAN/TG23.md) | `REQ-FRM-007` | 원본 입력 이름과 후속 고객 표시명 불일치. 고객 자동 생성 정책의 근거 아님 |
+| [F061](../BONSAI_PARITY/COVERAGE.md#F061-requirements) | [Forms/Form responses/Response detail](<../../bonsai_analysis/flows/Forms/Form responses/Response detail/ANALYSIS.md>) | G48, R10 | [TG23](../TOSS_UXUI_PLAN/TG23.md) | `REQ-FRM-006` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F062](../BONSAI_PARITY/COVERAGE.md#F062-requirements) | [Forms/Reordering questions](<../../bonsai_analysis/flows/Forms/Reordering questions/ANALYSIS.md>) | G45, R10 | [TG22](../TOSS_UXUI_PLAN/TG22.md) | `REQ-FRM-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F063](../BONSAI_PARITY/COVERAGE.md#F063-requirements) | [Forms/Sharing a form](<../../bonsai_analysis/flows/Forms/Sharing a form/ANALYSIS.md>) | G47, R10 | [TG23](../TOSS_UXUI_PLAN/TG23.md) | `REQ-FRM-005` | 원본은 공유 UI와 캡처상 발송 성공 관찰. FE는 목 발송·명시적 공유 문맥 연결이며 실제 전달/본인 확인은 아님. 공유 이력 버전과 링크의 최신 게시본을 구분 |
+| [F064](../BONSAI_PARITY/COVERAGE.md#F064-requirements) | [Freelancers](<../../bonsai_analysis/flows/Freelancers/ANALYSIS.md>) | G03, R01 | [TG33](../TOSS_UXUI_PLAN/TG33.md) | `REQ-PUB-002` | 폴더명 Freelancers지만 실제 Small businesses 소개. 분류명으로 기능을 추정하지 않음 |
+| [F065](../BONSAI_PARITY/COVERAGE.md#F065-requirements) | [Help Center](<../../bonsai_analysis/flows/Help Center/ANALYSIS.md>) | G08, R01 | [TG35](../TOSS_UXUI_PLAN/TG35.md) | `REQ-PUB-006` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F066](../BONSAI_PARITY/COVERAGE.md#F066-requirements) | [Help Center/Help article detail](<../../bonsai_analysis/flows/Help Center/Help article detail/ANALYSIS.md>) | G08, R01 | [TG35](../TOSS_UXUI_PLAN/TG35.md) | `REQ-PUB-006`, `REQ-PUB-007` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F067](../BONSAI_PARITY/COVERAGE.md#F067-requirements) | [Industries (Consulting)](<../../bonsai_analysis/flows/Industries (Consulting)/ANALYSIS.md>) | G03, R01 | [TG33](../TOSS_UXUI_PLAN/TG33.md) | `REQ-PUB-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F068](../BONSAI_PARITY/COVERAGE.md#F068-requirements) | [Inviting a member](<../../bonsai_analysis/flows/Inviting a member/ANALYSIS.md>) | G17, R02 | [TG29](../TOSS_UXUI_PLAN/TG29.md) | `REQ-TEAM-001`, `REQ-TEAM-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F069](../BONSAI_PARITY/COVERAGE.md#F069-requirements) | [Invoice templates](<../../bonsai_analysis/flows/Invoice templates/ANALYSIS.md>) | G06, R01 | [TG36](../TOSS_UXUI_PLAN/TG36.md) | `REQ-PUB-010`, `REQ-PUB-011` | 파일 형식/CTA 소개. 실제 파일 수신·Office 성공은 미확인 |
+| [F070](../BONSAI_PARITY/COVERAGE.md#F070-requirements) | [Invoices](<../../bonsai_analysis/flows/Invoices/ANALYSIS.md>) | G55, R13 | [TG20](../TOSS_UXUI_PLAN/TG20.md) | `REQ-INV-001`, `REQ-INV-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F071](../BONSAI_PARITY/COVERAGE.md#F071-requirements) | [Invoices/Adding a new invoice](<../../bonsai_analysis/flows/Invoices/Adding a new invoice/ANALYSIS.md>) | G57, R14 | [TG20](../TOSS_UXUI_PLAN/TG20.md) | `REQ-INV-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F072](../BONSAI_PARITY/COVERAGE.md#F072-requirements) | [Invoices/Adding a new invoice/Adding unbilled time](<../../bonsai_analysis/flows/Invoices/Adding a new invoice/Adding unbilled time/ANALYSIS.md>) | G59, R07, R13 | [TG20](../TOSS_UXUI_PLAN/TG20.md) | `REQ-INV-004`, `REQ-TIM-004` | 원시 3607초 관찰. 현행 none 단일 선택과 금액 계산을 분리; 분 단위 올림 미구현 |
+| [F073](../BONSAI_PARITY/COVERAGE.md#F073-requirements) | [Invoices/Adding a new invoice/Editing an item](<../../bonsai_analysis/flows/Invoices/Adding a new invoice/Editing an item/ANALYSIS.md>) | G58, R08, R13 | [TG20](../TOSS_UXUI_PLAN/TG20.md) | `REQ-INV-003`, `REQ-SVC-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F074](../BONSAI_PARITY/COVERAGE.md#F074-requirements) | [Invoices/Adding a new invoice/Editing invoice header](<../../bonsai_analysis/flows/Invoices/Adding a new invoice/Editing invoice header/ANALYSIS.md>) | G58, R08, R13 | [TG20](../TOSS_UXUI_PLAN/TG20.md) | `REQ-INV-003`, `REQ-SET-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F075](../BONSAI_PARITY/COVERAGE.md#F075-requirements) | [Invoices/Adding a new invoice/Enable auto-sending](<../../bonsai_analysis/flows/Invoices/Adding a new invoice/Enable auto-sending/ANALYSIS.md>) | G61, R13, R14 | [TG21](../TOSS_UXUI_PLAN/TG21.md) | `REQ-INV-007` | 미래 발행일 검증 실패 관찰. 예약 성공/실제 발송은 FE 목과 후속 목표로 구분 |
+| [F076](../BONSAI_PARITY/COVERAGE.md#F076-requirements) | [Invoices/Adding a new invoice/Preview invoice](<../../bonsai_analysis/flows/Invoices/Adding a new invoice/Preview invoice/ANALYSIS.md>) | G60, R13 | [TG20](../TOSS_UXUI_PLAN/TG20.md) | `REQ-INV-006` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F077](../BONSAI_PARITY/COVERAGE.md#F077-requirements) | [Invoices/Adding a new invoice/Record payment](<../../bonsai_analysis/flows/Invoices/Adding a new invoice/Record payment/ANALYSIS.md>) | G62, R13, R14 | [TG21](../TOSS_UXUI_PLAN/TG21.md) | `REQ-INV-008` | 원본은 구독형 입금 시도 차단. FE도 구독형 수동입금은 거절하며 일반 청구서 부분/잔여 수납·장부 연결·알림 의도 저장은 FE 보완 근거. 메일 실행은 없음 |
+| [F078](../BONSAI_PARITY/COVERAGE.md#F078-requirements) | [Invoices/Connecting to Stripe](<../../bonsai_analysis/flows/Invoices/Connecting to Stripe/ANALYSIS.md>) | G56, R13 | [TG21](../TOSS_UXUI_PLAN/TG21.md) | `REQ-INV-009` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F079](../BONSAI_PARITY/COVERAGE.md#F079-requirements) | [Invoices/Connecting to Stripe/Turning off card payments](<../../bonsai_analysis/flows/Invoices/Connecting to Stripe/Turning off card payments/ANALYSIS.md>) | G56, R13 | [TG21](../TOSS_UXUI_PLAN/TG21.md) | `REQ-INV-009` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F080](../BONSAI_PARITY/COVERAGE.md#F080-requirements) | [Invoices/Editing default values (Invoices)](<../../bonsai_analysis/flows/Invoices/Editing default values (Invoices)/ANALYSIS.md>) | G55, R13 | [TG20](../TOSS_UXUI_PLAN/TG20.md) | `REQ-INV-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F081](../BONSAI_PARITY/COVERAGE.md#F081-requirements) | [Invoices/Updating invoice settings](<../../bonsai_analysis/flows/Invoices/Updating invoice settings/ANALYSIS.md>) | G55, R13 | [TG20](../TOSS_UXUI_PLAN/TG20.md) | `REQ-INV-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F082](../BONSAI_PARITY/COVERAGE.md#F082-requirements) | [Landing page](<../../bonsai_analysis/flows/Landing page/ANALYSIS.md>) | G02, R01 | [TG33](../TOSS_UXUI_PLAN/TG33.md) | `REQ-PUB-001`, `REQ-PUB-004`, `REQ-PUB-008` | 원본에 hero 상단 미수록. 현행 canvas/헤더 연출은 사용자 결정·TG33 근거 |
+| [F083](../BONSAI_PARITY/COVERAGE.md#F083-requirements) | [Logging in](<../../bonsai_analysis/flows/Logging in/ANALYSIS.md>) | G11, R02 | [TG39](../TOSS_UXUI_PLAN/TG39.md) | `REQ-AUTH-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F084](../BONSAI_PARITY/COVERAGE.md#F084-requirements) | [Logging in/Resetting password](<../../bonsai_analysis/flows/Logging in/Resetting password/ANALYSIS.md>) | G12, R02 | [TG39](../TOSS_UXUI_PLAN/TG39.md) | `REQ-AUTH-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F085](../BONSAI_PARITY/COVERAGE.md#F085-requirements) | [Logging out](<../../bonsai_analysis/flows/Logging out/ANALYSIS.md>) | G11, R02 | [TG39](../TOSS_UXUI_PLAN/TG39.md) | `REQ-AUTH-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F086](../BONSAI_PARITY/COVERAGE.md#F086-requirements) | [Onboarding](<../../bonsai_analysis/flows/Onboarding/ANALYSIS.md>) | G10, R02 | [TG38](../TOSS_UXUI_PLAN/TG38.md) | `REQ-AUTH-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F087](../BONSAI_PARITY/COVERAGE.md#F087-requirements) | [Onboarding/Completing account setup](<../../bonsai_analysis/flows/Onboarding/Completing account setup/ANALYSIS.md>) | G13, R02 | [TG38](../TOSS_UXUI_PLAN/TG38.md) | `REQ-AUTH-007` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F088](../BONSAI_PARITY/COVERAGE.md#F088-requirements) | [Perks](<../../bonsai_analysis/flows/Perks/ANALYSIS.md>) | G82, R01 | [TG32](../TOSS_UXUI_PLAN/TG32.md) | `REQ-BEN-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F089](../BONSAI_PARITY/COVERAGE.md#F089-requirements) | [Pricing](<../../bonsai_analysis/flows/Pricing/ANALYSIS.md>) | G04, R01 | [TG34](../TOSS_UXUI_PLAN/TG34.md) | `REQ-PUB-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F090](../BONSAI_PARITY/COVERAGE.md#F090-requirements) | [Privacy](<../../bonsai_analysis/flows/Privacy/ANALYSIS.md>) | G09, R01 | [TG34](../TOSS_UXUI_PLAN/TG34.md) | `REQ-PUB-009` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F091](../BONSAI_PARITY/COVERAGE.md#F091-requirements) | [Products (CRM)](<../../bonsai_analysis/flows/Products (CRM)/ANALYSIS.md>) | G03, R01 | [TG33](../TOSS_UXUI_PLAN/TG33.md) | `REQ-PUB-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F092](../BONSAI_PARITY/COVERAGE.md#F092-requirements) | [Project detail](<../../bonsai_analysis/flows/Project detail/ANALYSIS.md>) | G24, R05 | [TG10](../TOSS_UXUI_PLAN/TG10.md) | `REQ-PRJ-005`, `REQ-PRJ-006` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F093](../BONSAI_PARITY/COVERAGE.md#F093-requirements) | [Project detail/Adding a task](<../../bonsai_analysis/flows/Project detail/Adding a task/ANALYSIS.md>) | G25, R06 | [TG11](../TOSS_UXUI_PLAN/TG11.md) | `REQ-TSK-001`, `REQ-TSK-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F094](../BONSAI_PARITY/COVERAGE.md#F094-requirements) | [Project detail/Adding a task/Adding a comment](<../../bonsai_analysis/flows/Project detail/Adding a task/Adding a comment/ANALYSIS.md>) | G27, R06 | [TG12](../TOSS_UXUI_PLAN/TG12.md) | `REQ-TSK-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F095](../BONSAI_PARITY/COVERAGE.md#F095-requirements) | [Project detail/Adding a task/Adding a time entry](<../../bonsai_analysis/flows/Project detail/Adding a task/Adding a time entry/ANALYSIS.md>) | G33, R07 | [TG14](../TOSS_UXUI_PLAN/TG14.md) | `REQ-TIM-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F096](../BONSAI_PARITY/COVERAGE.md#F096-requirements) | [Project detail/Adding a task/Adding subtasks](<../../bonsai_analysis/flows/Project detail/Adding a task/Adding subtasks/ANALYSIS.md>) | G26, R06 | [TG12](../TOSS_UXUI_PLAN/TG12.md) | `REQ-TSK-004` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F097](../BONSAI_PARITY/COVERAGE.md#F097-requirements) | [Project detail/Adding a task/Archiving a task](<../../bonsai_analysis/flows/Project detail/Adding a task/Archiving a task/ANALYSIS.md>) | G29, R06 | [TG11](../TOSS_UXUI_PLAN/TG11.md) | `REQ-TSK-007` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F098](../BONSAI_PARITY/COVERAGE.md#F098-requirements) | [Project detail/Adding a task/Continue tracking time](<../../bonsai_analysis/flows/Project detail/Adding a task/Continue tracking time/ANALYSIS.md>) | G32, R07 | [TG14](../TOSS_UXUI_PLAN/TG14.md) | `REQ-TIM-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F099](../BONSAI_PARITY/COVERAGE.md#F099-requirements) | [Project detail/Adding a task/Deleting a task](<../../bonsai_analysis/flows/Project detail/Adding a task/Deleting a task/ANALYSIS.md>) | G29, R06 | [TG11](../TOSS_UXUI_PLAN/TG11.md) | `REQ-TSK-007` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F100](../BONSAI_PARITY/COVERAGE.md#F100-requirements) | [Project detail/Adding a task/Editing a subtask](<../../bonsai_analysis/flows/Project detail/Adding a task/Editing a subtask/ANALYSIS.md>) | G26, R06 | [TG12](../TOSS_UXUI_PLAN/TG12.md) | `REQ-TSK-004` | 원본 완료/담당 지정만 관찰. 하위 작업 이름 수정은 FE 보완 근거 |
+| [F101](../BONSAI_PARITY/COVERAGE.md#F101-requirements) | [Project detail/Adding a task/Editing status settings](<../../bonsai_analysis/flows/Project detail/Adding a task/Editing status settings/ANALYSIS.md>) | G28, R06 | [TG11](../TOSS_UXUI_PLAN/TG11.md) | `REQ-TSK-006` | 원본은 상태 색상 변경 관찰. FE는 Owner의 이름/색상·미완료 두 상태 순서 변경, Done 마지막 고정. 상태 추가/삭제의 근거 아님 |
+| [F102](../BONSAI_PARITY/COVERAGE.md#F102-requirements) | [Project detail/Editing project name](<../../bonsai_analysis/flows/Project detail/Editing project name/ANALYSIS.md>) | G24, R05 | [TG10](../TOSS_UXUI_PLAN/TG10.md) | `REQ-PRJ-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F103](../BONSAI_PARITY/COVERAGE.md#F103-requirements) | [Project detail/Editing project settings](<../../bonsai_analysis/flows/Project detail/Editing project settings/ANALYSIS.md>) | G24, R05 | [TG10](../TOSS_UXUI_PLAN/TG10.md) | `REQ-PRJ-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F104](../BONSAI_PARITY/COVERAGE.md#F104-requirements) | [Project detail/Updating project status](<../../bonsai_analysis/flows/Project detail/Updating project status/ANALYSIS.md>) | G23, R05, R20 | [TG09](../TOSS_UXUI_PLAN/TG09.md) | `REQ-PRJ-003` | 완료/보관/삭제 메뉴 노출만으로 실행 성공을 확정하지 않음 |
+| [F105](../BONSAI_PARITY/COVERAGE.md#F105-requirements) | [Projects](<../../bonsai_analysis/flows/Projects/ANALYSIS.md>) | G22, R20 | [TG09](../TOSS_UXUI_PLAN/TG09.md) | `REQ-PRJ-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F106](../BONSAI_PARITY/COVERAGE.md#F106-requirements) | [Projects/Adding a tag](<../../bonsai_analysis/flows/Projects/Adding a tag/ANALYSIS.md>) | G23, R05, R20 | [TG09](../TOSS_UXUI_PLAN/TG09.md) | `REQ-PRJ-004` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F107](../BONSAI_PARITY/COVERAGE.md#F107-requirements) | [Projects/Creating a project (Projects)](<../../bonsai_analysis/flows/Projects/Creating a project (Projects)/ANALYSIS.md>) | G21, R03 | [TG09](../TOSS_UXUI_PLAN/TG09.md) | `REQ-PRJ-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F108](../BONSAI_PARITY/COVERAGE.md#F108-requirements) | [Projects/Reordering projects](<../../bonsai_analysis/flows/Projects/Reordering projects/ANALYSIS.md>) | G23, R05, R20 | [TG09](../TOSS_UXUI_PLAN/TG09.md) | `REQ-PRJ-003` | 폴더명 reorder지만 관찰은 다른 단계로 이동. 같은 열 순서는 FE 근거 |
+| [F109](../BONSAI_PARITY/COVERAGE.md#F109-requirements) | [Projects/Switching to list view](<../../bonsai_analysis/flows/Projects/Switching to list view/ANALYSIS.md>) | G22, R20 | [TG09](../TOSS_UXUI_PLAN/TG09.md) | `REQ-PRJ-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F110](../BONSAI_PARITY/COVERAGE.md#F110-requirements) | [Reviews](<../../bonsai_analysis/flows/Reviews/ANALYSIS.md>) | G04, R01 | [TG34](../TOSS_UXUI_PLAN/TG34.md) | `REQ-PUB-004` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F111](../BONSAI_PARITY/COVERAGE.md#F111-requirements) | [Scheduling](<../../bonsai_analysis/flows/Scheduling/ANALYSIS.md>) | G52, R11 | [TG24](../TOSS_UXUI_PLAN/TG24.md) | `REQ-SCH-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F112](../BONSAI_PARITY/COVERAGE.md#F112-requirements) | [Scheduling/Copying a booking page](<../../bonsai_analysis/flows/Scheduling/Copying a booking page/ANALYSIS.md>) | G52, R11 | [TG24](../TOSS_UXUI_PLAN/TG24.md) | `REQ-SCH-004` | 링크 복사와 업그레이드 안내. 예약 유형 복제/Business 구독 성공 아님 |
+| [F113](../BONSAI_PARITY/COVERAGE.md#F113-requirements) | [Searching Bonsai](<../../bonsai_analysis/flows/Searching Bonsai/ANALYSIS.md>) | G71, R20 | [TG05](../TOSS_UXUI_PLAN/TG05.md) | `REQ-NAV-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F114](../BONSAI_PARITY/COVERAGE.md#F114-requirements) | [Services](<../../bonsai_analysis/flows/Services/ANALYSIS.md>) | G35, R08 | [TG16](../TOSS_UXUI_PLAN/TG16.md) | `REQ-SVC-001` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F115](../BONSAI_PARITY/COVERAGE.md#F115-requirements) | [Services/Adding a service to library](<../../bonsai_analysis/flows/Services/Adding a service to library/ANALYSIS.md>) | G35, R08 | [TG16](../TOSS_UXUI_PLAN/TG16.md) | `REQ-SVC-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F116](../BONSAI_PARITY/COVERAGE.md#F116-requirements) | [Settings](<../../bonsai_analysis/flows/Settings/ANALYSIS.md>) | G74, R18 | [TG30](../TOSS_UXUI_PLAN/TG30.md) | `REQ-SET-001`, `REQ-SET-002`, `REQ-SET-004`, `REQ-SET-005`, `REQ-SET-006`, `REQ-SET-008`, `REQ-TEAM-001`, `REQ-SUB-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F117](../BONSAI_PARITY/COVERAGE.md#F117-requirements) | [Settings/Deleting account](<../../bonsai_analysis/flows/Settings/Deleting account/ANALYSIS.md>) | G76, R18 | [TG30](../TOSS_UXUI_PLAN/TG30.md) | `REQ-SET-007`, `REQ-AUTH-003` | 로그인 화면 복귀가 실제 계정/업무 완전 삭제의 증거는 아님 |
+| [F118](../BONSAI_PARITY/COVERAGE.md#F118-requirements) | [Settings/Disabling public profile](<../../bonsai_analysis/flows/Settings/Disabling public profile/ANALYSIS.md>) | G15 | [TG28](../TOSS_UXUI_PLAN/TG28.md) | `REQ-SET-003` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F119](../BONSAI_PARITY/COVERAGE.md#F119-requirements) | [Settings/Editing branding settings](<../../bonsai_analysis/flows/Settings/Editing branding settings/ANALYSIS.md>) | G16 | [TG28](../TOSS_UXUI_PLAN/TG28.md) | `REQ-SET-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F120](../BONSAI_PARITY/COVERAGE.md#F120-requirements) | [Settings/Editing notification settings](<../../bonsai_analysis/flows/Settings/Editing notification settings/ANALYSIS.md>) | G75, R18, R21 | [TG30](../TOSS_UXUI_PLAN/TG30.md) | `REQ-SET-005` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F121](../BONSAI_PARITY/COVERAGE.md#F121-requirements) | [Settings/Enable client mode](<../../bonsai_analysis/flows/Settings/Enable client mode/ANALYSIS.md>) | G77, R18 | [TG30](../TOSS_UXUI_PLAN/TG30.md) | `REQ-SET-006` | 모드 활성화가 아닌 업그레이드 안내. 실제 전환은 Q-020 |
+| [F122](../BONSAI_PARITY/COVERAGE.md#F122-requirements) | [Settings/Importing a CSV](<../../bonsai_analysis/flows/Settings/Importing a CSV/ANALYSIS.md>) | G78, R16 | [TG27](../TOSS_UXUI_PLAN/TG27.md) | `REQ-LED-007`, `REQ-SET-008` | 원본은 매핑 실패. 현재 비용 CSV 전 행 검증/반입 성공은 FE 보완 근거 |
+| [F123](../BONSAI_PARITY/COVERAGE.md#F123-requirements) | [Settings/Removing a user](<../../bonsai_analysis/flows/Settings/Removing a user/ANALYSIS.md>) | G17, R02 | [TG29](../TOSS_UXUI_PLAN/TG29.md) | `REQ-TEAM-004` | 원본은 대기자 제거만. 현재 가입 멤버 제거·접근 회수도 FE에서 확인됨 |
+| [F124](../BONSAI_PARITY/COVERAGE.md#F124-requirements) | [Settings/Uploading profile picture](<../../bonsai_analysis/flows/Settings/Uploading profile picture/ANALYSIS.md>) | G74, R18 | [TG30](../TOSS_UXUI_PLAN/TG30.md) | `REQ-SET-004` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F125](../BONSAI_PARITY/COVERAGE.md#F125-requirements) | [Starting time tracking](<../../bonsai_analysis/flows/Starting time tracking/ANALYSIS.md>) | G32, R07 | [TG14](../TOSS_UXUI_PLAN/TG14.md) | `REQ-TIM-002` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F126](../BONSAI_PARITY/COVERAGE.md#F126-requirements) | [Subscribing to Starter plan](<../../bonsai_analysis/flows/Subscribing to Starter plan/ANALYSIS.md>) | G79, R18 | [TG31](../TOSS_UXUI_PLAN/TG31.md) | `REQ-SUB-001`, `REQ-SUB-002` | 원본 Starter 표본 가격/결제. OneHand 실제 판매/결제 정책 아님 |
+| [F127](../BONSAI_PARITY/COVERAGE.md#F127-requirements) | [Subscribing to Starter plan/Canceling subscription](<../../bonsai_analysis/flows/Subscribing to Starter plan/Canceling subscription/ANALYSIS.md>) | G80, R18 | [TG31](../TOSS_UXUI_PLAN/TG31.md) | `REQ-SUB-003`, `REQ-SUB-004` | 기간 말 해지 예약과 후속 의견 제출을 별도 결과로 구분 |
+| [F128](../BONSAI_PARITY/COVERAGE.md#F128-requirements) | [Tasks](<../../bonsai_analysis/flows/Tasks/ANALYSIS.md>) | G25, R06 | [TG11](../TOSS_UXUI_PLAN/TG11.md) | `REQ-TSK-002`, `REQ-TSK-008` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F129](../BONSAI_PARITY/COVERAGE.md#F129-requirements) | [Tasks/Adding a task (template)](<../../bonsai_analysis/flows/Tasks/Adding a task (template)/ANALYSIS.md>) | G31, R06 | [TG13](../TOSS_UXUI_PLAN/TG13.md) | `REQ-TSK-010` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F130](../BONSAI_PARITY/COVERAGE.md#F130-requirements) | [Tasks/Creating a task template](<../../bonsai_analysis/flows/Tasks/Creating a task template/ANALYSIS.md>) | G30, R06 | [TG13](../TOSS_UXUI_PLAN/TG13.md) | `REQ-TSK-008` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F131](../BONSAI_PARITY/COVERAGE.md#F131-requirements) | [Tasks/Editing a template task](<../../bonsai_analysis/flows/Tasks/Editing a template task/ANALYSIS.md>) | G30, R06 | [TG13](../TOSS_UXUI_PLAN/TG13.md) | `REQ-TSK-009` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F132](../BONSAI_PARITY/COVERAGE.md#F132-requirements) | [Terms & Conditions](<../../bonsai_analysis/flows/Terms & Conditions/ANALYSIS.md>) | G09, R01 | [TG34](../TOSS_UXUI_PLAN/TG34.md) | `REQ-PUB-009` | 약관 상단 1장만 관찰. OneHand 약관 전문/법적 적합성 근거 아님 |
+| [F133](../BONSAI_PARITY/COVERAGE.md#F133-requirements) | [Time Tracking](<../../bonsai_analysis/flows/Time Tracking/ANALYSIS.md>) | G34, R07 | [TG15](../TOSS_UXUI_PLAN/TG15.md) | `REQ-TIM-003`, `REQ-TIM-004` | 관련 업무 관찰. 전체 세부 동작/정책 확정의 증거는 아님 |
+| [F134](../BONSAI_PARITY/COVERAGE.md#F134-requirements) | [Using invoice generator](<../../bonsai_analysis/flows/Using invoice generator/ANALYSIS.md>) | G07, R01 | [TG37](../TOSS_UXUI_PLAN/TG37.md) | `REQ-PUB-012`, `REQ-AUTH-001` | 다운로드 시도 뒤 가입 화면. PDF 수신/업무 청구서 생성 완료 아님 |
+
+<a id="requirement-evidence"></a>
+## 요구에서 코드·원본으로 돌아가는 역색인
+
+요구 125개를 빠짐없이 현재 파일 또는 사용자·기술 기준으로 되짚는 표다. 코드는 구현된 능력/제약의 근거이고 수용 기준의 실서비스 충족 증거가 아니다. F가 없는 요구는 원본 캡처 증거를 꾸며 붙이지 않았다. F가 있더라도 같은 업무의 관찰이며, FE가 보완한 동작과 미관찰 정책은 위 흐름별 경계·요구 본문을 따른다. 각 행에서 입력·상태·권한·저장/취소의 기능명세 초안으로 이동할 수 있다. 새 DB/API 계약은 아직 작성하지 않았다.
+
+| 요구 ID | 현재 코드 또는 결정·기술 기준 | 관련 원본 F / 근거 수준 |
+| --- | --- | --- |
+| `REQ-PUB-001` | [index.tsx](<../../FE/user-web/src/pages/public/index.tsx>) · [hero-story.ts](<../../FE/user-web/src/features/public-web/model/hero-story.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pub-001) | F082 |
+| `REQ-PUB-002` | [introduction-data.ts](<../../FE/user-web/src/features/public-introduction/data/introduction-data.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pub-002) | F064, F067, F091 |
+| `REQ-PUB-003` | [commercial-data.ts](<../../FE/user-web/src/features/public-commercial/data/commercial-data.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pub-003) | F089 |
+| `REQ-PUB-004` | [index.tsx](<../../FE/user-web/src/pages/reviews/index.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pub-004) | F082, F110 |
+| `REQ-PUB-005` | [article-catalog.ts](<../../FE/user-web/src/features/public-content/data/article-catalog.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pub-005) | F005, F006, F007 |
+| `REQ-PUB-006` | [index.tsx](<../../FE/user-web/src/pages/help/index.tsx>) · [help-context.ts](<../../FE/user-web/src/features/public-help/data/help-context.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pub-006) | F065, F066 |
+| `REQ-PUB-007` | [index.tsx](<../../FE/user-web/src/pages/help/index.tsx>) · [help-context.ts](<../../FE/user-web/src/features/public-help/data/help-context.ts>) · [help-feedback.tsx](<../../FE/user-web/src/features/public-help/components/help-feedback.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pub-007) | F066 |
+| `REQ-PUB-008` | [index.tsx](<../../FE/user-web/src/pages/support/index.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pub-008) | F024, F082 |
+| `REQ-PUB-009` | [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pub-009) | F004, F018, F090, F132 |
+| `REQ-PUB-010` | [template-catalog.ts](<../../FE/user-web/src/features/public-template/data/template-catalog.ts>) · [template-reader.ts](<../../FE/user-web/src/features/public-template/data/template-reader.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pub-010) | F055, F056, F069 |
+| `REQ-PUB-011` | [template-catalog.ts](<../../FE/user-web/src/features/public-template/data/template-catalog.ts>) · [template-reader.ts](<../../FE/user-web/src/features/public-template/data/template-reader.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pub-011) | F069 |
+| `REQ-PUB-012` | [use-invoice-generator.ts](<../../FE/user-web/src/features/public-invoice/hooks/use-invoice-generator.ts>) · [index.tsx](<../../FE/user-web/src/pages/auth-boundary/index.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pub-012) | F134 |
+| `REQ-AUTH-001` | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-auth-001) | F002, F086, F134 |
+| `REQ-AUTH-002` | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-auth-002) | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 |
+| `REQ-AUTH-003` | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-auth-003) | F002, F083, F085, F117 |
+| `REQ-AUTH-004` | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-auth-004) | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 |
+| `REQ-AUTH-005` | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-auth-005) | F084 |
+| `REQ-AUTH-006` | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-auth-006) | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 |
+| `REQ-AUTH-007` | [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [index.tsx](<../../FE/user-web/src/pages/auth-boundary/index.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-auth-007) | F087 |
+| `REQ-NAV-001` | [app-shell.tsx](<../../FE/user-web/src/app/layouts/app-shell.tsx>) · [account-menu.tsx](<../../FE/user-web/src/features/mock-auth/components/account-menu.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-nav-001) | F003, F053 |
+| `REQ-NAV-002` | [create-search-store.ts](<../../FE/user-web/src/features/global-search/data/create-search-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-nav-002) | F113 |
+| `REQ-NAV-003` | [index.tsx](<../../FE/user-web/src/pages/setup-dashboard/index.tsx>) · [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-nav-003) | F038, F041, F054 |
+| `REQ-NAV-004` | [router.tsx](<../../FE/user-web/src/app/router/router.tsx>) · [route-boundaries.tsx](<../../FE/user-web/src/app/router/route-boundaries.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-nav-004) | F001 |
+| `REQ-CLI-001` | [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-cli-001) | F003 |
+| `REQ-CLI-002` | [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) · [client-list.tsx](<../../FE/user-web/src/features/clients/components/client-list.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-cli-002) | F019 |
+| `REQ-CLI-003` | [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-cli-003) | F003, F021 |
+| `REQ-CLI-004` | [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-cli-004) | F019, F020 |
+| `REQ-CLI-005` | [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-cli-005) | F023 |
+| `REQ-CLI-006` | [create-portal-store.ts](<../../FE/user-web/src/features/client-portal/data/create-portal-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-cli-006) | F019, F022 |
+| `REQ-PRJ-001` | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-prj-001) | F021, F107 |
+| `REQ-PRJ-002` | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-prj-002) | F002, F105, F109 |
+| `REQ-PRJ-003` | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-prj-003) | F104, F108 |
+| `REQ-PRJ-004` | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-prj-004) | F106 |
+| `REQ-PRJ-005` | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-prj-005) | F092, F102, F103 |
+| `REQ-PRJ-006` | [project-tabs.ts](<../../FE/user-web/src/features/projects/model/project-tabs.ts>) · [project-detail.tsx](<../../FE/user-web/src/features/projects/components/project-detail.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-prj-006) | F021, F092 |
+| `REQ-TSK-001` | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tsk-001) | F093 |
+| `REQ-TSK-002` | [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) · [task-board.tsx](<../../FE/user-web/src/features/tasks/components/task-board.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tsk-002) | F002, F054, F128 |
+| `REQ-TSK-003` | [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tsk-003) | F093 |
+| `REQ-TSK-004` | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tsk-004) | F096, F100 |
+| `REQ-TSK-005` | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tsk-005) | F094 |
+| `REQ-TSK-006` | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [task-status-settings.tsx](<../../FE/user-web/src/features/tasks/components/task-status-settings.tsx>) · [task-status-values.ts](<../../FE/user-web/src/features/tasks/model/task-status-values.ts>) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tsk-006) | F101 |
+| `REQ-TSK-007` | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tsk-007) | F097, F099 |
+| `REQ-TSK-008` | [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) · [template-values.ts](<../../FE/user-web/src/features/task-template/model/template-values.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tsk-008) | F128, F130 |
+| `REQ-TSK-009` | [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) · [template-values.ts](<../../FE/user-web/src/features/task-template/model/template-values.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tsk-009) | F131 |
+| `REQ-TSK-010` | [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tsk-010) | F129 |
+| `REQ-TIM-001` | [time-types.ts](<../../FE/user-web/src/features/time-tracking/model/time-types.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tim-001) | F095 |
+| `REQ-TIM-002` | [timer-fields.tsx](<../../FE/user-web/src/features/time-tracking/components/timer-fields.tsx>) · [time-types.ts](<../../FE/user-web/src/features/time-tracking/model/time-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tim-002) | F098, F125 |
+| `REQ-TIM-003` | [time-report.ts](<../../FE/user-web/src/features/time-tracking/model/time-report.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tim-003) | F133 |
+| `REQ-TIM-004` | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-tim-004) | F072, F133 |
+| `REQ-SVC-001` | [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-svc-001) | F073, F114 |
+| `REQ-SVC-002` | [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-svc-002) | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 |
+| `REQ-SVC-003` | [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-svc-003) | F115 |
+| `REQ-PRO-001` | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pro-001) | F030 |
+| `REQ-PRO-002` | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pro-002) | F030 |
+| `REQ-PRO-003` | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pro-003) | F032, F034 |
+| `REQ-PRO-004` | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pro-004) | F036 |
+| `REQ-PRO-005` | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pro-005) | F031, F035, F037 |
+| `REQ-PRO-006` | [proposal-automation.ts](<../../FE/user-web/src/features/proposals/model/proposal-automation.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-pro-006) | F033 |
+| `REQ-CON-001` | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-con-001) | F026 |
+| `REQ-CON-002` | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-con-002) | F026 |
+| `REQ-CON-003` | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-con-003) | F026, F027, F028 |
+| `REQ-CON-004` | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-con-004) | F029 |
+| `REQ-INV-001` | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-inv-001) | F070 |
+| `REQ-INV-002` | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-inv-002) | F071 |
+| `REQ-INV-003` | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [create-invoice-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-inv-003) | F073, F074 |
+| `REQ-INV-004` | [invoice-time-editor.tsx](<../../FE/user-web/src/features/invoices/components/invoice-time-editor.tsx>) · [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-inv-004) | F072 |
+| `REQ-INV-005` | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-inv-005) | F070, F080, F081 |
+| `REQ-INV-006` | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-inv-006) | F076 |
+| `REQ-INV-007` | [invoice-delivery.ts](<../../FE/user-web/src/features/invoices/model/invoice-delivery.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-inv-007) | F075 |
+| `REQ-INV-008` | [invoice-receipt.ts](<../../FE/user-web/src/features/invoices/model/invoice-receipt.ts>) · [invoice-receipt-adapter.ts](<../../FE/user-web/src/features/invoices/data/invoice-receipt-adapter.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-inv-008) | F077 |
+| `REQ-INV-009` | [payment-types.ts](<../../FE/user-web/src/features/invoices/model/payment-types.ts>) · [create-invoice-payment-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-inv-009) | F078, F079 |
+| `REQ-FRM-001` | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-frm-001) | F049, F050, F051, F052, F057 |
+| `REQ-FRM-002` | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-frm-002) | F058, F062 |
+| `REQ-FRM-003` | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-frm-003) | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 |
+| `REQ-FRM-004` | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-frm-004) | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 |
+| `REQ-FRM-005` | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-frm-005) | F063 |
+| `REQ-FRM-006` | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-frm-006) | F057, F059, F061 |
+| `REQ-FRM-007` | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-frm-007) | F060 |
+| `REQ-FRM-008` | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-frm-008) | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 |
+| `REQ-SCH-001` | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sch-001) | F042, F047 |
+| `REQ-SCH-002` | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sch-002) | F043, F045, F046, F111 |
+| `REQ-SCH-003` | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sch-003) | F044, F047 |
+| `REQ-SCH-004` | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sch-004) | F046, F112 |
+| `REQ-SCH-005` | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sch-005) | F048 |
+| `REQ-LED-001` | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-led-001) | F008, F012 |
+| `REQ-LED-002` | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-led-002) | F008, F015, F041 |
+| `REQ-LED-003` | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [expense-commands.ts](<../../FE/user-web/src/features/bookkeeping/data/expense-commands.ts>) · [expense-values.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-values.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-led-003) | F008, F010, F011 |
+| `REQ-LED-004` | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-led-004) | F008, F009 |
+| `REQ-LED-005` | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [bulk-expense-commands.ts](<../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts>) · [expense-values.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-values.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-led-005) | F013, F017 |
+| `REQ-LED-006` | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [use-expense-export.ts](<../../FE/user-web/src/features/bookkeeping/hooks/use-expense-export.ts>) · [expense-export-dialog.tsx](<../../FE/user-web/src/features/bookkeeping/components/expense-export-dialog.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-led-006) | F016 |
+| `REQ-LED-007` | [expense-csv.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-csv.ts>) · [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-led-007) | F122 |
+| `REQ-LED-008` | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-led-008) | F014 |
+| `REQ-SET-001` | [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../FE/user-web/src/features/company-settings/model/settings-types.ts>) · [index.tsx](<../../FE/user-web/src/pages/company-settings/index.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-set-001) | F039, F040, F116 |
+| `REQ-SET-002` | [branding-types.ts](<../../FE/user-web/src/features/document-branding/model/branding-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-set-002) | F074, F116, F119 |
+| `REQ-SET-003` | [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../FE/user-web/src/features/company-settings/model/settings-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-set-003) | F118 |
+| `REQ-SET-004` | [profile-types.ts](<../../FE/user-web/src/features/account-settings/model/profile-types.ts>) · [create-profile-store.ts](<../../FE/user-web/src/features/account-settings/data/create-profile-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-set-004) | F116, F124 |
+| `REQ-SET-005` | [create-notification-store.ts](<../../FE/user-web/src/features/account-settings/data/create-notification-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-set-005) | F116, F120 |
+| `REQ-SET-006` | [client-mode-panel.tsx](<../../FE/user-web/src/features/account-settings/components/client-mode-panel.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-set-006) | F116, F121 |
+| `REQ-SET-007` | [account-deletion-types.ts](<../../FE/user-web/src/features/mock-auth/model/account-deletion-types.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-set-007) | F117 |
+| `REQ-SET-008` | [index.tsx](<../../FE/user-web/src/pages/integrations/index.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-set-008) | F116, F122 |
+| `REQ-TEAM-001` | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-team-001) | F068, F116 |
+| `REQ-TEAM-002` | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-team-002) | F068 |
+| `REQ-TEAM-003` | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-team-003) | F002 |
+| `REQ-TEAM-004` | [team-row-menu.tsx](<../../FE/user-web/src/features/team/components/team-row-menu.tsx>) · [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-team-004) | F123 |
+| `REQ-SUB-001` | [subscription.ts](<../../FE/user-web/src/features/product-subscription/model/subscription.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sub-001) | F126 |
+| `REQ-SUB-002` | [subscription.ts](<../../FE/user-web/src/features/product-subscription/model/subscription.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sub-002) | F116, F126 |
+| `REQ-SUB-003` | [cancellation.ts](<../../FE/user-web/src/features/product-subscription/model/cancellation.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sub-003) | F127 |
+| `REQ-SUB-004` | [cancellation.ts](<../../FE/user-web/src/features/product-subscription/model/cancellation.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sub-004) | F127 |
+| `REQ-BEN-001` | [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) · [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-ben-001) | F025 |
+| `REQ-BEN-002` | [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) · [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-ben-002) | F004 |
+| `REQ-BEN-003` | [perks-source.ts](<../../FE/user-web/src/features/perks/data/perks-source.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-ben-003) | F088 |
+| `REQ-ADM-001` | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-adm-001) | 기존 Admin/BE 코드; Bonsai User Web 원본·TG 사용자 검수 밖 |
+| `REQ-ADM-002` | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-adm-002) | 기존 Admin/BE 코드; Bonsai User Web 원본·TG 사용자 검수 밖 |
+| `REQ-QUA-001` | [026_uxui_toss_clarity_simplicity.md](<../../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md>) · [locale-provider.tsx](<../../FE/user-web/src/lib/i18n/locale-provider.tsx>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-qua-001) | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 |
+| `REQ-QUA-002` | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-qua-002) | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 |
+| `REQ-QUA-003` | [app-providers.tsx](<../../FE/user-web/src/app/providers/app-providers.tsx>) · [README.md](<../../TODO/SERVICE_IMPLEMENTATION_PLAN/README.md>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-qua-003) | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 |
+| `REQ-QUA-004` | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-qua-004) | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 |
+| `REQ-QUA-005` | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-qua-005) | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 |
+| `REQ-QUA-006` | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-qua-006) | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 |
+| `REQ-QUA-007` | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-qua-007) | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 |
+| `REQ-QUA-008` | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-qua-008) | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 |
+| `REQ-QUA-009` | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-qua-009) | F011; 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 |
+| `REQ-QUA-010` | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-qua-010) | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 |
+| `REQ-QUA-011` | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-qua-011) | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 |
+| `REQ-QUA-012` | [000_확정_결정.md](<../../AGENT/PM_AGENT/DECISIONS/000_확정_결정.md>) · [DECISIONS-AND-BLOCKERS.md](<../../TODO/TOSS_UXUI_PLAN/DECISIONS-AND-BLOCKERS.md>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-qua-012) | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 |
+
+## 현재 요구에 자동 추가하지 않는 항목
+
+- 임시 preview의 범용 list/detail/rename/shared와 Reset·시나리오는 실행/검증 기반이다. 별도 고객용 기능으로 승격하지 않는다.
+- 소스가 없는 옛 CRM Object/List/View·AI/meeting-note 등의 폴더명은 구현 기능 수가 아니다. 기존 BE 범용 기능은 [BE 대응](EXISTING_BACKEND.md)에서 재사용 후보로 보존한다.
+- Deals·견적·예측·리소스/휴가·고객 수락/서명·예약 확정·자동화 실행·반복 발행·은행 동기화·환불·실제 고객 포털은 원본/기존 BP에 있더라도 현행 성공 UI와 구분한다. Q-011~025에서 추가 범위를 결정한다.
+- 문서 대조·보완 후 재검토와 FE 기준 채택을 마쳤다. 이번에 브라우저/제품 동작 검증을 다시 한 것은 아니며 외부 실행 조건은 해당 후속 단계에서 확인한다.
+
+<a id="operation-boundaries"></a>
+## 2차 검토: 실제 조작에서 요구로 확인한 경계
+
+파일/경로의 존재만으로 기능을 세지 않고, 버튼·명령의 입력 대상과 저장 제한을 요구에 대조했다. 아래는 2차 검토에서 보완한 연결이며 전체 기능 목록을 대체하지 않는다. 상세 상태 전이 명세나 API 설계는 작성하지 않았다. 소스 읽기 결과이며 브라우저 재현 결과가 아니다.
+
+| 업무 조작 | 현재 코드에서 확인한 경계 | 보완 요구·미결 |
+| --- | --- | --- |
+| 고객 탐색 | 검색/정렬·태그 표시. 필터는 안내, 다중 선택 없음 | REQ-CLI-002 · Q-006·Q-025 |
+| 할 일 조회·상태 설정 | 보드와 요약 목록을 구분. Owner가 이름/색상을 수정하고 Done 마지막 고정, 앞의 두 상태만 순서 교환 | REQ-TSK-002, REQ-TSK-006 · Q-008·Q-025 |
+| 시간 기록·회사 담당자·도움말 평가 | 다른 가입 팀원 수동 기록은 Owner만 허용. 회사 담당자 선택은 읽기 전용. 평가 취소는 저장 진행 중 | REQ-TIM-001, REQ-SET-001, REQ-PUB-007 · Q-003·Q-005·Q-009 |
+| 제안·계약 변경 | 제안 항목/스타일은 미보관 Drafted, Sent에서 내부 수락. 계약 작성자만 초안 서명하고 Finalized는 읽기 전용 | REQ-PRO-002, REQ-PRO-003, REQ-PRO-005, REQ-CON-003, REQ-CON-004 · Q-011·Q-012 |
+| 청구 내용·발송·입금 | 미입금 초안만 내용 수정, 저장 첨부/문서 버전으로 발송 이력 보존. 예약 취소 전 입금/재발송 및 입금 후 재발송 제한, 입금 메모/알림은 로컬 의도 | REQ-INV-003, REQ-INV-007, REQ-INV-008 · Q-013·Q-014·Q-015·Q-022 |
+| 온라인 수납 연결 | 가상 확인/재전송, 시도 취소와 기존 연결 해제 구분, 카드 비활성은 청구/구독 삭제가 아님 | REQ-INV-009 · Q-014·Q-027 |
+| 폼 공유·제출·삭제 | 공유 문맥으로만 고객/프로젝트 연결, 자동 고객 생성 없음. 최신 게시본 확인, 링크 소지와 본인 확인 분리, 응답 삭제 후 중복 방지 기록 보존 | REQ-FRM-005, REQ-FRM-006, REQ-FRM-007, REQ-FRM-008 · Q-005·Q-016 |
+| 비용 개별·일괄 변경 | 청구/상환 완료 수정 금지, 일괄은 분류/개인 여부만 원자 변경. 개인 전환 시 개별은 연결 해제·일괄은 연결 유지 | REQ-LED-003, REQ-LED-005 · Q-018: 경로별 차이의 최종 정책 미결 |
+
+추가 제한의 소스는 위 요구 역색인에 직접 연결했다. 원본 F013/019/063/077/101의 관찰 범위도 현행 경계와 구분했다. [2차 검토 기록](EXECUTION_PLAN.md#stage1-second-review-20261216)에서 보완 결과와 미결을 확인한다.

@@ -1,0 +1,1957 @@
+# 2단계 기능명세서 — 현재 FE 기준
+
+작성일: 2026-12-16 KST · 기준 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · **초안 작성 완료 · 별도 내용 검토 대기**
+
+사용자가 1단계를 한 번 더 검토한 뒤 기능명세를 시작하도록 요청했다. [FE 기준 결정](REQUIREMENTS.md#fe-baseline-20261216)과 [1단계 3차 검토](EXECUTION_PLAN.md#stage1-third-review-20261216)를 따른다. 현재 FE의 화면·입력·권한·상태·저장/취소·오류·연결 결과를 상세화한다. 새로운 기능·DB 테이블·API 계약·공급자를 정하지 않는다.
+
+기능 요구 113개와 공통 품질 요구 12개, 합계 **125개 기존 요구 ID에 1:1 대응**한다. 새 개발 묶음이나 별도 Goal 번호가 아니다. 명세 작성과 문서 구조 검증은 수행했지만 단계 작업 후의 독립적인 내용 검토는 대기다. 제품 실행·실제 인증/저장/발송·사용자 재검수 완료를 뜻하지 않는다.
+
+## 적용 방법
+
+- 본문은 **현재 FE에서 확인한 동작**이다. `REQ-QUA`와 각 항목의 후속 연결 설명은 실서비스 전환의 수용 목표이며 현재 달성 증거와 구분한다.
+- 진입은 사용자 경로/메뉴를 적었다. 카탈로그의 모든 별칭과 실제 664개 경로는 [FE 대응표](FE_COVERAGE.md)에 보존한다. 화면 밖 query/창 진입은 [기존 16묶음](FE_COVERAGE.md#query-entries)을 함께 따른다.
+- 아래 상세의 ‘저장’은 별도 표시가 없으면 현재 앱 문서 수명의 메모리 저장이다. 새 탭/새로고침/브라우저 종료 후 계정·업무·File·타이머 보존을 보장하지 않는다. 서버 영속성은 REQ-QUA-003의 후속 목표다.
+- 표본 이름·날짜·예시 가격·가상 인증 코드·결제 결과는 실제 운영 값을 뜻하지 않는다. 화면의 필수 조건·상태·계산 방식은 현재 기준으로 보존하고 테스트 대체 동작과 분리한다.
+- Q는 후속 확인 연결이다. 현재 FE 동작을 유지할지 재결정받지 않는다. Q-018 비용 연결 차이·FE에 없는 외부 조건은 해당 범위에 남기며 28개 질문의 일괄 답변을 전제하지 않는다.
+- 원본 F의 관찰과 현재 FE 구현은 [요구 역색인](FE_COVERAGE.md#requirement-evidence)으로 되짚는다. 원본 이미지나 실제 Bonsai/Toss를 이번에 실행 검증한 것은 아니다.
+
+<a id="common-behavior"></a>
+## 공통 상태·권한·취소 기준
+
+### 접근 문맥
+
+| 영역 | 현재 경계 |
+| --- | --- |
+| 공개 홈/자료/인증/프로필/공개 폼·예약 | 각 공개 경로의 대상/게시 여부 확인. 공개 제출자의 이름·이메일이나 공유 링크만으로 내부 고객/멤버 권한을 부여하지 않음 |
+| 고객·서비스·제안·계약·청구·폼·예약 설정·장부·팀/제품 구독 | 초대 소속의 접근 제한과 Owner 쓰기 제한을 해당 store에서 확인. 사용자가 ‘멤버’로 적혀 있어도 모든 초대 역할의 전역 접근을 뜻하지 않음. 각 상세의 쓰기 제한을 적용 |
+| 프로젝트·할 일·시간 | 초대된 프로젝트 범위 안에서 조회/업무. 프로젝트 생성/설정 쓰기 제한, 상태 정의/작업 보관·삭제는 Owner, 타 팀원 수동 시간 기록은 Owner만 허용 |
+| 개인 프로필/알림 | 본인 사용자 단위 기록. 회사별 다른 프로필이나 타인의 설정으로 저장하지 않음 |
+| 회사/브랜딩·팀 변경·구독 구매/해지 | 해당 공간 Owner 변경 기준. 팀의 Owner 제거/임의 이전 기능 없음 |
+| Admin Web | 기존 Backend가 확인하는 플랫폼 ADMIN. 업무 공간 Owner와 동일시하지 않음 |
+
+쓰기 전후 현재 actor/workspace/접근 차수를 검증하는 FE 경계를 보존한다. 실제 서버 권한 검증은 후속 설계/구현이다. 오래된 요청이 새 계정/공간/대상에 반영되지 않아야 한다.
+
+### 저장·취소의 범위
+
+| 유형 | 적용 |
+| --- | --- |
+| 조회/검색/필터·미리보기 | 원본 업무 생성/수정 없음. 빈 결과·권한 없음·대상 없음·실패를 구분 |
+| 명시 저장 | 확정 전 입력은 초안. 취소는 초안/진행 요청만 폐기. 성공 후 닫기는 저장 취소가 아님 |
+| 자동 저장 | 일반 작업 제목/설명 확정과 선택형 변경 등 실제 확정 이벤트에서 저장. 창 닫기만으로 이미 저장된 필드가 복원되지 않음 |
+| 다단계 생성 | 제안 생성 중 먼저 저장된 고객·프로젝트는 후속 실패/중단에도 남을 수 있음. 각 저장 단위의 결과와 재시도 재사용을 명시 |
+| 연결 삭제 | 할 일 보관/삭제는 저장 시간을 유지하지만 해당 미저장 타이머는 종료. 폼 응답 삭제는 고객·다른 응답·제출 중복 방지 기록을 유지 |
+| 설정/가상 외부 처리 | 알림·자동화·반복 설정과 실제 발송/실행 구분. 시도 취소와 이미 성립한 외부 결과의 철회는 같지 않음 |
+
+실패/충돌 시 원본과 초안을 구분한다. 같은 의도 재시도와 새로운 생성/적용은 다르다. 의미 있는 변경 없이 같은 요청을 중복 처리하지 않는다. revision 충돌을 무음 덮어쓰기로 해결하지 않는다. 도메인별 안내/재조회 경계는 아래 상세를 따른다.
+
+### 입력 규칙을 임의로 통일하지 않는 경우
+
+| 항목 | 현재 차이 |
+| --- | --- |
+| 이름/이메일 | 가입 이름100/이메일256, 고객 담당자200/이메일254, 개인 이름120/이메일254 등 각 검증 함수를 기준으로 함 |
+| 금액 | 공개 청구 수량 소수3자리, 내부 청구 소수4자리·단가2자리. 할인 후 세금과 항목별 센트 반올림 유지 |
+| 통화 | 회사·서비스/장부·업무 문서·공개 생성기의 지원 통화가 다름. 저장값을 자동 환전하지 않음 |
+| 시간 | 시/분/초와 원시 초·요율 미입력을 구분. 요율 공란을 실제0으로 확정하지 않음 |
+| 파일 | 템플릿 이미지2MB, 예약 로고5MB 등 영역별 제한 유지. File/Blob의 로컬 유효성이 실제 업로드 증거는 아님 |
+| 날짜 | 유효 달력 날짜·끝≥시작·발송 예약의 기준 시계 등 각 기능 규칙 유지. 표본 고정 날짜를 운영 ‘오늘’로 쓰지 않음 |
+
+<a id="function-index"></a>
+## 요구↔기능명세 색인
+
+| 영역 | 요구 수 | 상세 |
+| --- | ---: | --- |
+| 공개 웹 | 12 | [REQ-PUB-001 ~ REQ-PUB-012](#domain-pub) |
+| 인증·초기 설정 | 7 | [REQ-AUTH-001 ~ REQ-AUTH-007](#domain-auth) |
+| 탐색·대시보드 | 4 | [REQ-NAV-001 ~ REQ-NAV-004](#domain-nav) |
+| 고객 | 6 | [REQ-CLI-001 ~ REQ-CLI-006](#domain-cli) |
+| 프로젝트 | 6 | [REQ-PRJ-001 ~ REQ-PRJ-006](#domain-prj) |
+| 할 일·템플릿 | 10 | [REQ-TSK-001 ~ REQ-TSK-010](#domain-tsk) |
+| 시간 기록 | 4 | [REQ-TIM-001 ~ REQ-TIM-004](#domain-tim) |
+| 서비스 | 3 | [REQ-SVC-001 ~ REQ-SVC-003](#domain-svc) |
+| 제안서 | 6 | [REQ-PRO-001 ~ REQ-PRO-006](#domain-pro) |
+| 계약서 | 4 | [REQ-CON-001 ~ REQ-CON-004](#domain-con) |
+| 청구서·입금 | 9 | [REQ-INV-001 ~ REQ-INV-009](#domain-inv) |
+| 폼·응답 | 8 | [REQ-FRM-001 ~ REQ-FRM-008](#domain-frm) |
+| 예약 설정·공개 슬롯 | 5 | [REQ-SCH-001 ~ REQ-SCH-005](#domain-sch) |
+| 장부 | 8 | [REQ-LED-001 ~ REQ-LED-008](#domain-led) |
+| 회사·개인 설정 | 8 | [REQ-SET-001 ~ REQ-SET-008](#domain-set) |
+| 팀·초대 | 4 | [REQ-TEAM-001 ~ REQ-TEAM-004](#domain-team) |
+| 제품 구독 | 4 | [REQ-SUB-001 ~ REQ-SUB-004](#domain-sub) |
+| 추천·혜택 | 3 | [REQ-BEN-001 ~ REQ-BEN-003](#domain-ben) |
+| 관리자 접점 | 2 | [REQ-ADM-001 ~ REQ-ADM-002](#domain-adm) |
+| 공통 품질·실연동 수용 기준 | 12 | [REQ-QUA-001 ~ REQ-QUA-012](#domain-qua) |
+
+<a id="domain-pub"></a>
+## 공개 웹
+
+영역의 입력·명령 근거: [invoice-draft.ts](<../../FE/user-web/src/features/public-invoice/model/invoice-draft.ts>) · [template-reader.ts](<../../FE/user-web/src/features/public-template/data/template-reader.ts>) · [help-feedback.tsx](<../../FE/user-web/src/features/public-help/components/help-feedback.tsx>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-pub-001"></a>
+### REQ-PUB-001 — 방문자: 제품 이해·진입
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비로그인 `/`, 공개 헤더/푸터·메뉴 |
+| 입력·검증 | 언어 ko/ja/en, 메뉴·홈 이메일/CTA, 스크롤·동작 줄이기 설정 |
+| 처리·상태·저장/연결 | 스크롤 위치에 따른 홈 연출과 헤더 동작; 메뉴/CTA는 기존 목적지로 이동하고 가입 의도를 전달 |
+| 취소·복귀 | 메뉴 닫기·홈 복귀는 업무 데이터를 만들지 않음; 언어 전환은 입력과 원문 유지 |
+| 오류·재시도 | 잘못된 이메일은 가입 인계 전 해당 경로 검증; 연출 불가/동작 줄이기에도 CTA·본문 사용 가능 |
+| 확인 기준 | 메뉴 목적지가 열리고 위/아래 스크롤·동작 줄이기 환경에서도 본문과 CTA 이용 가능 |
+| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/public/index.tsx>) · [hero-story.ts](<../../FE/user-web/src/features/public-web/model/hero-story.ts>) |
+| 원본·후속 연결 | F082 / Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pub-002"></a>
+### REQ-PUB-002 — 방문자: 업무별 적합성 판단
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비로그인 CRM·소규모 사업·컨설팅 소개, 카탈로그 경로 |
+| 입력·검증 | 소개 항목·FAQ 펼침·관련 콘텐츠 선택 |
+| 처리·상태·저장/연결 | 등록된 소개 내용과 FAQ를 읽고 제품/가입/관련 문서로 이동; 안내 목적지는 안내 상태로 표시 |
+| 취소·복귀 | 이전 소개/메뉴로 복귀; 펼침 상태는 업무 저장이 아님 |
+| 오류·재시도 | 미지원 목적지·없는 주소는 안내/없음으로 구분하고 허위 기능 실행 없음 |
+| 확인 기준 | 소개에서 관련 기능/가입으로 이동·복귀하며 없는 기능을 사용 가능으로 안내하지 않음 |
+| 코드/기준 근거 | [introduction-data.ts](<../../FE/user-web/src/features/public-introduction/data/introduction-data.ts>) |
+| 원본·후속 연결 | F064, F067, F091 / Q-023·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pub-003"></a>
+### REQ-PUB-003 — 방문자: 요금 비교
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비로그인 `/pricing` |
+| 입력·검증 | 월/연 주기·플랜 선택 |
+| 처리·상태·저장/연결 | 표시 가격·월 환산과 주기 총액을 구분하고 선택 플랜/주기를 가입 의도로 인계; 실제 판매/결제 없음 |
+| 취소·복귀 | 선택 변경은 표시/의도만 변경; 가입 중단으로 구독 생성 없음 |
+| 오류·재시도 | 지원되지 않는 플랜의 실제 결제 성공을 만들지 않음; 값이 없는 가격을 임의 계산하지 않음 |
+| 확인 기준 | 월 환산액과 결제 주기 총액을 구분하고 선택 플랜·주기가 가입 과정에서 유지 |
+| 코드/기준 근거 | [commercial-data.ts](<../../FE/user-web/src/features/public-commercial/data/commercial-data.ts>) |
+| 원본·후속 연결 | F089 / Q-021 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pub-004"></a>
+### REQ-PUB-004 — 방문자: 후기 출처 확인
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비로그인 `/reviews`, 홈 후기 영역 |
+| 입력·검증 | 후기 선택·출처/영상 안내 |
+| 처리·상태·저장/연결 | 선택 인물의 후기 원문·출처 표시; 실제 재생 자료가 없으면 미제공 안내 |
+| 취소·복귀 | 후기 선택/닫기·이전 화면 복귀만 수행 |
+| 오류·재시도 | 후기 자료를 OneHand 실사용 증거로 표시하지 않으며 영상 미제공을 재생 완료로 처리하지 않음 |
+| 확인 기준 | 선택한 후기·출처를 확인하며 미제공 영상에 허위 재생/성공 없음 |
+| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/reviews/index.tsx>) |
+| 원본·후속 연결 | F082, F110 / Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pub-005"></a>
+### REQ-PUB-005 — 방문자: 자료 탐색
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비로그인 `/blog`, `/blog/:slug` |
+| 입력·검증 | 검색어·카테고리·글/관련 글 선택 |
+| 처리·상태·저장/연결 | 검색/분류에 맞는 목록을 보여주고 정확한 slug의 본문과 관련 글로 이동 |
+| 취소·복귀 | 글에서 목록 복귀 시 진입 문맥 사용; 글 열기는 업무 생성 없음 |
+| 오류·재시도 | 검색 0건과 없는 글을 구분; 알 수 없는 slug에 다른 글을 대신 표시하지 않음 |
+| 확인 기준 | 직접 글 주소·검색 결과·빈 결과·목록 복귀가 연결되고 잘못된 글은 없는 상태 표시 |
+| 코드/기준 근거 | [article-catalog.ts](<../../FE/user-web/src/features/public-content/data/article-catalog.ts>) |
+| 원본·후속 연결 | F005, F006, F007 / Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pub-006"></a>
+### REQ-PUB-006 — 방문자/멤버: 도움말 찾기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/help`, `/help/collections/:collectionId`, `/help/articles/:articleId` |
+| 입력·검증 | 검색어·컬렉션·기사·목차 항목 |
+| 처리·상태·저장/연결 | 검색→컬렉션/기사, 목차→해당 본문 위치; 표시 기사의 읽기 위치와 돌아갈 문맥 유지 |
+| 취소·복귀 | 닫기/뒤로 가기는 도움말 진입 화면으로 복귀; 업무 원본 불변 |
+| 오류·재시도 | 없는 기사/분류·빈 검색을 구분하고 잘못된 외부 복귀 주소 사용 금지 |
+| 확인 기준 | 검색·분류에서 같은 기사로 진입하고 목차·뒤로 가기가 맞는 위치로 연결 |
+| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/help/index.tsx>) · [help-context.ts](<../../FE/user-web/src/features/public-help/data/help-context.ts>) |
+| 원본·후속 연결 | F065, F066 / Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pub-007"></a>
+### REQ-PUB-007 — 도움말 독자: 유용성 피드백
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 도움말 기사 하단 평가, 해당 기사 ID |
+| 입력·검증 | negative/neutral/positive 반응 중 하나 |
+| 처리·상태·저장/연결 | 선택→저장 중→저장/오류; 기사별 반응을 로컬 저장하고 다른 기사 평가는 유지 |
+| 취소·복귀 | 취소 버튼은 저장 진행 중 요청을 중단; 저장된 평가 전체 삭제 기능을 의미하지 않음 |
+| 오류·재시도 | 실패 시 같은 기사·선택으로 재시도; 취소된 지연 결과를 성공 상태로 덮지 않음 |
+| 확인 기준 | 성공 시 해당 기사의 선택만 반영, 진행 중 취소/실패 시 성공 표시나 타 기사 변경 없음 |
+| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/help/index.tsx>) · [help-context.ts](<../../FE/user-web/src/features/public-help/data/help-context.ts>) · [help-feedback.tsx](<../../FE/user-web/src/features/public-help/components/help-feedback.tsx>) |
+| 원본·후속 연결 | F066 / Q-005·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pub-008"></a>
+### REQ-PUB-008 — 방문자: 지원 방법 찾기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/support`, 공개/앱 지원 진입 |
+| 입력·검증 | 도움말·FAQ·이메일/지원 경로 선택, 복귀 문맥 |
+| 처리·상태·저장/연결 | 지원 방법과 목적지를 안내; 현재 입력 문의 폼·실제 접수 데이터는 없음 |
+| 취소·복귀 | 원래 화면으로 복귀; 지원 안내 열기/닫기와 접수 취소를 혼동하지 않음 |
+| 오류·재시도 | 연결 불가·미제공은 안내하고 문의 접수/메일 발송 성공을 만들지 않음 |
+| 확인 기준 | 선택한 지원 경로와 복귀가 연결되며 안내 열기를 실제 문의 접수/메일 발송으로 표시하지 않음 |
+| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/support/index.tsx>) |
+| 원본·후속 연결 | F024, F082 / Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pub-009"></a>
+### REQ-PUB-009 — 방문자: 회사·약관·외부 안내 확인
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 공개 헤더/푸터의 회사·채용·제휴·약관·개인정보·외부 목적지 |
+| 입력·검증 | 문서/목적지 선택, 내부 복귀 경로 |
+| 처리·상태·저장/연결 | 등록된 콘텐츠/참고 출처 또는 외부 이동 안내 표시; 사용자가 선택한 목적지만 연결 |
+| 취소·복귀 | 안내 닫기/이전 화면 복귀; 외부 가입/제출을 자동 실행하지 않음 |
+| 오류·재시도 | 자료 없음·링크 없음은 명시; 참고 약관을 확정된 OneHand 정책으로 승격하지 않음 |
+| 확인 기준 | 각 링크에서 출처·제공 여부·복귀를 알 수 있고 임의 외부 가입/전송을 일으키지 않음 |
+| 코드/기준 근거 | [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>) |
+| 원본·후속 연결 | F004, F018, F090, F132 / Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pub-010"></a>
+### REQ-PUB-010 — 방문자: 문서 양식 찾기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 공개 템플릿 목록/유형/상세; 실제 주소는 카탈로그 참조 |
+| 입력·검증 | 유형·검색·업종/분류·템플릿 선택 |
+| 처리·상태·저장/연결 | 목록 조건→상세→사용/맞춤 CTA→해당 양식 선택 의도를 가입에 인계 |
+| 취소·복귀 | 상세에서 기존 목록 문맥으로 복귀; 탐색만으로 계정 문서 생성 없음 |
+| 오류·재시도 | 없는 템플릿·본문 미수록·사용 불가를 구분하고 다른 양식을 대체 생성하지 않음 |
+| 확인 기준 | 필터와 상세의 양식이 일치하고 가입 인계에서 선택 의도 보존 |
+| 코드/기준 근거 | [template-catalog.ts](<../../FE/user-web/src/features/public-template/data/template-catalog.ts>) · [template-reader.ts](<../../FE/user-web/src/features/public-template/data/template-reader.ts>) |
+| 원본·후속 연결 | F055, F056, F069 / Q-023·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pub-011"></a>
+### REQ-PUB-011 — 방문자: 양식 자료 받기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 템플릿 상세의 형식별 수신/다운로드 안내 |
+| 입력·검증 | 선택 템플릿·제공 형식 |
+| 처리·상태·저장/연결 | 실제 제공 자료와 안내만 있는 형식을 구분; 수신 의도/가입 연결은 기존 흐름 유지 |
+| 취소·복귀 | 안내 닫기는 미저장 선택만 종료 |
+| 오류·재시도 | G06 실제 파일 수신·Office 대기 유지; 링크 열기만으로 파일 정상 수신/열람 성공 처리하지 않음 |
+| 확인 기준 | 제공 가능한 파일만 실제 수신 성공으로 표시하고 미제공·실패는 구분 |
+| 코드/기준 근거 | [template-catalog.ts](<../../FE/user-web/src/features/public-template/data/template-catalog.ts>) · [template-reader.ts](<../../FE/user-web/src/features/public-template/data/template-reader.ts>) |
+| 원본·후속 연결 | F069 / Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pub-012"></a>
+### REQ-PUB-012 — 방문자: 가입 전 청구 초안 작성
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비로그인 `/invoice-generator` |
+| 입력·검증 | 발신/고객 이름·주소·기한·항목 설명/수량/단가·통화 KRW/JPY/USD/EUR·할인/세금·로고; 날짜/활성 항목 검증, 빈 행 제외 |
+| 처리·상태·저장/연결 | 수량 최대 소수3자리·단가2자리, 할인 후 세금·센트 반올림으로 미리보기; 완성 초안을 가입 의도로 전달 |
+| 취소·복귀 | 편집/행 제거는 독립 공개 초안만 변경; 앱 청구서 자동 생성 없음; 새 문서의 초안 영속성 보장 없음 |
+| 오류·재시도 | 활성 항목 최소1개·설명 필수·비율0~100·유효 날짜; 오류 항목을 안내하고 인계 성공을 만들지 않음 |
+| 확인 기준 | 항목/합계가 일치하고 언어 전환·인계에서 값 보존; 로그인 업무 청구서가 임의 생성되지 않음 |
+| 코드/기준 근거 | [use-invoice-generator.ts](<../../FE/user-web/src/features/public-invoice/hooks/use-invoice-generator.ts>) · [index.tsx](<../../FE/user-web/src/pages/auth-boundary/index.tsx>) |
+| 원본·후속 연결 | F134 / Q-002·Q-013·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-auth"></a>
+## 인증·초기 설정
+
+영역의 입력·명령 근거: [auth-validation.ts](<../../FE/user-web/src/features/mock-auth/model/auth-validation.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [company-types.ts](<../../FE/user-web/src/features/company-setup/model/company-types.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-auth-001"></a>
+### REQ-AUTH-001 — 가입자: 계정 생성
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비로그인 `/signup`, 공개 선택 의도 포함 가능 |
+| 입력·검증 | 이름1~100자, 이메일 형식/최대256자, 비밀번호10~128자·대소문자/숫자/기호 중3종, 로컬 captcha 확인 |
+| 처리·상태·저장/연결 | 검증→중복 계정 확인→목 가입→회사 초기 설정/인계; 동일 가입 의도의 중복 생성 방지 |
+| 취소·복귀 | 가입 전 이탈은 계정 미생성; 가입 완료 후 온보딩 이탈을 계정 삭제로 처리하지 않음 |
+| 오류·재시도 | 필드 오류/중복/저장 실패 구분; captcha는 실제 봇 검증 아님; 예시 자격을 기존 계정으로 안내하지 않음 |
+| 확인 기준 | 정상 가입은 하나의 계정에 연결되고 실패/중복 제출은 별도 계정을 만들지 않음; 후속 영속성 필요 |
+| 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
+| 원본·후속 연결 | F002, F086, F134 / Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-auth-002"></a>
+### REQ-AUTH-002 — 가입자: 소셜 계정 이용
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 가입/로그인의 Google·Apple 버튼 |
+| 입력·검증 | 선택 제공자·현재 가입/로그인 의도 |
+| 처리·상태·저장/연결 | 현재 제공자별 목 인증 흐름으로 계정/세션을 연결; 후속 실인증은 실제 제공자 결과로 성립 |
+| 취소·복귀 | 인증 완료 전 취소/이탈은 성공 세션을 만들지 않음; 원래 인증 화면 복귀 |
+| 오류·재시도 | 제공자 실패/취소를 성공과 구분; 기존 계정 중복/연결의 실제 처리는 후속 설계, 현재 가상 성공을 실연동 증거로 사용하지 않음 |
+| 확인 기준 | 실제 인증 결과로만 세션 성립; 취소/실패 시 계정·업무 공간이 임의 생성되지 않음 |
+| 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-004·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-auth-003"></a>
+### REQ-AUTH-003 — 멤버: 로그인·로그아웃·복귀
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/login`, 보호 경로의 로그인 이동, 계정 메뉴 로그아웃 |
+| 입력·검증 | 가입한 이메일/비밀번호·허용된 내부 returnTo |
+| 처리·상태·저장/연결 | 인증 성공→접근 가능한 공간/원래 경로; 로그아웃→보호 화면 차단·인증 화면 |
+| 취소·복귀 | 로그인 취소 시 보호 업무 생성 없음; 로그아웃은 저장 업무 삭제와 다르고 새 문서에서는 목 계정 자체가 초기화될 수 있음 |
+| 오류·재시도 | 미등록/잘못된 자격·만료를 구분; 외부 임의 returnTo 거절, 실패 후 입력 재검토/재시도 |
+| 확인 기준 | 등록한 계정으로 본인 공간에 진입; 로그아웃 후 보호 데이터 접근 차단; 외부 임의 주소로 복귀하지 않음 |
+| 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
+| 원본·후속 연결 | F002, F083, F085, F117 / Q-004 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-auth-004"></a>
+### REQ-AUTH-004 — 가입자: 이메일 소유 확인
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/verify-email`, 요청 주소는 별도 안내; 현재 시나리오 경계 |
+| 입력·검증 | 목 challenge 대상·유효성·사용/만료 상태 |
+| 처리·상태·저장/연결 | 대상 확인→유효 challenge 처리→완료/만료/사용됨 안내; 정상 가입의 보편 필수 단계가 아님 |
+| 취소·복귀 | 취소/이탈은 잘못된 계정의 확인 상태를 변경하지 않음 |
+| 오류·재시도 | 만료·재사용·대상 불일치 차단; 실제 메일 발송은 후속 연결이며 안내 주소 방문을 발송 성공으로 처리하지 않음 |
+| 확인 기준 | 실서비스에서 요구하기로 정한 확인만 유효 대상에 반영하고 다른 계정·만료·재사용은 차단; 실제 메일 발송 결과 별도 |
+| 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-004·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-auth-005"></a>
+### REQ-AUTH-005 — 멤버: 비밀번호 복구
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/password/reset` → `/password/new` |
+| 입력·검증 | 복구 이메일·challenge·새 비밀번호/확인, 현재 인증 입력 규칙 |
+| 처리·상태·저장/연결 | 요청→유효 challenge 확인→본인 비밀번호 변경→로그인 복귀; 동일 복구 중복 사용 차단 |
+| 취소·복귀 | 새 비밀번호 확정 전 취소는 기존 자격 유지; 복구 안내의 취소가 계정 삭제를 뜻하지 않음 |
+| 오류·재시도 | 없는/만료/사용된 challenge와 입력 오류 구분; 다른 계정으로 변경 금지, 실제 메일 전달은 미연동 |
+| 확인 기준 | 유효 본인 복구만 비밀번호 변경, 만료/재사용 차단, 취소는 기존 자격 유지 |
+| 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
+| 원본·후속 연결 | F084 / Q-004 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-auth-006"></a>
+### REQ-AUTH-006 — 멤버: 추가 인증
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/two-factor`, 추가 인증 목 시나리오 |
+| 입력·검증 | 해당 세션 challenge·코드 |
+| 처리·상태·저장/연결 | 미완료 세션은 보호 경로 차단→코드 확인→허용 목적지; 일반 사용자용 2FA 등록 화면은 없음 |
+| 취소·복귀 | 취소/이탈은 인증 완료 세션을 만들지 않음 |
+| 오류·재시도 | 잘못된 코드/만료/다른 세션을 거절하고 동일 문맥에서 재시도; 실제 방식/등록 정책을 새로 만들지 않음 |
+| 확인 기준 | 추가 인증이 요구되는 세션은 미완료 시 보호 화면에 진입하지 못하고 정상 확인 후 원래 목적지로 복귀; 적용 대상·방식은 Q-004 결정 |
+| 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-004 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-auth-007"></a>
+### REQ-AUTH-007 — 가입자: 업무 공간 준비
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 가입 후 `/onboarding`, 해당 Owner와 공간 |
+| 입력·검증 | 업종·회사명 최대120자·국가, 사업형태/통화/매출, 팀 이메일 제안, 목적; 이메일 공란 허용·중복/형식 검사·목적1개 이상 |
+| 처리·상태·저장/연결 | 단계0~4 이동하며 초안 유지→완료 저장→같은 회사/대시보드 및 공개 선택 의도로 연결 |
+| 취소·복귀 | 뒤로 가기는 이전 단계 초안 유지; 완료 전 이탈과 이미 생성한 계정 삭제를 구분 |
+| 오류·재시도 | 필수/중복 이메일·권한/저장 실패 시 현재 단계 보존; 팀 이메일 제안을 실제 초대 발송으로 간주하지 않음 |
+| 확인 기준 | 단계 전후 입력 보존, 완료 전/후 분기와 재진입이 일관되고 회사 설정·대시보드가 같은 공간을 참조; 이메일 제안과 실제 초대 발송은 구분 |
+| 코드/기준 근거 | [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [index.tsx](<../../FE/user-web/src/pages/auth-boundary/index.tsx>) |
+| 원본·후속 연결 | F087 / Q-002·Q-003·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-nav"></a>
+## 탐색·대시보드
+
+영역의 입력·명령 근거: [router.tsx](<../../FE/user-web/src/app/router/router.tsx>) · [preview-types.ts](<../../FE/user-web/src/features/preview/model/preview-types.ts>) · [search-types.ts](<../../FE/user-web/src/features/global-search/model/search-types.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-nav-001"></a>
+### REQ-NAV-001 — 멤버: 자기 공간의 업무 이동
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 인증된 AppShell, 사이드 메뉴·좁은 화면 메뉴·전역 생성·계정 메뉴 |
+| 입력·검증 | 현재 공간 표시·목적지/생성 항목 선택; 일반 공간 선택기는 없음 |
+| 처리·상태·저장/연결 | 허용 메뉴→해당 업무·현재 위치 표시; 계정/접근 문맥 변경 시 이전 조회/초안/지연 요청 분리 |
+| 취소·복귀 | 메뉴 닫기·앱 안 복귀는 업무 삭제/타이머 종료 아님 |
+| 오류·재시도 | 권한 거절/미지원 목적지는 명시; 검증 도구의 공간 전환·Reset·오류 주입을 제품 기능으로 노출하지 않음 |
+| 확인 기준 | 메뉴에서 같은 공간의 업무로 이동·복귀하고 계정/초대 등으로 접근 문맥이 바뀌면 이전 목록·초안·지연 응답이 섞이지 않음. 공간 전환 UI 추가는 Q-003 |
+| 코드/기준 근거 | [app-shell.tsx](<../../FE/user-web/src/app/layouts/app-shell.tsx>) · [account-menu.tsx](<../../FE/user-web/src/features/mock-auth/components/account-menu.tsx>) |
+| 원본·후속 연결 | F003, F053 / Q-003·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-nav-002"></a>
+### REQ-NAV-002 — 멤버: 연결된 자료 찾기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 앱 전역 검색, 로그인·공간 및 대상 접근 필요 |
+| 입력·검증 | 검색어·고객/프로젝트/할 일/청구/계약/제안 종류·최근 방문 |
+| 처리·상태·저장/연결 | 허용된 검색 결과를 종류+ID로 식별→정확한 상세로 이동; 같은 이름의 자료를 합치지 않음 |
+| 취소·복귀 | 검색 닫기는 결과/최근 방문의 삭제 아님; 상세에서 진입 문맥 복귀 |
+| 오류·재시도 | 접근 불가/삭제된 최근 대상은 열리지 않음; 빈 결과와 조회 실패 구분 |
+| 확인 기준 | 같은 제목의 다른 종류를 구분하며 권한 있는 결과만 정확한 상세로 이동 |
+| 코드/기준 근거 | [create-search-store.ts](<../../FE/user-web/src/features/global-search/data/create-search-store.ts>) |
+| 원본·후속 연결 | F113 / Q-003·Q-005·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-nav-003"></a>
+### REQ-NAV-003 — 운영자: 업무·재무 현황 파악
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app` 대시보드, 현재 접근 범위 |
+| 입력·검증 | 기간/통화·요약 항목·초기 안내·업무 카드 |
+| 처리·상태·저장/연결 | 원본 프로젝트/할 일/시간/장부에서 기간별 집계·활동 표시; 할 일 완료는 동일 작업으로 반영 |
+| 취소·복귀 | 기간/카드 이동은 원본 상태 변경 없음; 완료 조작만 별도 작업 변경 |
+| 오류·재시도 | 빈 업무/표본 과거 요약/조회 실패를 구분; 이종 통화나 없는 상세를 임의 합산/생성하지 않음 |
+| 확인 기준 | 기간·통화가 같은 원본 목록과 집계가 일치하며 빈 데이터와 조회 실패를 구분 |
+| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/setup-dashboard/index.tsx>) · [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) |
+| 원본·후속 연결 | F038, F041, F054 / Q-002·Q-003·Q-018 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-nav-004"></a>
+### REQ-NAV-004 — 모든 사용자: 직접 진입·오류 복귀
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 공개/보호 경로 직접 진입·별칭·없는 ID·렌더 오류 |
+| 입력·검증 | 주소·허용 내부 복귀값·재시도 |
+| 처리·상태·저장/연결 | 별칭은 정해진 경로로 연결; 없는 주소/대상·권한 거절·오류 화면은 각 경계에 맞춰 복귀 제공 |
+| 취소·복귀 | 뒤로/목록 복귀; 오류 복구가 데이터 Reset을 수행하지 않음 |
+| 오류·재시도 | 무한 리다이렉트·임의 대상 대체·보호 정보 노출 금지; 재시도는 현재 대상/접근 문맥으로 실행 |
+| 확인 기준 | 잘못된 경로는 안전한 복귀를 제공하며 임의 대상 표시·무한 이동·민감 정보 노출 없음 |
+| 코드/기준 근거 | [router.tsx](<../../FE/user-web/src/app/router/router.tsx>) · [route-boundaries.tsx](<../../FE/user-web/src/app/router/route-boundaries.tsx>) |
+| 원본·후속 연결 | F001 / Q-003 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-cli"></a>
+## 고객
+
+영역의 입력·명령 근거: [client-types.ts](<../../FE/user-web/src/features/clients/model/client-types.ts>) · [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) · [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) · [client-list.tsx](<../../FE/user-web/src/features/clients/components/client-list.tsx>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-cli-001"></a>
+### REQ-CLI-001 — 운영자: 고객 등록
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/clients` 신규 고객; 초대 소속은 고객 영역 차단 |
+| 입력·검증 | 회사명 선택 최대200자, 담당자 이름 필수 최대200자, 이메일 형식/최대254자, 기존 태그 ID |
+| 처리·상태·저장/연결 | 입력→명시 저장→고객과 기본 담당자/연결 ID 생성→목록/상세 반영 |
+| 취소·복귀 | 저장 전 취소는 둘 다 미생성; 완료된 고객은 다른 문서 생성 취소로 삭제하지 않음 |
+| 오류·재시도 | 필드 오류·권한/저장 실패 표시, 같은 생성 의도 재시도로 고객 중복 방지 |
+| 확인 기준 | 유효 입력 저장 시 고객·기본 연락처가 일관되게 생기고 취소 시 생성되지 않음; 현재 필수 조건을 기준으로 채택하고 미제공 중복 처리는 Q-006의 후속 범위 |
+| 코드/기준 근거 | [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) |
+| 원본·후속 연결 | F003 / Q-006 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-cli-002"></a>
+### REQ-CLI-002 — 멤버: 고객 찾기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 고객 목록, 해당 공간 고객 접근 가능 사용자 |
+| 입력·검증 | 표시명/담당자 이름/이메일 검색·고객명/담당자 정렬; 태그는 표시 |
+| 처리·상태·저장/연결 | 조건 적용→목록→선택 ID 상세; 필터/CSV 버튼의 미지원 안내를 성공 조작과 구분 |
+| 취소·복귀 | 검색 지우기/목록 복귀는 원본 불변; 행 다중 선택은 미제공 |
+| 오류·재시도 | 0건/조회 실패 구분; 고급 태그 필터가 적용된 것처럼 표시하지 않음 |
+| 확인 기준 | 검색/정렬 결과와 상세 대상이 일치하고 조건 해제/복귀 시 목록 회복; 안내 버튼을 실제 필터 적용으로 표시하지 않음 |
+| 코드/기준 근거 | [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) · [client-list.tsx](<../../FE/user-web/src/features/clients/components/client-list.tsx>) |
+| 원본·후속 연결 | F019 / Q-003·Q-006·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-cli-003"></a>
+### REQ-CLI-003 — 멤버: 고객별 업무 확인
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 고객 상세·기본 정보/프로젝트/청구서/폼/정보 탭 |
+| 입력·검증 | 고객 ID·탭·담당자 이메일 복사·연결 대상 선택 |
+| 처리·상태·저장/연결 | 같은 고객의 업무만 표시하고 동일 ID로 상세 이동; 이메일 복사는 클립보드 결과에 따라 표시 |
+| 취소·복귀 | 상세 닫기/고객 목록 복귀; 추가 연락처/노트/상태 안내는 저장 없음 |
+| 오류·재시도 | 대상 없음/접근 거절/복사 실패를 표시; 동명이인 자료 자동 병합 금지 |
+| 확인 기준 | 다른 고객의 자료가 섞이지 않고 연결 화면에서 동일 고객 ID 유지; 복사 실패를 성공으로 표시하지 않음 |
+| 코드/기준 근거 | [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) |
+| 원본·후속 연결 | F003, F021 / Q-003·Q-006 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-cli-004"></a>
+### REQ-CLI-004 — 운영자: 필요한 고객 정보 관리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 고객 정보 탭의 공통 필드 관리·고객별 값 |
+| 입력·검증 | 필드 생성/이름 변경/삭제·텍스트 값, 정의 ID와 고객 ID를 구분 |
+| 처리·상태·저장/연결 | 정의는 공간 공통, 값은 고객별 저장; 정의 이름 변경은 모든 참조 반영; 정의 삭제는 연결 값도 제거 |
+| 취소·복귀 | 삭제 확인 취소·편집 취소는 해당 미저장 변경만 폐기; 저장된 다른 고객 값 덮지 않음 |
+| 오류·재시도 | 중복/빈 정의·오래된 수정/접근 오류를 모델 검증으로 거절; 삭제 범위는 한 고객에만 한정되지 않음 |
+| 확인 기준 | 정의 이름 변경은 같은 공간의 모든 참조에 반영, 값 수정은 해당 고객만 변경. 정의 삭제는 확인 후 그 필드의 고객별 값도 제거하는 현재 범위를 명시; 취소·충돌은 원본 보존, 실제 보존/복구 정책은 미결 |
+| 코드/기준 근거 | [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) |
+| 원본·후속 연결 | F019, F020 / Q-005·Q-006·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-cli-005"></a>
+### REQ-CLI-005 — 운영자: 고객 이미지 관리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 고객 상세 이미지 편집 |
+| 입력·검증 | 대상 고객·이미지 파일 선택/교체/제거; 파일 읽기/이미지 검증 |
+| 처리·상태·저장/연결 | 유효 로컬 파일을 해당 고객 이미지로 반영하고 새 미리보기 표시 |
+| 취소·복귀 | 파일 선택 취소/제거 취소는 기존 이미지 유지; 다른 고객 이미지 불변 |
+| 오류·재시도 | 지원하지 않는 파일·읽기 실패·대상 변경 시 기존 이미지 유지; 원격 업로드 완료 아님 |
+| 확인 기준 | 유효 파일만 대상 고객에 반영, 선택 취소/읽기 실패 시 기존 이미지 유지 |
+| 코드/기준 근거 | [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) |
+| 원본·후속 연결 | F023 / Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-cli-006"></a>
+### REQ-CLI-006 — 운영자: 고객 포털 표시 설정
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 고객 포털 설정, 현재 공간 |
+| 입력·검증 | 활성 여부·브랜드/헤더 설정·읽기 미리보기 |
+| 처리·상태·저장/연결 | 저장한 설정을 같은 포털 미리보기에 반영; 실제 고객 인증/업무 세션 생성 없음 |
+| 취소·복귀 | 미저장 편집 취소는 설정 복원, 미리보기 닫기는 저장 설정 유지 |
+| 오류·재시도 | 설정 조회/저장 실패는 재시도 가능; 미리보기를 고객에게 실제 공개 완료로 표시하지 않음 |
+| 확인 기준 | 저장 설정과 미리보기 일치; 미리보기를 고객에게 실제 공개 완료로 표시하지 않음 |
+| 코드/기준 근거 | [create-portal-store.ts](<../../FE/user-web/src/features/client-portal/data/create-portal-store.ts>) |
+| 원본·후속 연결 | F019, F022 / Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-prj"></a>
+## 프로젝트
+
+영역의 입력·명령 근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [create-project-store.ts](<../../FE/user-web/src/features/projects/data/create-project-store.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-prj-001"></a>
+### REQ-PRJ-001 — 운영자: 고객의 수행 업무 만들기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 전역/고객/프로젝트 보드 열의 생성; 초대 소속은 프로젝트 쓰기 거절 |
+| 입력·검증 | 이름·유효 고객 ID 필수, 진입 origin·단계 |
+| 처리·상태·저장/연결 | 명시 저장→한 프로젝트와 고객 연결; 열 진입은 선택 단계, 전역/고객 진입은 New Lead→목록/고객 상세 반영 |
+| 취소·복귀 | 생성 전 취소는 미생성, 기존 고객 삭제 없음 |
+| 오류·재시도 | 없는/다른 공간 고객·이름 오류/접근 거절; 동일 생성 의도는 한 프로젝트만 생성 |
+| 확인 기준 | 생성한 한 프로젝트가 고객·전체 목록에 같은 ID로 나타나고 취소는 미반영 |
+| 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) |
+| 원본·후속 연결 | F021, F107 / Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-prj-002"></a>
+### REQ-PRJ-002 — 멤버: 진행 업무 탐색
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/projects` 보드/목록; 초대자는 허용 프로젝트만 |
+| 입력·검증 | 검색·고객/단계 필터·정렬·보기 선택 |
+| 처리·상태·저장/연결 | 동일 프로젝트 집합을 보드/목록으로 표시하고 ID 상세 이동 |
+| 취소·복귀 | 보기/검색 해제·상세 복귀는 업무 상태 불변 |
+| 오류·재시도 | 0건과 실패 구분, 필터/직접 주소로 프로젝트 접근 범위를 우회하지 않음 |
+| 확인 기준 | 보기 전환 후 같은 조건/대상이 유지되고 프로젝트 접근 제한을 우회하지 않음 |
+| 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) |
+| 원본·후속 연결 | F002, F105, F109 / Q-003·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-prj-003"></a>
+### REQ-PRJ-003 — 운영자: 프로젝트 상태 관리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 프로젝트 보드/상세 단계 이동 |
+| 입력·검증 | 현재 다섯 단계 New Lead/Proposal Sent/Contract Signed/In Progress/In Review·대상 순서 |
+| 처리·상태·저장/연결 | 허용 단계로 이동→같은 프로젝트 ID/목록·상세 반영; 완료/보관 표본 활동과 분리 |
+| 취소·복귀 | 미확정 이동 취소/실패 시 기존 상태 유지 |
+| 오류·재시도 | 오래된 대상/권한 거절 시 재조회; 단계 이름으로 실제 계약 체결·결제 상태를 바꾸지 않음 |
+| 확인 기준 | 허용된 단계 변경이 목록·상세·연결 표시에서 일치하고 단계 이름만으로 실제 계약 체결/입금 완료가 발생하지 않음 |
+| 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) |
+| 원본·후속 연결 | F104, F108 / Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-prj-004"></a>
+### REQ-PRJ-004 — 운영자: 프로젝트 분류
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 프로젝트 상세의 이름/태그 편집 |
+| 입력·검증 | 프로젝트 이름·기존 태그 선택/해제, 동일 공간 대상 |
+| 처리·상태·저장/연결 | 해당 프로젝트 필드만 저장하고 고객·보드·목록의 연결 표시 갱신 |
+| 취소·복귀 | 편집 취소는 미저장 값만 버리고 이미 저장된 태그는 유지 |
+| 오류·재시도 | 잘못된 대상/태그·충돌·쓰기 실패 시 오류와 재시도; 다른 프로젝트 원본 불변 |
+| 확인 기준 | 해당 태그를 참조하는 프로젝트 표시가 일관되고 적용 취소는 기존 연결 유지 |
+| 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) |
+| 원본·후속 연결 | F106 / Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-prj-005"></a>
+### REQ-PRJ-005 — 운영자: 업무 조건 설정
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 프로젝트 설정 |
+| 입력·검증 | 시간제/USD·요율·설명·종료일·리마인더 설정 |
+| 처리·상태·저장/연결 | 저장한 설정이 상세에 반영되고 새 시간 기록의 초기값으로 사용; 과거 저장 시간/청구 금액을 소급 수정하지 않음 |
+| 취소·복귀 | 설정 취소는 저장본 복원 |
+| 오류·재시도 | 잘못된 요율/날짜·권한/충돌은 거절; 설정 저장을 실제 자동 알림/청구 실행으로 표시하지 않음 |
+| 확인 기준 | 저장/취소가 일관되고 날짜·요율 오류 시 기존 설정 유지; 기존 문서 금액을 소급 변경하지 않음 |
+| 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) |
+| 원본·후속 연결 | F092, F102, F103 / Q-002·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-prj-006"></a>
+### REQ-PRJ-006 — 멤버: 연결 업무 이어가기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 프로젝트 개요 및 할 일/문서/시간/파일·팀 등 탭 |
+| 입력·검증 | 프로젝트 ID·업무 탭·연결 항목/생성 진입 |
+| 처리·상태·저장/연결 | 실제 연결된 할 일/시간/청구/제안/계약/폼은 같은 프로젝트 문맥으로 열고 생성 의도에 인계 |
+| 취소·복귀 | 각 업무에서 프로젝트로 복귀; 탭 이동만으로 새 문서 생성 없음 |
+| 오류·재시도 | 안내만 있는 파일/팀/예산 기능은 명시; 접근 불가나 없는 자료를 다른 프로젝트 것으로 대체하지 않음 |
+| 확인 기준 | 같은 프로젝트 문맥을 인계하고 상세↔전체 메뉴에서 ID·상태·합계가 일치 |
+| 코드/기준 근거 | [project-tabs.ts](<../../FE/user-web/src/features/projects/model/project-tabs.ts>) · [project-detail.tsx](<../../FE/user-web/src/features/projects/components/project-detail.tsx>) |
+| 원본·후속 연결 | F021, F092 / Q-001·Q-003·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-tsk"></a>
+## 할 일·템플릿
+
+영역의 입력·명령 근거: [task-values.ts](<../../FE/user-web/src/features/tasks/model/task-values.ts>) · [task-status-values.ts](<../../FE/user-web/src/features/tasks/model/task-status-values.ts>) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · [template-values.ts](<../../FE/user-web/src/features/task-template/model/template-values.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-tsk-001"></a>
+### REQ-TSK-001 — 멤버: 수행할 일 생성
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 전체/프로젝트 할 일의 생성, 접근 가능한 프로젝트 |
+| 입력·검증 | 제목1~200자·프로젝트 필수, 설명≤4000, 상태3종·담당자·유효 마감일 |
+| 처리·상태·저장/연결 | 빈 초안→명시 저장→한 작업 ID; 전체/프로젝트 보드에 같은 값 표시 |
+| 취소·복귀 | 생성 취소는 미생성; 창 열기 자체는 작업으로 세지 않음 |
+| 오류·재시도 | 프로젝트/담당자 관계·날짜·필수 오류, 저장 실패 시 초안 유지/재시도; 중복 제출은 한 작업 |
+| 확인 기준 | 저장한 항목만 한 번 생성되며 프로젝트와 전체 할 일에서 같은 항목 확인 |
+| 코드/기준 근거 | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) |
+| 원본·후속 연결 | F093 / Q-003·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-tsk-002"></a>
+### REQ-TSK-002 — 멤버: 할 일 조회·완료
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 전체/프로젝트 보드·대시보드/프로젝트 요약 |
+| 입력·검증 | 검색·상태·프로젝트·기한 버킷, 완료 체크/해제 |
+| 처리·상태·저장/연결 | 보드 필터는 조회만 변경; 완료 체크는 Done, 해제는 To Do로 동일 작업 전환; 별도 목록 보기 버튼은 미제공 안내 |
+| 취소·복귀 | 상세 닫기/메뉴 복귀는 저장 상태 유지 |
+| 오류·재시도 | 삭제/접근 변경 작업은 표시/변경 거절; 조회 실패를 0건으로 숨기지 않음 |
+| 확인 기준 | 검색/조건 변경이 업무 상태를 바꾸지 않고 대시보드·프로젝트·전체 할 일의 완료/진행 전환이 같은 작업 ID에 반영 |
+| 코드/기준 근거 | [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) · [task-board.tsx](<../../FE/user-web/src/features/tasks/components/task-board.tsx>) |
+| 원본·후속 연결 | F002, F054, F128 / Q-008·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-tsk-003"></a>
+### REQ-TSK-003 — 멤버: 할 일 수정
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 생성된 할 일 상세, 접근 가능한 프로젝트 |
+| 입력·검증 | 제목/설명·상태·담당자·기한·프로젝트 변경, 해당 필드 검증 |
+| 처리·상태·저장/연결 | 제목/설명은 blur 등 편집 확정 시 저장, 선택형은 선택 확정으로 저장; revision과 대상 ID로 반영 |
+| 취소·복귀 | 창 닫기는 완료된 자동 저장을 취소하지 않음; 미저장/실패 초안의 폐기는 저장본과 분리 |
+| 오류·재시도 | 실패 시 원본 보존/동일 필드 재시도, 충돌은 저장값 재확인; 언어 전환 중 다른 대상 덮어쓰기 금지 |
+| 확인 기준 | 저장 여부/실패를 알 수 있고 창 닫기가 이미 저장된 변경을 취소한 것으로 표시되지 않음 |
+| 코드/기준 근거 | [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) |
+| 원본·후속 연결 | F093 / Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-tsk-004"></a>
+### REQ-TSK-004 — 멤버: 하위 작업 관리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 같은 작업의 하위 작업 |
+| 입력·검증 | 제목1~200자, 완료/담당자·하위 ID |
+| 처리·상태·저장/연결 | 하위 추가는 명시 저장, 하위 필드 변경은 해당 항목만 반영; 부모와 다른 하위 상태 유지 |
+| 취소·복귀 | 추가 취소는 미생성; 창 재열기 시 저장 하위만 유지 |
+| 오류·재시도 | 부모 없음/접근 불가·하위 충돌·빈 제목 거절; 같은 제출 중복 하위 생성 방지 |
+| 확인 기준 | 하위 항목만 변경되고 부모 내용은 보존; 취소한 추가는 생성되지 않음 |
+| 코드/기준 근거 | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) |
+| 원본·후속 연결 | F096, F100 / Q-003·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-tsk-005"></a>
+### REQ-TSK-005 — 멤버: 의견과 변경 이력 확인
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 할 일 활동/댓글 |
+| 입력·검증 | 댓글 원문·대상 작업, 비어 있지 않은 입력 |
+| 처리·상태·저장/연결 | 댓글 등록→해당 작업 활동에 한 건 추가; 사용자 텍스트는 번역하지 않음 |
+| 취소·복귀 | 등록 전 언어 전환은 초안 유지, 창 닫기와 등록 완료 삭제는 다름 |
+| 오류·재시도 | 부모 제거/권한 변경·저장 실패 시 성공 댓글을 만들지 않음; 동일 등록 의도로 재시도 |
+| 확인 기준 | 재시도에 댓글 중복이 없고 언어 전환 중 미등록 댓글과 등록 원문이 보존 |
+| 코드/기준 근거 | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) |
+| 원본·후속 연결 | F094 / Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-tsk-006"></a>
+### REQ-TSK-006 — 운영자: 상태 표시 관리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 할 일 상태 설정, Owner만 변경 |
+| 입력·검증 | 세 상태 표시 이름/색상·앞의 두 상태 순서; Done 마지막 고정 |
+| 처리·상태·저장/연결 | 이름 확정/색 선택/순서 변경을 저장→모든 작업 표시 갱신; 상태 ID·완료 의미는 유지 |
+| 취소·복귀 | 미저장 이름 취소는 저장값 복원; 저장된 색/순서가 창 닫기로 취소되지 않음 |
+| 오류·재시도 | 빈/중복 상태 ID·새 상태/삭제·Done 이동·비Owner·충돌 거절; 키보드 순서 변경도 같은 규칙 |
+| 확인 기준 | 설정 후 기존 할 일의 상태 식별자·완료 의미·Done 마지막 위치를 유지하고 모든 보기에 새 표시 반영; 현재 권한은 채택하고 상태 확장은 별도 요청 |
+| 코드/기준 근거 | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [task-status-settings.tsx](<../../FE/user-web/src/features/tasks/components/task-status-settings.tsx>) · [task-status-values.ts](<../../FE/user-web/src/features/tasks/model/task-status-values.ts>) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) |
+| 원본·후속 연결 | F101 / Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-tsk-007"></a>
+### REQ-TSK-007 — 운영자: 업무 정리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 작업 상세의 보관/삭제 확인, Owner |
+| 입력·검증 | 대상 ID·revision·archive/delete 선택·확인 |
+| 처리·상태·저장/연결 | 보관은 숨김, 삭제는 작업 제거; 저장된 프로젝트 시간은 유지하고 해당 미저장 타이머는 종료/폐기 |
+| 취소·복귀 | 확인 취소는 모두 불변; 완료 후 목록/프로젝트 복귀 |
+| 오류·재시도 | 대상 변경/비Owner/쓰기 실패는 원본 보존; 미저장 타이머 영향 안내, 시간 원본 삭제로 확대하지 않음 |
+| 확인 기준 | 확인한 대상만 처리하고 다른 할 일/저장 시간은 유지; 취소는 불변. 저장 시간의 연결 할 일이 없어져도 기록을 삭제하지 않으며, 미저장 타이머 종료 영향을 알림 |
+| 코드/기준 근거 | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) |
+| 원본·후속 연결 | F097, F099 / Q-005·Q-008·Q-009 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-tsk-008"></a>
+### REQ-TSK-008 — 운영자: 반복 사용할 작업 묶음 만들기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/tasks?tab=Templates`, 같은 작업공간의 템플릿 목록/상세. 생성·이름 변경은 Owner |
+| 입력·검증 | 템플릿 이름 trim 후 1~120자·대상 ID |
+| 처리·상태·저장/연결 | 명시 생성/이름 변경→같은 템플릿 목록/상세 갱신; 삭제 템플릿 기능을 새로 가정하지 않음 |
+| 취소·복귀 | 생성/편집 취소는 미저장 이름 폐기 |
+| 오류·재시도 | 빈/길이 오류·권한/충돌/저장 실패 표시; 같은 생성 의도 중복 방지 |
+| 확인 기준 | 저장 후 원본 템플릿을 다시 조회할 수 있고 취소는 원본 유지 |
+| 코드/기준 근거 | [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) · [template-values.ts](<../../FE/user-web/src/features/task-template/model/template-values.ts>) |
+| 원본·후속 연결 | F128, F130 / Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-tsk-009"></a>
+### REQ-TSK-009 — 운영자: 템플릿 항목 편집
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 템플릿 내부 할 일 생성/편집/삭제, 같은 작업공간 Owner |
+| 입력·검증 | 제목1~200·설명≤4000·하위 제목1~200·PNG/JPEG/WebP 각0초과~2MB 첨부 |
+| 처리·상태·저장/연결 | 하위 초안 확인 후 전체 할 일 저장으로 확정; 일반 작업 자동 저장과 다름; 항목 삭제는 템플릿 원본에만 적용 |
+| 취소·복귀 | 편집 취소는 제목/하위/파일 변경을 함께 폐기; 복사돼 나간 작업은 유지 |
+| 오류·재시도 | 잘못된 파일/하위 ID·충돌·실패 시 저장 원본 유지, 동일 요청 재시도 |
+| 확인 기준 | 편집 취소는 원본 불변, 저장 후 하위 작업·파일이 해당 템플릿에 유지 |
+| 코드/기준 근거 | [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) · [template-values.ts](<../../FE/user-web/src/features/task-template/model/template-values.ts>) |
+| 원본·후속 연결 | F131 / Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-tsk-010"></a>
+### REQ-TSK-010 — 운영자: 템플릿을 프로젝트에 적용
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 프로젝트 할 일의 템플릿 적용 창 |
+| 입력·검증 | 저장 템플릿·허용 프로젝트·한 적용 의도 |
+| 처리·상태·저장/연결 | 명시 적용→제목/설명/하위/첨부가 있는 독립 작업들을 일괄 복사; 새 적용 의도는 새 작업을 추가할 수 있음 |
+| 취소·복귀 | 적용 전 취소는 프로젝트 불변; 완료 후 복사본 수정이 템플릿을 바꾸지 않음 |
+| 오류·재시도 | 목표/권한/템플릿 변경 시 거절; 동일 의도 재시도는 중복 복사 방지; 일반 할 일 첨부 직접 추가는 안내 |
+| 확인 기준 | 한 적용 요청은 항목을 한 번 생성하고 복사된 하위 작업·첨부를 상세에서 확인; 복사본 수정이 원본에 역반영되지 않음. 새로운 재적용 의도는 구분 |
+| 코드/기준 근거 | [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) |
+| 원본·후속 연결 | F129 / Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-tim"></a>
+## 시간 기록
+
+영역의 입력·명령 근거: [time-types.ts](<../../FE/user-web/src/features/time-tracking/model/time-types.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-tim-001"></a>
+### REQ-TIM-001 — 멤버: 수행 시간 직접 기록
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/time-tracking` 시간 추가·작업 시간 영역, 자기 팀원 자격; 대리 지정은 Owner |
+| 입력·검증 | 프로젝트·선택 작업·가입 팀원·날짜·메모·요율·시0~9999/분·초0~59 정수, 합계1초 이상, withoutTimer 확인 |
+| 처리·상태·저장/연결 | 명시 저장→프로젝트 시간 한 건→작업 합계/시간 목록/보고 반영; 요율 공란은 미입력으로 구분하고 실제0과 혼동하지 않음 |
+| 취소·복귀 | 취소는 시간 합계 불변; 수동 입력 저장은 실행 중 별도 타이머를 변경하지 않음 |
+| 오류·재시도 | 없는 프로젝트/작업·허용되지 않은 팀원·시간/요율/날짜 오류 거절; 동일 의도로 같은 기록만 저장 |
+| 확인 기준 | 취소 시 합계 불변, 저장 후 상세/시간 목록에 동일 기록 한 건; 권한 밖 팀원/프로젝트 조합 거절. 요율 없음과 0을 구분 |
+| 코드/기준 근거 | [time-types.ts](<../../FE/user-web/src/features/time-tracking/model/time-types.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) |
+| 원본·후속 연결 | F095 / Q-002·Q-003·Q-009 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-tim-002"></a>
+### REQ-TIM-002 — 멤버: 실제 수행 시간 재기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 전역 타이머·작업 시간 영역, 가입한 자기 프로젝트 팀원 |
+| 입력·검증 | 프로젝트/작업·날짜·요율·메모, 타이머에는 팀원 선택 없음 |
+| 처리·상태·저장/연결 | 시작→증가→일시정지→재개; 실행 구간만 합산하고 저장 시 정수초·요율로 한 기록 생성; 현재 하나의 실행 문맥 |
+| 취소·복귀 | 패널 닫기/메뉴/언어 전환은 타이머 종료 아님; 폐기는 미저장 시간만 제거; 작업 보관/삭제·접근 소멸 시 종료 |
+| 오류·재시도 | 저장 실패는 재시도, 0초/연결 불가 저장 거절; 일반 로그아웃은 미저장 타이머 복구 보장 없음. 계정 삭제 확인의 특수 로컬 복귀와 구분 |
+| 확인 기준 | 일시정지 중 증가하지 않고 최종 선택한 연결·요율·메모로 한 기록 저장; 창 닫기와 타이머 종료 구분. 동시 기기/세션 만료 정책은 미결 |
+| 코드/기준 근거 | [timer-fields.tsx](<../../FE/user-web/src/features/time-tracking/components/timer-fields.tsx>) · [time-types.ts](<../../FE/user-web/src/features/time-tracking/model/time-types.ts>) |
+| 원본·후속 연결 | F098, F125 / Q-002·Q-003·Q-004·Q-009 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-tim-003"></a>
+### REQ-TIM-003 — 멤버: 시간·청구 현황 조회
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 시간 기록의 기록 목록/보고 |
+| 입력·검증 | 기간·팀원·프로젝트·작업·청구 상태·검색/보기 |
+| 처리·상태·저장/연결 | 같은 프로젝트 시간 원본으로 행·합계·보고를 계산; 날짜/멤버 변경은 조회만 변경 |
+| 취소·복귀 | 필터 해제/작업·프로젝트 복귀는 기록 보존 |
+| 오류·재시도 | 0건/미입력 요율/과거 표본 합계/조회 실패를 구분; 삭제된 작업의 저장 시간도 별도 기록으로 유지 |
+| 확인 기준 | 동일 조건의 상세 기록 합과 보고 값 일치; 날짜 변경으로 기록 자체는 변경되지 않음 |
+| 코드/기준 근거 | [time-report.ts](<../../FE/user-web/src/features/time-tracking/model/time-report.ts>) |
+| 원본·후속 연결 | F133 / Q-002·Q-003·Q-009 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-tim-004"></a>
+### REQ-TIM-004 — 운영자: 미청구 시간을 청구로 연결
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 시간 목록의 청구 진입·프로젝트의 미청구 시간 |
+| 입력·검증 | 같은 프로젝트의 금액/요율 있는 미청구 기록·기간·선택 ID |
+| 처리·상태·저장/연결 | 선택 시간으로 청구서 작성/추가 문맥 전달; 최종 청구 저장 시만 청구 상태 반영 |
+| 취소·복귀 | 선택 창/청구 편집 취소는 원본 시간과 청구 상태 유지 |
+| 오류·재시도 | 이미 다른 청구에 편입·프로젝트 불일치·요율 미입력은 거절/선택 제외; 연결된 청구의 동일 시간 중복 금액 방지 |
+| 확인 기준 | 원본 시간은 유지되고 청구 취소는 청구 상태 미변경; 저장 후 중복 편입 방지 |
+| 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) |
+| 원본·후속 연결 | F072, F133 / Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-svc"></a>
+## 서비스
+
+영역의 입력·명령 근거: [service-values.ts](<../../FE/user-web/src/features/services/model/service-values.ts>) · [create-service-store.ts](<../../FE/user-web/src/features/services/data/create-service-store.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-svc-001"></a>
+### REQ-SVC-001 — 운영자: 재사용 단가 찾기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/services`, 초대 소속은 영역 접근 차단 |
+| 입력·검증 | 검색어·분류·내 서비스/템플릿·서비스 ID |
+| 처리·상태·저장/연결 | 조건별 서비스 이름/설명/가격/통화/단위를 보여주고 정확한 상세로 진입 |
+| 취소·복귀 | 검색/탭 복귀는 원본 변경 없음 |
+| 오류·재시도 | 빈 목록·검색0건·조회 실패·없는 서비스를 구분하고 다른 항목으로 대체하지 않음 |
+| 확인 기준 | 조건에 맞는 서비스·통화·단위가 표시되고 선택 대상을 혼동하지 않음 |
+| 코드/기준 근거 | [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) |
+| 원본·후속 연결 | F073, F114 / Q-010 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-svc-002"></a>
+### REQ-SVC-002 — 운영자: 서비스 단가 관리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 내 서비스 생성/편집/삭제, 쓰기는 Owner |
+| 입력·검증 | 이름1~200·설명≤10000·비음수 가격 소수2자리·USD/EUR/GBP·fixed/hour/day/item·분류 |
+| 처리·상태·저장/연결 | 명시 저장/삭제→같은 서비스 목록 갱신; 이미 문서로 복사된 값은 독립 유지 |
+| 취소·복귀 | 저장/삭제 확인 전 취소는 원본 유지 |
+| 오류·재시도 | 유효하지 않은 금액/단위/분류·revision 충돌 거절; 삭제 후 문서 복사본 금액은 바뀌지 않음 |
+| 확인 기준 | 저장 후 조회 일치, 취소는 불변, 원본 수정/삭제가 기존 문서 금액을 임의 변경하지 않음 |
+| 코드/기준 근거 | [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-002·Q-010 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-svc-003"></a>
+### REQ-SVC-003 — 운영자: 원본 서비스 양식 재사용
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 서비스의 템플릿 탐색/상세→내 서비스로 복사, Owner |
+| 입력·검증 | 업종/분류·저장된 템플릿 ID |
+| 처리·상태·저장/연결 | 명시 복사→독립 서비스 한 건→내 서비스 목록; 원본 템플릿 불변 |
+| 취소·복귀 | 복사 전 취소는 미생성; 생성 후 상세 닫기는 삭제 아님 |
+| 오류·재시도 | 미제공 양식/없는 ID·실패를 명시하고 같은 의도 재시도 중복 생성 방지 |
+| 확인 기준 | 선택 양식의 내용이 독립 서비스로 생성되고 같은 요청 재시도는 중복 생성하지 않음 |
+| 코드/기준 근거 | [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) |
+| 원본·후속 연결 | F115 / Q-010·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-pro"></a>
+## 제안서
+
+영역의 입력·명령 근거: [proposal-values.ts](<../../FE/user-web/src/features/proposals/model/proposal-values.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · [create-proposal-automation-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-automation-store.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-pro-001"></a>
+### REQ-PRO-001 — 운영자: 고객에게 제안 준비
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/proposals`, 프로젝트 문맥의 생성, Owner |
+| 입력·검증 | 유효 템플릿·기존/새 고객·기존/새 프로젝트; 새 고객 이름/이메일·새 프로젝트명 필수, 새 고객이면 새 프로젝트 |
+| 처리·상태·저장/연결 | 고객→프로젝트→제안 순서 생성; Drafted 제안에 같은 연결·브랜딩 저장본. 같은 고객 재선택은 초안 보존 |
+| 취소·복귀 | 시작 전 취소는 미생성; 중단 전 이미 저장된 고객/프로젝트는 남음. 목록/프로젝트로 복귀 |
+| 오류·재시도 | 생성 실패는 남은 업무 범위를 구분; 같은 입력/제출 의도는 기존 생성 고객/프로젝트 재사용, 미제공 템플릿 생성 금지 |
+| 확인 기준 | 제안서와 연결 고객/프로젝트가 일치하고 사용 불가 양식은 허위 생성하지 않음. 같은 입력/의도 재시도는 먼저 저장된 고객·프로젝트를 재사용하며 제안 취소를 전체 업무 롤백으로 표시하지 않음 |
+| 코드/기준 근거 | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) |
+| 원본·후속 연결 | F030 / Q-011 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pro-002"></a>
+### REQ-PRO-002 — 운영자: 제안 항목 구성
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 제안 상세 항목/서비스 복사, Owner·미보관 Drafted |
+| 입력·검증 | 항목명1~200·설명≤10000·비음수 가격 소수2자리, 동일 공간/통화 서비스 |
+| 처리·상태·저장/연결 | 명시 저장/복사→해당 제안 패키지/합계 갱신; 서비스 원본과 독립 |
+| 취소·복귀 | 편집 취소는 해당 항목 저장본 유지, 이미 저장한 다른 항목은 보존 |
+| 오류·재시도 | Sent/Accepted/보관·오래된 revision·다른 통화/공간 서비스 거절; 실패 시 초안 재시도 |
+| 확인 기준 | 제안서 항목 변경은 원본 서비스와 독립이고 합계/통화가 일치; 발송/수락/보관된 문서의 항목 수정은 거절하고 원본 보존 |
+| 코드/기준 근거 | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) |
+| 원본·후속 연결 | F030 / Q-002·Q-010·Q-011 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pro-003"></a>
+### REQ-PRO-003 — 운영자: 문서 표현 확인
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 제안 스타일/표지/미리보기, Owner·미보관 Drafted의 변경 |
+| 입력·검증 | 현재 지원 스타일 옵션·표지·기존 브랜딩 저장본 |
+| 처리·상태·저장/연결 | 스타일 편집→명시 저장→같은 문서 미리보기; 회사 브랜딩 원본 변경과 문서 저장본을 구분 |
+| 취소·복귀 | 편집 취소는 저장 스타일 유지; 미리보기 닫기는 문서 삭제/되돌리기 아님 |
+| 오류·재시도 | 발송/수락/보관 후 변경 거절, 미지원 옵션을 적용 성공으로 표시하지 않음 |
+| 확인 기준 | 저장된 선택이 미리보기와 일치하고 읽기 전용 상태·미지원 옵션을 수정/적용 완료로 표시하지 않음 |
+| 코드/기준 근거 | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) |
+| 원본·후속 연결 | F032, F034 / Q-011·Q-020·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pro-004"></a>
+### REQ-PRO-004 — 운영자: 제안 전달
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 제안 발송 창, Owner·Accepted/보관 아님 |
+| 입력·검증 | 수신 이메일·제목·본문·만료 선택 |
+| 처리·상태·저장/연결 | 확정 시 목 발송 이력·시각/메시지 저장, 상태 Sent; 내부 발송 결과와 실제 수신을 구분 |
+| 취소·복귀 | 확정 전 취소는 상태/이력 불변; 이미 발송된 의도의 창 닫기는 발송 취소 아님 |
+| 오류·재시도 | 잘못된 입력·문서 변경·실패 시 같은 의도로 재시도; 실제 메일 전달 성공은 실연동 단계에서 별도 검증 |
+| 확인 기준 | 실제 전달 서비스 결과와 접수 상태를 구분하고 실패/재시도에서 중복 발송 방지 |
+| 코드/기준 근거 | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) |
+| 원본·후속 연결 | F036 / Q-011·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pro-005"></a>
+### REQ-PRO-005 — 운영자: 유효기간·합의 상태 정리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 제안의 만료·수락·보관 메뉴, Owner |
+| 입력·검증 | 만료 날짜/해제, Sent 문서의 패키지 ID 1개 이상, 보관 확인 |
+| 처리·상태·저장/연결 | 내부 수락은 Accepted+행위자/시각/선택 패키지; 보관은 별도 archivedAt로 상태와 분리 |
+| 취소·복귀 | 확인 취소는 불변; 보관 완료를 거절/수락 취소로 처리하지 않음 |
+| 오류·재시도 | 잘못된 패키지·미발송 수락·Accepted/보관 변경 제한·충돌 거절; 고객 동의/계약/청구 자동 생성 없음 |
+| 확인 기준 | 선택 항목·행위자·시각과 상태를 보존하고 보관만으로 수락/거절이 바뀌지 않음; 읽기 전용 문서 변경은 거절. 현재 수정/내부 수락 제한을 채택하고 고객 수락 확장은 별도 |
+| 코드/기준 근거 | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) |
+| 원본·후속 연결 | F031, F035, F037 / Q-001·Q-011 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-pro-006"></a>
+### REQ-PRO-006 — 운영자: 후속 업무 규칙 준비
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 제안 리마인더/자동화 설정, Owner·미보관 제안 |
+| 입력·검증 | 리마인더 값·자동화 제목/메시지·접근 가능한 예약 유형 |
+| 처리·상태·저장/연결 | 설정 저장→같은 제안 규칙 재조회; 수락 후 예약 설정은 실제 실행/예약 확정이 아님 |
+| 취소·복귀 | 설정 취소는 기존 규칙 보존; 유형 확인 후 돌아오면 해당 편집 문맥 유지 |
+| 오류·재시도 | 존재하지 않는 유형/범위·저장 실패/충돌 거절; 외부 발송과 반복 실행은 구현 완료로 표시하지 않음 |
+| 확인 기준 | 규칙 저장/취소·유형 접근이 일치; 실제 실행 전에는 자동 발송/예약 완료를 표시하지 않음 |
+| 코드/기준 근거 | [proposal-automation.ts](<../../FE/user-web/src/features/proposals/model/proposal-automation.ts>) |
+| 원본·후속 연결 | F033 / Q-015·Q-017·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-con"></a>
+## 계약서
+
+영역의 입력·명령 근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [contract-basics.ts](<../../FE/user-web/src/features/contracts/model/contract-basics.ts>) · [contract-payment.ts](<../../FE/user-web/src/features/contracts/model/contract-payment.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-con-001"></a>
+### REQ-CON-001 — 운영자: 합의 문서 준비
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/contracts` 및 프로젝트 문맥 생성, Owner |
+| 입력·검증 | 사용 가능 양식·같은 고객/프로젝트·국가/지역·회사/개인·대표자/직함·고객 당사자·업무 범위·첨부 |
+| 처리·상태·저장/연결 | 기본 정보→지급 조건→확정 시 Drafted/Standardized 계약과 본문/브랜딩 저장본 생성 |
+| 취소·복귀 | 단계 뒤로 가기는 초안 유지, 최종 생성 전 취소는 계약 미생성 |
+| 오류·재시도 | 필수/고객-프로젝트 관계·지원 양식/파일·권한 오류 거절; 실패 시 같은 의도 재시도, 미수록 본문 창작 없음 |
+| 확인 기준 | 단계 전후 이동에 입력 보존, 최종 생성 전 취소는 계약 미생성 |
+| 코드/기준 근거 | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) |
+| 원본·후속 연결 | F026 / Q-001·Q-012 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-con-002"></a>
+### REQ-CON-002 — 운영자: 수행·지급 조건 기록
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 계약 생성의 지급 조건 단계, Owner |
+| 입력·검증 | hourly/USD/end만 지원, 요율>0·선금 명시(0허용) 소수2자리, 지급0~365일·연체0~100%, 시작≤종료 |
+| 처리·상태·저장/연결 | 조건 검증→CON-001의 최종 생성과 함께 저장; 계획 금액 표본을 시간 집계로 간주하지 않음 |
+| 취소·복귀 | 이전 단계/취소는 저장 계약 변경 없음; 초안 입력은 단계 이동 동안 유지 |
+| 오류·재시도 | 빈 선금과0·잘못된 날짜/소수/기간을 구분; autoSend 선택을 실제 자동 청구/법적 효력으로 처리하지 않음 |
+| 확인 기준 | 입력 조건과 작성 문서가 일치하고 목 선택값을 법적 효력·실제 자동 청구로 표시하지 않음 |
+| 코드/기준 근거 | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) |
+| 원본·후속 연결 | F026 / Q-002·Q-012·Q-015 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-con-003"></a>
+### REQ-CON-003 — 운영자: 계약 읽기·편집 모드 전환
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 계약 목록/상세·가이드·편집 모드, 쓰기는 Owner Drafted |
+| 입력·검증 | 계약 ID·가이드 단계·Fully Editable 전환 확인 |
+| 처리·상태·저장/연결 | 전환 시 같은 계약 유형만 변경; 가이드의 다음/이전/닫기/완료는 문서·서명 상태와 별개 |
+| 취소·복귀 | 전환 취소는 기존 유형 유지; 가이드 닫기는 문서 저장 아님 |
+| 오류·재시도 | Finalized 변경/대상 충돌은 거절; Fully Editable 표시가 실제 자유 조항 편집 지원을 뜻하지 않음 |
+| 확인 기준 | 같은 계약을 유지하며 전환 취소는 기존 모드 보존; 확정 문서 모드 변경이나 실제 없는 편집 능력을 약속하지 않음 |
+| 코드/기준 근거 | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) |
+| 원본·후속 연결 | F026, F027, F028 / Q-012·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-con-004"></a>
+### REQ-CON-004 — 작성자: 본인 서명 단계 기록
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 계약 작성자 본인의 서명 창, Owner Drafted |
+| 입력·검증 | 서명 이름1~200자·대상 ID/revision |
+| 처리·상태·저장/연결 | 명시 확정→작성자 서명·행위자/시각 저장→Finalized; 고객 서명/발송 정보는 그대로 미제공 |
+| 취소·복귀 | 확정 전 취소는 Drafted 유지, 완료 후 닫기는 서명 취소 아님 |
+| 오류·재시도 | 타 작성자·확정 후 다른 이름 덮어쓰기·충돌 거절; 같은 의도의 재시도는 서명 중복 없음 |
+| 확인 기준 | 작성자/계약/시각을 구분하고 타인 서명·확정 후 다른 서명 덮어쓰기·재시도 중복 방지; 고객 서명·양측 체결로 오인시키지 않음 |
+| 코드/기준 근거 | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) |
+| 원본·후속 연결 | F029 / Q-012·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-inv"></a>
+## 청구서·입금
+
+영역의 입력·명령 근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [invoice-document.ts](<../../FE/user-web/src/features/invoices/model/invoice-document.ts>) · [invoice-content.ts](<../../FE/user-web/src/features/invoices/model/invoice-content.ts>) · [invoice-delivery.ts](<../../FE/user-web/src/features/invoices/model/invoice-delivery.ts>) · [invoice-receipt.ts](<../../FE/user-web/src/features/invoices/model/invoice-receipt.ts>) · [create-invoice-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-inv-001"></a>
+### REQ-INV-001 — 운영자: 고객 청구 조회
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/invoices`, 고객/프로젝트 청구서 탭; 초대 소속 차단 |
+| 입력·검증 | 검색·프로젝트 ID·발행/기한/번호 정렬·문서 선택 |
+| 처리·상태·저장/연결 | 동일 청구 원본의 번호/고객/프로젝트/상태/금액을 표시하고 상세 진입 |
+| 취소·복귀 | 상세에서 진입 목록/프로젝트로 복귀; 조건 해제는 원본 불변 |
+| 오류·재시도 | 없는 청구/접근 거절·0건·조회 오류 구분, 다른 청구서로 자동 대체하지 않음 |
+| 확인 기준 | 목록/상세/프로젝트가 동일 문서와 잔액을 표시 |
+| 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) |
+| 원본·후속 연결 | F070 / Q-003·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-inv-002"></a>
+### REQ-INV-002 — 운영자: 청구 초안 생성
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 청구서 생성, Owner·같은 고객/프로젝트 |
+| 입력·검증 | single/recurring/subscription·발행/기한, 반복1~99 weeks/months·수동/날짜 종료; 기한/종료일≥발행일 |
+| 처리·상태·저장/연결 | 선택 기본값 저장본으로 Drafted 한 건 생성; single은 숨은 반복 설정 미저장, 반복/구독은 회차 설정만 저장 |
+| 취소·복귀 | 생성 전 취소는 청구 미생성; 생성 후 편집 취소는 생성 자체 삭제가 아님 |
+| 오류·재시도 | 잘못된 날짜/기간·고객/프로젝트 불일치·중복 의도 검사; 실제 반복 발행/자동 결제는 없음 |
+| 확인 기준 | 선택 종류와 연결이 보존되고 반복 설정만으로 실제 회차가 발행되었다고 표시하지 않음 |
+| 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) |
+| 원본·후속 연결 | F071 / Q-013·Q-015 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-inv-003"></a>
+### REQ-INV-003 — 운영자: 청구 내용 수정
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 청구 상세 편집, Owner·미입금 Drafted |
+| 입력·검증 | 항목명1~200/설명≤5000·최대100항목·수량 소수4자리·단가2자리·단위·할인/세금0~100·노트≤5000/세금ID≤100·최대10첨부·이미지/첨부 각0초과~2MB |
+| 처리·상태·저장/연결 | 편집 초안 계산→변경 사항 저장→문서 revision/목록/미리보기 갱신; 할인 후 세금·센트 half-up, 서비스는 독립 복사 |
+| 취소·복귀 | 변경 취소는 저장본 복원; 미저장 시간 추가/첨부도 폐기하되 원본 시간/서비스는 유지 |
+| 오류·재시도 | Sent/Scheduled/수납 후 내용 변경·오래된 revision·잘못된 파일/수량 거절; 실패 시 동일 초안 재시도 |
+| 확인 기준 | 저장/변경 취소가 분리되고 목록·미리보기 합계 일치; 발송/예약/수납 상태의 내용 덮어쓰기 거절. 현행 할인 후 계산·수정 제한을 기준으로 채택하며 실제 세무 적합성 확인과 구분 |
+| 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [create-invoice-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>) |
+| 원본·후속 연결 | F073, F074 / Q-001·Q-002·Q-005·Q-010·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-inv-004"></a>
+### REQ-INV-004 — 운영자: 시간 기반 청구
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 청구의 미청구 시간 추가/시간 기록 편집, Owner·편집 가능 문서 |
+| 입력·검증 | 같은 프로젝트의 기간·선택 시간 ID, 이전 시간 항목; 현재 시간 반올림 none만 |
+| 처리·상태·저장/연결 | 선택→시간/금액 합계 확인→문서 초안에 시간 항목 준비→청구 저장 때만 billed 연결 |
+| 취소·복귀 | 선택 취소/청구 변경 취소는 원본 시간/기존 청구 상태 유지 |
+| 오류·재시도 | 다른 문서에 청구됨·다른 공간/프로젝트·요율 미입력 제외; 같은 시간 재선택/저장으로 중복 금액 금지 |
+| 확인 기준 | 편입 취소는 기존 청구/시간 불변; 저장·재시도·다른 청구서에서 동일 시간 중복 청구 방지. 원시 초·금액을 유지하며 임의 분 단위 올림을 도입하지 않음 |
+| 코드/기준 근거 | [invoice-time-editor.tsx](<../../FE/user-web/src/features/invoices/components/invoice-time-editor.tsx>) · [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) |
+| 원본·후속 연결 | F072 / Q-002·Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-inv-005"></a>
+### REQ-INV-005 — 운영자: 기본값·표현 설정
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 청구 미리보기/표시 설정 |
+| 입력·검증 | Studio/Foundation/Classic 등 레이아웃, 시간표·첨부 잠금·부분지급·팁·프로젝트명·단위/요율·기타 지급 표시 |
+| 처리·상태·저장/연결 | 표시 설정 저장과 청구 내용/원시 금액 저장을 구분; 같은 저장 청구를 미리보기 |
+| 취소·복귀 | 미리보기 닫기는 내용 유지, 설정 취소는 저장 표시값 유지 |
+| 오류·재시도 | 지원하지 않는 옵션 거절; 표시 옵션을 실제 부분결제/팁 징수·첨부 권한 구현 완료로 해석하지 않음 |
+| 확인 기준 | 기본값의 새 문서 적용과 기존 문서 snapshot을 구분하고 미지원 동작은 안내 |
+| 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) |
+| 원본·후속 연결 | F070, F080, F081 / Q-013·Q-014·Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-inv-006"></a>
+### REQ-INV-006 — 운영자: 발송 전 확인
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 청구 기본 설정, Owner |
+| 입력·검증 | 고객 수수료·연체/세금·기한 일수·기본 노트/세금 ID |
+| 처리·상태·저장/연결 | 명시 저장→이후 신규 청구 생성 시 기본값 복사; 기존 청구 저장본은 소급 변경하지 않음 |
+| 취소·복귀 | 설정 취소는 기존 기본값 유지 |
+| 오류·재시도 | 입력 범위/revision·권한/쓰기 실패를 표시; 기본값 변경을 기존 채권 금액 수정으로 처리하지 않음 |
+| 확인 기준 | 같은 청구서·합계·시간 내역으로 돌아오고 공개 생성기와 혼동하지 않음 |
+| 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) |
+| 원본·후속 연결 | F076 / Q-005·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-inv-007"></a>
+### REQ-INV-007 — 운영자: 청구 전달·예약
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 청구 발송/예약 창 및 예약 취소, Owner |
+| 입력·검증 | 같은 고객 수신자·제목/본문·저장 첨부 ID, 예약은 기준 오늘 이후 발행일 |
+| 처리·상태·저장/연결 | 목 전송/예약 이력에 수신자·문서 버전/금액 저장본 저장; 상태 Sent/Scheduled, 취소는 해당 예약 해제 |
+| 취소·복귀 | 확정 전 취소는 발송 이력 없음; 예약 취소와 실제 전송 완료 구분 |
+| 오류·재시도 | Scheduled는 취소 선행, 수납 후 재발송 거절, 빈 항목/비양수 합계·잘못된 첨부 거절; 같은 의도 중복 발송 방지 |
+| 확인 기준 | 수신자/첨부/문서 버전이 발송 이력과 일치; 예약 취소와 전송 완료 구분, 실패/재시도 중복 전송 방지. 목의 고정 시계·UTC 판단을 최종 시간대 정책으로 확정하지 않음 |
+| 코드/기준 근거 | [invoice-delivery.ts](<../../FE/user-web/src/features/invoices/model/invoice-delivery.ts>) |
+| 원본·후속 연결 | F075 / Q-002·Q-013·Q-015·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-inv-008"></a>
+### REQ-INV-008 — 운영자: 수납과 잔액 기록
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 청구 입금 기록, Owner·잔액 있는 일반 청구 |
+| 입력·검증 | 금액>0≤잔액·bank/cash/check/other·미래 아닌 입금일·메모·알림/메시지 |
+| 처리·상태·저장/연결 | 명시 저장→receipt·paidMinor 증가→잔액0이면 Paid→장부에서 해당 receipt 수입 조회; 알림은 의도 저장 |
+| 취소·복귀 | 저장 전 취소/실패는 잔액 불변; 저장 후 닫기는 입금 취소 아님 |
+| 오류·재시도 | Scheduled는 취소 선행, subscription 수동입금 거절, 초과/0/미래일/revision 오류 차단; 동일 의도 한 입금 |
+| 확인 기준 | 한 입금은 잔액과 장부에 한 번 반영; 취소/실패는 불변, 알림 선택을 실제 메일 발송으로 표시하지 않음. 현재 수동입금 허용/거절을 채택하고 실제 통지 연결·새 정정 업무와 구분 |
+| 코드/기준 근거 | [invoice-receipt.ts](<../../FE/user-web/src/features/invoices/model/invoice-receipt.ts>) · [invoice-receipt-adapter.ts](<../../FE/user-web/src/features/invoices/data/invoice-receipt-adapter.ts>) |
+| 원본·후속 연결 | F077 / Q-002·Q-014·Q-018·Q-022·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-inv-009"></a>
+### REQ-INV-009 — 운영자: 온라인 수납 준비
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 온라인 수납 연결/설정, Owner |
+| 입력·검증 | 연결 시도·가상 Bonsai/Stripe 코드·재전송·카드 활성값 |
+| 처리·상태·저장/연결 | 가상 단계 확인→returning→연결 완료; 기존 연결과 카드 활성 상태 별도 저장 |
+| 취소·복귀 | 진행 시도 취소는 기존 연결 해제 아님; 카드 비활성은 청구/구독 삭제 아님 |
+| 오류·재시도 | 만료/코드/재전송 대기/콜백·저장 실패 구분; 실제 PG 연결/고객 결제 성공으로 표시하지 않음 |
+| 확인 기준 | 연결 시도 취소는 기존 연결을 해제하지 않고, 카드 비활성도 연결/청구서/구독을 삭제하지 않음; 실제 확인 전 실연결/고객 결제 성공으로 표시하지 않음 |
+| 코드/기준 근거 | [payment-types.ts](<../../FE/user-web/src/features/invoices/model/payment-types.ts>) · [create-invoice-payment-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts>) |
+| 원본·후속 연결 | F078, F079 / Q-014·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-frm"></a>
+## 폼·응답
+
+영역의 입력·명령 근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [form-editing.ts](<../../FE/user-web/src/features/forms/model/form-editing.ts>) · [form-response.ts](<../../FE/user-web/src/features/forms/model/form-response.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-frm-001"></a>
+### REQ-FRM-001 — 운영자: 정보 수집 양식 생성
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/forms` 목록/템플릿·프로젝트 문맥, Owner 생성 |
+| 입력·검증 | 빈 폼 또는 내용 있는 템플릿·유형/업종 검색 |
+| 처리·상태·저장/연결 | 명시 생성→독립 폼 ID·초안/설정; 원본 질문/선택지 ID를 새 폼 소속으로 복사 |
+| 취소·복귀 | 생성 전 취소는 미생성, 생성 후 편집 취소는 이미 생성된 폼 삭제 아님 |
+| 오류·재시도 | 내용 미수록 템플릿은 안내/생성 거절; 같은 생성 의도 중복 없음 |
+| 확인 기준 | 선택 템플릿을 독립 폼으로 만들고 미지원 템플릿 경계를 표시 |
+| 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) |
+| 원본·후속 연결 | F049, F050, F051, F052, F057 / Q-016 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-frm-002"></a>
+### REQ-FRM-002 — 운영자: 질문 편집
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 폼 질문 편집, Owner |
+| 입력·검증 | 폼 제목1~200·설명≤4000·최대100요소, 13타입·질문 제목/설명·필수·선택지·파일 |
+| 처리·상태·저장/연결 | 추가/삭제/이동은 초안→전체 내용 저장으로 확정; 타입에 맞는 선택지/첨부만 검증 |
+| 취소·복귀 | 내용 편집 취소는 저장 초안 복원; 저장해도 재게시 전 공개 게시본은 그대로 |
+| 오류·재시도 | 중복/다른 폼 질문 ID·빈 제목/선택지·잘못된 파일·revision 오류 거절; 실패 초안 유지 |
+| 확인 기준 | 편집 후 저장/취소가 구분되고 질문 ID와 응답 해석이 순서 변경에도 유지 |
+| 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) |
+| 원본·후속 연결 | F058, F062 / Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-frm-003"></a>
+### REQ-FRM-003 — 운영자: 폼 표현·제출 설정
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 폼 표시/설정 편집, Owner |
+| 입력·검증 | 배경/로고·표시/정렬·Arial·색상·로컬 captcha; 파일 PDF/TXT/PNG/JPEG/WebP≤2MB 등 요소별 지원 |
+| 처리·상태·저장/연결 | 내용과 별도 설정 revision으로 명시 저장; 저장 설정과 편집 미리보기 반영 |
+| 취소·복귀 | 설정 취소는 기존 설정 복원, 게시본/응답 변경 없음 |
+| 오류·재시도 | 색상/지원 형식/정렬·권한/충돌 오류 거절; captcha 체크를 실제 봇 검증으로 표시하지 않음 |
+| 확인 기준 | 설정과 미리보기 일치; 체크 UI만으로 실제 봇 검증이 수행됐다고 표시하지 않음 |
+| 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-016·Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-frm-004"></a>
+### REQ-FRM-004 — 운영자: 작성본 게시
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 폼 게시/미리보기, Owner |
+| 입력·검증 | 확인한 내용 revision·설정 revision·게시 의도 |
+| 처리·상태·저장/연결 | 저장된 내용/설정 snapshot으로 게시; 같은 구성 재게시로 버전/응답을 늘리지 않음 |
+| 취소·복귀 | 게시 확인 전 취소는 기존 게시본 유지; 미리보기 방문만으로 응답 생성 없음 |
+| 오류·재시도 | 저장본이 바뀌거나 유효하지 않으면 게시 거절; 미저장 편집을 몰래 게시하지 않음 |
+| 확인 기준 | 미게시 변경이 외부에 노출되지 않고 게시한 버전으로만 응답 해석 |
+| 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-016 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-frm-005"></a>
+### REQ-FRM-005 — 운영자: 고객에게 폼 공유
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 폼 공유의 링크/임베드/메일 탭, Owner |
+| 입력·검증 | 같은 고객의 담당자·선택 프로젝트·메시지, 게시된 폼 |
+| 처리·상태·저장/연결 | 복사 또는 목 공유 이력 저장; 공유 시 게시 버전 기록, 공개 링크는 최신 게시본 조회 |
+| 취소·복귀 | 공유 창 취소는 새 이력 없음, 기존 공유·게시본 유지 |
+| 오류·재시도 | 다른 고객 담당자/프로젝트·미게시 폼·복사/목 발송 실패 구분; 실제 메일/수신자 신원 보장 아님 |
+| 확인 기준 | 선택 문맥과 공유 이력 일치, 다른 고객의 담당자/프로젝트 조합 거절; 복사 실패/목 발송·실제 전달 구분. 현재 최신 게시본 방식을 채택하고 링크별 고정은 별도 확장 |
+| 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) |
+| 원본·후속 연결 | F063 / Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-frm-006"></a>
+### REQ-FRM-006 — 운영자: 제출 내용 확인
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 폼 응답 목록/상세·인쇄용 보기, 내부 접근 허용 |
+| 입력·검증 | 응답 ID·이전/다음·파일/연결 고객 선택 |
+| 처리·상태·저장/연결 | 응답 당시 게시본·입력 원문으로 표시; 명시적 공유의 고객/프로젝트만 연결, 일반 응답은 미연결 |
+| 취소·복귀 | 응답 목록·폼/고객으로 복귀; 인쇄용 보기 열기는 데이터 변경/실제 인쇄 완료 아님 |
+| 오류·재시도 | 다른 폼/공간 응답·없는 연결 고객 거절; 이름/이메일로 CRM 고객 자동 생성/매칭 없음 |
+| 확인 기준 | 응답 당시 게시본·답변·명시적 연결만 보존하고 다른 폼/공간 자료를 노출하지 않음; 인쇄용 보기와 실제 인쇄 완료 구분 |
+| 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) |
+| 원본·후속 연결 | F057, F059, F061 / Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-frm-007"></a>
+### REQ-FRM-007 — 외부 응답자: 폼 제출
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비로그인 `/f/:workspaceId/:formId`, 선택 공유 ID |
+| 입력·검증 | 이름/성 각1~200·이메일≤254·질문별 답변/파일·필수/captcha; 숫자0·선택지 ID·평점1~5·http(s)·실제 날짜 검증 |
+| 처리·상태·저장/연결 | 읽은 게시 버전으로 제출→응답 snapshot/접수 기록 한 건; 같은 의도 재시도는 같은 결과 |
+| 취소·복귀 | 미제출 이탈은 응답 없음; 메뉴/언어 초안 수명은 현재 문서에 한정 |
+| 오류·재시도 | 오래된 게시 버전·잘못된 공유/질문 ID·필수/파일 오류 거절; 링크 소지나 입력 이메일을 본인 확인으로 처리하지 않음 |
+| 확인 기준 | 같은 제출 의도의 재시도는 응답을 늘리지 않고 버전 변경은 다시 확인하도록 안내; 입력 이메일만으로 수신자 신원/고객 소유를 확정하지 않음 |
+| 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) |
+| 원본·후속 연결 | F060 / Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-frm-008"></a>
+### REQ-FRM-008 — 운영자: 응답 삭제
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 응답 상세/목록의 삭제 확인, Owner |
+| 입력·검증 | 같은 폼/공간의 응답 ID·삭제 의도 |
+| 처리·상태·저장/연결 | 명시 확인→그 응답만 제거→목록/남은 응답 복귀; 고객·다른 응답·중복 방지 접수 기록 유지 |
+| 취소·복귀 | 확인 취소는 응답 유지 |
+| 오류·재시도 | 이미 없거나 다른 폼 응답/권한·쓰기 실패 거절; 같은 원제출 재시도로 삭제 응답이 복원되지 않음 |
+| 확인 기준 | 취소는 불변, 삭제 뒤 같은 제출 재시도로 응답이 복원되지 않음; 실제 보존/복구/파일 삭제 범위는 정책 필요 |
+| 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-sch"></a>
+## 예약 설정·공개 슬롯
+
+영역의 입력·명령 근거: [event-draft.ts](<../../FE/user-web/src/features/scheduling/model/event-draft.ts>) · [event-settings.ts](<../../FE/user-web/src/features/scheduling/model/event-settings.ts>) · [booking-time.ts](<../../FE/user-web/src/features/scheduling/model/booking-time.ts>) · [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-sch-001"></a>
+### REQ-SCH-001 — 운영자: 캘린더 연결 준비
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/scheduling` Google 캘린더 연결·계정/캘린더 설정, Owner |
+| 입력·검증 | 가상 계정 선택·동의·연결 계정에 속한 캘린더 |
+| 처리·상태·저장/연결 | 가상 동의/콜백→mock-connected·캘린더 목록 저장; 실제 OAuth/외부 일정 생성 없음 |
+| 취소·복귀 | 완료 전 취소는 기존 연결/유형 유지 |
+| 오류·재시도 | 콜백/동의/권한/캘린더 관계 오류 구분; 미연결을 실제 연동 완료로 처리하지 않음 |
+| 확인 기준 | 확인된 계정/달력만 선택되고 실패/취소를 실제 연결 성공으로 표시하지 않음 |
+| 코드/기준 근거 | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) |
+| 원본·후속 연결 | F042, F047 / Q-017·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-sch-002"></a>
+### REQ-SCH-002 — 운영자: 예약 유형 관리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 예약 유형 생성/편집, Owner |
+| 입력·검증 | 연결 캘린더·이름1~160·slug1~100 소문자/숫자/단일하이픈·정수 환산1~1440분·회의 방식·장소/설명 |
+| 처리·상태·저장/연결 | 세부/가용 시간/고급/브랜딩 초안→유형 저장→목록/공개 주소에 같은 유형 표시 |
+| 취소·복귀 | 유형 생성/편집 취소는 미저장 값 폐기; 같은 캘린더 재선택은 초안 보존 |
+| 오류·재시도 | 중복/유효하지 않은 slug·미연결 캘린더·비디오 외 장소 없음·충돌 거절 |
+| 확인 기준 | 저장/취소와 같은 유형 재조회가 일치하고 형식·접근 오류는 기존 값 유지 |
+| 코드/기준 근거 | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) |
+| 원본·후속 연결 | F043, F045, F046, F111 / Q-017 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-sch-003"></a>
+### REQ-SCH-003 — 운영자: 예약 가능 시간 정하기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 유형의 가용 시간·고급 설정, Owner |
+| 입력·검증 | 지원 시간대·7요일 구간/제외·기간·사전 시간·전후 간격·질문/리마인더 |
+| 처리·상태·저장/연결 | 역전/겹침 없는 가용 구간 저장→공개 슬롯 계산 반영; 제외 구간과 일정 길이 적용 |
+| 취소·복귀 | 저장 전 취소는 기존 유형 유지; 요일/계정 변경의 종속 값은 현재 규칙대로 처리 |
+| 오류·재시도 | 없는 시간대/캘린더·구간/버퍼/기간 한도·중복 리마인더 거절; 알림 설정이 실제 발송은 아님 |
+| 확인 기준 | 모순된 구간을 막고 공개 슬롯에 저장한 규칙을 반영; 알림 실행과 설정 구분 |
+| 코드/기준 근거 | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) |
+| 원본·후속 연결 | F044, F047 / Q-002·Q-015·Q-017 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-sch-004"></a>
+### REQ-SCH-004 — 운영자: 공개 예약 화면 안내
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 유형 브랜딩·공유, Owner |
+| 입력·검증 | 지원 테마·Custom의6자리 hex 색·PNG/JPEG/WebP 로고0초과~5MB·공유 링크 |
+| 처리·상태·저장/연결 | 저장→같은 공개 유형의 테마/로고 반영; 링크 복사는 정확한 공간/유형/slug |
+| 취소·복귀 | 편집 취소는 기존 표시, 공유 닫기는 유형 보존 |
+| 오류·재시도 | 파일/색/클립보드 실패 표시, 로컬 이미지 저장을 원격 업로드 성공으로 간주하지 않음 |
+| 확인 기준 | 현재 유형의 URL과 표시가 일치하고 복사 성공/실패를 구분 |
+| 코드/기준 근거 | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) |
+| 원본·후속 연결 | F046, F112 / Q-017·Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-sch-005"></a>
+### REQ-SCH-005 — 외부 응답자: 가능한 시간 확인
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 공개 `/book/:workspaceId/:eventTypeId/:slug?` |
+| 입력·검증 | 월·날짜·지원 시간대·슬롯 선택 |
+| 처리·상태·저장/연결 | 저장된 유형/가용 시간으로 슬롯 조회→선택 표시; 시간대 표시가 같은 실제 시각을 가리킴 |
+| 취소·복귀 | 날짜/슬롯 선택 해제·뒤로 가기는 예약 취소 처리 아님(예약 자체 미생성) |
+| 오류·재시도 | 없는 유형/slug·슬롯 없음/조회 실패 구분; 선택만으로 예약 확정·초대·외부 일정 성공을 표시하지 않음 |
+| 확인 기준 | 시간대별 동일 시각을 일관되게 표시하고 선택만으로 확정/외부 일정 생성이라 안내하지 않음 |
+| 코드/기준 근거 | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) |
+| 원본·후속 연결 | F048 / Q-017 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-led"></a>
+## 장부
+
+영역의 입력·명령 근거: [income-values.ts](<../../FE/user-web/src/features/bookkeeping/model/income-values.ts>) · [expense-values.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-values.ts>) · [expense-csv.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-csv.ts>) · [bulk-expense-commands.ts](<../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts>) · [use-expense-export.ts](<../../FE/user-web/src/features/bookkeeping/hooks/use-expense-export.ts>) · [expense-export-dialog.tsx](<../../FE/user-web/src/features/bookkeeping/components/expense-export-dialog.tsx>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-led-001"></a>
+### REQ-LED-001 — 운영자: 수입·지출 파악
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/bookkeeping` 개요, 초대 소속 차단 |
+| 입력·검증 | 기간·USD/EUR/GBP·개인 비용 포함·그룹 |
+| 처리·상태·저장/연결 | 같은 조건의 수입/비용을 집계·차트 표시; 청구 입금 원천은 별도 투영 |
+| 취소·복귀 | 조건 변경은 원장 불변; 개인 포함 여부는 표시 선호와 실제 비용 분류를 구분 |
+| 오류·재시도 | 이종 통화 무단 합산 금지, 빈 데이터/조회 오류 구분; 세무 신고 결과로 표시하지 않음 |
+| 확인 기준 | 같은 조건의 상세 원장과 집계가 일치하고 이종 통화를 무단 합산하지 않음 |
+| 코드/기준 근거 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) |
+| 원본·후속 연결 | F008, F012 / Q-002·Q-018 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-led-002"></a>
+### REQ-LED-002 — 운영자: 수입 관리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 장부 수입 목록·수입 추가/삭제, Owner 쓰기 |
+| 입력·검증 | 이름1~200·양수 금액 소수2자리·통화·1900~2100 실제 날짜·pre/after 구분 |
+| 처리·상태·저장/연결 | 수동 수입 명시 저장→집계 반영; 청구 receipt 수입은 원천 ID로 표시, 세전/세후는 분류값 |
+| 취소·복귀 | 추가/삭제 확인 취소는 불변; 수동 삭제만 허용하고 청구 원천 입금은 삭제하지 않음 |
+| 오류·재시도 | 0/음수/날짜/통화 오류·권한/쓰기 실패 거절; 같은 의도 재시도 수입 중복 방지 |
+| 확인 기준 | 수동 삭제가 청구 영수증을 삭제하지 않고 청구 기반 수입은 동일 입금에 한 번 연결 |
+| 코드/기준 근거 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) |
+| 원본·후속 연결 | F008, F015, F041 / Q-014·Q-018 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-led-003"></a>
+### REQ-LED-003 — 운영자: 비용 기록
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비용 생성/개별 편집, Owner·청구/상환 완료 아님 |
+| 입력·검증 | 이름1~200·양수 금액 소수2자리·통화/날짜·분류·개인/청구가능·프로젝트·반복·메모/영수증 |
+| 처리·상태·저장/연결 | 명시 저장→비용/집계 반영; 사업 비용은 프로젝트 고객 연결, 개인 저장은 청구 불가·연결 해제 |
+| 취소·복귀 | 취소는 미저장 필드/파일만 폐기; 기존 비용과 반복 회차 원본 불변 |
+| 오류·재시도 | 잠긴 비용·revision 충돌·다른 공간 분류/프로젝트·파일/반복 입력 오류 거절; 설정만으로 비용 자동 생성 없음 |
+| 확인 기준 | 저장/수정 후 목록·장부 일치, 잠긴 비용 수정은 원본 보존; 사업 비용은 프로젝트로부터 같은 고객 연결. 개인 전환의 일괄 편집과 차이는 Q-018, 반복 실행은 미구현 |
+| 코드/기준 근거 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [expense-commands.ts](<../../FE/user-web/src/features/bookkeeping/data/expense-commands.ts>) · [expense-values.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-values.ts>) |
+| 원본·후속 연결 | F008, F010, F011 / Q-002·Q-005·Q-015·Q-018 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-led-004"></a>
+### REQ-LED-004 — 운영자: 비용 분류
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 장부 분류 추가, Owner |
+| 입력·검증 | 분류 이름·색상; 기존 그룹/잠금 분류와 구분 |
+| 처리·상태·저장/연결 | 명시 생성→분류 선택지/집계에 같은 ID 반영 |
+| 취소·복귀 | 취소는 새 분류 미생성 |
+| 오류·재시도 | 빈/잘못된 분류·저장 실패 표시; 잠금 분류나 임의 기존 분류 수정/삭제를 지원한다고 가정하지 않음 |
+| 확인 기준 | 새 분류가 선택지·집계에 일관되게 나타나고 지원하지 않는 수정/삭제를 약속하지 않음 |
+| 코드/기준 근거 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) |
+| 원본·후속 연결 | F008, F009 / Q-018 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-led-005"></a>
+### REQ-LED-005 — 운영자: 비용 탐색·일괄 변경
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비용 목록의 검색/필터/다중 선택·일괄 편집, Owner 변경 |
+| 입력·검증 | 기간·금액·고객/프로젝트·분류·영수증/상태·정렬/페이지; 선택 ID/revision와 개인/사업·분류 |
+| 처리·상태·저장/연결 | 대상 전부 검증→분류/개인 여부만 일괄 저장; 개인 전환은 청구 불가, 기존 프로젝트/고객 연결은 유지(Q-018 차이) |
+| 취소·복귀 | 취소는 모든 대상 유지; 성공 후 선택/목록 갱신; 개별 편집과 연결 처리가 다른 점을 숨기지 않음 |
+| 오류·재시도 | 하나라도 잠김/없음/충돌이면 전부 변경 거절; 다중 선택을 임의 금액 편집/일괄 삭제로 확대하지 않음 |
+| 확인 기준 | 선택 중 잠긴 비용·수정 충돌이 있으면 전체 변경 거절; 개인 전환 시 청구 불가. 연결 처리의 최종 일관성 기준은 Q-018 결정 후 적용하며 취소/실패는 원본 보존 |
+| 코드/기준 근거 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [bulk-expense-commands.ts](<../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts>) · [expense-values.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-values.ts>) |
+| 원본·후속 연결 | F013, F017 / Q-003·Q-018 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-led-006"></a>
+### REQ-LED-006 — 운영자: 비용 자료 내보내기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비용 목록 내보내기, 현재 조회 권한 |
+| 입력·검증 | 기간/필터·개인 포함 조건, 조회된 비용 전체(현재 페이지/선택 일부와 구분) |
+| 처리·상태·저장/연결 | generating→ready→preview: 행 snapshot으로 Name/Date/Category/Amount/Currency UTF-8 BOM CSV 생성 후 메모리 내용 보기; 수식 접두 완화·메모/첨부 제외 |
+| 취소·복귀 | 준비/보기 닫기는 비용 불변; 완성 snapshot은 이후 목록 변경과 구분 |
+| 오류·재시도 | 빈 결과·준비/내용 조회 실패 구분; 실제 파일 다운로드·메일 발송은 없으며 CSV 보기를 파일 수신 성공으로 표시하지 않음 |
+| 확인 기준 | 캡처한 조건/행/합계가 CSV 본문과 일치하고 생성/준비/조회 실패를 구분; 내용 보기를 실제 파일 수신으로 표시하지 않음 |
+| 코드/기준 근거 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [use-expense-export.ts](<../../FE/user-web/src/features/bookkeeping/hooks/use-expense-export.ts>) · [expense-export-dialog.tsx](<../../FE/user-web/src/features/bookkeeping/components/expense-export-dialog.tsx>) |
+| 원본·후속 연결 | F016 / Q-005·Q-018·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-led-007"></a>
+### REQ-LED-007 — 운영자: 기존 비용 일괄 반입
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비용 CSV 가져오기, Owner |
+| 입력·검증 | UTF-8 .csv 0초과~2MB·파일명≤255, Name/Amount/Date 필수 매핑·Billable/Currency 선택 |
+| 처리·상태·저장/연결 | 읽기→열 매핑→모든 행 검증→명시 확정→비용 일괄 생성; 빈 Currency는 현행 USD, Billable은 공란/true/false |
+| 취소·복귀 | 파일 교체/취소는 미저장 행 폐기; 확정 전 원장 변화 없음 |
+| 오류·재시도 | 행 길이/빈/비정상 날짜·금액·통화/boolean 오류 표시; 일부 행만 몰래 저장하지 않으며 같은 반입 의도 중복 방지 |
+| 확인 기준 | 잘못된 행이 있으면 부분 저장하지 않고 수정·재시도 가능; 같은 요청 중복 반입 방지 |
+| 코드/기준 근거 | [expense-csv.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-csv.ts>) · [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) |
+| 원본·후속 연결 | F122 / Q-018·Q-019 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-led-008"></a>
+### REQ-LED-008 — 운영자: 은행 자료 연동 준비
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 은행 연결 안내, Owner |
+| 입력·검증 | 현재 연결 의도·연결 진행/취소 |
+| 처리·상태·저장/연결 | 기존 은행 안내·미지원/실패 경계 표시; 실제 거래 동기화/계좌/수입 생성 없음 |
+| 취소·복귀 | 연결 취소는 원장/비용/수입 유지 |
+| 오류·재시도 | 연결 실패를 성공으로 바꾸지 않고 복귀 제공; 실제 은행 공급자/대사는 후속 연결 범위 |
+| 확인 기준 | 미연결 상태를 정직하게 표시하고 취소/실패에 장부 변경 없음 |
+| 코드/기준 근거 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) |
+| 원본·후속 연결 | F014 / Q-019·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-set"></a>
+## 회사·개인 설정
+
+영역의 입력·명령 근거: [settings-types.ts](<../../FE/user-web/src/features/company-settings/model/settings-types.ts>) · [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [branding-types.ts](<../../FE/user-web/src/features/document-branding/model/branding-types.ts>) · [profile-validation.ts](<../../FE/user-web/src/features/account-settings/model/profile-validation.ts>) · [create-profile-store.ts](<../../FE/user-web/src/features/account-settings/data/create-profile-store.ts>) · [notification-types.ts](<../../FE/user-web/src/features/account-settings/model/notification-types.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-set-001"></a>
+### REQ-SET-001 — 운영자: 회사 정보 관리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/settings/company`, Owner 변경 |
+| 입력·검증 | 이름≤120·국가 Malaysia/Singapore/South Korea/United States·MYR/USD/SGD/KRW·주소 각≤240·로고; 담당자 읽기 전용 |
+| 처리·상태·저장/연결 | 명시 저장→회사/현재 설정 반영; 통화 변경은 과거 청구/서비스/시간의 금액을 변환하지 않음 |
+| 취소·복귀 | 취소는 저장된 회사 복원; 담당자 비활성 선택으로 소유권 이전 없음 |
+| 오류·재시도 | 국가/통화·파일/주소·revision·Owner 권한 검증; 읽기/저장 실패 시 현재 저장본/초안을 구분 |
+| 확인 기준 | 수정/취소·재조회가 일치; 회사 통화 변경이 과거 문서 통화를 임의 변환하지 않음. 담당자 변경/권한 이전을 구현 완료로 해석하지 않음 |
+| 코드/기준 근거 | [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../FE/user-web/src/features/company-settings/model/settings-types.ts>) · [index.tsx](<../../FE/user-web/src/pages/company-settings/index.tsx>) |
+| 원본·후속 연결 | F039, F040, F116 / Q-002·Q-003·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-set-002"></a>
+### REQ-SET-002 — 운영자: 문서 브랜드 기본값
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/settings/branding`, Owner |
+| 입력·검증 | 현재 header none/abstract/plant·small-square 로고, 지원 범위 외 폰트/색/white-label 옵션은 안내 |
+| 처리·상태·저장/연결 | 명시 저장→새 문서 생성 시 회사·브랜드 버전/값 snapshot 복사; 기존 문서 저장본 불변 |
+| 취소·복귀 | 미저장 설정 취소는 기존 브랜드/로고 유지 |
+| 오류·재시도 | 지원하지 않는 왕관/유료 옵션·파일 오류·회사/브랜딩 revision 충돌 거절; 참고 옵션 이름과 OneHand 제품 브랜드를 구분 |
+| 확인 기준 | 새 문서에 같은 기본값 적용, 기존 문서 값과 미지원 유료 옵션을 구분 |
+| 코드/기준 근거 | [branding-types.ts](<../../FE/user-web/src/features/document-branding/model/branding-types.ts>) |
+| 원본·후속 연결 | F074, F116, F119 / Q-020·Q-021·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-set-003"></a>
+### REQ-SET-003 — 운영자/방문자: 공개 회사 프로필
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 회사 설정의 공개 프로필 및 비로그인 `/u/:slug` |
+| 입력·검증 | 활성 여부·slug1~60 소문자/숫자/분리 하이픈·저장 회사 정보 |
+| 처리·상태·저장/연결 | 설정 저장→해당 slug의 공개 이름/국가/로고 표시; 비활성은 비공개 상태 |
+| 취소·복귀 | 설정 취소는 기존 공개 여부 유지; 미리보기 닫기는 공개 설정 변경 아님 |
+| 오류·재시도 | 없는/비활성 주소에서 내부 회사 정보 노출 금지; 잘못된 slug·중복/저장 오류는 현재 검증 경계로 표시 |
+| 확인 기준 | 공개 설정에 맞는 정보만 보이고 비활성/없는 주소에서 내부 정보 노출 없음 |
+| 코드/기준 근거 | [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../FE/user-web/src/features/company-settings/model/settings-types.ts>) |
+| 원본·후속 연결 | F118 / Q-020·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-set-004"></a>
+### REQ-SET-004 — 멤버: 개인 정보 관리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/settings/profile`, 본인 계정 |
+| 입력·검증 | 이름1~120·성≤120·직함≤160·이메일 형식/≤254·PNG/JPEG/WebP 사진0초과~2MB |
+| 처리·상태·저장/연결 | 명시 저장→사용자 단위 표시 프로필/헤더 갱신; 회사별 중복 프로필 아님. 현재 로그인 자격 이메일은 변경하지 않음 |
+| 취소·복귀 | 취소는 저장 프로필 복원; 사진 변경 실패는 기존 파일 유지 |
+| 오류·재시도 | 다른 계정/낡은 revision·필드 오류 거절; 같은 요청에는 같은 입력만 재시도, 로그인 이메일 변경 기능으로 확대하지 않음 |
+| 확인 기준 | 본인 프로필과 헤더/관련 표시 일치; 표시 이메일 수정 후에도 로그인 자격은 유지. 실제 로그인 이메일 변경을 새 기능으로 추가하지 않음 |
+| 코드/기준 근거 | [profile-types.ts](<../../FE/user-web/src/features/account-settings/model/profile-types.ts>) · [create-profile-store.ts](<../../FE/user-web/src/features/account-settings/data/create-profile-store.ts>) |
+| 원본·후속 연결 | F116, F124 / Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-set-005"></a>
+### REQ-SET-005 — 멤버: 알림 선호 관리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/settings/notifications`, 본인 계정 |
+| 입력·검증 | app/articles/features/subscription/tasks boolean·타이머 간격1~10080 정수분·브라우저 알림 권한 |
+| 처리·상태·저장/연결 | 명시 선호 저장과 기기 권한 요청을 분리; 사용자별 설정 유지, default/granted/denied/unsupported 표시 |
+| 취소·복귀 | 설정 취소는 저장 선호 복원; 브라우저 권한 변경을 앱 취소가 되돌리는 것으로 표시하지 않음 |
+| 오류·재시도 | 0/공란/소수 간격·권한 거부/미지원·저장 오류 구분; 설정/권한 성공은 실제 메일/푸시 발송 아님 |
+| 확인 기준 | 사용자별 설정 보존, 권한 거부/미지원 표시; 설정 저장과 실제 발송을 구분 |
+| 코드/기준 근거 | [create-notification-store.ts](<../../FE/user-web/src/features/account-settings/data/create-notification-store.ts>) |
+| 원본·후속 연결 | F116, F120 / Q-022 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-set-006"></a>
+### REQ-SET-006 — 멤버: 계정 사용 모드 이해
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/settings/client-mode`, 인증된 본인 |
+| 입력·검증 | 현재 Contractor/Business 모드 안내·지원 경로 |
+| 처리·상태·저장/연결 | 읽기 전용 현재 모드/안내 표시; 실제 계정 권한/회사/업무 변환 없음 |
+| 취소·복귀 | 안내 닫기/설정 복귀는 원본 유지 |
+| 오류·재시도 | 없는/권한/읽기 실패 구분; 버튼 클릭을 모드 전환 완료로 표시하지 않음 |
+| 확인 기준 | 안내에서 현재 모드를 알 수 있고 클릭만으로 권한·업무가 변경됐다고 표시하지 않음 |
+| 코드/기준 근거 | [client-mode-panel.tsx](<../../FE/user-web/src/features/account-settings/components/client-mode-panel.tsx>) |
+| 원본·후속 연결 | F116, F121 / Q-020·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-set-007"></a>
+### REQ-SET-007 — 멤버: 계정 삭제 요청
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 계정 삭제 진입→비밀번호 확인→최종 확인, 본인 |
+| 입력·검증 | 현재 비밀번호·본인 의도·최종 확인, 바뀌지 않은 계정/공간 문맥 |
+| 처리·상태·저장/연결 | 목 삭제 확인 기록→세션 종료; 현재 실제 계정/회사/업무 영구 삭제를 하지 않음 |
+| 취소·복귀 | 확인 전 취소는 세션/업무 유지; 확인 후 로그인 복귀·특수 타이머 로컬 보존은 새 문서 영속성과 다름 |
+| 오류·재시도 | 비밀번호 오류·문맥 변경·누락 확인·중복 의도를 차단; 실제 탈퇴 결과/데이터 보존은 후속 구현에서 확인 |
+| 확인 기준 | 본인 확인/최종 확인 전 삭제 없음; 실제 삭제 범위·업무 소유권·보존 정책과 결과를 명확히 구분 |
+| 코드/기준 근거 | [account-deletion-types.ts](<../../FE/user-web/src/features/mock-auth/model/account-deletion-types.ts>) |
+| 원본·후속 연결 | F117 / Q-003·Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-set-008"></a>
+### REQ-SET-008 — 운영자: 가져오기·연동 찾기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/settings/integrations` 및 가져오기 안내 |
+| 입력·검증 | 연동/CSV 종류·지원하는 비용 반입 선택 |
+| 처리·상태·저장/연결 | 비용 CSV는 LED-007로 연결, 나머지 연결/반입은 현재 안내·미지원 상태 표시 |
+| 취소·복귀 | 안내 닫기/설정 복귀; 클릭만으로 외부 계정/데이터 생성 없음 |
+| 오류·재시도 | 없는 공급자/미지원 종류를 성공 처리하지 않음; 이전 시도 실패를 정상 연결로 덮지 않음 |
+| 확인 기준 | 지원하는 비용 반입으로 연결되고 다른 연결을 성공으로 오인시키지 않음 |
+| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/integrations/index.tsx>) |
+| 원본·후속 연결 | F116, F122 / Q-019·Q-025·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-team"></a>
+## 팀·초대
+
+영역의 입력·명령 근거: [team-types.ts](<../../FE/user-web/src/features/team/model/team-types.ts>) · [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-team-001"></a>
+### REQ-TEAM-001 — 운영자: 협업 관계 확인
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/settings/team`, 현재 공간·도메인 접근 범위 |
+| 입력·검증 | 목록·역할 Owner/Collaborator/Partner·joined/pending/expired·프로젝트 선택지 |
+| 처리·상태·저장/연결 | 소속과 초대 상태·가입일·프로젝트 범위를 같은 원본으로 표시; Owner와 초대 대상 구분 |
+| 취소·복귀 | 목록/상세 닫기는 관계 변경 없음 |
+| 오류·재시도 | 0건/읽기 실패/접근 거절 구분; 표본 fixture 전환은 제품 사용자 기능에 포함하지 않음 |
+| 확인 기준 | 실제 소속·초대 상태·프로젝트 선택지가 일관되고 빈 목록/실패 구분 |
+| 코드/기준 근거 | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
+| 원본·후속 연결 | F068, F116 / Q-003 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-team-002"></a>
+### REQ-TEAM-002 — 운영자: 업무 참여 초대
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 팀 초대 창, Owner |
+| 입력·검증 | 이메일 형식/최대254·Collaborator/Partner·유효 프로젝트 ID |
+| 처리·상태·저장/연결 | 명시 초대→pending 관계/초대 문맥 생성; 역할별 현재 프로젝트 범위를 수락으로 인계 |
+| 취소·복귀 | 확정 전 취소는 새 초대 없음; 저장 완료 뒤 닫기는 초대 제거 아님 |
+| 오류·재시도 | 동일 이메일/관계 중복·없는 프로젝트·역할/권한·쓰기 실패 검사; 실제 초대 메일 전송은 없음 |
+| 확인 기준 | 같은 대상/요청 중복을 구분하며 취소는 초대 없음; 선택한 접근 범위를 인계 |
+| 코드/기준 근거 | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
+| 원본·후속 연결 | F068 / Q-003·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-team-003"></a>
+### REQ-TEAM-003 — 초대받은 사람: 참여
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/invite/:workspaceId/:invitationId` 또는 앱 초대 주소 |
+| 입력·검증 | 유효 pending 초대·수신 이메일; 신규 이름/비밀번호 또는 동일 이메일 기존 로그인 |
+| 처리·상태·저장/연결 | 신규/기존 계정을 구분→수락→joined와 해당 공간/프로젝트 접근 연결; 다른 공간 소속/자격 보존 |
+| 취소·복귀 | 수락 전 취소는 가입 멤버로 처리하지 않음; 기존 계정의 다른 공간을 삭제하지 않음 |
+| 오류·재시도 | 만료/제거/이미 수락·이메일 불일치·계정 문맥 변경 거절; 같은 수락 결과를 중복 소속으로 만들지 않음 |
+| 확인 기준 | 유효 초대만 해당 공간/프로젝트로 참여하고 이메일이 다른 로그인은 수락 불가; 기존 계정의 다른 공간·역할·자격을 보존 |
+| 코드/기준 근거 | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
+| 원본·후속 연결 | F002 / Q-003·Q-004 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-team-004"></a>
+### REQ-TEAM-004 — 운영자: 초대·멤버 접근 회수
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 팀 행의 제거 확인, Owner |
+| 입력·검증 | 대기/만료 초대 또는 가입한 비Owner 대상·revision |
+| 처리·상태·저장/연결 | 명시 제거→해당 초대/멤버 관계 및 초대 기반 접근 회수; 계정/비밀번호/다른 공간은 유지 |
+| 취소·복귀 | 확인 취소는 소속/초대 그대로; 제거 완료 후 목록 복귀 |
+| 오류·재시도 | Owner 제거·대상 변경·권한/쓰기 실패 거절; 실제 다중 기기 즉시 회수/업무 소유권 이전은 후속 범위 |
+| 확인 기준 | 확인 대상만 제거, 취소는 보존, 회수 초대 재사용 불가. 가입 멤버 제거 시 로그인 계정·비밀번호·다른 공간 소속은 유지하고 해당 공간의 다음 인증/접근은 거절; 실제 다중 세션 즉시 회수·소유 업무 처리는 미결 |
+| 코드/기준 근거 | [team-row-menu.tsx](<../../FE/user-web/src/features/team/components/team-row-menu.tsx>) · [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
+| 원본·후속 연결 | F123 / Q-003·Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-sub"></a>
+## 제품 구독
+
+영역의 입력·명령 근거: [subscription.ts](<../../FE/user-web/src/features/product-subscription/model/subscription.ts>) · [card-input.ts](<../../FE/user-web/src/features/product-subscription/model/card-input.ts>) · [cancellation.ts](<../../FE/user-web/src/features/product-subscription/model/cancellation.ts>) · [create-subscription-store.ts](<../../FE/user-web/src/features/product-subscription/data/create-subscription-store.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-sub-001"></a>
+### REQ-SUB-001 — 제품 결제 담당자: 이용 구독 시작
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/settings/subscription` 플랜 시작·공개 선택 의도, Owner |
+| 입력·검증 | Starter 월/연·주기 총액; 카드 이름/번호13~19자리와 Luhn·MM/YY·CVC3~4자리로 로컬 검증 |
+| 처리·상태·저장/연결 | begin→가상 verify→commit→mock-active 구독/영수증 한 건; 저장소에는 카드 원문 대신 가상 검증 결과만 전달 |
+| 취소·복귀 | 확정 전 구매 취소는 구독 없음; commit 후 조회 실패는 구매 실패/재구매와 구분 |
+| 오류·재시도 | 형식/만료/검증/저장/후속 조회 실패 분리; 같은 의도는 재조회로 기존 결과 확인, 미지원 플랜/실제 청구 성공을 만들지 않음 |
+| 확인 기준 | 검증된 결제/가입 결과로 한 구독 생성, 취소/실패에는 구독 없음; 목 가격은 실제 판매 정책 미확정 |
+| 코드/기준 근거 | [subscription.ts](<../../FE/user-web/src/features/product-subscription/model/subscription.ts>) |
+| 원본·후속 연결 | F126 / Q-021·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-sub-002"></a>
+### REQ-SUB-002 — 제품 결제 담당자: 구독 이력 확인
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 구독 설정의 현재 구독/영수증, 해당 공간 권한 |
+| 입력·검증 | 구독 ID·기간·월 환산/총액·영수증 선택 |
+| 처리·상태·저장/연결 | 같은 제품 구독의 기간/결제 이력 표시; 고객에게 보낸 청구서의 receipt와 별개 |
+| 취소·복귀 | 영수증 닫기/설정 복귀는 구독 유지 |
+| 오류·재시도 | 없는 구독/읽기 실패/저장 후 조회 실패 구분; 다시 구독 생성해 복구하지 않음 |
+| 확인 기준 | 동일 구독과 영수증이 연결되고 청구 고객의 입금 영수증과 섞이지 않음 |
+| 코드/기준 근거 | [subscription.ts](<../../FE/user-web/src/features/product-subscription/model/subscription.ts>) |
+| 원본·후속 연결 | F116, F126 / Q-021 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-sub-003"></a>
+### REQ-SUB-003 — 제품 결제 담당자: 기간 말 해지 요청
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 활성 구독의 해지 흐름, Owner |
+| 입력·검증 | 현재 구독·지원 해지 이유 중 하나·확인 |
+| 처리·상태·저장/연결 | beginCancellation→commit→기간 말 mock-scheduled 해지 기록, 종료일과 현재 구독 snapshot 보존 |
+| 취소·복귀 | 확정 전 요청 취소는 구독 그대로; 완료된 해지 예약의 철회 기능을 가정하지 않음 |
+| 오류·재시도 | 대상/revision·이유·저장/재조회 실패 구분; 같은 의도 중복 예약 없음, 즉시 만료/권한 회수·실환불은 없음 |
+| 확인 기준 | 예약일·종료일·상태가 일치, 취소한 요청은 기존 구독 유지; 즉시 해지로 오인시키지 않음 |
+| 코드/기준 근거 | [cancellation.ts](<../../FE/user-web/src/features/product-subscription/model/cancellation.ts>) |
+| 원본·후속 연결 | F127 / Q-021 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-sub-004"></a>
+### REQ-SUB-004 — 제품 결제 담당자: 해지 의견 전달
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 해지 예약 뒤 의견 입력, Owner |
+| 입력·검증 | 해지 ID·답변 공백 제외1~2000자 |
+| 처리·상태·저장/연결 | 독립 피드백 제출→예약에 연결된 의견 한 건; 해지 예약 상태는 변경하지 않음 |
+| 취소·복귀 | 의견 건너뛰기/취소는 이미 저장한 해지 예약 유지 |
+| 오류·재시도 | 빈/긴 답변·다른 예약/문맥·저장 실패는 의견만 재시도; 예약을 되돌려 재해지하지 않음 |
+| 확인 기준 | 피드백 취소/실패가 이미 저장된 해지 예약을 되돌리지 않음 |
+| 코드/기준 근거 | [cancellation.ts](<../../FE/user-web/src/features/product-subscription/model/cancellation.ts>) |
+| 원본·후속 연결 | F127 / Q-005·Q-021 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-ben"></a>
+## 추천·혜택
+
+영역의 입력·명령 근거: [referral.ts](<../../FE/user-web/src/features/referral/model/referral.ts>) · [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) · [perks.ts](<../../FE/user-web/src/features/perks/model/perks.ts>) · [perks-source.ts](<../../FE/user-web/src/features/perks/data/perks-source.ts>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-ben-001"></a>
+### REQ-BEN-001 — 멤버: 추천 링크 확인·복사
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/referral`, 현재 사용자/공간 접근 |
+| 입력·검증 | 자신의 추천 코드/로컬 링크·복사 |
+| 처리·상태·저장/연결 | 사용자/공간에 맞는 링크와 현재 표본 현황 표시→복사 결과 idle/pending/success/denied/unsupported/failed 구분 |
+| 취소·복귀 | 닫기/복귀는 기록/업무 불변 |
+| 오류·재시도 | 조회/클립보드 실패 표시; 링크 조회·복사만으로 초대 발송·추천 귀속·무료 개월 발생 없음 |
+| 확인 기준 | 올바른 링크만 복사하고 실패 표시; 링크 조회/복사만으로 보상이 발생하지 않음 |
+| 코드/기준 근거 | [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) · [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>) |
+| 원본·후속 연결 | F025 / Q-024 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-ben-002"></a>
+### REQ-BEN-002 — 방문자: 추천·제휴 안내 읽기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 비로그인 `/referral/:code`·제휴/신청 안내 |
+| 입력·검증 | 추천 코드·가입/문의 목적지·복귀 |
+| 처리·상태·저장/연결 | 로컬 추천 안내→기존 가입 진입/제휴 자료; 팀 초대나 확정 할인과 구분 |
+| 취소·복귀 | 안내 종료는 계정/혜택 생성 없음 |
+| 오류·재시도 | 잘못된 코드/지원하지 않는 신청 경로를 성공 접수로 표시하지 않음; 외부 신청 자동 실행 없음 |
+| 확인 기준 | 코드/문맥과 복귀를 보존하고 팀 초대/할인 확정과 혼동하지 않음 |
+| 코드/기준 근거 | [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) · [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>) |
+| 원본·후속 연결 | F004 / Q-023·Q-024 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-ben-003"></a>
+### REQ-BEN-003 — 멤버: 혜택 자료 보기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | `/app/perks`, 현재 사용자/공간 접근 |
+| 입력·검증 | 혜택 카드·CTA/원본 근거 링크 |
+| 처리·상태·저장/연결 | 카드별 자료/안내 표시; 허용된 공식 HTTPS 참고 주소만 사용하며 로컬 안내와 실제 가입/할인 적용 구분 |
+| 취소·복귀 | 카드/안내 닫기·앱 복귀는 업무 불변 |
+| 오류·재시도 | 없는/부정확한 링크·권한/읽기 오류를 구분; 과거 혜택을 현재 보장하거나 자격을 임의 확정하지 않음 |
+| 확인 기준 | 혜택의 과거 자료/현재 제공 여부를 구분하고 미확인 자격/할인을 확정 약속하지 않음 |
+| 코드/기준 근거 | [perks-source.ts](<../../FE/user-web/src/features/perks/data/perks-source.ts>) |
+| 원본·후속 연결 | F088 / Q-023·Q-024 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-adm"></a>
+## 관리자 접점
+
+영역의 입력·명령 근거: [Admin 인증](../../FE/admin-web/src/features/auth/auth-provider.tsx) · [Admin 경로](../../FE/admin-web/src/app/router/router.tsx). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-adm-001"></a>
+### REQ-ADM-001 — 플랫폼 관리자: 자격 확인
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 별도 Admin Web 로그인·보호 홈; 플랫폼 관리자 |
+| 입력·검증 | 기존 Backend access token·서버 관리자 확인 |
+| 처리·상태·저장/연결 | 기존 `/admin/api/me` 응답으로 ADMIN 자격 확인→보호 홈; 업무 공간 Owner와 별도 |
+| 취소·복귀 | 로그인 취소/실패는 관리자 접근 성립 안 함 |
+| 오류·재시도 | 잘못된/만료/비ADMIN 토큰·통신 실패 거절; 현재 턴에서 실서버 응답을 검증한 것은 아님 |
+| 확인 기준 | 서버가 ADMIN으로 확인한 경우만 보호 화면 진입, 일반 사용자/만료 토큰 차단 |
+| 코드/기준 근거 | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>) |
+| 원본·후속 연결 | 기존 Admin/BE 코드; Bonsai User Web 원본·TG 사용자 검수 밖 / Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-adm-002"></a>
+### REQ-ADM-002 — 플랫폼 관리자: 세션 정리
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | Admin 인증 오류·로그아웃·없는 경로 |
+| 입력·검증 | 재시도/로그아웃·복귀 선택 |
+| 처리·상태·저장/연결 | 인증 실패/로그아웃 시 토큰·현재 관리자 상태를 정리하고 보호 경로 차단 |
+| 취소·복귀 | 뒤로 가기로 보호 화면에 잔류하지 않음; 업무 User Web 목 계정 삭제와 별개 |
+| 오류·재시도 | 재시도는 관리자 자격을 다시 확인하며 이전 실패 응답/계정 상태를 성공으로 재사용하지 않음 |
+| 확인 기준 | 실패/로그아웃 후 토큰과 관리자 상태가 제거되고 보호 화면에 머물지 않음 |
+| 코드/기준 근거 | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>) |
+| 원본·후속 연결 | 기존 Admin/BE 코드; Bonsai User Web 원본·TG 사용자 검수 밖 / Q-004·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="domain-qua"></a>
+## 공통 품질·실연동 수용 기준
+
+영역의 입력·명령 근거: [app-providers.tsx](<../../FE/user-web/src/app/providers/app-providers.tsx>) · [route-boundaries.tsx](<../../FE/user-web/src/app/router/route-boundaries.tsx>). 개별 화면/근거는 각 항목에서도 연결한다.
+
+<a id="fn-req-qua-001"></a>
+### REQ-QUA-001 — User Web 사용자: 언어에 관계없이 같은 업무
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 모든 User Web 공개/인증/업무/공유 화면 |
+| 입력·검증 | ko 기본·ja/en 전환, 사용자 입력/날짜/돈/ID |
+| 처리·상태·저장/연결 | UI 문구만 전환하고 원문·초안·선택·타이머·세션·통화/시간대 의미 보존; Admin 확대 없음 |
+| 취소·복귀 | 언어 메뉴 닫기/전환은 저장·취소·로그아웃이 아님 |
+| 오류·재시도 | 미번역/길이/조합 입력 문제는 같은 업무 검수로 확인; 번역 감수 미실행을 완료로 표시하지 않음 |
+| 확인 기준 | 언어 전환으로 초안·선택·세션·타이머·원문·ID·통화·시간대가 바뀌지 않음 |
+| 코드/기준 근거 | [026_uxui_toss_clarity_simplicity.md](<../../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md>) · [locale-provider.tsx](<../../FE/user-web/src/lib/i18n/locale-provider.tsx>) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-026·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-qua-002"></a>
+### REQ-QUA-002 — 모든 사용자: 저장 결과 신뢰
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 모든 조회/변경/공유 결과 |
+| 입력·검증 | 현재 대상·입력·진행 의도·저장 상태 |
+| 처리·상태·저장/연결 | 초기/로딩/빈/성공/실패·저장 전/후를 구분하고 성공 결과만 반영 |
+| 취소·복귀 | 취소는 그 미저장 요청 범위; 이전 완료 자동 저장/별도 고객 생성까지 롤백하지 않음 |
+| 오류·재시도 | 결과 불명은 재조회로 확인; 취소/접근 변경 후 늦은 응답이 새 대상/계정을 덮지 않음 |
+| 확인 기준 | 실패를 성공으로 표시하지 않고 완료 여부 불명 시 결과 확인 가능; 취소한 이전 요청이 새 대상 변경 불가 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-qua-003"></a>
+### REQ-QUA-003 — 멤버: 업무를 다시 이어가기
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 전체 계정·업무 저장, 후속 실연동의 수용 기준 |
+| 입력·검증 | 같은 사용자·공간·권한·저장 ID |
+| 처리·상태·저장/연결 | 후속 서버 연결 후 새로고침/재로그인/허용 다른 세션에서 저장값 재조회 목표; 현재 메모리 구현과 분리 |
+| 취소·복귀 | 미저장 초안·파일·타이머의 새 문서 복구를 보장하지 않음 |
+| 오류·재시도 | 서버 영속성 검증은 7~8단계; 현재 목 새 탭 초기화를 이 목표의 성공/정상 저장으로 간주하지 않음 |
+| 확인 기준 | 성공 저장한 데이터를 새로고침·재로그인·권한 있는 다른 세션에서 동일 ID로 다시 조회 |
+| 코드/기준 근거 | [app-providers.tsx](<../../FE/user-web/src/app/providers/app-providers.tsx>) · [README.md](<../../TODO/SERVICE_IMPLEMENTATION_PLAN/README.md>) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-qua-004"></a>
+### REQ-QUA-004 — 멤버/외부인: 허용된 정보만 접근
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 보호 업무/검색/파일·공유와 내부 경계 |
+| 입력·검증 | 로그인 사용자·공간 소속·프로젝트 권한·공개 게시 대상 |
+| 처리·상태·저장/연결 | 현재 FE 접근 규칙을 후속 서버에서도 검증하는 목표; 공개 폼/예약 입력은 내부 멤버 권한과 별개 |
+| 취소·복귀 | 권한 회수·계정/공간 변경 시 이전 지연 요청 차단 |
+| 오류·재시도 | ID/URL 직접 입력·검색·파일/공유 주소로 다른 공간 비공개 자료를 읽거나 수정하지 못해야 함; 서버 검증 미실행 |
+| 확인 기준 | 다른 공간/고객 ID 직접 입력·검색·파일 URL·공유 링크로 비공개 자료에 접근 불가 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-003·Q-020·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-qua-005"></a>
+### REQ-QUA-005 — 운영자: 중복·부분 저장 방지
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 생성/변경/입금/시간 편입/반입·동시 수정 |
+| 입력·검증 | 같은 제출 의도·원본 ID/revision·연결 대상 |
+| 처리·상태·저장/연결 | 한 명령의 부작용 한 번, 다른 새 의도와 구분; 원자 처리 범위는 기능별로 정의 |
+| 취소·복귀 | 취소/실패 시 해당 원자 범위 보존; 제안의 선행 고객/프로젝트 저장은 명시적 예외 |
+| 오류·재시도 | 중복 클릭·재시도·오래된 저장본에서 무음 덮어쓰기 금지; 일부 저장 결과가 있다면 구분해서 복구 |
+| 확인 기준 | 청구 시간/입금/장부/템플릿/반입에서 한 요청의 부작용은 한 번; 충돌 시 무음 덮어쓰기 없음 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-009·Q-013·Q-018 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-qua-006"></a>
+### REQ-QUA-006 — 운영자: 금액·날짜 의미 보존
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 금액·시간·날짜를 다루는 모든 기능 |
+| 입력·검증 | 통화·수량/단가·비율·원시 초·일자·시간대 |
+| 처리·상태·저장/연결 | 기능별 현재 정밀도/계산 순서 유지: 공개 수량3자리/앱 청구4자리, 시간 금액은 원시초 기준; 이종 통화 자동 환전 없음 |
+| 취소·복귀 | 표시 언어/기간 변경은 원시 금액/일자 변경 아님 |
+| 오류·재시도 | 실제 날짜·소수/크기 오류 거절; 표본 날짜와 실제 시계 구분, 세무 적합성/환전 정책을 새로 확정하지 않음 |
+| 확인 기준 | 확정 사례별 계산 결과가 목록/문서/장부에서 일치; 언어·시간대 표시 변경으로 원본 금액/일자가 변하지 않음 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-002·Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-qua-007"></a>
+### REQ-QUA-007 — 모든 사용자: 기기·입력 방식에 따른 접근
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | PC/좁은 화면·확대·키보드·한/일 IME |
+| 입력·검증 | 포커스·Enter/Escape·이동/닫기·동작 줄이기 |
+| 처리·상태·저장/연결 | 주요 버튼/입력/표·필터 이용, 모달 종료 초점 복귀, IME 조합 중 조기 제출 방지; 스크롤 연출 없이도 본문 접근 |
+| 취소·복귀 | Escape가 현재 편집 취소인지 창 닫기인지 구분; 저장 완료를 되돌리지 않음 |
+| 오류·재시도 | VoiceOver 음성 검증 제외 유지; 실제 기기/음성/원어민 검증을 실행하지 않았다면 그대로 기록 |
+| 확인 기준 | 주요 업무를 키보드/좁은 폭에서 수행하고 모달 종료 후 초점 복귀; 한/일 조합 중 조기 제출 없음 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-qua-008"></a>
+### REQ-QUA-008 — 모든 사용자: 민감 정보 보호
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 인증·개인정보·카드/토큰 취급, 후속 운영 검증 포함 |
+| 입력·검증 | 자격·개인 데이터·결제 입력·오류/로그 |
+| 처리·상태·저장/연결 | 현재 카드 원문과 가상 결제 결과 분리 등 근거 보존; 실제 자격/권한 확인은 서버/공급자에 연결하는 목표 |
+| 취소·복귀 | 인증 취소/로그아웃 시 화면 자격 정리; 업무 데이터 삭제와 구분 |
+| 오류·재시도 | 비밀번호/토큰/카드 보안정보 로그 노출 금지, 신뢰하지 않은 입력만으로 권한 부여 금지; 운영 보안 검증은 후속 |
+| 확인 기준 | 토큰/비밀번호/카드 보안정보를 로그나 응답에 노출하지 않고 신뢰할 수 없는 값으로 권한 부여하지 않음 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-qua-009"></a>
+### REQ-QUA-009 — 멤버/응답자: 파일을 안전하게 사용
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 고객/회사/템플릿/문서/폼/비용 파일 |
+| 입력·검증 | 도메인별 형식·용량·대상 ID·파일 읽기/미리보기 |
+| 처리·상태·저장/연결 | 유효한 선택 파일만 해당 저장/게시본에 연결; 로컬 File/Blob을 원격 업로드 완료로 표시하지 않음 |
+| 취소·복귀 | 파일 교체/읽기 취소는 기존 저장 자료 보존, 늦게 끝난 다른 파일 결과 폐기 |
+| 오류·재시도 | 권한·형식/빈 파일/크기·읽기/다운로드 실패 구분; 실제 파일 수신·보존·접근은 후속 검증 |
+| 확인 기준 | 파일 오류/취소 시 기존 자료 보존, 다른 사용자 파일 접근 차단, 실제 전달 결과 구분 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 원본·후속 연결 | F011; 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-016·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-qua-010"></a>
+### REQ-QUA-010 — 운영자/운영 담당: 서비스 유지
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 전체 서비스 제공·운영, 후속 품질 수용 기준 |
+| 입력·검증 | 검증할 사용자/데이터 규모·브라우저·백업/복구/관측 목표 |
+| 처리·상태·저장/연결 | 확인된 목표로 성능/복원/오류 추적 검증 기록; 1단계에서 임의 수치·SLA를 약속하지 않음 |
+| 취소·복귀 | 설정/배포/복원 실행은 별도 단계이며 이번 문서 작업에서 수행하지 않음 |
+| 오류·재시도 | 미측정/미실행을 통과로 표시하지 않고 대상 조건·실행 결과·잔여를 구분 |
+| 확인 기준 | 합의한 데이터 규모/브라우저/복구 사례로 후속 검증하고 측정하지 않은 성능·가용성 수치를 약속하지 않음 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-qua-011"></a>
+### REQ-QUA-011 — 멤버/수신자: 외부 실행 결과 신뢰
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 인증·메일·결제·캘린더·은행·예약/반복 실행 |
+| 입력·검증 | 실행 의도·공급자/작업 결과·중복/취소 상태 |
+| 처리·상태·저장/연결 | 현재 설정 저장/가상 성공/미지원과 후속 실제 접수/성공/실패를 구분 |
+| 취소·복귀 | 진행 취소가 외부 완료 결과를 자동 철회한다는 가정 금지; 해당 기능 계약으로 확인 |
+| 오류·재시도 | 공급자 확인 없는 로컬 성공을 실제 완료로 표시하지 않고 결과 불명·재시도·중복을 추적; 실제 연동 설계는 다음 단계들 |
+| 확인 기준 | 공급자 확인 없는 로컬 성공을 실제 완료로 표시하지 않고 재시도·중복·취소 결과를 추적 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-015·Q-017·Q-019·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+
+<a id="fn-req-qua-012"></a>
+### REQ-QUA-012 — 방문자/멤버: 제품 안내 신뢰
+
+| 항목 | 명세 |
+| --- | --- |
+| 진입·접근 | 공개/제품 안내·후기·계약/가격/혜택·미지원 기능 |
+| 입력·검증 | OneHand 브랜드·자료 출처·실제 제공 상태 |
+| 처리·상태·저장/연결 | Bonsai 참고 원문/과거 혜택/표본 가격을 자사 실적·정책·현재 혜택으로 오인시키지 않음 |
+| 취소·복귀 | 안내 열기/닫기와 실제 신청/결제/동의 성립을 구분 |
+| 오류·재시도 | 자료 없음/G06·Office 대기는 유지하고 제공 확인 전 완료로 표시하지 않음 |
+| 확인 기준 | Bonsai 참고 콘텐츠/표본 가격/과거 자료가 OneHand의 실적·정책·실제 혜택으로 오인되지 않음 |
+| 코드/기준 근거 | [000_확정_결정.md](<../../AGENT/PM_AGENT/DECISIONS/000_확정_결정.md>) · [DECISIONS-AND-BLOCKERS.md](<../../TODO/TOSS_UXUI_PLAN/DECISIONS-AND-BLOCKERS.md>) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-021·Q-023·Q-024 — [처리 기준](OPEN_QUESTIONS.md) |
+
+## 업무 연결 검토 시나리오
+
+다음은 후속 명세 검토/제품 검증에 사용할 결과 기준이다. 이번에 브라우저에서 실행한 테스트 목록이 아니다.
+
+| 연결 | 확인할 결과 |
+| --- | --- |
+| 고객→프로젝트→작업→시간 | 같은 ID/접근 범위로 연결, 취소한 생성은 미반영, 저장한 시간은 작업 제거 후에도 프로젝트 원본에 남음 |
+| 템플릿→프로젝트 | 한 적용의 작업/하위/첨부를 한 번 복사, 복사본 수정이 원본 템플릿을 바꾸지 않음 |
+| 제안의 새 고객/프로젝트 | 단계별 저장 결과 구분, 제안 실패 후 재시도가 이미 저장된 고객/프로젝트를 재사용 |
+| 서비스/회사 브랜드→문서 | 새 문서에 값 복사, 서비스·기본값 변경이 이미 생성된 문서 금액/표현을 소급 변경하지 않음 |
+| 시간→청구→입금→장부 | 편집 취소는 시간 청구 상태 불변, 최종 저장 후 중복 편입 없음, 한 receipt가 잔액/장부에 한 번 반영 |
+| 폼 편집→게시→응답 | 편집/설정 저장과 게시 구분, 응답 당시 snapshot 보존, 명시적 공유만 고객 연결, 삭제 후 동일 제출 재시도로 부활 없음 |
+| 예약 설정→공개 슬롯 | 저장한 기간/가용 시간/시간대로 조회, 슬롯 선택은 예약 확정/외부 일정 생성 아님 |
+| 비용 개별/일괄→CSV | 필터 조건과 CSV snapshot 일치, 실제 파일 수신 없음. 개인 전환의 연결 차이 Q-018은 해결하지 않고 두 경로를 명시 |
+| 팀 초대→수락→제거 | 해당 공간/프로젝트 접근만 인계·회수, 기존 계정 자격/다른 공간은 보존 |
+| 제품 구독→해지→의견 | 구독과 고객 청구 구분, 기간 말 예약과 즉시 만료 구분, 의견 취소/실패가 해지 예약을 되돌리지 않음 |
+
+## 남은 확인과 단계 종료 상태
+
+- **초안 작성 완료 / 별도 내용 검토 대기.** 요구 125개에 상세를 배정하고 구조·ID/링크·상호 참조 검사를 수행했다. 원본/코드와의 독립적인 전체 내용 검토는 다음 요청에서 수행한다.
+- 현재 FE의 기능·규칙을 재승인받지 않는다. Q-018처럼 현재 코드의 차이는 명시하며, 실제 인증·발송·결제·보존·운영 환경 조건은 해당 후속 설계/연결에서 필요한 부분만 확인한다.
+- 새 API/DB 계약, 데이터 관계 초안, 제품 코드/설정/목 저장 정책은 변경하지 않았다. **3단계 이후 미착수**다.
+- 기존 UWR-001/002 종료, VoiceOver 음성 제외, BP-052/U24·G06/Office·원본 자료 대기를 유지한다.
+- [2단계 작성 기록](EXECUTION_PLAN.md#stage2-draft-20261216)에서 실행한 검사와 미실행을 확인한다.
