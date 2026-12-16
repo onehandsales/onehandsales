@@ -1,14 +1,15 @@
 # TODO
 
-갱신 · 2026-12-13 KST · 현재 UX 방향은 **토스 공개 웹의 여백·정렬·정보 위계** · 언어는 **한국어 기본 / 일본어 / 영어**
+갱신 · 2026-12-16 KST · 현재 UX 방향은 **토스 공개 웹의 여백·정렬·정보 위계** · 언어는 **한국어 기본 / 일본어 / 영어**
 
-**현재 계획은 [토스 방향 UX/UI·3개 언어 전환](TOSS_UXUI_PLAN/README.md)이다.** TG00~TG42의 준비·디자인·개발 검증·인계를 마쳤으며 **사용자 직접 웹 검수 대기**다. [최종 추가 검토·접속 기록](TOSS_UXUI_PLAN/TG42.md#final-front-agent-followup), [직접 검수 순서](TOSS_UXUI_PLAN/TG42.md#사용자-웹-검수-순서), [6단계 진행표](../AGENT/PM_AGENT/PLANNING/IMPLEMENTATION_STATUS.md#current-stage-progress)를 확인한다. 첫 시안 검증은 이력으로 보존한다. [TG01 새 대표 시안](TOSS_UXUI_PLAN/TG01.md#tg01-design-approved)의 **디자인 방향을 확정했다**. 확정한 방향의 [재작업 묶음 1~12·별도 TG18·최종 묶음](TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md#redesign-sequence)의 결과를 각 Goal에 보존한다. 인증·업무는 계속 목으로 유지한다.
+**현재 시작점은 [서비스 구현 계획](SERVICE_IMPLEMENTATION_PLAN/README.md)이다.** 진행 계획 문서화를 마쳤고 다음 작업은 요구사항 정의다. 현재 FE 전체 기능을 요구사항·기능명세·DB/API 설계·구현·연결·검증으로 이어간다. [단계별 진행표](SERVICE_IMPLEMENTATION_PLAN/EXECUTION_PLAN.md)를 사용한다.
 
-새 계획은 6단계·43개 TG로 나누고 각 Goal에서 세 언어·업무 보존·개발 검증을 함께 다룬다. Bonsai 자료는 기능·필드·상태·연결의 근거로 보존하며 새 시각의 픽셀 기준으로 사용하지 않는다. 전체 개발 검증 후 사용자 웹 검수를 거쳐 별도 요청에서 요구사항 명세 → 기능 명세 → DB/API 설계를 진행한다.
+[토스 방향 UX/UI·3개 언어 전환](TOSS_UXUI_PLAN/README.md)의 TG00~TG42 개발 검증·인계를 마쳤고, [사용자 업무 순서1~9의 안내 범위 확인](TOSS_UXUI_PLAN/TG42.md#tg42-nine-result-20261215)을 완료했다. 최근 공개·인증 디자인 변경과5173 반영은 [최신 화면 인계](TOSS_UXUI_PLAN/TG42.md#tg42-sync-5173-20261215)에 기록했다. 인증·업무는 현재 목이며 실제 서비스 연결은 새 계획에서 진행한다. 기존 G/B/TG의 완료·대기 기록을 연결 근거로 사용한다.
 
 ## 시작 위치
 
-- [현재 Goal 순서](TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md), [공통 검토](TOSS_UXUI_PLAN/COMMON-REVIEW.md), [다국어 경계](TOSS_UXUI_PLAN/I18N-BOUNDARY.md).
+- [현재 상태·목표](SERVICE_IMPLEMENTATION_PLAN/README.md), [서비스 구현 순서](SERVICE_IMPLEMENTATION_PLAN/EXECUTION_PLAN.md).
+- [기존 FE Goal 순서](TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md), [공통 검토](TOSS_UXUI_PLAN/COMMON-REVIEW.md), [다국어 경계](TOSS_UXUI_PLAN/I18N-BOUNDARY.md).
 - [기존 코드·G/BP/R 대응](TOSS_UXUI_PLAN/COVERAGE.md), [결정·대기](TOSS_UXUI_PLAN/DECISIONS-AND-BLOCKERS.md), [계획 검토 결과](TOSS_UXUI_PLAN/PLANNING-REVIEW.md).
 
 ## 이전 구현·검증 근거
@@ -24,11 +25,11 @@
 ## 운영 규칙
 
 1. 사용자 요청 범위와 현재 Git 변경을 먼저 확인한다. 현재 문서 재정비와 이전 구현/커밋 이력을 구분한다. 문서 갱신은 후속 제품 재작업의 실행 승인이 아니다.
-2. [현재 UX 기준 026](../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md), [FRONT_AGENT](../AGENT/SOFTWARE_AGENT/FRONT_AGENT/README.md), [ENGINEERING_REVIEW_CHECKLIST](../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)를 읽는다. 옛 Bonsai 단일 시각 문구와 충돌하면 최신 방향을 우선하며 기술 규칙은 유지한다. Backend 계약은 이번 FE 착수 조건이 아니다.
-3. [현재 진행 순서](TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md)에 따라 사용자 요청 범위의 Goal을 실행하고 직접 선행 결과를 확인한다. 기존 G/B/R을 새 미착수 작업으로 바꾸지 않는다.
+2. [현재 UX 기준 026](../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md), [FRONT_AGENT](../AGENT/SOFTWARE_AGENT/FRONT_AGENT/README.md), [ENGINEERING_REVIEW_CHECKLIST](../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)를 읽는다. 옛 Bonsai 단일 시각 문구와 충돌하면 최신 방향을 우선하며 기술 규칙은 유지한다. 기존 목 FE 구현과 후속 실제 API 계약·연동 단계를 구분한다.
+3. [서비스 구현 순서](SERVICE_IMPLEMENTATION_PLAN/EXECUTION_PLAN.md)에 따라 요청 범위의 작업과 직접 선행 결과를 확인한다. FE 디자인 보완은 [기존 TG 순서](TOSS_UXUI_PLAN/GOAL-WORK-ORDER.md)와 해당 결과에 연결한다.
 4. 관찰·문서 근거·목 가정·실제 계정 검증을 구분한다. 정적 화면이나 목 검증만으로 Bonsai 전체 기능·실서버 연동 완료를 선언하지 않는다.
 5. 구현 중 새 결정은 해당 AGENT 정본과 TODO 명세에 함께 남긴다. 새 기능은 명세·순서·선행 조건·검증 담당을 배정한다.
-6. 실제 API 구현은 계약 확정 후 별도 단계로 진행한다. 현재 계획에서 BE·DB·환경을 변경하거나 기존 테이블을 삭제하지 않는다.
+6. 실제 API 구현은 계약을 구체화한 뒤 서비스 구현 단계에서 진행한다. 기존 BE·DB와 데이터의 재사용·전환 영향을 설계에 포함한다.
 7. 완료는 요구 범위·검증·검토 결과가 기록됐을 때만 표시한다. 개발 완료와 사용자 검수를 구분한다. UWR-001/002 종료·VoiceOver 제외·원본 미수록 정책·G06 Office·별도 확장 대기를 보존한다.
 
-새 계획은 TOSS_UXUI_PLAN 폴더 한 개의 공통 문서와 TG별 문서로 관리한다. 결과는 해당 TG와 계획 검토 문서에 남긴다. 기존 문서·증거를 덮어쓰거나 불필요한 보고서를 추가하지 않고, 별도 제외 경로인 TODO_LOG는 접근하지 않는다. 이전 문서화 이력은 [기존 기록](BONSAI_FE_MOCK_PLAN/COMMON/DOCUMENTATION-WORK-LOG.md)에 보존한다.
+후속 서비스 작업은 `SERVICE_IMPLEMENTATION_PLAN`에서 관리하고, 기존 FE 디자인·검수 결과는 해당 TG에 기록한다. 기존 근거와 후속 진행표를 연결하며 별도 제외 경로인 TODO_LOG는 접근하지 않는다. 이전 문서화 이력은 [기존 기록](BONSAI_FE_MOCK_PLAN/COMMON/DOCUMENTATION-WORK-LOG.md)에 보존한다.
