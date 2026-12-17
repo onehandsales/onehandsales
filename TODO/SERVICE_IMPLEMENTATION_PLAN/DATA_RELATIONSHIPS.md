@@ -2,7 +2,7 @@
 
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
 
-**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 4~10단계는 시작하지 않았다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
+**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, 나머지 상세 설계·구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
 
 ## 기준과 읽는 방법
 
@@ -124,7 +124,7 @@ flowchart LR
 | 작업·템플릿 | 작업과 초기값; 템플릿 항목의 하위/첨부; 템플릿 적용의 작업 묶음 전체 | 일반 작업 필드 자동 저장은 각각 독립. 템플릿 초안 하위 입력은 부모 항목 저장 전 미확정 |
 | 서비스 복사 | sourceCategoryId 분류 재사용/생성과 서비스 복사 | 원본 템플릿 유지 |
 | 시간 저장 | 유효 프로젝트/팀원·선택 작업 확인 후 시간1건 | 실행 타이머와 수동 추가 별개; 저장 시간은 작업 삭제와 독립 |
-| 청구 시간 편입 | 청구 내용/시간 snapshot·금액·revision 갱신, 청구서 내부 시간 ID 중복 방지 | 시간 선택/항목 준비는 초안. 현재 저장/제외 모두 원본 시간의 billingStatus를 바꾸지 않음. 다른 청구서 편입 차단은 구현되어 있지 않음 |
+| 청구 시간 편입 | 청구 내용/시간 snapshot·금액·revision 갱신, 청구서 내부 시간 ID 중복 방지 | 시간 선택/항목 준비는 초안. 현재 저장/제외 모두 원본 시간의 billingStatus를 바꾸지 않음. 다른 청구서 초안 편입 차단은 없음. 발송/예약의 활성 delivery 시간 중복 검사는 별도(INV-007/S4-V05) |
 | 청구 입금 | receipt1건+paidMinor/잔액/상태 일치 | 장부는 receipt에서 읽는 투영이며 별도 수동 수입을 추가하지 않음 |
 | 폼 | 내용 저장과 설정 저장은 각각; 게시 시 두 저장 버전을 같은 snapshot으로 고정; 응답+접수 중복 방지 결과 | 게시 후 조회 실패에도 게시본 유지. 응답 삭제 후 접수 식별 유지, 재제출로 복원 금지 |
 | 제안 자동화 | 하위 규칙 하나의 저장, 상위 리마인더 저장은 각각 | 하위 확정 후 닫기/조회 실패는 규칙 유지. 미저장 상위 초안은 별개 |
@@ -186,7 +186,7 @@ flowchart LR
 | 항목 | 현재 근거와 영향 | 이번 처리 / 남은 확인 |
 | --- | --- | --- |
 | Q-018 비용 개인 전환 | [개별](../../FE/user-web/src/features/bookkeeping/data/expense-commands.ts)은 고객/프로젝트 해제, [일괄](../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts)은 연결 유지, 둘 다 billable=false. 비용 관계·일괄 불변식에 직접 영향 | 선택 고객/프로젝트 관계를 유지하고 두 경로 차이 기록. `personal이면 연결 반드시 없음` 제약은 확정 불가. 어느 동작으로 통일할지는 미해결이며 코드/정책 변경 없음 |
-| Q-013 관련 기존 명세 오류 / S3-R01 | [청구 저장](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts)의 updateDocument는 문서만 갱신. [시간 선택](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts)은 원본 flag를 읽지만 다른 청구서를 조회하지 않음. [내용 검증](../../FE/user-web/src/features/invoices/model/invoice-content.ts)은 문서 안에서만 ID 중복을 거절. [기존 테스트 소스](../../FE/user-web/src/features/invoices/data/invoice-time-store.test.ts)도 저장 후 프로젝트 불변·다른 청구서 시간 준비를 명시 | 이전 요구/명세의 ‘저장 시 billed 전환·다른 청구서 중복 차단’ 구현 단정을 정정. 현행 FE의 N:M snapshot 복사와 문서 내부 중복 방지가 기준. 실서비스에서 문서 간 일회 청구 제한을 추가하는 것은 별도 정책/동작 변경이며 이번에 확정하지 않음. 소스 확인이며 이번 실행 재현/제품 수정 아님 |
+| Q-013 관련 기존 명세 오류 / S3-R01 | [청구 저장](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts)의 updateDocument는 문서만 갱신. [시간 선택](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts)은 원본 flag를 읽지만 다른 청구서를 조회하지 않음. [내용 검증](../../FE/user-web/src/features/invoices/model/invoice-content.ts)은 문서 안에서만 ID 중복을 거절. [기존 테스트 소스](../../FE/user-web/src/features/invoices/data/invoice-time-store.test.ts)도 저장 후 프로젝트 불변·다른 청구서 시간 준비를 명시 | 이전 요구/명세의 ‘저장 시 billed 전환·다른 청구서 중복 차단’ 구현 단정을 정정. 현행 FE의 N:M snapshot 복사와 문서 내부 중복 방지가 기준. 초안 편입을 전역 일회로 제한하는 변경은 별도 정책이다. 현행 발송/예약 단계의 활성 delivery 충돌 검사는 S4-V05에서 추가 확인했으며 초안 편입과 구분한다. 소스 확인이며 이번 실행 재현/제품 수정 아님 |
 | Q-028 Admin 지연 응답 | [AuthProvider](../../FE/admin-web/src/features/auth/auth-provider.tsx)의 await 뒤 요청 세대/취소 확인 없음. 로그아웃 뒤 늦은 성공으로 user/role 복귀 가능 | DB 객체 추가 사유가 아닌 FE 세션 수명·인증 결과 적용 문제. 기존 User/세션/플랫폼 역할 관계 유지, 실제 경합 재현·수정 검증은 미실행. BE guard 우회로 단정하지 않음 |
 | 기본 조건 테스트 안정성 | 이전 전체2,140건:2,056통과·84실패. 실패19파일130건은15초 조건 재실행 통과. 기본 조건 전체 재통과와 다름 | 관계 변경/요구 누락 증거로 사용하지 않음. 실시간 목 대기·타임아웃 후 정리 문제 추정과 중복/취소 수용 조건을 분리. 기본 조건 안정성·동시 처리의 후속 실행 검증 필요 |
 | B01/B02 재사용 차이 | FE 역할/초대/표시 프로필·회사와 기존 BE 계정/조직 팀 모델이 다름. Actor 삭제 제약도 존재 | FE 사실은 재결정받지 않음. 역할 대응·접근 회수 후 이력 보존·인증 자격 소유 방식을 상세 설계에서 검토. 기존 데이터 무단 변환 없음 |
@@ -1441,6 +1441,8 @@ flowchart LR
 
 근거: [invoice-time-editor.tsx](<../../FE/user-web/src/features/invoices/components/invoice-time-editor.tsx>) · [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [시간 수량/금액](../../FE/user-web/src/features/invoices/model/invoice-time.ts); [invoice-time-adapter](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts) · F072 / Q-002·Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md)
 
+별도 API 검토 보완: 같은 시간의 문서 간 초안 편입은 허용되지만, 발송/예약 시 다른 청구서의 취소되지 않은 delivery snapshot에 포함된 시간과 중복되면 거절한다. 원본 시간/billingStatus는 변경하지 않으며 예약 취소는 해당 delivery만 제외한다(S4-V05 정정). [근거](../../FE/user-web/src/features/invoices/data/invoice-delivery-adapter.ts).
+
 <a id="data-req-inv-005"></a>
 ### REQ-INV-005 — 운영자: 기본값·표현 설정
 
@@ -1448,14 +1450,14 @@ flowchart LR
 
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
-| 객체·업무 의미 | 공간 공통 청구 표시 설정 |
-| 관계·수량·필수/선택 | 공간 1→표시 설정 1, 청구 0..N 이 현재설정 읽음 |
+| 객체·업무 의미 | 신규 청구 기본값과 공간 공통 청구 표시 설정 |
+| 관계·수량·필수/선택 | 공간1→기본값1 및 표시설정1. 기본값은 신규 청구0..N에 복사, 표시 설정은 청구0..N이 현재값 참조 |
 | 소유권·접근 | Owner 변경, 미리보기는 문서읽기범위 |
-| 저장·상태·삭제/보존 | M→S 설정, 취소기존값, 기존청구도 표시변경 |
-| 참조·독립 복사·시점값 | live 설정 참조, 청구별 생성 snapshot 아님 |
-| 독립/함께 확정 | 표시 설정만 독립 확정, 문서금액/입금불변 |
-| 금액·날짜·일관성 | 레이아웃/boolean, partialPayments/tipping 은 실제징수권한 아님 |
-| 기존 모델 후보·근거 | B07/D14 설정 후보, 문서마다 중복표시 설정 신설 안 함 |
+| 저장·상태·삭제/보존 | 각각 M→S 독립 저장; 취소는 해당 초안만. 기존 청구 내용/금액·입금은 보존 |
+| 참조·독립 복사·시점값 | 기본값 sourceId/revision+정규화값을 문서에 snapshot; 표시 설정은 live 참조 |
+| 독립/함께 확정 | 기본값과 표시 설정은 서로 다른 revision/독립 확정. 문서 생성에만 기본값 복사 포함 |
+| 금액·날짜·일관성 | 공란 비율 null·공란 기한30일·0보존. 레이아웃/boolean은 실제 징수 권한 아님 |
+| 기존 모델 후보·근거 | B07/D14의 기본값·표시 설정 후보. 문서마다 공통 표시 설정을 복제하거나 기존 청구를 재계산하지 않는다. |
 
 근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>); [invoice-values](../../FE/user-web/src/features/invoices/model/invoice-values.ts); [invoice-workspace](../../FE/user-web/src/features/invoices/components/invoice-workspace.tsx) · F070, F080, F081 / Q-013·Q-014·Q-020 — [처리 기준](OPEN_QUESTIONS.md)
 
@@ -1466,16 +1468,18 @@ flowchart LR
 
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
-| 객체·업무 의미 | 신규 청구 기본값 |
-| 관계·수량·필수/선택 | 공간 1→기본값 1→신규문서기본 snapshot0..N |
-| 소유권·접근 | Owner 변경 |
-| 저장·상태·삭제/보존 | M→S, 이후문서에만 적용·기존 문서불변 |
-| 참조·독립 복사·시점값 | sourceId/revision+정규화값 복사; 현재설정참조인 INV-005와 구분 |
-| 독립/함께 확정 | 설정저장 독립, 복사는 청구생성에 포함 |
-| 금액·날짜·일관성 | 공란세율/연체율 null, 공란기한 30·명시 0유지, 세금 ID/노트원문 |
-| 기존 모델 후보·근거 | B07/D14 기본값 보완, 기존 청구 재계산 없음 |
+| 객체·업무 의미 | 저장 청구 미리보기 projection과 브라우저 복귀 문맥; 독립 업무 객체 없음 |
+| 관계·수량·필수/선택 | 청구1의 내용/시간 snapshot·입금0..N·파일0..N + 공간 표시 설정1을 읽음 |
+| 소유권·접근 | 문서 읽기 권한과 파일별 소유 업무 권한; 공개 고객 포털 세션 아님 |
+| 저장·상태·삭제/보존 | projection/V; 미리보기 열기/닫기·복귀로 서버 쓰기/삭제 없음 |
+| 참조·독립 복사·시점값 | 같은 문서 ID와 저장 snapshot, 현재 표시 설정을 조합. 기본값 저장/복사는 INV-005/002 |
+| 독립/함께 확정 | 읽기만; 추가 transaction/업무 이력 없음 |
+| 금액·날짜·일관성 | 편집 상세와 미리보기의 소계/할인/세금/잔액·시간 원시값 일치 |
+| 기존 모델 후보·근거 | B05/D09의 기존 문서 조회와 표시 설정/파일 port 재사용. 미리보기 전용 테이블 없음 |
 
 근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [기본값 검증](../../FE/user-web/src/features/invoices/model/invoice-values.ts); [create-invoice-store](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts) · F076 / Q-005·Q-013 — [처리 기준](OPEN_QUESTIONS.md)
+
+보완 근거: [고객형 미리보기](../../FE/user-web/src/features/invoices/components/invoice-customer-preview.tsx) · [저장본 PDF 표시/시간표/내부 링크 패널](../../FE/user-web/src/features/invoices/components/invoice-preview-panels.tsx). PDF 표시는 실제 PDF 파일 발급 API가 아니며 공유 주소도 인증된 내부 주소다.
 
 <a id="data-req-inv-007"></a>
 ### REQ-INV-007 — 운영자: 청구 전달·예약
@@ -1494,6 +1498,8 @@ flowchart LR
 | 기존 모델 후보·근거 | B07 전달/예약의미 후보, 실제 메일작업 상세는후속 |
 
 근거: [invoice-delivery.ts](<../../FE/user-web/src/features/invoices/model/invoice-delivery.ts>) · F075 / Q-002·Q-013·Q-015·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+
+별도 API 검토 보완: 같은 시간의 문서 간 초안 편입은 허용되지만, 발송/예약 시 다른 청구서의 취소되지 않은 delivery snapshot에 포함된 시간과 중복되면 거절한다. 원본 시간/billingStatus는 변경하지 않으며 예약 취소는 해당 delivery만 제외한다(S4-V05 정정). [근거](../../FE/user-web/src/features/invoices/data/invoice-delivery-adapter.ts).
 
 <a id="data-req-inv-008"></a>
 ### REQ-INV-008 — 운영자: 수납과 잔액 기록

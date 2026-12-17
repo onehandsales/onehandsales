@@ -1,6 +1,8 @@
 # 서비스 구현 실행 순서
 
-갱신 · 2026-12-17 KST · **3단계 125개 2차 검토·보완 완료 / 후속 잔여 추적 · 4단계 이후 미착수**
+갱신 · 2026-12-17 KST · **5-1 별도 검토·보완 완료 / 후속 미결·검증 잔여 유지 · 5-2 이후 및6단계 미착수**
+
+[이번 5-1 별도 검토](#stage5-1-review-20261217)와 [4단계 2차 별도 검토](#stage4-second-review-20261217) 기록을 구분한다. 5-1은 보완 후 단위 전체 재대조를 마쳤고, 4단계의 추가 4묶음 보완은 이전 회차의 결과다. 이전 회차 기록과 후속 미결은 보존한다.
 
 전체 범위와 선행 결과는 [현재 상태](README.md)를 따른다. 아래 단계는 현재 FE 전체 기능을 실제 서비스로 연결하는 순서다.
 
@@ -17,13 +19,17 @@
 | 1 | 요구사항 정의 | FE 전체 기능·역할·업무 목적·규칙·수용 기준·후속 확인을 요구 ID와 근거로 연결 | 작성·3차까지의 검토·보완 완료 · FE 기준 채택 |
 | 2 | 기능명세 작성·검토 | 요구별 진입·입력 검증·상태·권한·저장·취소·오류·재시도·업무 연결을 작성하고 FE와 대조 | 3차 소스 대조·보완 / 실행 검증 한계 기록 |
 | 3 | 데이터 관계 초안 | 객체·관계·소유 작업공간/사용자·저장 위치·삭제/보존·일관성이 필요한 처리 단위를 정리 | 125개 2차 검토·보완 완료 / 후속 잔여 추적 |
-| 4 | API 윤곽 | 요구별 HTTP/외부 서비스/기기 처리 구분, API 후보·입출력·권한·오류·연결 데이터 정리 | 미착수 |
-| 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | 미착수 |
+| 4 | API 윤곽 | [125개 대응/142개후보](API_OUTLINE.md), [공통 계약](COMMON/API-SPEC/COMMON.md)·16개영역 API 정본 | 별도 검토·보완 완료 / 후속 잔여 유지 · draft |
+| 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md),5-1 별도 검토·보완 완료·후속 잔여 유지;5-2~29 미착수 |
 | 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | 미착수 |
 | 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | 미착수 |
 | 8 | 전체 통합 검수 | 고객→프로젝트→업무→문서→청구/입금 등 연결 흐름과 세 언어·세션·복귀를 검증, 발견 수정·재확인 | 미착수 |
 | 9 | 제공·배포 준비 | 실행 환경·비밀 설정·백업/복구·관측·사용 안내·필수 정책을 점검하고 제공 환경에서 검수 | 미착수 |
 | 10 | 운영·개선 | 실제 사용 문제·장애·요청을 추적하고 수정·회귀 검증·문서 갱신 | 미착수 |
+
+## 5단계 작업 단위별 진행
+
+[DETAILED_DESIGN_PLAN](DETAILED_DESIGN_PLAN.md)이 세부 의존성·소유권·125개 요구/142개 API 대응의 정본이다. 각 단위는 작성·자체 점검 후 별도 검토를 기다리고, 사용자 요청에 따른 검토·보완·재검토를 마친 뒤 다음 단위의 착수를 판단한다. 현재 5-1만 작성·별도 검토를 마쳤다. 기존 6단계 전체 설계 검토는 그대로 유지한다.
 
 ## 1단계에서 할 일
 
@@ -67,9 +73,9 @@
 
 ## 진행 기록
 
-현재 산출물: [요구 125개](REQUIREMENTS.md), [FE·원본 대응](FE_COVERAGE.md), [기준·후속 확인 28묶음](OPEN_QUESTIONS.md), [기존 BE 대응](EXISTING_BACKEND.md), [검토한 기능명세](FUNCTIONAL_SPEC.md). 기능 113개/품질 12개는 요구 관리 단위이며 구현 완료 수가 아니다. FE 기준 채택 후 [3차 요구 검토](#stage1-third-review-20261216)를 보완하고 [2단계 초안](#stage2-draft-20261216)을 작성했다. 아래 과거 정책 대기·2단계 미착수 문구는 당시 이력이며 현재 상태는 위 진행표를 따른다. [2단계 별도 검토·보완 결과](#stage2-review-20261216)까지 반영했다. 현재는 [3단계 데이터 관계 초안](DATA_RELATIONSHIPS.md)의 **125개 대응 작성·자체 점검 후 별도 검토 대기**다. Q-018/Q-028·2단계 실행 검증 잔여를 유지하고, 시간 청구의 과거 명세 단정은 아래 [S3-R01](#stage3-draft-20261216) 정정을 적용한다. 4단계 이후는 미착수다.
+현재 산출물: [요구 125개](REQUIREMENTS.md), [FE·원본 대응](FE_COVERAGE.md), [기준·후속 확인 28묶음](OPEN_QUESTIONS.md), [기존 BE 대응](EXISTING_BACKEND.md), [기능명세 125개](FUNCTIONAL_SPEC.md), [데이터 관계 125개](DATA_RELATIONSHIPS.md), [API 윤곽과 142개 후보](API_OUTLINE.md). 기능 113개/품질 12개는 요구 관리 단위이며 구현 완료 수가 아니다. 1~4단계의 작성·별도 검토 이력을 보존하며 현재는 **5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**다. Q-018/Q-028·2단계 실행 검증 잔여를 유지하고, 시간 청구의 과거 명세 단정은 [S3-R01](#stage3-draft-20261216) 정정을 적용한다. 아래 회차별 미착수·검토 대기는 당시 이력이며 현재 상태는 위 진행표와 [5-1 별도 검토 기록](#stage5-1-review-20261217)을 따른다. 5-2 이후와 6단계·실제 구현은 미착수다.
 
-이번 3단계에서 실행하지 않은 것: 브라우저/사용자 재검수, 타입·lint·제품 테스트·빌드·설치, 실제 BE/DB/외부 서비스 접속, 서버/캐시/검수 탭 변경, API 윤곽·DB/API 상세 설계, 제품 코드·Prisma·마이그레이션 수정, 커밋·push·배포. 이전 2단계 테스트 실행과 이번 소스/문서 확인을 구분한다.
+3단계 당시 실행하지 않은 것: 브라우저/사용자 재검수, 타입·lint·제품 테스트·빌드·설치, 실제 BE/DB/외부 서비스 접속, 서버/캐시/검수 탭 변경, API 윤곽·DB/API 상세 설계, 제품 코드·Prisma·마이그레이션 수정, 커밋·push·배포. 이전 2단계 테스트 실행과 3단계 소스/문서 확인을 구분한다. API 윤곽은 이번 4단계에서 작성했으며 실행·미실행은 아래 최신 기록에 별도로 남긴다.
 
 | 날짜 | 수행 범위 | 결과 | 다음 작업 |
 | --- | --- | --- | --- |
@@ -711,3 +717,280 @@ S3-R01은 기존 문서의 잘못된 구현 단정을 고친 것이다. 이전 S
 | 외부 조건·보존/운영 | 기존 Q28묶음·정책/자료 대기 유지. 공급자/기간/실행 결과는 현재 FE만으로 확정하지 않음 | 해당 상세 설계/실연동 확정 전 필요한 결정을 진행. 모든 질문을 지금 다시 묻거나 해결로 바꾸지 않음 |
 
 UWR-001/002 종료·VoiceOver 음성 제외, G06/Office·BP-052/U24·기존 자료/정책 대기는 유지한다. **현재 다음 작업은4단계 API 윤곽이며 요청 대기, 미착수**다.
+
+
+<a id="stage4-draft-20261217"></a>
+## 2026-12-17 4단계 API 윤곽 작성·자체 점검
+
+**판정: 4단계 작성 완료 / 별도 검토 대기.** API 후보는 모두 draft다. 이번 자체 점검을 사용자 요청에 따른 별도 검토 완료로 표시하지 않는다. 5단계 이후는 미착수다.
+
+### 착수 기준과 변경 범위
+
+- 실제 branch `main`, HEAD `650ec7c65dec5fcf04ba10e7d42488a432216a10`, Git tracked/untracked/staged 변경0·기존 diff없음. 계획 문서8개를 기준본으로 보관해 비교했다.
+- 요청의1단계125개/2단계125개/3단계125개 및3단계2차 검토 완료와 일치한다. 과거3단계 검토의 `531bc1c4`는 당시 기준이며 현재 HEAD와 구분했다.
+- 기존8개 문서의 현재 상태/연결과 TODO 색인만 갱신하고 [API_OUTLINE](API_OUTLINE.md), `COMMON/API-SPEC/COMMON.md` 및16개 영역 파일을 추가했다. 요구/기능명세/관계125개 본문과 수용 기준, 이전 검토 이력은 유지한다.
+- 제품 코드·Prisma·SQL·환경·서버·탭·목 데이터·캐시를 수정하지 않았다. 커밋·merge·push·배포·새 Goal 없음.
+
+### 산출물과 처리 경계
+
+- [125개 처리 경계/역색인](API_OUTLINE.md#requirement-map): HTTP 직접 대응95개, 독립 endpoint 없는30개(19개 안내/브라우저/연결 진입 요구와11개 공통 품질). 이 중 공통 서버 처리/검증이 필요한 것은 H(공통)/I로 따로 표시했다.
+- API 후보138개: 기존 HTTP 재사용4·변경4·신규130. 신규 HTTP라도 기존 Auth/Workspace/transaction/query port를 사용할 수 있으므로 모든 내부 구현을 버리거나 새 테이블138개를 만드는 판정이 아니다.
+- 16개 영역 계약에 목적·소비자·접근·주요 request/response DTO·후보 method/path·null/누락/빈 값·처리/저장·오류/FE복구·호환/미결·근거를 연결했다. 공통 계약 C01~C11이 상속되는 기술 규칙의 정본이다.
+- 22개 명령에 외부 공급자 또는 storage/재인증 조건을 명시했다. 실제 공급자 계약/가격/실행 결과는 미확정이며, 가상 코드·mock-active·목메일 성공을 실제 성공으로 복사하지 않았다. 반복 자동 실행·예약 확정·은행 거래 동기화·고객 서명/포털 세션은 현재 없는 기능으로 유지한다.
+
+### 의미 대조와 보완 후 재점검
+
+| 항목 | 발견/보완 | 수정본 확인 |
+| --- | --- | --- |
+| S4-R01 제안 항목의 과잉 명령 | 초안의 범용 create/delete를 실제 ProposalStore.saveItem/addService와 대조해 제거. 기존 package/item 수정과 서비스 복사만 남기고 serviceRevision 검사를 추가 | 현재 두 명령과 요청 분기가 일치. 새로운 자유 항목 생성/삭제·중첩 package 기능 없음 |
+| S4-R02 시간 편입의 신뢰 경계 | invoice-time-adapter의 prepareTime/issued/validateSnapshots를 확인. 서버발급 준비결과/proof와 최종문서 저장을 분리하고 FE가 보내는 금액/snapshot을 신뢰하지 않도록 보완 | 준비는 업무 원본 불변, 저장은 문서 snapshot만 확정. N:M·문서 안 ID중복 제한·명시0요율·원본 amountMinor 합계 유지 |
+| S4-R03 기존 BE 호환 | Auth POST 기본201·cookie refresh와 DomainError/Nest/일반 예외 응답 차이를 정리. profile 필드/길이/locale·workspace 80자와 회사120자·generic 권한/모델 차이를 기록 | 기존 계약을 새200/표준body로 조용히 바꾸지 않음. 기존 port는 기반 후보이며 현재 FE 전체 지원 완료가 아님 |
+| S4-R04 저장/외부/규칙 | 확정 후 조회 실패의 GET 복구, 응답 소실의 동일 의도 결과 복구, 외부 호출 DB밖/후속 기록, 로그/주석/DB설명 기준 연결 | 선저장 고객/프로젝트, 독립 규칙/리마인더, 게시·입금·구독/해지·의견의 확정 단위 유지 |
+| S4-R05 입력·버전 정밀도 | 고객 fieldRevision/valueRevision/imageRevision, 템플릿 itemRevision과부모revision, 청구 issued/due와content누락 유지, 스타일customTitle/customHeader, bulk 두 최종값 보완. 수입 원본에 없는revision 필수 가정 제거 | 현재 model/store의 대상 버전과 요청DTO가 일치. 날짜·선택지·nullable 의미를 일반revision/공란처리 하나로 합치지 않음 |
+| S4-R06 인증 재시도 | 비로그인 가입·자격 검증·세션 회전에도 일반 업무 의도 key를 요구하던 공통 문구를 분리. 제한된 가입/challenge 문맥과 refresh single-flight/회전 검증, 초대 수락의 소속 결과·세션 응답을 구분 | 사용자/공간이 없는 가입에 그 ID를 요구하지 않음. 비밀번호·code·token과 세션 응답은 일반 의도 cache에 저장하지 않으며 상세 재발급 정책은5단계 |
+| S4-R07 편집 입력과 응답 | 예약 유형의 포함 캘린더·확인메일·추가질문·브랜드 표시·사용자 지정 색·단위/비활성 buffer 값을 명시하고 상세 응답에 표시/편집 필드를 보완. logout success:true와 수동 수입의 실제 필드도 재대조 | 예약 설정 저장이 실제 발송/예약 확정으로 확대되지 않으며, 비활성 입력/단위가 재조회에서 사라지지 않도록 함. 공개 예약은 시간대/기간을 반환하되 내부 캘린더/계정 정보는 제외 |
+
+요구/FE→API, 관계→API, API→코드·결정·원본, API→기존 BE, API→AGENT의 다섯 방향을 확인했다. 수정 후 다시 해당 명령·입력 타입/저장 코드와 연결 요구/관계를 비교했다. 모든 미지의 결함 부재를 보증하거나 다음 별도 검토를 대체하지 않는다.
+
+### 새로 대조한 근거와 재사용한 근거
+
+- AGENT의 현행 우선순위·Backend24/DB_SCHEMA9/COMMON10개 문서 전체는 직전 학습에서 읽었으며 동일 HEAD를 기준으로 재사용했다. 이번에는 API_CONTRACT·shared presentation 오류/권한/transaction과 FRONT User/Admin 구조·상태/데이터·컨벤션·리뷰를 API 항목에 직접 연결해 점검했다.
+- 현재 계획8개 문서의 진행/직전 리뷰·125개 명세와 데이터 관계·FE 역색인·28개 Q를 대조했다. source facts와 신규 HTTP/DTO 제안, 상세 계약 보류를 분리했다.
+- FE는 명세에 연결된 model/store/hook을 기준으로 전체 영역의 명령/입력·저장/취소·오류를 대조했다. 이번 정밀 재열람에는 고객·프로젝트·작업/템플릿·시간·제안·계약·청구/시간어댑터·폼·회사/브랜드·포털·장부·구독/해지·팀·추천 등이 포함된다. 변경 없는 이전 상세 분석 근거도 재사용했으며 모든 TSX를 이번에 처음부터 다시 읽었다고 주장하지 않는다.
+- BE는 Auth/Me controller, DTO, external exchange/UpdateMyProfile application, WorkspaceAccess query port, Record write/transaction/repository 경계, HttpExceptionFilter, health와 관련 Prisma/SQL 제약/주석을 재확인했다. 기존25개 controller 등록,32모델/25enum/75로컬SQL의 전체 분류는 동일 HEAD의 기존 조사와 정적 목록으로 대조했다. 모든 BE 소스/75개 SQL 본문 재열람·실행은 아니다.
+- 마지막 응답 대조에서는 [예약 입력 검증](../../FE/user-web/src/features/scheduling/model/event-draft.ts)·[고급 설정/브랜딩](../../FE/user-web/src/features/scheduling/model/event-settings.ts), 프로젝트/제안/계약/장부의 타입과 수입 명령, [현재 로그아웃 결과](../../BE/src/modules/auth/application/use-cases/logout.use-case.ts)를 추가로 읽었다. 진행 문서 상단/하단의 현재 상태를 맞추고 회차별 과거 미착수 기록은 보존했다.
+- Bonsai F026 계약 생성과 F057/F059/F060 폼/응답 ANALYSIS의 목적/종료 범위를 재열람했다. 원본 화면의 Sent/응답 수 증가를 실제 수신/동의/고객 자동생성 근거로 확대하지 않았다. 나머지134흐름 대응과 G/B/TG·TG42 사용자 업무1~9 검수는 기존 기록을 연결했으며 새 브라우저 검수 결과가 아니다.
+
+### 잔여 영향과 다음 별도 검토
+
+Q-018은 비용 개별/일괄 API 분기와 향후 공통 제약에 영향을 주며 미해결이다. Q-028은 Admin 응답 적용 수명 위험이며 서버 guard 우회로 단정하지 않고 실제 재현/수정 대기로 유지한다. 기본5초 전체2140건 중2056통과/84실패, 실패19파일130건15초 통과의 과거 이력은 그대로다. 이번 문서 검사로 기본조건 전체 통과를 주장하지 않는다.
+
+공급자·실과금 가격·자격/탈퇴·보존 기간은 API 윤곽의 조건으로 남겼으며5단계/구현 전에 해당 영향만 확정한다. UWR-001/002 종료·VoiceOver 음성 제외·G06/Office·기존자료/정책 대기를 유지한다. [단계별 영향](API_OUTLINE.md#open-impacts)을 따른다.
+
+다음 별도 검토는138개 후보의 실제 FE 입력/조회·저장/취소와 권한, 부모/자식 revision·독립/원자 확정, 기존 BE 호환, 공개 최소응답/공급자 조건,125개 역대응을 재확인한다. 별도 검토 요청 전5단계로 넘어가지 않는다.
+
+### 실행한 확인 / 미실행
+
+- 실행: Git baseline/diff 확인, 현재 문서·소스 정적 대조,125개 및API 양방향 대응/필수 항목/로컬 링크·앵커/UTF-8/단계 상태/기존 본문·검토 이력 보존/등록 소스·스키마 목록 검사, `git diff --check`.
+- 정적 검사 최종 수치: **오류0건**. Markdown27개, 로컬 링크/앵커5,902개, 요구/명세/관계 각125개·API 대응125행·138개 후보/16영역·HTTP직접95/독립없음30·재사용4/변경4/신규130 확인. F134/Q28·FE feature35/페이지단위43/경로664/query진입16·BE controller25/Prisma model32/enum25/SQL목록75가 기존 대응과 일치한다. 기준본 대비 요구별 본문·수용 기준·이전 검토 기록 보존, main/HEAD 불변·staged0·변경27개 모두 Markdown 범위와 `git diff --check` 통과를 확인했다. 초기 검사에서 배열 표기의 `[]`와 괄호가 잘못된 Markdown 링크로 해석된10곳을 정리한 뒤 재검사했다. 개수/링크 통과는 위 의미 대조나 실제 실행 검증을 대신하지 않는다.
+- 미실행: 제품 typecheck/lint/unit/build/브라우저/E2E·서버 구동·Prisma CLI·실 DB 접속/수정·실제 인증/메일/결제/외부 서비스·성능/운영 검증. 문서 전용 변경이라 실행하지 않았고, 기존 실행 실패/잔여는 보존했다.
+
+<a id="stage4-review-20261217"></a>
+## 2026-12-17 4단계 별도 전수 검토·보완·재검토
+
+**판정: 4단계 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지.** 계약은 `draft`, 5단계 이후는 미착수다. 앞선 작성·자체 점검과 구분한 이번 사용자 요청의 검토이며 미지의 결함 부재·실서비스 검증·최종 계약 확정을 뜻하지 않는다.
+
+### 실제 시작 상태와 보존 범위
+
+- `main`, HEAD `650ec7c65dec5fcf04ba10e7d42488a432216a10`, staged0. 기존 Markdown27개: 추적 수정9개(TODO/README와 계획의 기존8개 문서), 미추적18개(API_OUTLINE+COMMON/API-SPEC의공통1·영역16). 이번 요청 이전부터 있던4단계 초안이다. 이전 작성 회차의 변경0 상태와 구분한다.
+- 시작 diff와27개 파일의 전체 본문을 임시 기준본으로 보관한 뒤 비교했다. 기존 변경을 복원/삭제/커밋하지 않았고, 같은27개 경로 안에 보완했다. 제품·Prisma·SQL·환경·캐시·서버·검수 탭·목 데이터를 변경하지 않았다. 원격 fetch/pull은 하지 않았다.
+- 요구/기능명세/관계 각125개, API138개/16영역/draft/별도 검토 대기가 실제 시작 기준과 일치했다. 최종 API는142개이며 재사용4·변경4·신규134다. 요구125개 중 직접HTTP95, 독립HTTP없는30(정적/브라우저/진입19·공통품질11)은 유지된다.
+
+### 검토 회차와 종료 판단
+
+| 회차 | 전수 범위와 실제 수행 | 발견·보완 | 재검토 결과 |
+| --- | --- | --- | --- |
+| 1차 전체 검토 | 요구/명세/관계125개와 기존138후보를 FE의 호출·입력 검증·store 변경·반환·실패 복구, 현재 BE/규칙과 대조 | S4-V01~V10의10개 보완 묶음. 누락된 조회/독립 저장4개 추가 | 추가142후보에서 해당 입력→저장→재조회/취소·권한·연결 업무를 다시 대조. 다음 전체 검토로 진행 |
+| 2차 전체·영향 검토 | 요구125개/142후보 전체의 공통·개별 계약, 읽기/쓰기 DTO, 현재 source 및 요구 ID 의미를 재대조 | S4-V11~V14의4개 추가 보완 묶음. 선택/조회 응답, 안정된 요구 ID, 조정 모듈/재시도 순서, 공개 파일/복귀·생성 오류 및 문서 연결 보완 | 수정 줄만이 아니라 미리보기→결제 조회/파일 접근, 인증→복귀, 생성→재조회, 문서편입→발송/취소, 공개제출→접수/삭제까지 영향 대조 |
+| 3차 최종 전체 대조 | 요구125개 처리표/원본F134·후속Q28 연결 및 모든142API의 요청·응답·권한·확정/복구·기존 BE 호환·공통 규칙을 다시 대조. 아래 실제 소스 재열람과 이전 근거 재사용을 구분 | 추가 누락·모순·근거 없는 가정 발견 없음. 수정 가능한 발견 사항 전부 반영 | 최종 문서/소스 정적 검토 범위에서 종료. 미결 정책·미실행 검증을 통과로 바꾸지 않음 |
+
+14개는 개별 필드 수가 아니라 아래 문제 묶음 수다. API별 추적은 [142개 검토 색인](API_OUTLINE.md#separate-review-ledger), 요구별 추적은 [125개 대응표](API_OUTLINE.md#requirement-map)다. 구조 검사만으로 이 의미 검토를 대체하지 않았다.
+
+### 발견 사항·보완·수정 후 재검토
+
+| ID·중요도 | 문제·관련 요구/API | 실제 근거와 영향 | 보완과 재검토 결과 | 남은 결정·실행 검증 |
+| --- | --- | --- | --- | --- |
+| S4-V01 · 중요 | AUTH-001~006 / API-AUTH-02~12의 가입 분기·추가 인증 성공/오류·기존 exchange/refresh 보장 혼동 | 인증 store와 AuthController/Exchange DTO/Refresh use case·repository. 검증 메일/정상 세션·추가 인증200과 미확인409를 잘못 합치면 FE 분기 불가 | 세션/challenge 결과, 실제 deviceSlot/null/길이, 기존POST201을 명시. refresh는 현재 ID 갱신이며 기기 활성 검사/CAS/발급 전체 원자성이 이미 있는 것으로 서술하지 않음. 자격→회전→후속 조회 재대조 | Q-004/005 및 회전 후 응답 소실 복구/공급자 정책은5단계. 실제 인증 미실행 |
+| S4-V02 · 중요 | CLI-001~005 / API-CLIENT-01~08의 선택지·상세 값/이미지 revision 누락 | create-client-store/client-edits와 생성·필드 편집 hook. 빈 고객 목록에서도 태그 정의 필요 | 담당자/필드 정의와 고객별 값·기본0버전·imageRevision/고객revision을 분리. 태그 목록·이미지·저장 응답을 연결해 다시 열기까지 대조 | 상세 DTO/충돌 구현은5단계; 실행 미실행 |
+| S4-V03 · 중요 | PRJ-001~005 / API-PROJECT-01~07의 보드 상대 순서·태그 소속/버전·설정 필드 부족 | create-project-store/project-edits/settings. beforeId·기존 태그 재사용·정의와 연결의 버전은 다른 경계 | 이동 stage/beforeId, 태그명 정규화/재사용, 현재 프로젝트 연결 검증, 태그/프로젝트 revision, start/end/name/요율을 보완. 보드·상세·다른 프로젝트 표시 영향 대조 | 물리 순서/동시 이동 제약은5단계 |
+| S4-V04 · 중요 | SVC-001~003/PRO-006/CON-001~002 / API-SERVICE-02, API-DOCUMENT-07~11 | 서비스 상세와 automation store/contract-basics/payment. 규칙 생성에 없는 expectedRevision·조회Owner 강제, 당사자 조건 축약 | 보관 제안의 설정 조회, 부모 설정 append와 독립 규칙 확정, 제목/메시지175 codepoint·지원 조건/당사자/지급 입력을 보완. 설정 저장과 실행 기능 추가를 분리 | 실제 예약 실행/고객 서명 추가 없음. 공급자 조건 미해결 |
+| S4-V05 · 중요 | TIM-004/INV-004/007 / API-INVOICE-04~06/10~11 | invoice delivery adapter는 다른 문서의 취소되지 않은 delivery 시간 snapshot과 중복을 검사한다. 시간 초안 N:M을 모든 발송 허용으로 확대하면 이중 전달 가능 | 원본 시간 불변·문서 내부 중복 차단·문서 간 초안 편입과 활성 전달 충돌을 분리. 발송 검사+의도 확정을 원자 조정하고 취소된 delivery만 제외. 요구/기능명세/관계/Q-013/C06을 동기화. 과거 S3-R01의 초안 편입 정정은 보존 | 동시 발송/부분 실패·예약 취소 경합은5단계와 통합 검증; 실제 발송 미실행 |
+| S4-V06 · 중요 | INV-002~009 / API-INVOICE-02~12 | invoice content/time preparation/receipt/payment adapter. 이전 미저장 시간 준비·기본값 snapshot·8개 표시값·부분 입금 상태 | 준비 결과 재편집 참조, content누락=유지, 최초 의도에 기본값/시간 snapshot 고정, 카드 활성 검증, notify=false의 message정규화, receipt/잔액/장부 공동 확정을 명시. 선택취소→저장→발송→입금/장부 역대조 | 공급자·알림 실제 실행 조건 별도; 경쟁 입금 검증 미실행 |
+| S4-V07 · 중요 | FRM-001~008/SCH-001~005 / API-FORM-01~10·API-SCHEDULING-01~07 | form settings/editing/response·store, scheduling types/validator/store. 다섯 색·세 정렬·13질문 타입·기간 단위·비활성 원값·생성 회사명이 누락/축약 | 폼 content/settings/publish/share/response snapshot을 분리, 공유 확정의 최신 게시 참조를 보존. 예약 단위/포함 캘린더/비활성값/회사명 snapshot·조회N을 명시. 공개 선택에 예약 확정 API를 추가하지 않음 | 공개 proof/실제 captcha·캘린더 공급자 조건은5단계; 실제 공개 제출/연동 미실행 |
+| S4-V08 · 중요 | LED-001~007 / API-LEDGER-01~11 | bookkeeping expense/bulk/import/export commands·CSV parser. 클라이언트 파싱행 신뢰·0행내보내기 오류·개인비용 연결 차이 | 원시 CSV text 서버 재파싱, column위치 ID/원본 줄 출처, 0행도유효+emptyReason, 영수증 유무·분류 group/locked·수입source projection 명시. Q-018 개별 연결해제/일괄 유지 그대로 대조 | Q-018 통일 정책은미결. 기본 조건 테스트 잔여 유지 |
+| S4-V09 · 중요 | NAV-001~003/SET-001~008/TEAM-001~004/SUB-001~004 / 해당 영역 모든 후보 | dashboard/search·company/profile/preferences·team·subscription/cancellation store. 부분조회 실패/프로젝트 팀원 최소정보·존재하지 않는 revision 혼동 | 영역별 실패와0건/권한없음 분리, 온보딩·설정한도/국가·무변경 저장 의미, TEAM N/J projection·소속 회수 후 과거 참조, 구독 snapshot/해지/의견 독립 저장 반영. 권한→재조회/복귀·다른 모듈 연결 재대조 | Q-018/028, 구독 실가격·공급자·탈퇴 정책 유지. 실제 제품 검사 미실행 |
+| S4-V10 · 중요 | AUTH-004~006/FRM-007~008/SCH-001/LED-007 / 신규 API-AUTH-13·FORM-11·SCHEDULING-08·LEDGER-12 | 인증 challenge getter, 폼 제출 receipt 확인, scheduling selectCalendar, bookkeeping saved import 조회가 현재 FE에 존재 | 제한 challenge 상태·동일 제출 접수·연결 캘린더 독립 선택·반입 결과 조회를 추가. 기존 명령 성공 후 조회 실패를 재생성으로 복구하지 않도록 각 소비 흐름과 대응표 연결.138→142 | proof 발급·수명/보존은5단계;4개 모두 신규 기술 후보이며 구현 완료 아님 |
+| S4-V11 · 중요 | CLI/PRJ/TSK/SET/LED/AUTH/INV/SUB 관련 조회·저장 API | 조회 결과와 수정 재진입 필드 연결 대조. defaultContactId/created activity/템플릿 하위/온보딩 완료·기본값 명칭 불일치 | 상세/저장 응답의 주요 필드를 보강하고 Invoice lateFee/taxRate/clientPaysFees 읽기/쓰기 명칭 일치. AUTH 복구의 현재 로그아웃 관찰을 전기기 세션 회수로 확대하지 않음. 없는 SUB revision 검사 제거 | 최종 전체 스키마는5단계. 현재 FE 표시 기준과 기술후보 구분 유지 |
+| S4-V12 · 중요 | INV-005/006 / API-INVOICE-02/07~09 | 요구 정본에서005=기본값·표시,006=미리보기인데 FS/Data에006을 기본값으로 잘못 기술. 원본F080/F081은005, F076은006 | 요구 ID/수용 기준 의미를 보존하면서 FS/Data·FE_COVERAGE·API 연결 수정. 미리보기는 invoice-customer-preview/panels/workspace가 근거이며 invoice-preview의 설정용 견본과 구분.005의두 독립revision·006의readonly projection 재대조 | 새기능/새테이블 없음. 실제 PDF 발급/외부 공개공유 추가 없음 |
+| S4-V13 · 중요 | QUA-002~005/008~011 및 인증·파일·복합 명령 / COMMON C01/C02/C06, 관련 모든 후보 | 모듈 책임에 ‘또는’/여러 후보가 남아 조정자가 불명확. 저장 후 바뀐 revision을 동일 의도 replay보다 먼저 검사하면 재시도 실패 | API별 단일 application 조정자, 공개port/transaction context 유지. 현재 인가→기존 의도/fingerprint→결과복구→새 명령 revision 순서·tombstone/회수 후 접근·비밀cache 제외 명시. 공개 파일 P와제출S·비공개업무권한 분리 | 격리/잠금·보존·인증proof전달 상세는5단계. 실제 동시성·보안 검증 미실행 |
+| S4-V14 · 보통 | AUTH-003/006·INV-006·FRM-004·SCH-002/005·SET-003·LED-003·TEAM-003 / 관련 조회·생성·파일API 및 대응표 | invoice-customer-preview는 결제 연결을 독립 조회/재시도한다. 복귀 경로는FE상태, 신규 생성에는 기존 revision이 없음. 정적 검사에서시간 수용기준/참조·배열표기 동기화 누락 확인 | 미리보기→INVOICE-13/ASSET-02, 공개 이미지 소비자↔ASSET-02를 양방향 연결. returnTo의미·생성 오류·proof전달 수정. 변경한 요구 수용 기준을 FS와동기화하고 C05/C06/C10 링크·Markdown표기를 정리. 전체 흐름/문서 재대조 | 추가 사업 결정 없음. 링크/개수검사는 의미검토/런타임검증과 별도 |
+
+위 범위 표기의 AUTH/CLI 등은 기존 REQ 접두, API 약칭은 해당 정본의 API ID다. 각 계약에 연결된 요구·관계·실제 소스 링크가 상세 역색인이다. 수정 전 내용을 없애 완료로 꾸미지 않고 이전 회차 기록과 이번 정정을 함께 유지한다.
+
+### 이번에 다시 읽은 근거와 재사용한 근거
+
+- 새로 읽은 FE 핵심 경로: 인증 store와메일/복구/추가인증 hook; 고객·프로젝트 store/model/edit/settings; 작업·템플릿·시간 store/types; 서비스·제안·자동화·계약 store/입력 검증; 청구 store/content/time/delivery/receipt/payment adapter와 customer-preview/panels/workspace; 폼 store/types/edit/settings/response 및 제출 hook; 예약 store/validator/types; 장부 store·개별/일괄/반입/내보내기·CSV parser; 회사/프로필/포털/선호·팀·구독/해지·검색/대시보드 store; 공개도움말 feedback와청구생성기 hook·referral-source. 호출/검증/변경/반환을 실제 소스로 연결했고 모든 UI파일/이미지를 새로 전부 열었다고 주장하지 않는다.
+- BE 새 대조: AuthController/exchange DTO·refresh use case/repository·MeController, User profile controller/DTO, WorkspaceAccess repository/port, Admin auth provider/api client, 공통오류/guard/요청ID. 현재 refresh의 ID기반 갱신과 계정/팀소속/Actor 식별·FK삭제 조건을 확인했다. Prisma의 관련 User/OAuth/AuthDevice/AuthSession/WorkspaceMember/Actor, Actor 복합FK/CASCADE·시간대 전환 SQL을 다시 읽었다. 나머지32모델/25enum 및75SQL목록과 이전 XOR/SET NULL/RESTRICT 분석은 같은HEAD의 기존 검토 근거를 재사용했다. 실제DB적용 증거가 아니다.
+- 규칙: AGENT/PM000/Software/BE AGENTS와 Backend 검토·계약·계층·transaction·observability·comment/timezone, Front User/Admin 구조·상태/데이터·검토 기준을 현재 계약에 다시 대조했다. BACKEND24/DB_SCHEMA9/COMMON10 전체 학습은 같은HEAD에서 직전 수행한 기록을 재사용하고 현재 변경없음을 확인했다. 적용 위치는 [AGENT→계약 대응](API_OUTLINE.md#rules), 공통 C01~C11, 각API12항목이다.
+- 원본/검수: 요구·기능명세·관계125개 및 F134 역색인은 전수 재대조했다. 청구 설정/장부 필터의 관련 Bonsai ANALYSIS를 새로 읽고, TG42의9개 사용자 결과/종료·제외/대기 구분을 확인했다. 나머지 원본 분석·이미지와 모든 과거 검수의 재실행은 하지 않았으며 기존 같은HEAD 근거를 재사용했다.
+
+### 규칙 적용과 남은 영향
+
+공통 C01과 개별 담당은 단일 NestJS modular monolith·application 인가/transaction·공개port를 유지한다. C02~C05는 User/Admin·제한공개권한·전달위치/주요DTO·성공status·오류/FE복구, C06~C08은 선저장/복사/snapshot·원자성·중복/외부/날짜·통화, C09는 event key/requestId/민감정보제거, C10은 한국어 역할/API/기능/흐름주석과 DB업무목적/컬럼/enum/제약·Prisma주석/COMMENT ON TABLE/COLUMN 완료기준이다. 실제 코드·DB주석 수정은 하지 않았다.
+
+- **Q-018:** 이번API에서는 개별·일괄 차이를 명시해 작성/검토 가능.5단계에서 하나의personal/연결 공통제약으로 통일하려면결정 필요.구현/통합에서는 두 경로·잠금·집계·원자성을 검증해야 한다.
+- **Q-028:** 현재Admin의지연응답수명 위험을 소스상 남겼다.서버 권한 우회 재현으로 단정하지 않는다. API/DB추가로해결되지 않으며 실제수정·경합 재현은 구현/통합 잔여다.
+- **기존테스트:** 기본5초 전체2,140건은2,056통과·84실패. 실패19파일130건의15초 통과는 전체기본조건 재통과가 아니다. 계약 수용 조건에타임아웃후정리/동시성 반영, 구현/통합 단계에서기본조건 재확인 필요. 이번에재실행하지 않았다.
+- **외부/정책:** Q-004/005의인증·탈퇴/보존과Q-021/027의실가격·공급자·메일/결제/캘린더 조건은5단계 해당 계약확정 및 실제구현/제공 준비에 영향을 준다. 현재목동작을 실정책으로 승격하지 않았다. 상세영향은 [기존 미결표](API_OUTLINE.md#open-impacts).
+- UWR-001/002 종료·VoiceOver음성검증제외 유지. G06/Office·BP-052/U24·기존자료/정책 대기를임의종료하지 않았다.
+
+### 실행한 확인·미실행·다음 작업
+
+실행: Git branch/HEAD/status/diff·시작기준본문비교, 문서/소스정적의미대조, 요구/기능명세/관계/API쌍방향검사, 로컬링크/앵커·후보중복/필수항목/권한·호환표·FE/BE소스경로/등록·Prisma/SQL목록/이전이력보존·변경범위 검사. 정적검사 수치는 아래 최종 확인으로 남긴다.
+
+미실행: 타입/lint/unit/build/브라우저/E2E, BE실행·Prisma CLI·실제DB접속/변경, 인증·메일·결제·외부공급자, 성능/운영·사용자재검수. 임시검사스크립트는 저장소 밖에만 두었고 제품·환경·캐시·기존프로세스·탭/목상태는 변경하지 않았다. 커밋/merge/push/배포/새Goal 없음.
+
+다음은 별도 요청 시 **5단계 DB/API 상세 설계**로 진행할 수 있다. 위 후속 미결은 해당 계약확정/구현/통합의 조건으로 유지하며 이번에5단계를 시작하거나 draft를 confirmed로 바꾸지 않았다.
+
+최종 정적 확인: **오류0건**, Markdown27개·로컬 링크/앵커6,178개, 요구/기능명세/관계 각125개·요구/API 대응125행·API별 검토142행·16영역, HTTP 직접95/독립없음30·재사용4/변경4/신규134. F134/Q28·FE feature35/페이지단위43/경로664/query진입16·BE controller25/Prisma model32/enum25/SQL목록75와 대응을 확인했다. 이전 검토 이력 보존, 의도한 수용 기준3행과 관련 명세/관계 정정 외 임의 기준 변경 없음, branch/HEAD 불변·staged0·변경27개 모두 Markdown·제품/참고 소스 변경없음·`git diff --check` 통과. 최초 구조 검사에서 찾은 배열표기의 링크 오인, 변경 수용 기준 동기화, 신규 후보의 공통 규칙/관측 참조를 보완하고 다시 확인했다. 이 수치는 정적 검사 결과이며 실제 실행 통과 수가 아니다.
+
+<a id="stage4-second-review-20261217"></a>
+## 2026-12-17 4단계 2차 별도 전수 검토·보완·재검토
+
+**판정: 4단계 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지.** 이번 요청에서 추가4묶음을 발견·보완했다. 직전 회차의 “추가 발견 없음”은 당시 검토 결과이며 이번에 새로 확인한 누락을 없었던 것으로 처리하지 않는다. 계약은 모두 `draft`, 5단계 이후는 미착수다.
+
+### 시작 상태와 변경 구분
+
+- `main`, HEAD `650ec7c65dec5fcf04ba10e7d42488a432216a10`, staged0. 기존 Markdown27개(추적 수정9·미추적18)는 직전 작성/별도 검토의 미커밋 변경이다. 요구·기능명세·관계 각125개, API142개/16영역이 실제 시작 상태이며 최초 작성138개와 구분했다.
+- 이번 요청 전의 Git 상태/diff와27개 본문을 저장소 밖 임시 기준본으로 보관하고 비교했다. 기존 내용 복원·삭제·커밋 없이 같은 경로 중11개를 추가 보완했다: `TIME_API`, `SCHEDULING_API`, `COMMON`, `AUTH_API`, `FORM_API`, `LEDGER_API`, `PROJECT_API`, `API_OUTLINE`, 계획 `README`/`EXECUTION_PLAN`, `TODO/README`.
+- 1~3단계 요구·수용 기준·기능명세·데이터 관계 및 Q-018/Q-028 본문은 이번에 변경하지 않았다. 이전 검토 이력은 그대로 유지하고 이 절을 추가했다. 요구/API 수와 재사용 분류도 유지했다.
+
+### 회차별 결과
+
+| 이번 요청 안의 회차 | 실제 확인 범위 | 발견·조치 | 결과 |
+| --- | --- | --- | --- |
+| 1차 전체 재검토 | 요구125개 처리표·기능/관계의 연결 의미와 전체142개 후보의 요청/응답·권한·저장/취소·오류/재시도·호환·공통 규칙. 새 소스 재열람과 아래 기존 근거 재사용을 구분 | S4-RV01~RV04의4묶음 발견 | 수정 가능한 문서 누락/과잉 단정/목차 불일치 보완 |
+| 2차 수정 영향 검토 | 시간 목록/보고→작업 보관/삭제·팀 소속 회수→청구 시간 선택, 수동/타이머 저장→합계/재시도, 복수 캘린더 연결→연결별 선택→새 유형 기본값·기존 유형 보존, 추가4API의 양방향 색인 | 수정한 필드뿐 아니라 소비 화면·원본·확정 단위·복구 경로를 재대조 | 추가 API/업무 정책 없이 기존 동작으로 정합성 확보 |
+| 3차 전체·구조 대조 | 요구125개와 기능명세/관계의 처리·독립/공동 확정, 모든142개 후보의 책임/확정 및 앞선 입력·응답·권한·오류 검토 결과를 통합 대조. 공통 규칙과 전체 목차/대응표·상태도 검사 | 의미 대조에서 추가 문제 없음. 강화한 목차-본문 검사에서 API-PROJECT-06의 목차에 옛 경로1건을 추가 발견 | S4-RV04에 포함해 본문과 같은 프로젝트 ID 경로로 정정. 처음 검사 실패를 숨기지 않고 재검사 |
+| 4차 수정 후 최종 대조 | 태그 연결/권한 본문을 유지한 목차 정정 확인, 전체125개 대응·142개 계약/목차·공통 규칙·미결/수용 기준 보존과 정적 검사 재수행 | 추가 누락·모순·근거 없는 가정 발견 없음 | 후속 미결·미실행 검증을 유지한 문서/소스 정적 검토 종료 |
+
+각 요구와 API의 최종 추적은 [125개 대응표](API_OUTLINE.md#requirement-map)와 [142개 검토 색인](API_OUTLINE.md#separate-review-ledger)에 반영했다. 개수/링크 검사는 의미 검토와 별도로 실행했다.
+
+### 발견 사항과 수정 후 확인
+
+| ID·중요도 | 문제·관련 요구/API | 실제 근거·영향 | 수정·영향 재검토 | 잔여 |
+| --- | --- | --- | --- | --- |
+| S4-RV01 · 중요 | REQ-TIM-003·REQ-PRJ-006·REQ-TSK-007 / API-TIME-01의 표시 정보와 청구 분류 누락 | time-report의 TimeRow/timeBilling, create-time-store.read, time-entries/time-workspace/time-insights. billable과 billingStatus는 다른 값이고, 작업 링크 가능 여부·현재/과거 이름·요율 미입력 건수·과거 표본 합계 안내가 실제 화면에 필요 | project/client 표시명, taskName/taskTitle/taskAvailable, source, billable/billingStatus, historicalSummary, unpriced를 주요 응답에 추가. billing 필터는 nonbillable 우선의 화면 분류임을 명시. 보관/삭제·소속 회수 뒤 원기록 보존, 과거 요약을 상세 시간으로 합성하지 않는 경계, INVOICE-05의 원본 선택 조건과 일치 확인 | 상세 응답 스키마/집계 성능·동시 읽기 구현은5단계/통합 검증. 이번 실행 테스트 없음 |
+| S4-RV02 · 중요 | REQ-TIM-002·REQ-QUA-006 / API-TIME-02와 COMMON C08의 타이머 검증 책임 과잉 표현 | create-time-store.done/time-types: 브라우저 단조 시계로 합산한 초를 저장하며 서버 시작/일시정지 기록은 없음. 초만 받아 실제 실행 구간을 서버에서 검증한다고 쓰면 근거 없는 보장이 됨 | 브라우저의 실행 구간 합산·floor·입력/의도 고정과 서버의 초 범위·관계·요율 검증/금액 계산/단일 확정을 분리. 실제 경과 시간의 독립 입증·서버 타이머 추적을 새 기능으로 추가하지 않음. 수동 기록과 실행 타이머 독립, 동일 의도 재시도 보존 확인 | 상세 DTO/구현 검증은 후속. 실제 계측 증명 정책을 이번에 새로 결정하지 않음 |
+| S4-RV03 · 중요 | REQ-SCH-001·REQ-SCH-002 / API-SCHEDULING-01/08의 복수 연결 식별 누락 | scheduling-workspace는 connections.map에서 connection.id를 전달하고 selectCalendar(scope,id,calendarId)는 그 연결만 변경. newDraft는 첫 연결을 사용한다. 단일 연결 경로와 calendarId만으로는 현재 명령의 대상이 명확하지 않음 | 선택 경로에 connectionId를 추가하고 공간/연결/캘린더 관계·의도 대상을 고정. 다른 연결 선택·기존 유형의 calendarId/includedCalendars 불변, 같은 값 재선택, 첫 연결의 새 유형 기본값을 구분. 기존 신규 후보의 정정이며 실제 endpoint 변경 아님 | 연결 경쟁 토큰/공급자 조건은5단계. 연결 선택 revision이 현재 FE에 있다고 가정하지 않음 |
+| S4-RV04 · 보통 | REQ-AUTH-004~006·REQ-FRM-007~008·REQ-SCH-001·REQ-LED-007·REQ-PRJ-004 / API-AUTH-13·FORM-11·SCHEDULING-08·LEDGER-12 목차 누락, API-PROJECT-06 목차 경로 불일치 | 직전 추가4계약의 본문/대응표는 있으나 영역별 HTTP 목차에는 없음. 전체 목차 대조 검사에서 태그 이름 변경의 본문 경로에 있는 projectId가 목차에는 빠진 옛 경로1건도 확인 | 누락된4행 추가와 태그 경로1행 정정. 전체16영역에서 목차 ID/이름/method/path/판정과 본문을 양방향 재검사. 태그의 프로젝트 소속/권한 검증 본문은 그대로 보존. API142개와 기존125개 대응 유지, 신규 기능/후보 추가 없음 | 문서 탐색/일치 문제 보완 완료. API 실행 검증을 의미하지 않음 |
+
+### 직접 재열람과 이전 근거 재사용
+
+- **이번 직접 재열람:** 전체142개 API의 주요 요청/응답·권한·처리·확정·오류/복구·호환 항목, COMMON C01~C11, 요구125개 대응 및 기능/관계의 처리·확정 경계. 시간/팀/작업/템플릿/서비스/프로젝트 types와 관련 store, 시간 보고/링크 소비, 예약 store/types/연결별 선택 UI, 폼 types, 청구 receipt adapter, 비용 개별/일괄 명령을 다시 확인했다. 수정 영역의 입력→대상 조회/검증→변경→반환/화면 소비를 연결했다.
+- **BE/Admin 직접 재열람:** AuthController, RefreshAppTokenUseCase, Admin 인증 provider/API/client, Prisma의 소속·Actor 관련 관계/삭제 조건. 기존 POST 기본201·refresh 조회/회전/발급 순서·Q-028의 요청 수명 보호 부재와 이전 판단이 일치했다. 실행 재현을 했다는 뜻은 아니다.
+- **재사용:** 같은 HEAD이며 변경 없는 나머지 FE/BE 상세 구현·repository/DTO·SQL migration·Bonsai 분석/원본F134·TG42 사용자 결과의 직전 전수 검토 근거를 재사용했다. 모든 원본 이미지·모든 UI 파일·75개 SQL을 이번에 새로 끝까지 읽거나 검수를 재실행했다고 주장하지 않는다. 기존 사용자 관찰·실행 검증 이력과 이번 정적 검토를 분리한다.
+- **규칙:** AGENT/README·BE/AGENTS·Backend/PM 검토 및 API_CONTRACT의 현행 기준을 재확인하고, 변경 없는 Backend24/DB_SCHEMA9/COMMON10 및 Front User/Admin 전체 학습의 직전 근거를 재사용했다. 실제 적용은 C01 공개port/application 책임, C02 연결별 권한, C03 주요 응답·null/누락, C04 필터/합계, C05 실패/재조회, C06 의도 대상/원자 확정, C07 브라우저 상태, C08 초/날짜/금액 책임이다. C09 안전한 event key/requestId·C10 한국어 코드/Prisma/DB COMMENT 기준도 유지했다.
+
+### 남은 조건과 실행 경계
+
+- Q-018은 개별 비용의 연결 해제와 일괄 변경의 연결 유지 차이다. 이번 계약은 두 경로를 유지하며,5단계에서 공통 제약으로 통일하려면 결정이 필요하다. 실제 구현/통합 검증 잔여도 유지한다.
+- Q-028은 Admin 지연 응답이 로그아웃 뒤 상태를 다시 적용할 수 있는 소스상 위험이다. API/DB 문서 정정으로 해결됐다고 표시하지 않으며 실제 구현 수정/경합 검증 대상이다.
+- 기본5초 전체2,140건 중2,056통과·84실패, 실패19파일130건의15초 통과라는 기존 이력은 그대로다. 이번에는 재실행하지 않았고 전체 기본조건 통과로 바꾸지 않았다.
+- 인증·탈퇴/보존·실가격·메일/결제/캘린더 공급자 조건은 해당5단계 계약 확정/구현/제공 준비에서 확인한다. UWR-001/002 종료·VoiceOver 음성 검증 제외, G06/Office·기존 자료/정책 대기도 유지한다.
+- 실행한 것은 Git 상태/diff·기준본 비교, 위 문서/소스 의미 대조, 요구/API/목차/링크/앵커·이전 이력/변경 범위 정적 검사다. 타입/lint/unit/build/브라우저/E2E·실제 DB/인증/메일/결제/외부 호출·동시성 실행 검증은 하지 않았다. 제품/Prisma/SQL/환경/캐시·기존 프로세스/탭/목 데이터 변경, 새 Goal, 커밋/merge/push/배포 없음.
+
+현재는4단계 재검토·보완 완료다. 다음 별도 요청으로5단계 DB/API 상세 설계를 진행할 수 있으나 미결이 영향을 주는 계약은 확정 조건을 함께 다뤄야 한다. 이번에5단계를 시작하거나 draft를 confirmed로 승격하지 않았다. 아래 최종 정적 검사 결과는 런타임 검증과 구분한다.
+
+2차 최종 정적 확인: **오류0건**. Markdown27개·로컬 링크/앵커6,193개, 요구/기능명세/관계 각125개, 요구/API 대응125행, API별 검토142행, 16영역의 HTTP 목차142행과 계약 본문의 ID/이름/method/path/판정 일치. 직접HTTP95/독립없음30, 재사용4·변경4·신규134로 수량/범위 변경 없음. 시작 기준 대비11개 문서만 추가 보완했고 계약 본문 변경은 TIME-01/02·SCHEDULING-01/08의4개이며 나머지는 목차/검토 기록/현재 상태 연결이다. 기존 요구·수용 기준·미결·1~4단계 이전 검토 이력 보존, HEAD/branch·staged0·Git 변경 경로27개 유지, 제품/참고 소스 변경 없음, git diff --check 통과. F134/Q28 및 기존 FE/BE/Prisma/SQL 대응 구조도 유지됐다. 첫 강화 검사에서 발견한 태그 목차 경로1건을 정정한 뒤 재검사한 결과다.
+
+<a id="stage5-1-draft-20261217"></a>
+## 2026-12-17 5단계 작업 단위 구분·5-1 공통 설계 작성
+
+**상태: 5-1 작성 완료 / 별도 검토 대기.** 사용자 최초 메시지에 작성/별도 검토 텍스트가 함께 있었고, 작업 중 후속 답변은 **“작성·자체 점검 후 별도 검토 대기로 종료”**였다. 이에 따라 이번 자체 점검을 별도 검토 완료로 기록하지 않는다. 5-2~5-29·6단계·구현은 시작하지 않았고 계약은 draft다.
+
+### 시작 상태와 보존
+
+- `main`, HEAD `650ec7c65dec5fcf04ba10e7d42488a432216a10`, staged0. 시작 시 기존 Markdown27개(추적 수정9·미추적18)가 있었으며 직전4단계 작성·검토 변경이다. 작업 전 diff와 원문/해시를 저장소 밖 임시 기준본으로 보존했다. 기존 변경을 복원·삭제·커밋하지 않았다.
+- 실제 요구/기능명세/관계 각125개, API142개/16영역과 공통 계약을 확인했다. Git HEAD와 AGENT/FE/BE/원본 소스는 직전 학습·검토 후 변경이 없으므로 이전 전수 근거를 재사용할 수 있는 상태다. 원격 상태를 확인하기 위한 fetch/pull은 하지 않았다.
+- 새 산출물은 [상세 설계 작업 단위](DETAILED_DESIGN_PLAN.md)와 [DB 공통 기준](COMMON/DB-SCHEMA/COMMON.md)이다. API 기준은 기존 [공통 정본](COMMON/API-SPEC/COMMON.md)을 보완했다. 영역별 API142개 본문과 HTTP 후보는 이번에 수정하지 않았다.
+- 요구/기능명세의 수용 기준은 유지하고 현재 단계 링크만 동기화했다. 관계 문서는 기존 청구 보완 문장의 위치를 바로잡았으며 의미와 근거는 보존했다. README·API_OUTLINE·FE_COVERAGE·EXISTING_BACKEND·OPEN_QUESTIONS·TODO 진입 및 이 기록을 연결했다.
+
+### 작성 범위와 자체 점검 보완
+
+| ID | 확인·보완 | 근거·영향 | 수정 후 자체 점검 |
+| --- | --- | --- | --- |
+| S5-1-D01 | 29개 단위에 요구125개와 API142개 배정, 독립HTTP 없는30개도 이유/처리 위치 유지 | API_OUTLINE125행·16영역142개 본문/목차. 하나의 요구가 여러 업무를 소비하고 API정본은 한 소유 단위에 있어야 함 | 요구↔단위↔API 양방향 대응과 API 소유자 유일성, 선행 방향·후행 연결 재검토 책임 확인.6단계 별도 유지 |
+| S5-1-D02 | 현재 구현과 공통 제안 구분·호환 보완 | 실제 filter의 Domain/Nest/500 shape와 code mapping, Auth POST/쿠키, WorkspaceAccessQuery의 제한된 정보 | C02/C03/C05/C12. 새 code가 자동으로 원하는 status가 되거나 기존 소속 port가 프로젝트 권한을 보장한다고 가정하지 않음 |
+| S5-1-D03 | revision·idempotency 복구 순서·transaction context 명확화 | 현재 FE 의도/버전 의미, 기존 TransactionManager/read runner의 실제 공개 계약 | C01/C06. 완료된 같은 의도는 옛revision 검사보다 결과 복구를 먼저, 신규 확정만 상태/revision 검사. 비밀 응답 일반 cache 제외·삭제 후 부활 방지·외부 불명 구분 |
+| S5-1-D04 | DB 공통 물리 표현·제약/설명·값 변환 기준 | Prisma UUID/Timestamptz·한글 설명, List/Entry SQL의 복합FK/SET NULL/DEFERRABLE/COMMENT, FE bigint 청구 계산 | DB01~07. JSON 정수 범위·업무별 더 작은 한도, 날짜 전용·현지 일정·UTC 구분. 업무별 테이블 전체/DDL 실행 미작성 |
+| S5-1-D05 | 공통화 예외와 FE 복구·개별 소유권 유지 | 회사 settingsRevision/brandingRevision, 비용 개별/일괄 personal, Admin provider/client, PreviewScope | C07/C13·DB05. Q-018 관계 차이·Q-028 위험 유지, 선저장/독립 저장·snapshot과 언어/문맥 수명 보존 |
+| S5-1-D06 | 앞 단계 설명의 앵커 위치 정정 | 관계 문서의 INV-004 시간 설명이005앵커 뒤,006 미리보기 설명이007앵커 뒤,007 발송 설명이008앵커 뒤에 위치 | 세 보완 문장을 다음 앵커 앞으로 이동. 요구 ID/표/문장/근거를 삭제하지 않고 각 해당 요구의 설명으로 복원. 기능명세/요구 수용 기준과 의미 변화 없음 |
+
+작성 후 공통 C01~C14와 DB01~08,29개 단위의 객체·소유API·선행/후행 연결·미결을 다시 대조했다. 1~4단계를 전부 새로 별도 검토한 것은 아니다. 이번5-1 관련 의미를 대조하고 나머지는 단위별 상세 설계/6단계의 확인 대상으로 연결했다.
+
+### 직접 확인과 이전 근거 재사용
+
+- **이번 직접 확인한 기준:** AGENT 진입·PM000·SOFTWARE README·BE/AGENTS, PM 검토/TODO 참조의 해당 규칙, Backend README·ENGINEERING_REVIEW_CHECKLIST·BACKEND/SHARED_PRESENTATION·TRANSACTION/API_SPEC/OBSERVABILITY, DB 전환 후보와 시간 기준, Front User/Admin 구조·Admin 컨벤션·STATE_AND_DATA, FE/user-web/ARCHITECTURE. 긴 문서의 필요한 절만 다시 확인한 경우 전체 재열람으로 세지 않았다.
+- **이번 직접 소스 확인:** `BE/src/main.ts`, shared HttpExceptionFilter/RequestIdMiddleware/TransactionManager port·Prisma adapter, AuthController, WorkspaceAccessQuery, Prisma의 User/WorkspaceMember 등 식별·타입·관계, `20261008030000_create_list_definition_entry_and_values` SQL의 제약·설명. FE PreviewScope, Admin auth-provider/admin-api-client, 회사 저장소의 revision/경계, 비용 개별/일괄 명령, 청구 content의 정밀도/한도/복사·검증을 읽었다. 서버를 실행한 것은 아니다.
+- **이전 근거 재사용:** 변경 없는 BACKEND24개·DB_SCHEMA9개·COMMON10개 전체 학습과 Front 관련 전체 기준,1~4단계 전수 FE/BE/Prisma/SQL·원본F134·TG42 검수 기록. 실제 이번 재열람 범위 밖의 모든FE파일/모든SQL75개/원본이미지를 다시 읽거나 실행했다고 주장하지 않는다.
+- **정본 적용:** [규칙별 적용표](DETAILED_DESIGN_PLAN.md#rule-map). 코드/Prisma/DB COMMENT는 후속 구현의 필수 기준이며 이번에 실제 적용·검증하지 않았다. 과거AGENT의 미착수·웹 검수 대기 문구는 해당 당시 이력으로 해석했다.
+
+### 미결·검증 잔여와 종료
+
+Q-018은5-26의 비용 제약/관계, Q-028은5-2의 Admin 요청 수명과7/8단계 구현·경합 검증으로 연결했다. 인증/삭제·보존/실가격·공급자는 해당 단위의 계약 확정 전에 필요한 조건을 유지한다. 기존 테스트 기본5초2,140건 중2,056통과84실패와 실패19파일130건의15초통과는 이번 재실행 결과가 아니다. UWR-001/002 종료·VoiceOver 음성 제외·G06/Office·자료/정책 대기도 그대로다.
+
+실행한 확인: Git 상태/기준본·소스 비교, 문서/소스 정적 의미 대조, 요구/API/단위 소유·의존·링크/앵커 검사, 변경 범위·이력 보존·공백 확인. 초회 경로 검색에서 없는 User shared/옛 API client 경로와 Front STATE_AND_DATA 위치를 만났으며 실제 경로/현재 목 구조를 확인했다. 이는 제품 테스트 실패가 아니다.
+
+최종 정적 검사 결과: 요구 125개·API 후보 142개·작업 단위 29개의 대응, API별 소유 단위 유일성, 선행 의존성과 로컬 링크/앵커 7,724개에서 검사 오류 0건이었다. 16개 영역 API 문서는 작업 전 원문과 같고, 추적 중인 제품·규칙·참고 소스 3,294개도 작업 전 해시와 같다. 기존 1~4단계 검토 기록과 관계 문서의 보완 내용 보존을 확인했으며 `git diff --check`도 통과했다. 최종 변경은 Markdown 29개로, 기존 27개 중 11개를 추가 보완하고 문서 2개를 새로 작성했다. HEAD·브랜치는 그대로이며 staged 0개다. 이 수치는 문서·소스의 정적 검사 결과이며 별도 의미 검토나 제품 실행 검증의 통과를 뜻하지 않는다.
+
+미실행: 제품 type/lint/unit/build/install·브라우저/E2E·서버 기동·실제 DB 접속·Prisma 실행·인증/메일/결제/외부 호출·동시성 실행 검증·환경/캐시/검수 탭 변경·Goal·커밋/merge/push/배포. 임시 검사 스크립트/기준본은 저장소 밖에만 두었다.
+
+다음은 **사용자 요청에 따른5-1 별도 검토**다. 공통 기준의 기존 BE 호환, 값/타입·권한·복구 순서, 개별 예외,29개 단위의 소유/의존성과 후행 연결 확인 계획을 검토한다.5-2를 자동 시작하거나 이번 자체 점검으로 confirmed에 올리지 않는다.
+
+<a id="stage5-1-review-20261217"></a>
+## 2026-12-17 5-1 공통 기준·작업 단위 구성 별도 검토
+
+**판정: 5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지.** 이번 사용자 요청에 따른 별도 검토이며 위 작성·자체 점검 회차와 구분한다. 모든 계약은 draft, 5-2~5-29·6단계 및 실제 구현은 미착수다. 모든 미지의 결함이나 실서비스 동작을 검증했다는 판정은 아니다.
+
+### 시작 상태·검토 범위
+
+- `main`, HEAD `650ec7c65dec5fcf04ba10e7d42488a432216a10`, staged 0개. 기존 Markdown 29개(추적 수정 9·미추적 20)의 diff·원문·해시를 저장소 밖 임시 기준본으로 보존했다. 작성 회차 이후 추적 중인 제품·규칙·참고 소스 3,294개의 해시 변경은 없었다. 기존 변경을 복원·삭제·커밋하지 않았다.
+- 요구/기능명세/관계 각 125개, API 후보 142개/16영역, 작업 단위 29개와 C01~C14·DB01~DB08을 대조했다. 125개 요구의 처리 경계와 모든 API의 소유 단위·역방향 요구 연결을 확인했다. 142개 영역 API의 전체 상세 계약을 새로 설계하거나 4단계 전수 코드 검토를 다시 수행한 것은 아니다.
+- 공통 규칙의 적용·예외·후속 책임이 검토 대상이다. 영역별 전체 DTO/물리 스키마·공급자 세부를 미작성 결함으로 간주해 이번 범위를 확대하지 않았다.
+
+### 회차별 발견·수정·영향 재검토
+
+| ID·중요도·회차 | 문제·관련 요구/API | 실제 근거·영향 | 보완·재검토 결과 |
+| --- | --- | --- | --- |
+| S5-1-R01 · 높음 · 1차 | C01/C02/C06의 순서를 A/ADM/P/S에도 적용하면 공간 없는 사용자·공개 진입·초대 수락을 막거나 삭제 뒤 완료 의도 복구를 새 쓰기로 오판할 수 있음. AUTH·ADM·SET-004/005·TEAM-003·FRM-007/008·QUA-004/005, AUTH/TEAM-04/FORM-08/11/ASSET | 기존 WorkspaceAccessQuery는 workspace 입력을 받는 제한된 port. AUTH-07/08·프로필은 공간 전제 없음, FORM-08/11은 제한 제출 문맥 | 접근 종류별 적용을 명시하고 인가와 새 실행 상태 검사를 분리. 삭제 최소 소유 기록으로 현재 접근을 입증하되 회수된 소속에는 결과를 노출하지 않음. 공통 port의 접근 문맥도 함께 정정 |
+| S5-1-R02 · 높음 · 1차 | C03의 TASK-04 예가 일부 필드만 보내는 PUT으로 읽힘. REQ-TSK-003 / API-TASK-04, SETTINGS-07·TASK-07과 비교 | [use-task-editor](../../FE/user-web/src/features/tasks/hooks/use-task-editor.ts)의 commit → [create-task-store](../../FE/user-web/src/features/tasks/data/create-task-store.ts)의 edit는 전체 TaskDraft 검증/병합 | 필드별 UI 저장 계기와 전체 DTO 전달을 구분. DTO 밖 하위/활동 보존, portal 한 필드 PUT·하위 PATCH는 별도. 기존 기능명세와 영역 계약은 이미 맞아 해당 본문 변경 불필요 |
+| S5-1-R03 · 높음 · 1차 | 공통 신규 확정의 expectedRevision·버전 증가가 생성/추가/no-op까지 일반화될 여지. REQ-PRO-006·TSK-009·FRM-004/005·SET-004/005·SCH-001; DOCUMENT-09·TASK-15·FORM-05/06·SETTINGS-09/11·SCHEDULING-08 | [자동화 create/saveReminder](../../FE/user-web/src/features/proposals/data/create-proposal-automation-store.ts)의 다른 입력/갱신 경계, 개인 프로필/알림의 실제 값 비교 및 기존 영역 계약 | 존재하지 않는 부모 revision을 새 입력으로 강제하지 않음. no-op 허용 명령과 항상 버전 증가하는 명령을 구분. DB03과 공통 C06을 맞추고 기존 API별 예외 재대조 |
+| S5-1-R04 · 보통 · 1차 | DB05가 브랜드 비교 입력명과 저장 버전명을 구분하지 않음. REQ-SET-001/002 / API-SETTINGS-03/04 | [Company saveSettings/saveBranding](../../FE/user-web/src/features/company-setup/data/create-company-store.ts): 입력 brandRevision/companyRevision → 저장 brandingRevision/settingsRevision | 버전 4개나 공통 버전 1개로 설계하지 않도록 대응 명시. 로고 변경 때 두 저장 버전의 공동 검사/갱신, 브랜드만 저장할 때 회사 값 보존 확인 |
+| S5-1-R05 · 높음 · 1차 | API 소유표만으로 공유 D 묶음/DB 파일의 하위 객체 담당과 일부 후행 연결이 불명확. 전체 125개/142개 배정, 특히 REQ-INV-007/008/009·TSK-003/007·QUA-005/009 | D01~D16 관계 목록과 모든 단위; [delivery](../../FE/user-web/src/features/invoices/data/invoice-delivery-adapter.ts)·[receipt](../../FE/user-web/src/features/invoices/data/invoice-receipt-adapter.ts)는 수납 연결/cardPayments를 소비 | [객체 소유표](DETAILED_DESIGN_PLAN.md#object-ownership)·[연결 재검토표](DETAILED_DESIGN_PLAN.md#cross-unit-review) 추가. 5-19↔20, 작업↔상태/시간 등 책임·재확인 시점·확정 차단 범위 명시. D16의 업무 의도/이력을 Assets에 몰지 않음. 29개 배정/정본은 유지 |
+| S5-1-R06 · 높음 · 2차 영향 검토 | C06의 ‘미확정 변경 전부 rollback’이 최초 접수 입력 snapshot까지 제거할 여지, OPERATION_PENDING 고착 복구 조건 누락. REQ-INV-002·QUA-002/005/011 / API-INVOICE-03 및 T/E 변경 | [create-invoice-store](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts)의 creations는 최초 input/defaults를 실패 전 캡처해 동일 의도에 재사용. 기존 INVOICE-03도 이를 요구 | 접수 snapshot 보존과 본 업무 확정 transaction rollback을 구분. 진행 중단의 복구 담당/종료 조건과 외부 불명 재실행 제한을 필수 상세 항목으로 추가. 일괄 새 테이블/보존 기간을 확정하지 않음 |
+| S5-1-R07 · 보통 · 2차 영향 검토 | 응답 request ID의 서버 반환과 FE 읽기 가능성을 구분할 인계 부족. REQ-QUA-002/010 / 공통 C05/C09 및 전 HTTP 소비 | [main.ts](../../BE/src/main.ts)의 CORS는 origin/credentials를 지정하지만 exposedHeaders 명시 없음. [Admin client](../../FE/admin-web/src/lib/admin-api-client.ts)는 현재 status Error/JSON 처리 | 5-2 공통 HTTP 전환에서 안전한 헤더 노출·preflight·origin 수용 조건을 다루도록 연결. 현재 브라우저에서 헤더 읽기가 검증됐다고 표시하지 않음. 응답 헤더 읽기 실패로 업무 성공을 취소하지 않음 |
+| S5-1-R08 · 보통 · 2차 전체 상태 대조 | 요구사항 인계 말미는 4단계 검토 대기, 기능명세 말미는 5단계 전체 미착수로 현재 상단과 불일치 | REQUIREMENTS의 ‘인계와 별도 검토’, FUNCTIONAL_SPEC의 ‘남은 확인과 단계 종료 상태’는 과거 일자별 이력이 아닌 현재 인계 문구 | 해당 상태와 계획 내 진입 문서·API_OUTLINE의 공통 C01~C14 참조를 동기화. 상위 TODO 진입의 기존 계획 링크 설명도 상태 문구만 맞춤. 기존 1~4단계/5-1 작성 회차 기록·수용 기준은 보존 |
+
+1차 전체 검토에서 R01~R05를 보완하고 호출·권한·저장·응답·DB 의미·후행 연결을 재대조했다. 2차 영향/전체 대조에서 R06~R08을 추가 보완했다. 수정 후 3차에서는 C01~C14·DB01~DB08·29개 단위 전체, 125개 요구/142개 API 배정과 아래 반례를 다시 대조했으며 이번 범위의 추가 누락·모순·근거 없는 가정을 발견하지 않았다. 수정 가능한 문서 발견 사항의 잔여는 없다. 정책·실행 잔여는 아래와 별개다.
+
+### 최종 전체 재대조와 근거 범위
+
+| 재대조 축 | 확인 결과·후속 실행 한계 |
+| --- | --- |
+| 계정/소속/Actor·P/S/ADM·다른 공간/회수 | C01/C02·DB01/04와 API 접근 분류 일치. 공간 없는 본인/관리자와 공개 제출을 업무 멤버 검사로 막지 않음. 현재 권한 port의 부족을 구현 완료로 처리하지 않음 |
+| DTO·null/누락/0/false·기존 wire | TASK-04 전체 입력, 개별 필드 API 예외 유지. 현행 Domain/Nest/500·422·POST201·204/nonJSON 호환 구분. 신규 mapping은 후속 구현 검증 대상 |
+| 저장·중복·삭제·진행 중단 | C06의 인가→동일 의도 복구→새 실행 검증, 부모/자식/설정 revision, 접수 snapshot과 rollback, 외부 불명/비밀 응답 분리 확인. 동시성 실행 검증 아님 |
+| 원본·복사·snapshot·파일 | 시간 원본/초안 편입/문서 간 delivery 충돌, 브랜드 2개 버전, 게시/응답/공유, 파일 참조·cleanup 책임 유지. 실제 파일 수신·Office 대기 보존 |
+| 금액·시각·제약 | DB03의 JSON 안전 정수·업무별 더 작은 한도, 날짜 전용/UTC/wall-time+IANA, 소속과 복합 FK·선택 관계의 삭제 의미 대조. 실제 DB/성능 검증 없음 |
+| FE 실패·취소·늦은 응답 | 저장 성공과 GET 실패·응답 파싱 실패를 분리. 언어·초안 보존, 세션/공간/대상/요청 세대, Abort와 rollback 구분. Q-028의 현행 Admin 결함은 그대로 남음 |
+| 규칙·업무 단위·정본 | 공개 port와 application 권한/transaction, 한국어 역할/API/기능/번호 주석, Prisma 한글/DB COMMENT 의무 유지. 객체 소유표/후행 연결표는 담당만 지정하며 물리 설계 착수 아님 |
+
+**이번 직접 재확인:** AGENT 진입·PM 확정 결정/계획 검토의 적용 범위, SOFTWARE README·BE/AGENTS, Backend ENGINEERING_REVIEW_CHECKLIST/API_CONTRACT/TRANSACTION/OBSERVABILITY/MODULAR_MONOLITH의 관련 절, DB README/시간 정책, Front STATE_AND_DATA. 긴 자료의 해당 절을 읽은 것을 전체 재열람으로 세지 않았다. 공통 API/DB 본문과 모든 작업 단위·대응표, 관련 앞 단계 현재 상태를 직접 대조했다.
+
+**이번 직접 소스 확인:** Task hook→store.edit, Company 저장/브랜드 snapshot/publicCompany, Proposal automation create/saveReminder, Invoice 최초 생성 의도·delivery·receipt, 개인 알림/프로필의 버전 조건, 비용 개별/일괄 경로, Admin provider/client, BE main/filter·TransactionManager/Prisma adapter·WorkspaceAccessQuery, schema의 식별/시각 선언과 List/Entry SQL의 복합FK/SET NULL/DEFERRABLE/COMMENT 관련 절. 코드 재열람은 실행 통과 증거가 아니다.
+
+**이전 근거 재사용:** 작성 회차의 BACKEND/DB_SCHEMA/COMMON 전체 학습, 나머지 Front User/Admin 컨벤션·검토 기준, 1~4단계 FE/BE 전수 검토·SQL 75개 및 Bonsai F134/사용자 TG42 검수 근거는 작업 전 소스 해시 변경 없음과 기존 기록을 확인해 재사용했다. 모든 FE 파일·모든 SQL·원본 이미지나 과거 테스트를 이번에 다시 읽거나 실행했다고 표시하지 않는다.
+
+### 미결·실행 구분·다음 단위
+
+- Q-018: 개인 비용의 개별/일괄 관계 보존 차이를 5-26에서 명세/제약 예외로 유지한다. 현재 두 경로를 보존하는 설계는 가능하며, 통일 정책을 새로 정할 때만 결정 필요. 5-1 검토나 5-2 작성의 차단 사유는 아니다.
+- Q-028: 5-2의 Admin 문맥/세대·늦은 성공/실패 수용 시나리오에 연결. 실제 수정은 7단계, 경합 실행 확인은 8단계 잔여다. 이번 문서 보완으로 해결 처리하지 않았다.
+- 인증/탈퇴·보존(Q-004/005), 실가격/공급자(Q-021/027) 등 기존 28묶음 상태는 유지한다. 해당 상세 계약의 확정·실연동·제공 준비를 제한하며, 5-2 작성에서 확인 가능한 현재 계약과 조건부 항목을 분리할 수 있다. UWR-001/002 종료·VoiceOver 음성 제외·G06/Office/기존 자료·정책 대기를 그대로 유지한다.
+- 기존 테스트 기본 5초의 2,140건 중 2,056통과/84실패, 실패 19파일 130건의 15초 진단 통과는 과거 실행 기록이다. 이번 재실행이나 표준 조건 안정화 완료로 세지 않는다.
+- 실행: Git/diff·기준본·해시 비교, 문서/실제 소스 정적 의미 검토, 요구/API 양방향 대응·단위 소유/의존·참조 검사. 탐색 중 없는 옛 경로/Windows glob과 Python 콘솔 cp949 출력 오류는 실제 경로·UTF-8로 바로잡았으며 제품 검증 실패/성공으로 집계하지 않았다.
+- 미실행: 제품 type/lint/unit/build/install·브라우저/E2E·동시성 실행, 서버 시작/종료·환경/캐시/탭 변경, 실제 DB/Prisma/migration 실행, 인증·메일·결제·외부 서비스 호출, Goal·커밋/merge/push/배포. 제품·Prisma·SQL 수정 없음.
+
+최종 정적 검사: 요구 125개·API 142개·작업 단위 29개, 직접 HTTP 95개/독립 HTTP 없는 요구 30개를 유지한다. API별 요구 역방향 연결·소유 단위 유일성·선행 의존·로컬 링크/앵커 7,751개의 검사 오류는 0건이며 `git diff --check`도 통과했다. 기존 영역 API 16개 파일과 제품·규칙·참고 소스 3,294개의 해시는 작업 전과 같고, 기존 검토 기록 및 요구별 기능명세/데이터 관계 본문도 보존했다. 미커밋 Markdown은 시작과 같은 29개이며 이번에 그중 13개를 보완했다(계획 내 12개와 상위 TODO 진입의 상태 설명 1개). 새 저장소 파일·staged 변경은 없고 브랜치/HEAD도 그대로다. 이 검사는 실제 API·DB·FE 실행 검증을 대체하지 않는다.
+
+**다음 요청으로 5-2 ‘계정·세션·Admin 자격’ 작성을 시작할 수 있다.** 기존 challenge·소속과의 연결, 미결 공급자/자격 복구·CORS 조건은 작성 범위와 확정 차단 범위를 나눠 기록한다. 이번에 5-2나 6단계를 자동 시작하지 않았으며 계약도 confirmed로 올리지 않았다.

@@ -1,0 +1,251 @@
+# API 공통 계약 — 4단계 윤곽·5-1 상세 기준
+
+2026-12-17 KST · **계약 상태: draft** · 4단계 윤곽 별도 검토 이력 유지. **5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [이번 검토 기록](../../EXECUTION_PLAN.md#stage5-1-review-20261217)을 따른다. 영역별 상세 계약·실제 구현 검증 완료를 뜻하지 않는다.
+
+정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. 이번에는 [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)만 구체화했으며 영역별 전체 스키마/OpenAPI/공급자 상세는 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
+
+<a id="architecture"></a>
+## C01. 책임·계층·모듈 협력
+
+`FE page → feature hook → 기능 data-source/HTTP adapter → API client → Nest presentation → application → domain/port → infrastructure` 흐름을 제안한다. 현재 User Web의 메모리 store를 곧바로 HTTP 계약으로 복사하지 않는다. Admin은 별도 `admin-api-client`와 `/admin/api/*` 경계를 유지한다.
+
+- 단일 NestJS modular monolith. 영역별 담당 모듈명 중 업무 전용 모듈은 **신규 책임 후보**다. 서비스 분리/MSA 도입 승인이 아니다.
+- presentation은 DTO·전달 위치·구조 검증, application은 사용자/작업공간/대상 권한·업무 순서·transaction, domain은 불변식, infrastructure는 Prisma·공급자·파일 구현을 맡는다.
+- 다른 모듈의 repository를 직접 공유하지 않는다. 고객/프로젝트/팀/브랜딩/시간/입금은 소유 모듈의 공개 application/query port로 협력한다. 원자 변경 시 application의 transaction port와 구현에 중립적인 context를 공유하고 Prisma transaction client를 공개하지 않는다.
+- 조회 도중 관계/권한이 바뀌는 경우 확정 구간에서 다시 검증한다. 여러 module에 걸친 명령은 각 항목의 책임 모듈이 전체 결과를 조정한다. UI가 복수 HTTP를 호출한다는 이유로 모두 하나의 transaction으로 묶지 않는다.
+- Prisma·Supabase·HTTP Request/Response·공급자 SDK 타입, 구체 logger/config는 domain/application 계약에 직접 노출하지 않는다. 현재 구현의 위반 여부와 후속 신규 구현 규칙을 구분한다.
+
+### 5-1 적용: port의 입력·결과와 확정 책임
+
+공개 command/query port에는 C02에 맞는 접근 문맥(인증 주체 또는 제한 proof/익명 공개 문맥), 대상 ID, 필요한 입력값, 선택적인 구현 중립 transaction context를 전달한다. 인증된 본인 userId는 resolver 결과로 정하며 body의 userId/actorId를 그대로 신뢰하지 않는다. 공개 API를 위해 가짜 로그인 계정을 만들지 않는다. 반환은 업무 result/허용 projection이고 Prisma row·HTTP response·구체 logger를 전달하지 않는다. domain은 transaction context를 받지 않는다.
+
+[현재 TransactionManager](../../../../BE/src/shared/application/ports/transaction-manager.port.ts)는 context와 timeout 옵션을 제공한다. [Prisma adapter](../../../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)의 ReadSnapshotRunner는 읽기 전용 RepeatableRead이며 일반 write runner가 모든 격리 수준·재시도 정책을 이미 지원하는 것은 아니다. 후속 영역은 필요한 잠금/격리·공개 port의 context 전파를 설계하고, 기존 port 확장이 필요하면 호환 영향을 기록한다. 원자 처리 중 일부 port가 기본 client로 빠지는 구조는 허용하지 않는다.
+
+<a id="access"></a>
+## C02. 인증과 접근 범위
+
+| 코드 | API 윤곽의 접근 의미 |
+| --- | --- |
+| P | App 세션 없이 허용된 공개 진입. 공개 콘텐츠는 게시/활성 대상의 허용 필드만 읽고, 가입·로그인·복구 요청은 각 AUTH 계약의 자격 검증을 수행. 내부 담당자·주소·메일·소속·자격/원시 파일 주소를 노출하지 않음 |
+| A | 인증된 본인. userId는 서버 세션에서 결정하며 다른 사용자 ID를 body로 받아 본인으로 취급하지 않음 |
+| W | 인증+현재 작업공간 소속. 각 feature의 초대 접근 제한을 추가 적용 |
+| N | 인증+소속+현재 FE에서 초대 소속에 차단된 업무 영역. 고객/프로젝트 쓰기에는 별도 Owner 검사가 없으므로 O로 일괄 강화하지 않음 |
+| J | 소속과 해당 프로젝트 접근. Collaborator는 선택 프로젝트(0개 가능), Partner는 모든 프로젝트. Partner에 고객/재무 등 전역 접근이 자동 생기지 않음 |
+| O | 해당 작업공간 Owner+대상 관계/상태. 플랫폼 ADMIN이나 조직 Team MANAGER와 동일하지 않음 |
+| S | 비로그인 challenge/초대/공개 제출의 제한된 권한. 대상·용도·만료·사용 상태 검증; ID 또는 입력 이메일만으로 본인 확인하지 않음 |
+| ADM | 기존 AuthGuard+AdminGuard의 플랫폼 ADMIN. User API나 FE 역할 flag로 대체하지 않음 |
+
+읽기/쓰기/공개 접근을 API별로 구분한다. 기존 WorkspaceAccessQuery의 단순 소속 boolean만으로 현재 프로젝트 범위/초대 제한을 충족했다고 판정하지 않는다. 다른 공간 ID/유출 대상은 404 후보로 은닉, 같은 공간에서 알려진 기능 권한 부족은 403 후보다. 구체 은닉 표는 5단계에서 검토한다.
+
+식별자는 서로 바꿔 쓰지 않는다: FE `session.id/actorId`는 로그인 계정 ID, 팀 `TeamRow.id/memberId/assigneeId`는 소속 행 ID, 기존 BE `Actor.id`는 행위자 ID다. 회사 `contactId`는 계정 참조이며 CRM 담당자가 아니다. 신규 불투명 ID의 형식/UUID 채택과 기존 mock 접두 ID 변환은 5단계; 업무 ID·행위자·소속 권한·확정 상태/시각·합계는 서버가 결정한다. 사용자가 선택하는 작업 상태·단계·기한·수동 기록 날짜는 명시된 입력이며 서버가 허용 전이를 검증한다. 새 편집 항목의 clientItemKey와 이미 저장된 업무 ID를 구분한다.
+
+Shared presentation 적용: AuthGuard는 CurrentUserResolver port로 현재 세션을 검증하고 CurrentUser decorator만 붙여 인증됐다고 간주하지 않는다. DTO 경계는 ValidationPipe의 whitelist/forbid/transform과 선언된 validator를 사용한다. 기존 UUID 경로는 ParseUUIDPipe 의미를 유지한다. body/query가 없어야 하는 경로에는 기존 EmptyRequestPipe 등으로 추가 입력을 거절하며, `constructor`/`__proto__` 등이 정규화 과정에서 사라져 검사를 우회하지 않도록 후속 검증한다.
+
+### 5-1 적용: 접근 판정 순서
+
+작업공간 업무에는 `현재 자격 → 현재 공간 소속 → 기능별 역할/초대 제한 → 대상의 공간/부모/프로젝트 → 대상 상태 → 요청된 하위 참조`를 application에서 판정한다. 이 순서를 모든 API의 선행조건으로 강제하지 않는다. A의 본인 프로필·세션과 ADM의 플랫폼 관리자 확인은 작업공간 소속을 요구하지 않고, P는 허용된 공개 진입·공개 projection, S는 대상/용도에 결합된 제한 자격을 검사한다. 초대 수락 전 아직 없는 소속을 요구해서도 안 된다. ASSET은 소비 업무의 A/N/J/O/P/S 문맥을 따른다.
+
+DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장하지 않는다. 저장과 회수의 경쟁은 확정 구간에서 관련 상태를 재검증·잠금 또는 조건부 변경으로 조정한다. 과거 기록 조회에는 과거 소속 ID를 보존하면서 현재 요청자의 접근을 검사한다. 동일 완료 의도 복구에서는 현재 인가와 새 업무 실행 조건을 분리한다. 삭제된 대상은 허용된 최소 소유/접수 기록으로 현재 접근을 검증하고 C06의 결과 복구를 적용하며, 과거 쓰기 상태·옛 revision 검사를 먼저 적용하지 않는다.
+
+[기존 WorkspaceAccessQuery](../../../../BE/src/modules/workspace/application/ports/workspace-access-query.port.ts)는 membership 존재와 workspaceMemberId/actorId만 제공하며 프로젝트 접근/FE 초대 역할을 반환하지 않는다. 5-4는 이를 완료된 권한 계약으로 취급하지 말고 소유 port의 보완과 기존 호출자 영향을 작성한다. P/S의 공개 projection·proof 문맥, O의 공간 Owner와 ADM의 플랫폼 ADMIN은 별도 계약이다. 공개 응답의 이메일 입력·문서 ID·idempotency key만으로 인가하지 않는다.
+
+<a id="wire"></a>
+## C03. 전달 위치·타입·DTO·응답
+
+각 API의 request/response 타입 표기는 구현 코드가 아닌 DTO 후보의 주요 필드다. 표기법은 `field:type` 필수·non-null, `field?:type` 선택(누락 의미는 아래), `field:type|null` 명시 null 허용, `[]` 배열이다. 별도 필수/선택 설명이 우선하며 union은 `/`로 표시한다.
+
+| 요소 | 후보 계약 |
+| --- | --- |
+| path | 경로의 `:workspaceId/:id/...`는 해당 소유 객체의 불투명 ID 문자열 필수. 중첩 관계를 모두 확인. `:slug`는 공개 회사 주소이고 전역 유일 조건 적용 |
+| query | GET 필터/검색/정렬/페이지. 타입·허용 enum/range 검사, 미지 필드 거절. 개인 정보인 검색어는 로그/request context에 남기지 않음 |
+| header | 보호 API의 `Authorization: Bearer <App access token>`, `X-Request-Id`는 추적용. 변경 의도는 아래 `Idempotency-Key` 후보. 소속/역할은 header/body의 주장으로 신뢰하지 않음 |
+| cookie | 현재 refresh cookie는 HttpOnly 경계. 인증 API의 cookie/Origin 검사를 유지하고 bearer 업무 API에 쿠키 인증을 묵시 추가하지 않음. 최종 SameSite/CSRF/CORS/세션 전달은 5단계 |
+| body | 명령 DTO. GET body 없음. DELETE의 expectedRevision은 query, 의도는 header 후보로 하여 body 없는 클라이언트와 호환. 다른 변경의 expectedRevision은 body 정수≥0 후보 |
+| 누락/null/빈 문자열 | PATCH 누락=유지, null=명시 해제 가능 필드만, 빈 문자열=검증 후 각 기능의 공란 의미. 명시 저장 PUT의 편집 필드는 모두 전달하며 필수 필드 누락을 임의 초기화로 보완하지 않음. optional 설명이 있으면 그 의미 우선 |
+| 문자열/숫자 | ID/이메일/날짜는 문자열. 입력 금액/수량은 일반 십진 문자열 후보(지수·NaN/Infinity 거절), 저장/응답 minor/seconds/revision은 안전한 정수. 0·null·미입력은 구분. bool을 문자열 truthy로 해석하지 않음 |
+| 결과 | 조회200, 생성201, 수정/확정200, 삭제204(body 없음), 외부 접수202 후보. 기존 API의 실제 status는 별도 관찰을 우선하며 변경 영향을 명시. 성공 응답은 필요한 DTO만, 내부 모델 전체 직렬화 금지 |
+
+응답의 nullable은 미지정/연결 없음/제거된 현재 표시값이며 권한 오류를 null 성공으로 숨기는 뜻이 아니다. `id/revision/createdAt/updatedAt` 중 해당 업무에 필요한 값만 반환한다. 신규 업무 DTO의 `...Summary`는 목록 표시, `...Detail`은 편집/미리보기에 필요한 해당 업무값으로 제한한다. 상세 세부 enum/전체 필드 스키마는 5단계에서 확정한다.
+
+표기 예: `assigneeId:null`은 담당 해제, PATCH에서 assigneeId 누락은 유지, `description:""`은 허용된 설명 비우기다. `rate:null`은 미입력, `rate:"0.00"`은 명시0이다. `day:"2026-12-17"`은 날짜 전용, `createdAt:"2026-12-17T01:00:00Z"`는 사건 시각, `timeZone:"Asia/Seoul"`은 지역 시간대다. 이 예시는 생성된 계정·실제 업무 데이터가 아니다. API별 전체 요청/응답 JSON 예시와 필드 전수 스키마는5단계 상세 계약 산출물로 남긴다.
+
+### 5-1 적용: 상세 DTO 작성 형식과 기존 응답 보존
+
+각 영역은 `필드 / 전달 위치 / wire 타입 / 필수 / null / 누락 / 빈 값 / 범위·정규화 / 의미·소유 주체 / 근거` 표와 실제 JSON 예시를 작성한다. response는 `필드 / wire 타입 / null 의미 / 데이터 출처·계산 / 공개 가능 범위`를 적는다. request·response의 전체 스키마는 해당 API 소유 단위에서 완성하며 공통 DTO 하나에 모든 업무 필드를 넣지 않는다.
+
+- query 숫자/boolean은 허용 문자열을 명시 변환하고 배열/중복 key의 허용 여부도 적는다. `"false"`를 truthy로 해석하지 않는다. 문자열의 trim·대소문자 통일은 필드별로 하며 비밀번호·사용자 본문을 일괄 변경하지 않는다.
+- PATCH의 `undefined`는 wire의 누락이며 JSON 값이 아니다. Zod/DTO/adapter가 nullable optional의 의미를 같은 방식으로 보존해야 한다. ID·대상 revision·보호 필드의 빈 문자열은 입력 오류다.
+- 신규 항목의 clientItemKey, 기존 자식 ID, 삭제할 자식 집합을 구분하고 부모/공간·중복을 검증한다. 정렬 배열이 전체 집합인지 일부 이동인지도 개별 명령에 적는다.
+- request의 희망 상태와 서버 확정 상태를 구분한다. 사용자가 선택하는 작업 상태·업무 날짜는 입력이고, 발송 성공·결제 승인·행위자·계산 합계는 서버 검증 결과다.
+- 성공 body를 공통 `{data: ...}`로 일괄 감싸지 않는다. 기존 AUTH refresh/logout의 POST 기본201·응답 형태와 profile의 nullable 필드는 기존 소비자 호환을 보존한다. 삭제204는 본문/JSON 파싱 없음. ASSET/CSV 같은 비JSON 응답은 Content-Type·내용/다운로드 방식·실패 형식을 해당 계약에서 명시한다.
+- `PUT`의 전송 범위는 명시된 DTO를 따른다. API-TASK-04는 blur/선택으로 시작하지만 [useTaskEditor](../../../../FE/user-web/src/features/tasks/hooks/use-task-editor.ts)가 전체 TaskDraft를 전달하고 [store.edit](../../../../FE/user-web/src/features/tasks/data/create-task-store.ts)가 이를 검증·병합한다. title/description/projectId/status/assigneeId/dueDate를 함께 보내며 필수값 누락을 유지 의미로 바꾸지 않는다. 하위 작업·활동 등 편집 DTO 밖 데이터는 보존한다. API-SETTINGS-07의 포털 한 필드 PUT, API-TASK-07의 하위 작업 PATCH처럼 제한된 필드 명령은 각 명시 범위를 따른다. 화면의 저장 계기와 wire의 전체/일부 입력을 혼동하지 않는다.
+
+<a id="lists"></a>
+## C04. 목록·집계·선택지
+
+영역별 API의 query 목록이 허용 필터다. 현재 FE에 없는 고급 필터/저장 View 기능을 만들지 않는다. 목록 후보는 `page?:int≥1`, `pageSize?:positive int`, `sort?:allowed key`, `direction?:asc/desc`와 `items:Summary[]/total:int/page/pageSize`이며 실제 기본값·상한·tie-breaker·collation은 5단계에서 현재 정렬 코드를 비교해 확정한다. 최종 정렬은 서버에서, 동률 ID tie-breaker는 안정화 후보다. FE 보드가 전체 열을 필요로 할 때 일반 첫 페이지를 전체처럼 표시하지 않고 전체 집합 조회 또는 명시적으로 추가 페이지를 읽는다.
+
+- 조건 변경은 페이지/선택 범위를 현재 FE대로 재설정한다. 응답은 적용 조건을 되돌려 잘못된 검색의 지연 응답을 구분할 수 있게 한다.
+- 보고/장부/시간 합계는 같은 권한·기간·통화의 **전체 조건 집합**에서 계산한다. 현재 페이지 합계를 전체로 쓰지 않는다.
+- 선택지(고객/프로젝트/팀원/서비스/수신자/캘린더)는 각 도메인 조회 API의 제한된 projection을 재사용한다. 새 독립 테이블/권한 우회 공용 autocomplete를 만들지 않는다.
+- 정적 카탈로그 검색은 브라우저에서 수행하고 서버 pagination 계약을 억지로 부여하지 않는다.
+
+### 5-1 적용: 부분 조회를 전체로 오인하지 않는 조건
+
+신규 page 기반 계약은 page가 1부터 시작하고 비양수/비정수는 오류다. pageSize 기본값/상한·허용 sort·동률 순서·문자 비교는 각 API의 현재 FE 소비 범위를 읽은 뒤 필수 확정한다. 현행 전체 보드·선택지를 첫 페이지로 축소하는 공통 기본값은 이번에 만들지 않는다. 기존 cursor API는 page 규칙으로 자동 변경하지 않는다.
+
+권한/필터 집합 F, 페이지 집합 P를 구분해 total·전체 합계는 F에서 계산한다. 시간의 historicalSummary처럼 필터 이전의 접근 가능한 프로젝트 집합이 원본이면 응답에서 별도 지표로 명시한다. 목록/total/합계의 같은 시점이 필요한 경우 같은 query/read snapshot 또는 명시적인 시점 식별을 설계한다. 저장 성공 후 통계가 늦게 갱신될 수 있으면 성공을 되돌리지 않고 조회 상태를 구분한다. 상세 삭제로 빈 페이지가 되면 생성/정렬을 자동 수행하지 않고 허용 페이지 재조회로 복구한다.
+
+<a id="errors"></a>
+## C05. 오류와 FE 복구
+
+아래 code는 **신규 업무 후보**다. 현재 BE [HttpExceptionFilter](../../../../BE/src/shared/presentation/filters/http-exception.filter.ts)는 DomainError/Nest HttpException/일반 예외의 body가 동일하지 않다. DeletedResourceError는 읽기410·변경409, DomainError는 code별 mapping과 제한 detail, 일반 오류는500이다. 기존 envelope 전체 교체를 승인하거나 이미 표준화됐다고 표시하지 않는다. FE adapter가 현재/신규 shape를 기능 오류로 정규화하며 최종 공통 envelope·상세 호환은 5단계.
+
+| 상황 | status / code 후보 | FE 처리 | 로그 |
+| --- | --- | --- | --- |
+| 구조/필드/관계 입력 오류 | 400 / VALIDATION_FAILED, INVALID_RELATION | 해당 필드 오류, 원입력 보존, 자동 재시도 없음 | debug/warn, 필드명만 |
+| 미인증/만료 | 401 / AUTH_REQUIRED, SESSION_EXPIRED | 안전한 로그인 복귀, 세션 세대 교체, 비밀 초안 폐기 정책 적용 | warn, 자격 원문 제외 |
+| 권한 없음 | 403 / FORBIDDEN | 쓰기 차단/허용 목록 복귀; 현재 context 캐시 정리 | warn, 내부 ID만 |
+| 없음/접근 은닉/삭제 | 404 / NOT_FOUND; 기존410 별도 | 다른 항목으로 대체하지 않음, 목록 재조회 | info/debug |
+| 상태/수정 충돌 | 409 / REVISION_CONFLICT, STATE_CONFLICT | 저장본 재조회·초안 별도 유지; 무음 덮어쓰기/자동 재명령 금지 | warn |
+| 같은 키 다른 내용/진행 중 | 409 / IDEMPOTENCY_MISMATCH, OPERATION_PENDING | 원의도 확인, 진행 결과 조회 또는 동일 키 재시도; 새 생성 금지 | warn/info |
+| 업로드 크기/형식 | 413 / FILE_TOO_LARGE; 415 / FILE_TYPE_UNSUPPORTED | 기존 파일 유지·새 선택 안내 | warn, 파일 원문/이름 제외 |
+| 제한/공급자 문제 | 429 / RATE_LIMITED; 502·503 / EXTERNAL_UNAVAILABLE | 재시도 가능 여부/대기 안내, 이미 접수된 ID 조회 | warn/error, 공급자 원문 제거 |
+| 결과 불명·조회/저장 실패 | 503 / RESULT_UNKNOWN, READ_FAILED, WRITE_FAILED; 500 / INTERNAL_ERROR | 저장 확정 여부를 구분. 조회 실패는 빈 목록·저장 실패로 바꾸지 않음 | error, 안전한 원인 분류 |
+
+영역별 오류 칸은 추가 업무 조건을 지정하고 이 표를 함께 상속한다. 해당 경계에 실제로 적용되는 오류만 사용한다. P 공개 API에 App 로그인401을 강제하거나 R 조회에 수정 revision409를 일괄 추가하지 않는다. S의401은 해당 제한 자격 검증 실패다. HTTP 취소/창 닫기는 서버 rollback 보장이 아니다. `AbortSignal`은 adapter/fetch까지 전달하고 결과 적용은 사용자+공간+대상+요청 세대를 재검사한다. 저장 성공 응답 후 재조회만 실패하면 저장 ID/revision을 보존하고 GET만 재시도한다. 응답 소실로 확정 여부가 불명확하면 원 Idempotency-Key로 동일 명령 결과를 복구한다. 다른 값 입력은 별도 의도다.
+
+### 5-1 적용: wire 오류와 FE 오류 모델의 호환
+
+현재 오류는 DomainError의 `{statusCode,error,message,...허용 detail}`, Nest 오류의 `{statusCode,error:string 또는 객체}`, 일반500의 `{statusCode,error:"InternalServerError"}`로 나뉜다. 새 endpoint의 기본 제안은 기존 domain 형식의 `statusCode:int, error:string, message?:안전문구, field?:허용필드명, retryable?:boolean`이며 requestId는 기존 응답 헤더를 사용한다. code/message/status가 모든 현재 응답에 있다는 가정은 금지한다. 신규 code→HTTP 매핑을 명시하고 기존 filter의 default500으로 떨어지지 않는지 구현 시 검증한다. 현재 `ViewConfigurationInvalid` 등의422를 신규400 기준으로 소급 변경하지 않는다.
+
+FE adapter는 endpoint별 허용된 구형/신형 shape를 `kind / safeCode / field? / retryable / requestId? / commitState`의 기능 오류로 정규화하는 설계다. commitState는 `미확정 / 확정 / 불명`을 구분하며 네트워크 종료·5xx만으로 rollback을 추정하지 않는다. HTTP 성공 후 응답 파싱 실패도 이미 확정됐을 수 있으므로 같은 의도 결과를 복구한다. 사용자 문구는 code에 대응한 locale 문구로 만들고 provider/SQL/stack·서버 원문 message를 그대로 렌더링하지 않는다. Admin의 현재 client는 status 기반 일반 Error를 던지므로 이 정규화가 이미 구현됐다고 표시하지 않는다.
+
+<a id="atomicity"></a>
+## C06. 확정 단위·transaction·중복 요청
+
+| 표기 | 의미와 기본 적용 |
+| --- | --- |
+| R | 조회: transaction 없음(변경/rollback/outbox 없음). 다중 읽기의 일관 snapshot 필요성은 해당 집계에서 검토 |
+| T | 원자 변경 필요: 해당 API에 적힌 논리 객체+필수 업무 이력+중복 완료 결과를 함께 확정. 실패 시 해당 확정 transaction의 변경 전부 rollback. 앞선 독립 저장 및 계약상 먼저 캡처한 안전한 접수 snapshot은 보존 |
+| U | 단일 원자 조건부 갱신: 값+revision을 한 번에 변경. 별도 application transaction 불필요 후보. 이력/의도 기록을 별도 저장하면 T로 함께 묶는 구현 조건 |
+| E | 외부 협력: 로컬 의도 저장(T)→transaction 밖 공급자 호출→로컬 결과 확정(T). 외부 성공은 DB rollback으로 취소되지 않음. 결과 불명 기록/대사 필요 |
+| H | 정책/공급자에 따라 확정 보류. 로컬 경계는 명시하되 실제 부작용/보존 규칙을 아직 확정하지 않음 |
+
+T/U의 일반 도메인 명령에는 외부 호출·outbox 불필요(동일 DB의 확정/직접 재조회로 충분). 후속 메일/결제 실행 의도가 있는 E에서는 outbox 또는 동등한 durable 후속 처리 기록 **필요 후보**다. provider 호출·DB transaction을 길게 묶지 않고 provider event ID/operation ID로 중복 callback도 제한한다. 실제 provider API와 worker·retry 간격·보존 기간은 5단계 이후다. 설정만 저장하는 자동화/반복/알림에는 실행 outbox를 추가하지 않는다.
+
+일반 업무 변경 API는 기본적으로 Idempotency-Key 필요 후보: 생성·복사·입금·반입·발송·서명·게시·수락·해지는 필수 후보이며, 단순 조건부 대입/삭제는 필요성 완화 가능하지만 응답 소실 복구를 위해 결과 기록 후보를 적었다. 범위는 `인증 사용자+workspace(개인 기능은 user)+operation+대상+key`, 공개 제출은 `공개 대상+비추측 제출의도 key`다. 최초 방문의 고엔트로피 의도 식별과 제출/receipt 조회/임시 파일 문맥을 연결하고 동일 방문 재조회에 재사용한다. 이 제한 문맥은 응답자의 실명·이메일 본인 인증이 아니며 구체 발급/전달/보존·서명 여부는5단계다. 요청 원문/비밀번호를 저장하지 않고 정규화한 안전한 fingerprint를 비교한다. 비밀번호·proof·token·code·서명 자격은 일반 fingerprint 재료/로그/cache에서 제외하며 자격 검증 절차가 별도로 담당한다. 같은 키·같은 payload는 현재 접근 권한을 재검증한 뒤 동일 확정 결과/ID/status를 반환하고 다른 payload는409; 대상 삭제 후 재시도로 재생성하지 않는다. 만료 기간·삭제 후 최소 tombstone·공개 key 보안은 5단계. 인증은 아래 예외와 AUTH 개별 계약을 적용한다.
+
+일반 업무 명령의 순서는 현재 인증/인가 확인→기존 의도와 안전한 fingerprint 대조→동일 확정 결과 또는 진행 상태 복구→새 실행에만 현재 revision/업무 상태 검증이다. 성공 때 이미 증가한 revision이나 삭제된 대상 때문에 같은 의도의 복구를 새 변경으로 오판하지 않는다. 삭제 tombstone도 현재 대상 접근 범위를 입증하는 최소 정보만 사용하며 회수된 소속에 과거 결과를 노출하지 않는다.
+
+비로그인 가입/복구는 아직 사용자·공간 ID가 없으므로 검증 가능한 제한 문맥과 가입/challenge 의도로 처리한다. 로그인·교환·refresh의 비밀 응답에는 일반 업무 결과 cache를 적용하지 않는다. refresh는 FE single-flight와 서버 세션 회전을 기준으로 검토하며 token 재사용/기기 상태 검증·회전 후 응답 소실 복구 정책은 5단계에서 구체화한다. 현재 BE에 기기 활성 검사나 전체 회전·응답의 원자성이 이미 있다고 단정하지 않는다. 초대 수락도 소속 확정 결과와 신규 자격/세션 재발급을 분리한다. 비밀번호·code·token은 fingerprint 원문/일반 응답 cache에 보존하지 않는다.
+
+원본 시간→청구 초안 snapshot은 N:M이며 같은 청구서 내부 시간 ID 중복을 막는다. 별도로 발송/예약에서는 다른 청구서의 취소되지 않은 delivery snapshot이 같은 시간을 포함하면 거절한다(INVOICE-10). 초안 편입 허용을 교차 문서 발송 허용으로 확대하지 않는다. 서로 다른 문서의 동시 발송에서도 시간 ID 충돌 검증과 발송 의도 확정을 원자적으로 조정해야 하며 원본 billingStatus를 변경하는 방식으로 바꾸지 않는다. 취소된 delivery만 제한에서 제외되고 다른 유효 발송 이력은 유지된다. 고객→프로젝트→제안은 독립 선저장이다. 템플릿→작업 일괄 복사는 전체 원자 확정이며 원본과 독립이다. 브랜드·폼 내용/설정·상위 리마인더/하위 규칙·해지/의견은 개별 항목의 저장 경계를 따른다.
+
+### 5-1 적용: 조건부 확정과 결과 복구의 순서
+
+1. C02의 접근 분류에 해당하는 현재 자격·소유 범위를 확인하고 명령을 정규화한다. 일반 작업공간 의도는 사용자+공간+operation+대상 범위로 제한하고, A 개인 명령은 사용자 범위로 제한한다. 완료 의도의 대상이 삭제된 경우 최소 소유/접수 기록으로 인가하며, 새 쓰기의 존재/상태/revision 검사는 결과 복구 뒤에 둔다.
+2. 동일 key의 완료 결과가 있으면 현재 접근을 다시 확인하고 같은 입력 여부를 대조한 뒤 원 결과의 ID/status/revision을 돌려준다. **이미 성공한 요청의 옛 expectedRevision을 먼저 비교해 충돌로 바꾸지 않는다.** 응답은 당시 결과이며 최신 상태는 별도 GET으로 확인한다.
+3. 같은 key/다른 입력은409, 같은 의도의 미확정 처리 중은409 OPERATION_PENDING 후보다. key에 해당하는 결과가 없을 때만 새 확정 경로로 진입한다. key 선점·업무 변경·완료 기록의 원자성을 명세하고 프로세스 메모리만으로 중복을 막지 않는다.
+4. 새 실행에서는 해당 명령의 소유 범위·대상·허용 상태를 검증한다. 기존 값 수정은 계약에 명시한 expectedRevision의 저장 단위에서 조건부 갱신 또는 관련 행 잠금으로 경합을 처리한다. 생성·추가 명령에 존재하지 않는 대상 revision이나 명세에 없는 부모 revision을 일괄 요구하지 않는다. 일괄 변경도 해당 계약이 요구한 대상별 revision·접근을 모두 검사하고 전체 성공 또는 전체 rollback한다. 기존 선저장·독립 설정은 rollback에 포함하지 않는다.
+5. 업무 본문·필수 활동 이력·revision·안전한 중복 결과를 같은 transaction으로 확정한다. 내부 DB 충돌 재시도는 외부 부작용 없이 같은 고정 명령에 한정한다. 횟수·대기·잠금 순서·격리 수준은 영역별 변경 집합에 맞춰 정한다.
+6. 응답 소실은 같은 의도로 복구한다. 이후 삭제된 자원의 옛 생성 결과는 재생성하지 않고 최소 접수 결과 또는 계약된404/410으로 안내한다. 보존 만료 뒤 같은 key를 자동 새 생성으로 간주하지 않도록 각 영역이 재시도 가능 기간과 결과 보존/만료 응답을 함께 확정한다.
+
+가입·로그인·refresh·challenge·초대 수락의 비밀 응답은 위 일반 결과 cache에서 제외한다. proof 검증·회전·소모 상태가 우선이며 자격 응답의 안전한 복구는5-2~5-4가 담당한다. 외부 처리 E의 `로컬 접수/진행/결과 불명/완료/실패`는 업무 상태와 분리하고 provider idempotency·event 중복·대사 근거를 보존한다. 메일/결제 결과가 불명일 때 새 외부 실행을 무조건 반복하지 않는다. outbox의 물리 테이블·worker·보존 기간은 해당 외부 계약의 소유 단위에서 정한다.
+
+revision 예외는 현재 계약을 보존한다. API-DOCUMENT-09의 독립 규칙 추가, API-TASK-15의 create, API-FORM-06의 공유에 새로운 expectedRevision 입력을 공통 규칙으로 추가하지 않는다. 필요한 부모 존재·현재 게시본·참조 검증과 원자적인 서버 버전 갱신은 유지한다. API-SETTINGS-09/11, API-SCHEDULING-08의 동일 값 저장과 API-FORM-05의 동일 구성 재게시처럼 no-op을 허용한 명령은 버전/업무 이력을 무조건 증가시키지 않는다. 반대로 모든 저장을 no-op으로 정규화하지도 않는다. 버전 증가 시점·대상은 각 소유 단위에서 현재 코드와 대조한다.
+
+의도 기록의 진행 중 상태를 노출하는 설계라면 작업 중단·DB rollback·외부 결과 불명으로 고착될 때의 복구 주체와 종료 조건을 함께 적는다. 영구 OPERATION_PENDING으로 남기거나 타임아웃만으로 새 외부 실행을 허용하지 않는다. 최초 입력 고정과 성공 결과의 공동 확정은 별개다. 첫 실행 실패 뒤에도 처음 캡처한 청구 기본값 등을 유지하는 현행 의도는 안전한 접수 snapshot을 보존하고, 미확정 업무 변경만 rollback한다. 저장 시점·보존·진행 회수의 상세는 의도 소유 단위의 책임이다.
+
+<a id="frontend"></a>
+## C07. FE 연결과 취소
+
+- User Web은 feature 내부 data-source를 HTTP adapter로 교체할 수 있도록 하고 mock/live는 조립 지점에서 명시 선택한다. 실패 시 mock 성공 fallback 금지. Admin은 User feature/Query 라이브러리를 자동 공유하지 않는다.
+- route/search params는 대상/필터, 폼 hook은 dirty/오류, Query는 서버 조회/갱신, provider는 session/workspace/locale, 로컬 timer는 실행 문맥을 소유한다.
+- query key는 사용자/공간/모드/대상/조건을 포함하되 토큰·이메일·본문은 넣지 않는다. 원문 검색어의 key 취급은 비밀/PII 노출 방지 구현 검토 대상이며 로그/영속 캐시에 남기지 않는다.
+- mutation 시작 시 대상/입력/revision/의도를 고정한다. 로그아웃/접근 회수 시 진행 조회 취소·관련 캐시 제거·지연 결과 무시. Q-028 Admin 구현은 아직 이 보호가 없으므로 완료로 표시하지 않는다.
+- 신규 생성 명시 저장, 기존 작업 blur/선택 저장, 템플릿 전체 저장, 선저장/독립 설정 등을 API별로 보존한다. 언어 변경으로 초안/타이머/댓글을 재생성하거나 재전송하지 않는다.
+- 성공 후 해당 상세·목록·연결 요약만 invalidate. 저장 중 닫기/Abort와 서버 확정 취소를 혼동하지 않고 결과를 재확인한다. 조회 실패에도 기존 값과 오류를 함께 표시한다.
+
+### 5-1 적용: FE 전환 수용 조건
+
+각 API 상세에는 소비 hook/data-source, 성공 후 갱신할 상세·목록·연결 요약, 기존 값 유지 조건, dirty 처리, 오류별 재시도/복귀, 응답 적용 문맥을 적는다. 새 HTTP adapter는 명시 조립하며 mock 성공으로 자동 fallback하지 않는다. User Web의 현재 preview actor/revision은 서버 자격/revision과 별도 매핑한다. Admin은 현재 전용 client/provider를 유지하고 설치되지 않은 User Query 구조를 도입했다고 가정하지 않는다.
+
+빠른 A→B 전환, 저장 중 로그아웃/권한 회수, 느린 실패와 새 성공의 역순 도착, 성공 후 GET 실패, 같은 key 재시도를 필수 영향 시나리오로 연결한다. 문서만 작성한 지금 Q-028의 Admin 늦은 결과 적용은 해결되지 않았다. 언어 전환은 표시 상태이며 가입/저장/발송의 새 의도나 데이터 변환을 발생시키지 않는다.
+
+<a id="values"></a>
+## C08. 금액·시간·파일
+
+현재 검증 정본은 [기능명세](../../FUNCTIONAL_SPEC.md)와 [관계 값 규칙](../../DATA_RELATIONSHIPS.md#values). 각 API에서 해당 요구의 입력 한도를 적용한다. 통화 집합은 회사/서비스/청구/공개 생성기별로 다르며 통화 변경은 과거 금액 환전이 아니다.
+
+- 사용자 입력 십진 문자열과 서버 minor 정수·통화를 함께 취급. 할인 후 세금, half-up. 청구 일반 수량4자리·단가2자리, 시간 항목은 표시 수량3자리와 **원본 amountMinor 합계**를 분리한다. 시간 금액은 원시 초×요율의 반올림이며 표시된 시간×요율 재계산 금지.
+- 날짜는 `YYYY-MM-DD`의 유효 달력 날짜(기능별 연도 범위), 사건 시각은 UTC ISO instant, 가용 시간은 IANA zone+요일 wall-time. SQL 타입은 여기서 확정하지 않는다. timezone 변경으로 date-only가 하루 이동하면 안 된다.
+- 제안 상대 만료·청구 예약·미래 입금 검사의 현재 UTC 날짜 기준 유지. 샘플2024년 날짜를 서버 now로 고정하지 않는다. 타이머 실행시간은 브라우저 단조 시계 구간 합산이며 저장 전 기기 상태다. API-TIME-02는 제출된 초의 범위·관계·금액 계산을 서버에서 검증하며 실제 경과 시간의 독립 입증이나 서버 타이머 추적을 약속하지 않는다.
+- 파일 선택/검증/미리보기는 브라우저, 저장 바이트와 접근 제어는 후속 ASSET API/port 후보. 도메인별 MIME/크기(일반2MB, 예약 로고5MB 등)를 합쳐 느슨하게 만들지 않는다. 서버는 MIME 주장만 믿지 않고 실제 바이트/이미지 판독·권한을 확인한다.
+- 임시 업로드는 업무 저장이 아니다. 업무 확정 시 파일 참조를 연결하고 취소/미사용 바이트 정리는 별도 처리; 기존 문서 snapshot이 쓰는 바이트를 원본 편집으로 삭제하지 않는다. 공개 파일은 폼 게시/응답 권한에 맞춘 최소 접근만, 소유자 전체 파일 목록 금지. 실제 저장 공급자/정리 기간/G06·Office 수신 검증은 후속이다.
+
+5-1의 물리 타입·wire 변환 기준은 [DB03](../DB-SCHEMA/COMMON.md#values)에 둔다. 파일은 임시 소유 문맥·검증 결과·업무 attachment 참조·실제 바이트를 구분한다. 업로드 ID를 아는 것만으로 다른 업무에 연결하지 못하게 하고, 확정 전 미사용 파일과 참조 중인 snapshot 파일을 같은 cleanup 조건으로 지우지 않는다. 다운로드 URL/바이트 전달·만료·공개 projection은5-5와 소비 단위의 계약이며 현재 서버 파일 기능이 아니다.
+
+<a id="observability"></a>
+## C09. 관측과 보안
+
+각 API의 event key 후보는 `onehand.<영역>.<동작>.succeeded|failed|replayed`; 로그는 requestId, 비밀이 아닌 내부 operation/대상 ID, 결과 분류, duration, retryable 여부만 선별한다. 현재 request-id middleware의 길이1~128 검사/UUID 생성과 응답 헤더를 재사용 후보로 삼는다. 애플리케이션 logger port를 사용한다.
+
+비밀번호·access/refresh token·challenge/code·카드 PAN/CVC·메일/이름/주소/본문/파일명·외부 오류 원문/stack은 사용자 응답이나 일반 로그에 넣지 않는다. API 응답의 본인 프로필/업무 수신자 등 **기능에 필요한 인가된 데이터**와 진단 로그를 구분한다. 공개 제출/복구의 일반 응답은 계정 존재/타인의 답변을 드러내지 않는다. 서버가 requestId와 안전한 error code로 진단하고 무관한 전체 payload를 기록하지 않는다.
+
+5-1 로그 필드 기준: eventKey·requestId·소유 module·안전한 내부 user/workspace/target/operation ID·결과 code·duration·retryable·commitState를 필요한 경우만 allow-list로 남긴다. 제출 key/proof·payload fingerprint 원문·검색어는 제외한다. 수신 requestId는 현재 길이 검사만 하는 추적값이며 신원·인가 근거가 아니다. 비신뢰 문자열을 로그 텍스트에 연결하지 않고 구조화/정규화한다. 로그 보존 기간·수집 공급자·운영 열람 권한은 후속 운영 조건이며 이번에 서비스나 환경을 변경하지 않는다.
+
+서버가 X-Request-Id를 반환하는 것과 다른 origin의 FE가 그 응답 헤더를 읽는 것은 별도다. 현재 [main.ts](../../../../BE/src/main.ts)는 허용 origin/credentials를 지정하지만 exposedHeaders를 명시하지 않는다. 5-2에서 공통 HTTP 전환 기준을 구체화할 때 request ID 등 필요한 안전한 헤더의 노출·preflight·허용 origin을 함께 검증하고 각 소비 단위가 재사용한다. 지금 FE에서 응답 헤더를 읽을 수 있다고 검증한 것은 아니며, 헤더를 읽지 못해도 업무 성공을 실패로 바꾸지 않는다. 인증/쿠키 보안 조건은 이 노출 요구와 분리한다.
+
+<a id="comments"></a>
+## C10. 후속 구현의 한글 주석·DB 설명 완료 기준
+
+현재는 적용 기준만 작성하며 코드/Prisma/SQL은 수정하지 않는다.
+
+- class/interface: 선언/데코레이터 위 `// 역할 : ...`.
+- API controller method: route decorator 위 `// API : ...`.
+- 내부 method/function/helper: `// 기능 : ...`.
+- 주요 검증→권한→조회→transaction→저장→외부 처리/재시도에 `// 1. ...`, `// 2. ...` 등 의미 있는 흐름 주석.
+- 한국어로 책임·의도·처리 순서를 설명하며 함수명/한 줄 코드를 번역한 주석으로 대체하지 않는다.
+- 추가/변경 테이블 업무 목적, 컬럼 의미/단위/null/기본값/참조, 상태/enum 값별 의미, 관계·제약·삭제/보존 의도를 상세 설계에 적는다. Prisma 한글 `/// 기능 :` 주석과 설계 의미를 맞추고 실제 migration의 `COMMENT ON TABLE/COLUMN`으로 DB 설명을 반영해야 한다.
+- 필요한 제약/인덱스의 업무 근거도 남긴다. 실제 DB comment 적용 검증은 후속이며 로컬 SQL에 주석이 있다는 사실로 운영 DB 적용을 주장하지 않는다.
+
+<a id="deferred"></a>
+## C11. 5단계로 넘길 항목
+
+DTO 전체 필드와 enum·null 행렬, response/error envelope 호환, 인증/쿠키·공개 제출 보안, 세부 pagination 기본값/상한, 역할별 권한표, ID 변환, 동시성 잠금/격리, 의도 보존 기간, provider signature/callback/retry, 파일 정책, 물리 DB type/index/FK/comment는 상세 설계에서 확정한다. 이는 윤곽에서 책임·주요 필드·확정 단위를 생략한다는 뜻이 아니다.
+
+새 API를 현재 구현 또는 confirmed로 표시하지 않는다. Q-018/Q-028과 검증 잔여의 단계별 영향은 [API_OUTLINE](../../API_OUTLINE.md#open-impacts)을 따른다.
+
+위 목록은4단계 종료 시 인계 항목이다. 이번5-1에서 공통 의미·필수 작성 칸·복구 순서·DB 타입 기준을 구체화했다. 각 API의 전체 필드/예시·한도·상태/잠금/보존·provider와 물리 업무 테이블은 [후속 단위](../../DETAILED_DESIGN_PLAN.md#units)의 책임이며 아직 작성 완료가 아니다.
+
+<a id="stage5-compatibility"></a>
+## C12. 5-1 기존 구현 호환 표
+
+| 실제 관찰 | 공통 설계의 대응 | 소유/잔여 |
+| --- | --- | --- |
+| main.ts의 ValidationPipe whitelist/forbid/transform, 공통 filter 등록 | DTO 검증·업무 권한·오류 매핑을 분리. 새 code가 자동 HTTP mapping된다고 가정하지 않음 | 전 API, C03/C05 |
+| Auth의 refresh/logout은 기존 POST/쿠키/Origin·세션 처리 | 일반 변경 idempotency/새200 규칙의 예외. 자격 회전과 안전 복구를 별도 설계 | 5-2/5-3 |
+| WorkspaceAccessQuery는 membership/Actor의 최소 정보 | 프로젝트 권한·초대 역할·회수를 지원하는 공개 port 보완 필요 | 5-4 |
+| User 업무는 preview 메모리 data-source, Admin은 별도 client | DTO를 현재 UI 모델로 변환하고 mock/live/세션 문맥 분리 | 각 단위, Q-028은5-2 |
+| 기존 BE profile 범위와 현재 FE 표시 프로필이 다름 | 표시 이메일과 로그인 자격 분리, 기존 소비자의 필드·validation 영향 명시 | 5-7 |
+| 회사의 settingsRevision/brandingRevision 조건부 검사 | 브랜드만 변경한 경우와 로고도 변경한 경우의 충돌 범위 분리 | 5-6 |
+| 시간 원본과 청구 snapshot, delivery 충돌은 별도 | 원본 billed를 바꾸는 전역 일회 편입 규칙으로 통합하지 않음 | 5-12/5-17/5-19 |
+| 비용 개별/일괄 personal 전환의 관계 보존 차이 | 통일 CHECK나 공통 정규화로 연결 삭제하지 않음 | 5-26, Q-018 |
+| 기존 SQL의 복합 FK·CHECK·SET NULL·DEFERRABLE | 선언/SQL/권한 확인의 역할 분리, 기존 이력 보존 | DB 공통과 각 스키마 |
+
+현재 구현의 code/comment 품질을 일괄 통과 판정하지 않는다. 예를 들어 기존 코드에 주석 형식이 있어도 단순 처리 번역이면 신규·수정 구현에서는 책임/의도를 설명하도록 개선해야 한다.
+
+<a id="stage5-exceptions"></a>
+## C13. 5-1 예외·공동 확정 인계
+
+공통 규칙의 예외는 API ID·이유·근거·FE 영향·저장 객체·관련 단위를 함께 기록한다. 단순 ‘공통 규칙과 다름’으로 끝내거나 같은 규칙을 영역별로 다른 의미로 복제하지 않는다. 영역별 의미가 아직 미결이면 공통 기준을 해당 업무의 확정안으로 강제하지 않는다.
+
+필수 연결과 후행 재확인의 정본은 [작업 단위 연결표](../../DETAILED_DESIGN_PLAN.md#cross-unit-review)다. 초기 공간/소속, 파일/공개 제출, 시간/청구/발송, 브랜드/문서, 입금/장부뿐 아니라 청구 전달·수동 입금 제한/수납 연결, 작업 상세/시간, 리마인더/예약 유형도 포함한다. 후행 단위가 작성되면 소유 단위가 선행 문서의 가정을 다시 확인하고 결과를 남긴다. 이 연결 확인은6단계 전체 설계 검토를 대체하지 않는다.
+
+<a id="stage5-acceptance"></a>
+## C14. 5-1 자체 점검과 별도 검토 기준
+
+5-1 작성 완료는 공통 기준·작업 단위 대응·현행 코드 차이·후속 책임이 작성된 상태다. 사용자 요청에 따른 별도 검토, 모든 API 상세 계약 확정, 실제 runtime 검증과는 구분한다.
+
+별도 검토의 필수 반례: 다른 공간의 유효 ID, 회수된 소속의 새 쓰기/과거 읽기, null/누락/0/false, 같은 key·다른 payload, 완료된 의도의 옛 revision, 저장/응답 파싱/재조회 단계별 실패, 두 동시 발송·입금, 삭제 뒤 재시도, 공개 업로드와 타인 첨부 연결, 로그아웃 뒤 늦은 응답, 날짜 전용의 timezone 변경, 최소 단위 합계 overflow. 각 반례를 실제 구현 통과로 표시하지 않고 해당 단위의 수용 시나리오로 전달한다.
