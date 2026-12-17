@@ -1,6 +1,8 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-2026-12-16 KST · 기준 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
+2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
+
+3단계 추가: [데이터 관계의 기존 모델 후보](DATA_RELATIONSHIPS.md#backend-candidates)에서32모델을 전수 분류하고 로컬75개 SQL 목록·관련 제약을 대조했다. 이 파일의 앞부분은1~2단계 기반 조사이며, 최신 데이터 관계는 **125개 2차 검토·보완 완료 / 후속 잔여 추적** 상태다. [3단계 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)에서 FE 계정 actorId·팀 행 ID·기존 BE Actor의 구분과 소속 회수 후 과거 참조 의미를 보완했다. [2차 검토](EXECUTION_PLAN.md#stage3-second-review-20261217)의 가이드 범위 보완은 UI 상태이며 새 업무 모델 후보를 추가하지 않는다. 물리 스키마/API 확정·실 DB 적용은 아니다.
 
 이 문서는 현재 코드의 재사용 후보와 차이를 요구사항에 연결한다. 새로운 endpoint·테이블·관계·DTO·마이그레이션을 설계한 문서가 아니다. 요구사항을 기존 모델에 맞춰 축소하거나 기존 데이터를 삭제하지 않는다. 실 DB 접속·migration·서버 기동·실계정 인증은 수행하지 않았다.
 
@@ -8,7 +10,7 @@
 
 현재 User Web: `main → locale/provider → router/page → feature hook/store → 메모리 원본`. 회사·고객·프로젝트·할 일·시간·문서·장부 등은 같은 앱 문서 수명의 목 저장소를 연결한다. 정상 경로에서 BE로 자동 전환하는 fallback은 없다. [조립 코드](../../FE/user-web/src/app/providers/app-providers.tsx)
 
-현재 Admin Web: `토큰 입력 → admin-api-client → GET /admin/api/me → 서버의 관리자 여부 → 보호 화면`. 기존 BE API 호출 경계는 있지만 이번에 외부 연결을 실행 검증한 것은 아니다. [클라이언트](../../FE/admin-web/src/lib/admin-api-client.ts) · [인증](../../FE/admin-web/src/features/auth/auth-provider.tsx)
+현재 Admin Web: `토큰 입력 → admin-api-client → GET /admin/api/me → 서버의 관리자 여부 → 보호 화면`. 기존 BE API 호출 경계는 있지만 이번에 외부 연결을 실행 검증한 것은 아니다. 인증 provider의 지연 응답 가드 부재로 로그아웃 등 문맥 변경과 응답이 경합하면 로컬 관리자 상태를 덮을 가능성이 있다(REQ-ADM-002/Q-028, 소스 확인·실행 미재현). 이는 BE AdminGuard가 해제된다는 뜻이 아니며 서버 guard와 FE 세션 수명을 별개로 확인해야 한다. [클라이언트](../../FE/admin-web/src/lib/admin-api-client.ts) · [인증](../../FE/admin-web/src/features/auth/auth-provider.tsx)
 
 후속 목표: 각 요구의 권한·저장·오류·계산 기준을 명세화한 뒤 User Web을 실제 서버/공급자 처리와 연결한다. 기술 선택과 세부 계약은 이후 단계에서 검토하며 이번에는 요구 대응만 기록한다.
 
@@ -63,3 +65,18 @@
 - 모든 영역의 저장 성공/취소/중복/동시 수정 요구는 FE 이벤트 처리와 서버 처리의 경계를 함께 검토한다. 아직 트랜잭션·endpoint·테이블을 정하지 않았다.
 - 실제 외부 인증·메일·수납·제품 구독·캘린더·파일·은행 동작은 목 표본으로 완료 판정하지 않는다.
 - 기존 DB/환경/브라우저 데이터·프로세스는 변경하지 않았다. 미실행 검증은 이 작업의 [실행 기록](EXECUTION_PLAN.md)에 남긴다.
+
+2단계 재대조 기준은 `main`의 `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`이다. 기존 controller/Prisma 목록과 FE 업무 의미의 차이는 유지하며 [2단계 검토 결과](EXECUTION_PLAN.md#stage2-review-20261216)의 Admin 위험을 추가 반영했다. 기존 BE 재사용 완료나 신규 DB/API 설계 착수로 판정하지 않는다.
+
+[2차 기능명세 검토](EXECUTION_PLAN.md#stage2-second-review-20261216)에서도 기존 등록 소스/Prisma의 대응 범위와 Admin의 소스상 위험을 유지했다. FE에서 확인한 독립 저장 단위·시간 청구 진입·작업공간 표시 설정은 현재 동작 명세 보완이며, 이를 위한 신규 관계/트랜잭션/API 계약은 아직 설계하지 않았다.
+
+[3차 검토](EXECUTION_PLAN.md#stage2-third-review-20261216)에서도 기존 BE 등록/Prisma의 정적 대응만 확인했다. User Web의 메모리 테스트는 BE·DB 동작 증거가 아니며, 신규 관계/API/DB 설계와 BE 실행 검증은 수행하지 않았다.
+
+## 3단계 관계 초안으로 인계한 기술 차이
+
+- User/OAuth/Device/Session과 Workspace/Member/Actor는 기반 후보다. 이메일 자격·challenge, FE 초대 역할/프로젝트 범위, 회사 설정/표시 프로필과 직접 호환한다고 단정하지 않는다.
+- 기존 공간 생성의80자/표시명 접미사와 FE 회사120자, 기존 프로필 ko-KR/en과 User Web ko/ja/en을 구분했다. 현재 FE를 줄여 기존 BE에 맞추지 않는다.
+- SQL의 기본 팀 부분 유일 인덱스, Attribute의 Object/List XOR, ListEntryValue의 복합 참조·열별 SET NULL·DEFERRABLE·쌍 null을 확인했다. RecordAttributeValue/View 등의 단일 ID FK까지 공간 일치를 보장한다고 일반화하지 않았다.
+- Actor→WorkspaceMember cascade와 업무 createdByActor restrict가 함께 있으므로 팀 접근 회수에 단순 물리 소속 삭제를 적용하는 것은 재검토 대상이다. 과거 시간/문서/행위자 보존은 현재 FE 기준으로 유지한다.
+- 청구 저장은 현재 문서 snapshot만 바꾸며 원본 시간 billingStatus는 불변이다. 장부 receipt 수입은 별도 수동 원장 생성이 아닌 조회 투영이다. [S3-R01 정정](EXECUTION_PLAN.md#stage3-draft-20261216)을 적용한다.
+- 상세 객체·요구별 재사용/변경/신규 후보는 [데이터 관계](DATA_RELATIONSHIPS.md)에 연결한다. 실제 DB 자료/SQL 실행·API 설계·제품 변경은 하지 않았다.

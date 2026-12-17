@@ -1,6 +1,6 @@
 # 서비스 구현 실행 순서
 
-갱신 · 2026-12-16 KST · **1단계 3차까지의 검토·보완 완료 / 2단계 기능명세 초안 작성 완료 · 별도 내용 검토 대기**
+갱신 · 2026-12-17 KST · **3단계 125개 2차 검토·보완 완료 / 후속 잔여 추적 · 4단계 이후 미착수**
 
 전체 범위와 선행 결과는 [현재 상태](README.md)를 따른다. 아래 단계는 현재 FE 전체 기능을 실제 서비스로 연결하는 순서다.
 
@@ -15,8 +15,8 @@
 | 단계 | 작업 | 산출물·완료 기준 | 현재 상태 |
 | --- | --- | --- | --- |
 | 1 | 요구사항 정의 | FE 전체 기능·역할·업무 목적·규칙·수용 기준·후속 확인을 요구 ID와 근거로 연결 | 작성·3차까지의 검토·보완 완료 · FE 기준 채택 |
-| 2 | 기능명세 작성·검토 | 요구별 진입·입력 검증·상태·권한·저장·취소·오류·재시도·업무 연결을 작성하고 FE와 대조 | 초안 작성 완료 · 별도 내용 검토 대기 |
-| 3 | 데이터 관계 초안 | 객체·관계·소유 작업공간/사용자·저장 위치·삭제/보존·일관성이 필요한 처리 단위를 정리 | 미착수 |
+| 2 | 기능명세 작성·검토 | 요구별 진입·입력 검증·상태·권한·저장·취소·오류·재시도·업무 연결을 작성하고 FE와 대조 | 3차 소스 대조·보완 / 실행 검증 한계 기록 |
+| 3 | 데이터 관계 초안 | 객체·관계·소유 작업공간/사용자·저장 위치·삭제/보존·일관성이 필요한 처리 단위를 정리 | 125개 2차 검토·보완 완료 / 후속 잔여 추적 |
 | 4 | API 윤곽 | 요구별 HTTP/외부 서비스/기기 처리 구분, API 후보·입출력·권한·오류·연결 데이터 정리 | 미착수 |
 | 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | 미착수 |
 | 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | 미착수 |
@@ -67,9 +67,9 @@
 
 ## 진행 기록
 
-현재 산출물: [요구 125개](REQUIREMENTS.md), [FE·원본 대응](FE_COVERAGE.md), [기준·후속 확인 28묶음](OPEN_QUESTIONS.md), [기존 BE 대응](EXISTING_BACKEND.md), [기능명세 초안](FUNCTIONAL_SPEC.md). 기능 113개/품질 12개는 요구 관리 단위이며 구현 완료 수가 아니다. FE 기준 채택 후 [3차 요구 검토](#stage1-third-review-20261216)를 보완하고 [2단계 초안](#stage2-draft-20261216)을 작성했다. 아래 과거 정책 대기·2단계 미착수 문구는 당시 이력이며 현재 상태는 위 진행표를 따른다. **2단계 별도 내용 검토 대기, 3단계 이후 미착수**다.
+현재 산출물: [요구 125개](REQUIREMENTS.md), [FE·원본 대응](FE_COVERAGE.md), [기준·후속 확인 28묶음](OPEN_QUESTIONS.md), [기존 BE 대응](EXISTING_BACKEND.md), [검토한 기능명세](FUNCTIONAL_SPEC.md). 기능 113개/품질 12개는 요구 관리 단위이며 구현 완료 수가 아니다. FE 기준 채택 후 [3차 요구 검토](#stage1-third-review-20261216)를 보완하고 [2단계 초안](#stage2-draft-20261216)을 작성했다. 아래 과거 정책 대기·2단계 미착수 문구는 당시 이력이며 현재 상태는 위 진행표를 따른다. [2단계 별도 검토·보완 결과](#stage2-review-20261216)까지 반영했다. 현재는 [3단계 데이터 관계 초안](DATA_RELATIONSHIPS.md)의 **125개 대응 작성·자체 점검 후 별도 검토 대기**다. Q-018/Q-028·2단계 실행 검증 잔여를 유지하고, 시간 청구의 과거 명세 단정은 아래 [S3-R01](#stage3-draft-20261216) 정정을 적용한다. 4단계 이후는 미착수다.
 
-실행하지 않은 것: 브라우저/사용자 재검수, 타입·lint·제품 테스트·빌드·설치, 실제 BE/DB/외부 서비스 접속, 서버/캐시/검수 탭 변경, 데이터 관계·DB/API 설계, 커밋·push·배포. 이번 변경은 요구 검토와 기능명세 문서에 한정한다.
+이번 3단계에서 실행하지 않은 것: 브라우저/사용자 재검수, 타입·lint·제품 테스트·빌드·설치, 실제 BE/DB/외부 서비스 접속, 서버/캐시/검수 탭 변경, API 윤곽·DB/API 상세 설계, 제품 코드·Prisma·마이그레이션 수정, 커밋·push·배포. 이전 2단계 테스트 실행과 이번 소스/문서 확인을 구분한다.
 
 | 날짜 | 수행 범위 | 결과 | 다음 작업 |
 | --- | --- | --- | --- |
@@ -205,3 +205,509 @@
 미실행: 타입·lint·제품 테스트·빌드·브라우저/사용자 재검수, 설치·서버/캐시/목 데이터 조작, 실제 BE/DB/메일·결제·외부 접속, 커밋·merge·push·배포. 제품 코드 변경이 없어 제품 검사는 수행하지 않았다.
 
 다음 작업은 **2단계 기능명세 전체의 별도 검토**다. 요구·사용자 결정·FE/BE·원본 근거와 양방향 대조하고 발견 내용을 기존 문서에 보완한다. **3단계 데이터 관계, 4단계 API 윤곽, 5단계 DB/API 상세 설계는 미착수**이며 이번 초안 작성으로 자동 진행하지 않는다.
+
+<a id="stage2-review-20261216"></a>
+## 2026-12-16 2단계 125개 전체 별도 검토·보완 후 재검토
+
+**판정: 2단계 기능명세 125개 전체 검토·보완·재검토 완료.** 문서 누락/모순을 보완했고 기존 개인 비용 연결 차이(Q-018)와 새로 확인한 Admin 지연 응답 위험(Q-028)은 기술/업무 영향과 함께 남겼다. 문서 검토 완료는 제품 코드 수정·실행 검증·사용자 재검수 완료를 뜻하지 않는다. **3~10단계는 미착수**다.
+
+### 실제 기준과 검토 방법
+
+- 착수 기준: `main`, HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`, 작업 트리 깨끗함. 직전 초안/검토 기록이 커밋된 상태를 읽었으며 과거 `49bccee`의 미커밋 8개 기록은 당시 이력으로 보존했다. fetch/pull로 원격 최신을 확인하지 않았다.
+- 사용자 요청: 2단계 125개 전수 양방향 검토·보완만 수행. 현행 FE로 답이 정해지면 재결정 질문 없이 반영하고, 코드 충돌/실제 결정과 영향만 남긴다. 신규 설계·제품 코드 변경·커밋/push 금지.
+- 기준 우선순위: 최신 사용자 결정 → 현행 PM/UX 결정·[기획 검토](../../AGENT/PM_AGENT/CONVENTION/PLANNING_REVIEW_CHECKLIST.md)·[FE 검토](../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)·[BE 검토](../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md) → 현재 User/Admin 코드·최신 G/B/TG/사용자 기록 → Bonsai 분석의 관찰/미수록 경계. 과거 검수 대기는 TG42의 12/15 업무 순서1~9 확인과 구분했고 최신 디자인 재확인 대기는 유지했다.
+- 순방향: 요구125개·FE35개 feature/43개 페이지 단위·664개 경로 패턴/16개 query 진입을 기능명세125개로 대조. 버튼/입력→hook/명령→store/model 검증에서 권한·상태·저장/취소·오류/재시도·연결 결과를 확인했다.
+- 역방향: 각 명세의 현재 동작을 코드/결정에 되짚고 F001~134 분석의 업무 목적·관찰 범위 및 기존 구현/검수 대응과 비교했다. 원본 전체 이미지를 다시 열거나 실제 Bonsai/Toss/사용자 계정을 조작한 것은 아니다. 원본 미수록 동작도 현재 FE에 있으면 현재 코드 근거로 남기며 원본에서 확인됐다고 쓰지 않았다.
+- 기존 BE 등록/컨트롤러와 Prisma를 함께 확인했지만 범용 모델의 존재를 업무 전체 실연동 완료로 세지 않았다. 현재 Admin의 서버 자격 확인 경계와 User Web 메모리 저장을 분리했다. 새로운 데이터 관계·endpoint·테이블·계약은 작성하지 않았다.
+
+### 전체 영역 대조 결과
+
+각 행은 기존 요구 전체의 검토 범위이며 새로운 Goal/개발 묶음이 아니다. 변경할 근거가 없는 명세는 보존했다. 코드/원본의 직접 연결은 [기능명세](FUNCTIONAL_SPEC.md)와 [요구 역색인](FE_COVERAGE.md#requirement-evidence)에 있다.
+
+| 영역 | 검토 수 | 순방향·역방향 확인 범위 | 결과 |
+| --- | ---: | --- | --- |
+| PUB | 12 | 공개 경로/카탈로그·검색/자료·도움말 평가·지원/법적 안내·생성기 입력/계산/가입 연결 | 현재 초안/게시·외부 자료·실제 다운로드 경계 유지, 추가 보완 없음 |
+| AUTH | 7 | 가입/소셜 목·로그인·복구·메일/추가 인증·회사 설정 인계, challenge 취소/중복/만료 | S2-R02 보완 |
+| NAV | 4 | 보호 경로·메뉴·전역6종 검색·대시보드 집계/생성 진입·읽은 상태 | 요구/동일 ID 연결·복귀 기준 유지, 추가 보완 없음 |
+| CLI | 6 | 고객 생성/검색·공통 필드/개별 값·이미지·포털 토글/헤더/내부 미리보기 | S2-R01·10 보완 |
+| PRJ | 6 | 생성/열·보드/목록·단계 이동·태그 정의/관계·설정·연결 문서 | S2-R01·03 보완 |
+| TSK | 10 | 신규/기존 편집·하위 작업·댓글·상태 설정·보관/삭제·템플릿 정의/내용/적용 | S2-R04 보완, 저장 시간/타이머 영향 유지 |
+| TIM | 4 | 수동·타이머·조회/필터·보고 집계, 팀원/프로젝트 접근과 요율 | S2-R03 보완 |
+| SVC | 3 | 서비스/분류·유효 입력·템플릿 추가·문서 복사 | 도메인 통화/독립 복사·재시도 경계 유지, 추가 보완 없음 |
+| PRO | 6 | 생성 중 고객/프로젝트 선저장·본문/패키지·스타일·발송·수락/보관·자동화 설정 | 초안/발송/수락 상태 제한·부분 저장·설정/실행 구분 유지, 추가 보완 없음 |
+| CON | 4 | 기본 조건·지급/지연 조건·본문 유형 전환·작성자 서명/확정 | S2-R05 보완 |
+| INV | 9 | 생성/구독형 설정·목록/내용·시간 청구·표현/기본값·발송/예약·입금/장부·온라인 수납 목 | S2-R06 보완, 입금/수입 한 번 연결 및 취소 경계 유지 |
+| FRM | 8 | 생성·13타입 편집·표현·게시/최신 공개본·공유/응답·제출/삭제 | S2-R07 보완, 고객 자동 생성 없음·삭제 후 접수 기록 유지 |
+| SCH | 5 | 캘린더 목 연결·유형4단계·가용 시간/고급·브랜딩·공개 슬롯 | S2-R08 보완, 예약 확정 미구현 유지 |
+| LED | 8 | 수입/입금 투영·비용/반복/영수증·분류·필터/일괄·CSV 내보내기/반입·은행 안내 | S2-R10 보완, Q-018의 기존 차이는 미해결 |
+| SET | 8 | 회사/브랜드·공개 프로필·개인 프로필·알림·사용 모드·탈퇴 미리보기·통합 안내 | S2-R09 보완, 로그인 자격/표시 이메일 분리 유지 |
+| TEAM | 4 | 목록·역할/프로젝트 초대·가입/기존 계정 수락·멤버 제거/접근 회수 | S2-R10 보완 |
+| SUB | 4 | 제품 Starter 목 구매·주기/총액·이력·해지/설문, 고객 청구와 분리 | 목 카드/가격·해지와 피드백 별도 저장 기준 유지, 추가 보완 없음 |
+| BEN | 3 | 추천 복사·제휴 안내·혜택 카드/공식 출처 | 현재 제공 권리/보상 확정 아님 유지, 추가 보완 없음 |
+| ADM | 2 | 토큰 입력·기존 /admin/api/me·플랫폼 ADMIN guard·오류/로그아웃/복귀 | S2-R11 위험 기록, 실제 서버 접속 미실행 |
+| QUA | 12 | 언어/초안·지연 응답·영속성 목표·권한/중복·금액/시간/파일·보안·관측·접근성·외부 실행 | S2-R01·06·09·11을 반영, User 구현/공통 목표/Admin 미확인 구분 |
+| 합계 | 125 | 기존 기능113개·품질12개, 20영역 전체 | 보완 후 내용·대응 재검토 |
+
+### 발견·보완·재검토
+
+| ID·영향 | 발견 사항과 근거 | 문서 보완 및 재검토 결과 |
+| --- | --- | --- |
+| S2-R01 · 높음 | 공통 권한 설명이 고객/프로젝트 쓰기까지 Owner 전용으로 확대. [고객](../../FE/user-web/src/features/clients/data/create-client-store.ts)·[프로젝트](../../FE/user-web/src/features/projects/data/create-project-store.ts)는 현재 공간/초대 제한이며 별도 Owner 검사 아님 | 공통표·CLI-001·PRJ-001/003/004/005를 도메인별 실제 경계로 정정. User 요청 차수 보호를 Admin에 일괄 적용하지 않음. FE 규칙을 바꾸는 새 정책은 없음 |
+| S2-R02 · 보통 | AUTH-003~006의 자격 오류 구분·확인 취소·복구 입력/링크 교체·목2FA 시도 조건이 코드와 다르거나 빠짐. [인증 저장소](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts) | 없는 이메일/오입력 비밀번호 동일 오류, 확인 취소의 미확인 가입 초안 삭제, 새 비밀번호 한 칸, 새 복구 요청 직전 이전 링크 폐기/실패 시 미복구, 자동 로그인 없음, 목2FA3회/새 challenge 규칙 명시. 목 숫자를 실제 공급자 정책으로 확정하지 않음 |
+| S2-R03 · 높음 | PRJ-004 공통 태그 생성/이름 변경이 누락되고 ‘해당 프로젝트만 영향’은 틀림. PRJ-005 시작일/이름 누락·모든 새 시간에 요율 상속은 부정확. [태그](../../FE/user-web/src/features/projects/model/project-edits.ts)·[시간 초기값](../../FE/user-web/src/features/time-tracking/data/create-time-store.ts) | 태그 정의 이름 변경은 전체 참조에 반영, 연결 해제는 현재 프로젝트만. 입력 한도/기간을 보완하고 타이머 기본 요율/수동 공란을 PRJ-005·TIM-001/002에서 동일하게 정정 |
+| S2-R04 · 높음 | TSK-003이 기존 할 일의 프로젝트 변경을 지원한다고 명세했으나 [update](../../FE/user-web/src/features/tasks/data/create-task-store.ts)에서 거절. 댓글 한도도 누락 | 기존 프로젝트 읽기 전용·신규 선택 구분, 댓글1~4000자 보완. 자동 저장/창 닫기·하위 작업·템플릿 명시 저장 기준은 유지 |
+| S2-R05 · 보통 | CON-001 국가/양식·당사자/첨부 제약이 일반화됨. [contract-basics](../../FE/user-web/src/features/contracts/model/contract-basics.ts)는 Design·US/CA 제한 | 지원 사업체/조건부 이름·직함·업무 범위/파일 한도를 구체화하고 1단계에도 지원 범위를 역반영. 원본 미수록 계약을 새로 작성하거나 국가별 법률을 정한 것이 아님 |
+| S2-R06 · 높음 | INV-004 표시 시간 수량으로 금액을 재계산할 여지, INV-003/006/007 일부 입력 한도 누락. [invoice-time](../../FE/user-web/src/features/invoices/model/invoice-time.ts)·[기본값](../../FE/user-web/src/features/invoices/model/invoice-values.ts) | 시간 수량3자리와 원본 minor 합계 분리, 일반 수량4자리·금액 상한·기본값 공란/범위·수신자/첨부 고유 ID/예약 날짜 명시. QUA-006 및 공통 금액표에 같은 규칙 반영 |
+| S2-R07 · 보통 | FRM-003 배경/로고에 PDF/TXT도 허용하는 것처럼 기술. 질문/선택지/공개 응답 타입 조건 일부 누락. [편집](../../FE/user-web/src/features/forms/model/form-editing.ts)·[설정](../../FE/user-web/src/features/forms/model/form-settings.ts)·[응답](../../FE/user-web/src/features/forms/model/form-response.ts) | 질문 파일과 표시 이미지 형식 분리, 13타입·표시 전용 required 금지·다운로드 첨부 필수·개수/길이/HEX·응답 타입 조건 보완. 게시/공유/삭제 기준과 재대조 |
+| S2-R08 · 보통 | SCH-002의 중복 slug 거절은 근거 없고 SCH-005의 잘못된 slug 오류도 실제 [공개 hook](../../FE/user-web/src/features/scheduling/hooks/use-public-booking.ts)과 다름 | 유형 ID 식별·저장 slug로 replace 정리, 중복 금지 추가 안 함. 캘린더/요일/시간대·확인 이메일·기간/버퍼/리마인더 ID 한도를 SCH-002/003/005에 보완. 설정 저장을 예약/메일 실행으로 확대 안 함 |
+| S2-R09 · 높음 | SET-005/Q-022의 ‘기기 권한 요청’은 [모의 권한 Dialog](../../FE/user-web/src/features/account-settings/components/desktop-notifications.tsx)와 다름 | 실제 브라우저/OS API 미호출·메모리 상태 선택·선호 명시 저장을 구분. 1단계 수용 기준도 수정하고 명세와 동기화. 실제 알림 발송/권한 획득으로 표시 안 함 |
+| S2-R10 · 보통 | 고객 필드/이미지·비용 반복/영수증/분류·초대 프로젝트 범위의 세부 조건 누락. 각 model 및 [초대 store](../../FE/user-web/src/features/team/data/create-team-store.ts) 확인 | CLI-004/005·LED-003/004 입력 한도/형식·팔레트, TEAM-002 Partner 전체/Collaborator 선택 범위 및 빈 선택 미거절을 반영. 현재 FE로 확인됐으므로 사용자 재결정 질문 없음 |
+| S2-R11 · 높음·위험 | [Admin provider](../../FE/admin-web/src/features/auth/auth-provider.tsx)의 await 뒤 요청 세대/취소 검사 없음, logout은 요청을 취소하지 않음. 응답과 문맥 변경이 경합할 때 로컬 상태 복원/덮어쓰기 가능성 | ADM-002의 순차 동작과 공통 수용 목표를 분리하고 Q-028/기존 BE 대응/QUA-002/004에 소스상 위험을 연결. **실행 재현 미실행·제품 미수정**, 모든 보호 경로가 실제 우회됐다는 결론 아님. 기술 검증/보완 대상으로 유지 |
+
+보완한 34개 명세와 공통표를 해당 검증 함수·UI/hook·store에 재대조했다. 변경하지 않은 나머지91개도 같은 검토 범위에 포함했으며, 단순 ID/링크 개수 통과를 내용 검토 근거로 대체하지 않았다. 필요한 추가 입력은 기존 125개에 포함했고 요구/기능 ID·원본/후속 묶음을 늘리지 않았다.
+
+### 남은 차이·실제 결정
+
+- **Q-018 기존 동작 차이:** 비용을 개인으로 바꿀 때 개별 저장은 고객/프로젝트 연결 해제, 일괄 변경은 유지. LED-003/005의 결과가 다르므로 통일이 필요할 때 이 범위의 연결 유지/해제 의도를 확인한다. 임의로 한쪽을 정답 처리하거나 코드를 변경하지 않았다.
+- **Q-028 새 기술 위험:** Admin 비동기 자격 확인과 로그아웃/재시도의 경합. 실제 UI에서 가능한 재현 경로와 서버 자격/클라이언트 수명을 후속 제품 작업에서 검증할 대상이다. 오래된 응답이 새 상태를 덮지 않아야 한다는 기존 요구는 명확하므로 사용자에게 같은 정책을 재승인받을 필요가 없다.
+- 기타28개 Q는 여전히 FE 기준/후속 연결/별도 확장 목록이다. 실제 인증 공급자·메일/결제/캘린더·파일/보존/운영 조건은 해당 설계·구현 시점에 확인한다. BP-052/U24·G06/Office·원본 대기, UWR-001/002 종료 및 VoiceOver 음성 검증 제외를 유지했다.
+
+### 실행한 검증·미실행
+
+- 실행: 로컬 Git 상태/HEAD·문서 diff,125개 내용 양방향 대조·보완 후 재대조, 원본 분석134개 및 기존 G/TG 연결 확인, 기존 FE/BE/Prisma 정적 조사. 최종 문서 구조/링크·앵커/ID/수용 기준/현재 단계·소스 목록·공백 검사의 결과는 아래에 기록한다.
+- 최종 자동 정합성 검사 통과: 기존8개 문서의 로컬 링크/앵커1,617개, 요구125개↔명세125개·필수8항목/수용 기준·역색인, 20영역/125개 검토표·발견11묶음·변경 명세34개를 확인했다. Q28묶음·원본F134개/G/R/TG 연결, FE feature35개/페이지43개/경로 패턴664개/query16묶음과 정적 import 연결 수, BE controller25개 등록 소스 연결·Prisma model32개/enum25개도 일치했다. UTF-8/앵커 중복/공백·git diff --check, 문서8개로 변경 제한·staged/미추적 파일 없음·HEAD/브랜치 유지·3~10단계 미착수를 확인했다. 제품 동작 테스트와 별도의 문서/정적 소스 검사다.
+- 미실행: 타입·lint·제품 테스트·빌드·브라우저/사용자 재검수·Admin 경합 실행 재현, 원본 이미지 전수 재열람, 설치·서버/캐시/탭/목 데이터 변경, 실제 API/DB/인증·메일·결제·외부 접속, 데이터 관계/DB/API 설계, 커밋·merge·push·배포.
+- 변경 범위: 이 계획의 기존7개 문서와 `TODO/README.md`, 총8개 Markdown. FE/BE/Prisma/AGENT/원본/G/B/TG 제품·근거 파일은 변경하지 않았다. 검증 보조 스크립트는 OS 임시 폴더에서 사용했다.
+- 다음 순서는 별도 요청에 따른 **3단계 데이터 관계 초안**이다. 이번 검토에서는 시작하지 않았다.
+
+<a id="stage2-second-review-20261216"></a>
+## 2026-12-16 2단계 125개 전체 2차 검토·보완
+
+**판정: 125개 전체 재검토 및 추가8묶음/13개 명세 보완 완료.** 사용자 요청 “1번 더 재 검토해. 혹시 모르잖아.”에 따라 직전 결과를 다시 검토했다. 앞선 검토 기록/변경은 보존했다. **3~10단계는 미착수**이며 제품 구현·실행 검증·사용자 재검수 완료를 뜻하지 않는다.
+
+### 착수 기준과 범위
+
+- 실제 기준은 `main`, HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`. 이번 착수 시에는 앞선 검토의 Markdown8개가 미커밋 상태였고 staged/미추적 파일은 없었다. 당시 diff는229추가/139삭제였다. 깨끗한 작업 트리였다는 1차 기록과 구분한다. 임시 폴더에 기존 문서 본문/해시를 보존하고 이 상태를 기준으로 추가 변경을 비교했다.
+- 125개 명세의 진입·입력·처리/연결·취소·오류 행을 다시 읽고 1단계 수용 기준/FE 역색인에 대조했다. 이전 검토의 요구/결정·원본134개/G/R/TG 근거를 유지하면서 일반화된 서술을 실제 UI→hook→store/model로 되짚었다. 특히 부모/하위 창의 확정 경계, 시간 청구의 실제 진입, 공유 설정, 확정 후 조회 재시도와 입력 한도를 재확인했다.
+- 순방향은 현재 FE에서 지원하는 입력/행동이 명세에 빠졌는지, 역방향은 명세가 지원하지 않는 버튼·수신자 변경·원자적 전체 취소·문서별 설정을 가정하는지 확인했다. 원본 관찰과 현재 코드 차이는 FE 기준 결정에 따라 구분하며 원본 미수록 동작을 원본에서 확인한 것으로 쓰지 않았다.
+
+### 전체 재검토 범위
+
+| 영역 | 검토 수 | 이번 결과 |
+| --- | ---: | --- |
+| PUB | 12 | 공개 청구 생성기 선택 입력·수치/행 한도 보완(S2-R19) |
+| AUTH | 7 | 직전 자격/복구/challenge·초기 설정 경계 유지 |
+| NAV | 4 | 탐색·검색·대시보드·최근 기록의 연결 경계 유지 |
+| CLI | 6 | 기존 고객 필드/이미지·포털 경계 유지; 고객 선저장은 PRJ에서 명시 |
+| PRJ | 6 | 신규 고객과 프로젝트의 독립 저장 보완(S2-R12) |
+| TSK | 10 | 작업/하위/댓글·상태·템플릿 저장 방식과 연결 범위 유지 |
+| TIM | 4 | 실제 청구 진입·선택 위치·요율0/공란 구분(S2-R13) |
+| SVC | 3 | 입력·분류·독립 복사 및 문서 연결 기준 유지 |
+| PRO | 6 | 스타일·고정 수신자/만료·자동화 독립 저장 보완(S2-R14/15) |
+| CON | 4 | Design·US/CA·입력/서명·목 확정 기준 유지 |
+| INV | 9 | 시간 선택·공통 표시/신규 기본값 범위 보완(S2-R13/16) |
+| FRM | 8 | 게시 확정과 조회 실패/닫기 경계 보완(S2-R17) |
+| SCH | 5 | 캘린더 목·유형/슬롯·slug 정리·미구현 확정 범위 유지 |
+| LED | 8 | CSV 매핑/행/셀 한도·오류 표시 보완(S2-R18), Q-018 유지 |
+| SET | 8 | 프로필·브랜딩·목 알림·탈퇴/외부 안내 기준 유지 |
+| TEAM | 4 | 실제 초대 경로·역할/프로젝트 범위·수락/접근 회수 유지 |
+| SUB | 4 | 목 구매·결제 이력·해지와 설문 저장 분리 유지 |
+| BEN | 3 | 추천/혜택 안내와 실제 보상/제공 권리 구분 유지 |
+| ADM | 2 | 기존 서버 자격 확인과 미재현 지연 응답 위험 구분 유지 |
+| QUA | 12 | 공통 목표 유지, 독립 저장/확정 후 조회 경계를 개별 명세와 일치시킴 |
+| 합계 | 125 | 20영역 전체, 보완13개·나머지112개 명세 본문 유지 |
+
+### 추가 발견·보완·재대조
+
+| ID·영향 | 발견 사항과 근거 | 보완·재검토 결과 |
+| --- | --- | --- |
+| S2-R12 · 높음 | 프로젝트 생성 취소가 하위 신규 고객 저장까지 취소하는 것으로 읽힐 수 있음. [부모/하위 창](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx)은 고객 저장 ID를 받은 뒤 프로젝트를 별도 저장 | PRJ-001·QUA-005/공통표 및 요구 수용 기준 보완. 프로젝트 취소/실패 뒤에도 선저장 고객 유지, 미저장 하위 취소와 구분, 재시도에 저장 고객 재사용 |
+| S2-R13 · 높음 | TIM-004의 시간 목록 직접 청구/선택 ID 전달 설명은 실제 경로와 다름. [프로젝트 시간](../../FE/user-web/src/features/projects/components/project-time-panel.tsx)은 project ID만 전달. [선택 조건](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts)은 금액 양수 검사가 아님 | TIM-004·INV-004와 요구를 정정. 청구 문서 안에서 미청구 시간 선택, 청구 저장에서만 billed 반영. 명시적0요율/미입력 및 발송의 양수 합계 조건을 분리 |
+| S2-R14 · 보통 | 제안 스타일 선택/색·파일 한도, 발송 수신자 고정·메시지 길이·만료 방식/상태별 검증이 일반화됨. [스타일](../../FE/user-web/src/features/proposals/model/proposal-style.ts)·[발송](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts)·[상태 명령](../../FE/user-web/src/features/proposals/data/create-proposal-store.ts) | PRO-003/004/005에 지원값·UTC 만료 경계를 명시. 만료 설정의 유효 날짜 검사/발송의 지난 날짜 거절/내부 수락의 Sent 검사를 구분; 코드에 없는 만료 후 수락 차단을 추가하지 않음 |
+| S2-R15 · 높음 | 자동화 설정을 한 번에 저장/취소한다고 오해할 여지와 ‘유형 확인 후 편집 문맥 유지’ 가정. [설정 창](../../FE/user-web/src/features/proposals/components/proposal-automation-settings.tsx)·[저장 hook](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts)은 하위 규칙/상위 리마인더를 분리 | PRO-006·QUA-005/공통표·요구 기준 수정. 하위 취소는 상위 초안 복귀, 하위 저장 성공은 전체 창 닫기와 상위 미저장 초안 폐기. 지원 행동·175코드포인트·Accepted 허용·저장 후 조회 재시도 명시. 예약 링크 방문의 미저장 초안 자동 보존은 보장하지 않음 |
+| S2-R16 · 높음 | 청구 표시 설정의 소유 범위가 빠져 문서별 snapshot처럼 읽힘. [저장소](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts)와 [화면](../../FE/user-web/src/features/invoices/components/invoice-workspace.tsx)은 공간 공통 presentation을 사용 | INV-005/006·요구를 보완. 공통 표시 변경은 기존 미리보기에도 적용, 새 문서 기본값은 독립 복사. 공란 세율/연체율 null·기한30과 입력0 구분, 문서 금액/입금 불변 |
+| S2-R17 · 보통 | 게시 실패/취소가 확정 전과 후를 구분하지 않음. [게시 hook](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts)은 확정 결과를 보존하고 버전 조회만 재시도 | FRM-004·QUA-005·요구 수용 기준 보완. 확정 후 조회 실패에서 닫아도 새 게시본 유지, 재시도는 동일 폼 게시 버전 확인만 수행 |
+| S2-R18 · 보통 | CSV 매핑을 헤더 이름 기준 또는 한 열 한 필드로 해석할 여지, 행/열/셀 한도와 오류 우선순위 누락. [CSV parser/validator](../../FE/user-web/src/features/bookkeeping/model/expense-csv.ts) | LED-007에 위치 ID·동일 열 복수 매핑, 데이터1000행/50열/셀10000자·필드 범위와 Billable 오류 우선 표시 명시. 전체 검증 후 원자 반입·중복 방지 유지 |
+| S2-R19 · 보통 | 공개 청구 생성기의 발신/고객 정보 필수 여부·0/상한·UI 행 제한이 빠짐. [검증](../../FE/user-web/src/features/public-invoice/model/invoice-draft.ts)·[UI 명령](../../FE/user-web/src/features/public-invoice/hooks/use-invoice-generator.ts) | PUB-012에 선택 정보·활성 항목 검증·수량/단가0~1000000·UI100행·소수 제한 보완. 내부 청구 문서 검증 규칙으로 임의 통일하지 않음 |
+
+보완한13개는 `PUB-012`, `PRJ-001`, `TIM-004`, `PRO-003/004/005/006`, `INV-004/005/006`, `FRM-004`, `LED-007`, `QUA-005`다. 1차의 변경34개는 당시 기록으로 유지하며 이번13개는 2차 착수 스냅샷 대비 변경 수다. 요구125개·원본134개·후속Q28묶음 및 ID는 늘리지 않았다. 근거 링크는 기능명세와 FE 요구 역색인 양쪽에 보완했다.
+
+### 남은 사항·실행 범위
+
+- Q-018의 개인 비용 개별/일괄 고객·프로젝트 연결 차이와 Q-028 Admin의 지연 응답 위험을 그대로 추적한다. 이번 추가 발견은 현재 FE 코드로 명세를 보완할 수 있었으므로 새 정책 결정을 만들지 않았다. Admin 경합은 소스상 위험이며 이번에도 실행 재현하지 않았다.
+- BP-052/U24·G06/Office·원본/외부 조건 대기, UWR-001/002 종료와 VoiceOver 음성 검증 제외는 보존했다. 외부 공급자/영속성/운영 조건은 관련 후속 단계에서 확인한다.
+- 실행: Git 상태/기존 diff/8개 문서의 착수 스냅샷, 125개 명세 재독·UI/hook/store/model의 경계 재대조, 수용 기준/역색인 동기화와 최종 문서·정적 소스 검사. 기존 테스트 파일은 일부 소스로 읽었으며 테스트를 실행한 것으로 기록하지 않는다.
+- 최종 자동 검사 통과: 문서8개 로컬 링크/앵커1,678개, 요구125개↔기능명세125개·필수8항목/수용 기준·역색인, 20영역/125개 검토표·추가8묶음·착수 대비 변경13개/유지112개를 확인했다. 원본F134개/G/R/TG·Q28묶음 연결, FE feature35개/페이지43개/경로 패턴664개/query16묶음·정적 import 연결 수, BE controller25개 등록 소스·Prisma model32개/enum25개도 일치했다. 1차 검토 본문/11묶음/당시34개 변경 이력 보존, 착수 스냅샷 CRLF 해시 확인, 동일8개 Markdown으로 변경 제한·staged/미추적 없음·HEAD/main 유지·3~10단계 미착수, UTF-8/공백·git diff --check를 통과했다. HEAD 대비 누적 변경 명세는44개이며 이번 변경13개와 구분한다. 제품 실행 테스트 결과가 아니다.
+- 미실행: 타입·lint·제품 테스트·빌드·브라우저/사용자 재검수·Admin 경합 재현, 원본 이미지 전수 재열람, 설치·서버/캐시/탭/목 데이터 조작, 실제 API/DB/인증·메일·결제/외부 접속, 데이터 관계/DB/API 설계, 커밋·merge·push·배포.
+- 변경은 직전의 동일8개 Markdown 내부 보완으로 제한했다. 제품/근거 코드를 변경하지 않았으며 OS 임시 폴더의 읽기/검사 보조 파일은 저장소 산출물이 아니다. 다음 단계는 별도 요청에 따른 3단계이며 자동 진행하지 않는다.
+
+<a id="stage2-third-review-20261216"></a>
+## 2026-12-16 2단계 3차 검토 — 개별 조건·근거·실행 범위
+
+사용자가 반복 검토에서 계속 발견되는 누락을 지적했다. 이전 회차의 “전체 검토 완료” 표현에 비해 일부 항목은 타입/대표 파일이나 영역 단위 확인에 머물렀고, 저장 확정 시점·화면 분기·입력 한도가 충분히 구체적이지 않았다. 이번에는 이 한계를 명시하고 요구별 추적 표와 실제 기존 테스트 결과를 남긴다. 반복 횟수나 항목 수만으로 무결성을 선언하지 않는다.
+
+- 기준: `main`, HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`. 착수 때 이미 수정된 Markdown8개를 바이트 해시/내용 스냅샷으로 보존했다. 1·2차 검토 본문은 당시 기록 그대로 유지한다.
+- 범위: 기존 요구125개/20영역의 상세8항목 재독, FE 근거와 역방향 추적, UI/hook/store/validator의 주요 경계 재대조. 현행 AGENT 결정/검토 기준, 기존 F134/G/R/TG·사용자 검수 및 BE/Prisma 대응을 보존·재확인했다. 모든 원본 이미지를 다시 열거나 모든 실행 분기를 증명한 검토는 아니다.
+- 판정: **3차 문서 보완·소스 대조, 실행 검증 한계 기록.** Q-018/Q-028 및 외부 조건 대기는 계속 남는다. 3~10단계 미착수이며 기능 구현·새 정책 결정·설계 승인으로 확대하지 않는다.
+
+### 추가 발견과 보완
+
+| ID·종류 | 확인 내용 | 반영·경계 |
+| --- | --- | --- |
+| S2-R20 · 검토 기록 | 기능명세 상단은 2차 완료인데 하단은 초안 검토 대기였고, 영역별 합계만으로 개별 조건의 확인 정도를 알 수 없었음 | 상/하단과 진입 문서를 동기화. 아래125행에 확인 조건과 근거 재사용/직접 보완/품질 목표를 구분. 기존 테스트 통과를 모든 명세 분기 검증으로 표현하지 않음 |
+| S2-R21 · 경로 누락 | PUB-003은 비로그인 가입만 기술했으나 pricing CTA는 로그인 상태에 따라 `/preview/subscription`으로 인계 | 공개 요금 비교의 두 진입 경로·선택 의도·구독 미생성을 명세/요구에 보완 |
+| S2-R22 · 수명 오해 | NAV-004의 “오류 복구가 Reset을 수행하지 않음”은 목 데이터 보존처럼 읽힐 수 있으나 RouteFailure 홈은 일반 anchor | SPA 복귀와 전체 문서 재생성을 구분. 목 계정/업무/타이머 보존을 보장하지 않음 |
+| S2-R23 · 저장 경계 누락 | CLI-006은 스위치 즉시 저장과 헤더 창 명시 저장, 공간 공통/Owner 범위가 빠져 있음 | 한 필드 저장·revision, 확정 후 읽기 실패는 조회만 재시도, 취소가 확정값을 롤백하지 않음을 반영 |
+| S2-R24 · 연결 부수 효과 누락 | SVC-003의 템플릿 복사는 서비스뿐 아니라 원본 분류에 대응하는 공간 분류도 생성/재사용 | 같은 확정 구간의 분류/서비스와 동일 의도 중복 방지를 반영. 별도 DB 트랜잭션을 설계한 것은 아님 |
+| S2-R25 · 종속 입력 누락 | FRM-005는 다른 고객 선택 시 담당자/프로젝트/메시지, 다른 프로젝트 선택 시 메시지를 초기화 | 같은 ID 재선택 보존·메시지4000자·복사/명시 공유 이력 구분을 반영 |
+| S2-R26 · 입력 조건 구체화 | TSK-006, TIM-001/002, SVC-002, CON-002, INV-002/008의 이름 중복/팔레트·메모/금액·날짜 범위가 포괄적이었음 | 실제 validator의 범위를 명시. 시간은1900~9999년, 계약/청구는1900~9998년으로 임의 통일하지 않음. 새 제품 결함이나 정책 변경으로 세지 않음 |
+| S2-R27 · 대체값/확정 시점 누락 | SET-001의 빈 이름 저장은 Owner 이름 대체, 로고 선택은 형식/크기/디코딩을 거친 초안 | 실제 회사 Save와 파일 선택 성공을 구분하고 요구/명세에 반영. 서버 업로드 검증으로 확대하지 않음 |
+
+이번 착수 대비 보완한 명세는13개: `PUB-003`, `NAV-004`, `CLI-006`, `TSK-006`, `TIM-001/002`, `SVC-002/003`, `CON-002`, `INV-002/008`, `FRM-005`, `SET-001`. 나머지112개 본문은 보존했다. 추가 발견8묶음은 문서 조건/기록 보완이며 새로운 기능 수나 실행 재현 결함 수가 아니다.
+
+### 요구125개별 대조 조건과 근거
+
+- **A·보완**: 이번에 화면/명령/검증 소스를 직접 대조해 상세를 수정했다. 타입만으로 동작을 추론하지 않고 관련 실행 파일을 명세와 FE 역색인에 추가했다.
+- **B·기존 근거 재사용**: 명세를 이번에 재독하고 기존1·2차 근거/조건을 재사용했다. 주요 처리 코드를 추가로 읽었어도 해당 요구의 모든 파일/분기를 새로 읽거나 브라우저로 재현했다는 뜻은 아니다.
+- **C·목표/한계**: 품질 수용 목표와 현재 목/검증 한계를 확인했다. 현재 실서비스 달성 판정이 아니다.
+- 아래 링크는 대표 근거이며 전체 연결은 각 기능명세의 코드/원본·후속 연결 및 FE 역색인에 있다. 자동 구조 검사는 추적 누락을 검사할 뿐 내용 정확성의 증명은 아니다. 테스트 결과는 아래 실행 기록 전체 집합에만 적용하며 요구별 분기 커버리지는 측정하지 않았다.
+
+| 요구 | 이번에 대조한 조건 | 대표 근거 | 확인 수준 |
+| --- | --- | --- | --- |
+| [REQ-PUB-001](FUNCTIONAL_SPEC.md#fn-req-pub-001) | CTA·스크롤 표현과 업무 저장 분리 | [hero-story.ts](<../../FE/user-web/src/features/public-web/model/hero-story.ts>) | B·기존 근거 재사용 |
+| [REQ-PUB-002](FUNCTIONAL_SPEC.md#fn-req-pub-002) | 소개/FAQ·안내 목적지 구분 | [introduction-data.ts](<../../FE/user-web/src/features/public-introduction/data/introduction-data.ts>) | B·기존 근거 재사용 |
+| [REQ-PUB-003](FUNCTIONAL_SPEC.md#fn-req-pub-003) | 로그인 여부별 플랜 인계·선택만으로 구독 미생성 | [pricing-plans.tsx](<../../FE/user-web/src/features/public-commercial/components/pricing-plans.tsx>) | A·보완 |
+| [REQ-PUB-004](FUNCTIONAL_SPEC.md#fn-req-pub-004) | 외부 후기 출처·미제공 영상 경계 | [index.tsx](<../../FE/user-web/src/pages/reviews/index.tsx>) | B·기존 근거 재사용 |
+| [REQ-PUB-005](FUNCTIONAL_SPEC.md#fn-req-pub-005) | 검색/필터·없는 글 복귀 | [article-catalog.ts](<../../FE/user-web/src/features/public-content/data/article-catalog.ts>) | B·기존 근거 재사용 |
+| [REQ-PUB-006](FUNCTIONAL_SPEC.md#fn-req-pub-006) | 검색 문맥·도움말 조회 | [index.tsx](<../../FE/user-web/src/pages/help/index.tsx>) | B·기존 근거 재사용 |
+| [REQ-PUB-007](FUNCTIONAL_SPEC.md#fn-req-pub-007) | 문서별 피드백·선택/취소·중복 처리 | [help-feedback.tsx](<../../FE/user-web/src/features/public-help/components/help-feedback.tsx>) | B·기존 근거 재사용 |
+| [REQ-PUB-008](FUNCTIONAL_SPEC.md#fn-req-pub-008) | 지원 채널 안내·실제 상담 미연결 | [index.tsx](<../../FE/user-web/src/pages/support/index.tsx>) | B·기존 근거 재사용 |
+| [REQ-PUB-009](FUNCTIONAL_SPEC.md#fn-req-pub-009) | 약관/회사/외부 안내와 실제 외부 처리 분리 | [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>) | B·기존 근거 재사용 |
+| [REQ-PUB-010](FUNCTIONAL_SPEC.md#fn-req-pub-010) | 카탈로그/상세·누락 자료 안내 | [template-catalog.ts](<../../FE/user-web/src/features/public-template/data/template-catalog.ts>) | B·기존 근거 재사용 |
+| [REQ-PUB-011](FUNCTIONAL_SPEC.md#fn-req-pub-011) | 실제 제공 파일과 Office/미제공 안내 구분 | [template-catalog.ts](<../../FE/user-web/src/features/public-template/data/template-catalog.ts>) | B·기존 근거 재사용 |
+| [REQ-PUB-012](FUNCTIONAL_SPEC.md#fn-req-pub-012) | 선택 발신 정보·0값/상한·가입 인계 | [use-invoice-generator.ts](<../../FE/user-web/src/features/public-invoice/hooks/use-invoice-generator.ts>) | B·기존 근거 재사용 |
+| [REQ-AUTH-001](FUNCTIONAL_SPEC.md#fn-req-auth-001) | 가입 입력 검증·기존 이메일·중복 제출 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) | B·기존 근거 재사용 |
+| [REQ-AUTH-002](FUNCTIONAL_SPEC.md#fn-req-auth-002) | 가상 소셜 흐름·OAuth 미연동 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) | B·기존 근거 재사용 |
+| [REQ-AUTH-003](FUNCTIONAL_SPEC.md#fn-req-auth-003) | 정상 자격·내부 복귀·로그아웃 문맥 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) | B·기존 근거 재사용 |
+| [REQ-AUTH-004](FUNCTIONAL_SPEC.md#fn-req-auth-004) | 코드/재전송·시도 취소·가상 메일 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) | B·기존 근거 재사용 |
+| [REQ-AUTH-005](FUNCTIONAL_SPEC.md#fn-req-auth-005) | 복구 코드·비밀번호 확정·실제 메일 경계 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) | B·기존 근거 재사용 |
+| [REQ-AUTH-006](FUNCTIONAL_SPEC.md#fn-req-auth-006) | 추가 인증 설정/로그인 도전 분리 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) | B·기존 근거 재사용 |
+| [REQ-AUTH-007](FUNCTIONAL_SPEC.md#fn-req-auth-007) | 회사 저장·가입 의도 복귀 | [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) | B·기존 근거 재사용 |
+| [REQ-NAV-001](FUNCTIONAL_SPEC.md#fn-req-nav-001) | 계정 메뉴·공간 소유 문맥 | [account-menu.tsx](<../../FE/user-web/src/features/mock-auth/components/account-menu.tsx>) | B·기존 근거 재사용 |
+| [REQ-NAV-002](FUNCTIONAL_SPEC.md#fn-req-nav-002) | 검색 권한/범위·오래된 결과 | [create-search-store.ts](<../../FE/user-web/src/features/global-search/data/create-search-store.ts>) | B·기존 근거 재사용 |
+| [REQ-NAV-003](FUNCTIONAL_SPEC.md#fn-req-nav-003) | 실제 연결 작업과 현황 표본 구분 | [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) | B·기존 근거 재사용 |
+| [REQ-NAV-004](FUNCTIONAL_SPEC.md#fn-req-nav-004) | SPA 복귀와 오류 홈의 전체 문서 이동 | [router.tsx](<../../FE/user-web/src/app/router/router.tsx>) | A·보완 |
+| [REQ-CLI-001](FUNCTIONAL_SPEC.md#fn-req-cli-001) | 고객 생성·중복 의도·취소 | [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) | B·기존 근거 재사용 |
+| [REQ-CLI-002](FUNCTIONAL_SPEC.md#fn-req-cli-002) | 검색/보관 상태·목록 복귀 | [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) | B·기존 근거 재사용 |
+| [REQ-CLI-003](FUNCTIONAL_SPEC.md#fn-req-cli-003) | 고객 ID와 연결 프로젝트/문서 | [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) | B·기존 근거 재사용 |
+| [REQ-CLI-004](FUNCTIONAL_SPEC.md#fn-req-cli-004) | 공통 필드 정의와 개별 값 삭제 범위 | [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) | B·기존 근거 재사용 |
+| [REQ-CLI-005](FUNCTIONAL_SPEC.md#fn-req-cli-005) | 파일 선택/저장·취소·이전 결과 | [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) | B·기존 근거 재사용 |
+| [REQ-CLI-006](FUNCTIONAL_SPEC.md#fn-req-cli-006) | 포털 스위치 즉시 저장·헤더 초안/후속 조회 취소 | [create-portal-store.ts](<../../FE/user-web/src/features/client-portal/data/create-portal-store.ts>) | A·보완 |
+| [REQ-PRJ-001](FUNCTIONAL_SPEC.md#fn-req-prj-001) | 부모 취소와 신규 고객 선저장 | [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) | B·기존 근거 재사용 |
+| [REQ-PRJ-002](FUNCTIONAL_SPEC.md#fn-req-prj-002) | 필터/검색·표시 전환 | [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) | B·기존 근거 재사용 |
+| [REQ-PRJ-003](FUNCTIONAL_SPEC.md#fn-req-prj-003) | 단계 정의/프로젝트 상태 저장 범위 | [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) | B·기존 근거 재사용 |
+| [REQ-PRJ-004](FUNCTIONAL_SPEC.md#fn-req-prj-004) | 태그 정의와 선택 연결 | [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) | B·기존 근거 재사용 |
+| [REQ-PRJ-005](FUNCTIONAL_SPEC.md#fn-req-prj-005) | 요율/기간·초안·기록 시간 독립성 | [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) | B·기존 근거 재사용 |
+| [REQ-PRJ-006](FUNCTIONAL_SPEC.md#fn-req-prj-006) | 고객/할 일/시간/문서 연결 대상 | [project-tabs.ts](<../../FE/user-web/src/features/projects/model/project-tabs.ts>) | B·기존 근거 재사용 |
+| [REQ-TSK-001](FUNCTIONAL_SPEC.md#fn-req-tsk-001) | 생성 필드·접근 프로젝트·취소 | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) | B·기존 근거 재사용 |
+| [REQ-TSK-002](FUNCTIONAL_SPEC.md#fn-req-tsk-002) | 보드/목록·동일 상태 반영 | [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) | B·기존 근거 재사용 |
+| [REQ-TSK-003](FUNCTIONAL_SPEC.md#fn-req-tsk-003) | 제목/설명 자동 저장과 창 닫기 | [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) | B·기존 근거 재사용 |
+| [REQ-TSK-004](FUNCTIONAL_SPEC.md#fn-req-tsk-004) | 하위 작업 추가/완료·초안 취소 | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) | B·기존 근거 재사용 |
+| [REQ-TSK-005](FUNCTIONAL_SPEC.md#fn-req-tsk-005) | 댓글 저장과 활동 이력 | [댓글 저장](../../FE/user-web/src/features/tasks/data/create-task-store.ts) | B·기존 근거 재사용 |
+| [REQ-TSK-006](FUNCTIONAL_SPEC.md#fn-req-tsk-006) | 상태 고정 ID·이름/팔레트·순서 검증 | [task-status-settings.tsx](<../../FE/user-web/src/features/tasks/components/task-status-settings.tsx>) | A·보완 |
+| [REQ-TSK-007](FUNCTIONAL_SPEC.md#fn-req-tsk-007) | 보관/삭제와 저장 시간·미저장 타이머 | [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) | B·기존 근거 재사용 |
+| [REQ-TSK-008](FUNCTIONAL_SPEC.md#fn-req-tsk-008) | 템플릿 생성·삭제의 원본 범위 | [create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) | B·기존 근거 재사용 |
+| [REQ-TSK-009](FUNCTIONAL_SPEC.md#fn-req-tsk-009) | 템플릿 항목 명시 저장·하위 초안 | [create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) | B·기존 근거 재사용 |
+| [REQ-TSK-010](FUNCTIONAL_SPEC.md#fn-req-tsk-010) | 적용 복사본과 원본 독립·중복 의도 | [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) | B·기존 근거 재사용 |
+| [REQ-TIM-001](FUNCTIONAL_SPEC.md#fn-req-tim-001) | 수동 시간/날짜/요율/메모·별도 타이머 보존 | [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) | A·보완 |
+| [REQ-TIM-002](FUNCTIONAL_SPEC.md#fn-req-tim-002) | 시작/정지/재개·projectless 시작/저장 구분 | [timer-fields.tsx](<../../FE/user-web/src/features/time-tracking/components/timer-fields.tsx>) | A·보완 |
+| [REQ-TIM-003](FUNCTIONAL_SPEC.md#fn-req-tim-003) | 필터/보고·기록과 표시 합계 | [time-report.ts](<../../FE/user-web/src/features/time-tracking/model/time-report.ts>) | B·기존 근거 재사용 |
+| [REQ-TIM-004](FUNCTIONAL_SPEC.md#fn-req-tim-004) | 프로젝트 진입·문서 내부 시간 선택·최종 청구 확정 | [time-entries](../../FE/user-web/src/features/time-tracking/components/time-entries.tsx) | B·기존 근거 재사용 |
+| [REQ-SVC-001](FUNCTIONAL_SPEC.md#fn-req-svc-001) | 검색·분류·내 서비스 조회 | [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) | B·기존 근거 재사용 |
+| [REQ-SVC-002](FUNCTIONAL_SPEC.md#fn-req-svc-002) | 단가/단위/입력 상한·문서 복사본 | [service-values.ts](<../../FE/user-web/src/features/services/model/service-values.ts>) | A·보완 |
+| [REQ-SVC-003](FUNCTIONAL_SPEC.md#fn-req-svc-003) | 템플릿 복사와 공간 분류 생성/재사용 | [create-service-store.ts](<../../FE/user-web/src/features/services/data/create-service-store.ts>) | A·보완 |
+| [REQ-PRO-001](FUNCTIONAL_SPEC.md#fn-req-pro-001) | 고객/프로젝트 독립 저장·제안 재시도 | [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) | B·기존 근거 재사용 |
+| [REQ-PRO-002](FUNCTIONAL_SPEC.md#fn-req-pro-002) | 항목/단가·복사 원본 독립 | [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) | B·기존 근거 재사용 |
+| [REQ-PRO-003](FUNCTIONAL_SPEC.md#fn-req-pro-003) | 스타일/파일·문서 미리보기 | [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) | B·기존 근거 재사용 |
+| [REQ-PRO-004](FUNCTIONAL_SPEC.md#fn-req-pro-004) | 고정 수신자·메시지·목 발송 | [proposal-delivery](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts) | B·기존 근거 재사용 |
+| [REQ-PRO-005](FUNCTIONAL_SPEC.md#fn-req-pro-005) | 만료 설정/발송/내부 수락 조건 분리 | [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) | B·기존 근거 재사용 |
+| [REQ-PRO-006](FUNCTIONAL_SPEC.md#fn-req-pro-006) | 하위 자동화 저장과 상위 미저장 초안 폐기 | [proposal-automation.ts](<../../FE/user-web/src/features/proposals/model/proposal-automation.ts>) | B·기존 근거 재사용 |
+| [REQ-CON-001](FUNCTIONAL_SPEC.md#fn-req-con-001) | 계약 단계·표본 본문·최종 생성 | [기본 조건/첨부](../../FE/user-web/src/features/contracts/model/contract-basics.ts) | B·기존 근거 재사용 |
+| [REQ-CON-002](FUNCTIONAL_SPEC.md#fn-req-con-002) | 요율/선금/기간 검증·시간 집계 미연결 | [contract-payment.ts](<../../FE/user-web/src/features/contracts/model/contract-payment.ts>) | A·보완 |
+| [REQ-CON-003](FUNCTIONAL_SPEC.md#fn-req-con-003) | 읽기/편집 모드와 실제 저장 가능 범위 | [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) | B·기존 근거 재사용 |
+| [REQ-CON-004](FUNCTIONAL_SPEC.md#fn-req-con-004) | 작성자 서명과 고객 서명 미구현 구분 | [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) | B·기존 근거 재사용 |
+| [REQ-INV-001](FUNCTIONAL_SPEC.md#fn-req-inv-001) | 문서 종류/상태·필터 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) | B·기존 근거 재사용 |
+| [REQ-INV-002](FUNCTIONAL_SPEC.md#fn-req-inv-002) | 단건/반복 생성·날짜 한도·자동 발행 미구현 | [invoice-document.ts](<../../FE/user-web/src/features/invoices/model/invoice-document.ts>) | A·보완 |
+| [REQ-INV-003](FUNCTIONAL_SPEC.md#fn-req-inv-003) | 항목 금액/세율·저장/취소 | [create-invoice-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>) | B·기존 근거 재사용 |
+| [REQ-INV-004](FUNCTIONAL_SPEC.md#fn-req-inv-004) | 0요율/미입력·편집과 청구 확정 분리 | [invoice-time-editor.tsx](<../../FE/user-web/src/features/invoices/components/invoice-time-editor.tsx>) | B·기존 근거 재사용 |
+| [REQ-INV-005](FUNCTIONAL_SPEC.md#fn-req-inv-005) | 공간 공통 표시와 문서 금액 독립 | [invoice-values](../../FE/user-web/src/features/invoices/model/invoice-values.ts) | B·기존 근거 재사용 |
+| [REQ-INV-006](FUNCTIONAL_SPEC.md#fn-req-inv-006) | 신규 기본값 복사·미리보기/편집 복귀 | [기본값 검증](../../FE/user-web/src/features/invoices/model/invoice-values.ts) | B·기존 근거 재사용 |
+| [REQ-INV-007](FUNCTIONAL_SPEC.md#fn-req-inv-007) | 즉시/예약 발송·첨부 snapshot·목 경계 | [invoice-delivery.ts](<../../FE/user-web/src/features/invoices/model/invoice-delivery.ts>) | B·기존 근거 재사용 |
+| [REQ-INV-008](FUNCTIONAL_SPEC.md#fn-req-inv-008) | 입금 입력·잔액·receipt/장부 한 번 반영 | [invoice-receipt.ts](<../../FE/user-web/src/features/invoices/model/invoice-receipt.ts>) | A·보완 |
+| [REQ-INV-009](FUNCTIONAL_SPEC.md#fn-req-inv-009) | 코드 재전송/취소와 연결 결과·PG 미연동 | [create-invoice-payment-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts>) | B·기존 근거 재사용 |
+| [REQ-FRM-001](FUNCTIONAL_SPEC.md#fn-req-frm-001) | 새 폼/템플릿 복사·미저장 취소 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) | B·기존 근거 재사용 |
+| [REQ-FRM-002](FUNCTIONAL_SPEC.md#fn-req-frm-002) | 질문 유형/순서/선택지 검증 | [질문 타입/한도](../../FE/user-web/src/features/forms/model/form-editing.ts) | B·기존 근거 재사용 |
+| [REQ-FRM-003](FUNCTIONAL_SPEC.md#fn-req-frm-003) | 표현/제출 설정과 게시본 분리 | [설정/이미지 검증](../../FE/user-web/src/features/forms/model/form-settings.ts) | B·기존 근거 재사용 |
+| [REQ-FRM-004](FUNCTIONAL_SPEC.md#fn-req-frm-004) | 게시 확정 후 조회 실패 재시도 | [use-form-publication](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts) | B·기존 근거 재사용 |
+| [REQ-FRM-005](FUNCTIONAL_SPEC.md#fn-req-frm-005) | 공유 대상 변경의 종속 초안 초기화 | [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) | A·보완 |
+| [REQ-FRM-006](FUNCTIONAL_SPEC.md#fn-req-frm-006) | 응답 당시 snapshot·현재 폼과 독립 | [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) | B·기존 근거 재사용 |
+| [REQ-FRM-007](FUNCTIONAL_SPEC.md#fn-req-frm-007) | 게시본 공개 제출·중복·고객 연결 | [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) | B·기존 근거 재사용 |
+| [REQ-FRM-008](FUNCTIONAL_SPEC.md#fn-req-frm-008) | 응답 삭제와 고객/중복 방지 기록 보존 | [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) | B·기존 근거 재사용 |
+| [REQ-SCH-001](FUNCTIONAL_SPEC.md#fn-req-sch-001) | 연결 시도와 실제 캘린더 미연동 | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) | B·기존 근거 재사용 |
+| [REQ-SCH-002](FUNCTIONAL_SPEC.md#fn-req-sch-002) | 예약 유형 입력·생성/삭제 | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) | B·기존 근거 재사용 |
+| [REQ-SCH-003](FUNCTIONAL_SPEC.md#fn-req-sch-003) | 가용 시간/기간/시간대·저장/취소 | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) | B·기존 근거 재사용 |
+| [REQ-SCH-004](FUNCTIONAL_SPEC.md#fn-req-sch-004) | 공개 링크/미리보기·복사 실패 | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) | B·기존 근거 재사용 |
+| [REQ-SCH-005](FUNCTIONAL_SPEC.md#fn-req-sch-005) | 슬롯 탐색·선택과 예약 확정 미구현 | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) | B·기존 근거 재사용 |
+| [REQ-LED-001](FUNCTIONAL_SPEC.md#fn-req-led-001) | 조회 기간·수입/비용 합계 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) | B·기존 근거 재사용 |
+| [REQ-LED-002](FUNCTIONAL_SPEC.md#fn-req-led-002) | 입금 연계 수입과 별도 장부 조작 범위 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) | B·기존 근거 재사용 |
+| [REQ-LED-003](FUNCTIONAL_SPEC.md#fn-req-led-003) | 개별 비용의 personal 전환 연결 해제 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) | B·기존 근거 재사용 |
+| [REQ-LED-004](FUNCTIONAL_SPEC.md#fn-req-led-004) | 비용 분류 이름/보호 분류 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) | B·기존 근거 재사용 |
+| [REQ-LED-005](FUNCTIONAL_SPEC.md#fn-req-led-005) | 일괄 변경의 연결 보존·Q-018 차이 유지 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) | B·기존 근거 재사용 |
+| [REQ-LED-006](FUNCTIONAL_SPEC.md#fn-req-led-006) | 필터 snapshot·내보내기 준비와 실제 파일 수신 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) | B·기존 근거 재사용 |
+| [REQ-LED-007](FUNCTIONAL_SPEC.md#fn-req-led-007) | CSV 위치 매핑/한도·원자 반입 | [expense-csv.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-csv.ts>) | B·기존 근거 재사용 |
+| [REQ-LED-008](FUNCTIONAL_SPEC.md#fn-req-led-008) | 은행 시도/취소·unsupported와 계좌 미생성 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) | B·기존 근거 재사용 |
+| [REQ-SET-001](FUNCTIONAL_SPEC.md#fn-req-set-001) | 빈 이름 대체·로고 디코딩과 회사 저장 | [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) | A·보완 |
+| [REQ-SET-002](FUNCTIONAL_SPEC.md#fn-req-set-002) | 브랜드 기본값·신규 문서 복사 | [branding-types.ts](<../../FE/user-web/src/features/document-branding/model/branding-types.ts>) | B·기존 근거 재사용 |
+| [REQ-SET-003](FUNCTIONAL_SPEC.md#fn-req-set-003) | slug 중복·공개/비공개 대상 | [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) | B·기존 근거 재사용 |
+| [REQ-SET-004](FUNCTIONAL_SPEC.md#fn-req-set-004) | 표시 프로필과 로그인 자격 독립 | [create-profile-store.ts](<../../FE/user-web/src/features/account-settings/data/create-profile-store.ts>) | B·기존 근거 재사용 |
+| [REQ-SET-005](FUNCTIONAL_SPEC.md#fn-req-set-005) | 선호 저장·모의 권한과 실제 브라우저 권한 구분 | [create-notification-store.ts](<../../FE/user-web/src/features/account-settings/data/create-notification-store.ts>) | B·기존 근거 재사용 |
+| [REQ-SET-006](FUNCTIONAL_SPEC.md#fn-req-set-006) | client mode 안내·실제 역할 변경 없음 | [client-mode-panel.tsx](<../../FE/user-web/src/features/account-settings/components/client-mode-panel.tsx>) | B·기존 근거 재사용 |
+| [REQ-SET-007](FUNCTIONAL_SPEC.md#fn-req-set-007) | 삭제 확인·취소/복귀·계정 데이터 범위 | [account-deletion-types.ts](<../../FE/user-web/src/features/mock-auth/model/account-deletion-types.ts>) | B·기존 근거 재사용 |
+| [REQ-SET-008](FUNCTIONAL_SPEC.md#fn-req-set-008) | 가져오기/외부 연동의 안내 경계 | [index.tsx](<../../FE/user-web/src/pages/integrations/index.tsx>) | B·기존 근거 재사용 |
+| [REQ-TEAM-001](FUNCTIONAL_SPEC.md#fn-req-team-001) | Owner/멤버/초대 상태 구분 | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) | B·기존 근거 재사용 |
+| [REQ-TEAM-002](FUNCTIONAL_SPEC.md#fn-req-team-002) | 역할/프로젝트·중복 이메일·원본 의도 | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) | B·기존 근거 재사용 |
+| [REQ-TEAM-003](FUNCTIONAL_SPEC.md#fn-req-team-003) | 초대 수락과 기존/새 계정 자격 | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) | B·기존 근거 재사용 |
+| [REQ-TEAM-004](FUNCTIONAL_SPEC.md#fn-req-team-004) | 초대/가입 멤버 회수·Owner 보호·타 공간 보존 | [team-row-menu.tsx](<../../FE/user-web/src/features/team/components/team-row-menu.tsx>) | B·기존 근거 재사용 |
+| [REQ-SUB-001](FUNCTIONAL_SPEC.md#fn-req-sub-001) | 제품 구독 입력·가상 확인·원자 저장 | [subscription.ts](<../../FE/user-web/src/features/product-subscription/model/subscription.ts>) | B·기존 근거 재사용 |
+| [REQ-SUB-002](FUNCTIONAL_SPEC.md#fn-req-sub-002) | 영수증/기간·고객 청구와 독립 | [subscription.ts](<../../FE/user-web/src/features/product-subscription/model/subscription.ts>) | B·기존 근거 재사용 |
+| [REQ-SUB-003](FUNCTIONAL_SPEC.md#fn-req-sub-003) | 기간 말 해지·같은 의도·확정 후 취소 | [cancellation.ts](<../../FE/user-web/src/features/product-subscription/model/cancellation.ts>) | B·기존 근거 재사용 |
+| [REQ-SUB-004](FUNCTIONAL_SPEC.md#fn-req-sub-004) | 의견 저장/취소가 해지 예약에 미치는 범위 | [cancellation.ts](<../../FE/user-web/src/features/product-subscription/model/cancellation.ts>) | B·기존 근거 재사용 |
+| [REQ-BEN-001](FUNCTIONAL_SPEC.md#fn-req-ben-001) | 추천 링크 조회/복사·보상 미발생 | [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) | B·기존 근거 재사용 |
+| [REQ-BEN-002](FUNCTIONAL_SPEC.md#fn-req-ben-002) | 추천 안내와 실제 자격/지급 경계 | [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) | B·기존 근거 재사용 |
+| [REQ-BEN-003](FUNCTIONAL_SPEC.md#fn-req-ben-003) | 과거 혜택/공식 주소와 이용 보장 분리 | [perks-source.ts](<../../FE/user-web/src/features/perks/data/perks-source.ts>) | B·기존 근거 재사용 |
+| [REQ-ADM-001](FUNCTIONAL_SPEC.md#fn-req-adm-001) | 플랫폼 ADMIN·기존 인증 저장 경계 | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) | B·기존 근거 재사용 |
+| [REQ-ADM-002](FUNCTIONAL_SPEC.md#fn-req-adm-002) | 복구/로그아웃 지연 응답 위험 Q-028 | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) | B·기존 근거 재사용 |
+| [REQ-QUA-001](FUNCTIONAL_SPEC.md#fn-req-qua-001) | 언어 전환과 초안/업무 값·번역 범위 | [026_uxui_toss_clarity_simplicity.md](<../../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md>) | C·목표/한계 |
+| [REQ-QUA-002](FUNCTIONAL_SPEC.md#fn-req-qua-002) | 저장 결과 표시와 실서비스 영속성 목표 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) | C·목표/한계 |
+| [REQ-QUA-003](FUNCTIONAL_SPEC.md#fn-req-qua-003) | 문서 수명/새 탭·서버 복구 미구현 | [app-providers.tsx](<../../FE/user-web/src/app/providers/app-providers.tsx>) | C·목표/한계 |
+| [REQ-QUA-004](FUNCTIONAL_SPEC.md#fn-req-qua-004) | actor/workspace/초대 범위·서버 권한 목표 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) | C·목표/한계 |
+| [REQ-QUA-005](FUNCTIONAL_SPEC.md#fn-req-qua-005) | 하위 선저장/확정 후 조회와 전체 취소 구분 | [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx) | C·목표/한계 |
+| [REQ-QUA-006](FUNCTIONAL_SPEC.md#fn-req-qua-006) | 입력/표시/원시 금액·UTC/지역 시간 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) | C·목표/한계 |
+| [REQ-QUA-007](FUNCTIONAL_SPEC.md#fn-req-qua-007) | 기기/키보드/IME와 VoiceOver 제외 경계 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) | C·목표/한계 |
+| [REQ-QUA-008](FUNCTIONAL_SPEC.md#fn-req-qua-008) | 실제 보안 검증을 FE 목으로 대체하지 않음 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) | C·목표/한계 |
+| [REQ-QUA-009](FUNCTIONAL_SPEC.md#fn-req-qua-009) | File 메모리/형식 검사와 서버 파일 안전성 구분 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) | C·목표/한계 |
+| [REQ-QUA-010](FUNCTIONAL_SPEC.md#fn-req-qua-010) | 운영/복구/성능 목표는 실행 증거 없음 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) | C·목표/한계 |
+| [REQ-QUA-011](FUNCTIONAL_SPEC.md#fn-req-qua-011) | 설정/시도/목 결과와 실제 외부 실행 구분 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) | C·목표/한계 |
+| [REQ-QUA-012](FUNCTIONAL_SPEC.md#fn-req-qua-012) | OneHand 안내·Bonsai 원본·미제공 범위 구분 | [000_확정_결정.md](<../../AGENT/PM_AGENT/DECISIONS/000_확정_결정.md>) | C·목표/한계 |
+
+### 실행 결과와 남은 범위
+
+- 실행 환경: User Web 기존 Vitest 설정과 같은 React plugin/alias/jsdom/setup/include를 별도 임시 config로 구성했다. 원본 `node_modules/.vite`, `.tmp`는 공유 링크가 아님을 확인했고, 이번 cacheDir·로그·JSON 결과는 OS 임시 폴더에 분리했다. 설치/원본 cache 갱신 없이 maxWorkers2로 기존 테스트를 실행했다.
+- 최초 임시 config의 runner loader는 원본 config의 `__dirname` 때문에 시작 전에 실패했다. 테스트 실행 실패로 섞지 않고 별도 기록하며, 같은 설정을 native 임시 config로 옮겨 다시 실행했다.
+- 기존 User Web 전체 실행: 262파일/2,140테스트 중2,056통과·84실패(pending/todo0), 실패 파일19개. 기존 기본 제한5초와 개별 테스트의 명시 제한을 유지했고 maxWorkers2·임시 cache/config만 적용했다. **이 실행을 전체 통과로 표시하지 않는다.** [기본 명령](../../FE/user-web/package.json)의 test는 `vitest run`이며 [기본 config](../../FE/user-web/vitest.config.ts)에 별도 시간 제한은 없다.
+- 대표 재현: `invoice-time-store.test.ts`의 `G59 pins failed snapshots…` 한 건을 maxWorkers1·기본5초로 단독 실행해 `Test timed out in 5000ms` 재현(선택1실패, 비선택2skip). JSON의 `STACK_TRACE_ERROR`만으로 원인을 단정하지 않고 기본 reporter에서 확인했다.
+- 분리 진단: 실패한19파일의130테스트를 maxWorkers1·testTimeout/hookTimeout15초로 실행해130통과·0실패·pending0/todo0. 제품/테스트/config 파일은 수정하지 않고 CLI에서만 진단 조건을 바꿨다. **기본 조건 전체 실행 실패와 완화 조건 부분 재실행 통과를 합쳐 ‘2,140개 전체 통과’로 표시하지 않는다.**
+- 실행 중 Browserslist 자료 갱신 안내가 있었고 jsdom은 실제 문서 navigation/HTMLFormElement.requestSubmit을 구현하지 않았다. 브라우저 검증으로 세지 않으며 패키지 갱신/설치를 수행하지 않았다. 새 테스트/제품 코드도 작성하지 않았다.
+- 이번 보완과 연결해 본 기존 테스트의 예: [포털 저장 전/확정 후 조회 취소](../../FE/user-web/src/app/router/portal-settings-entry.test.tsx), [서비스 복사·분류 ID·가격 한도](../../FE/user-web/src/features/services/data/service-store.test.ts), [입금 금액/날짜·실패 의도 재사용](../../FE/user-web/src/features/invoices/data/invoice-receipt-store.test.ts). 이들 검증 조건이 명세에 충분히 전달되지 않았던 점을 보완했다. 개별 명세의 모든 경계값이 테스트된다는 뜻은 아니다.
+- 정적 검사 통과: 요구125개↔명세125개/필수8항목·수용 기준·역색인, 개별 대조125행/20영역·이번8묶음/13개 변경·112개 유지, 원본F134/G/R/TG·Q28묶음, FE feature35/페이지43/경로664/query16·정적 import 연결 수, BE controller25개 등록·Prisma model32/enum25 일치. 1·2차 검토 본문/기존 변경 보존, UTF-8/링크·앵커/공백 및 git diff --check 통과. 현재 HEAD 대비 누적 변경 명세55개와 이번13개를 구분한다.
+- 미실행: 타입 검사·lint·제품 build·브라우저/사용자 재검수·Admin 테스트/경합 재현·BE/DB 실행, 원본 이미지 전수 재열람·실제 외부 접속/인증·메일·결제. jsdom은 실제 문서 navigation을 구현하지 않으므로 오류 복귀의 전체 문서/목 초기화는 소스 근거이며 실제 브라우저 재현과 구분한다.
+- 기존 서버/검수 탭/목 데이터·제품 코드·저장 정책은 변경하지 않았다. 같은8개 Markdown만 보완했으며 새 보고서/개발 묶음,3단계 관계·DB/API 설계,커밋·merge·push·배포는 수행하지 않았다.
+- Q-018 개인 비용 개별/일괄 연결 차이와 Q-028 Admin 지연 응답 위험은 미해결 유지. BP-052/U24·G06/Office·원본/외부 조건 대기, UWR-001/002 종료·VoiceOver 음성 검증 제외도 유지한다. 새 검증 결과가 나와도 다른 범위까지 자동 종료하지 않는다.
+
+### 실행 실패의 관찰·재현·추정 및 잔여
+
+- **에이전트 관찰:** 기본5초 조건의 전체 실행에서19파일84테스트 실패. 오류 첫 줄은 `STACK_TRACE_ERROR`19건과 `.preview-tools label:first-of-type select` 탐색 실패65건이었다. 개발 보조 UI는 jsdom 테스트 문서 안에만 주입했으며 사용자 검수 탭에 사용/노출하지 않았다.
+- **에이전트 재현:** 시간 청구 store 대표1건이 단독/기본5초에서도 시간 초과. 실패19파일 전체130건은15초 조건에서 통과했다. assertion을 제거하거나 건너뛰어 통과시킨 결과가 아니다.
+- **추정 원인:** 여러 실제 목 지연을 순서대로 실행하는 테스트가 기본5초 예산을 넘고, 일부 파일에서는 중단된 선행 작업이 후속 setup/화면 탐색에 영향을 준 것으로 보인다. 같은 파일의15초 재실행 통과가 이 추정을 지지하지만 모든 연쇄 원인/기기별 안정성을 증명하지는 않는다. 제품 결함84개 또는 환경 문제만84개로 단정하지 않는다.
+- **남은 검증:** 기본 시간 제한에서 테스트의 지연 제어·취소/정리와 안정성을 확인해야 한다. 현재 요청은 명세 검토이므로 테스트/제품 구현을 수정하지 않았고 표준 조건 전체 재통과도 확인하지 않았다. 별도 사용자 정책 결정은 필요하지 않으며 Q-018/Q-028과는 구분한 실행 검증 잔여다.
+
+| 실패 파일(기존 테스트) | 연관 명세 | 최초 실패 수 | 분리 진단 |
+| --- | --- | ---: | --- |
+| [pages/bookkeeping-bank.test.tsx](../../FE/user-web/src/pages/bookkeeping-bank.test.tsx) | LED-008 | 4 | 같은 파일 전체,15초 조건 통과 |
+| [pages/bookkeeping-batch.test.tsx](../../FE/user-web/src/pages/bookkeeping-batch.test.tsx) | LED-003/004/005 | 1 | 같은 파일 전체,15초 조건 통과 |
+| [pages/bookkeeping-connected.test.tsx](../../FE/user-web/src/pages/bookkeeping-connected.test.tsx) | INV-008·LED-001/002 | 1 | 같은 파일 전체,15초 조건 통과 |
+| [pages/bookkeeping-export.test.tsx](../../FE/user-web/src/pages/bookkeeping-export.test.tsx) | LED-006 | 1 | 같은 파일 전체,15초 조건 통과 |
+| [pages/bookkeeping-income.test.tsx](../../FE/user-web/src/pages/bookkeeping-income.test.tsx) | LED-002 | 2 | 같은 파일 전체,15초 조건 통과 |
+| [pages/bookkeeping-overview.test.tsx](../../FE/user-web/src/pages/bookkeeping-overview.test.tsx) | LED-001 | 1 | 같은 파일 전체,15초 조건 통과 |
+| [pages/invoice-payments.test.tsx](../../FE/user-web/src/pages/invoice-payments.test.tsx) | INV-009 | 8 | 같은 파일 전체,15초 조건 통과 |
+| [pages/proposal-automation.test.tsx](../../FE/user-web/src/pages/proposal-automation.test.tsx) | PRO-006 | 26 | 같은 파일 전체,15초 조건 통과 |
+| [pages/scheduling-edit.test.tsx](../../FE/user-web/src/pages/scheduling-edit.test.tsx) | SCH-002/003 | 3 | 같은 파일 전체,15초 조건 통과 |
+| [pages/scheduling-public.test.tsx](../../FE/user-web/src/pages/scheduling-public.test.tsx) | SCH-005 | 1 | 같은 파일 전체,15초 조건 통과 |
+| [app/router/contract-lifetime.test.tsx](../../FE/user-web/src/app/router/contract-lifetime.test.tsx) | CON-001~004 | 14 | 같은 파일 전체,15초 조건 통과 |
+| [app/router/invoice-content-entry.test.tsx](../../FE/user-web/src/app/router/invoice-content-entry.test.tsx) | INV-003 | 2 | 같은 파일 전체,15초 조건 통과 |
+| [app/router/invoice-delivery.test.tsx](../../FE/user-web/src/app/router/invoice-delivery.test.tsx) | INV-007 | 4 | 같은 파일 전체,15초 조건 통과 |
+| [app/router/invoice-receipt.test.tsx](../../FE/user-web/src/app/router/invoice-receipt.test.tsx) | INV-008 | 5 | 같은 파일 전체,15초 조건 통과 |
+| [app/router/proposal-entry.test.tsx](../../FE/user-web/src/app/router/proposal-entry.test.tsx) | PRO-001~005 | 7 | 같은 파일 전체,15초 조건 통과 |
+| [features/bookkeeping/data/overview-connected.test.ts](../../FE/user-web/src/features/bookkeeping/data/overview-connected.test.ts) | LED-001/006/007 | 1 | 같은 파일 전체,15초 조건 통과 |
+| [features/invoices/data/invoice-settings-ledger.test.ts](../../FE/user-web/src/features/invoices/data/invoice-settings-ledger.test.ts) | INV-005/006·LED-001/006 | 1 | 같은 파일 전체,15초 조건 통과 |
+| [features/invoices/data/invoice-time-store.test.ts](../../FE/user-web/src/features/invoices/data/invoice-time-store.test.ts) | TIM-004·INV-004 | 1 | 같은 파일 전체,15초 조건 통과 |
+| [features/proposals/data/proposal-automation.test.ts](../../FE/user-web/src/features/proposals/data/proposal-automation.test.ts) | PRO-006 | 1 | 같은 파일 전체,15초 조건 통과 |
+
+<a id="stage3-draft-20261216"></a>
+## 2026-12-16 3단계 데이터 관계 초안 작성·자체 점검
+
+**판정: 요구125개 대응 초안 작성·양방향 자체 점검 후 별도 검토 대기.** 작성 과정의 자체 점검을 사용자가 요청하는 다음 별도 검토/단계 최종 승인으로 대체하지 않는다. 4단계 API 윤곽·5단계 상세 설계 및 이후 단계는 미착수다.
+
+### 기준·범위
+
+- 사용자 요청: 3단계만 작성하고 요구별8항목/125개 전체 대응, FE·결정·코드·원본과 양방향 점검. 현재 FE로 확인되는 동작은 재승인받지 않는다.
+- 실제 Git 기준: `main`, HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`. 착수 시 Markdown8개 수정(기존 누적630추가/255삭제), staged/untracked 없음. fetch/pull이나 원격 비교는 하지 않았다.
+- 착수8개 문서의 내용/해시를 저장해 기존 변경과 이번 변경을 구분했다. 기존 G/TG/원본·제품 코드·DB·Prisma·SQL을 수정하지 않고 계획 안에 [DATA_RELATIONSHIPS.md](DATA_RELATIONSHIPS.md)를 추가했다. TODO 진입과 기존7개 계획 문서의 현재 상태/참조 및 잘못된 시간 청구 단정만 보완했다.
+- 판단 기준: 최신 사용자 FE 기준 → 현행 PM/UX 결정·기술/DB 규칙 → 현재 FE 저장/접근/값 코드 → 원본/기존 검수 근거. 과거 Proposed DB 스키마·기능 제거 이력은 현재 모델 확정/기능 삭제 승인이 아니다.
+- 대조: 요구/기능명세125개·기존35개 feature/43개 페이지 및 Admin 대응, 모델/저장소/어댑터의 관계·소유권·독립 저장/복사. 기존 BE 등록/소스 대응을 이어 사용하고 Auth/Workspace/User 처리·Prisma32모델/25enum·로컬 SQL75개 목록과 관련 소속/참조/삭제 제약을 확인했다.
+- 원본은 기존134개 F 대응을 유지하고 고객 필드·공개 응답/공유·시간 편입·멤버 제거의 ANALYSIS를 직접 다시 읽었다. TG42의 안내 범위1~9 사용자 확인과 개발 검증/이번 소스 확인을 구분했다. 전체 원본 이미지·모든 FE 파일·SQL 전체 실행을 새로 전수 검증한 것은 아니다.
+
+### 작성 중 발견·보완과 자체 재대조
+
+| ID | 발견/관계 위험 | 보완·근거 및 재대조 |
+| --- | --- | --- |
+| S3-R01 | 이전 요구/기능명세가 시간 청구 저장 시 billed 전환 및 다른 청구서의 동일 시간 중복 차단을 현재 구현으로 단정 | [updateDocument](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts)는 문서만 갱신, [시간 어댑터](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts)는 원본 flag를 필터하지만 다른 청구서를 조회하지 않음. [내용 검증](../../FE/user-web/src/features/invoices/model/invoice-content.ts)은 per-invoice 중복만 차단. [기존 테스트 소스](../../FE/user-web/src/features/invoices/data/invoice-time-store.test.ts)는 저장 후 project 불변/다른 청구서 prepare를 명시. REQ-INV-004 수용 기준·TIM-004/INV-004 명세·연결 확인·Q-013·이번 관계를 정정. 현재 N:M snapshot/문서 내부1회, 글로벌 유일 제약은 새 정책. 이번 실행 재현/코드 수정 없음 |
+| S3-R02 | 화면/요구별 테이블 또는 현재 없는 예약·고객 인증·지원 접수·실거래를 만들 위험 | 20영역125개에 기존 객체 참조/투영·C/V·추가 객체 불필요 이유를 기록. 공개 예약 슬롯은 계산/선택, 지원은 안내, 문서 종류subscription과 제품 구독은 별개로 재대조 |
+| S3-R03 | 실제 참조·독립 복사·시점 고정값·현재 설정을 하나로 합칠 위험 | 템플릿/서비스 복사, 문서 브랜드/청구 기본값 snapshot, 기존 청구에도 적용되는 공통 표시 설정, 최신 폼 게시본 링크와 응답 당시 snapshot을 분리. 폼 원본에 프로젝트 필수 관계를 만들지 않음 |
+| S3-R04 | 하나의 창/업무를 전부 원자 저장으로 일반화할 위험 | 고객 선저장→프로젝트/제안, 제안 리마인더/하위 규칙, 구독 해지/의견 독립 저장. 고객+기본 담당자, 템플릿 일괄 복사, receipt+paidMinor/상태, 폼 응답+접수, CSV 전 행은 함께 확정. receipt 장부는 조회 투영임을 확인 |
+| S3-R05 | 작업·필드·소속 삭제가 이력/원본까지 제거될 위험 | 작업 삭제와 저장 시간 보존, 필드 정의 삭제의 모든 고객 값 제거, 응답 삭제 후 접수 식별 유지, 멤버 접근 회수와 계정/타 공간/과거 행위자 보존을 분리. Actor cascade/createdBy restrict 재사용 영향 기록 |
+| S3-R06 | 과거 DB 후보나 Prisma만으로 관계를 확정할 위험 | 현재32모델을 B01~06으로 전수 분류. SQL의 기본 팀 부분 유일, Object/List XOR, ListEntryValue 복합 FK·열별SET NULL·쌍 null·DEFERRABLE, View 단일ID 경계를 확인. 과거 Company/Contact 등 제거 SQL과 현재 모델 부재를 구분 |
+| S3-R07 | FE/BE 역할·회사명·locale·금액/날짜를 임의 통일할 위험 | FE 역할/초대 범위와 BE 플랫폼/공간/팀 역할 분리, 기존 공간 이름80자·프로필ko-KR/en과 FE 회사120자·ko/ja/en 차이를 보완 후보로 기록. 통화/초/미입력요율/일자/UTC·IANA 기준을 기능별 유지 |
+| S3-R08 | 초안의 캘린더 연결을 공간당 하나로 제한할 위험 | [예약 store](../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts)는 연결 배열이며 같은 provider/account/owner만 재사용. 공간/Owner당0..N으로 정정하고 유형→연결/캘린더1, slug는 유형ID 대체가 아님을 재대조. 공개 회사명은 유형 생성 시 공간명 저장본임도 구분 |
+
+S3-R01은 기존 문서의 잘못된 구현 단정을 고친 것이다. 이전 S2-R/테스트 이력은 삭제하지 않으며, 과거 문구와 충돌하면 이번 정정이 현재 기준이다. 코드에 없는 문서 간 일회 청구 제한을 이미 승인된 FE 사실로 남기지 않는다.
+
+### 양방향 대응과 검증
+
+- 요구/명세 → 관계: 20영역125개에 요청8칸, 필수/선택·범위·삭제·참조/복사·확정·금액/시간·모델 후보와 근거를 기록했다. 기존 FE 역색인125행에서 각 관계 앵커로 이동할 수 있다.
+- 관계 → 근거: 객체 묶음D01~16과 기존 후보B01~08을 해당 요구/FE 저장소·타입·어댑터·기존 BE/SQL·F/G/TG 기록으로 되짚었다. 조회/안내/접근성은 새 영속 객체를 강제하지 않았다. 시점값 보존과 실제 파일/인증/외부 실행 후속 조건을 분리했다.
+- 실행한 확인: 로컬 Git/기존 diff·원본8파일 내용/해시 확인, 요구/명세/관계125개 ID·8칸·역참조·로컬 링크/앵커·기존 모델 분류/SQL 수·단계 상태·UTF-8/공백·기존 변경 보존의 정적 문서 검사. 최종 검사에서 아래 항목을 확인했다.
+  - 요구125개 = 기능명세125개 = 데이터 관계125개. 관계별8칸·근거·모델 후보, FE 역색인125개 링크에서 누락/중복 없음.
+  - 계획/진입 문서9개, 로컬 링크·앵커2,966개 유효. 기존 원본134개·질문28개 대응 유지.
+  - FE feature35개·페이지43개·라우트 패턴664개·query16그룹, BE controller25개 대응을 기존 색인과 대조. 이는 소스/문서 대응 검사이며 해당 화면·endpoint 실행 검증이 아님.
+  - Prisma32모델·25enum, 로컬 SQL75개 목록과 모델 분류 일치. 연결·삭제에 영향을 주는 SQL을 읽었으며 DB 적용/실행 검증은 아님.
+  - 착수 전8개 문서의 검토 이력 보존. 요구 수용 기준 정정은INV-004, 기능명세 본문 정정은TIM-004/INV-004로 한정. 그 외 기존 문서 변경은 상태·참조·정정 근거 동기화.
+  - 변경 경로는 기존8개 Markdown과 신규DATA_RELATIONSHIPS.md뿐이며 staged 없음. 정적 검사 오류0건, `git diff --check` 통과.
+- 미실행: 타입/lint/unit/build/install, 새 브라우저·사용자 재검수, 실제 BE/DB/외부 서비스 접속·마이그레이션 실행, 서버/캐시/탭/목 데이터 조작, API 윤곽/상세 스키마 설계, 제품 수정, 커밋/merge/push/배포. 문서 변경이므로 제품 테스트를 새로 실행하지 않았다.
+- 초기 조회에서 잘못 추정한 파일 경로·PowerShell 인용/출력 인코딩 오류가 있어 파일 목록과 UTF-8 임시 읽기 스크립트로 다시 확인했다. 실패한 조회/잘린 출력을 완독 또는 검증 통과로 세지 않았다.
+
+### 남은 상태
+
+- Q-018: 개별/일괄 개인 비용 전환의 연결 해제/유지 차이, 관련 관계 제약 미확정 유지.
+- Q-028: Admin 지연 응답은 요청/세션 적용 경계 문제, DB 관계 변경으로 해결했다고 처리하지 않음. 경합 실행 재현/수정 대기 유지.
+- 이전 테스트: 기본5초 전체2,140건 중2,056통과·84실패. 실패19파일130건은15초 조건 통과했으나 기본 조건 전체 재통과 아님. 이번 재실행 없음; 안정성/정리·동시성 검증은 별도 잔여.
+- 기존 정책/자료/BP-052·U24/G06·Office 대기, UWR-001/002 종료·VoiceOver 음성 제외 유지. 실제 외부 결과·보존 기간·운영 조건을 임의 확정하지 않음.
+- 다음 작업은 **3단계 산출물 별도 검토**다. 사용자가 요청하기 전4단계나 물리 설계/구현을 시작하지 않는다.
+
+<a id="stage3-review-20261217"></a>
+## 2026-12-17 3단계 1차 별도 검토·보완
+
+**판정: 125개 요구 전체 대응 재검토와 발견 사항 보완 완료 / 미결·실행 검증 잔여 추적.** 작성 당시의 자체 점검과 구분한 사용자 요청 검토다. 4단계 API 윤곽·5단계 DB/API 상세 설계는 시작하지 않았다.
+
+### 기준과 보존 범위
+
+- 착수 시 `main`, HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`. 기존 Markdown 수정8개와 미추적 DATA_RELATIONSHIPS.md 1개, staged 없음. 9개 파일의 내용·해시를 별도 임시 기준본으로 남겼다.
+- 현재 요구125개·기능명세125개·관계125개를 전수 대조하고 관계의8항목을 다시 읽었다. 원본/기존 결정/FE 저장 코드로 되짚되, 제품 소스는 직전 작성 때와 같은 HEAD이고 새 변경이 없으므로 아래에 새로 읽은 근거와 재사용 근거를 구분했다.
+- AGENT 진입·DB_SCHEMA·기획 검토·BE 규칙을 재확인하고 현행 FE 우선/과거 스키마 후보 비확정 기준을 유지했다. 기존 Actor의 소속 FK/삭제 제약은 현재 Prisma와 관련 SQL 근거를 함께 읽는다. 원격 DB 적용 여부는 이번에도 확인하지 않았다.
+- 이번 보완은 데이터 관계14개 요구와 그중 기능명세7개에 관련된다. 요구 ID/수용 기준125개·원본 F134개·Q28개는 유지한다. 기존 S3-R01 시간 청구 정정과 이전 검토/테스트 이력을 보존한다.
+
+### 발견 사항과 수정 후 재대조
+
+| ID / 중요도 | 미흡했던 점·영향 | 보완과 확인 근거 |
+| --- | --- | --- |
+| S3-V01 / Major | FE actorId·팀 행 ID·Prisma Actor를 같은 식별자로 읽을 수 있었고, 가입에서 초기 공간 문맥을 함께 만드는 경계가 약했음. 인증/업무 FK와 대리 시간 기록의 주체를 잘못 연결할 위험 | 공통 식별자 표와 AUTH-001/004/007·TIM-001·SET-001·TEAM-003·QUA-004 보완. [PreviewScope](../../FE/user-web/src/features/preview/model/preview-types.ts)의 actorId는 계정 ID, [TeamRow](../../FE/user-web/src/features/team/model/team-types.ts)는 초대/소속 행 ID. [인증 store](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts)의 일반 가입은 계정에 초기 공간/Owner 문맥을 포함하고, 초대 수락은 같은 TeamRow ID를 별도 계정과 연결. [시간 store](../../FE/user-web/src/features/time-tracking/data/create-time-store.ts)의 memberId는 기록 대상이며 대리 입력 actor와 다를 수 있음. 실제 UUID/키 설계는 하지 않음 |
+| S3-V02 / Major | 팀원 제거 후 모든 과거 기록에 당시 이름이 보존되는 것처럼 읽히고, 활성 관계 검사와 과거 연결 읽기가 구분되지 않았음 | TSK-003·TIM-003·TEAM-004 및 공통 관계 보완. [팀 제거](../../FE/user-web/src/features/team/data/create-team-store.ts)는 작업/시간을 수정하지 않음. [작업 store](../../FE/user-web/src/features/tasks/data/create-task-store.ts)는 남은 assigneeId의 이름 조회 실패 시 null, edit은 전체 draft의 담당자를 다시 검사. [시간 조회](../../FE/user-web/src/features/time-tracking/data/create-time-store.ts)는 기존 memberId/금액을 보존하며 이름을 Former member로 표시. 실제 snapshot이 있는 활동의 당시 이름만 보존한다고 구체화. [Prisma Actor](../../BE/prisma/schema.prisma)의 cascade/restrict와 충돌하지 않는 후속 표현 필요; 제거 정책 변경/런타임 재현은 아님 |
+| S3-V03 / Major | 브랜드 설정을 항상 독립 저장으로만 적어, 로고 수정 시 회사 설정과 함께 확정해야 하는 조건을 누락. 회사/브랜드 버전 snapshot도 모호했음 | SET-001/002·공통 확정 표 보완. [saveBranding/saveSettings](../../FE/user-web/src/features/company-setup/data/create-company-store.ts)는 브랜드만 저장할 때 최신 회사/로고를 보존하고, logoChanged=true일 때는 회사 revision도 검사하여 공통 로고+기본값+두 revision을 함께 갱신. 문서 브랜드 snapshot의 실제 값은 companyId/defaultsRevision/defaults/logo. [기존 테스트 소스](../../FE/user-web/src/features/company-setup/data/branding.test.ts)에서도 회사/브랜드 교차 편집을 확인했으며 이번에 실행하지 않음 |
+| S3-V04 / Major | 공개 회사 slug의 유일 범위·비활성 주소 보존이 관계 초안에 빠져 예약 유형 slug와 혼동할 수 있었음 | SET-003 보완. [saveSettings](../../FE/user-web/src/features/company-setup/data/create-company-store.ts)는 모든 다른 공간의 동일 slug를 거절하고 비활성 회사도 제외하지 않음. [형식 검증](../../FE/user-web/src/features/company-settings/model/settings-types.ts)은 소문자/숫자/분리 하이픈1~60자. [F118](<../../bonsai_analysis/flows/Settings/Disabling public profile/ANALYSIS.md>)의 비활성 후 URL 보존 관찰과 구분해 FE의 유일성을 명시. 공간/유형 ID로 식별하는 예약 주소에는 같은 제약을 강제하지 않음 |
+| S3-V05 / Major | 작업 템플릿의 sourceId/sourceRevision이 생성 작업에도 영구 출처 관계로 저장되는 것처럼 읽힐 수 있었음 | TSK-010·공통 복사 표 보완. [createBatch](../../FE/user-web/src/features/tasks/data/create-task-store.ts)는 출처/버전을 입력 검증·메모리 batches.signature에 사용하고, [Task 타입](../../FE/user-web/src/features/tasks/model/task-types.ts)/생성 객체에는 넣지 않음. 작업/하위/첨부는 새 ID의 독립 복사. 영구 적용 이력 기능이나 source FK 생존 제약을 새로 확정하지 않음. [F129](<../../bonsai_analysis/flows/Tasks/Adding a task (template)/ANALYSIS.md>)은 프로젝트 적용 결과의 근거이며 영구 provenance 저장 증거가 아님 |
+| S3-V06 / Minor | 언어 선호의 저장 위치·소유 범위·실패 동작이 ‘현재 저장 정책’으로만 남아 있음 | QUA-001·저장 위치 L 보완. [locale.ts](../../FE/user-web/src/lib/i18n/locale.ts)는 origin의 localStorage `onehand.locale`만 사용. 사용자/공간별 서버 선호가 아니며 읽기 실패는 ko, 쓰기 실패에도 현재 선택 유지. [Provider](../../FE/user-web/src/lib/i18n/locale-provider.tsx)는 현재 문서 상태를 갱신하고 별도 탭 즉시 동기화는 하지 않음. 계정·업무 영속성으로 확대하지 않음 |
+| S3-V07 / Minor | REQUIREMENTS 하단의 현행 인계 문구에 ‘3단계 이후 미착수’가 남아 상단·실행표와 충돌 | 해당 현재 인계 문구와9개 문서의 현행 상태/참조를 이번 별도 검토 결과로 동기화. 과거 회차의 미착수·검토 대기 기록은 당시 이력으로 유지하고 최신 검토 링크로 구분 |
+
+위 Major는 관계/문서의 해석이 후속 설계를 잘못 이끌 수 있다는 중요도다. 제품 결함을 수정했거나 실서버 장애를 재현했다는 뜻은 아니다. 현재 코드로 확정할 수 있는 조건을 명시했으며 사용자에게 같은 동작의 재승인을 요청하지 않았다.
+
+### 125개 전수 대조 범위
+
+모든 영역에서 요구/명세→관계8칸 및 관계→연결 근거를 대조했다. 아래 ‘재사용’은 동일 HEAD의 직전 읽기 근거를 유지한 것으로, 이번에 모든 제품 파일/원본 이미지를 다시 열거나 실행했다는 뜻이 아니다.
+
+| 영역 / 개수 | 이번에 다시 확인한 관계·조건 | 코드 근거 확인 방식 |
+| --- | --- | --- |
+| PUB / 12 | 콘텐츠·평가·가입 의도·공개 청구 초안과 업무 원장 구분 | 기존 공개 소스/원본 대응 재사용 |
+| AUTH / 7 | 계정·초기 공간·challenge·복구/추가 인증·회사 완료 | register/cancelEmailChallenge/초대 수락·회사 finish 새로 읽음; 나머지 기존 근거 재사용 |
+| NAV / 4 | 현재 소속·최근 방문·집계·오류 복귀의 수명 | 기존 탐색/검색/라우터 근거 재사용 |
+| CLI / 6 | 고객/담당자·공통 필드/개별 값·파일·포털 | 기존 고객/포털 근거 재사용, 자기 회사 contactId와 구분 재확인 |
+| PRJ / 6 | 고객 필수 연결·초기 Owner 팀·단계·태그·요율·연결 업무 | 프로젝트 타입·저장소의 생성/조회/권한 새로 확인 |
+| TSK / 10 | 프로젝트/담당자·하위/활동·상태·보관/삭제·독립 복사 | 작업 타입/store의 members/read/edit/createBatch/remove 및 기존 테스트 소스 확인 |
+| TIM / 4 | 기록 대상과 입력 actor·현재 이름/과거 값·타이머·청구 복사 | 시간 타입/store의 신원 검증·저장/조회, 청구 시간 기존 테스트 소스 확인 |
+| SVC / 3 | 선택 분류·서비스 원본·템플릿 분류 재사용/복사 | 서비스 save/copy 새로 확인 |
+| PRO / 6 | 고객/프로젝트·템플릿 snapshot·패키지·전달·수락·자동화 독립 저장 | 제안 타입/create/send 새로 확인, 자동화 근거 재사용 |
+| CON / 4 | 당사자·조건·유형과 가이드·작성자 서명 | 기존 계약 타입/저장소/서명 근거 재사용 |
+| INV / 9 | 내용/기본값/표시 설정·시간 snapshot·전달·입금·가상 연결 | 기존 저장/어댑터 근거 재사용, 시간 저장 후 원본 불변/다른 문서 편입 테스트 소스 재확인 |
+| FRM / 8 | 내용/설정 저장 분리·최신 게시본·공유·응답 snapshot·삭제 후 접수 | 기존 폼 저장/공개/응답 근거 재사용 |
+| SCH / 5 | 연결0..N·유형/캘린더·시간대·브랜드·공개 계산 슬롯 | 기존 예약 근거 재사용; 회사 slug 유일성과 다른 식별 범위 재대조 |
+| LED / 8 | receipt 투영·수동 수입·비용/분류·일괄·CSV·은행 안내 | 개별/일괄 비용 명령 새로 읽어 Q-018 차이 유지, 나머지 기존 근거 재사용 |
+| SET / 8 | 회사·브랜드/로고 공동 저장·공개 slug·개인 설정/삭제 확인 | 회사 saveSettings/saveBranding/snapshot/publicCompany·검증 타입·기존 테스트 소스 새로 확인; 개인 설정 근거 재사용 |
+| TEAM / 4 | 초대 행과 사용자 연결·접근 범위·회수 후 과거 참조 | 팀 타입/accept/remove·인증 accept/revoke 새로 읽음 |
+| SUB / 4 | 구매/영수증·기간·해지/의견 독립 확정 | 기존 구독 저장/가격/해지 근거 재사용 |
+| BEN / 3 | 추천/혜택 자료·복사·가입 인계와 실제 귀속 구분 | 기존 참고 콘텐츠/추천 근거 재사용 |
+| ADM / 2 | 플랫폼 역할·세션·로그아웃/지연 응답 | AuthProvider를 다시 읽어 Q-028 미해결 확인, 서버 guard 근거 재사용 |
+| QUA / 12 | 저장 수명·권한·중복·값·파일·보안·외부/운영 경계 | locale/Provider·Prisma 소속/행위자 참조 재확인, 나머지 기존 기준 재사용 |
+
+관련 원본 F118/119/123/129/133의 목적·관찰 범위를 다시 읽었다. 특히 F123은 대기 초대 제거만 보여주므로 가입 멤버 제거 이후 동작의 근거는 현재 FE다. TG42의 사용자 검수 완료는 안내 범위1~9의 목 동작이며 이번 관계 검토·모든 예외·실서비스 검증과 합치지 않는다.
+
+### 검증과 미실행
+
+- 실행: Git/기존 diff·9개 기준본 확인, 125개8항목/기능명세/역참조·로컬 링크/앵커·UTF-8·질문/원본 대응·32개 모델/75개 SQL 목록·단계 상태·변경 범위·기존 검토 이력의 정적 검사, `git diff --check`.
+- 최종 정적 결과: 문서9개·로컬 링크/앵커3,026개 유효, 요구/기능명세/관계 각125개·관계8칸·역참조125개 일치, F134개/Q28개 유지, 오류0건·diff 검사 통과. 이번 기준본 대비 관계14개·명세7개만 본문 보완했으며 요구125행의 수용 기준은 변경하지 않았다. 착수 전 검토 이력은 그대로 포함되고 변경 경로는 기존9개 Markdown뿐이다. main/HEAD 유지·staged 없음·제품/Prisma/SQL 변경 없음도 확인했다.
+- 미실행: 제품 unit/type/lint/build/install, 브라우저/사용자 재검수, Admin 경합 실행 재현, 실제 API/DB/외부 서비스 접속·마이그레이션, 서버/캐시/기존 탭/목 데이터 조작. 기존 테스트 **소스를 읽은 것**과 테스트 **실행**은 구분한다.
+- 일부 최초 파일 경로/Windows wildcard 조회와 문서 수정 보조 스크립트의 표 파싱이 실패했다. 실제 경로/행 분리 규칙으로 바로잡고 다시 확인했다. 파싱 실패 시 기능명세는 저장 전이었으며 재실행 후 변경 항목·중복·링크를 검사했다. 실패/잘린 출력을 검증 통과로 세지 않았다.
+
+### 남은 상태와 다음 범위
+
+- Q-018: 개별 개인 비용 전환은 고객/프로젝트를 해제하지만 일괄 전환은 유지한다. 관계 제약에 직접 영향하며 통일 미결이다.
+- Q-028: Admin의 늦은 응답 적용 위험은 요청/세션 수명 문제다. 관계 보완으로 해결되지 않았으며 실행 재현/수정 검증 대기다.
+- 이전 테스트 잔여: 기본5초 전체2,140건 중2,056통과·84실패, 실패19파일130건의15초 재실행 통과 이력 유지. 기본 조건 전체 재통과·타임아웃 후 정리/동시성 안정성은 미확인이고 이번 재실행은 없다.
+- 현재 FE의 조건은 재결정받지 않는다. 과거 비활성 연결의 물리 표현·파일/신원 보존 기간·실제 인증/외부 결과 등 FE로 확정할 수 없는 조건은 기존 Q와 후속 설계 범위로 남긴다. 이번에 새 사업 정책·Q·요구 ID를 추가하지 않았다.
+- UWR-001/002 종료·VoiceOver 음성 제외, G06/Office·BP-052/U24·자료/정책 대기를 유지한다. **다음 단계는 별도 요청 시 4단계 API 윤곽**이며 이번에는 착수하지 않았다. 제품·Prisma·SQL 변경, 커밋·merge·push·배포 없음.
+
+<a id="stage3-second-review-20261217"></a>
+## 2026-12-17 3단계 2차 별도 검토·보완
+
+**판정: 관계 초안 125개 대응 검토 완료. 경미한 설명 보완1건을 반영한 뒤 재대조했으며, 현재 검토 범위에서 추가로 발견한 누락·모순은 없다.** 다음은 별도 요청 시4단계 API 윤곽이다. 이는 미지의 결함이 전혀 없거나 실서비스 검증이 끝났다는 뜻이 아니며, 이번에4단계를 시작하지 않았다.
+
+### 기준·범위와 대조 방식
+
+- `main`, HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`. 착수 시 기존 Markdown 수정8개·미추적 관계 초안1개·staged 없음. 9개 파일의 내용/해시를 이번 회차 기준본으로 별도 보관했다. 기존1~3단계 검토 이력과 S3-R01/S3-V01~07 보완을 유지한다.
+- 20영역125개 관계 항목의 필수/선택·소유 범위·저장/삭제·확정 단위를 다시 읽고, 요구/기능명세 및 공통 객체·복사/시점값·금액/시간·기존 모델 후보와 모순되는지 확인했다. 8개 필드·ID·역참조 존재 검사는 별도 정적 검사이며 의미 검토를 대신하지 않는다.
+- 현재 FE 우선·과거 DB 후보 비확정·원본/사용자 목 검수와 실제 서버 검증 분리 기준을 유지했다. 현재 제품 소스/참고 자료는 직전 회차와 동일한 HEAD이며, 이번에 소스를 새로 읽은 범위와 이전 근거를 재사용한 범위를 아래에 구분한다.
+
+| 대조 범위 | 이번 확인 근거와 결과 |
+| --- | --- |
+| 계약(CON) | [계약 저장소](../../FE/user-web/src/features/contracts/data/create-contract-store.ts)의 생성/전환/tour/moveTour/서명과 타입을 다시 읽음. 가이드 키의 사용자 범위 설명을 아래 S3-W01로 보완. 원본 F026/027/028의 목적·관찰 범위도 재확인했으며, 원본 캡처만으로 다중 사용자의 공유 여부를 추정하지 않음 |
+| 폼·예약(FRM/SCH) | [폼 저장소](../../FE/user-web/src/features/forms/data/create-form-store.ts)·타입/입력 검증, [예약 저장소](../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts)·타입을 다시 읽음. 내용/설정 버전 분리·최신 게시본/응답 snapshot·공유의 선택 연결·삭제 후 접수 유지, 연결/캘린더/유형 범위와 예약 미생성 경계 일치 |
+| 서비스·제안·청구(SVC/PRO/INV) | [서비스 복사](../../FE/user-web/src/features/services/data/create-service-store.ts), [제안 자동화](../../FE/user-web/src/features/proposals/data/create-proposal-automation-store.ts), [가상 결제 연결](../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts), [입금 어댑터](../../FE/user-web/src/features/invoices/data/invoice-receipt-adapter.ts)·청구 타입을 다시 읽음. 분류 재사용/독립 복사·규칙과 리마인더 독립 저장·기존 연결 보존·receipt 집계 일치. 청구 시간 S3-R01의 저장소/어댑터/기존 테스트 소스도 재확인했으며 원본 billed 전환이나 문서 간 중복 차단을 다시 도입하지 않음 |
+| 장부·제품 구독(LED/SUB) | [CSV 반입](../../FE/user-web/src/features/bookkeeping/data/expense-import-commands.ts), [일괄 비용](../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts), [구독 구매](../../FE/user-web/src/features/product-subscription/data/create-subscription-store.ts), [해지/의견](../../FE/user-web/src/features/product-subscription/data/create-cancellation-commands.ts)을 다시 읽음. 전 행/전 대상 확정·구매/영수증 동시 확정·해지와 의견 독립·조회 실패 시 결과 보존 일치. Q-018 통일은 미해결 |
+| 고객·탐색·개인 설정(CLI/NAV/SET) | [고객 생성/편집](../../FE/user-web/src/features/clients/data/create-client-store.ts)의 연결/삭제 범위를 재검색하고, [최근 방문](../../FE/user-web/src/features/global-search/data/create-search-store.ts), [대시보드 집계](../../FE/user-web/src/features/dashboard/data/create-dashboard-store.ts), [프로필](../../FE/user-web/src/features/account-settings/data/create-profile-store.ts), [알림](../../FE/user-web/src/features/account-settings/data/create-notification-store.ts)을 다시 읽음. 사용자/공간 범위·조회 투영·인증 자격과 표시 이메일 분리 일치 |
+| 이전 보완·공통(AUTH/PRJ/TSK/TIM/TEAM/ADM/QUA) | S3-V01~07의 수정본과 근거를 역대조. 회사 저장소의 logoChanged/두 revision/slug, 작업 적용의 signature, 시간의 memberId/Former member, 언어 저장소를 다시 확인. [Admin AuthProvider](../../FE/admin-web/src/features/auth/auth-provider.tsx)의 await 뒤 결과 적용 위험도 유지. 나머지 인증·프로젝트·팀/작업 기능의 변경 없는 기존 소스 대조 근거는 1차 기록을 재사용 |
+| 공개·혜택·BE/원본(PUB/BEN 및 공통) | 125개 요구 대응과 읽기 자료/방문 상태·업무 원장의 구분을 재확인. 그 외 공개 콘텐츠·혜택·BE32모델/관련 SQL·현행 결정·원본 F134 및 TG 검수의 내용 근거는 변경 없는 이전 기록을 재사용하고 경로/대응 수를 정적으로 확인. 이번에 모든 원본 이미지·BE파일·75개 SQL 본문을 다시 읽거나 실행한 것은 아님 |
+
+### 발견1건과 보완 후 확인
+
+| ID / 중요도 | 발견한 설명상 부족 | 수정 및 재대조 |
+| --- | --- | --- |
+| S3-W01 / Minor | CON-003의 가이드 진행 상태를 ‘문서별’로만 적어 같은 계약을 읽는 사용자 사이에 공유되는 값으로 해석할 여지가 있었음. ‘변경 Owner Drafted’가 가이드 이동에도 적용되는 것처럼 모호했음 | 관계·기능명세의 CON-003에 작업공간+로그인 사용자+계약별 UI 상태임을 명시. 계약 유형 전환의 Owner/Drafted 제한과 계약 읽기 범위의 개인 가이드 진행을 분리. store의 `tours` 키·`tour/moveTour`·`convert`를 수정 문구와 다시 대조하여 계약 revision/본문/서명과 독립·서버 저장 미확정을 확인. 새 객체/정책/수용 기준을 추가하지 않음 |
+
+보완 후 CON-003 → 계약 store → 기존 요구/원본 → 관계/명세 순서로 다시 대조했다. 공통 V/M 수명과도 일치하며, 이번 수정이 다른125개 대응이나 기존 저장 단위를 바꾸지 않음을 확인했다. 1차 보완 내용과 시간 청구 정정도 유지된다.
+
+### 실행한 검사와 미실행
+
+- 실행: Git 상태/기존 변경과 이번9개 기준본 비교, 위 소스/문서 정적 대조, 요구/명세/관계125개·8항목·역참조·로컬 링크/앵커·UTF-8·현재 단계·기존 검토 기록 보존·변경 경로의 정적 검사, `git diff --check`.
+- 최종 정적 결과: 요구/기능명세/관계 각125개·관계8항목·역참조125개 일치, 로컬 링크/앵커3,051개·F134개·Q28개·기존32모델/75개 SQL 목록 확인, 오류0건·diff 검사 통과. 이번 기준본 대비 본문 변경은 관계/기능명세의 CON-003 각1개이며 요구125행과 기능명세125개 확인 기준은 그대로다. 기존 검토 이력·main/HEAD·staged 없음·기존9개 Markdown 외 변경 없음도 확인했다. 링크/개수 검사는 런타임 검증 건수가 아니다.
+- 미실행: 제품 테스트·타입·lint·build·설치, 브라우저/사용자 재검수, Admin 경합 실행 재현, 실제 API/DB/외부 서비스·마이그레이션, 서버/캐시/기존 탭/목 데이터 조작. 테스트 소스 확인을 테스트 통과로 계산하지 않았다. 4~10단계·제품/Prisma/SQL 수정·커밋/merge/push/배포도 미실행이다.
+- 일부 최초 파일 경로/검색식은 일치하지 않아 파일 목록/실제 경로로 바로잡았다. 긴 출력 중 잘린 부분은 범위를 나눠 다시 읽었으며 실패한 조회를 완료 근거로 세지 않았다.
+
+### 단계 전환 판정과 남겨 둔 항목
+
+| 항목 | 현재 판정 | 후속 확정/검증 시점 |
+| --- | --- | --- |
+| 관계 초안 자체 | 125개 대응·필요 객체/관계·소유/수명·참조/복사·확정 단위 검토, 발견1건 보완 후 추가 발견 없음 | 3단계 검토 범위를 통과했으며 별도 요청 시4단계 진행 가능. 새 근거/설계 과정에서 생긴 문제는 기존 요구 ID로 다시 추적 |
+| Q-018 개인 비용 | 개별 전환의 연결 해제와 일괄 전환의 연결 유지 차이 미해결. 선택 관계와 경로별 동작을 모두 기록했으므로 초안에 알려지지 않은 단일 정책을 넣지 않음 | 두 경로를 하나의 동작·DB 제약으로 통일하기 전 결정 필요. 차이를 명시한 API 윤곽 작성까지 일괄 차단하지 않으며, 그 단계에서 임의로 한쪽을 채택하면 안 됨 |
+| Q-028 Admin | 늦은 응답으로 사용자/역할 표시가 돌아올 수 있는 소스상 위험 유지. 데이터 객체 누락과 다름 | Admin 인증 연결/구현에서 요청 수명 차단·실제 경합 재현과 수정 검증 필요. 이번 해결 완료 아님 |
+| 기존 실행 검증 잔여 | 기본5초 전체2,140건 중2,056통과·84실패. 실패19파일130건의15초 조건 통과는 전체 기본 조건 재통과가 아님 | 구현/통합 수용 판단 전에 관련 기본 조건 안정성·타임아웃 후 정리·동시성을 검증. 관계 초안의 문서 검사 성공과 합치지 않음 |
+| 외부 조건·보존/운영 | 기존 Q28묶음·정책/자료 대기 유지. 공급자/기간/실행 결과는 현재 FE만으로 확정하지 않음 | 해당 상세 설계/실연동 확정 전 필요한 결정을 진행. 모든 질문을 지금 다시 묻거나 해결로 바꾸지 않음 |
+
+UWR-001/002 종료·VoiceOver 음성 제외, G06/Office·BP-052/U24·기존 자료/정책 대기는 유지한다. **현재 다음 작업은4단계 API 윤곽이며 요청 대기, 미착수**다.
