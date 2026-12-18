@@ -2,7 +2,7 @@
 
 2026-12-17 KST · **계약 상태: draft** · 4단계 윤곽 별도 검토 이력 유지. **5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [이번 검토 기록](../../EXECUTION_PLAN.md#stage5-1-review-20261217)을 따른다. 영역별 상세 계약·실제 구현 검증 완료를 뜻하지 않는다.
 
-정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. 5-4 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
+정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. [5-4 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
 
 <a id="architecture"></a>
 ## C01. 책임·계층·모듈 협력
@@ -47,7 +47,9 @@ Shared presentation 적용: AuthGuard는 CurrentUserResolver port로 현재 세�
 
 DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장하지 않는다. 저장과 회수의 경쟁은 확정 구간에서 관련 상태를 재검증·잠금 또는 조건부 변경으로 조정한다. 과거 기록 조회에는 과거 소속 ID를 보존하면서 현재 요청자의 접근을 검사한다. 동일 완료 의도 복구에서는 현재 인가와 새 업무 실행 조건을 분리한다. 삭제된 대상은 허용된 최소 소유/접수 기록으로 현재 접근을 검증하고 C06의 결과 복구를 적용하며, 과거 쓰기 상태·옛 revision 검사를 먼저 적용하지 않는다.
 
-[기존 WorkspaceAccessQuery](../../../../BE/src/modules/workspace/application/ports/workspace-access-query.port.ts)는 membership 존재와 workspaceMemberId/actorId만 제공하며 프로젝트 접근/FE 초대 역할을 반환하지 않는다. 5-4는 이를 완료된 권한 계약으로 취급하지 말고 소유 port의 보완과 기존 호출자 영향을 작성한다. P/S의 공개 projection·proof 문맥, O의 공간 Owner와 ADM의 플랫폼 ADMIN은 별도 계약이다. 공개 응답의 이메일 입력·문서 ID·idempotency key만으로 인가하지 않는다.
+[기존 WorkspaceAccessQuery](../../../../BE/src/modules/workspace/application/ports/workspace-access-query.port.ts)는 membership 존재와 workspaceMemberId/actorId만 제공하며 프로젝트 접근/FE 초대 역할을 반환하지 않는다. [5-4 소유 port](../DB-SCHEMA/WORKSPACE_TEAM.md#access)로 현재 소속과 하위 대상까지 재검증한다. P/S의 공개 projection·proof 문맥, O의 공간 Owner와 ADM의 플랫폼 ADMIN은 별도 계약이다. 공개 응답의 이메일 입력·문서 ID·idempotency key만으로 인가하지 않는다.
+
+**5-4 적용 후보**. [NAV-01](NAV_API.md#api-nav-01)에서 얻은 X-Workspace-Membership(UUID 한 개)과 X-Membership-Revision(0~2147483647 십진 정수 한 개)을 TEAM-01·02·05에 필수로 보낸다. 형식 오류는 400, 다른/회수된 소속은 403 또는 은닉 404, 같은 활성 소속의 판본 불일치는 409다. 현재 bearer로 확인한 계정·공간·소속과 서버에서 비교하는 기대값이다. 옛 명령이 재가입한 새 소속으로 확정되지 않게 한다. 동일 활성 소속의 TEAM-02·05는 현재 Owner 인가와 C06의 완료 키·입력 결합 검사를 먼저 한다. 이미 확정된 같은 명령만 요청자·대상의 이후 판본 변화와 분리해 최초 결과를 확인한다. 신규 쓰기는 요청자와 필요한 대상 판본을 각각 검사한다. 조회에 이 예외는 없다. 후속 공간 API는 같은 보호 조건과 구형 소비자 전환을 단위별로 확인한다. NAV-01, 수락 전 TEAM-03·04, 개인/공개/Admin에는 이 헤더를 강제하지 않는다. SETTINGS-12 confirm의 expectedContext.memberId는 같은 팀 행 키이며 recover에는 이전 소속이 필요 없다. TEAM-05는 조회에서 받은 대상 표시 확인값도 [별도 헤더](TEAM_API.md#api-team-05)로 받는다. 표시값·사용자 귀속·제거 권한은 서버 원본과 비교한다.
 
 <a id="wire"></a>
 ## C03. 전달 위치·타입·DTO·응답
@@ -226,7 +228,7 @@ DTO 전체 필드와 enum·null 행렬, response/error envelope 호환, 인증/�
 | --- | --- | --- |
 | main.ts의 ValidationPipe whitelist/forbid/transform, 공통 filter 등록 | DTO 검증·업무 권한·오류 매핑을 분리. 새 code가 자동 HTTP mapping된다고 가정하지 않음 | 전 API, C03/C05 |
 | Auth의 기존 POST 201 유지. refresh는 쿠키와 Origin 검사, logout은 App bearer 세션 회수와 대상 세대 쿠키 삭제 | 일반 변경 idempotency/새200 규칙의 예외. 자격 회전과 안전 복구·전환 브라우저의 Origin/선택 조건은 [인증 전송 계약](AUTH_API.md#browser-context) 적용 | 5-2/5-3 |
-| WorkspaceAccessQuery는 membership/Actor의 최소 정보 | 프로젝트 권한·초대 역할·회수를 지원하는 공개 port 보완 필요 | 5-4 |
+| WorkspaceAccessQuery는 membership/Actor의 최소 정보 | 프로젝트 권한·초대 역할·회수를 지원하는 공개 port 보완 필요 | [5-4 상세 후보](../DB-SCHEMA/WORKSPACE_TEAM.md#access) |
 | User 업무는 preview 메모리 data-source, Admin은 별도 client | DTO를 현재 UI 모델로 변환하고 mock/live/세션 문맥 분리 | 각 단위, Q-028은5-2 |
 | 기존 BE profile 범위와 현재 FE 표시 프로필이 다름 | 표시 이메일과 로그인 자격 분리, 기존 소비자의 필드·validation 영향 명시 | 5-7 |
 | 회사의 settingsRevision/brandingRevision 조건부 검사 | 브랜드만 변경한 경우와 로고도 변경한 경우의 충돌 범위 분리 | 5-6 |

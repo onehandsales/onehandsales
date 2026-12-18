@@ -1,6 +1,6 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). 5-4 이후와 실제 구현은 미착수다.
+4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 이후와 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
 
@@ -40,7 +40,7 @@
 - 코드 → 요구: 위 기존 모듈은 요구 대응 또는 Q-025의 재사용/확장 후보로 분류했다. 범용 View·Object의 존재를 현재 FE에서 사라진 편집 기능을 복원하라는 승인으로 보지 않는다.
 - 요구 → 코드: [요구 역색인](FE_COVERAGE.md#requirement-evidence)의 현재 FE 접점과 위 BE 후보를 대조했다. 전용 업무 API 미확인은 서버 구현 필요 범위이지 FE 기능 누락/삭제의 근거가 아니다.
 - 공간: BE에는 공간 목록/생성 기반이 있지만 현재 User Web의 일반 메뉴에는 공간 선택기가 없다. 현재 FE 범위에는 공간 선택 UI를 추가하지 않는다. FE 소속/접근을 기준으로 Q-003의 BE 대응을 기술 검토한다.
-- 팀: 현재 FE의 기존 계정 초대 수락·가입 멤버 제거/해당 공간 접근 회수는 [팀 저장소](../../FE/user-web/src/features/team/data/create-team-store.ts)와 [목 인증](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts)에서 확인했다. BE WorkspaceMember/TeamMember가 같은 처리와 다중 세션 회수를 보장하는지는 아직 미확인이다.
+- 팀: 현재 FE의 기존 계정 초대 수락·가입 멤버 제거/해당 공간 접근 회수는 [팀 저장소](../../FE/user-web/src/features/team/data/create-team-store.ts)와 [목 인증](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts)에서 확인했다. 현재 필수 userId와 가입일 기본값, 역할·전체 유일키 및 기존 조회만으로는 미가입 행·수락·회수·재가입을 지원할 수 없다. 다중 기기에서의 회수 반영은 미검증이다.
 - 프로필/인증: 같은 이메일 필드 이름만으로 FE 프로필 수정이 BE 로그인 자격까지 변경한다는 계약을 만들지 않았다. 탈퇴·복구·메일 확인·2FA의 실제 정책은 Q-004·005다. [5-3 신규 계약 6개](DETAILED_DESIGN_PLAN.md#unit-5-3)는 현재 외부 자격 교환으로 대체할 수 없다. [과거 계정 요청 SQL과 제거 이력](COMMON/DB-SCHEMA/AUTH.md#deletion-confirmation)을 대조했다. 현행 Prisma에 그 큐는 없고 User 물리 삭제 시 WorkspaceMember CASCADE와 인증 참조 제한이 있다. 신규 3개 모델·세션 소유 복합키·이메일 자격 차단선은 미적용이다. 현재 Prisma에서 WorkspaceMember.user는 CASCADE, ErrorReport.user와 SupportRequest.user는 RESTRICT이며, 계정 삭제 요청 영수증 모델은 없다. [회수 당시 세대 참조](COMMON/DB-SCHEMA/AUTH.md#deletion-confirmation)는 제안이다. AuthSession을 기기·소유자·세대 조건으로 회수하고 같은 T에서 사본을 기록하려면 현재 id 기반 갱신을 보완해야 한다.
 
 이 대조는 정적 등록/호출 경계 확인이다. 서버 기동, 외부 인증·DB 접속, 실제 endpoint 응답 검증은 하지 않았다.
@@ -52,12 +52,12 @@
 | 기존 묶음 | 모델 | 요구 대응·주의 |
 | --- | --- | --- |
 | 계정·인증 | User, UserOAuthAccount, AuthDevice, AuthSession | REQ-AUTH 전체, REQ-SET-004/007. 실제 이메일/소셜·세션 정책과 모델의 적합성을 대조 |
-| 공간·행위자 | Workspace, WorkspaceMember, Team, TeamMember, Actor | REQ-NAV-001, REQ-TEAM 전체, REQ-QUA-004. 현재 FE 역할/초대와 기존 회원/팀 역할은 별개 |
+| 공간·행위자 | Workspace, WorkspaceMember, Team, TeamMember, Actor | REQ-NAV-001/003, REQ-TEAM 전체, REQ-QUA-004. 현재 FE 역할/초대와 기존 회원/팀 역할은 별개 |
 | 범용 고객/업무 정보 | ObjectDefinition, ListDefinition, ListEntryDefinition, ListEntryValueDefinition, AttributeDefinition, RecordDefinition, RecordAttributeValueDefinition, SelectOption, StatusOption, RelationshipDefinition | 고객 필드·기존 업무 데이터의 기반 후보. Invoice/Receipt/TimeEntry 등의 전용 의미가 이미 보장된 것은 아님 |
 | 접수 | ErrorReport, SupportRequest, PublicContactRequest | 오류·지원·문의 기록. 현재 FE 안내/반응 저장과 직접 연결 여부 확인 |
 | 보기 | ViewDefinition, ViewAttributeSettingDefinition, ViewFilterGroupDefinition, ViewFilterConditionDefinition, ViewSortDefinition, ViewGroupDefinition, ViewGroupSettingDefinition, ViewWidgetDefinition, ViewWorkDependencyDefinition, ViewFavoriteDefinition | 조회/표시/조건 기반. 화면과 요구 없는 모델/enum을 새 기능으로 자동 포함하지 않음 |
 
-권한 차이: FE 세션은 `owner/member`, 초대는 `Owner/Collaborator/Partner`와 프로젝트 범위를 표현한다. BE는 `PlatformRole(USER/ADMIN)`, `WorkspaceMemberRole(OWNER/ADMIN/MEMBER)`, `TeamMemberRole(MANAGER/MEMBER)`를 구분한다. 대응·권한 승계는 Q-003·Q-028이며 플랫폼 ADMIN을 업무 Owner와 같게 처리하지 않는다.
+권한 차이: FE 세션은 `owner/member`, 초대는 `Owner/Collaborator/Partner`와 프로젝트 범위를 표현한다. BE는 `PlatformRole(USER/ADMIN)`, `WorkspaceMemberRole(OWNER/ADMIN/MEMBER)`, `TeamMemberRole(MANAGER/MEMBER)`를 구분한다. 대응·권한 승계는 Q-003·Q-028이며 플랫폼 ADMIN을 업무 Owner와 같게 처리하지 않는다. [5-4 이행안](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md#migration)은 필수 userId·전체 쌍 UNIQUE·소속 존재 조회를 함께 전환한다. sidebar의 기본 공간 선택·Actor 첫 행이나 onboarding의 첫 Owner로 수락 결과를 대신하지 않는다. 기존 소속 검색은 JOINED 상태·판본과 프로젝트 관계를 확인할 수 없다. 기존 snapshot의 Actor 옵션과 즐겨찾기도 공간·현재 소속·목적별 전달 범위를 별도로 검증해야 하며 단일 FK만으로 공간 일치를 증명하지 못한다.
 
 금액 차이: 회사/서비스/공개 생성기/장부와 프로젝트/문서의 지원 통화가 다르다. 목 금액 스케일·세금·요율 미입력·시간 정밀도를 하나의 확정 DB 타입으로 바로 옮기지 않는다. 현재 FE 계산·입력 조건을 먼저 기준으로 삼고 Q-002·Q-009·Q-013·Q-018 중 코드로 결정되지 않는 연결/동시성·경로 차이만 후속 설계에서 확인한다.
 
@@ -79,6 +79,6 @@
 - User/OAuth/Device/Session과 Workspace/Member/Actor는 기반 후보다. 이메일 자격·challenge, FE 초대 역할/프로젝트 범위, 회사 설정/표시 프로필과 직접 호환한다고 단정하지 않는다.
 - 기존 공간 생성의80자/표시명 접미사와 FE 회사120자, 기존 프로필 ko-KR/en과 User Web ko/ja/en을 구분했다. 현재 FE를 줄여 기존 BE에 맞추지 않는다.
 - SQL의 기본 팀 부분 유일 인덱스, Attribute의 Object/List XOR, ListEntryValue의 복합 참조·열별 SET NULL·DEFERRABLE·쌍 null을 확인했다. RecordAttributeValue/View 등의 단일 ID FK까지 공간 일치를 보장한다고 일반화하지 않았다.
-- Actor→WorkspaceMember cascade와 업무 createdByActor restrict가 함께 있으므로 팀 접근 회수에 단순 물리 소속 삭제를 적용하는 것은 재검토 대상이다. 과거 시간/문서/행위자 보존은 현재 FE 기준으로 유지한다.
+- Actor→WorkspaceMember cascade와 업무 createdByActor restrict가 함께 있으므로 팀 접근 회수에 5-4는 단순 물리 삭제를 배제하고 접근만 종료한다. 과거 시간/문서/행위자 보존은 현재 FE 기준으로 유지한다.
 - 청구 저장은 현재 문서 snapshot만 바꾸며 원본 시간 billingStatus는 불변이다. 장부 receipt 수입은 별도 수동 원장 생성이 아닌 조회 투영이다. [S3-R01 정정](EXECUTION_PLAN.md#stage3-draft-20261216)을 적용한다.
 - 상세 객체·요구별 재사용/변경/신규 후보는 [데이터 관계](DATA_RELATIONSHIPS.md)에 연결한다. 실제 DB 자료/SQL 실행·API 설계·제품 변경은 하지 않았다.
