@@ -9,7 +9,7 @@
 
 | 구분 | 공통 기준·현재 근거 | 후속 상세 설계에서 확정할 것 |
 | --- | --- | --- |
-| 계정 | User.id와 외부 provider+providerUserId를 분리. 외부 자격 ID나 이메일을 업무 FK로 사용하지 않음 | [5-2](AUTH.md#commit)의 외부 귀속·로그인 세대와 5-3 제한 자격을 분리한다. 갱신·회수는 일반 업무 revision이나 결과 캐시로 대체하지 않음 |
+| 계정 | User.id와 외부 provider+providerUserId를 분리. 외부 자격 ID나 이메일을 업무 FK로 사용하지 않음 | [5-2](AUTH.md#commit)의 외부 귀속·로그인 세대와 [5-3 제한 자격](AUTH.md#challenge-storage)을 분리한다. 갱신·회수는 일반 업무 revision이나 결과 캐시로 대체하지 않음. [회수 당시 세대](AUTH.md#deletion-confirmation)는 같은 T에서 확인한 시점값이며 현재 권한으로 쓰지 않음 |
 | 소속 | WorkspaceMember와 FE TeamRow는 자동 1:1이 아님. 초대 중에는 연결 User가 없을 수 있음 | 5-4에서 pending/가입/회수 행과 기존 소속의 대응 |
 | 행위자 | Actor.id, 로그인 User.id, 기록 대상 membershipId는 서로 다름. Owner 대리 시간 입력의 입력자와 기록 대상 구분 | 5-4/5-12에서 감사 주체·과거 표시 필드와 참조 |
 | 업무 대상 | 신규 영속 ID는 서버/DB가 발급. 현재 신규 업무의 기본 제안은 기존 기반과 맞춘 UUID, PostgreSQL uuid / Prisma String @db.Uuid. 기존 형식 유지 대상과 예외는 개별 계약에 적음 | API ID 매핑과 응답 변환. FE 접두 문자열 ID를 DB UUID로 그대로 저장하거나 접두사로 소유권 검증하지 않음 |

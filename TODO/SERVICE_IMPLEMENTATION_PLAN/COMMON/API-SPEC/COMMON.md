@@ -2,7 +2,7 @@
 
 2026-12-17 KST · **계약 상태: draft** · 4단계 윤곽 별도 검토 이력 유지. **5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [이번 검토 기록](../../EXECUTION_PLAN.md#stage5-1-review-20261217)을 따른다. 영역별 상세 계약·실제 구현 검증 완료를 뜻하지 않는다.
 
-정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. 나머지 단위와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
+정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. 5-4 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
 
 <a id="architecture"></a>
 ## C01. 책임·계층·모듈 협력
@@ -59,7 +59,7 @@ DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장�
 | path | 경로의 `:workspaceId/:id/...`는 해당 소유 객체의 불투명 ID 문자열 필수. 중첩 관계를 모두 확인. `:slug`는 공개 회사 주소이고 전역 유일 조건 적용 |
 | query | GET 필터/검색/정렬/페이지. 타입·허용 enum/range 검사, 미지 필드 거절. 개인 정보인 검색어는 로그/request context에 남기지 않음 |
 | header | 보호 API의 `Authorization: Bearer <App access token>`, `X-Request-Id`는 추적용. 변경 의도는 아래 `Idempotency-Key` 후보. 소속/역할은 header/body의 주장으로 신뢰하지 않음 |
-| cookie | 현재 refresh cookie는 HttpOnly 경계. 인증 API의 cookie/Origin 검사를 유지하고 bearer 업무 API에 쿠키 인증을 묵시 추가하지 않음. [전송·Origin·CORS 설계](AUTH_API.md#transport)의 [세대 선택값·05 전용 헤더](AUTH_API.md#browser-context)는 5-2의 변경 후보이며 기존 서버에 없음 |
+| cookie | 현재 refresh cookie는 HttpOnly 경계. 인증 API의 cookie/Origin 검사를 유지하고 bearer 업무 API에 쿠키 인증을 묵시 추가하지 않음. [전송·Origin·CORS 설계](AUTH_API.md#transport)의 [세대 선택값·05 전용 헤더](AUTH_API.md#browser-context)는 5-2의 변경 후보이며 기존 서버에 없음 · [5-3 제한 쿠키](AUTH_API.md#challenge-wire)는 목적과 발급 계열 전용이며 App 권한이 없다 |
 | body | 명령 DTO. GET body 없음. DELETE의 expectedRevision은 query, 의도는 header 후보로 하여 body 없는 클라이언트와 호환. 다른 변경의 expectedRevision은 body 정수≥0 후보 |
 | 누락/null/빈 문자열 | PATCH 누락=유지, null=명시 해제 가능 필드만, 빈 문자열=검증 후 각 기능의 공란 의미. 명시 저장 PUT의 편집 필드는 모두 전달하며 필수 필드 누락을 임의 초기화로 보완하지 않음. optional 설명이 있으면 그 의미 우선 |
 | 문자열/숫자 | ID/이메일/날짜는 문자열. 입력 금액/수량은 일반 십진 문자열 후보(지수·NaN/Infinity 거절), 저장/응답 minor/seconds/revision은 안전한 정수. 0·null·미입력은 구분. bool을 문자열 truthy로 해석하지 않음 |
@@ -151,7 +151,7 @@ T/U의 일반 도메인 명령에는 외부 호출·outbox 불필요(동일 DB�
 5. 업무 본문·필수 활동 이력·revision·안전한 중복 결과를 같은 transaction으로 확정한다. 내부 DB 충돌 재시도는 외부 부작용 없이 같은 고정 명령에 한정한다. 횟수·대기·잠금 순서·격리 수준은 영역별 변경 집합에 맞춰 정한다.
 6. 응답 소실은 같은 의도로 복구한다. 이후 삭제된 자원의 옛 생성 결과는 재생성하지 않고 최소 접수 결과 또는 계약된404/410으로 안내한다. 보존 만료 뒤 같은 key를 자동 새 생성으로 간주하지 않도록 각 영역이 재시도 가능 기간과 결과 보존/만료 응답을 함께 확정한다.
 
-가입·로그인·refresh·challenge·초대 수락의 비밀 응답은 위 일반 결과 cache에서 제외한다. proof 검증·회전·소모 상태가 우선이며 자격 응답의 안전한 복구는5-2~5-4가 담당한다. 외부 처리 E의 `로컬 접수/진행/결과 불명/완료/실패`는 업무 상태와 분리하고 provider idempotency·event 중복·대사 근거를 보존한다. 메일/결제 결과가 불명일 때 새 외부 실행을 무조건 반복하지 않는다. outbox의 물리 테이블·worker·보존 기간은 해당 외부 계약의 소유 단위에서 정한다.
+가입·로그인·refresh·challenge·초대 수락의 비밀 응답은 위 일반 결과 cache에서 제외한다. proof 검증·회전·소모 상태가 우선이며 자격 응답의 안전한 복구는5-2~5-4가 담당한다. 외부 처리 E의 `로컬 접수/진행/결과 불명/완료/실패`는 업무 상태와 분리하고 provider idempotency·event 중복·대사 근거를 보존한다. 메일/결제 결과가 불명일 때 새 외부 실행을 무조건 반복하지 않는다. outbox의 물리 테이블·worker·보존 기간은 해당 외부 계약의 소유 단위에서 정한다. [5-3](AUTH_API.md#challenge-errors)의 명령 키는 실행 중복 식별용이다. 같은 비밀 응답을 재현하거나 결과를 키만으로 열람할 수 없다. [삭제 요청](SETTINGS_API.md#api-settings-12)도 본인 재확인이 필요하다. 5-3에서 조회권과 변경권은 따로 검증한다. 상태 GET은 특정 POST 미접수의 증거나 비밀 재발급 수단이 아니다. 10의 공개 접수와 SETTINGS-12의 본인 재확인 읽기는 해당 계약의 응답·중복 규칙이 우선한다.
 
 revision 예외는 현재 계약을 보존한다. API-DOCUMENT-09의 독립 규칙 추가, API-TASK-15의 create, API-FORM-06의 공유에 새로운 expectedRevision 입력을 공통 규칙으로 추가하지 않는다. 필요한 부모 존재·현재 게시본·참조 검증과 원자적인 서버 버전 갱신은 유지한다. API-SETTINGS-09/11, API-SCHEDULING-08의 동일 값 저장과 API-FORM-05의 동일 구성 재게시처럼 no-op을 허용한 명령은 버전/업무 이력을 무조건 증가시키지 않는다. 반대로 모든 저장을 no-op으로 정규화하지도 않는다. 버전 증가 시점·대상은 각 소유 단위에서 현재 코드와 대조한다.
 

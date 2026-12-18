@@ -1,6 +1,6 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. 5-3 이후와 실제 구현은 미착수다.
+4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). 5-4 이후와 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
 
@@ -41,7 +41,7 @@
 - 요구 → 코드: [요구 역색인](FE_COVERAGE.md#requirement-evidence)의 현재 FE 접점과 위 BE 후보를 대조했다. 전용 업무 API 미확인은 서버 구현 필요 범위이지 FE 기능 누락/삭제의 근거가 아니다.
 - 공간: BE에는 공간 목록/생성 기반이 있지만 현재 User Web의 일반 메뉴에는 공간 선택기가 없다. 현재 FE 범위에는 공간 선택 UI를 추가하지 않는다. FE 소속/접근을 기준으로 Q-003의 BE 대응을 기술 검토한다.
 - 팀: 현재 FE의 기존 계정 초대 수락·가입 멤버 제거/해당 공간 접근 회수는 [팀 저장소](../../FE/user-web/src/features/team/data/create-team-store.ts)와 [목 인증](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts)에서 확인했다. BE WorkspaceMember/TeamMember가 같은 처리와 다중 세션 회수를 보장하는지는 아직 미확인이다.
-- 프로필/인증: 같은 이메일 필드 이름만으로 FE 프로필 수정이 BE 로그인 자격까지 변경한다는 계약을 만들지 않았다. 탈퇴·복구·메일 확인·2FA의 실제 정책은 Q-004·005다.
+- 프로필/인증: 같은 이메일 필드 이름만으로 FE 프로필 수정이 BE 로그인 자격까지 변경한다는 계약을 만들지 않았다. 탈퇴·복구·메일 확인·2FA의 실제 정책은 Q-004·005다. [5-3 신규 계약 6개](DETAILED_DESIGN_PLAN.md#unit-5-3)는 현재 외부 자격 교환으로 대체할 수 없다. [과거 계정 요청 SQL과 제거 이력](COMMON/DB-SCHEMA/AUTH.md#deletion-confirmation)을 대조했다. 현행 Prisma에 그 큐는 없고 User 물리 삭제 시 WorkspaceMember CASCADE와 인증 참조 제한이 있다. 신규 3개 모델·세션 소유 복합키·이메일 자격 차단선은 미적용이다. 현재 Prisma에서 WorkspaceMember.user는 CASCADE, ErrorReport.user와 SupportRequest.user는 RESTRICT이며, 계정 삭제 요청 영수증 모델은 없다. [회수 당시 세대 참조](COMMON/DB-SCHEMA/AUTH.md#deletion-confirmation)는 제안이다. AuthSession을 기기·소유자·세대 조건으로 회수하고 같은 T에서 사본을 기록하려면 현재 id 기반 갱신을 보완해야 한다.
 
 이 대조는 정적 등록/호출 경계 확인이다. 서버 기동, 외부 인증·DB 접속, 실제 endpoint 응답 검증은 하지 않았다.
 

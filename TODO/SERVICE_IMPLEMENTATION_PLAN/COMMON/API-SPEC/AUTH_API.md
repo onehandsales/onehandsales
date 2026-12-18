@@ -1,6 +1,6 @@
 # AUTH API 계약
 
-2026-12-18 KST · **계약 상태: draft** · 01~08은 [5-2 별도 검토·보완](../../EXECUTION_PLAN.md#stage5-2-review-20261218) 완료. 09~13은 4단계 윤곽의 별도 검토 기록만 적용한다.
+2026-12-18 KST · **계약 상태: draft** · 01~08은 [5-2 별도 검토·보완](../../EXECUTION_PLAN.md#stage5-2-review-20261218) 완료. 09~13은 [5-3 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-3-review-20261218).
 
 책임 후보: Auth / User / Workspace 공개 port. 데이터 객체: [D01·D02](../../DATA_RELATIONSHIPS.md#objects).
 
@@ -27,7 +27,7 @@
 <a id="transport"></a>
 ## 5-2 공통 전송 계약 · 01~08
 
-[DB 정본](../DB-SCHEMA/AUTH.md) · [업무 확정 순서](../DB-SCHEMA/AUTH.md#commit) · [5-2 작성·자체 점검](../../EXECUTION_PLAN.md#stage5-2-draft-20261218). 아래 표는 각 절에서 참조하는 DTO의 일부다. 09~13은 4단계 윤곽만 유지한다. **현행**은 저장소 구현, **제안**은 후속 live 전환 계약이다. 재사용은 경로·주요 입출력 기준이며 보강·검증은 남아 있다.
+[DB 정본](../DB-SCHEMA/AUTH.md) · [업무 확정 순서](../DB-SCHEMA/AUTH.md#commit) · [5-2 작성·자체 점검](../../EXECUTION_PLAN.md#stage5-2-draft-20261218). 아래 표는 각 절에서 참조하는 DTO의 일부다. 아래 01~08과 [5-3의 09~13](#challenge-wire)은 소유 구간을 나눈다. **현행**은 저장소 구현, **제안**은 후속 live 전환 계약이다. 재사용은 경로·주요 입출력 기준이며 보강·검증은 남아 있다.
 
 [C02](COMMON.md#access)의 접근 구분은 01~03 공개 P, 04 외부 bearer 검증을 거치는 P, 05 refresh 전용, 06/07 본인 A, 08 플랫폼 ADM이다. 미확인·추가 인증 응답은 제한 S로만 이어진다. 01~08에는 다른 사용자의 업무 대상 ID를 받는 경로가 없다. 03/04에서 기존 자격에 연결되지 않은 로그인은 실패한다. 02와 04의 명시적 일반 가입만 신규 귀속을 허용한다. 05~08에서 대상이 없으면 자격/본인 검증 실패로 처리하며 공개 계정 조회용 404를 만들지 않는다.
 
@@ -38,7 +38,7 @@
 | header | X-Request-Id string, 예 `df15b074-6758-4e2a-8b03-7e4a036146d0` | 선택. 추적용이며 인증·중복 키로 사용 금지. 아래 신뢰 경계 적용 |
 | header | Authorization string, 예 `Bearer <외부자격>` 또는 `Bearer <App자격>` | 04만 검증할 외부 자격, 06~08은 App 자격 필수. 필수 경로의 누락·빈 값·형식 불일치 401. 01~03/05 권한 근거로 사용 금지 |
 | header | Origin string, 예 `https://app.example.test` | 브라우저가 설정. 전환 브라우저는 02~06 허용 User origin 필수. 기존 04/06과 05 차이는 아래 참조 |
-| header | Idempotency-Key string, 예 `d777f551-72cd-42f2-9c46-74175195f47b` | 02와 04의 신규 일반 가입에만 FE 생성 UUID v4 필수 제안. 비밀·개인정보 금지. 03/05~08 및 일반 교환에 요구하지 않음 |
+| header | Idempotency-Key string, 예 `d777f551-72cd-42f2-9c46-74175195f47b` | 01~08 중 02와 04의 신규 일반 가입에만 FE 생성 UUID v4 필수 제안. 비밀·개인정보 금지. 03/05~08 및 일반 교환에 요구하지 않음 |
 | header | X-Auth-Context string, 예 `<세대 선택값>` | 전환한 05에서만 필수. 아래 43자 선택값 하나만 허용한다. 로그인 증명·추적 ID·업무 키와 독립 |
 | cookie | 기존 고정 이름 또는 [세대별 이름](#browser-context) | 05만 필수. 해당 세대의 refresh 원문 하나를 검증한다. 다른 요청의 인증 근거가 아니다. 제한 자격은 격리한다 |
 | body | 아래 명시 필드만 | **필수**는 누락/null 불가, **선택**은 누락 가능. null·빈 문자열은 명시한 예외만 허용. 타입 변환으로 숫자·문자열 boolean을 수용하지 않음 |
@@ -49,7 +49,7 @@
 
 1. 현행 [controller](../../../../BE/src/modules/auth/presentation/http/auth.controller.ts)는 04/05/06에 Nest POST 기본 **201**을 쓴다. 04/05 성공은 [쿠키 서비스](../../../../BE/src/modules/auth/presentation/http/auth-cookie.service.ts)로 refresh를 설정하고 06은 같은 이름·경로·domain으로 만료시킨다. 전환안은 이름을 아래처럼 나누고 속성은 02~06에서 맞춘다. `APP_REFRESH_COOKIE_NAME` 기본 sales_b2c_refresh, Path=/api/auth/refresh, HttpOnly, SameSite=Lax, API_PUBLIC_ORIGIN이 https 또는 production이면 Secure, APP_REFRESH_COOKIE_DOMAIN 미지정 시 host-only다. maxAge는 양수 APP_SESSION_TTL_DAYS × 86,400,000ms(기본 7일)다. 06 경로에는 이 쿠키가 전송되지 않아도 삭제 응답을 보낼 수 있다. 오류/제한 분기에서 일반 쿠키를 발급·삭제하지 않는다.
 2. 현재 05는 쿠키 존재 확인 후 APP_ALLOWED_ORIGINS의 명시 목록 또는 USER_WEB_ORIGIN/ADMIN_WEB_ORIGIN(기본 localhost 5173/5174)을 정확히 대조한다. 누락·불일치·문자열 null은 거절한다. 04는 외부 bearer, 06은 App bearer로 현재 05의 Origin 검사와 다르다. 전환 브라우저는 교차 사이트 요청 위조 방지를 위해 02~06을 허용 User origin과 정확히 대조한다. 02~04는 JSON, 04/06은 지정 bearer, 05는 전용 헤더·쿠키까지 검사한다. User 용도에 Admin origin을 자동 포함하지 않는다. 04/06에 Origin 없는 기존 호출자를 조사하고 별도 신뢰 경계·이행 없이 일괄 차단하지 않는다. Admin 앱은 User 쿠키를 통한 암묵적 로그인/갱신을 하지 않는다.
-3. [main.ts](../../../../BE/src/main.ts)의 CORS는 User/Admin origin과 credentials를 설정한다. refresh 허용 목록과 별개다. 제안은 실제 origin별 허용 목록과 Vary: Origin, credentials 허용, OPTIONS 사전 요청에 경로별 GET/POST 및 Content-Type·Authorization·Idempotency-Key·X-Auth-Context·X-Request-Id 중 필요한 헤더만 허용한다. OPTIONS에서 자격 요청/상태 변경 금지. User의 쿠키 설정·회전·삭제는 fetch credentials: include를 사용한다. 교차 origin과 교차 site를 구분한다. Lax로 전달되지 않는 배포는 동일 site 구성 또는 별도 CSRF 대책 결정 전 차단한다. CORS 성공으로 업무 권한을 부여하지 않는다.
+3. [main.ts](../../../../BE/src/main.ts)의 CORS는 User/Admin origin과 credentials를 설정한다. refresh 허용 목록과 별개다. 제안은 실제 origin별 허용 목록과 Vary: Origin, credentials 허용, OPTIONS 사전 요청에 경로별 GET/POST 및 Content-Type·Authorization·Idempotency-Key·X-Auth-Context·X-Request-Id 및 13 복구 조회에 한정한 X-Challenge-Proof 중 필요한 헤더만 허용한다. OPTIONS에서 자격 요청/상태 변경 금지. User의 쿠키 설정·회전·삭제는 fetch credentials: include를 사용한다. 교차 origin과 교차 site를 구분한다. Lax로 전달되지 않는 배포는 동일 site 구성 또는 별도 CSRF 대책 결정 전 차단한다. CORS 성공으로 업무 권한을 부여하지 않는다.
 4. [미들웨어](../../../../BE/src/shared/presentation/middleware/request-id.middleware.ts)는 trim 후 1~128자면 수용하고 아니면 UUID를 발급해 X-Request-Id로 반환한다. 제안은 신뢰된 경계의 UUID만 이어 받고 나머지는 재발급한다. 응답에는 안전한 X-Request-Id를 명시적으로 expose하고 02~08에 Cache-Control: no-store를 둔다. 현재 exposedHeaders 명시는 없다. FE에서 헤더가 안 읽혀도 성공 본문을 버리거나 명령을 반복하지 않는다. Set-Cookie는 브라우저가 처리하며 JS에 노출하지 않는다.
 5. [JWT 어댑터](../../../../BE/src/modules/auth/infrastructure/security/jose-app-token-issuer.adapter.ts)는 HS256, issuer/audience, sub=User.id, sessionId, iat/exp(초), 기본 15분을 쓴다. NODE_ENV=local의 목 경로는 운영 증거에서 제외한다. 제안은 허용 알고리즘과 발급자·대상·기한·서명·필수 claim을 검사한 뒤 **계정 활성/미삭제 + 동일 소유 활성 기기 + 동일 사용자·세대의 유효 미회수 세션**을 매번 검사한다. 실제 exp가 표시 만료 시각보다 먼저 도달할 수 있다. loginVersion은 [이행 조건](../DB-SCHEMA/AUTH.md)에 따라 토큰·검증기·회수 문맥에 함께 추가한다. 현행 [AuthGuard](../../../../BE/src/shared/presentation/guards/auth.guard.ts)와 04는 공백 분리한 앞 두 값만 본다. 전환 시 Authorization 하나의 정확한 Bearer 형식만 허용하고 중복·후행 토큰·다른 종류를 거절한다. 기존 jwtVerify의 issuer/audience 검사와 별도로 알고리즘 허용 목록, exp·iat·내부 UUID 두 개·정수 세대의 존재/형식을 명시한다.
 6. 인증 응답·실패 본문을 서비스 워커·공용 캐시·상태 영속화·분석 이벤트에서 제외한다. 02~08의 실패 응답도 no-store다. 요청 원문·쿠키 이름/값·자격 문맥 식별자·callback query/fragment를 프록시와 APM까지 마스킹한다. 운영 설정 검증은 미실행이다.
@@ -60,7 +60,7 @@
 현재 고정 이름을 쓰면 A의 늦은 발급·갱신·삭제 응답이 B 쿠키를 덮을 수 있다. JS에서 요청을 중단하거나 결과를 무시해도 Set-Cookie는 따로 적용된다. 다음은 Q-004에 따른 **변경 후보**이며 기존 서버가 지원하지 않는다.
 
 1. 전환한 02/03 정상 분기와 04는 본문에 필수 `refreshContext`를 반환한다. 전용 서버 키로 환경·세션 UUID·loginVersion을 명확히 구분해 HMAC-SHA256한 base64url 43자(패딩 없음)다. 쿠키 이름은 설정한 기본 이름 + 점 + 선택값이다. 재로그인은 새 이름, 05는 같은 이름을 사용한다. 선택값은 비밀 자격이 아니며 단독으로 조회·회전·회수할 수 없다. 제한 분기에는 없고 5-3에서 정상 세션으로 전환할 때 같은 인계를 적용한다. 키 교체 시 기존 선택값의 만료·재인증을 먼저 정한다.
-2. 05는 X-Auth-Context와 정확히 일치하는 이름의 쿠키만 읽고, 해시로 조회한 세션에서 선택값을 재계산해 다시 대조한다. 후보 전부를 훑어 첫 유효 계정을 선택하지 않는다. 선택 헤더·쿠키 누락/중복/형식 오류는 401이다. 존재·형식 확인 후 Origin 오류는 기존 400으로 거절한다. Origin이 유효할 때 해시·세대 불일치는 401로 거절한다. 06은 검증된 App bearer의 대상 세대에서 이름을 도출해 회수 확정 후 그 쿠키만 만료시킨다. 오류 응답으로 다른 쿠키를 지우지 않는다. 회수 뒤 늦은 05가 같은 이름에 남아도 DB는 거절한다.
+2. 05는 X-Auth-Context와 정확히 일치하는 이름의 쿠키만 읽고, 해시로 조회한 세션에서 선택값을 재계산해 다시 대조한다. 후보 전부를 훑어 첫 유효 계정을 선택하지 않는다. 선택 헤더·쿠키 누락/중복/형식 오류는 401이다. 존재·형식 확인 후 Origin 오류는 기존 400으로 거절한다. Origin이 유효할 때 해시·세대 불일치는 401로 거절한다. 06은 검증된 App bearer의 대상 세대에서 이름을 도출해 회수 확정 후 그 쿠키만 만료시킨다. 오류 응답으로 다른 쿠키를 지우지 않는다. 회수 뒤 늦은 05가 같은 이름에 남아도 DB는 거절한다. Path가 겹쳐 전송된 oh_limit.*은 05·06에서 무시한다. 09·12·13은 반대로 App 쿠키를 자격으로 읽지 않는다.
 3. User 앱은 origin·환경 단위로 탭 간 배타 제어와 비밀 없는 현재 의도 번호·선택값·복원 금지 상태를 공유한다. 시도 시작 시 짧은 잠금에서 새 번호를 발급하고 이전 복원을 먼저 차단한다. 응답 적용도 잠금에서 번호를 비교해 현재 정상 발급 결과만 선택값으로 게시한다. 05는 해당 문맥당 한 번에 하나만 실행한다. 다른 탭에 access를 배포하지 않으며, 대기 탭은 최신 상태를 읽고 필요할 때만 최신 쿠키로 자기 access를 얻는다. 계정 전환·로그아웃 신호로 이전 access·조회·초안·캐시를 폐기하고 재활성 탭도 렌더/요청 전에 재확인한다. 안전한 공유 저장소에는 이 비밀 아닌 제어 정보만 저장하는 후보이며 자격·계정 식별자·업무 본문은 저장하지 않는다. 다른 탭의 완료 통지나 저장값만으로 인증된 화면을 열지 않는다.
 4. 06은 전송 전부터 복원을 차단한다. 전송 실패·페이지 종료·응답 유실에도 남은 쿠키만으로 자동 05를 하지 않는다. 새 문서에서 선택값이나 안전한 탭 조정 수단을 확인할 수 없으면 명시적 재인증으로 복귀한다. 접수 전후 순서와 [서버 차단선](../DB-SCHEMA/AUTH.md#commit)을 구분한다. 브라우저에서 채택하지 않은 발급 결과의 세션이 서버에 남을 수 있다. 사용자가 명시적으로 제출한 새 자격까지 취소됐다고 표시하지 않는다.
 5. 0 세대는 구형 이행 기간에만 고정 이름으로 처리한다. 05에 선택 헤더가 없으면 전환 허용된 구형 경로에서 고정 쿠키와 세대 0을 모두 입증해야 한다. 06의 고정 이름 삭제도 전환이 허용된 세대 0에서만 가능하다. 구형 브라우저의 고정 쿠키 경합은 해소됐다고 보지 않는다. 새 선택값 오류를 고정 이름으로 재시도하지 않는다. 구형 04의 신규 발급을 차단하기 전에 소비자를 이행한다. 05/06은 경로·POST 201·성공 body를 유지하지만 쿠키 선택/삭제와 요청 조건이 달라 **변경**으로 분류한다. 브라우저별 쿠키 개수·헤더 크기·이전 세대 만료/정리, 대상 도메인의 동일 이름 중복, 탭 잠금·재시작, 서버 미도착 요청·미회수 세션과 구형 종료 기한은 Q-004 검증 전 전환을 막는다.
@@ -100,10 +100,10 @@
 | 02/03 session의 accountId | string U | 검증된 User.id. 07의 id와 일치해야 함 |
 | 02 session의 workspaceId | string W | 일반 가입으로 함께 확정한 초기 공간. 03에서는 NAV-01로 현재 접근 조회 |
 | 02/03 session의 onboardingRequired | boolean true/false | 02 최초 회사 설정은 true. 03은 해당 계정의 실제 설정 완료 여부를 소유 port로 확인. 권한 부여 값이 아님 |
-| 02/03 제한 분기의 limitedChallenge.id | string `ch_7` | 비어 있지 않은 불투명 도전 ID. 단독 인증 불가 |
+| 02/03 제한 분기의 limitedChallenge.id | string `ch_7` | 서버 UUID 문자열(예시는 축약). 단독 인증 불가 |
 | limitedChallenge.purpose | string email-verification / second-factor | 각각 09 또는 12에 연결. 13은 같은 목적의 상태 조회 |
 | limitedChallenge.status | string valid | 발급 직후 사용 가능. 만료·교체·취소는 5-3 소유 |
-| limitedChallenge.expiresAt | string T 또는 null | UTC 기한, 미제공이면 null. 무기한 사용 허가로 해석하지 않음 |
+| limitedChallenge.expiresAt | string T 또는 null | UTC 기한, 미제공이면 null. 공개 가능한 기한이 없더라도 5-3은 서버 내부 상한 필수 |
 | 04/05 AuthTokenResponse.user | MeResponse 객체 | 아래 본인 정보. 04/05에는 kind 및 별도 accountId 없음 |
 | 04 AuthTokenResponse.device | 객체 `{"id":"D","slot":"personal_laptop","label":null}` | id는 기기 행 UUID, slot은 DeviceInput 세 값 중 하나, label은 string 또는 null. 기존 타입은 선택, 04 성공 시 제공하고 05 생략 |
 
@@ -137,8 +137,9 @@
 | 04/06~08 bearer 부재·형식, 05 쿠키 부재·선택 실패, 05~08 무효 세션 | 401 Nest UnauthorizedException 또는 Unauthorized | 인증이 필요해요. 자격 종류별로 해당 화면 복귀. 04 검증 실패는 별도 502 | warn |
 | 03~08 자격 검증 후 비활성 | 403 InactiveUser | 현재 이용할 수 없어요. 보호 상태 제거, 자동 갱신 중단 | warn |
 | 02/04 일반 가입의 키 충돌·진행·종결·결과 불명 | 409 IDEMPOTENCY_MISMATCH·OPERATION_PENDING·SIGNUP_UNAVAILABLE·SIGNUP_CONTINUE_LOGIN / 503 REGISTRATION_UNKNOWN 제안 | 입력 변경·진행 중·일반 가입 불가·본인 재인증·외부 대사를 02 순서로 구분한다 | 진행은 info, 충돌은 warn, 결과 불명은 error |
+| 03에서 1차 검증 뒤 제한 발급 대기 | 409 OPERATION_PENDING | 자격 없는 요청에는 진행 사실을 노출하지 않는다. 준비/대사 뒤 새 로그인 검증 | info |
 | 03/04 자격 불일치·추가 확인·귀속 충돌 | 401 CREDENTIALS_INVALID / 409 EMAIL_UNVERIFIED(03)·OAuthAccountConflict(04) | 해당 인증 화면에서 재확인한다. 계정 존재나 다른 연결 정보를 노출하지 않는다 | warn |
-| 전체 내부 오류·일시 장애·전송 실패 | 500 InternalServerError, 503 AUTH_UNAVAILABLE 제안, 무응답은 HTTP/code 없음 | 처리 결과를 확인할 수 없어요. 조회만 재시도, 변경은 각 절의 결과 불명 절차 사용 | error, 호출자 취소는 info |
+| 01~08 내부 오류·일시 장애·전송 실패 | 500 InternalServerError, 503 AUTH_UNAVAILABLE 제안, 무응답은 HTTP/code 없음 | 처리 결과를 확인할 수 없어요. 조회만 재시도, 변경은 각 절의 결과 불명 절차 사용 | error, 호출자 취소는 info |
 
 현재 global ValidationPipe의 whitelist·forbidNonWhitelisted·transform과 body 없는 요청의 검사는 다르다. 인증 전체에 EmptyRequestPipe가 적용됐다고 보지 않는다. 후속 DTO·빈 요청 검증을 추가할 때 기존 빈 객체 전송 호환을 확인한다. 신규 code는 필터 매핑 테스트를 거쳐야 하며 미등록 기본 500을 의도한 실패처럼 취급하지 않는다. 현행 DomainError는 statusCode·error·message와 허용 detail, Nest HttpException은 statusCode·error에 원래 body를 담는다. 08의 중첩 code와 일반 문자열 코드를 구분한다. 401/403은 현재 요청의 자격 종류에만 적용한다. 신규 경로의 잘못된 JSON은 400 ValidationError(info), JSON이 아닌 body 매체는 415 UNSUPPORTED_MEDIA_TYPE(info) 후보로 입력을 보존하되 수정 전 반복하지 않는다. 사용자 안내는 code에 따른 지역화 문구만 사용한다. 필수 가입 키의 누락·중복·UUID 형식 오류와 intent 조합 오류도 400 ValidationError다. 02/03 공급자 장애는 503 AUTH_UNAVAILABLE, 외부 생성 여부가 불명확하면 REGISTRATION_UNKNOWN을 우선한다. 세션만료/해시 불일치 401과 내부 저장 장애 500/503을 구분한다. 본문 형식이 깨진 2xx는 승인 근거로 쓰지 않으며 이미 확정됐을 수 있는 쓰기는 결과 불명으로 처리한다.
 
@@ -180,10 +181,12 @@
 
 1. [현재 검증](../../../../FE/user-web/src/features/mock-auth/model/auth-validation.ts) → [가입 hook](../../../../FE/user-web/src/features/mock-auth/hooks/use-signup.ts) → [store](../../../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts)는 목 계정과 초기 공간 ID·owner·setupComplete=false를 준비한다. 확인 시나리오는 미확인 초안을 보유한다. 메모리 digest·로컬 captcha를 서버 자격으로 이관하지 않는다.
 2. 제안은 FE가 한 제출 의도의 키를 만들고, Auth가 입력·요청 출처를 확인한 뒤 [가입 시도와 완료 T](../DB-SCHEMA/AUTH.md#commit)를 사용한다. 외부 생성/검증은 transaction 밖이다. 의도 키 단독으로 결과나 자격을 주지 않는다. 같은 키의 다른 고정 가입 입력은 409 IDEMPOTENCY_MISMATCH, 처리 중은 409 OPERATION_PENDING이다. 비밀번호 등 비밀값 차이는 fingerprint로 판단하지 않는다. 이미 외부 접수한 시도는 새 증명으로 동일 주체를 재검증하며 기존 비밀번호를 바꾸지 않는다. 기기·언어 변경만으로 새 가입을 만들지 않는다. 이름·주소 등 고정 가입 입력을 수정하면 이전 결과를 먼저 확인하고 새 의도에 새 키를 쓴다. 다른 키의 주소 경합은 [시도 선점](../DB-SCHEMA/AUTH.md#commit)으로 막는다. 입력/진행 구분은 원래 제출 문맥이 입증될 때만 공개한다. 그 밖의 충돌은 SIGNUP_UNAVAILABLE로 통일한다. 같은 키의 확인 대기는 유효한 제한 문맥에서 13으로 재조회하며 증명이 없으면 확인 결과를 공개하지 않는다. 취소·확정 실패한 시도의 키를 재활성화하지 않는다.
-3. 확인이 필요할 때만 `/verify-email` → [09](#api-auth-09)·[13](#api-auth-13)으로 제한 문맥을 넘긴다. challengeId 단독 재개 금지, 5-2의 연결안은 제한된 HttpOnly 문맥을 서버가 별도로 설정하고 FE는 ID·목적·만료만 보관하는 방식이다. 실제 전달 수단·속성·소모·재개는 5-3 확정 조건이다. 취소는 미확인 시도에만 적용한다. 정상은 초기 공간·소속과 계정·자격·세션을 함께 확정한 후 `/onboarding`으로 간다. 공개 선택 의도와 검증된 returnTo를 보존하고 온보딩 이탈로 가입을 삭제하지 않는다. 초대 수락에는 이 일반 가입을 호출하지 않는다.
+3. 확인이 필요할 때만 `/verify-email` → [09](#api-auth-09)·[13](#api-auth-13)으로 제한 문맥을 넘긴다. challengeId 단독 재개 금지, 5-2의 연결안은 제한된 HttpOnly 문맥을 서버가 별도로 설정하고 FE는 ID·목적·만료만 보관하는 방식이다. [5-3 제한 쿠키와 인계](#challenge-wire)는 제안이며 공급자 조건 확인 전에는 적용하지 않는다. 취소는 미확인 시도에만 적용한다. 정상은 초기 공간·소속과 계정·자격·세션을 함께 확정한 후 `/onboarding`으로 간다. 공개 선택 의도와 검증된 returnTo를 보존하고 온보딩 이탈로 가입을 삭제하지 않는다. 초대 수락에는 이 일반 가입을 호출하지 않는다. 발급·메일 전달을 인수한 사실만으로 valid를 주지 않는다. 원시도 입증 후 준비/대사 중이면 409 OPERATION_PENDING이며 제한 쿠키를 내지 않는다. 발급을 입증하고 유효 시간이 남은 경우에만 제한 성공이다.
 4. **실패·수용 조건** 중복/종결된 시도/연결 불가 때는 공개 409 SIGNUP_UNAVAILABLE로 “가입을 완료할 수 없어요. 로그인하거나 입력을 확인해 주세요”를 표시한다. 특정 계정/공급자·기존 소유자는 노출하지 않는다. 현 목 중복 문구와 차이가 있어 상태·시간에 따른 존재 추론 방지 범위는 Q-004에서 검증한다. 503 REGISTRATION_UNKNOWN은 대사 전 새 외부 실행을 금지한다. 완료 응답 유실은 동일 키와 본인 재검증으로 기존 완료를 식별하고 409 SIGNUP_CONTINUE_LOGIN으로 로그인 안내한다. 비밀 응답 재전송은 없다. 키까지 잃으면 정상 로그인으로 확인하고 미완료 외부 건은 자동 재생성하지 않는다. 07/NAV 조회만 실패한 경우 조회만 재시도한다. 동시 두 제출·외부 성공 직후 단절·초기 소속 실패·확인 전 취소에서 계정/공간이 각각 최대 한 번만 확정되는지 검증한다.
 
 **복구 분기** 외부 성공 뒤 로컬 기록 실패는 처리권 만료 후 UNKNOWN으로 대사한다. 계정 생성·공간·Owner 소속·기기·발급 중 하나라도 실패하면 완료 T만 전부 취소하고 먼저 확보한 시도와 외부 결과는 보존한다. READY 재개는 동일한 의도·주체·가입 입력을 재검증한 뒤만 허용한다. 기존 계정으로의 일반 로그인은 미완료 가입을 묵시 완성하지 않는다. 서명 이후 commit 결과 불명도 같은 시도 대사로 분기한다. 소속 회수 뒤에는 과거 공간 ID를 사용해 다시 Owner가 되지 않는다. 같은 키 외에 원 시도와 결합된 제한 자격 또는 동일 외부 작업의 신뢰된 본인 증명이 있어야 상세 진행 상태를 보여 준다. 증명할 수 없는 익명 충돌에는 제공자·주체·작업 ID 및 진행 상태를 공개하지 않는다.
+
+**02 제한 응답 유실**. 발송과 결합된 가입은 [원작업 식별 규칙](../DB-SCHEMA/AUTH.md#auth-operation)을 쓴다. 가입 의도 키·비밀번호 입력만으로 기존 쿠키 비밀을 복원할 수 없다. 기존 제한 쿠키와 id를 모두 확보했으면 13을 사용한다. 둘 중 하나가 없으면 원시도와 고정 입력, 동일 공급자 주체의 새 본인 검증을 요구한다. 검증 가능한 READY는 02에서 완료하고 COMPLETED는 03으로 안내한다. WAITING의 원문맥을 잃으면 같은 root에 새 쿠키를 덮어쓰지 않는다. 안전한 재인계 수단이 없으면 기존 시도 종료·잔여 효과 확인 전 재가입이나 재발송을 막는다. 공급자의 원시도 대사·재인계가 없을 때의 재개는 Q-004/027 확정 차단이다.
 
 <a id="api-auth-03"></a>
 ## API-AUTH-03 — 이메일 로그인
@@ -193,9 +196,9 @@
 - **요청 DTO** AuthLoginRequest = [이메일 입력](#email-input)의 email·password·captchaProof 선택·DeviceInput. Origin 필수, bearer·refresh·업무 키 없음. 예 `{"email":"member@example.test","password":"<기존 비밀값>","deviceSlot":"personal_laptop","deviceId":"client-3e49a11d"}`.
 - **성공** 명시적 200 JSON AuthLoginResponse. 정상 예 `{"kind":"session","accountId":"U","onboardingRequired":false,"accessToken":"<App자격>","accessTokenExpiresAt":"T","refreshToken":null,"refreshContext":"<세대 선택값>"}` + refresh 설정. 추가 인증 예 `{"kind":"two-factor","limitedChallenge":{"id":"ch_9","purpose":"second-factor","status":"valid","expiresAt":"T"}}`만 반환하며 일반 쿠키를 설정하지 않는다.
 
-[로그인 hook](../../../../FE/user-web/src/features/mock-auth/hooks/use-login.ts)의 필드별 검증과 store의 주소·비밀번호 길이 제한을 유지한다. 외부 verifier에서 이메일 자격을 확인하고 authority·subject 및 계정 상태를 검증한다. 이메일 자격 경로에서 검증된 authority·subject와 정규화한 로그인 주소가 모두 같은 AuthEmailIdentity에 귀속돼야 한다. 주소나 주체 어느 쪽이든 다른 귀속을 가리키면 발급·자동 수정을 중단하고 401 CREDENTIALS_INVALID로 안내한다. 기존 외부 bearer 교환에 비밀번호를 보내지 않는다. 추가 인증이 필요할 때만 `/two-factor`에서 [12](#api-auth-12)·13에 제한 문맥을 전달한다. 02와 같은 제한 전달 경계를 적용하고 추가 인증 완료 전에는 로그인 이력·정상 세션·기기를 확정하지 않는다. 비밀번호 복구 완료는 [11](#api-auth-11)의 로그인 복귀이고 자동 로그인하지 않는다.
+[로그인 hook](../../../../FE/user-web/src/features/mock-auth/hooks/use-login.ts)의 필드별 검증과 store의 주소·비밀번호 길이 제한을 유지한다. 외부 verifier에서 이메일 자격을 확인하고 authority·subject 및 계정 상태를 검증한다. 이메일 자격 경로에서 검증된 authority·subject와 정규화한 로그인 주소가 모두 같은 AuthEmailIdentity에 귀속돼야 한다. 주소나 주체 어느 쪽이든 다른 귀속을 가리키면 발급·자동 수정을 중단하고 401 CREDENTIALS_INVALID로 안내한다. 기존 외부 bearer 교환에 비밀번호를 보내지 않는다. 추가 인증이 필요할 때만 `/two-factor`에서 [12](#api-auth-12)·13에 제한 문맥을 전달한다. 02와 같은 제한 전달 경계를 적용하고 추가 인증 완료 전에는 로그인 이력·정상 세션·기기를 확정하지 않는다. 비밀번호 복구 완료는 [11](#api-auth-11)의 로그인 복귀이고 자동 로그인하지 않는다. 5-3에서 [비밀번호 변경 차단선](../DB-SCHEMA/AUTH.md#challenge-commit)을 추가 제안한다. 1차 검증 이후에도 권한을 확정하는 T에서 미종결 변경 여부와 원순번을 확인한다.
 
-일반 성공은 기기·세션과 로그인 메타데이터를 함께 저장한다. 기존 계정 기본 언어·통화·시간대를 접속값으로 바꾸지 않는다. 회사 설정 완료 여부는 5-6 소유 조회 결과로 결정한다. 자기 회사 설정 대상이 없는 기존 멤버는 onboardingRequired=false이고 소속이 없으면 NAV-01에서 접근을 거절한다. 정상 판정에 필요한 조회 자체가 실패하면 503 AUTH_UNAVAILABLE로 발급 T를 중단한다. 로그인 시 계정이나 소속을 생성하지 않는다. 07과 NAV-01로 본인/업무 권한을 확인하고 [복귀 규칙](#entry)으로 이동한다.
+일반 성공은 기기·세션과 로그인 메타데이터를 함께 저장한다. 기존 계정 기본 언어·통화·시간대를 접속값으로 바꾸지 않는다. 회사 설정 완료 여부는 5-6 소유 조회 결과로 결정한다. 자기 회사 설정 대상이 없는 기존 멤버는 onboardingRequired=false이고 소속이 없으면 NAV-01에서 접근을 거절한다. 정상 판정에 필요한 조회 자체가 실패하면 503 AUTH_UNAVAILABLE로 발급 T를 중단한다. 로그인 시 계정이나 소속을 생성하지 않는다. 07과 NAV-01로 본인/업무 권한을 확인하고 [복귀 규칙](#entry)으로 이동한다. 추가 확인 전달 중·이전 확인권 점유·암호 변경 미대사는 1차 자격 입증 후에만 409 OPERATION_PENDING으로 대기한다. 외부 발급 실패는 503, 불명 시 기존 발급을 중복 실행하지 않는다. id나 쿠키 유실 시 03부터 새로 검증하고 새 root 발급 전 기존 점유를 재확인한다.
 
 **실패·수용 조건** 미등록/오입력은 동일 401 CREDENTIALS_INVALID “이메일 또는 비밀번호를 확인해 주세요”다. 발급자 자격 검증 후 확인 대기인 가입 시도 또는 기존 미확인 계정만 409 EMAIL_UNVERIFIED로 확인 안내한다. 403 InactiveUser, 429/503은 공통 규칙을 적용한다. 잘못된 입력·만료 challenge·사용자 취소에서 보호 화면을 열지 않는다. 재시도는 새 자격 검증이며 같은 세션 응답을 재생하지 않는다. 응답 소실 시 현 문맥에서 쿠키가 적용된 근거가 불충분하면 다른 계정 쿠키로 자동 복귀하지 않고 다시 로그인한다. Q-004 공급자·5-3 제한 문맥 및 5-4 접근 조회의 이행이 필요하다. 자격을 증명해도 로컬 연결이 없는 READY/UNKNOWN은 일반 세션을 내주지 않는다. 입증된 원래 가입 절차로 복귀하거나 대사 대기를 안내한다. 409 EMAIL_UNVERIFIED도 제한 자격을 새로 증명하기 전에는 09/13의 접근권이 아니다.
 
@@ -290,88 +293,128 @@
 
 [복귀 함수](../../../../FE/user-web/src/features/preview/model/preview-return-path.ts)는 `/app` 경계와 동일 origin을 확인하고 역슬래시·잘못된 경로 인코딩·탈출을 거절한다. 유효 경로의 ID 대소문자·query·hash를 보존하며 기본은 `/app`이다. 이메일 로그인은 추가 인증 → 초기 설정 필요 시 `/onboarding`과 검증된 returnTo → 설정 완료 후 공개 선택이 있으면 `/auth/continue` → 그 외 허용 목적지 순으로 분기한다. 인증 중 취소와 이미 확정된 가입/회수의 취소를 구분한다. mock의 actorId와 live 계정/소속 매핑은 분리한다.
 
-5-3은 09~13 및 계정 삭제 요청의 제한 자격 수명·복구·회수 연결만 인계받는다. 5-4는 일반 가입 초기 공간, 초대 신규/기존 수락, 소속 회수와 NAV-01을 소유한다. 5-6은 회사 설정 완료 판정, 5-7은 표시 프로필과 로그인 주소의 분리를 재확인한다. [미결](../../OPEN_QUESTIONS.md#auth-5-2)과 코드 이행·실행 검증이 남아 있다. 5-5와 인증된 모든 업무는 검증된 계정·세션·세대를 받아 소속·프로젝트·대상별 권한을 다시 확인한다. 외부 주체, 이전 화면의 Actor, ADMIN 값은 파일이나 업무의 접근 근거가 아니다. 5-6은 대상 공간이 지정된 설정 완료 결과, 5-7은 기존 표시값과 언어의 읽기/변경 경계만 소유한다.
+5-3은 [09~13](#challenge-wire)과 [본인 삭제 요청 확인](SETTINGS_API.md#api-settings-12)을 소유한다. 5-4는 일반 가입 초기 공간, 초대 신규/기존 수락, 소속 회수와 NAV-01을 소유한다. 5-6은 회사 설정 완료 판정, 5-7은 표시 프로필과 로그인 주소의 분리를 재확인한다. [미결](../../OPEN_QUESTIONS.md#auth-5-2)과 코드 이행·실행 검증이 남아 있다. 5-5와 인증된 모든 업무는 검증된 계정·세션·세대를 받아 소속·프로젝트·대상별 권한을 다시 확인한다. 외부 주체, 이전 화면의 Actor, ADMIN 값은 파일이나 업무의 접근 근거가 아니다. 5-6은 대상 공간이 지정된 설정 완료 결과, 5-7은 기존 표시값과 언어의 읽기/변경 경계만 소유한다.
 
-## 5-3 소유 구간 · 4단계 윤곽 유지
+<a id="challenge-wire"></a>
+## 5-3 소유 구간 · 09~13 제한 자격과 결과 복구
 
-다음 09~13의 상세 설계는 아직 시작하지 않았다.
+**draft · 별도 검토·보완 완료**. [저장·경합 정본](../DB-SCHEMA/AUTH.md#challenge-storage) · [미결](../../OPEN_QUESTIONS.md#auth-5-3). [설정 12](SETTINGS_API.md#api-settings-12)는 정상 App 자격과 본인 재확인이 필요한 별도 명령이다. 현행 User Web은 [목 저장소](../../../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts)와 [경로 이탈 처리](../../../../FE/user-web/src/app/layouts/route-frame.tsx)를 쓴다. BE의 외부 JWT 교환·refresh·로그아웃에는 아래 동작이 없다. 신규 adapter 도입 전에는 실제 발송·비밀번호 교체·세션 발급을 했다고 안내하지 않는다.
+
+**호환과 전환**. 6개 모두 기존 BE에 없는 경로여서 기존 HTTP 소비자의 필드나 POST 201을 바꾸지 않는다. 02·03 제한 분기와 해당 FE adapter는 함께 전환해야 한다. 12의 응답 정정과 13의 교체·대기 상태 추가는 4단계 draft 대비 변경이다. 기존 목 store의 객체·미완료 계정·코드·router state를 실자격으로 변환하지 않는다. 미지원 환경은 live 성공을 표시하지 않고 기존 안내로 복귀한다. 목록·검색·페이지 계약은 없다.
+
+### 09~13 공통 요청·응답 제안
+
+| 항목 | 실제 전송과 검증 |
+| --- | --- |
+| 대상 | User Web 전용. 10은 공개(P), 나머지는 제한 문맥(S)이다. Auth application이 조정한다. ADMIN·Owner·일반 App bearer·refresh·X-Auth-Context는 이 권한을 대신하지 않는다. 본인 계정/주소·역할·기기·완료 여부·만료·실패 횟수·순번은 요청으로 받지 않는다 |
+| path·query | 10 외에는 challengeId 필수. 서버 발급 UUID 문자열 한 개, AuthChallenge.id와 대응한다. ch_7 등 예시는 축약이다. query는 13의 purpose 외 없음. GET body 없음 |
+| POST | Content-Type application/json 객체, 아래 각 요청에서 해당 분기의 필드만 필수. ?는 누락 가능. 별도 표시 외 null·빈 값·공백뿐인 값·타입 변환·다른 분기 필드·중복 키 금지. 비밀은 변형 없이 검증한다. [전송 규칙](#transport)의 Origin·X-Request-Id 처리에 더해 Idempotency-Key UUID v4 한 개 필수. 사용자 제출마다 새 키, 불명인 같은 제출만 같은 키를 쓴다 |
+| 응답 | 모두 명시 HTTP status와 JSON 본문. 성공 예시의 키·타입은 필수이며 null은 명시한 곳만 허용한다. T는 UTC ISO 문자열이다. 완료 전 202는 10 접수에만 사용한다. 다른 확정 대기는 409 CHALLENGE_PENDING. 비밀 응답 저장·재전송 금지 |
+| 브라우저 | POST마다 허용 User Origin의 정확 일치, JSON 및 명령 키 검사. 쿠키 경로는 credentials include, 10·11과 13 복구는 omit. 13은 동일 출처 또는 허용 User 출처만 읽게 하고 교차 출처 Origin을 검사한다. 13에서 Origin 생략은 동일 출처임이 검증되는 읽기만 허용한다. 타 출처·null은 임의 허용하지 않는다. CORS는 목적에 필요한 GET/POST 및 Content-Type·Idempotency-Key·X-Request-Id·X-Challenge-Proof만 경로별 허용하고 필요 시 credentials 허용. OPTIONS는 인증·소모 없음. 허용 목록·Vary·CSRF 조건은 [5-2 전송](#transport) 적용 |
+| 응답 보안 | 성공·오류 모두 Cache-Control: no-store. 신뢰한 UUID 또는 서버 재생성 X-Request-Id와 제공 가능한 공통 Retry-After만 Access-Control-Expose-Headers로 노출한다. FE에서 헤더를 못 읽어도 성공 판정을 번복하지 않는다. Set-Cookie를 JS로 검사하지 않는다. 로그에 URL 원문·식별자·헤더·주소·입력·외부 메시지를 넣지 않는다 |
+
+**제한 자격 전달**은 다음 조건을 모두 만족하는 공급자/브라우저에서만 허용하는 제안이다.
+
+1. 02 확인 대기 또는 03 추가 인증 분기는 발급이 준비된 뒤에만 기존 limitedChallenge와 별도로 `oh_limit.<rootId>` 쿠키 하나를 설정한다. 서버 난수 32바이트의 base64url(패딩 없이 43자), Domain 생략(host-only), Path=/api/auth, Secure, HttpOnly, SameSite=Lax, Max-Age는 contextExpiresAt까지 남은 초를 내림한다. 해당 root의 정확한 이름 하나와 목적·문맥 HMAC을 검사한다. 중복 이름·누락·기한 초과는 거절한다. 같은 사이트 HTTPS를 전제하고 교차 사이트가 필요하면 Q-004에서 재확인한다. 임의의 다른 쿠키를 순회해 사용하지 않는다. 발급 쿠키가 유실되면 기존 02 키나 03 주소만으로 재발급하지 않는다. 원시도 대사 및 새 자격 검증이 필요하다. 과거 문맥 쿠키의 개수·길이와 브라우저 퇴출 시 안전한 복귀도 통합 검증 대상이다. 남은 초가 1 미만이면 제한 성공을 내지 않는다. 발급 전 현재 전송량과 신규 헤더 크기를 확인하고 허용 예산 초과 시 503으로 중단한다. 브라우저 전체 쿠키 수는 서버가 알 수 없으므로 누락·퇴출 시 인증을 다시 시작한다. 프록시의 요청 거절(431 포함)도 미확정으로 다룬다. 다른 root나 세대의 쿠키를 일괄 정리하지 않는다.
+2. 12 교체는 root와 쿠키를 유지하며 직전 코드만 무효화한다. 09 confirm·12 verify 성공 또는 명시 취소 때 그 root만 같은 속성으로 Max-Age=0 처리한다. 서버에서 종결되면 남은 쿠키로 재확정할 수 없다. 응답 소실로 쿠키가 남으면 원래 기한 안에 13으로 상태만 확인한다. 이미 삭제되었으면 정상 로그인/새 시작으로 복귀한다. 앱 refresh는 09·12의 정상 세션 성공에서만 [세대별 규칙](#browser-context)으로 설정한다. 오류·조회·10·11에서 쿠키 변경 없음. 오래된 id의 취소가 현 세대 또는 새 계열에 영향을 주어서는 안 된다. 이전 id에 후속이 있으면 409 CHALLENGE_REPLACED를 반환하고 Set-Cookie를 보내지 않는다.
+3. 09 confirm은 같은 브라우저 제한 문맥과 **추가로** 공급자의 주소 소유 proof가 필요하다. 11은 별도 복구 proof 필수다. 외부 adapter가 서명·신뢰한 발급자/대상·목적·해당 발급 작업·주체·시각·미사용 조건을 검증한다. proof는 공급자 규격의 비어 있지 않은 불투명 문자열, 공백·제어 문자·중복 전달 금지, 크기·형식·시계 허용치는 공급자 명세 확인 전 개통 보류다. 13의 비소모 조회권과 변경권을 구분한다.
+4. 공급자에서 검증 가능한 안전한 채널로 challengeId와 일시 증명을 현재 화면 메모리에 인계할 수 있어야 한다. 예를 들어 출처와 수신 창·시도 nonce를 검증한 일회 전달을 지원할 때만 채택한다. OneHand URL·query·fragment·브라우저 history/state·로컬 저장소에 증명을 두지 않는다. 진입 화면은 Referrer-Policy: no-referrer, 분석·제3자 자원·자동 제출 제외. 메일 열기·프리뷰 GET으로 소비하지 않는다. 실제 인계/발송 주체·재진입·일회 소비·결과 대사 지원은 Q-004/027이다. 별도 callback 서버가 필수로 판명되면 해당 계약과 대응표를 다시 검토한다. 09는 02에서 보관한 id와 공급자 원작업 결합값이 일치해야 한다. 10은 별도 화면 식별값을 공개하지 않으므로 11 진입 시 외부가 해당 발급의 id와 증명을 안전하게 전달할 수 있어야 한다. 임의 창 메시지·메일 주소·이전 방문 데이터로 보충하지 않는다.
+
+<a id="challenge-errors"></a>
+### 공통 오류·관측과 FE 적용
+
+[오류 형식](#auth-errors)을 적용한다. 예 `{"statusCode":409,"error":"CHALLENGE_PENDING","retryable":false}`. 신규 오류를 presentation 매핑에 추가하고 기존 필터의 미등록 오류·중첩 오류를 그대로 노출하지 않는다. 인증 전에는 대상별 원인을 구분하지 않는다. 09~13 및 SETTINGS-12의 500 후보는 C05의 INTERNAL_ERROR다. 기존 01~08과 현행 필터의 InternalServerError도 전환 중 FE가 안전한 내부 장애로 해석한다. 로컬 오류를 공급자 거절이나 저장 실패로 추정하지 않는다.
+
+| status · error 후보 | FE 동작·노출 범위 | 로그 |
+| --- | --- | --- |
+| 400 ValidationError / 415 UNSUPPORTED_MEDIA_TYPE | JSON·입력 필드·필수 키/형식·매체 확인 후 첫 오류로 포커스 복원. 수정 전 재전송하지 않는다 | info |
+| 400 CAPTCHA_INVALID | 10의 공통 검증만 다시 수행하며 주소 존재와 무관하게 응답한다 | warn |
+| 403 AUTH_ORIGIN_DENIED | 허용된 화면에서 다시 시작. 공급자 원문 숨김 | warn |
+| 401 CHALLENGE_UNAVAILABLE | 없는 대상·잘못된 목적·문맥 없음·타인·회수·무효 복구 자격에 같은 “인증을 다시 시작해 주세요”. 공통 App 로그아웃 interceptor로 보내지 않는다 | warn |
+| 400 PROOF_INVALID / FACTOR_INCORRECT / WEAK_PASSWORD | 유효한 제한 문맥이 있는 경우에만 증명·코드·강도 안내. 입력 수정 후 새 명령 | warn |
+| 409 CHALLENGE_EXPIRED / CHALLENGE_USED / CHALLENGE_CANCELLED / CHALLENGE_REPLACED | 상태 조회권이 있을 때만 만료·완료·취소·교체를 구별한다. 새 시작/로그인 또는 현재 세대 확인 | info |
+| 409 CHALLENGE_PENDING / INTENT_CONFLICT / AUTH_ATTEMPT_STALE | 제한 명령의 처리 중·결과 불명은 13 우선, 다른 입력 재사용 또는 오래된 발급은 중단. 같은 키로 새 비밀 검증 금지 | info, 대사 불능은 error |
+| 429 CHALLENGE_LIMITED | “잠시 후 다시 시도해 주세요”. 제공 시 Retry-After 정수 초를 반영한다. 읽기 불가 시 공통 안내만 하고 자동 재제출하지 않는다. 10은 계정별 차이를 내부에서만 적용 | warn |
+| 503 AUTH_UNAVAILABLE / 500 INTERNAL_ERROR | 일시 장애/내부 실패. 접수 여부가 불명인 POST를 자동 반복하지 않는다. 13 실패는 무효 자격으로 단정하지 않는다 | error |
+
+- 각 절의 event key와 result를 분리하여 application logger port에 구조화한다. C09의 후보 표기 대신 5-2와 같은 고정 키를 쓴다. 성공·재수신은 info, 거절·실패는 위 수준, 13 정상 상세 추적은 debug로 제한한다. requestId·단계·결과·재시도 가능 여부·안전한 코드·지연시간(ms)·허용된 공급자 종류만 남기고 proof/코드/비밀번호·쿠키·상관 키·외부 참조·개인정보는 제외한다. 인증 거절·권한 거절·외부 실패·내부 T 실패를 업무 동작별로 분류하고 성공은 commit 이후 기록한다. 필요한 본인 추적은 접근을 통제한 보안 이력에서만 한다. 공급자 호출은 T 밖, 검증·전달·대사는 Auth의 별도 port, 도메인/응용에는 HTTP·Prisma·Supabase 타입을 노출하지 않는다. [저장 순서](../DB-SCHEMA/AUTH.md#challenge-commit)와 5-2의 한국어 역할/API/기능/번호 주석 기준을 6개 계약에 적용한다.
+- 계층별 책임은 controller의 경로·헤더·DTO·쿠키 변환 → Auth application의 목적/권한·공개 port·transaction 조정 → domain의 전이 불변식 → infrastructure의 구현으로 구분한다. 후속 구현에서 class/interface `// 역할 : ...`, controller method `// API : ...`, 내부 함수 `// 기능 : ...`, 주요 흐름 `// 1. ...`·`// 2. ...`로 책임과 처리 이유를 한국어로 설명한다. 단순 함수명 번역은 제외한다.
+- [인증 진입](../../../../FE/user-web/src/features/mock-auth/hooks/use-auth-entry.ts)의 방문 수명과 요청 세대, 모드·계정·세션·작업공간·목적·현재 id를 제출 시 고정한다. 동일 제출은 한 번만 허용하고 IME 조합 중 제출을 막는다. 수정·언마운트·문맥 변경 시 이전 성공·실패·finally가 새 화면·pending·포커스를 변경하지 못하게 한다. 정상 성공은 자신이 확정한 새 세대만 적용한다. 언어 전환은 같은 초안·문맥을 유지하고 ko/ja/en 안내와 오류만 다시 표시한다. 접근성은 오류·전환 상태 읽기, 키보드와 좁은 화면에서 제출/취소/재요청 도달, 확대·동작 줄이기 및 초점 복구를 유지한다. 언어만 바뀐 경우 자격을 재제출하지 않는다.
+- 대기 취소는 요청 관찰을 중단한다. 복귀/명시 포기는 아래 cancel 명령과 구분하며 이탈 시 전송을 보장하지 않는다. 비밀은 필요한 현재 폼 수명까지만 보관한다. Abort는 서버 rollback이나 Set-Cookie 취소가 아니다. 탭 간 의도·복원 차단, 늦은 발급·로그아웃 처리에는 [5-2](#browser-context)를 적용한다. 비밀 결과를 잃으면 13으로 세션을 재발급하지 않는다. 정상 세션 적용 뒤 07·NAV-01 실패는 조회만 복구한다. mock/live·User/Admin 저장과 실패 처리를 분리한다. 대기 중 문맥을 바꿔도 원 작업의 처리권과 결과는 DB 판정을 따른다. 현재 화면만 입력 초점·오류 알림·언어 변경을 반영하고 완료·포기·이탈 뒤 민감값을 복원하지 않는다.
+
+**동일 명령의 재수신**. 비밀과 무관한 의도 키 및 대상 결합, 최신 자격 검증을 함께 사용한다. 09·11·12의 진행 건은 409 CHALLENGE_PENDING, 종결 건은 유효 조회권 아래 409의 해당 상태 또는 13으로 확인한다. 이미 성공한 resend의 입력 id는 교체로 취급한다. 이전 불일치는 같은 키에 같은 안전한 오류만 돌려주고 실패 횟수는 더하지 않는다. 자격 없는 호출은 항상 401이 우선이다. 10은 공개 접수 규칙을 따른다. 새 코드·새 비밀번호를 다시 제출할 때는 이전 미결을 먼저 확인하고 새 키를 사용한다.
+
+13의 valid는 읽은 시점의 사용 가능성만 나타낸다. 도착이 늦은 이전 POST가 없다는 증거로 쓰지 않는다. 09·11·12의 응답이 불명이면 13으로 대상 상태만 확인한다. 같은 키의 기존 판정은 유효한 자격으로 원래 POST를 다시 보낸 경우에만 적용한다. 13에는 키를 보내지 않는다. 원문을 폐기한 뒤 비밀을 자동 복구·재전송하지 않는다. 새 명시 제출과 이전 제출이 교차하면 같은 세대의 첫 확인권만 허용한다. 명령의 목적과 발급 대상·현재 계열이 바뀌면 이전 키를 승계하지 않는다. 10의 공개 예외와 SETTINGS-12의 별도 복구 분기는 각 절을 따른다.
 
 <a id="api-auth-09"></a>
 ## API-AUTH-09 — 메일 확인 challenge 처리
 
 - **연결 요구·관계:** [REQ-AUTH-004](../../FUNCTIONAL_SPEC.md#fn-req-auth-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-auth-004)
-- **호출 화면·소비자:** 공개/인증 경계 — `/verify-email`, 요청 주소는 별도 안내; 현재 시나리오 경계 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Auth application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `POST /api/auth/email-challenges/:challengeId/actions` · S. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `AuthEmailchallengeRequest`:** body action:confirm/cancel,proof?:string(confirm 필수); challengeId path. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `AuthEmailchallengeResponse`:** 200 action별 결과. confirm: verified:true,accountId,workspaceId,onboardingRequired:true,session(accessToken/만료와 refresh cookie),nextAction:onboarding. cancel: challengeStatus:cancelled,nextAction:signup,일반 session 없음.
-- **처리·데이터 연결:** 대상/용도/만료/상태 확인→confirm은 미확인 계정 활성화와 정상 세션 성립을 함께 보장해 온보딩으로 연결한다. cancel은 해당 미확인 가입/challenge만 정리하고 기존 계정·다른 공간을 보존한다.
-- **저장·rollback·이력:** H/T: confirm의 verified+challenge 소비+정상 세션, cancel의 해당 challenge/미확인 가입 정리가 각각 확정 단위다. 외부 자격 소유 시 공급자 처리와 로컬 확정을 분리하고 결과 불명 복구를 남긴다. 비밀 session 응답은 일반 업무 cache에 넣지 않는다. [C06](COMMON.md#atomicity) 적용.
-- **중복·외부·후속 처리:** challenge/복구 의도+용도+서버 검증 문맥으로 재요청과 새 요청을 구분한다. 소비된 확인은 동일 결과 상태만 복구하고 인증 성공 응답을 일반 cache에 보존하지 않는다. 비밀번호·code·token을 요청 fingerprint/응답 cache에 남기지 않는다. 자격 응답 소실 복구와 회전 충돌의 상세 정책은5단계; 외부 발송이 확정된 명령만 별도 durable 처리 기록을 검토(C06).
-- **오류·FE 복구:** 400 proof,409 expired/used/cancelled,404 대상. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 메일 발송 자체는 signup/명시 재요청의 공급자 조건에 종속. 정상 가입의 보편 필수 단계/새 메일 UI 추가 없음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-auth-store.ts](<../../../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>). event key `onehand.auth.emailChallenge.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **호출·책임** User Web [이메일 확인](../../../../FE/user-web/src/pages/auth-handoff/index.tsx) 및 [확인 hook](../../../../FE/user-web/src/features/mock-auth/hooks/use-email-verification.ts). Auth가 가입 시도·User·Workspace를 조정한다. **신규** `POST /api/auth/email-challenges/:challengeId/actions` · S · `auth.emailChallenge.resolve`.
+- **요청 DTO** AuthEmailChallengeRequest. path와 제한 쿠키, 공통 POST 헤더. body `{"action":"confirm","proof":"<주소 소유 증명>"}` 또는 `{"action":"cancel"}`. action은 이 두 문자열만, confirm에만 proof 필수. 주소·이름·Actor·가입 키로 대체하지 않는다.
+- **성공** 200 AuthEmailChallengeResponse. confirm은 [02 정상 계약](#session-response) 전체에 verified 고정 true와 nextAction 고정 onboarding을 더한다. 예 `{"verified":true,"kind":"session","accountId":"U","workspaceId":"W","onboardingRequired":true,"accessToken":"<App자격>","accessTokenExpiresAt":"T","refreshToken":null,"refreshContext":"<세대 선택값>","nextAction":"onboarding"}`. cancel은 `{"challengeStatus":"cancelled","nextAction":"signup"}`만 반환한다. 제한 쿠키 종료, confirm만 정상 refresh 설정.
+- **처리** 02의 즉시 가입은 이 API를 건너뛴다. 확인 대기만 EMAIL_VERIFY와 WAITING 원시도·입력 HMAC·공급자 확인 작업을 결합한다. 확인 성공 → READY → [공동 확정](../DB-SCHEMA/AUTH.md#challenge-commit) → 온보딩. 취소는 해당 미완료 의도만 차단하며 외부 잔여가 있으면 가입 주소 점유를 유지한다. 이미 생성된 계정·공간은 취소 대상이 아니다. cancel의 200은 해당 로컬 의도의 차단만 뜻한다. 02가 아직 준비 중이거나 확인권이 먼저 선점되면 409 CHALLENGE_PENDING이다. 외부 확인을 이미 입증해 READY가 된 건을 취소로 되돌리지 않는다. 완료 응답 소실 시 13 또는 새 본인 인증으로 원시도를 확인하며 초기 공간을 다시 만들지 않는다.
+- **오류·복귀·검증** 잘못된 증명 400, 같은 문맥 없는 다른 브라우저/기기 401, 만료·선행 취소·교체·사용·진행 중 409, 제한 429, 외부/초기 공간·소속·세션 장애 503 또는 500. 기기 충돌은 409 DeviceSlotAlreadyRegistered. 유효 문맥에서 오류 안내·재확인, 만료/부재 시 가입 복귀 링크. 주소 표시는 같은 방문의 가입 입력만 사용하고 13에서 주소를 조회하지 않는다. `/verify-email/request`는 현행 안내 전용이다. 모의 이탈 시 미확인 초안 제거가 실계정 삭제 권한을 주지 않는다. 성공은 공개 의도·안전한 returnTo를 유지해 `/onboarding`으로, 이탈 후에는 로그인으로 기존 계정을 찾는다. 응답 소실·지연 취소·대사 중에는 새 공간을 만들지 않는다.
 
 <a id="api-auth-10"></a>
 ## API-AUTH-10 — 비밀번호 복구 요청
 
 - **연결 요구·관계:** [REQ-AUTH-005](../../FUNCTIONAL_SPEC.md#fn-req-auth-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-auth-005)
-- **호출 화면·소비자:** 공개/인증 경계 — `/password/reset` → `/password/new` 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Auth application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `POST /api/auth/password-resets` · P. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `AuthResetstartRequest`:** body email:string(≤256),captchaProof?:string. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `AuthResetstartResponse`:** 202 일반 접수 안내; 계정 존재/복구 code/비밀번호 반환 없음. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 새 유효 의도에서 이전 challenge 폐기. 대상 없는/미확인 이메일도 일반 안내. Auth가 전달 의도와 복구 범위 소유.
-- **저장·rollback·이력:** E: 이전 challenge 회수+새 유효 challenge/전달 의도 T, 외부 메일 DB 밖. 실패/취소가 이미 폐기한 링크를 복원하지 않음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** challenge/복구 의도+용도+서버 검증 문맥으로 재요청과 새 요청을 구분한다. 소비된 확인은 동일 결과 상태만 복구하고 인증 성공 응답을 일반 cache에 보존하지 않는다. 비밀번호·code·token을 요청 fingerprint/응답 cache에 남기지 않는다. 자격 응답 소실 복구와 회전 충돌의 상세 정책은5단계; 외부 발송이 확정된 명령만 별도 durable 처리 기록을 검토(C06).
-- **오류·FE 복구:** 400 이메일,429,503. 동일 요청 키는 새 challenge 발급/메일 중복 없이 같은 접수. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 실제 메일 공급자·링크 수명/보안은 Q-004/027. FE 개발용 challenge를 응답에 노출하지 않음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-auth-store.ts](<../../../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [새 비밀번호 입력](<../../../../FE/user-web/src/features/mock-auth/hooks/use-new-password.ts>). event key `onehand.auth.resetStart.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **호출·책임** User Web `/password/reset` [요청 hook](../../../../FE/user-web/src/features/mock-auth/hooks/use-reset-request.ts). Auth가 접수·대상 판정과 공급자 전달을 분리한다. **신규** `POST /api/auth/password-resets` · P · `auth.passwordReset.request`.
+- **요청 DTO** AuthResetStartRequest. 공통 POST 헤더, path 변수·query·쿠키 없음. body `{"email":"member@example.test","captchaProof":"<일회 증명>"}`. email 필수 string, [02 이메일](#email-input)과 같은 trim·소문자·길이 256·형식 검사. captchaProof?는 채택 시 필수인 일회 문자열이다. 현재 필수 체크박스 true를 전송하지 않는다.
+- **성공** 202 AuthResetStartResponse `{"status":"accepted","nextAction":"check-instructions"}`. 두 고정 문자열만 반환한다. 접수 안내이며 실제 발송 보장 없음. 미등록·미확인·소셜 전용·정지·삭제·대상·중복에 같은 status·본문·헤더 정책을 사용한다. challengeId·메일·존재·진행 가능 여부·proof·쿠키 없음.
+- **처리** 형식·출처·공통 요청 제한 → 같은 키의 기접수 검사 → 신규만 T 밖 captcha 검증 → 주소와 키를 잠가 중복 재검사·접수 T → 202. 같은 키는 입력 충돌도 동일 접수 응답으로 끝내며 새 주소로 전송하지 않는다. 일회 captcha가 동시 사용돼 실패했다면 이미 접수된 키인지 다시 확인한다. 키 중복으로 captcha를 생략한 호출은 새 작업을 만들 수 없다. 입력 오류·요청 제한은 계정과 무관하게 적용한다. 공급자 전달은 commit 뒤 [발급·선후 판정](../DB-SCHEMA/AUTH.md#challenge-commit)을 따른다. **공개 접수만으로 기존 유효 링크의 폐기·연장·교체는 허용하지 않는다.** 기존 건은 그대로 두고, 본인 취소·종결·만료 뒤 새 요청만 새 발급 후보로 삼는다. 계정별 억제·공급자 실패는 내부에서 처리한다. 중복 전달 정책·교체 안전성은 Q-004/027 전까지 확정할 수 없다.
+- **오류·복귀·검증** 400 주소/captcha, 403 출처, 429 공개 요청 제한, 503 공통 접수 불가. 요청 단계에서 입력과 오류 포커스를 유지한다. 수신 불명은 같은 키로 접수만 재확인한다. 새 요청 전환은 입력 화면으로 돌아간다. 동일 주소 반복·여러 탭·발송 지연과 응답 시간/크기 차이로 대상 추론이 가능한지 후속 검증한다. [현행 화면](../../../../FE/user-web/src/pages/password-reset/index.tsx)의 canContinue·resetChallengeId 분기는 목 전용이다. live는 동일 안내와 새 요청을 유지하고 공급자 인계 후에만 `/password/new`로 간다. 10 응답으로 다음 버튼 유무를 달리하지 않는다. 목은 유효 요청 시작 즉시 이전 화면 자격을 버린다. live FE도 화면 재사용을 막고, 기존 메일의 사용권은 서버에서 따로 판정한다. 새 요청 화면으로 돌아가기는 11의 증명 있는 취소가 아니다. 계정별 제한 여부를 공개 상태·Retry-After에 반영하지 않는다.
 
 <a id="api-auth-11"></a>
 ## API-AUTH-11 — 비밀번호 복구 확정·취소
 
 - **연결 요구·관계:** [REQ-AUTH-005](../../FUNCTIONAL_SPEC.md#fn-req-auth-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-auth-005)
-- **호출 화면·소비자:** 공개/인증 경계 — `/password/reset` → `/password/new` 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Auth application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `POST /api/auth/password-resets/:challengeId/actions` · S. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `AuthResetfinishRequest`:** body action:complete/cancel,proof:string,newPassword?:string(complete시10~128·3종). path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `AuthResetfinishResponse`:** 200 completed/cancelled, nextAction:login; 자동 세션 없음. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 유효 제한 proof→해당 자격 변경→현재 FE의 세션 종료·challenge used를 연결한다. 전체 기기 세션 회수 범위는 현재 목만으로 확정하지 않으며 Q-004에서 후속 판단한다. action=cancel은 복구 의도 이탈 시 해당 challenge만 회수한다. 저장 중 취소 버튼의 Abort는 challenge 취소 명령과 구분하고 이미 변경된 비밀번호를 되돌린다고 약속하지 않는다.
-- **저장·rollback·이력:** E/H: 외부 자격 변경과 로컬 challenge/세션 회수 결과 기록 분리. 외부 성공 후 로컬 실패를 재변경으로 복구하지 않음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** challenge/복구 의도+용도+서버 검증 문맥으로 재요청과 새 요청을 구분한다. 소비된 확인은 동일 결과 상태만 복구하고 인증 성공 응답을 일반 cache에 보존하지 않는다. 비밀번호·code·token을 요청 fingerprint/응답 cache에 남기지 않는다. 자격 응답 소실 복구와 회전 충돌의 상세 정책은5단계; 외부 발송이 확정된 명령만 별도 durable 처리 기록을 검토(C06).
-- **오류·FE 복구:** 400 강도,409 만료/사용됨,503 resultUnknown. 취소는 기존 비밀번호 보존. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 자격 소유 공급자와 다중 세션 회수 방식은5단계. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-auth-store.ts](<../../../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [새 비밀번호 입력](<../../../../FE/user-web/src/features/mock-auth/hooks/use-new-password.ts>). event key `onehand.auth.resetFinish.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **호출·책임** User Web `/password/new` [새 비밀번호 hook](../../../../FE/user-web/src/features/mock-auth/hooks/use-new-password.ts). Auth가 변경·소비·후속 세션 정책의 조정자다. **신규** `POST /api/auth/password-resets/:challengeId/actions` · S · `auth.passwordReset.resolve`.
+- **요청 DTO** AuthResetFinishRequest. path, 공통 POST 헤더, 쿠키 없음. body `{"action":"complete","proof":"<복구 증명>","newPassword":"<새 비밀번호>"}` / `{"action":"cancel","proof":"<복구 증명>"}`. action과 해당 발급의 proof 필수. complete에만 newPassword string 한 칸 필수, 원문 JS 길이 10~128, ASCII 소문자·대문자·숫자·기타 중 3종 이상. trim·확인 필드·기존 비밀번호 없음.
+- **성공** 200 AuthResetFinishResponse `{"status":"completed","nextAction":"login"}` 또는 `{"status":"cancelled","nextAction":"login"}`. 고정 문자열 조합, 자동 로그인·refresh 설정 없음.
+- **처리** password-reset 전용 자격·주체·기한·최신 세대 확인 → 변경권 선점 → 공급자가 같은 작업에 한 번만 변경 및 증명 무효화 → [공급자 결과·차단선·소비](../DB-SCHEMA/AUTH.md#challenge-commit). cancel도 유효 증명으로만 해당 사용권 종료, 취소 이후 공급자 직접 변경으로 우회할 수 없는 조건이 필요하다. 변경 시작 뒤 취소는 409, 먼저 확정된 취소·교체 뒤 변경은 거절한다. 외부 변경 후 내부 실패는 대사하고 기존 암호로 복원하거나 변경을 재전송하지 않는다. 10의 안내에서 다시 입력하거나 제출 관찰만 중단하는 경우 proof 없이 11을 호출하지 않는다. 이전 링크가 취소·종결된 후 새로 발급돼도 이전 링크를 복구하지 않는다. 미결 중 03·12·삭제 재인증과의 차단 경계는 [DB 6절](../DB-SCHEMA/AUTH.md#challenge-commit)에 따른다. 이전 계정 정지·해제와 암호 변경을 넘은 입력은 원 발급 작업의 접수 순번으로 차단한다. 기한 밖 실제 변경처럼 보안 대사가 필요한 경우에는 성공 안내 대신 503 AUTH_UNAVAILABLE로 중단한다.
+- **오류·복귀·검증** 무효 증명/잘못된 링크 401, 약한 값 400은 지우고 포커스 복구, 종결/결과 대기 409는 13으로 확인한다. 가역적인 제출 전 일시 오류는 같은 방문의 입력을 유지한다. 변경 여부가 불명하면 비밀을 버리고 확인 전 재전송하지 않는다. 현재 화면의 처리 중 취소는 관찰 중단이며 로그인 복귀·명시 포기와 구별한다. 링크 변경·이탈 시 초안 삭제. 완료는 현재 FE 인증 선택을 닫고 `/login`에 resetCompleted 안내와 안전한 복귀 정보만 전달한다. 다른 사용자의 새 문맥은 건드리지 않는다. 목의 session 해제 범위를 서버 전 기기 회수로 확대하지 않는다. 기존 비밀번호 거절·진행 중 로그인·05·기존 access의 처리 범위·만료 직전과 응답 소실을 후속 검증한다. 변경 결과를 확인할 읽기 증명까지 잃으면 상태를 추정하지 않고 로그인 또는 새 요청으로 안내한다. 정상 완료 안내만으로 기존 다른 기기의 세션을 종료했다고 표시하지 않는다.
 
 <a id="api-auth-12"></a>
 ## API-AUTH-12 — 추가 인증 challenge 확인·재요청·취소
 
 - **연결 요구·관계:** [REQ-AUTH-006](../../FUNCTIONAL_SPEC.md#fn-req-auth-006) / [관계](../../DATA_RELATIONSHIPS.md#data-req-auth-006)
-- **호출 화면·소비자:** 공개/인증 경계 — `/two-factor`, 추가 인증 목 시나리오 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Auth application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `POST /api/auth/second-factor-challenges/:challengeId/actions` · S. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `AuthTwofactorRequest`:** body action:verify/resend/cancel,code?:string(verify 필수); limited session proof. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `AuthTwofactorResponse`:** 200 action별 결과. verify: 정상 session,accountId,workspaceId,onboardingRequired. 복귀 경로는 FE가 보존·검증한다. resend: 교체된 limitedChallenge{id,status,expiresAt:UTC|null,attemptState}; 기존 ID는 무효. cancel: cancelled,session 없음. 실제 code 원문은 반환하지 않는다.
-- **처리·데이터 연결:** Auth가 제한 세션의 challenge를 검증. resend는 이전 challenge 폐기/새 의도, cancel은 완전 세션 미발급.
-- **저장·rollback·이력:** H/E: 로컬 challenge/attempt/session 원자 처리; 실제 검증 공급자 DB 밖. 적용 대상/방식 Q-004 확정 전 구현 보류. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** challenge/복구 의도+용도+서버 검증 문맥으로 재요청과 새 요청을 구분한다. 소비된 확인은 동일 결과 상태만 복구하고 인증 성공 응답을 일반 cache에 보존하지 않는다. 비밀번호·code·token을 요청 fingerprint/응답 cache에 남기지 않는다. 자격 응답 소실 복구와 회전 충돌의 상세 정책은5단계; 외부 발송이 확정된 명령만 별도 durable 처리 기록을 검토(C06).
-- **오류·FE 복구:** 400 code,409 expired/replaced,429,503; 이전 응답 무시. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. FE 목3회 실패·새 코드 시도0은 관찰값, 실제 공급자 정책으로 확정하지 않음. 등록 UI 신설 없음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-auth-store.ts](<../../../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>). event key `onehand.auth.twoFactor.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **호출·책임** User Web `/two-factor` [화면](../../../../FE/user-web/src/pages/two-factor/index.tsx)과 [hook](../../../../FE/user-web/src/features/mock-auth/hooks/use-two-factor.ts). Auth가 외부 확인과 03 기존 계정 로그인 T를 조정한다. **신규** `POST /api/auth/second-factor-challenges/:challengeId/actions` · S · `auth.secondFactor.resolve`.
+- **요청 DTO** AuthTwoFactorRequest. path, 제한 쿠키, 공통 POST 헤더. body `{"action":"verify","code":"012345"}`(형식 예시), `{"action":"resend"}` 또는 `{"action":"cancel"}`. verify에만 code string 필수. 현 화면은 숫자만 남기고 최대 6자리, 짧은 입력도 제출될 수 있다. 제안은 ASCII 숫자 여섯 자리만 검증 요청으로 전달하고 짧은 값은 같은 입력 안내로 처리한다. 선행 0 보존. 목의 실패 횟수·표본값·횟수 초기화를 운영 규칙으로 채택하지 않는다.
+- **성공** 200 AuthTwoFactorResponse. verify는 [03 정상 분기](#session-response)와 같은 `{"kind":"session","accountId":"U","onboardingRequired":false,"accessToken":"<App자격>","accessTokenExpiresAt":"T","refreshToken":null,"refreshContext":"<세대 선택값>"}`이다. 4단계의 workspaceId 필수 가정은 제거한다. 접근 가능한 공간은 07 이후 NAV-01에서 확인한다. resend는 `{"kind":"two-factor","limitedChallenge":{"id":"ch_10","purpose":"second-factor","status":"valid","expiresAt":"T","attemptState":"ready"}}`만 반환한다. attemptState는 새 세대 입력 가능을 뜻하는 고정 문자열이다. cancel은 `{"challengeStatus":"cancelled","nextAction":"login"}`만 반환한다. [쿠키 규칙](#challenge-wire)을 따른다.
+- **처리** 유효한 03의 1차 자격·원 로그인 순번과 최신 세대만 허용한다. 확인권 선점과 취소/교체 중 한 건만 성공한다. [12 저장](../DB-SCHEMA/AUTH.md#challenge-commit)에서 동일 제출의 실패를 한 번만 센다. 재요청은 남은 문맥과 누적 제한을 확인하고 만료 코드도 새 id로 교체할 수 있다. 입력 수정·재전송·여러 탭 경합 뒤 이전 id로 확정할 수 없다. 대기 중 업무·Admin 접근 불가. 04 소셜 교환에서 같은 단계가 필요하면 공급자와 대상 연결·04 반환 분기를 먼저 재검토하며 지금은 추가 인증을 우회해 발급하지도, 등록/관리 화면을 만들지도 않는다. 재요청 자체의 명시 취소나 지연 응답 무시는 이미 교체한 이전 코드를 되살리지 않는다. LOCKED·EXPIRED 재요청은 운영 제한과 현재 계열·원문맥이 모두 허용할 때만 가능하다. EXPIRED의 명시 취소는 효력이 끝난 코드에 포기 이력만 더한다. 이전 코드 부활이나 누적 제한 초기화는 없다. 재요청에서 새 valid 응답은 공급자 발급 입증 후에만 허용한다. 1차 자격 입증 뒤 미결 암호 변경은 대기, 확정된 차단선에 밀리면 이전 코드를 폐기하고 로그인으로 돌린다.
+- **오류·복귀·검증** 400 형식/불일치 시 입력 초점, 409 만료 또는 429 제한은 허용 조건에 따라 재요청 또는 로그인 복귀, 401 차단/자격 상실은 로그인 복귀. 세대 변경·기기 충돌은 각각 409 AUTH_ATTEMPT_STALE·DeviceSlotAlreadyRegistered, 외부 장애 503. 재요청 성공은 코드·오류를 비우고 cookie는 유지한다. 실패·응답 소실은 이전 id로 13 확인 후 안전하게 이어간다. 확인 성공 뒤 서명 실패·정지·삭제·06·이전 탭의 finally를 별도로 검증한다. [복귀](#entry)는 초기 설정 필요 시 온보딩과 안전한 returnTo, 완료 뒤 공개 의도가 있으면 `/auth/continue`, 그 외 안전한 목적지 순이다. 재요청 직후 아직 준비 중이면 409 CHALLENGE_PENDING, 발급 실패 확정이면 로그인 복귀다. 확인 중의 입력 수정만으로 새 인증을 시작하지 않는다. 빈 값·짧은 값은 400 ValidationError이며 공급자 불일치로 집계하지 않는다.
 
 <a id="api-auth-13"></a>
 ## API-AUTH-13 — 제한된 인증 challenge 상태 확인
 
 - **연결 요구·관계:** [REQ-AUTH-004](../../FUNCTIONAL_SPEC.md#fn-req-auth-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-auth-004) · [REQ-AUTH-005](../../FUNCTIONAL_SPEC.md#fn-req-auth-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-auth-005) · [REQ-AUTH-006](../../FUNCTIONAL_SPEC.md#fn-req-auth-006) / [관계](../../DATA_RELATIONSHIPS.md#data-req-auth-006)
-- **호출 화면·소비자:** User Web 이메일 확인/복구 링크/추가 인증 화면 진입·결과 확인. 현재 store의 challenge 유효성 조회를 서버로 연결하는 기술 후보이며 새 인증 절차가 아니다.
-- **담당·목적:** Auth application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `GET /api/auth/challenges/:challengeId` · S. 유효한 링크/제한 세션 proof를 검증한다. ID나 이메일만으로 상태를 열람하지 못한다.
-- **요청 DTO 후보 `AuthChallengeStatusRequest`:** path challengeId:id, query purpose:email-verification/password-reset/second-factor. proof는 제한 인증 header 또는 HttpOnly challenge cookie 후보이며 전달 방식은5단계. GET body 없음. proof를 URL/query/log에 넣지 않는다.
-- **응답 DTO 후보 `AuthChallengeStatusResponse`:** 200 purpose,status:valid/expired/used/cancelled/replaced,expiresAt:UTC|null,nextAction. 비밀번호·code·token·계정 존재 여부·actorId·이메일은 반환하지 않는다. 갱신 challenge는 해당 신규 proof 문맥에서만 읽는다.
-- **처리·데이터 연결:** 제한 자격/대상/용도 확인→상태만 조회. 화면 valid/사용불가 분기와 이미 완료한 결과 복구에 사용한다. 조회는 challenge를 소비하거나 세션을 발급하지 않는다.
-- **저장·rollback·이력:** R: 읽기 전용. transaction/rollback/업무 이력/outbox 없음. 만료 판정은 서버 시각 기준이다. [C06](COMMON.md#atomicity) 적용.
-- **중복·외부·후속 처리:** GET 재시도만 허용. 일반 업무 idempotency cache 없음, 응답은 민감 인증 문맥의 no-store 후보. 공급자 검증 정책과 결과 불명 복구는 Q-004/5단계에서 확정한다.
-- **오류·FE 복구:** 400 purpose,401/404 제한 자격/대상 거절,429/503. 상태 조회 실패를 유효 또는 사용됨으로 추정하지 않는다. 동일 링크 재조회와 새 복구 요청을 분리한다. [C05](COMMON.md#errors) 적용.
-- **호환·5단계 잔여:** 신규 후보. 현재 FE의 resetChallenge/emailChallenge/twoFactor 조회와 유효 분기를 보존한다. 목 actorId/표본code를 공개 DTO로 복사하지 않는다. 링크 수명·proof 전달/보존은 미확정.
-- **근거·관측:** [인증 store](<../../../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [복구 링크 훅](<../../../../FE/user-web/src/features/mock-auth/hooks/use-new-password.ts>). event key `onehand.auth.challengeStatus.succeeded/failed`; C09의 requestId/민감정보 제거와 C10의 한국어 주석 기준 적용. [C10](COMMON.md#comments) 적용. requestId·안전한 결과 분류·민감정보 제거는 [C09](COMMON.md#observability)를 적용한다.
+- **호출·책임** User Web 세 인증 화면의 진입·재진입·명령 결과 확인. Auth query가 현재 상태만 투영한다. **신규** `GET /api/auth/challenges/:challengeId` · S · `auth.challenge.read`.
+- **요청 DTO** AuthChallengeStatusRequest. path와 query의 두 문자열이 필수다. 예 `GET /api/auth/challenges/ch_9?purpose=second-factor`. JSON body 없음. 아래 표의 전용 자격만 허용한다. Idempotency-Key와 업무 세션 불필요.
+- **성공** 200 AuthChallengeStatusResponse. 예 `{"purpose":"second-factor","status":"replaced","expiresAt":"T","nextAction":"use-replacement","replacementId":"ch_10"}` 또는 `{"purpose":"password-reset","status":"used","expiresAt":"T","nextAction":"login","replacementId":null}`. purpose는 요청과 일치하는 열거 문자열, status와 nextAction은 아래 조합만 허용한다. expiresAt은 **조회한 세대**의 시각 또는 발급 전 null, replacementId는 같은 제한 계열의 후속을 읽을 권한이 있을 때만 문자열이며 그 외 null이다.
+- **저장·오류** 읽기 전용, 생성·소모·실패 증가·발송·회전·세션·쿠키·작업 대사 없음. 400 형식, 401 누락·문맥 상실·없는 대상·불일치, 429 제한, 503 비소모 검증/조회 장애다. 읽을 자격이 있는 내부 처리 불명과 일시 조회 실패를 구별한다. 후자는 같은 조회만 재시도한다.
+
+| purpose | 비소모 조회 근거와 제한 |
+| --- | --- |
+| email-verification | 02의 유효한 제한 쿠키·원시도와 발급 문맥. 주소나 링크 id만으로 조회 불가. 확인은 09 proof 별도 |
+| password-reset | X-Challenge-Proof 단일 헤더에 일시 복구 증명 또는 해당 작업에 대한 공급자의 별도 읽기 증명. 유효한 목적·대상·조회권을 비소모 검증한다. 사용 끝난 proof 자체에 조회권이 없으면 401로 통일하고 로그인/새 요청으로 돌아간다. 독립 조회 증명은 변경 전에 공급자가 별도 읽기 범위와 같은 발급 결합·유효기간을 보증해 안전 인계한 경우에만 현재 화면 메모리에 둔다. 11은 읽기 전용 증명을 거절한다 |
+| second-factor | 03의 제한 쿠키와 해당 계열·검증한 1차 문맥. 이전 계열이 새 로그인 상태를 읽지 못한다. 복구·가입 쿠키와 상호 교환 금지 |
+
+| status | nextAction과 FE 복구 |
+| --- | --- |
+| valid | confirm / complete / verify 중 목적에 맞는 한 값. 입력 화면만 연다 |
+| expired / locked | 재요청 가능한 추가 확인만 resend, 그 외 가입 signup / 복구 restart / 추가 확인 login |
+| used | login. 기존 정상 세션이 이미 적용됐으면 07·NAV-01로 확인한다. 성공 응답이나 비밀을 재생하지 않는다 |
+| cancelled / revoked | signup / restart / login 중 원래 진입 경로. 조회권도 회수됐다면 401 우선 |
+| replaced | 같은 추가 인증 계열의 최신 재개 가능 후속이면 use-replacement, 새 id로 13 재확인 전 입력 금지. 다른 root에는 새 식별자를 주지 않고 원래 진입 경로로 보낸다 |
+| pending / unknown | wait. 준비/확인 중 또는 외부 결과 불명. 유효한 조회권 범위에서만 재조회한다. 교체 전달 대기/불명은 이전 id에도 같은 상태를 투영하며 확정 실패 시 login으로 복귀한다 |
+
+교체된 12를 이전 id로 조회할 때 같은 계열의 후속이 소모·회수 또는 만료 후 재발급 불가로 재개할 수 없으면 login으로 안내한다. 계정 정지·삭제, 로그인 순번 무효 또는 자격 귀속 변경은 유효 화면으로 투영하지 않는다. 상태 projection은 조회권 → 미결 처리 → 종결/후속 → 서버 만료·제한 → 유효 순으로 판단한다. 유효기간 경계는 서버 UTC이며 FE 카운트다운은 표시뿐이다. 응답에는 계정 존재·주소·조직·실패 횟수·비밀·Actor·프로필을 포함하지 않는다. 새로고침 후 id와 올바른 자격을 함께 재확보할 수 없으면 시작 화면으로 돌아간다. 다른 기기는 쿠키를 복사하지 않고 공급자가 허용하는 새 인계가 있어야 한다. 잃어버린 세션이나 전달을 GET으로 복원하지 않는다.
+
+**상태 선택 세부 순서**
+
+1. 먼저 목적과 조회권을 검사한다. 문맥 상한 이후 또는 회수된 조회권·누락·다른 발급·일치하지 않는 목적은 일괄 401이다. 유효한 별도 조회권이 있어야만 종료 사실을 제공한다. 11의 소비가 읽기 권한까지 끝내는 공급자라면 사용 완료 조회가 불가능하다. 비소모 확인 자체가 불가능하면 해당 공급자의 11 사전 판정·13 경로를 열지 않는다.
+2. 검증된 추가 인증 계열에서만 previousId 연결과 root·목적·주체·문맥·원순번이 모두 같은 최신 후속을 추적한다. 미종결 작업 중 대사 전 UNKNOWN은 unknown을 우선한다. 그 외 PREPARING/PROCESSING 또는 관련 RESERVED·RUNNING·PROVEN은 pending이다. 조회만 허용하는 안내이고 새 명령 권한이 없다. 전달 실패로 닫힌 후속은 login, 새 03의 별도 root는 id 노출 금지다.
+3. 최신 후속이 유효하거나 아직 재요청 가능한 잠금/만료라면 이전 id에는 replaced와 use-replacement 및 그 id만 준다. 해당 id로 다시 조회한다. EXPIRED의 포기 이력은 cancelled로 투영한다. 후속이 재개 불가하면 이전 id에 replaced·login·replacementId=null이다. 현재 id의 USED는 소비 사실만 확인한다. 권한을 유지한 상태에서 별도 원인으로 사용권만 상실하면 revoked다. 종결·미결 이외에는 서버 기한, 누적 제한, ACTIVE 순으로 검사한다. 세대가 유효해도 누적 한도가 남아 행동할 수 없으면 429 CHALLENGE_LIMITED로 안내하고 재조회한다. 권한 자체를 잃었으면 401이 우선이다. 11의 공급자 효과나 12의 성공으로 차단선이 바뀐 경우 [원순번 예외](../DB-SCHEMA/AUTH.md#auth-operation)를 적용한다. 외부 기한 위반 등 사용권만 소모되고 정상 완료하지 못한 건은 used 성공으로 안내하지 않고 503 AUTH_UNAVAILABLE로 대사를 기다린다.
+4. 조회 시작 당시 id·root·요청 세대가 달라지면 결과를 버린다. 비밀번호 변경 used는 로그인 안내로만 복귀하고 응답 유실 시의 세션 선택은 새 정상 자격으로만 가능하다. 재진입 시 쿠키나 식별자가 일부만 남았으면 02/03 또는 안전한 공급자 인계부터 다시 시작한다.

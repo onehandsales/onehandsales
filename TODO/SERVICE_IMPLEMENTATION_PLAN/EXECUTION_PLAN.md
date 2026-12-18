@@ -1,8 +1,8 @@
 # 서비스 구현 실행 순서
 
-갱신 · 2026-12-18 KST · **5-2 별도 검토·보완 완료** · draft · 5-3 이후 및 6단계·구현 미착수
+갱신 · 2026-12-18 KST · **5-3 별도 검토·보완 완료** · draft · 5-4 이후 및 6단계·구현 미착수
 
-[이번 5-2 별도 검토](#stage5-2-review-20261218), [5-2 작성·자체 점검](#stage5-2-draft-20261218), [5-1 별도 검토](#stage5-1-review-20261217)와 [4단계 2차 별도 검토](#stage4-second-review-20261217) 기록을 구분한다. 5-1은 보완 후 단위 전체 재대조를 마쳤고, 4단계의 추가 4묶음 보완은 이전 회차의 결과다. 이전 회차 기록과 후속 미결은 보존한다. 아래 단계별 이력의 “현재”와 미착수 범위는 각 작성 시점을 가리킨다. 이 문서 상단 진행표와 가장 최근 회차를 우선한다.
+[이번 5-3 별도 검토·보완](#stage5-3-review-20261218), [5-3 작성·자체 점검](#stage5-3-draft-20261218), [5-2 별도 검토](#stage5-2-review-20261218), [5-2 작성·자체 점검](#stage5-2-draft-20261218), [5-1 별도 검토](#stage5-1-review-20261217)와 [4단계 2차 별도 검토](#stage4-second-review-20261217) 기록을 구분한다. 5-1은 보완 후 단위 전체 재대조를 마쳤고, 4단계의 추가 4묶음 보완은 이전 회차의 결과다. 이전 회차 기록과 후속 미결은 보존한다. 아래 단계별 이력의 “현재”와 미착수 범위는 각 작성 시점을 가리킨다. 이 문서 상단 진행표와 가장 최근 회차를 우선한다.
 
 전체 범위와 선행 결과는 [현재 상태](README.md)를 따른다. 아래 단계는 현재 FE 전체 기능을 실제 서비스로 연결하는 순서다.
 
@@ -20,7 +20,7 @@
 | 2 | 기능명세 작성·검토 | 요구별 진입·입력 검증·상태·권한·저장·취소·오류·재시도·업무 연결을 작성하고 FE와 대조 | 3차 소스 대조·보완 / 실행 검증 한계 기록 |
 | 3 | 데이터 관계 초안 | 객체·관계·소유 작업공간/사용자·저장 위치·삭제/보존·일관성이 필요한 처리 단위를 정리 | 125개 2차 검토·보완 완료 / 후속 잔여 추적 |
 | 4 | API 윤곽 | [125개 대응/142개후보](API_OUTLINE.md), [공통 계약](COMMON/API-SPEC/COMMON.md)·16개영역 API 정본 | 별도 검토·보완 완료 / 후속 잔여 유지 · draft |
-| 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3~5-29 미착수 |
+| 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4~5-29 미착수 |
 | 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | 미착수 |
 | 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | 미착수 |
 | 8 | 전체 통합 검수 | 고객→프로젝트→업무→문서→청구/입금 등 연결 흐름과 세 언어·세션·복귀를 검증, 발견 수정·재확인 | 미착수 |
@@ -29,7 +29,7 @@
 
 ## 5단계 작업 단위별 진행
 
-[DETAILED_DESIGN_PLAN](DETAILED_DESIGN_PLAN.md)이 세부 의존성·소유권·125개 요구/142개 API 대응의 정본이다. 각 단위는 작성·자체 점검 후 별도 검토를 기다리고, 사용자 요청에 따른 검토·보완·재검토를 마친 뒤 다음 단위의 착수를 판단한다. 현재 5-1과 5-2는 각각 별도 검토와 보완까지 마쳤다. 기존 6단계 전체 설계 검토는 그대로 유지한다.
+[DETAILED_DESIGN_PLAN](DETAILED_DESIGN_PLAN.md)이 세부 의존성·소유권·125개 요구/142개 API 대응의 정본이다. 각 단위는 작성·자체 점검 후 별도 검토를 기다리고, 사용자 요청에 따른 검토·보완·재검토를 마친 뒤 다음 단위의 착수를 판단한다. 현재 5-1~5-3는 각각 별도 검토와 보완까지 마쳤다. 기존 6단계 전체 설계 검토는 그대로 유지한다. 5-4는 별도 요청 시 작성할 수 있다.
 
 ## 1단계에서 할 일
 
@@ -1094,3 +1094,104 @@ Q-018은5-26의 비용 제약/관계, Q-028은5-2의 Admin 요청 수명과7/8�
 - **잔여**. [28개 기존 질문](OPEN_QUESTIONS.md#auth-5-2)은 유지한다. Q-004/027은 공급자별 신뢰·검증·대사와 세션/쿠키 전환 등 해당 계약 확정·실연동·제공을, Q-005는 실제 삭제·보존/재가입과 이행을 제한한다. 5-3~7 작성은 해당 조건을 명시해 진행할 수 있고 확정 단계에서 재대조한다. Q-028은 소스상 위험으로 7단계 제품 수정과 8단계 경합 검증 전 Admin 제공 준비를 통과시키지 않는다. Q-018은 5-26 비용 영역에 남는다. 과거 기본 5초 2,140개 중 2,056통과·84실패, 해당 19파일 130개만 15초 재실행 통과, 기본 전체 재통과·안정성 미확인이다. UWR-001/002 종료, VoiceOver 음성 제외, G06/Office와 기존 자료·정책 대기를 유지한다.
 - **마지막 정적 검사**. 요구·명세·관계 각 125개, 직접 HTTP 연결 95개/독립 HTTP 없음 30개, 공통 계약과 16개 영역 142개, 29개 작업 단위의 단일 API 소유 및 역참조가 일치했다. 대상 18개 요구와 인증 8개 계약의 경로·응답 status, JSON 예시 15개, 04 입력과 응답 연결, 정상/제한 분기, 본인 17개·Admin 9개 응답 키, 기존 인증 필드 53개·열거형 6개를 확인했다. 로컬 링크·앵커 7,819개에서 오류 0건, 관련 표·공백과 `git diff --check` 이상 없음. 과거 검토와 이번 시작 전 5-2 작성 기록, 09~13 및 다른 15개 영역 정본을 보존했다. 시작과 종료의 변경 파일 집합이 같다.
 - **실행 구분**. Git·문서·코드·Prisma·SQL 정적 대조, 요구/계약/소유 역색인, JSON·필드·상태·로컬 참조·표·공백·이력 확인만 수행했다. 빌드·테스트·브라우저 경합·서버·실제 DB·외부 호출은 하지 않았다. 제품 코드·환경·기존 검수 상태는 변경하지 않았다. 보완 후 다시 전체를 대조한 범위에서 추가로 고칠 누락·모순·근거 없는 가정은 발견하지 않았다. **5-3은 별도 요청 시 작성 가능**하며 5-3 이후, 6단계와 실제 구현은 미착수다.
+
+<a id="stage5-3-draft-20261218"></a>
+## 2026-12-18 KST · 5-3 인증 challenge·계정 삭제 요청 작성과 자체 점검
+
+**5-3 작성 완료 / 별도 검토 대기** · **draft**. [작업 단위](DETAILED_DESIGN_PLAN.md#unit-5-3) · [인증 계약](COMMON/API-SPEC/AUTH_API.md#challenge-wire) · [설정 계약](COMMON/API-SPEC/SETTINGS_API.md#api-settings-12) · [DB](COMMON/DB-SCHEMA/AUTH.md#challenge-storage) · [미결과 차단 범위](OPEN_QUESTIONS.md#auth-5-3). 이번 회차는 작성자 자체 점검이다. 별도 검토·5-4 이후·6단계·구현은 시작하지 않았다.
+
+- 시작은 `main`의 `6d53ed6bc490cac06487176c3831c446d7e3b118`이다. 로컬 origin/main 추적값보다 1커밋 앞서 있었고 staged·unstaged·미추적 변경은 없었다. 원격 갱신 없이 확인했다. [5-1 별도 검토](#stage5-1-review-20261217)와 [5-2 별도 검토](#stage5-2-review-20261218)는 각각 완료됐다. 과거 회차의 미착수 범위를 현재 상태로 사용하지 않았다.
+- 요구/기능/관계 각 125, 직접 HTTP 95·독립 HTTP 없음 30, 공통 및 16개 영역의 142개(재사용 2·변경 6·신규 134), 29개 단위가 일치했다. 09~13·설정 12는 모두 신규다. 목적별 명령과 권한이 제한된 읽기를 나누고 12의 재발급은 기존 명령 안에, 삭제 결과 복구는 같은 본인의 재인증 분기에 둔다. 새 공개 API나 인증 등록 화면을 추가하지 않았다. 공급자가 별도 callback이나 독립 수신 계약을 요구하면 연동 확정 전 개수와 대응표를 다시 판단한다.
+
+### 직접 대조와 기존 근거 재사용
+
+- 시작 기준과 5-2 작성 기준 `f09acf40486862151e456d904f46cdd20f615c74` 사이 AGENT·BE·FE·bonsai_analysis 경로의 Git 차이가 없는지 확인했다. 상위 결정·계획 검토 기준·기술 참조와 BE/AGENTS, BACKEND_AGENT·DB_SCHEMA·COMMON 및 FRONT_AGENT의 인증 관련 조항을 대조했다. 이전 규칙 학습과 [5-1 기준표](DETAILED_DESIGN_PLAN.md#rule-map)를 재사용했다. 관련 없는 다른 영역의 소스·문서를 모두 다시 정독한 것으로 계산하지 않는다.
+- 5-2 R01·02의 주소 점유·신뢰 주체, R03·04·08의 세대·쿠키·차단선, R05의 Admin 지연 응답, R06의 실제 FK 정정, R07·09의 비밀 입력·응답 투영과 R10 이력 보존을 재사용했다. 외부 동작과 경합 실행의 증거로 사용하지 않았다.
+- 직접 대조한 FE 경로는 [provider](../../FE/user-web/src/app/providers/app-providers.tsx)·[라우터](../../FE/user-web/src/app/router/router.tsx)·[보호 경계](../../FE/user-web/src/app/router/route-boundaries.tsx)·[이탈 정리](../../FE/user-web/src/app/layouts/route-frame.tsx)·[가입/로그인과 목 상태](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts)·[입력 검증](../../FE/user-web/src/features/mock-auth/model/auth-validation.ts)이다. 아래 행에서 화면과 hook, 저장·복귀를 연결했다. [Admin provider](../../FE/admin-web/src/features/auth/auth-provider.tsx)와 [자격 조회](../../FE/admin-web/src/features/auth/api/admin-auth-api.ts)의 문맥 분리를 확인하고 Q-028은 이전 위험 판정대로 유지했다.
+- [AuthController](../../BE/src/modules/auth/presentation/http/auth.controller.ts)의 providers/exchange/refresh/logout과 DTO·쿠키 처리, [use case](../../BE/src/modules/auth/application/use-cases)·[공급자 port](../../BE/src/shared/application/ports/external-auth-verifier.port.ts)·[JWT 검증 구현](../../BE/src/shared/infrastructure/supabase/supabase-jwt-verifier.adapter.ts)·[저장소](../../BE/src/modules/auth/infrastructure/persistence/prisma-auth.repository.ts)·[guard](../../BE/src/shared/presentation/guards)·[TransactionManager](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)를 대조했다. 외부 JWT 검증, App 세션 조회·회전·회수 기반은 있으나 메일/암호/추가 확인·삭제 영수증까지 이행되지 않았다. 기존 refresh는 해시 갱신 뒤 JWT 발급·본인 조회가 이어지며 logout은 현재 sessionId를 넘긴다. 새 공동 T와 loginVersion 검사는 제안이다.
+- [부트스트랩](../../BE/src/main.ts)의 ValidationPipe·CORS, [요청 ID](../../BE/src/shared/presentation/middleware/request-id.middleware.ts), [예외 필터](../../BE/src/shared/presentation/filters/http-exception.filter.ts)를 신설 오류·헤더와 대조했다. [Prisma](../../BE/prisma/schema.prisma)와 [5-2 도입/제거·UTC SQL 근거](COMMON/DB-SCHEMA/AUTH.md#commit), [삭제 요청 SQL 이력](COMMON/DB-SCHEMA/AUTH.md#deletion-confirmation)을 구분했다. 실제 배포 스키마를 조회하지 않았다.
+- [F084 복구](<../../bonsai_analysis/flows/Logging in/Resetting password/ANALYSIS.md>)와 [F117 삭제](<../../bonsai_analysis/flows/Settings/Deleting account/ANALYSIS.md>)는 입력·대화상자·로그인 복귀 근거다. 전 기기 종료나 물리 삭제의 증거로 쓰지 않았다. 004·006은 직접 대응 원본 F가 없어 현 FE를 우선했다. [TG30](../TOSS_UXUI_PLAN/TG30.md)·[TG39](../TOSS_UXUI_PLAN/TG39.md) 구현 이력과 [TG42](../TOSS_UXUI_PLAN/TG42.md) 사용자 기록을 대조했다. 삭제 대화상자를 열고 닫는 검수 안내를 실제 삭제 확정 검수로 확대하지 않았다.
+
+### 대상별 양방향 자체 점검과 보완
+
+각 행은 해당 요구·기능·관계·API 대응표에서 출발해 원인과 상태를 다시 추적한 결과다. 번호는 이 작성 회차에서만 쓴다. 오른쪽 열의 실행 조건은 미검증이다.
+
+| 발견·중요도·관련 ID/객체 | 근거와 영향 | 보완과 자체 재대조 | 잔여·후속 |
+| --- | --- | --- | --- |
+| S01 높음 · REQ-AUTH-004 / [09](COMMON/API-SPEC/AUTH_API.md#api-auth-09)·02·13 / AuthRegistrationAttempt·AuthChallenge | [확인 hook](../../FE/user-web/src/features/mock-auth/hooks/use-email-verification.ts)은 목 actor를 찾지만 D01의 계정 1 필수를 그대로 적용하면 미확인 단계에 실제 계정이 필요해진다 | 관계를 가입 시도 참조로 정정하고 WAITING·READY 대사와 소비·User·초기 공간·Owner·기기·세션 공동 확정을 연결했다. 취소 우선/확인 우선·서명과 공간 실패·늦은 응답을 원시도까지 역추적했다 | Q-004/027의 발급·확인·대사, 5-4 공동 T와 실제 장애 검증 |
+| S02 높음 · REQ-AUTH-005 / [10](COMMON/API-SPEC/AUTH_API.md#api-auth-10) / AuthChallengeOperation·AuthEmailIdentity | [화면](../../FE/user-web/src/pages/password-reset/index.tsx)의 canContinue와 [접수 hook](../../FE/user-web/src/features/mock-auth/hooks/use-reset-request.ts)·store의 actorId 분기를 서버에 노출하면 계정 존재를 추론할 수 있다 | 동일 202와 전달 이력으로 분리했다. 미등록·미확인·소셜 전용·정지·삭제·복구 가능 대상의 공개값을 대조했다. 목의 즉시 폐기와 서버의 대상 검증 후 교체, 이전 발송 결과 지연을 구분했다 | Q-004/027, 실제 응답 차이·반복 요청·전달 장애 확인 |
+| S03 높음 · REQ-AUTH-005 / [11](COMMON/API-SPEC/AUTH_API.md#api-auth-11)·03·05·12 / AuthEmailIdentity·AuthSession | [변경 hook](../../FE/user-web/src/features/mock-auth/hooks/use-new-password.ts)은 한 칸과 로그인 복귀를 처리한다. 현재 목 세션 정리를 일괄 회수로 해석하거나 변경 전 검증한 암호로 지연 발급될 수 있었다 | 공급자 성공 대사·로컬 소비·passwordFenceOrder를 연결했다. 선점 취소·변경 중 취소·사용 완료·응답 유실·진행 중 기존 비밀번호 발급의 선후를 대조하고 5-2의 03과 DB에 반영했다 | Q-004의 기기별 처리와 공급자 변경 결과, 05/기존 access 경합 실행 |
+| S04 높음 · REQ-AUTH-006 / [12](COMMON/API-SPEC/AUTH_API.md#api-auth-12)·03·06 / AuthChallenge·AuthDevice·AuthSession | [hook](../../FE/user-web/src/features/mock-auth/hooks/use-two-factor.ts)의 코드 교체/복귀와 달리 4단계 응답은 workspaceId를 전제했다. 재발급으로 이전 로그인 순번이 새로워지면 회수 후 접근 위험이 있다 | 03 정상 분기와 일치시키고 공간은 NAV-01로 넘겼다. 원순번·실패 한도·새 코드·만료 뒤 재요청·여러 탭·계정 정지·슬롯 회수를 대조했다. 만료 화면 포기 뒤 재발급을 막는 종결 이력도 보완했다 | 5-4/5-6 권한·설정 조회, Q-004/027의 실제 방식·한도·재발급 경합 |
+| S05 높음 · REQ-AUTH-004~006 / [13](COMMON/API-SPEC/AUTH_API.md#api-auth-13) / AuthChallenge·AuthChallengeOperation | 화면 id만으로는 조회권을 증명할 수 없고 발송 결과 불명이나 교체 응답 유실을 기존 유효/만료 상태만으로 복구할 수 없다 | 목적별 비소모 자격, 조회권 우선 오류, pending/unknown·동일 계열 후속 ID 투영을 명시했다. 새 창·다른 기기·소모 후 자격 상실 시 일반 거절과 새 로그인 복귀를 재대조했다. GET은 DB 변경·발급이 없다 | Q-004/027의 비소모 검증·안전한 인계, 교차 출처·쿠키 실증 |
+| S06 높음 · REQ-SET-007 / [SETTINGS-12](COMMON/API-SPEC/SETTINGS_API.md#api-settings-12)·06 / AccountDeletionConfirmation·User·AuthSession | [입력 hook](../../FE/user-web/src/features/account-settings/hooks/use-account-deletion.ts)·[목 영수증](../../FE/user-web/src/features/mock-auth/data/account-deletion.ts)은 비밀번호와 한 번의 제출로 현재 세션만 종료한다. 과거 실행 큐는 제거됐다. API 대응표에 무관한 desktop 권한 설명도 있었다 | 영수증과 같은 세대 회수만 묶고 복구는 재인증한 본인의 읽기로 제한했다. 문맥 변경·중복·세션 종료 실패·commit 후 유실·재로그인·유일 Owner·다중 소속을 재대조했다. 기능/관계·기존 BE·대응표를 정정했다 | Q-003/004/005, 5-4 소속과 실제 FK·재요청·무암호 계정·보존 조건 |
+| S07 보통 · 공통 품질/6개 계약 / D01 전체 | 5-1 일반 오류·캐시·쿠키 규칙만으로는 상태 조회와 비밀 재발급, 요청 중단과 서버 취소가 혼동된다. 두 현재 상태 문구와 과거 기록도 구분이 필요했다 | 5-1 공통 예외·전송·형식 오류·주석·결과 불명 경계를 연결했다. 5-2 정상 응답과 09/12 필드, 설정 12 전후 세대와 기존 상태표·이력을 재대조했다 | 실제 DTO·오류 필터·로그 차단과 FE 어댑터 전환 검증 |
+
+### 규칙·공통 품질·후행 경계
+
+- REQ-QUA-001·002·007은 [화면 상태 적용](COMMON/API-SPEC/AUTH_API.md#challenge-errors)의 언어·IME·오류 초점·입력 편집·이전 finally·취소/복귀, 003·004·005는 [저장 경계](COMMON/DB-SCHEMA/AUTH.md#challenge-commit)의 영속성·권한·단일 소비·회수·rollback에 연결했다. 006은 UTC 순간과 만료 경계만 적용하며 금액·날짜 전용 입력은 없다.
+- REQ-QUA-008·010·011은 [전송](COMMON/API-SPEC/AUTH_API.md#challenge-wire)과 [작업 이력](COMMON/DB-SCHEMA/AUTH.md#auth-operation)의 비밀 제거·장애 대사·외부 전달에 적용한다. 009는 파일 입출력이 없어 신규 API가 없고 제한 자격에서 5-5 파일 접근을 허용하지 않는다. 012는 화면의 요청 안내·실제 발송·삭제 확인·탈퇴 완료를 구분한다. 운영 복구 목표와 부하 검증은 미확인이다.
+- BACKEND·MODULAR_MONOLITH_AND_MSA·TRANSACTION은 DB 3·6절의 단일 NestJS, 공개 port와 같은 transaction 문맥·잠금 순서·외부 E·후속 작업에 연결했다. SHARED_PRESENTATION·API_SPEC·API_CONTRACT는 09~13과 설정 12의 DTO·Origin·전용 권한·명시 status·오류 변환에 적용했다. OBSERVABILITY·COMMENT_AND_LOGGING과 FE User/Admin 검토 기준은 각 계약의 event key·수준·마스킹·한국어 주석·상태 격리에 적용했다. AUTH_USER_SCHEMA와 TIME_AND_TIMEZONE_POLICY는 실제 Prisma/SQL 대조, DB 2·5절의 열·제약·시각, 6절의 Prisma 한글 설명과 COMMENT·카탈로그 검증 조건으로 연결했다.
+- [후행 확인](DETAILED_DESIGN_PLAN.md#unit-5-3)은 초기 공간과 초대의 분리, 제한 문맥의 파일 접근 차단, 설정 완료와 로그인 주소/표시 프로필 분리다. 외부 수납·공개 폼·캘린더·구독에 인증 자격을 재사용하지 않는다. 후속 단위 상세 설계는 작성하지 않았다.
+
+### 정적 확인과 남은 검증
+
+- 요구↔기능↔데이터↔API↔소유 단위, DB 각 신규 필드와 5-2 여섯 모델의 연결, 명령→권한→상태→저장→실패/복귀 및 역방향을 자체 재점검했다. 기존 4개 모델의 Prisma 필드와 설계 표, 과거 요청 생성/제거 SQL·소속 CASCADE, 기존 01~08 status, 5-3 JSON 예시 22개와 공통 오류 1개, 02↔09·03↔12 응답 키, 28개 질문 번호·기존 이력·로컬 링크·표·Git diff를 정적으로 확인했다. 나머지 14개 영역과 설정 01~11 본문은 변경하지 않았다.
+- 과거 실행 기록은 기본 5초 조건 2,140개 중 2,056통과·84실패, 실패한 19파일의 130개는 15초 재실행 통과다. 기본 조건 전체 재통과·안정성은 미확인이다. Q-018의 비용 처리 차이와 Q-028 Admin 경합은 남아 있다. UWR-001/002 종료·VoiceOver 음성 제외, G06/Office·기존 자료/정책 대기를 유지한다.
+- 이번에 빌드·타입·lint·테스트·브라우저·서버·DB·실인증·발송·외부 호출을 실행하지 않았다. 제품·Prisma·SQL·검수 환경 변경이나 커밋도 없다. 다음 별도 검토에서 발급/소모와 대사, 취소·교체·만료 순서, 비밀번호 변경과 발급 차단선, 삭제 확인과 새 세대 격리, 공급자 및 이행 차단 조건을 다시 확인한다.
+
+<a id="stage5-3-review-20261218"></a>
+## 2026-12-18 · 5-3 인증 challenge·계정 삭제 요청 별도 검토
+
+[작성 당시 기록과 S01~S07](#stage5-3-draft-20261218) 다음 회차다. [단위 경계](DETAILED_DESIGN_PLAN.md#unit-5-3) · [09~13](COMMON/API-SPEC/AUTH_API.md#challenge-wire) · [설정 12](COMMON/API-SPEC/SETTINGS_API.md#api-settings-12) · [DB 5~6절](COMMON/DB-SCHEMA/AUTH.md#challenge-storage). 계약은 **draft**다.
+
+### 시작본과 근거
+
+- `main`, HEAD `6d53ed6bc490cac06487176c3831c446d7e3b118`. 로컬 추적값 origin/main보다 한 커밋 앞섰다. 원격 조회 없이 확인했다. 작성분은 이 계획의 기존 Markdown 15개 수정(+392/−156), staged·미추적 없음이었다. 시작본과 행별로 비교하고 이전 원문 이력과 수정분을 구분했다. 이번 정정은 동일한 15개 안에만 반영했다.
+- **이번 직접 대조**. 15개 계획 문서의 대상 항목과 공통 규칙, 결정·기술 규칙의 적용 조항을 현재 파일에서 확인했다. User의 [가입·로그인과 목 상태](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts), [입력·진입 수명](../../FE/user-web/src/features/mock-auth/hooks), provider·라우터·route-frame의 이탈 정리, 인증 화면과 [계정 삭제 hook](../../FE/user-web/src/features/account-settings/hooks/use-account-deletion.ts)·[확인 저장소](../../FE/user-web/src/features/mock-auth/data/account-deletion.ts)·[타이머 복귀](../../FE/user-web/src/features/time-tracking/data/create-time-store.ts), Admin의 입력·provider·client·보호 경계를 소스에서 확인했다. 목 복구 링크·표본 코드·횟수와 비밀 입력은 live 계약에 옮기지 않았다.
+- [기존 인증 모듈](../../BE/src/modules/auth)의 controller·DTO·cookie, 외부 교환·갱신·회수·현재 사용자·공개 port, [저장소](../../BE/src/modules/auth/infrastructure/persistence/prisma-auth.repository.ts)의 rotateRefreshToken/revokeSession은 id 기반 갱신이다. [JWT 검증](../../BE/src/shared/infrastructure/supabase/supabase-jwt-verifier.adapter.ts)·App 발급·guard·[TransactionManager](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)·ValidationPipe·Origin/CORS·필터·요청 ID 경로를 확인했다. 현행 04~06 POST 201은 유지한다. 5-3 명령, 세대 조건부 쓰기, 공동 transaction 참여, 신규 오류 매핑은 후속 구현 대상이다.
+- [Prisma](../../BE/prisma/schema.prisma)와 초기 인증·계정 요청 신설/제거·분석 모델 제거·WorkspaceMember SQL의 키·삭제·주석을 구분했다. F084 재설정과 F117 삭제의 원본 분석, TG30·39·42의 범위를 대조했다. 기존 사용자가 대화상자를 닫은 기록을 실삭제·인증 경합 검증에 사용하지 않았다. 원본에 없는 004/006 동작의 기준은 현재 FE와 확정 요구다.
+- **이전 근거 재사용**. 5-2 작성 기준 f09acf40 이후 AGENT·FE·BE·bonsai_analysis의 Git 차이가 없음을 확인했다. [5-1 기준](#stage5-1-review-20261217), [5-2 R01~R10](#stage5-2-review-20261218)의 주소/신뢰 주체·권한·세대·실제 FK·응답·이력 판단과 기존 원본 대응 및 사용자 검수 기록을 연결 근거로 사용했다. 전체 과거 프로젝트를 재실행하거나 무관한 모든 파일을 정독했다는 의미는 없다.
+
+### 1차 독립 대조와 2차 정정
+
+아래 번호는 이번 회차다. AUTH와 SET은 같은 번호의 REQ, 02~13은 API-AUTH, 설정 12는 API-SETTINGS-12를 가리킨다. 검사는 요청·인증·전이·저장·복귀를 양쪽에서 읽는 정적 대조다.
+
+| 번호·중요도·요구 / API / 객체 | 근거와 영향 | 정정 및 재대조 결과 | 남은 조건 |
+| --- | --- | --- | --- |
+| V01 높음 · AUTH-004 / 02·09·13 / AuthRegistrationAttempt·AuthChallenge | 최초 가입과 발송이 결합되면 challenge 생성 전의 외부 효과를 별도 발송으로 오인할 수 있었다 | 가입 시도와 발급·확인 작업의 키를 분리했다. WAITING은 계정 FK 없이 성립한다. 발급 전·외부 확인 후·Owner/기기/서명 실패·완료 응답 유실을 따라 READY 재개와 초기 공간 단일 확정을 대조했다 | Q-004/027 발급 증거·원문맥 유실, 5-4 공동 T |
+| V02 높음 · AUTH-005 / 10·11·13 / AuthEmailIdentity·AuthChallengeOperation | use-reset-request와 목 저장소의 즉시 폐기를 공개 서버에 적용하면 주소만으로 기존 링크를 끊을 수 있었다 | FE의 이전 화면 정리와 서버 사용권을 분리했다. 동일 202, 대상 고정, 본인 증명 취소, 이전 링크 미복원을 요구·기능·관계·윤곽에 반영했다. 미등록·미확인·소셜·비활성·중복 분기를 비교했다 | Q-004/027 재접수·전달, 응답 차이 측정 |
+| V03 높음 · AUTH-004~006 / 09~13 / AuthChallenge | 종결 상태 표의 포기 조건이 셀 밖에 있었고 만료 뒤 취소·재요청 순서가 모호했다 | 9개 상태의 시작·종결·기한을 나누고 루트 자기참조, 이전 세대 유일성, 종결 후 새 행, EXPIRED 포기 이력과 지연 취소를 재대조했다. 이전 id로 후속을 취소할 수 없다 | CHECK·부분 UNIQUE·잠금의 실제 검증 |
+| V04 높음 · AUTH-004~006 / 02·03·09~13 / AuthChallengeOperation | 발급 인수와 외부 완료, 처리권 만료와 미전송이 혼동되면 이중 실행 가능 | 5개 작업 상태·8개 동작의 참조·처리권과 CAS를 구체화했다. E 전후 장애, 늦은 실행자, 외부 성공 후 로컬 실패에서 UNKNOWN은 대사만, PROVEN은 로컬 결과만 진행한다. 비밀 재전달이나 백그라운드 세션 발급은 막는다 | Q-027 대사·지연 실행 무효화 불가 시 해당 연동 보류 |
+| V05 높음 · AUTH-006 / 03·12·13 / AuthChallenge·AuthChallengeOperation·AuthDevice | 목 재발급은 attempts를 0으로 바꾼다. 세대별 횟수만으로 슬롯·root 간 한도를 지킬 수 없다 | 확정 불일치 MISMATCH와 미종결 예약을 구분하고 공통 키 아래 합산한다. 짧은 입력과 전송 실패 제외, 같은 제출 1회, 원순번 유지, 전달 실패 시 이전 코드 미복원을 대조했다 | Q-004 횟수·기간·전달 방법, 다중 탭 실험 |
+| V06 높음 · AUTH-004~006 / 09~13 / AuthChallenge·AuthSession | 13이 소비한 증명이나 단순 id만으로 다른 문맥의 결과를 읽거나, valid로 미접수를 오판할 위험 | 조회권·소모권 분리, 같은 root의 후속만 투영, 미결 우선과 401·409·429·503 및 새 로그인 복귀를 명시했다. 조회는 소모·재발급·세션·대사를 실행하지 않는다 | Q-004/027 비소모 조회·별도 읽기 증명, 전달 채널 |
+| V07 높음 · SET-007 / 설정 12·05·06 / AccountDeletionConfirmation·AuthSession | 세션 행과 영수증의 복합 FK가 세션 정리를 영수증 수명에 종속시켰다. 재전송 때 bearer만 바뀌어도 다른 세대에 영향 가능 | 회수 결과에서 같은 T에 귀속·세대를 복사하고 중복 FK용 UNIQUE를 철회했다. 최초 sessionContext와 현재 세대 대조, confirm과 본인 recover 권한 분리, 키 유실·재로그인·원소속 회수·회수 실패 rollback·타이머 분기를 재확인했다 | Q-003/004/005 소속·재인증·재요청/보존. 실제 삭제 금지 |
+| V08 보통 · QUA-002·004·007·008·010 / 6개 계약 / 제한 문맥·세션 | Path 중첩, 이전 응답의 쿠키 삭제, 오류 헤더와 FE 상태 적용이 섞일 수 있었다 | 정확한 이름·목적·root·세대별 수신, 쿠키 예산·퇴출 시 재진입, 지연 finally·IME·포커스, 안전한 노출 헤더와 기존 필터를 대조했다. Abort에 서버 취소를 의존하지 않는다 | 실제 브라우저·Origin·프록시·접근성 검증 |
+
+### 3차 수정 영향과 4차 전체 재대조에서 추가한 정정
+
+| 번호·중요도·요구 / API / 객체 | 추가 발견 및 영향 | 보완 뒤 다시 확인한 경계 | 남은 조건 |
+| --- | --- | --- | --- |
+| V09 높음 · AUTH-005·006, SET-007 / 03·05·10~13·설정 12 / User·AuthEmailIdentity·AuthDevice·AuthSession | 복구의 issueOrder는 NULL이다. 정지 해제 뒤 지연 요청을 이 열로 걸러낼 수 없었다 | 원 REQUEST_RESET.orderNo로 귀속·순번을 검사하고 정지 해제 때도 authCutoffOrder를 높인다. 03 원순번·12 재발급·11 passwordFenceOrder·재인증·기기 슬롯·05를 접수와 확정 순으로 대조했다. 변경 진행 중 획득한 이전 암호 결과에 새 순번을 붙이지 않는다 | Q-004 기존 세션 대상과 공급자 반영 시점, 승인된 모든 writer의 동시 이행 |
+| V10 높음 · AUTH-004~006 / 02·09·11~13 / AuthRegistrationAttempt·AuthChallenge·AuthChallengeOperation | 발급 성공 시각과 실제 소비 시각, 사용권 종료와 정상 성공이 다르다. 대사 지연으로 기한을 넘길 수 있었다 | 02의 고정 입력과 기기 초안을 분리하고 기한 전 검증·기한 밖 외부 효과·결과 T가 늦어진 경우를 나눴다. 시각 증거가 없으면 대기, 비정상 외부 변경은 차단선 보존과 성공 안내 금지, 조회의 후속 상태·읽기 권한을 다시 대조했다 | Q-004/027 효과 시각·신뢰 증거 및 장애 복구 실험 |
+| V11 높음 · AUTH-005 / 10·11 / AuthChallengeOperation | 전달 시점만 검사하면 유효 링크가 있을 때의 공개 요청이 대기하다 만료 뒤 발송될 수 있었다 | 접수 잠금에서 기존 건을 즉시 SKIPPED로 닫고, 자격당 미종결 전달 한 건과 실행 직전 재검사를 추가했다. 여러 탭·서로 다른 키·발송 지연·취소 직후와 새 주소 귀속을 다시 비교했다 | Q-004/027 발송 제한·시간차와 실제 동시 접수 검증 |
+| V12 보통 · QUA-002·008·011 / 01~13·설정 12 / 오류·기기·세대 문맥 | 01~08과 새 경로의 500 코드, 13 전용 허용 헤더, 구형 세대 0 처리와 기기 표시 필드의 적용 범위가 불명확했다 | 구·신 코드 매핑, X-Challenge-Proof 경로, DeviceInput.deviceLabel과 세대 0 재로그인을 맞췄다. 오류/헤더 누락으로 자동 재전송하지 않는 조건을 다시 읽었다 | FE adapter·필터·CORS 전환 검증 |
+
+### 작성 당시 S01~S07 재판정과 전체 재검토
+
+- **S01** 계정 전 시도 참조가 필요하다. V01·10으로 외부 작업 결합과 READY 복구를 보완했다. **S02** 목 전용 분기를 숨기는 조치는 유지하고 V02·11에서 기존 링크의 서버 수명을 분리했다.
+- **S03** 이전 암호 검증의 지연 성공 위험은 유효하다. V09에서 복구·추가 인증·삭제 재인증의 선후를 구분했다. **S04** 소속 없는 기존 멤버에게 workspaceId를 강제하지 않고 07·NAV-01에서 접근을 판단한다. V03·05로 재발급·취소·실패 제한을 보완했다.
+- **S05** 사용 완료 proof가 별도 조회권을 보장하지 않는다. V04·06·10으로 권한 없는 재진입과 대사 중 projection을 제한했다. **S06** 과거 요청 모델은 제거됐고 확인 동작만으로 삭제할 수 없다. V07에서 복합 FK 후보를 정정했다. **S07** V08·12에서 공통 규칙의 인증 예외와 적용 경로를 보완하고 작성 당시 상태는 보존했다.
+- **대응과 책임**. AUTH-004는 09·13, 005는 10·11·13, 006은 12·13, SET-007은 설정 12다. 02·03은 제한 진입, 04는 소셜 추가 확인 미지원 경계, 05~08은 정상 세대·본인·ADMIN 확인이다. 13은 세 목적의 비소모 읽기다. 설정 12는 같은 요청 자원에서 읽기와 변경을 action별로 분리한다. 별도 결과 발급·메일 실행·실삭제 경로를 추가할 근거가 없다.
+- **모델 재판정**. User의 계정 차단선, UserOAuthAccount의 신뢰 주체, AuthEmailIdentity의 암호 차단선, AuthRegistrationAttempt의 주소 점유, AuthDevice의 슬롯 순번, AuthSession의 로그인 세대·회전을 재대조했다. 발급 세대와 사용권은 AuthChallenge, 발급 전 접수·복수 시도와 외부 결과는 AuthChallengeOperation, 본인 요청과 회수 시점 증거는 AccountDeletionConfirmation에서만 다룬다. 기존 4개·선행 후보 2개·신규 후보 3개를 유지한다. 영수증은 물리 삭제나 다른 기기의 회수 권한을 주지 않는다.
+- **공통 요구와 규칙 적용**. QUA-001·002·007은 인증 FE 계약의 언어·입력·중단·복귀와 좁은 화면/키보드 검증, 003~005는 DB 3·6절의 현재 권한·공동 확정·중복, 006은 UTC 발급·만료와 IANA 표시 분리(금액 없음), 008·010·011은 인증 오류표와 작업 결과 대사의 최소 로그·장애/실행 구분, 009는 5-5 파일 권한 차단, 012는 발송/영구 삭제 완료로 안내하지 않는 조건에 연결했다.
+- **계층과 인수 조건**. 단일 NestJS의 Auth application이 접근 판단과 T를 조정하고 같은 transaction 문맥의 소유 모듈 공개 port만 사용한다. 공급자 E는 잠금 밖이다. DB 3·6절 및 API 전송·오류 절에서 repository 공유 금지, domain/application의 구현 타입 격리, presentation의 DTO·상태·안전한 오류 변환, event key·로그 수준·request ID와 비밀 제거를 대조했다. 구현 시 한국어 `// 역할 :`·`// API :`·`// 기능 :`·`// 1.` 순서 주석과 테이블·컬럼·상태·관계·제약·인덱스의 업무 설명, Prisma 한글 주석과 COMMENT ON TABLE/COLUMN 및 카탈로그 대조가 필요하다.
+- [후속 의존성](DETAILED_DESIGN_PLAN.md#unit-5-3)은 5-4의 소속·초대와 초기 공간, 5-5 파일, 5-6 회사 설정, 5-7 표시 주소, 5-20·22·23·28의 독립된 외부 증명에 한정했다. 5-4 작성은 별도 요청 시 가능하다. [질문 28개와 적용 시점](OPEN_QUESTIONS.md#auth-5-3)을 유지한다.
+
+### 추가 영향 점검과 최종 단위 판정
+
+- **V13 보통 · AUTH-004~006·SET-007, QUA-002·004·005 / 09·11·12·13·설정 12 / AuthChallengeOperation·AccountDeletionConfirmation·AuthSession**. 요청 키와 조회 자격을 다시 따라가면서 13에서 같은 키 판정을 얻을 수 있는 것처럼 읽히는 문구와 recover에 원소속 또는 반드시 새 세대가 필요한 것처럼 보이는 공통 처리 순서를 발견했다. 13은 키 없는 상태 읽기, 원 명령의 키 검사는 해당 POST에서만 수행한다. 설정 12는 DB와 API 양쪽에서 confirm과 recover를 나눴다. 유효한 현재 세대에서 미발견, 원세대 회수 후 본인 재로그인, 다른 계정/키 분실·이전 화면 지연 성공을 재대조했다. 조회로 영수증을 생성하거나 세션을 회수하지 않는다. Q-004/005의 재인증 방식·보존과 실제 경합 검증을 유지한다.
+- **재점검 순서**. 1차 독립 대조와 2차 V01~08 보완 → 3차 영향 범위 V09~10 → 4차 전체 대조 V11~12 → 추가 영향 확인 V13과 해당 읽기·쓰기를 다시 대조했다. 마지막에는 4개 업무 요구와 12개 공통 요구, 6개 계약의 모든 action·제한/정상 자격·저장·실패·복구, 9개 모델의 귀속·시각·제약과 5-2 및 후행 경계를 다시 확인했다. 가입·복구·추가 인증·삭제 요청별로 어떤 사용권과 결과를 반환할 수 있는지, 그 결과를 지지하는 행과 작업 증거가 있는지 역방향으로도 확인했다.
+- **정적 확인**. 요구·기능·관계 125개씩, HTTP 직접 대응 95개·별도 HTTP 없는 요구 30개, 공통+16개 영역의 후보 142개(재사용 2·변경 6·신규 134), 29개 작업 단위와 소유권·역참조를 대조했다. 6개 계약의 JSON 예시 22개와 공통 오류 예, 02/03 정상 응답 호환·기존 01~08 성공 상태, 9개 사용권 상태·5개 처리 상태와 8개 동작, Prisma 기존 필드와 신규 제안, SQL 이력, 질문 28개, 로컬 링크·표·이전 이력·diff를 검사했다. 다른 14개 영역과 설정 01~11은 변경하지 않았다.
+- **미실행**. 빌드·타입·lint·테스트·브라우저·서버·DB·실제 인증/메일·외부 호출은 실행하지 않았다. 기본 5초 2,140개 중 2,056통과·84실패, 실패 19파일 130개의 15초 재실행 통과는 과거 기록이다. 기본 조건 전체 안정성은 미확인이다. Q-018 비용 차이·Q-028 Admin 경합, UWR-001/002 종료·VoiceOver 음성 제외, G06/Office와 기존 자료·정책 대기를 그대로 둔다.
+
+**5-3 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. 정적 설계 검토의 결론이다. 공급자 조건과 정책을 확정하거나 실제 인증·데이터 무결성·서비스 제공을 검증한 상태로 해석하지 않는다. 5-4 이후·6단계·구현은 미착수다.

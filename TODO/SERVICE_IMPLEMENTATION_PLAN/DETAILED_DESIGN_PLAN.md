@@ -1,8 +1,8 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-18 KST · 5-2 기준 `main` / HEAD `f09acf40486862151e456d904f46cdd20f615c74` · 5-1 기준 `650ec7c65dec5fcf04ba10e7d42488a432216a10`
+2026-12-18 KST · 5-3 기준 `main` / HEAD `6d53ed6bc490cac06487176c3831c446d7e3b118` · 5-2 기준 `main` / HEAD `f09acf40486862151e456d904f46cdd20f615c74` · 5-1 기준 `650ec7c65dec5fcf04ba10e7d42488a432216a10`
 
-**5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-3~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
+**5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-4~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
 
 <a id="workflow"></a>
 ## 진행·정본·의존성
@@ -12,7 +12,7 @@
 - 선행 단위는 필요한 기준/객체/port 계약의 검토 결과를 읽고 시작한다. 미결의 영향 밖 설계는 작성 가능하지만 영향받는 계약의 확정은 차단한다. 번호순으로 자동 실행하지 않는다.
 - 선행 관계는 설계 순서다. 양방향 업무 의존을 숨기지 않는다. 가입의 초기 공간은5-2에서 소유 port의 입출력·공동 확정 요구만 적고 물리 소속은5-4가 소유한다.5-4 완료 시5-2를 다시 확인한다. 파일의 공개 제출 권한도5-5/5-22에서 같은 방식으로 닫는다.
 - API 정본은 기존 `COMMON/API-SPEC/COMMON.md`와16개 영역 파일이다. 개별 API는 아래 한 단위가 상세 설계 소유권을 가지며 다른 단위는 링크/소비 조건만 적는다. 한 파일 안에 여러 단위가 있으면 API ID별 상태를 구분한다.
-- DB 정본은 `COMMON/DB-SCHEMA/COMMON.md`와 후속 영역 파일이다. 아래 영역 경로는 작성 예정 위치이며 이번에 빈 파일을 미리 만들지 않는다. 같은 객체의 필드/DDL을 여러 파일에 중복 정의하지 않고 조회 투영·공동 확정은 소유 객체를 참조한다.
+- DB 정본은 `COMMON/DB-SCHEMA/COMMON.md`와 후속 영역 파일이다. AUTH.md는 5-2와 5-3이 각 절을 소유한다. 아직 시작하지 않은 영역은 예정 경로만 두고 빈 파일을 만들지 않는다. 같은 객체의 필드/DDL을 여러 파일에 중복 정의하지 않고 조회 투영·공동 확정은 소유 객체를 참조한다.
 - 각 단위는 관련1~4단계를 소스와 양방향 대조하고 수정 시 근거·영향을 기존 EXECUTION_PLAN에 기록한다. 원래의 요구·수용 기준을 검토 통과를 위해 축소하지 않는다.
 - 모든 단위 검토 후 기존 **6단계 전체 설계 검토**가 요구↔기능↔DB↔API 전체 연결, 남은 정책·구현 순서를 확인한다. 단위 검토는6단계를 대체하지 않는다.
 
@@ -32,7 +32,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | --- | --- | ---: | --- | --- |
 | [5-1](#unit-5-1) | 공통 설계 기준 | 0 | 1~4단계 기존 결과 | 별도 검토·보완 완료 / 후속 잔여 유지 |
 | [5-2](#unit-5-2) | 계정·세션·Admin 자격 | 8 | [5-1](#unit-5-1) | 별도 검토·보완 완료 |
-| [5-3](#unit-5-3) | 인증 challenge·계정 삭제 요청 | 6 | [5-1](#unit-5-1) · [5-2](#unit-5-2) | 미착수 |
+| [5-3](#unit-5-3) | 인증 challenge·계정 삭제 요청 | 6 | [5-1](#unit-5-1) · [5-2](#unit-5-2) | [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218) |
 | [5-4](#unit-5-4) | 작업공간·소속·초대·접근 문맥 | 6 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) | 미착수 |
 | [5-5](#unit-5-5) | 파일 수명·인가된 바이트 접근 | 2 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-4](#unit-5-4) | 미착수 |
 | [5-6](#unit-5-6) | 회사·브랜드·포털·공개 프로필 | 7 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5) | 미착수 |
@@ -127,7 +127,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 - **소유 API:** [API-AUTH-01](COMMON/API-SPEC/AUTH_API.md#api-auth-01), [API-AUTH-02](COMMON/API-SPEC/AUTH_API.md#api-auth-02), [API-AUTH-03](COMMON/API-SPEC/AUTH_API.md#api-auth-03), [API-AUTH-04](COMMON/API-SPEC/AUTH_API.md#api-auth-04), [API-AUTH-05](COMMON/API-SPEC/AUTH_API.md#api-auth-05), [API-AUTH-06](COMMON/API-SPEC/AUTH_API.md#api-auth-06), [API-AUTH-07](COMMON/API-SPEC/AUTH_API.md#api-auth-07), [API-AUTH-08](COMMON/API-SPEC/AUTH_API.md#api-auth-08).
 - **객체·경계:** D01 계정·이메일 자격 연결·OAuth·일반 가입 시도·기기·세션. D02 초기 공간/소속 공동 확정은 공개 port 경계까지다.
 - **선행·연결:** [5-1](#unit-5-1). 제한 자격은 5-3, 초기 소속·초대·접근은 5-4, 파일·대상별 권한은 5-5, 회사 설정은 5-6, 표시 프로필은 5-7에서 재대조한다.
-- **산출물 정본:** [API 01~08](COMMON/API-SPEC/AUTH_API.md#transport) · [인증 DB](COMMON/DB-SCHEMA/AUTH.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). 공유 문서의 09~13과 challenge 상세는 이번 작성·검토 범위에서 제외했다. [별도 검토·영향 재대조](EXECUTION_PLAN.md#stage5-2-review-20261218)를 완료했다. 다음 단위는 별도 요청을 기다린다.
+- **산출물 정본:** [API 01~08](COMMON/API-SPEC/AUTH_API.md#transport) · [인증 DB](COMMON/DB-SCHEMA/AUTH.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). 공유 문서의 09~13과 challenge 상세는 5-2 작성·검토 범위에서 제외했다. [별도 검토·영향 재대조](EXECUTION_PLAN.md#stage5-2-review-20261218)를 완료했다. 5-3 연결 보완은 아래 작성 기록에 남겼다.
 - **작성 완료 기준:** 가입/로그인/교환/refresh/logout/me와 Admin 응답, 기존 세션 재사용. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** 자격 검증·회전·비밀 응답 복구, Admin 세션 이탈/느린 응답, 공통 HTTP의 request ID 응답 헤더 노출·CORS 수용 조건. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
 - **미결·차단:** [Q-004/005/027·Q-028](OPEN_QUESTIONS.md#auth-5-2). 공급자·이행·제한 문맥·저장 조건의 확정 및 Admin 경합의 실제 수정과 검증은 남아 있다.
@@ -137,12 +137,12 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 
 - **관련 요구:** [REQ-AUTH-004](API_OUTLINE.md#api-req-auth-004), [REQ-AUTH-005](API_OUTLINE.md#api-req-auth-005), [REQ-AUTH-006](API_OUTLINE.md#api-req-auth-006), [REQ-SET-007](API_OUTLINE.md#api-req-set-007). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-AUTH-09](COMMON/API-SPEC/AUTH_API.md#api-auth-09), [API-AUTH-10](COMMON/API-SPEC/AUTH_API.md#api-auth-10), [API-AUTH-11](COMMON/API-SPEC/AUTH_API.md#api-auth-11), [API-AUTH-12](COMMON/API-SPEC/AUTH_API.md#api-auth-12), [API-AUTH-13](COMMON/API-SPEC/AUTH_API.md#api-auth-13), [API-SETTINGS-12](COMMON/API-SPEC/SETTINGS_API.md#api-settings-12).
-- **객체·경계:** D01 확인/복구/추가 인증/삭제 의도.
-- **선행·연결:** [5-1](#unit-5-1) · [5-2](#unit-5-2). Q-004/005 공급자·실제 탈퇴/보존 조건; 현재 확인 화면만으로 삭제 완료 금지.
-- **산출물 정본:** [AUTH_API.md](COMMON/API-SPEC/AUTH_API.md) · [SETTINGS_API.md](COMMON/API-SPEC/SETTINGS_API.md); DB [AUTH.md](COMMON/DB-SCHEMA/AUTH.md)의 5-3 소유 부분은 후속 작성 예정. API별 상태와 관련 객체의 소유 단위를 표시한다.
+- **객체·경계:** D01 확인/복구/추가 인증/삭제 의도. 5-2의 가입·이메일 자격·기기·세션을 참조하고 AuthChallenge·AuthChallengeOperation·AccountDeletionConfirmation을 신규 제안한다.
+- **선행·연결:** [5-1](#unit-5-1) · [5-2](#unit-5-2). 5-4는 초기 공간·Owner 공동 확정과 본인 소속 문맥, 5-5는 제한 자격의 파일 접근 차단, 5-6은 설정 완료 판정, 5-7은 표시 주소와 로그인 자격 분리를 재확인한다. 5-20 수납 연결·5-22 공개 폼·5-23 캘린더·5-28 구독은 제한 문맥/외부 대사 원칙만 참고하고 인증 proof를 공유·외부 연결 권한으로 전용하지 않는다. 5-4의 공개 port는 confirm의 소속 확인에 같은 transaction으로 참여한다. 과거 결과 recover에는 이전 소속을 복원할 필요가 없다. 이후 모든 업무 API는 정상 세션과 현재 대상 권한을 각각 재검사한다.
+- **산출물 정본:** [인증 09~13](COMMON/API-SPEC/AUTH_API.md#challenge-wire) · [설정 12](COMMON/API-SPEC/SETTINGS_API.md#api-settings-12) · [인증 DB 5~6절](COMMON/DB-SCHEMA/AUTH.md#challenge-storage) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-3-draft-20261218) · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-3 별도 검토·보완 완료**.
 - **작성 완료 기준:** 제한 proof·소모/취소·재발급과 탈퇴 확인 기록; 계정 파괴와 분리. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
-- **별도 검토 집중점:** 복구 응답/일반 cache 분리, 만료·재시도·계정 열거 방지. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
-- **미결·차단:** Q-004/005 공급자·실제 탈퇴/보존 조건; 현재 확인 화면만으로 삭제 완료 금지. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다.
+- **별도 검토 집중점:** 복구 응답/일반 cache 분리, 만료·재시도·계정 열거 방지. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다. 외부 성공 후 내부 실패, 결과 조회권과 증명 소모, 재발급·회전·정지 경합, 삭제 요청 원세대만 회수하는 조건을 집중 확인한다.
+- **미결·차단:** [확정 조건](OPEN_QUESTIONS.md#auth-5-3). Q-003/004/005/027은 소속·공급자·세션·보존 및 실연동 확정을 제한한다. Q-018/028과 검증 잔여를 유지한다.
 
 <a id="unit-5-4"></a>
 ### 5-4. 작업공간·소속·초대·접근 문맥
@@ -765,4 +765,4 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | DB_SCHEMA/TIME_AND_TIMEZONE | DB01~08, API C08 | schema/SQL·금액·날짜/시각·소속/과거 참조·전환 보존 |
 | FRONT User/Admin·STATE_AND_DATA·검토 기준 | API C07/C12/C14 | PreviewScope·Admin provider·별도 client와 복구/늦은 응답 차이 |
 
-규칙 학습·재사용 범위와 작성 당시 자체 점검은 [5-1 작성 기록](EXECUTION_PLAN.md#stage5-1-draft-20261217), 이번 직접 확인·보완·재검토·미실행은 [별도 검토 기록](EXECUTION_PLAN.md#stage5-1-review-20261217)에 남긴다. [5-2 기록](EXECUTION_PLAN.md#stage5-2-draft-20261218)과 [5-2 별도 검토·보완](EXECUTION_PLAN.md#stage5-2-review-20261218)을 구분한다. 대응표 등재만으로 각 단위의 별도 검토를 완료 처리하지 않는다.
+규칙 학습·재사용 범위와 작성 당시 자체 점검은 [5-1 작성 기록](EXECUTION_PLAN.md#stage5-1-draft-20261217), 이번 직접 확인·보완·재검토·미실행은 [별도 검토 기록](EXECUTION_PLAN.md#stage5-1-review-20261217)에 남긴다. [5-2 기록](EXECUTION_PLAN.md#stage5-2-draft-20261218)과 [5-2 별도 검토·보완](EXECUTION_PLAN.md#stage5-2-review-20261218)을 구분한다. 대응표 등재만으로 각 단위의 별도 검토를 완료 처리하지 않는다. [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218)은 인증 09~13·설정 12와 선행 계약의 연결 범위에 한한다.
