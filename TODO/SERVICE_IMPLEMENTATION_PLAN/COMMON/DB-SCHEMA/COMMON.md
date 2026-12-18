@@ -9,14 +9,14 @@
 
 | 구분 | 공통 기준·현재 근거 | 후속 상세 설계에서 확정할 것 |
 | --- | --- | --- |
-| 계정 | User.id와 외부 provider+providerUserId를 분리. 외부 자격 ID나 이메일을 업무 FK로 사용하지 않음 | 5-2/5-3의 계정 연결·자격 저장 책임 |
+| 계정 | User.id와 외부 provider+providerUserId를 분리. 외부 자격 ID나 이메일을 업무 FK로 사용하지 않음 | [5-2](AUTH.md#commit)의 외부 귀속·로그인 세대와 5-3 제한 자격을 분리한다. 갱신·회수는 일반 업무 revision이나 결과 캐시로 대체하지 않음 |
 | 소속 | WorkspaceMember와 FE TeamRow는 자동 1:1이 아님. 초대 중에는 연결 User가 없을 수 있음 | 5-4에서 pending/가입/회수 행과 기존 소속의 대응 |
 | 행위자 | Actor.id, 로그인 User.id, 기록 대상 membershipId는 서로 다름. Owner 대리 시간 입력의 입력자와 기록 대상 구분 | 5-4/5-12에서 감사 주체·과거 표시 필드와 참조 |
 | 업무 대상 | 신규 영속 ID는 서버/DB가 발급. 현재 신규 업무의 기본 제안은 기존 기반과 맞춘 UUID, PostgreSQL uuid / Prisma String @db.Uuid. 기존 형식 유지 대상과 예외는 개별 계약에 적음 | API ID 매핑과 응답 변환. FE 접두 문자열 ID를 DB UUID로 그대로 저장하거나 접두사로 소유권 검증하지 않음 |
 | 편집 임시 ID | clientItemKey는 한 편집 의도 안의 항목 대응값. 서버 ID·소유권 증명·중복 요청 키와 다름 | 항목 저장 후 임시→영속 ID 대응. 저장된 항목 ID 재사용은 같은 부모에 속하는지 검증 |
 | 공개 식별자 | slug·공유 ID·문서 표시 번호와 내부 PK 분리. 공개 URL의 존재 자체는 내부 멤버 자격이 아님 | slug 정규화·유일 범위, 공개 proof·만료·회수는 소유 단위에서 결정 |
 
-기존 [Prisma](../../../../BE/prisma/schema.prisma)는 PK의 `gen_random_uuid()`와 UUID FK를 사용한다. FK에 자동 UUID 생성 기본값을 주지 않는다. UUID의 추측 난이도는 권한 검사를 대체하지 않는다. 기존 PK 재발급이나 목 계정·목 데이터 자동 이관은 승인된 작업이 아니다.
+기존 [Prisma](../../../../BE/prisma/schema.prisma)는 DB `gen_random_uuid()`와 Prisma `uuid()` PK를 함께 쓴다. [인증 모델별 기본값](AUTH.md)을 구분한다. FK에 자동 UUID 생성 기본값을 주지 않는다. UUID의 추측 난이도는 권한 검사를 대체하지 않는다. 기존 PK 재발급이나 목 계정·목 데이터 자동 이관은 승인된 작업이 아니다.
 
 <a id="schema-template"></a>
 ## DB02. 영역별 스키마 명세의 필수 칸

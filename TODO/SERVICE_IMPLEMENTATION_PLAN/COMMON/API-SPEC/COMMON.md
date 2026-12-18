@@ -2,7 +2,7 @@
 
 2026-12-17 KST · **계약 상태: draft** · 4단계 윤곽 별도 검토 이력 유지. **5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [이번 검토 기록](../../EXECUTION_PLAN.md#stage5-1-review-20261217)을 따른다. 영역별 상세 계약·실제 구현 검증 완료를 뜻하지 않는다.
 
-정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. 이번에는 [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)만 구체화했으며 영역별 전체 스키마/OpenAPI/공급자 상세는 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
+정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. 나머지 단위와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
 
 <a id="architecture"></a>
 ## C01. 책임·계층·모듈 협력
@@ -59,7 +59,7 @@ DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장�
 | path | 경로의 `:workspaceId/:id/...`는 해당 소유 객체의 불투명 ID 문자열 필수. 중첩 관계를 모두 확인. `:slug`는 공개 회사 주소이고 전역 유일 조건 적용 |
 | query | GET 필터/검색/정렬/페이지. 타입·허용 enum/range 검사, 미지 필드 거절. 개인 정보인 검색어는 로그/request context에 남기지 않음 |
 | header | 보호 API의 `Authorization: Bearer <App access token>`, `X-Request-Id`는 추적용. 변경 의도는 아래 `Idempotency-Key` 후보. 소속/역할은 header/body의 주장으로 신뢰하지 않음 |
-| cookie | 현재 refresh cookie는 HttpOnly 경계. 인증 API의 cookie/Origin 검사를 유지하고 bearer 업무 API에 쿠키 인증을 묵시 추가하지 않음. 최종 SameSite/CSRF/CORS/세션 전달은 5단계 |
+| cookie | 현재 refresh cookie는 HttpOnly 경계. 인증 API의 cookie/Origin 검사를 유지하고 bearer 업무 API에 쿠키 인증을 묵시 추가하지 않음. [전송·Origin·CORS 설계](AUTH_API.md#transport)의 [세대 선택값·05 전용 헤더](AUTH_API.md#browser-context)는 5-2의 변경 후보이며 기존 서버에 없음 |
 | body | 명령 DTO. GET body 없음. DELETE의 expectedRevision은 query, 의도는 header 후보로 하여 body 없는 클라이언트와 호환. 다른 변경의 expectedRevision은 body 정수≥0 후보 |
 | 누락/null/빈 문자열 | PATCH 누락=유지, null=명시 해제 가능 필드만, 빈 문자열=검증 후 각 기능의 공란 의미. 명시 저장 PUT의 편집 필드는 모두 전달하며 필수 필드 누락을 임의 초기화로 보완하지 않음. optional 설명이 있으면 그 의미 우선 |
 | 문자열/숫자 | ID/이메일/날짜는 문자열. 입력 금액/수량은 일반 십진 문자열 후보(지수·NaN/Infinity 거절), 저장/응답 minor/seconds/revision은 안전한 정수. 0·null·미입력은 구분. bool을 문자열 truthy로 해석하지 않음 |
@@ -138,7 +138,7 @@ T/U의 일반 도메인 명령에는 외부 호출·outbox 불필요(동일 DB�
 
 일반 업무 명령의 순서는 현재 인증/인가 확인→기존 의도와 안전한 fingerprint 대조→동일 확정 결과 또는 진행 상태 복구→새 실행에만 현재 revision/업무 상태 검증이다. 성공 때 이미 증가한 revision이나 삭제된 대상 때문에 같은 의도의 복구를 새 변경으로 오판하지 않는다. 삭제 tombstone도 현재 대상 접근 범위를 입증하는 최소 정보만 사용하며 회수된 소속에 과거 결과를 노출하지 않는다.
 
-비로그인 가입/복구는 아직 사용자·공간 ID가 없으므로 검증 가능한 제한 문맥과 가입/challenge 의도로 처리한다. 로그인·교환·refresh의 비밀 응답에는 일반 업무 결과 cache를 적용하지 않는다. refresh는 FE single-flight와 서버 세션 회전을 기준으로 검토하며 token 재사용/기기 상태 검증·회전 후 응답 소실 복구 정책은 5단계에서 구체화한다. 현재 BE에 기기 활성 검사나 전체 회전·응답의 원자성이 이미 있다고 단정하지 않는다. 초대 수락도 소속 확정 결과와 신규 자격/세션 재발급을 분리한다. 비밀번호·code·token은 fingerprint 원문/일반 응답 cache에 보존하지 않는다.
+비로그인 가입/복구는 아직 사용자·공간 ID가 없으므로 검증 가능한 제한 문맥과 가입/challenge 의도로 처리한다. 로그인·교환·refresh의 비밀 응답에는 일반 업무 결과 cache를 적용하지 않는다. refresh는 FE single-flight와 서버 세션 회전을 기준으로 검토하며 token 재사용/기기 상태 검증·회전 후 응답 소실 복구 조건은 [05](AUTH_API.md#api-auth-05)에 구체화했다. 현재 BE에 기기 활성 검사나 전체 회전·응답의 원자성이 이미 있다고 단정하지 않는다. 초대 수락도 소속 확정 결과와 신규 자격/세션 재발급을 분리한다. 비밀번호·code·token은 fingerprint 원문/일반 응답 cache에 보존하지 않는다.
 
 원본 시간→청구 초안 snapshot은 N:M이며 같은 청구서 내부 시간 ID 중복을 막는다. 별도로 발송/예약에서는 다른 청구서의 취소되지 않은 delivery snapshot이 같은 시간을 포함하면 거절한다(INVOICE-10). 초안 편입 허용을 교차 문서 발송 허용으로 확대하지 않는다. 서로 다른 문서의 동시 발송에서도 시간 ID 충돌 검증과 발송 의도 확정을 원자적으로 조정해야 하며 원본 billingStatus를 변경하는 방식으로 바꾸지 않는다. 취소된 delivery만 제한에서 제외되고 다른 유효 발송 이력은 유지된다. 고객→프로젝트→제안은 독립 선저장이다. 템플릿→작업 일괄 복사는 전체 원자 확정이며 원본과 독립이다. 브랜드·폼 내용/설정·상위 리마인더/하위 규칙·해지/의견은 개별 항목의 저장 경계를 따른다.
 
@@ -191,11 +191,11 @@ revision 예외는 현재 계약을 보존한다. API-DOCUMENT-09의 독립 규�
 
 각 API의 event key 후보는 `onehand.<영역>.<동작>.succeeded|failed|replayed`; 로그는 requestId, 비밀이 아닌 내부 operation/대상 ID, 결과 분류, duration, retryable 여부만 선별한다. 현재 request-id middleware의 길이1~128 검사/UUID 생성과 응답 헤더를 재사용 후보로 삼는다. 애플리케이션 logger port를 사용한다.
 
-비밀번호·access/refresh token·challenge/code·카드 PAN/CVC·메일/이름/주소/본문/파일명·외부 오류 원문/stack은 사용자 응답이나 일반 로그에 넣지 않는다. API 응답의 본인 프로필/업무 수신자 등 **기능에 필요한 인가된 데이터**와 진단 로그를 구분한다. 공개 제출/복구의 일반 응답은 계정 존재/타인의 답변을 드러내지 않는다. 서버가 requestId와 안전한 error code로 진단하고 무관한 전체 payload를 기록하지 않는다.
+비밀번호·access/refresh token·challenge/code·카드 PAN/CVC·메일/이름/주소/본문/파일명·외부 오류 원문/stack은 일반 응답·오류·로그에 넣지 않는다. [인증 성공 전용 필드](AUTH_API.md#session-response)에서만 App access를 전달하고 refresh 원문은 HttpOnly 쿠키로만 보낸다. 제한 자격은 해당 인증 전용 문맥으로 격리한다. API 응답의 본인 프로필/업무 수신자 등 **기능에 필요한 인가된 데이터**와 진단 로그를 구분한다. 공개 제출/복구의 일반 응답은 계정 존재/타인의 답변을 드러내지 않는다. 서버가 requestId와 안전한 error code로 진단하고 무관한 전체 payload를 기록하지 않는다.
 
 5-1 로그 필드 기준: eventKey·requestId·소유 module·안전한 내부 user/workspace/target/operation ID·결과 code·duration·retryable·commitState를 필요한 경우만 allow-list로 남긴다. 제출 key/proof·payload fingerprint 원문·검색어는 제외한다. 수신 requestId는 현재 길이 검사만 하는 추적값이며 신원·인가 근거가 아니다. 비신뢰 문자열을 로그 텍스트에 연결하지 않고 구조화/정규화한다. 로그 보존 기간·수집 공급자·운영 열람 권한은 후속 운영 조건이며 이번에 서비스나 환경을 변경하지 않는다.
 
-서버가 X-Request-Id를 반환하는 것과 다른 origin의 FE가 그 응답 헤더를 읽는 것은 별도다. 현재 [main.ts](../../../../BE/src/main.ts)는 허용 origin/credentials를 지정하지만 exposedHeaders를 명시하지 않는다. 5-2에서 공통 HTTP 전환 기준을 구체화할 때 request ID 등 필요한 안전한 헤더의 노출·preflight·허용 origin을 함께 검증하고 각 소비 단위가 재사용한다. 지금 FE에서 응답 헤더를 읽을 수 있다고 검증한 것은 아니며, 헤더를 읽지 못해도 업무 성공을 실패로 바꾸지 않는다. 인증/쿠키 보안 조건은 이 노출 요구와 분리한다.
+서버가 X-Request-Id를 반환하는 것과 다른 origin의 FE가 그 응답 헤더를 읽는 것은 별도다. 현재 [main.ts](../../../../BE/src/main.ts)는 허용 origin/credentials를 지정하지만 exposedHeaders를 명시하지 않는다. [5-2 전송 계약](AUTH_API.md#transport)에 따라 후속 구현에서 request ID 등 필요한 안전한 헤더의 노출·preflight·허용 origin을 함께 검증하고 각 소비 단위가 재사용한다. 지금 FE에서 응답 헤더를 읽을 수 있다고 검증한 것은 아니며, 헤더를 읽지 못해도 업무 성공을 실패로 바꾸지 않는다. 인증/쿠키 보안 조건은 이 노출 요구와 분리한다.
 
 <a id="comments"></a>
 ## C10. 후속 구현의 한글 주석·DB 설명 완료 기준
@@ -225,7 +225,7 @@ DTO 전체 필드와 enum·null 행렬, response/error envelope 호환, 인증/�
 | 실제 관찰 | 공통 설계의 대응 | 소유/잔여 |
 | --- | --- | --- |
 | main.ts의 ValidationPipe whitelist/forbid/transform, 공통 filter 등록 | DTO 검증·업무 권한·오류 매핑을 분리. 새 code가 자동 HTTP mapping된다고 가정하지 않음 | 전 API, C03/C05 |
-| Auth의 refresh/logout은 기존 POST/쿠키/Origin·세션 처리 | 일반 변경 idempotency/새200 규칙의 예외. 자격 회전과 안전 복구를 별도 설계 | 5-2/5-3 |
+| Auth의 기존 POST 201 유지. refresh는 쿠키와 Origin 검사, logout은 App bearer 세션 회수와 대상 세대 쿠키 삭제 | 일반 변경 idempotency/새200 규칙의 예외. 자격 회전과 안전 복구·전환 브라우저의 Origin/선택 조건은 [인증 전송 계약](AUTH_API.md#browser-context) 적용 | 5-2/5-3 |
 | WorkspaceAccessQuery는 membership/Actor의 최소 정보 | 프로젝트 권한·초대 역할·회수를 지원하는 공개 port 보완 필요 | 5-4 |
 | User 업무는 preview 메모리 data-source, Admin은 별도 client | DTO를 현재 UI 모델로 변환하고 mock/live/세션 문맥 분리 | 각 단위, Q-028은5-2 |
 | 기존 BE profile 범위와 현재 FE 표시 프로필이 다름 | 표시 이메일과 로그인 자격 분리, 기존 소비자의 필드·validation 영향 명시 | 5-7 |

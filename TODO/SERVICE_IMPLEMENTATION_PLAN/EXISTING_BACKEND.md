@@ -1,6 +1,6 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용4·변경4·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, 나머지 상세 설계·실제 구현은 미착수다.
+4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. 5-3 이후와 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
 
@@ -20,7 +20,7 @@
 
 | 영역·현재 소스 | 코드에 있는 기반 | 요구 대응 | 차이·다음 확인 |
 | --- | --- | --- | --- |
-| [Auth](../../BE/src/modules/auth), [현재 계정/관리자 확인](../../BE/src/modules/auth/presentation/http/me.controller.ts) | `api/auth/providers`, `exchange`, `refresh`, `logout`; 외부 토큰 교환·쿠키/세션 처리, `/api/me`·`/admin/api/me` | REQ-AUTH-001~006, REQ-ADM-001~002, REQ-QUA-008 | FE 메모리 비밀번호/소셜/메일/2FA와 직접 호환한다고 볼 수 없음. 제공자 설정, 실제 계정 연결·복구·기기 정책 Q-004·Q-027·Q-028 |
+| [Auth](../../BE/src/modules/auth), [현재 계정/관리자 확인](../../BE/src/modules/auth/presentation/http/me.controller.ts) | `api/auth/providers`, `exchange`, `refresh`, `logout`; 외부 토큰 교환·쿠키/세션 처리, `/api/me`·`/admin/api/me` | REQ-AUTH-001~006, REQ-ADM-001~002, REQ-QUA-008 | [5-2](COMMON/API-SPEC/AUTH_API.md#transport)에서 확인한 이메일 자격 부재, 소셜 안내/기존 자동 연결 차이, 회전·회수 경합 보강 필요. 05/06의 새 쿠키 전송 조건과 세대 검증은 미구현이다. 현 08의 guard 이후 역할 변경과 고정 ADMIN 반환도 재검사 대상이다. 제공자 설정, 실제 계정 연결·복구·기기 정책 Q-004·Q-027·Q-028 |
 | [User](../../BE/src/modules/user) | 내 프로필 조회/수정, 기존 직군 온보딩·기기 목록 | REQ-AUTH-007, REQ-SET-004, REQ-SET-007 | 회사 설정을 직군/Kit 단계로 되돌리지 않음. 표시 이메일/인증 이메일·사진·탈퇴 영향 Q-004·Q-005 |
 | [Workspace](../../BE/src/modules/workspace) | 작업공간 생성·내 작업공간/사이드바 조회·초기 공간 기반 | REQ-NAV-001, REQ-AUTH-007, REQ-SET-001, REQ-TEAM 전체 | 소속·공간 생성·팀 초대/프로젝트 접근은 현행 FE 의미로 재검토. Owner 공간 수 제한을 임의 추가하지 않음. Q-003 |
 | [Object](../../BE/src/modules/object-definition)·[List](../../BE/src/modules/list-definition)·[Attribute](../../BE/src/modules/attribute-definition)·[Record](../../BE/src/modules/record-definition) | 범용 객체/목록/속성·레코드 생성·조회·값 수정과 목록/사이드바 순서 | REQ-CLI-001~005, REQ-QUA-003~005, Q-025의 확장 후보 | 범용 레코드가 고객·프로젝트·입금의 업무 계약을 이미 충족한다는 뜻이 아님. 사용자 필드·기존 데이터 재사용/전환 후보 |

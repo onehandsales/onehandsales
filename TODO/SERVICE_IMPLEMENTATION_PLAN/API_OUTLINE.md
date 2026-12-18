@@ -2,7 +2,7 @@
 
 2026-12-17 KST · `main` · 기준 HEAD `650ec7c65dec5fcf04ba10e7d42488a432216a10`
 
-**상태: 4단계 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지.** 계약은 모두 `draft`다. 작성 당시 자체 점검과 이번 사용자 요청 별도 검토를 구분하며, 이후 5-1 공통 설계 기준의 [별도 검토·보완](EXECUTION_PLAN.md#stage5-1-review-20261217)을 마쳤으며 후속 미결·검증 잔여는 유지한다. 영역별 상세 설계·구현은 미착수다. [1차 별도 검토](EXECUTION_PLAN.md#stage4-review-20261217) · [2차 별도 검토·보완](EXECUTION_PLAN.md#stage4-second-review-20261217)
+**상태: 4단계 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지.** 계약은 모두 `draft`다. 작성 당시 자체 점검과 이번 사용자 요청 별도 검토를 구분하며, 이후 5-1 공통 설계 기준의 [별도 검토·보완](EXECUTION_PLAN.md#stage5-1-review-20261217)을 마쳤으며 후속 미결·검증 잔여는 유지한다. [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료. [인증 01~08](COMMON/API-SPEC/AUTH_API.md#transport)에 공통 C01~C14를 적용했다. 5-3 이후와 실제 구현은 미착수다. [1차 별도 검토](EXECUTION_PLAN.md#stage4-review-20261217) · [2차 별도 검토·보완](EXECUTION_PLAN.md#stage4-second-review-20261217)
 
 5단계 연결: [29개 작업 단위와 요구/API 소유표](DETAILED_DESIGN_PLAN.md). 공통 계약의5-1 보완은 같은 정본에 반영했으며, 아래4단계 전수 검토 표시는 당시 윤곽 검토 이력이다. 새 상세 보완이 별도 검토 완료 또는 confirmed가 된 것은 아니다.
 
@@ -19,11 +19,11 @@ API 계약 정본은 이 계획의 `COMMON/API-SPEC/COMMON.md`와16개 영역 �
 ## 대응 결과와 읽는 순서
 
 - 요구 **125/125개** 처리 경계 연결. 95개는 직접 API 후보에 연결, 나머지30개는19개 콘텐츠/브라우저/다른 업무 진입 요구와11개 독립 endpoint 없는 공통 품질 요구다. 공통 품질 중 서버 검증/저장이 필요한 것은 아래 H(공통)/I로 표시하므로 “30개 모두 백엔드 불필요”라는 뜻이 아니다.
-- API 후보 **142개**: 재사용4·변경4·신규134. 이는 method/path별 책임 후보의 수이며 확정 구현량/테이블 수가 아니다. 여러 요구가 같은 API를 쓰고, 하나의 요구가 조회/준비/확정/결과 조회 API를 함께 쓴다.
+- API 후보 **142개**: 재사용2·변경6·신규134. 이는 method/path별 책임 후보의 수이며 확정 구현량/테이블 수가 아니다. 여러 요구가 같은 API를 쓰고, 하나의 요구가 조회/준비/확정/결과 조회 API를 함께 쓴다. [5-2 별도 검토](EXECUTION_PLAN.md#stage5-2-review-20261218)에서 AUTH-05/06의 전송 조건 변경을 반영했다. 4단계 당시 재사용 4·변경 4는 이행 전 집계다.
 - 재사용/변경은 **현재 HTTP 계약** 기준이다. 신규134개도 Auth/Workspace/transaction/query port 등 기존 내부 기반을 활용할 수 있으므로 BE 전면 재개발 판정이 아니다.
 - 외부 협력/공급자 조건이 있는 명령 후보는 실제 성공/가격/정책을 확정하지 않았다. 각 후보의 E/H와 조건부 외부 처리 설명을 따른다. 파일 조회의 storage 읽기처럼 내부 adapter 호출도 E 영향이 있으나 이를 새 제품 외부 기능으로 세지 않는다.
 - 작성 당시138개에서 **4개 추가**: AUTH-13(제한 challenge 상태), FORM-11(동일 제출 접수), SCHEDULING-08(연결 캘린더 선택 독립 저장), LEDGER-12(반입 결과 조회). 기존 기능의 조회/복구 경계를 연결한 후보이며 신규 제품 동작·테이블 수가 아니다. 제거/통합 없음.
-- [공통 계약 C01~C11](COMMON/API-SPEC/COMMON.md) → 아래 요구별 분류 → 영역별 후보 → 연결 기능명세/데이터 관계/FE 소스 순서로 읽는다.
+- [공통 계약 C01~C14](COMMON/API-SPEC/COMMON.md) → 아래 요구별 분류 → 영역별 후보 → 연결 기능명세/데이터 관계/FE 소스 순서로 읽는다.
 
 | 영역 계약 | 후보 수 | 재사용 판단의 핵심 |
 | --- | ---: | --- |
@@ -64,8 +64,8 @@ H=Backend HTTP, I=Backend 내부 검증/조회조정/계산/확정, E=외부 서
 | <a id="api-req-pub-011"></a>[REQ-PUB-011](FUNCTIONAL_SPEC.md#fn-req-pub-011) · [관계](DATA_RELATIONSHIPS.md#data-req-pub-011)<br>방문자: 양식 자료 받기 | B·S<br>독립 HTTP 없음 / 아래 이유 | 형식별 자료 제공 상태·수신 의도; 서버 독립 저장 없음 | 템플릿 제공 형식/수신 안내. G06·Office 실제 자료 대기 유지; 새 다운로드 성공 계약 없음. | 전수 대조 완료 · [2차 최종 결과](EXECUTION_PLAN.md#stage4-second-review-20261217) |
 | <a id="api-req-pub-012"></a>[REQ-PUB-012](FUNCTIONAL_SPEC.md#fn-req-pub-012) · [관계](DATA_RELATIONSHIPS.md#data-req-pub-012)<br>방문자: 가입 전 청구 초안 작성 | B·S<br>독립 HTTP 없음 / 아래 이유 | 공개 청구 초안·항목·로고·가입 의도; 서버 독립 저장 없음 | invoice-generator 로컬 초안·계산·미리보기·가입 인계. 앱 청구 자동 생성/서버 저장 없음. | 전수 대조 완료 · [2차 최종 결과](EXECUTION_PLAN.md#stage4-second-review-20261217) |
 | <a id="api-req-auth-001"></a>[REQ-AUTH-001](FUNCTIONAL_SPEC.md#fn-req-auth-001) · [관계](DATA_RELATIONSHIPS.md#data-req-auth-001)<br>가입자: 계정 생성 | H·I·B·E(조건부)<br>[API-AUTH-02](COMMON/API-SPEC/AUTH_API.md#api-auth-02) | 사용자·인증 자격·세션/확인 초안·공개 인계; 소유 모듈의 검증/조회·확정 책임은 연결 API에 명시 | 입력/강도·captcha 모의/UI returnTo·미저장 단계는 B; 자격/권한은 서버 재검증. | 전수 대조 완료 · [2차 최종 결과](EXECUTION_PLAN.md#stage4-second-review-20261217) |
-| <a id="api-req-auth-002"></a>[REQ-AUTH-002](FUNCTIONAL_SPEC.md#fn-req-auth-002) · [관계](DATA_RELATIONSHIPS.md#data-req-auth-002)<br>가입자: 소셜 계정 이용 | H·I·B·E(조건부)<br>[API-AUTH-01](COMMON/API-SPEC/AUTH_API.md#api-auth-01) · [API-AUTH-04](COMMON/API-SPEC/AUTH_API.md#api-auth-04) | 외부 계정 식별과 사용자 연결; 소유 모듈의 검증/조회·확정 책임은 연결 API에 명시 | 입력/강도·captcha 모의/UI returnTo·미저장 단계는 B; 자격/권한은 서버 재검증. | 전수 대조 완료 · [2차 최종 결과](EXECUTION_PLAN.md#stage4-second-review-20261217) |
-| <a id="api-req-auth-003"></a>[REQ-AUTH-003](FUNCTIONAL_SPEC.md#fn-req-auth-003) · [관계](DATA_RELATIONSHIPS.md#data-req-auth-003)<br>멤버: 로그인·로그아웃·복귀 | H·I·B·E(조건부)<br>[API-AUTH-03](COMMON/API-SPEC/AUTH_API.md#api-auth-03) · [API-AUTH-04](COMMON/API-SPEC/AUTH_API.md#api-auth-04) · [API-AUTH-05](COMMON/API-SPEC/AUTH_API.md#api-auth-05) · [API-AUTH-06](COMMON/API-SPEC/AUTH_API.md#api-auth-06) · [API-AUTH-07](COMMON/API-SPEC/AUTH_API.md#api-auth-07) | 사용자·세션·현재 공간 소속·허용 복귀 경로; 소유 모듈의 검증/조회·확정 책임은 연결 API에 명시 | 입력/강도·captcha 모의/UI returnTo·미저장 단계는 B; 자격/권한은 서버 재검증. | 전수 대조 완료 · [2차 최종 결과](EXECUTION_PLAN.md#stage4-second-review-20261217) |
+| <a id="api-req-auth-002"></a>[REQ-AUTH-002](FUNCTIONAL_SPEC.md#fn-req-auth-002) · [관계](DATA_RELATIONSHIPS.md#data-req-auth-002)<br>가입자: 소셜 계정 이용 | H·I·B·E(조건부)<br>[API-AUTH-01](COMMON/API-SPEC/AUTH_API.md#api-auth-01) · [API-AUTH-04](COMMON/API-SPEC/AUTH_API.md#api-auth-04) | 외부 계정 식별과 사용자 연결; 소유 모듈의 검증/조회·확정 책임은 연결 API에 명시 | 현재 가입 Google·로그인 Google/Apple의 안내와 닫기는 B. 실제 목록·검증된 교환은 후속 live 계약이다. | 전수 대조 완료 · [2차 최종 결과](EXECUTION_PLAN.md#stage4-second-review-20261217) |
+| <a id="api-req-auth-003"></a>[REQ-AUTH-003](FUNCTIONAL_SPEC.md#fn-req-auth-003) · [관계](DATA_RELATIONSHIPS.md#data-req-auth-003)<br>멤버: 로그인·로그아웃·복귀 | H·I·B·E(조건부)<br>[API-AUTH-03](COMMON/API-SPEC/AUTH_API.md#api-auth-03) · [API-AUTH-04](COMMON/API-SPEC/AUTH_API.md#api-auth-04) · [API-AUTH-05](COMMON/API-SPEC/AUTH_API.md#api-auth-05) · [API-AUTH-06](COMMON/API-SPEC/AUTH_API.md#api-auth-06) · [API-AUTH-07](COMMON/API-SPEC/AUTH_API.md#api-auth-07) | 사용자·세션·현재 공간 소속·허용 복귀 경로; 소유 모듈의 검증/조회·확정 책임은 연결 API에 명시 | 로그인에 가입 강도를 재적용하지 않는다. 로컬 captcha·허용 returnTo·문맥 폐기는 B, 실제 자격·세대·회수는 서버에서 검증한다. | 전수 대조 완료 · [2차 최종 결과](EXECUTION_PLAN.md#stage4-second-review-20261217) |
 | <a id="api-req-auth-004"></a>[REQ-AUTH-004](FUNCTIONAL_SPEC.md#fn-req-auth-004) · [관계](DATA_RELATIONSHIPS.md#data-req-auth-004)<br>가입자: 이메일 소유 확인 | H·I·B·E(조건부)<br>[API-AUTH-09](COMMON/API-SPEC/AUTH_API.md#api-auth-09) · [API-AUTH-13](COMMON/API-SPEC/AUTH_API.md#api-auth-13) | 이메일 확인 challenge·미확인 가입 초안; 소유 모듈의 검증/조회·확정 책임은 연결 API에 명시 | 입력/강도·captcha 모의/UI returnTo·미저장 단계는 B; 자격/권한은 서버 재검증. | 전수 대조 완료 · [2차 최종 결과](EXECUTION_PLAN.md#stage4-second-review-20261217) |
 | <a id="api-req-auth-005"></a>[REQ-AUTH-005](FUNCTIONAL_SPEC.md#fn-req-auth-005) · [관계](DATA_RELATIONSHIPS.md#data-req-auth-005)<br>멤버: 비밀번호 복구 | H·I·B·E(조건부)<br>[API-AUTH-10](COMMON/API-SPEC/AUTH_API.md#api-auth-10) · [API-AUTH-11](COMMON/API-SPEC/AUTH_API.md#api-auth-11) · [API-AUTH-13](COMMON/API-SPEC/AUTH_API.md#api-auth-13) | 복구 요청·challenge·자격 변경·세션 정리; 소유 모듈의 검증/조회·확정 책임은 연결 API에 명시 | 입력/강도·captcha 모의/UI returnTo·미저장 단계는 B; 자격/권한은 서버 재검증. | 전수 대조 완료 · [2차 최종 결과](EXECUTION_PLAN.md#stage4-second-review-20261217) |
 | <a id="api-req-auth-006"></a>[REQ-AUTH-006](FUNCTIONAL_SPEC.md#fn-req-auth-006) · [관계](DATA_RELATIONSHIPS.md#data-req-auth-006)<br>멤버: 추가 인증 | H·I·B·E(조건부)<br>[API-AUTH-12](COMMON/API-SPEC/AUTH_API.md#api-auth-12) · [API-AUTH-13](COMMON/API-SPEC/AUTH_API.md#api-auth-13) | 추가 인증 challenge·제한된 로그인 문맥; 소유 모듈의 검증/조회·확정 책임은 연결 API에 명시 | 입력/강도·captcha 모의/UI returnTo·미저장 단계는 B; 자격/권한은 서버 재검증. | 전수 대조 완료 · [2차 최종 결과](EXECUTION_PLAN.md#stage4-second-review-20261217) |
@@ -182,8 +182,9 @@ H=Backend HTTP, I=Backend 내부 검증/조회조정/계산/확정, E=외부 서
 
 | 관찰된 현재 기반 | 이번 후보/판정 | 차이·영향 |
 | --- | --- | --- |
-| Auth refresh/logout, GET /api/me, GET /admin/api/me | AUTH-05~08 재사용 | 현재 세션/관리자 guard·cookie 유지. 기존POST의 기본201/body와 일반 신규200/202를 혼동하지 않음. User Web 메모리와 직접 호환은 아직 아님 |
-| providers/exchange | AUTH-01/04 변경 | FE Google/Apple과 기존 제공자·외부자격/기기 슬롯·초기 소속/초대 흐름 차이. provider 검증은 transaction 밖, 로컬 계정/세션은 안 |
+| Auth refresh/logout | AUTH-05/06 변경 | [세대별 쿠키](COMMON/API-SPEC/AUTH_API.md#browser-context)와 05의 선택 헤더·06의 브라우저 Origin 및 대상 삭제를 보완한다. 기존 05의 쿠키+Origin, 06의 App bearer, 두 POST의 201/body는 유지한다. 구형 이행과 Q-004 검증 전 적용 금지 |
+| GET /api/me, GET /admin/api/me | AUTH-07/08 재사용 | [본인·관리자 조회](COMMON/API-SPEC/AUTH_API.md#api-auth-07)의 경로·응답 재사용. 기기·세대·계정과 최종 역할 재검사, User live 변환 및 Admin 요청 문맥 보강은 필요하다 |
+| providers/exchange | AUTH-01/04 변경 | 가입 Google·로그인 Google/Apple 안내와 기존 제공자·외부자격/기기 슬롯·초기 소속/초대 흐름 차이. provider 검증은 transaction 밖, 로컬 계정/세션은 안 |
 | GET/PATCH /api/users/me/profile | SETTINGS-08/09 변경 | 기존80자name/ko-KR·en/KR·US/KRW·USD와 FE120자이름·성·직함·표시email·사진 차이. 기존 소비자/직군온보딩 호환 검토, 자격email 변경 금지 |
 | Workspace 생성/사이드바/접근 query port | 내부 기반 재사용, NAV/TEAM/회사 HTTP 신규 | 현재회사120자와 기존공간80자+접미사를 같은필드로 합치지 않음. 단순 membership 존재가 Partner/Collaborator 프로젝트범위 보장은 아님 |
 | generic Object/List/Attribute/Record/View | Clients 등 내부 기반 후보, 직접 HTTP 재사용 판정 안함 | 현재 업무 전용 transaction·snapshot·금액/권한 의미가 없음. 사용하지 않는 저장View/새일반CRM화면을 자동복원하지 않음 |
@@ -254,7 +255,7 @@ H=Backend HTTP, I=Backend 내부 검증/조회조정/계산/확정, E=외부 서
 
 ## 다음 작업의 경계
 
-4단계 사용자 요청의 별도 검토와 반복 보완은 완료했다. 이후 **5-1 공통 설계 기준의 별도 검토·보완도 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**이며 [단위별 진행](DETAILED_DESIGN_PLAN.md)을 따른다. 다음 요청으로 5-2 작성은 가능하나 다른 단위·6단계·구현을 자동 착수하지 않는다. Q-018/Q-028·공급자 조건·실행 검증 잔여를 미결로 유지하며 draft를 confirmed로 올리지 않는다.
+4단계 사용자 요청의 별도 검토와 반복 보완은 완료했다. 이후 **5-1 공통 설계 기준의 별도 검토·보완도 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**이며 [단위별 진행](DETAILED_DESIGN_PLAN.md)을 따른다. 5-2도 별도 검토·보완을 마쳤다. 다른 단위·6단계·구현은 시작하지 않았다. Q-018/Q-028·공급자 조건·실행 검증 잔여를 미결로 유지하며 draft를 confirmed로 올리지 않는다.
 
 <a id="separate-review-ledger"></a>
 ## 별도 검토 전수 추적
