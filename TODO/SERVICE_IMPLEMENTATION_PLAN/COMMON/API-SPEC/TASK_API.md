@@ -46,12 +46,12 @@
 <a id="api-task-02"></a>
 ## API-TASK-02 — 할 일 상세·하위·활동
 
-- **연결 요구·관계:** [REQ-TSK-003](../../FUNCTIONAL_SPEC.md#fn-req-tsk-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-tsk-003) · [REQ-TSK-004](../../FUNCTIONAL_SPEC.md#fn-req-tsk-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-tsk-004) · [REQ-TSK-005](../../FUNCTIONAL_SPEC.md#fn-req-tsk-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-tsk-005) · [REQ-TSK-007](../../FUNCTIONAL_SPEC.md#fn-req-tsk-007) / [관계](../../DATA_RELATIONSHIPS.md#data-req-tsk-007)
+- **연결 요구·관계:** [REQ-TSK-003](../../FUNCTIONAL_SPEC.md#fn-req-tsk-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-tsk-003) · [REQ-TSK-004](../../FUNCTIONAL_SPEC.md#fn-req-tsk-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-tsk-004) · [REQ-TSK-005](../../FUNCTIONAL_SPEC.md#fn-req-tsk-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-tsk-005) · [REQ-TSK-007](../../FUNCTIONAL_SPEC.md#fn-req-tsk-007) / [관계](../../DATA_RELATIONSHIPS.md#data-req-tsk-007) · [REQ-TSK-002](../../FUNCTIONAL_SPEC.md#fn-req-tsk-002) / [관계](../../DATA_RELATIONSHIPS.md#data-req-tsk-002) · [REQ-TSK-010](../../FUNCTIONAL_SPEC.md#fn-req-tsk-010) / [관계](../../DATA_RELATIONSHIPS.md#data-req-tsk-010)
 - **호출 화면·소비자:** User Web — 생성된 할 일 상세, 접근 가능한 프로젝트 / 같은 작업의 하위 작업 / 할 일 활동/댓글 / 작업 상세의 보관/삭제 확인, Owner 행동 중 `GET`에 해당하는 명시 조회/확정만 호출.
 - **담당·목적:** Tasks application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
 - **HTTP·접근:** `GET /api/workspaces/:workspaceId/tasks/:taskId` · J. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
 - **요청 DTO 후보 `TaskDetailRequest`:** query/body 없음. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `TaskDetailResponse`:** 200 TaskDetail{id,title,description,projectId,projectName,assigneeId:id|null,assigneeName:string|null,status,dueDate:date|null,archived,revision,subtasks:{id,parentTaskId,title,completed,assigneeId,revision}[],activities:{id,kind,actorId,actorName,at:UTC,taskTitle,body?:string,status?:고정ID,statusName?:string,assigneeId?:id|null,assigneeName?:string|null}[],assetRefs[],timeSummary}. 현재 표시명과 과거 활동 snapshot을 구분하며 제거된 소속 ID를 null로 일괄 덮어쓰지 않는다.
+- **응답 DTO 후보 `TaskDetailResponse`:** 200 TaskDetail{id,title,description,projectId,projectName,assigneeId:id|null,assigneeName:string|null,status,dueDate:date|null,archived,revision,subtasks:{id,parentTaskId,title,completed,assigneeId,revision}[],activities:{id,kind,actorId,actorName,at:UTC,taskTitle,body?:string,status?:고정ID,statusName?:string,assigneeId?:id|null,assigneeName?:string|null}[],assetRefs[]([복사 첨부](ASSET_API.md#consumers)는 현재 작업 권한으로 읽음),timeSummary}. 현재 표시명과 과거 활동 snapshot을 구분하며 제거된 소속 ID를 null로 일괄 덮어쓰지 않는다.
 - **처리·데이터 연결:** 현재 담당자 없으면 name=null; 과거 활동의 actorName snapshot 유지. 시간 합계는 TIME query를 재사용. 일반 작업 직접 첨부 추가는 안내 유지.
 - **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
@@ -197,7 +197,7 @@
 - **요청 DTO 후보 `TaskLifecycleRequest`:** body expectedRevision:int,action:archive/delete. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
 - **응답 DTO 후보 `TaskLifecycleResponse`:** 200 id,lifecycle:archived/deleted,revision?. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
 - **처리·데이터 연결:** 작업 보관/삭제→해당 연결 조회 갱신. 저장된 프로젝트 시간은 유지; FE 미저장 해당 타이머 종료/폐기.
-- **저장·rollback·이력:** T: 작업/소유 하위·활동의 처리+의도; 시간 원본은 rollback/삭제 대상 아님. 세부 삭제 보존은 관계 초안과5단계. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
+- **저장·rollback·이력:** T: 작업·소유 하위·활동과 [복사 첨부](ASSET_API.md#consumers)의 노출/보존 처리+의도. 원본 템플릿과 저장한 시간은 삭제 대상에서 제외한다. 세부 삭제 보존은 관계 초안과5단계. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** 동일 의도는 `API-TASK-11+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
 - **오류·FE 복구:** 409 상태/revision,403 비Owner; 확인취소는 호출 없음. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
 - **호환·5단계 잔여:** 신규 후보. 현재 작업/템플릿 전용 controller 없음. 본문·하위·활동·복사 확정 단위를 새 업무 계약으로 제안. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).

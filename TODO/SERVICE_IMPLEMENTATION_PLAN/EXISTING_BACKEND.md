@@ -1,6 +1,6 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 이후와 실제 구현은 미착수다.
+4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 작성 완료 / 별도 검토 대기. 5-7 이후와 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
 
@@ -82,3 +82,27 @@
 - Actor→WorkspaceMember cascade와 업무 createdByActor restrict가 함께 있으므로 팀 접근 회수에 5-4는 단순 물리 삭제를 배제하고 접근만 종료한다. 과거 시간/문서/행위자 보존은 현재 FE 기준으로 유지한다.
 - 청구 저장은 현재 문서 snapshot만 바꾸며 원본 시간 billingStatus는 불변이다. 장부 receipt 수입은 별도 수동 원장 생성이 아닌 조회 투영이다. [S3-R01 정정](EXECUTION_PLAN.md#stage3-draft-20261216)을 적용한다.
 - 상세 객체·요구별 재사용/변경/신규 후보는 [데이터 관계](DATA_RELATIONSHIPS.md)에 연결한다. 실제 DB 자료/SQL 실행·API 설계·제품 변경은 하지 않았다.
+
+<a id="assets-5-5"></a>
+## 5-5 파일 경로 대조 · 2026-12-23
+
+[두 신규 경로](COMMON/API-SPEC/ASSET_API.md)와 [D16 두 모델](COMMON/DB-SCHEMA/ASSET.md)의 정적 대조다. 기존 업무 파일 연동이나 특정 저장 공급자 채택을 입증하지 않는다.
+
+- [AppModule](../../BE/src/app.module.ts) 등록과 BE/src의 controller·storage·download를 확인했다. [오류 신고](../../BE/src/modules/error-report/presentation/http/error-report.controller.ts)는 AuthGuard 후 screenshot 한 개를 FileInterceptor로 받아 10 MiB 제한·전용 예외를 적용한다. [서비스](../../BE/src/modules/error-report/application/services/error-report-application.service.ts)는 사용자 조회 뒤 선택 screenshot 저장을 거쳐 신고를 기록한다. [저장 adapter](../../BE/src/modules/error-report/infrastructure/storage/supabase-error-report-screenshot.storage.ts)는 SUPABASE_URL·SUPABASE_SECRET_KEY·SUPABASE_STORAGE_ERROR_REPORT_BUCKET 설정을 사용하고 error-reports 경로에서 덮어쓰기를 제한한다. 이 버킷·크기·호출 순서를 업무 파일에 전용하지 않는다. [xlsx 응답](../../BE/src/shared/presentation/http/download-file-response.ts)은 헤더와 StreamableFile의 선례에 한정한다.
+- [Prisma](../../BE/prisma/schema.prisma)의 ErrorReport는 선택 screenshot 메타데이터가 있다. [생성·열 설명](../../BE/prisma/migrations/20260823010000_add_error_reports/migration.sql)과 대응한다. View의 IMAGE는 표시 역할이다. [과거 ImportUploadedFile](../../BE/prisma/migrations/20260721010000_add_persistent_import_job/migration.sql)은 job별 단일 파일·만료·저장 키와 사용자 참조를 두었고 [UserDataExportRequest](../../BE/prisma/migrations/20260801030000_add_account_data_requests/migration.sql)는 결과 경로가 있었다. [이후 제거](../../BE/prisma/migrations/20260910020000_remove_pivot_removed_feature_schema/migration.sql)와 현재 schema에서 두 모델의 부재를 대조했다. 기존 업무 참조를 마이그레이션할 공용 파일 테이블은 확인되지 않았다.
+- [main](../../BE/src/main.ts)의 whitelist·forbidNonWhitelisted·transform과 User/Admin 허용 출처·credentials, [미들웨어](../../BE/src/shared/presentation/middleware/request-id.middleware.ts)의 추적 ID, [공통 필터](../../BE/src/shared/presentation/filters/http-exception.filter.ts)의 예외별 body와 기본 500은 재사용 기반이다. 신규 multipart 원시 중복 검사·코드 매핑·expose와 [인가](COMMON/API-SPEC/ASSET_API.md#transport)는 추가해야 한다. [AuthGuard](../../BE/src/shared/presentation/guards/auth.guard.ts)의 사용자 해석과 [소속 조회](../../BE/src/modules/workspace/infrastructure/persistence/prisma-workspace-access-query.repository.ts)의 행 존재/첫 Actor만으로 파일을 허용하지 않는다. [PrismaTransactionManager](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)에서 동일 context를 전달하고 참여 port가 기본 client로 빠지지 않는지 확인해야 한다.
+- 별도 검토 정정. RequestIdMiddleware는 trim한 1~128자 값을 받아 응답하며 신뢰된 UUID만 선별하지 않는다. ASSET에서 추적값을 반사하기 전에 교체 기준을 적용해야 한다. PrismaTransactionManager의 읽기 전용 snapshot과 파일 [최종 인가 잠금](COMMON/DB-SCHEMA/ASSET.md#atomic)은 실행 요건이 다르다. 기존 transaction port와 adapter에서 관련 검사 전부가 같은 잠금 가능 context를 쓰도록 보완·검증하기 전 운영 인가로 사용하지 않는다.
+
+<a id="company-5-6"></a>
+## 5-6 회사와 포털 설정 · 2026-12-23 정적 대조
+
+[회사 DB 및 이행 조건](COMMON/DB-SCHEMA/COMPANY.md#migration) · [SETTINGS 01~07](COMMON/API-SPEC/SETTINGS_API.md#company-contract). 기존 7개 후보는 전부 신규 HTTP다. 08~11·개인 설정 범위를 여기서 상세화하지 않는다.
+
+| 구현 근거 | 현재 책임 | 재사용과 변경 경계 |
+| --- | --- | --- |
+| [User controller](../../BE/src/modules/user/presentation/http/user-me.controller.ts) → [직군 완료 use case](../../BE/src/modules/user/application/use-cases/complete-job-selection-onboarding.use-case.ts) | POST onboarding/job-selection 200. 활성 User와 직군 정보·jobSelectOnboardingCompletedAt 및 Owner 공간을 transaction에서 처리 | 직군을 초기 회사 설문이나 완료 근거로 쓰지 않는다. 기존 직군 소비자 보존. 회사 02는 이미 생성된 일반 초기 공간의 권한을 재검사한다 |
+| [WorkspaceOnboardingPort](../../BE/src/modules/workspace/application/ports/workspace-onboarding.port.ts) → [Prisma 구현](../../BE/src/modules/workspace/infrastructure/persistence/prisma-workspace-onboarding.repository.ts) | 기존 Owner 소속 조회 또는 PERSONAL·OWNER·사람 Actor 준비. 공간명 80자와 회사명 120자 기준이 다르다 | 단순 첫 소속·WorkspaceAccessQuery의 소속 존재/Actor 선택으로 새 설정 권한을 판단하지 않는다. 5-4의 초기 근거·현재 소속·초대 제한·판본을 사용한다 |
+| [Prisma](../../BE/prisma/schema.prisma)와 [SQL 이력](../../BE/prisma/migrations) | 20260611000000의 과거 Company는 CRM 계열이다. 20260910050000 메모/휴지통 정리 후 20260911010000에서 Company 구조를 제거했다. 20260913010000 공간·소속과 20260914010000 직군 완료 시각은 별도다 | Workspace.name·organizationName·문의용 회사 필드에 공개/설문을 덧쓰지 않는다. User·Workspace의 소속 CASCADE, 소속 복합 키·Actor를 이행 대사한다. 회사·포털·명령 모델은 현재 schema에 없다 |
+| [서버 조립](../../BE/src/main.ts), AuthGuard/AdminGuard·요청 ID·예외 필터, TransactionManager와 읽기 snapshot 기반 | 기존 whitelist·forbid·transform, 자격·오류 처리와 transaction context 전달을 재사용할 수 있다 | 신규 JSON 원형 검증·경로/오류 매핑·CORS 허용 헤더와 추적 ID 노출·로그 비식별화·동일 T 잠금 참여는 후속 확인이다. 기존 Admin me는 사업 공간 권한이 없다 |
+
+이번 근거는 저장소의 소스와 migration 파일이다. 배포된 스키마·데이터·요청 결과나 실제 공개 상태를 확인하지 않았다.

@@ -1,29 +1,39 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
+2026-12-23 KST · **[5-6 작성 완료 / 별도 검토 대기](EXECUTION_PLAN.md#stage5-6-draft-20261223)** · [SETTINGS 01~07](COMMON/API-SPEC/SETTINGS_API.md#company-contract) · [DB](COMMON/DB-SCHEMA/COMPANY.md) · draft
+
+2026-12-23 KST · **[5-5 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-5-review-20261223)** · [API](COMMON/API-SPEC/ASSET_API.md) · [DB](COMMON/DB-SCHEMA/ASSET.md) · draft
+
+2026-12-23 KST · **공통 작성·검토 규칙 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [공통 규칙 별도 검토](EXECUTION_PLAN.md#design-rules-review-20261223) · [공통 규칙 작성·자체 점검](EXECUTION_PLAN.md#design-rules-draft-20261223)
+
 2026-12-18 KST · 5-4 기준 `main` / HEAD `382cbcb556d4fb1f4148758656bca29b890d24c7` · 5-3 기준 `main` / HEAD `6d53ed6bc490cac06487176c3831c446d7e3b118` · 5-2 기준 `main` / HEAD `f09acf40486862151e456d904f46cdd20f615c74` · 5-1 기준 `650ec7c65dec5fcf04ba10e7d42488a432216a10`
 
-**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-5~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
+**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-7~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
 
 <a id="workflow"></a>
 ## 진행·정본·의존성
 
-- 단위별 `작성·자체 점검 → 별도 검토 대기 → 사용자 요청에 따른 검토·보완·재검토 → 다음 단위` 순서를 따른다. 자체 점검을 별도 검토 완료로 기록하지 않는다.
+5-5~5-29의 범위·의존성·소유권·산출물과 완료 기준은 아래 단위별 항목을 따른다. 현재 29개 단위와 소유권을 출발점으로 삼는다. 누락·중복이 확인되면 근거와 변경 전후의 소유·소비 관계를 남기고 아래 표와 관련 정본을 함께 정정한다.
+
+- 작성할 때는 [공통 작업 규칙](DESIGN_WORK_RULES.md)과 해당 단위의 집중점·예외를 함께 적용한다. [작성 요청 예시](DESIGN_WORK_RULES.md#work-request)
+- 사용자가 별도 검토를 요청하면 작성 기준 전체와 [공통 검토 규칙](DESIGN_REVIEW_RULES.md)을 적용한다. [검토 요청 예시](DESIGN_REVIEW_RULES.md#review-request) · [발견 기록 방법](DESIGN_REVIEW_RULES.md#findings) · [완료 판정](DESIGN_REVIEW_RULES.md#decision)
+- 단위별 `작성·자체 점검 → 별도 검토 대기 → 사용자 요청에 따른 검토·보완·재검토 → 다음 작업 착수 가능 여부 보고` 순서를 따른다. 자체 점검을 별도 검토 완료로 기록하지 않는다. 다음 작업은 별도 요청으로 시작한다.
 - 29개는 기존 기능의 상세 설계 작업 구분이다. 요구125개/API142개의 범위·구현 수를 늘린 것이 아니다. 단위별 전수 표가 커지면 ID/정본/의존성을 보존하며 추가 분리할 수 있다.
 - 선행 단위는 필요한 기준/객체/port 계약의 검토 결과를 읽고 시작한다. 미결의 영향 밖 설계는 작성 가능하지만 영향받는 계약의 확정은 차단한다. 번호순으로 자동 실행하지 않는다.
 - 선행 관계는 설계 순서다. 양방향 업무 의존을 숨기지 않는다. 가입의 초기 공간은5-2에서 소유 port의 입출력·공동 확정 요구만 적고 물리 소속은5-4가 소유한다.이번 5-4에서 5-2의 초기 공간·세션 인계를 재확인했다. 파일의 공개 제출 권한도5-5/5-22에서 같은 방식으로 닫는다.
 - API 정본은 기존 `COMMON/API-SPEC/COMMON.md`와16개 영역 파일이다. 개별 API는 아래 한 단위가 상세 설계 소유권을 가지며 다른 단위는 링크/소비 조건만 적는다. 한 파일 안에 여러 단위가 있으면 API ID별 상태를 구분한다.
-- DB 정본은 `COMMON/DB-SCHEMA/COMMON.md`와 후속 영역 파일이다. AUTH.md는 5-2와 5-3이 각 절을 소유한다. [WORKSPACE_TEAM.md](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md)는 5-4의 소속·초대와 Auth 소유 초대 가입 시도를 포함한다. 아직 시작하지 않은 영역은 예정 경로만 두고 빈 파일을 만들지 않는다. 같은 객체의 필드/DDL을 여러 파일에 중복 정의하지 않고 조회 투영·공동 확정은 소유 객체를 참조한다.
+- DB 정본은 `COMMON/DB-SCHEMA/COMMON.md`와 후속 영역 파일이다. AUTH.md는 5-2와 5-3이 각 절을 소유한다. [WORKSPACE_TEAM.md](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md)는 5-4의 소속·초대와 Auth 소유 초대 가입 시도를 포함한다. ASSET.md는 5-5의 수신 원장·업무 참조를 소유한다. [COMPANY.md](COMMON/DB-SCHEMA/COMPANY.md)는 5-6의 회사와 브랜드·포털 설정·공통 명령 기록을 소유한다. 아직 시작하지 않은 영역은 예정 경로만 두고 빈 파일을 만들지 않는다. 같은 객체의 필드/DDL을 여러 파일에 중복 정의하지 않고 조회 투영·공동 확정은 소유 객체를 참조한다.
 - 각 단위는 관련1~4단계를 소스와 양방향 대조하고 수정 시 근거·영향을 기존 EXECUTION_PLAN에 기록한다. 원래의 요구·수용 기준을 검토 통과를 위해 축소하지 않는다.
 - 모든 단위 검토 후 기존 **6단계 전체 설계 검토**가 요구↔기능↔DB↔API 전체 연결, 남은 정책·구현 순서를 확인한다. 단위 검토는6단계를 대체하지 않는다.
 
 <a id="criteria"></a>
 ## 각 단위의 산출물·완료 기준
 
-**작성 완료:** 대상 요구/API 대응, 현재 소스와 새 설계 구분, 소유 DB 객체의 컬럼·타입·단위/null/기본값·관계·상태·제약/인덱스·설명, 소유 API의 요청/응답 필드·예시/status/권한/오류, 저장/경쟁/중복/외부 처리·FE 복구, 기존 소비자/전환 영향, 테스트 수용 시나리오와 미결 책임을 작성한다. 미확정 사업/공급자 항목은 확정 차단 범위를 표시한다.5-1은 공통 기준이며 개별 테이블/전체DTO 작성은 제외한다.
+**작성 완료:** 대상 요구/API 대응, 현재 소스와 새 설계 구분, 소유 DB 객체의 컬럼·타입·단위/null/기본값·관계·상태·제약/인덱스·설명, 소유 API의 요청/응답 필드·예시/status/권한/오류, 저장/경쟁/중복/외부 처리·FE 복구, 기존 소비자/전환 영향, 테스트 수용 시나리오와 미결 책임을 작성한다. 미확정 사업/공급자 항목은 확정 차단 범위를 표시한다. [자체 점검과 종료 기준](DESIGN_WORK_RULES.md#self-check)을 함께 적용한다. 5-1은 공통 기준이며 개별 테이블/전체DTO 작성은 제외한다.
 
-**별도 검토 완료:** 위 산출물 전체를 현재 FE/BE·Prisma/관련SQL·원본과 대조하고 발견 사항 보완→영향 재검토→단위 전체 재검토를 수행한다. 추가 발견/수정 가능 문제의 잔여와 정책/실행 미결을 구분한다. 한 API의 입력/응답만 보고 단위 전체를 검토 완료로 하지 않는다. 단위 완료로 계약을 자동 confirmed로 승격하지 않는다.
+**별도 검토 완료:** 위 산출물 전체를 현재 FE/BE·Prisma·관련 SQL·원본과 대조한다. 발견 사항을 보완한 뒤 [영향 범위와 단위 전체 재검토 절차](DESIGN_REVIEW_RULES.md#repeat)를 수행하고 [완료 기준](DESIGN_REVIEW_RULES.md#decision)을 충족해야 한다. 설계 검토를 막는 근거 부족과 후속 정책 결정·실행 검증을 구분한다. 한 API의 입력/응답만 보고 단위 전체를 검토 완료로 하지 않는다. 단위 완료로 계약을 자동 confirmed로 승격하지 않는다.
 
-API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요한 공통 검증을 적는다. 공통 품질11개는 독립 endpoint가 없어도 서버 검증·영속성·권한의 적용 대상이다. 기존 API_OUTLINE의 직접HTTP95/독립HTTP없음30 구분을 유지한다.
+API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요한 공통 검증을 적는다. 공통 품질11개는 독립 endpoint가 없어도 서버 검증·영속성·권한의 적용 대상이다. 현재 [API 윤곽](API_OUTLINE.md#requirement-map)의 직접 HTTP 95개와 독립 HTTP 없는 30개는 대조 기준이다. 분류가 바뀌면 이유와 실제 처리 위치, 연결 쌍과 집계를 함께 갱신한다.
 
 <a id="units"></a>
 ## 작업 단위 목록
@@ -34,12 +44,12 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [5-2](#unit-5-2) | 계정·세션·Admin 자격 | 8 | [5-1](#unit-5-1) | 별도 검토·보완 완료 |
 | [5-3](#unit-5-3) | 인증 challenge·계정 삭제 요청 | 6 | [5-1](#unit-5-1) · [5-2](#unit-5-2) | [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218) |
 | [5-4](#unit-5-4) | 작업공간·소속·초대·접근 문맥 | 6 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) | [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218) |
-| [5-5](#unit-5-5) | 파일 수명·인가된 바이트 접근 | 2 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-4](#unit-5-4) | 미착수 |
-| [5-6](#unit-5-6) | 회사·브랜드·포털·공개 프로필 | 7 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5) | 미착수 |
+| [5-5](#unit-5-5) | 파일 수명·인가된 바이트 접근 | 2 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-4](#unit-5-4) | [5-5 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-5-review-20261223) |
+| [5-6](#unit-5-6) | 회사·브랜드·포털·공개 프로필 | 7 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-5](#unit-5-5) | 5-6 작성 완료 / 별도 검토 대기 |
 | [5-7](#unit-5-7) | 개인 표시 프로필·알림 선호 | 4 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-5](#unit-5-5) | 미착수 |
 | [5-8](#unit-5-8) | 고객·담당자·사용자 필드 | 8 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5) | 미착수 |
 | [5-9](#unit-5-9) | 프로젝트·태그·업무 조건 | 7 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-8](#unit-5-8) | 미착수 |
-| [5-10](#unit-5-10) | 할 일·하위 작업·댓글 | 8 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-9](#unit-5-9) | 미착수 |
+| [5-10](#unit-5-10) | 할 일·하위 작업·댓글 | 8 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-9](#unit-5-9) | 미착수 |
 | [5-11](#unit-5-11) | 할 일 상태·정리·템플릿 복사 | 8 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-9](#unit-5-9) · [5-10](#unit-5-10) | 미착수 |
 | [5-12](#unit-5-12) | 시간 기록·타이머 저장·보고 | 2 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-9](#unit-5-9) · [5-10](#unit-5-10) · [5-11](#unit-5-11) | 미착수 |
 | [5-13](#unit-5-13) | 서비스·분류·카탈로그 복사 | 6 | [5-1](#unit-5-1) · [5-4](#unit-5-4) | 미착수 |
@@ -48,13 +58,13 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [5-16](#unit-5-16) | 계약 작성·전환·작성자 서명 | 4 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-8](#unit-5-8) · [5-9](#unit-5-9) | 미착수 |
 | [5-17](#unit-5-17) | 청구 편집·서비스·시간 snapshot | 6 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-12](#unit-5-12) · [5-13](#unit-5-13) | 미착수 |
 | [5-18](#unit-5-18) | 청구 기본값·공간 표시 설정 | 3 | [5-1](#unit-5-1) · [5-6](#unit-5-6) · [5-17](#unit-5-17) | 미착수 |
-| [5-19](#unit-5-19) | 청구 전달·예약 취소·입금 | 3 | [5-1](#unit-5-1) · [5-12](#unit-5-12) · [5-17](#unit-5-17) · [5-18](#unit-5-18) | 미착수 |
+| [5-19](#unit-5-19) | 청구 전달·예약 취소·입금 | 3 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-12](#unit-5-12) · [5-17](#unit-5-17) · [5-18](#unit-5-18) | 미착수 |
 | [5-20](#unit-5-20) | 온라인 수납 연결·카드 설정 | 4 | [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-17](#unit-5-17) | 미착수 |
 | [5-21](#unit-5-21) | 내부 폼 작성·게시·공유 | 6 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-8](#unit-5-8) · [5-9](#unit-5-9) | 미착수 |
 | [5-22](#unit-5-22) | 공개 폼 제출·접수 복구·응답 | 5 | [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-5](#unit-5-5) · [5-21](#unit-5-21) | 미착수 |
 | [5-23](#unit-5-23) | 캘린더 연결·선택 | 4 | [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-4](#unit-5-4) | 미착수 |
 | [5-24](#unit-5-24) | 예약 유형·가용 시간·공개 슬롯 | 4 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-23](#unit-5-23) | 미착수 |
-| [5-25](#unit-5-25) | 장부 조회·수동 수입·입금 투영 | 4 | [5-1](#unit-5-1) · [5-9](#unit-5-9) · [5-19](#unit-5-19) | 미착수 |
+| [5-25](#unit-5-25) | 장부 조회·수동 수입·입금 투영 | 4 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-9](#unit-5-9) · [5-19](#unit-5-19) | 미착수 |
 | [5-26](#unit-5-26) | 비용·분류·일괄 변경 | 4 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-25](#unit-5-25) | 미착수 |
 | [5-27](#unit-5-27) | 비용 CSV 내보내기·반입 | 4 | [5-1](#unit-5-1) · [5-26](#unit-5-26) | 미착수 |
 | [5-28](#unit-5-28) | 제품 구독·구매·해지·의견 | 8 | [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-4](#unit-5-4) | 미착수 |
@@ -68,7 +78,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | 논리 묶음 | 하위 객체의 설계 담당 | 다른 단위의 소비·보존 경계 |
 | --- | --- | --- |
 | D01 인증·개인 | 5-2 계정/자격 연결·기기·세션, 5-3 challenge/삭제 확인 의도, 5-7 표시 프로필/알림 선호 | 기존 User 기반을 확장할 때 자격/표시 필드를 구분하고 User 공개 port로 협력. AUTH.md에 별도 User 원본을 다시 만들지 않음 |
-| D02 작업공간·협업 | 5-4 Workspace/소속·초대/Actor·프로젝트 접근, Auth 소유 초대 전용 가입 시도와 협력, 5-6 자기 회사/온보딩 | 가입의 공간 생성은 Workspace 소유 port, 회사 설정은 Company 책임. 5-9는 프로젝트 원본만 소유 |
+| D02 작업공간·협업 | 5-4 Workspace/소속·초대/Actor·프로젝트 접근, Auth 소유 초대 전용 가입 시도와 협력, 5-6 자기 회사/온보딩 | 가입의 공간 생성은 Workspace 소유 port, 회사 설정은 Company 책임. NAV가 초기 대상의 완료를 재확인. 5-9는 프로젝트 원본만 소유 |
 | D03 고객 | 5-8 고객/기본 담당자·관계/고객 태그/필드 정의·값 | 다른 업무의 고객 선택은 query, 문서 당사자 snapshot은 각 문서 소유 |
 | D04 프로젝트 | 5-9 프로젝트/태그·연결/단계·업무 조건 | 접근 관계는 5-4, 업무 탭의 작업·시간·문서는 각 원본 query |
 | D05 작업·양식 | 5-10 작업·하위 작업·활동, 5-11 상태 표시·템플릿/항목·보관/삭제 전이 | TASK.md 원본 정의는 공동 파일 안에서 객체별 소유 표시. 5-11이 작업 본문 전체를 중복 명세하지 않음 |
@@ -80,9 +90,9 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | D11 예약 | 5-23 연결 시도·연결/캘린더 선택, 5-24 유형/가용·제외/슬롯 투영 | SCHEDULING.md에 연결/유형 소유 구역 구분. 예약 확정 객체는 없음 |
 | D12 장부 | 5-25 수동 수입/표시 선호·조회, 5-26 비용/분류, 5-27 CSV 준비·반입 의도/결과 | receipt 원본은 5-19. 집계·반입의 비용 저장은 5-26 소유 port 사용 |
 | D13 제품 구독 | 5-28 구독·구매 견적/의도·제품 영수증·해지 예약/의견 | D09의 고객 청구·수납과 별개. 구매/해지/의견의 확정 범위도 별도 |
-| D14 설정·공개 표시 | 5-6 회사 로고/브랜드·포털/공개 설정, 5-18 청구 기본값/표시 설정 | 회사 세부·브랜드는 저장 revision 두 개를 구분. 현재 설정 참조와 문서 복사본도 구분 |
+| D14 설정·공개 표시 | 5-6 WorkspaceCompany(로고 연결·브랜드·공개), PortalSettings, CompanyCommand, 5-18 청구 기본값/표시 설정 | 회사 세부·브랜드는 저장 revision 두 개를 구분. 현재 설정 참조와 문서 복사본도 구분 |
 | D15 콘텐츠·읽기 결과 | 5-29 검색/대시보드 조합과 독립 API 없는 요구의 경계, 개별 보고는 5-12/25 | 정적/브라우저 상태에 화면별 테이블을 추가하지 않음. 보고 원본은 각 소유 단위 |
-| D16 기술 의미 | 5-5 파일 바이트·메타/임시 수신 수명. 업무별 의도·결과·이력·snapshot·revision은 해당 명령 소유 단위 | 5-1은 공통 규칙만 소유. 공통 outbox/의도 물리 저장소를 선택하면 최초 도입 단위가 정본/인프라 port 담당을 지정하고 이후 단위는 이를 참조. Assets에 모든 업무 이력·의도를 몰아넣지 않음 |
+| D16 기술 의미 | [5-5 AssetObject·AssetLink](COMMON/DB-SCHEMA/ASSET.md) 수신·바이트·참조·대사·정리. 업무별 의도·결과·이력·snapshot·revision은 해당 명령 소유 단위 | 5-1은 공통 규칙만 소유. 공통 outbox/의도 물리 저장소를 선택하면 최초 도입 단위가 정본/인프라 port 담당을 지정하고 이후 단위는 이를 참조. Assets에 모든 업무 이력·의도를 몰아넣지 않음 |
 
 <a id="cross-unit-review"></a>
 ## 후행 단위에서 다시 확인할 연결
@@ -94,8 +104,9 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | 5-2 계정 ↔ 5-3 challenge ↔ 5-4 소속 | 5-3/5-4 작성·별도 검토 때 | 일반 가입 초기 공간·미확인 가입·초대 수락의 차이, 자격/소속 공동 확정, 제한 자격 소모와 정상 세션 인계, 가입 대사·주소 경합, 소속 회수·물리 삭제 영향 |
 | 5-2 계정 ↔ 5-7 표시 프로필 | 5-7 때 | 기존 User와 표시 필드 호환, 로그인 이메일 불변, 계정/세션 응답 소비 영향 |
 | 5-4 접근 ↔ 5-9 프로젝트 | 5-9 때 | Collaborator 선택/Partner 전체 범위, 프로젝트 존재/소속 검사, 회수 후 과거 참조 |
-| 5-5 파일 ↔ 모든 파일 소비 단위 | 각 소비 단위 때; 공개 제출은 5-22 때 | A/업무/P/S 권한, 참조 확정과 cleanup 경쟁, 템플릿 복사·문서/응답 snapshot의 바이트 보존 |
+| 5-5 파일 ↔ 모든 파일 소비 단위 | [파일 인계표](COMMON/API-SPEC/ASSET_API.md#consumers) 기준으로 각 소비 단위에서 확인하고 [제출 자격](COMMON/API-SPEC/ASSET_API.md#submission)은 5-22에서 재확인 | A/업무/P/S의 전송 직전 인가, 참조 확정과 정리 경합, 복사·snapshot 보존, 제출 소모와 접수 조회권 분리 |
 | 5-6 브랜드 ↔ 5-14/16/17 문서·5-18 표시 설정 | 각 문서 및 5-18 때 | 저장 버전과 snapshot 출처, 로고 변경, 현재 표시값과 과거 문서 값 구분 |
+| 5-6 초기 설정·공개·브랜드 ↔ 5-7~9·5-19·21·24·29 | 각 소비 단위의 작성과 별도 검토 | 담당 계정과 표시명·CRM 회사·공간명 구분, 기존 금액 유지, 발송 snapshot과 폼·예약 고유 로고, 대시보드의 회사 완료 표시와 상세 창·파일 권한 |
 | 5-10 작업 ↔ 5-11 상태/삭제 ↔ 5-12 시간 | 5-11/5-12 때 | 전체 편집 DTO·상태 ID, 상세 시간 합계, 작업 삭제 뒤 시간/작업명·활동 보존 |
 | 5-12 시간 ↔ 5-17 청구 ↔ 5-19 발송 | 5-17/5-19 때 | 시간 준비 취소·원본 불변, 같은 문서 중복과 다른 문서 발송 충돌의 구분 |
 | 5-17 청구 ↔ 5-18 기본값 | 5-18 때 | 생성 시 최초 기본값 snapshot 고정·동일 의도 복구와 기존 문서 표시 설정 |
@@ -147,7 +158,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 <a id="unit-5-4"></a>
 ### 5-4. 작업공간·소속·초대·접근 문맥
 
-- **관련 요구:** [REQ-NAV-001](API_OUTLINE.md#api-req-nav-001), [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-PRJ-001](API_OUTLINE.md#api-req-prj-001), [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-TSK-001](API_OUTLINE.md#api-req-tsk-001), [REQ-TSK-003](API_OUTLINE.md#api-req-tsk-003), [REQ-TSK-004](API_OUTLINE.md#api-req-tsk-004), [REQ-TIM-001](API_OUTLINE.md#api-req-tim-001), [REQ-TEAM-001](API_OUTLINE.md#api-req-team-001), [REQ-TEAM-002](API_OUTLINE.md#api-req-team-002), [REQ-TEAM-003](API_OUTLINE.md#api-req-team-003), [REQ-TEAM-004](API_OUTLINE.md#api-req-team-004). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
+- **관련 요구:** [REQ-AUTH-007](API_OUTLINE.md#api-req-auth-007), [REQ-NAV-001](API_OUTLINE.md#api-req-nav-001), [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-PRJ-001](API_OUTLINE.md#api-req-prj-001), [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-TSK-001](API_OUTLINE.md#api-req-tsk-001), [REQ-TSK-003](API_OUTLINE.md#api-req-tsk-003), [REQ-TSK-004](API_OUTLINE.md#api-req-tsk-004), [REQ-TIM-001](API_OUTLINE.md#api-req-tim-001), [REQ-TEAM-001](API_OUTLINE.md#api-req-team-001), [REQ-TEAM-002](API_OUTLINE.md#api-req-team-002), [REQ-TEAM-003](API_OUTLINE.md#api-req-team-003), [REQ-TEAM-004](API_OUTLINE.md#api-req-team-004). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-TEAM-01](COMMON/API-SPEC/TEAM_API.md#api-team-01), [API-TEAM-02](COMMON/API-SPEC/TEAM_API.md#api-team-02), [API-TEAM-03](COMMON/API-SPEC/TEAM_API.md#api-team-03), [API-TEAM-04](COMMON/API-SPEC/TEAM_API.md#api-team-04), [API-TEAM-05](COMMON/API-SPEC/TEAM_API.md#api-team-05), [API-NAV-01](COMMON/API-SPEC/NAV_API.md#api-nav-01).
 - **객체·경계:** D02 공간/멤버/초대/Actor/프로젝트 접근 관계. 기존 9개 요구에 초기 팀/프로젝트 팀 탭 소비(PRJ-001·006)를 연결했다. 별도 검토에서 대시보드의 팀 단계(NAV-003)도 확인해 12개 업무 요구를 추적한다. 5-29는 팀 조회의 요약만 소비하고 TEAM-004는 제거 대상의 최신 확인값을 TEAM-01에서 받는다. 초대용 프로젝트 선택지는 5-9의 PROJECT-01을 참조하며 여기서 상세화하지 않는다.
 - **선행·연결:** [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3). 역할 및 프로젝트 참조는 5-9와 연결해 확인한다. 사용자당 Owner 공간1개 제약 신설 금지.
@@ -159,26 +170,26 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 <a id="unit-5-5"></a>
 ### 5-5. 파일 수명·인가된 바이트 접근
 
-- **관련 요구:** [REQ-CLI-005](API_OUTLINE.md#api-req-cli-005), [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006), [REQ-TSK-009](API_OUTLINE.md#api-req-tsk-009), [REQ-TSK-010](API_OUTLINE.md#api-req-tsk-010), [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003), [REQ-CON-001](API_OUTLINE.md#api-req-con-001), [REQ-INV-003](API_OUTLINE.md#api-req-inv-003), [REQ-INV-006](API_OUTLINE.md#api-req-inv-006), [REQ-FRM-002](API_OUTLINE.md#api-req-frm-002), [REQ-FRM-003](API_OUTLINE.md#api-req-frm-003), [REQ-FRM-004](API_OUTLINE.md#api-req-frm-004), [REQ-FRM-006](API_OUTLINE.md#api-req-frm-006), [REQ-FRM-007](API_OUTLINE.md#api-req-frm-007), [REQ-SCH-004](API_OUTLINE.md#api-req-sch-004), [REQ-SCH-005](API_OUTLINE.md#api-req-sch-005), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-002](API_OUTLINE.md#api-req-set-002), [REQ-SET-003](API_OUTLINE.md#api-req-set-003), [REQ-SET-004](API_OUTLINE.md#api-req-set-004), [REQ-QUA-009](API_OUTLINE.md#api-req-qua-009). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
+- **관련 요구:** [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-CLI-005](API_OUTLINE.md#api-req-cli-005), [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006), [REQ-TSK-009](API_OUTLINE.md#api-req-tsk-009), [REQ-TSK-010](API_OUTLINE.md#api-req-tsk-010), [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003), [REQ-CON-001](API_OUTLINE.md#api-req-con-001), [REQ-INV-003](API_OUTLINE.md#api-req-inv-003), [REQ-INV-006](API_OUTLINE.md#api-req-inv-006), [REQ-FRM-002](API_OUTLINE.md#api-req-frm-002), [REQ-FRM-003](API_OUTLINE.md#api-req-frm-003), [REQ-FRM-004](API_OUTLINE.md#api-req-frm-004), [REQ-FRM-006](API_OUTLINE.md#api-req-frm-006), [REQ-FRM-007](API_OUTLINE.md#api-req-frm-007), [REQ-SCH-004](API_OUTLINE.md#api-req-sch-004), [REQ-SCH-005](API_OUTLINE.md#api-req-sch-005), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-002](API_OUTLINE.md#api-req-set-002), [REQ-SET-003](API_OUTLINE.md#api-req-set-003), [REQ-SET-004](API_OUTLINE.md#api-req-set-004), [REQ-QUA-009](API_OUTLINE.md#api-req-qua-009), [REQ-CLI-002](API_OUTLINE.md#api-req-cli-002), [REQ-CLI-003](API_OUTLINE.md#api-req-cli-003), [REQ-TSK-002](API_OUTLINE.md#api-req-tsk-002), [REQ-TSK-008](API_OUTLINE.md#api-req-tsk-008), [REQ-PRO-004](API_OUTLINE.md#api-req-pro-004), [REQ-CON-003](API_OUTLINE.md#api-req-con-003). HTTP 외 포트 협력은 [REQ-TSK-007](API_OUTLINE.md#api-req-tsk-007), [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001), [REQ-INV-002](API_OUTLINE.md#api-req-inv-002), [REQ-INV-007](API_OUTLINE.md#api-req-inv-007), [REQ-FRM-008](API_OUTLINE.md#api-req-frm-008). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-ASSET-01](COMMON/API-SPEC/ASSET_API.md#api-asset-01), [API-ASSET-02](COMMON/API-SPEC/ASSET_API.md#api-asset-02).
-- **객체·경계:** D16 임시 파일/바이트/업무 참조.
-- **선행·연결:** [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-4](#unit-5-4). 저장 공급자/정리 기간; 공개 제한 문맥은5-22와 재대조; G06/Office 대기.
-- **산출물 정본:** [ASSET_API.md](COMMON/API-SPEC/ASSET_API.md); DB `COMMON/DB-SCHEMA/ASSET.md` (후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
+- **객체·경계:** D16 중 AssetObject·AssetLink. 저장소 작업과 참조 수명을 소유한다. 업무의 판본·슬롯·공개/보존 판단과 제한 제출 의도는 소비 단위가 소유한다.
+- **선행·연결:** [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-4](#unit-5-4). [소비표](COMMON/API-SPEC/ASSET_API.md#consumers)의 처리별 인계와 5-22 제한 자격을 후행 재확인한다.
+- **산출물 정본:** [ASSET_API.md](COMMON/API-SPEC/ASSET_API.md) · [ASSET.md](COMMON/DB-SCHEMA/ASSET.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-5-draft-20261223) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-5-review-20261223).
 - **작성 완료 기준:** 업로드 문맥·검증·저장소 port·연결·공개 접근·미사용 정리. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
-- **별도 검토 집중점:** 타인 자산 연결·공개 응답 파일·snapshot 참조 보존. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
-- **미결·차단:** 저장 공급자/정리 기간; 공개 제한 문맥은5-22와 재대조; G06/Office 대기. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다.
+- **별도 검토 집중점:** 타인 자산 연결·공개 파일과 비공개 응답 격리·snapshot 참조 보존·저장소 지연 쓰기·회수 직후 바이트 접근. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
+- **미결·차단:** [파일 인계](OPEN_QUESTIONS.md#assets-5-5). 공급자·검사·정리·제출 자격의 확정, G06/Office 별도 대기.
 
 <a id="unit-5-6"></a>
 ### 5-6. 회사·브랜드·포털·공개 프로필
 
-- **관련 요구:** [REQ-AUTH-007](API_OUTLINE.md#api-req-auth-007), [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006), [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-002](API_OUTLINE.md#api-req-set-002), [REQ-SET-003](API_OUTLINE.md#api-req-set-003). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
+- **관련 요구:** [REQ-AUTH-007](API_OUTLINE.md#api-req-auth-007), [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006), [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-002](API_OUTLINE.md#api-req-set-002), [REQ-SET-003](API_OUTLINE.md#api-req-set-003). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-SETTINGS-01](COMMON/API-SPEC/SETTINGS_API.md#api-settings-01), [API-SETTINGS-02](COMMON/API-SPEC/SETTINGS_API.md#api-settings-02), [API-SETTINGS-03](COMMON/API-SPEC/SETTINGS_API.md#api-settings-03), [API-SETTINGS-04](COMMON/API-SPEC/SETTINGS_API.md#api-settings-04), [API-SETTINGS-05](COMMON/API-SPEC/SETTINGS_API.md#api-settings-05), [API-SETTINGS-06](COMMON/API-SPEC/SETTINGS_API.md#api-settings-06), [API-SETTINGS-07](COMMON/API-SPEC/SETTINGS_API.md#api-settings-07).
-- **객체·경계:** D14 회사/브랜딩/포털; D02 온보딩.
-- **선행·연결:** [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5). 회사명/공간명과 계정contactId 의미 차이; 새 고객 포털 인증 기능 없음.
-- **산출물 정본:** [SETTINGS_API.md](COMMON/API-SPEC/SETTINGS_API.md); DB `COMMON/DB-SCHEMA/COMPANY.md` (후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
+- **객체·경계:** D14 WorkspaceCompany·PortalSettings·CompanyCommand. D01 계정, D02 초기 공간·소속, D16 파일 원본은 각 소유 port로 연결한다. 고객별 포털 인증이나 유료 기능은 포함하지 않는다.
+- **선행·연결:** [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-5](#unit-5-5). 초기 Owner·가입 확인·초대 복귀·제한 자격과 실제 업무 권한을 나눈다. 대시보드 상세와 회사 설정은 같은 01/03 및 ASSET 경로다.
+- **산출물 정본:** [SETTINGS 01~07](COMMON/API-SPEC/SETTINGS_API.md#company-contract) · [회사 DB](COMMON/DB-SCHEMA/COMPANY.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-6-draft-20261223). 설정 08~11은 후속 단위, 12는 5-3 소유다.
 - **작성 완료 기준:** 회사 설정·온보딩과 브랜드/로고 revision, 포털 필드 저장·공개 투영. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
-- **별도 검토 집중점:** 브랜드만/로고 동반 변경, 공개 slug·표시 필드·선저장. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
-- **미결·차단:** 회사명/공간명과 계정contactId 의미 차이; 새 고객 포털 인증 기능 없음. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다.
+- **별도 검토 집중점:** 브랜드만/로고 동반 변경, 공개 slug·표시 필드·선저장. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다. 초기 대상과 초대 복귀, 포털 저장 후 재조회, 주소 변경·비활성 후 바이트 권한, 교차 저장·명령 복구와 문서 보존을 포함한다.
+- **미결·차단:** [5-6 영향](OPEN_QUESTIONS.md#company-5-6). 기존 공간 이행·초기 공개와 주소 재사용·보존 기한·실저장소 검증은 조건부다.
 
 <a id="unit-5-7"></a>
 ### 5-7. 개인 표시 프로필·알림 선호
@@ -219,10 +230,10 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 <a id="unit-5-10"></a>
 ### 5-10. 할 일·하위 작업·댓글
 
-- **관련 요구:** [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-TSK-001](API_OUTLINE.md#api-req-tsk-001), [REQ-TSK-002](API_OUTLINE.md#api-req-tsk-002), [REQ-TSK-003](API_OUTLINE.md#api-req-tsk-003), [REQ-TSK-004](API_OUTLINE.md#api-req-tsk-004), [REQ-TSK-005](API_OUTLINE.md#api-req-tsk-005), [REQ-TSK-007](API_OUTLINE.md#api-req-tsk-007). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
+- **관련 요구:** [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-TSK-001](API_OUTLINE.md#api-req-tsk-001), [REQ-TSK-002](API_OUTLINE.md#api-req-tsk-002), [REQ-TSK-003](API_OUTLINE.md#api-req-tsk-003), [REQ-TSK-004](API_OUTLINE.md#api-req-tsk-004), [REQ-TSK-005](API_OUTLINE.md#api-req-tsk-005), [REQ-TSK-007](API_OUTLINE.md#api-req-tsk-007), [REQ-TSK-010](API_OUTLINE.md#api-req-tsk-010). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-TASK-01](COMMON/API-SPEC/TASK_API.md#api-task-01), [API-TASK-02](COMMON/API-SPEC/TASK_API.md#api-task-02), [API-TASK-03](COMMON/API-SPEC/TASK_API.md#api-task-03), [API-TASK-04](COMMON/API-SPEC/TASK_API.md#api-task-04), [API-TASK-05](COMMON/API-SPEC/TASK_API.md#api-task-05), [API-TASK-06](COMMON/API-SPEC/TASK_API.md#api-task-06), [API-TASK-07](COMMON/API-SPEC/TASK_API.md#api-task-07), [API-TASK-08](COMMON/API-SPEC/TASK_API.md#api-task-08).
 - **객체·경계:** D05 작업/하위/담당자/활동.
-- **선행·연결:** [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-9](#unit-5-9). 조회/쓰기 권한과 UI 상태; 활동 보존·행위자 의미. 상태 정의는 5-11, 상세 시간 합계는 5-12 작성 때 후행 재확인.
+- **선행·연결:** [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-9](#unit-5-9). 적용 작업 첨부의 읽기 권한, 조회/쓰기 권한과 UI 상태; 활동 보존·행위자 의미. 상태 정의는 5-11, 상세 시간 합계는 5-12 작성 때 후행 재확인.
 - **산출물 정본:** [TASK_API.md](COMMON/API-SPEC/TASK_API.md); DB `COMMON/DB-SCHEMA/TASK.md` (후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
 - **작성 완료 기준:** 필드별 즉시 저장·완료·하위·댓글과 활동 원자성. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** blur/선택 저장·이미 저장한 변경의 닫기·언어 전환·과거 소속. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
@@ -330,7 +341,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 - **관련 요구:** [REQ-INV-007](API_OUTLINE.md#api-req-inv-007), [REQ-INV-008](API_OUTLINE.md#api-req-inv-008), [REQ-LED-002](API_OUTLINE.md#api-req-led-002). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-INVOICE-10](COMMON/API-SPEC/INVOICE_API.md#api-invoice-10), [API-INVOICE-11](COMMON/API-SPEC/INVOICE_API.md#api-invoice-11), [API-INVOICE-12](COMMON/API-SPEC/INVOICE_API.md#api-invoice-12).
 - **객체·경계:** D09 delivery/receipt/잔액/상태.
-- **선행·연결:** [5-1](#unit-5-1) · [5-12](#unit-5-12) · [5-17](#unit-5-17) · [5-18](#unit-5-18). Q-027 메일·예약 실행 조건, 수납 연결 5-20의 카드 설정 query/변경 경합과 장부 5-25 투영을 후행 재확인.
+- **선행·연결:** [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-12](#unit-5-12) · [5-17](#unit-5-17) · [5-18](#unit-5-18). 발송본 파일 선택·보존 및 Q-027 메일·예약 실행 조건, 수납 연결 5-20의 카드 설정 query/변경 경합과 장부 5-25 투영을 후행 재확인.
 - **산출물 정본:** [INVOICE_API.md](COMMON/API-SPEC/INVOICE_API.md); DB `COMMON/DB-SCHEMA/INVOICE.md` (후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
 - **작성 완료 기준:** 동시 발송의 시간 충돌·취소 범위·입금 원자 확정. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** 응답 소실 중복 발송/입금·원본시간 불변·잔액 일치. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
@@ -399,10 +410,10 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 <a id="unit-5-25"></a>
 ### 5-25. 장부 조회·수동 수입·입금 투영
 
-- **관련 요구:** [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-LED-001](API_OUTLINE.md#api-req-led-001), [REQ-LED-002](API_OUTLINE.md#api-req-led-002), [REQ-LED-005](API_OUTLINE.md#api-req-led-005). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
+- **관련 요구:** [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-LED-001](API_OUTLINE.md#api-req-led-001), [REQ-LED-002](API_OUTLINE.md#api-req-led-002), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-LED-005](API_OUTLINE.md#api-req-led-005). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-LEDGER-01](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01), [API-LEDGER-02](COMMON/API-SPEC/LEDGER_API.md#api-ledger-02), [API-LEDGER-03](COMMON/API-SPEC/LEDGER_API.md#api-ledger-03), [API-LEDGER-04](COMMON/API-SPEC/LEDGER_API.md#api-ledger-04).
 - **객체·경계:** D12 수동 수입/표시 선호/receipt 투영.
-- **선행·연결:** [5-1](#unit-5-1) · [5-9](#unit-5-9) · [5-19](#unit-5-19). 5-26 비용 집계와 재대조; 조회가 기존 표본을 실거래로 합성하지 않음.
+- **선행·연결:** [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-9](#unit-5-9) · [5-19](#unit-5-19). 5-26 비용 상세 영수증과 집계와 재대조; 조회가 기존 표본을 실거래로 합성하지 않음.
 - **산출물 정본:** [LEDGER_API.md](COMMON/API-SPEC/LEDGER_API.md); DB `COMMON/DB-SCHEMA/LEDGER.md` (후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
 - **작성 완료 기준:** 전체 집계·개인 비용 표시·수동 수입 생성/삭제. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** receipt 수입 중복 생성 금지·필터/페이지/통화·잠금. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
@@ -450,11 +461,11 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 - **관련 요구:** [REQ-PUB-001](API_OUTLINE.md#api-req-pub-001), [REQ-PUB-002](API_OUTLINE.md#api-req-pub-002), [REQ-PUB-003](API_OUTLINE.md#api-req-pub-003), [REQ-PUB-004](API_OUTLINE.md#api-req-pub-004), [REQ-PUB-005](API_OUTLINE.md#api-req-pub-005), [REQ-PUB-006](API_OUTLINE.md#api-req-pub-006), [REQ-PUB-007](API_OUTLINE.md#api-req-pub-007), [REQ-PUB-008](API_OUTLINE.md#api-req-pub-008), [REQ-PUB-009](API_OUTLINE.md#api-req-pub-009), [REQ-PUB-010](API_OUTLINE.md#api-req-pub-010), [REQ-PUB-011](API_OUTLINE.md#api-req-pub-011), [REQ-PUB-012](API_OUTLINE.md#api-req-pub-012), [REQ-NAV-002](API_OUTLINE.md#api-req-nav-002), [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-NAV-004](API_OUTLINE.md#api-req-nav-004), [REQ-LED-008](API_OUTLINE.md#api-req-led-008), [REQ-SET-006](API_OUTLINE.md#api-req-set-006), [REQ-SET-008](API_OUTLINE.md#api-req-set-008), [REQ-BEN-001](API_OUTLINE.md#api-req-ben-001), [REQ-BEN-002](API_OUTLINE.md#api-req-ben-002), [REQ-BEN-003](API_OUTLINE.md#api-req-ben-003), [REQ-QUA-001](API_OUTLINE.md#api-req-qua-001), [REQ-QUA-002](API_OUTLINE.md#api-req-qua-002), [REQ-QUA-003](API_OUTLINE.md#api-req-qua-003), [REQ-QUA-004](API_OUTLINE.md#api-req-qua-004), [REQ-QUA-005](API_OUTLINE.md#api-req-qua-005), [REQ-QUA-006](API_OUTLINE.md#api-req-qua-006), [REQ-QUA-007](API_OUTLINE.md#api-req-qua-007), [REQ-QUA-008](API_OUTLINE.md#api-req-qua-008), [REQ-QUA-010](API_OUTLINE.md#api-req-qua-010), [REQ-QUA-011](API_OUTLINE.md#api-req-qua-011), [REQ-QUA-012](API_OUTLINE.md#api-req-qua-012). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-NAV-02](COMMON/API-SPEC/NAV_API.md#api-nav-02), [API-NAV-03](COMMON/API-SPEC/NAV_API.md#api-nav-03).
 - **객체·경계:** D15 읽기 투영/정적 자료/브라우저 상태.
-- **선행·연결:** [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-4](#unit-5-4) · [5-7](#unit-5-7) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-10](#unit-5-10) · [5-11](#unit-5-11) · [5-12](#unit-5-12) · [5-14](#unit-5-14) · [5-16](#unit-5-16) · [5-17](#unit-5-17) · [5-19](#unit-5-19) · [5-21](#unit-5-21) · [5-22](#unit-5-22) · [5-24](#unit-5-24) · [5-25](#unit-5-25) · [5-26](#unit-5-26) · [5-27](#unit-5-27) · [5-28](#unit-5-28). G06/Office·자료 대기와 3언어/VoiceOver 제외 유지; CMS/은행/실적수집 신설 금지.
+- **선행·연결:** [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-4](#unit-5-4) · [5-7](#unit-5-7) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-10](#unit-5-10) · [5-11](#unit-5-11) · [5-12](#unit-5-12) · [5-14](#unit-5-14) · [5-16](#unit-5-16) · [5-17](#unit-5-17) · [5-19](#unit-5-19) · [5-21](#unit-5-21) · [5-22](#unit-5-22) · [5-24](#unit-5-24) · [5-25](#unit-5-25) · [5-26](#unit-5-26) · [5-27](#unit-5-27) · [5-28](#unit-5-28). User Web 한국어·일본어·영어 전환과 복귀를 확인한다. 음성 검증 제외는 아래 미결·차단을 따른다.
 - **산출물 정본:** [NAV_API.md](COMMON/API-SPEC/NAV_API.md); DB `COMMON/DB-SCHEMA/READ_MODELS.md` (후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
 - **작성 완료 기준:** 허용 검색·전체 집계와 공개 콘텐츠·언어·복귀·추천/안내의 비API 경계. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** 각 원본 소유 port·지연/권한·부분 실패·표본/실제 값 구분. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
-- **미결·차단:** G06/Office·자료 대기와 3언어/VoiceOver 제외 유지; CMS/은행/실적수집 신설 금지. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다.
+- **미결·차단:** G06/Office·기존 자료와 정책 대기, VoiceOver 음성 검증 제외 유지. CMS·은행 연동·실적 수집을 신설하지 않는다. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다.
 
 <a id="requirement-map"></a>
 ## 요구 125개 → 작업 단위
@@ -481,14 +492,14 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [REQ-AUTH-004](API_OUTLINE.md#api-req-auth-004) · 가입자: 이메일 소유 확인 | [5-3](#unit-5-3) | H·I·B·E(조건부) · API 2개, 정본은 아래 API 소유표 |
 | [REQ-AUTH-005](API_OUTLINE.md#api-req-auth-005) · 멤버: 비밀번호 복구 | [5-3](#unit-5-3) | H·I·B·E(조건부) · API 3개, 정본은 아래 API 소유표 |
 | [REQ-AUTH-006](API_OUTLINE.md#api-req-auth-006) · 멤버: 추가 인증 | [5-3](#unit-5-3) | H·I·B·E(조건부) · API 2개, 정본은 아래 API 소유표 |
-| [REQ-AUTH-007](API_OUTLINE.md#api-req-auth-007) · 가입자: 업무 공간 준비 | [5-6](#unit-5-6) | H·I·B · API 2개, 정본은 아래 API 소유표 |
+| [REQ-AUTH-007](API_OUTLINE.md#api-req-auth-007) · 가입자: 업무 공간 준비 | [5-4](#unit-5-4) · [5-6](#unit-5-6) | H·I·B · API 3개, 정본은 아래 API 소유표 |
 | [REQ-NAV-001](API_OUTLINE.md#api-req-nav-001) · 멤버: 자기 공간의 업무 이동 | [5-2](#unit-5-2) · [5-4](#unit-5-4) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-NAV-002](API_OUTLINE.md#api-req-nav-002) · 멤버: 연결된 자료 찾기 | [5-29](#unit-5-29) | H·I·B · API 1개, 정본은 아래 API 소유표 |
-| [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003) · 운영자: 업무·재무 현황 파악 | [5-4](#unit-5-4) · [5-10](#unit-5-10) · [5-25](#unit-5-25) · [5-29](#unit-5-29) | H·I·B · API 5개, 정본은 아래 API 소유표 |
+| [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003) · 운영자: 업무·재무 현황 파악 | [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-10](#unit-5-10) · [5-25](#unit-5-25) · [5-29](#unit-5-29) | H·I·B·E(조건부) · API 9개, 정본은 아래 API 소유표 |
 | [REQ-NAV-004](API_OUTLINE.md#api-req-nav-004) · 모든 사용자: 직접 진입·오류 복귀 | [5-29](#unit-5-29) | B·S · 독립 HTTP 없음: router/route-boundaries 직접 주소·별칭·복귀/오류 렌더. 대상 존재/권한은 해당 업무 GET이 담당하며 라우터 전용 API 없음. |
 | [REQ-CLI-001](API_OUTLINE.md#api-req-cli-001) · 운영자: 고객 등록 | [5-8](#unit-5-8) | H·I·B · API 1개, 정본은 아래 API 소유표 |
-| [REQ-CLI-002](API_OUTLINE.md#api-req-cli-002) · 멤버: 고객 찾기 | [5-8](#unit-5-8) | H·I·B · API 1개, 정본은 아래 API 소유표 |
-| [REQ-CLI-003](API_OUTLINE.md#api-req-cli-003) · 멤버: 고객별 업무 확인 | [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-17](#unit-5-17) · [5-21](#unit-5-21) | H·I·B · API 5개, 정본은 아래 API 소유표 |
+| [REQ-CLI-002](API_OUTLINE.md#api-req-cli-002) · 멤버: 고객 찾기 | [5-5](#unit-5-5) · [5-8](#unit-5-8) | H·I·B·E(storage 조건부) · API 2개, 정본은 아래 API 소유표 |
+| [REQ-CLI-003](API_OUTLINE.md#api-req-cli-003) · 멤버: 고객별 업무 확인 | [5-5](#unit-5-5) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-17](#unit-5-17) · [5-21](#unit-5-21) | H·I·B·E(storage 조건부) · API 6개, 정본은 아래 API 소유표 |
 | [REQ-CLI-004](API_OUTLINE.md#api-req-cli-004) · 운영자: 필요한 고객 정보 관리 | [5-8](#unit-5-8) | H·I·B · API 5개, 정본은 아래 API 소유표 |
 | [REQ-CLI-005](API_OUTLINE.md#api-req-cli-005) · 운영자: 고객 이미지 관리 | [5-5](#unit-5-5) · [5-8](#unit-5-8) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006) · 운영자: 고객 포털 표시 설정 | [5-5](#unit-5-5) · [5-6](#unit-5-6) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
@@ -499,15 +510,15 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [REQ-PRJ-005](API_OUTLINE.md#api-req-prj-005) · 운영자: 업무 조건 설정 | [5-9](#unit-5-9) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006) · 멤버: 연결 업무 이어가기 | [5-4](#unit-5-4) · [5-9](#unit-5-9) · [5-10](#unit-5-10) · [5-12](#unit-5-12) · [5-14](#unit-5-14) · [5-16](#unit-5-16) · [5-17](#unit-5-17) · [5-21](#unit-5-21) | H·I·B · API 8개, 정본은 아래 API 소유표 |
 | [REQ-TSK-001](API_OUTLINE.md#api-req-tsk-001) · 멤버: 수행할 일 생성 | [5-4](#unit-5-4) · [5-10](#unit-5-10) | H·I·B · API 2개, 정본은 아래 API 소유표 |
-| [REQ-TSK-002](API_OUTLINE.md#api-req-tsk-002) · 멤버: 할 일 조회·완료 | [5-10](#unit-5-10) | H·I·B · API 2개, 정본은 아래 API 소유표 |
+| [REQ-TSK-002](API_OUTLINE.md#api-req-tsk-002) · 멤버: 할 일 조회·완료 | [5-5](#unit-5-5) · [5-10](#unit-5-10) | H·I·B·E(storage 조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-TSK-003](API_OUTLINE.md#api-req-tsk-003) · 멤버: 할 일 수정 | [5-4](#unit-5-4) · [5-10](#unit-5-10) | H·I·B · API 3개, 정본은 아래 API 소유표 |
 | [REQ-TSK-004](API_OUTLINE.md#api-req-tsk-004) · 멤버: 하위 작업 관리 | [5-4](#unit-5-4) · [5-10](#unit-5-10) | H·I·B · API 4개, 정본은 아래 API 소유표 |
 | [REQ-TSK-005](API_OUTLINE.md#api-req-tsk-005) · 멤버: 의견과 변경 이력 확인 | [5-10](#unit-5-10) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-TSK-006](API_OUTLINE.md#api-req-tsk-006) · 운영자: 상태 표시 관리 | [5-11](#unit-5-11) | H·I·B · API 2개, 정본은 아래 API 소유표 |
-| [REQ-TSK-007](API_OUTLINE.md#api-req-tsk-007) · 운영자: 업무 정리 | [5-10](#unit-5-10) · [5-11](#unit-5-11) · [5-12](#unit-5-12) | H·I·B · API 3개, 정본은 아래 API 소유표 |
-| [REQ-TSK-008](API_OUTLINE.md#api-req-tsk-008) · 운영자: 반복 사용할 작업 묶음 만들기 | [5-11](#unit-5-11) | H·I·B · API 3개, 정본은 아래 API 소유표 |
+| [REQ-TSK-007](API_OUTLINE.md#api-req-tsk-007) · 운영자: 업무 정리 | [5-5](#unit-5-5) · [5-10](#unit-5-10) · [5-11](#unit-5-11) · [5-12](#unit-5-12) | H·I·B · API 3개, 정본은 아래 API 소유표 |
+| [REQ-TSK-008](API_OUTLINE.md#api-req-tsk-008) · 운영자: 반복 사용할 작업 묶음 만들기 | [5-5](#unit-5-5) · [5-11](#unit-5-11) | H·I·B·E(storage 조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-TSK-009](API_OUTLINE.md#api-req-tsk-009) · 운영자: 템플릿 항목 편집 | [5-5](#unit-5-5) · [5-11](#unit-5-11) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
-| [REQ-TSK-010](API_OUTLINE.md#api-req-tsk-010) · 운영자: 템플릿을 프로젝트에 적용 | [5-5](#unit-5-5) · [5-11](#unit-5-11) | H·I·B·E(storage 조건부) · API 3개, 정본은 아래 API 소유표 |
+| [REQ-TSK-010](API_OUTLINE.md#api-req-tsk-010) · 운영자: 템플릿을 프로젝트에 적용 | [5-5](#unit-5-5) · [5-10](#unit-5-10) · [5-11](#unit-5-11) | H·I·B·E(storage 조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-TIM-001](API_OUTLINE.md#api-req-tim-001) · 멤버: 수행 시간 직접 기록 | [5-4](#unit-5-4) · [5-9](#unit-5-9) · [5-12](#unit-5-12) | H·I·B · API 3개, 정본은 아래 API 소유표 |
 | [REQ-TIM-002](API_OUTLINE.md#api-req-tim-002) · 멤버: 실제 수행 시간 재기 | [5-12](#unit-5-12) | H·I·B · API 1개, 정본은 아래 API 소유표 |
 | [REQ-TIM-003](API_OUTLINE.md#api-req-tim-003) · 멤버: 시간·청구 현황 조회 | [5-12](#unit-5-12) | H·I·B · API 1개, 정본은 아래 API 소유표 |
@@ -515,23 +526,23 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [REQ-SVC-001](API_OUTLINE.md#api-req-svc-001) · 운영자: 재사용 단가 찾기 | [5-13](#unit-5-13) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-SVC-002](API_OUTLINE.md#api-req-svc-002) · 운영자: 서비스 단가 관리 | [5-13](#unit-5-13) | H·I·B · API 4개, 정본은 아래 API 소유표 |
 | [REQ-SVC-003](API_OUTLINE.md#api-req-svc-003) · 운영자: 원본 서비스 양식 재사용 | [5-13](#unit-5-13) | H·I·B · API 1개, 정본은 아래 API 소유표 |
-| [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001) · 운영자: 고객에게 제안 준비 | [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-14](#unit-5-14) | H·I·B · API 6개, 정본은 아래 API 소유표 |
+| [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001) · 운영자: 고객에게 제안 준비 | [5-5](#unit-5-5) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-14](#unit-5-14) | H·I·B · API 6개, 정본은 아래 API 소유표 |
 | [REQ-PRO-002](API_OUTLINE.md#api-req-pro-002) · 운영자: 제안 항목 구성 | [5-13](#unit-5-13) · [5-14](#unit-5-14) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003) · 운영자: 문서 표현 확인 | [5-5](#unit-5-5) · [5-14](#unit-5-14) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
-| [REQ-PRO-004](API_OUTLINE.md#api-req-pro-004) · 운영자: 제안 전달 | [5-14](#unit-5-14) | H·I·B·E(조건부) · API 1개, 정본은 아래 API 소유표 |
+| [REQ-PRO-004](API_OUTLINE.md#api-req-pro-004) · 운영자: 제안 전달 | [5-5](#unit-5-5) · [5-14](#unit-5-14) | H·I·B·E(조건부) · API 3개, 정본은 아래 API 소유표 |
 | [REQ-PRO-005](API_OUTLINE.md#api-req-pro-005) · 운영자: 유효기간·합의 상태 정리 | [5-14](#unit-5-14) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-PRO-006](API_OUTLINE.md#api-req-pro-006) · 운영자: 후속 업무 규칙 준비 | [5-15](#unit-5-15) · [5-24](#unit-5-24) | H·I·B · API 4개, 정본은 아래 API 소유표 |
 | [REQ-CON-001](API_OUTLINE.md#api-req-con-001) · 운영자: 합의 문서 준비 | [5-5](#unit-5-5) · [5-16](#unit-5-16) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-CON-002](API_OUTLINE.md#api-req-con-002) · 운영자: 수행·지급 조건 기록 | [5-16](#unit-5-16) | H·I·B · API 1개, 정본은 아래 API 소유표 |
-| [REQ-CON-003](API_OUTLINE.md#api-req-con-003) · 운영자: 계약 읽기·편집 모드 전환 | [5-16](#unit-5-16) | H·I·B · API 2개, 정본은 아래 API 소유표 |
+| [REQ-CON-003](API_OUTLINE.md#api-req-con-003) · 운영자: 계약 읽기·편집 모드 전환 | [5-5](#unit-5-5) · [5-16](#unit-5-16) | H·I·B·E(storage 조건부) · API 3개, 정본은 아래 API 소유표 |
 | [REQ-CON-004](API_OUTLINE.md#api-req-con-004) · 작성자: 본인 서명 단계 기록 | [5-16](#unit-5-16) | H·I·B · API 1개, 정본은 아래 API 소유표 |
 | [REQ-INV-001](API_OUTLINE.md#api-req-inv-001) · 운영자: 고객 청구 조회 | [5-17](#unit-5-17) | H·I·B · API 1개, 정본은 아래 API 소유표 |
-| [REQ-INV-002](API_OUTLINE.md#api-req-inv-002) · 운영자: 청구 초안 생성 | [5-17](#unit-5-17) | H·I·B · API 1개, 정본은 아래 API 소유표 |
+| [REQ-INV-002](API_OUTLINE.md#api-req-inv-002) · 운영자: 청구 초안 생성 | [5-5](#unit-5-5) · [5-17](#unit-5-17) | H·I·B · API 1개, 정본은 아래 API 소유표 |
 | [REQ-INV-003](API_OUTLINE.md#api-req-inv-003) · 운영자: 청구 내용 수정 | [5-5](#unit-5-5) · [5-13](#unit-5-13) · [5-17](#unit-5-17) | H·I·B·E(조건부) · API 5개, 정본은 아래 API 소유표 |
 | [REQ-INV-004](API_OUTLINE.md#api-req-inv-004) · 운영자: 시간 기반 청구 | [5-17](#unit-5-17) | H·I·B · API 4개, 정본은 아래 API 소유표 |
 | [REQ-INV-005](API_OUTLINE.md#api-req-inv-005) · 운영자: 기본값·표현 설정 | [5-17](#unit-5-17) · [5-18](#unit-5-18) | H·I·B · API 4개, 정본은 아래 API 소유표 |
 | [REQ-INV-006](API_OUTLINE.md#api-req-inv-006) · 운영자: 발송 전 확인 | [5-5](#unit-5-5) · [5-17](#unit-5-17) · [5-18](#unit-5-18) · [5-20](#unit-5-20) | H·I·B·E(storage 조건부) · API 4개, 정본은 아래 API 소유표 |
-| [REQ-INV-007](API_OUTLINE.md#api-req-inv-007) · 운영자: 청구 전달·예약 | [5-17](#unit-5-17) · [5-19](#unit-5-19) | H·I·B·E(조건부) · API 3개, 정본은 아래 API 소유표 |
+| [REQ-INV-007](API_OUTLINE.md#api-req-inv-007) · 운영자: 청구 전달·예약 | [5-5](#unit-5-5) · [5-17](#unit-5-17) · [5-19](#unit-5-19) | H·I·B·E(조건부) · API 3개, 정본은 아래 API 소유표 |
 | [REQ-INV-008](API_OUTLINE.md#api-req-inv-008) · 운영자: 수납과 잔액 기록 | [5-17](#unit-5-17) · [5-19](#unit-5-19) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-INV-009](API_OUTLINE.md#api-req-inv-009) · 운영자: 온라인 수납 준비 | [5-20](#unit-5-20) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-FRM-001](API_OUTLINE.md#api-req-frm-001) · 운영자: 정보 수집 양식 생성 | [5-21](#unit-5-21) | H·I·B · API 2개, 정본은 아래 API 소유표 |
@@ -541,7 +552,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [REQ-FRM-005](API_OUTLINE.md#api-req-frm-005) · 운영자: 고객에게 폼 공유 | [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-21](#unit-5-21) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-FRM-006](API_OUTLINE.md#api-req-frm-006) · 운영자: 제출 내용 확인 | [5-5](#unit-5-5) · [5-22](#unit-5-22) | H·I·B·E(storage 조건부) · API 2개, 정본은 아래 API 소유표 |
 | [REQ-FRM-007](API_OUTLINE.md#api-req-frm-007) · 외부 응답자: 폼 제출 | [5-5](#unit-5-5) · [5-22](#unit-5-22) | H·I·B·E(조건부) · API 5개, 정본은 아래 API 소유표 |
-| [REQ-FRM-008](API_OUTLINE.md#api-req-frm-008) · 운영자: 응답 삭제 | [5-22](#unit-5-22) | H·I·B · API 2개, 정본은 아래 API 소유표 |
+| [REQ-FRM-008](API_OUTLINE.md#api-req-frm-008) · 운영자: 응답 삭제 | [5-5](#unit-5-5) · [5-22](#unit-5-22) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-SCH-001](API_OUTLINE.md#api-req-sch-001) · 운영자: 캘린더 연결 준비 | [5-23](#unit-5-23) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-SCH-002](API_OUTLINE.md#api-req-sch-002) · 운영자: 예약 유형 관리 | [5-23](#unit-5-23) · [5-24](#unit-5-24) | H·I·B · API 4개, 정본은 아래 API 소유표 |
 | [REQ-SCH-003](API_OUTLINE.md#api-req-sch-003) · 운영자: 예약 가능 시간 정하기 | [5-24](#unit-5-24) | H·I·B · API 3개, 정본은 아래 API 소유표 |
@@ -549,7 +560,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [REQ-SCH-005](API_OUTLINE.md#api-req-sch-005) · 외부 응답자: 가능한 시간 확인 | [5-5](#unit-5-5) · [5-24](#unit-5-24) | H·I·B·E(storage 조건부) · API 2개, 정본은 아래 API 소유표 |
 | [REQ-LED-001](API_OUTLINE.md#api-req-led-001) · 운영자: 수입·지출 파악 | [5-25](#unit-5-25) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-LED-002](API_OUTLINE.md#api-req-led-002) · 운영자: 수입 관리 | [5-19](#unit-5-19) · [5-25](#unit-5-25) | H·I·B · API 4개, 정본은 아래 API 소유표 |
-| [REQ-LED-003](API_OUTLINE.md#api-req-led-003) · 운영자: 비용 기록 | [5-5](#unit-5-5) · [5-26](#unit-5-26) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
+| [REQ-LED-003](API_OUTLINE.md#api-req-led-003) · 운영자: 비용 기록 | [5-5](#unit-5-5) · [5-25](#unit-5-25) · [5-26](#unit-5-26) | H·I·B·E(조건부) · API 5개, 정본은 아래 API 소유표 |
 | [REQ-LED-004](API_OUTLINE.md#api-req-led-004) · 운영자: 비용 분류 | [5-26](#unit-5-26) | H·I·B · API 1개, 정본은 아래 API 소유표 |
 | [REQ-LED-005](API_OUTLINE.md#api-req-led-005) · 운영자: 비용 탐색·일괄 변경 | [5-25](#unit-5-25) · [5-26](#unit-5-26) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-LED-006](API_OUTLINE.md#api-req-led-006) · 운영자: 비용 자료 내보내기 | [5-27](#unit-5-27) | H·I·B · API 2개, 정본은 아래 API 소유표 |
@@ -596,8 +607,8 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 
 | API·목적 | 소유 단위 | 관련 요구 |
 | --- | --- | --- |
-| [API-ASSET-01](COMMON/API-SPEC/ASSET_API.md#api-asset-01) · 업무별 임시 파일 수신 | [5-5](#unit-5-5) | [REQ-CLI-005](API_OUTLINE.md#api-req-cli-005), [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006), [REQ-TSK-009](API_OUTLINE.md#api-req-tsk-009), [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003), [REQ-CON-001](API_OUTLINE.md#api-req-con-001), [REQ-INV-003](API_OUTLINE.md#api-req-inv-003), [REQ-FRM-002](API_OUTLINE.md#api-req-frm-002), [REQ-FRM-003](API_OUTLINE.md#api-req-frm-003), [REQ-FRM-007](API_OUTLINE.md#api-req-frm-007), [REQ-SCH-004](API_OUTLINE.md#api-req-sch-004), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-002](API_OUTLINE.md#api-req-set-002), [REQ-SET-004](API_OUTLINE.md#api-req-set-004), [REQ-QUA-009](API_OUTLINE.md#api-req-qua-009) |
-| [API-ASSET-02](COMMON/API-SPEC/ASSET_API.md#api-asset-02) · 인가된 파일 내용·미리보기 접근 | [5-5](#unit-5-5) | [REQ-CLI-005](API_OUTLINE.md#api-req-cli-005), [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006), [REQ-TSK-009](API_OUTLINE.md#api-req-tsk-009), [REQ-TSK-010](API_OUTLINE.md#api-req-tsk-010), [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003), [REQ-CON-001](API_OUTLINE.md#api-req-con-001), [REQ-INV-003](API_OUTLINE.md#api-req-inv-003), [REQ-INV-006](API_OUTLINE.md#api-req-inv-006), [REQ-FRM-002](API_OUTLINE.md#api-req-frm-002), [REQ-FRM-003](API_OUTLINE.md#api-req-frm-003), [REQ-FRM-004](API_OUTLINE.md#api-req-frm-004), [REQ-FRM-006](API_OUTLINE.md#api-req-frm-006), [REQ-FRM-007](API_OUTLINE.md#api-req-frm-007), [REQ-SCH-004](API_OUTLINE.md#api-req-sch-004), [REQ-SCH-005](API_OUTLINE.md#api-req-sch-005), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-002](API_OUTLINE.md#api-req-set-002), [REQ-SET-003](API_OUTLINE.md#api-req-set-003), [REQ-SET-004](API_OUTLINE.md#api-req-set-004), [REQ-QUA-009](API_OUTLINE.md#api-req-qua-009) |
+| [API-ASSET-01](COMMON/API-SPEC/ASSET_API.md#api-asset-01) · 업무별 임시 파일 수신 | [5-5](#unit-5-5) | [REQ-CLI-005](API_OUTLINE.md#api-req-cli-005), [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006), [REQ-TSK-009](API_OUTLINE.md#api-req-tsk-009), [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003), [REQ-CON-001](API_OUTLINE.md#api-req-con-001), [REQ-INV-003](API_OUTLINE.md#api-req-inv-003), [REQ-FRM-002](API_OUTLINE.md#api-req-frm-002), [REQ-FRM-003](API_OUTLINE.md#api-req-frm-003), [REQ-FRM-007](API_OUTLINE.md#api-req-frm-007), [REQ-SCH-004](API_OUTLINE.md#api-req-sch-004), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-002](API_OUTLINE.md#api-req-set-002), [REQ-SET-004](API_OUTLINE.md#api-req-set-004), [REQ-QUA-009](API_OUTLINE.md#api-req-qua-009), [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003) |
+| [API-ASSET-02](COMMON/API-SPEC/ASSET_API.md#api-asset-02) · 인가된 파일 내용·미리보기 접근 | [5-5](#unit-5-5) | [REQ-CLI-005](API_OUTLINE.md#api-req-cli-005), [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006), [REQ-TSK-009](API_OUTLINE.md#api-req-tsk-009), [REQ-TSK-010](API_OUTLINE.md#api-req-tsk-010), [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003), [REQ-CON-001](API_OUTLINE.md#api-req-con-001), [REQ-INV-003](API_OUTLINE.md#api-req-inv-003), [REQ-INV-006](API_OUTLINE.md#api-req-inv-006), [REQ-FRM-002](API_OUTLINE.md#api-req-frm-002), [REQ-FRM-003](API_OUTLINE.md#api-req-frm-003), [REQ-FRM-004](API_OUTLINE.md#api-req-frm-004), [REQ-FRM-006](API_OUTLINE.md#api-req-frm-006), [REQ-FRM-007](API_OUTLINE.md#api-req-frm-007), [REQ-SCH-004](API_OUTLINE.md#api-req-sch-004), [REQ-SCH-005](API_OUTLINE.md#api-req-sch-005), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-002](API_OUTLINE.md#api-req-set-002), [REQ-SET-003](API_OUTLINE.md#api-req-set-003), [REQ-SET-004](API_OUTLINE.md#api-req-set-004), [REQ-QUA-009](API_OUTLINE.md#api-req-qua-009), [REQ-CLI-002](API_OUTLINE.md#api-req-cli-002), [REQ-CLI-003](API_OUTLINE.md#api-req-cli-003), [REQ-TSK-002](API_OUTLINE.md#api-req-tsk-002), [REQ-TSK-008](API_OUTLINE.md#api-req-tsk-008), [REQ-PRO-004](API_OUTLINE.md#api-req-pro-004), [REQ-CON-003](API_OUTLINE.md#api-req-con-003), [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003) |
 | [API-AUTH-01](COMMON/API-SPEC/AUTH_API.md#api-auth-01) · 사용 가능한 인증 제공자 | [5-2](#unit-5-2) | [REQ-AUTH-002](API_OUTLINE.md#api-req-auth-002) |
 | [API-AUTH-02](COMMON/API-SPEC/AUTH_API.md#api-auth-02) · 이메일 가입과 초기 공간 | [5-2](#unit-5-2) | [REQ-AUTH-001](API_OUTLINE.md#api-req-auth-001) |
 | [API-AUTH-03](COMMON/API-SPEC/AUTH_API.md#api-auth-03) · 이메일 로그인 | [5-2](#unit-5-2) | [REQ-AUTH-003](API_OUTLINE.md#api-req-auth-003) |
@@ -619,7 +630,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [API-CLIENT-06](COMMON/API-SPEC/CLIENT_API.md#api-client-06) · 공간 고객 필드와 연결 값 제거 | [5-8](#unit-5-8) | [REQ-CLI-004](API_OUTLINE.md#api-req-cli-004) |
 | [API-CLIENT-07](COMMON/API-SPEC/CLIENT_API.md#api-client-07) · 고객별 텍스트 값 저장 | [5-8](#unit-5-8) | [REQ-CLI-004](API_OUTLINE.md#api-req-cli-004) |
 | [API-CLIENT-08](COMMON/API-SPEC/CLIENT_API.md#api-client-08) · 고객 이미지 연결·제거 | [5-8](#unit-5-8) | [REQ-CLI-005](API_OUTLINE.md#api-req-cli-005) |
-| [API-DOCUMENT-01](COMMON/API-SPEC/DOCUMENT_API.md#api-document-01) · 제안 목록·상세 | [5-14](#unit-5-14) | [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001), [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003), [REQ-PRO-005](API_OUTLINE.md#api-req-pro-005) |
+| [API-DOCUMENT-01](COMMON/API-SPEC/DOCUMENT_API.md#api-document-01) · 제안 목록·상세 | [5-14](#unit-5-14) | [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001), [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003), [REQ-PRO-005](API_OUTLINE.md#api-req-pro-005), [REQ-PRO-004](API_OUTLINE.md#api-req-pro-004) |
 | [API-DOCUMENT-02](COMMON/API-SPEC/DOCUMENT_API.md#api-document-02) · 제안서 생성 | [5-14](#unit-5-14) | [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001) |
 | [API-DOCUMENT-03](COMMON/API-SPEC/DOCUMENT_API.md#api-document-03) · 제안 패키지 항목 명령 | [5-14](#unit-5-14) | [REQ-PRO-002](API_OUTLINE.md#api-req-pro-002) |
 | [API-DOCUMENT-04](COMMON/API-SPEC/DOCUMENT_API.md#api-document-04) · 제안 스타일·표지 저장 | [5-14](#unit-5-14) | [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003) |
@@ -659,7 +670,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [API-INVOICE-14](COMMON/API-SPEC/INVOICE_API.md#api-invoice-14) · 수납 연결 시도 시작 | [5-20](#unit-5-20) | [REQ-INV-009](API_OUTLINE.md#api-req-inv-009) |
 | [API-INVOICE-15](COMMON/API-SPEC/INVOICE_API.md#api-invoice-15) · 수납 연결 진행·재요청·취소 | [5-20](#unit-5-20) | [REQ-INV-009](API_OUTLINE.md#api-req-inv-009) |
 | [API-INVOICE-16](COMMON/API-SPEC/INVOICE_API.md#api-invoice-16) · 온라인 수납 카드 활성값 저장 | [5-20](#unit-5-20) | [REQ-INV-009](API_OUTLINE.md#api-req-inv-009) |
-| [API-LEDGER-01](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01) · 장부 요약·수입·비용 조회 | [5-25](#unit-5-25) | [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-LED-001](API_OUTLINE.md#api-req-led-001), [REQ-LED-002](API_OUTLINE.md#api-req-led-002), [REQ-LED-005](API_OUTLINE.md#api-req-led-005) |
+| [API-LEDGER-01](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01) · 장부 요약·수입·비용 조회 | [5-25](#unit-5-25) | [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-LED-001](API_OUTLINE.md#api-req-led-001), [REQ-LED-002](API_OUTLINE.md#api-req-led-002), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-LED-005](API_OUTLINE.md#api-req-led-005) |
 | [API-LEDGER-02](COMMON/API-SPEC/LEDGER_API.md#api-ledger-02) · 개인 비용 포함 표시 설정 | [5-25](#unit-5-25) | [REQ-LED-001](API_OUTLINE.md#api-req-led-001) |
 | [API-LEDGER-03](COMMON/API-SPEC/LEDGER_API.md#api-ledger-03) · 수동 수입 추가 | [5-25](#unit-5-25) | [REQ-LED-002](API_OUTLINE.md#api-req-led-002) |
 | [API-LEDGER-04](COMMON/API-SPEC/LEDGER_API.md#api-ledger-04) · 수동 수입 삭제 | [5-25](#unit-5-25) | [REQ-LED-002](API_OUTLINE.md#api-req-led-002) |
@@ -671,7 +682,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [API-LEDGER-10](COMMON/API-SPEC/LEDGER_API.md#api-ledger-10) · 준비한 CSV 내용 조회 | [5-27](#unit-5-27) | [REQ-LED-006](API_OUTLINE.md#api-req-led-006) |
 | [API-LEDGER-11](COMMON/API-SPEC/LEDGER_API.md#api-ledger-11) · CSV 비용 일괄 반입 확정 | [5-27](#unit-5-27) | [REQ-LED-007](API_OUTLINE.md#api-req-led-007) |
 | [API-LEDGER-12](COMMON/API-SPEC/LEDGER_API.md#api-ledger-12) · 확정한 비용 반입 결과 조회 | [5-27](#unit-5-27) | [REQ-LED-007](API_OUTLINE.md#api-req-led-007) |
-| [API-NAV-01](COMMON/API-SPEC/NAV_API.md#api-nav-01) · 현재 업무 접근 문맥 | [5-4](#unit-5-4) | [REQ-NAV-001](API_OUTLINE.md#api-req-nav-001) · [REQ-TEAM-003](API_OUTLINE.md#api-req-team-003) |
+| [API-NAV-01](COMMON/API-SPEC/NAV_API.md#api-nav-01) · 현재 업무 접근 문맥 | [5-4](#unit-5-4) | [REQ-NAV-001](API_OUTLINE.md#api-req-nav-001) · [REQ-TEAM-003](API_OUTLINE.md#api-req-team-003) · [REQ-AUTH-007](API_OUTLINE.md#api-req-auth-007) |
 | [API-NAV-02](COMMON/API-SPEC/NAV_API.md#api-nav-02) · 허용 업무 전역 검색 | [5-29](#unit-5-29) | [REQ-NAV-002](API_OUTLINE.md#api-req-nav-002) |
 | [API-NAV-03](COMMON/API-SPEC/NAV_API.md#api-nav-03) · 업무·재무 요약 | [5-29](#unit-5-29) | [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003) |
 | [API-PROJECT-01](COMMON/API-SPEC/PROJECT_API.md#api-project-01) · 프로젝트 목록·보드·선택지 | [5-9](#unit-5-9) | [REQ-CLI-003](API_OUTLINE.md#api-req-cli-003), [REQ-PRJ-002](API_OUTLINE.md#api-req-prj-002), [REQ-TIM-001](API_OUTLINE.md#api-req-tim-001), [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001), [REQ-FRM-005](API_OUTLINE.md#api-req-frm-005) · [REQ-TEAM-002](API_OUTLINE.md#api-req-team-002) |
@@ -695,9 +706,9 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [API-SERVICE-04](COMMON/API-SPEC/SERVICE_API.md#api-service-04) · 서비스 수정 | [5-13](#unit-5-13) | [REQ-SVC-002](API_OUTLINE.md#api-req-svc-002) |
 | [API-SERVICE-05](COMMON/API-SPEC/SERVICE_API.md#api-service-05) · 서비스 삭제 | [5-13](#unit-5-13) | [REQ-SVC-002](API_OUTLINE.md#api-req-svc-002) |
 | [API-SERVICE-06](COMMON/API-SPEC/SERVICE_API.md#api-service-06) · 카탈로그 서비스 독립 복사 | [5-13](#unit-5-13) | [REQ-SVC-003](API_OUTLINE.md#api-req-svc-003) |
-| [API-SETTINGS-01](COMMON/API-SPEC/SETTINGS_API.md#api-settings-01) · 회사·브랜딩 설정 읽기 | [5-6](#unit-5-6) | [REQ-AUTH-007](API_OUTLINE.md#api-req-auth-007), [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-002](API_OUTLINE.md#api-req-set-002), [REQ-SET-003](API_OUTLINE.md#api-req-set-003) |
+| [API-SETTINGS-01](COMMON/API-SPEC/SETTINGS_API.md#api-settings-01) · 회사·브랜딩 설정 읽기 | [5-6](#unit-5-6) | [REQ-AUTH-007](API_OUTLINE.md#api-req-auth-007), [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-002](API_OUTLINE.md#api-req-set-002), [REQ-SET-003](API_OUTLINE.md#api-req-set-003), [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003) |
 | [API-SETTINGS-02](COMMON/API-SPEC/SETTINGS_API.md#api-settings-02) · 회사 초기 설정 완료 | [5-6](#unit-5-6) | [REQ-AUTH-007](API_OUTLINE.md#api-req-auth-007) |
-| [API-SETTINGS-03](COMMON/API-SPEC/SETTINGS_API.md#api-settings-03) · 회사 세부·로고·공개 주소 저장 | [5-6](#unit-5-6) | [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-003](API_OUTLINE.md#api-req-set-003) |
+| [API-SETTINGS-03](COMMON/API-SPEC/SETTINGS_API.md#api-settings-03) · 회사 세부·로고·공개 주소 저장 | [5-6](#unit-5-6) | [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-003](API_OUTLINE.md#api-req-set-003), [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003) |
 | [API-SETTINGS-04](COMMON/API-SPEC/SETTINGS_API.md#api-settings-04) · 문서 브랜드 기본값·선택 로고 저장 | [5-6](#unit-5-6) | [REQ-SET-002](API_OUTLINE.md#api-req-set-002) |
 | [API-SETTINGS-05](COMMON/API-SPEC/SETTINGS_API.md#api-settings-05) · 공개 회사 프로필 조회 | [5-6](#unit-5-6) | [REQ-SET-003](API_OUTLINE.md#api-req-set-003) |
 | [API-SETTINGS-06](COMMON/API-SPEC/SETTINGS_API.md#api-settings-06) · 포털 표시 설정·미리보기 자료 | [5-6](#unit-5-6) | [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006) |
@@ -716,7 +727,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [API-SUBSCRIPTION-07](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-07) · 미확정 해지 의도 취소 | [5-28](#unit-5-28) | [REQ-SUB-003](API_OUTLINE.md#api-req-sub-003) |
 | [API-SUBSCRIPTION-08](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-08) · 해지 의견 독립 제출 | [5-28](#unit-5-28) | [REQ-SUB-004](API_OUTLINE.md#api-req-sub-004) |
 | [API-TASK-01](COMMON/API-SPEC/TASK_API.md#api-task-01) · 할 일 보드·목록 투영 | [5-10](#unit-5-10) | [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-TSK-002](API_OUTLINE.md#api-req-tsk-002) |
-| [API-TASK-02](COMMON/API-SPEC/TASK_API.md#api-task-02) · 할 일 상세·하위·활동 | [5-10](#unit-5-10) | [REQ-TSK-003](API_OUTLINE.md#api-req-tsk-003), [REQ-TSK-004](API_OUTLINE.md#api-req-tsk-004), [REQ-TSK-005](API_OUTLINE.md#api-req-tsk-005), [REQ-TSK-007](API_OUTLINE.md#api-req-tsk-007) |
+| [API-TASK-02](COMMON/API-SPEC/TASK_API.md#api-task-02) · 할 일 상세·하위·활동 | [5-10](#unit-5-10) | [REQ-TSK-003](API_OUTLINE.md#api-req-tsk-003), [REQ-TSK-004](API_OUTLINE.md#api-req-tsk-004), [REQ-TSK-005](API_OUTLINE.md#api-req-tsk-005), [REQ-TSK-007](API_OUTLINE.md#api-req-tsk-007), [REQ-TSK-002](API_OUTLINE.md#api-req-tsk-002), [REQ-TSK-010](API_OUTLINE.md#api-req-tsk-010) |
 | [API-TASK-03](COMMON/API-SPEC/TASK_API.md#api-task-03) · 할 일 생성 | [5-10](#unit-5-10) | [REQ-TSK-001](API_OUTLINE.md#api-req-tsk-001) |
 | [API-TASK-04](COMMON/API-SPEC/TASK_API.md#api-task-04) · 기존 할 일 필드 저장 | [5-10](#unit-5-10) | [REQ-TSK-003](API_OUTLINE.md#api-req-tsk-003) |
 | [API-TASK-05](COMMON/API-SPEC/TASK_API.md#api-task-05) · 할 일 완료·해제 | [5-10](#unit-5-10) | [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-TSK-002](API_OUTLINE.md#api-req-tsk-002) |
@@ -754,6 +765,8 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 
 <a id="rule-map"></a>
 ## 규칙의 적용 위치
+
+아래 표와 [현행 정본별 적용 절차](DESIGN_WORK_RULES.md#sources)를 함께 확인한다. [기존 발견에 따른 확인 질문](DESIGN_REVIEW_RULES.md#lessons)은 해당 단위의 작성·검토 양쪽에서 사용한다.
 
 | 현행 기준 | 적용 위치 | 확인 방법 |
 | --- | --- | --- |

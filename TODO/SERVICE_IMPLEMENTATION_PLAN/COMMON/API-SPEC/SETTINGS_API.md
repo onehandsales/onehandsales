@@ -1,6 +1,6 @@
 # SETTINGS API 계약
 
-2026-12-18 KST · **계약 상태: draft** · 01~11은 4단계 윤곽 검토 이력만 적용한다. [12](#api-settings-12)는 [5-3 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-3-review-20261218).
+2026-12-23 KST · **계약 상태: draft** · [01~07](#company-contract)은 5-6 작성 완료 / 별도 검토 대기. 08~11은 4단계 윤곽을 유지한다. [12](#api-settings-12)는 [5-3 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-3-review-20261218).
 
 책임 후보: Company / UserProfile / Preferences / Portal / Auth application. 데이터 객체: [D01·D02·D14](../../DATA_RELATIONSHIPS.md#objects).
 
@@ -23,117 +23,277 @@
 | [API-SETTINGS-11](#api-settings-11) | 개인 알림 선호 저장 | `PUT /api/users/me/notification-preferences` | 신규 |
 | [API-SETTINGS-12](#api-settings-12) | 계정 삭제 요청 확인 기록 | `POST /api/users/me/account-deletion-requests` | 신규 |
 
+<a id="company-contract"></a>
+## 5-6 공통 계약 · 01~07
+
+[회사 DB와 모듈 경계](../DB-SCHEMA/COMPANY.md#boundary) · [초기 공간·접근](NAV_API.md#api-nav-01) · [파일](ASSET_API.md#consumers) · [공통 C01~14](COMMON.md) · [차단 조건](../../OPEN_QUESTIONS.md#company-5-6)
+
+모두 User Web 신규 HTTP 후보다. 01~04는 Company application, 05는 Company 공개 조회, 06~07은 같은 모듈의 Portal application이 조정한다. 기존 목은 브라우저 문서 수명의 store까지다. 기존 직군 선택 POST 200과 User profile HTTP는 그대로 둔다. 아래 공통 표와 개별 표를 합쳐 각 요청·응답 DTO로 사용한다. 단건·명령이라 검색·필터·정렬·페이지·집계·내보내기는 없다. 선택지는 아래의 현행 로컬 사전을 사용한다.
+
+| 공통 위치·필드 | wire 타입·필수 조건 | 검증·소비 |
+| --- | --- | --- |
+| path workspaceId | 05 제외 필수 UUID 문자열 | NAV에서 확인한 현재 공간 W. body에 반복하지 않는다 |
+| header Authorization, X-Workspace-Membership, X-Membership-Revision | 05 제외 각각 필수. Bearer App access, UUID 문자열, 0~2147483647 십진 정수 문자열 | 각각 한 번. 활성 User·세션·기기·loginVersion과 W의 현재 JOINED 소속·계정·판본·역할 확인. 변경은 O, 내부 읽기는 W와 해당 화면 허용 조건을 함께 검사 |
+| header Idempotency-Key | 02·03·04·07 필수 UUID v4 문자열 한 개 | FE가 변경 의도마다 발급한다. 07 목의 requestId에 대응하고 HTTP 추적 ID와 분리한다. 조회에는 사용하지 않는다 |
+| header X-Request-Id | 선택 UUID 문자열 | C03·09에 따라 안전한 값만 채택하고 없거나 신뢰할 수 없으면 서버가 새로 발급한다. 응답에서 못 읽어도 업무를 재실행하지 않는다 |
+| query, cookie | 전부 없음 | GET 요청은 `Body: 없음`, 요청 본문을 JSON으로 파싱하지 않는다. 05는 App·관리자·제한 자격·소속 헤더 없이 P로만 읽는다. 쿠키 발급/변경/삭제 없음 |
+| body | 02·03·04·07만 application/json 객체 | 명시한 키 외에는 금지. 판본은 JSON 정수 0..2147483647, ID는 UUID 문자열, 여부는 true/false다. 0과 false를 누락으로 보지 않는다. 배열은 명시한 곳만 허용 |
+
+- C02와 [역할표](NAV_API.md#work-rights)를 적용한다. 일반 Owner가 저장한다. 기존 비초대 일반 멤버는 실제 기능에서 허용된 읽기 전용 범위만 사용한다. 확인되지 않은 기존 ADMIN/MEMBER 매핑은 Q-003에서 확인하기 전 거절한다. 초대 Partner·Collaborator는 회사/브랜드/고객 포털 관리 영역에 들어갈 수 없다. 플랫폼 ADMIN·과거 Actor·미확인 가입·challenge·refresh·접수증·파일 ID는 권한이 아니다. 공간 설정에는 프로젝트 ID를 받지 않는다. 프로젝트 문서에 복사/열람할 때 해당 업무가 프로젝트와 하위 대상까지 검사한다. 현재 역할 매핑 미확정은 409 STATE_CONFLICT다. 일반 가입을 완료한 뒤 contactId의 담당자가 떠났거나 현재 표시를 허용할 수 없으면 contactName은 null이다. 이때 담당 권한을 추정하거나 이름을 새 담당자 값으로 덮어쓰지 않는다.
+- middleware에서 요청 ID를 주고 전용 파서에서 중복 JSON 키·오염된 원시 헤더를 변환 전 거절한다. 보호 경로 AuthGuard/resolver, 05 공개 경계, ValidationPipe 및 ParseUUIDPipe, 필드 없는 query/body는 unknown과 EmptyRequestPipe, controller → use case 순으로 역할을 나눈다. 요청 DTO의 허용 키·중첩 객체·선택 분기는 원형으로 검사한다. 자동 숫자·boolean 변환, 배열 감싸기, 미지정 키 제거 후 통과를 금지한다. 별도 허용 외 누락·null·공백·빈 값·추가 필드·잘못된 타입은 400이다. 문자열 길이는 원문 UTF-16 코드 단위로 재며 손상된 유니코드·NUL은 거절한다. 05의 slug에는 UUID pipe를 적용하지 않는다. guard에서 거절하면 업무 조회·쓰기로 진행하지 않는다. 회사·포털 편집과 초기 처리 모두 App access만 사용하며 refresh 쿠키·X-Auth-Context·재인증 proof는 받지 않는다.
+- TLS와 credentials omit을 사용한다. 변경은 User 허용 Origin과 JSON·필수 헤더를 검사하며 누락/불일치는 거절한다. 단순 폼 전송·ambient 인증은 받지 않는다. 동일 출처 GET에서 Origin 누락은 허용하되 그 자체를 자격으로 쓰지 않는다. Origin이 있으면 허용 목록을 검사한다. USER_WEB_ORIGIN과 ADMIN_WEB_ORIGIN을 함께 등록하는 기존 구성에서 User용 요청을 분리한다. 교차 출처는 명시 허용 목록, preflight는 요청 method·Content-Type 및 위 헤더 허용만 확인한다. 본 요청의 인가 검사는 따로 수행한다. 기존 BE CORS 설정만으로 지원을 단정하지 않는다.
+- 애플리케이션 성공·오류는 application/json, X-Content-Type-Options: nosniff, X-Request-Id·Cache-Control: no-store, 교차 출처는 Vary: Origin과 Access-Control-Expose-Headers: X-Request-Id를 적용한다. 공유 캐시·304로 이전 공개 설정을 재사용하지 않는다. 05를 제외한 예시만 아래 공통 자격 헤더를 상속한다. 예시의 W는 `11111111-1111-4111-8111-111111111111`, 소속은 `22222222-2222-4222-8222-222222222222`, 소속 판본은 `3`이다. 예시 경로의 `:workspaceId`는 W로 치환한다.
+
+```http
+Authorization: Bearer <App access>
+X-Workspace-Membership: 22222222-2222-4222-8222-222222222222
+X-Membership-Revision: 3
+```
+
+변경 요청에만 Content-Type: application/json과 `Idempotency-Key: 99999999-9999-4999-8999-999999999999` 같은 새 값을 보낸다. 각 예시는 독립된 명령이다. 성공 응답에는 본문이 있다. 분기별 정의에 있는 키는 null이어도 반환하며 다른 분기 키는 넣지 않는다.
+
+<a id="company-write"></a>
+### 명령 결과와 파일 공통 처리
+
+1. 02~04·07은 [두 확정 구간](../DB-SCHEMA/COMPANY.md#atomic)의 T다. 같은 의도는 실행 환경·계정·W·처리 소속·API·대상(02는 공간의 회사 생성, 03/04는 그 공간의 유일 회사, 07은 settingsId)·키로 묶는다. 접두어와 길이를 분리한 결정적 직렬화로 입력 지문에 전체 유효 body와 조건부 키의 존재·명시적 null·원 판본·필드·파일 ID를 포함한다. 객체 키 순서는 무시하고 배열 순서는 유지한다. UUID는 같은 바이트, 문자열은 개별 정규화 규칙을 적용한다. 공란 이름은 Owner 대체 지시로 비교한다. 자격·추적 헤더·현재 조회값은 제외한다. 다른 입력은 409, 다른 키는 새 명령이다. 소속 ID는 의도에 결합한다. 소속 판본은 입력 지문에서 제외하며 조회·신규 실행·BOUND 재개에서 최신 값과 대조한다. 같은 현재 소속의 APPLIED를 다시 읽을 때만 이전 기대 판본 차이를 허용한다. 회수·재가입한 다른 소속으로 재생할 수 없다.
+2. 현재 접근과 원 결과 조회권 → 입력 결합·완료 여부 → 새 실행만 대상·상태·판본 검사 순이다. 같은 명령의 당시 성공 status와 결과 ID·판본, 02의 완료 상수만 재현한다. 저장 후 **전체 Company/PortalSettings를 반환하던 4단계 후보를 최소 결과로 변경**했다. 당시 개인정보·파일을 영수증에 저장하거나 과거 응답이 새 편집본을 덮는 문제를 피한다. 현재 호출은 목이다. 실연동 전 hook과 adapter를 함께 전환해 명령 결과를 먼저 기록하고 01/06을 다시 읽어 기존 store의 전체 저장 결과 역할을 채운다. 최소 응답을 그대로 목 Company나 PortalSettings로 캐스팅하지 않는다. GET이 실패하면 확정 안내와 조회 재시도를 분리한다.
+3. 03·04는 COMPANY_LOGO와 01의 회사 id, 07은 PORTAL_HEADER와 06의 settingsId를 [ASSET-01](ASSET_API.md#api-asset-01)에 결합한다. PNG/JPEG/WebP 한 장, 1~2,097,152바이트. 선택 시 FE가 판독하고 bitmap을 닫는다. 서버가 실제 형식·안전성을 검사한다. 교체만 새 수신, 유지 시 현재 슬롯의 assetId, 제거 시 null이다. 같은 이름·크기는 동일 파일 근거가 아니다. ASSET-02는 저장된 refId와 assetId를 함께 확인하며 내부 member 요청만 workspaceId를 query로 받는다. 임시 미리보기와 수신 성공은 업무 확정이 아니다. 실파일 조회는 [ASSET-02](ASSET_API.md#api-asset-02)의 member/public/stage 자격을 구분한다. 5-6의 두 용도는 모두 이미 존재하는 대상이다. file과 meta(purpose·workspaceId·targetId·displayName)를 보낸다. displayName은 5-5의 안전한 basename이며 공개 응답에는 보내지 않는다. draftId·자식·프로젝트·공개 제출 문맥과 업무의 X-Asset-Draft는 쓰지 않는다. 교체 파일은 명시 저장에서 ASSET-01 성공 후에만 03/04/07로 넘긴다.
+4. 응답 유실·파싱 실패·이탈은 commit 불명으로 취급한다. 원 입력·키로만 확인하며 새 수신·새 설문·다른 명령을 자동 생성하지 않는다. 같은 의도라도 원 자격이 사라지면 재생하지 않는다. 접수 기록이 없을 때도 동일 명령 재전송은 실제 쓰기가 될 수 있어 명시한 저장 재시도에서만 허용한다. 취소 뒤 상태 확인은 GET부터 한다. 이미 성공한 저장은 파일 만료·새 판본 검사보다 먼저 복구한다. 영수증의 판본보다 낮은 GET은 폐기하고 더 높으면 후속 변경으로 표시한다.
+5. [업무 결과와 변경 증거](../DB-SCHEMA/COMPANY.md#command)를 같은 T에서 확정한다. 파일 저장소는 수신·정리 단계가 소유한다. 네 변경은 실제 메일/초대/공개 배포 호출이나 별도 outbox가 없다. 외부 효과 재시도 정책은 없음이다. Asset 수신·처리권 불명은 [저장소 대사](../DB-SCHEMA/ASSET.md#lifecycle)로 인계한다. 각 API에는 [오류·관측·FE 복구](#company-errors)를 함께 적용한다.
+
+### 공용 값과 응답 필드
+
+| DTO 필드 | 타입·필수/NULL·예시 | 원본·용도 |
+| --- | --- | --- |
+| CompanyWriteResult.companyId | ID | 02·03·04에서 확정한 회사. 공간 ID와 구분 |
+| CompanyWriteResult.settingsRevision, brandingRevision | 각각 판본 | 그 명령 직후의 두 판본. 최신 상태 조회를 대신하지 않는다 |
+| Address.line1, line2, city, postal, region | 전부 string, 각각 0..240, 부분 빈 문자열 허용 | 주소 두 줄·도시·우편번호·지역 순. [03](#api-settings-03) 규칙 적용. postal은 숫자로 변환하지 않는다 |
+| BrandDefaults.header | string, none / abstract / plant | 이미지 없음·추상·식물 선택. 미리보기와 새 문서 초기값 |
+| BrandDefaults.logoSize, font, color, whiteLabel | 각각 string small-square, null 고정, string #22AD01, string bonsai | 현재 지원 조합 전체. font 키 누락 금지. 유료 기능·서체·색·라벨 권한을 추론하지 않는다 |
+| AssetRef / PublicAssetRef | [5-5 필드·타입](ASSET_API.md#consumers) 그대로 | 표시 가능한 파일이 없으면 해당 참조 필드 전체 null. 공개 로고는 displayName도 null, 다운로드 주소와 저장 위치는 반환하지 않는다 |
+| 02 onboardingCompleted | boolean true | 회사 생성·완료 commit의 상수. 재생해도 동일 |
+| 07 settingsId, revision | ID, 판본 | 그 포털의 확정 ID·판본. 응답과 06의 대상이 다르면 적용 금지 |
+
 <a id="api-settings-01"></a>
 ## API-SETTINGS-01 — 회사·브랜딩 설정 읽기
 
-- **연결 요구·관계:** [REQ-SET-001](../../FUNCTIONAL_SPEC.md#fn-req-set-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-001) · [REQ-SET-002](../../FUNCTIONAL_SPEC.md#fn-req-set-002) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-002) · [REQ-SET-003](../../FUNCTIONAL_SPEC.md#fn-req-set-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-003) · [REQ-AUTH-007](../../FUNCTIONAL_SPEC.md#fn-req-auth-007) / [관계](../../DATA_RELATIONSHIPS.md#data-req-auth-007)
-- **호출 화면·소비자:** User Web — `/app/settings/company`, Owner 변경 / `/app/settings/branding`, Owner / 회사 설정의 공개 프로필 및 비로그인 `/u/:slug` / 가입 후 `/onboarding`, 해당 Owner와 공간 행동 중 `GET`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Company application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `GET /api/workspaces/:workspaceId/company` · W+현행회사접근. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SettingsCompanyRequest`:** query/body 없음. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SettingsCompanyResponse`:** 200 company:null|{id,name,industry,country,businessType,currency,revenue,invites,purposes,setupComplete,detailsComplete,address,logo,publicProfile,slug,contactId:계정참조,settingsRevision,branding,brandingRevision}. 완료 후 다시 진입해도 온보딩 완료/초기 설정과 회사 편집값을 복원할 수 있어야 한다. 내부 설정은 공개 프로필 DTO와 분리한다.
-- **처리·데이터 연결:** 자기회사와CRM고객분리. 없음은온보딩미완료; 내부전체설정을공개profile에전달안함.
-- **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. profile 두 endpoint만 기존 User 기반 변경 후보. 회사/브랜딩/포털/알림은 신규 계약. 명령의 소유 모듈은 경로와 flow로 구분. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-company-store.ts](<../../../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../../../FE/user-web/src/features/company-settings/model/settings-types.ts>) · [index.tsx](<../../../../FE/user-web/src/pages/company-settings/index.tsx>) · [use-company-logo.ts](<../../../../FE/user-web/src/features/company-settings/hooks/use-company-logo.ts>) · [branding-types.ts](<../../../../FE/user-web/src/features/document-branding/model/branding-types.ts>) · [index.tsx](<../../../../FE/user-web/src/pages/auth-boundary/index.tsx>). event key `onehand.settings.company.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **연결 요구·관계:** [REQ-SET-001](../../FUNCTIONAL_SPEC.md#fn-req-set-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-001) · [REQ-SET-002](../../FUNCTIONAL_SPEC.md#fn-req-set-002) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-002) · [REQ-SET-003](../../FUNCTIONAL_SPEC.md#fn-req-set-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-003) · [REQ-AUTH-007](../../FUNCTIONAL_SPEC.md#fn-req-auth-007) / [관계](../../DATA_RELATIONSHIPS.md#data-req-auth-007) · [REQ-NAV-003](../../FUNCTIONAL_SPEC.md#fn-req-nav-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-nav-003)
+- **신규 GET /api/workspaces/:workspaceId/company** · SettingsCompanyRequest = W 공통 경로·헤더만. 일반 초기 Owner의 /onboarding 진입·완료 확인, /app의 회사 상세 창, /app/settings/company·branding 편집/폐기·재조회에 사용한다. 회사 상세 보기 권한을 확인한다. 공개 페이지는 05만 쓴다.
+- **SettingsCompanyResponse · 200**. 필수 company는 아래 객체 또는 null. R에서 유효한 일반 초기 Owner의 미완료만 null이다. 회사가 있어야 하는데 이행 근거가 없거나 포털과 관계가 깨졌으면 STATE_CONFLICT, 내부 조회 장애는 READ_FAILED다. 초대·무소속·타 공간에 null을 반환해 온보딩을 시작시키지 않는다.
+
+| company 안의 필수 키 | 타입·출처 |
+| --- | --- |
+| id, workspaceId | ID 두 개. WorkspaceCompany와 대상 공간. 일치하지 않는 응답은 폐기 |
+| setupComplete, detailsComplete | true 고정, boolean. 완료 시각 두 개로 계산. 세부 완료가 초기 설문·팀 초대 여부를 바꾸지 않는다 |
+| setup | 허용 Owner만 {industry:string,businessType:string,revenue:string,invites:string[],purposes:string[]}이며 나머지는 null. 02의 정규값, invites는 정리한 teamEmails다. UI에 불필요한 값은 화면 모델과 영구 캐시에 남기지 않는다 |
+| name, country, currency, address | 첫 셋은 string, 마지막은 Address 또는 null. 현재값과 03 사전 사용 |
+| contactId, contactName | 담당 계정 ID, 노출 허용한 현재 이름 string 또는 null. 표시 불가 시 —. 편집·다른 계정 전체 조회·표시 이메일 대체 금지 |
+| publicProfile, slug, logo | boolean, string, AssetRef 또는 null. 현재 주소와 회사 LOGO만 |
+| settingsRevision, brandingRevision, branding | 판본 두 개와 BrandDefaults. 화면은 회사와 브랜드 기준본을 구분한다 |
+
+```http
+GET /api/workspaces/:workspaceId/company HTTP/1.1
+```
+
+```json
+{"company":{"id":"33333333-3333-4333-8333-333333333333","workspaceId":"11111111-1111-4111-8111-111111111111","setupComplete":true,"detailsComplete":false,"setup":{"industry":"Design","businessType":"Unregistered Business","revenue":"RM0 - RM50,000","invites":[],"purposes":["Client billing"]},"name":"Studio","country":"Malaysia","currency":"MYR","address":null,"contactId":"44444444-4444-4444-8444-444444444444","contactName":"Lee","publicProfile":true,"slug":"c-0123456789abcdef0123456789abcdef","logo":null,"settingsRevision":0,"brandingRevision":0,"branding":{"header":"none","logoSize":"small-square","font":null,"color":"#22AD01","whiteLabel":"bonsai"}}}
+```
+
+R은 회사 → 현재 허용한 담당자·로고를 읽는다. 담당자 표시가 허용되나 조회 자체가 실패하면 null로 가리지 않는다. 실패 시 편집을 시작하지 않고 같은 W로 재조회한다. 다른 탭이 03을 완료하면 미저장 입력을 유지한 채 새 판본과 충돌을 표시한다. 완료 체크만 필요한 대시보드와 NAV에는 전체 DTO를 전달하지 않는다.
 
 <a id="api-settings-02"></a>
 ## API-SETTINGS-02 — 회사 초기 설정 완료
 
 - **연결 요구·관계:** [REQ-AUTH-007](../../FUNCTIONAL_SPEC.md#fn-req-auth-007) / [관계](../../DATA_RELATIONSHIPS.md#data-req-auth-007)
-- **호출 화면·소비자:** User Web — 가입 후 `/onboarding`, 해당 Owner와 공간 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Company application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `POST /api/workspaces/:workspaceId/company/onboarding` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SettingsOnboardingRequest`:** body industry:string(현행12종),companyName:string(trim필수·원문≤120),country:string,businessType:string,currency:string,revenue:string,teamEmails:string[] — 공란허용,각≤256·이메일형식·trim/lowercase 중복거절,purposes:string[] — 1개이상. 화면 선택지와 setupError의 실제 검사 범위를 구분하며 회사설정의 별도 국가4종 검증을 온보딩에 묵시 재사용하지 않는다.
-- **응답 DTO 후보 `SettingsOnboardingResponse`:** 201 Company{API-SETTINGS-01필드,industry,businessType,revenue,invites,purposes,setupComplete:true,detailsComplete:false},onboardingCompleted:true; 동일 완료 의도는 같은 결과, 다른 의도의 이미 완료한 회사 재설정은409.
-- **처리·데이터 연결:** 0~4단계브라우저초안→필드/이메일중복검증→같은공간회사확정. teamEmails는제안값이며실제초대발송안함.
-- **저장·rollback·이력:** T: 회사초기설정/완료표시+의도. 이전계정/Owner공간생성과독립. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-SETTINGS-02+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** 400 필수/이메일,409 이미변경/의도,503 저장; 해당단계유지. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 기존job-selection온보딩80자공간명/Kit선택을재사용하지않음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-company-store.ts](<../../../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [index.tsx](<../../../../FE/user-web/src/pages/auth-boundary/index.tsx>). event key `onehand.settings.onboarding.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **신규 POST /api/workspaces/:workspaceId/company/onboarding** · 일반 가입으로 확보한 초기 공간의 현재 O만 마지막 단계에서 호출한다. SettingsOnboardingRequest의 아래 키는 전부 필수다. 배열을 제외한 값은 string이다. 화면 선택지보다 넓은 목 store의 진릿값 검사를 서버 허용값으로 쓰지 않는다.
+- **SettingsOnboardingResponse · 201** = CompanyWriteResult + onboardingCompleted:true. 사용자·작업공간·소속·초대·로그인 세션을 생성하거나 갱신하지 않는다.
+
+| 단계·키 | 입력과 저장 규칙 |
+| --- | --- |
+| 0 industry, companyName, country | industry는 Accounting / Auditing, Acting, Analytics, Animation, Architecture, Art Direction, Dentist, Design, Digital Marketing, E-Commerce, Engineering, Esports 중 정확히 하나. 이름은 원문 1..120, trim 후 비공백을 name에 저장. 현재 국가는 Malaysia |
+| 1 businessType, currency, revenue | Registered / Incorporated Business 또는 Unregistered Business, MYR, RM0 - RM50,000. 매출은 단일 문자열이다 |
+| 3 teamEmails | 정확히 세 칸의 string[], 각 0..256. 공란 허용. trim 후 소문자로 `^[^\s@]+@[^\s@]+\.[^\s@]+$`와 길이 확인, 형식 오류 우선, 이후 중복된 칸을 거절한다. 공란은 제거하고 순서 보존. TEAM-02나 메일 발송 없음 |
+| 4 purposes | 서로 다른 string 1..7개 배열. Client billing(초깃값), Client and lead management, Time tracking and reporting, Bookkeeping and banking, Project and task management, Contractor management, Other 중 선택 |
+
+```json
+{"industry":"Design","companyName":" Studio ","country":"Malaysia","businessType":"Unregistered Business","currency":"MYR","revenue":"RM0 - RM50,000","teamEmails":["","",""],"purposes":["Client billing"]}
+```
+
+```json
+{"companyId":"33333333-3333-4333-8333-333333333333","settingsRevision":0,"brandingRevision":0,"onboardingCompleted":true}
+```
+
+1. AUTH-02/09 일반 가입 또는 재로그인·추가 인증 뒤 NAV-01의 required와 01의 미완료를 확인한다. step·furthest·인사 이름·복귀 경로는 FE 전용이다. 현재 순서는 **0 → 1 → 3 → 4**, 뒤로 3 → 1. URL step은 도달 가능·첫 오류 범위 안에서만 복원하고 미사용 2를 건너뛴다. 같은 문서의 같은 계정·공간 초안만 재사용한다. 로그아웃·초기화·문맥 교체 때 격리/폐기하고 새 문서에서는 저장된 완료 여부부터 확인한다. 단계별 서버 저장은 없다.
+2. T에서 초기 근거·현재 Owner·회사 부재를 다시 확인한 뒤 WorkspaceCompany(담당자=요청 계정, 주소·로고 없음, 세부 미완료, 기본 브랜드, 공개 초기값과 독립 slug는 [DB 사전](../DB-SCHEMA/COMPANY.md#company) 참조)와 PortalSettings 및 명령 결과를 공동 확정한다. 생성 충돌은 원 명령만 재생, 다른 의도는 STATE_CONFLICT 후 01로 확인한다. 중간 실패는 미완료 그대로다. 다른 창에서 만든 회사 위에 이 설문을 덮어쓰지 않는다.
+3. FE는 포커스를 첫 오류 단계로 옮긴다. 성공하면 같은 W의 01·NAV를 최신화하고 안전한 returnTo로 replace한다. /app에는 setupJustCompleted를 일회 전달한다. 공개 선택은 인증 경로의 /auth/continue·허용 상태를 보존한다. 인증 직후 수락 전 일반 미완료 설정과 **TEAM-04 수락 직후 명시한 초대 공간**을 구분한다. 후자는 그 공간의 NAV-01이 허용한 첫 선택 프로젝트 또는 /app/projects로 진입하며 02를 실행하지 않는다. 완료 후 조회 실패·이탈은 완료 확인부터 재개한다.
 
 <a id="api-settings-03"></a>
 ## API-SETTINGS-03 — 회사 세부·로고·공개 주소 저장
 
-- **연결 요구·관계:** [REQ-SET-001](../../FUNCTIONAL_SPEC.md#fn-req-set-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-001) · [REQ-SET-003](../../FUNCTIONAL_SPEC.md#fn-req-set-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-003)
-- **호출 화면·소비자:** User Web — `/app/settings/company`, Owner 변경 / 회사 설정의 공개 프로필 및 비로그인 `/u/:slug` 행동 중 `PUT`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Company application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `PUT /api/workspaces/:workspaceId/company/settings` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SettingsCompanysaveRequest`:** body expectedSettingsRevision:int,name:string≤120,country:Malaysia/Singapore/South Korea/United States,currency:MYR/USD/SGD/KRW,address:null|{line1,line2,city,postal,region:string(각≤240)},logoAssetId:id|null,publicProfile:boolean,slug:string1~60. 국가 문자열의 공백을 보존하거나 명시적 FE adapter 매핑을 정의한다. contactId는 서버 읽기 전용이다.
-- **응답 DTO 후보 `SettingsCompanysaveResponse`:** 200 Company+settingsRevision. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 회사명trim공란은Owner이름으로결정. 로고이미지2MB·전역slug유일(비활성도포함)검증→회사설정저장, 최신branding유지.
-- **저장·rollback·이력:** T: 설정/로고/공개주소+settingsRevision+의도. 과거문서/금액/brandingRevision불변. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-SETTINGS-03+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** 409 slug중복/settingsRevision,400 국가/통화/파일. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 회사의contactId읽기전용계정참조,소유권이전필드아님. 예약slug중복허용과분리. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-company-store.ts](<../../../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../../../FE/user-web/src/features/company-settings/model/settings-types.ts>) · [index.tsx](<../../../../FE/user-web/src/pages/company-settings/index.tsx>) · [use-company-logo.ts](<../../../../FE/user-web/src/features/company-settings/hooks/use-company-logo.ts>). event key `onehand.settings.companySave.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **연결 요구·관계:** [REQ-SET-001](../../FUNCTIONAL_SPEC.md#fn-req-set-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-001) · [REQ-SET-003](../../FUNCTIONAL_SPEC.md#fn-req-set-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-003) · [REQ-NAV-003](../../FUNCTIONAL_SPEC.md#fn-req-nav-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-nav-003)
+- **신규 PUT /api/workspaces/:workspaceId/company/settings** · O의 회사 설정 또는 대시보드 상세 창 명시 저장. SettingsCompanysaveRequest는 아래 전부 필수다. 부분 PATCH로 해석하지 않는다.
+- **SettingsCompanysaveResponse · 200** = CompanyWriteResult. 03은 settingsRevision만 비교·증가시키며 같은 값 저장도 +1이다. 최초 detailsComplete를 true로 바꾼다. 연락 계정·초기 응답·브랜드·공간명과 기존 업무 금액은 건드리지 않는다.
+
+| 키 | 타입과 의미 |
+| --- | --- |
+| expectedSettingsRevision, name | 판본과 원문 0..120 string. trim 후 공란이면 저장 시점 요청 Owner 계정 이름으로 대체한다. 기존 담당자나 로그인 주소로 채우지 않는다. 대체할 유효 이름이 없으면 STATE_CONFLICT 후 직접 입력 |
+| country, currency | string 둘. Malaysia / Singapore / South Korea / United States, MYR / USD / SGD / KRW 중 각각 선택. 자동 국가 연동·환산 없음 |
+| address | Address 또는 null. 다섯 칸 모두 trim 후 공란이면 null, 하나라도 있으면 부분 원문과 빈 칸 보존. line1, line2는 DB addressLine1, addressLine2에 대응 |
+| logoAssetId | 현재 로고 ID 유지, 새 수신 ID로 교체, null로 제거. 다른 회사·다른 용도·종료된 참조로의 교체는 거절 |
+| publicProfile, slug | boolean과 1..60 string. 비활성도 `^[a-z0-9]+(?:-[a-z0-9]+)*$` 전체 일치, 자동 trim·소문자화 없음. 전 공간 주소 중복 시 한쪽만 성공 |
+
+```json
+{"expectedSettingsRevision":0,"name":"Studio","country":"South Korea","currency":"KRW","address":{"line1":"A","line2":"","city":"Seoul","postal":"01234","region":""},"logoAssetId":null,"publicProfile":false,"slug":"studio-a"}
+```
+
+```json
+{"companyId":"33333333-3333-4333-8333-333333333333","settingsRevision":1,"brandingRevision":0}
+```
+
+- 주소 편집 안의 저장은 국가·통화까지 부모 초안에만 적용한다. 편집 중 상위 선택이 바뀌면 바뀐 선택만 동기화하고 입력한 주소는 보존한다. 국가 코드는 요약 표시용이다. 취소는 해당 임시 편집을 버린다. 회사 상세 창은 보이지 않는 필드도 **연 시점 01의 기준본**에서 가져온다. 현행 일부 입력을 지원하기 위해 필요한 adapter다. slug·통화 등을 초기값으로 재설정하거나 남의 변경에 내 값만 자동 병합하지 않는다.
+- T에서 회사와 주소 점유·파일 연결을 다시 검증하고 설정·공개 여부·참조를 함께 확정한다. 로고 연결 실패나 slug 경합은 옛 회사·파일·공개 주소를 보존한다. 성공 후 01·NAV의 회사 요약·대시보드 완료 표시·관련 포털·구/신 공개 표시를 무효화하고 재조회한다. 상세 창 성공은 체크 상태와 초점을 복구한다. 다음 팀/예약 안내는 실제 팀 초대 상태를 사용하고 초기 이메일 제안을 사용하지 않는다.
 
 <a id="api-settings-04"></a>
 ## API-SETTINGS-04 — 문서 브랜드 기본값·선택 로고 저장
 
 - **연결 요구·관계:** [REQ-SET-002](../../FUNCTIONAL_SPEC.md#fn-req-set-002) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-002)
-- **호출 화면·소비자:** User Web — `/app/settings/branding`, Owner 행동 중 `PUT`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Company application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `PUT /api/workspaces/:workspaceId/company/branding` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SettingsBrandingRequest`:** body expectedBrandingRevision:int,defaults:{header:none/abstract/plant,logoSize:small-square},logoChanged:boolean,logoAssetId?:id|null,expectedSettingsRevision?:int(logoChanged=true필수). path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SettingsBrandingResponse`:** 200 Company brandingRevision; 로고변경시settingsRevision도증가. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** logoChanged=false는최신회사로고/세부유지. true는두revision검사후공통로고+브랜드함께확정.
-- **저장·rollback·이력:** T: 브랜드+(로고변경시에만회사로고/settingsRevision)+의도. 실패시동시변경모두rollback. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-SETTINGS-04+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** 409 brand/settingsrevision,400 지원밖옵션/파일. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 문서생성snapshot은companyId/defaultsRevision/defaults/logo; settingsRevision을snapshot에새필수필드로만들지않음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [branding-types.ts](<../../../../FE/user-web/src/features/document-branding/model/branding-types.ts>) · [create-company-store.ts](<../../../../FE/user-web/src/features/company-setup/data/create-company-store.ts>). event key `onehand.settings.branding.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **신규 PUT /api/workspaces/:workspaceId/company/branding** · O의 문서 기본값 화면 저장. SettingsBrandingRequest는 아래 분기를 사용한다.
+- **SettingsBrandingResponse · 200** = CompanyWriteResult. 표본 청구 미리보기, 취소와 지원하지 않는 왕관 옵션은 쓰지 않는다. 현재 hook이 넘기는 File·companyRevision을 그대로 직렬화하지 않는다. 로고 무변경은 원래 참조 유지, 교체·제거 후 원래 상태로 되돌렸으면 false다.
+
+| body 키 | 타입·필수성 | 입력 의미 |
+| --- | --- | --- |
+| expectedBrandingRevision, defaults | 판본과 BrandDefaults 전체 필수 | 01에서 연 브랜드 판본과 새 선택. 고정값 변조·누락 금지 |
+| logoChanged | boolean 필수 | 원래 파일 참조 대비 변경 의사 |
+| logoAssetId, expectedSettingsRevision | true일 때 둘 다 필수, false일 때 둘 다 금지 | 새 수신 ID 또는 제거 null, 01의 회사 판본. true이면 회사 저장과 함께 충돌 검사 |
+
+```json
+{"expectedBrandingRevision":0,"defaults":{"header":"plant","logoSize":"small-square","font":null,"color":"#22AD01","whiteLabel":"bonsai"},"logoChanged":true,"logoAssetId":"55555555-5555-4555-8555-555555555555","expectedSettingsRevision":1}
+```
+
+```json
+{"companyId":"33333333-3333-4333-8333-333333333333","settingsRevision":2,"brandingRevision":1}
+```
+
+- T에서 현재 brandingRevision과, true일 때만 settingsRevision을 검사한다. true인데 현재와 같으면 VALIDATION_FAILED. 브랜드만이면 03이 바꾼 로고를 포함한 최신 회사를 유지하고 brandingRevision만 +1한다. true는 두 판본 +1과 LOGO 교체를 함께 확정한다. 실패 시 둘 다 유지한다. detailsComplete는 바꾸지 않는다.
+- 성공 후 01·06·해당 공개 로고를 갱신한다. 내부 portalOrigin은 현재 허용 경로만 복원한다. 문서 생성과 경합하면 [생성 시점 복사](../DB-SCHEMA/COMPANY.md#snapshot)를 확인한다. 이전 문서에 새 기본값을 재주입하지 않는다.
 
 <a id="api-settings-05"></a>
 ## API-SETTINGS-05 — 공개 회사 프로필 조회
 
 - **연결 요구·관계:** [REQ-SET-003](../../FUNCTIONAL_SPEC.md#fn-req-set-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-003)
-- **호출 화면·소비자:** 공개/인증 경계 — 회사 설정의 공개 프로필 및 비로그인 `/u/:slug` 행동 중 `GET`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Company application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `GET /api/public/companies/:slug` · P. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SettingsPubliccompanyRequest`:** query/body 없음. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SettingsPubliccompanyResponse`:** 200 enabled:true,name,country,publicLogoRef|null; 비활성은최소unavailable/404후보. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 전역slug조회→활성검증→공개3필드만. 주소/통화/담당/내부설정반환없음.
-- **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. profile 두 endpoint만 기존 User 기반 변경 후보. 회사/브랜딩/포털/알림은 신규 계약. 명령의 소유 모듈은 경로와 flow로 구분. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-company-store.ts](<../../../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../../../FE/user-web/src/features/company-settings/model/settings-types.ts>). event key `onehand.settings.publicCompany.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **신규 GET /api/public/companies/:slug** · P. /u/:slug 직접 진입·저장본 보기 전용. SettingsPubliccompanyRequest는 path slug 한 구간(03 문법), 별도 query/body 없음. 1회 디코딩 후 전체 일치로 조회한다. 내부 설정을 먼저 받아 숨기지 않는다.
+- **SettingsPubliccompanyResponse · 200**. 비활성 안내와 없는 주소 안내를 구분하는 publicCompany·공개 화면을 보존한다. 틀린 형식·미등록·변경 후 구 주소는 동일 404 NOT_FOUND. 주소의 사용 여부 구분은 가능하므로 실제 공개 전 Q-020·026에서 노출·제한 기준을 확인한다.
+
+| 필드 | 타입·분기 | 원본 |
+| --- | --- | --- |
+| path slug | 필수 string | 03 주소 문법 |
+| 응답 enabled | 필수 boolean | 현재 공개 설정. false는 이 키만 보낸다 |
+| 응답 name, country, publicLogoRef | true일 때만 필수 string, string, PublicAssetRef 또는 null | 현재 회사와 허용 로고. 없음은 null |
+
+```http
+GET /api/public/companies/studio-a HTTP/1.1
+```
+
+```json
+{"enabled":true,"name":"Studio","country":"South Korea","publicLogoRef":{"assetId":"55555555-5555-4555-8555-555555555555","refId":"66666666-6666-4666-8666-666666666666","displayName":null}}
+```
+
+```json
+{"enabled":false}
+```
+
+1. R에서 현재 점유자·공개 true와 현재만 허용된 LOGO를 확인한다. 주소 상세·팀·담당자·계정·소속·통화·매출·설문·헤더·내부 회사 ID·공개 URL 원본은 반환하지 않는다. 로고 없음과 원본 조회 실패를 구분한다. 실패는 재조회 안내다.
+2. 저장본과 초안이 일치하고 편집기·판독·저장이 대기 중이 아니면 저장된 slug로 이동한다. 변경 중·주소 편집·로고 판독·저장 중 미리보기 대화상자는 **기준본**만 보여주며 05를 호출하거나 미저장 상태를 공개하지 않는다. 공개 보기에서 돌아올 때 허용된 내부 경로만 사용한다.
+3. 비활성·교체 시 기존 공개 ref로 새 바이트를 받지 못하게 ASSET-02에서 다시 확인한다. slug만 바뀌고 현재 공개 로고가 같으면 그 파일의 공개 근거는 남는다. 옛 주소 자동 리다이렉트 없음. 주소 재할당·기존 링크 보호는 Q-005·020 결정 전 실제 개방을 보류한다. 이동·재진입·페이지 복원 시 기존 표시를 내리고 다시 읽는다. 이미 수신한 내용까지 회수했다고 보지 않는다.
 
 <a id="api-settings-06"></a>
 ## API-SETTINGS-06 — 포털 표시 설정·미리보기 자료
 
 - **연결 요구·관계:** [REQ-CLI-006](../../FUNCTIONAL_SPEC.md#fn-req-cli-006) / [관계](../../DATA_RELATIONSHIPS.md#data-req-cli-006)
-- **호출 화면·소비자:** User Web — 현재 공간의 고객 포털 설정; 읽기 접근 검사와 별개로 변경은 Owner만 허용, 고객별 설정이 아닌 공간 공통 설정 행동 중 `GET`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Portal application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `GET /api/workspaces/:workspaceId/portal-settings` · W+현행포털접근. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SettingsPortalRequest`:** query/body 없음. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SettingsPortalResponse`:** 200 settingsId,revision,enabled,bonsaiBranding,headerAssetRef|null,currentCompanyBrand. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 공간공통저장설정+현재회사브랜드조합. 실제고객포털session/인증API없음.
-- **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. profile 두 endpoint만 기존 User 기반 변경 후보. 회사/브랜딩/포털/알림은 신규 계약. 명령의 소유 모듈은 경로와 flow로 구분. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-portal-store.ts](<../../../../FE/user-web/src/features/client-portal/data/create-portal-store.ts>) · [client-portal-tab.tsx](<../../../../FE/user-web/src/features/client-portal/components/client-portal-tab.tsx>) · [portal-header-dialog.tsx](<../../../../FE/user-web/src/features/client-portal/components/portal-header-dialog.tsx>) · [use-portal-settings.ts](<../../../../FE/user-web/src/features/client-portal/hooks/use-portal-settings.ts>). event key `onehand.settings.portal.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **신규 GET /api/workspaces/:workspaceId/portal-settings** · W+현재 고객 포털 설정 열람. 고객 메뉴의 포털 탭·내부 미리보기·저장 확인·브랜드 복귀가 사용한다. SettingsPortalRequest = 공통 경로·헤더만. 고객·프리뷰 ID를 대상 선택자로 보내지 않는다.
+- **SettingsPortalResponse · 200**. 현재 목의 brand.revision은 brandingRevision이다. 회사 화면에서만 로고를 바꾼 경우도 판별하도록 settingsRevision을 추가한다.
+
+| 응답 키 | 필수 타입 | 원본 |
+| --- | --- | --- |
+| settingsId, revision | ID, 판본 | PortalSettings 식별과 충돌 검사 |
+| enabled, bonsaiBranding | boolean 둘 | 현재 표시 스위치 |
+| headerAssetRef | AssetRef 또는 null | 현재 HEADER. 미설정 시 null |
+| currentCompanyBrand.companyId, settingsRevision, brandingRevision | 필수 객체 안의 ID와 두 판본 | 현재 WorkspaceCompany. 포털 revision과 독립 |
+| currentCompanyBrand.logo, color, font | 같은 객체 안의 AssetRef 또는 null, string, null | 현재 LOGO 또는 없음, 현재 브랜드 고정값 |
+
+```http
+GET /api/workspaces/:workspaceId/portal-settings HTTP/1.1
+```
+
+```json
+{"settingsId":"77777777-7777-4777-8777-777777777777","revision":0,"enabled":false,"bonsaiBranding":true,"headerAssetRef":null,"currentCompanyBrand":{"companyId":"33333333-3333-4333-8333-333333333333","settingsRevision":0,"brandingRevision":0,"logo":null,"color":"#22AD01","font":null}}
+```
+
+- R에서 현재 회사·PortalSettings·두 참조를 함께 조회한다. 초기 미완료는 NAV로 복귀하고, 완료인데 쌍이 없으면 STATE_CONFLICT다. 읽기로 행을 자동 생성하지 않는다. 변경 대기 중 브랜드 갱신은 초안 보존 후 별도 최신화한다. 포털 판본만으로 전체 미리보기의 최신성을 판정하지 않는다. 현재 목 onBrand의 별도 알림과 저장 후 검증 경로를 분리한다.
+- client-portal-tab은 portalPreview와 현재 settingsId를 비교한다. 불일치면 노출하지 않는다. 복사 링크도 같은 내부 경로와 권한을 요구한다. 닫을 때 해당 파라미터만 제거하고 허용된 나머지 위치·초점을 복구한다. enabled는 저장된 표시 설정이며 고객 로그인·고객별 공개·청구 열람·유료 권한을 부여하지 않는다.
 
 <a id="api-settings-07"></a>
 ## API-SETTINGS-07 — 포털 한 필드 저장
 
 - **연결 요구·관계:** [REQ-CLI-006](../../FUNCTIONAL_SPEC.md#fn-req-cli-006) / [관계](../../DATA_RELATIONSHIPS.md#data-req-cli-006)
-- **호출 화면·소비자:** User Web — 현재 공간의 고객 포털 설정; 읽기 접근 검사와 별개로 변경은 Owner만 허용, 고객별 설정이 아닌 공간 공통 설정 행동 중 `PATCH`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Portal application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `PATCH /api/workspaces/:workspaceId/portal-settings` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SettingsPortalsaveRequest`:** body settingsId:id,expectedRevision:int,field:enabled/bonsaiBranding/header,value:boolean 또는assetId|null(헤더). path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SettingsPortalsaveResponse`:** 200 PortalSettings+revision. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 요청한필드하나만허용;스위치즉시저장/헤더명시저장→설정확정.
-- **저장·rollback·이력:** U/T: 설정필드+revision+(헤더참조)+의도. 회사로고와별개. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-SETTINGS-07+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** 409 settingsId/revision,400 여러필드/이미지2MB; 저장후조회오류는GET만복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. profile 두 endpoint만 기존 User 기반 변경 후보. 회사/브랜딩/포털/알림은 신규 계약. 명령의 소유 모듈은 경로와 flow로 구분. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-portal-store.ts](<../../../../FE/user-web/src/features/client-portal/data/create-portal-store.ts>) · [client-portal-tab.tsx](<../../../../FE/user-web/src/features/client-portal/components/client-portal-tab.tsx>) · [portal-header-dialog.tsx](<../../../../FE/user-web/src/features/client-portal/components/portal-header-dialog.tsx>) · [use-portal-settings.ts](<../../../../FE/user-web/src/features/client-portal/hooks/use-portal-settings.ts>). event key `onehand.settings.portalSave.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **신규 PATCH /api/workspaces/:workspaceId/portal-settings** · O. SettingsPortalsaveRequest는 한 명령에 한 필드만 허용한다. 헤더 URL, File 객체, 다른 설정의 자산은 거절한다.
+
+| body 키 | 타입·필수성 | 입력 출처와 의미 |
+| --- | --- | --- |
+| settingsId, expectedRevision | ID와 판본 필수 | 같은 공간에서 연 06 기준본 |
+| field | string 필수 | enabled 활성, bonsaiBranding 브랜드 표시, header 헤더 중 하나 |
+| value | 선택 필드에 따른 필수 값 | 앞 두 필드는 boolean, header만 기존/새 헤더 ID 또는 제거 null |
+
+- **SettingsPortalsaveResponse · 200** = settingsId:ID, revision:판본. 두 스위치는 조작마다 한 번, 헤더는 대화상자에서 선택/제거 후 명시 저장한다. 비활성도 헤더·브랜드를 편집할 수 있다. 스위치가 헤더를 제거하거나 문서 whiteLabel을 바꾸지 않는다.
+
+```json
+{"settingsId":"77777777-7777-4777-8777-777777777777","expectedRevision":0,"field":"enabled","value":true}
+```
+
+```json
+{"settingsId":"77777777-7777-4777-8777-777777777777","revision":1}
+```
+
+```json
+{"settingsId":"77777777-7777-4777-8777-777777777777","expectedRevision":1,"field":"header","value":"88888888-8888-4888-8888-888888888888"}
+```
+
+```json
+{"settingsId":"77777777-7777-4777-8777-777777777777","revision":2}
+```
+
+1. T에서 같은 공간·settingsId·동일 revision을 검사하고 선택 필드 및 필요 시 HEADER 연결만 변경한다. 실제 차이가 있을 때만 +1한다. 같은 값이어도 판본 검사를 생략하지 않는다. 두 탭이 서로 다른 필드를 수정해도 먼저 변경된 판본이 이긴다. 다른 필드는 06을 다시 읽고 사용자가 재선택한다.
+2. 판독 중에는 저장하지 않는다. 저장 전 닫기는 초안을 취소한다. 실제 저장에 실패하면 기존 참조와 앞서 성공한 스위치를 유지한다. 이미 성공했다면 attempt.saved에 해당하는 접수 결과를 고정하고 같은 settingsId의 06만 재시도한다. 현재 목의 accept(saved) 자리에 부분 결과를 병합하지 않는다. 확인 대기 중에는 마지막으로 확인된 표시와 저장 성공·조회 실패 안내를 유지하고 새 편집을 막는다. 이전 조회로 새 토글을 덮지 않는다. 헤더가 달라지면 앞선 Object URL을 해제한다.
+
+<a id="company-errors"></a>
+### 오류·관측·FE 적용과 후속 확인
+
+[C05](COMMON.md)의 error:string·statusCode:int와 선택 message:string·field:string·retryable:boolean을 사용한다. field는 허용 필드명과 teamEmails의 0..2 인덱스만 허용한다. FE는 코드로 번역한다. 현재 오류 필터의 원문·목 예외 문자열을 노출하지 않는다. retryable은 같은 조건에서 재시도할 수 있는지에 대한 힌트다.
+
+```json
+{"statusCode":409,"error":"REVISION_CONFLICT","message":"저장본이 변경되었습니다. 다시 확인해 주세요.","field":"expectedSettingsRevision","retryable":false}
+```
+
+| 범위 | status / error | 안내와 후속 동작 |
+| --- | --- | --- |
+| 전체 | 400 VALIDATION_FAILED, INVALID_RELATION | 입력과 파일 용도 확인. 형식과 허용 관계만 안내. 05 주소 오류는 404. 수신 자체의 413·415는 ASSET-01 |
+| 내부 | 401 AUTH_REQUIRED, SESSION_EXPIRED | 로그인 상태 확인. 갱신은 AUTH-05 규칙, 실패 시 로그인. 다른 세션으로 이전 쓰기 자동 재전송 금지 |
+| 내부 | 403 FORBIDDEN, AUTH_ORIGIN_DENIED, InactiveUser, 404 NOT_FOUND | 현재 작업 불가·접근을 확인할 수 없음. Origin 거절·비활성 계정·역할 부족은 각각 해당 403, 숨길 공간·소속·대상·타인 파일은 404. 권한 회수 시 민감 표시 제거 후 NAV 재확인 |
+| 05 | 403 AUTH_ORIGIN_DENIED, 404 NOT_FOUND | 출처 거절은 대상 조회 전 중단. 없는 주소는 주소를 찾을 수 없음. 비활성 안내와 분리 |
+| 내부 | 409 STATE_CONFLICT, REVISION_CONFLICT | 초기 근거·이행·완료 상태·판본·만료된 수신 확인. 권한 내에서 초안과 기준본을 분리하고 재조회. 03 slug 중복은 409 SLUG_TAKEN, 다른 주소 안내만 제공 |
+| 변경 | 415 UNSUPPORTED_MEDIA_TYPE | JSON 이외 형식은 전용 전송 경계에서 거절하고 JSON으로 수정한다. ASSET-01의 바이너리 형식 오류와 분리한다 |
+| 변경 | 409 IDEMPOTENCY_MISMATCH, OPERATION_PENDING | 입력을 바꾼 키는 재사용 금지. 진행 중이면 새 명령 없이 대기 후 원 의도 확인. 폐기·비교기한 종료는 STATE_CONFLICT 후 최신 조회 |
+| 전체 | 429 RATE_LIMITED, 503 READ_FAILED, 500 INTERNAL_ERROR | 잠시 후 재확인. 미완료·빈 데이터로 간주하지 않는다. 불명확한 변경은 아래의 결과 불명 절차 |
+| 변경 | 503 WRITE_FAILED, RESULT_UNKNOWN | 알려진 미확정 실패는 입력 보존 후 같은 명령 재시도 가능 여부 안내. 확정 불명은 원 키·결과 대사 전 성공이나 실패로 표시하지 않는다 |
+
+- 서버 application은 중립 logger port를 사용한다. 이벤트 키는 `onehand.settings.<operation>.<outcome>` 제안. 01~07 순서로 companyRead, onboarding, companySave, brandingSave, publicCompany, portalRead, portalSave를 쓴다. 성공 succeeded(조회 debug, 확정 info), 변경 재생 replayed(info), failed(입력·권한·충돌·제한 warn, 없음 debug, 내부 오류·불명 error)로 분리한다. request ID·경로 템플릿·결과 코드·경과시간과 필요 시 commitState·retryable만 허용한다. 진단 실패로 확정된 쓰기를 실패 처리하지 않는다. 인프라 접근 로그와 분석까지 slug 실경로, 개인정보, 입력·응답·파일명, 자격·쿠키·의도 키·외부 원문을 제거한다. FE console 금지.
+- User의 page는 진입·복귀, component는 표시·입력, hook은 명령·조회·초점·취소, provider/store는 문맥·기준본·초안, API client와 adapter는 HTTP와 File/DTO/오류 변환을 담당한다. Admin 경로·자격·cache와 분리한다. 목 fixture는 live 이행 자료가 아니다. 요청 중 재클릭과 IME 확정 중 제출을 막고 입력 변경·언어 변경·이탈·unmount 시 진행 요청의 유효성을 갱신한다. 번역 키와 값 분리, 키보드 이동·첫 오류/제목·대화상자 닫기 초점 복귀, 상태/오류 알림을 보존한다.
+- app/provider가 모드·허용 네트워크를 선택한다. 잘못된 모드·자동 fallback·이중 저장은 금지한다. User 공통 client만 토큰을 처리한다. 페이지는 feature 공개 진입점에서 조합하고 주소·로고·헤더 component는 부모 callback을 사용한다. 현재 store·hook의 로컬 상태와 live TanStack Query 서버 캐시를 분리한다. 복합 폼은 React Hook Form·Zod 기준으로 0·1·3·4와 중첩 편집·조건부 필드를 검증한다. 패키지 선언이 현재 이 화면의 실연동 근거는 아니다.
+- 최초 로딩, 미완료·빈 헤더, 조회 실패, 읽기 전용, 저장 중, commit 확인 후 재조회 중, 성공·부분 실패를 분리한다. 조회 AbortSignal을 adapter까지 전달하고 제출 시 입력·판본·의도를 고정한다. 조회 키에 자격·우편 주소·이메일을 넣지 않는다. 공개 경로 변수는 노출을 제한한 일시 문맥으로만 사용한다. 내부 01/06과 소비 요약 및 해당 로고만 무효화한다. 구독·listener·후속 타이머와 Object URL을 해제하고 로그아웃/회수 시 잔존 화면을 지운다.
+- User 한국어·일본어·영어 전환은 선택 코드와 입력·초안을 보존하고 저장을 반복하지 않는다. 좁은 폭·확대·터치·reduced motion, label/오류 연결·아이콘 이름·버튼 type·IME와 키보드를 함께 확인한다. 공개 페이지의 referrer와 분석에는 slug 등 경로 세부값을 전달하지 않는다.
+- [구현 인계](../../DESIGN_WORK_RULES.md#consumer). BE의 권한·파일·저장·복구와 FE의 중첩 편집·비동기 상태 적용은 해당 계층의 필수 한글 주석과 번호 흐름으로 설명한다. [DB 사전](../DB-SCHEMA/COMPANY.md#migration)의 주석 검증을 별도 진행한다. BE는 선언/데코레이터 위 `// 역할 : ...`, `// API : ...`, 내부 mapper까지 `// 기능 : ...`와 주요 처리 `// 1. ...`, `// 2. ...`를 사용한다. FE도 변경한 component·hook·handler·adapter 바로 위 `// 기능 : ...` 한 줄과 주요 단계 번호를 두고 비자명한 제약과 소유는 `// 이유 : ...`·`// 의미 : ...`로 남긴다. 부작용 callback은 이름을 붙이고 코드 번역은 피한다.
+- mock/live·로그인 세대·계정·W·소속 ID/판본·공간 접근 판본·대상·요청 세대가 일치할 때만 성공/실패/finally를 적용한다. 05는 slug·시도 세대를 쓴다. 회수·전환 후 과거 화면, 검색, 초안, 요청과 Blob URL을 정리한다. 같은 권한의 실패만 일반 입력을 보존하고 로고 판독 실패 때 기존 유효 파일을 유지한다. 새로고침 시 원 키/입력을 잃었다면 현재값 재조회와 명시적 재확인으로 제한한다. FE abort와 서버 rollback을 구별한다.
+- 후속 실행에서 01의 null·거절·장애, 02의 중복·재로그인·초대, 03의 주소 경합·숨은 값·판독 실패, 04의 로고/브랜드 교차 저장과 문서 생성, 05의 비활성·없는 주소·바이트 차단, 06의 다른 공간 링크·회사만 변경, 07의 독립 토글·저장 후 조회 실패와 각 변경의 응답 소실·권한 회수를 재현한다. 이번 문서 작성에서는 실행하지 않았다.
 
 <a id="api-settings-08"></a>
 ## API-SETTINGS-08 — 개인 표시 프로필 조회
@@ -143,7 +303,7 @@
 - **담당·목적:** UserProfile application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
 - **HTTP·접근:** `GET /api/users/me/profile` · A. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
 - **요청 DTO 후보 `SettingsProfileRequest`:** query/body 없음. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SettingsProfileResponse`:** 200 Profile:firstName,lastName,title,email(display),photo|null,revision;기존필드호환분리. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
+- **응답 DTO 후보 `SettingsProfileResponse`:** 200 Profile:firstName,lastName,title,email(display),photo:AssetRef|null,revision;기존필드호환분리. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
 - **처리·데이터 연결:** User query의계정단위프로필기반. 회사별중복프로필/인증email변경으로해석안함.
 - **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.

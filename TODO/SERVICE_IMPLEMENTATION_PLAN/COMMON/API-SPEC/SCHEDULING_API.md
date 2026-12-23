@@ -75,7 +75,7 @@
 - **담당·목적:** Scheduling application; calendar provider port. 예약 유형 목록·상세; D11 중 연결 요구의 객체만 사용.
 - **HTTP·접근:** `GET /api/workspaces/:workspaceId/event-types` · N. 제안 자동화의 읽기 선택지에도 같은 범위를 적용한다.
 - **요청 DTO 후보 `SchedulingEventsRequest`:** query eventTypeId?:id + C04. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SchedulingEventsResponse`:** 200 EventTypeSummary[] 또는 EventTypeDetail:id,revision,connectionId,calendarId,name,slug,duration/durationUnit,meetingType,location,description,confirmationEmail,timezone,includedCalendars,weekly,advanced,branding; 영속 값과 브라우저 선택 날짜를 분리. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
+- **응답 DTO 후보 `SchedulingEventsResponse`:** 200 EventTypeSummary[] 또는 EventTypeDetail:id,revision,connectionId,calendarId,name,slug,duration/durationUnit,meetingType,location,description,confirmationEmail,timezone,includedCalendars,weekly,advanced,branding(logo는 [AssetRef](ASSET_API.md#consumers) 또는 null). 영속 값과 브라우저 선택 날짜를 분리. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
 - **처리·데이터 연결:** 예약유형/요일구간/제외/시간대/설정/브랜드같은저장본조회. 제안규칙선택지도재사용.
 - **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
@@ -123,7 +123,7 @@
 - **담당·목적:** Scheduling application; calendar provider port. 공개 예약 유형·슬롯 조회; D11 중 연결 요구의 객체만 사용.
 - **HTTP·접근:** `GET /api/public/workspaces/:workspaceId/event-types/:eventTypeId/slots` · P. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
 - **요청 DTO 후보 `SchedulingPublicRequest`:** query month:YYYY-MM,date?:date,timeZone?:허용IANA. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SchedulingPublicResponse`:** 200 publicEvent:{id,name,description,companyName,durationMinutes,meetingType,location,timezone:IANA,branding,canonicalSlug},dates:date[],slots:{startAt:UTC ISO,endAt:UTC ISO,displayLocal}[]; 내부 연결계정/캘린더 목록 제외. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
+- **응답 DTO 후보 `SchedulingPublicResponse`:** 200 publicEvent:{id,name,description,companyName,durationMinutes,meetingType,location,timezone:IANA,branding(logo는 [PublicAssetRef](ASSET_API.md#consumers) 또는 null),canonicalSlug},dates:date[],slots:{startAt:UTC ISO,endAt:UTC ISO,displayLocal}[]; 내부 연결계정/캘린더 목록 제외. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
 - **처리·데이터 연결:** 저장유형의wall-time/zone/기간/버퍼/제외로계산. FEslug불일치는canonical로replace. 슬롯선택은브라우저상태.
 - **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.

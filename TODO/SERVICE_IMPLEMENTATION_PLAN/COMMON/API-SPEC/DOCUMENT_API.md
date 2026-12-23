@@ -27,12 +27,12 @@
 <a id="api-document-01"></a>
 ## API-DOCUMENT-01 — 제안 목록·상세
 
-- **연결 요구·관계:** [REQ-PRO-001](../../FUNCTIONAL_SPEC.md#fn-req-pro-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-pro-001) · [REQ-PRO-003](../../FUNCTIONAL_SPEC.md#fn-req-pro-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-pro-003) · [REQ-PRO-005](../../FUNCTIONAL_SPEC.md#fn-req-pro-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-pro-005) · [REQ-PRJ-006](../../FUNCTIONAL_SPEC.md#fn-req-prj-006) / [관계](../../DATA_RELATIONSHIPS.md#data-req-prj-006)
+- **연결 요구·관계:** [REQ-PRO-001](../../FUNCTIONAL_SPEC.md#fn-req-pro-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-pro-001) · [REQ-PRO-003](../../FUNCTIONAL_SPEC.md#fn-req-pro-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-pro-003) · [REQ-PRO-005](../../FUNCTIONAL_SPEC.md#fn-req-pro-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-pro-005) · [REQ-PRJ-006](../../FUNCTIONAL_SPEC.md#fn-req-prj-006) / [관계](../../DATA_RELATIONSHIPS.md#data-req-prj-006) · [REQ-PRO-004](../../FUNCTIONAL_SPEC.md#fn-req-pro-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-pro-004)
 - **호출 화면·소비자:** User Web — `/app/proposals`, 프로젝트 문맥의 생성, Owner / 제안 스타일/표지/미리보기, Owner·미보관 Drafted의 변경 / 제안의 만료·수락·보관 메뉴, Owner / 프로젝트 개요 및 할 일/문서/시간/파일·팀 등 탭 행동 중 `GET`에 해당하는 명시 조회/확정만 호출.
 - **담당·목적:** Proposals application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
 - **HTTP·접근:** `GET /api/workspaces/:workspaceId/proposals` · N. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
 - **요청 DTO 후보 `DocumentProposalsRequest`:** query proposalId?:id,projectId?:id,clientId?:id,q?:string,status?:enum + C04. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `DocumentProposalsResponse`:** 200 ProposalSummary[] 또는 ProposalDetail:id,title,templateId,clientId,projectId,currency,status,sections[],packages[],style,sender/recipient snapshot,deliveries[],acceptance:null 가능,archivedAt/expirationDate:null 가능,brandSnapshot,revision. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
+- **응답 DTO 후보 `DocumentProposalsResponse`:** 200 ProposalSummary[] 또는 ProposalDetail:id,title,templateId,clientId,projectId,currency,status,sections[],packages[],style(표지 AssetRef|null, 전달 창 미리보기 포함),sender/recipient snapshot,deliveries[],acceptance:null 가능,archivedAt/expirationDate:null 가능,brandSnapshot(생성 시 고정한 [로고 참조](ASSET_API.md#consumers) 또는 로고 없음),revision. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
 - **처리·데이터 연결:** Proposals query로 현행read범위자료. 미리보기는 동일상세렌더, 공개고객수락 API 없음.
 - **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
@@ -176,7 +176,7 @@
 - **담당·목적:** Contracts application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
 - **HTTP·접근:** `GET /api/workspaces/:workspaceId/contracts` · N. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
 - **요청 DTO 후보 `DocumentContractsRequest`:** query contractId?:id,projectId?:id,clientId?:id + C04. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `DocumentContractsResponse`:** 200 ContractSummary[] 또는 ContractDetail:id,title,client/project 식별(basics),basics/payment/body,authorId/name/email,brandSnapshot,signature:null 가능,status,type,createdAt,revision; sentAt/customerSignature는 현행 미제공 null. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
+- **응답 DTO 후보 `DocumentContractsResponse`:** 200 ContractSummary[] 또는 ContractDetail:id,title,client/project 식별(basics),basics/payment/body,authorId/name/email,brandSnapshot(생성 시 고정 로고 AssetRef|null),signature:null 가능,status,type,createdAt,revision; sentAt/customerSignature는 현행 미제공 null. basics의 SOW는 [첨부 참조](ASSET_API.md#consumers) 또는 null로 반환하고 이름만 표시한다. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
 - **처리·데이터 연결:** 저장계약과당시본문읽기. 개인가이드진행은workspace+user+contract 브라우저상태, API저장없음.
 - **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.

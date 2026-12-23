@@ -27,7 +27,7 @@
 - **담당·목적:** Clients application; 정의/값 소유 port. 고객 목록·선택지; D03 중 연결 요구의 객체만 사용.
 - **HTTP·접근:** `GET /api/workspaces/:workspaceId/clients` · N. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
 - **요청 DTO 후보 `ClientListRequest`:** query q?:string,sort?:displayName/contactName + C04. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `ClientListResponse`:** 200 items:ClientSummary[]{id,displayName,primaryContact{id,name,email},tagIds,revision},tagDefinitions:{id,name,builtIn?:client/lead}[] + C04. 고객0건에도 생성 폼의 공간 태그 선택지는 제공한다. q는 표시명/담당자 이름/이메일에 적용한다.
+- **응답 DTO 후보 `ClientListResponse`:** 200 items:ClientSummary[]{id,displayName,primaryContact{id,name,email},tagIds,revision,avatar?:AssetRef|null},tagDefinitions:{id,name,builtIn?:client/lead}[] + C04. 고객 목록에서는 [avatar](ASSET_API.md#consumers)가 필수이고 이미지가 없으면 null, 선택지 전용 투영에서는 생략한다. 고객0건에도 생성 폼의 공간 태그 선택지는 제공한다. q는 표시명/담당자 이름/이메일에 적용한다.
 - **처리·데이터 연결:** Clients query로 공간 고객/기본 담당자 반환. 고급태그필터·CSV·다중선택 미지원 유지.
 - **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.

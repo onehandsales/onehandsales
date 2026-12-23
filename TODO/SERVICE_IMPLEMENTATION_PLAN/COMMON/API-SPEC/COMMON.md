@@ -2,7 +2,7 @@
 
 2026-12-17 KST · **계약 상태: draft** · 4단계 윤곽 별도 검토 이력 유지. **5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [이번 검토 기록](../../EXECUTION_PLAN.md#stage5-1-review-20261217)을 따른다. 영역별 상세 계약·실제 구현 검증 완료를 뜻하지 않는다.
 
-정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. [5-4 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
+정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. [5-4 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 작성 완료 / 별도 검토 대기. 5-7 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
 
 <a id="architecture"></a>
 ## C01. 책임·계층·모듈 협력
@@ -49,7 +49,7 @@ DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장�
 
 [기존 WorkspaceAccessQuery](../../../../BE/src/modules/workspace/application/ports/workspace-access-query.port.ts)는 membership 존재와 workspaceMemberId/actorId만 제공하며 프로젝트 접근/FE 초대 역할을 반환하지 않는다. [5-4 소유 port](../DB-SCHEMA/WORKSPACE_TEAM.md#access)로 현재 소속과 하위 대상까지 재검증한다. P/S의 공개 projection·proof 문맥, O의 공간 Owner와 ADM의 플랫폼 ADMIN은 별도 계약이다. 공개 응답의 이메일 입력·문서 ID·idempotency key만으로 인가하지 않는다.
 
-**5-4 적용 후보**. [NAV-01](NAV_API.md#api-nav-01)에서 얻은 X-Workspace-Membership(UUID 한 개)과 X-Membership-Revision(0~2147483647 십진 정수 한 개)을 TEAM-01·02·05에 필수로 보낸다. 형식 오류는 400, 다른/회수된 소속은 403 또는 은닉 404, 같은 활성 소속의 판본 불일치는 409다. 현재 bearer로 확인한 계정·공간·소속과 서버에서 비교하는 기대값이다. 옛 명령이 재가입한 새 소속으로 확정되지 않게 한다. 동일 활성 소속의 TEAM-02·05는 현재 Owner 인가와 C06의 완료 키·입력 결합 검사를 먼저 한다. 이미 확정된 같은 명령만 요청자·대상의 이후 판본 변화와 분리해 최초 결과를 확인한다. 신규 쓰기는 요청자와 필요한 대상 판본을 각각 검사한다. 조회에 이 예외는 없다. 후속 공간 API는 같은 보호 조건과 구형 소비자 전환을 단위별로 확인한다. NAV-01, 수락 전 TEAM-03·04, 개인/공개/Admin에는 이 헤더를 강제하지 않는다. SETTINGS-12 confirm의 expectedContext.memberId는 같은 팀 행 키이며 recover에는 이전 소속이 필요 없다. TEAM-05는 조회에서 받은 대상 표시 확인값도 [별도 헤더](TEAM_API.md#api-team-05)로 받는다. 표시값·사용자 귀속·제거 권한은 서버 원본과 비교한다.
+**5-4 적용 후보**. [NAV-01](NAV_API.md#api-nav-01)에서 얻은 X-Workspace-Membership(UUID 한 개)과 X-Membership-Revision(0~2147483647 십진 정수 한 개)을 TEAM-01·02·05에 필수로 보낸다. 형식 오류는 400, 다른/회수된 소속은 403 또는 은닉 404, 같은 활성 소속의 판본 불일치는 409다. 현재 bearer로 확인한 계정·공간·소속과 서버에서 비교하는 기대값이다. 옛 명령이 재가입한 새 소속으로 확정되지 않게 한다. 동일 활성 소속의 TEAM-02·05는 현재 Owner 인가와 C06의 완료 키·입력 결합 검사를 먼저 한다. 이미 확정된 같은 명령만 요청자·대상의 이후 판본 변화와 분리해 최초 결과를 확인한다. 신규 쓰기는 요청자와 필요한 대상 판본을 각각 검사한다. 조회에 이 예외는 없다. 후속 공간 API는 같은 보호 조건과 구형 소비자 전환을 단위별로 확인한다. NAV-01, 수락 전 TEAM-03·04, 개인/공개/Admin에는 이 헤더를 강제하지 않는다. SETTINGS-12 confirm의 expectedContext.memberId는 같은 팀 행 키이며 recover에는 이전 소속이 필요 없다. TEAM-05는 조회에서 받은 대상 표시 확인값도 [별도 헤더](TEAM_API.md#api-team-05)로 받는다. 표시값·사용자 귀속·제거 권한은 서버 원본과 비교한다. [5-5 파일 전송](ASSET_API.md#transport)도 공간 내부 요청에서 같은 두 헤더를 사용한다. 본인 개인 사진·공개·제한 제출 경로는 각각의 자격으로 분리한다. [5-6 설정](SETTINGS_API.md#company-contract)의 01~04·06·07도 이 두 헤더를 쓴다. 변경 완료 재생은 같은 현재 소속의 저장 권한과 원 결과 조회권을 다시 확인한다. 공개 05에는 둘 다 없다.
 
 <a id="wire"></a>
 ## C03. 전달 위치·타입·DTO·응답
@@ -60,7 +60,7 @@ DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장�
 | --- | --- |
 | path | 경로의 `:workspaceId/:id/...`는 해당 소유 객체의 불투명 ID 문자열 필수. 중첩 관계를 모두 확인. `:slug`는 공개 회사 주소이고 전역 유일 조건 적용 |
 | query | GET 필터/검색/정렬/페이지. 타입·허용 enum/range 검사, 미지 필드 거절. 개인 정보인 검색어는 로그/request context에 남기지 않음 |
-| header | 보호 API의 `Authorization: Bearer <App access token>`, `X-Request-Id`는 추적용. 변경 의도는 아래 `Idempotency-Key` 후보. 소속/역할은 header/body의 주장으로 신뢰하지 않음 |
+| header | 보호 API의 `Authorization: Bearer <App access token>`, `X-Request-Id`는 추적용. 변경 의도는 아래 `Idempotency-Key` 후보. 소속/역할은 header/body의 주장으로 신뢰하지 않음. [5-5의 신규 편집 문맥](ASSET_API.md#consumers)이 필요한 부모 저장에만 X-Asset-Draft 단일 헤더를 허용하고 preflight에 포함한다. ASSET-01 자체는 meta.draftId로 받는다. 이 키는 인가·중복 방지 키로 쓰지 않는다 |
 | cookie | 현재 refresh cookie는 HttpOnly 경계. 인증 API의 cookie/Origin 검사를 유지하고 bearer 업무 API에 쿠키 인증을 묵시 추가하지 않음. [전송·Origin·CORS 설계](AUTH_API.md#transport)의 [세대 선택값·05 전용 헤더](AUTH_API.md#browser-context)는 5-2의 변경 후보이며 기존 서버에 없음 · [5-3 제한 쿠키](AUTH_API.md#challenge-wire)는 목적과 발급 계열 전용이며 App 권한이 없다 |
 | body | 명령 DTO. GET body 없음. DELETE의 expectedRevision은 query, 의도는 header 후보로 하여 body 없는 클라이언트와 호환. 다른 변경의 expectedRevision은 body 정수≥0 후보 |
 | 누락/null/빈 문자열 | PATCH 누락=유지, null=명시 해제 가능 필드만, 빈 문자열=검증 후 각 기능의 공란 의미. 명시 저장 PUT의 편집 필드는 모두 전달하며 필수 필드 누락을 임의 초기화로 보완하지 않음. optional 설명이 있으면 그 의미 우선 |
@@ -80,7 +80,7 @@ DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장�
 - 신규 항목의 clientItemKey, 기존 자식 ID, 삭제할 자식 집합을 구분하고 부모/공간·중복을 검증한다. 정렬 배열이 전체 집합인지 일부 이동인지도 개별 명령에 적는다.
 - request의 희망 상태와 서버 확정 상태를 구분한다. 사용자가 선택하는 작업 상태·업무 날짜는 입력이고, 발송 성공·결제 승인·행위자·계산 합계는 서버 검증 결과다.
 - 성공 body를 공통 `{data: ...}`로 일괄 감싸지 않는다. 기존 AUTH refresh/logout의 POST 기본201·응답 형태와 profile의 nullable 필드는 기존 소비자 호환을 보존한다. 삭제204는 본문/JSON 파싱 없음. ASSET/CSV 같은 비JSON 응답은 Content-Type·내용/다운로드 방식·실패 형식을 해당 계약에서 명시한다.
-- `PUT`의 전송 범위는 명시된 DTO를 따른다. API-TASK-04는 blur/선택으로 시작하지만 [useTaskEditor](../../../../FE/user-web/src/features/tasks/hooks/use-task-editor.ts)가 전체 TaskDraft를 전달하고 [store.edit](../../../../FE/user-web/src/features/tasks/data/create-task-store.ts)가 이를 검증·병합한다. title/description/projectId/status/assigneeId/dueDate를 함께 보내며 필수값 누락을 유지 의미로 바꾸지 않는다. 하위 작업·활동 등 편집 DTO 밖 데이터는 보존한다. API-SETTINGS-07의 포털 한 필드 PUT, API-TASK-07의 하위 작업 PATCH처럼 제한된 필드 명령은 각 명시 범위를 따른다. 화면의 저장 계기와 wire의 전체/일부 입력을 혼동하지 않는다.
+- `PUT`의 전송 범위는 명시된 DTO를 따른다. API-TASK-04는 blur/선택으로 시작하지만 [useTaskEditor](../../../../FE/user-web/src/features/tasks/hooks/use-task-editor.ts)가 전체 TaskDraft를 전달하고 [store.edit](../../../../FE/user-web/src/features/tasks/data/create-task-store.ts)가 이를 검증·병합한다. title/description/projectId/status/assigneeId/dueDate를 함께 보내며 필수값 누락을 유지 의미로 바꾸지 않는다. 하위 작업·활동 등 편집 DTO 밖 데이터는 보존한다. API-SETTINGS-07의 포털 한 필드 PATCH, API-TASK-07의 하위 작업 PATCH처럼 제한된 필드 명령은 각 명시 범위를 따른다. 화면의 저장 계기와 wire의 전체/일부 입력을 혼동하지 않는다.
 
 <a id="lists"></a>
 ## C04. 목록·집계·선택지
@@ -128,7 +128,7 @@ FE adapter는 endpoint별 허용된 구형/신형 shape를 `kind / safeCode / fi
 
 | 표기 | 의미와 기본 적용 |
 | --- | --- |
-| R | 조회: transaction 없음(변경/rollback/outbox 없음). 다중 읽기의 일관 snapshot 필요성은 해당 집계에서 검토 |
+| R | 조회: transaction 없음(변경/rollback/outbox 없음). 다중 읽기의 일관 snapshot 필요성은 해당 집계에서 검토. [ASSET-02](../DB-SCHEMA/ASSET.md#atomic)는 업무 변경 없이 최신 인가를 회수와 직렬화하는 짧은 잠금 transaction을 별도로 사용 |
 | T | 원자 변경 필요: 해당 API에 적힌 논리 객체+필수 업무 이력+중복 완료 결과를 함께 확정. 실패 시 해당 확정 transaction의 변경 전부 rollback. 앞선 독립 저장 및 계약상 먼저 캡처한 안전한 접수 snapshot은 보존 |
 | U | 단일 원자 조건부 갱신: 값+revision을 한 번에 변경. 별도 application transaction 불필요 후보. 이력/의도 기록을 별도 저장하면 T로 함께 묶는 구현 조건 |
 | E | 외부 협력: 로컬 의도 저장(T)→transaction 밖 공급자 호출→로컬 결과 확정(T). 외부 성공은 DB rollback으로 취소되지 않음. 결과 불명 기록/대사 필요 |
@@ -136,7 +136,7 @@ FE adapter는 endpoint별 허용된 구형/신형 shape를 `kind / safeCode / fi
 
 T/U의 일반 도메인 명령에는 외부 호출·outbox 불필요(동일 DB의 확정/직접 재조회로 충분). 후속 메일/결제 실행 의도가 있는 E에서는 outbox 또는 동등한 durable 후속 처리 기록 **필요 후보**다. provider 호출·DB transaction을 길게 묶지 않고 provider event ID/operation ID로 중복 callback도 제한한다. 실제 provider API와 worker·retry 간격·보존 기간은 5단계 이후다. 설정만 저장하는 자동화/반복/알림에는 실행 outbox를 추가하지 않는다.
 
-일반 업무 변경 API는 기본적으로 Idempotency-Key 필요 후보: 생성·복사·입금·반입·발송·서명·게시·수락·해지는 필수 후보이며, 단순 조건부 대입/삭제는 필요성 완화 가능하지만 응답 소실 복구를 위해 결과 기록 후보를 적었다. 범위는 `인증 사용자+workspace(개인 기능은 user)+operation+대상+key`, 공개 제출은 `공개 대상+비추측 제출의도 key`다. 최초 방문의 고엔트로피 의도 식별과 제출/receipt 조회/임시 파일 문맥을 연결하고 동일 방문 재조회에 재사용한다. 이 제한 문맥은 응답자의 실명·이메일 본인 인증이 아니며 구체 발급/전달/보존·서명 여부는5단계다. 요청 원문/비밀번호를 저장하지 않고 정규화한 안전한 fingerprint를 비교한다. 비밀번호·proof·token·code·서명 자격은 일반 fingerprint 재료/로그/cache에서 제외하며 자격 검증 절차가 별도로 담당한다. 같은 키·같은 payload는 현재 접근 권한을 재검증한 뒤 동일 확정 결과/ID/status를 반환하고 다른 payload는409; 대상 삭제 후 재시도로 재생성하지 않는다. 만료 기간·삭제 후 최소 tombstone·공개 key 보안은 5단계. 인증은 아래 예외와 AUTH 개별 계약을 적용한다.
+일반 업무 변경 API는 기본적으로 Idempotency-Key 필요 후보: 생성·복사·입금·반입·발송·서명·게시·수락·해지는 필수 후보이며, 단순 조건부 대입/삭제는 필요성 완화 가능하지만 응답 소실 복구를 위해 결과 기록 후보를 적었다. 범위는 `인증 사용자+workspace(개인 기능은 user)+operation+대상+key`, 공개 제출은 `공개 대상+비추측 제출의도 key`다. 최초 방문의 고엔트로피 의도 식별과 제출/receipt 조회/임시 파일 문맥을 연결하고 동일 방문 재조회에 재사용한다. 이 제한 문맥은 실명·이메일 본인 인증과 구별한다. [5-5 제한 인계](ASSET_API.md#submission)에서 파일 수신·제출과 접수 확인의 권한을 나누고 발급·복원 조건은 5-22가 확인한다. 요청 원문/비밀번호를 저장하지 않고 정규화한 안전한 fingerprint를 비교한다. 비밀번호·proof·token·code·서명 자격은 일반 fingerprint 재료/로그/cache에서 제외하며 자격 검증 절차가 별도로 담당한다. 같은 키·같은 payload는 현재 접근 권한을 재검증한 뒤 동일 확정 결과/ID/status를 반환하고 다른 payload는409; 대상 삭제 후 재시도로 재생성하지 않는다. 만료 기간·삭제 후 최소 tombstone·공개 key 보안은 5단계. 인증은 아래 예외와 AUTH 개별 계약을 적용한다. [ASSET-01](ASSET_API.md#api-asset-01)은 수신 주체별로 파일 키를 묶고 업무 목적·부모·하위 ID는 입력 차이로 검사한다. 업무 저장 의도와 구분한다.
 
 일반 업무 명령의 순서는 현재 인증/인가 확인→기존 의도와 안전한 fingerprint 대조→동일 확정 결과 또는 진행 상태 복구→새 실행에만 현재 revision/업무 상태 검증이다. 성공 때 이미 증가한 revision이나 삭제된 대상 때문에 같은 의도의 복구를 새 변경으로 오판하지 않는다. 삭제 tombstone도 현재 대상 접근 범위를 입증하는 최소 정보만 사용하며 회수된 소속에 과거 결과를 노출하지 않는다.
 
@@ -183,10 +183,10 @@ revision 예외는 현재 계약을 보존한다. API-DOCUMENT-09의 독립 규�
 - 사용자 입력 십진 문자열과 서버 minor 정수·통화를 함께 취급. 할인 후 세금, half-up. 청구 일반 수량4자리·단가2자리, 시간 항목은 표시 수량3자리와 **원본 amountMinor 합계**를 분리한다. 시간 금액은 원시 초×요율의 반올림이며 표시된 시간×요율 재계산 금지.
 - 날짜는 `YYYY-MM-DD`의 유효 달력 날짜(기능별 연도 범위), 사건 시각은 UTC ISO instant, 가용 시간은 IANA zone+요일 wall-time. SQL 타입은 여기서 확정하지 않는다. timezone 변경으로 date-only가 하루 이동하면 안 된다.
 - 제안 상대 만료·청구 예약·미래 입금 검사의 현재 UTC 날짜 기준 유지. 샘플2024년 날짜를 서버 now로 고정하지 않는다. 타이머 실행시간은 브라우저 단조 시계 구간 합산이며 저장 전 기기 상태다. API-TIME-02는 제출된 초의 범위·관계·금액 계산을 서버에서 검증하며 실제 경과 시간의 독립 입증이나 서버 타이머 추적을 약속하지 않는다.
-- 파일 선택/검증/미리보기는 브라우저, 저장 바이트와 접근 제어는 후속 ASSET API/port 후보. 도메인별 MIME/크기(일반2MB, 예약 로고5MB 등)를 합쳐 느슨하게 만들지 않는다. 서버는 MIME 주장만 믿지 않고 실제 바이트/이미지 판독·권한을 확인한다.
-- 임시 업로드는 업무 저장이 아니다. 업무 확정 시 파일 참조를 연결하고 취소/미사용 바이트 정리는 별도 처리; 기존 문서 snapshot이 쓰는 바이트를 원본 편집으로 삭제하지 않는다. 공개 파일은 폼 게시/응답 권한에 맞춘 최소 접근만, 소유자 전체 파일 목록 금지. 실제 저장 공급자/정리 기간/G06·Office 수신 검증은 후속이다.
+- 파일 선택/미리보기는 브라우저, 서버 판독·인가와 실제 전달은 [5-5의 용도·접근별 계약](ASSET_API.md#purposes)을 따른다. 크기·형식·개수·이름 제한과 브라우저 전용 예외를 구분한다.
+- 임시 업로드는 업무 저장이 아니다. 업무 확정 시 파일 참조를 연결하고 취소·미사용 파일 정리는 별도로 처리한다. 원본 편집으로 기존 snapshot의 파일을 지우지 않는다. 공개 회사·예약·게시 폼에서 허용된 참조만 공개하며 응답자 첨부와 전체 파일 목록은 공개하지 않는다. 실제 저장 공급자/정리 기간/G06·Office 수신 검증은 후속이다.
 
-5-1의 물리 타입·wire 변환 기준은 [DB03](../DB-SCHEMA/COMMON.md#values)에 둔다. 파일은 임시 소유 문맥·검증 결과·업무 attachment 참조·실제 바이트를 구분한다. 업로드 ID를 아는 것만으로 다른 업무에 연결하지 못하게 하고, 확정 전 미사용 파일과 참조 중인 snapshot 파일을 같은 cleanup 조건으로 지우지 않는다. 다운로드 URL/바이트 전달·만료·공개 projection은5-5와 소비 단위의 계약이며 현재 서버 파일 기능이 아니다.
+5-1의 물리 타입·wire 변환 기준은 [DB03](../DB-SCHEMA/COMMON.md#values)에 둔다. 파일은 임시 소유 문맥·검증 결과·업무 attachment 참조·실제 바이트를 구분한다. 업로드 ID를 아는 것만으로 다른 업무에 연결하지 못하게 하고, 확정 전 미사용 파일과 참조 중인 snapshot 파일을 같은 cleanup 조건으로 지우지 않는다. [실제 바이트 재인가](ASSET_API.md#api-asset-02)와 [연결·만료·정리](../DB-SCHEMA/ASSET.md#atomic)는 5-5가 소유하며 업무가 [인계표](ASSET_API.md#consumers)의 범위·판본·제출 자격을 재확인한다. 이는 현재 서버 파일 기능이 아니다.
 
 <a id="observability"></a>
 ## C09. 관측과 보안
