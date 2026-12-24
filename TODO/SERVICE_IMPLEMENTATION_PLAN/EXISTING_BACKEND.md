@@ -1,6 +1,6 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 이후와 실제 구현은 미착수다.
+4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 작성 완료 / 별도 검토 대기. 5-11 이후와 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
 
@@ -121,3 +121,28 @@
 | [Auth 응답](../../BE/src/modules/auth/application/auth-response.ts) · [계정 저장](../../BE/src/modules/auth/infrastructure/persistence/prisma-auth.repository.ts) | 생성 때 공급자 표시 이름을 사용할 수 있고 updateUserAfterLogin은 email·접속 정보를 갱신한다. 기존 name/email projection을 새 표시 저장 경로와 분리한다. 구 소비자의 실사용·배포 상태는 미확인이다 |
 | [Prisma User](../../BE/prisma/schema.prisma) · [migration](../../BE/prisma/migrations) | 20260611000000의 nullable email/displayName 및 계정, 0614 timeZone, 0708 locale·로그인 지역, 0728 국가·통화와 한글 COMMENT, 0914 직군 완료·timestamptz 정렬, 0915 platformRole·UUID 기본값을 최종 모델과 대조했다. 계정별 알림 다섯 값·분, 별도 표시·참조·명령 결과 모델은 보이지 않는다. 과거 메시지·지원 snapshot이나 삭제된 업무 SQL을 현행 개인 선호로 쓰지 않는다 |
 | 전역 [검증·CORS](../../BE/src/main.ts)와 [오류](../../BE/src/shared/presentation/filters/http-exception.filter.ts) | transform·whitelist·forbidNonWhitelisted와 InactiveUser 403, USER_* 전역값 검증 400 등은 현행이다. EmptyRequestPipe만으로 GET의 빈 객체와 본문 부재를 구별할 수 없다. 신형 query/헤더 분기·원형 타입/중복 키 검증·개인 결과 헤더와 오류 코드는 구현이 필요하다. FE 두 앱 src의 해당 profile HTTP 실호출과 BE 알림 선호 route는 확인되지 않았다. mock의 검수 결과를 기존 BE 연동 증거로 사용하지 않는다 |
+
+## 5-8 고객 · 2026-12-24 정적 대조
+
+| 확인한 경로 | 기존 기반과 호환 한계 | 인계 |
+| --- | --- | --- |
+| [Record controller](../../BE/src/modules/record-definition/presentation/http/user-workspace-object-record-definitions.controller.ts) → 생성/값 수정 use case → [RecordWriteService](../../BE/src/modules/record-definition/application/record-write.service.ts) → PrismaRecordWriteRepository 및 명령 저장소 | 기존 object/attribute/record 경로는 속성 배열, creationId와 관계 값·빈 값의 materialization을 지원한다. record-form의 schema 조회, Object/List XOR·slug와 Record 값 FK는 고객·기본 담당자·태그·공간 필드 삭제·이미지의 불변식을 제공하지 않는다 | [신규 CLIENT 8개](COMMON/API-SPEC/CLIENT_API.md). 구형 API·데이터 독립 유지. 기존 guard/pipe·읽기 snapshot·transaction 문맥을 활용하되 Clients 공개 port와 5-4 현재 권한·세대, 지연 FK 및 쓰기 잠금은 별도 구현·입증 필요 |
+| Prisma 및 20260611 생성 → 20260910~11 제거, 20260913~20261112 범용 구조 | 구 Company·Contact는 제거됐고 public-contact-request는 공개 문의다. 전체 Workspace CASCADE를 필드 삭제나 소속 회수 동작에 전용하지 않는다 | [D03 이행·복구](COMMON/DB-SCHEMA/CLIENT.md#migration). 기존 PrismaReadSnapshotRunner는 RepeatableRead와 SET TRANSACTION READ ONLY를 사용한다. 같은 snapshot은 이후 회수를 관측하지 못하고 공유 행 잠금 경로로도 쓸 수 없다. 최신 판정용 별도 읽기와 두 독립 쓰기 T, 원문 토큰 검사·버전별 DTO·신규 오류 매핑을 검증한다. 실제 데이터 유무·DB 반영은 미확인 |
+
+<a id="projects-5-9"></a>
+## 5-9 프로젝트 기반 재사용 대조 · 2026-12-24
+
+| 현재 저장소의 직접 근거 | 가능한 재사용과 필요한 변경 |
+| --- | --- |
+| [AppModule](../../BE/src/app.module.ts)과 [Record controller](../../BE/src/modules/record-definition/presentation/http/user-workspace-object-record-definitions.controller.ts) → CreateWorkspaceObjectRecordDefinitionDto → [RecordWriteService](../../BE/src/modules/record-definition/application/record-write.service.ts) → [쓰기 저장소](../../BE/src/modules/record-definition/infrastructure/persistence/prisma-record-write.repository.ts) | 인증된 사용자·공간·객체 정의 경로에서 creationId(UUID v4 선택), values(선택, 최대 100)와 속성값을 다룬다. 공통 guard·DTO 검증·저장 패턴은 참고한다. 이 경로로 필수 고객·단일 초기 참여·공간 보드 판본·태그 사전·시점 금액·이전 결과를 보장할 수 없다. Record·속성·저장 View를 프로젝트나 보드로 겸용하지 않는다. PROJECT 7건은 신규다 |
+| [WorkspaceAccessQuery의 구현](../../BE/src/modules/workspace/infrastructure/persistence/prisma-workspace-access-query.repository.ts), [transaction 구현](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts), [bootstrap](../../BE/src/main.ts) | 소속 findFirst와 사람 Actor take:1만으로 회수·중복·J를 판정할 수 없다. 현재 AuthGuard 이후에도 동일 context에서 자격·판본과 실제 대상을 재검사한다. 조회용 READ ONLY RepeatableRead와 transaction 전달 기반은 재사용 후보. 읽기 전용 runner 안에서 FOR SHARE를 실행할 수 없어 최종 인가 확인용 짧은 잠금 T를 분리한다. 현 쓰기 runner가 5-9의 격리 수준·키/행 잠금을 보장하지 않는다. 신규 요청 헤더, preflight·응답 헤더 노출, ValidationPipe 전 원시 입력 검증 및 공통 예외 필터의 코드 대응은 이행 대상이다 |
+| [Prisma](../../BE/prisma/schema.prisma)의 Workspace·WorkspaceMember·Actor, ObjectDefinition·AttributeDefinition·RecordDefinition·RecordAttributeValueDefinition과 [SQL 이력](../../BE/prisma/migrations) | 20260611000000·010000의 Company·Contact와 이후 거래 관계는 20260910040000·20260911010000 등의 제거 이력과 구분한다. 20260913010000의 TeamType.PROJECT는 그룹 유형이다. 20260918010000·20260921010000의 Actor·소속 FK와 CASCADE, 20260921020000 범용 정의, 20260928010000 값 저장, 20261008030000 Actor 복합 키를 대조했다. 프로젝트 업무 원본 전용 테이블 생성·삭제 이력이나 현행 Project 모델을 찾지 못했다. 일반 그룹·속성·삭제한 거래를 복원해 대체하지 않는다 |
+
+[D04 전환](COMMON/DB-SCHEMA/PROJECT.md#migration)에서 소속·고객 복합 키 준비, 삭제 경로 차단, 새 부모와 기존 접근 참조 순서, 운영 데이터 검증·중단·복구를 구분한다. 저장소 이력만으로 실제 적용 DB나 기존 고객 데이터의 이행 가능성을 판정하지 않았다.
+
+<a id="tasks-5-10"></a>
+## 5-10 · 수행 작업과 기존 범용 저장소의 차이
+
+- **기존**. BE/src의 app.module, AuthGuard·현재 사용자 resolver, user-workspace-object-record-definitions.controller.ts, RecordWriteService·PrismaRecordWriteRepository, PrismaWorkspaceAccessQueryRepository와 TransactionManager를 대조했다. 범용 사용자 객체 아래 record 생성·목록·셀 변경은 ObjectDefinition·AttributeDefinition·RecordDefinition·RecordAttributeValueDefinition과 연결된다. 단순 소속 조회 및 첫 Actor 후보, creationId나 셀 잠금만으로 J·현재 배정 가능·사건과 여러 판본·명령 복구를 충족하지 않는다.
+- **SQL**. 20260726010000_add_deal_activity의 DealActivity는 딜 이력이며 20260910040000_remove_contact_product_deal_analytics_schema에서 DROP CASCADE됐다. 20260913010000 작업공간 기반, 20260918010000 Actor, 20260921010000 소속 FK와 20260921020000 범용 구조, 20261008030000 Actor 복합 키를 현재 schema.prisma와 대조한다. User/Workspace → WorkspaceMember, 소속 → Actor·TeamMember, Workspace/ObjectDefinition → RecordDefinition의 연쇄 영향과 업무 보존을 구별한다. 현 Prisma·유효 migration·등록 controller에 전용 작업·하위·댓글·프로젝트 수행 이력 계약은 없다.
+- **전환 후보**. 인증·공통 전송 기반과 TransactionContext를 재사용하되 실효 권한 port, 잠금 가능한 최신 READ COMMITTED 검사와 별도 snapshot, 필드 변경·오류 매핑·헤더·명령 원장은 별도 구현이 필요하다. [신규 다섯 객체](COMMON/DB-SCHEMA/TASK.md#task-schema)와 [신규 HTTP 8개](COMMON/API-SPEC/TASK_API.md#task-http)는 draft다. 구형 generic endpoint는 유지하고 기존 데이터가 실제 존재하는지는 이행 전 확인한다.

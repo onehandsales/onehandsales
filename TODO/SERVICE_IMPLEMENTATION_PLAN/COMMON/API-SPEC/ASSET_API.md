@@ -175,7 +175,7 @@ X-Membership-Revision: 4
 | AssetRef.displayName | 필수 string 또는 null | 표시 권한·필요가 없으면 null. P에는 download 질문의 안전한 파일 표시명만 허용 |
 | AssetRef.mediaType, sizeBytes | 필수 허용 MIME 문자열, 양의 정수 | 검증 결과. 이름만 표시하는 화면은 bytes를 요청하지 않는다. 저장소의 원본 위치는 미포함 |
 | PublicAssetRef | assetId·refId UUID 문자열 필수, displayName string 또는 null 필수 | P의 허용된 필드만 투영한다. 미표시 파일, 작성자·내부 소유 ID·답변 정보 없음 |
-| 소유 요청의 단일 assetId, 배열 assetIds | 해당 필드가 nullable이면 null은 제거, PATCH 누락은 유지, 전체 교체 배열 []는 비움 | 서버는 새 STAGED 또는 같은 부모·슬롯의 기존 ACTIVE만 허용한다. 배열은 유효한 UUID를 순서대로 한 번씩만 받는다. 삭제·숨김·보존을 구분한다 |
+| 소유 요청의 단일 assetId, 배열 assetIds | 해당 필드가 nullable이면 null은 제거, PATCH 누락은 유지, 전체 교체 배열 []는 비움 | 서버는 새 STAGED 또는 같은 부모·슬롯의 기존 ACTIVE만 허용한다. 배열은 유효한 UUID를 순서대로 한 번씩만 받는다. 삭제·숨김·보존을 구분한다. [CLIENT-08](CLIENT_API.md#api-client-08)의 미변경 슬롯은 호출하지 않으며 신규 명령은 새 STAGED 연결 또는 명시 제거만 허용한다 |
 | 신규 편집 키 | 조건부 header X-Asset-Draft 또는 질문별 body clientQuestionKey | TASK-15 항목 생성·DOCUMENT-11·SCHEDULING-05·LEDGER-05에서 draftId로 수신했다면 같은 UUID를 헤더에 한 번 보낸다. FORM-03의 신규 질문은 body의 해당 키를 사용한다. 소속·목적·부모·하위 행과 함께 검사한다. 업무 결과에서 발급한 영속 슬롯과 첨부 참조로 교체한다 |
 
 **응답 결합**. 단일 이미지·첨부는 업무 필드에 해당 Ref 또는 null을 넣고, 여러 첨부는 업무가 저장한 순서로 돌려준다. FORM-07은 실제 공개할 설정·질문의 해당 위치에, FORM-09는 내려받을 수 있는 저장 답변에만 `refId: UUID 문자열 또는 null`을 두고 목록의 같은 refId 하나와만 연결한다. 미표시 원본 ID·내부 슬롯 ID·배열 순서로 추정하지 않는다. 필수 참조를 찾지 못한 경우 조회 오류로 처리한다. 표시 이름만 필요한 계약·청구 첨부는 이름을 렌더링하고 02를 호출하지 않는다.
@@ -187,7 +187,7 @@ X-Membership-Revision: 4
 | 담당·소비 계약 | 확인할 동작과 저장/읽기 경계 |
 | --- | --- |
 | 5-6·7 [설정](SETTINGS_API.md) 01·03~09 | [회사 03](SETTINGS_API.md#api-settings-03)(대시보드 포함)의 settingsRevision과 브랜드 04의 brandingRevision 분리. logoChanged=true만 settingsRevision도 대조·함께 증가하고 false는 로고 변경값을 받지 않는다. 회사 조회 01, 포털 06의 현재 브랜드, 활성 공개 프로필 05가 현재 로고를 투영한다. 포털 07은 헤더만 명시 저장하고 공개 프로필 권한을 얻지 않는다. [개인 08/09](SETTINGS_API.md#personal-fe)는 A의 현재 photoRefId로 읽고 본인 프로필 판본으로 확정한다. 같은 사진을 유지한 텍스트 수정으로 개인 판본이 올라가도 기존 연결 판본은 그대로다. 02는 현재 포인터와 권한을 확인하며 조회 실패는 제거 지시가 아니다 |
-| 5-8 [고객](CLIENT_API.md) 01·02·08 | 목록·상세의 같은 avatar, imageRevision을 교체·제거 때 검사하고 두 화면을 갱신한다. 다른 업무의 고객 선택지는 불필요한 이미지를 받지 않는다 |
+| 5-8 [고객](CLIENT_API.md) 01·02·08 | 목록·상세의 같은 avatar, imageRevision을 교체·제거 때 검사하고 두 화면을 갱신한다. [08](CLIENT_API.md#api-client-08) 응답은 판본 확인용이며 현재 AssetRef는 목록·상세에서 재조회한다. 목록은 표시 파일명을 제외하고 상세의 편집 초기값에만 안전한 이름을 제공한다. 다른 업무의 고객 선택지는 불필요한 이미지를 받지 않는다 |
 | 5-10·11 [할 일](TASK_API.md) 02·11·12·15·16 | 12의 상세와 15의 항목 저장, 16의 원본 판본·목적 프로젝트 검사 후 새 작업·하위·첨부 ID를 전부 함께 생성한다. 02에서 복사본의 권한으로 조회한다. 11의 보관/삭제나 템플릿 변경은 반대편과 과거 시간 기록을 지우지 않는다 |
 | 5-14·16 [문서](DOCUMENT_API.md) 01·02·04·05·10·11 | 생성 시 회사 기본값과 실제 로고 참조를 같은 시점에 복사한다. [제안은 선저장 전 기준](../DB-SCHEMA/COMPANY.md#snapshot)이 달라지면 본 생성을 중단한다. brandingRevision만 같아도 회사 세부를 통해 로고가 바뀔 수 있다. 이후 제안 표지 저장/전달 미리보기와 계약 SOW·브랜드는 해당 문서 기준이다. 고객·프로젝트 선저장은 실패해도 유지한다 |
 | 5-17·19 [청구](INVOICE_API.md) 02~04·07·10·11 | 생성 브랜드, 현재 문서 내용과 공간 표시 설정을 나눈다. 편집의 attachmentIds는 수신/유지 assetId, 발송의 attachmentIds는 저장된 첨부 refId의 부분집합이다. 청구 원문의 첨부 refId와 새 DELIVERY 참조의 대응을 같은 T에 남겨 전체 content와 실제 선택 부분집합·순서를 구별한다. 목의 copyContent는 회사 브랜드를 별도 복사하지 않는다. 문서의 생성 시점 BRAND가 전달본에 필요할 경우 그 불변 로고도 고정하는 설계 후보이며 현 회사 값을 다시 찾지 않는다. 예약 취소로 이력 파일을 정리하지 않는다. INV-007은 선택·전달 기록이며 추가 사용자 바이트 요청이 아니다. 외부 메일 전송은 별도 조건이다 |
