@@ -68,7 +68,7 @@
 - **HTTP·접근:** `POST /api/workspaces/:workspaceId/invoices` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
 - **요청 DTO 후보 `InvoiceCreateRequest`:** body clientId:id,projectId:id,kind:single/recurring/subscription,issueDate:date,dueDate:date,recurrence?:{count:int1~99,unit:weeks/months,end:manual/date,endDate?:date}. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
 - **응답 DTO 후보 `InvoiceCreateResponse`:** 201 InvoiceDetail(Drafted). 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 같은 고객/프로젝트·날짜1900~9998·기한/반복 종료≥발행 검증. 최초 접수한 생성 의도의 입력과 청구 기본값 snapshot을 고정해 동일 의도 실패 재시도에 변경된 기본값을 새로 섞지 않는다. 회사 브랜드/당사자 snapshot으로 Drafted 생성, single은 숨은 반복값 미저장. 최종 snapshot 고정 시점의 구현 세부는5단계에서 FE creations와 대조한다.
+- **처리·데이터 연결:** 같은 고객/프로젝트·날짜1900~9998·기한/반복 종료≥발행 검증. 최초 접수한 생성 의도의 입력과 청구 기본값 snapshot을 고정해 동일 의도 실패 재시도에 변경된 기본값을 새로 섞지 않는다. 회사 브랜드/당사자 snapshot으로 Drafted 생성, single은 숨은 반복값 미저장. 최종 snapshot 고정 시점의 구현 세부는5단계에서 FE creations와 대조한다. [회사 원본 관찰과 확정](../DB-SCHEMA/COMPANY.md#snapshot)에 따라 최초 의도에 고정한 청구 기본값과 생성 직전의 회사·주소·브랜드를 나눈다. 이미 생성됐다면 당시 문서와 독립 로고 참조를 유지한다.
 - **저장·rollback·이력:** T: 문서+기본값/브랜드snapshot+의도. 후속편집취소는이문서삭제아님. 반복설정실제발행worker없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** 동일 의도는 `API-INVOICE-03+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
 - **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.

@@ -1,6 +1,6 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 작성 완료 / 별도 검토 대기. 5-7 이후와 실제 구현은 미착수다.
+4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 이후와 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
 
@@ -106,3 +106,5 @@
 | [서버 조립](../../BE/src/main.ts), AuthGuard/AdminGuard·요청 ID·예외 필터, TransactionManager와 읽기 snapshot 기반 | 기존 whitelist·forbid·transform, 자격·오류 처리와 transaction context 전달을 재사용할 수 있다 | 신규 JSON 원형 검증·경로/오류 매핑·CORS 허용 헤더와 추적 ID 노출·로그 비식별화·동일 T 잠금 참여는 후속 확인이다. 기존 Admin me는 사업 공간 권한이 없다 |
 
 이번 근거는 저장소의 소스와 migration 파일이다. 배포된 스키마·데이터·요청 결과나 실제 공개 상태를 확인하지 않았다.
+
+**2026-12-24 추가 대조**. Actor(id,workspaceId)의 유일 인덱스는 schema.prisma와 `20261008030000_create_list_definition_entry_and_values`의 SQL에서 확인된다. [회사 명령](COMMON/DB-SCHEMA/COMPANY.md#command)은 이 키를 참조하고 소속·계정 일치까지 application이 확인한다. 기존 User·Workspace → WorkspaceMember → Actor의 연쇄 삭제와 신규 RESTRICT가 충돌할 수 있어 과거 참조 이행이 선행한다. RequestIdMiddleware의 trim·128자 제한은 신규 UUID 검사와 다르다. 기존 User/Admin 허용 Origin·credentials만으로 X-Company-Result의 전달·로그 제거·X-Request-Id의 브라우저 노출이 보장되지 않는다.

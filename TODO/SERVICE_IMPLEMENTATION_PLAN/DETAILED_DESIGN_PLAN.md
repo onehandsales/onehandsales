@@ -1,6 +1,6 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-23 KST · **[5-6 작성 완료 / 별도 검토 대기](EXECUTION_PLAN.md#stage5-6-draft-20261223)** · [SETTINGS 01~07](COMMON/API-SPEC/SETTINGS_API.md#company-contract) · [DB](COMMON/DB-SCHEMA/COMPANY.md) · draft
+2026-12-24 KST · **[5-6 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-6-review-20261224)** · [SETTINGS 01~07](COMMON/API-SPEC/SETTINGS_API.md#company-contract) · [DB](COMMON/DB-SCHEMA/COMPANY.md) · draft
 
 2026-12-23 KST · **[5-5 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-5-review-20261223)** · [API](COMMON/API-SPEC/ASSET_API.md) · [DB](COMMON/DB-SCHEMA/ASSET.md) · draft
 
@@ -45,7 +45,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [5-3](#unit-5-3) | 인증 challenge·계정 삭제 요청 | 6 | [5-1](#unit-5-1) · [5-2](#unit-5-2) | [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218) |
 | [5-4](#unit-5-4) | 작업공간·소속·초대·접근 문맥 | 6 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) | [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218) |
 | [5-5](#unit-5-5) | 파일 수명·인가된 바이트 접근 | 2 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-4](#unit-5-4) | [5-5 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-5-review-20261223) |
-| [5-6](#unit-5-6) | 회사·브랜드·포털·공개 프로필 | 7 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-5](#unit-5-5) | 5-6 작성 완료 / 별도 검토 대기 |
+| [5-6](#unit-5-6) | 회사·브랜드·포털·공개 프로필 | 7 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-5](#unit-5-5) | 5-6 별도 검토·보완 완료 |
 | [5-7](#unit-5-7) | 개인 표시 프로필·알림 선호 | 4 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-5](#unit-5-5) | 미착수 |
 | [5-8](#unit-5-8) | 고객·담당자·사용자 필드 | 8 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5) | 미착수 |
 | [5-9](#unit-5-9) | 프로젝트·태그·업무 조건 | 7 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-8](#unit-5-8) | 미착수 |
@@ -105,8 +105,8 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | 5-2 계정 ↔ 5-7 표시 프로필 | 5-7 때 | 기존 User와 표시 필드 호환, 로그인 이메일 불변, 계정/세션 응답 소비 영향 |
 | 5-4 접근 ↔ 5-9 프로젝트 | 5-9 때 | Collaborator 선택/Partner 전체 범위, 프로젝트 존재/소속 검사, 회수 후 과거 참조 |
 | 5-5 파일 ↔ 모든 파일 소비 단위 | [파일 인계표](COMMON/API-SPEC/ASSET_API.md#consumers) 기준으로 각 소비 단위에서 확인하고 [제출 자격](COMMON/API-SPEC/ASSET_API.md#submission)은 5-22에서 재확인 | A/업무/P/S의 전송 직전 인가, 참조 확정과 정리 경합, 복사·snapshot 보존, 제출 소모와 접수 조회권 분리 |
-| 5-6 브랜드 ↔ 5-14/16/17 문서·5-18 표시 설정 | 각 문서 및 5-18 때 | 저장 버전과 snapshot 출처, 로고 변경, 현재 표시값과 과거 문서 값 구분 |
-| 5-6 초기 설정·공개·브랜드 ↔ 5-7~9·5-19·21·24·29 | 각 소비 단위의 작성과 별도 검토 | 담당 계정과 표시명·CRM 회사·공간명 구분, 기존 금액 유지, 발송 snapshot과 폼·예약 고유 로고, 대시보드의 회사 완료 표시와 상세 창·파일 권한 |
+| 5-6 브랜드 ↔ 5-14/16/17 문서·5-18 표시 설정 | 각 문서 및 5-18 때 | 저장 버전과 snapshot 출처, 로고 변경, 현재 표시값과 과거 문서 값 구분. [제안 선조회·계약 당사자·청구 최초 의도](COMMON/DB-SCHEMA/COMPANY.md#snapshot)와 실제 문서 확정을 따로 대조한다. |
+| 5-6 초기 설정·공개·브랜드 ↔ 5-7~9·5-19·21·24·29 | 각 소비 단위의 작성과 별도 검토 | 담당 계정과 표시명·CRM 회사·공간명 구분, 기존 금액 유지, 발송 snapshot과 폼·예약 고유 로고, 대시보드의 회사 완료 표시와 상세 창·파일 권한. 5-7은 담당 계정 표시권, 5-29는 완료 요약과 팀 안내의 독립 실패를 재확인한다. |
 | 5-10 작업 ↔ 5-11 상태/삭제 ↔ 5-12 시간 | 5-11/5-12 때 | 전체 편집 DTO·상태 ID, 상세 시간 합계, 작업 삭제 뒤 시간/작업명·활동 보존 |
 | 5-12 시간 ↔ 5-17 청구 ↔ 5-19 발송 | 5-17/5-19 때 | 시간 준비 취소·원본 불변, 같은 문서 중복과 다른 문서 발송 충돌의 구분 |
 | 5-17 청구 ↔ 5-18 기본값 | 5-18 때 | 생성 시 최초 기본값 snapshot 고정·동일 의도 복구와 기존 문서 표시 설정 |
@@ -186,7 +186,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 - **소유 API:** [API-SETTINGS-01](COMMON/API-SPEC/SETTINGS_API.md#api-settings-01), [API-SETTINGS-02](COMMON/API-SPEC/SETTINGS_API.md#api-settings-02), [API-SETTINGS-03](COMMON/API-SPEC/SETTINGS_API.md#api-settings-03), [API-SETTINGS-04](COMMON/API-SPEC/SETTINGS_API.md#api-settings-04), [API-SETTINGS-05](COMMON/API-SPEC/SETTINGS_API.md#api-settings-05), [API-SETTINGS-06](COMMON/API-SPEC/SETTINGS_API.md#api-settings-06), [API-SETTINGS-07](COMMON/API-SPEC/SETTINGS_API.md#api-settings-07).
 - **객체·경계:** D14 WorkspaceCompany·PortalSettings·CompanyCommand. D01 계정, D02 초기 공간·소속, D16 파일 원본은 각 소유 port로 연결한다. 고객별 포털 인증이나 유료 기능은 포함하지 않는다.
 - **선행·연결:** [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-5](#unit-5-5). 초기 Owner·가입 확인·초대 복귀·제한 자격과 실제 업무 권한을 나눈다. 대시보드 상세와 회사 설정은 같은 01/03 및 ASSET 경로다.
-- **산출물 정본:** [SETTINGS 01~07](COMMON/API-SPEC/SETTINGS_API.md#company-contract) · [회사 DB](COMMON/DB-SCHEMA/COMPANY.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-6-draft-20261223). 설정 08~11은 후속 단위, 12는 5-3 소유다.
+- **산출물 정본:** [SETTINGS 01~07](COMMON/API-SPEC/SETTINGS_API.md#company-contract) · [회사 DB](COMMON/DB-SCHEMA/COMPANY.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-6-draft-20261223) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-6-review-20261224). 설정 08~11은 후속 단위, 12는 5-3 소유다.
 - **작성 완료 기준:** 회사 설정·온보딩과 브랜드/로고 revision, 포털 필드 저장·공개 투영. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** 브랜드만/로고 동반 변경, 공개 slug·표시 필드·선저장. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다. 초기 대상과 초대 복귀, 포털 저장 후 재조회, 주소 변경·비활성 후 바이트 권한, 교차 저장·명령 복구와 문서 보존을 포함한다.
 - **미결·차단:** [5-6 영향](OPEN_QUESTIONS.md#company-5-6). 기존 공간 이행·초기 공개와 주소 재사용·보존 기한·실저장소 검증은 조건부다.

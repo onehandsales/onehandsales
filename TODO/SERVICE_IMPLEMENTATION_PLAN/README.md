@@ -1,8 +1,8 @@
 # OneHand CRM 서비스 구현 계획
 
-갱신 · 2026-12-23 KST
+갱신 · 2026-12-24 KST
 
-**5-6 작성 완료 / 별도 검토 대기** · [회사·브랜드·포털·공개 프로필](DETAILED_DESIGN_PLAN.md#unit-5-6) · [DB](COMMON/DB-SCHEMA/COMPANY.md) · [SETTINGS 01~07](COMMON/API-SPEC/SETTINGS_API.md#company-contract) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-6-draft-20261223) · [미결](OPEN_QUESTIONS.md#company-5-6). 다음 작업은 사용자 요청에 따른 5-6 별도 검토다.
+**5-6 별도 검토·보완 완료** · [회사·브랜드·포털·공개 프로필](DETAILED_DESIGN_PLAN.md#unit-5-6) · [DB](COMMON/DB-SCHEMA/COMPANY.md) · [SETTINGS 01~07](COMMON/API-SPEC/SETTINGS_API.md#company-contract) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-6-draft-20261223) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-6-review-20261224) · [미결](OPEN_QUESTIONS.md#company-5-6). 다음은 별도 요청 시 [5-7 개인 표시 프로필·알림 선호 작성](DETAILED_DESIGN_PLAN.md#unit-5-7)이다. 5-7 이후·6단계·구현은 미착수다.
 
 **5-5 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [파일 수명·인가된 바이트 접근](DETAILED_DESIGN_PLAN.md#unit-5-5) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-5-draft-20261223) · [별도 검토](EXECUTION_PLAN.md#stage5-5-review-20261223) · [확정 전 확인](OPEN_QUESTIONS.md#assets-5-5).
 
@@ -76,7 +76,7 @@ FE·기존 결정에 답이 있는 항목은 직접 반영하고, 동작 충돌�
 | 기능명세 | 3차 소스 대조·보완 / 실행 검증 한계 기록 | [기능명세](FUNCTIONAL_SPEC.md), [3차 검토 결과](EXECUTION_PLAN.md#stage2-third-review-20261216) |
 | 데이터 관계 초안 | 125개 2차 검토·보완 완료 / 후속 잔여 추적 | [데이터 관계](DATA_RELATIONSHIPS.md), [작성 기록](EXECUTION_PLAN.md#stage3-draft-20261216) |
 | API 윤곽 | 4단계 별도 검토·보완 완료 / 후속 잔여 유지 · draft | [125개 대응·142개 후보](API_OUTLINE.md) |
-| DB/API 상세 설계 | 29개 작업 단위 유지, 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 작성 완료 / 별도 검토 대기, 5-7 이후 미착수 | [작업 단위](DETAILED_DESIGN_PLAN.md) |
+| DB/API 상세 설계 | 29개 작업 단위 유지, 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 별도 검토·보완 완료, 5-7 이후 미착수 | [작업 단위](DETAILED_DESIGN_PLAN.md) |
 | 5단계 공통 작업 방식 | 작성·자체 점검 및 별도 검토·보완 완료, 후속 미결·검증 잔여 유지 | [공통 규칙 별도 검토](EXECUTION_PLAN.md#design-rules-review-20261223) · [작성·자체 점검](EXECUTION_PLAN.md#design-rules-draft-20261223) |
 | 전체 설계 검토 | 미착수; 단위 검토와 별도 | 실행 계획6단계 |
 | 현재 FE의 실제 인증·업무 저장 연결 | 목 동작 단계, 실연동 구현·검증 예정 | 실행 계획 7~8단계 |

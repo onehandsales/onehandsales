@@ -52,7 +52,7 @@
 | 현지 일정 | 현지 날짜/요일·벽시계 시간과 IANA zone을 함께 저장 | DST 중복/존재하지 않는 시간과 슬롯 계산은 5-23/5-24. 사용자 프로필 timezone을 모든 업무에 일괄 적용하지 않음 |
 | 경과 시간 | 정수 seconds. 브라우저 실행 타이머는 단조 시계 구간 합산 후 저장 명령으로 확정 | 서버가 제출 초만으로 실제 경과를 증명하지 않음. 원시 초·시간 금액과 표시용 시간 수량을 분리 |
 | 버전 | 저장 aggregate/subresource의 비음수 정수 revision. 명령별 저장 범위·증가 조건 명시 | FE contextRevision/generation과 다름. updatedAt 대체 금지. 생성/append의 입력 revision 유무와 같은 값/no-op의 증가 여부는 API C06 예외를 보존 |
-| 공란·선택 | 관계 없음은 nullable FK, 사용자 입력 공란/0/false는 해당 필드의 의미대로 보존 | 공란 외래 키, `value || default`로 0 제거, PATCH 누락을 null로 변환 금지 |
+| 공란·선택 | 관계 없음은 nullable FK, 사용자 입력 공란/0/false는 해당 필드의 의미대로 보존 | 공란 외래 키, 논리 OR 기본값 처리로 0 또는 false 제거, PATCH 누락을 null로 변환 금지 |
 
 숫자 검증은 값뿐 아니라 연산 중간값·행별 반올림·전체 합계까지 포함한다. [현행 청구 계산](../../../../FE/user-web/src/features/invoices/model/invoice-content.ts)은 bigint 계산 후 99,999,999,999 minor 한도를 검사하며, 이는 청구의 근거이지 전 업무 공통 한도는 아니다. 통화별 scale·환전·세무 적합성을 새로 확정하지 않는다. [시간 정책](../../../../AGENT/SOFTWARE_AGENT/DB_SCHEMA/TIME_AND_TIMEZONE_POLICY.md)과 [관계 값 규칙](../../DATA_RELATIONSHIPS.md#values)을 따른다.
 

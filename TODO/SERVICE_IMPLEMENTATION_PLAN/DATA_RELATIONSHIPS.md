@@ -2,7 +2,7 @@
 
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
 
-**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 작성 완료 / 별도 검토 대기. 5-7 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
+**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
 
 ## 기준과 읽는 방법
 
@@ -544,7 +544,7 @@ flowchart LR
 | 소유권·접근 | 가입 Owner 의 공간, 타 공간 회사와 분리 |
 | 저장·상태·삭제/보존 | 초안 V/M, 완료 회사 M→S; 완료 전 계정은 별도 보존 |
 | 참조·독립 복사·시점값 | 회사명/업종/국가/통화/목적 저장, 팀 제안은 실제 초대 참조 아님 |
-| 독립/함께 확정 | 목은 회사와 계정 setupComplete를 반영한다. [5-6](COMMON/DB-SCHEMA/COMPANY.md#atomic)은 대상 회사와 포털 초깃값·명령 결과를 함께 저장하고 해당 초기 공간의 회사 완료 사실에서 계정 진입 상태를 계산한다. 앞선 계정/공간 및 실제 팀 초대는 별개 |
+| 독립/함께 확정 | 목은 회사와 계정 setupComplete를 반영한다. [5-6](COMMON/DB-SCHEMA/COMPANY.md#atomic)은 대상 회사와 포털 초깃값·명령 결과를 함께 저장하고 해당 초기 공간의 회사 완료 사실에서 계정 진입 상태를 계산한다. 앞선 계정/공간 및 실제 팀 초대는 별개. INITIAL_OWNER의 공간·소속·처리자와 현재 계정이 일치해야 최초 완료할 수 있다. |
 | 금액·날짜·일관성 | 통화는 회사 선호이며 기존 문서 환산 없음; 완료 시각은 후속 사건 의미 |
 | 기존 모델 후보·근거 | B02 기반+B07 회사 설정 보완; 기존 직군 온보딩과 동일 객체 아님 |
 
@@ -603,7 +603,7 @@ flowchart LR
 | 소유권·접근 | 현재 사용자 공간/프로젝트 접근 범위 |
 | 저장·상태·삭제/보존 | 원본 M→S, 집계는 파생; 표본 과거 합계와 상세 없음 구분 |
 | 참조·독립 복사·시점값 | 원본 참조·활동 snapshot, seed 에서 가짜 상세 역생성 금지 |
-| 독립/함께 확정 | 조회는 독립; 완료 버튼은 TSK-002 원본 변경. 초기 안내의 회사 상세 창은 SET-001 회사 저장과 같은 파일·공개 상태 확정 경계를 사용한다 |
+| 독립/함께 확정 | 조회는 독립; 완료 버튼은 TSK-002 원본 변경. 초기 안내의 회사 상세 창은 SET-001 회사 저장과 같은 파일·공개 상태 확정 경계를 사용한다. 안내 요약에는 설문·제안 주소를 포함하지 않는다. |
 | 금액·날짜·일관성 | 통화별 합계·기간 date-only, 활동 instant/표본 표시 분리 |
 | 기존 모델 후보·근거 | B08 조회, B07 각 업무 원본 재사용; 별도 대시보드 원장 불필요 |
 
@@ -733,9 +733,9 @@ flowchart LR
 | 관계·수량·필수/선택 | 초기 설정을 마친 공간 1→포털 설정 1, 헤더 0..1; 고객별 설정/고객 세션 아님 |
 | 소유권·접근 | 공간 조회 경계, 변경 Owner |
 | 저장·상태·삭제/보존 | M/B→S 후보; 즉시 스위치와 명시 헤더 저장 분리, 닫기로 확정값 취소 안 됨 |
-| 참조·독립 복사·시점값 | 포털 설정은 저장값, 회사 브랜드는 현재값 참조; 헤더는 회사 로고와 독립. 회사 로고의 변경 판별에는 settingsRevision도 필요하다 |
+| 참조·독립 복사·시점값 | 포털 설정은 저장값, 회사 브랜드는 현재값 참조; 헤더는 회사 로고와 독립. 회사 로고의 변경 판별에는 settingsRevision도 필요하다. 필드별 변경은 한 포털 판본을 공유한다. 06은 선택적으로 원 의도의 당시 결과를 현재 상태와 분리해 읽는다. |
 | 독립/함께 확정 | 한 필드씩 저장, 후속 검증 실패는 재조회만 |
-| 금액·날짜·일관성 | 설정 ID/revision, 헤더 2MB; 금액/고객 인증 시각 없음 |
+| 금액·날짜·일관성 | 설정 ID/revision, 헤더 최대 2 MiB; 금액/고객 인증 시각 없음 |
 | 기존 모델 후보·근거 | B02/B07 설정 보완, 고객별 Portal 테이블/접근 세션 신설 안 함 |
 
 근거: [create-portal-store.ts](<../../FE/user-web/src/features/client-portal/data/create-portal-store.ts>) · [client-portal-tab.tsx](<../../FE/user-web/src/features/client-portal/components/client-portal-tab.tsx>) · [portal-header-dialog.tsx](<../../FE/user-web/src/features/client-portal/components/portal-header-dialog.tsx>) · [use-portal-settings.ts](<../../FE/user-web/src/features/client-portal/hooks/use-portal-settings.ts>) · F019, F022 / Q-020 — [처리 기준](OPEN_QUESTIONS.md)
@@ -1948,7 +1948,7 @@ flowchart LR
 | 저장·상태·삭제/보존 | V/B→M/S 회사 Save; 사진 선택/제거는 미확정 초안. 주소 하위 저장과 대시보드 부분 표시도 같은 상위 초안이며 실제 확정은 바깥 저장이다 |
 | 참조·독립 복사·시점값 | 현재 회사 정보와 기존 문서의 브랜드/당사자 snapshot은 독립 |
 | 독립/함께 확정 | 회사 세부+로고+공개 여부/slug를 settingsRevision 확인 후 함께 저장하고 최신 브랜드 필드는 보존. SET-002에서 로고까지 변경한 저장과는 회사 revision 충돌을 검사 |
-| 금액·날짜·일관성 | 공란 이름은 Owner 이름으로 저장, 회사 통화 변경은 환전 아님; 로고2MB |
+| 금액·날짜·일관성 | 공란 이름은 Owner 이름으로 저장, 회사 통화 변경은 환전 아님; 로고 최대 2 MiB |
 | 기존 모델 후보·근거 | B02/B07 보완, BE 공간명80자와 FE 회사명120자를 같은 필드로 강제하지 않음 |
 
 근거: [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../FE/user-web/src/features/company-settings/model/settings-types.ts>) · [index.tsx](<../../FE/user-web/src/pages/company-settings/index.tsx>) · [use-company-logo.ts](<../../FE/user-web/src/features/company-settings/hooks/use-company-logo.ts>) · F039, F040, F116 / Q-002·Q-003·Q-005 — [처리 기준](OPEN_QUESTIONS.md)
@@ -1964,7 +1964,7 @@ flowchart LR
 | 관계·수량·필수/선택 | 공간 회사 1→브랜드 기본값 1·회사 공통 로고 0..1. 로고는 SET-001과 같은 값이며 새 문서의 저장본 0..N과 구분 |
 | 소유권·접근 | Owner 변경 |
 | 저장·상태·삭제/보존 | M→S 기본값, 취소 시 기존값 유지, 과거 문서는 불변 |
-| 참조·독립 복사·시점값 | 새 문서는 companyId/defaultsRevision/defaults/logo를 복사. 현재 회사 로고와 과거 문서 snapshot은 독립이며, 현재 snapshot에 회사 settingsRevision까지 저장된다고 가정하지 않음 |
+| 참조·독립 복사·시점값 | 새 문서는 companyId/defaultsRevision/defaults/logo를 복사. 현재 회사 로고와 과거 문서 snapshot은 독립이며, 현재 snapshot에 회사 settingsRevision까지 저장된다고 가정하지 않음. live의 두 판본 고정과 업무별 선조회는 [회사 원본](COMMON/DB-SCHEMA/COMPANY.md#snapshot) 참조. |
 | 독립/함께 확정 | 브랜드만 저장하면 brandingRevision만 검사/증가하고 최신 회사/로고 보존. logoChanged=true면 회사 settingsRevision도 검사해 기본값+회사 로고+두 revision을 함께 확정; 문서 생성은 별도 처리. 실제 로고는 문서의 독립 참조로 고정한다 |
 | 금액·날짜·일관성 | 지원 헤더/로고·revision 검증; 금액 변경 없음 |
 | 기존 모델 후보·근거 | B07/D14 후보, 모든 문서를 live 참조로 단순화할 수 없음 |
@@ -1981,7 +1981,7 @@ flowchart LR
 | 객체·업무 의미 | 회사 공개 프로필 설정과 투영 |
 | 관계·수량·필수/선택 | 회사 1→활성 여부 1·slug 1, slug→전체 공간 중 회사 0..1. 비활성 회사의 slug도 다른 회사가 중복 사용할 수 없음 |
 | 소유권·접근 | Owner 설정, 외부는 활성 회사의 이름/국가/로고만 조회 |
-| 저장·상태·삭제/보존 | M→S 설정, 비활성/없는 주소는 비공개; 내부 회사 삭제 아님. 공개 조회는 비활성 상태와 없는 주소를 구분한다. 활성일 때만 현재 로고를 재인가한다 |
+| 저장·상태·삭제/보존 | M→S 설정, 비활성/없는 주소는 비공개; 내부 회사 삭제 아님. 공개 조회는 비활성 상태와 없는 주소를 구분한다. 활성일 때만 현재 로고를 재인가한다. 실제 외부 허용은 설정과 별도로 확인한다. 현재 주소의 유일성으로 구 주소의 재사용까지 막을 수 없다. |
 | 참조·독립 복사·시점값 | 현재 회사 정보를 투영하며 공개용 회사 복제 없음 |
 | 독립/함께 확정 | 회사 세부 저장 시 공개 여부/slug를 함께 검증·확정. 저장소의 모든 다른 공간과 slug 중복 검사; 비활성화는 주소 해제/삭제가 아님 |
 | 금액·날짜·일관성 | slug는 소문자/숫자/분리 하이픈 1~60자. 예약 주소는 공간/유형 ID로 식별하며 slug 중복을 허용하므로 SCH-002와 유일성 범위를 통일하지 않음 |

@@ -99,7 +99,7 @@
 | 02/03 kind | string session / verify-email(02) / two-factor(03) | 성공 분기 판별자. 제한 분기에서는 일반 세션 필드 없음 |
 | 02/03 session의 accountId | string U | 검증된 User.id. 07의 id와 일치해야 함 |
 | 02 session의 workspaceId | string W | 일반 가입으로 함께 확정한 초기 공간. 03에서는 NAV-01로 현재 접근 조회 |
-| 02/03 session의 onboardingRequired | boolean true/false | 02 최초 회사 설정은 true. 03은 해당 계정의 실제 설정 완료 여부를 소유 port로 확인. 권한 부여 값이 아님 |
+| 02/03 session의 onboardingRequired | boolean true/false | 02 최초 회사 설정은 true. 03 및 12의 정상 로그인은 Workspace에서 현재 계정의 일반 초기 소속 근거를 얻고 Company.SetupSummary에서 해당 공간의 미완료 여부를 확인. 권한 부여 값이 아님 |
 | 02/03 제한 분기의 limitedChallenge.id | string `ch_7` | 서버 UUID 문자열(예시는 축약). 단독 인증 불가 |
 | limitedChallenge.purpose | string email-verification / second-factor | 각각 09 또는 12에 연결. 13은 같은 목적의 상태 조회 |
 | limitedChallenge.status | string valid | 발급 직후 사용 가능. 만료·교체·취소는 5-3 소유 |
@@ -291,7 +291,7 @@
 | REQ-QUA-006·010 | TTL과 회수·로그인 시각은 UTC 순간이다. 표시 언어가 기존 업무 통화·날짜를 바꾸지 않는다. 장애 추적·복구 시간·브라우저 안정성은 Q-026 실행 전 미확인 |
 | REQ-QUA-011·012 | 안내/목 성공·공급자 접수·실제 인증·내부 확정을 구분한다. 가입으로 외부 메일·결제·공개 선택 상품 구매를 확정하지 않는다 |
 
-[복귀 함수](../../../../FE/user-web/src/features/preview/model/preview-return-path.ts)는 `/app` 경계와 동일 origin을 확인하고 역슬래시·잘못된 경로 인코딩·탈출을 거절한다. 현재 FE는 유효 경로의 ID 대소문자·query·hash를 보존하며 기본은 `/app`이다. live 초대 복귀는 [NAV-01](NAV_API.md#api-nav-01)처럼 검증한 두 ID만으로 앱 경로를 재구성한다. 로그인·추가 인증·온보딩 전에 query·hash를 제외하고, 인계 자격은 복귀 주소와 공개 선택 상태에 넣지 않는다. 이메일 로그인은 추가 인증 → 초기 설정 필요 시 `/onboarding`과 검증된 returnTo → 설정 완료 후 공개 선택이 있으면 `/auth/continue` → 그 외 허용 목적지 순으로 분기한다. 인증 중 취소와 이미 확정된 가입/회수의 취소를 구분한다. mock의 actorId와 live 계정/소속 매핑은 분리한다.
+[복귀 함수](../../../../FE/user-web/src/features/preview/model/preview-return-path.ts)는 `/app` 경계와 동일 origin을 확인하고 역슬래시·잘못된 경로 인코딩·탈출을 거절한다. 현재 FE는 유효 경로의 ID 대소문자·query·hash를 보존하며 기본은 `/app`이다. live 초대 복귀는 [NAV-01](NAV_API.md#api-nav-01)처럼 검증한 두 ID만으로 앱 경로를 재구성한다. 초대 복귀는 로그인·추가 인증·온보딩 전에 query·hash를 제외하고, 인계 자격은 복귀 주소와 공개 선택 상태에 넣지 않는다. 이메일 로그인은 필요한 추가 인증 뒤 NAV-01을 따른다. 초기 미완료면 `/onboarding` 후 검증된 returnTo가 우선이고 대시보드에서 유효한 공개 선택을 명시적으로 이어간다. 로그인 시 이미 완료면 유효한 공개 선택이 있을 때 `/auth/continue`, 그 외에는 허용 목적지다. 인증 중 취소와 이미 확정된 가입/회수의 취소를 구분한다. mock의 actorId와 live 계정/소속 매핑은 분리한다.
 
 5-3은 [09~13](#challenge-wire)과 [본인 삭제 요청 확인](SETTINGS_API.md#api-settings-12)을 소유한다. 5-4는 일반 가입 초기 공간, 초대 신규/기존 수락, 소속 회수와 NAV-01을 소유한다. 5-6은 회사 설정 완료 판정, 5-7은 표시 프로필과 로그인 주소의 분리를 재확인한다. [미결](../../OPEN_QUESTIONS.md#auth-5-2)과 코드 이행·실행 검증이 남아 있다. 5-5와 인증된 모든 업무는 검증된 계정·세션·세대를 받아 소속·프로젝트·대상별 권한을 다시 확인한다. 외부 주체, 이전 화면의 Actor, ADMIN 값은 파일이나 업무의 접근 근거가 아니다. 5-6은 대상 공간이 지정된 설정 완료 결과, 5-7은 기존 표시값과 언어의 읽기/변경 경계만 소유한다.
 
@@ -386,7 +386,7 @@
 - **요청 DTO** AuthTwoFactorRequest. path, 제한 쿠키, 공통 POST 헤더. body `{"action":"verify","code":"012345"}`(형식 예시), `{"action":"resend"}` 또는 `{"action":"cancel"}`. verify에만 code string 필수. 현 화면은 숫자만 남기고 최대 6자리, 짧은 입력도 제출될 수 있다. 제안은 ASCII 숫자 여섯 자리만 검증 요청으로 전달하고 짧은 값은 같은 입력 안내로 처리한다. 선행 0 보존. 목의 실패 횟수·표본값·횟수 초기화를 운영 규칙으로 채택하지 않는다.
 - **성공** 200 AuthTwoFactorResponse. verify는 [03 정상 분기](#session-response)와 같은 `{"kind":"session","accountId":"U","onboardingRequired":false,"accessToken":"<App자격>","accessTokenExpiresAt":"T","refreshToken":null,"refreshContext":"<세대 선택값>"}`이다. 4단계의 workspaceId 필수 가정은 제거한다. 접근 가능한 공간은 07 이후 NAV-01에서 확인한다. resend는 `{"kind":"two-factor","limitedChallenge":{"id":"ch_10","purpose":"second-factor","status":"valid","expiresAt":"T","attemptState":"ready"}}`만 반환한다. attemptState는 새 세대 입력 가능을 뜻하는 고정 문자열이다. cancel은 `{"challengeStatus":"cancelled","nextAction":"login"}`만 반환한다. [쿠키 규칙](#challenge-wire)을 따른다.
 - **처리** 유효한 03의 1차 자격·원 로그인 순번과 최신 세대만 허용한다. 확인권 선점과 취소/교체 중 한 건만 성공한다. [12 저장](../DB-SCHEMA/AUTH.md#challenge-commit)에서 동일 제출의 실패를 한 번만 센다. 재요청은 남은 문맥과 누적 제한을 확인하고 만료 코드도 새 id로 교체할 수 있다. 입력 수정·재전송·여러 탭 경합 뒤 이전 id로 확정할 수 없다. 대기 중 업무·Admin 접근 불가. 04 소셜 교환에서 같은 단계가 필요하면 공급자와 대상 연결·04 반환 분기를 먼저 재검토하며 지금은 추가 인증을 우회해 발급하지도, 등록/관리 화면을 만들지도 않는다. 재요청 자체의 명시 취소나 지연 응답 무시는 이미 교체한 이전 코드를 되살리지 않는다. LOCKED·EXPIRED 재요청은 운영 제한과 현재 계열·원문맥이 모두 허용할 때만 가능하다. EXPIRED의 명시 취소는 효력이 끝난 코드에 포기 이력만 더한다. 이전 코드 부활이나 누적 제한 초기화는 없다. 재요청에서 새 valid 응답은 공급자 발급 입증 후에만 허용한다. 1차 자격 입증 뒤 미결 암호 변경은 대기, 확정된 차단선에 밀리면 이전 코드를 폐기하고 로그인으로 돌린다.
-- **오류·복귀·검증** 400 형식/불일치 시 입력 초점, 409 만료 또는 429 제한은 허용 조건에 따라 재요청 또는 로그인 복귀, 401 차단/자격 상실은 로그인 복귀. 세대 변경·기기 충돌은 각각 409 AUTH_ATTEMPT_STALE·DeviceSlotAlreadyRegistered, 외부 장애 503. 재요청 성공은 코드·오류를 비우고 cookie는 유지한다. 실패·응답 소실은 이전 id로 13 확인 후 안전하게 이어간다. 확인 성공 뒤 서명 실패·정지·삭제·06·이전 탭의 finally를 별도로 검증한다. [복귀](#entry)는 초기 설정 필요 시 온보딩과 안전한 returnTo, 완료 뒤 공개 의도가 있으면 `/auth/continue`, 그 외 안전한 목적지 순이다. 재요청 직후 아직 준비 중이면 409 CHALLENGE_PENDING, 발급 실패 확정이면 로그인 복귀다. 확인 중의 입력 수정만으로 새 인증을 시작하지 않는다. 빈 값·짧은 값은 400 ValidationError이며 공급자 불일치로 집계하지 않는다.
+- **오류·복귀·검증** 400 형식/불일치 시 입력 초점, 409 만료 또는 429 제한은 허용 조건에 따라 재요청 또는 로그인 복귀, 401 차단/자격 상실은 로그인 복귀. 세대 변경·기기 충돌은 각각 409 AUTH_ATTEMPT_STALE·DeviceSlotAlreadyRegistered, 외부 장애 503. 재요청 성공은 코드·오류를 비우고 cookie는 유지한다. 실패·응답 소실은 이전 id로 13 확인 후 안전하게 이어간다. 확인 성공 뒤 서명 실패·정지·삭제·06·이전 탭의 finally를 별도로 검증한다. [복귀](#entry)는 위 로그인과 같다. 초기 설정을 이번에 마치면 안전한 returnTo, 이미 완료한 계정은 유효한 공개 의도가 있으면 `/auth/continue`, 그 외에는 안전한 목적지다. 재요청 직후 아직 준비 중이면 409 CHALLENGE_PENDING, 발급 실패 확정이면 로그인 복귀다. 확인 중의 입력 수정만으로 새 인증을 시작하지 않는다. 빈 값·짧은 값은 400 ValidationError이며 공급자 불일치로 집계하지 않는다.
 
 <a id="api-auth-13"></a>
 ## API-AUTH-13 — 제한된 인증 challenge 상태 확인

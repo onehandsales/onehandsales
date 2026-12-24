@@ -32,8 +32,8 @@
 - **담당·목적:** Proposals application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
 - **HTTP·접근:** `GET /api/workspaces/:workspaceId/proposals` · N. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
 - **요청 DTO 후보 `DocumentProposalsRequest`:** query proposalId?:id,projectId?:id,clientId?:id,q?:string,status?:enum + C04. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `DocumentProposalsResponse`:** 200 ProposalSummary[] 또는 ProposalDetail:id,title,templateId,clientId,projectId,currency,status,sections[],packages[],style(표지 AssetRef|null, 전달 창 미리보기 포함),sender/recipient snapshot,deliveries[],acceptance:null 가능,archivedAt/expirationDate:null 가능,brandSnapshot(생성 시 고정한 [로고 참조](ASSET_API.md#consumers) 또는 로고 없음),revision. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** Proposals query로 현행read범위자료. 미리보기는 동일상세렌더, 공개고객수락 API 없음.
+- **응답 DTO 후보 `DocumentProposalsResponse`:** 200 ProposalSummary[] 또는 ProposalDetail:id,title,templateId,clientId,projectId,currency,status,sections[],packages[],style(표지 AssetRef|null, 전달 창 미리보기 포함),sender/recipient snapshot,deliveries[],acceptance:null 가능,archivedAt/expirationDate:null 가능,brandSnapshot(생성 시 고정한 [로고 참조](ASSET_API.md#consumers) 또는 로고 없음),revision. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정. PRO-001의 생성 권한을 확인한 선조회에만 [회사·발신자 비교 근거](../DB-SCHEMA/COMPANY.md#snapshot)를 함께 제공한다. 현재 목록·기존 문서에 새 발신 정보를 섞지 않는다.
+- **처리·데이터 연결:** Proposals query로 현행read범위자료. 미리보기는 동일상세렌더, 공개고객수락 API 없음. 선저장 전에 생성 주체와 공간, 회사 두 판본·현재 로고 및 발신자 원본을 같은 시점으로 묶어 비교할 수 있는 불투명 값을 제공하는 후보다. 편집 자격이나 파일 접근권이 아니며 발신 이메일 원문을 노출하지 않는다.
 - **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
 - **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
@@ -47,9 +47,9 @@
 - **호출 화면·소비자:** User Web — `/app/proposals`, 프로젝트 문맥의 생성, Owner 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
 - **담당·목적:** Proposals application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
 - **HTTP·접근:** `POST /api/workspaces/:workspaceId/proposals` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `DocumentProposalcreateRequest`:** body templateId:id,clientId:id,projectId:id. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
+- **요청 DTO 후보 `DocumentProposalcreateRequest`:** body templateId:id,clientId:id,projectId:id. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용. PRO-001의 선조회에서 받은 비교값도 인계한다. 전송 형식·시도 결합과 실패 재시도는 5-14에서 구체화한다.
 - **응답 DTO 후보 `DocumentProposalcreateResponse`:** 201 ProposalDetail(Drafted). 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 고객/프로젝트 관계와 지원템플릿 확인→회사브랜딩 port snapshot→문서 생성.
+- **처리·데이터 연결:** 제안은 [회사 원본 관찰과 확정](../DB-SCHEMA/COMPANY.md#snapshot)에 따라 발신 회사명·브랜드를 선저장 전에 함께 읽는다. 고객/프로젝트 독립 선저장 후 본 생성에서 현재 권한·관계·템플릿과 비교값의 회사·로고·발신자 원본를 재확인한다. 충돌로 제안을 중단해도 선저장은 유지한다. 확인된 기존 생성 결과는 현재 결과 접근을 검사해 먼저 복구한다.
 - **저장·rollback·이력:** T: 제안초기내용/브랜드 snapshot+의도. 앞서CLIENT/PROJECT로 만든자료는독립, 제안실패/취소로삭제안함. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** 동일 의도는 `API-DOCUMENT-02+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
 - **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
@@ -176,8 +176,8 @@
 - **담당·목적:** Contracts application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
 - **HTTP·접근:** `GET /api/workspaces/:workspaceId/contracts` · N. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
 - **요청 DTO 후보 `DocumentContractsRequest`:** query contractId?:id,projectId?:id,clientId?:id + C04. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `DocumentContractsResponse`:** 200 ContractSummary[] 또는 ContractDetail:id,title,client/project 식별(basics),basics/payment/body,authorId/name/email,brandSnapshot(생성 시 고정 로고 AssetRef|null),signature:null 가능,status,type,createdAt,revision; sentAt/customerSignature는 현행 미제공 null. basics의 SOW는 [첨부 참조](ASSET_API.md#consumers) 또는 null로 반환하고 이름만 표시한다. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 저장계약과당시본문읽기. 개인가이드진행은workspace+user+contract 브라우저상태, API저장없음.
+- **응답 DTO 후보 `DocumentContractsResponse`:** 200 ContractSummary[] 또는 ContractDetail:id,title,client/project 식별(basics),basics/payment/body,authorId/name/email,brandSnapshot(생성 시 고정 로고 AssetRef|null),signature:null 가능,status,type,createdAt,revision; sentAt/customerSignature는 현행 미제공 null. basics의 SOW는 [첨부 참조](ASSET_API.md#consumers) 또는 null로 반환하고 이름만 표시한다. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정. 계약 생성 선택이 허용된 조회에만 회사명 기본값과 별도 작성자 이름을 구분해 투영한다. 계약의 당시 당사자와 구분한다.
+- **처리·데이터 연결:** 저장계약과당시본문읽기. 개인가이드진행은workspace+user+contract 브라우저상태, API저장없음. 회사명 선택은 Company.DocumentDefaults의 제한 조회를 쓰며 개인 설정·전체 회사 편집 권한은 요구하지 않는다.
 - **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
 - **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
@@ -193,7 +193,7 @@
 - **HTTP·접근:** `POST /api/workspaces/:workspaceId/contracts` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
 - **요청 DTO 후보 `DocumentContractcreateRequest`:** body templateId:id(지원 Design),clientId:id,projectId:id,basics:{country:US,region:CA,throughCompany:boolean,companyName:string,businessType:string,representative:string,title:string,clientKind:company/individual,clientName:string,scopeText:string1~4000,sowAssetId:id|null},payment:{method:hourly,currency:USD,invoiceWhen:end,rate:decimal>0,deposit:decimal≥0,days:int0~365,lateFee:decimal0~100,start:date,end:date,autoSend:boolean}. 회사/개인 분기에 맞는 당사자명 trim1~200, 회사 businessType4종, 적용되는 title≤200; 금액상한999999999.99·소수2자리, 날짜1900~9998·start≤end.
 - **응답 DTO 후보 `DocumentContractcreateResponse`:** 201 ContractDetail(Drafted/Standardized). 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 고객/프로젝트·지원 양식·전체 조건 검증→회사/작성자 port snapshot→계약/본문 확정. 개인이면 companyName/businessType/title은 저장 시 공란, sole proprietorship이면 title 공란으로 현재 정규화 보존. 화면 분기 중 초안 보존과 최종 저장 정규화를 구분하며 비활성 값을 일괄 필수화하지 않는다.
+- **처리·데이터 연결:** 고객/프로젝트·지원 양식·전체 조건 검증→회사/작성자 port snapshot→계약/본문 확정. 개인이면 companyName/businessType/title은 저장 시 공란, sole proprietorship이면 title 공란으로 현재 정규화 보존. 화면 분기 중 초안 보존과 최종 저장 정규화를 구분하며 비활성 값을 일괄 필수화하지 않는다. [회사 원본 관찰과 확정](../DB-SCHEMA/COMPANY.md#snapshot)에 따라 사용자 당사자 입력은 유지하고 생성 시점의 브랜드·로고를 별도로 고정한다.
 - **저장·rollback·이력:** T: 계약+조건/첨부참조/snapshot+의도. 실제자동청구/법적동의외부처리없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** 동일 의도는 `API-DOCUMENT-11+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
 - **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
