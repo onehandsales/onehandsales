@@ -1,6 +1,6 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 이후와 실제 구현은 미착수다.
+4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 이후와 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
 
@@ -108,3 +108,16 @@
 이번 근거는 저장소의 소스와 migration 파일이다. 배포된 스키마·데이터·요청 결과나 실제 공개 상태를 확인하지 않았다.
 
 **2026-12-24 추가 대조**. Actor(id,workspaceId)의 유일 인덱스는 schema.prisma와 `20261008030000_create_list_definition_entry_and_values`의 SQL에서 확인된다. [회사 명령](COMMON/DB-SCHEMA/COMPANY.md#command)은 이 키를 참조하고 소속·계정 일치까지 application이 확인한다. 기존 User·Workspace → WorkspaceMember → Actor의 연쇄 삭제와 신규 RESTRICT가 충돌할 수 있어 과거 참조 이행이 선행한다. RequestIdMiddleware의 trim·128자 제한은 신규 UUID 검사와 다르다. 기존 User/Admin 허용 Origin·credentials만으로 X-Company-Result의 전달·로그 제거·X-Request-Id의 브라우저 노출이 보장되지 않는다.
+
+<a id="personal-backend"></a>
+## 5-7 개인 설정 · 2026-12-24 정적 대조
+
+[SETTINGS 08~11](COMMON/API-SPEC/SETTINGS_API.md#personal-contract) · [기존 User와 이행](COMMON/DB-SCHEMA/USER_SETTINGS.md#migration)
+
+| 실제 경로와 확인 범위 | 가능한 재사용과 보완 |
+| --- | --- |
+| [UserMeController](../../BE/src/modules/user/presentation/http/user-me.controller.ts) · [DTO](../../BE/src/modules/user/presentation/http/dto/update-my-profile.dto.ts) · [수정](../../BE/src/modules/user/application/use-cases/update-my-profile.use-case.ts) | AppModule → UserModule, AuthGuard와 CurrentUser → GET/PATCH 200. GetMyProfile은 조회 뒤 ACTIVE 검사, Update는 생략·null·빈 name, IANA·locale·국가·통화 정규화를 거친다. 현 GET은 view를 판별하지 않는다. name 80은 DTO 한도다. User.displayName은 text이며 FE의 별도 120/120 칸과 직함·사진·주소가 없다 |
+| [PrismaUserRepository](../../BE/src/modules/user/infrastructure/persistence/prisma-user.repository.ts) · [계정 조회](../../BE/src/modules/user/infrastructure/persistence/prisma-user-query.repository.ts) | updateProfile은 id로 먼저 update하고 getProfile이 OAuth를 포함해 다시 읽은 뒤 use case가 활성 상태를 검사한다. 다른 메서드의 transaction 지원만으로 이 두 호출의 공동 확정·판본 검사가 보장되지 않는다. locale mapper는 ko-KR/en으로 정규화하고 국가·통화 공란에는 KR/KRW를 쓴다. 기존 UserQuery의 신고·지원 snapshot과 공개 문의의 계정 이메일 존재 검사에는 새 표시 원본을 주입하지 않는다 |
+| [Auth 응답](../../BE/src/modules/auth/application/auth-response.ts) · [계정 저장](../../BE/src/modules/auth/infrastructure/persistence/prisma-auth.repository.ts) | 생성 때 공급자 표시 이름을 사용할 수 있고 updateUserAfterLogin은 email·접속 정보를 갱신한다. 기존 name/email projection을 새 표시 저장 경로와 분리한다. 구 소비자의 실사용·배포 상태는 미확인이다 |
+| [Prisma User](../../BE/prisma/schema.prisma) · [migration](../../BE/prisma/migrations) | 20260611000000의 nullable email/displayName 및 계정, 0614 timeZone, 0708 locale·로그인 지역, 0728 국가·통화와 한글 COMMENT, 0914 직군 완료·timestamptz 정렬, 0915 platformRole·UUID 기본값을 최종 모델과 대조했다. 계정별 알림 다섯 값·분, 별도 표시·참조·명령 결과 모델은 보이지 않는다. 과거 메시지·지원 snapshot이나 삭제된 업무 SQL을 현행 개인 선호로 쓰지 않는다 |
+| 전역 [검증·CORS](../../BE/src/main.ts)와 [오류](../../BE/src/shared/presentation/filters/http-exception.filter.ts) | transform·whitelist·forbidNonWhitelisted와 InactiveUser 403, USER_* 전역값 검증 400 등은 현행이다. EmptyRequestPipe만으로 GET의 빈 객체와 본문 부재를 구별할 수 없다. 신형 query/헤더 분기·원형 타입/중복 키 검증·개인 결과 헤더와 오류 코드는 구현이 필요하다. FE 두 앱 src의 해당 profile HTTP 실호출과 BE 알림 선호 route는 확인되지 않았다. mock의 검수 결과를 기존 BE 연동 증거로 사용하지 않는다 |

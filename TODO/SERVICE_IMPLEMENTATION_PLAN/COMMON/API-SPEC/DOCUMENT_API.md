@@ -49,7 +49,7 @@
 - **HTTP·접근:** `POST /api/workspaces/:workspaceId/proposals` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
 - **요청 DTO 후보 `DocumentProposalcreateRequest`:** body templateId:id,clientId:id,projectId:id. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용. PRO-001의 선조회에서 받은 비교값도 인계한다. 전송 형식·시도 결합과 실패 재시도는 5-14에서 구체화한다.
 - **응답 DTO 후보 `DocumentProposalcreateResponse`:** 201 ProposalDetail(Drafted). 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 제안은 [회사 원본 관찰과 확정](../DB-SCHEMA/COMPANY.md#snapshot)에 따라 발신 회사명·브랜드를 선저장 전에 함께 읽는다. 고객/프로젝트 독립 선저장 후 본 생성에서 현재 권한·관계·템플릿과 비교값의 회사·로고·발신자 원본를 재확인한다. 충돌로 제안을 중단해도 선저장은 유지한다. 확인된 기존 생성 결과는 현재 결과 접근을 검사해 먼저 복구한다.
+- **처리·데이터 연결:** 제안은 [회사 원본 관찰과 확정](../DB-SCHEMA/COMPANY.md#snapshot)에 따라 발신 회사명·브랜드를 선저장 전에 함께 읽는다. 고객/프로젝트 독립 선저장 후 본 생성에서 현재 권한·관계·템플릿과 비교값의 회사·로고·발신자 원본을 재확인한다. [개인 표시 경계](../DB-SCHEMA/USER_SETTINGS.md#display)에 따라 회사명 대체에 사용한 계정 이름도 해당 원본으로 대조한다. 충돌로 제안을 중단해도 선저장은 유지한다. 확인된 기존 생성 결과는 현재 결과 접근을 검사해 먼저 복구한다.
 - **저장·rollback·이력:** T: 제안초기내용/브랜드 snapshot+의도. 앞서CLIENT/PROJECT로 만든자료는독립, 제안실패/취소로삭제안함. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** 동일 의도는 `API-DOCUMENT-02+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
 - **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.

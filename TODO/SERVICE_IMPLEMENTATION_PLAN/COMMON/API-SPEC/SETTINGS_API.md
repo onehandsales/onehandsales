@@ -1,8 +1,8 @@
 # SETTINGS API 계약
 
-2026-12-24 KST · **계약 상태: draft** · [01~07](#company-contract)은 5-6 별도 검토·보완 완료. 08~11은 4단계 윤곽을 유지한다. [12](#api-settings-12)는 [5-3 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-3-review-20261218).
+2026-12-24 KST · **계약 상태: draft** · [01~07](#company-contract)은 5-6 별도 검토·보완 완료. [08~11](#personal-contract)은 5-7 별도 검토·보완 완료. [12](#api-settings-12)는 [5-3 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-3-review-20261218).
 
-책임 후보: Company / UserProfile / Preferences / Portal / Auth application. 데이터 객체: [D01·D02·D14·D16](../../DATA_RELATIONSHIPS.md#objects).
+책임 후보: Company / User(Profile·Preferences) / Portal / Auth application. 데이터 객체: [D01·D02·D14·D16](../../DATA_RELATIONSHIPS.md#objects).
 
 기존 BE 대조: profile 두 endpoint만 기존 User 기반 변경 후보. 회사/브랜딩/포털/알림은 신규 계약. 명령의 소유 모듈은 경로와 flow로 구분. [현재 기반 조사](../../EXISTING_BACKEND.md)와 [기존 모델 후보](../../DATA_RELATIONSHIPS.md#backend-candidates)를 함께 읽는다.
 
@@ -333,69 +333,219 @@ GET /api/workspaces/:workspaceId/portal-settings HTTP/1.1
 - mock/live·로그인 세대·계정·W·소속 ID/판본·공간 접근 판본·대상·요청 세대가 일치할 때만 성공/실패/finally를 적용한다. 05는 slug·시도 세대를 쓴다. 회수·전환 후 과거 화면, 검색, 초안, 요청과 Blob URL을 정리한다. 같은 권한의 실패만 일반 입력을 보존하고 로고 판독 실패 때 기존 유효 파일을 유지한다. 새로고침 등으로 원 키를 잃었다면 현재값 재조회와 명시적 재확인으로 제한한다. 원 입력만 폐기한 경우 같은 문맥에서 남은 키로 결과 확인만 가능하다. FE abort와 서버 rollback을 구별한다.
 - 후속 실행에서 01의 null·거절·장애, 02의 중복·재로그인·초대, 03의 주소 경합·숨은 값·판독 실패, 04의 로고/브랜드 교차 저장과 문서 생성, 05의 비활성·없는 주소·바이트 차단, 06의 다른 공간 링크·회사만 변경, 07의 독립 토글·저장 후 조회 실패와 각 변경의 응답 소실·권한 회수를 재현한다. 이번 문서 작성에서는 실행하지 않았다. 명령별로 T1 직후·T2 진행 중·커밋 후 유실, 다른 소속의 키·키 회전과 마감, 01/06의 선택 결과와 더 최신인 현재값, 추가 헤더의 preflight·로그 제거를 따로 검증한다.
 
+<a id="personal-contract"></a>
+## 5-7 공통 계약 · 08~11
+
+**draft · [별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-7-review-20261224)**. [D01 개인 설정](../DB-SCHEMA/USER_SETTINGS.md) · [기존 BE](../../EXISTING_BACKEND.md#personal-backend) · [미결](../../OPEN_QUESTIONS.md#personal-5-7) · [C01~14](COMMON.md)
+
+User Web의 본인 편집 두 건과 해당 조회 두 건이다. User application의 Profile(08/09)·Preferences(10/11)가 각각 처리한다. 현재 User Web은 목까지이며 08/09는 같은 method/path에서 새 표현을 선택하는 변경 후보, 10/11은 신규다. 아래 공통 표와 각 요청·성공 표가 한 계약이다. 모두 단건으로 검색·필터·정렬·페이지·목록 집계·내보내기 없음. 명시한 값 외 기본·추가 필드 없음.
+
+| 전송 위치 | 값·필수 여부 | 판정과 출처 |
+| --- | --- | --- |
+| path, query, body | path 변수 없음. 08/09의 view만 query. 10/11 query 없음. 두 GET은 Body: 없음 | 본인 ID는 검증한 App access에서만 결정한다. userId·workspaceId·Actor·소속·역할·서버 판본·모의 권한을 입력받지 않는다 |
+| header Authorization | 필수 단일 `Bearer <App access>` | [A](COMMON.md#access). 활성 계정·기기·세션·loginVersion 검사. refresh·제한 인증·초대·본인 재확인·관리자 전용 문맥은 대체 불가 |
+| header X-Profile-View | 신형 08/09에만 필수. query view와 동일한 personal 또는 name 한 개(09는 personal만) | 구형 GET의 광범위한 응답으로 잘못 분기하지 않도록 두 전달값을 짝으로 검사한다. 한쪽 누락·불일치·중복은 400. 인증 수단이 아니다 |
+| header Idempotency-Key | 09/11만 필수 UUID v4 문자열 한 개. 예 `aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa` | FE가 새 제출마다 생성, 동일 재시도에 고정. 목의 requestId 역할. 수신 01 키와 분리 |
+| header X-Personal-Result | 08 personal/10에만 선택. 원 09/11 키 한 개를 UUID v4 문자열로 전달 | 아래 결과 조회 전용. URL·캐시 키·이력·일반 로그 금지. 08 personal/10에서 생략하면 result=null. 08 name에는 result 키 자체가 없다 |
+| header X-Request-Id | 선택, 단일 문자열 1~128자 | [C09](COMMON.md#observability) 추적 전용. 현행 길이 검사에 더해 신뢰 경계의 UUID만 이어 받는 안이다. 누락·부적합·비신뢰 시 서버가 새 UUID 부여 |
+| header Content-Type, Origin | 09/11은 application/json 및 허용된 User Origin 필수. GET은 동일 출처에서 Origin 생략 가능 | 교차 출처·Origin이 있는 요청은 허용 목록 확인. 미허용·변경 요청 출처 누락은 403 |
+| cookie | 네 계약 모두 발급·전달·교체·삭제 없음 | TLS, credentials omit. X-Auth-Context와 refresh 쿠키는 [AUTH-05](AUTH_API.md#transport) 전용. 소속 헤더·X-Asset-Draft·제한 자격과 혼합하지 않는다 |
+
+- 08~11은 현재 공간이나 Owner가 없어도 본인에게만 허용한다. 현재 화면의 공간 진입·초대 제한과 별개다. 임의 계정 대리 편집과 Admin 호출은 없다. guard가 확인한 서버 문맥을 application에서 재검사한다. 09/11의 최종 인가와 결과 확인은 [DB 저장 순서](../DB-SCHEMA/USER_SETTINGS.md#atomic)를 따른다. 세션이 바뀐 요청을 새 계정 토큰으로 재전송하지 않는다. 세대 없는 JWT는 [5-2 이행](AUTH_API.md)의 허용 기간에 실제 DB 세대 0과 일치할 때만 그 값으로 결합한다. 임의 0 보완은 금지한다. 플랫폼 역할은 본인 이외 조회권을 주지 않으며 Admin 앱에 개인 설정 client를 추가하지 않는다.
+- 게이트웨이와 원시 parser에서 중복 JSON 키·중복 query/단일 헤더를 소실 전 거절한다. 전송된 JSON 숫자 원문에서 정수성·상한을 검사하고 JS 숫자 변환으로 반올림된 뒤 판정하지 않는다. GET은 원문 본문 0바이트만 허용한다. 현 EmptyRequestPipe는 빈 객체도 통과시키므로 단독으로는 부족하다. 인증 guard/resolver → 전역 ValidationPipe·분기별 DTO/pipe(빈 query/body는 unknown + EmptyRequestPipe) → controller → use case. 자동 변환 전 타입과 허용 키를 검사한다. 사용자 텍스트는 유효한 유니코드 단일행, NUL·개행 거절, HTML로 해석하지 않는다. 표에 허용한 경우 외 누락·null·빈 값·배열·객체·형 변환이 필요한 값·추가/숨은 입력은 400이다. 숫자는 원시 JSON 숫자의 정수 값만 받고 문자열·boolean·소수부가 0이 아닌 값·반올림으로 범위에 들어오는 값은 거절한다. revision은 0..2147483647이다. X-Profile-View·X-Personal-Result·Idempotency-Key가 포함되는 실제 조합을 preflight와 본 요청에서 각각 확인한다. X-Personal-Result를 요청했는데 result가 null이거나 view와 다른 응답은 전송 경로 오류로 격리한다. 명령 응답을 해석할 수 없을 때는 원 의도로 결과부터 확인한다.
+- 단순 폼·쿠키 인증을 받지 않는다. CORS는 User 출처별 허용과 Vary: Origin, OPTIONS에서 실제 method와 위 해당 요청 헤더만 허용한다. preflight 통과로 본 요청의 CSRF·Origin·인증·인가를 생략하지 않는다. 현재 main.ts의 두 앱 origin·credentials와 구별한다. 애플리케이션 성공/오류는 JSON, Cache-Control: no-store, X-Content-Type-Options: nosniff, X-Request-Id 반환, 허용 교차 출처에는 Access-Control-Expose-Headers: X-Request-Id 제안이다. FE가 진단 헤더를 못 읽어도 저장을 반복하지 않는다.
+
+<a id="personal-legacy"></a>
+### 같은 profile 경로의 소비자 전환
+
+| 분기 | 기존 사실과 유지 범위 | 전환 조건 |
+| --- | --- | --- |
+| view 없는 GET/PATCH | 현 UserMeController의 200 UserProfileRecord. id, email·name nullable, status·platformRole·전역값·가입/로그인 지역·시각·기존 온보딩·OAuth 요약을 포함한다. PATCH는 name 선택(최대 80, null/trim 후 빈 값은 해제), timeZone(64·IANA), preferredLocale(16·ko-KR/en 정규화), countryCode(2·KR/US), defaultCurrencyCode(3·KRW/USD) 선택. 뒤 네 값은 null 불가 | 구 DTO·오류·인증을 아래 종료 조건까지 유지한다. 기존 name=User.displayName은 가입·구형 값이고 구 응답 email=User.email이다. 새 편집 프로필을 구 name 한 칸으로 결합·절단하지 않는다. 전역값 전용 PATCH는 새 프로필과 독립이다 |
+| 신형 GET view=personal/name, PATCH view=personal | view는 단일 대소문자 구분 문자열이며 X-Profile-View와 같은 값이어야 한다. 새 DTO에 글로벌 필드나 name 혼합, 미지원 view, personal 전용 헤더가 붙은 구형 요청은 거절 | 선택 구분을 DTO 변환 전에 한다. 기존 GET은 query를 읽지 않으므로 구 서버가 전체 응답을 보낼 수 있다. 모든 서버·프록시에서 query와 헤더 보존·분기/오류·캐시 격리 및 구 노드로의 우회 차단 검증 후에만 신형 client를 켠다. 두 표지가 모두 사라지면 구 계약과 구분할 수 없으므로 전달 보장이 안 되는 구간에서는 전환을 중지한다. 새 shape 불일치는 오류이며 구 응답으로 자동 대체하지 않는다 |
+
+구 name을 현재 표시로 쓰는 소비자를 먼저 조사·전환한다. 새 원본 초기화 전 구 name writer를 모두 차단하고, 전환 뒤 구 PATCH에 name이 포함되면 명시적 409 PROFILE_VERSION_REQUIRED로 전체 거절하는 **호환 종료 후보**다. 혼합 요청의 나머지 설정만 저장하지 않는다. 종료 공지·소비자 이행이 불가능하면 해당 전환을 보류한다. 전환 이후 구형 GET·AUTH의 계정 name을 최신 개인 표시 캐시로 쓰지 않는다. 전역 설정 저장으로 ko/ja/en UI·개인 프로필·회사 통화를 덮지 않는다. [이행과 실패 복구](../DB-SCHEMA/USER_SETTINGS.md#migration)를 따른다. 구 전역 PATCH도 변경 직전 같은 T에서 계정·세션을 잠그고 활성·세대를 확인한 뒤 전달된 필드만 갱신한다. 기존 update 뒤 별도 getProfile에서 비활성을 찾는 경로로는 보장되지 않는다. 이 선행 보완 전 혼용을 보류한다. 구 name과 글로벌 필드 혼합의 409는 DTO가 유효할 때 기준이며 형식 오류는 종전 400이다.
+
+User Web의 LocaleProvider와 locale.ts는 화면 선택 ko/ja/en을 출처별 `onehand.locale`에 보관한다. 최초 유효값이 없으면 ko, 쓰기 불가 시 현재 문서 선택을 유지한다. 08~11은 이를 읽거나 변경하는 API가 아니다. 기존 update-my-profile의 허용 locale과 PrismaUserRepository·외부 교환의 fallback은 ja를 그대로 왕복시키지 못한다. 5-2의 신규 가입·로그인 ja 지원 전에는 입력 정규화 → 계정 선호와 가입/접속 메타데이터 → User·Auth 응답 mapper 및 기존 소비자의 허용값을 함께 이행·검증한다. 기존 ko-KR을 이전 일본어로 추정하지 않고, 구 응답이나 다른 기기 설정이 명시적인 화면 선택을 바꾸지 않는다. 별도 언어 API를 추가하지 않는다. 전환 후보는 [AUTH 입력](AUTH_API.md)과 동일하게 ja/ja-JP를 ja로 보존하는 것이다. 언어 미지정 로그인에서 접속 기록용 기본값이 기존 preferredLocale을 덮지 않게 하고 구형 전역 PATCH에서 해당 필드 생략은 유지한다. 구형의 명시적 ja 거절을 성공으로 간주하지 않는다. 가입 당시·최근 로그인·현재 선호·브라우저 선택의 네 값을 개별 대조한다.
+
+<a id="personal-results"></a>
+### 명령 결과와 현재값
+
+- 09/11의 200은 `{current,result}`다. current는 **반환 판단 시 허용된 현재값**이며 결과 재생 시 더 최신일 수 있다. result는 원 의도의 최소 확정 증거다. 08 personal/10의 200도 같은 두 키를 가진다. 조회 전용 헤더는 각각 같은 본인의 PROFILE / NOTIFICATIONS 범위만 찾는다. 저장 이력 원문·이전 사진·이전 사용자 정보를 결과로 복원하지 않는다.
+- [UserSettingsCommand](../DB-SCHEMA/USER_SETTINGS.md#command)의 입력 결합·적용 두 T를 사용한다. 현재 조회권 → 키·결과 기한 → 저장된 bindingVersion의 정규 입력(누락 여부·사진 지시 포함) → 이미 확정된 결과 확인 순이다. 실행할 때에만 원 세션·로그인 세대와 실행 기한, 기대 판본·저장 조건을 검사한다. 같은 키에 바뀐 입력은 거절한다. no-op도 성공 결과를 남긴다. 09와 11의 판본·키 범위는 독립이다.
+
+| result: PersonalResult 또는 null | 필드·타입·출처 | FE 행동 |
+| --- | --- | --- |
+| 결과 조회를 요청하지 않은 08 personal/10 | null | 현재값만 사용한다 |
+| `status` | 필수 문자열 applied / bound / closed / unavailable. 저장 200은 applied만 가능 | applied는 확정, bound는 결합 후 적용·종료 미기록, closed는 이 키로 더 적용될 수 없는 미적용 종료, unavailable은 미관측·다른 범위·확인 기한 종료를 구분하지 않음 |
+| `revision`, `changed` | 두 키 필수. applied만 당시 정수 판본·boolean 필수. 나머지는 둘 다 null | 현재값과 일치한다는 이유로 원 요청을 성공으로 판단하지 않는다. changed=false도 정상 확정이다 |
+
+예를 들어 11의 회신이 유실되면 `GET /api/users/me/notification-preferences`에 `X-Personal-Result: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`를 보낸다. 다른 기기가 한 번 더 저장했다면 아래와 같다.
+
+```json
+{"current":{"app":false,"articles":false,"features":true,"subscription":true,"tasks":true,"timerMinutes":60,"revision":5},"result":{"status":"applied","revision":4,"changed":true}}
+```
+
+해당 본인·작업의 행이 없거나 DB 시각이 replayUntil 이상이면 unavailable이다. 그 전에는 APPLIED만 applied, **영속 CLOSED만 closed**, BOUND는 마감 대기 중에도 bound다. GET은 종료를 기록하지 않는다. bound는 실행권이나 기한 잔여를 보장하지 않는다. applied면 원 결과와 더 최신인 현재값을 구별하고 closed면 최신본 확인·재편집 후 새 제출만 허용한다. 마감할 때는 영속 상태를 다시 검사한다. 실행 기한 이상·조회 기한 전인 BOUND에 동일 입력으로 쓰면 마감 후 409 COMMAND_CLOSED다. 조회 기한 이상이면 410이며 정리가 마감을 맡는다.
+
+| 중단 지점 | 재조회와 재시도 경계 |
+| --- | --- |
+| 09/11 응답 전 통신 단절, 조회가 unavailable | 서버 미도착·지연 도착·잘못된 조회 범위·결과 파기 중 하나다. 키·동작·본인 문맥 확인 후 다시 조회한다. 원 시도의 계속을 명시적으로 선택하고 동일 로그인 세대·입력·키를 모두 보유하면 같은 요청으로만 확인 겸 계속할 수 있다. 처음 도착한 요청이면 T1부터 실행될 수 있다. 이 동작은 순수 조회가 아니다. 보존 종료 키는 410으로 막는다 |
+| bound·일시 rollback·같은 의도 대기 | 같은 조건에서만 재개한다. 09는 원 assetId로 보내며 적용 결과 확인보다 새 수신이나 만료 검사를 앞세우지 않는다. 보존 중 다른 유효 입력은 409, 기한 안의 다른 세대 미완료 실행은 409 STATE_CONFLICT다. 원 임시 수신이 만료돼 적용 불가이면 종료 확인 뒤 재수신·새 의도를 쓴다 |
+| 취소·이탈·다른 로그인 세대 | 원 실행 재전송 금지. 같은 본인의 새 정상 세션은 원 키를 안전하게 보유한 경우에만 08 personal/10으로 확인한다. 다른 계정으로 키를 넘기지 않는다. 원 키 유실·410이면 최신본과 과거 성공 여부를 구분하고 같은 의도를 자동 생성하지 않는다 |
+| 재진입과 결과 장기 불명 | 늦은 쓰기가 가능하면 과거 성공·실패를 단정하지 않는다. 원 세대 회수가 확인되거나 최신 판본이 원 기대 판본을 지나면 그 명령은 더 적용될 수 없다. 키·판본까지 잃으면 대사 또는 원 세대 종료 확인 뒤 최신본에서 사용자 재확인으로 새 편집을 시작한다. 새 로그인 자체가 다른 기기 세대의 회수를 뜻하지 않는다. 보존·복구 한계는 Q-004·005다 |
+
 <a id="api-settings-08"></a>
 ## API-SETTINGS-08 — 개인 표시 프로필 조회
 
-- **연결 요구·관계:** [REQ-SET-004](../../FUNCTIONAL_SPEC.md#fn-req-set-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-004)
-- **호출 화면·소비자:** User Web — `/app/settings/profile`, 본인 계정 행동 중 `GET`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** UserProfile application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `GET /api/users/me/profile` · A. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SettingsProfileRequest`:** query/body 없음. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SettingsProfileResponse`:** 200 Profile:firstName,lastName,title,email(display),photo:AssetRef|null,revision;기존필드호환분리. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** User query의계정단위프로필기반. 회사별중복프로필/인증email변경으로해석안함.
-- **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 변경 후보. 현재BE name≤80·누락성/직함/사진/표시email/버전과FE120/120/160을대조해확장필요. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [profile-types.ts](<../../../../FE/user-web/src/features/account-settings/model/profile-types.ts>) · [create-profile-store.ts](<../../../../FE/user-web/src/features/account-settings/data/create-profile-store.ts>). event key `onehand.settings.profile.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **연결 요구·관계:** [REQ-SET-004](../../FUNCTIONAL_SPEC.md#fn-req-set-004) · [REQ-NAV-001](../../FUNCTIONAL_SPEC.md#fn-req-nav-001) · [REQ-SUB-001](../../FUNCTIONAL_SPEC.md#fn-req-sub-001) / [개인 표시 원본](../DB-SCHEMA/USER_SETTINGS.md#dictionary)
+- **변경 · A · `GET /api/users/me/profile`**. Profile query가 `/app/settings/profile` 진입·취소·09 후 재조회와 AppShell/AccountMenu·구독 신청의 본인 이름 읽기를 담당한다.
+
+| ProfileReadRequest | 타입·조건 | 예 |
+| --- | --- | --- |
+| query view + header X-Profile-View | 신형 필수 personal(편집) 또는 name(본인 이름만). 둘 다 없고 신형 전용 필드도 없으면 [구 계약](#personal-legacy) | `GET /api/users/me/profile?view=personal` 과 `X-Profile-View: personal`. 이름은 `?view=name`과 `X-Profile-View: name`. Body: 없음 |
+| header X-Personal-Result | personal만 선택. [공통 전달 표](#personal-contract) 적용 | 원 09 키. name에는 금지 |
+
+| 200 ProfileReadResponse | 필드·타입과 null | 서버 출처와 표시 |
+| --- | --- | --- |
+| personal: current | 필수 Profile. firstName, lastName, title, email 모두 필수 문자열 | 표시 원본의 이름·성·직함·displayEmail. 초기 미수집 이름·주소와 선택 공란은 빈 문자열. 저장 규칙은 09 |
+| current.photo | 필수 [AssetRef](ASSET_API.md#consumers) 또는 null | 현재 사진이 없을 때만 null. 있으면 assetId·refId UUID 문자열, displayName=null, mediaType 허용 문자열, sizeBytes 정수 모두 필수 |
+| current.revision, result | 필수 정수 프로필 판본, 필수 [PersonalResult 또는 null](#personal-results) | 09의 기대값과 이전 의도 확인. 기기/소속 판본과 분리 |
+| name: displayName, revision | 이 두 키만 필수. string 또는 null, 정수 | 비어 있지 않은 두 이름을 순서대로 공백 하나로 결합. 없으면 null. 표시 주소·사진·직함·결과 제외 |
+
+```json
+{"current":{"firstName":"한결","lastName":"김","title":"디자이너","email":"studio@example.test","photo":null,"revision":2},"result":null}
+```
+
+```json
+{"displayName":"한결 김","revision":2}
+```
+
+**R**. 본인 인가 → 프로필 → personal만 현재 참조·선택 결과 조회 → 일관된 응답. 조회로 프로필을 만들지 않는다. 누락된 필수 행·깨진 참조는 503 READ_FAILED다. [공통 오류](#personal-errors)와 독립 바이트 오류를 구분한다. name 실패가 업무 권한 거절로 바뀌지 않는다. 계정 메뉴와 구독의 실제 초기 표시·복귀는 [FE 연결](#personal-fe)을 따른다.
 
 <a id="api-settings-09"></a>
 ## API-SETTINGS-09 — 개인 표시 프로필 저장
 
-- **연결 요구·관계:** [REQ-SET-004](../../FUNCTIONAL_SPEC.md#fn-req-set-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-004)
-- **호출 화면·소비자:** User Web — `/app/settings/profile`, 본인 계정 행동 중 `PATCH`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** UserProfile application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `PATCH /api/users/me/profile` · A. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SettingsProfilesaveRequest`:** body expectedRevision:int,firstName:string1~120,lastName:string≤120,title:string≤160,email:string≤254,photoAssetId:id|null; 기존global설정입력과별도매핑. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SettingsProfilesaveResponse`:** 200 Profile+revision. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 본인/이미지2MB/필드 검증→표시 프로필만 확정. 이름/성/이메일/직함 trim 후 값 또는 사진이 실제 달라질 때 revision 증가, 동일 값 저장은 revision 유지. 로그인 자격 이메일/회사/과거 문서 작성자 snapshot 불변.
-- **저장·rollback·이력:** T: 프로필+사진참조+revision/의도. user기반기존repoport확장후보. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-SETTINGS-09+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** 400 표시email/필드,409 revision,401세션. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 변경 후보. 기존PATCH null/빈name/locale/country/currency계약을조용히깨지않도록5단계호환/버전전략검토. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [profile-types.ts](<../../../../FE/user-web/src/features/account-settings/model/profile-types.ts>) · [create-profile-store.ts](<../../../../FE/user-web/src/features/account-settings/data/create-profile-store.ts>). event key `onehand.settings.profileSave.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **연결 요구·관계:** [REQ-SET-004](../../FUNCTIONAL_SPEC.md#fn-req-set-004) / [사진·표시권](../DB-SCHEMA/USER_SETTINGS.md#display)
+- **변경 · A · `PATCH /api/users/me/profile`**. 본인 프로필의 명시 저장만 Profile command에 전달한다. 사진 선택·언어 전환·창 닫기는 저장이 아니다.
+
+| ProfilePatchRequest | 위치·타입·필수 | 값·검증 |
+| --- | --- | --- |
+| view, X-Profile-View, Idempotency-Key | query personal, header personal, header UUID v4 각각 필수 | `PATCH /api/users/me/profile?view=personal`과 `X-Profile-View: personal`. [전송 조건](#personal-contract) 적용 |
+| expectedRevision | body 정수 필수 | 08 personal에서 읽은 프로필 판본 |
+| firstName, lastName | body 문자열 각각 선택 | FE input 각각 maxLength=120. 원문 UTF-16 각 120 이내, JS trim 후 이름 1~120·성 0~120. 성의 공란은 비우기 |
+| title | body 문자열 선택 | 원문 160 이내, trim 후 공란은 비우기 |
+| email | body 문자열 선택 | 원문 254 이내, trim 후 `^[^\s@]+@[^\s@]+\.[^\s@]+$` 전체 일치. 공란 금지. 대소문자를 바꾸지 않는 표시용 주소이며 자격·유일성·소유 확인을 주장하지 않는다 |
+| photoAssetId | body UUID 문자열 또는 null, 선택 | 새 01 assetId로 교체, 현재 같은 슬롯의 assetId로 유지, 명시 null로 제거. refId·URL·File·이니셜을 보내지 않는다 |
+
+최소 한 편집 키 필수다. PATCH 누락은 유지이며 명시 null은 사진만 허용한다. 화면은 현재 네 텍스트를 모두 보낼 수 있다. 저장소의 `profileErrors`는 이름·성·직함을 trim한 뒤 길이를 검사하지만 실제 폼의 원문 상한도 지킨다. 서버는 잠긴 원본과 병합한 뒤 필수 이름·주소를 포함한 최종값을 다시 검사한다. 최초 미수집 항목을 그대로 두고 사진만 저장할 수 없다. 개인 사진은 [수신 01](ASSET_API.md#api-asset-01)의 `POST /api/assets/staging`으로 별도 수신한다. multipart meta는 `{"purpose":"PROFILE_PHOTO"}`, file 1개, 본인 App·별도 수신 키, 다른 대상/공간·표시 파일명 없음. 201 validated는 임시 수신만 증명한다. 제출 필드의 형식 오류는 의도 결합 전 400이다. 유효한 부분 입력이어도 병합 후 필수값이 빠지면 T2에서 미적용 종료하고 400과 해당 필드를 돌려준다. 원본 누락·연결 손상은 편집 오류로 바꾸지 않는다.
+
+```json
+{"expectedRevision":2,"firstName":" 한결 ","lastName":"김","title":"","email":"studio@example.test","photoAssetId":"11111111-1111-4111-8111-111111111111"}
+```
+
+| 200 ProfileWriteResponse | 타입·필수 | 출처 |
+| --- | --- | --- |
+| current | 필수 Profile. [08 personal의 current 전 필드](#api-settings-08) | 허용된 최신 프로필과 같은 시점의 참조. 제거 성공 후 후속 변경이 없으면 photo=null |
+| result | 필수 PersonalResult, applied | 명령 당시 revision과 changed. 실행과 재생의 같은 결과 |
+
+```json
+{"current":{"firstName":"한결","lastName":"김","title":"","email":"studio@example.test","photo":{"assetId":"11111111-1111-4111-8111-111111111111","refId":"22222222-2222-4222-8222-222222222222","displayName":null,"mediaType":"image/png","sizeBytes":18320},"revision":3},"result":{"status":"applied","revision":3,"changed":true}}
+```
+
+**T**. 인증·입력 검증 → [의도 확인](#personal-results) → 새 실행의 판본·병합값·사진 소유와 슬롯 검증 → 텍스트·참조·실변경 판본·결과 공동 확정 → 08 재조회. 제출한 자산이 없거나 타 계정·타 용도면 은닉 404, 본인 수신 기한/상태 충돌은 409다. 구 링크만 끊기거나 새 사진만 붙는 성공은 없다. 응답 소실은 08 personal에 원 키로 확인한다. 최초 수신과 실제 바이트 읽기는 [사진 복구](#personal-fe) 절을 따른다.
 
 <a id="api-settings-10"></a>
 ## API-SETTINGS-10 — 개인 알림 선호 조회
 
-- **연결 요구·관계:** [REQ-SET-005](../../FUNCTIONAL_SPEC.md#fn-req-set-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-005)
-- **호출 화면·소비자:** User Web — `/app/settings/notifications`, 본인 계정 행동 중 `GET`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Preferences application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `GET /api/users/me/notification-preferences` · A. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SettingsNotificationsRequest`:** query/body 없음. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SettingsNotificationsResponse`:** 200 app/articles/features/subscription/tasks:boolean,timerMinutes:int,revision. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 사용자별저장선호. desktop permission은현재브라우저모의상태이며서버권한으로반환하지않음.
-- **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. profile 두 endpoint만 기존 User 기반 변경 후보. 회사/브랜딩/포털/알림은 신규 계약. 명령의 소유 모듈은 경로와 flow로 구분. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-notification-store.ts](<../../../../FE/user-web/src/features/account-settings/data/create-notification-store.ts>) · [모의 권한 창](<../../../../FE/user-web/src/features/account-settings/components/desktop-notifications.tsx>). event key `onehand.settings.notifications.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **연결 요구·관계:** [REQ-SET-005](../../FUNCTIONAL_SPEC.md#fn-req-set-005) / [사용자별 선호](../../DATA_RELATIONSHIPS.md#data-req-set-005)
+- **신규 · A · `GET /api/users/me/notification-preferences`**. Preferences query가 `/app/settings/notifications`의 진입·취소·11 후 재조회를 담당한다.
+
+| PreferenceReadRequest | 타입·조건 | 예 |
+| --- | --- | --- |
+| path 변수·query·body | 모두 없음 | `GET /api/users/me/notification-preferences`, Body: 없음 |
+| header | [본인 자격](#personal-contract) 필수, X-Personal-Result 선택 | 원 11 키만 조회 |
+
+| 200 PreferenceReadResponse | 타입·필수 | 의미·출처 |
+| --- | --- | --- |
+| current.app, articles, features, subscription, tasks | current 객체 아래 모두 boolean 필수, null 없음 | 순서대로 업무 안내, 기사, 기능 소식, 구독 안내, 할 일 선호. 실제 권한·발송 결과 제외 |
+| current.timerMinutes | 필수 정수 1~10080 | 타이머 알림 간격(분) |
+| current.revision, result | 필수 정수 선호 판본, 필수 [PersonalResult 또는 null](#personal-results) | 11의 기대값 및 원 결과 |
+
+```json
+{"current":{"app":true,"articles":true,"features":true,"subscription":true,"tasks":true,"timerMinutes":360,"revision":0},"result":null}
+```
+
+**R**. 본인을 확인하고 저장 행과 선택 결과를 읽는다. 행 없음만 위 기본값으로 반환한다. 첫 조회 시 쓰기 없음. 기존 false는 유지하고 NULL·형식 손상·조회 장애를 기본값으로 가리지 않는다. 거절과 503 READ_FAILED는 [오류표](#personal-errors)대로 구분한다.
 
 <a id="api-settings-11"></a>
 ## API-SETTINGS-11 — 개인 알림 선호 저장
 
-- **연결 요구·관계:** [REQ-SET-005](../../FUNCTIONAL_SPEC.md#fn-req-set-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-set-005)
-- **호출 화면·소비자:** User Web — `/app/settings/notifications`, 본인 계정 행동 중 `PUT`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Preferences application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `PUT /api/users/me/notification-preferences` · A. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SettingsNotificationsaveRequest`:** body expectedRevision:int,app/articles/features/subscription/tasks:boolean,timerMinutes:int1~10080. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SettingsNotificationsaveResponse`:** 200 preferences+revision. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 다섯 선호와 정수 분 간격 검증→사용자 선호만 저장. 실제 값이 같으면 revision 증가 없이 같은 결과, OS 알림 모의 상태는 별도 브라우저 상태다.
-- **저장·rollback·이력:** U: 사용자선호+revision. 실제메일/푸시/OS권한실행outbox없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-SETTINGS-11+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. profile 두 endpoint만 기존 User 기반 변경 후보. 회사/브랜딩/포털/알림은 신규 계약. 명령의 소유 모듈은 경로와 flow로 구분. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-notification-store.ts](<../../../../FE/user-web/src/features/account-settings/data/create-notification-store.ts>) · [모의 권한 창](<../../../../FE/user-web/src/features/account-settings/components/desktop-notifications.tsx>). event key `onehand.settings.notificationSave.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **연결 요구·관계:** [REQ-SET-005](../../FUNCTIONAL_SPEC.md#fn-req-set-005) / [저장 순서](../DB-SCHEMA/USER_SETTINGS.md#atomic)
+- **신규 · A · `PUT /api/users/me/notification-preferences`**. Preferences command가 알림 화면의 Save에서만 여섯 값을 교체한다. checkbox 변경·모의 권한 창·편집 취소는 호출하지 않는다.
+
+| PreferenceReplaceRequest | 위치·타입·필수 | 의미·검증 |
+| --- | --- | --- |
+| Idempotency-Key | header UUID v4 필수 | [공통 전송](#personal-contract). path 변수·query 없음 |
+| expectedRevision | body 정수 필수 | 10의 선호 판본. 최초 0 유효 |
+| app, articles, features, subscription, tasks | body 각각 boolean 필수 | [10](#api-settings-10)의 개별 선호. false는 명시 해제, 누락·null·0·문자열·빈 값·부분 대입 거절. app=false도 다른 키를 초기화하지 않는다 |
+| timerMinutes | body 정수 필수 | 1~10080분 포함. FE는 최대 20칸 텍스트의 ASCII 숫자만 받고 범위 확인 후 숫자로 보낸다. `0030` 입력은 30, 공백·부호·소수점·지수 문자열은 거절한다 |
+
+```json
+{"expectedRevision":0,"app":false,"articles":true,"features":true,"subscription":true,"tasks":true,"timerMinutes":30}
+```
+
+| 200 PreferenceWriteResponse | 타입·필수 | 출처 |
+| --- | --- | --- |
+| current | [10의 current](#api-settings-10) 전체 필수 | 허용된 최신 선호 여섯 값과 그 판본 |
+| result | 필수 PersonalResult, applied | 당시 revision·changed. 같은 값 제출도 성공이다 |
+
+```json
+{"current":{"app":false,"articles":true,"features":true,"subscription":true,"tasks":true,"timerMinutes":30,"revision":1},"result":{"status":"applied","revision":1,"changed":true}}
+```
+
+**T**. 본인과 전체 입력 검증 → 의도 확인 → 새 실행만 기대 판본과 정규값 대조 → 최초 생성/변경/유지와 결과 확정 → 10 재조회 → 프로필 복귀. 기존 윤곽 U에서 변경했다. T1 후 본문과 결과는 같은 T2다. 사용자별 행과 결과 중 한쪽만 바뀌지 않는다. 첫 기본값 그대로면 revision=0, changed=false다. 같은 값을 다른 탭이 이미 변경했다면 낡은 기대 판본의 새 키는 409다. 시간 기록·실행 중 타이머·고객 입금 알림·구독·발송·OS 권한에 부작용 없음.
+
+<a id="personal-errors"></a>
+### 08~11 오류·관측·구현 인계
+
+[C05](COMMON.md#errors) 기준 신형 오류 JSON 예 `{"statusCode":400,"error":"VALIDATION_FAILED","message":"입력값을 확인해 주세요.","field":"timerMinutes"}`. statusCode 정수와 error 문자열 필수, 안전한 message 문자열·허용한 편집 field 문자열만 선택(없으면 생략). 서버 원문을 직접 화면에 쓰지 않는다. 기존 DomainError·Nest의 중첩 error·일반 500은 adapter에서 정규화한다. 새 code의 필터 매핑과 원시 파싱 오류의 안전한 변환은 후속 구현이다.
+
+| 적용·HTTP/code | 사용자 안내와 복구 | 수준 |
+| --- | --- | --- |
+| 전체 400 VALIDATION_FAILED, 09/11 415 UNSUPPORTED_MEDIA_TYPE | 입력 위치·형식·금지 필드 또는 JSON 매체 오류. 허용된 초안을 보존하고 필드 수정, 전송 형식 오류는 전환 점검 | warn |
+| 전체 401 AUTH_REQUIRED / SESSION_EXPIRED, 403 FORBIDDEN / InactiveUser / AUTH_ORIGIN_DENIED | 403은 차례대로 접근 불가·계정 비활성·출처 거절이며 갱신하지 않는다. 401 중 유효한 갱신 문맥의 만료만 공통 client가 현 세대 AUTH-05로 한 번 조정한다. 같은 계정·세대의 조회만 재개하고 변경은 원 결과 확인부터 한다. 실패 시 안전한 재로그인, 거절은 화면·캐시 격리 | warn |
+| 09 404 NOT_FOUND / 409 STATE_CONFLICT | 사진 권한·대상 은닉 또는 소유 확인 후 기한·소모·상태 충돌. 같은 본인 문맥의 기존 사진을 유지하고 조회·재선택 | info / warn |
+| 09/11 409 REVISION_CONFLICT / STATE_CONFLICT | 최신본과 초안을 나눠 확인. 판본 상한 등 안전하게 저장할 수 없는 상태는 중단. 다른 세대의 bound는 실행하지 않고 결과만 확인한다. 구 name 전환은 별도 PROFILE_VERSION_REQUIRED | warn |
+| 09/11 409 IDEMPOTENCY_MISMATCH / OPERATION_PENDING / COMMAND_CLOSED, 410 RESULT_EXPIRED | 다른 입력은 새 제출 전 기존 결과 확인, 같은 의도 잠금 대기는 재조회, 미적용 종료는 재편집, 기한 지난 키는 재생 금지. GET의 unavailable과 구분 | warn / info |
+| 전체 429 RATE_LIMITED, 503 READ_FAILED, 500 INTERNAL_ERROR | 한도·조회·내부 오류. 확정 전의 원본 누락·참조 손상은 READ_FAILED로 대사하고 기본값으로 쓰지 않는다. 로딩 실패는 같은 계정으로 조회만 재시도. 쓰기의 확정 여부가 불분명하면 결과 조회 우선 | warn / error |
+| 09/11 503 WRITE_FAILED / RESULT_UNKNOWN | rollback 확인과 commit 불명 구분. commit 불명 또는 확정 후 최신본 구성 실패는 RESULT_UNKNOWN(응답 전송 가능 시)이다. 확정 후 결과 기한 경과는 410, 자격 상실은 401/403이며 어느 쪽도 미적용의 증거가 아니다. 결합 버전·키를 읽을 수 없으면 원 의도는 동결하고 RESULT_UNKNOWN으로 분류한다. WRITE_FAILED는 해당 시도의 rollback 확인이며 먼저 확정한 T1이나 다른 실행까지 취소하지 않는다. 일시 실패와 원 입력의 재개 조건은 [결과 표](#personal-results)를 따른다. 바이트 공급자 오류는 01/02의 [별도 오류표](ASSET_API.md#errors) 적용 | error |
+
+- application logger port에서 `onehand.settings.` 뒤에 08 `profile`, 09 `profileSave`, 10 `notifications`, 11 `notificationSave`와 `.succeeded`(info), `.failed`(표 수준), 명령 재생만 `.replayed`(info)를 붙인다. request ID·동작·안전한 원인 분류·확정 구분·소요 시간·재시도 가능 여부만 남긴다. 결과 조회 성공은 명령 성공과 구분한다. 자격·쿠키·의도 키·지문·메일·이름·직함·선호값·사진/파일명·요청/응답 전체·외부 오류 원문은 proxy·로그·분석·URL·영속 캐시에서 제외한다. DB와 백업은 접근 제한·암호화, 비밀 키 분리·회전은 Q-026 대상이다.
+- [작성 규칙 8절](../../DESIGN_WORK_RULES.md#implementation)을 적용한다. BE class/interface `// 역할 : ...`, controller method `// API : ...`, 내부 함수·mapper `// 기능 : ...`, FE component·hook·handler·adapter·이름 있는 함수 `// 기능 : ...`를 선언 위에 쓴다. BE는 데코레이터 앞, FE는 한글 한 문장을 바로 위 한 줄에 둔다. 양쪽 주요 단계는 `// 1. ...`, `// 2. ...`로 한글 의도·순서를 설명한다. FE 제약·소유 근거는 `// 이유 : ...`·`// 의미 : ...`, 비동기·분기 callback은 이름 있는 함수로 분리한다. 직접 console 출력·코드 직역 금지, DB 주석은 [전환 기준](../DB-SCHEMA/USER_SETTINGS.md#migration)을 따른다.
+
+<a id="personal-fe"></a>
+### 화면 상태와 수용 사례
+
+1. **조립과 초기화**. app provider가 mock/live를 분리한다. 계정 설정 page는 경로·복귀, feature hook은 TanStack Query 조회·명령·판본과 요청 수명, 제어 폼은 입력/초점, adapter는 DTO·오류 변환, 공통 client는 전송·인증을 담당한다. 현재 useProfileEditor·useNotificationEditor는 자체 draft/ref 기반이다. live 전환 시 복잡한 User 편집은 React Hook Form·Zod로 초안과 검증을 맡기고 단순 모의 권한 토글을 분리한다. 입력은 누락·false·분 문자열과 기존 제출 경계를 보존한다. Admin client와 상태를 공유하지 않는다. 목의 scope.actorId는 이 화면에서 세션 계정 키다. live에서는 인증 계정으로 Profile.id·NotificationSettings.id의 **화면 키**와 userId를 구성하고 서버에 목 접두 키를 전송하지 않는다. mode·계정·세션 세대·화면 문맥·view·진입 세대를 구분하고 키에 비밀·개인 입력을 넣지 않는다. 결과 헤더 조회는 일반 query와 합치거나 영속화하지 않는다. 원 의도 키는 앱의 해당 본인·세대별 메모리에서 미확정 동안만 유지하고 로그아웃·계정 변경 시 폐기한다. 새 세대의 조회 허용이 키의 영속 저장이나 다른 탭 전파를 뜻하지 않는다. 편집을 바꾸면 목처럼 새 제출로 분리한다. 서버는 순서가 정해진 정규 입력을 비교하므로 trim 전 공백 차이만으로 다른 명령임을 판정하지 않는다.
+2. **사진은 유지·로컬 변경·명시 제거를 분리**한다. 기존 photoId의 화면 정체성은 refId, 유지/변경 요청은 assetId로 변환한다. 저장 사진은 [ASSET-02](ASSET_API.md#api-asset-02) `GET /api/assets/11111111-1111-4111-8111-111111111111?use=self&refId=22222222-2222-4222-8222-222222222222`로 본인만 읽는다. 임시는 필요 시 use=stage, refId 없음. `File|null`만으로 로딩·오류를 표현하지 않는다. 다운로드 실패는 참조 유지·재조회이며 자동 null 전송 금지다. 02의 최종 인가 실패는 미리보기를 폐기한다. 저장된 refId와 내려받은 Blob, 편집 중 마지막 유효 File, 판독 실패한 재시도용 File은 서로 다른 값이다. 예를 들어 A 저장 → B 선택 성공 → C 실패 후 ‘유지’는 B, ‘다시 시도’는 C, ‘제거’는 미저장 제거, 폼 취소는 A다. 실패가 해소되기 전에는 저장·삭제 확인을 막는다.
+3. **선택과 저장**. PNG/JPEG/WebP 1~2,097,152바이트 한 장. 현재 ProfilePhoto는 File 형식·크기와 createImageBitmap 판독 후 close한다. 확장자만 믿지 않고 서버 01도 형식·실제 디코딩·안전 한도를 검사한다. 잘못된 선택·판독 실패 중 저장은 막고 원 사진 유지/재시도/제거를 구분한다. 선택창 닫기는 유지다. 선택 세대별 URL을 교체·이탈·취소별 해제한다. 새 선택만 01 → 09, 01 실패(400/413/415·저장소 불명 포함)는 09 진행 금지, 원 수신 키·동일 바이트로 5-5에 따라 대사한다. 09 실패는 유효한 STAGED를 같은 입력으로 재사용할 수 있으며, 만료 뒤에는 옛 명령 종결을 확인하고 재수신·새 키로 저장한다. 취소한 임시 파일은 5-5 미사용 정리 대상이다. 01의 키와 09의 키는 다르다. 01만 성공한 시점의 취소는 09를 보내지 않으며 지연된 01 성공으로 연결하지 않는다. 다운로드·판독은 계정/세대·진입·사진 선택 순서와 현재 refId까지 비교한다. 늦은 성공은 bitmap을 닫고 Blob과 Object URL을 폐기한다. 제거 뒤 늦은 실패도 현재 오류·busy·포커스를 바꾸지 않는다.
+4. **표시 전파**. 프로필 저장 성공은 현재값으로 편집본·조회·본인 이름을 동기화한다. AppShell/AccountMenu의 trigger 이름·제목·이니셜이 갱신되며 팝오버의 회사·공간 제목은 그대로다. 현 목은 usePersonalName을 구독하고 헤더에 사진을 제공하지 않는다. 신형 이름 조회는 실패 시 안전한 대체 표시·재시도, 과거 AUTH 응답으로 되돌리지 않는다. 같은 계정의 현재 표시를 쓰는 회사 상세·팀·프로젝트·담당자 조회는 다시 인가해 갱신한다. 다른 기기는 재진입·포커스 복귀 시 다시 읽고 dirty 편집을 덮지 않는다. [후속 표시권](../DB-SCHEMA/USER_SETTINGS.md#display)을 적용한다. 구독 창은 열 때만 이름을 초기값으로 소비한다. 늦게 온 이름으로 편집을 덮지 않고, 긴 이름을 몰래 자르거나 프로필로 역저장하지 않는다. 현재 input의 100칸과 목 검증의 공란 검사 차이는 5-28에서 재확인한다. 계정 메뉴의 일반·초대 이니셜과 편집 사진의 이름·성 이니셜은 현재 조합을 구별한다. 짝이 깨지는 UTF-16 절단을 피하고 공란 대체 문구를 카드 명의나 저장값으로 쓰지 않는다.
+5. **저장과 복귀**. 첫 로딩·실패·빈 선택·권한 제한을 구별한다. 중복 클릭·Enter·IME 조합/229·사진 판독·모의 창 중 제출을 막고 입력과 의도를 동결한다. 09/11의 성공 본문을 확인한 뒤 재조회가 실패하면 저장 완료 상태에서 **조회만 재시도**한다. 회신을 잃어도 같은 제출을 기다리는 현재 진입에서 08 personal/10으로 applied와 유효한 최신본을 함께 확인하면 재조회까지 충족한다. 09는 같은 화면에 남고 11은 10 성공 후 `/app/settings/profile`로 PUSH한다. 허용한 search/hash·복귀 문맥만 보존한다. NotificationFeedback의 현재 문맥 일회성 표시용 토큰만 소비하고 POP·새로고침으로 배너를 재생하지 않는다. 복귀한 프로필의 08 실패도 알림 재저장 사유가 아니다. `/app/pending/notifications` 별칭·직접 진입·로그인 복귀의 허용 경로를 확인한다. 한 번 안내는 현재 계정·세대·공간·진입에 묶인 메모리 발행 기록과 PUSH의 일치가 조건이다. 알림 명령 키를 location.state에 넣지 않는다. 10 조회 재시도·중복 응답·이력 재방문은 새 발행 사유가 아니다. 모호한 상태에서 떠난 뒤 다른 화면의 결과 확인만으로 이동·배너를 만들지 않는다.
+6. **폐기와 취소**. 저장 전 편집 취소는 같은 사용자의 마지막 저장본 복원이다. 처리 중 Abort/이탈은 서버 취소가 아니다. 이전 성공·오류·finally·포커스·notice는 요청·입력·진입 세대가 일치할 때만 적용한다. 같은 계정·원본 안에서도 이미 적용한 판본보다 낮은 current는 폐기하고, 08 name과 personal의 도착 순서가 뒤집혀도 최신 이름을 보존한다. 09 확정 판본과 11 판본은 서로 비교하지 않는다. 계정·세션·공간·소속 문맥 변경, 회수·이탈 시 해당 쿼리·미리보기·초안·구독·민감 메모리를 격리/폐기한다. 안전하게 남아 있는 본인 키로만 결과를 확인한다. 다시 진입하면 서버 최신본을 읽는다. 목의 새 문서 초기화와 live 영속성은 별개다. 프로필 준비 전·사진 처리·저장·확정 후 조회 복구 중에는 [삭제 요청](#api-settings-12)을 열지 않는다. 삭제 의도가 미저장 프로필을 함께 확정하지 않는다. 09/11 전송 후 취소는 화면 대기와 자동 복귀를 중단한다. 목의 store.display 즉시 복원으로 서버 미저장을 판정하지 않는다. 원 결과 확인 전에는 낡은 저장본을 편집 기준으로 재사용하지 않는다. 로컬 편집 재개와 원 명령 재전송을 구분하고 불명 상태의 같은 제출을 새 명령으로 반복하지 않는다. 삭제 확인창의 비활성 조건은 현재 프로필 폼에 한정한다. 다른 기기·알림 선호의 미완료 명령을 삭제 요청의 선행 조건으로 삼지 않는다. 이미 적용됐으면 조회만 복구하고, 처리 중이면 [결과 분기](#personal-results)를 적용한다. 취소한 11이 나중에 성공해도 강제 PUSH하지 않는다.
+7. **알림 경계**. DesktopNotifications는 앱 메모리의 default/granted/denied/unsupported를 사용한다. 창의 허용/차단은 즉시 모의 상태만 바꾸고 단순 취소는 이전 상태다. 선호 취소로 이미 선택한 모의 상태를 되돌리지 않는다. 현재 store의 문서 단위 상태를 사용자별 권한으로 저장하거나 실제 브라우저/OS 요청·메일·푸시·백그라운드 작업으로 바꾸지 않는다. 한국어·일본어·영어 전환은 입력·초안·판본·타이머와 결과를 보존한다. label·오류 연결·키보드·터치·좁은 폭·확대·동작 줄이기, 첫 오류와 창 종료 후 유효한 트리거 초점을 확인한다. timerMinutes의 20칸은 input 제한이며 목 validator는 숫자열·변환값 범위를 확인한다. 선호를 바꿔 저장한 뒤 다섯 true·360으로 다시 저장하면 직전 판본+1이다. 최초와 값이 같아져도 판본 0으로 복귀하지 않는다.
+
+**화면 진입·캐시 경계**
+
+- 현재 WorkspaceBoundary는 미로그인 시 로그인 복귀, 무소속은 안내와 AccountMenu, 일반 설정 미완료는 온보딩, 초대 멤버는 허용 경로 검사다. 두 설정의 정식 경로와 /app/pending/notifications는 초대 허용 목록에 있다. 별칭은 이 경계도 통과해야 하며 허용된 경우에만 정식 경로로 replace한다. 무소속에서 목 usePersonalName은 세션 이름으로 대체한다. live의 본인 이름은 08 name에서만 갱신한다. 서버 A의 자격만으로 화면 진입 경로를 늘리지 않는다.
+- 현재 accountKey의 계정·공간·preview 판본·시나리오만 같아도 별도 방문일 수 있다. live는 진입별 요청 키와 공유하는 확정 표시를 분리한다. 요청 캐시에 쓰기 **전** 진입·세대와 현재 편집 대상을 검사하고, 구 요청 정리는 해당 진입 키만 취소·제거한다. 계정 단위 표시에는 허용한 이름과 프로필 판본만 반영한다. name으로 personal 본문을 대체하지 않는다. 더 최신인 이름만 받으면 오래된 상세를 무효화·재조회하고 기존 dirty 초안의 기대 판본은 올리지 않는다.
+- 09/11 성공의 result.revision은 자기 명령의 확정 판본이다. 반환된 current는 그 이상이어야 하며 이후 재조회도 이미 확인한 최신 판본보다 낮으면 완료 처리하지 않는다. 더 높은 판본이면 후속 수정 사실을 구별한다. 이름만 같거나 timerMinutes가 같아도 원 의도에 대한 증거가 되지 않는다.
+
+| 후속 검증 | 시작 → 행동 → 기대 결과·잔존 데이터 |
+| --- | --- |
+| 08 | 구 이름 null·긴 이름·주소 미수집·일본어 화면·무소속 세션 → 본인 조회 → 공란/이름 최소 투영과 전역값 유지. 다른 자격·view/헤더 한쪽만 유실·잘못된 view·구 응답 혼입은 차단 |
+| 09 | 두 탭 같은 판본에서 교체/제거 → 한 번 확정, 나머지 충돌. 타인 파일·손상·최대치+1·01/09 사이 만료·링크 교체 후 rollback·응답 소실 → 기존본 보존 또는 원 결과와 최신본 확인. 같은 텍스트·같은 자산은 판본 유지 |
+| 10 | 신규·이행 사용자·다른 공간에서 재조회 → 기준값 또는 자기 저장본, desktop 제외. 0→false 포함 1→기본값 2→같은 값 2의 순서 확인. 조회 실패 시 기본값으로 저장하지 않음. 계정 변경 후 옛 성공/실패 무시. 로그인 세대가 바뀐 같은 본인의 원 키 조회와 미확정 쓰기 재개 거절을 구분 |
+| 11 | 전부 false와 1·10080, 누락·null·0·10081·소수, 같은 값·다른 키·동시 최초 저장·09와 병행 → 독립 판본과 검증·중복 결과 확인. 10 재조회 실패 후 재시도 → 한 번 복귀, 발송·실제 OS 권한 변화 없음. 대기 중 취소·다른 탭의 확정·만료 전후·늦은 finally·POP도 점검 |
 
 <a id="api-settings-12"></a>
 ## API-SETTINGS-12 — 계정 삭제 요청 확인 기록

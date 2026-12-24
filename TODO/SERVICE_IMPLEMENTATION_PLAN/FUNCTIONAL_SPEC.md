@@ -1,6 +1,6 @@
 # 2단계 기능명세서 — 현재 FE 기준
 
-4단계 연결: [요구125개→API 후보](API_OUTLINE.md#requirement-map)와 [계약 정본](COMMON/API-SPEC/COMMON.md)을 추가했다. 요구125개를 유지하고 시간 편입/발송의 수용 기준 및 INV-005/006의 잘못 연결된 설명을 실제 소스에 맞춰 동기화했다. 변경 근거는 S4-V05/V12다. API 윤곽은draft·별도 검토·보완 완료/후속 잔여 유지이다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)는 별도 검토·보완 완료 / 후속 미결·검증 잔여 유지이고 [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 이후와 실제 구현은 미착수다.
+4단계 연결: [요구125개→API 후보](API_OUTLINE.md#requirement-map)와 [계약 정본](COMMON/API-SPEC/COMMON.md)을 추가했다. 요구125개를 유지하고 시간 편입/발송의 수용 기준 및 INV-005/006의 잘못 연결된 설명을 실제 소스에 맞춰 동기화했다. 변경 근거는 S4-V05/V12다. API 윤곽은draft·별도 검토·보완 완료/후속 잔여 유지이다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)는 별도 검토·보완 완료 / 후속 미결·검증 잔여 유지이고 [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 이후와 실제 구현은 미착수다.
 
 작성·검토일: 2026-12-16 KST · 검토 기준 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **3차 소스 대조·보완 / 실행 검증 한계 기록**
 
@@ -376,7 +376,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | --- | --- |
 | 진입·접근 | 인증된 AppShell, 사이드 메뉴·좁은 화면 메뉴·전역 생성·계정 메뉴 |
 | 입력·검증 | 현재 공간 표시·목적지/생성 항목 선택; 일반 공간 선택기는 없음 |
-| 처리·상태·저장/연결 | 허용 메뉴→해당 업무·현재 위치 표시; 계정/접근 문맥 변경 시 이전 조회/초안/지연 요청 분리. 무소속이면 계정 메뉴·본인 초대 진입만 유지하고 지정 공간 거절과 조회 실패를 구분한다 |
+| 처리·상태·저장/연결 | 허용 메뉴→해당 업무·현재 위치 표시; 계정/접근 문맥 변경 시 이전 조회/초안/지연 요청 분리. 무소속이면 계정 메뉴·본인 초대 진입만 유지하고 지정 공간 거절과 조회 실패를 구분한다. 계정 버튼은 본인 표시 이름과 이니셜을 쓰며 팝오버의 회사·공간 제목과 구분한다 |
 | 취소·복귀 | 메뉴 닫기·앱 안 복귀는 업무 삭제/타이머 종료 아님 |
 | 오류·재시도 | 권한 거절/미지원 목적지는 명시; 검증 도구의 공간 전환·Reset·오류 주입을 제품 기능으로 노출하지 않음 |
 | 확인 기준 | 메뉴에서 같은 공간의 업무로 이동·복귀하고 계정/초대 등으로 접근 문맥이 바뀌면 이전 목록·초안·지연 응답이 섞이지 않음. 공간 전환 UI 추가는 Q-003 |
@@ -1507,13 +1507,13 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 
 | 항목 | 명세 |
 | --- | --- |
-| 진입·접근 | `/app/settings/profile`, 본인 계정 |
-| 입력·검증 | 이름1~120·성≤120·직함≤160·이메일 형식/≤254·PNG/JPEG/WebP 사진0초과~2MB |
-| 처리·상태·저장/연결 | 명시 저장→사용자 단위 표시 프로필/헤더 갱신; 회사별 중복 프로필 아님. 현재 로그인 자격 이메일은 변경하지 않음 |
-| 취소·복귀 | 취소는 저장 프로필 복원; 사진 변경 실패는 기존 파일 유지 |
+| 진입·접근 | `/app/settings/profile`, 본인 계정. 현재 화면은 공간 진입 경계 안에 있고 초대 소속도 접근한다. 무소속 화면에는 편집 폼이 없다 |
+| 입력·검증 | 이름 1~120·성 0~120·직함 0~160, 표시 이메일 원문 ≤254·trim 후 형식 확인. 사진 PNG/JPEG/WebP 1개 1~2,097,152바이트·실제 이미지 판독 |
+| 처리·상태·저장/연결 | 사용자별 명시 저장과 재조회. trim한 값·사진이 같으면 판본 유지. 계정 메뉴 표시 이름을 갱신하고 로그인 자격·회사·과거 작성자 기록은 유지한다 |
+| 취소·복귀 | 프로필에 남아 저장을 안내한다. 미저장 취소는 저장본 복원, 판독 실패 후 유지는 마지막 유효 선택, 폼 취소는 저장 사진 복원이다. 실연동 전송 후 취소는 원 결과를 확인한다. 저장 후 재조회 실패는 조회만 복구한다 |
 | 오류·재시도 | 다른 계정/낡은 revision·필드 오류 거절; 같은 요청에는 같은 입력만 재시도, 로그인 이메일 변경 기능으로 확대하지 않음 |
 | 확인 기준 | 본인 프로필과 헤더/관련 표시 일치; 표시 이메일 수정 후에도 로그인 자격은 유지. 실제 로그인 이메일 변경을 새 기능으로 추가하지 않음 |
-| 코드/기준 근거 | [profile-types.ts](<../../FE/user-web/src/features/account-settings/model/profile-types.ts>) · [create-profile-store.ts](<../../FE/user-web/src/features/account-settings/data/create-profile-store.ts>) |
+| 코드/기준 근거 | [profile-types.ts](<../../FE/user-web/src/features/account-settings/model/profile-types.ts>) · [create-profile-store.ts](<../../FE/user-web/src/features/account-settings/data/create-profile-store.ts>) · [입력 검증](../../FE/user-web/src/features/account-settings/model/profile-validation.ts) · [사진](../../FE/user-web/src/features/account-settings/components/profile-photo.tsx) · [편집](../../FE/user-web/src/features/account-settings/hooks/use-profile-editor.ts) |
 | 원본·후속 연결 | F116, F124 / Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-set-005"></a>
@@ -1521,13 +1521,13 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 
 | 항목 | 명세 |
 | --- | --- |
-| 진입·접근 | `/app/settings/notifications`, 본인 계정 |
-| 입력·검증 | app/articles/features/subscription/tasks boolean·타이머 간격1~10080 정수분·앱 내부 데스크톱 알림 모의 권한 창 |
+| 진입·접근 | `/app/settings/notifications`, 본인 계정. 초대 소속과 /app/pending/notifications 별칭도 공간 진입 경계를 거친다 |
+| 입력·검증 | app/articles/features/subscription/tasks 각각 boolean. 타이머 간격 1~10080 정수분. 목의 첫 값은 모두 true와 360분, false와 누락을 구분한다. 앱 내부 데스크톱 알림 모의 권한 창 |
 | 처리·상태·저장/연결 | 선호는 명시 저장·사용자별 유지. 별도 모의 창의 허용/차단은 메모리 desktop 상태만 갱신(default/granted/denied/unsupported). Notification.requestPermission 등 실제 브라우저/OS 권한 API는 호출하지 않음 |
-| 취소·복귀 | 선호 편집 취소는 저장 선호 복원. 모의 권한 창을 선택 없이 취소하면 이전 desktop 상태 유지; 이미 확정한 모의 선택과 미저장 선호를 분리하며 실제 기기 권한 취소로 표시하지 않음 |
+| 취소·복귀 | 선호 편집 취소는 저장 선호 복원. 모의 권한 창을 선택 없이 취소하면 이전 desktop 상태 유지; 이미 확정한 모의 선택과 미저장 선호를 분리하며 실제 기기 권한 취소로 표시하지 않음. 저장·재조회 성공 후 프로필로 돌아가 1회 안내한다. 재조회만 실패하면 다시 저장하지 않는다. 처리 중 취소·이탈 후 늦은 확정이 새 화면의 이동·완료 안내를 일으키지 않는다 |
 | 오류·재시도 | 0/공란/소수 간격·모의 거부/미지원·저장 오류 구분; 실패 후 같은 본인 문맥에서 재시도. 선호/모의 권한 성공은 실제 권한 획득·메일/푸시 발송 증거가 아님 |
-| 확인 기준 | 사용자별 설정 보존, 모의 권한 거부/미지원 표시; 선호 저장·모의 권한 선택·실제 기기 권한/발송을 구분 |
-| 코드/기준 근거 | [create-notification-store.ts](<../../FE/user-web/src/features/account-settings/data/create-notification-store.ts>) · [모의 권한 창](../../FE/user-web/src/features/account-settings/components/desktop-notifications.tsx) |
+| 확인 기준 | 사용자별 설정 보존, 모의 권한 거부/미지원 표시; 선호 저장·모의 권한 선택·실제 기기 권한/발송을 구분. 같은 값 명시 저장은 선호 판본 유지 |
+| 코드/기준 근거 | [create-notification-store.ts](<../../FE/user-web/src/features/account-settings/data/create-notification-store.ts>) · [모의 권한 창](../../FE/user-web/src/features/account-settings/components/desktop-notifications.tsx) · [선호 검증](../../FE/user-web/src/features/account-settings/model/notification-types.ts) · [저장·재조회](../../FE/user-web/src/features/account-settings/hooks/use-notification-editor.ts) · [복귀](../../FE/user-web/src/features/account-settings/components/notification-form.tsx) |
 | 원본·후속 연결 | F116, F120 / Q-022 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-set-006"></a>
@@ -1644,7 +1644,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | `/app/settings/subscription` 플랜 시작·공개 선택 의도, Owner |
-| 입력·검증 | Starter 월/연·주기 총액; 카드 이름/번호13~19자리와 Luhn·MM/YY·CVC3~4자리로 로컬 검증 |
+| 입력·검증 | Starter 월/연·주기 총액; 카드 이름/번호13~19자리와 Luhn·MM/YY·CVC3~4자리로 로컬 검증. 카드 이름은 창을 열 때 본인 표시 이름에서 시작하는 독립 초안이다. 입력 maxLength=100과 현재 검증의 공란 검사 구분 |
 | 처리·상태·저장/연결 | begin→가상 verify→commit→mock-active 구독/영수증 한 건; 저장소에는 카드 원문 대신 가상 검증 결과만 전달 |
 | 취소·복귀 | 확정 전 구매 취소는 구독 없음; commit 후 조회 실패는 구매 실패/재구매와 구분 |
 | 오류·재시도 | 형식/만료/검증/저장/후속 조회 실패 분리; 같은 의도는 재조회로 기존 결과 확인, 미지원 플랜/실제 청구 성공을 만들지 않음 |
@@ -1968,7 +1968,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 
 - **현재: 3차 소스 대조·보완, 실행 검증 한계 기록.** 요구125개 상세/양방향 추적을 재점검했다. 초안 작성 당시의 별도 검토 대기는 과거 이력이며, 브라우저·Admin·실서비스 검증까지 완료한 상태는 아니다.
 - 현재 FE의 기능·규칙을 재승인받지 않는다. Q-018처럼 현재 코드의 차이는 명시하며, 실제 인증·발송·결제·보존·운영 환경 조건은 해당 후속 설계/연결에서 필요한 부분만 확인한다.
-- 현재 [3단계 데이터 관계 초안](DATA_RELATIONSHIPS.md)은 125개 2차 검토·보완 완료 상태다. [4단계 API 윤곽](API_OUTLINE.md)은 별도 검토·보완 완료이며 계약은 draft다. **[5-1 별도 검토·보완](EXECUTION_PLAN.md#stage5-1-review-20261217) 완료 / 후속 잔여 유지, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 별도 검토·보완 완료, 5-7 이후 미착수**이며 제품 코드/설정/목 저장 정책은 변경하지 않았다.
+- 현재 [3단계 데이터 관계 초안](DATA_RELATIONSHIPS.md)은 125개 2차 검토·보완 완료 상태다. [4단계 API 윤곽](API_OUTLINE.md)은 별도 검토·보완 완료이며 계약은 draft다. **[5-1 별도 검토·보완](EXECUTION_PLAN.md#stage5-1-review-20261217) 완료 / 후속 잔여 유지, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 별도 검토·보완 완료, 5-7 별도 검토·보완 완료, 5-8 이후 미착수**이며 제품 코드/설정/목 저장 정책은 변경하지 않았다.
 - 기존 UWR-001/002 종료, VoiceOver 음성 제외, BP-052/U24·G06/Office·원본 자료 대기를 유지한다.
 - [초안 당시 기록](EXECUTION_PLAN.md#stage2-draft-20261216)과 [최신 3차 검토](EXECUTION_PLAN.md#stage2-third-review-20261216)를 구분해 실행/미실행 검증을 확인한다.
 

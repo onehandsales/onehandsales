@@ -79,11 +79,11 @@
 | 02~04 deviceId | string 필수 후보, 예 `client-3e49a11d` | 04 기존 Length(8,200) 및 trim 길이 8~200, 원문으로 해시. 신규 클라이언트는 주변 공백 없는 무작위 불투명값 사용. DB 행 ID·인증 비밀이 아님 |
 | 02~04 deviceLabel | string 선택 nullable, 예 개인 기기 | ≤120. 04에서 누락/null은 null로 전달해 같은 기기 기존 라벨도 비울 수 있음. 빈 문자열은 현 DTO 허용 |
 | 02~04 replaceExistingDevice | boolean 선택 nullable, 예 false | 누락/null은 false. 현재 04의 true는 명시적 교체 의도. 신규 이메일 경로에서는 false만, 무단 교체 금지 |
-| 02~04 locale | string 선택 nullable, 예 ko-KR | ≤16. 기존 ko/ko-KR → ko-KR, en 계열 → en, null/빈 값/미지원은 ko-KR 기본. ja 보존 전환 아래 참조 |
+| 02~04 locale | string 선택 nullable, 예 ko-KR | ≤16. 04 현행 ko/ko-KR → ko-KR, en 계열 → en, null/빈 값/미지원은 ko-KR 기본. ja 보존 전환 아래 참조 |
 | 02~04 timeZone | string 선택 nullable, 예 Asia/Seoul | ≤100. 유효한 IANA 이름을 사용, 기존 누락/null/빈 값/유효하지 않은 값은 Asia/Seoul로 대체 |
 | 04 intent | 전환 브라우저 필수 string, 구형 이행 기간만 선택, 예 login | **제안** signup 일반 가입 / login 기존 연결. null·빈 값 금지. 누락한 구형 클라이언트와 전환 조건은 04 참조 |
 
-기기 필드 묶음을 **DeviceInput**이라 부른다. 04의 선택 문자열은 [현 DTO](../../../../BE/src/modules/auth/presentation/http/dto/exchange-external-auth-token.dto.ts)의 IsOptional/MaxLength에 따라 빈 값도 가능하다. 02/03은 미입력 문자열을 생략하고 명시적 빈 값은 400으로 제안한다. 슬롯 매핑·기기값 생성/수명·교체 권한은 Q-004 전까지 확정하지 않는다. 헤더 User-Agent와 서버 IP는 선택적 접속 정보다. 국가는 cf-ipcountry → x-vercel-ip-country → cloudfront-viewer-country 순으로 읽고, 신뢰 경계에서 주입한 두 영문자만 대문자로 반영하도록 제안한다. 접속 국가와 권한은 독립이다. 02/03은 ko/ko-KR·en·ja/ja-JP를 각각 ko-KR·en·ja로 매핑하는 안이다. 유효한 IANA를 보내고 미지원 locale·잘못된 zone은 400 ValidationError로 처리하는 안이다. 누락/null이면 서버 기본값을 적용한다. ja 수용 코드와 기본값 이행은 5-7에서 확인 전 언어 선택을 보존한다. 04 현행 유연한 입력을 이 규칙으로 소급 거절하지 않는다.
+기기 필드 묶음을 **DeviceInput**이라 부른다. 04의 선택 문자열은 [현 DTO](../../../../BE/src/modules/auth/presentation/http/dto/exchange-external-auth-token.dto.ts)의 IsOptional/MaxLength에 따라 빈 값도 가능하다. 02/03은 미입력 문자열을 생략하고 명시적 빈 값은 400으로 제안한다. 슬롯 매핑·기기값 생성/수명·교체 권한은 Q-004 전까지 확정하지 않는다. 헤더 User-Agent와 서버 IP는 선택적 접속 정보다. 국가는 cf-ipcountry → x-vercel-ip-country → cloudfront-viewer-country 순으로 읽고, 신뢰 경계에서 주입한 두 영문자만 대문자로 반영하도록 제안한다. 접속 국가와 권한은 독립이다. 02/03은 ko/ko-KR·en·ja/ja-JP를 각각 ko-KR·en·ja로 매핑하는 안이다. 유효한 IANA를 보내고 미지원 locale·잘못된 zone은 400 ValidationError로 처리하는 안이다. 누락/null이면 서버 기본값을 적용한다. [5-7 대조](SETTINGS_API.md#personal-legacy)에서 기존 계정 mapper의 ja 보존 불가를 확인했다. 서버 소비자 이행 전에는 앱 언어를 덮지 않는다. 04 현행 유연한 입력을 이 규칙으로 소급 거절하지 않는다. 02~04 전환 시 ja/ja-JP를 ja로 처리하는 분기와 기존 04의 나머지 입력 호환을 각각 검증한다. 기존 사용자의 접속 locale은 lastLoginLocale용이며 signupLocale·preferredLocale을 재설정하지 않는다. [5-7 구·신 소비자](SETTINGS_API.md#personal-legacy)의 이행 전에는 ja 왕복을 지원한다고 판정하지 않는다.
 
 <a id="session-response"></a>
 ### 성공 응답 필드 사전
@@ -111,7 +111,7 @@
 | --- | --- | --- |
 | id | string U | 포함, 본인 계정 |
 | externalAuthUserId | string 또는 null, 예 null | 포함, 기존 createdAt 오름차순 첫 OAuth 연결의 providerUserId, 없으면 null. 현재 로그인 주체 선택·권한 근거로 금지 |
-| name / email | 각각 string 또는 null, 예 한결 / member@example.test | 포함, 계정 표시명과 이메일. 미수집은 null |
+| name / email | 각각 string 또는 null, 예 한결 / member@example.test | 포함, User.displayName과 User.email. 미수집은 null. [5-7 개인 표시](SETTINGS_API.md#personal-legacy)와 구분하며 자격 변경·프로필 재초기화에 쓰지 않는다 |
 | platformRole | string USER / ADMIN | 포함, 08은 ADMIN만. 작업공간 역할과 독립 |
 | timeZone / preferredLocale | 각각 string, 예 Asia/Seoul / ko-KR | 포함, 계정 시간대와 표시 선호 |
 | countryCode / defaultCurrencyCode | 각각 string, 예 KR / KRW | 포함, 계정 기본 국가/통화 |
@@ -259,7 +259,7 @@
 
 [현재 resolver](../../../../BE/src/modules/auth/application/use-cases/resolve-current-user.use-case.ts)는 JWT·세션 소유/활성/회수/기한과 계정 상태를 검사한다. [GetMe](../../../../BE/src/modules/auth/application/use-cases/get-me.use-case.ts)는 다시 본인·활성을 확인한다. 제안은 동일 읽기에서 세대·기기·삭제 조건까지 대조한다. 조회 전용이며 자격 발급·저장 transaction·중복 키·outbox가 없다. 응답과 요청 계정이 다르면 기존 계정 화면에 적용하지 않는다.
 
-**수용 조건** 401은 유효한 현행 User 문맥에서만 05를 한 번 조정하고 실패하면 로그인으로 복귀한다. 403은 접근을 중단하고 5xx는 본인 조회만 재시도한다. 로그아웃 중에는 갱신하지 않는다. 성공해도 [NAV-01](NAV_API.md#api-nav-01)의 accountId·공간·소속·역할·프로젝트 범위·회사 설정 결과를 확인하기 전 업무를 열지 않는다. 소속 없음/회수 시 빈 권한을 Owner로 보충하지 않는다. 무소속·직접 거절·읽기 실패는 [현재 문맥](NAV_API.md#api-nav-01)의 서로 다른 응답을 따른다. 5-7과 기존 nullable 프로필 및 언어 이행도 확인한다. 예상 계정·열린 소속·문맥 세대와 응답을 비교한다. 권한 없음과 조회 장애를 구분하고 07 성공 후 NAV 실패는 NAV만 재조회한다.
+**수용 조건** 401은 유효한 현행 User 문맥에서만 05를 한 번 조정하고 실패하면 로그인으로 복귀한다. 403은 접근을 중단하고 5xx는 본인 조회만 재시도한다. 로그아웃 중에는 갱신하지 않는다. 성공해도 [NAV-01](NAV_API.md#api-nav-01)의 accountId·공간·소속·역할·프로젝트 범위·회사 설정 결과를 확인하기 전 업무를 열지 않는다. 소속 없음/회수 시 빈 권한을 Owner로 보충하지 않는다. 무소속·직접 거절·읽기 실패는 [현재 문맥](NAV_API.md#api-nav-01)의 서로 다른 응답을 따른다. 기존 nullable 계정값은 5-7의 개인 편집본과 분리하고 언어 이행은 [전환 조건](SETTINGS_API.md#personal-legacy)을 따른다. 예상 계정·열린 소속·문맥 세대와 응답을 비교한다. 권한 없음과 조회 장애를 구분하고 07 성공 후 NAV 실패는 NAV만 재조회한다.
 
 <a id="api-auth-08"></a>
 ## API-AUTH-08 — 관리자 자격 확인
@@ -285,7 +285,7 @@
 
 | 관련 요구 | 후속 구현·수용 기준 |
 | --- | --- |
-| REQ-QUA-001·007 | User의 한국어 기본·일본어·영어에서 입력/초점/선택을 유지한다. 조합 중 제출·중복 클릭을 막고 키보드·좁은 화면·다이얼로그 복귀를 검증한다. 기존 BE의 ja → ko-KR fallback으로 FE 선택을 덮지 않는다. ja 저장·응답 소비자 전환을 5-7과 확인한다. Admin 언어 확대 없음 |
+| REQ-QUA-001·007 | User의 한국어 기본·일본어·영어에서 입력/초점/선택을 유지한다. 조합 중 제출·중복 클릭을 막고 키보드·좁은 화면·다이얼로그 복귀를 검증한다. 기존 BE의 ja → ko-KR fallback으로 FE 선택을 덮지 않는다. ja 저장·응답 소비자 변경은 5-7에서 구분한 후속 이행 과제다. Admin 언어 확대 없음 |
 | REQ-QUA-002·003·005 | User의 entry lifetime·revision·Abort와 live 자격 세대를 구분한다. 입력 수정/이탈/문맥 변경 시 이전 요청의 결과·오류·pending·이동을 폐기한다. 같은 화면 오류는 일반 입력을 유지하고 성공/문맥 종료 시 비밀번호를 지운다. 저장된 계정은 새 로그인으로 조회하며 mock 메모리 초기화를 서버 삭제로 옮기지 않는다 |
 | REQ-QUA-004·008·009 | User mock/live와 Admin의 자격·provider·캐시를 분리한다. 비밀은 URL·영속 web storage·query key·분석 로그에 넣지 않는다. 07/08의 본인 조회로 업무/파일 접근을 부여하지 않는다. 5-5에서 파일별 권한을 다시 확인한다 |
 | REQ-QUA-006·010 | TTL과 회수·로그인 시각은 UTC 순간이다. 표시 언어가 기존 업무 통화·날짜를 바꾸지 않는다. 장애 추적·복구 시간·브라우저 안정성은 Q-026 실행 전 미확인 |
@@ -293,7 +293,7 @@
 
 [복귀 함수](../../../../FE/user-web/src/features/preview/model/preview-return-path.ts)는 `/app` 경계와 동일 origin을 확인하고 역슬래시·잘못된 경로 인코딩·탈출을 거절한다. 현재 FE는 유효 경로의 ID 대소문자·query·hash를 보존하며 기본은 `/app`이다. live 초대 복귀는 [NAV-01](NAV_API.md#api-nav-01)처럼 검증한 두 ID만으로 앱 경로를 재구성한다. 초대 복귀는 로그인·추가 인증·온보딩 전에 query·hash를 제외하고, 인계 자격은 복귀 주소와 공개 선택 상태에 넣지 않는다. 이메일 로그인은 필요한 추가 인증 뒤 NAV-01을 따른다. 초기 미완료면 `/onboarding` 후 검증된 returnTo가 우선이고 대시보드에서 유효한 공개 선택을 명시적으로 이어간다. 로그인 시 이미 완료면 유효한 공개 선택이 있을 때 `/auth/continue`, 그 외에는 허용 목적지다. 인증 중 취소와 이미 확정된 가입/회수의 취소를 구분한다. mock의 actorId와 live 계정/소속 매핑은 분리한다.
 
-5-3은 [09~13](#challenge-wire)과 [본인 삭제 요청 확인](SETTINGS_API.md#api-settings-12)을 소유한다. 5-4는 일반 가입 초기 공간, 초대 신규/기존 수락, 소속 회수와 NAV-01을 소유한다. 5-6은 회사 설정 완료 판정, 5-7은 표시 프로필과 로그인 주소의 분리를 재확인한다. [미결](../../OPEN_QUESTIONS.md#auth-5-2)과 코드 이행·실행 검증이 남아 있다. 5-5와 인증된 모든 업무는 검증된 계정·세션·세대를 받아 소속·프로젝트·대상별 권한을 다시 확인한다. 외부 주체, 이전 화면의 Actor, ADMIN 값은 파일이나 업무의 접근 근거가 아니다. 5-6은 대상 공간이 지정된 설정 완료 결과, 5-7은 기존 표시값과 언어의 읽기/변경 경계만 소유한다.
+5-3은 [09~13](#challenge-wire)과 [본인 삭제 요청 확인](SETTINGS_API.md#api-settings-12)을 소유한다. 5-4는 일반 가입 초기 공간, 초대 신규/기존 수락, 소속 회수와 NAV-01을 소유한다. 5-6은 회사 설정 완료 판정, [5-7](../DB-SCHEMA/USER_SETTINGS.md#boundary)은 표시 프로필과 로그인 주소를 분리하고 신규 계정 확정에서만 초기값을 복사한다. [미결](../../OPEN_QUESTIONS.md#auth-5-2)과 코드 이행·실행 검증이 남아 있다. 5-5와 인증된 모든 업무는 검증된 계정·세션·세대를 받아 소속·프로젝트·대상별 권한을 다시 확인한다. 외부 주체, 이전 화면의 Actor, ADMIN 값은 파일이나 업무의 접근 근거가 아니다. 5-6은 대상 공간이 지정된 설정 완료 결과, 5-7은 기존 표시값과 언어의 읽기/변경 경계만 소유한다.
 
 **5-4 연결**. [초대 04](TEAM_API.md#api-team-04)의 기존 계정은 이 문서의 03·04(login)·12 완료 뒤 App 자격으로 수락한다. 일반 가입 02·09로 초대용 Owner를 만들지 않는다. 신규 초대 가입의 세션에만 정상 세대 쿠키 규칙을 확장하며 이때 onboardingRequired=false는 해당 초대 공간에 한정한다. 일반 03·12의 설정 안내값은 다른 공간으로 이월하지 않고 [NAV-01](NAV_API.md#api-nav-01)로 확정한다. AUTH-04의 AuthTokenResponse는 workspaceId·onboardingRequired를 제공하지 않는다. 04는 user.id를 확인하고 공간 미지정 NAV로 진입한다. 일반 소셜 signup은 최초 공간 하나만 공동 생성한다. jobSelectOnboardingCompletedAt으로 회사 설정을 추론하지 않는다.
 

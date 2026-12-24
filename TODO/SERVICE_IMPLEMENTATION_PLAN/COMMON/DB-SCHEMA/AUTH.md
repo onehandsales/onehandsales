@@ -8,7 +8,7 @@
 
 | 논리 객체와 한글 테이블 설명 | 소유·판정 | 읽기/쓰기와 경계 |
 | --- | --- | --- |
-| User · 서비스 계정의 신원, 활성 상태, 플랫폼 권한과 기존 설정 | User, 기존 재사용·쓰기 경계 변경 | 02·04 일반 가입 생성, 02~04 성공 로그인 기록, 05~08 활성·본인 조회. 5-7 표시 프로필과 동일 원본 |
+| User · 서비스 계정의 신원, 활성 상태, 플랫폼 권한과 기존 설정 | User, 기존 재사용·쓰기 경계 변경 | 02·04 일반 가입 생성, 02~04 성공 로그인 기록, 05~08 활성·본인 조회. [5-7](USER_SETTINGS.md#boundary)과 같은 계정 PK. 표시 편집값은 별도 원본 |
 | UserOAuthAccount · 외부 소셜 주체와 한 서비스 계정의 연결 | Auth, 기존 키 재사용·연결 조건 변경 | 04 검증 후 연결, 04/05/07/08 호환 표시. 공급자 목록 01은 설정 조회 |
 | AuthEmailIdentity · 검증 서비스의 이메일 자격과 내부 계정의 대응 | Auth, 신규 후보 | 02/03. User.email은 nullable/비유일이며 로그인 자격을 증명하지 못함 |
 | AuthRegistrationAttempt · 일반 가입의 외부 처리와 내부 완료 결과 대사 | Auth, 신규 후보 | 02/04 일반 가입과 5-3 확인 재개 전용. 로그인·초대·일반 업무 캐시와 분리 |
@@ -40,7 +40,7 @@
 | platformRole | PlatformRole USER | 서버의 일반 사용자 USER / 플랫폼 관리자 ADMIN. Owner·Partner 등 업무 역할과 독립 |
 | status | UserStatus ACTIVE | ACTIVE 사용 가능, SUSPENDED 정지, DELETED 탈퇴 상태 |
 | timeZone | 문자 Asia/Seoul | 계정의 IANA 시간대. UTC 저장 기준과 구분 |
-| preferredLocale | 문자 ko-KR | 표시 언어 선호. FE 언어와 기존 BE 응답 변환 차이는 API 정본 참조 |
+| preferredLocale | 문자 ko-KR | 표시 언어 선호. 신규 계정 초기값과 기존 계정의 명시 변경만 반영한다. 접속 언어와 분리하고 [ja 보존 이행](../API-SPEC/SETTINGS_API.md#personal-legacy)을 대조한다 |
 | countryCode | 문자 KR | 계정 기본 국가 코드. 기존 교환은 US 또는 KR |
 | defaultCurrencyCode | 문자 KRW | 계정 기본 통화 코드. 기존 교환은 US에 USD, 그 외 KRW. 기존 거래 통화를 다시 계산하지 않음 |
 | signupLocale | 문자? | 최초 가입 당시 정규화한 언어, 과거 미기록 가능 |
@@ -155,7 +155,7 @@ User·기기 각 1→세션 0..N. 기존 독립 FK 둘은 서로 다른 소유�
 | 공개 협력 경계 | 전달·반환 제안 | 현재와의 차이 |
 | --- | --- | --- |
 | Auth → 자격 검증 port | 목적·외부 증명 또는 이메일 자격을 호출 중에만 전달하고 발급자·주체·검증 사실·대사 결과를 받음 | 기존 ExternalAuthVerifier는 외부 토큰용이다. 이메일 생성/검증/대사와 신뢰 증거 보강 필요 |
-| Auth → User application/query | 검증된 주체의 내부 계정 ID 또는 신규 생성 근거, 허용된 표시값·로그인 메타데이터·시각·공동 문맥 → id·활성/삭제·플랫폼 권한·본인 projection | 현행 Auth의 Prisma 저장소가 User를 직접 읽고 갱신한다. 새 경로는 User 소유 port로 분리하고 기존 계정/권한 처리와 호환을 확인한다 |
+| Auth → User application/query | 검증된 주체의 내부 계정 ID 또는 신규 생성 근거, 허용된 표시값·로그인 메타데이터·시각·공동 문맥 → id·활성/삭제·플랫폼 권한·본인 projection | 현행 Auth의 Prisma 저장소가 User를 직접 읽고 갱신한다. 새 경로는 User 소유 port로 분리하고 기존 계정/권한 처리와 호환을 확인한다. 5-7 전환 후에는 신규 계정의 최종 확정에서만 User 소유 표시 초기 행을 같은 T로 만든다. 기존 로그인 시 표시값 덮어쓰기 금지 |
 | Auth → Workspace / 회사 조회 | 일반 가입에만 초기 소유 관계를 함께 확정한다. 기존 로그인은 검증된 계정과 접근 가능한 문맥에 한해 설정 대상/완료 여부를 조회한다 | 업무 역할과 소속은 5-4, 회사 완료 원본은 5-6. 기존 직무 선택 시각으로 채우지 않는다. 03·12의 회사 설정 힌트는 [SetupSummary](COMPANY.md#boundary)로 읽고 세션 잠금 뒤 상위 잠금을 추가하지 않는다 |
 | Auth ↔ 5-3 제한 자격 | 시도 또는 검증 주체·목적·기기 문맥·발급 순번 → 제한 ID·상태·기한. 소모 성공 때 동일 주체와 현재 상태를 다시 검사한다 | [5-3 제한 문맥과 삭제 확인](#challenge-storage)에서 후속 조건을 연결한다 |
 

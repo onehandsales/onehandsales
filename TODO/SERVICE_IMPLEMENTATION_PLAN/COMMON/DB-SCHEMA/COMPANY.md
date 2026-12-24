@@ -47,7 +47,7 @@
 | detailsCompletedAt | 시? | 첫 03 확정 시각, 그 전 NULL. detailsComplete는 NULL 여부로 계산하며 04 로고 변경으로 완료하지 않는다 |
 | updatedAt | 시 기본 now() | 최초 생성 및 03/04 최종 변경 시각. 이후 application이 갱신. 시각을 판본으로 쓰지 않는다 |
 
-- 독립 PK와 workspaceId 유일 인덱스는 참조와 공간별 단건 및 동시 최초 생성, slug는 전체 공간의 정확 일치 조회·충돌 방지에 사용한다. 대소문자·정규화 정책이 달라지지 않도록 ASCII slug와 결정적 정렬 규칙을 사용한다. 비활성 조건부 UNIQUE를 쓰지 않는다. contactId 인덱스는 계정별 참조·정리 검사에 사용한다. 표시명은 저장하지 않고 현재 허용된 계정 표시를 읽는다.
+- 독립 PK와 workspaceId 유일 인덱스는 참조와 공간별 단건 및 동시 최초 생성, slug는 전체 공간의 정확 일치 조회·충돌 방지에 사용한다. 대소문자·정규화 정책이 달라지지 않도록 ASCII slug와 결정적 정렬 규칙을 사용한다. 비활성 조건부 UNIQUE를 쓰지 않는다. contactId 인덱스는 계정별 참조·정리 검사에 사용한다. 표시명은 저장하지 않고 [5-7 표시 조회](USER_SETTINGS.md#display)로 현재 허용된 계정 이름만 읽는다. 표시 판본은 settingsRevision과 별개다.
 - CHECK는 [02와 03의 값 사전](../API-SPEC/SETTINGS_API.md#api-settings-02)의 업종·사업 형태·매출·국가·통화 허용값(국가·통화는 편집 가능 집합으로 검사하고 초기 한정값은 02에서 적용), 비공백 이름과 120자 상한, slug ASCII 문법·길이, brandFormat=1, 판본≥0, setupCompletedAt≤updatedAt, 상세 시각이 있으면 그 구간 안을 보장한다. 주소는 전부 NULL 또는 전부 NOT NULL이며 각각 240자 이하, 미입력 전체는 NULL이다. NULL 비교가 UNKNOWN으로 통과하지 않게 각 분기를 명시한다. 최초 완료는 settingsRevision=brandingRevision=0, detailsCompletedAt=NULL이다. CHECK로 detailsCompletedAt이 있으면 settingsRevision>0을 보장한다. 반대 방향은 성립하지 않는다. 04의 로고만 바뀐 회사는 세부 미완료일 수 있다.
 - 배열은 1차원(빈 배열 허용은 제안만), 원소 NULL 금지·cardinality 범위와 목적 허용 집합을 검사한다. 순서·중복·원문 길이·이메일 문법·JS trim과 소문자화·UTF-16 단위 상한은 application에서 다시 보장한다. PostgreSQL 문자 수만으로 FE의 코드 단위 경계를 대체하지 않는다. 제안 주소는 목적 제한된 개인정보다. 운영 저장·백업 암호화, 최소 조회·파기 시점은 Q-005·026 확정 대상이다. 내용 검색 인덱스를 두지 않는다.
 

@@ -186,7 +186,7 @@ X-Membership-Revision: 4
 
 | 담당·소비 계약 | 확인할 동작과 저장/읽기 경계 |
 | --- | --- |
-| 5-6·7 [설정](SETTINGS_API.md) 01·03~09 | [회사 03](SETTINGS_API.md#api-settings-03)(대시보드 포함)의 settingsRevision과 브랜드 04의 brandingRevision 분리. logoChanged=true만 settingsRevision도 대조·함께 증가하고 false는 로고 변경값을 받지 않는다. 회사 조회 01, 포털 06의 현재 브랜드, 활성 공개 프로필 05가 현재 로고를 투영한다. 포털 07은 헤더만 명시 저장하고 공개 프로필 권한을 얻지 않는다. 개인 08/09는 본인 프로필 revision으로 확정한다 |
+| 5-6·7 [설정](SETTINGS_API.md) 01·03~09 | [회사 03](SETTINGS_API.md#api-settings-03)(대시보드 포함)의 settingsRevision과 브랜드 04의 brandingRevision 분리. logoChanged=true만 settingsRevision도 대조·함께 증가하고 false는 로고 변경값을 받지 않는다. 회사 조회 01, 포털 06의 현재 브랜드, 활성 공개 프로필 05가 현재 로고를 투영한다. 포털 07은 헤더만 명시 저장하고 공개 프로필 권한을 얻지 않는다. [개인 08/09](SETTINGS_API.md#personal-fe)는 A의 현재 photoRefId로 읽고 본인 프로필 판본으로 확정한다. 같은 사진을 유지한 텍스트 수정으로 개인 판본이 올라가도 기존 연결 판본은 그대로다. 02는 현재 포인터와 권한을 확인하며 조회 실패는 제거 지시가 아니다 |
 | 5-8 [고객](CLIENT_API.md) 01·02·08 | 목록·상세의 같은 avatar, imageRevision을 교체·제거 때 검사하고 두 화면을 갱신한다. 다른 업무의 고객 선택지는 불필요한 이미지를 받지 않는다 |
 | 5-10·11 [할 일](TASK_API.md) 02·11·12·15·16 | 12의 상세와 15의 항목 저장, 16의 원본 판본·목적 프로젝트 검사 후 새 작업·하위·첨부 ID를 전부 함께 생성한다. 02에서 복사본의 권한으로 조회한다. 11의 보관/삭제나 템플릿 변경은 반대편과 과거 시간 기록을 지우지 않는다 |
 | 5-14·16 [문서](DOCUMENT_API.md) 01·02·04·05·10·11 | 생성 시 회사 기본값과 실제 로고 참조를 같은 시점에 복사한다. [제안은 선저장 전 기준](../DB-SCHEMA/COMPANY.md#snapshot)이 달라지면 본 생성을 중단한다. brandingRevision만 같아도 회사 세부를 통해 로고가 바뀔 수 있다. 이후 제안 표지 저장/전달 미리보기와 계약 SOW·브랜드는 해당 문서 기준이다. 고객·프로젝트 선저장은 실패해도 유지한다 |

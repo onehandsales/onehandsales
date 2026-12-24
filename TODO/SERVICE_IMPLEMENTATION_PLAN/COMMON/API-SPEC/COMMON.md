@@ -2,7 +2,7 @@
 
 2026-12-17 KST · **계약 상태: draft** · 4단계 윤곽 별도 검토 이력 유지. **5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [이번 검토 기록](../../EXECUTION_PLAN.md#stage5-1-review-20261217)을 따른다. 영역별 상세 계약·실제 구현 검증 완료를 뜻하지 않는다.
 
-정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. [5-4 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
+정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. [5-4 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
 
 <a id="architecture"></a>
 ## C01. 책임·계층·모듈 협력
@@ -230,7 +230,7 @@ DTO 전체 필드와 enum·null 행렬, response/error envelope 호환, 인증/�
 | Auth의 기존 POST 201 유지. refresh는 쿠키와 Origin 검사, logout은 App bearer 세션 회수와 대상 세대 쿠키 삭제 | 일반 변경 idempotency/새200 규칙의 예외. 자격 회전과 안전 복구·전환 브라우저의 Origin/선택 조건은 [인증 전송 계약](AUTH_API.md#browser-context) 적용 | 5-2/5-3 |
 | WorkspaceAccessQuery는 membership/Actor의 최소 정보 | 프로젝트 권한·초대 역할·회수를 지원하는 공개 port 보완 필요 | [5-4 상세 후보](../DB-SCHEMA/WORKSPACE_TEAM.md#access) |
 | User 업무는 preview 메모리 data-source, Admin은 별도 client | DTO를 현재 UI 모델로 변환하고 mock/live/세션 문맥 분리 | 각 단위, Q-028은5-2 |
-| 기존 BE profile 범위와 현재 FE 표시 프로필이 다름 | 표시 이메일과 로그인 자격 분리, 기존 소비자의 필드·validation 영향 명시 | 5-7 |
+| 기존 BE profile·알림 | [5-7](SETTINGS_API.md#personal-contract)의 개인 A는 소속을 요구하지 않는다. profile의 query view와 X-Profile-View 쌍을 대조하며 구/신 응답과 구 name 전환을 분리한다. X-Personal-Result는 08 personal/10에서만 원 의도를 실행하지 않고 확인한다. 09/11은 입력 결합 T1과 적용 T2를 구분한다. C06의 당시 결과는 result에, 별도로 재인가한 현재 조회는 current에 담는다. 변경 없는 성공도 T2에서 기록한다 | 5-7 |
 | 회사의 settingsRevision/brandingRevision 조건부 검사 | 브랜드만 변경한 경우와 로고도 변경한 경우의 충돌 범위 분리 | 5-6 |
 | [회사·포털 결과 조회](SETTINGS_API.md#company-result) | 01·06의 X-Company-Result는 명령을 실행하지 않는 선택 조회 조건이다. GET에 Idempotency-Key·원 입력을 보내지 않는다. 같은 주체의 현재 접근과 당시 결과를 분리하며 추적·캐시 키로 쓰지 않는다 | 5-6 |
 | 시간 원본과 청구 snapshot, delivery 충돌은 별도 | 원본 billed를 바꾸는 전역 일회 편입 규칙으로 통합하지 않음 | 5-12/5-17/5-19 |
