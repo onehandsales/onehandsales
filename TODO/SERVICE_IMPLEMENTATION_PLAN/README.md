@@ -1,12 +1,12 @@
 # OneHand CRM 서비스 구현 계획
 
-2026-12-24 KST · **[5-10 작성 완료 / 별도 검토 대기](EXECUTION_PLAN.md#stage5-10-draft-20261224)** · 할 일·하위 작업·댓글 · [DB](COMMON/DB-SCHEMA/TASK.md) · [TASK 01~08](COMMON/API-SPEC/TASK_API.md#task-http) · [잔여](OPEN_QUESTIONS.md#tasks-5-10) · draft. 5-11 소유 09~16은 윤곽만 있으며 별도 검토·다음 단위·6단계·구현은 시작하지 않았다.
+2026-12-24 KST · **[5-10 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-10-review-20261224)** · [작성·자체 점검](EXECUTION_PLAN.md#stage5-10-draft-20261224) · 할 일·하위 작업·댓글 · [DB](COMMON/DB-SCHEMA/TASK.md) · [TASK 01~08](COMMON/API-SPEC/TASK_API.md#task-http) · [잔여](OPEN_QUESTIONS.md#tasks-5-10) · draft. 5-11 소유 09~16은 윤곽만 있으며 5-11 이후 상세 설계·6단계 전체 검토·구현은 시작하지 않았다. 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지.
 
 2026-12-24 KST · **[5-9 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-9-review-20261224)** · 프로젝트·태그·업무 조건 · [DB](COMMON/DB-SCHEMA/PROJECT.md) · [PROJECT 01~07](COMMON/API-SPEC/PROJECT_API.md) · [잔여](OPEN_QUESTIONS.md#projects-5-9) · draft · [작성 당시 기록](EXECUTION_PLAN.md#stage5-9-draft-20261224)
 
 갱신 · 2026-12-24 KST
 
-**5-8 별도 검토·보완 완료** · [고객·담당자·사용자 필드](DETAILED_DESIGN_PLAN.md#unit-5-8) · [DB](COMMON/DB-SCHEMA/CLIENT.md) · [CLIENT 01~08](COMMON/API-SPEC/CLIENT_API.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-8-draft-20261224) · [미결](OPEN_QUESTIONS.md#clients-5-8). 계약은 draft다. [별도 검토·보완](EXECUTION_PLAN.md#stage5-8-review-20261224)에서 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지로 판정했다. 5-9 별도 검토·보완 완료. 5-10 작성 완료 / 별도 검토 대기. 5-11 이후·6단계·구현은 미착수다.
+**5-8 별도 검토·보완 완료** · [고객·담당자·사용자 필드](DETAILED_DESIGN_PLAN.md#unit-5-8) · [DB](COMMON/DB-SCHEMA/CLIENT.md) · [CLIENT 01~08](COMMON/API-SPEC/CLIENT_API.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-8-draft-20261224) · [미결](OPEN_QUESTIONS.md#clients-5-8). 계약은 draft다. [별도 검토·보완](EXECUTION_PLAN.md#stage5-8-review-20261224)에서 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지로 판정했다. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 이후·6단계·구현은 미착수다.
 
 **5-7 별도 검토·보완 완료** · [개인 표시 프로필·알림 선호](DETAILED_DESIGN_PLAN.md#unit-5-7) · [DB](COMMON/DB-SCHEMA/USER_SETTINGS.md) · [SETTINGS 08~11](COMMON/API-SPEC/SETTINGS_API.md#personal-contract) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-7-draft-20261224) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-7-review-20261224) · [미결](OPEN_QUESTIONS.md#personal-5-7). 계약은 draft다.
 
@@ -16,7 +16,7 @@
 
 **공통 작성·검토 규칙 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [공통 규칙 별도 검토](EXECUTION_PLAN.md#design-rules-review-20261223) · [작성·자체 점검](EXECUTION_PLAN.md#design-rules-draft-20261223).
 
-**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [DB 정본](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md) · [팀 01~05](COMMON/API-SPEC/TEAM_API.md) · [접근 문맥 01](COMMON/API-SPEC/NAV_API.md#api-nav-01) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218) · [미결](OPEN_QUESTIONS.md#workspace-5-4). 5-9 별도 검토·보완 완료. 5-10 작성 완료 / 별도 검토 대기. 5-11 이후와 6단계·제품 구현은 미착수이며 계약은 draft다.
+**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [DB 정본](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md) · [팀 01~05](COMMON/API-SPEC/TEAM_API.md) · [접근 문맥 01](COMMON/API-SPEC/NAV_API.md#api-nav-01) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218) · [미결](OPEN_QUESTIONS.md#workspace-5-4). 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 이후와 6단계·제품 구현은 미착수이며 계약은 draft다.
 
 **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218) · [인증 09~13](COMMON/API-SPEC/AUTH_API.md#challenge-wire) · [설정 12](COMMON/API-SPEC/SETTINGS_API.md#api-settings-12) · [인증 DB 5~6절](COMMON/DB-SCHEMA/AUTH.md#challenge-storage) · [확정 조건](OPEN_QUESTIONS.md#auth-5-3). 세부 계약은 draft다.
 
@@ -84,7 +84,7 @@ FE·기존 결정에 답이 있는 항목은 직접 반영하고, 동작 충돌�
 | 기능명세 | 3차 소스 대조·보완 / 실행 검증 한계 기록 | [기능명세](FUNCTIONAL_SPEC.md), [3차 검토 결과](EXECUTION_PLAN.md#stage2-third-review-20261216) |
 | 데이터 관계 초안 | 125개 2차 검토·보완 완료 / 후속 잔여 추적 | [데이터 관계](DATA_RELATIONSHIPS.md), [작성 기록](EXECUTION_PLAN.md#stage3-draft-20261216) |
 | API 윤곽 | 4단계 별도 검토·보완 완료 / 후속 잔여 유지 · draft | [125개 대응·142개 후보](API_OUTLINE.md) |
-| DB/API 상세 설계 | 29개 작업 단위 유지, 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 별도 검토·보완 완료, 5-7 별도 검토·보완 완료, 5-8 별도 검토·보완 완료, 5-9 별도 검토·보완 완료, 5-10 작성 완료 / 별도 검토 대기, 5-11 이후 미착수 | [작업 단위](DETAILED_DESIGN_PLAN.md) |
+| DB/API 상세 설계 | 29개 작업 단위 유지, 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 별도 검토·보완 완료, 5-7 별도 검토·보완 완료, 5-8 별도 검토·보완 완료, 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 이후 미착수 | [작업 단위](DETAILED_DESIGN_PLAN.md) |
 | 5단계 공통 작업 방식 | 작성·자체 점검 및 별도 검토·보완 완료, 후속 미결·검증 잔여 유지 | [공통 규칙 별도 검토](EXECUTION_PLAN.md#design-rules-review-20261223) · [작성·자체 점검](EXECUTION_PLAN.md#design-rules-draft-20261223) |
 | 전체 설계 검토 | 미착수; 단위 검토와 별도 | 실행 계획6단계 |
 | 현재 FE의 실제 인증·업무 저장 연결 | 목 동작 단계, 실연동 구현·검증 예정 | 실행 계획 7~8단계 |
