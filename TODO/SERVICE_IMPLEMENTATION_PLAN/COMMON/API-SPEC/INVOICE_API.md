@@ -99,7 +99,7 @@
 - **담당·목적:** Invoices application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
 - **HTTP·접근:** `GET /api/workspaces/:workspaceId/invoices/:invoiceId/time-options` · O+편집가능문서. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
 - **요청 DTO 후보 `InvoiceTimeoptionsRequest`:** query from?:date,to?:date(양끝포함). path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `InvoiceTimeoptionsResponse`:** 200 InvoiceTime[]:id,projectId,clientId,day,seconds,rateMinor,amountMinor,task/member 참조. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
+- **응답 DTO 후보 `InvoiceTimeoptionsResponse`:** 200 InvoiceTime[]:id,projectId,clientId,day,seconds,rateMinor,amountMinor,허용된 기록 당시 taskName과 task/member 참조. 5-12의 [시간 원본 선택·한도](../DB-SCHEMA/TIME.md#time-ports)를 적용한다. 작업 미지정·표시 불가는 대체 문구로 처리한다. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
 - **처리·데이터 연결:** Time/Project query port로같은프로젝트 billable!==false,billingStatus!==billed,!rateMissing만. 0요율허용, 다른청구서편입여부차단없음.
 - **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
 - **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
@@ -114,7 +114,7 @@
 - **호출 화면·소비자:** User Web — 청구의 미청구 시간 추가/시간 기록 편집, Owner·편집 가능 문서 / 시간 목록에서 프로젝트 링크→프로젝트 시간 탭→청구서 생성 진입, 또는 기존 청구서의 미청구 시간 추가. 전체 시간 목록 자체에는 시간 선택 후 직접 청구하는 버튼이 없음 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
 - **담당·목적:** Invoices application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
 - **HTTP·접근:** `POST /api/workspaces/:workspaceId/invoices/:invoiceId/time-preparations` · O+편집가능문서. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `InvoicePreparetimeRequest`:** body from:date,to:date,ids:id[] — 1개이상,previous:{savedItemId:id}|{preparationId:id,itemId:id}의 배열. 저장된 시간 항목과 아직 청구 저장 전인 준비 항목을 모두 다시 편집할 수 있어야 한다. 현재 FE 준비 함수에는 문서 expectedRevision 인자가 없으며 최종 청구 저장에서 revision을 검사한다.
+- **요청 DTO 후보 `InvoicePreparetimeRequest`:** body from:date,to:date,ids:id[] — 1개이상,previous:{savedItemId:id}|{preparationId:id,itemId:id}의 배열. 저장된 시간 항목과 아직 청구 저장 전인 준비 항목을 모두 다시 편집할 수 있어야 한다. 현재 FE 준비 함수에는 문서 expectedRevision 인자가 없으며 최종 청구 저장에서 revision을 검사한다. 청구 기간과 사본의 업무일은 현 invoiceDay의 1900~9998년이다. TIME의 9999년 허용을 인계하지 않는다. UUID 귀속과 금액·수량 검사는 5-17에서 같은 원본 기준으로 재확인한다.
 - **응답 DTO 후보 `InvoicePreparetimeResponse`:** 200 preparationId,items:{id,name,description,unit:hour,quantityDisplay,rateMinor,amountMinor,timeSnapshots:{id,taskId,taskName,memberId,day,seconds,rateMinor,amountMinor,note,projectId,clientId}[]}[]; 이후 재편집/저장에 사용하는 준비 ID와 항목 ID를 포함한다.
 - **처리·데이터 연결:** 신규 원본+이 문서에 발급/저장된 이전 snapshot을 검증→선택 ID 중복 제거·기간 확인→요율별 그룹. 원시 초 합계/3600을3자리 수량으로 표시하며 금액은 원본 amountMinor 합계. 임시 proof는 사용자/공간/문서/항목에 결합, 다른 청구서의 proof 재사용 불가. 다른 문서의 초안 편입은 허용하되 발송/예약 충돌은 API-INVOICE-10에서 별도 검사한다.
 - **저장·rollback·이력:** H/U: 업무청구/시간변경없음. 위조방지용서버발급준비결과 또는서명proof 후보만 보유; 같은의도동일결과. 임시수명/기존snapshot proof방식5단계. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.

@@ -2,7 +2,7 @@
 
 2026-12-17 KST · **계약 상태: draft** · 4단계 윤곽 별도 검토 이력 유지. **5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [이번 검토 기록](../../EXECUTION_PLAN.md#stage5-1-review-20261217)을 따른다. 영역별 상세 계약·실제 구현 검증 완료를 뜻하지 않는다.
 
-정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. [5-4 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
+정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. [5-4 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
 
 <a id="architecture"></a>
 ## C01. 책임·계층·모듈 협력
@@ -49,7 +49,7 @@ DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장�
 
 [기존 WorkspaceAccessQuery](../../../../BE/src/modules/workspace/application/ports/workspace-access-query.port.ts)는 membership 존재와 workspaceMemberId/actorId만 제공하며 프로젝트 접근/FE 초대 역할을 반환하지 않는다. [5-4 소유 port](../DB-SCHEMA/WORKSPACE_TEAM.md#access)로 현재 소속과 하위 대상까지 재검증한다. P/S의 공개 projection·proof 문맥, O의 공간 Owner와 ADM의 플랫폼 ADMIN은 별도 계약이다. 공개 응답의 이메일 입력·문서 ID·idempotency key만으로 인가하지 않는다.
 
-**5-4 적용 후보**. [NAV-01](NAV_API.md#api-nav-01)에서 얻은 X-Workspace-Membership(UUID 한 개)과 X-Membership-Revision(0~2147483647 십진 정수 한 개)을 TEAM-01·02·05에 필수로 보낸다. 형식 오류는 400, 다른/회수된 소속은 403 또는 은닉 404, 같은 활성 소속의 판본 불일치는 409다. 현재 bearer로 확인한 계정·공간·소속과 서버에서 비교하는 기대값이다. 옛 명령이 재가입한 새 소속으로 확정되지 않게 한다. 동일 활성 소속의 TEAM-02·05는 현재 Owner 인가와 C06의 완료 키·입력 결합 검사를 먼저 한다. 이미 확정된 같은 명령만 요청자·대상의 이후 판본 변화와 분리해 최초 결과를 확인한다. 신규 쓰기는 요청자와 필요한 대상 판본을 각각 검사한다. 조회에 이 예외는 없다. 후속 공간 API는 같은 보호 조건과 구형 소비자 전환을 단위별로 확인한다. NAV-01, 수락 전 TEAM-03·04, 개인/공개/Admin에는 이 헤더를 강제하지 않는다. SETTINGS-12 confirm의 expectedContext.memberId는 같은 팀 행 키이며 recover에는 이전 소속이 필요 없다. TEAM-05는 조회에서 받은 대상 표시 확인값도 [별도 헤더](TEAM_API.md#api-team-05)로 받는다. 표시값·사용자 귀속·제거 권한은 서버 원본과 비교한다. [5-5 파일 전송](ASSET_API.md#transport)도 공간 내부 요청에서 같은 두 헤더를 사용한다. 본인 개인 사진·공개·제한 제출 경로는 각각의 자격으로 분리한다. [5-6 설정](SETTINGS_API.md#company-contract)의 01~04·06·07도 이 두 헤더를 쓴다. 변경 완료 재생은 같은 현재 소속의 저장 권한과 원 결과 조회권을 다시 확인한다. 01·06의 결과 확인 GET에는 현재 소속 판본이 필요하다. 공개 05에는 둘 다 없다. [5-9 프로젝트](PROJECT_API.md#wire)는 읽기·쓰기·결과 확인 전부에 같은 두 소속 헤더가 필요하다. 복구 시 최신 자격 확인과 원 실행권 판정은 분리한다. 5-10의 TASK-01~08도 조회·변경·결과 확인에 모두 적용한다. 현재 요청의 소속 판본과 최초 결합 때의 실행 판본은 [별도 조건](TASK_API.md#task-result)이다.
+**5-4 적용 후보**. [NAV-01](NAV_API.md#api-nav-01)에서 얻은 X-Workspace-Membership(UUID 한 개)과 X-Membership-Revision(0~2147483647 십진 정수 한 개)을 TEAM-01·02·05에 필수로 보낸다. 형식 오류는 400, 다른/회수된 소속은 403 또는 은닉 404, 같은 활성 소속의 판본 불일치는 409다. 현재 bearer로 확인한 계정·공간·소속과 서버에서 비교하는 기대값이다. 옛 명령이 재가입한 새 소속으로 확정되지 않게 한다. 동일 활성 소속의 TEAM-02·05는 현재 Owner 인가와 C06의 완료 키·입력 결합 검사를 먼저 한다. 이미 확정된 같은 명령만 요청자·대상의 이후 판본 변화와 분리해 최초 결과를 확인한다. 신규 쓰기는 요청자와 필요한 대상 판본을 각각 검사한다. 조회에 이 예외는 없다. 후속 공간 API는 같은 보호 조건과 구형 소비자 전환을 단위별로 확인한다. NAV-01, 수락 전 TEAM-03·04, 개인/공개/Admin에는 이 헤더를 강제하지 않는다. SETTINGS-12 confirm의 expectedContext.memberId는 같은 팀 행 키이며 recover에는 이전 소속이 필요 없다. TEAM-05는 조회에서 받은 대상 표시 확인값도 [별도 헤더](TEAM_API.md#api-team-05)로 받는다. 표시값·사용자 귀속·제거 권한은 서버 원본과 비교한다. [5-5 파일 전송](ASSET_API.md#transport)도 공간 내부 요청에서 같은 두 헤더를 사용한다. 본인 개인 사진·공개·제한 제출 경로는 각각의 자격으로 분리한다. [5-6 설정](SETTINGS_API.md#company-contract)의 01~04·06·07도 이 두 헤더를 쓴다. 변경 완료 재생은 같은 현재 소속의 저장 권한과 원 결과 조회권을 다시 확인한다. 01·06의 결과 확인 GET에는 현재 소속 판본이 필요하다. 공개 05에는 둘 다 없다. [5-9 프로젝트](PROJECT_API.md#wire)는 읽기·쓰기·결과 확인 전부에 같은 두 소속 헤더가 필요하다. 복구 시 최신 자격 확인과 원 실행권 판정은 분리한다. 5-10·11의 TASK-01~16도 조회·변경·결과 확인에 모두 적용한다. 현재 요청의 소속 판본과 최초 결합 때의 실행 판본은 [별도 조건](TASK_API.md#task-result)이다. [5-12 시간](TIME_API.md#time-wire)도 두 소속 헤더를 모든 view와 저장에 요구한다. 결과 GET과 POST 재생은 최신 판본으로 자격을 확인한다. 미확정 의도 재개에는 최초 판본·로그인 세대까지 필요하다. X-Time-Result는 result만, Idempotency-Key는 저장만 허용하고 preflight에 각각 등록한다.
 
 <a id="wire"></a>
 ## C03. 전달 위치·타입·DTO·응답
@@ -128,7 +128,7 @@ FE adapter는 endpoint별 허용된 구형/신형 shape를 `kind / safeCode / fi
 
 | 표기 | 의미와 기본 적용 |
 | --- | --- |
-| R | 조회: transaction 없음(변경/rollback/outbox 없음). 다중 읽기의 일관 snapshot 필요성은 해당 집계에서 검토. [ASSET-02](../DB-SCHEMA/ASSET.md#atomic)와 [CLIENT-01·02](../DB-SCHEMA/CLIENT.md#transactions) 및 [PROJECT-01·02](../DB-SCHEMA/PROJECT.md#atomic), [TASK-01·02](../DB-SCHEMA/TASK.md#task-atomic)는 업무 변경 없이 최신 인가를 회수와 직렬화하는 짧은 잠금 transaction을 별도로 사용 |
+| R | 조회: transaction 없음(변경/rollback/outbox 없음). 다중 읽기의 일관 snapshot 필요성은 해당 집계에서 검토. [ASSET-02](../DB-SCHEMA/ASSET.md#atomic)와 [CLIENT-01·02](../DB-SCHEMA/CLIENT.md#transactions) 및 [PROJECT-01·02](../DB-SCHEMA/PROJECT.md#atomic), [TASK-01·02·09·12](../DB-SCHEMA/TASK.md#task-atomic)는 업무 변경 없이 최신 인가를 회수와 직렬화하는 짧은 잠금 transaction을 별도로 사용 |
 | T | 원자 변경 필요: 해당 API에 적힌 논리 객체+필수 업무 이력+중복 완료 결과를 함께 확정. 실패 시 해당 확정 transaction의 변경 전부 rollback. 앞선 독립 저장 및 계약상 먼저 캡처한 안전한 접수 snapshot은 보존 |
 | U | 단일 원자 조건부 갱신: 값+revision을 한 번에 변경. 별도 application transaction 불필요 후보. 이력/의도 기록을 별도 저장하면 T로 함께 묶는 구현 조건 |
 | E | 외부 협력: 로컬 의도 저장(T)→transaction 밖 공급자 호출→로컬 결과 확정(T). 외부 성공은 DB rollback으로 취소되지 않음. 결과 불명 기록/대사 필요 |
@@ -146,8 +146,8 @@ T/U의 일반 도메인 명령에는 외부 호출·outbox 불필요(동일 DB�
 
 ### 5-1 적용: 조건부 확정과 결과 복구의 순서
 
-1. C02의 접근 분류에 해당하는 현재 자격·소유 범위를 확인하고 명령을 정규화한다. 일반 작업공간 의도는 사용자+공간+operation+대상 범위로 제한하고, A 개인 명령은 사용자 범위로 제한한다. 완료 의도의 대상이 삭제된 경우 최소 소유/접수 기록으로 인가하며, 새 쓰기의 존재/상태/revision 검사는 결과 복구 뒤에 둔다. 5-10의 TASK-03~08은 같은 공간·소속에서 키를 공유하는 예외다. operation과 대상은 입력에 결합해 다른 명령의 키 재사용도 차단한다. 보관/삭제로 읽을 수 없는 작업의 원 결과는 404로 숨긴다. 이 예외를 5-11의 별도 명령에 자동 적용하지 않는다.
-2. 동일 key의 완료 결과가 있으면 현재 접근을 다시 확인하고 같은 입력 여부를 대조한 뒤 원 결과의 ID/status/revision을 돌려준다. **이미 성공한 요청의 옛 expectedRevision을 먼저 비교해 충돌로 바꾸지 않는다.** 응답은 당시 결과이며 최신 상태는 별도 GET으로 확인한다.
+1. C02의 접근 분류에 해당하는 현재 자격·소유 범위를 확인하고 명령을 정규화한다. 일반 작업공간 의도는 사용자+공간+operation+대상 범위로 제한하고, A 개인 명령은 사용자 범위로 제한한다. 완료 의도의 대상이 삭제된 경우 최소 소유/접수 기록으로 인가하며, 새 쓰기의 존재/상태/revision 검사는 결과 복구 뒤에 둔다. 5-10·11의 TASK-03~08·10·11·13~16은 같은 공간·소속에서 키를 공유하는 예외다. operation과 대상은 입력에 결합해 다른 명령의 키 재사용도 차단한다. 03~08의 비활성 작업 결과는 404다. 11의 종료 증명과 15·16의 원 결과는 [5-11](TASK_API.md#task-5-11)의 현재 권한과 같은 원 주체·대상 대조를 거친 최소 결과에 한한다. 종료된 본문·이미지를 제공하지 않는다.
+2. 동일 key의 완료 결과가 있으면 현재 접근을 다시 확인하고 같은 입력 여부를 대조한 뒤 원 결과의 ID/status/revision을 돌려준다. **이미 성공한 요청의 옛 expectedRevision을 먼저 비교해 충돌로 바꾸지 않는다.** 응답은 당시 결과이며 최신 상태는 별도 GET으로 확인한다. 5-11 TASK-16은 사본 일부라도 비활성이면 ID 재생이 제한된다. TASK-12 result로 원 확정 사실만 확인하는 예외를 따른다.
 3. 같은 key/다른 입력은409, 같은 의도의 미확정 처리 중은409 OPERATION_PENDING 후보다. key에 해당하는 결과가 없을 때만 새 확정 경로로 진입한다. key 선점·업무 변경·완료 기록의 원자성을 명세하고 프로세스 메모리만으로 중복을 막지 않는다.
 4. 새 실행에서는 해당 명령의 소유 범위·대상·허용 상태를 검증한다. 기존 값 수정은 계약에 명시한 expectedRevision의 저장 단위에서 조건부 갱신 또는 관련 행 잠금으로 경합을 처리한다. 생성·추가 명령에 존재하지 않는 대상 revision이나 명세에 없는 부모 revision을 일괄 요구하지 않는다. 일괄 변경도 해당 계약이 요구한 대상별 revision·접근을 모두 검사하고 전체 성공 또는 전체 rollback한다. 기존 선저장·독립 설정은 rollback에 포함하지 않는다.
 5. 업무 본문·필수 활동 이력·revision·안전한 중복 결과를 같은 transaction으로 확정한다. 내부 DB 충돌 재시도는 외부 부작용 없이 같은 고정 명령에 한정한다. 횟수·대기·잠금 순서·격리 수준은 영역별 변경 집합에 맞춰 정한다.
@@ -236,7 +236,9 @@ DTO 전체 필드와 enum·null 행렬, response/error envelope 호환, 인증/�
 | [고객 조회·명령](CLIENT_API.md#result) | C04의 서버 페이지 후보와 달리 전체 허용 목록에서 현행 FE 검색·정렬을 수행한다. 연락처·태그·정의는 목적별로 분리한다. 현재 권한과 명령 결과는 업무 변경 없이 별도 최신 읽기로 판정한다. 일반 C06의 operation·대상은 키 범위를 나누지 않고 입력 지문에 결합해 같은 소속의 키 재사용을 거절한다. X-Client-Result는 원 키당 비실행 조회 전용이며 저장 응답은 최소 판본·ID 또는 204다 | 5-8 |
 | [프로젝트 5-9](PROJECT_API.md#wire) | 전체 허용 보드와 FE 검색·정렬, 목적별 선택지. 03~07은 같은 M의 같은 키에 동작·대상을 입력으로 결합한다. GET 01/02의 X-Project-Result는 비실행 확인 전용이다. 03 확정 뒤 W 판본이 변하므로 같은 W의 NAV-01부터 다시 읽는다. 자신의 M 판본까지 낡았으면 결과 조회도 새 헤더로 한다. | [확정과 재생](PROJECT_API.md#result) |
 | 할 일 5-10 | 보드는 허용 전체에서 FE 검색·조건을 적용한다. 생성 03은 01, 다른 변경은 02의 X-Task-Result로 비실행 확인한다. 명령별 T1·T2는 같은 W·M 안에서 동작·대상을 키 결합값에 넣고 GET은 같은 URL이어도 명령별로 분리하며 07도 T다. 전체 목 객체 대신 상세·시간·바이트를 각각 인가한다. 원문 검증·구 규격 대조 및 비파일 요청 오류는 [TASK 공통](TASK_API.md#task-http) 적용 | [01~08](TASK_API.md#task-http) |
+| 할 일 5-11 | X-Task-Result는 10→09, 11→02 cleanup-result, 13~16→12로 한정한다. GET 간 병합 금지. 조회는 허용 전체, 원장·원 표현 검사는 5-10과 공유한다. 15에서 신규 항목의 첨부가 있을 때만 X-Asset-Draft를 쓴다. 기존 항목 추가분은 ASSET-01의 childId와 대조한다. 10·14·15 수정은 동일 값의 명시 저장도 판본이 오른다. 10의 화면 무변경 생략과 구별한다. 16의 내부 순번은 입력·재생 지문에 넣지 않는다 | [09~16](TASK_API.md#task-5-11) |
 | 시간 원본과 청구 snapshot, delivery 충돌은 별도 | 원본 billed를 바꾸는 전역 일회 편입 규칙으로 통합하지 않음 | 5-12/5-17/5-19 |
+| 시간 5-12 | [TIME](TIME_API.md#time-wire) 01은 목적별 최소 투영, records는 허용 전체의 기기 내 검색·보고로 C04 예외다. 승인 규모 초과 시 일부 성공으로 자르지 않는다. 02의 201은 id·source만 반환한다. 01 result에만 X-Time-Result, 같은 경로 결과 병합 금지. 410 RESULT_EXPIRED와 JSON 크기·형식 413/415는 시간 오류표 적용 | 5-12·5-17·5-19 |
 | 비용 개별/일괄 personal 전환의 관계 보존 차이 | 통일 CHECK나 공통 정규화로 연결 삭제하지 않음 | 5-26, Q-018 |
 | 기존 SQL의 복합 FK·CHECK·SET NULL·DEFERRABLE | 선언/SQL/권한 확인의 역할 분리, 기존 이력 보존 | DB 공통과 각 스키마 |
 
