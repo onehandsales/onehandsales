@@ -1178,3 +1178,16 @@ F095·098·125·133·072의 관찰과 G32~34·R07 및 [G76.md](<../../TODO/BONSA
 | INV-003 | InvoiceItemEditor → create-invoice-store.copyService → invoice-content 검증 → updateDocument | 01 invoice와 02 invoice-copy로 목 동기 원본 조회를 대체한다. 저장은 INVOICE-04. 서비스 관리 링크는 다음 화면이다. maxLength=5000 제어 입력에 긴 설명이 들어오는 경우의 축소와 행 이동·중복 선택을 이어서 확인한다 |
 
 F114·115와 F030·073·074의 원본 관찰, [G35](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md)·[R08](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R08.md) 및 [TG16](../TOSS_UXUI_PLAN/TG16.md)·[TG17](../TOSS_UXUI_PLAN/TG17.md)·[TG20](../TOSS_UXUI_PLAN/TG20.md)을 현재 FE와 대조했다. TG16의 39.25 USD 시간당 입력·복사 등 개발 확인과 사용자 직접 검수 대기를 구분한다. 제안·청구의 일부 확인으로 별도 서비스 연결·전체 자료 사용권까지 확인했다고 보지 않는다. [5-13 계약](COMMON/API-SPEC/SERVICE_API.md)은 live 후보이며 이번 화면 실행 근거는 없다.
+
+<a id="proposal-fe-5-14"></a>
+## 5-14 · 직접 소비와 검수 근거
+
+| 요구 | 현재 User Web 근거 | [DOCUMENT 01~06](COMMON/API-SPEC/DOCUMENT_API.md#proposal-wire)으로 전환할 때 |
+| --- | --- | --- |
+| PRJ-006·PRO-001 | [프로젝트 카드](../../FE/user-web/src/pages/projects/project-documents.tsx), [경로와 검색](../../FE/user-web/src/features/proposals/components/proposal-workspace.tsx), proposal-create·proposal-template-browser·proposal-values | 전체는 활성 제목·프로젝트, 카드에는 보관 포함. 모달 취소는 원 프로젝트 방문으로, 확정은 동일 문서 편집기로 간 뒤 return state를 확인한다. 구 q·IME·같은 URL 재방문을 별도 검사. 허용 집합의 보관 포함 존재 판정과 미보관 행을 구분한다. 생성 전 양식·제안 키로 최초 조합을 고정한다. |
+| PRO-001·002 | [저장소](../../FE/user-web/src/features/proposals/data/create-proposal-store.ts), proposal-service-picker, proposal-item-editor | 목의 통합 read와 current를 용도별 조회로 나눈다. 서비스 목록과 현재 제안 오류의 재시도는 독립이다. 양식과 서비스는 서로 다른 사본이다 |
+| PRO-003 | proposal-style, proposal-style-editor, use-proposal-cover, proposal-document | 미확정 미리보기·판독 취소·기본 그림 숨김·실제 참조 종료 분리. 로컬 File과 AssetRef의 수명 구분. 저장한 양식 판본·theme·kind로 재현하고 허용된 미리보기와 Owner 편집을 구분한다. |
+| PRO-004·005 | proposal-delivery, proposal-send, use-proposal-send, proposal-expiration, proposal-actions, use-proposal-confirmation, proposal-editor | 목의 즉시 Sent와 live의 접수·대사 구분. 저장된 일자 선택과 새 날짜 설정, 전체 합과 내부 수락 선택액, 이전 성공과 현재 조회 실패 분리. 메일 화면의 View가 SendDocument를 연다. 202 직후 목 성공 안내 대신 원 deliveryId로 확인한다. |
+| 연결 소비 | app-providers·create-preview-runtime·use-proposals·use-proposal-entry·use-proposal-mutation, search-sources·create-dashboard-store·dashboard-values | NAV의 검색/집계는 내부 projection, 클릭 후 새 화면이 상세 조회. 별도 Admin router의 /admin/api/me·admin-api-client에는 제안 호출 없음 |
+
+원본 F030~037의 각 ANALYSIS.md를 대조했다. F033 자동화는 경계 확인만 했다. R09·G36~39와 proposal-store·bundle 및 entry/lifetime·style/delivery/action-lifetime 테스트 소스의 같은 선택 유지·부분 성공·재확인·오래된 창·판독·초점 사례를 연결했다. [TG17](../TOSS_UXUI_PLAN/TG17.md)의 2026-12-14 직접 검수는 Creative 생성 취소/저장·500 USD 편집·언어·테마 취소/적용·미리보기·프로젝트 복귀 범위다. 서비스 복사·실제 로고/표지와 [TG18](../TOSS_UXUI_PLAN/TG18.md)의 목 발송·수락은 이 직접 검수에 포함되지 않는다. 이번 정적 대조로 신규 사용자 검수나 실메일 성공을 기록하지 않는다.

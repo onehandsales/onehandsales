@@ -2,7 +2,7 @@
 
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
 
-**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
+**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
 
 ## 기준과 읽는 방법
 
@@ -71,7 +71,7 @@
 | D05 작업·양식 | 작업은 프로젝트 1, 담당자 0..1, 하위 작업/활동/파일 0..N. 공간 상태 정의는 고정 ID 3개. 작업 템플릿 1 → 항목 0..N → 하위/파일 0..N; 적용 결과 작업은 독립 객체 | TSK |
 | D06 시간 | 시간 기록은 프로젝트 1·기록 팀원1·작업0..1. 저장 후 작업이 없어져도 기록/당시 작업명 유지. [시간 원본·제출 의도](COMMON/DB-SCHEMA/TIME.md#time-ownership)는 다른 수명이다. 실행 타이머는 현재 사용자/공간의 V 상태이며 저장 기록과 별개 | TIM, INV-004 |
 | D07 서비스 | 공간 서비스, 선택 분류, 읽기 전용 템플릿/원본 분류. 서비스 1 → 분류0..1; 분류1 → 서비스0..N. 문서로 가져간 내용/단가와 원본 독립 | SVC, PRO-002, INV-003 · [D07 상세](COMMON/DB-SCHEMA/SERVICE.md#service-ownership) |
-| D08 제안·계약 | 제안/계약 각각 고객1·프로젝트1. 제안의 섹션/패키지·전달 이력·내부 수락·보관, 계약의 당사자/범위/지급 조건·작성자 서명. 회사·수신자·가격·브랜딩의 시점 저장본 필요 | PRO, CON |
+| D08 제안·계약 | 제안/계약 각각 고객1·프로젝트1. 제안의 섹션/패키지·전달 이력·내부 수락·보관, 계약의 당사자/범위/지급 조건·작성자 서명. 회사·수신자·가격·브랜딩의 시점 저장본 필요 | PRO, CON · [제안 5-14](COMMON/DB-SCHEMA/PROPOSAL.md) |
 | D09 청구·수납 | 청구서 고객1·프로젝트1, 항목0..100·입금0..N·전달0..N. 시간 항목은 선택 시간의 고정값/출처를 보유. 현재 시간 원본과 청구서는 N:M 복사 관계이며 같은 청구서 안에서는 시간 ID당1회다. 입금은 청구서1에 필수 | INV |
 | D10 폼 | 작업공간 폼1 → 질문0..100·게시본0..N·공유0..N·응답0..N이라는 논리. 현재 store는 최신 게시본과 응답 내부 snapshot을 보유하며 전체 과거 게시본 저장소를 요구하지 않음. 응답은 제출 시 게시본1, 공유0..1 | FRM |
 | D11 예약 | 캘린더 연결과 계정 소속 캘린더, 예약 유형·요일 구간/제외·고급 설정·브랜딩. 유형은 유효 연결/캘린더1에 종속. 공개 슬롯은 계산 결과, 예약 확정 객체는 현재 없음 | SCH, PRO-006 |
@@ -844,7 +844,7 @@ flowchart LR
 | --- | --- |
 | 객체·업무 의미 | 프로젝트별 연결 업무 투영 |
 | 관계·수량·필수/선택 | 프로젝트 1→할 일/시간/제안/계약/청구 0..N; 폼은 공유 문맥 선택 연결 |
-| 소유권·접근 | 프로젝트/대상 업무 도메인 권한 모두 확인 |
+| 소유권·접근 | 프로젝트/대상 업무 도메인 권한 모두 확인. 제안은 N과 J 교집합으로 보관 포함 카드를 읽는다 |
 | 저장·상태·삭제/보존 | M/S 참조; 탭 이동 V, 팀 명단·청구 시간·공유된 폼·비용·활동은 각 원본 조회. 파일/팀원 제거/예산 안내는 신규 저장 없음 |
 | 참조·독립 복사·시점값 | 동일 ID 연결; 과거 recordedOverview 는 표본으로 분리 |
 | 독립/함께 확정 | 이동과 개별 업무 생성 독립 |
@@ -1187,15 +1187,15 @@ flowchart LR
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
 | 객체·업무 의미 | 제안 문서·섹션/패키지·연결 고객/프로젝트 |
-| 관계·수량·필수/선택 | 제안→고객 1·프로젝트 1·템플릿 1, 수신 담당자 1·공간 1 |
-| 소유권·접근 | Owner/같은 공간, 프로젝트 고객 일치 |
+| 관계·수량·필수/선택 | 제안→고객 1·프로젝트 1·생성 양식 키·판본 1쌍(영속 부모 FK 없음), 수신 담당자 1·공간 1 |
+| 소유권·접근 | 목록·상세 N+해당 J. 생성은 추가 O. 같은 W의 프로젝트→고객과 수신 담당자→고객 복합 귀속 |
 | 저장·상태·삭제/보존 | M→S Drafted; 먼저 생성한 고객/프로젝트는 후속 실패/취소에도 유지. 새 프로젝트의 DIRECT 참여 확정 시 변경된 접근 문맥을 같은 W에서 다시 읽고 기존 연결을 재검사한다 |
-| 참조·독립 복사·시점값 | 템플릿 내용·당사자·브랜딩 생성 snapshot |
-| 독립/함께 확정 | 고객→프로젝트→제안 각각 독립 확정; 재시도 기존 선저장 ID 재사용 |
+| 참조·독립 복사·시점값 | 템플릿 내용·당사자·브랜딩 생성 snapshot. 최초 회사·발신자 비교와 양식 판본 검사 후 문서에 고정한다. 프로젝트명은 현재 허용 연결에서 조회 |
+| 독립/함께 확정 | 고객→프로젝트→제안 각각 독립 확정; 재시도 기존 선저장 ID 재사용. 관찰값은 제안 키·양식·로그인과 결합한 비교용이다. 발신 회사·표시 주소를 원장에 복제하지 않는다. |
 | 금액·날짜·일관성 | USD 패키지 금액, createdAt instant; 회사 현재값 소급 반영 안 함 |
 | 기존 모델 후보·근거 | B07 제안+B03 고객/B02 회사 후보 |
 
-근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · F030 / Q-011 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · F030 / Q-003·Q-004·Q-005·Q-011·Q-020·Q-023 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-pro-002"></a>
 ### REQ-PRO-002 — 운영자: 제안 항목 구성
@@ -1209,11 +1209,11 @@ flowchart LR
 | 소유권·접근 | Owner·미보관 Drafted |
 | 저장·상태·삭제/보존 | M→S 해당 항목, 취소는 미저장 항목만 |
 | 참조·독립 복사·시점값 | 서비스 ID 출처+이름/설명/가격/단위 독립 복사. 추가 시점 서비스 판본·통화 확인 후 문서에 귀속, 출처 생존에 의존하지 않음 |
-| 독립/함께 확정 | 항목 저장/서비스 추가마다 제안 revision·항목 함께 반영. 추가 전 제안 조회와 저장 중 서비스 검증은 별도다. 같은 명령은 원 추가 결과를 확인한다 |
+| 독립/함께 확정 | 항목 저장/서비스 추가마다 제안 revision·항목 함께 반영. 추가 전 제안 조회와 저장 중 서비스 검증은 별도다. 같은 명령은 원 추가 결과를 확인한다. 항목과 패키지는 한 행, 원본 종료에 독립적인 가격·통화·단위·출처. 저장된 행의 전체 합은 십진 minor 문자열. 후보 선택만으로는 미저장이다. 원 키 조회는 요청 원문이 없어도 가능하고 같은 명령 재제출에만 원 입력이 필요하다. |
 | 금액·날짜·일관성 | 동일 USD·비음수금액, 원본 서비스 변경이 제안 금액 변경 아님 |
 | 기존 모델 후보·근거 | B07 항목 후보; 서비스 FK 만 저장 불충분 |
 
-근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · F030 / Q-002·Q-010·Q-011 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · F030 / Q-002·Q-005·Q-010·Q-011 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-pro-003"></a>
 ### REQ-PRO-003 — 운영자: 문서 표현 확인
@@ -1224,14 +1224,14 @@ flowchart LR
 | --- | --- |
 | 객체·업무 의미 | 제안별 스타일·표지·브랜드 저장본 |
 | 관계·수량·필수/선택 | 제안 1→스타일 1·표지 0..1, 브랜드 snapshot1 |
-| 소유권·접근 | Owner·미보관 Drafted 변경 |
+| 소유권·접근 | Owner·미보관 Drafted 변경. 열람은 현재 N+J, 전달 처리 중 스타일 변경 불가. |
 | 저장·상태·삭제/보존 | M/B→S, 미리보기는 읽기, 취소 저장 스타일 유지 |
 | 참조·독립 복사·시점값 | 회사 브랜드 snapshot 과 제안 개별 스타일 구분 |
-| 독립/함께 확정 | 스타일/표지 명시 저장, 회사 설정 변경 없음 |
+| 독립/함께 확정 | 스타일/표지 명시 저장, 회사 설정 변경 없음. 회사 로고 BRAND와 표지 COVER, 전달별 SNAPSHOT의 참조를 분리 |
 | 금액·날짜·일관성 | HEX/alpha/폭 검증, 이미지 2MB, 금액 변경 없음 |
 | 기존 모델 후보·근거 | B07/D16 문서 표현 값; B05 조회 View 와 다른 객체 |
 
-근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-style](../../FE/user-web/src/features/proposals/model/proposal-style.ts) · F032, F034 / Q-011·Q-020·Q-023 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-style](../../FE/user-web/src/features/proposals/model/proposal-style.ts) · F032, F034 / Q-003·Q-005·Q-011·Q-020·Q-023 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-pro-004"></a>
 ### REQ-PRO-004 — 운영자: 제안 전달
@@ -1241,15 +1241,15 @@ flowchart LR
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
 | 객체·업무 의미 | 제안 전달 이력·만료일 |
-| 관계·수량·필수/선택 | 제안 1→전달 0..N, 전달→저장 수신자 1·대상 제안 1 |
+| 관계·수량·필수/선택 | 제안 1→전달 0..N, 전달→저장 수신자 1·대상 제안 1·고정 전달본 1·처리 시도 0..N. 같은 제안의 미결 전달은 최대 1건 |
 | 소유권·접근 | Owner, Accepted/보관 제외 |
-| 저장·상태·삭제/보존 | M→S 목 발송 이력/Sent, 취소 미확정만; 실메일 아님 |
-| 참조·독립 복사·시점값 | 저장 수신 이메일·메시지/발송 시점 값, 임의 수신자로 변경 안 함. 전달 전 표시에는 문서의 표지·브랜드 참조를 사용한다 |
-| 독립/함께 확정 | 전달 1건+Sent 상태·만료 설정 함께 확정 |
+| 저장·상태·삭제/보존 | M→S 목 발송 이력/Sent, 취소 미확정만; 실메일 아님. live의 202 이후에는 전달 결과 확인까지 문서 변경을 막는다. 발송 확인만 Sent로 반영하고 미발송 종결은 기존 상태·만료일을 유지한다 |
+| 참조·독립 복사·시점값 | 저장 수신 이메일·메시지/발송 시점 값, 임의 수신자로 변경 안 함. 전달 전 표시에는 문서의 표지·브랜드 참조를 사용한다. 실제 전달에는 보이는 BRAND·COVER만 별도 발송 ID의 독립 참조로 고정한다. |
+| 독립/함께 확정 | 목은 전달 1건+Sent·만료를 즉시 저장한다. [live 05](COMMON/API-SPEC/DOCUMENT_API.md#api-document-05)는 접수·전달본·참조·명령을 함께 확정하고 외부 호출 뒤 발송이 확인된 결과와 Sent·만료를 별도 공동 확정한다. 접수 응답 소실과 공급자 결과 불명은 각각 대사한다. SUBMIT 획득과 제출 허가를 분리하고 허가 이후의 불명은 동일 건 LOOKUP 대사만 허용한다. |
 | 금액·날짜·일관성 | 상대 날짜 UTC 계산, 선택일 다음날 UTC0시 만료; 전달 instant |
-| 기존 모델 후보·근거 | B07 전달 의미, 실제 공급자 실행 객체는 QUA-011 후속 |
+| 기존 모델 후보·근거 | B07 전달 의미. ProposalDelivery와 처리권·근거를 위한 ProposalDeliveryAttempt가 QUA-011에 대응한다. Q-027 제공 조건은 미확정 |
 
-근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>); [proposal-delivery](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts) · F036 / Q-011·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>); [proposal-delivery](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts) · F036 / Q-002·Q-003·Q-005·Q-011·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-pro-005"></a>
 ### REQ-PRO-005 — 운영자: 유효기간·합의 상태 정리
@@ -1263,11 +1263,11 @@ flowchart LR
 | 소유권·접근 | Owner, Sent 유효 패키지·미보관 조건 |
 | 저장·상태·삭제/보존 | M→S Accepted; archivedAt 은 별도, 고객 서명/계약 자동 생성 없음 |
 | 참조·독립 복사·시점값 | 수락 당시 actor/시각/패키지 ID 보존; 외부 고객 동의 아님 |
-| 독립/함께 확정 | 수락 기록+상태 함께, 보관/만료 변경 각각 별도 |
+| 독립/함께 확정 | 수락 기록+상태 함께, 보관/만료 변경 각각 별도. 패키지별 선택을 같은 문서에 고정하고 비선택 가격도 보존한다 |
 | 금액·날짜·일관성 | 만료일 date-only·수락 instant; 수락에서 만료일 자체 차단 없음 |
 | 기존 모델 후보·근거 | B07 제안 상태 의미; 계약·청구 객체를 수락 부작용으로 만들지 않음 |
 
-근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-delivery](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts); [proposal-actions](../../FE/user-web/src/features/proposals/components/proposal-actions.tsx) · F031, F035, F037 / Q-001·Q-011 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-delivery](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts); [proposal-actions](../../FE/user-web/src/features/proposals/components/proposal-actions.tsx) · F031, F035, F037 / Q-001·Q-002·Q-005·Q-011 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-pro-006"></a>
 ### REQ-PRO-006 — 운영자: 후속 업무 규칙 준비

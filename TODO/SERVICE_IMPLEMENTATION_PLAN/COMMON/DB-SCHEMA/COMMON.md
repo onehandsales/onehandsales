@@ -46,7 +46,7 @@
 | --- | --- | --- |
 | 금액 | 통화 코드와 최소 단위 정수의 쌍. SQL bigint 후보, Prisma BigInt는 infrastructure에서 변환. API는 안전한 JSON 정수 범위와 해당 업무의 더 작은 한도를 검사 | DB bigint 전체 범위를 JSON number로 직렬화하지 않음. 범위 확대는 문자열 계약·FE 영향까지 별도 변경 |
 | 단가·수량·비율 | API 십진 문자열을 허용 정밀도로 검증. 정수 스케일 또는 numeric(p,s) 중 업무 계산·조회에 맞는 형태를 각 단위에서 선택 | float/double로 금액의 정답을 정하지 않음. 일반 수량4자리·단가2자리 등 기존 업무별 차이 보존; 모든 업무를 같은 scale로 강제하지 않음 |
-| 합계 | 서버의 동일 계산 규칙으로 산출. 저장할 경우 원본 항목과 같은 확정 구간에서 일치 보장 | 표시값에서 역산·현재 페이지 합계의 전체 합계 취급 금지. snapshot 금액은 현재 원본 변경으로 재계산하지 않음 |
+| 합계 | 서버의 동일 계산 규칙으로 산출. 저장할 경우 원본 항목과 같은 확정 구간에서 일치 보장 | 표시값에서 역산·현재 페이지 합계의 전체 합계 취급 금지. snapshot 금액은 현재 원본 변경으로 재계산하지 않음. [5-14](PROPOSAL.md#proposal-rows)의 USD 행은 범위 제한 장정수, 전체/선택 합은 numeric으로 산출하고 JSON 십진 정수 문자열로 전달한다 |
 | 날짜 전용 | SQL date / Prisma DateTime @db.Date 후보. API YYYY-MM-DD, 달력 유효성·업무별 연도 범위 검사 | DateTime 운반 타입이어도 업무 의미는 날짜. adapter에서 날짜를 보존하며 사용자 timezone 변환으로 하루 이동 금지 |
 | 사건 시각 | SQL timestamptz(3) / Prisma DateTime @db.Timestamptz(3), API UTC ISO string | 서버 만료/확정 시각은 서버 clock. 사용자가 지정한 업무 날짜와 혼동하지 않음 |
 | 현지 일정 | 현지 날짜/요일·벽시계 시간과 IANA zone을 함께 저장 | DST 중복/존재하지 않는 시간과 슬롯 계산은 5-23/5-24. 사용자 프로필 timezone을 모든 업무에 일괄 적용하지 않음 |

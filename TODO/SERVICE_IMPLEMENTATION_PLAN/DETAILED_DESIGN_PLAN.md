@@ -1,6 +1,8 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-26 KST · **[5-13 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-13-review-20261226)** · 서비스·분류·카탈로그 복사 · [DB](COMMON/DB-SCHEMA/SERVICE.md#service-ownership) · [SERVICE 01~06](COMMON/API-SPEC/SERVICE_API.md#service-common) · [잔여](OPEN_QUESTIONS.md#service-5-13) · draft. 5-14 이후 상세 설계·6단계 전체 검토·구현 미착수.
+2026-12-27 KST · **[5-14 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-14-review-20261227)** · [작성·자체 점검](EXECUTION_PLAN.md#stage5-14-draft-20261226) · 제안서 작성·표현·전달·상태 · [DB](COMMON/DB-SCHEMA/PROPOSAL.md#proposal-source) · [DOCUMENT 01~06](COMMON/API-SPEC/DOCUMENT_API.md#proposal-wire) · [잔여](OPEN_QUESTIONS.md#proposal-5-14) · draft. 5-15 이후 상세 설계·6단계 전체 검토·구현 미착수.
+
+2026-12-26 KST · **[5-13 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-13-review-20261226)** · 서비스·분류·카탈로그 복사 · [DB](COMMON/DB-SCHEMA/SERVICE.md#service-ownership) · [SERVICE 01~06](COMMON/API-SPEC/SERVICE_API.md#service-common) · [잔여](OPEN_QUESTIONS.md#service-5-13) · draft.
 
 2026-12-26 KST · **[5-12 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-12-review-20261226)** · 시간 기록·타이머 저장·보고 · [DB](COMMON/DB-SCHEMA/TIME.md#time-ownership) · [TIME 01·02](COMMON/API-SPEC/TIME_API.md#time-wire) · [잔여](OPEN_QUESTIONS.md#time-5-12) · draft.
 
@@ -22,7 +24,7 @@
 
 2026-12-18 KST · 5-4 기준 `main` / HEAD `382cbcb556d4fb1f4148758656bca29b890d24c7` · 5-3 기준 `main` / HEAD `6d53ed6bc490cac06487176c3831c446d7e3b118` · 5-2 기준 `main` / HEAD `f09acf40486862151e456d904f46cdd20f615c74` · 5-1 기준 `650ec7c65dec5fcf04ba10e7d42488a432216a10`
 
-**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-13 별도 검토·보완 완료, 5-14~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
+**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
 
 <a id="workflow"></a>
 ## 진행·정본·의존성
@@ -67,7 +69,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [5-11](#unit-5-11) | 할 일 상태·정리·템플릿 복사 | 8 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-9](#unit-5-9) · [5-10](#unit-5-10) | 5-11 별도 검토·보완 완료 |
 | [5-12](#unit-5-12) | 시간 기록·타이머 저장·보고 | 2 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-9](#unit-5-9) · [5-10](#unit-5-10) · [5-11](#unit-5-11) | 5-12 별도 검토·보완 완료 |
 | [5-13](#unit-5-13) | 서비스·분류·카탈로그 복사 | 6 | [5-1](#unit-5-1) · [5-4](#unit-5-4) | 5-13 별도 검토·보완 완료 |
-| [5-14](#unit-5-14) | 제안서 작성·표현·전달·상태 | 6 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-13](#unit-5-13) | 미착수 |
+| [5-14](#unit-5-14) | 제안서 작성·표현·전달·상태 | 6 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-7](#unit-5-7) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-13](#unit-5-13) | 5-14 별도 검토·보완 완료 |
 | [5-15](#unit-5-15) | 제안 리마인더·후속 규칙 | 3 | [5-1](#unit-5-1) · [5-14](#unit-5-14) | 미착수 |
 | [5-16](#unit-5-16) | 계약 작성·전환·작성자 서명 | 4 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-8](#unit-5-8) · [5-9](#unit-5-9) | 미착수 |
 | [5-17](#unit-5-17) | 청구 편집·서비스·시간 snapshot | 6 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-12](#unit-5-12) · [5-13](#unit-5-13) | 미착수 |
@@ -98,7 +100,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | D05 작업·양식 | 5-10 작업·하위 작업·활동·이미지 위치·명령, 5-11 상태 표시·템플릿/항목·하위/이미지·보관/삭제 전이·명령 추가 분기·적용 결과와 Workspace 소유 [변경 순번](COMMON/DB-SCHEMA/TASK.md#apply-generation) | [TASK.md](COMMON/DB-SCHEMA/TASK.md) 원본 정의는 공동 파일 안에서 객체별 소유 표시. 5-11이 작업 본문 전체를 중복 명세하지 않음 |
 | D06 시간 | 5-12 [시간 원본·의도](COMMON/DB-SCHEMA/TIME.md#time-ownership)·현재/당시 표시·전체/제한 조회 | 실행 타이머는 기기 상태. 5-17/19는 원본 시간을 변경하지 않고 snapshot/충돌을 관리 |
 | D07 서비스 | 5-13 서비스·선택 분류/카탈로그 복사 | ServiceCategory·Service·ServiceCommand와 표시 순번. 승인 정적 자료 검증, 5-14·17의 문서 사본과 분리 |
-| D08 제안·계약 | 5-14 제안/항목·표현/전달·상태, 5-15 리마인더/규칙, 5-16 계약/본문·작성자 서명 | PROPOSAL.md의 본문/자동화 구역을 나눔. 작성자 계정 참조와 계약 snapshot은 구분 |
+| D08 제안·계약 | 5-14 제안/항목·표현/전달·상태, 5-15 리마인더/규칙, 5-16 계약/본문·작성자 서명 | PROPOSAL.md의 본문/자동화 구역을 나눔. 작성자 계정 참조와 계약 snapshot은 구분. 5-14는 [제안·패키지·전달·시도·명령](COMMON/DB-SCHEMA/PROPOSAL.md)만 작성했다 |
 | D09 청구·수납 | 5-17 청구 본문·시간 준비/snapshot, 5-19 전달/입금·확정 전이, 5-20 수납 연결/시도·카드 설정 | INVOICE.md의 원본과 상태 전이를 공동 검토. 실제 고객 결제 endpoint나 구독 청구 자동 수납을 추가하지 않음 |
 | D10 폼 | 5-21 폼/질문·설정/게시·공유, 5-22 공개 제출 의도/응답·접수 결과 | FORM.md의 게시본은 5-21 소유, 응답 안의 시점값은 5-22 소유. 전체 과거 게시본 보존을 새 의무로 만들지 않음 |
 | D11 예약 | 5-23 연결 시도·연결/캘린더 선택, 5-24 유형/가용·제외/슬롯 투영 | SCHEDULING.md에 연결/유형 소유 구역 구분. 예약 확정 객체는 없음 |
@@ -120,11 +122,11 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | 5-1~7 ↔ 5-8 ↔ 소비 단위 | [5-8 작성 대조](EXECUTION_PLAN.md#stage5-8-draft-20261224), [별도 검토·보완](EXECUTION_PLAN.md#stage5-8-review-20261224) 완료 | 5-9·14·16·17·19·21·22·26·27·29에서 [소유자별 연결](COMMON/DB-SCHEMA/CLIENT.md#ports)과 대상 재인가·현재 참조/선저장/시점값 재확인 |
 | 5-4 접근·5-8 고객 ↔ 5-9 프로젝트 | 5-9 작성 대조, 별도 검토·보완 완료 | 고객 선저장, 초기 참여와 복합 FK·판본 공동 확정, 초대와 현재 J, 회수 후 이력. [협력 경계](COMMON/DB-SCHEMA/PROJECT.md#ports)를 후속 원본별로 재확인 |
 | 5-5 파일 ↔ 모든 파일 소비 단위 | [파일 인계표](COMMON/API-SPEC/ASSET_API.md#consumers) 기준으로 각 소비 단위에서 확인하고 [제출 자격](COMMON/API-SPEC/ASSET_API.md#submission)은 5-22에서 재확인 | A/업무/P/S의 전송 직전 인가, 참조 확정과 정리 경합, 복사·snapshot 보존, 제출 소모와 접수 조회권 분리 |
-| 5-6 브랜드 ↔ 5-14/16/17 문서·5-18 표시 설정 | 각 문서 및 5-18 때 | 저장 버전과 snapshot 출처, 로고 변경, 현재 표시값과 과거 문서 값 구분. [제안 선조회·계약 당사자·청구 최초 의도](COMMON/DB-SCHEMA/COMPANY.md#snapshot)와 실제 문서 확정을 따로 대조한다. |
+| 5-6 브랜드 ↔ 5-14/16/17 문서·5-18 표시 설정 | 5-14 별도 검토·보완 반영, 5-16·17·18에서 재확인 | 저장 버전과 snapshot 출처, 로고 변경, 현재 표시값과 과거 문서 값 구분. [제안 선조회·계약 당사자·청구 최초 의도](COMMON/DB-SCHEMA/COMPANY.md#snapshot)와 실제 문서 확정을 따로 대조한다. |
 | 5-6 초기 설정·공개·브랜드 ↔ 5-7~9·5-19·21·24·29 | 각 소비 단위의 작성과 별도 검토 | 담당 계정과 표시명·CRM 회사·공간명 구분, 기존 금액 유지, 발송 snapshot과 폼·예약 고유 로고, 대시보드의 회사 완료 표시와 상세 창·파일 권한. 5-7은 담당 계정 표시권, 5-29는 완료 요약과 팀 안내의 독립 실패를 재확인한다. |
 | 5-10 작업 ↔ 5-11 상태/삭제 ↔ 5-12 시간 | 5-10 별도 검토 반영, 5-11 별도 검토·보완 반영, 5-12 별도 검토·보완 반영 | 기존 목 전체 draft와 필드 PATCH, 신규 표시 정의, 실제 하위·댓글 변경 후 정리 판본, 복사 슬롯, 시간 합계·과거 작업명·미저장 타이머 |
 | 5-12 시간 ↔ 5-17 청구 ↔ 5-19 발송 | 5-12 원본 협력 작성, 5-17/5-19 후행 대조 | 시간 준비 취소·원본 불변, 같은 문서 중복과 다른 문서 발송 충돌의 구분 |
-| [5-13 서비스](COMMON/API-SPEC/SERVICE_API.md#service-documents) ↔ 5-14 제안·5-17 청구·5-19 전달 | 5-13 별도 검토·보완 반영, 후행 연결 확인 대기 | 제안 판본 잠금과 항목 공동 확정, 청구 일반 행의 선택 증표·편집 후 저장·시간 행 차단, 행 키·검증키 수명과 원 결과 재확인, 큰 합의 표시 및 가격과 수량 상한, 원본 종료 후 전달본 보존 |
+| [5-13 서비스](COMMON/API-SPEC/SERVICE_API.md#service-documents) ↔ 5-14 제안·5-17 청구·5-19 전달 | 5-13·5-14 별도 검토·보완 완료, 청구 연결 확인 대기 | 제안 판본 잠금과 항목 공동 확정, 청구 일반 행의 선택 증표·편집 후 저장·시간 행 차단, 행 키·검증키 수명과 원 결과 재확인, 큰 합의 표시 및 가격과 수량 상한, 원본 종료 후 전달본 보존 |
 | 5-17 청구 ↔ 5-18 기본값 | 5-18 때 | 생성 시 최초 기본값 snapshot 고정·동일 의도 복구와 기존 문서 표시 설정 |
 | 5-19 전달/입금 ↔ 5-20 수납 연결 | 5-20 때 | subscription 전달의 카드 활성 검사·설정 변경 경합, subscription 수동 입금의 미지원 분기. 실제 수납 실행으로 확대 금지 |
 | 5-19 입금 ↔ 5-25 장부 ↔ 5-26 비용 ↔ 5-27 CSV | 5-25/26/27 때 | receipt 투영 중복 금지, 비용 포함 전체 집계, CSV 반입의 비용 원자 저장·결과 복구 |
@@ -198,7 +200,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 <a id="unit-5-6"></a>
 ### 5-6. 회사·브랜드·포털·공개 프로필
 
-- **관련 요구:** [REQ-AUTH-007](API_OUTLINE.md#api-req-auth-007), [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006), [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-002](API_OUTLINE.md#api-req-set-002), [REQ-SET-003](API_OUTLINE.md#api-req-set-003). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
+- **관련 요구:** [REQ-AUTH-007](API_OUTLINE.md#api-req-auth-007), [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006), [REQ-SET-001](API_OUTLINE.md#api-req-set-001), [REQ-SET-002](API_OUTLINE.md#api-req-set-002), [REQ-SET-003](API_OUTLINE.md#api-req-set-003), [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001)(회사·로고 선관찰 협력). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-SETTINGS-01](COMMON/API-SPEC/SETTINGS_API.md#api-settings-01), [API-SETTINGS-02](COMMON/API-SPEC/SETTINGS_API.md#api-settings-02), [API-SETTINGS-03](COMMON/API-SPEC/SETTINGS_API.md#api-settings-03), [API-SETTINGS-04](COMMON/API-SPEC/SETTINGS_API.md#api-settings-04), [API-SETTINGS-05](COMMON/API-SPEC/SETTINGS_API.md#api-settings-05), [API-SETTINGS-06](COMMON/API-SPEC/SETTINGS_API.md#api-settings-06), [API-SETTINGS-07](COMMON/API-SPEC/SETTINGS_API.md#api-settings-07).
 - **객체·경계:** D14 WorkspaceCompany·PortalSettings·CompanyCommand. D01 계정, D02 초기 공간·소속, D16 파일 원본은 각 소유 port로 연결한다. 고객별 포털 인증이나 유료 기능은 포함하지 않는다.
 - **선행·연결:** [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-5](#unit-5-5). 초기 Owner·가입 확인·초대 복귀·제한 자격과 실제 업무 권한을 나눈다. 대시보드 상세와 회사 설정은 같은 01/03 및 ASSET 경로다.
@@ -210,7 +212,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 <a id="unit-5-7"></a>
 ### 5-7. 개인 표시 프로필·알림 선호
 
-- **관련 요구:** [REQ-SET-004](API_OUTLINE.md#api-req-set-004), [REQ-SET-005](API_OUTLINE.md#api-req-set-005), [REQ-NAV-001](API_OUTLINE.md#api-req-nav-001), [REQ-SUB-001](API_OUTLINE.md#api-req-sub-001)(뒤 두 건은 본인 이름 소비). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
+- **관련 요구:** [REQ-SET-004](API_OUTLINE.md#api-req-set-004), [REQ-SET-005](API_OUTLINE.md#api-req-set-005), [REQ-NAV-001](API_OUTLINE.md#api-req-nav-001), [REQ-SUB-001](API_OUTLINE.md#api-req-sub-001)(NAV·SUB는 본인 이름 소비), [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001)(목 이름 대체 경계·표시 이메일 분리 협력). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-SETTINGS-08](COMMON/API-SPEC/SETTINGS_API.md#api-settings-08), [API-SETTINGS-09](COMMON/API-SPEC/SETTINGS_API.md#api-settings-09), [API-SETTINGS-10](COMMON/API-SPEC/SETTINGS_API.md#api-settings-10), [API-SETTINGS-11](COMMON/API-SPEC/SETTINGS_API.md#api-settings-11).
 - **객체·경계:** D01 User, UserDisplayProfile·UserNotificationPreference·UserSettingsCommand 후보. 사진은 5-5 참조, 회사·소속은 허용 표시만 읽는다.
 - **선행·연결:** [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-5](#unit-5-5). 5-3 삭제 요청, 5-4 원 소속·회수 확인, 5-6 담당 계정과 연결한다. 5-9/10/12 및 문서·구독/검색의 표시 범위는 각 소비 단위에서 재확인한다.
@@ -296,12 +298,12 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 
 - **관련 요구:** [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001), [REQ-PRO-002](API_OUTLINE.md#api-req-pro-002), [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003), [REQ-PRO-004](API_OUTLINE.md#api-req-pro-004), [REQ-PRO-005](API_OUTLINE.md#api-req-pro-005). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-DOCUMENT-01](COMMON/API-SPEC/DOCUMENT_API.md#api-document-01), [API-DOCUMENT-02](COMMON/API-SPEC/DOCUMENT_API.md#api-document-02), [API-DOCUMENT-03](COMMON/API-SPEC/DOCUMENT_API.md#api-document-03), [API-DOCUMENT-04](COMMON/API-SPEC/DOCUMENT_API.md#api-document-04), [API-DOCUMENT-05](COMMON/API-SPEC/DOCUMENT_API.md#api-document-05), [API-DOCUMENT-06](COMMON/API-SPEC/DOCUMENT_API.md#api-document-06).
-- **객체·경계:** D08 제안/항목/패키지/표현/전달 snapshot.
-- **선행·연결:** [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-13](#unit-5-13). Q-027 메일 공급자·실행 조건; 내부 수락을 고객 서명으로 확대 금지.
-- **산출물 정본:** [DOCUMENT_API.md](COMMON/API-SPEC/DOCUMENT_API.md); DB `COMMON/DB-SCHEMA/PROPOSAL.md` (후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
+- **객체·경계:** D08 Proposal·ProposalPackage·ProposalDelivery·ProposalDeliveryAttempt·ProposalCommand. 본문/표현과 전달/상태의 접점을 같은 판본과 전달별 불변 자료로 대조했다.
+- **선행·연결:** [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-7](#unit-5-7) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-13](#unit-5-13). 5-2·3 인증·회수, 5-10~12 정밀도와 복구 기준도 적용한다. 5-15·16·17·19·29의 독립 책임은 유지한다.
+- **산출물 정본:** [DOCUMENT_API.md 01~06](COMMON/API-SPEC/DOCUMENT_API.md#proposal-wire) · [PROPOSAL.md](COMMON/DB-SCHEMA/PROPOSAL.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-14-draft-20261226) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-14-review-20261227). 5-14 별도 검토·보완 완료 · draft. 07 이후와 자동화 DB는 미작성.
 - **작성 완료 기준:** 선저장·패키지·표지·전달 의도·수락/만료/보관. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** 항목별 저장 범위·외부 전달 결과·원본 가격/브랜드 복사. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
-- **미결·차단:** Q-027 메일 공급자·실행 조건; 내부 수락을 고객 서명으로 확대 금지. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다.
+- **미결·차단:** [5-14 결정·검증 시점](OPEN_QUESTIONS.md#proposal-5-14). Q-011 현재 동작 유지, Q-027 메일 공급자·실행 조건 미확정. 내부 수락을 고객 서명으로 확대하지 않는다.
 
 <a id="unit-5-15"></a>
 ### 5-15. 제안 리마인더·후속 규칙
@@ -310,7 +312,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 - **소유 API:** [API-DOCUMENT-07](COMMON/API-SPEC/DOCUMENT_API.md#api-document-07), [API-DOCUMENT-08](COMMON/API-SPEC/DOCUMENT_API.md#api-document-08), [API-DOCUMENT-09](COMMON/API-SPEC/DOCUMENT_API.md#api-document-09).
 - **객체·경계:** D08 리마인더/독립 규칙.
 - **선행·연결:** [5-1](#unit-5-1) · [5-14](#unit-5-14). 5-24와 event-type 선택지 확인; 설정 저장이 실제 자동 실행 완료 아님.
-- **산출물 정본:** [DOCUMENT_API.md](COMMON/API-SPEC/DOCUMENT_API.md); DB `COMMON/DB-SCHEMA/PROPOSAL.md` (후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
+- **산출물 정본:** [DOCUMENT_API.md](COMMON/API-SPEC/DOCUMENT_API.md) · [PROPOSAL.md](COMMON/DB-SCHEMA/PROPOSAL.md) (5-15 구역은 후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
 - **작성 완료 기준:** 상위 리마인더와 하위 규칙의 별도 저장·버전. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** 상위 취소 후 선저장 규칙 유지·예약 유형 선택 참조. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
 - **미결·차단:** 5-24와 event-type 선택지 확인; 설정 저장이 실제 자동 실행 완료 아님. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다.
@@ -542,7 +544,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [REQ-SVC-001](API_OUTLINE.md#api-req-svc-001) · 운영자: 재사용 단가 찾기 | [5-13](#unit-5-13) | H·I·B·S · API 2개, 정본은 아래 API 소유표 |
 | [REQ-SVC-002](API_OUTLINE.md#api-req-svc-002) · 운영자: 서비스 단가 관리 | [5-13](#unit-5-13) | H·I·B · API 5개, 정본은 아래 API 소유표 |
 | [REQ-SVC-003](API_OUTLINE.md#api-req-svc-003) · 운영자: 원본 서비스 양식 재사용 | [5-13](#unit-5-13) | H·I·B·S · API 3개, 정본은 아래 API 소유표 |
-| [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001) · 운영자: 고객에게 제안 준비 | [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-14](#unit-5-14) | H·I·B · API 7개, 정본은 아래 API 소유표 |
+| [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001) · 운영자: 고객에게 제안 준비 | [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-7](#unit-5-7) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-14](#unit-5-14) | H·I·B · API 7개, 정본은 아래 API 소유표 |
 | [REQ-PRO-002](API_OUTLINE.md#api-req-pro-002) · 운영자: 제안 항목 구성 | [5-13](#unit-5-13) · [5-14](#unit-5-14) | H·I·B · API 3개, 정본은 아래 API 소유표 |
 | [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003) · 운영자: 문서 표현 확인 | [5-5](#unit-5-5) · [5-14](#unit-5-14) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-PRO-004](API_OUTLINE.md#api-req-pro-004) · 운영자: 제안 전달 | [5-5](#unit-5-5) · [5-14](#unit-5-14) | H·I·B·E(조건부) · API 3개, 정본은 아래 API 소유표 |
