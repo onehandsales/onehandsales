@@ -1165,3 +1165,16 @@ Q-018 개인 비용의 개별/일괄 연결 차이는 기존 미해결, Q-028 Ad
 F095·098·125·133·072의 관찰과 G32~34·R07 및 [G76.md](<../../TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G76.md>) · [TG14.md](<../../TODO/TOSS_UXUI_PLAN/TG14.md>) · [TG15.md](<../../TODO/TOSS_UXUI_PLAN/TG15.md>) · [TG20.md](<../../TODO/TOSS_UXUI_PLAN/TG20.md>)의 검수 범위는 [작성 기록](EXECUTION_PLAN.md#stage5-12-draft-20261226)에 구분했다. 목 테스트의 기대값은 이번 실행 결과가 아니다.
 
 [create-dashboard-store.ts](../../FE/user-web/src/features/dashboard/data/create-dashboard-store.ts) · [dashboard-time.ts](../../FE/user-web/src/features/dashboard/model/dashboard-time.ts) · [dashboard-time.tsx](../../FE/user-web/src/features/dashboard/components/dashboard-time.tsx) · [invoice-time-adapter.ts](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts) · [invoice-delivery-adapter.ts](../../FE/user-web/src/features/invoices/data/invoice-delivery-adapter.ts)에서 목 읽기의 용도를 다시 대조했다. 대시보드 기간 집계와 청구 편집용 원본 선택은 각각 내부 port, 다른 문서 발송 충돌은 청구 전달본 비교다. 전역 시간의 직접 호출은 목록으로 이동한 방문과 구별한다.
+
+<a id="service-fe-5-13"></a>
+## 5-13 · 실제 화면과 서버 소비의 구분
+
+| 요구 | 직접 확인한 흐름 | 설계 인계 |
+| --- | --- | --- |
+| SVC-001 | [ServiceWorkspace](../../FE/user-web/src/features/services/components/service-workspace.tsx)·useServices·useServiceNavigation·AppShell. 18개 feature 소스 외 service-store.test와 router의 service-entry·lifetime·connected-journey도 확인 | services/categories 탭, 편집·삭제 대상과 별도 templates 창. 01 library·02 detail, 언어·검색·필터·뒤로가기 및 늦은 응답 처리 |
+| SVC-002 | [에디터](../../FE/user-web/src/features/services/components/service-editor.tsx)·useServiceDraft·useServiceMutation과 store.save/current/remove | 01 선택 분류·재조회·원 결과, 02 편집/확인·저장 ID 읽기, 03~05만 변경. 원본 F의 직접 근거가 없는 보완 범위 유지. empty 검수 시나리오의 의도적인 쓰기 오류와 실제 신규 공간의 0건을 구분한다 |
+| SVC-003 | [정적 자료](../../FE/user-web/src/features/services/data/service-seed.ts)·useServiceTemplates.execute의 copy 후 current, 재시도·성공 안내·편집 진입 | 업종 필터와 분류 표시, 06 명시 복사와 01·02 읽기. 같은 출처 재사용과 사본 재생성 구분. 성공 후 초점용 양식 ID는 화면의 원 제출에서 가져온다 |
+| PRO-002 | ProposalServicePicker → create-proposal-store.addService | useProposals의 DOCUMENT-01(제안 판본·실패 재조회)과 SERVICE-01 proposal을 구분하고 DOCUMENT-03에서 판본을 대조한다. 별도 02 호출 없음 |
+| INV-003 | InvoiceItemEditor → create-invoice-store.copyService → invoice-content 검증 → updateDocument | 01 invoice와 02 invoice-copy로 목 동기 원본 조회를 대체한다. 저장은 INVOICE-04. 서비스 관리 링크는 다음 화면이다. maxLength=5000 제어 입력에 긴 설명이 들어오는 경우의 축소와 행 이동·중복 선택을 이어서 확인한다 |
+
+F114·115와 F030·073·074의 원본 관찰, [G35](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G35.md)·[R08](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R08.md) 및 [TG16](../TOSS_UXUI_PLAN/TG16.md)·[TG17](../TOSS_UXUI_PLAN/TG17.md)·[TG20](../TOSS_UXUI_PLAN/TG20.md)을 현재 FE와 대조했다. TG16의 39.25 USD 시간당 입력·복사 등 개발 확인과 사용자 직접 검수 대기를 구분한다. 제안·청구의 일부 확인으로 별도 서비스 연결·전체 자료 사용권까지 확인했다고 보지 않는다. [5-13 계약](COMMON/API-SPEC/SERVICE_API.md)은 live 후보이며 이번 화면 실행 근거는 없다.
