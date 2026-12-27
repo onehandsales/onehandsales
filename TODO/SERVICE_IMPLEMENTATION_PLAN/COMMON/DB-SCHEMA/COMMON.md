@@ -77,7 +77,7 @@
 | 템플릿·서비스 복사 | 원본 수정이 복사본을 바꾸지 않음. 모든 복사본에 영구 sourceRevision이 있다고 가정하지 않음 | 5-11·5-13·소비 문서 단위 |
 | 청구 시간 | [5-17 기한부 준비·영속 사본](INVOICE.md#invoice-prep), 원본 불변, 청구 내 시간 ID 중복 제한. 문서 간 초안 재편입과 [발송 시 취소되지 않은 전달별 시간 충돌](INVOICE.md#invoice-effects)을 구분한다. 실패 확증만으로 점유를 풀지 않는다 | 5-12·5-17·5-19 |
 | 브랜드/로고 | 저장 필드는 brandingRevision/settingsRevision. FE BrandSave의 brandRevision→brandingRevision, companyRevision→settingsRevision 비교 입력이며 별도 저장 버전 4개가 아님. 로고 변경 때만 두 저장 버전을 함께 검사/증가 | 5-6 |
-| 폼 | 내용·설정 독립 저장, 게시 시점 결합, 응답 당시 snapshot. 현재 전체 과거 게시본 보존을 자동 요구하지 않음 | 5-21·5-22 |
+| 폼 | 내용·설정 독립 저장, 마지막 게시 순번과 게시 시점 결합·처리권 발급과 증거 분리, 응답 당시 snapshot. 현재 전체 과거 게시본 보존을 자동 요구하지 않음 | [5-21](FORM.md#model)·5-22 |
 | 입금/장부 | [receipt와 누적액·파생 잔액·상태 일치](INVOICE.md#invoice-payment-facts). 장부 수입은 receipt 투영이며 별도 수동 수입 생성 아님 | 5-19·5-25 |
 | [온라인 수납](PAYMENT_CONNECTION.md) | 연결 시작 세대·확인 단계·명령과 계정/카드 판본 분리. W별 현재 연결 최대 하나, 미종결 시도 최대 하나. [사건별 증거](PAYMENT_CONNECTION.md#event-proof)는 수신 경로와 결정 근거를 구분한다. 구독형 조회와 변경 경합은 [공개 port](PAYMENT_CONNECTION.md#card-port)에서 확인한다 | 5-20·5-19 |
 | 비용 개인 전환 | 개별은 관계 해제, 일괄은 유지. 둘 다 청구 불가 | 5-26, Q-018 유지. personal→모든 관계 NULL CHECK 금지 |

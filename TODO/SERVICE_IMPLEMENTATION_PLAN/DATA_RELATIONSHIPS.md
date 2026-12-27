@@ -2,7 +2,7 @@
 
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
 
-**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
+**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
 
 ## 기준과 읽는 방법
 
@@ -73,7 +73,7 @@
 | D07 서비스 | 공간 서비스, 선택 분류, 읽기 전용 템플릿/원본 분류. 서비스 1 → 분류0..1; 분류1 → 서비스0..N. 문서로 가져간 내용/단가와 원본 독립 | SVC, PRO-002, INV-003 · [D07 상세](COMMON/DB-SCHEMA/SERVICE.md#service-ownership) |
 | D08 제안·계약 | 제안/계약 각각 고객1·프로젝트1. 제안의 섹션/패키지·전달 이력·내부 수락·보관, 계약의 당사자/범위/지급 조건·작성자 서명. 회사·수신자·가격·브랜딩의 시점 저장본 필요 | PRO, CON · [제안 5-14](COMMON/DB-SCHEMA/PROPOSAL.md) · [설정과 규칙 5-15](COMMON/DB-SCHEMA/PROPOSAL.md#proposal-automation) |
 | D09 청구·수납 | 청구서 고객1·프로젝트1, 항목0..100·입금0..N·전달0..N. 시간 항목은 선택 시간의 고정값/출처를 보유. 현재 시간 원본과 청구서는 N:M 복사 관계이며 같은 청구서 안에서는 시간 ID당1회다. 입금은 청구서1에 필수 | INV [5-17](COMMON/DB-SCHEMA/INVOICE.md)은 번호·내용·순서·저장 명령 및 한정된 준비 수명을 소유한다. [5-19](COMMON/DB-SCHEMA/INVOICE.md#invoice-fulfilment)는 전달·시간 충돌·시도·입금과 원 명령 결과·상태 전이를 소유한다. [5-20](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md)은 W별 연결·시도·외부 처리·카드 설정과 그 결과를 소유한다. |
-| D10 폼 | 작업공간 폼1 → 질문0..100·게시본0..N·공유0..N·응답0..N이라는 논리. 현재 store는 최신 게시본과 응답 내부 snapshot을 보유하며 전체 과거 게시본 저장소를 요구하지 않음. 응답은 제출 시 게시본1, 공유0..1 | FRM |
+| D10 폼 | 작업공간 폼1 → 질문0..100·게시본0..N·공유0..N·응답0..N이라는 논리. 현재 store는 최신 게시본과 응답 내부 snapshot을 보유하며 전체 과거 게시본 저장소를 요구하지 않음. 응답은 제출 시 게시본1, 공유0..1 | [FRM 5-21](COMMON/DB-SCHEMA/FORM.md) · 응답은 5-22 인계 |
 | D11 예약 | 캘린더 연결과 계정 소속 캘린더, 예약 유형·요일 구간/제외·고급 설정·브랜딩. 유형은 유효 연결/캘린더1에 종속. 공개 슬롯은 계산 결과, 예약 확정 객체는 현재 없음 | SCH, PRO-006 |
 | D12 장부 | 수동 수입, 청구 입금의 수입 투영, 비용·분류·반입 출처, 표시 선호. 비용의 고객/프로젝트는 선택, 분류0..1. receipt 수입은 receipt당1개의 조회 결과로 중복 집계 금지 | LED, INV-008 |
 | D13 제품 구독 | OneHand 이용 구독, 가격 견적/구매 의도, 제품 영수증, 해지 예약과 선택 의견. 현재 공간당 구독0..1, 구독1 → 영수증0..N, 해지예약0..1 → 의견0..1. 고객 청구서의 subscription 종류와 별개 | SUB |
@@ -598,7 +598,7 @@ flowchart LR
 
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
-| 객체·업무 의미 | 프로젝트/작업/시간/장부 요약·활동 투영과 D02 팀 단계 표시. Owner 외 미만료 대기·가입 행의 존재만 투영하고 이력이나 발송 결과를 저장하지 않는다. 회사 상세 단계는 현재 회사의 detailsComplete로 판단한다 |
+| 객체·업무 의미 | 프로젝트/작업/시간/장부 요약·활동 투영과 D02 팀 단계 표시. Owner 외 미만료 대기·가입 행의 존재만 투영하고 이력이나 발송 결과를 저장하지 않는다. 회사 상세 단계는 현재 회사의 detailsComplete로 판단한다 폼 생성·공유 접수·미삭제 응답은 Forms의 권한 내 사건 투영이다. 공유 메일 보기는 O와 해당 J에 한정하고 응답자 이메일을 대체 표시하지 않는다. |
 | 관계·수량·필수/선택 | 원본 여러 건→기간/통화별 요약 1; 요약당 새 거래 생성 없음 |
 | 소유권·접근 | 현재 사용자 공간/프로젝트 접근 범위 |
 | 저장·상태·삭제/보존 | 원본 M→S, 집계는 파생; 표본 과거 합계와 상세 없음 구분. 시간은 [D06 집계 port](COMMON/DB-SCHEMA/TIME.md#time-ports)에서 허용 기간·분류별로 읽고 실행·별도 과거 요약은 제외한다 |
@@ -843,7 +843,7 @@ flowchart LR
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
 | 객체·업무 의미 | 프로젝트별 연결 업무 투영 |
-| 관계·수량·필수/선택 | 프로젝트 1→할 일/시간/제안/계약/청구 0..N; 폼은 공유 문맥 선택 연결 |
+| 관계·수량·필수/선택 | 프로젝트 1→할 일/시간/제안/계약/청구 0..N; 폼은 해당 프로젝트 명시 공유 또는 미삭제 응답의 formId 합집합, 공유만 있어도 0건으로 표시 |
 | 소유권·접근 | 프로젝트/대상 업무 도메인 권한 모두 확인. 제안은 N과 J 교집합으로 보관 포함 카드를 읽는다 |
 | 저장·상태·삭제/보존 | M/S 참조; 탭 이동 V, 팀 명단·청구 시간·공유된 폼·비용·활동은 각 원본 조회. 파일/팀원 제거/예산 안내는 신규 저장 없음 |
 | 참조·독립 복사·시점값 | 동일 ID 연결; 과거 recordedOverview 는 표본으로 분리 |
@@ -1553,12 +1553,12 @@ flowchart LR
 | 관계·수량·필수/선택 | 공간 1→폼 0..N, 폼→템플릿 0..1; 생성 시 프로젝트 필수 관계 없음 |
 | 소유권·접근 | Owner 생성/같은 공간 |
 | 저장·상태·삭제/보존 | M→S, 생성 후 편집 취소는 폼 삭제 아님 |
-| 참조·독립 복사·시점값 | 내용 있는 템플릿의 질문/선택지를 새 소속 ID 로 독립 복사 |
-| 독립/함께 확정 | 폼과 초기 내용/설정 함께 생성 |
+| 참조·독립 복사·시점값 | 내용 있는 템플릿의 질문/선택지를 새 폼의 질문·선택지 ID로 독립 복사 |
+| 독립/함께 확정 | 폼과 초기 내용/설정 및 마지막 게시 순번 0을 함께 생성. 서버 카탈로그 판본과 최초 생성 결과를 결합한다 |
 | 금액·날짜·일관성 | 생성 instant, 내용/설정 revision 별도 |
 | 기존 모델 후보·근거 | B07 폼 후보; 프로젝트 연결은 공유/응답의 선택 문맥이지 폼 원본 소유 아님 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · F049, F050, F051, F052, F057 / Q-016 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · F049, F050, F051, F052, F057 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-002"></a>
 ### REQ-FRM-002 — 운영자: 질문 편집
@@ -1569,14 +1569,14 @@ flowchart LR
 | --- | --- |
 | 객체·업무 의미 | 폼 질문·선택지·다운로드 첨부 |
 | 관계·수량·필수/선택 | 폼 1→질문 0..100, 선택형 질문→선택지 1..50, download→파일 1; 질문 ID 는 폼 소속 |
-| 소유권·접근 | Owner/해당 공간 폼 |
+| 소유권·접근 | 해당 공간 N의 내부 읽기, O 편집. 제공 파일 이름과 쓰기용 참조를 구별 |
 | 저장·상태·삭제/보존 | V/B 편집→M/S 저장 초안, 질문 삭제/재정렬은 내용 저장 때 확정 |
 | 참조·독립 복사·시점값 | 원본 초안 변경과 게시본/기존 응답 snapshot 독립 |
-| 독립/함께 확정 | 전체 내용+순서/선택지/첨부 함께 저장, settings 는 별도 |
+| 독립/함께 확정 | 전체 내용+순서/선택지/첨부 함께 저장, settings 는 별도. 표시 전용을 뺀 질문 수, 전체 유지/삭제 ID와 신규 대응, CURRENT 참조 및 K 포함 |
 | 금액·날짜·일관성 | 질문 타입 13종·필수 규칙, 표시 전용 요소는 답변 없음; 파일 2MB |
 | 기존 모델 후보·근거 | B07 종속 질문 후보, 질문마다 별도 물리 테이블 요구 아님 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [질문 타입/한도](../../FE/user-web/src/features/forms/model/form-editing.ts) · F058, F062 / Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [질문 타입/한도](../../FE/user-web/src/features/forms/model/form-editing.ts) · F058, F062 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-003"></a>
 ### REQ-FRM-003 — 운영자: 폼 표현·제출 설정
@@ -1590,11 +1590,11 @@ flowchart LR
 | 소유권·접근 | Owner |
 | 저장·상태·삭제/보존 | M/B→S, 취소는 저장 설정 유지; 내용/게시/응답 변경 없음 |
 | 참조·독립 복사·시점값 | 설정 저장본과 공개 게시 시점 snapshot 구분 |
-| 독립/함께 확정 | 설정 revision 단위 저장, 내용 저장과 독립 |
+| 독립/함께 확정 | 설정 revision 단위 저장, 내용 저장과 독립. 설정 이미지 참조와 K 동시 확정 |
 | 금액·날짜·일관성 | 이미지 2MB·HEX/정렬·captcha boolean; 실제 봇 판정 데이터 아님 |
 | 기존 모델 후보·근거 | B07/D16 설정·파일 의미, OS/외부 captcha 자격 저장 없음 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [설정/이미지 검증](../../FE/user-web/src/features/forms/model/form-settings.ts) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-016·Q-020 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [설정/이미지 검증](../../FE/user-web/src/features/forms/model/form-settings.ts) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016·Q-020 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-004"></a>
 ### REQ-FRM-004 — 운영자: 작성본 게시
@@ -1605,14 +1605,14 @@ flowchart LR
 | --- | --- |
 | 객체·업무 의미 | 폼 게시 snapshot·게시 버전 |
 | 관계·수량·필수/선택 | 폼→현재 게시본 0..1, 게시본은 내용/설정 저장버전 각각 1에 근거 |
-| 소유권·접근 | Owner 게시, 공개는 게시된 투영만 |
-| 저장·상태·삭제/보존 | M→S 최신 게시본; 과거는 응답 snapshot 으로 유지, 전체 게시 이력 보관 정책 신설 안 함 |
+| 소유권·접근 | N 내부 미리보기, Owner 게시, 공개는 게시된 투영만 |
+| 저장·상태·삭제/보존 | 목은 최신 게시본·응답 snapshot을 유지한다. live는 최신과 응답·공유·보존 의무 등이 남은 과거 P와 파일을 보호한다. 무기한 전체 이력 열람은 제공하지 않는다 |
 | 참조·독립 복사·시점값 | 저장 content/settings 고정 복사, 미저장 편집 제외 |
-| 독립/함께 확정 | 게시 snapshot/버전 함께 확정; 후속 조회 별개, 동일 구성 재게시 중복 증가 없음 |
+| 독립/함께 확정 | 게시 snapshot/버전 함께 확정; 후속 조회 별개, 동일 출처 판본 쌍 재게시 중복 증가 없음. F의 마지막 게시 순번·P·독립 파일 참조 및 K 공동 확정 |
 | 금액·날짜·일관성 | publishedAt instant, 두 source revision 과 게시 version 의미 구분 |
 | 기존 모델 후보·근거 | B07 게시 의미 후보; generic 현재값 참조만으로 불충분 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>); [use-form-publication](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-016 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>); [use-form-publication](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-005"></a>
 ### REQ-FRM-005 — 운영자: 고객에게 폼 공유
@@ -1622,15 +1622,15 @@ flowchart LR
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
 | 객체·업무 의미 | 명시적 메일 공유 이력·공개 링크 |
-| 관계·수량·필수/선택 | 공유→폼 1·게시버전 1·고객 1·담당자 1·프로젝트 0..1; 폼→공유 0..N |
-| 소유권·접근 | Owner/같은 고객의 담당자·프로젝트; 외부 링크는 인증 권한 아님 |
+| 관계·수량·필수/선택 | 공유→폼 1·게시버전 1·고객 1·담당자 1·프로젝트 0..1; 폼→공유 0..N. 공유마다 처리권 발급 L과 증거 E 각 0..N, L 하나에 신규 E 0..N |
+| 소유권·접근 | 링크·임베드 복사 N, 메일 O/같은 고객의 담당자·선택 프로젝트 J; 외부 링크는 인증 권한 아님 |
 | 저장·상태·삭제/보존 | M→S mock-sent 공유, 링크/임베드 복사는 저장 이력 없음 |
-| 참조·독립 복사·시점값 | 공유 시 이메일/게시버전 저장, 공개 링크는 최신 게시본 읽음 |
-| 독립/함께 확정 | 공유 한 건 독립 확정; 고객 변경 시 입력 종속값 초기화는 V |
-| 금액·날짜·일관성 | createdAt instant·메시지 원문, 실제 전달시각 생성 안 함 |
+| 참조·독립 복사·시점값 | 확인한 주소·이름과 메시지, 접수 당시 P, 고정 발신 규격을 보존한다. 링크를 열면 최신 P를 읽는다. 공유 ID는 응답자 신원 증명이 아니다 |
+| 독립/함께 확정 | 공유 한 건 독립 확정; 고객 변경 시 입력 종속값 초기화는 V. live는 H·K·접수 이력 공동 확정 후 T 밖 발송, 처리권 발급 L과 H/E의 대사 |
+| 금액·날짜·일관성 | createdAt instant·메시지 원문, 목은 실제 전달시각 생성 안 함. live 발송시각은 공급자 확증 때만 |
 | 기존 모델 후보·근거 | B07 공유 의미 후보, 링크복사 이벤트별 원장 불필요 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · [form-sharing.ts](<../../FE/user-web/src/features/forms/model/form-sharing.ts>) · F063 / Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · [form-sharing.ts](<../../FE/user-web/src/features/forms/model/form-sharing.ts>) · F063 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-006"></a>
 ### REQ-FRM-006 — 운영자: 제출 내용 확인

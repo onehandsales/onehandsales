@@ -69,7 +69,7 @@ User의 보드·표·협업 목록·고객 탭·참여 초대와 업무별 선�
 | ProjectListRequest query | 필수 여부·값 |
 | --- | --- |
 | view? | 생략은 `directory`. `directory/client/choice/result`. FE의 board/list와 별개 |
-| clientId | client에서만 필수 ID. N과 그 고객을 먼저 확인, 다른 view에서는 금지 |
+| clientId | client와 choice 중 purpose=form에서만 필수 ID. client는 N, 폼 공유는 O와 해당 W 고객을 확인한다. 나머지는 금지 |
 | purpose | choice에만 필수. 아래 목적 중 하나. 예 `timer` |
 
 | 200 ProjectListResponse | 실제 필드와 범위 |
@@ -85,7 +85,7 @@ User의 보드·표·협업 목록·고객 탭·참여 초대와 업무별 선�
 | --- | --- |
 | task / template / invite | 작업 생성 J / 템플릿 적용 O+J 후보(비초대 링크 및 배정 Collaborator 목 직접 호출과의 차이는 TASK-16·Q-003) / TEAM-02 초대 O+J. task·invite는 추가 필드 없음. template만 revision:R 필수. 고정 작업 생성은 해당 ID만, 템플릿은 P를 초기 선택해도 허용 후보에서 변경 가능. 초대는 선택 가능한 프로젝트만 |
 | manual / timer | J와 해당 기록 시작/선택 권한(타이머는 현재 M의 수행 자격도 필수). clientName:string 추가. timer만 defaultRateMinor:정수 0~999999999 추가. 새 타이머·프로젝트 재선택의 입력 기본값으로만 사용 |
-| proposal / contract / invoice / form | 각각 제안·계약·청구(시간 탭에서 새로 생성 포함)·폼 공유 O+J. clientId:ID 추가. 현재 선택한 고객과 일치하는 후보만 FE에 표시하고 실제 저장 시 서버가 다시 대조 |
+| proposal / contract / invoice / form | 각각 제안·계약·청구(시간 탭에서 새로 생성 포함)·폼 공유 O+J. clientId:ID 추가. 폼 공유만 query clientId로 서버가 고객과 J를 교차한 뒤 total·items를 반환한다. 예 `?view=choice&purpose=form&clientId=50000000-0000-4000-8000-000000000005` → `{"view":"choice","purpose":"form","items":[],"total":0}`. 나머지 세 목적은 기존대로 FE에서 선택 고객 필터. 실제 저장 때는 모두 서버가 재대조 |
 | expense / expense-filter | 비용 편집 O+J는 clientName:string을 추가해 `프로젝트명 · 고객명`을 표시한다. 필터 N+J는 clientId:ID만 추가해 고객별로 좁힌다. 고객 연락처·요율은 양쪽 모두 제외 |
 
 - `GET /api/workspaces/:workspaceId/projects?view=directory` → 아래 일반 응답. `?view=client&clientId=50000000-0000-4000-8000-000000000005` → `{"view":"client","clientId":"50000000-0000-4000-8000-000000000005","items":[],"total":0}`. `?view=choice&purpose=timer` → `{"view":"choice","purpose":"timer","items":[{"id":"20000000-0000-4000-8000-000000000002","name":"봄","clientName":"가람","defaultRateMinor":2000}],"total":1}`. `?view=choice&purpose=template` → `{"view":"choice","purpose":"template","items":[{"id":"20000000-0000-4000-8000-000000000002","name":"봄","revision":2}],"total":1}`. [TASK-16](TASK_API.md#api-task-16)에 이 revision을 전달한다. 보드 판본은 쓰지 않는다.
@@ -274,7 +274,7 @@ P·연결·정의·중복을 같은 T2에서 확인하고 사전만 갱신한다
 
 | 실제 화면·명령 | 읽는 값과 소유자 · 확인 대기 조건 |
 | --- | --- |
-| Overview | TASK-01의 요약, TIME-01의 청구 가능 미청구/청구 초, INVOICE-01의 잔액, LEDGER-01의 개인 제외 비용과 통화별 합, DOCUMENT-01/10 제안·계약, FORM-01 명시 공유·응답과 NAV-03 활동을 P별로 확인한다. 일반 활동은 NAV-03에서 허용된 원본만 합치고 02 생성 표시를 중복 삽입하지 않는다. 협업은 허용 요약·시간과 02 생성 활동만. 각 원본은 자체 권한을 적용한다 |
+| Overview | TASK-01의 요약, TIME-01의 청구 가능 미청구/청구 초, INVOICE-01의 잔액, LEDGER-01의 개인 제외 비용과 통화별 합, DOCUMENT-01/10 제안·계약, [FORM-01 project](FORM_API.md#api-form-01)의 N+J 명시 공유·미삭제 응답 합집합과 해당 프로젝트 응답 수와 NAV-03 활동을 P별로 확인한다. 일반 활동은 NAV-03에서 허용된 원본만 합치고 02 생성 표시를 중복 삽입하지 않는다. 협업은 허용 요약·시간과 02 생성 활동만. 각 원본은 자체 권한을 적용한다 |
 | Invoices | 같은 projectId의 청구 ID·번호·상태·통화·잔액(기한은 집계에 사용), 시간 항목 보유 문서 표시. 목록·개요는 0 미만 잔액을 0으로 제한하고 UTC 오늘 이전 만기와 나머지 미결, 기입금을 나눈다. 현 청구 탭의 개별 표시는 총액−기입금 원차액이다. 신규 입금의 잔액 초과는 거절한다. 과거 예외 자료와 음수 표시의 정합성은 [5-17](INVOICE_API.md#api-invoice-01)에서 원차액과 0 하한을 나눠 이행 대사하도록 했고 서로 다른 계산을 같은 합계로 재사용하지 않는다. 계정/통화가 다른 금액 합산 금지 |
 | Tasks | P 고정 TASK-01, 생성·하위 작업·댓글·담당 지정과 TEAM-01 assignee. 전역 신규는 01 task 선택지, 기존 P 변경 금지. 템플릿 선택은 01 template, P 판본과 J를 적용 T에서 재확인하고 독립 복사·파일 참조는 5-11이 확정한다. 적용 전용 공간 순번은 [내부 협력](../DB-SCHEMA/TASK.md#apply-generation)으로만 비교한다. [5-10](TASK_API.md#api-task-01)의 board·summary와 시간 choice가 같은 J·활성 작업을 사용한다. 상세 패널은 작업 02의 P로 귀속을 확인하고 TIME-01의 작업 상세 분기를 별도로 읽는다. 작업에서 바로 타이머를 시작할 때도 현재 J와 timer 선택 권한으로 같은 P의 기본 요율만 초기화한다 |
 | Time Tracking | TIME-01의 같은 P·허용 팀원·작업 ID·청구 분류·초 집계, TEAM-01 project(표시), INVOICE-01 시간 포함 문서. 협업은 금액/요율·청구 링크 제외. project의 현재 M 중 표시 허용 기록이 있는 참여자만 사람별 요약에 넣는다. 조회한 과거 행의 M이 현재 명단에 없으면 대체 표시하고 합계에서 기록을 지우지 않는다. 수동 입력을 열 때만 TEAM-01 time으로 별도 배정 권한을 확인한다. 보관·삭제가 확인되면 [시간 열람권](TIME_API.md#time-read) 안에서만 당시 제목을 표시하고 링크를 닫는다. 조회 오류·단순 권한 거절에는 해당 원칙으로 이름을 공개하지 않는다. 새 청구는 P로 진입해 01 invoice와 고객을 대조한다. 편입/전달 snapshot을 단계나 원본 시간의 임의 상태 변경으로 대체하지 않는다 |

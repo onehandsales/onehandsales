@@ -2,7 +2,7 @@
 
 2026-12-17 KST · **계약 상태: draft** · 4단계 윤곽 별도 검토 이력 유지. **5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [이번 검토 기록](../../EXECUTION_PLAN.md#stage5-1-review-20261217)을 따른다. 영역별 상세 계약·실제 구현 검증 완료를 뜻하지 않는다.
 
-정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. [5-4 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
+정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. [5-4 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
 
 <a id="architecture"></a>
 ## C01. 책임·계층·모듈 협력
@@ -247,6 +247,7 @@ DTO 전체 필드와 enum·null 행렬, response/error envelope 호환, 인증/�
 | 청구 설정 5-18 | [07~09](INVOICE_API.md#invoice-settings-wire). 설정별 GET·편집 가능 값 전체 PUT. W/M 공용 키의 최초 입력을 T1에 결합하고 T2에서 해당 설정·판본·결과만 함께 확정한다. 07 result에만 X-Invoice-Settings-Result, 값 조회와 결과 캐시 병합 금지. 문서 03·04와 별개로 BOUND·APPLIED·CLOSED·RETIRED를 관리하고 대체 키를 사용하지 않는다 | [D14](../DB-SCHEMA/INVOICE_SETTINGS.md#result) |
 | 청구 전달·입금 5-19 | [10~12·02 result](INVOICE_API.md#invoice-actions). 03·04와 W/M 의도 공간 공유, 10 내부(즉시↔예약 포함)·12 내부에서만 같은 문서·기대 판본의 확인된 BOUND 대체 가능. 11은 path의 특정 미착수 예약만 취소한다. 02 결과와 현재 처리 상태, 202와 외부 발송을 분리한다 | [D09](../DB-SCHEMA/INVOICE.md#invoice-action-commands) |
 | 온라인 수납 연결 5-20 | [13~16](INVOICE_API.md#payment-wire). W/M 공용 독립 의도 키, 13 result만 X-Payment-Result, 14~16만 Idempotency-Key. 둘 다 preflight 허용·추적 전체 마스킹. W·C 공유 읽기와 최초 W 배타/이후 C 변경 배타. 격리는 표시 실패와 관리자의 중단 전용 응답을 구분한다. 구독형 내부 검사와 13 HTTP를 분리한다 | [D09 연결](../DB-SCHEMA/PAYMENT_CONNECTION.md#commands) |
+| 내부 폼 5-21 | [01~06](FORM_API.md#internal). 01 result만 X-Form-Result, 02~06은 Idempotency-Key. W/M 공용 키 영역에서 명령·대상까지 결합한다. 두 헤더 preflight 허용, 제출·결과·교체 키 마스킹. 05 동일 저장 판본은 무변경 확인, 06의 로컬 접수와 실제 발송은 분리한다. 01 result의 closed는 실제 마감 뒤만, 만료된 미마감 BOUND는 재개 불가 | [D10](../DB-SCHEMA/FORM.md#commands) |
 | 비용 개별/일괄 personal 전환의 관계 보존 차이 | 통일 CHECK나 공통 정규화로 연결 삭제하지 않음 | 5-26, Q-018 |
 | 기존 SQL의 복합 FK·CHECK·SET NULL·DEFERRABLE | 선언/SQL/권한 확인의 역할 분리, 기존 이력 보존 | DB 공통과 각 스키마 |
 
