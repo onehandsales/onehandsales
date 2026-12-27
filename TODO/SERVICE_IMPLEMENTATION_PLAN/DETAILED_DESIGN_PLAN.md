@@ -1,6 +1,8 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-27 KST · **[5-14 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-14-review-20261227)** · [작성·자체 점검](EXECUTION_PLAN.md#stage5-14-draft-20261226) · 제안서 작성·표현·전달·상태 · [DB](COMMON/DB-SCHEMA/PROPOSAL.md#proposal-source) · [DOCUMENT 01~06](COMMON/API-SPEC/DOCUMENT_API.md#proposal-wire) · [잔여](OPEN_QUESTIONS.md#proposal-5-14) · draft. 5-15 이후 상세 설계·6단계 전체 검토·구현 미착수.
+2026-12-27 KST · **[5-15 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-15-review-20261227)** · 제안 리마인더·후속 규칙 · [DB](COMMON/DB-SCHEMA/PROPOSAL.md#proposal-automation) · [DOCUMENT 07~09](COMMON/API-SPEC/DOCUMENT_API.md#automation-wire) · [잔여](OPEN_QUESTIONS.md#proposal-5-15) · draft. 5-16 이후 상세 설계·6단계 전체 검토·구현 미착수.
+
+2026-12-27 KST · **[5-14 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-14-review-20261227)** · [작성·자체 점검](EXECUTION_PLAN.md#stage5-14-draft-20261226) · 제안서 작성·표현·전달·상태 · [DB](COMMON/DB-SCHEMA/PROPOSAL.md#proposal-source) · [DOCUMENT 01~06](COMMON/API-SPEC/DOCUMENT_API.md#proposal-wire) · [잔여](OPEN_QUESTIONS.md#proposal-5-14) · draft.
 
 2026-12-26 KST · **[5-13 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-13-review-20261226)** · 서비스·분류·카탈로그 복사 · [DB](COMMON/DB-SCHEMA/SERVICE.md#service-ownership) · [SERVICE 01~06](COMMON/API-SPEC/SERVICE_API.md#service-common) · [잔여](OPEN_QUESTIONS.md#service-5-13) · draft.
 
@@ -24,7 +26,7 @@
 
 2026-12-18 KST · 5-4 기준 `main` / HEAD `382cbcb556d4fb1f4148758656bca29b890d24c7` · 5-3 기준 `main` / HEAD `6d53ed6bc490cac06487176c3831c446d7e3b118` · 5-2 기준 `main` / HEAD `f09acf40486862151e456d904f46cdd20f615c74` · 5-1 기준 `650ec7c65dec5fcf04ba10e7d42488a432216a10`
 
-**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
+**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
 
 <a id="workflow"></a>
 ## 진행·정본·의존성
@@ -70,7 +72,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [5-12](#unit-5-12) | 시간 기록·타이머 저장·보고 | 2 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-9](#unit-5-9) · [5-10](#unit-5-10) · [5-11](#unit-5-11) | 5-12 별도 검토·보완 완료 |
 | [5-13](#unit-5-13) | 서비스·분류·카탈로그 복사 | 6 | [5-1](#unit-5-1) · [5-4](#unit-5-4) | 5-13 별도 검토·보완 완료 |
 | [5-14](#unit-5-14) | 제안서 작성·표현·전달·상태 | 6 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-7](#unit-5-7) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-13](#unit-5-13) | 5-14 별도 검토·보완 완료 |
-| [5-15](#unit-5-15) | 제안 리마인더·후속 규칙 | 3 | [5-1](#unit-5-1) · [5-14](#unit-5-14) | 미착수 |
+| [5-15](#unit-5-15) | 제안 리마인더·후속 규칙 | 3 | [5-1](#unit-5-1) · [5-14](#unit-5-14) | 5-15 별도 검토·보완 완료 |
 | [5-16](#unit-5-16) | 계약 작성·전환·작성자 서명 | 4 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-8](#unit-5-8) · [5-9](#unit-5-9) | 미착수 |
 | [5-17](#unit-5-17) | 청구 편집·서비스·시간 snapshot | 6 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-12](#unit-5-12) · [5-13](#unit-5-13) | 미착수 |
 | [5-18](#unit-5-18) | 청구 기본값·공간 표시 설정 | 3 | [5-1](#unit-5-1) · [5-6](#unit-5-6) · [5-17](#unit-5-17) | 미착수 |
@@ -100,7 +102,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | D05 작업·양식 | 5-10 작업·하위 작업·활동·이미지 위치·명령, 5-11 상태 표시·템플릿/항목·하위/이미지·보관/삭제 전이·명령 추가 분기·적용 결과와 Workspace 소유 [변경 순번](COMMON/DB-SCHEMA/TASK.md#apply-generation) | [TASK.md](COMMON/DB-SCHEMA/TASK.md) 원본 정의는 공동 파일 안에서 객체별 소유 표시. 5-11이 작업 본문 전체를 중복 명세하지 않음 |
 | D06 시간 | 5-12 [시간 원본·의도](COMMON/DB-SCHEMA/TIME.md#time-ownership)·현재/당시 표시·전체/제한 조회 | 실행 타이머는 기기 상태. 5-17/19는 원본 시간을 변경하지 않고 snapshot/충돌을 관리 |
 | D07 서비스 | 5-13 서비스·선택 분류/카탈로그 복사 | ServiceCategory·Service·ServiceCommand와 표시 순번. 승인 정적 자료 검증, 5-14·17의 문서 사본과 분리 |
-| D08 제안·계약 | 5-14 제안/항목·표현/전달·상태, 5-15 리마인더/규칙, 5-16 계약/본문·작성자 서명 | PROPOSAL.md의 본문/자동화 구역을 나눔. 작성자 계정 참조와 계약 snapshot은 구분. 5-14는 [제안·패키지·전달·시도·명령](COMMON/DB-SCHEMA/PROPOSAL.md)만 작성했다 |
+| D08 제안·계약 | 5-14 제안/항목·표현/전달·상태, 5-15 리마인더/규칙, 5-16 계약/본문·작성자 서명 | PROPOSAL.md의 본문/자동화 구역을 나눔. 작성자 계정 참조와 계약 snapshot은 구분. 5-14는 [제안·패키지·전달·시도·명령](COMMON/DB-SCHEMA/PROPOSAL.md)만 작성했다. [5-15](COMMON/DB-SCHEMA/PROPOSAL.md#proposal-automation)는 설정·규칙과 기존 명령 확장을 소유한다. 5-16 미착수 |
 | D09 청구·수납 | 5-17 청구 본문·시간 준비/snapshot, 5-19 전달/입금·확정 전이, 5-20 수납 연결/시도·카드 설정 | INVOICE.md의 원본과 상태 전이를 공동 검토. 실제 고객 결제 endpoint나 구독 청구 자동 수납을 추가하지 않음 |
 | D10 폼 | 5-21 폼/질문·설정/게시·공유, 5-22 공개 제출 의도/응답·접수 결과 | FORM.md의 게시본은 5-21 소유, 응답 안의 시점값은 5-22 소유. 전체 과거 게시본 보존을 새 의무로 만들지 않음 |
 | D11 예약 | 5-23 연결 시도·연결/캘린더 선택, 5-24 유형/가용·제외/슬롯 투영 | SCHEDULING.md에 연결/유형 소유 구역 구분. 예약 확정 객체는 없음 |
@@ -131,7 +133,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | 5-19 전달/입금 ↔ 5-20 수납 연결 | 5-20 때 | subscription 전달의 카드 활성 검사·설정 변경 경합, subscription 수동 입금의 미지원 분기. 실제 수납 실행으로 확대 금지 |
 | 5-19 입금 ↔ 5-25 장부 ↔ 5-26 비용 ↔ 5-27 CSV | 5-25/26/27 때 | receipt 투영 중복 금지, 비용 포함 전체 집계, CSV 반입의 비용 원자 저장·결과 복구 |
 | 5-21 게시/공유 ↔ 5-22 제출/응답 | 5-22 때 | 최신 공개 게시본과 공유 당시 값·응답 snapshot, 제한 제출 문맥/접수 확인·삭제 후 재시도 |
-| 5-15 후속 규칙 ↔ 5-23 연결 ↔ 5-24 예약 유형 | 5-24 때 | 규칙의 유형 참조·독립 저장, 연결별 선택·기존 유형 불변, 예약 확정 미지원 유지 |
+| 5-15 후속 규칙 ↔ 5-23 연결 ↔ 5-24 예약 유형 | 5-15의 유형 협력 조건 반영, 5-24 때 재확인 | 규칙의 유형 복합 키·비가용 보존·저장 시 잠금·선택 투영, 연결별 선택·기존 유형 불변, 예약 확정 미지원 유지 |
 | 5-28 구매 ↔ 해지/의견 | 5-28의 영역 내 전체 검토 때 | 5-7 이름 초깃값과 카드 이름 입력 한도, 제품 영수증/사용권과 기간 말 해지, 별도 의견 저장, 외부 불명과 중복 결과 |
 | 모든 원본 ↔ 5-29 검색/대시보드 | 5-29 때 | 소유 query port의 권한/누락·부분 실패·전체 집계. 6단계 전체 설계 검토와 별도 |
 
@@ -300,7 +302,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 - **소유 API:** [API-DOCUMENT-01](COMMON/API-SPEC/DOCUMENT_API.md#api-document-01), [API-DOCUMENT-02](COMMON/API-SPEC/DOCUMENT_API.md#api-document-02), [API-DOCUMENT-03](COMMON/API-SPEC/DOCUMENT_API.md#api-document-03), [API-DOCUMENT-04](COMMON/API-SPEC/DOCUMENT_API.md#api-document-04), [API-DOCUMENT-05](COMMON/API-SPEC/DOCUMENT_API.md#api-document-05), [API-DOCUMENT-06](COMMON/API-SPEC/DOCUMENT_API.md#api-document-06).
 - **객체·경계:** D08 Proposal·ProposalPackage·ProposalDelivery·ProposalDeliveryAttempt·ProposalCommand. 본문/표현과 전달/상태의 접점을 같은 판본과 전달별 불변 자료로 대조했다.
 - **선행·연결:** [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-7](#unit-5-7) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-13](#unit-5-13). 5-2·3 인증·회수, 5-10~12 정밀도와 복구 기준도 적용한다. 5-15·16·17·19·29의 독립 책임은 유지한다.
-- **산출물 정본:** [DOCUMENT_API.md 01~06](COMMON/API-SPEC/DOCUMENT_API.md#proposal-wire) · [PROPOSAL.md](COMMON/DB-SCHEMA/PROPOSAL.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-14-draft-20261226) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-14-review-20261227). 5-14 별도 검토·보완 완료 · draft. 07 이후와 자동화 DB는 미작성.
+- **산출물 정본:** [DOCUMENT_API.md 01~06](COMMON/API-SPEC/DOCUMENT_API.md#proposal-wire) · [PROPOSAL.md](COMMON/DB-SCHEMA/PROPOSAL.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-14-draft-20261226) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-14-review-20261227). 5-14 별도 검토·보완 완료 · draft. 07~09와 설정 DB는 [5-15](#unit-5-15)에서 구분한다.
 - **작성 완료 기준:** 선저장·패키지·표지·전달 의도·수락/만료/보관. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** 항목별 저장 범위·외부 전달 결과·원본 가격/브랜드 복사. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
 - **미결·차단:** [5-14 결정·검증 시점](OPEN_QUESTIONS.md#proposal-5-14). Q-011 현재 동작 유지, Q-027 메일 공급자·실행 조건 미확정. 내부 수락을 고객 서명으로 확대하지 않는다.
@@ -310,12 +312,12 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 
 - **관련 요구:** [REQ-PRO-006](API_OUTLINE.md#api-req-pro-006). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-DOCUMENT-07](COMMON/API-SPEC/DOCUMENT_API.md#api-document-07), [API-DOCUMENT-08](COMMON/API-SPEC/DOCUMENT_API.md#api-document-08), [API-DOCUMENT-09](COMMON/API-SPEC/DOCUMENT_API.md#api-document-09).
-- **객체·경계:** D08 리마인더/독립 규칙.
-- **선행·연결:** [5-1](#unit-5-1) · [5-14](#unit-5-14). 5-24와 event-type 선택지 확인; 설정 저장이 실제 자동 실행 완료 아님.
-- **산출물 정본:** [DOCUMENT_API.md](COMMON/API-SPEC/DOCUMENT_API.md) · [PROPOSAL.md](COMMON/DB-SCHEMA/PROPOSAL.md) (5-15 구역은 후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
-- **작성 완료 기준:** 상위 리마인더와 하위 규칙의 별도 저장·버전. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
-- **별도 검토 집중점:** 상위 취소 후 선저장 규칙 유지·예약 유형 선택 참조. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
-- **미결·차단:** 5-24와 event-type 선택지 확인; 설정 저장이 실제 자동 실행 완료 아님. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다.
+- **객체·경계:** D08 ProposalAutomationSettings·ProposalAutomationRule 신규, ProposalCommand 설정 분기 확장. Proposal 본문·발신 판본과 독립. D11 유형 원본은 5-24 소유.
+- **선행·연결:** [5-1](#unit-5-1) · [5-14](#unit-5-14). 5-2~4 계정·소속과 5-9 프로젝트 접근, 기존 결과 복구 적용. [5-24](#unit-5-24)는 유형 선택지·유형 키 보존과 같은 T의 가용성 검사를 재확인한다.
+- **산출물 정본:** [DOCUMENT_API.md 07~09](COMMON/API-SPEC/DOCUMENT_API.md#automation-wire) · [PROPOSAL.md 7~9절과 4절 확장](COMMON/DB-SCHEMA/PROPOSAL.md#proposal-automation) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-15-draft-20261227) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-15-review-20261227). **5-15 별도 검토·보완 완료** · draft.
+- **작성 완료 기준:** 독립 저장·설정 판본·유형 재검사·원 결과 복구와 공통 기준, 정본·대응표 대조. 5-16 상세는 포함하지 않는다.
+- **별도 검토 집중점:** 일반 멤버 읽기·보관과 미결 전달, 원문 175자, 동시 최초 저장, 입력 수정과 이전 결합 종료, 201 소실·재조회 실패 후 취소, 유형 가용성과 삭제 경합. 원 키의 단순 마감과 교체 종료, 두 조회의 시점 차이와 취소, Actor 불명과 보관 후 원 결과를 포함한다.
+- **미결·차단:** [결정과 검증 시점](OPEN_QUESTIONS.md#proposal-5-15). 설정 자체는 실제 발송·예약·자동화 경로를 요구하지 않는다.
 
 <a id="unit-5-16"></a>
 ### 5-16. 계약 작성·전환·작성자 서명

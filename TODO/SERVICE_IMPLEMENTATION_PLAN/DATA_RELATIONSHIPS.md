@@ -2,7 +2,7 @@
 
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
 
-**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
+**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
 
 ## 기준과 읽는 방법
 
@@ -71,7 +71,7 @@
 | D05 작업·양식 | 작업은 프로젝트 1, 담당자 0..1, 하위 작업/활동/파일 0..N. 공간 상태 정의는 고정 ID 3개. 작업 템플릿 1 → 항목 0..N → 하위/파일 0..N; 적용 결과 작업은 독립 객체 | TSK |
 | D06 시간 | 시간 기록은 프로젝트 1·기록 팀원1·작업0..1. 저장 후 작업이 없어져도 기록/당시 작업명 유지. [시간 원본·제출 의도](COMMON/DB-SCHEMA/TIME.md#time-ownership)는 다른 수명이다. 실행 타이머는 현재 사용자/공간의 V 상태이며 저장 기록과 별개 | TIM, INV-004 |
 | D07 서비스 | 공간 서비스, 선택 분류, 읽기 전용 템플릿/원본 분류. 서비스 1 → 분류0..1; 분류1 → 서비스0..N. 문서로 가져간 내용/단가와 원본 독립 | SVC, PRO-002, INV-003 · [D07 상세](COMMON/DB-SCHEMA/SERVICE.md#service-ownership) |
-| D08 제안·계약 | 제안/계약 각각 고객1·프로젝트1. 제안의 섹션/패키지·전달 이력·내부 수락·보관, 계약의 당사자/범위/지급 조건·작성자 서명. 회사·수신자·가격·브랜딩의 시점 저장본 필요 | PRO, CON · [제안 5-14](COMMON/DB-SCHEMA/PROPOSAL.md) |
+| D08 제안·계약 | 제안/계약 각각 고객1·프로젝트1. 제안의 섹션/패키지·전달 이력·내부 수락·보관, 계약의 당사자/범위/지급 조건·작성자 서명. 회사·수신자·가격·브랜딩의 시점 저장본 필요 | PRO, CON · [제안 5-14](COMMON/DB-SCHEMA/PROPOSAL.md) · [설정과 규칙 5-15](COMMON/DB-SCHEMA/PROPOSAL.md#proposal-automation) |
 | D09 청구·수납 | 청구서 고객1·프로젝트1, 항목0..100·입금0..N·전달0..N. 시간 항목은 선택 시간의 고정값/출처를 보유. 현재 시간 원본과 청구서는 N:M 복사 관계이며 같은 청구서 안에서는 시간 ID당1회다. 입금은 청구서1에 필수 | INV |
 | D10 폼 | 작업공간 폼1 → 질문0..100·게시본0..N·공유0..N·응답0..N이라는 논리. 현재 store는 최신 게시본과 응답 내부 snapshot을 보유하며 전체 과거 게시본 저장소를 요구하지 않음. 응답은 제출 시 게시본1, 공유0..1 | FRM |
 | D11 예약 | 캘린더 연결과 계정 소속 캘린더, 예약 유형·요일 구간/제외·고급 설정·브랜딩. 유형은 유효 연결/캘린더1에 종속. 공개 슬롯은 계산 결과, 예약 확정 객체는 현재 없음 | SCH, PRO-006 |
@@ -512,7 +512,7 @@ flowchart LR
 | 금액·날짜·일관성 | 요청/만료/사용 instant 후보, 실제 TTL·메일/기기 영향 후속 |
 | 기존 모델 후보·근거 | B01 보완; User 표시 프로필 수정으로 대체 불가 |
 
-근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [새 비밀번호 입력](../../FE/user-web/src/features/mock-auth/hooks/use-new-password.ts) · F084 / Q-004 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [새 비밀번호 입력](../../FE/user-web/src/features/mock-auth/hooks/use-new-password.ts) · F084 / Q-004·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-auth-006"></a>
 ### REQ-AUTH-006 — 멤버: 추가 인증
@@ -1276,16 +1276,16 @@ flowchart LR
 
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
-| 객체·업무 의미 | 제안 리마인더 설정·자동화 규칙 |
-| 관계·수량·필수/선택 | 제안 1→리마인더 설정 1·규칙 0..N; 규칙→예약 유형 1 |
-| 소유권·접근 | Owner·미보관, Accepted 도 설정 가능 |
-| 저장·상태·삭제/보존 | M→S 설정/규칙, 삭제/수정 규칙 UI 추가 없음; 실제 자동 발송/예약 없음 |
-| 참조·독립 복사·시점값 | 규칙의 예약 유형 ID 참조, 메시지 원문; 실행 결과 snapshot 생성 안 함 |
-| 독립/함께 확정 | 상위 리마인더와 하위 규칙 독립; 하위 확정 후 전체 창 닫기, 후속 조회 실패는 재조회 |
-| 금액·날짜·일관성 | Unicode 코드 포인트 175자, rule ID/설정 revision; 실행일 임의 생성 없음 |
-| 기존 모델 후보·근거 | B07 설정 후보, D11 예약 유형 참조; 실제 실행 작업 모델은 미확정 |
+| 객체·업무 의미 | [D08 제안별 알림과 규칙](COMMON/DB-SCHEMA/PROPOSAL.md#proposal-automation), 기존 ProposalCommand의 설정 명령과 당시 결과 |
+| 관계·수량·필수/선택 | 제안 1→논리 설정 1(물리 0..1, 없으면 true·0)→규칙 0..N. 규칙당 같은 공간의 예약 유형 1, 등록자 1 |
+| 소유권·접근 | Proposals. N+J 읽기, 미보관 O만 변경. Accepted·전달 처리 중도 가능. 저장과 원 결과 확인은 유일한 사람 Actor와 현재 N+O+J를 요구한다. |
+| 저장·상태·삭제/보존 | M→S 설정·추가 전용 규칙. 보관 뒤 읽기 전용, 물리 삭제·실제 자동 발송/예약 없음 |
+| 참조·독립 복사·시점값 | 문구와 등록자·등록 시각 보존. 유형 ID 참조와 현재 표시·비가용 안내, 실행 snapshot 없음 |
+| 독립/함께 확정 | 08만 기대 설정 판본 검사, 09는 유형 확인 후 추가. 각 변경과 설정 판본·자기 명령 결과만 공동 확정. 취소·재조회 오류로 이전 확정 불변. 원장에서는 09 입력 교체로 닫힌 명령과 일반 마감의 미적용을 구분한다. 설정 원본은 두 경우 모두 불변이다. |
+| 금액·날짜·일관성 | 금액·실행일 없음. 제목·메시지 각 원문 1~175 코드 포인트, 순서는 추가 판본, 생성 시각 UTC |
+| 기존 모델 후보·근거 | B07 비교 후 별도 설정과 규칙, D11 예약 유형 참조. [기존 BE](EXISTING_BACKEND.md#proposal-be-5-15) |
 
-근거: [proposal-automation.ts](<../../FE/user-web/src/features/proposals/model/proposal-automation.ts>); [proposal-automation-settings](../../FE/user-web/src/features/proposals/components/proposal-automation-settings.tsx); [use-proposal-automation](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts) · F033 / Q-015·Q-017·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-automation.ts](<../../FE/user-web/src/features/proposals/model/proposal-automation.ts>); [proposal-automation-settings](../../FE/user-web/src/features/proposals/components/proposal-automation-settings.tsx); [use-proposal-automation](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts) · F033 / Q-003·Q-005·Q-011·Q-015·Q-017·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 계약

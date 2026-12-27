@@ -1,6 +1,6 @@
-# D08 제안서 · 5-14
+# D08 제안서 · 5-14 본문·전달 / 5-15 설정·규칙
 
-2026-12-27 KST · **draft · 5-14 별도 검토·보완 완료**. [문서 01~06](../API-SPEC/DOCUMENT_API.md#proposal-wire) · [DB01~08](COMMON.md) · [단위](../../DETAILED_DESIGN_PLAN.md#unit-5-14) · [작성 근거](../../EXECUTION_PLAN.md#stage5-14-draft-20261226) · [별도 검토·보완](../../EXECUTION_PLAN.md#stage5-14-review-20261227). Proposals가 제안 본문·패키지·전달·내부 수락을 소유한다. **5-15의 리마인더와 독립 규칙 구역은 미작성**이다. 계약·청구·공개 서명이나 실제 메일 실행 승인도 이 문서의 범위 밖이다.
+2026-12-27 KST · **draft · 5-14 별도 검토·보완 완료**. [문서 01~06](../API-SPEC/DOCUMENT_API.md#proposal-wire) · [DB01~08](COMMON.md) · [단위](../../DETAILED_DESIGN_PLAN.md#unit-5-14) · [작성 근거](../../EXECUTION_PLAN.md#stage5-14-draft-20261226) · [별도 검토·보완](../../EXECUTION_PLAN.md#stage5-14-review-20261227). Proposals가 제안 본문·패키지·전달·내부 수락을 소유한다. [5-15 설정·규칙](#proposal-automation)은 **draft · 5-15 별도 검토·보완 완료**다. 1~6절은 5-14, 7~9절과 4절의 명시적 확장은 5-15 소유다. 계약·청구·공개 서명이나 실제 메일 실행 승인도 이 문서의 범위 밖이다.
 
 <a id="proposal-source"></a>
 ## 1. 값의 출처와 수명
@@ -13,7 +13,7 @@
 | PRO-003·004 · saveStyle, send | 스타일 한 벌은 제안 필드, 바이트는 [5-5](ASSET.md) 소유. 전달마다 확정한 문서와 전용 파일 참조, 처리 시도는 별도 보존 | 편집 초안·내부 미리보기는 비영속. 실제 발송 근거와 의도 접수를 구별한다 |
 | PRO-005 · setExpiration, accept, archive | 만료일 0..1, 내부 수락 0..1의 행위자·시각과 선택 행 1..N, 독립 보관 시각 | 선택되지 않은 가격도 유지한다. 수락 후 패키지와 선택은 불변이므로 수락 전용 항목 사본이나 접합 테이블은 불필요 |
 
-**기존 기반**. 아래 5개 표는 신규 후보다. User·인증 세대·[WorkspaceMember M과 사람 Actor A](WORKSPACE_TEAM.md)·[C](CLIENT.md)·[P](PROJECT.md)·[회사](COMPANY.md)·[개인 표시](USER_SETTINGS.md)·[서비스](SERVICE.md)·자산은 원 소유 모듈의 공개 port만 쓴다. 정적 양식, 단순 상태·표현 옵션, 검색 조건, 합계 캐시, 미리보기, 만료 작업, 별도 outbox 테이블은 신설하지 않는다. 입력 결합/단기 결과, 장기 업무 사실, 외부 처리 시도의 수명이 다르다.
+**기존 기반**. 5-14의 5개 표는 신규 후보다. User·인증 세대·[WorkspaceMember M과 사람 Actor A](WORKSPACE_TEAM.md)·[C](CLIENT.md)·[P](PROJECT.md)·[회사](COMPANY.md)·[개인 표시](USER_SETTINGS.md)·[서비스](SERVICE.md)·자산은 원 소유 모듈의 공개 port만 쓴다. 정적 양식, 단순 상태·표현 옵션, 검색 조건, 합계 캐시, 미리보기, 만료 작업, 별도 outbox 테이블은 신설하지 않는다. 입력 결합/단기 결과, 장기 업무 사실, 외부 처리 시도의 수명이 다르다.
 
 **물리 사전**. 표 제목과 열 이름 그대로 PostgreSQL 인용 식별자와 Prisma 모델·필드에 사용한다. ID = String @db.Uuid / uuid, 문 = String @db.Text / text, 수 = Int / integer, 장 = BigInt / bigint, 논 = Boolean / boolean, 시 = DateTime @db.Timestamptz(3) / timestamptz(3) UTC instant, 일 = DateTime @db.Date / date, J값 = Json @db.JsonB / jsonb, 지문 = Bytes / bytea(32바이트 CHECK). enum은 아래 명칭의 Prisma/PostgreSQL enum. ?만 SQL NULL 허용, 각 열에 따로 적용한다. 표시 기본 외에는 기본값 없음. id PK는 서버가 새 UUID v4 발급, FK 자동 발급 없음. W 열명 workspaceId는 전부 ID FK → Workspace.id. 모든 명시 FK는 ON DELETE/UPDATE RESTRICT. 날짜 범위·값·길이는 [wire](../API-SPEC/DOCUMENT_API.md#proposal-wire)와 같다. 판본 0..2147483647, 증가 전 상한 검사. 양수 순번은 재사용하지 않는다.
 
@@ -125,31 +125,31 @@
 - 공급자가 발급한 실제 식별자와 지연된 메시지 번호는 같은 provider·전달의 검증된 근거에서만 채운다. 기존 값과 다르거나 다른 전달의 번호와 충돌하면 해당 결과 T를 되돌리고 기존 근거를 유지하며 대사한다. 다른 전달로 성공을 이전하지 않는다.
 - **미발송 판단**. 허가 후의 NOT_SENT→QUEUED 또는 FAILED로 잠금을 풀기 전에 **모든 앞선 제출 가능성**을 닫아야 한다. 공급자의 확정 거절/취소 등 최종 근거와 지연된 기존 호출까지 무효가 될 보장이 필요하다. 단순 조회 부재·타임아웃·키 기한 경과·lease 만료·주소 반송은 그 증거가 아니다. RECEIVED에서 FAILED로 가려면 접수 뒤 실제 발송 없이 끝난 동일 건임을 입증한다. 이미 발송된 건의 반송은 SENT/BOUNCED다. 안전한 동일 키 재시도의 유효 기산점·남은 기간과 허용 횟수를 입증하지 못하면 자동으로 대기열에 돌려놓지 않는다.
 - **확인과 뒤늦은 결과**. 메시지 번호가 남지 않은 외부 성공은 원 계정과 dispatchKey로 조회하거나 승인된 외부 증거와 대사한다. 간접 ID만으로 다른 요청에 귀속하지 않는다. 열린 시도의 마감과 응답이 겹치면 잠금 후 현재 시각을 보고 먼저 LOST로 회수한 뒤 늦은 증거를 같은 번호에 기록한다. 이미 LOST이거나 원 호출을 UNCERTAIN으로 닫은 뒤 응답이 온 경우도 해당 번호의 빈 지연 열에만 쓴다. lateObservedAt은 증거를 기록한 로컬 시각이다. 종결 후 지연된 상충 근거는 원 상태를 재개하지 않고 별도 대사한다. 동일 근거 반복은 무효과다. 오래된 접수로 SENT를 되돌리거나 서로 모순된 근거를 도착순으로 채택하지 않는다. 미확정 증거는 보호된 대사 경로로 격리하고, 최신 LOOKUP만 부모 전이를 수행한다. 외부 확정 후 DB 실패는 동일 번호의 결과 기록을 재시도하되 이전 처리권으로 업무를 갱신하지 않는다.
-- **가동 조건**. 제출 중단 시 발신자와 대사자를 분리해 신규 제출을 차단한다. nextCheckAt·leaseUntil 도래 건을 각 인덱스 순으로 소량 탐색한 뒤 잠금 아래 다시 판정한다. 권한 조회 장애 등에는 재확인 간격·상한을 적용한다. 계정·권한 회수 뒤의 LOOKUP은 내부 대사 권한으로만, 제출·새 파일 열람 없이 한다. UNKNOWN/RECEIVED에서 증거가 없으면 nextCheckAt=NULL과 lease 없음으로 자동 조회를 중지한다. 승인 증거를 확보한 뒤 LOOKUP으로만 다시 판정한다. 미결 동안 문서 읽기는 유지하고 시간 경과로 쓰기를 풀지 않는다. 외부 조회·멱등·늦은 호출 차단·증거 보존·수동 대사·장기 잠금 해소 절차가 불충분하면 Q-027 검증 전 실제 경로를 열지 않는다. 공급자/키 교체나 복원 시 구 실행자 차단과 외부 접수·발송 이력 대사 전에는 QUEUED도 실행하지 않는다.
+- **가동 조건**. 제출 중단 시 발신자와 대사자를 분리해 신규 제출을 차단한다. nextCheckAt·leaseUntil 도래 건을 각 인덱스 순으로 소량 탐색한 뒤 잠금 아래 다시 판정한다. 권한 조회 장애 등에는 재확인 간격·상한을 적용한다. 계정·권한 회수 뒤의 LOOKUP은 내부 대사 권한으로만, 제출·새 파일 열람 없이 한다. UNKNOWN/RECEIVED에서 증거가 없으면 nextCheckAt=NULL과 lease 없음으로 자동 조회를 중지한다. 승인 증거를 확보한 뒤 LOOKUP으로만 다시 판정한다. 미결 동안 문서 읽기는 유지하고 시간 경과로 03~06을 풀지 않는다. 07~09 독립 설정은 [9절](#automation-tx)대로 처리한다. 외부 조회·멱등·늦은 호출 차단·증거 보존·수동 대사·장기 잠금 해소 절차가 불충분하면 Q-027 검증 전 실제 경로를 열지 않는다. 공급자/키 교체나 복원 시 구 실행자 차단과 외부 접수·발송 이력 대사 전에는 QUEUED도 실행하지 않는다.
 
 <a id="proposal-command"></a>
 ## 4. ProposalCommand · 한 소속이 제출한 의도와 확정 결과
 
 | 컬럼 | 타입·기본 | 한글 설명·출처 |
 | --- | --- | --- |
-| workspaceId, membershipId, actorId, intentHash | W, ID, ID, 지문 | PK(W,membershipId,intentHash). 원 M·사람 FK와 동일인 검사는 3절과 동일. 02~06 공통 키 공간 |
-| operation, state | ProposalOperation, ProposalCommandState 기본 BOUND | CREATE 생성, UPDATE_ITEM 편집, COPY_SERVICE 추가, STYLE 표현, SEND 접수, EXPIRATION 만료일, ACCEPT 내부 수락, ARCHIVE 보관. 네 상태는 아래 표 |
+| workspaceId, membershipId, actorId, intentHash | W, ID, ID, 지문 | PK(W,membershipId,intentHash). 원 M·사람 FK와 동일인 검사는 3절과 동일. 02~06·08~09 공통 키 공간 |
+| operation, state | ProposalOperation, ProposalCommandState 기본 BOUND | CREATE 생성, UPDATE_ITEM 편집, COPY_SERVICE 추가, STYLE 표현, SEND 접수, EXPIRATION 만료일, ACCEPT 내부 수락, ARCHIVE 보관. [8절](#automation-command)의 설정 2종을 추가한다. 네 상태는 아래 표 |
 | bindingVersion, keyVersion, bindingHash, executionHash | 수?, 수?, 지문?, 지문? | 입력 규격과 목적별 키 묶음 판본, 입력 결합과 원 실행 문맥 검증값 |
-| clientId, projectId, proposalId, expectedRevision | ID?, ID?, ID?, 수? | 현재 결과 접근 재검사용 고객·P와 원 문서·기대 판본. 신규 제안 ID는 확정 후에만 존재 |
+| clientId, projectId, proposalId, expectedRevision | ID?, ID?, ID?, 수? | 현재 결과 접근 재검사용 고객·P와 원 문서·기대 판본(08은 설정, 09는 NULL). 신규 제안 ID는 확정 후에만 존재 |
 | guard | J값? | BOUND 재개 판정용 최소 전제만 보관. 아래 형식. 원 요청 재구성용 아님 |
-| resultRevision, packageId, deliveryId | 수?, ID?, ID? | 최초 반영 판본, 변경 패키지 또는 접수한 전달 ID |
+| resultRevision, packageId, deliveryId | 수?, ID?, ID? | 최초 반영 판본, 변경 패키지 또는 접수한 전달 ID. 08·09는 설정 판본과 8절의 추가 열 사용 |
 | createdAt, executeBefore, replayUntil, endedAt, retiredAt | 시, 시, 시, 시?, 시? | T1 결합 시각과 실행/결과 마감, 적용/미적용 종료와 결과 파기 시각. 서버 정책으로 고정, 재시도로 연장 없음 |
 
 - (projectId,clientId,W) → Project(id,clientId,W), (proposalId,W) → Proposal(id,W), (packageId,proposalId,W) → ProposalPackage(id,proposalId,W), (deliveryId,proposalId,W) → ProposalDelivery(id,proposalId,W). nullable 복합 FK는 MATCH SIMPLE과 아래 전열 CHECK를 같이 적용한다. P/C와 문서 일치는 잠근 부모에서 검사한다. UNIQUE(W,proposalId) WHERE operation='CREATE' AND state='APPLIED', UNIQUE(deliveryId) WHERE deliveryId IS NOT NULL, INDEX(W,proposalId) WHERE proposalId IS NOT NULL, INDEX(executeBefore,W,membershipId,intentHash) WHERE state='BOUND'와 replayUntil 기준 APPLIED/CLOSED용 부분 인덱스를 둔다. 결과 확인·마감·파기·참조 조사에 쓰고 입력 전문 인덱스를 만들지 않는다.
-- **행 CHECK**. createdAt < executeBefore < replayUntil. 파기 전 clientId·projectId·두 양수 규격·bindingHash 필수. CREATE는 expectedRevision 항상 NULL, proposalId는 APPLIED 때만 필수. 나머지는 파기 전 proposalId·expectedRevision 모두 필수. APPLIED만 resultRevision 필수(CREATE=0, 그 외 기대+1을 bigint로 비교), 이때에만 UPDATE_ITEM/COPY_SERVICE는 packageId, SEND는 deliveryId 필수. 그 외 결과 열은 모두 NULL. 원장 FK 때문에 문서가 원장을 부모로 참조하지 않는다.
-- 파기 전 CREATE 이외의 expectedRevision은 0..2147483646, SEND는 2147483645까지다. CREATE의 미적용 행에는 새 ID가 없어야 한다. 실행 지문·guard는 BOUND에서만 둘 다 존재, 종료 세 상태의 endedAt은 필수다. RETIRED는 4절 표의 보존 열 이외 전부 NULL 조건으로 분리한다. 부분 유일키는 FK 대상으로 쓰지 않는다.
+- **행 CHECK**. 10종 모두 createdAt < executeBefore < replayUntil, 파기 전 clientId·projectId·양수 bindingVersion·keyVersion·bindingHash 필수. 상태·시간은 아래 전이표 공통, 명령별 열 조합은 02~06은 이 절, 08·09는 [8절](#automation-command)을 적용한다. **02~06에 한해** CREATE는 expectedRevision 항상 NULL, proposalId는 APPLIED 때만 필수. 나머지는 파기 전 proposalId·expectedRevision 모두 필수. APPLIED만 resultRevision 필수(CREATE=0, 그 외 기대+1을 bigint로 비교), 이때에만 UPDATE_ITEM/COPY_SERVICE는 packageId, SEND는 deliveryId 필수. 그 외 결과 열은 모두 NULL. 원장 FK 때문에 문서가 원장을 부모로 참조하지 않는다.
+- 02~06에서 파기 전 CREATE 이외의 expectedRevision은 0..2147483646, SEND는 2147483645까지다. CREATE의 미적용 행에는 새 ID가 없어야 한다. 실행 지문·guard는 BOUND에서만 둘 다 존재, 종료 세 상태의 endedAt은 필수다. RETIRED는 4절 표의 보존 열과 8절 superseded=false 외 전부 NULL 조건으로 분리한다. 부분 유일키는 FK 대상으로 쓰지 않는다.
 
 | 허용 전이 | 남는 값과 판정 |
 | --- | --- |
 | 없음 → BOUND | 현재 권한·입력과 실행 전제 확인 후 T1 독립 commit. executionHash와 guard 필수, endedAt·retiredAt NULL |
 | BOUND → APPLIED | T2 업무·이력과 공동 확정. createdAt ≤ endedAt < executeBefore, 실행 지문·guard 제거. SEND에서는 202 접수 사실까지만 증명 |
 | BOUND → CLOSED | 같은 의도 잠금 뒤 마감 또는 불가역 판본 충돌 등 미적용이 입증되면 종료. endedAt ≥ createdAt, 실행 지문·guard 제거. 응답 소실·이탈·일시 오류·재로그인만으로 닫지 않음 |
-| APPLIED/CLOSED → RETIRED | retiredAt ≥ max(endedAt,replayUntil). 원 PK·actorId·operation·상태와 시간만 남기고 나머지 NULL. 다른 상태는 retiredAt NULL. 되살리거나 늦게 적용하지 않음 |
+| APPLIED/CLOSED → RETIRED | retiredAt ≥ max(endedAt,replayUntil). 원 PK·actorId·operation·상태와 시간을 남기고 8절의 대체 표식은 false로 초기화한다. 나머지는 NULL이다. 다른 상태는 retiredAt NULL. 되살리거나 늦게 적용하지 않는다. |
 
 **지문과 호환**. intentHash는 ASCII PROPOSAL-INTENT + 0 바이트 + UUID 네트워크 순 16바이트의 SHA-256. 입력과 실행은 별도 서버 키로 HMAC-SHA256. v1은 공백 없는 UTF-8 JSON 배열, JSON.stringify 문자열 이스케이프, 소문자 UUID, 판본은 선행 0 없는 십진 문자열, boolean/null은 JSON 값이다. `[PROPOSAL-INPUT,v1,W,M,operation,경로 문서ID 또는 null,기대 판본 또는 null,입력 묶음]`과 `[PROPOSAL-EXEC,v1,W,M,intentHash 소문자 hex,User.id,A,최초 M 판본,sessionId,loginVersion]`을 사용한다. 구분자와 v1은 문자열이다. refresh 회전·request ID는 제외한다.
 
@@ -163,7 +163,7 @@
 | EXPIRATION / ACCEPT / ARCHIVE | [expirationDate 또는 null] / UUID 바이트순 중복 제거한 packageIds 배열 / 빈 배열 | 각 {}. 패키지는 T1에서 검사하고 문서 판본으로 보호 |
 
 숫자 표현을 제외한 텍스트·개행·결합문자 그대로, 가격 표기의 선행 0도 보존한다. 규격 변경 전 기존 입력 parser·관찰 비교키·지문 키와 테스트 벡터를 보존한다. 키 교체는 새 결합부터, 알 수 없는 판본은 차단·대사한다. 원 요청·제출 키·메시지·인증 토큰을 원장에 담지 않는다. 파기 행의 실제 삭제는 이전 요청 재접수 차단과 복구 수단이 승인된 뒤에만 가능하다. 행을 없애고도 410·중복 방지가 영구 보장된다고 가정하지 않는다. 실행/결과 기간과 키 보존은 Q-004·005·026의 확정 조건이다.
-- guard에는 표에 나열한 키만 둔다. UPDATE_ITEM의 제목은 trim 전 입력을, 가격은 FE가 외곽 공백을 뺀 wire 원문을 묶는다. STYLE은 검증 후 대문자 6자리와 플래그, ACCEPT는 모든 원소 검증 뒤 고유 ID 집합을 결합한다. 같은 입력의 정의를 판본별로 유지한다. X-Proposal-Intent로 01을 읽어도 원장 행은 생기지 않는다. 제안 요청 지문과 외부 dispatchKey는 교환하지 않는다. 검증키 유실은 미적용 증거가 아니다. 해석·결합 실패를 구 규격으로 확인할 수 없으면 원장과 업무 결과를 보존하고 503으로 중단한다.
+- guard에는 4·8절 표에 나열한 키만 둔다. UPDATE_ITEM의 제목은 trim 전 입력을, 가격은 FE가 외곽 공백을 뺀 wire 원문을 묶는다. STYLE은 검증 후 대문자 6자리와 플래그, ACCEPT는 모든 원소 검증 뒤 고유 ID 집합을 결합한다. 같은 입력의 정의를 판본별로 유지한다. X-Proposal-Intent로 01을 읽어도 원장 행은 생기지 않는다. 제안 요청 지문과 외부 dispatchKey는 교환하지 않는다. 검증키 유실은 미적용 증거가 아니다. 해석·결합 실패를 구 규격으로 확인할 수 없으면 원장과 업무 결과를 보존하고 503으로 중단한다.
 
 <a id="proposal-tx"></a>
 ## 5. 처리 순서·협력·복구
@@ -171,7 +171,7 @@
 1. 단일 NestJS 내 Proposals application이 검증된 사용자와 행위, 필요한 ID와 TransactionManager가 제공한 동일한 불투명 TransactionContext를 전달한다. 각 모듈의 읽기 전용 provider는 명령 조정자를 다시 주입하지 않는다. Auth.CurrentSession·허용 계정 주소 확인, Workspace.RequireAccess, Projects.ProjectScope, Company.DocumentDefaults, Clients의 고객·기본 담당자 조회, Services.ReadForProposal, Assets.AssetBinding은 각자 소유 행과 조건을 반환한다. Services의 선택지 조회와 Assets의 바이트 인가는 별도 Proposals 읽기 port에서 허용 여부·대상/판본만 얻는다. 인증·권한·실행 가능 상태를 분리한다. domain/application에는 HTTP·Prisma·저장소·메일 SDK 타입을 노출하지 않는다.
 2. **일반 01**. 짧은 읽기 전용 REPEATABLE READ로 허용 목록·연결명·합계 또는 동일 상세와 파일 식별자를 읽는다. 닫은 뒤 잠금을 허용한 새 READ COMMITTED T에서 같은 로그인·M·W.accessRevision·P 접근 및 노출하는 문서/전달 판본과 참조를 집합으로 비교한다. 정적 생성 관찰도 같은 원본을 다시 확인한다. 변경 시 오래된 값을 반환하지 않고 한 번 재조회, 지속 변경은 409. 목록의 새 행은 다음 조회에서 보인다. 비공개 값·자격 변경이면 폐기한다. 결과 조회는 아래 순서로 짧은 READ COMMITTED, 업무 DML·실행·마감·기간 연장 없이 현재 권한과 원장/결과를 함께 읽는다.
    - 01의 재검사에는 목록·상세의 P 이름/순서 원본과 필요한 C 귀속, 상세의 최근 전달 ID·version, delivery의 해당 전달 version, create-context의 발신 조합·양식 공급 판본을 포함한다. 문서 판본만으로는 처리권·도달 상태 변화를 검출할 수 없다. 목록과 카드에는 개별 전달 잠금이 필요 없다. 허용 행에 한해 집합 비교하고 권한 변화가 의심되면 이전 응답을 내보내지 않는다.
-3. **순서**. T1·T2·원장 마감/파기와 결과 조회는 각각 READ COMMITTED. 시작에 [공통 의도](../API-SPEC/COMMON.md)별 transaction advisory 잠금 한 개(UTF-8 JSON 배열 ["PROPOSAL-LOCK",W,M,intentHash 소문자 hex]의 SHA-256 앞 8바이트 signed big-endian, W·M은 소문자 UUID 문자열). 충돌은 대기만 늘리고 전체 PK로 일치 판정한다. T1/T2는 배타, 조회는 공유·짧은 대기 상한, 마감/파기는 사전 탐색 후 키별 배타. 고객·프로젝트 선저장과 ASSET-01 수신은 각각 독립 종료하므로 잠금을 겹쳐 잡지 않는다. 처리자는 3절의 부모 잠금과 전달·시도 CAS를 사용하며 제출 잠금을 뒤늦게 얻지 않는다.
+3. **순서**. T1·T2·원장 마감/파기와 결과 조회는 각각 READ COMMITTED. 시작에 [공통 의도](../API-SPEC/COMMON.md)별 transaction advisory 잠금 한 개(09 대체 T1의 두 키는 9절 예외)(UTF-8 JSON 배열 ["PROPOSAL-LOCK",W,M,intentHash 소문자 hex]의 SHA-256 앞 8바이트 signed big-endian, W·M은 소문자 UUID 문자열). 충돌은 대기만 늘리고 전체 PK로 일치 판정한다. T1/T2는 배타, 조회는 공유·짧은 대기 상한, 마감/파기는 사전 탐색 후 키별 배타. 고객·프로젝트 선저장과 ASSET-01 수신은 각각 독립 종료하므로 잠금을 겹쳐 잡지 않는다. 처리자는 3절의 부모 잠금과 전달·시도 CAS를 사용하며 제출 잠금을 뒤늦게 얻지 않는다.
 4. 선조회로 필요한 집합을 계획하고 **User·자격 → W → M·사람 A → P·접근 → 회사·필요한 설정 → C·담당자 → 제안·패키지 → 필요한 서비스 → 전달·시도 → AssetObject → AssetLink → 기기·세션 → 원장** 순서, 같은 종류는 UUID 바이트순(시도는 번호순)이다. 부모와 권한은 FOR SHARE, 접근 변경자는 W 배타, T2 변경 문서·변경 행과 파일 참조 쓰기의 원본은 처음부터 FOR UPDATE. 마감·파기도 의도 후 원장 순서다. 신규 문서·패키지·전달은 부모가 확보된 다음에 생성하고 새 참조를 잇는다. 보이지 않는 신규 행을 잠그지 않는다. 02·04·05에서 새 소유 ID를 미리 할당하고 불변 snapshot용 새 refId도 같은 T에서 확보해, 소유 행→링크→최종 대응 검사 순으로 저장한다. 새 부모 등 중간 변경은 뒤의 검사 실패 시 모두 rollback한다. FK에 의한 숨은 역순 잠금을 피하도록 기존 참조 부모도 선확보한다.
    - 결과 조회/재생은 의도 잠금 후 원장을 일반 SELECT하여 대상과 규격을 먼저 계획한다. APPLIED는 원 업무와 확정 결과만, BOUND의 실행 가능 여부는 guard의 원본까지 정순으로 얻는다. 재검사에서 집합이 바뀌면 처음부터 다시 계획한다. 신규 행은 FK 부모 선확보 후 저장한다. 05의 미결 조회와 06의 선택 검사는 문서 잠금 후 새 문장으로 검사하며 동일 문서의 신규 시도·종료도 문서부터 잠근다.
 5. 잠금 대기 후 새 문장에서 **현재 요청이 인증한** 로그인 세대·기기·활성 계정·M 귀속과 판본·사람·실제 현재 권한을 확인한다. 최초 BOUND 실행 세대와의 일치는 실행 재개에만 필요하다. 정상 완료된 같은 요청은 현재 결과 접근과 결합만 비교하고 원본 생존·수정 가능 여부보다 먼저 복구한다. 새 실행은 T1에서 필요한 원본·기대 판본과 입력을 검증해 BOUND 등록(동시 최초 PK 충돌은 전체 rollback 후 기존 키 재판정), T2에서 같은 의도 잠금을 다시 얻고 권한·세대·판본·guard·원문과 모든 관계를 재검사한다. 현재 권한 확인 후에는 보존 기한부터 판정한다. 파기된 원장은 원 M·사람과 현재 N+O를 확인해 410만 주며 과거 대상은 노출하지 않는다. 기한 내 원장이 있으면 그 규격으로 결합을 비교한 뒤 APPLIED 재생, CLOSED 거절, BOUND 재개 검사를 구분한다. 현재 시각은 대기 전 transaction 시작값을 쓰지 않는다. 최종 DB 시각이 실행 마감 미만인 BOUND 조건부 갱신과 문서 INSERT/조건부 갱신은 각 1건, 하위 변경은 요청한 정확한 집합이어야 한다. 이 시점에 세션 만료·임시 파일 사용기한·05 날짜도 재판정한다. 05의 requestedAt은 마지막 인가 후 한 번 정한 접수 시각이다. 최종 검사까지 UTC 일자가 바뀌어 상대일 계산이 달라지거나 날짜가 만료되면 T2를 되돌리고 새 시각으로 재판정한다. 처리 완료 판정 시각은 이 DB 변경 시점이며 commit 전 성공 응답은 없다.
@@ -187,3 +187,93 @@
 - 구 writer와 외부 발신을 차단하고 복원 지점·원본 대응표를 확보한다. W/M/A와 C/P/회사 복합 키·자산 무결성 검증 → enum·비부분 UNIQUE와 표 생성 → 검증된 원본만 부모, 패키지, 전달·시도, 파일 참조, 확인 가능한 원장 순으로 적재 → 고아·타 공간·원문·숫자·판본/순서·수락 선택·상태/미결·전달 증거·파일 대응 대사 → CHECK/FK 검증 및 필수화·부분 인덱스 적용 → 소비자 전환 순이다. 중간 적재는 격리 영역에서 수행한다. 근거 없는 과거 발송·양식·수신자·가격과 불완전한 행은 격리하고 정상 0건으로 숨기지 않는다.
 - 이행 시 DRAFTED에는 발송 확정 0건, SENT/ACCEPTED에는 1건 이상, 미결이 있으면 미보관·미수락 및 sourceRevision+1과 원 상태 일치, acceptedAt은 최종 발송 확인 이상이다. 미결 이외에 과거 실패 행이 있어도 된다. 패키지의 중복/누락 순서·선택과 발송 총합, 시도 번호·현재 처리권·주체·파일을 함께 대조한다. 기존 작성본의 현재 만료일이 마지막 발송일의 설정과 다를 수 있다.
 - Prisma 일반 관계·복합 키와 별도 SQL CHECK·부분 UNIQUE·조건부 행 잠금·advisory·집합 대사를 구분한다. 겹치는 FK 열과 매핑은 생성 SQL로 확인한다. 설계 한글 설명과 Prisma `/// 기능 : ...`, migration `COMMENT ON TABLE/COLUMN`, 실제 카탈로그·인덱스·삭제 동작을 비교한다. 전환 전 실패는 원본 보존 후 새 경로 차단·재이행, 새 확정/외부 제출 후에는 단순 되돌리기를 금하고 후속분·공급자 결과·명령 차단 키·자산을 먼저 대사한다. 복원 중 이전 실행자와 만료된 lease가 재발송하지 못하게 한다. 실측·공급자 검증·실행은 남아 있다.
+
+<a id="proposal-automation"></a>
+## 7. 5-15 · 제안별 리마인더와 후속 규칙 (D08, draft)
+
+[PRO-006 데이터](../../DATA_RELATIONSHIPS.md#data-req-pro-006) · [07~09 전송과 화면](../API-SPEC/DOCUMENT_API.md#automation-wire) · [소유 단위](../../DETAILED_DESIGN_PLAN.md#unit-5-15) · [작성·자체 점검](../../EXECUTION_PLAN.md#stage5-15-draft-20261227) · [별도 검토·보완](../../EXECUTION_PLAN.md#stage5-15-review-20261227). Proposals가 아래 두 신규 원본과 4절 원장의 두 명령 분기를 소유한다. 1절의 물리 사전·NULL·설명 규칙, 2절의 기존 부모와 Actor FK를 적용한다. 5-14의 본문·패키지·전달·시도 행 구조는 유지한다.
+
+- `current/saveReminder/create`의 단위는 **제안 한 건**이다. 구성원마다 별도 사본을 만들지 않는다. Proposal에 두 열을 두면 최초 INSERT가 간단하지만 모든 추가가 본문·발신자의 쓰기 행을 변경하고 본문 전체 저장 때 설정을 유실할 수 있다. 설정 전용 행을 최초 쓰기에 만들고, 같은 설정 판본에 08과 09만 직렬화한다. Proposal.revision, Proposal에 동결한 회사 settingsRevision·brandingRevision, 여기의 settingsRevision은 전부 독립이다. 02 생성·03~06·전달 결과 처리·예약 유형 변경으로 설정을 쓰지 않는다.
+- 규칙에는 영속 ID·현재 유형 FK·등록 순서·작성자가 필요하다. 전체 JSON 배열 갱신은 두 추가를 덮거나 ID/FK 검사를 우회하기 쉽다. 추가 전용 행으로 두고 별도 규칙 판본·순서표·활성 플래그·일정·실행 이력은 두지 않는다. 현재 단일 trigger·action·설정 상태는 아래의 고정 의미로 복원한다. 다른 의미를 도입하려면 기존 행을 같은 의미로 고정하는 이행과 판본 구분이 선행돼야 한다.
+- `configured-local-only`는 해당 제안에 설정만 저장됐다는 표시다. 목에서는 브라우저 내 저장, live에서는 서버 영속화다. ‘만료 하루 전’ 선택과 ‘수락 시 예약’ 문구로 실제 시각·시간대·수신자·빈도·외부 성공을 산출하지 않는다. 내부 수락 전후 어느 순서라도 소급·예약·통지·고객 동의가 발생하지 않는다. ProposalDelivery/Attempt, outbox, worker를 만들거나 호출하지 않는다. 실제 실행은 Q-015·017·027과 수락 주체·발동 시점·중복·철회·대사 정책이 별도 확정될 때까지 범위 밖이다.
+
+### ProposalAutomationSettings · 제안별 만료 전 알림 선택과 전체 설정 판본
+
+| 컬럼 | 타입·기본 | 한글 설명·제약 |
+| --- | --- | --- |
+| proposalId, workspaceId | ID, W | PK(W,proposalId), (proposalId,W) → Proposal(id,W). 기존 제안 1개당 0..1행 |
+| reminder | 논 기본 true | 최초 명시 08은 enabled 그대로, 09 최초 생성만 기본값 사용. false도 유지 |
+| settingsRevision | 수 | 서버가 매 확정마다 1 증가. CHECK 1..2147483647. 0은 행이 없을 때만 조회에서 합성 |
+| updatedByActorId, updatedAt | ID, 시 | 마지막 08 또는 09를 확정한 사람 A와 서버 시각. (updatedByActorId,W) → Actor(id,W). 규칙 작성자와 다를 수 있음 |
+
+- W와 제안 ID를 항상 함께 조회한다. Proposal.id는 전역 PK이고 (proposalId,W) 부모 FK가 타 공간 조합을 거절하므로 공간 선두 PK만으로도 제안당 최대 한 행이다. 동일 열의 별도 UNIQUE·역순 인덱스를 만들지 않는다. Actor 역참조는 INDEX(updatedByActorId,W). 화면을 열 때나 제안을 만들 때 0행을 채워 넣지 않는다. 생성 시각은 이 객체의 전이·정렬 기준이 아니므로 별도로 추정하거나 생성하지 않는다.
+
+### ProposalAutomationRule · 설정에 순서대로 추가한 수락 후 예약 안내 하나
+
+| 컬럼 | 타입·기본 | 한글 설명·제약 |
+| --- | --- | --- |
+| id, proposalId, workspaceId | ID PK, ID, W | 새 규칙 식별자, 소유 제안과 공간. (W,proposalId) → ProposalAutomationSettings(W,proposalId). 설정당 0..N |
+| eventTypeId | ID | 선택한 같은 공간의 예약 유형 한 개. (eventTypeId,W) → 5-24 소유 예약 유형(id,W). 유형당 0..N 규칙 |
+| subject, message | 문, 문 | 09가 받은 안내 제목과 본문 원문. 메일 헤더나 HTML로 해석하지 않는다 |
+| addedRevision | 수 | 추가 직후 설정 판본. CHECK 1..2147483647. 같은 제안에서 유일하고 불변 |
+| createdByActorId, createdAt | ID, 시 | 당시 등록자와 서버 확정 시각. (createdByActorId,W) → Actor(id,W). 추가 시 설정의 갱신자·시각과 동일 |
+
+- 비부분 UNIQUE(id,proposalId,W)는 명령 결과의 FK 대상, UNIQUE(W,proposalId,addedRevision)는 해당 제안 조회와 오름차순 표시를 겸한다. 08에 따른 번호 공백을 유지한다. 동일 시각이나 시계 보정에도 순서가 흔들리지 않는다. 같은 이름·같은 문구·같은 유형에 UNIQUE 없음. INDEX(eventTypeId,W), INDEX(createdByActorId,W)는 부모 삭제 방지·보존 조사용이다. 별도 본문 검색 인덱스나 전용 시퀀스는 필요 없다. C/P는 Proposal을 통해 확정하고 행에 중복 저장하지 않는다.
+- DB UTF8에서 두 열 각각 NOT NULL 및 `char_length(x) BETWEEN 1 AND 175`, `char_length(btrim(x,공백집합)) > 0`을 함께 CHECK한다. 공백집합은 고정한 ECMAScript trim 문자 U+0009~000D,0020,00A0,1680,2000~200A,2028,2029,202F,205F,3000,FEFF를 SQL에서 명시 구성한다. 기본 btrim, locale별 공백 분류, UTF-16 코드 유닛 수로 대체하지 않는다. trim은 빈 값 판정에만 쓰며 양 끝·개행·결합문자를 저장 전에 바꾸지 않는다. NUL과 고립 surrogate는 입력 단계에서 거절한다. 고정 집합은 25자다. U+FEFF만 있으면 거절하되 U+0085·200B는 이 집합에 없으므로 단독으로도 통과한다. DB에 들어갈 수 없는 값은 wire와 FE의 추가 검사로 먼저 차단한다.
+- event=proposal-accepted, action=schedule-event, state=configured-local-only는 이 행의 종류에서 결정한다. 유형의 이름·경로는 현재 표시라서 사본을 두지 않는다. 원본 개명 시 새 이름, 비가용/허용 목록에서 사라지면 기존 문구와 연결 불가 표시만 유지한다. 공개 경로를 FK로 쓰지 않는다. **5-24 전제**는 같은 DB에서 대상의 비부분 UNIQUE(id,W)와 참조 중 삭제·키 변경 RESTRICT, 사용 불가 후에도 ID 보존, 가용성 변경자와 같은 잠금 경계다. 실제 물리명과 가용 판정은 [04 인계](../API-SPEC/SCHEDULING_API.md#api-scheduling-04)에서 재확인한다. 부모가 없으면 FK나 09를 먼저 배포할 수 없다. 기존 규칙에 NULL·가짜 유형을 붙이지 않는다.
+
+<a id="automation-command"></a>
+## 8. ProposalCommand의 5-15 확장 · 입력 결합과 결과
+
+기존 4절의 PK·시간·상태·키 파기·접근 문맥·의도 잠금·마감 인덱스를 그대로 쓴다. 같은 원 M에서 02~06과 08~09의 동일 제출 키를 서로 다른 작업에 쓸 수 없다. 독립 원장은 같은 문서에 중복 키 공간과 마감 절차를 추가한다. 08은 boolean 한 개, 09는 규칙 ID 한 개로 결과를 복구할 수 있어 기존 원장의 **상호 배타적인 두 분기**를 선택한다. 규칙·알림 이력을 원장 파기와 함께 삭제하지 않는다.
+
+| 4절 변경 | BOUND의 v1 입력 묶음 / guard | 조건과 APPLIED 전용 결과 |
+| --- | --- | --- |
+| ProposalOperation.SET_REMINDER (08) | [enabled] / {} | 파기 전 expectedRevision=설정의 0..2147483646, resultRevision=그 값+1, 새 열 resultReminder(논?) 필수. false 포함 |
+| ProposalOperation.ADD_RULE (09) | [event,action,eventTypeId,subject,message,대체할 이전 의도 지문의 소문자 hex 또는 null] / {eventTypeId:ID} | expectedRevision 항상 SQL NULL(결합 배열에도 null), resultRevision=새 규칙 addedRevision, 새 열 ruleId(ID?) 필수 |
+
+- 4절의 공통 상태 CHECK와 함께 기존 8종 또는 위 2종 중 정확히 한 분기를 만족해야 한다. 신규 두 분기는 파기 전 clientId·projectId·proposalId·키/규격·결합 필수, packageId·deliveryId 항상 NULL이다. 08의 ruleId, 09의 resultReminder, 기존 8종의 두 새 열 모두 NULL. 08·09의 APPLIED일 때만 위 결과와 resultRevision(1..2147483647) 필수, BOUND/CLOSED/RETIRED에서는 모두 NULL이다. BOUND만 실행 지문과 표의 닫힌 guard를 갖는다. 최초 설정이 없는 상태도 결합 가능하므로 expectedRevision을 설정에 FK로 연결하지 않는다. RETIRED는 4절의 최소 열과 false로 초기화한 아래 표식만 유지한다.
+- SQL의 UNKNOWN 통과를 막기 위해 필수 열은 IS NOT NULL을 범위·비교와 함께 두고, 닫힌 조합 전체에 IS TRUE를 적용한다. 08의 +1은 bigint로 비교한다. 08 guard는 실제 빈 JSON 객체, 09는 유효 UUID 문자열 eventTypeId 하나만 있는 객체로 검증한다. JSON null·누락·추가 키와 SQL NULL을 구분한다. 4절의 기존 8종은 설정 결과 열이 없을 때도 기존 전이와 입력을 그대로 읽는다.
+- (ruleId,proposalId,W) → ProposalAutomationRule(id,proposalId,W), MATCH SIMPLE과 위 전열 CHECK, UNIQUE(ruleId) WHERE ruleId IS NOT NULL로 하나의 추가 결과만 허용한다. FK 부모의 UNIQUE는 비부분이다. 설정 ≤ 상한, 모든 addedRevision ≤ 현재 설정 판본, 결과 판본·원 Actor·규칙 일치는 같은 T와 복구 대사에서 확인한다. 서로 다른 테이블의 값을 CHECK로 대체하지 않는다. 추가 분기의 최초 등록 순서는 기존 W·M·A·C·P·Proposal 및 유형 → 원장 BOUND → 설정 → 규칙 → 원장 APPLIED다. 규칙에서 원장을 역참조하지 않는다.
+- 설정의 비부분 PK(W,proposalId) 하나를 최초 충돌 판정·규칙 FK·공간 조사에 쓴다. 설정·규칙의 두 Actor FK는 공간까지만 증명한다. 같은 M의 WORKSPACE_MEMBER 하나 및 계정 일치는 Workspace port에서 검사한다. 08·09는 갱신자·시각을 설정 결과와 함께 기록한다. 규칙은 수정하지 않는다.
+- 08은 전체 설정 사본을 저장하지 않는다. 과거 true 성공 뒤 false가 저장되어도 원 결과는 true다. 09 성공 후 유형 사용 불가·부모 보관이 생겨도 원 ID가 유효하다. 07 결과 확인은 현재 설정 판본 ≥ 결과, 같은 판본의 08이면 boolean도 일치, 09이면 같은 규칙·공간·제안·등록자·addedRevision을 검사한다. 명령 재생은 원 결합도 비교한다. 대상/근거 유실을 새 09로 복구하지 않는다. 같은 판본이면 설정 갱신자도 확인한다. 과거 08 결과는 그 뒤의 갱신자와 비교하지 않는다. 결과·부모·판본 대응이 깨지면 503으로 대사에 넘기고 쓰기와 자동 복구를 멈춘다.
+
+### 입력을 고친 경우의 종료 증거
+
+- `ProposalCommand.superseded`는 **논 NOT NULL 기본 false**다. `CHECK (NOT superseded OR (operation='ADD_RULE' AND state='CLOSED'))`. 교체로 닫는 이전 09만 true다. 일반 마감은 false를 유지하고 파기 시 false로 지운다. APPLIED·나머지 9종에는 true를 쓸 수 없다. 후속 키나 원문·교체 사슬을 이전 행에 복제하지 않는다.
+- 이 구분이 없으면 ‘a 마감’과 ‘a를 b로 교체했으나 b의 응답 소실’을 같은 종료로 오인해 c를 새로 제출할 수 있다. 교체와 일반 마감의 차이만 남기고 새 명령의 입력 결합에는 바로 이전 키 지문만 넣는다. 원 키 두 개를 다시 찾는 용도가 아니다. 규칙은 원장보다 오래 남고 문구는 중복 판정 기준이 아니다.
+
+<a id="automation-tx"></a>
+## 9. 확정 순서와 이행 · 5-15
+
+| 현재 → 행동 | 주체·조건·다음 상태 | 실패·경합 시 남는 값 |
+| --- | --- | --- |
+| 없음 → 07 | 현재 N+J 읽기, true·0·빈 규칙. 저장 없음 | 장애는 503, 빈 설정을 합성하지 않음 |
+| 없음 → 08 / 09 | 미보관 N+O+J·사람 A. 기대 0과 enabled / 현재 사용 가능한 유형과 새 원문. 1로 생성, 09만 true와 규칙 1개 | 원장 외 부분 생성 없음. 동시 최초 쓰기는 아래 순서 |
+| 있음 → 08 | 동일 인가, 기대 판본 일치, 동일 값 명시 저장 포함 +1, 선택·갱신자·시각만 교체 | 먼저 들어온 09도 낡은 08을 409로 만든다. 규칙 불변 |
+| 있음 → 09 | 동일 인가, 유형 재검사 후 현재값+1·갱신자·시각과 해당 순서의 새 규칙 한 건. reminder 유지 | 서로 다른 추가는 순차 성공, 동일 의도는 한 번. 상한이면 409, 순번 재사용 없음 |
+| 미보관 → 06 보관 | 문서 배타 잠금. 설정을 덮거나 지우지 않음 | 보관이 먼저면 새 저장 409. 설정이 먼저면 그 결과까지 읽기 전용 보존 |
+| 변경 없음 | 취소·재조회·성공 재생·실패·만료·발신·수락과 권한 회수에 의한 설정 전이 없음 | 원 규칙 수정·삭제·복제·재정렬·재활성 전이 없음 |
+
+1. **07 settings**는 5절 2의 읽기 전용 REPEATABLE READ 한 snapshot에서 설정과 규칙을 함께 읽고, 닫은 뒤 짧은 READ COMMITTED에서 아래 순서로 자격·W/M·J·C/P·문서 귀속·archivedAt·설정 판본(없음=0)을 재확인한다. 존재 행은 공유 잠금, 없는 행은 마지막 새 문장의 관찰점을 사용한다. 추가/저장은 반드시 설정 판본을 바꾸므로 규칙별 재잠금은 불필요하다. 변경 시 1회 다시 읽고 지속 경합은 409, 권한 소실이면 응답 폐기. 본문 가격·전달 version 변경만으로 재조회하지 않는다. 04는 별도 선택지 읽기라 두 HTTP 사이 동일 snapshot을 가정하지 않는다. 마지막 인가 시 M의 역할·A 대응과 읽기 전용 결과도 대조한다. 설정이 없었으면 해당 키의 존재 여부를 새 문장으로 다시 확인한다. 그 관찰점 뒤의 첫 생성은 다음 조회에서 보이며 08은 실제 쓰기에서 0을 재검사한다. 설정 행 부재가 증거 유실로 확인된 복원본은 읽기 전에 격리한다.
+2. **07 result, T1, T2, 마감**은 5절 3~6의 각각 짧은 READ COMMITTED를 따른다. 원 의도 잠금 → User·자격 → W → M·사람 → P·접근 → C → Proposal → 필요한 예약 유형 → 설정 → 필요한 규칙 → 기기·세션 → 원장. 선조회로 계획하고 같은 종류는 정렬한다. 인가와 문서·유형은 FOR SHARE, T2 설정은 처음부터 FOR UPDATE, T1/결과의 기존 설정·규칙은 공유, 원장 변경은 배타다. 07 settings만 의도/원장을 생략한다. APPLIED를 읽는 재생 분기도 업무 행에 쓰기 잠금을 요구하지 않는다. 잠금 계획에는 readOnly를 결정하는 현재 역할·사람 식별도 포함한다. 실제 참조 부모는 INSERT 전 확보한다. 새 규칙은 설정 판본을 확보한 뒤 INSERT한다. 장기 대기·교착·집합 변화는 5절의 제한 재시도 절차로 처리한다. 읽기 전용 T에서는 행 잠금을 요청하지 않는다.
+   - M별 사람의 생성·정정·회수도 동일한 W/M 잠금 경계에 참여시킨다. 사람 누락은 잠글 행이 없고 과거 중복 자료에서 첫 행을 택할 수 없다. 08·09의 기존 설정을 먼저 공유로 잡았다가 승격하지 않는다. 원장 행의 선조회는 의도 잠금 아래 일반 SELECT이며 원장 행 잠금·갱신은 마지막이다. 인가·문서·유형은 요청별 필요 집합만 잠근다. 08에는 유형 잠금이 없다. 09 결과 조회는 APPLIED이면 원 규칙과 부모만, BOUND이면 재개 판정에 필요한 현재 유형을 읽는다. 이때 유형 부재·비가용은 canResume=false이고 판정 장애는 503이다.
+3. **T1**은 현재 요청 권한부터 확인하고 원장 PK·기한·구 판본을 판정한다. 새 의도면 같은 제안의 미보관·상한 여유와 08의 현재 기대값 또는 09의 유형을 확인해 결합을 독립 commit한다. T2의 일시 실패 뒤 같은 키에 다른 문구를 붙이지 못하게 한다. T1 성공만으로 설정은 확정되지 않는다. 기존 APPLIED 복구는 새 실행 검사보다 먼저며 유형과 미보관을 요구하지 않는다. 07 result만 원장 공유 읽기이며 쓰기 T와 잠금을 넘겨 주지 않는다. 마감·파기는 후보 탐색 뒤 키당 별도 T로 재확인한다. 시간만 보는 마감·파기는 업무 잠금을 생략하고, 보관·판본으로 마감하려면 해당 근거부터 정순으로 잠근다.
+   - **09 입력 수정**. 실패 후 명시적으로 고친 제출만 `replaceIntent`를 포함한다. T1은 W·M과 두 키 각각에 5절의 잠금 번호를 산출해 중복을 없애고 signed 오름차순으로 처음부터 배타 획득한다. 같은 UUID는 거절한다. 다른 UUID의 잠금 번호가 충돌해도 PK·입력은 별개다. 새 키 행이 이미 있으면 이전 행에 손대지 않고 새 키의 권한·기한·결합(이전 지문 포함)부터 판정한다. 새 명령의 T2·재생은 이전 원장 행의 생존이나 이전 유형의 가용성을 요구하지 않는다. 새 입력 유형은 신규 T1과 실행 T2 모두 검사한다.
+   - 새 키가 없으면 잠금 후 새 문장으로 이전 행을 찾고 새 입력 전제와 세션을 확인한다. 이전 키의 W·M·A·C·P·제안·ADD_RULE 일치, BOUND, 실행 기한 미만과 원 실행 문맥이 필수다. **두 executionHash끼리 비교하지 않는다.** 이전 키·당시 규격/키로 현재 문맥에서 이전 지문을 재현하고, 새 키로 새 지문을 만든다. 이전 유형이 비가용이어도 새 유형은 유효해야 한다. 필요한 기존 원장 행은 PK순으로 마지막에 확보한다. 없는 새 행은 키 잠금과 PK가 보호한다.
+   - 해당 이전 BOUND 한 행을 현재 시각으로 CLOSED·superseded=true로 바꾸고 guard·executionHash를 지운다. 새 BOUND 한 행과 같은 T1에 확정한다. 최초 키 충돌·검사 실패·갱신 0건·교착은 **T1 전체**를 되돌린다. 대체 확정 이후 T2 실패는 새 BOUND만 남기며 이전 명령은 부활하지 않는다. 이전 키 부재·타인·다른 제안/동작·세대 불일치·기한 경과·APPLIED/CLOSED/RETIRED는 이전 결과를 밝히지 않고 같은 대체 충돌로 끝낸다. 키 판독 장애는 503이다.
+   - a의 T2가 먼저 이기면 a만 APPLIED다. a→b가 이기면 늦은 a의 T2는 CLOSED를 보고 중지하고 a→c도 거절한다. a→b 중복은 b 결과로 수렴한다. b→c는 b 자체의 조건을 다시 만족해야 한다. c를 a에 연결하거나 과거 키로 순환할 수 없다. a→b와 b→a가 동시에 와도 같은 순서로 잠그고 기존 키를 새 키로 재사용할 수 없다. 마감과 대체도 같은 잠금 아래 한 번만 종료한다. 단순 닫기·시간 초과 응답·이전 키 단독으로는 교체하지 않는다.
+4. **T2**는 잠금과 현재 인가, 원 실행 세대·결합·행 상태·현재 전제를 다시 확인한다. 09의 Scheduling.RequireProposalEvent(ctx,W,M,eventTypeId)는 유형과 가용성의 근거 행을 읽고 잠근다. 가용성 변경/종료 경로도 동일 유형을 먼저 배타 잠그도록 5-24에 인계한다. 유형이 먼저 비가용이면 추가 금지, 추가가 먼저면 ID 보존. 개명만 된 같은 가용 ID는 허용한다. 호출은 같은 TransactionContext의 단방향 공개 port다. 유형 잠금을 든 채 Proposals로 역호출하거나 외부 캘린더를 조회하지 않는다. 가용성이 다른 행에 의존해도 해당 유형 행을 공통 잠금점으로 삼는다. 행 부재는 조회 실패와 구분해 거절하며 같은 ID를 다른 유형으로 재사용하지 않는다. 실제 부모 INSERT/개명·종료·연결 변경 경로의 참여는 5-23·24에서 확인한다.
+5. **설정 최초 경합**. 잠금 조회 결과 행이 없으면 08의 기대 0 또는 09에서만 최종 값·판본 1로 INSERT ON CONFLICT (workspaceId,proposalId) DO NOTHING RETURNING한다. 생성 성공이면 다시 +1하지 않는다. 경쟁자가 먼저 확정했으면 대기 뒤 **새 SQL 문장**에서 (W,proposalId)를 FOR UPDATE로 얻어 현재값부터 다시 판단한다. 공간 불일치·기대 양수의 원본 유실은 신규 생성하지 않는다. 기존 행은 읽은 판본과 상한 미만, 08은 추가로 기대 판본 일치를 WHERE에 넣어 정확히 1행 갱신한다. 09는 reminder를 쓰지 않는다. 원본 유실·불일치는 대사하고 상한 도달 시 확대 이행 전 쓰기를 막는다.
+   - 명시적 PK 충돌 대상 이외의 무결성 실패를 ‘기존 설정’으로 삼지 않는다. 새 문장에서 기대한 기존 행이 없으면 중단한다. 최초 또는 갱신 RETURNING의 실제 판본·선택을 쓰며 08의 false를 기본값으로 치환하지 않는다. 증가 전 2147483647 미만인지 검사하고 불일치나 고갈은 409, 규칙 INSERT 충돌은 무시하지 않고 모두 rollback한다.
+6. 09는 확정할 설정 판본에 등록자·시각을 맞춰 규칙 한 건을 만든다. 08/09 모두 최종 권한·기기·세션·로그인 세대·실행 기한을 재검사하고 승인된 변경 증거·필수 보안 이력과 BOUND → APPLIED 1행을 공동 확정한다. 하나라도 실패하면 T2 전체 rollback이다. 기다리는 동안 만료된 세션·계정 정지·소속 회수는 성공 처리하지 않는다. 원장 자체가 이미 적용됐으면 다시 쓰지 않는다. 커밋 불명은 07 result로 확인한다. 마감은 같은 키를 배타 잠근 후 기한 경과·불가역 보관·지나간 08 판본 등 미적용 확증만 CLOSED로 만든다. 일시 장애·유형 일시 비가용·창 닫기는 근거가 아니다.
+   - 설정 INSERT 또는 판본 UPDATE가 성공한 그 문장의 DB 시각을 updatedAt으로 기록하고 RETURNING의 값을 규칙 createdAt에 그대로 쓴다. 대기 전후 시각은 순서 판단에 사용하지 않는다. 원장 종료 시각은 마지막 조건부 갱신 시각이다. 5절의 본문 판본 마감은 08·09에 적용하지 않는다. 08은 기대 설정보다 높은 판본, 08·09는 설정 판본 소진도 미적용 종료 근거다. 미적용 마감은 모두 superseded=false이며 명시 교체의 선행 명령에만 true다.
+7. **문서 측 경합**. 본문 작성자·보관·내부 수락·만료 변경·전달 처리자는 5절의 문서 배타 순서를 지킨다. 08·09는 제안 행을 공유 잠그고 같은 제안의 설정 변경만 설정 행에서 직렬화한다. 다른 제안에 대한 공간 전체 배타 잠금은 없다. 본문이 먼저 확정돼도 보관 외에는 설정을 다시 결합하지 않는다. 보관 확인 뒤 새 규칙이 생겨도 보관은 그 설정을 삭제하지 않으므로 본문 expectedRevision에 설정 판본을 합치지 않는다. 05의 snapshot·발송 금지 조건과 06의 수락 계산에서 설정 전체를 제외한다.
+   - 08과 08이 모두 기대 0이면 승자 하나만 1, 패자는 재판정 409다. 최초 08(false)→09는 false·2와 순서 2, 09→08(기대 0)은 true·1과 순서 1만 남는다. 두 09는 각기 다른 키라면 순서 1·2이며 선행 T rollback이면 뒤의 성공이 1이다. 전부 같은 키라면 재생 또는 입력 불일치가 우선한다. 본문과 설정은 물리적으로 문서 잠금에서 기다릴 수 있지만 서로의 판본 상승으로 실패하지 않는다.
+
+### 전환과 복구
+
+- 6절 절차에 더해 기존 reader·마감 처리자가 모르는 operation을 기존 8종으로 해석하지 않게 먼저 전환한다. 새 enum 값 반영 commit 후 nullable 결과 열 두 개·기본 false 대체 표식·새 부모 UNIQUE·설정과 규칙·원장 FK/인덱스를 준비한다. 구 CHECK와 새 CHECK를 동시에 통과하지 못하는 신규 쓰기는 교체·검증 전까지 차단한다. 기존 원장에는 두 결과 NULL·대체 표식 false, 옛 결합 규격은 보존한다. 신규 유형 FK와 설정 읽기·마감·재생 지원이 준비된 후 08/09를 연다. 02~06의 원 결합값을 바꾸지 않는다. 키 규격 교체·복원 시 구 writer의 최초 T1과 재개 T2를 모두 막고 진행 중인 T를 배출한다. 옛 키·입력 판독기를 결과 대사 기한까지 보존하고 이전 처리자가 새 명령을 해석할 수 없으면 쓰기 재개를 차단한다.
+- 기존 제안에 자료가 없음을 확인한 경우에만 계속 논리 기본값을 준다. 목 Map·시나리오·과거 FollowUpMessage·generic 값에서 임의로 실데이터를 채우지 않는다. 실제 이행 대상이 있으면 원 제안/공간·유형·원 Actor·false·원문·당시 순서·시간·판본을 입증하고 부모부터 적재한다. 최종 판본보다 큰 순서, 누락된 부모, 불명 작성자·가짜 ID·미입증 문구는 격리한다. 불완전한 원본을 빈 설정으로 제공하지 않는다. 이행에 원장 결과를 지어내지 않는다. W·제안별로 순번을 유일하게 만들 수 없는 자료와 원 규칙은 있으나 설정 판본이 0인 자료도 격리한다. 저장 당시 값·순서를 입증하기 전에는 현재 이름·시각이나 계산한 임의 순번으로 덮지 않는다.
+- 이행·복원 때 통합 대사로 규칙 수·순서·최대 판본·확정 결과·과거 의도 차단 기록과 전환 뒤 증분을 비교한다. 이미 확정한 판본 아래로 복원하거나 ID를 재발급하지 않는다. 검증 실패 시 쓰기 중지, 전환 전은 원본 복귀·재이행, 이후는 증분과 키를 보존해 복구 후 재개한다. 소속 종료·삭제 요청·보관 시 규칙/Actor FK는 보존한다. 기존 W·User→M·Actor CASCADE가 자식 RESTRICT로 실패할 수 있어 하드 삭제 경로를 먼저 통제한다. 개인정보 문구·보안 증거·백업의 실제 파기/익명화는 Q-005, 명령 기한·키 보존은 Q-004·005·026이다. CLOSED의 교체 표식과 후속 BOUND/APPLIED까지 동일 복구 지점에서 대조한다. 증분이나 대체 근거가 불완전하면 뒤늦은 원 T1·T2와 재제출을 열지 않는다.
+- Prisma의 모델·복합 관계·일반 인덱스와 SQL의 CHECK·부분 UNIQUE·조건부 갱신·잠금을 분리한다. 1·6절의 한글 설명을 두 신규 표와 기존 두 결과 열·대체 표식·분기에도 적용하고 생성 SQL, 겹치는 FK, COMMENT와 실 DB 일치 여부를 구현 때 검증한다. 여기에는 사용자 입력 시각·통화·금액·파일·전달 처리권이 없다. Prisma 관계 선언에서 (proposalId,W)와 (W,proposalId)의 순서·공유 FK 열을 검증한다. 표현 제약이 있으면 같은 비부분 부모 키를 참조하는 실제 FK와 CHECK를 migration SQL에 유지하고 관계 경로를 문서화한다. 중복 인덱스를 만들거나 귀속 검사를 생략하지 않는다.

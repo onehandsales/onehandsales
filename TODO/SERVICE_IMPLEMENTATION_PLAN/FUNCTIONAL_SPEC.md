@@ -1,6 +1,6 @@
 # 2단계 기능명세서 — 현재 FE 기준
 
-4단계 연결: [요구125개→API 후보](API_OUTLINE.md#requirement-map)와 [계약 정본](COMMON/API-SPEC/COMMON.md)을 추가했다. 요구125개를 유지하고 시간 편입/발송의 수용 기준 및 INV-005/006의 잘못 연결된 설명을 실제 소스에 맞춰 동기화했다. 변경 근거는 S4-V05/V12다. API 윤곽은draft·별도 검토·보완 완료/후속 잔여 유지이다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)는 별도 검토·보완 완료 / 후속 미결·검증 잔여 유지이고 [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 이후와 실제 구현은 미착수다.
+4단계 연결: [요구125개→API 후보](API_OUTLINE.md#requirement-map)와 [계약 정본](COMMON/API-SPEC/COMMON.md)을 추가했다. 요구125개를 유지하고 시간 편입/발송의 수용 기준 및 INV-005/006의 잘못 연결된 설명을 실제 소스에 맞춰 동기화했다. 변경 근거는 S4-V05/V12다. API 윤곽은draft·별도 검토·보완 완료/후속 잔여 유지이다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)는 별도 검토·보완 완료 / 후속 미결·검증 잔여 유지이고 [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 이후와 실제 구현은 미착수다.
 
 작성·검토일: 2026-12-16 KST · 검토 기준 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **3차 소스 대조·보완 / 실행 검증 한계 기록**
 
@@ -334,7 +334,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 약한 암호는 지우고 초점 복원, 재시도 오류는 현재 입력 유지. 없는/만료/사용된 challenge와 입력 오류 구분. 다른 계정 변경 금지, 실제 전달·이전 세션 정책 미확정 |
 | 확인 기준 | 유효 본인 복구만 비밀번호 변경, 만료/재사용 차단, 취소는 기존 자격 유지 |
 | 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [새 비밀번호 입력](../../FE/user-web/src/features/mock-auth/hooks/use-new-password.ts) |
-| 원본·후속 연결 | F084 / Q-004·027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F084 / Q-004·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-auth-006"></a>
 ### REQ-AUTH-006 — 멤버: 추가 인증
@@ -936,14 +936,14 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 
 | 항목 | 명세 |
 | --- | --- |
-| 진입·접근 | 제안 리마인더/자동화 설정, Owner·미보관 제안. Accepted도 설정 가능하며 본문/스타일의 수락 후 변경 제한과 다름 |
-| 입력·검증 | 상위 리마인더 boolean; 하위 규칙은 proposal-accepted→schedule-event 고정, 같은 공간의 유효 예약 유형 ID, 제목/메시지 각각 trim 후 비어 있지 않고 Unicode 코드 포인트≤175개. 규칙 수정/삭제 UI는 없음 |
-| 처리·상태·저장/연결 | 상위 저장은 리마인더만 확정하고 기존 규칙 유지. 하위 규칙 저장은 독립 규칙 ID를 확정·조회한 뒤 전체 설정 창을 닫으며 상위 미저장 리마인더 초안은 버림. 설정 저장은 실제 수락 후 발송/예약 실행이 아님 |
+| 진입·접근 | 제안 상세의 설정은 허용 비초대 소속과 해당 프로젝트 접근으로 읽는다. 비Owner·보관은 읽기 전용. 미보관 Owner는 Accepted·기간 경과·전달 처리 중에도 설정 가능. 현재 소속의 사람 Actor가 유일해야 변경할 수 있다. |
+| 입력·검증 | 상위 리마인더 boolean; 하위 규칙은 proposal-accepted→schedule-event 고정, 같은 공간의 유효 예약 유형 ID, 제목/메시지 각각 trim 결과는 비어 있지 않고 trim 전 원문은 Unicode 코드 포인트 1~175개(개행·공백 보존). 규칙 수정/삭제 UI는 없다. 저장 가능한 Unicode 원문만 허용하며 NUL·고립 surrogate를 차단한다. |
+| 처리·상태·저장/연결 | 상위 저장은 리마인더만 확정하고 기존 규칙 유지. 하위 규칙 저장은 독립 규칙 ID를 확정·조회한 뒤 전체 설정 창을 닫으며 상위 미저장 리마인더 초안은 버림. 설정 저장은 실제 수락 후 발송/예약 실행이 아님. 최초 기본은 체크·판본 0·규칙 없음. 상위만 편집 시작 판본을 검사하며 각 확정은 설정 판본만 올린다 |
 | 취소·복귀 | 하위 규칙 저장 전 취소는 상위 리마인더 초안을 유지해 상위 화면으로 복귀. 상위 취소는 미저장 리마인더만 폐기. 이미 확정된 규칙/리마인더는 후속 조회 오류 화면을 닫아도 되돌리지 않음 |
-| 오류·재시도 | 없는 유형/공간·입력/권한·revision 충돌 거절. 미확정 실패는 고정한 원입력/의도로 재시도, 확정 후 검증 실패는 저장 ID/설정 조회만 재시도. 원입력 변경은 미확정 의도를 끝내고 새 의도로 처리; 외부 실행 완료로 표시하지 않음 |
+| 오류·재시도 | 없는 유형/공간·입력/권한·revision 충돌 거절. 미확정 실패는 고정한 원입력/의도로 재시도, 확정 후 검증 실패는 저장 ID/설정 조회만 재시도. 원입력 변경은 미확정 의도를 끝내고 새 의도로 처리; 외부 실행 완료로 표시하지 않음. 유형 비가용은 원문 보존·신규 선택 차단, 결과 불명은 원 키로 먼저 확인. 이전 규칙 추가가 실행 대기 중이면 확실한 실패 뒤의 수정 제출만 원 의도 종료와 새 결합을 함께 처리한다. 대체된 이전 키로 신규 등록을 결정하지 않는다. |
 | 확인 기준 | 상위 리마인더와 하위 규칙의 저장/취소 결과·유형 접근이 일치; 하위 저장 성공은 창을 닫고 상위 미저장 변경은 버리며 실제 발송/예약 완료로 표시하지 않음 |
-| 코드/기준 근거 | [proposal-automation.ts](<../../FE/user-web/src/features/proposals/model/proposal-automation.ts>); [proposal-automation-settings](../../FE/user-web/src/features/proposals/components/proposal-automation-settings.tsx); [use-proposal-automation](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts) |
-| 원본·후속 연결 | F033 / Q-015·Q-017·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 코드/기준 근거 | [proposal-automation.ts](<../../FE/user-web/src/features/proposals/model/proposal-automation.ts>); [proposal-automation-settings](../../FE/user-web/src/features/proposals/components/proposal-automation-settings.tsx); [use-proposal-automation](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts) · [상세](COMMON/API-SPEC/DOCUMENT_API.md#automation-wire) · [검수](FE_COVERAGE.md#proposal-fe-5-15) |
+| 원본·후속 연결 | F033 / Q-003·Q-005·Q-011·Q-015·Q-017·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-con"></a>
 ## 계약서
@@ -1968,7 +1968,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 
 - **현재: 3차 소스 대조·보완, 실행 검증 한계 기록.** 요구125개 상세/양방향 추적을 재점검했다. 초안 작성 당시의 별도 검토 대기는 과거 이력이며, 브라우저·Admin·실서비스 검증까지 완료한 상태는 아니다.
 - 현재 FE의 기능·규칙을 재승인받지 않는다. Q-018처럼 현재 코드의 차이는 명시하며, 실제 인증·발송·결제·보존·운영 환경 조건은 해당 후속 설계/연결에서 필요한 부분만 확인한다.
-- 현재 [3단계 데이터 관계 초안](DATA_RELATIONSHIPS.md)은 125개 2차 검토·보완 완료 상태다. [4단계 API 윤곽](API_OUTLINE.md)은 별도 검토·보완 완료이며 계약은 draft다. **[5-1 별도 검토·보완](EXECUTION_PLAN.md#stage5-1-review-20261217) 완료 / 후속 잔여 유지, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 별도 검토·보완 완료, 5-7 별도 검토·보완 완료, 5-8 별도 검토·보완 완료, 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 이후 미착수**이며 제품 코드/설정/목 저장 정책은 변경하지 않았다.
+- 현재 [3단계 데이터 관계 초안](DATA_RELATIONSHIPS.md)은 125개 2차 검토·보완 완료 상태다. [4단계 API 윤곽](API_OUTLINE.md)은 별도 검토·보완 완료이며 계약은 draft다. **[5-1 별도 검토·보완](EXECUTION_PLAN.md#stage5-1-review-20261217) 완료 / 후속 잔여 유지, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 별도 검토·보완 완료, 5-7 별도 검토·보완 완료, 5-8 별도 검토·보완 완료, 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 이후 미착수**이며 제품 코드/설정/목 저장 정책은 변경하지 않았다.
 - 기존 UWR-001/002 종료, VoiceOver 음성 제외, BP-052/U24·G06/Office·원본 자료 대기를 유지한다.
 - [초안 당시 기록](EXECUTION_PLAN.md#stage2-draft-20261216)과 [최신 3차 검토](EXECUTION_PLAN.md#stage2-third-review-20261216)를 구분해 실행/미실행 검증을 확인한다.
 
