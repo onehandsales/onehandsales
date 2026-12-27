@@ -1,6 +1,6 @@
 # INVOICE API · 청구서
 
-2026-12-27 KST · **draft · 5-17 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 4단계 윤곽의 2026-12-17 별도 검토·보완 이력 보존 · [별도 검토](../../EXECUTION_PLAN.md#stage5-17-review-20261227)
+2026-12-27 KST · **draft · [5-18 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](../../EXECUTION_PLAN.md#stage5-18-review-20261227)** · [작성·자체 점검](../../EXECUTION_PLAN.md#stage5-18-draft-20261227) · **5-17 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 4단계 윤곽의 2026-12-17 별도 검토·보완 이력 보존 · [별도 검토](../../EXECUTION_PLAN.md#stage5-17-review-20261227)
 
 책임 후보: Invoices application / PaymentConnection application; Time/Client/Company 공개 port. 데이터 객체: [D09·D06·D14](../../DATA_RELATIONSHIPS.md#objects).
 
@@ -30,7 +30,7 @@
 <a id="invoice-wire"></a>
 ## 5-17 공통 전송·실행 기준
 
-[5-17 DB](../DB-SCHEMA/INVOICE.md#invoice-source) · [배정](../../DETAILED_DESIGN_PLAN.md#unit-5-17) · [자체 점검](../../EXECUTION_PLAN.md#stage5-17-draft-20261227) · [C01~14](COMMON.md). 01~06은 User Web용 신규 계약이다. 07~09(5-18), 10~12(5-19), 13~16(5-20)은 4단계 윤곽과 연결 확인만 유지한다. 공급자·이행·단위 간 조건이 남은 draft다.
+[5-17 DB](../DB-SCHEMA/INVOICE.md#invoice-source) · [배정](../../DETAILED_DESIGN_PLAN.md#unit-5-17) · [자체 점검](../../EXECUTION_PLAN.md#stage5-17-draft-20261227) · [C01~14](COMMON.md). 01~06은 User Web용 신규 계약이다. [07~09(5-18)](#invoice-settings-wire)는 별도 상세 절을 따른다. 10~12(5-19), 13~16(5-20)은 4단계 윤곽과 연결 확인만 유지한다. 공급자·이행·단위 간 조건이 남은 draft다.
 
 | 경계 | 01~06에 공통인 닫힌 규격 |
 | --- | --- |
@@ -86,7 +86,7 @@ Nest controller는 raw 단계에서 중복 JSON/쿼리와 프로토타입 키를
 | project · 프로젝트 개요·청구 탭 | projectId:ID 필수, N+J. summaryOnly는 생략 또는 문자열 true(개요)만 | projectId, asOf, balances. summaryOnly를 생략한 탭에서만 items:(Card+paidMinor:money+balanceMinor:정수 원차액)[] 추가. 원차액=totalMinor−paidMinor |
 | project-balances · 일반 프로젝트 목록 | 없음, N+허용 P만 | asOf, items:{projectId,balances:Balance}[] 전체. 청구 없는 허용 P도 0으로 반환한다. 조회 실패·누락 P를 0으로 간주하지 않는다 |
 | timesheets · ProjectTimesheets | projectId:ID 필수, N+J | projectId, items:{id,number,status,seconds:십진 문자열}[] 중 저장 시간 사본이 있는 문서만. 전달·준비 횟수와 무관하게 문서별 원시 초를 한 번 합한다. 안전 범위에서만 합을 Number로 바꾸고 3600으로 나눠 formatNumber의 최소·최대 소수 2자리로 표시한다(54초→0.02). 그 밖에는 정확한 초 합을 표시한다 |
-| create-context · 생성창 초기화 | 없음, N+O | today:day, dueDays:0..3650 정수. 현재 기본값에서 빈 기한은 30. 문서·번호·명령을 만들거나 기본값 전체를 전송하지 않는다 |
+| create-context · 생성창 초기화 | 없음, N+O | today:day, dueDays:0..3650 정수. [초기 기한 조회](../DB-SCHEMA/INVOICE_SETTINGS.md#capture)에서 빈 기한은 30. 문서·번호·명령을 만들거나 기본값 전체를 전송하지 않는다 |
 | result · 생성/저장 복구 | query 추가 없음, 전용 헤더와 현재 N+O, 기록 있으면 원 M/A와 남은 대상 J | 아래 상태 합집합. 같은 W·M의 원 제출 키로만 찾는다. 전체 목록·단기 준비 결과는 섞지 않는다 |
 
 **Balance**={currency,overdueMinor,outstandingMinor,paidMinor} 금액 셋은 십진 문자열. 문서마다 max(0,totalMinor−paidMinor)를 due<asOf(UTC 오늘)이면 overdue, 같거나 이후면 outstanding, paid에는 paidMinor 전액을 더한다. Drafted 포함, 상태 이름만으로 배제하지 않는다. USD 외 자료는 섞어 더하지 않는다. 초과 입금 이행 표본은 원차액과 0 하한 집계의 차이를 보존 대조한다. 고객·개요는 세 종류, 프로젝트 표는 미수 두 종류의 합과 입금, 청구 탭은 개별 차액을 표시한다. 예컨대 어제 만기 1000 중 300 입금, 오늘 만기 Drafted 500이면 700·500·300이다. 시간·입금·첨부 join으로 총액을 증식시키지 않고 각각 D로 먼저 집계한다.
@@ -163,7 +163,7 @@ Nest controller는 raw 단계에서 중복 JSON/쿼리와 프로토타입 키를
 | ReadItem | id:영속 ID, name·description·price:string, quantity:string 또는 아래 예외의 null, unit:fixed/hour/day/item, amountMinor:money, time:null 또는 {count:양의 정수,from:day,to:day,seconds:십진 문자열,entries:TimeLine[] 또는 PreviewTimeLine[] 또는 null}. 시간은 기간 최솟날~최댓날·표시 수량 세 자리(초 합이 안전 정수 초과일 때만 quantity=null, time.seconds로 표시), price 두 자리, amountMinor는 원래 금액 합. 일반은 time=null. detail에서 editable=true일 때만 service:null 또는 {id:ID,revision:R,currency:USD} 추가, 증표 없음 |
 | TimeLine | id:시간 ID, day, taskName:문자열 또는 null, seconds, rateMinor:0..999999999 정수, amountMinor:money. detail의 editable=true일 때만 재선택용 TimeLine[]을 반환한다. preview에서 timesheet=true이면 PreviewTimeLine[]을 반환한다. 이 행은 TimeLine에서 id를 빼고 position:1부터의 그룹 내 순번과 note:문자열 또는 null을 더한 형태다. InvoiceTimeSnapshot.position 오름차순이며 항목 순서와 함께 고정한다. 두 경우 외 entries=null. 데이터 속성 표기를 위해 taskId·memberId·계정 정보를 내보내지 않는다. 현재 작업명이나 대체 링크를 만들지 않는다 |
 | detail의 O 전용 | deliveries:{id:ID,mode:send/schedule,createdAt:at,scheduledAt·cancelledAt:at 또는 null,recipients:{email:string}[],state:pending/scheduled/sent/cancelled/failed/unknown}[], receipts:{id:ID,method:bank/cash/check/other,paidDate:day,amountMinor:money,memo:string,notify:bool}[]. 전달은 생성 시각, 수납은 기록 시각 오름차순, 동률은 id ASC다. 예약의 scheduledAt만 필수이며 즉시는 null, 실제 취소 때만 cancelledAt을 넣는다. recipients는 선택 순서, memo는 저장값, notify는 의도이며 발송 성공을 뜻하지 않는다. 이력 없음은 [], 권한 없는 투영은 키 없음. paidDate·memo는 목 day·note에 대응한다. 결과 상태·시각 대응은 5-19가 확인한다. 메시지·공급자 원문·전체 전달 사본 제외 |
-| currentPresentation | 5-18 읽기 port(W,주체,context → id:ID,revision:R,layout:Studio/Foundation/Classic,paymentLayout:Side-By-Side/Single-Column, timesheet·lockAttachments·partialPayments·tipping·projectName·hideUnits·preciseRate·otherPayment 각 bool). 문서 R과 독립이다. 현재 표시 설정만 바꿔도 기존 미리보기는 새 표현을 사용한다. 원시 금액·사본 불변 |
+| currentPresentation | [5-18 CurrentPresentation](#presentation-effects)(W,주체,view,context). detail은 {id:ID,revision:R,layout:Studio/Foundation/Classic}. preview는 여기에 paymentLayout:Side-By-Side/Single-Column, timesheet·lockAttachments·projectName·hideUnits·preciseRate·otherPayment 각 bool 필수. 미사용 키는 생략한다. 표시 R은 문서 R과 독립이고 원시 금액·사본은 불변이다 |
 
 - 청구서에 표시할 이름·연락처·금액은 InvoiceDocumentHeading과 본문에서 필요하다. 비Owner에게는 담당자 목록·이력·원본 시간 메모·편집 증표를 주지 않는다. 시간표의 원본 메모는 O에만 허용하고 N 일반은 note=null로 제한한다. 실제 비Owner 표시 범위는 Q-003·004 검증 대상이다. 권한·활성 연결·합계·이력이 깨졌으면 부분 정상 응답 대신 실패한다. 표본의 목록 전용 행은 읽기 제한 안내로 남기고 live에서 가짜 상세로 만들지 않는다. detail에서 이력 필드가 없는 경우 해당 제어와 이력 영역을 렌더하지 않는다. 목처럼 .length를 바로 읽거나 0건으로 안내하지 않는다. 5-19 확인 전에도 전달 상태는 state로 구별하고 mode나 cancelledAt만으로 성공을 만들지 않는다. pendingDelivery는 미해소 전달(결과 불명 포함)의 변경 차단 신호다. 금액·시간표를 포함한 표시 범위가 확인되지 않은 역할에는 해당 투영을 열지 않는다. preview는 모든 역할에서 원본 시간 ID를 생략한다. [invoice-preview-panels.tsx](<../../../../FE/user-web/src/features/invoices/components/invoice-preview-panels.tsx>)의 시간표는 저장 사본의 일자·당시 작업명·시분초(projectDuration)·시급·금액과 허용된 메모만 표시한다. [invoice-customer-preview.test.tsx](<../../../../FE/user-web/src/app/router/invoice-customer-preview.test.tsx>)의 언어 변경 전후 행 유지 조건은 live에서 D·문서 R·항목 id·position 조합을 key로 충족한다. 원본 식별자가 담긴 data 속성 대신 사본의 순번과 행 동일성을 검사한다. 이 표시는 원본 링크나 04·06 재선택 자격을 제공하지 않는다.
 - 편집 중 preview는 저장본으로 이동할지 먼저 확인한다. 계속 편집은 입력 유지, 이동 확정은 미저장 초안을 반영하지 않는다. 전환 중 미확정 저장은 먼저 결과를 구분한다. preview의 pdf는 읽기 표현, share는 로그인과 재인가가 필요한 내부 경로, timesheet는 저장 시간표다. 표시 비활성·0건·읽기 실패를 나눈다. 첨부 잠금 안내는 결제·파일 공개 권한을 만들지 않는다. /invoice-generator와 분리한다. UI 번역과 사용자 입력을 분리해 이스케이프한 텍스트·보존 개행으로 렌더하고 HTML 삽입을 금지한다. InvoiceSharePanel은 현재 search와 hash를 이어 붙인다. live 복사 주소는 승인된 동일 origin의 `/app/invoices/{D}?view=preview`만 새로 만든다. q·panel·출발지·외부 인수·자격은 복사하지 않는다. 클립보드 실패는 복사 완료로 표시하지 않는다. preciseRate는 단가 소수 셋째 자리에 0을 보이는 설정이며 계산 단위를 바꾸지 않는다.
@@ -172,10 +172,10 @@ Nest controller는 raw 단계에서 중복 JSON/쿼리와 프로토타입 키를
 **200 예**. 03 직후 detail과 04 후 preview다.
 
 ```json
-{"view":"detail","document":{"id":"10000000-0000-4000-8000-000000000001","number":"1001","clientId":"10000000-0000-4000-8000-000000000003","projectId":"10000000-0000-4000-8000-000000000002","clientName":"North","projectName":"Atlas","status":"Drafted","kind":"single","repeat":null,"issued":"2026-12-27","due":"2027-01-26","currency":"USD","totalMinor":0,"paidMinor":0,"balanceMinor":0,"revision":0,"editable":true,"pendingDelivery":false,"note":"","taxId":"","companyName":"Studio","senderName":"Lee","senderEmail":"lee@example.test","senderAddress":"","recipientName":"Kim","recipientEmail":"kim@example.test","branding":{"logo":null},"defaults":{"sourceId":"10000000-0000-4000-8000-000000000004","sourceRevision":2},"content":{"items":[],"discount":"0.00","tax":"0.00","headerAsset":null,"logoAsset":null,"hideLogo":false,"attachments":[]},"totals":{"subtotalMinor":0,"discountMinor":0,"taxMinor":0},"deliveries":[],"receipts":[]},"currentPresentation":{"id":"10000000-0000-4000-8000-000000000012","revision":3,"layout":"Studio","paymentLayout":"Side-By-Side","timesheet":false,"lockAttachments":false,"partialPayments":false,"tipping":false,"projectName":true,"hideUnits":false,"preciseRate":false,"otherPayment":false}}
+{"view":"detail","document":{"id":"10000000-0000-4000-8000-000000000001","number":"1001","clientId":"10000000-0000-4000-8000-000000000003","projectId":"10000000-0000-4000-8000-000000000002","clientName":"North","projectName":"Atlas","status":"Drafted","kind":"single","repeat":null,"issued":"2026-12-27","due":"2027-01-26","currency":"USD","totalMinor":0,"paidMinor":0,"balanceMinor":0,"revision":0,"editable":true,"pendingDelivery":false,"note":"","taxId":"","companyName":"Studio","senderName":"Lee","senderEmail":"lee@example.test","senderAddress":"","recipientName":"Kim","recipientEmail":"kim@example.test","branding":{"logo":null},"defaults":{"sourceId":"10000000-0000-4000-8000-000000000004","sourceRevision":2},"content":{"items":[],"discount":"0.00","tax":"0.00","headerAsset":null,"logoAsset":null,"hideLogo":false,"attachments":[]},"totals":{"subtotalMinor":0,"discountMinor":0,"taxMinor":0},"deliveries":[],"receipts":[]},"currentPresentation":{"id":"10000000-0000-4000-8000-000000000012","revision":3,"layout":"Studio"}}
 ```
 ```json
-{"view":"preview","document":{"id":"10000000-0000-4000-8000-000000000001","number":"1001","projectId":"10000000-0000-4000-8000-000000000002","clientName":"North","projectName":"Atlas","status":"Drafted","kind":"single","issued":"2026-12-27","due":"2027-01-26","currency":"USD","totalMinor":4347,"paidMinor":0,"balanceMinor":4347,"revision":1,"note":"","taxId":"","companyName":"Studio","senderName":"Lee","senderEmail":"lee@example.test","senderAddress":"","recipientName":"Kim","recipientEmail":"kim@example.test","branding":{"logo":null},"content":{"items":[{"id":"10000000-0000-4000-8000-000000000005","name":"Design","description":"","quantity":"1.25","price":"19.99","unit":"item","amountMinor":2499,"time":null},{"id":"10000000-0000-4000-8000-000000000008","name":"Project Hours Worked","description":"","quantity":"1.002","price":"20.00","unit":"hour","amountMinor":2004,"time":{"count":2,"from":"2026-12-25","to":"2026-12-26","seconds":"3607","entries":null}}],"discount":"10.00","tax":"7.25","headerAsset":null,"logoAsset":null,"hideLogo":false,"attachments":[]},"totals":{"subtotalMinor":4503,"discountMinor":450,"taxMinor":294}},"currentPresentation":{"id":"10000000-0000-4000-8000-000000000012","revision":3,"layout":"Studio","paymentLayout":"Side-By-Side","timesheet":false,"lockAttachments":false,"partialPayments":false,"tipping":false,"projectName":true,"hideUnits":false,"preciseRate":false,"otherPayment":false}}
+{"view":"preview","document":{"id":"10000000-0000-4000-8000-000000000001","number":"1001","projectId":"10000000-0000-4000-8000-000000000002","clientName":"North","projectName":"Atlas","status":"Drafted","kind":"single","issued":"2026-12-27","due":"2027-01-26","currency":"USD","totalMinor":4347,"paidMinor":0,"balanceMinor":4347,"revision":1,"note":"","taxId":"","companyName":"Studio","senderName":"Lee","senderEmail":"lee@example.test","senderAddress":"","recipientName":"Kim","recipientEmail":"kim@example.test","branding":{"logo":null},"content":{"items":[{"id":"10000000-0000-4000-8000-000000000005","name":"Design","description":"","quantity":"1.25","price":"19.99","unit":"item","amountMinor":2499,"time":null},{"id":"10000000-0000-4000-8000-000000000008","name":"Project Hours Worked","description":"","quantity":"1.002","price":"20.00","unit":"hour","amountMinor":2004,"time":{"count":2,"from":"2026-12-25","to":"2026-12-26","seconds":"3607","entries":null}}],"discount":"10.00","tax":"7.25","headerAsset":null,"logoAsset":null,"hideLogo":false,"attachments":[]},"totals":{"subtotalMinor":4503,"discountMinor":450,"taxMinor":294}},"currentPresentation":{"id":"10000000-0000-4000-8000-000000000012","revision":3,"layout":"Studio","paymentLayout":"Side-By-Side","timesheet":false,"lockAttachments":false,"projectName":true,"hideUnits":false,"preciseRate":false,"otherPayment":false}}
 ```
 
 <a id="api-invoice-03"></a>
@@ -195,7 +195,7 @@ Nest controller는 raw 단계에서 중복 JSON/쿼리와 프로토타입 키를
 | replaceIntent? | 수정 전 미적용 키, [교체 조건](#invoice-recovery) 적용 |
 
 1. 전체 메뉴의 생성, 고객 상세의 C, 프로젝트 상세 및 시간 탭의 P에서 진입한다. 시간 목록 체크는 선택 ID로 전달되지 않는다. 초기 single, 발행일은 01 today, 기한은 그 날에 dueDays를 더한다. P에서 C를 찾고 C가 주어지면 맞는 후보만 쓴다. 충돌·유실은 오류로 재선택한다. 문맥 없는 목의 표본 ID는 이행하지 않는다. live는 문맥이 없으면 명시한 C를 사용하고 선택 전에는 비워 둔다. C 변경은 첫 허용 P 또는 빈 값, 같은 C/P는 유지. 발행일만 바꿔도 입력 기한을 몰래 바꾸지 않는다. 반복 입력은 처음 2 weeks·manual·빈 종료일, 현재 노출 1주·2주·1개월과 검증 함수의 1~2자리 숫자(01→1) 범위를 구분한다. 숨은 값은 지역 초안에만 남긴다. 선택지·기준일 중 일부가 실패하면 해당 조회만 재시도하고 표본으로 채우지 않는다. 입력 후 갱신은 기존 선택을 검증하고 발행일·기한·반복 종료일을 보존한다.
-2. 취소·닫기·Escape·이탈은 제출 전 로컬 폐기다. 어떤 입력도 임시 청구서·고객·프로젝트를 만들지 않는다. 명시 제출 T1에 최초 유효 입력과 그때의 InvoiceDefaults를 결합한다. 창을 연 뒤 기한 설정이 달라져도 확인한 dueDate가 우선이다. taxId·note는 기본값에서 복사하고 tax는 원래 세율 또는 0이다. 같은 의도 재시도는 고정한 sourceId·sourceRevision·기본값을 쓴다. T1까지 기본값이 바뀌면 최신 기본값을 복사하되 명시한 두 날짜를 재계산하지 않는다. T1 이후에는 그 결합이 끝날 때까지 사본을 고정한다. 입력을 고쳐 명시 대체하면 새 T1이 새 기본값을 읽는다.
+2. 취소·닫기·Escape·이탈은 제출 전 로컬 폐기다. 어떤 입력도 임시 청구서·고객·프로젝트를 만들지 않는다. 명시 제출 T1에 최초 유효 입력과 [그때의 InvoiceDefaults](../DB-SCHEMA/INVOICE_SETTINGS.md#capture)를 결합한다. 창을 연 뒤 기한 설정이 달라져도 확인한 dueDate가 우선이다. taxId·note는 기본값에서 복사하고 tax는 원래 세율 또는 0이다. 같은 의도 재시도는 고정한 sourceId·sourceRevision·기본값을 쓴다. T1까지 기본값이 바뀌면 최신 기본값을 복사하되 명시한 두 날짜를 재계산하지 않는다. T1 이후에는 그 결합이 끝날 때까지 사본을 고정한다. 입력을 고쳐 명시 대체하면 새 T1이 새 기본값을 읽는다.
 3. [03 T2](../DB-SCHEMA/INVOICE.md#invoice-atomic)에서 작성 계정의 서버 문서용 표시 이름(개인 프로필→근거 있는 계정 이름)·실제 계정 이메일, 회사명·국가·주소와 settingsRevision·brandingRevision·로고, C 표시명·기본 담당자 이름/메일·P 이름을 당시 값으로 고정한다. 회사 contactId는 작성자가 아니다. 주소가 있으면 line1·line2·city·postal·region 중 값 있는 줄과 국가를 LF로 연결한다. 개인 표시 이메일·회사 기본 통화로 대체하지 않는다. 목의 세션명·빈 회사·누락 담당자 대체와 live의 이행 필요를 구분한다. 제안 최초 관찰이나 계약 당사자 입력과 달리 회사 원본은 실제 생성 때 읽고 고정하므로 사전 observation·observed나 무관한 설정 판본 비교를 요구하지 않는다.
 4. [번호와 초기값](../DB-SCHEMA/INVOICE.md#invoice-row)을 포함해 한 번만 확정한다. 불일치 400/404, 현재 원본이 준비되지 않으면 409 SOURCE_NOT_READY, 카운터 역행·고갈은 503 WRITE_FAILED로 신규 발급 중단. 성공 즉시 D·번호·R0을 유지하고 생성창 경로를 상세로 replace한다. 02 실패는 재조회만 하고, 새 번호나 초안 생성 없음. 단일 예와 반복 조건 예를 구분한다.
 
@@ -317,57 +317,231 @@ Nest controller는 raw 단계에서 중복 JSON/쿼리와 프로토타입 키를
 - event key는 순서대로 onehand.invoice.list, detail, create, content, timeOptions, prepareTime(모두 onehand.invoice. 접두사)에 .succeeded/.failed, 쓰기 재생에 .replayed를 붙인다. 성공 조회 debug, 확정·재생 info, 입력·인가·충돌 warn(은닉 404 info), 장애·불명 error. requestId·허용된 내부 식별·분기·시간·결과 코드·재시도/확정 분류만 남긴다. 헤더·검색값·원문·주소·금액·이름·파일명·키·receipt·지문·스택을 URL/로그/캐시/추적에 넣지 않는다. 보안·업무 증거는 진단 로그와 별도다. 06의 결과만 찾는 요청은 조회 수준, 준비 발급은 info다. 결합 전 거절·결합됨·적용됨·결과 불명은 내부 근거가 있을 때만 구별한다.
 - [C10](COMMON.md#comments)의 BE 역할·API·기능과 번호 단계, FE 기능·이유·의미 및 요청 세대·금액/증표·자산 수명 주석을 구현 시 적용한다. [DB 이행](../DB-SCHEMA/INVOICE.md#invoice-migration)과 함께 확인한다. 후속 실행은 01 동명 필터·자정·집계/권한 경합, 02 다른 D·미리보기/표시 변경·이력, 03 동시 최초 번호·기본값 변경·201 소실, 04 100행 교환·증표/파일/시간 혼입·합계·저장/전달 경합, 05 비가용·범위·대량, 06 중복 ID·준비 응답 소실·만료·재선택과 공통 교체/마감·키 교체·복원·IME·접근성을 포함한다. 지금은 문서 정적 대조만 했다.
 
-## 후행 07~16 · 4단계 윤곽 유지
+## 공유 정본의 작성 범위
 
-5-18 신규 기본값·표현, 5-19 전달·예약 취소·입금, 5-20 수납 연결의 상세는 미작성이다. 07의 설정 읽기와 02의 현재 표시 조합을 구분한다.
+01~06은 5-17, 이어지는 07~09는 5-18의 상세 draft다. 10~12 전달·예약 취소·입금, 13~16 온라인 수납 연결은 각각 5-19·5-20의 4단계 윤곽만 유지한다.
+
+<a id="invoice-settings-wire"></a>
+## 5-18 · 청구 기본값과 공간 표시 설정
+
+2026-12-27 KST · draft · [5-18 배정](../../DETAILED_DESIGN_PLAN.md#unit-5-18) · [D14](../DB-SCHEMA/INVOICE_SETTINGS.md) · [점검](../../EXECUTION_PLAN.md#stage5-18-draft-20261227) · [별도 검토](../../EXECUTION_PLAN.md#stage5-18-review-20261227). 07~09 신규 계약에 [C01~14](COMMON.md#stage5-compatibility)와 다음 공통 규칙을 각각 적용한다. 앞 01~06의 문서·준비 키, 뒤 10~16의 윤곽과 구분한다.
+
+### 공통 입력·인가·오류
+
+- User Web → Invoices controller → Query/Command application → 순수 검증·접근 port·D14 repository. 경로 W=workspaceId 필수. ID는 하이픈 소문자 UUID, R은 JSON 정수 0..2147483647. 현행 App Authorization: Bearer, X-Workspace-Membership(현재 M UUID), X-Membership-Revision(정수 십진 R) 필수, X-Request-Id 선택·응답 반환. 08·09에만 Idempotency-Key(UUID v4), 07 result에만 X-Invoice-Settings-Result(원 UUID v4) 각 하나 필수. 타 명령 헤더 혼용 금지. 쿠키 인증·설정·파일 없음. GET은 body 없음, PUT은 query 없이 application/json 객체 하나. 응답 JSON, Cache-Control: no-store. 사용자·W별 프록시 캐시/공유 병합 금지. 승인 origin의 preflight에 GET·PUT과 해당 요청 헤더들을 허용하고 응답 X-Request-Id를 노출한다. 쿠키 자격을 받지 않아 설정 cookie·CSRF 토큰 교환은 없다. C03의 허용 Origin·credentials 정책을 지키고 Origin만으로 인증하지 않는다. C09의 requestId 길이 1~128 확인과 없거나 부적합할 때 서버 UUID 발급을 적용한다. 헤더를 읽지 못해도 성공을 취소하거나 재전송하지 않는다. 인증·헤더 전달·마스킹은 live 전 확인한다.
+- 닫힌 DTO. 명시한 키 전부 필수, null은 열거한 곳만. 별도 언급 외 빈 문자열·공백·배열·객체·추가/중복 키·단일 query/헤더 반복·타입 변환·잘못된 UTF-8·NUL·고립 surrogate 거절. JSON 정수는 0 또는 0이 아닌 숫자로 시작하는 양의 십진 정수 토큰으로 제한한다. 부호·지수·소수·문자열 변환 없음. 수신 한도 안에서 middleware의 원시 파서가 중복과 수치 토큰을 객체화 전 검사한다. 헤더 중복은 정규화·병합 전 확인한다. 구 규격을 지원할 때는 인가 후 원 키로 버전을 식별하고 해당 DTO를 검증한다. 현재판 whitelist로 옛 필드를 먼저 버리지 않는다. 인증 Guard·현재 접근 resolver 단계에서 검증 전 body를 믿지 않는다. path ParseUUIDPipe 및 정규 표기 확인, 비어야 하는 부분 EmptyRequestPipe, DTO ValidationPipe(transform·whitelist·forbidNonWhitelisted, 암묵적 변환 차단), 업무 조합 검사와 명시적 응답 mapper 순이다.
+- [5-4](../DB-SCHEMA/WORKSPACE_TEAM.md#access)의 N은 활성 계정·현재 기기/세션·현재 W·유효한 비초대 소속, O는 그 공간 Owner, J는 지정 프로젝트 허용이다. M의 계정·W·접근 판본과 유일한 사람 A 확인. 미가입·대기·만료·회수·정지, 초대 Partner/Collaborator는 프로젝트 열람 가능 여부와 무관하게 차단한다. 플랫폼 ADMIN·메뉴·목 role만으로 대체 불가. 다른 W의 ID, 계정이 같은 다른 M의 결과도 가져오지 않는다.
+
+| 요청 DTO·위치 | 필수와 분기 | 성공 DTO·서버 결정값 |
+| --- | --- | --- |
+| InvoiceSettingsRequest · 07 path W, query view | W:ID와 defaults/presentation/result 중 하나. result만 원 키 헤더, 나머지에는 금지 | InvoiceSettingsResponse는 아래 view별 세 형태 중 하나. readOnly는 현재 인가, 적용 R은 원 결과에서 결정 |
+| InvoiceDefaultsRequest · 08 path W, body | W:ID, id:ID, expectedRevision:R, 08의 여섯 필드 전부, 제출 헤더. 설정이 없는 상태에서 새 id를 정해 보낼 수 없음 | InvoiceDefaultsResponse · 200, kind="defaults", id:ID, revision:1..2147483647 |
+| InvoicePresentationRequest · 09 path W, body | W:ID, id:ID, expectedRevision:R, 09의 변경 가능한 9개 필드와 제출 헤더. timesheet 금지 | InvoicePresentationResponse · 200, kind="presentation", id:ID, revision:1..2147483647 |
+| 공통 header·cookie | 위 bearer와 M·소속 R 필수. 각 분기 지정 헤더와 추적값 외 별도 업무 입력 없음. 인증용 쿠키 입력 없음 | 공통 응답 헤더만 적용. Set-Cookie 없음. 응답 전용 필드는 요청에 금지 |
+
+| 진입·권한 | 조건과 반환 한계 |
+| --- | --- |
+| 청구 메뉴·07 두 값 조회·표본 | N. [G55 권한·저장](../../../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G55.md)의 member 읽기·owner 쓰기, invoice-store.test의 member 조회/거절, INV-005의 두 양식 확인을 함께 적용한다. 명시적 기본값 탭에만 taxId·note·두 비율·일수·수수료 전체가 필요하다. 비초대 일반 소속은 신규 문서에 쓰일 식별 문구·노트와 기한·비율·부담 주체를 확인하는 읽기 전용 사용자다. 해당 N 매핑을 입증하지 못하면 403이며 disabled·메뉴 노출로 허용하지 않는다. 프로젝트 전용·목록·표현만 필요한 소비자에게 공급하지 않는다. 추가 역할 매핑 미확정은 차단(Q-003) |
+| 08·09 및 07 result | N+O. 설정은 W 공통으로 P/J 입력 없음. result는 그 W·M·A의 원 키로만 가능. 현재 Owner라도 다른 제출자 결과는 조회 불가 |
+| 01 create-context / 03 / 02 | 각각 N+O의 초기 일수, N+O+J의 T1 사본, N+J의 현재 표현. 02 안에 07 응답 전체·기본값 원문을 끼워 넣지 않는다. 항목 편집은 별도 04 조건 |
+
+| 적용 분기 | status / error · FE 처리 |
+| --- | --- |
+| 전부 | 400 VALIDATION_FAILED/INVALID_RELATION은 허용 field로 안내. 401 AUTH_REQUIRED/SESSION_EXPIRED, 403 FORBIDDEN, 404 NOT_FOUND(다른 W·대상 은닉)는 재인증/허용 화면 복귀와 캐시 제거. 같은 활성 소속의 낡은 R은 409 REVISION_CONFLICT로 거절하고 NAV-01로 접근 재확인하고 자동 재제출하지 않는다 |
+| 전부 | 413 PAYLOAD_TOO_LARGE, 415 UNSUPPORTED_MEDIA_TYPE는 수신 경계. 429 RATE_LIMITED는 대기, 500 INTERNAL_ERROR와 통신 단절은 조회 재시도·변경 결과 우선 확인. 사람 A 누락·복수 등 인가 기반 자체가 손상됐거나 필요한 원본을 일관되게 읽지 못하면 07은 503 READ_FAILED, PUT은 503 WRITE_FAILED. 빈 초기값으로 저장 금지 |
+| 08·09 | 409 REVISION_CONFLICT(낡은 R)·STATE_CONFLICT(마감된 제출 또는 실행 문맥 변경)는 원 키 확인 후 최신 조회·비교. 409 IDEMPOTENCY_MISMATCH는 유효한 다른 결합이므로 최초 입력 확인. 확정 전 DB 실패·R 고갈·원본 훼손 503 WRITE_FAILED, commit 불명 503 RESULT_UNKNOWN. 무조건 새 키 발급 금지 |
+| 07 result 및 PUT | 의도 잠금 대기 한도 409 OPERATION_PENDING, 확인 기한 종료 410 RESULT_EXPIRED. 07 상태 읽기 실패 503 READ_FAILED, PUT 구 입력 검증 불가 503 WRITE_FAILED. result는 입력을 받지 않아 지문 불일치 409를 내지 않는다. 통신 단절·불명은 동일 결과부터 확인한다. 07의 미준비·일관성 실패와 일반 GET 잠금 실패는 503 READ_FAILED다 |
+
+[C05](COMMON.md#errors)의 statusCode:int, error:code, 선택 field·안전한 message·retryable. 예를 들어 다음 응답은 저장을 다시 시도하기 전에 최신 설정과 비교해야 한다.
+
+```json
+{"statusCode":409,"error":"REVISION_CONFLICT","field":"expectedRevision","retryable":false}
+```
 
 <a id="api-invoice-07"></a>
 ## API-INVOICE-07 — 청구 기본값·공간 표시 설정 조회
 
 - **연결 요구·관계:** [REQ-INV-005](../../FUNCTIONAL_SPEC.md#fn-req-inv-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-inv-005)
-- **호출 화면·소비자:** User Web의 기본값·공간 표시 설정 화면. 미리보기는 [02](#api-invoice-02)에서 현재 설정을 내부 조회한다.
-- **담당·목적:** Invoices application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `GET /api/workspaces/:workspaceId/invoice-settings` · N. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `InvoiceSettingsRequest`:** query/body 없음. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `InvoiceSettingsResponse`:** 200 defaults:{id,revision,clientPaysFees,lateFee:decimal|null,taxRate:decimal|null,dueDays:int|null,note,taxId},presentation:{id,revision,layout,paymentLayout,timesheet,lockAttachments,partialPayments,tipping,projectName,hideUnits,preciseRate,otherPayment}. 두 revision은 독립이며 null→표시 공란/신규문서 기본 해석은 API-INVOICE-08을 따른다.
-- **처리·데이터 연결:** 기본값은신규복사, 표시설정은기존문서도현재값소비; 두revision분리.
-- **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 기존 전용 청구/수납 API 없음. PaymentConnection은 온라인 수납 연결 책임 후보이며 제품 구독과 분리. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [invoice-types.ts](<../../../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [invoice-values](<../../../../FE/user-web/src/features/invoices/model/invoice-values.ts>) · [invoice-workspace](<../../../../FE/user-web/src/features/invoices/components/invoice-workspace.tsx>) · [create-invoice-store](<../../../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>). event key `onehand.invoice.settings.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+
+**GET /api/workspaces/:workspaceId/invoice-settings** · InvoiceSettingsQuery. query `view` 한 개 필수. 기존 무조건 합본 윤곽에서 목적별 200으로 좁힌다. 생략·그 외 값·설정 ID·다른 query·body는 400. GET 요청 예는 아래 요청선과 공통 헤더로 완결된다. `Body: 없음`. 요청 JSON을 생성하거나 파싱하지 않는다. 단일 설정·제출 결과라 검색·정렬·집계·페이지·빈 목록·204가 모두 없다.
+
+| 호출과 입력 | 200 응답 DTO · 후속 행동 |
+| --- | --- |
+| defaults · 탭 진입/재진입/Retry | {view:"defaults",readOnly:boolean,defaults:{id:ID,revision:R,아래 08의 여섯 값}}. readOnly=!O. GET 성공으로만 초안 생성 |
+| presentation · 설정창 열기/재진입/Retry | {view:"presentation",readOnly:boolean,presentation:{id:ID,revision:R,09 표의 10개 값 전부(timesheet 포함)}}. readOnly=!O. 표본은 해당 초안으로 로컬 구성 |
+| result · PUT 응답 유실/확인 | 원 키 헤더로 관찰하는 InvoiceSettingResult. view="result"와 state 필수. unobserved는 두 필드만, 나머지는 kind:"defaults" 또는 "presentation"과 id:ID 필수. applied는 revision:1..2147483647, bound와 closed는 expectedRevision:0..2147483646, bound만 executeBefore:UTC ISO 밀리초(Z, 배타 상한) 추가. 모두 non-null. 원문·지문·현재값 없음 |
+
+[D14 읽기 순서](../DB-SCHEMA/INVOICE_SETTINGS.md#atomic)를 따른다. defaults/presentation은 W마다 조회한 종류가 실제로 한 행이어야 한다. 부재/훼손 시 503, 다른 종류는 별도 요청으로 계속 사용한다. result는 원본 값 실패와 독립이다. state는 unobserved(키 없음)·bound(결합됨)·applied(적용됨)·closed(적용 없이 종료됨) 중 하나다. bound로 원문 보유·실행 가능 여부까지 증명할 수 없어 canResume을 주지 않는다. 마감·만료는 D14의 잠금 후 판정이다. 아래 07~09는 앞의 01~06과 독립된 예다. W는 18000000-0000-4000-8000-000000000004다.
+
+```http
+GET /api/workspaces/18000000-0000-4000-8000-000000000004/invoice-settings?view=defaults
+```
+```json
+{"view":"defaults","readOnly":false,"defaults":{"id":"18000000-0000-4000-8000-000000000001","revision":0,"clientPaysFees":false,"lateFee":"0.00","taxRate":"0.00","dueDays":null,"taxId":"","note":""}}
+```
+```http
+GET /api/workspaces/18000000-0000-4000-8000-000000000004/invoice-settings?view=presentation
+```
+```json
+{"view":"presentation","readOnly":false,"presentation":{"id":"18000000-0000-4000-8000-000000000002","revision":0,"layout":"Studio","paymentLayout":"Side-By-Side","timesheet":true,"lockAttachments":false,"partialPayments":false,"tipping":false,"projectName":true,"hideUnits":false,"preciseRate":false,"otherPayment":false}}
+```
+```http
+GET /api/workspaces/18000000-0000-4000-8000-000000000004/invoice-settings?view=result
+X-Invoice-Settings-Result: 18000000-0000-4000-8000-000000000008
+```
+```json
+{"view":"result","state":"applied","kind":"defaults","id":"18000000-0000-4000-8000-000000000001","revision":1}
+```
+```json
+{"view":"result","state":"unobserved"}
+```
+
+```json
+{"view":"result","state":"bound","kind":"defaults","id":"18000000-0000-4000-8000-000000000001","expectedRevision":0,"executeBefore":"2026-12-27T03:10:00.000Z"}
+```
+```json
+{"view":"result","state":"closed","kind":"defaults","id":"18000000-0000-4000-8000-000000000001","expectedRevision":0}
+```
+
+네 결과는 같은 제출의 가능한 관측 예다. applied와 closed는 양립하지 않는다. unobserved는 지연된 요청의 commit 가능성을 없애지 않는다. [복구](#settings-lifetime)에서 현재 인가와 원 제출을 비교한다.
 
 <a id="api-invoice-08"></a>
 ## API-INVOICE-08 — 신규 청구 기본값 저장
 
 - **연결 요구·관계:** [REQ-INV-005](../../FUNCTIONAL_SPEC.md#fn-req-inv-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-inv-005)
-- **호출 화면·소비자:** User Web — 청구 기본 설정, Owner 행동 중 `PUT`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Invoices application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `PUT /api/workspaces/:workspaceId/invoice-settings/defaults` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `InvoiceDefaultsRequest`:** body expectedRevision:int,clientPaysFees:boolean,lateFee:decimal0~100|null(소수2자리),taxRate:decimal0~100|null(소수2자리),dueDays:int0~3650|null,note:string≤5000,taxId:string≤100. 읽기 응답과 같은 필드명을 사용하고 null은 FE의 공란 문자열로 adapter가 변환한다.
-- **응답 DTO 후보 `InvoiceDefaultsResponse`:** 200 defaults+revision. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 공란비율null·공란기한30일해석,0유지; 새청구부터복사.
-- **저장·rollback·이력:** U: defaults+revision. 기존청구금액·조건소급변경없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-INVOICE-08+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 기존 전용 청구/수납 API 없음. PaymentConnection은 온라인 수납 연결 책임 후보이며 제품 구독과 분리. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [invoice-types.ts](<../../../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [기본값 검증](<../../../../FE/user-web/src/features/invoices/model/invoice-values.ts>) · [create-invoice-store](<../../../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>). event key `onehand.invoice.defaults.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+
+**PUT /api/workspaces/:workspaceId/invoice-settings/defaults** · SaveInvoiceDefaults. N+O가 Default Values에서 Save Changes를 명시한 경우만 호출. 공통 헤더와 평면 JSON InvoiceDefaultsRequest 전체. 07의 id와 편집 시작 revision을 id:ID·expectedRevision:R로 보낸다. W+R만으로는 원본을 바꾼 뒤 같은 R이 다시 쓰일 수 있다. id는 대상 확인용이며 신규 발급·W·revision·행위자·시각은 서버 소유다.
+
+| 필수 값 | PUT·07 출력 타입과 처리 | 문서 적용 |
+| --- | --- | --- |
+| clientPaysFees | boolean만. 초기 false | 수수료 부담 선택 사본. 청구액 가산·고객 실징수 없음 |
+| lateFee | decimal 문자열 또는 null. 초기 "0.00" | lateFeeBps 또는 null. 연체 자동 부과 없음 |
+| taxRate | 같은 형식. 초기 "0.00" | taxBps 또는 null. 개별 문서 세율은 복사 후 편집 가능 |
+| dueDays | JSON 정수 0..3650 또는 null. 초기 null | 공란은 30일, 0은 당일. 실제 날짜는 03 입력 |
+| taxId, note | 각각 문자열. 초기 "". JS trim 후 UTF-16 100·5000 이하 | 조건 사본 및 최초 편집값으로 복사. 표시 가능한 일반 텍스트 |
+
+- [목 검증](../../../../FE/user-web/src/features/invoices/model/invoice-values.ts)은 숫자 세 필드를 trim 뒤 공란 또는 ASCII 숫자로 검사한다. 비율은 정수부 한 자리 이상, 선택한 점 뒤 한두 자리 필수, 0..100. 기한은 정수부만. " 0007.25 " → "0007.25", "00030" → "00030"도 유효하다. ".", ".5", "1.", "1.000", "100.01", 부호·지수·쉼표·내부 공백·전각 숫자 거절. 04의 수량 소수 네 자리·금액 정수부 아홉 자리 규칙을 섞지 않는다. 목의 invoiceDefaultErrors는 문자열 문법 이후 Number로 상한을 비교하며 긴 0 접두사 자체는 거절하지 않는다. 현재 HTML의 숫자 20, 세금 ID 100, 노트 5000 입력 길이와 검사 함수의 trim 후 길이는 다르다.
+- FE validateInvoiceDefaults는 trim한 문자열을 유지한다. live adapter는 빈 숫자를 null, 일수는 정수, 비율은 선행 0 제거·소수 두 자리로 만들어 전송한다. PUT 비율 문자열은 비공란 trim 후 같은 문법과 범위를 적용하며 GET은 정규형 두 자리다. 숫자 공란 문자열을 직접 전송하면 400. 긴 입력은 수신 한도(Q-026) 안에서 선형 검사·선행 0 제거·유효 자릿수와 사전식 상한 확인 후 변환한다. Number/parseFloat·반올림으로 범위나 형식을 판정하지 않는다. 20은 숫자 UI의 maxLength다. 문자열 검증 함수나 PUT 비율의 정수부 상한으로 재사용하지 않는다. dueDays는 전송 전에 0 접두사를 제거해 유효한 정수 토큰으로 보낸다. false는 명시적인 선택 해제다. 누락 또는 null은 400이다.
+- 텍스트는 양끝 공백만 제거하고 내부 공백·한글·일본어·결합문자·이모지를 그대로 보존한다. [문자 규칙](../DB-SCHEMA/INVOICE_SETTINGS.md#models)을 적용한다. 단일행 세금 ID의 내부 CR/LF는 화면에서 재편집할 수 없어 400. note 내부 탭·LF·CRLF는 전송값대로 저장·조회한다. textarea DOM의 CRLF→LF 정규화와 구별해 미편집 원문은 보유하고 변경한 필드만 새 입력으로 교체한다. 기타 유효 제어문자를 명령·HTML·메일 헤더·로그에 삽입하지 않는다. trim 후 빈 텍스트는 ""이며 null은 거절한다. 기존 세금 ID에 줄바꿈이 있으면 단일행 DOM에 넣어 손실시키지 말고 원문을 보존한 채 이행을 중단한다. 노트는 사용자 수정 때만 DOM의 LF를 적용한다. 04에서 미수정 노트를 포함한 전체 저장도 같다.
+
+```http
+PUT /api/workspaces/18000000-0000-4000-8000-000000000004/invoice-settings/defaults
+Idempotency-Key: 18000000-0000-4000-8000-000000000008
+```
+```json
+{"id":"18000000-0000-4000-8000-000000000001","expectedRevision":0,"clientPaysFees":false,"lateFee":null,"taxRate":"7.25","dueDays":0,"taxId":"T-17","note":"확인\nお願いします"}
+```
+```json
+{"kind":"defaults","id":"18000000-0000-4000-8000-000000000001","revision":1}
+```
+
+200 InvoiceDefaultsResponse={kind:"defaults",id:ID,revision:양의 R}. D14의 08 행 변경과 결과를 함께 확정한다. 제출 전 취소·입력 검증 실패는 미변경, 성공은 탭에 머물며 원본 새로 읽기, 다른 탭의 생성창 날짜는 바꾸지 않는다. [경합·실패](#settings-lifetime) 적용.
+
+<a id="defaults-values"></a>
+### 입력·사본·계산 검산
+
+아래 DB 값은 현재 원본, 사본 열은 T1 capturedDefaults와 T2 Invoice.defaults 양쪽이다. 두 단계 모두 같은 sourceId·sourceRevision을 가진다. 조회와 재편집은 숫자 null만 공란으로 되돌린다. 표의 따옴표는 문자열 구분이다.
+
+| FE 원입력 → 목 검증 후 | PUT → DB | GET → 재편집 | 두 사본 → 초기 문서 → 고객형 미리보기 |
+| --- | --- | --- | --- |
+| lateFee "" 또는 공백 → "" | null → NULL | null → "" | null → 미적용 → 별도 부과 없음 |
+| lateFee "0"/"0.0"/"0.00" → 각각 유지 | "0.00" → 0 | "0.00" → "0.00" | 0 → 0% 조건 → 별도 부과 없음 |
+| lateFee "0.01" → "0.01" | "0.01" → 1 | "0.01" → "0.01" | 1 → 0.01% 조건 → 별도 부과 없음 |
+| taxRate "" → "" | null → NULL | null → "" | null → 0bp → 세액 0이면 세금 행 없음 |
+| taxRate "0" → "0" | "0.00" → 0 | "0.00" → "0.00" | 0 → 0bp → 세금 행 없음 |
+| taxRate " 007.25 " → "007.25" | "7.25" → 725 | "7.25" → "7.25" | 725 → 7.25% → 양의 세액과 비율 표시 |
+| dueDays "" → "" | null → NULL | null → "" | 30 → 기본 +30일 → 저장한 날짜 |
+| dueDays "0"/"30"/"3650" → 각각 유지 | 0/30/3650 → 같은 정수 | 같은 정수 → "0"/"30"/"3650" | 해당 일수 → 기본 +0/+30/+3650일 → 저장한 날짜 |
+| taxId·note ""/공백 → "" | "" → 빈 text | "" → "" | "" → "" → 빈 항목 생략 |
+| clientPaysFees false → false | false → false | false → false | false → 선택 해제 → 추가 금액 없음 |
+
+1. 정수부×100+두 자리로 오른쪽을 0으로 채운 소수부가 bp다. 0.01·7.25·99.99·100%는 1·725·9999·10000bp. 10000cent 과세 기준이면 세액도 차례로 1·725·9999·10000cent다. 설정 Int/integer로 충분하다. 설정 저장에 Decimal이나 BigInt는 필요 없다.
+2. [D09](../DB-SCHEMA/INVOICE.md)의 금액은 USD cent, 회사·개인 설정 통화와 독립. 정수 half-up H(n)=floor((n+5000)/10000). 일반 항목마다 H(수량 1만분 단위×단가 cent), 시간은 각 기록의 이미 확정한 금액 합. 예를 들어 1.25×19.99 → 2499cent, 시간당 2000cent의 7초·3600초 → 4+2000. 소계 4503, 10% 할인 H(4503000)=450, 과세 기준 4053, 세금 H(2938425)=294, 총액 4347cent. 100% 할인 때 과세 기준·세금·총액 모두 0.
+3. 항목·소계·할인·세금·총액 각각 99999999999cent 이하. 상한에서 세율 0이면 허용, 0.01%면 세금 10000000으로 초과, 50000000000에 100%면 100000000000으로 초과한다. 08은 비율만 검사하고 04 등 실제 문서 저장에서 초과를 거절한다. 수량×단가 중간값은 bigint를 넘을 수 있어 PostgreSQL numeric 정수와 div, Prisma BigInt/정확한 Decimal 매핑·JS BigInt 사용. Number 안전 범위만으로 /100 표시를 보증하지 않는다. 정수 몫·나머지로 자릿수를 붙인다. 표시 3자리는 가격 입력 정밀도를 늘리지 않는다. 03은 빈 내용·합계 0으로 시작한다. 04에서 합계 초과 시 400 VALIDATION_FAILED, 문서·문서 판본 불변, 항목·할인·세율 초안을 보존해 바로잡는다.
+4. invoiceDue는 유효 날짜의 UTC 자정에 days×86400000을 더해 ISO 날짜를 재검사한다. 2026-12-27 기준 0/30/3650일은 2026-12-27, 2027-01-26, 2036-12-24. 2024-02-28+1은 윤일, 2025-02-28+1은 3월 1일. 1900-02-29는 존재하지 않으며 9998-12-31+1은 9999-01-01, 9998년 어느 날이든 +3650일은 다섯 자리 연도로 지원 밖이다(1월 1일이면 10007년 12월 30일, 12월 31일이면 10008년 12월 28일). 정상 설정이라도 계산이 실패하면 잘라내거나 감싸지 않고 생성창에서 고객·발행일 등은 유지하고 기한 입력에 오류를 연결한다. 01은 일수 자체를 반환한다. 03은 기한 오류 400에서 문서를 만들지 않는다. UTC 오늘은 01 초기화 기준, 날짜 자체는 1900~9998 달력일이다. 발행일을 변경해도 사용자가 본 기한은 자동 재산출하지 않고 03에서 기한≥발행일을 검사한다. 자정·월말·DST·시간대 변경으로 저장일을 옮기지 않는다.
 
 <a id="api-invoice-09"></a>
 ## API-INVOICE-09 — 공간 청구 표시 설정 저장
 
 - **연결 요구·관계:** [REQ-INV-005](../../FUNCTIONAL_SPEC.md#fn-req-inv-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-inv-005)
-- **호출 화면·소비자:** User Web — 청구 목록의 표시 설정 및 문서 미리보기; 설정 변경은 해당 작업공간 Owner 행동 중 `PUT`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Invoices application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `PUT /api/workspaces/:workspaceId/invoice-settings/presentation` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `InvoicePresentationRequest`:** body expectedRevision:int,layout:Studio/Foundation/Classic,paymentLayout:Side-By-Side/Single-Column,timesheet:boolean,lockAttachments:boolean,partialPayments:boolean,tipping:boolean,projectName:boolean,hideUnits:boolean,preciseRate:boolean,otherPayment:boolean. 저장되는8개 표시값을 모두 명시한다.
-- **응답 DTO 후보 `InvoicePresentationResponse`:** 200 presentation+revision. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 허용enum/bool검증→현재공간설정저장→기존청구미리보기도반영.
-- **저장·rollback·이력:** U: 표시설정+revision. 실제팁/부분결제/첨부보안기능실행아님. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-INVOICE-09+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 기존 전용 청구/수납 API 없음. PaymentConnection은 온라인 수납 연결 책임 후보이며 제품 구독과 분리. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [invoice-types.ts](<../../../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [invoice-values](<../../../../FE/user-web/src/features/invoices/model/invoice-values.ts>) · [invoice-workspace](<../../../../FE/user-web/src/features/invoices/components/invoice-workspace.tsx>). event key `onehand.invoice.presentation.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+
+**PUT /api/workspaces/:workspaceId/invoice-settings/presentation** · SaveInvoicePresentation. N+O의 설정창 명시 저장. 원본 id:ID·expectedRevision:R과 아래 두 enum 문자열·timesheet 외 일곱 boolean을 모두 평면 JSON으로 제출한다. 편집 가능한 아홉 값만 전체 교체한다. 07의 동명 필드와 타입이 같다. 전체 설정을 얻지 못한 화면은 PUT을 호출하지 않는다. 두 설정의 독립된 전체 PUT은 한쪽의 누락으로 다른 쪽을 초기화하지 않는다.
+
+- [validateInvoicePresentation](../../../../FE/user-web/src/features/invoices/model/invoice-values.ts)의 Object.entries는 존재하는 추가 boolean과 누락 boolean을 걸러내지 못한다. live 입력·응답 adapter와 서버는 정확한 키 집합을 비교한다. 누락, 추가 boolean, null, "true", 0/1, enum 대소문자·공백·하이픈 오류는 400. timesheet는 서버 보존값이다. 같은 값이어도 09에 보내면 추가 필드로 400이다. 기존 false·true는 모두 UPDATE 대상과 입력 지문에서 제외해 유지한다. 읽기 전용 값의 echo와 별도 충돌 검사를 두지 않는다. 비활성 select의 "link"는 필드가 아니다.
+- 별도 결제·파일 조회 성공이나 특정 청구서 존재는 선행 조건이 아니다. 성공하면 해당 W의 표시 원본만 +1, 설정창 닫기·현재 표현 갱신. 같은 값·닫기·실패·재전송도 [공통 처리](#settings-lifetime)를 따른다.
+
+```http
+PUT /api/workspaces/18000000-0000-4000-8000-000000000004/invoice-settings/presentation
+Idempotency-Key: 18000000-0000-4000-8000-000000000009
+```
+```json
+{"id":"18000000-0000-4000-8000-000000000002","expectedRevision":0,"layout":"Foundation","paymentLayout":"Single-Column","lockAttachments":true,"partialPayments":false,"tipping":true,"projectName":false,"hideUnits":true,"preciseRate":true,"otherPayment":true}
+```
+```json
+{"kind":"presentation","id":"18000000-0000-4000-8000-000000000002","revision":1}
+```
+
+200 InvoicePresentationResponse={kind:"presentation",id:ID,revision:양의 R}. 최초 결과와 재생 DTO 동일. 결과에 당시 원문 또는 다른 사용자의 최신 변경값을 담지 않는다.
+
+<a id="presentation-effects"></a>
+### 표시 효과와 기존 문서
+
+[설정창](../../../../FE/user-web/src/features/invoices/components/invoice-settings.tsx) · [설정 표본](../../../../FE/user-web/src/features/invoices/components/invoice-preview.tsx) · [저장본 표시](../../../../FE/user-web/src/features/invoices/components/invoice-document-readonly.tsx) · [고객형](../../../../FE/user-web/src/features/invoices/components/invoice-customer-preview.tsx) · [패널](../../../../FE/user-web/src/features/invoices/components/invoice-preview-panels.tsx). 초기값은 R0 목 기준·[운영 후보](../DB-SCHEMA/INVOICE_SETTINGS.md#initialization). 두 레이아웃과 일곱 체크박스는 편집 가능한 O가 대기 중이 아닐 때만 변경한다. bool은 DB 동명 boolean이며 false도 필수다.
+
+| API 키·화면 의미 | 초기·허용값 → DB | 창 안 표본의 로컬 반응 | 상세·고객형·실제 효과 |
+| --- | --- | --- | --- |
+| layout · 청구서 레이아웃 | Studio / Foundation / Classic, 첫 값 기본 → 동명 enum | class 변경, Foundation 헤더 분기 | 편집기도 layout 사용. 읽기 문서 data-layout 반영. 회사 브랜드 갱신 없음 |
+| paymentLayout · 결제 영역 배치 | Side-By-Side 기본 / Single-Column → SIDE_BY_SIDE / SINGLE_COLUMN | 표본 변화 없음 | 고객형 data-payment-layout에 사용. 청구 항목·결제 수단 변경 없음 |
+| timesheet · 시간 기록 링크 | true, 기존 bool 유지 | 시간 기록 표시 선택기 비활성, 표본 변화 없음 | 허용 시간 내역이 있을 때 고객형 링크·읽기 범위 표시. 원본 시간 권한 없음 |
+| lockAttachments · 입금 후 첨부 파일 공개 | false, bool | 켜면 안내 | 이름 표시는 유지. 첨부가 있고 paidMinor<totalMinor일 때 안내. 실제 접근 제어 없음 |
+| partialPayments · 일부 금액 결제 허용 | false, bool | 선택 상태만 | 저장만 지원. 기존 비구독 수동 일부 입금 가능 여부를 바꾸지 않음 |
+| tipping · 결제 후 팁 허용 | false, bool | 선택 상태만 | 저장만 지원. 팁 징수·잔액·장부 변경 없음 |
+| projectName · 프로젝트 이름 표시 | true, bool | Demo Project 제목 | 저장 당시 프로젝트 별도 제목만 제어. 시간표 안의 이름·원문을 지우지 않음 |
+| hideUnits · 항목 단위 숨기기 | false, bool | 수량 열 숨김 | 읽기 수량 및 fixed 이외 단위 접미사 숨김. 편집값·시간표 초·단가 유지 |
+| preciseRate · 단가 소수 셋째 자리 | false, bool | 단가 최소 3/2자리 | 실제 읽기 항목 단가 3/2자리. 19.99 → 19.990, 합계·시간표 원시 요율 불변 |
+| otherPayment · 기타 지급 방식 표시 | false, bool | 표본 변화 없음 | 고객형 추가 안내. 13의 카드 활성 판정·외부 연결·수납 수단 신설 없음 |
+
+- 설정창은 문서가 0건이어도 정적 Joe Studio·1002·2024-02-07·100000cent($1,000.00) 등 표본과 초안만 사용한다. 새 레이아웃을 보고 닫으면 미확정 변경을 폐기한다. 실제 상세·내부 고객형은 [02](#api-invoice-02)의 저장본 및 currentPresentation을 사용한다. 미저장 항목·설정·임시 파일을 실제 고객형에 섞지 않는다. 고객·회사·프로젝트 당시 이름, 번호·날짜·항목·노트·세금 ID·할인 후 세금·금액·입금/잔액은 문서값이다. 사용자 문자열은 escape한 일반 텍스트와 개행으로 렌더한다.
+- 02 detail은 표시 id·revision·layout만 필요하다. preview는 결제 배치·기타 안내와 읽기 문서·PDF·시간표용 여섯 boolean(기타 안내 포함)을 [02 표](#api-invoice-02)대로 받는다. partialPayments·tipping은 현재 소비처가 07 설정창뿐이므로 02에서 생략한다. live adapter는 각 화면에 맞게 타입을 좁히고 빠진 키를 false로 합성하거나 07 응답을 합치지 않는다. 04 저장 실패로 남은 초안은 표시 변경과 분리한다.
+- timesheet=false면 preview 시간 항목 entries=null, true면 저장 사본만 표시한다. 전체 시간 항목 없음의 빈 집합과 비공개 null은 다르다. 상세 편집 자격의 재선택용 entries는 02 별도 규칙이다. 숨겨도 항목 금액 보존, 시간표 링크·행·기간·건수를 null에서 합성하지 않는다. PDF 패널은 읽기 전용 표현, share는 인증이 필요한 동일 D의 허용 경로만 복사한다. 목 URL 전체 복사와 달리 q·임의 query·인증값·hash를 공유하지 않는다. 외부 공개·실제 PDF 생성/다운로드·공개 청구 생성기 연결은 없다. 목은 직접 시간표 패널에서 비활성 안내 전에도 프로젝트 문구를 구성한다. live는 비활성·0건을 먼저 검사해 해당 안내 후 같은 preview로 복귀한다. projectName=false는 별도 문서 제목만 숨기며 허용된 시간표 안의 프로젝트 표시는 유지한다. 둘 다 인가 수단은 아니다. 고객형 진입 전 dirty 편집은 기존 확인을 거쳐 폐기/머물기를 구분하고, 진입 취소 시 입력을 유지한다. 패널 닫기는 같은 문서·허용 쿼리·hash와 호출 초점을 복원한다. 편집 복귀와 고객·프로젝트 복귀는 검증된 출발 경로로 한정한다.
+- V517-24·25 기준 시간 항목은 (seconds/3600).toFixed(3), 프로젝트 시간 탭은 Intl 소수 2자리. 27초는 이진값의 0.007 / 0.01(정확한 유리수 half-up 0.008과 구분), 54초는 0.015 / 0.02(동일 이진값의 toFixed(2)는 0.01), 3607초는 1.002 / 1.00이다. 큰 합산 초가 Number 안전 정수를 넘으면 quantityDisplay=null과 원시 초 십진 문자열로 대체한다. 시간표는 당시 작업명·날짜·시분초·요율·금액과 허용 메모, 비Owner note=null. D·문서 R·항목 id·PreviewTimeLine.position으로 언어 전환 전후 같은 행을 유지한다. 원본 시간·작업·팀원 ID를 보내지 않는다.
+- 헤더·문서 전용 로고·hideLogo·생성 브랜드 fallback과 첨부는 D09·[5-5](../DB-SCHEMA/ASSET.md) 소유. 표시 옵션이 꺼지거나 미납 안내가 있어도 AssetLink를 종료하거나 파일 권한을 부여/회수하지 않는다. 04의 assetId, 전달 대상 refId, 02의 허용 참조와 ASSET-02의 실제 바이트 인가를 분리한다. 최신 접근·활성 부모 확인, 변경 시 요청 중단·Object URL 해제·캐시 제거. 표시만으로 비밀 파일을 보호하지 않는다. 현재 ACTIVE와 별도 전달 사본을 각각 인가한다. RETAINED는 보존 근거이고 RELEASED는 종료된 참조다. 어느 쪽도 현재 읽기 권한으로 쓸 수 없다. 정리와 실제 읽기가 겹치면 5-5의 객체·참조 재검사와 읽기 보호 절차를 따르며 09는 그 잠금에 참여하지 않는다.
+
+| 현재 D | 본문 04·시간 준비 | 공간의 08·09 / 02 현재 표현 | 협력 제한 |
+| --- | --- | --- | --- |
+| 미입금 Drafted | N+O+J 가능 | N+O / N+J | 미결 전달 없을 때 |
+| 일부 입금 Drafted | 불가 | 동일 | 재전달 금지 |
+| Scheduled | 불가 | 동일 | 이전 예약 사본 유지. 취소 후 D 상태 재조회 |
+| 미입금 Sent | 불가 | 동일 | 새 전달은 별도 검증 |
+| 일부 입금 Sent | 불가 | 동일 | 수납액 불변·재전달 금지 |
+| Paid | 불가 | 동일 | 추가 수납·재전달 금지 |
+| 진행 중 전달 | 충돌 변경 보류 | 동일 | 진행 상태 구분, 당시 사본 보존 |
+| 전달 결과 불명 | 충돌 변경 보류 | 동일 | 외부 확인 전 새 실행 없음 |
+
+- 표시 변경과 02가 겹치면 한 시점의 D·표현 조합만 응답한다. 변경 신호·복귀 시 두 판본을 비교해 새로 읽는다. 04·입금은 표현을 조건으로 삼지 않는다. D와 표현이 둘 다 바뀌면 새 02를 받고 이전 편집 초안과 대조한다. 이전 D로 강제 저장하지 않는다.
+- 5-19에 인계할 조건은 저장본 판본·선택한 파일·시간 사본과 사용 표현의 동일 시점 확인이다. 목 invoice-delivery-adapter의 snapshot은 revision·issued·due·totalMinor·note·content만 복제한다. 전달창에 표시 판본 확인 절차가 없다. 따라서 표시값 동결은 다음 조건부 협력안이다. 실제 전달물에 공간 표현을 사용하면 02 preview에서 실제 확인한 동일 D·문서 R과 표시 id·R을 전달 입력에 포함하고 접수 T에서 표시 공유 → D 배타 → 시간·파일 순으로 재검사한다. detail의 layout만 보거나 확인값이 없으면 값을 추측하지 않고 확인 단계부터 다시 거친다. 선행 09로 R이 변했으면 재확인, 접수가 먼저면 해당 표현 사본과 전달 의도를 함께 확정한다. 이 경우 예약도 접수 때 고정하고 실행 때 최신 설정으로 교체하지 않는다. 이미 보낸 표현을 현재 02에서 복원하지 않는다. 표현 자체가 외부로 나가는지·실제 렌더링 범위·공급자 결과는 5-19/Q-027에서 재확인한다. 10~12의 상세 계약은 여기서 확정하지 않는다. 사용하지 않으면 표시 판본으로 전달을 막지 않는다. 예약 취소·입금·파일 읽기는 표시 잠금과 무관하고 09는 기존 전달·예약·입금 결과를 변경하지 않는다.
+- 13의 최소 표시·연결 오류 Retry는 5-20 소유다. 구독형 수동 입금 제한, 5-25 장부 수입과 고객·프로젝트 잔액, 5-29 검색/대시보드 집계에 새 결제 효과나 07 직접 조회를 만들지 않는다. 이미 준비한 장부 CSV·수납별 기록을 설정 변경으로 재생성하지 않는다.
+
+<a id="settings-lifetime"></a>
+### 07~09 공통 확정·복구와 화면 수명
+
+1. [InvoiceWorkspace](../../../../FE/user-web/src/features/invoices/components/invoice-workspace.tsx)는 /app/invoices 진입 때 useInvoices의 목 합본과 별도 결제 연결을 사용한다. live 목록은 01, 카드 표시는 13. tab=defaults일 때만 07 defaults, view=settings로 창을 연 경우 07 presentation을 읽는다. 둘은 같은 주소에서 공존할 수 있다. 동일 사용자·W·M·접근 R·view·방문 세대의 검증된 결과만 잠시 재사용하고 재진입·접근/판본 변경 시 다시 읽는다. 최초 로딩·실패·실제 공란은 구별한다. 목의 preparedAt은 현재 entry.key에서 placeholder가 아닌 성공 데이터를 확보했다는 표시다. preparedData는 당시 데이터 ref이며 두 설정 편집기의 initial은 query.data에서 받는다. 목록 검색만 바뀌면 조회를 재사용한다. 일반 publish의 version 변경으로 편집기를 초기화하지 않으며 placeholder·조회 중·실패한 자료로 저장하지 않는다. 한쪽 실패는 해당 Retry만 표시하고 다른 쪽 값으로 보충하지 않는다. 13 실패도 미연결로 바꾸지 않는다.
+2. view=payments, view=create 및 기존 create=invoice, D 상세·view=preview와 panel은 독립 경로다. 반복된 단일 제어값·잘못된 tab/view·D와 settings 조합·외부 P는 원 화면 정리 안내를 제공한다. 목은 create=invoice와 view=settings/payments에 두 조건을 모두 만족할 수 있다. live에서는 다른 모달을 가리키는 조합은 안내 후 정리하고 view=create와 같은 생성 별칭은 한 번만 연다. 잘못된 청구 조건만 제거하고 허용 출발점으로 복귀한다. 설정 id·키·입력은 URL·history.state에 넣지 않는다. 회사 브랜딩 링크는 /app/settings/branding 이동 후 해당 화면의 별도 권한과 API를 사용한다. disabled fieldset만으로 링크 인가를 대신하지 않는다.
+3. [useInvoiceEditor](../../../../FE/user-web/src/features/invoices/hooks/use-invoice-editor.ts)의 draft는 렌더용, latest는 동기 입력, attempt는 최초 유효 제출의 structuredClone과 UUID다. 시작 원본의 id·R을 유지하고 조회 publish로 더 최신 R만 덧씌우지 않는다. 검증 전에는 명령 없음. pending은 동기 잠금으로 중복 클릭·추가 입력을 차단한다. 목은 저장 실패 후 그대로 Retry하면 같은 키와 값, 편집하면 attempt를 버리고 새 키를 쓴다. live에서 제출 전 검증 실패는 바로 수정한다. 전송 후에는 성공 확인 또는 적용 없이 끝난 근거가 있어야 해당 제출의 확인을 종료한다. 후행 요청의 400·403·409나 통신 실패로 선행 요청의 rollback을 추정하지 않는다. 접수 불명 중에는 새 의도를 자동 실행하지 않는다. 대기 중 취소·닫기는 현재 controller를 Abort하고 닫기 한 번만 소비한다. 목의 지연 저장은 취소돼도 서버 확정 여부는 07 결과로 확인한다. 붙여넣기·마지막 입력 직후 Enter도 latest를 읽는다. 접수 뒤 입력을 바꿔도 원 요청이 이미 실행 중일 수 있다. 결과가 불명확하면 아래 5번과 별도 수정본 충돌 절차를 따른다.
+4. [D14 T1·T2](../DB-SCHEMA/INVOICE_SETTINGS.md#atomic)를 각 PUT 안에서 순서대로 수행한다. T1은 현재 인가 → 원 키 우선 확인 → 새 키일 때만 현재 원본 id·R·입력 검증 → 결합. T2는 같은 결합과 실행 문맥·기한·최신 인가 → 단일 원본 조건부 전체 대입·R+1·필수 이력·적용 결과 공동 확정이다. 동일 값도 명시 저장하면 +1이다. T1 전 거절·rollback은 결합 없음, T2 rollback은 BOUND 유지다. 낡은 R은 409, 다른 W나 현재 원본과 다른 id는 신규 대상 조회에서 404다. 목 intents의 W·actorId·종류별 무비교 재생과 달리 live는 W·M에서 두 PUT의 키를 공유한다. 접수 후 같은 키의 다른 유효 대상·종류·정규 입력은 409다. 재생은 최신 설정 R 검사를 앞세우지 않는다.
+5. 응답 유실은 07 result에서 원 종류·id·기대 R+1을 확인한다. 키가 다른 입력에도 쓰였을 가능성이 있으면 결과만으로 값 일치까지 판정하지 않고 최초 **같은** 입력으로 PUT 재생해 지문 일치를 확인한다. unobserved는 미접수 확증이 아니다. bound는 결합만 됐다. 둘 다 최초 로그인 세대·소속 판본·원 입력이 유지될 때 동일 키 PUT만 명시 재시도하고, bound는 실행 상한 전이어야 한다. closed는 미적용 종료다. 410·키 유실은 성공도 실패도 증명하지 못한다. 07은 확인만 하고 늦은 PUT의 실행을 예약·취소하지 않는다. 만료·취소·이탈이 DB 취소를 보장하지 않는다. 제출 전 같은 로그인 문맥의 앱 메모리에 W·M·설정 종류·id·기대 R·키·확인 상태를 등록한다. 닫힌 폼의 ref와 분리하여 이탈 후 복귀 시에도 해당 항목의 결과부터 확인한다. 제출 원문은 허용된 편집 수명 안에서만 유지한다. 일반 저장 성공은 해당 항목만 정리하며 확정 후 조회 실패에는 적용 R과 GET 복구 표시를 남긴다. 세대가 달라지면 기존 캐시를 지우고 원 키를 안전하게 보유한 경우에만 현재 동일 M·A·O로 07 결과를 확인한다. 이전 로그인 세대의 미확정 쓰기는 재개하지 않는다. 이때 unobserved인 키의 새 접수를 막는 주체는 FE다. 서버가 원 실행 문맥의 일치를 강제할 수 있는 최초 시점은 T1 commit이다. APPLIED만 현재 동일 주체에게 입력 일치 후 PUT 재생도 가능하다. 하드 새로고침·새 탭에 메모리 키 복구를 보장하지 않는다. 재가입은 새 M이다. 키 유실 시 원 의도 특정 불가, 입력 유실 시 재구성·재실행 불가. 최신 원본을 확인하고 불확실성을 알린다. 다른 사람 저장과 값 일치만으로 성공 안내하지 않는다. 원 의도를 복구할 수 없거나 미관측이 계속되면 변경을 취소로 단정하지 않는다. 아래 별도 의도 규칙을 적용한다.
+6. 목 store는 저장된 SavedSetting을 publish하고 onSaved(id)를 호출한다. live는 200 또는 확인된 applied에서 **확정과 조회 상태를 분리**한다. 성공 즉시 원 결과 기록·제출 잠금 종료 후 해당 07 최신 원본을 받기 전까지 낡은 R 재저장 금지. 후속 GET 실패는 저장됨·갱신 실패 안내와 GET Retry만 제공한다. 최신 R이 더 크면 이후 변경 표시, 새 초안이 있으면 분리해 비교한다. live에서는 허용된 07 값만 path의 W와 합쳐 SavedSetting을 구성하고, 최소 결과를 values로 전달하지 않는다. 09 성공 뒤 모달을 다시 열어 GET하지 않고 무효화한 값을 다음 소비 때 읽는다. 같은 id의 낮은 R이나 다른 id를 후속 성공으로 적용하지 않는다. 목의 동일 키 입력 무비교 재생·원본 전체 반환을 live에 요구하지 않는다. 확인 대기 중 수정 초안을 별도로 보존하되 ID·기대 판본을 뒤에서 갈아 끼우지 않는다.
+7. 08은 기본값 탭 유지·성공 알림, 다음 입력에서 해제. 기본값과 다음 01 create-context만 무효화한다. 09는 창을 닫고 바로 이어지는 방문에 한 번만 pendingNotice 전달, 해당 07과 W의 02 detail·preview 무효화. 목록·입금·장부·13 전체를 다시 쓰지 않는다. 08 취소는 tab·view 해제, 09 취소·닫기·Escape는 view 해제 후 탭 유지. 일반 탭에는 모달 Escape 규칙을 붙이지 않는다. 목의 entry.key 교체로 배경 편집기가 다시 만들어질 수 있어 전환 전 미저장 폐기를 구별한다. 다른 화면으로 이동한 뒤 더 이상 초안을 적용하지 않는다. 뒤로·앞으로·같은 URL 재진입은 새 방문이다. useInvoiceEntry는 location.key·runtime revision·contextRevision·epoch를 조합한다. 현재 목은 tab=defaults에서 설정창을 열거나 닫으면 key가 바뀌어 배경 기본값 편집기를 다시 만든다. live에서는 같은 탭에서 설정창을 열기 전에 dirty 기본값을 버릴지 확인하고 취소하면 입력·초점 유지, 진행하면 폐기한다. 창 뒤 편집기는 비활성화하고 창 종료 시 최신 허용 원본으로 복귀한다. 09 성공 자체가 08을 저장하거나 다른 탭의 기본값 초안을 폐기하지 않는다.
+8. AbortSignal을 adapter까지 전달한다. 요청·성공·실패·finally·Retry·focus·toast 모두 계정/로그인 세대/W/M·접근 R/방문 키/설정 종류·id/요청 controller를 대조한다. reset·publish·닫기·이탈 시 이전 요청이 새 창의 busy를 해제하거나 뒤늦게 닫지 않는다. 권한 회수 시 값·초안·결과 키·미리보기·캐시 폐기. 언어 전환은 같은 업무 방문에서 값·오류 코드·선택·초점을 유지하고 한국어/일본어/영어 안내만 다시 표시한다. IME composing·isComposing·229 및 compositionend 직후 보호 구간에는 Enter를 무시한다. 첫 오류 field, 저장 실패 alert, 성공 status, 닫기 후 유효한 호출 버튼으로 이동하되 사용자가 옮긴 외부 초점을 빼앗지 않는다. 좁은 화면·확대·키보드·동작 줄이기에서 경고·컨트롤·복귀를 확인한다. 모달 안에서 초점을 유지하고 닫기 후에는 실제 호출 버튼, 직접 진입은 유효한 제목으로 복귀한다. label·aria-invalid·오류 설명을 연결한다. 대기 중 닫기·브랜딩 이동 시 이전 요청의 완료 알림은 인계하지 않는다.
+9. **수정본 충돌**. bound이면 동일 제출 복구 또는 closed·applied 확인 전까지 수정본 제출을 보류한다. unobserved가 지속되거나 원 키가 유실된 경우 무한 재시도하지 않는다. 미확정 사실과 뒤늦은 저장 가능성을 알리고 같은 원본을 다시 읽는다. 같은 R이라면 기존 입력과 새 입력 중 한쪽만 적용될 수 있음을 사용자가 확인한 별도 제출에 한해 새 키를 쓴다. R이 달라졌으면 현재값과 별도 초안을 비교한 후 다시 명시 저장한다. 원본 교체·권한 변경이면 이전 편집 문맥을 종료한다. 어느 경우에도 과거 요청을 취소했다고 표시하거나 다른 제출의 성공을 현재 입력에 붙이지 않는다.
+
+### 관측·호환·후속 실행
+
+- [C09](COMMON.md#observability)의 event key는 07 onehand.invoice.settings.succeeded/failed, 08 onehand.invoice.defaults.succeeded/failed/replayed, 09 onehand.invoice.presentation.succeeded/failed/replayed로 각 끝 단어를 선택한다. 읽기 debug, 변경·재생 info, 입력·권한·충돌 warn, 저장소 실패·불명 error. application logger port로 안전한 requestId·view·종류·commitState·오류 코드·지연·retryable만 구조화해 기록한다. 진단 전송 장애와 필수 업무 이력 실패를 구분한다. TLS·DB 및 백업 암호화·최소 DB 역할·키 분리/교체를 운영 전 확인하고 설정·결과를 공개 번들·referrer·분석 이벤트·영속 Query 캐시에 넣지 않는다. URL 원문·식별자 원문·세금 번호·노트·비율·설정값·본문·제출 헤더·세션·쿠키·지문은 프록시/서버/추적/FE 로그에서 제거한다.
+- 현재 전용 BE 없음. 4단계의 합본 GET·id 없는 PUT·전체 값 성공 DTO에서 분기 GET·id 필수 PUT·최소 결과로 바꾼다. 구 소비자를 조사하고 adapter와 계약을 함께 전환한다. 무분기 요청·timesheet echo·부분 PUT은 의미를 추정해 저장하지 않는다. mock/live 경계를 유지하며 [한글 주석](COMMON.md#comments)과 D14 실제 DB COMMENT, CORS·오류 mapping·DTO key 일치가 전환 조건이다.
+- 후속 실행은 [점검표](../../EXECUTION_PLAN.md#stage5-18-draft-20261227)의 각 시작 조건·응답·남는 값으로 수행한다. 특히 07 빈 W/한쪽 손상·권한 회수·기한 경계, 08 숫자·Unicode·기본값/T1 교차, 09 누락·추가 옵션·두 탭·표본/실문서·파일 접근, 공통 commit 단절 후 타인 저장·오래된 화면에서 새 방문으로의 지연 응답을 검증한다. 이 문서는 실행 증거가 아니다.
+
+---
 
 <a id="api-invoice-10"></a>
 ## API-INVOICE-10 — 청구 즉시 전달·예약 접수
