@@ -82,6 +82,13 @@
 - 부분 UNIQUE(assetId) WHERE bindingKind=CURRENT는 최초 연결 하나의 신원을 보존한다. 교체 후 RETAINED·RELEASED가 되어도 재부착하거나 COPY를 최초 결과로 재생하지 않는다. 같은 부모·슬롯 종류에서 같은 파일의 ACTIVE 중복은 부분 UNIQUE(scopeKind,scopeId,ownerKind,ownerId,slot,assetId)로도 막는다. 기존 첨부 배열은 잠근 소유 행의 assetId → slotId·refId 대응으로 유지하고 신규 항목만 영속 ID를 발급한다. 다른 질문으로 옮기거나 같은 명칭으로 대체한 입력은 유지로 보지 않는다. 원본과 복사본의 수명은 독립이다. 출처가 필요한 복사·발송은 업무 이력에서 원본 판본과 참조를 기록하며 원본 ACTIVE를 복사본의 계속 사용 조건으로 두지 않는다.
 - `CURRENT`는 최초 업무 연결, `COPY`는 독립 편집 가능한 새 소유자, `SNAPSHOT`은 표시값과 파일 버전을 고정한 불변 연결이다. 파일명은 같은 원본의 보호된 표시명을 사용하고 업무가 이름을 따로 바꾸는 기능을 가정하지 않는다. 부모/자식 ID, 표시 순서, 게시 판본, 당시 로고 선택·숨김, 전달 첨부 선택 등 변경 가능 값은 해당 업무의 저장본에 고정한다.
 
+<a id="asset-delivery-owner"></a>
+### DELIVERY 소유 ID와 전달본 접근
+
+- [제안](PROPOSAL.md)과 [청구](INVOICE.md#invoice-fulfilment)는 W 안에서 DELIVERY 이름을 공유한다. ACTIVE 슬롯 유일성은 두 부모의 슬롯이 다르면 충돌을 잡지 못한다. 양쪽 접수 T와 이행 모두 신규 전달 UUID 결정 뒤, 전달 INSERT·자산 잠금 전에 Assets의 동일 context port로 소유 키를 선점한다. 요청자에게 전달 ID를 받지 않는다.
+- W와 전달 ID(각 UUID 네트워크 순 16바이트)를 ASCII `ASSET-DELIVERY`·0바이트 뒤에 붙여 SHA-256 앞 8바이트를 signed big-endian int32 쌍으로 해석한다. `pg_try_advisory_xact_lock(int,int)` 실패 시 대기 없이 T 전체를 되돌린다. 시간 키와 우연히 겹쳐도 역순 대기하지 않는다. 이후 별도 READ COMMITTED 문장에서 양 모듈의 존재 확인 port와 기존 모든 상태의 DELIVERY 링크를 검사한다. 기존 부모·고아 참조와 겹치면 미확정 ID만 다시 발급한다. 확인 불능은 중단한다. T당 한 전달, 같은 T의 FK·슬롯·중복 검사도 유지한다. 다른 모듈 repository를 직접 열지 않는다. 기존 충돌은 이행 격리한다.
+- 제안은 5-14 당시본 규칙, 청구는 5-19의 HEADER·LOGO·BRAND·ATTACHMENT 전체를 SNAPSHOT으로 연결한다. 노출 대상과 보존 대상은 다르다. 발신용 내부 읽기는 처리권·소유자·허용 슬롯·선택 집합·ACTIVE를 확인해 보존 중인 링크로 제한 크기 버퍼를 T 밖에서 읽는다. 미해소 제출 동안 ACTIVE를 종료하지 않는다. 버전·길이·digest와 자격을 실제 제공 직전 새 T에서 다시 확인하고 실패하면 버퍼를 버린다. 대기 중 물리 삭제를 막는 근거는 보호 참조다. 원격 읽기 동안 DB 잠금을 잡지 않는다. 수신자나 브라우저가 DELIVERY ID만으로 읽지 못한다.
+
 <a id="lifecycle"></a>
 ## 3. 상태와 외부 처리
 

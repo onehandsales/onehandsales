@@ -1,6 +1,6 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 이후와 실제 구현은 미착수다.
+4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-20 이후와 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
 
@@ -202,3 +202,11 @@
 - [현 Prisma](../../BE/prisma/schema.prisma) 32개 모델과 [SQL](../../BE/prisma/migrations) 75개를 구분했다. User의 개인 정보·Workspace/WorkspaceMember·Actor·AuthDevice/AuthSession은 접근과 참조 기반이다. 20260913010000 공간, 0918010000 Actor, 0921010000 소속 FK, 1008030000 Actor 복합 키를 따른다. 0921020000 ObjectDefinition·AttributeDefinition·RecordDefinition·RecordAttributeValueDefinition 및 1017050000 ViewAttributeSettingDefinition·ViewGroupSettingDefinition은 CRM 값·보기 설정이다. W별 원본 ID·독립 판본·조건부 전체 저장·문서 사본을 제공하지 않는다.
 - 과거 Product(20260611020000)·Deal/DealProduct(0612000000/010000)·통화 변경(0728020000)의 정수 가격·KRW와 0910040000 제거, UserNotificationSetting·BrowserPushSubscription(0722010000)과 0910020000 제거, FollowUpMessage·전달 기반(0724020000)과 0910010000 제거를 현재 청구 설정에 재사용하지 않는다. 푸시 구독·제품 이용 구독·카드 연결·고객 청구는 다른 업무다. 전용 원본·수납 공급자·설정 결과를 현재 schema에서 찾지 못했다.
 - WorkspaceCompany·개인 표시 설정·Invoice·InvoiceCommand도 선행 draft다. [신규 D14](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#models)는 2개 원본과 두 저장 공용 제출·결과 1개를 제안한다. 실제 운영 DB의 누락·과거 자료·배포 상태·COMMENT는 조사한 소스만으로 단정하지 않는다.
+
+<a id="invoice-effects-evidence"></a>
+### 5-19 전달·예약 취소·입금 · 2026-12-27 KST
+
+- [실제 Guard](../../BE/src/shared/presentation/guards/auth.guard.ts)의 토큰 사용자 해석과 [오류 필터](../../BE/src/shared/presentation/filters/http-exception.filter.ts), [T 어댑터](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)를 대조했다. 전용 10~12 controller·수납 원장·예약 처리/대사 구현은 확인되지 않았다. 전역 pipe·scope·다중 ID·결과 응답, DB 행/의도 잠금과 발신 worker는 신규 설계다.
+- [위 Prisma·75개 SQL 대조](#invoice-settings-evidence)를 재확인했다. 20260724020000 FollowUpMessage·FollowUpMessageTarget·FollowUpDeliveryAttempt·FollowUpConsentNotice는 20260910010000에서 제거됐다. 과거 알림/푸시·거래·상품, generic Object/Attribute/Record·View 설정에는 청구별 시점 금액·명령 결합·예약 취소와 시간 충돌의 공동 제약이 없다. 현재 계정·공간·소속·Actor는 참조 기반이며 회사·고객·프로젝트·TimeEntry·파일·제안 전달·D09·D14는 선행 draft다. [네 신규 모델과 두 설계 확장](COMMON/DB-SCHEMA/INVOICE.md#invoice-fulfilment)은 기존 운영 자료나 제품 구독 결제의 재사용을 전제하지 않는다.
+
+[별도 검토](EXECUTION_PLAN.md#stage5-19-review-20261227)에서 현재 전역 ValidationPipe의 변환·EmptyRequestPipe의 빈 객체 허용과 11의 무본문 조건을 구분했다. 원시 중복 키·실제 body 바이트 검사와 02·10~12의 트랜잭션별 격리 수준 및 context 강제는 추가 구현 대상이다. 기존 읽기 격리·쓰기 timeout만으로 충족했다고 보지 않는다.

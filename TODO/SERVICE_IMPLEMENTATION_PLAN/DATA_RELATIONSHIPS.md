@@ -2,7 +2,7 @@
 
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
 
-**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
+**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
 
 ## 기준과 읽는 방법
 
@@ -72,7 +72,7 @@
 | D06 시간 | 시간 기록은 프로젝트 1·기록 팀원1·작업0..1. 저장 후 작업이 없어져도 기록/당시 작업명 유지. [시간 원본·제출 의도](COMMON/DB-SCHEMA/TIME.md#time-ownership)는 다른 수명이다. 실행 타이머는 현재 사용자/공간의 V 상태이며 저장 기록과 별개 | TIM, INV-004 |
 | D07 서비스 | 공간 서비스, 선택 분류, 읽기 전용 템플릿/원본 분류. 서비스 1 → 분류0..1; 분류1 → 서비스0..N. 문서로 가져간 내용/단가와 원본 독립 | SVC, PRO-002, INV-003 · [D07 상세](COMMON/DB-SCHEMA/SERVICE.md#service-ownership) |
 | D08 제안·계약 | 제안/계약 각각 고객1·프로젝트1. 제안의 섹션/패키지·전달 이력·내부 수락·보관, 계약의 당사자/범위/지급 조건·작성자 서명. 회사·수신자·가격·브랜딩의 시점 저장본 필요 | PRO, CON · [제안 5-14](COMMON/DB-SCHEMA/PROPOSAL.md) · [설정과 규칙 5-15](COMMON/DB-SCHEMA/PROPOSAL.md#proposal-automation) |
-| D09 청구·수납 | 청구서 고객1·프로젝트1, 항목0..100·입금0..N·전달0..N. 시간 항목은 선택 시간의 고정값/출처를 보유. 현재 시간 원본과 청구서는 N:M 복사 관계이며 같은 청구서 안에서는 시간 ID당1회다. 입금은 청구서1에 필수 | INV [5-17](COMMON/DB-SCHEMA/INVOICE.md)은 번호·내용·순서·저장 명령 및 한정된 준비 수명을 소유한다. 전달·입금은 후속이다. |
+| D09 청구·수납 | 청구서 고객1·프로젝트1, 항목0..100·입금0..N·전달0..N. 시간 항목은 선택 시간의 고정값/출처를 보유. 현재 시간 원본과 청구서는 N:M 복사 관계이며 같은 청구서 안에서는 시간 ID당1회다. 입금은 청구서1에 필수 | INV [5-17](COMMON/DB-SCHEMA/INVOICE.md)은 번호·내용·순서·저장 명령 및 한정된 준비 수명을 소유한다. [5-19](COMMON/DB-SCHEMA/INVOICE.md#invoice-fulfilment)는 전달·시간 충돌·시도·입금과 원 명령 결과·상태 전이를 소유한다. |
 | D10 폼 | 작업공간 폼1 → 질문0..100·게시본0..N·공유0..N·응답0..N이라는 논리. 현재 store는 최신 게시본과 응답 내부 snapshot을 보유하며 전체 과거 게시본 저장소를 요구하지 않음. 응답은 제출 시 게시본1, 공유0..1 | FRM |
 | D11 예약 | 캘린더 연결과 계정 소속 캘린더, 예약 유형·요일 구간/제외·고급 설정·브랜딩. 유형은 유효 연결/캘린더1에 종속. 공개 슬롯은 계산 결과, 예약 확정 객체는 현재 없음 | SCH, PRO-006 |
 | D12 장부 | 수동 수입, 청구 입금의 수입 투영, 비용·분류·반입 출처, 표시 선호. 비용의 고객/프로젝트는 선택, 분류0..1. receipt 수입은 receipt당1개의 조회 결과로 중복 집계 금지 | LED, INV-008 |
@@ -1491,13 +1491,13 @@ flowchart LR
 | 객체·업무 의미 | 청구 전달/예약 이력·선택수신자·첨부 |
 | 관계·수량·필수/선택 | 청구 1→전달 0..N, 전달→수신자 1..N·저장첨부 0..N |
 | 소유권·접근 | Owner, 수신자같은고객/공간, Scheduled 취소선행·수납후재발송거절 |
-| 저장·상태·삭제/보존 | M→S 목 Sent/Scheduled, 예약취소는 해당예약만; 실제 메일/자동실행없음 구독형은 카드 활성 상태를 내부 조회하며 화면 표시값을 승인 근거로 쓰지 않는다. |
-| 참조·독립 복사·시점값 | 수신자·문서 revision/금액·메시지 당시값보존 |
-| 독립/함께 확정 | 전달기록+상태 함께; 확정 전취소이력없음·동일 의도중복없음 |
+| 저장·상태·삭제/보존 | 목 Sent/Scheduled와 내부 접수·처리 중·불명·확정 구분. 구독형 카드 설정은 내부 조회한다. 아직 실행하지 않은 해당 WAITING만 취소하고 당시본은 보존한다 |
+| 참조·독립 복사·시점값 | 당시 승인 주소·문서 R·금액·제목·본문과 전체 파일 독립 참조, 실제 선택 순서 분리. 현재 표현은 사용이 승인될 때만 관찰·동결 |
+| 독립/함께 확정 | 전달마다 시간 관계·파일·문서·결과 공동 확정, 시도 0..N과 대사는 별도. 접수 R+1, 종결/최초 취소 R+2, 중간 처리 판본은 전달별 독립이다. 같은 문서의 재전달을 허용하고 타 문서는 FAILED도 충돌한다. [D09](COMMON/DB-SCHEMA/INVOICE.md#invoice-effects) |
 | 금액·날짜·일관성 | 발송합계>0, 예약발행일 UTC 오늘이후, 사건 instant 와날짜분리 |
-| 기존 모델 후보·근거 | B07 전달/예약의미 후보, 실제 메일작업 상세는후속 |
+| 기존 모델 후보·근거 | B07 과거 전달 구조와 구분. 5-19 내구성 있는 제출·결과 복구, 실제 공급자 조건은 별도 확인 |
 
-근거: [invoice-delivery.ts](<../../FE/user-web/src/features/invoices/model/invoice-delivery.ts>) · F075 / Q-002·Q-009·Q-013·Q-014·Q-015·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [invoice-delivery.ts](<../../FE/user-web/src/features/invoices/model/invoice-delivery.ts>) · F075 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013·Q-014·Q-015·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 별도 API 검토 보완: 같은 시간의 문서 간 초안 편입은 허용되지만, 발송/예약 시 다른 청구서의 취소되지 않은 delivery snapshot에 포함된 시간과 중복되면 거절한다. 원본 시간/billingStatus는 변경하지 않으며 예약 취소는 해당 delivery만 제외한다(S4-V05 정정). [근거](../../FE/user-web/src/features/invoices/data/invoice-delivery-adapter.ts).
 
@@ -1513,11 +1513,11 @@ flowchart LR
 | 소유권·접근 | Owner·잔액있는일반 청구, subscription 수동입금거절 |
 | 저장·상태·삭제/보존 | M→S, 입금취소/삭제 UI 없음; 닫기/조회실패로 입금삭제안함 구독형 거절 창의 카드 표시에는 13을 읽고, 성공한 일반 수납만 입금별 장부 수입으로 한 번 투영한다. |
 | 참조·독립 복사·시점값 | receipt 금액·통화·입금일·기록시각/메모 고정; 알림은의도 |
-| 독립/함께 확정 | receipt 추가+paidMinor/잔액/상태함께, 장부별도수동수입중복없음 |
-| 금액·날짜·일관성 | 0<금액≤잔액, 입금일≤UTC 오늘, 기록시각 instant; 잔액 0=Paid |
+| 독립/함께 확정 | [입금 한 건](COMMON/DB-SCHEMA/INVOICE.md#invoice-payment-facts)·paidMinor·상태·판본·제출 결과 공동 확정, 판본 순 입금 누계를 대조하고 차액은 파생한다. 수동 수입을 중복 생성하지 않는다 |
+| 금액·날짜·일관성 | 0<금액≤잔액, 입금일≤UTC 오늘, 기록시각 instant; 양수 총액을 모두 받은 경우만 Paid |
 | 기존 모델 후보·근거 | B07 입금원장후보, D12 조회투영연결; 실제 PG 결과아님 |
 
-근거: [invoice-receipt.ts](<../../FE/user-web/src/features/invoices/model/invoice-receipt.ts>) · [invoice-receipt-adapter.ts](<../../FE/user-web/src/features/invoices/data/invoice-receipt-adapter.ts>) · [invoice-document.ts](<../../FE/user-web/src/features/invoices/model/invoice-document.ts>) · F077 / Q-002·Q-014·Q-018·Q-022·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [invoice-receipt.ts](<../../FE/user-web/src/features/invoices/model/invoice-receipt.ts>) · [invoice-receipt-adapter.ts](<../../FE/user-web/src/features/invoices/data/invoice-receipt-adapter.ts>) · [invoice-document.ts](<../../FE/user-web/src/features/invoices/model/invoice-document.ts>) · F077 / Q-002·Q-003·Q-004·Q-005·Q-013·Q-014·Q-018·Q-022·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-inv-009"></a>
 ### REQ-INV-009 — 운영자: 온라인 수납 준비
@@ -1815,12 +1815,12 @@ flowchart LR
 | 관계·수량·필수/선택 | 수동 수입→공간 1·청구/receipt 없음; 투영수입→receipt1·청구 1 |
 | 소유권·접근 | Owner 수동 추가/삭제; receipt 삭제로 우회 불가 |
 | 저장·상태·삭제/보존 | M→S 수동 수입, receipt 투영은 조회로 생성; 수동 삭제만 |
-| 참조·독립 복사·시점값 | receipt ID 로 중복 제거, 청구 입금을 수동수입으로 다시 복사 안 함 |
+| 참조·독립 복사·시점값 | receipt ID로 중복 제거. 장부 윤곽 invoiceReceipt와 현재 FE invoice는 같은 입금 출처다, 청구 입금을 수동수입으로 다시 복사 안 함 |
 | 독립/함께 확정 | 수동 수입 1건 확정/삭제, 청구 수납은 INV-008 단위 |
 | 금액·날짜·일관성 | 양수 minor·USD/EUR/GBP·1900~2100date-only, tax pre/after 는분류 |
 | 기존 모델 후보·근거 | B07 수입 후보, receipt 투영의 물리 중복 원장은 확정 안 함 |
 
-근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · F008, F015, F041 / Q-014·Q-018 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · F008, F015, F041 / Q-002·Q-003·Q-005·Q-014·Q-018 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-led-003"></a>
 ### REQ-LED-003 — 운영자: 비용 기록

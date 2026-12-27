@@ -1220,3 +1220,9 @@ User Web [제안 상세](../../FE/user-web/src/features/proposals/components/pro
 | CON-003·004 | ContractTour, ContractConversion, ContractSignatureDialog와 useContractSignature. 안내 상태·전환·서명은 서로 독립 | 12/13이 같은 판본을 보호한다. 10 result로 원 성공 확인 후 상세 재독. 목은 동명 서명이나 전환 완료를 판본보다 먼저 확인한다. 13에서 다른 키는 서명 전 판본까지 같아야 무변경이다 |
 
 원본의 Sent 표시만으로 발송 과정을 만들지 않는다. 현재 화면의 이름 입력·작성자 내부 기록·읽기 전용 전환까지만 대응한다. 실제 기기·키보드·IME·권한 회수·장애 검증은 [인계 기록](EXECUTION_PLAN.md#stage5-16-draft-20261227)에 남겼다. contract-store.test의 같은 키·외곽 공백 차이는 같은 제출이다. 다른 키의 낡은 판본까지 허용하는 근거는 없다. [별도 대조](EXECUTION_PLAN.md#stage5-16-review-20261227)에서 목록·선택지·사건별 소비와 지연 응답을 구분했다.
+
+### 5-19 직접 경로 보완 · 2026-12-27 KST
+
+[추적·점검](EXECUTION_PLAN.md#stage5-19-draft-20261227) · [10~12](COMMON/API-SPEC/INVOICE_API.md#invoice-actions). G61의 실제 입력은 한 명 선택, 미수정 때만 기본 ID, 저장된 첨부 선택, 확인 뒤 목 Sent/Scheduled다. G62의 입금과 구독 차단은 별개다. G67·69의 수동 수입과 receipt 원본 투영, G72 활동 소비는 읽기 경계다. [원본 예약](<../../bonsai_analysis/flows/Invoices/Adding a new invoice/Enable auto-sending/ANALYSIS.md>)은 미래 발행일 오류, [원본 입금](<../../bonsai_analysis/flows/Invoices/Adding a new invoice/Record payment/ANALYSIS.md>)은 구독 결제 설정 차단까지만 근거다. 정상 경로·이탈·지연 응답은 현 FE 보완 근거다. 구현/실행 결과를 추가하지 않는다.
+
+[별도 검토](EXECUTION_PLAN.md#stage5-19-review-20261227)에서 목의 활성 예약 판정(mode·cancelledAt), 확인 시 현재 후보 필터, 이력 이메일·메모와 G72 주소 표시를 대조했다. live는 02의 해당 scheduled 이력, 확인한 주소 고정, O 이력과 활동 최소 투영을 분리한다. G62 성공 안내의 금액은 당시 잔액이다. 원 입금액과 최신 잔액은 별도로 읽는다.
