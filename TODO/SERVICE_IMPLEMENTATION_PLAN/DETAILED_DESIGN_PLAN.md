@@ -1,6 +1,8 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-27 KST · **[5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-19-review-20261227)** · [5-19 작성·자체 점검](EXECUTION_PLAN.md#stage5-19-draft-20261227) · 청구 전달·예약 취소·입금 · [DB](COMMON/DB-SCHEMA/INVOICE.md#invoice-fulfilment) · [INVOICE 10~12·02 결과](COMMON/API-SPEC/INVOICE_API.md#invoice-actions) · [결정·잔여](OPEN_QUESTIONS.md#stage5-19-open) · draft. 5-20 이후 상세 설계·6단계 전체 검토·실제 구현 미착수.
+2026-12-27 KST · **[5-20 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-20-review-20261227)** · [5-20 작성·자체 점검](EXECUTION_PLAN.md#stage5-20-draft-20261227) · 온라인 수납 연결·카드 설정 · [DB](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md) · [API 13~16](COMMON/API-SPEC/INVOICE_API.md#payment-wire) · [결정·잔여](OPEN_QUESTIONS.md#payment-open) · draft. 5-21 이후 상세 설계·6단계 전체 검토·실제 구현 미착수.
+
+직전 이력 · 2026-12-27 KST · **[5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-19-review-20261227)** · [5-19 작성·자체 점검](EXECUTION_PLAN.md#stage5-19-draft-20261227) · 청구 전달·예약 취소·입금 · [DB](COMMON/DB-SCHEMA/INVOICE.md#invoice-fulfilment) · [INVOICE 10~12·02 결과](COMMON/API-SPEC/INVOICE_API.md#invoice-actions) · [결정·잔여](OPEN_QUESTIONS.md#stage5-19-open) · draft. 5-20 이후 상세 설계·6단계 전체 검토·실제 구현 미착수.
 
 직전 이력 · 2026-12-27 KST · **[5-18 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-18-review-20261227)** · [작성·자체 점검](EXECUTION_PLAN.md#stage5-18-draft-20261227) · 청구 기본값·공간 표시 설정 · [DB](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md) · [INVOICE 07~09](COMMON/API-SPEC/INVOICE_API.md#invoice-settings-wire) · [결정·잔여](OPEN_QUESTIONS.md#stage5-18-open) · draft. 5-19 이후 상세 설계·6단계 전체 검토·실제 구현 미착수.
 
@@ -34,7 +36,7 @@
 
 2026-12-18 KST · 5-4 기준 `main` / HEAD `382cbcb556d4fb1f4148758656bca29b890d24c7` · 5-3 기준 `main` / HEAD `6d53ed6bc490cac06487176c3831c446d7e3b118` · 5-2 기준 `main` / HEAD `f09acf40486862151e456d904f46cdd20f615c74` · 5-1 기준 `650ec7c65dec5fcf04ba10e7d42488a432216a10`
 
-**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
+**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
 
 <a id="workflow"></a>
 ## 진행·정본·의존성
@@ -48,7 +50,7 @@
 - 선행 단위는 필요한 기준/객체/port 계약의 검토 결과를 읽고 시작한다. 미결의 영향 밖 설계는 작성 가능하지만 영향받는 계약의 확정은 차단한다. 번호순으로 자동 실행하지 않는다.
 - 선행 관계는 설계 순서다. 양방향 업무 의존을 숨기지 않는다. 가입의 초기 공간은5-2에서 소유 port의 입출력·공동 확정 요구만 적고 물리 소속은5-4가 소유한다.이번 5-4에서 5-2의 초기 공간·세션 인계를 재확인했다. 파일의 공개 제출 권한도5-5/5-22에서 같은 방식으로 닫는다.
 - API 정본은 기존 `COMMON/API-SPEC/COMMON.md`와16개 영역 파일이다. 개별 API는 아래 한 단위가 상세 설계 소유권을 가지며 다른 단위는 링크/소비 조건만 적는다. 한 파일 안에 여러 단위가 있으면 API ID별 상태를 구분한다.
-- DB 정본은 `COMMON/DB-SCHEMA/COMMON.md`와 후속 영역 파일이다. AUTH.md는 5-2와 5-3이 각 절을 소유한다. [WORKSPACE_TEAM.md](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md)는 5-4의 소속·초대와 Auth 소유 초대 가입 시도를 포함한다. ASSET.md는 5-5의 수신 원장·업무 참조를 소유한다. [COMPANY.md](COMMON/DB-SCHEMA/COMPANY.md)는 5-6의 회사와 브랜드·포털 설정·공통 명령 기록을 소유한다. [USER_SETTINGS.md](COMMON/DB-SCHEMA/USER_SETTINGS.md)는 5-7의 개인 표시·선호·결과, [CLIENT.md](COMMON/DB-SCHEMA/CLIENT.md)는 5-8의 고객과 명령 결과를 소유한다. [PROJECT.md](COMMON/DB-SCHEMA/PROJECT.md)는 5-9의 프로젝트·보드·태그·연결·명령을 소유한다. [TASK.md](COMMON/DB-SCHEMA/TASK.md)는 5-10 수행 작업과 5-11 표시·정리·템플릿의 공동 정본이다. [CONTRACT.md](COMMON/DB-SCHEMA/CONTRACT.md)는 5-16의 계약과 명령 결과를 소유한다. 아직 시작하지 않은 영역은 예정 경로만 두고 빈 파일을 만들지 않는다. 같은 객체의 필드/DDL을 여러 파일에 중복 정의하지 않고 조회 투영·공동 확정은 소유 객체를 참조한다.
+- DB 정본은 `COMMON/DB-SCHEMA/COMMON.md`와 후속 영역 파일이다. AUTH.md는 5-2와 5-3이 각 절을 소유한다. [WORKSPACE_TEAM.md](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md)는 5-4의 소속·초대와 Auth 소유 초대 가입 시도를 포함한다. ASSET.md는 5-5의 수신 원장·업무 참조를 소유한다. [COMPANY.md](COMMON/DB-SCHEMA/COMPANY.md)는 5-6의 회사와 브랜드·포털 설정·공통 명령 기록을 소유한다. [USER_SETTINGS.md](COMMON/DB-SCHEMA/USER_SETTINGS.md)는 5-7의 개인 표시·선호·결과, [CLIENT.md](COMMON/DB-SCHEMA/CLIENT.md)는 5-8의 고객과 명령 결과를 소유한다. [PROJECT.md](COMMON/DB-SCHEMA/PROJECT.md)는 5-9의 프로젝트·보드·태그·연결·명령을 소유한다. [TASK.md](COMMON/DB-SCHEMA/TASK.md)는 5-10 수행 작업과 5-11 표시·정리·템플릿의 공동 정본이다. [CONTRACT.md](COMMON/DB-SCHEMA/CONTRACT.md)는 5-16의 계약과 명령 결과를 소유한다. D09 중 청구서는 [INVOICE](COMMON/DB-SCHEMA/INVOICE.md), 수납 연결은 [PAYMENT_CONNECTION](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md), D14는 [INVOICE_SETTINGS](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md)를 따른다. 아직 시작하지 않은 영역은 예정 경로만 두고 빈 파일을 만들지 않는다. 같은 객체의 필드/DDL을 여러 파일에 중복 정의하지 않고 조회 투영·공동 확정은 소유 객체를 참조한다.
 - 각 단위는 관련1~4단계를 소스와 양방향 대조하고 수정 시 근거·영향을 기존 EXECUTION_PLAN에 기록한다. 원래의 요구·수용 기준을 검토 통과를 위해 축소하지 않는다.
 - 모든 단위 검토 후 기존 **6단계 전체 설계 검토**가 요구↔기능↔DB↔API 전체 연결, 남은 정책·구현 순서를 확인한다. 단위 검토는6단계를 대체하지 않는다.
 
@@ -85,7 +87,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [5-17](#unit-5-17) | 청구 편집·서비스·시간 snapshot | 6 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-7](#unit-5-7) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-12](#unit-5-12) · [5-13](#unit-5-13) | 5-17 별도 검토·보완 완료 |
 | [5-18](#unit-5-18) | 청구 기본값·공간 표시 설정 | 3 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-7](#unit-5-7) · [5-17](#unit-5-17) | 5-18 별도 검토·보완 완료 |
 | [5-19](#unit-5-19) | 청구 전달·예약 취소·입금 | 3 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-8](#unit-5-8) · [5-12](#unit-5-12) · [5-17](#unit-5-17) · [5-18](#unit-5-18) | [5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-19-review-20261227) |
-| [5-20](#unit-5-20) | 온라인 수납 연결·카드 설정 | 4 | [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-17](#unit-5-17) | 미착수 |
+| [5-20](#unit-5-20) | 온라인 수납 연결·카드 설정 | 4 | [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-17](#unit-5-17) | [5-20 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-20-review-20261227) |
 | [5-21](#unit-5-21) | 내부 폼 작성·게시·공유 | 6 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-8](#unit-5-8) · [5-9](#unit-5-9) | 미착수 |
 | [5-22](#unit-5-22) | 공개 폼 제출·접수 복구·응답 | 5 | [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-5](#unit-5-5) · [5-21](#unit-5-21) | 미착수 |
 | [5-23](#unit-5-23) | 캘린더 연결·선택 | 4 | [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-4](#unit-5-4) | 미착수 |
@@ -111,7 +113,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | D06 시간 | 5-12 [시간 원본·의도](COMMON/DB-SCHEMA/TIME.md#time-ownership)·현재/당시 표시·전체/제한 조회 | 실행 타이머는 기기 상태. 5-17/19는 원본 시간을 변경하지 않고 snapshot/충돌을 관리 |
 | D07 서비스 | 5-13 서비스·선택 분류/카탈로그 복사 | ServiceCategory·Service·ServiceCommand와 표시 순번. 승인 정적 자료 검증, 5-14·17의 문서 사본과 분리 |
 | D08 제안·계약 | 5-14 제안/항목·표현/전달·상태, 5-15 리마인더/규칙, 5-16 계약/본문·작성자 서명 | PROPOSAL.md의 본문/자동화 구역을 나눔. 작성자 계정 참조와 계약 snapshot은 구분. 5-14는 [제안·패키지·전달·시도·명령](COMMON/DB-SCHEMA/PROPOSAL.md)만 작성했다. [5-15](COMMON/DB-SCHEMA/PROPOSAL.md#proposal-automation)는 설정·규칙과 기존 명령 확장을 소유한다. [5-16](COMMON/DB-SCHEMA/CONTRACT.md)은 Contract(당사자·조건·본문·내부 서명)와 ContractCommand를 소유한다 |
-| D09 청구·수납 | [5-17 문서·번호·항목·준비·시간 사본·저장 명령](COMMON/DB-SCHEMA/INVOICE.md), [5-19 전달/입금·확정 전이](COMMON/DB-SCHEMA/INVOICE.md#invoice-fulfilment), 5-20 수납 연결/시도·카드 설정 | INVOICE.md의 원본과 상태 전이를 공동 검토. 실제 고객 결제 endpoint나 구독 청구 자동 수납을 추가하지 않음 |
+| D09 청구·수납 | [5-17 문서·번호·항목·준비·시간 사본·저장 명령](COMMON/DB-SCHEMA/INVOICE.md), [5-19 전달/입금·확정 전이](COMMON/DB-SCHEMA/INVOICE.md#invoice-fulfilment), [5-20 연결·카드/시도/외부 작업·증거/명령](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md) | INVOICE.md의 원본과 상태 전이를 공동 검토. 실제 고객 결제 endpoint나 구독 청구 자동 수납을 추가하지 않음 |
 | D10 폼 | 5-21 폼/질문·설정/게시·공유, 5-22 공개 제출 의도/응답·접수 결과 | FORM.md의 게시본은 5-21 소유, 응답 안의 시점값은 5-22 소유. 전체 과거 게시본 보존을 새 의무로 만들지 않음 |
 | D11 예약 | 5-23 연결 시도·연결/캘린더 선택, 5-24 유형/가용·제외/슬롯 투영 | SCHEDULING.md에 연결/유형 소유 구역 구분. 예약 확정 객체는 없음 |
 | D12 장부 | 5-25 수동 수입/표시 선호·조회, 5-26 비용/분류, 5-27 CSV 준비·반입 의도/결과 | receipt 원본은 5-19. 집계·반입의 비용 저장은 5-26 소유 port 사용 |
@@ -138,7 +140,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | 5-12 시간 ↔ 5-17 청구 ↔ 5-19 발송 | 5-12 원본 협력 작성, 5-17 준비·사본 반영, 5-19 전달별 점유·취소 반영 | 시간 준비 취소·원본 불변, 같은 문서 중복과 다른 문서 발송 충돌의 구분 |
 | [5-13 서비스](COMMON/API-SPEC/SERVICE_API.md#service-documents) ↔ 5-14 제안·5-17 청구·5-19 전달 | 5-13·5-14 별도 검토·보완 완료, 5-17 증표 검증·사본 반영, 5-19 당시 저장 항목 복사 반영 | 제안 판본 잠금과 항목 공동 확정, 청구 일반 행의 선택 증표·편집 후 저장·시간 행 차단, 행 키·검증키 수명과 원 결과 재확인, 큰 합의 표시 및 가격과 수량 상한, 원본 종료 후 전달본 보존 |
 | 5-17 청구 ↔ 5-18 기본값 | 5-17 기본값·표시 인계, 5-18 원본 공급·T1 시점·02 현재 표현 반영, 5-19 조건부 표현 고정 반영, Q-027 잔여 | 생성 시 최초 기본값 snapshot 고정·동일 의도 복구와 기존 문서 표시 설정 |
-| 5-19 전달/입금 ↔ 5-20 수납 연결 | 5-20 때 | subscription 전달의 카드 활성 검사·설정 변경 경합, subscription 수동 입금의 미지원 분기. 실제 수납 실행으로 확대 금지 |
+| 5-19 전달/입금 ↔ 5-20 수납 연결 | [5-20 대조](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md#card-port)·[별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-20-review-20261227) | subscription 전달의 카드 활성 검사·설정 변경 경합, subscription 수동 입금의 미지원 분기. 실제 수납 실행으로 확대 금지 |
 | 5-19 입금 ↔ 5-25 장부 ↔ 5-26 비용 ↔ 5-27 CSV | 5-25/26/27 때 | receipt 투영 중복 금지, 비용 포함 전체 집계, CSV 반입의 비용 원자 저장·결과 복구 |
 | 5-21 게시/공유 ↔ 5-22 제출/응답 | 5-22 때 | 최신 공개 게시본과 공유 당시 값·응답 snapshot, 제한 제출 문맥/접수 확인·삭제 후 재시도 |
 | 5-15 후속 규칙 ↔ 5-23 연결 ↔ 5-24 예약 유형 | 5-15의 유형 협력 조건 반영, 5-24 때 재확인 | 규칙의 유형 복합 키·비가용 보존·저장 시 잠금·선택 투영, 연결별 선택·기존 유형 불변, 예약 확정 미지원 유지 |
@@ -358,7 +360,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 - **소유 API:** [API-INVOICE-07](COMMON/API-SPEC/INVOICE_API.md#api-invoice-07), [API-INVOICE-08](COMMON/API-SPEC/INVOICE_API.md#api-invoice-08), [API-INVOICE-09](COMMON/API-SPEC/INVOICE_API.md#api-invoice-09).
 - **객체·경계** D14 InvoiceDefaults·InvoicePresentation·InvoiceSettingWrite. D09의 03 T1 사본·02 현재 표현과 5-19 전달 시점 인계. 5-18 별도 검토·보완 완료.
 - **선행·연결** [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-7](#unit-5-7) · [5-17](#unit-5-17). 청구 5개 외 AUTH 3개는 일반 가입(02·04 signup·09 확인 완료)의 W 초기 공급에만 배정한다. 조회·저장용 HTTP를 가입에 추가하지 않는다. 실제 징수·첨부 인가 변경 없음.
-- **산출물 정본** [INVOICE_API 07~09](COMMON/API-SPEC/INVOICE_API.md#invoice-settings-wire) · [INVOICE_SETTINGS](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md) · [작성·점검](EXECUTION_PLAN.md#stage5-18-draft-20261227) · [별도 검토](EXECUTION_PLAN.md#stage5-18-review-20261227). 10~12는 5-19, 13~16은 후속 윤곽이다.
+- **산출물 정본** [INVOICE_API 07~09](COMMON/API-SPEC/INVOICE_API.md#invoice-settings-wire) · [INVOICE_SETTINGS](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md) · [작성·점검](EXECUTION_PLAN.md#stage5-18-draft-20261227) · [별도 검토](EXECUTION_PLAN.md#stage5-18-review-20261227). 10~12는 5-19, 13~16은 [5-20](#unit-5-20) 소유다.
 - **작성 완료 기준:** 새 청구에 복사할 기본값과 기존 미리보기도 읽는 표시 설정. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** 별도 revision·null/공란/0·현재 설정/시점값 구분. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
 - **미결·차단** [초기 공급 근거·역할 대응·보존·실행 조건](OPEN_QUESTIONS.md#stage5-18-open). 기존 채택 범위는 유지한다.
@@ -369,7 +371,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 - **관련 요구:** [REQ-INV-007](API_OUTLINE.md#api-req-inv-007), [REQ-INV-008](API_OUTLINE.md#api-req-inv-008), [REQ-LED-002](API_OUTLINE.md#api-req-led-002), [REQ-INV-004](API_OUTLINE.md#api-req-inv-004), 협력 [REQ-CLI-003](API_OUTLINE.md#api-req-cli-003), [REQ-PRJ-002](API_OUTLINE.md#api-req-prj-002), [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-INV-001](API_OUTLINE.md#api-req-inv-001), [REQ-INV-003](API_OUTLINE.md#api-req-inv-003), [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-INVOICE-10](COMMON/API-SPEC/INVOICE_API.md#api-invoice-10), [API-INVOICE-11](COMMON/API-SPEC/INVOICE_API.md#api-invoice-11), [API-INVOICE-12](COMMON/API-SPEC/INVOICE_API.md#api-invoice-12).
 - **객체·경계:** D09 InvoiceDelivery·InvoiceDeliveryTime·InvoiceDeliveryAttempt·InvoiceReceipt와 Invoice·InvoiceCommand 확장. 02 결과는 5-17 소유 유지. 고객·프로젝트·문서 잔액과 편집 가능 상태, 대시보드 활동은 내부 협력이다. 제안과 청구가 사용하는 DELIVERY 소유 ID는 5-5 공통 선점 규칙을 적용한다.
-- **선행·연결:** [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-8](#unit-5-8) · [5-12](#unit-5-12) · [5-17](#unit-5-17) · [5-18](#unit-5-18). 발송본 파일 선택·보존 및 Q-027 메일·예약 실행 조건, 수납 연결 5-20의 카드 설정 query/변경 경합과 장부 5-25 투영을 후행 재확인. 현행 전달은 표시 설정 미소비라 INV-007의 5-18 배정 없음. Q-027에서 실제 사용 확정 시 02 preview 확인·T2 동결과 5-18 배정을 함께 재확인한다.
+- **선행·연결:** [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-8](#unit-5-8) · [5-12](#unit-5-12) · [5-17](#unit-5-17) · [5-18](#unit-5-18). 발송본 파일 선택·보존 및 Q-027 메일·예약 실행 조건, [5-20 카드 검사](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md#card-port)와 변경 경합 대조, 장부 5-25 투영은 후행 재확인. 현행 전달은 표시 설정 미소비라 INV-007의 5-18 배정 없음. Q-027에서 실제 사용 확정 시 02 preview 확인·T2 동결과 5-18 배정을 함께 재확인한다.
 - **산출물 정본:** [10~12·02 결과](COMMON/API-SPEC/INVOICE_API.md#invoice-actions) · [D09 9~12절](COMMON/DB-SCHEMA/INVOICE.md#invoice-fulfilment) · [5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-19-review-20261227) · draft.
 - **작성 완료 기준:** 동시 발송의 시간 충돌·취소 범위·입금 원자 확정. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** 응답 소실 중복 발송/입금·원본시간 불변·잔액 일치. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
@@ -381,8 +383,8 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 - **관련 요구:** [REQ-INV-006](API_OUTLINE.md#api-req-inv-006), [REQ-INV-009](API_OUTLINE.md#api-req-inv-009), [REQ-INV-001](API_OUTLINE.md#api-req-inv-001), [REQ-INV-003](API_OUTLINE.md#api-req-inv-003), [REQ-INV-007](API_OUTLINE.md#api-req-inv-007), [REQ-INV-008](API_OUTLINE.md#api-req-inv-008). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-INVOICE-13](COMMON/API-SPEC/INVOICE_API.md#api-invoice-13), [API-INVOICE-14](COMMON/API-SPEC/INVOICE_API.md#api-invoice-14), [API-INVOICE-15](COMMON/API-SPEC/INVOICE_API.md#api-invoice-15), [API-INVOICE-16](COMMON/API-SPEC/INVOICE_API.md#api-invoice-16).
 - **객체·경계:** D09 수납 연결/시도/카드 활성 설정.
-- **선행·연결:** [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-17](#unit-5-17). 실제 공급자·KYC/카드 취급 확정 전 조건부; 5-19 전달/입금의 수납 설정 query와 경합을 재확인. 현재 없는 고객 결제 API 추가 금지.
-- **산출물 정본:** [INVOICE_API.md](COMMON/API-SPEC/INVOICE_API.md); DB `COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md` (후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
+- **선행·연결** [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-17](#unit-5-17). 5-2 세션 세대, 5-18 표시 분리, 5-19의 구독형 카드 검사와 변경 순서를 대조했다. [실제 경로](OPEN_QUESTIONS.md#payment-open)는 조건부다.
+- **산출물 정본** [INVOICE_API 13~16](COMMON/API-SPEC/INVOICE_API.md#payment-wire) · [PAYMENT_CONNECTION](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md) · [5-20 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](EXECUTION_PLAN.md#stage5-20-review-20261227) · draft.
 - **작성 완료 기준:** 제공자 연결 시도·진행/취소·설정. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** 실행/실패/결과 불명·비밀자료 최소화·공간 권한. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
 - **미결·차단:** 실제 공급자·KYC/카드 취급 확정 전 조건부; 현재 없는 고객 결제 API 추가 금지. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다.

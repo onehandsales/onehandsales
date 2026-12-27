@@ -1113,7 +1113,7 @@ User Web 경로 패턴 664개. 별도 Admin Web: `/login`, `/`, `*` → `REQ-ADM
 | 시간 기록·회사 담당자·도움말 평가 | 다른 가입 팀원 수동 기록은 Owner만 허용. 회사 담당자 선택은 읽기 전용. 평가 취소는 저장 진행 중 | REQ-TIM-001, REQ-SET-001, REQ-PUB-007 · Q-003·Q-005·Q-009 |
 | 제안·계약 변경 | 제안 항목/스타일은 미보관 Drafted, Sent에서 내부 수락. 계약 작성자만 초안 서명하고 Finalized는 읽기 전용 | REQ-PRO-002, REQ-PRO-003, REQ-PRO-005, REQ-CON-003, REQ-CON-004 · Q-011·Q-012 |
 | 청구 내용·발송·입금 | 미입금 초안만 내용 수정, 저장 첨부/문서 버전으로 발송 이력 보존. 예약 취소 전 입금/재발송 및 입금 후 재발송 제한, 입금 메모/알림은 로컬 의도 | REQ-INV-003, REQ-INV-007, REQ-INV-008 · Q-013·Q-014·Q-015·Q-022 |
-| 온라인 수납 연결 | 가상 확인/재전송, 시도 취소와 기존 연결 해제 구분, 카드 비활성은 청구/구독 삭제가 아님 | REQ-INV-009 · Q-014·Q-027 |
+| 온라인 수납 연결 | 가상 확인/재전송, 시도 취소와 기존 연결 해제 구분, 카드 비활성은 청구/구독 삭제가 아님 | REQ-INV-009 · Q-003·Q-004·Q-005·Q-014·Q-027 |
 | 폼 공유·제출·삭제 | 공유 문맥으로만 고객/프로젝트 연결, 자동 고객 생성 없음. 최신 게시본 확인, 링크 소지와 본인 확인 분리, 응답 삭제 후 중복 방지 기록 보존 | REQ-FRM-005, REQ-FRM-006, REQ-FRM-007, REQ-FRM-008 · Q-005·Q-016 |
 | 비용 개별·일괄 변경 | 청구/상환 완료 수정 금지, 일괄은 분류/개인 여부만 원자 변경. 개인 전환 시 개별은 연결 해제·일괄은 연결 유지 | REQ-LED-003, REQ-LED-005 · Q-018: 경로별 차이의 최종 정책 미결 |
 
@@ -1226,3 +1226,20 @@ User Web [제안 상세](../../FE/user-web/src/features/proposals/components/pro
 [추적·점검](EXECUTION_PLAN.md#stage5-19-draft-20261227) · [10~12](COMMON/API-SPEC/INVOICE_API.md#invoice-actions). G61의 실제 입력은 한 명 선택, 미수정 때만 기본 ID, 저장된 첨부 선택, 확인 뒤 목 Sent/Scheduled다. G62의 입금과 구독 차단은 별개다. G67·69의 수동 수입과 receipt 원본 투영, G72 활동 소비는 읽기 경계다. [원본 예약](<../../bonsai_analysis/flows/Invoices/Adding a new invoice/Enable auto-sending/ANALYSIS.md>)은 미래 발행일 오류, [원본 입금](<../../bonsai_analysis/flows/Invoices/Adding a new invoice/Record payment/ANALYSIS.md>)은 구독 결제 설정 차단까지만 근거다. 정상 경로·이탈·지연 응답은 현 FE 보완 근거다. 구현/실행 결과를 추가하지 않는다.
 
 [별도 검토](EXECUTION_PLAN.md#stage5-19-review-20261227)에서 목의 활성 예약 판정(mode·cancelledAt), 확인 시 현재 후보 필터, 이력 이메일·메모와 G72 주소 표시를 대조했다. live는 02의 해당 scheduled 이력, 확인한 주소 고정, O 이력과 활동 최소 투영을 분리한다. G62 성공 안내의 금액은 당시 잔액이다. 원 입금액과 최신 잔액은 별도로 읽는다.
+
+<a id="payment-evidence"></a>
+### 5-20 온라인 수납 연결·카드 설정 · 2026-12-27 KST
+
+[F078 연결](<../../bonsai_analysis/flows/Invoices/Connecting to Stripe/ANALYSIS.md>)과 [F079 Off](<../../bonsai_analysis/flows/Invoices/Connecting to Stripe/Turning off card payments/ANALYSIS.md>)는 각각 10/10·2/2의 기존 분석 기록이다. Bonsai 이메일과 Stripe 인증 앱 단계, 복귀·카드와 Dashboard 잔존을 관찰했다. R2 근거를 재사용했다. 이번에 원본 화면·R3 서비스·실계정을 실행하거나 새 이미지를 판독하지 않았다.
+
+| 직접 대조한 경로 | 실제 지원과 [live 설계](COMMON/API-SPEC/INVOICE_API.md#payment-fe)의 차이 |
+| --- | --- |
+| [청구 진입](../../FE/user-web/src/features/invoices/components/invoice-workspace.tsx)·[설정](../../FE/user-web/src/features/invoices/components/payment-methods.tsx)·[입력](../../FE/user-web/src/features/invoices/components/payment-verification.tsx) | 목록 도구 모음·문서에서 설정으로 진입한다. 배너 닫기는 현재 목록 표시만 바꾼다. 미연결에서 Connect, 연결 후 switch와 Dashboard 안내, PayPal 비활성이다. accountRef는 기본 demo-a와 읽은 값, 사용자 계정 선택 UI 없음. 현재 DOM의 accountId와 전체 목 연결을 live 표시 응답에서 제거한다 |
+| [모형](../../FE/user-web/src/features/invoices/model/payment-types.ts)·[문맥](../../FE/user-web/src/features/invoices/data/payment-context.ts)·[저장소](../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts) | begin은 대기/실패 전 attempts·active에 쓴다. verify의 다음 단계 재호출과 resend의 같은 표본 코드, returning의 완료 Retry, complete와 toggle의 receipts는 메모리 동작이다. complete는 기존 id·cardPayments를 유지하고 revision·connectedAt·accountId·email을 갱신한다. cancel은 해당 시도 정리다. 일반 문맥 교체는 연결 유지, Reset은 목에서만 연결·결과도 비운다 |
+| [저장소 시험](../../FE/user-web/src/features/invoices/data/invoice-payment-store.test.ts)·[화면 시험](../../FE/user-web/src/pages/invoice-payments.test.tsx)·[수명 시험](../../FE/user-web/src/app/router/invoice-payment-lifetime.test.tsx) | 저장소 직접 호출의 두 번째 가상 계정은 id·Off 보존 경계 시험이다. 화면에서 계정 변경은 제공하지 않는다. 연결 뒤 새 시작은 현행 화면과 live 진입에서 닫는다. 동일 주체 재확인 때의 ID·Off 보존은 G56의 저장 규칙으로 유지한다. 메모리의 교체·코드 비교·이전 결과 우선 반환으로 외부 승인·원 의도를 증명하지 않는다 |
+| [조회](../../FE/user-web/src/features/invoices/hooks/use-payment-connection.ts)·[방문](../../FE/user-web/src/features/invoices/hooks/use-payment-entry.ts)·[진행](../../FE/user-web/src/features/invoices/hooks/use-payment-flow.ts) | publish의 이전 표시와 현재 성공, 조회 실패와 미연결, 같은 URL의 다른 방문, IME·마지막 입력·요청 세대·닫기와 초점 소유권을 나눈다. 기존 연결이 없는 동안에도 진행 중 시도와 결과 불명을 별도로 복원한다 |
+| [청구 기능](../../FE/user-web/src/features/invoices) G55·57~62 | 편집기·고객형 preview·Record Payment의 연결 문구와 내부 표시, 전달/입금 adapter의 현재 카드 검사를 구분한다. 일반 청구에 대한 mock 전역 version 충돌을 운영 정책으로 확대하지 않는다. [5-19](EXECUTION_PLAN.md#stage5-19-review-20261227)의 예약·수입·활동 소비자는 계정 정보를 받지 않는다 |
+
+[G56](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G56.md) 검수와 후속 정정에서 첫 칸·재조회·반환 Retry 진행/재실패 초점, 외부 초점 유지, G62 구독 차단→설정→원 Invoice actions 복귀를 확인했다. [TG21](../TOSS_UXUI_PLAN/TG21.md)의 기존 언어·화면 폭별 목 관찰과 사용자의 일부 입금 확인 범위를 구분한다. 완료한 사용성 보완을 실제 금융 인증·사용자 전수 승인·현재 브라우저 재통과로 바꾸지 않는다. [작성 기록](EXECUTION_PLAN.md#stage5-20-draft-20261227) · [5-20 별도 검토](EXECUTION_PLAN.md#stage5-20-review-20261227)에서 입력 수명과 복귀 조건을 다시 확인했다.
+
+[별도 검토](EXECUTION_PLAN.md#stage5-20-review-20261227)에서 목록의 !!payment.data, 문서의 로컬 paymentOpen, 구독 차단에서 설정으로 넘어가는 초점, 설정창의 조회 실패를 분리했다. 표시 실패는 연결 없음으로 바꾸지 않는다. 구독 전달의 내부 검사는 화면 조회가 아니며, 직접 URL과 창 재진입은 원 로그인·방문을 다시 확인한다.

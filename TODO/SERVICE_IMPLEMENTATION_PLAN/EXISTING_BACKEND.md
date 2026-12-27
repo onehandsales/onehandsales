@@ -1,6 +1,6 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-20 이후와 실제 구현은 미착수다.
+4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 142개 중 기존 HTTP 재사용2·변경6·신규134으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-20 별도 검토·보완 완료, 5-21 이후와 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
 
@@ -210,3 +210,20 @@
 - [위 Prisma·75개 SQL 대조](#invoice-settings-evidence)를 재확인했다. 20260724020000 FollowUpMessage·FollowUpMessageTarget·FollowUpDeliveryAttempt·FollowUpConsentNotice는 20260910010000에서 제거됐다. 과거 알림/푸시·거래·상품, generic Object/Attribute/Record·View 설정에는 청구별 시점 금액·명령 결합·예약 취소와 시간 충돌의 공동 제약이 없다. 현재 계정·공간·소속·Actor는 참조 기반이며 회사·고객·프로젝트·TimeEntry·파일·제안 전달·D09·D14는 선행 draft다. [네 신규 모델과 두 설계 확장](COMMON/DB-SCHEMA/INVOICE.md#invoice-fulfilment)은 기존 운영 자료나 제품 구독 결제의 재사용을 전제하지 않는다.
 
 [별도 검토](EXECUTION_PLAN.md#stage5-19-review-20261227)에서 현재 전역 ValidationPipe의 변환·EmptyRequestPipe의 빈 객체 허용과 11의 무본문 조건을 구분했다. 원시 중복 키·실제 body 바이트 검사와 02·10~12의 트랜잭션별 격리 수준 및 context 강제는 추가 구현 대상이다. 기존 읽기 격리·쓰기 timeout만으로 충족했다고 보지 않는다.
+
+<a id="payment-baseline"></a>
+### 5-20 온라인 수납 연결·카드 설정 · 2026-12-27 KST
+
+[5-20 기록](EXECUTION_PLAN.md#stage5-20-draft-20261227) · [5-20 별도 검토](EXECUTION_PLAN.md#stage5-20-review-20261227) · [기능 근거](FE_COVERAGE.md#payment-evidence) · [신규 D09](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md) · [신규 13~16](COMMON/API-SPEC/INVOICE_API.md#payment-wire)
+
+| 재확인한 기존 기반 | 적용과 차이 |
+| --- | --- |
+| [모듈 등록](../../BE/src/app.module.ts)·[진입](../../BE/src/main.ts) | 현행 User Web의 수납 연결·외부 복귀·카드 설정 HTTP 및 해당 업무 모듈이 없다. 전역 transform·whitelist·forbidNonWhitelisted와 USER_WEB_ORIGIN·ADMIN_WEB_ORIGIN 설정을 확인했다. raw 중복 키·무본문·추가 header 분기, User 전용 허용 목록·preflight·응답 ID 노출은 전환 때 별도 검증한다 |
+| [AuthGuard](../../BE/src/shared/presentation/guards/auth.guard.ts)·[현재 사용자](../../BE/src/modules/auth/application/use-cases/resolve-current-user.use-case.ts)·[빈 요청](../../BE/src/shared/presentation/pipes/empty-request.pipe.ts)·[예외](../../BE/src/shared/presentation/filters/http-exception.filter.ts) | bearer의 내부 세션·사용자 일치와 회수/만료·활성 검사 활용. W/M/A·원 로그인 세대·매번 현재 O·접근 회수 경합·외부 증거를 별도로 검증한다. 현재 오류가 모두 신규 envelope 형태라고 가정하지 않는다 |
+| [transaction port](../../BE/src/shared/application/ports/transaction-manager.port.ts)·[Prisma 구현](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts) | 동일 context로 공개 port를 조립한다. 격리·시간 제한·advisory 및 행 잠금·T1/T2·처리권은 설계 추가분이다. 공급자 호출 중 context를 유지하지 않는다 |
+| [환경 기준](../../AGENT/SOFTWARE_AGENT/COMMON/ENVIRONMENT.md) | 현재 User Web src의 VITE_API_URL·VITE_SUPABASE_* 소비가 없고 목 저장소에서 끝난다. BE의 origin 허용은 API 설정이다. 실제 PG 자격 설정·FE 상수·운영 callback 경로를 새로 만들지 않았다 |
+| [현행 Prisma](../../BE/prisma/schema.prisma) 32 모델·[SQL](../../BE/prisma/migrations) 75개 | 20260611000000의 User·AuthDevice·AuthSession·UserOAuthAccount와 7월 OAuth 변경, 0913010000 공간·소속, 0918010000 Actor와 0921010000 소속 FK를 대조했다. 로그인용 외부 계정은 공간 수납 승인 근거가 없다. ObjectDefinition·AttributeDefinition·RecordDefinition·RecordAttributeValueDefinition과 View 설정은 동적 업무 자료다. 설정·외부 작업 유일성·증거·키 수명 보장이 없어 재사용하지 않는다 |
+| 제거 이력과 후보 | 0611020000 Product·0612000000 Deal·0612010000 DealProduct와 0728020000 통화 변경 뒤 0910040000 제거, 0722010000 알림·BrowserPushSubscription·전달 시도 뒤 0910020000 제거, 0724020000 ExternalEmailConnection·ExternalEmailOAuthState·FollowUpMessage·FollowUpMessageTarget·FollowUpDeliveryAttempt과 0724030000 토큰 변경 뒤 0910010000 제거를 구분했다. 과거 가격·알림·전송·COMMENT로 현재 결제 기반을 추론하지 않는다. 현재 전용 고객 수납·제품 구독 원본은 없다 |
+| 선행 후보 | [Auth](COMMON/DB-SCHEMA/AUTH.md)의 로그인 세대, [공간](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md)의 소속 revision·사람 유일성·복합 키, 회사·개인 표시·Invoice·InvoiceCommand·설정 두 원본과 InvoiceSettingWrite·전달/시도·입금은 계획이다. B07의 고객 청구와 같은 영역 안에서 수납 연결만 분리한다. [DB 물리 사전](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md#schema)과 이행·실제 COMMENT·공급자 경로는 미구현이다 |
+
+[5-20 검토](EXECUTION_PLAN.md#stage5-20-review-20261227)에서 전역 변환 이전 중복 검사, preflight·요청 ID 노출, 현재 자격·입력 결합과 동일 context, 조건부 전이·사건별 증거 검사까지 [신규 계약](COMMON/API-SPEC/INVOICE_API.md#payment-wire)의 구현 차이로 확인했다. 과거 OAuth·전달 시도 표나 로그인용 계정은 연결 승인·원격 효과를 증명할 수 없다.

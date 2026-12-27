@@ -141,6 +141,9 @@ User 1→기기 0..N. 기존 인덱스 userId는 계정별 탐색, (userId, devi
 
 [5-3 영수증](#deletion-confirmation)의 세션 귀속은 같은 회수 T에서 검사하고 세대와 함께 불변 사본으로 남긴다. 영수증만을 위한 UNIQUE(userId,id)와 장기 FK는 두지 않는다.
 
+<a id="payment-session"></a>
+[5-20 수납 연결](PAYMENT_CONNECTION.md#atomic)은 Auth.CurrentSession이 검증한 내부 세션 ID·loginVersion을 실행 문맥에 결합한다. 원 사용자 요청은 검증한 App 자격과 기대 세대를 사용한다. 후속 처리자는 제한된 서비스 자격과 이미 접수된 원 User·세션 ID·세대·같은 TransactionContext로 해당 세대의 현재 유효 여부만 확인한다. 기기·세션을 최종 잠근 뒤 계정·자격·회수·만료를 다시 확인하며 자격 발급·회전·최근 사용 갱신은 없다. 일반 refresh는 세대를 유지한다. 재로그인·회수 확증은 원 실행 중지, 조회 장애는 진행 보류다. 이미 허가된 효과의 증거 수습과 원 결과의 현재 읽기 권한을 구분한다.
+
 User·기기 각 1→세션 0..N. 기존 독립 FK 둘은 서로 다른 소유자를 DB 수준에서 배제하지 못한다. 제안은 (userId, authDeviceId) → AuthDevice(userId, id) 복합 FK로 기기 단독 FK를 대체하고 사용자 FK를 유지한다. 기존 userId·authDeviceId·status·expiresAt 각각의 인덱스는 계정/기기별 회수·상태 조회·만료 조회용이다.
 
 - **제안** 활성 기기당 재사용 세션 1개 정책에 한해 ACTIVE 행의 authDeviceId 부분 UNIQUE, NULL 아닌 refreshTokenHash UNIQUE로 동시 생성과 회전값 중복을 막는다. 만료된 ACTIVE는 새 발급 전에 EXPIRED로 정리하며 시계를 부분 인덱스 조건에 넣지 않는다. 해시 형식, loginVersion ≥ 0, expiresAt > createdAt, REVOKED만 revokedAt 필수, ACTIVE는 64자리 해시 필수·종료 상태는 해시 NULL, 회수 시각 ≥ 생성 시각을 CHECK로 둔다. 기존 미정리 행부터 확인한다.

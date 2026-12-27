@@ -1,6 +1,6 @@
 # INVOICE API · 청구서
 
-2026-12-27 KST · **draft · [5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](../../EXECUTION_PLAN.md#stage5-19-review-20261227)** · [5-19 작성·자체 점검](../../EXECUTION_PLAN.md#stage5-19-draft-20261227) · **draft · [5-18 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](../../EXECUTION_PLAN.md#stage5-18-review-20261227)** · [작성·자체 점검](../../EXECUTION_PLAN.md#stage5-18-draft-20261227) · **5-17 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 4단계 윤곽의 2026-12-17 별도 검토·보완 이력 보존 · [별도 검토](../../EXECUTION_PLAN.md#stage5-17-review-20261227)
+2026-12-27 KST · **draft · [5-20 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](../../EXECUTION_PLAN.md#stage5-20-review-20261227)** · [5-20 작성·자체 점검](../../EXECUTION_PLAN.md#stage5-20-draft-20261227) · **draft · [5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](../../EXECUTION_PLAN.md#stage5-19-review-20261227)** · [5-19 작성·자체 점검](../../EXECUTION_PLAN.md#stage5-19-draft-20261227) · **draft · [5-18 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](../../EXECUTION_PLAN.md#stage5-18-review-20261227)** · [작성·자체 점검](../../EXECUTION_PLAN.md#stage5-18-draft-20261227) · **5-17 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 4단계 윤곽의 2026-12-17 별도 검토·보완 이력 보존 · [별도 검토](../../EXECUTION_PLAN.md#stage5-17-review-20261227)
 
 책임 후보: Invoices application / PaymentConnection application; Time/Client/Company 공개 port. 데이터 객체: [D09·D06·D14](../../DATA_RELATIONSHIPS.md#objects).
 
@@ -30,7 +30,7 @@
 <a id="invoice-wire"></a>
 ## 5-17 공통 전송·실행 기준
 
-[5-17 DB](../DB-SCHEMA/INVOICE.md#invoice-source) · [배정](../../DETAILED_DESIGN_PLAN.md#unit-5-17) · [자체 점검](../../EXECUTION_PLAN.md#stage5-17-draft-20261227) · [C01~14](COMMON.md). 01~06은 User Web용 신규 계약이다. [07~09(5-18)](#invoice-settings-wire)는 별도 상세 절을 따른다. [10~12 및 02 결과](#invoice-actions)는 5-19 상세다. 13~16(5-20)은 4단계 윤곽과 연결 확인만 유지한다. 공급자·이행·단위 간 조건이 남은 draft다.
+[5-17 DB](../DB-SCHEMA/INVOICE.md#invoice-source) · [배정](../../DETAILED_DESIGN_PLAN.md#unit-5-17) · [자체 점검](../../EXECUTION_PLAN.md#stage5-17-draft-20261227) · [C01~14](COMMON.md). 01~06은 User Web용 신규 계약이다. [07~09(5-18)](#invoice-settings-wire)는 별도 상세 절을 따른다. [10~12 및 02 결과](#invoice-actions)는 5-19 상세다. [13~16](#payment-wire)은 5-20의 별도 검토를 반영한 상세 계약이다. 공급자·이행·단위 간 조건이 남은 draft다.
 
 | 경계 | 01~06에 공통인 닫힌 규격 |
 | --- | --- |
@@ -319,12 +319,12 @@ Nest controller는 raw 단계에서 중복 JSON/쿼리와 프로토타입 키를
 
 ## 공유 정본의 작성 범위
 
-01~06은 5-17, 07~09는 5-18, [10~12 및 02 결과](#invoice-actions)는 5-19 상세 draft다. 13~16 온라인 수납 연결은 5-20의 4단계 윤곽만 유지한다.
+01~06은 5-17, 07~09는 5-18, [10~12 및 02 결과](#invoice-actions)는 5-19 상세 draft다. [13~16 온라인 수납 연결](#payment-wire)은 5-20 상세 draft다.
 
 <a id="invoice-settings-wire"></a>
 ## 5-18 · 청구 기본값과 공간 표시 설정
 
-2026-12-27 KST · draft · [5-18 배정](../../DETAILED_DESIGN_PLAN.md#unit-5-18) · [D14](../DB-SCHEMA/INVOICE_SETTINGS.md) · [점검](../../EXECUTION_PLAN.md#stage5-18-draft-20261227) · [별도 검토](../../EXECUTION_PLAN.md#stage5-18-review-20261227). 07~09 신규 계약에 [C01~14](COMMON.md#stage5-compatibility)와 다음 공통 규칙을 각각 적용한다. 앞 01~06의 문서·준비 키, 뒤에 오는 10~12 상세 및 13~16 윤곽과 구분한다.
+2026-12-27 KST · draft · [5-18 배정](../../DETAILED_DESIGN_PLAN.md#unit-5-18) · [D14](../DB-SCHEMA/INVOICE_SETTINGS.md) · [점검](../../EXECUTION_PLAN.md#stage5-18-draft-20261227) · [별도 검토](../../EXECUTION_PLAN.md#stage5-18-review-20261227). 07~09 신규 계약에 [C01~14](COMMON.md#stage5-compatibility)와 다음 공통 규칙을 각각 적용한다. 앞 01~06의 문서·준비 키, 뒤에 오는 10~12 상세 및 13~16 상세와 구분한다.
 
 ### 공통 입력·인가·오류
 
@@ -546,7 +546,7 @@ Idempotency-Key: 18000000-0000-4000-8000-000000000009
 <a id="invoice-actions"></a>
 ## 5-19 공통 계약과 02 결과 확장
 
-[배정](../../DETAILED_DESIGN_PLAN.md#unit-5-19) · [5-19 DB](../DB-SCHEMA/INVOICE.md#invoice-fulfilment) · [작성 근거](../../EXECUTION_PLAN.md#stage5-19-draft-20261227). 10~12는 User Web 신규 명령이다. 02에만 원 제출 조회를 더한다. 01은 생성 ID가 없는 03 및 04 결과, 02는 이미 D를 아는 10~12 결과다. 5-17의 [공통 전송 규격](#invoice-wire)·[C01~14](COMMON.md) 및 [D09 12절](../DB-SCHEMA/INVOICE.md#invoice-action-commands)이 모든 아래 행에 적용된다. 13~16은 5-20 윤곽이다.
+[배정](../../DETAILED_DESIGN_PLAN.md#unit-5-19) · [5-19 DB](../DB-SCHEMA/INVOICE.md#invoice-fulfilment) · [작성 근거](../../EXECUTION_PLAN.md#stage5-19-draft-20261227). 10~12는 User Web 신규 명령이다. 02에만 원 제출 조회를 더한다. 01은 생성 ID가 없는 03 및 04 결과, 02는 이미 D를 아는 10~12 결과다. 5-17의 [공통 전송 규격](#invoice-wire)·[C01~14](COMMON.md) 및 [D09 12절](../DB-SCHEMA/INVOICE.md#invoice-action-commands)이 모든 아래 행에 적용된다. [13~16](#payment-wire)은 5-20 소유다.
 
 | 위치·책임 | 세 명령과 결과 확인의 공통 조건 |
 | --- | --- |
@@ -575,7 +575,7 @@ Idempotency-Key: 18000000-0000-4000-8000-000000000009
 
 - **02 detail 보완**. pendingDelivery=true는 WAITING 포함 미해소 L이 있는 경우다. O 이력의 state는 WAITING→scheduled, QUEUED→pending, IN_FLIGHT→processing, RECEIVED→received, UNKNOWN→unknown, SENT→sent, FAILED→failed, CANCELLED→cancelled. 취소 진입은 Scheduled·pendingDelivery=true·이력 중 mode=schedule 및 state=scheduled인 유일한 L로 제한한다. 목의 mode=schedule과 cancelledAt=null만 사용하면 이미 처리한 예약까지 잡힌다. 대상이 중복되거나 이력이 누락·모순되면 현재 detail부터 다시 읽는다. 실행 도중에는 11이 없다. 로컬 취소 처리 중은 FE 잠금이고 응답 소실은 명령 결과 불명이다. 공급자 취소 상태를 만들지 않는다. 이력 createdAt은 내부 접수, scheduledAt은 하한이다. 별도 도달·반송·열람 성공을 표시하지 않는다. 상세와 preview의 최종 검사에서 D·표시 판본과 미해소 L·처리 판본을 함께 확인한다.
 - **표현 경계**. 02 detail의 layout만으로 외부 문서 확인을 대체할 수 없다. 현재 목은 공간 표현을 전달에 쓰지 않으므로 preview 진입 불필요, 10에서 presentation 금지, 09와 충돌 없음. Q-027에서 실제 전달물이 공간 표현을 사용한다고 확정될 때만 서버의 승인 경로가 presentation:{id:ID,revision:R}을 필수로 받는다. 이 경우 같은 D·R의 02 preview를 확인한 뒤 해당 두 값을 보낸다. T2가 같은 W의 D14를 공유 잠그고 preview의 layout·paymentLayout·timesheet·lockAttachments·projectName·hideUnits·preciseRate·otherPayment까지 서버 값으로 동결한다. 09 선행이면 409 PRESENTATION_CHANGED 후 재확인, 접수 선행이면 즉시/예약 모두 당시본 유지다. 경로 선택은 사용자가 생략으로 우회할 수 없다. partialPayments·tipping은 현재 투영에 없고 수납을 실행하지 않는다. 숨김은 권한 변경이 아니다. 실제 전송 규격·확인 필요성 미확정 상태에서 두 경로 모두 실가동하지 않는다.
-- **카드 경계**. 편집·목록·preview의 표시와 구독 입금 안내용 13 HTTP, 10/12 내부 PaymentConnection.RequireCardState(현재 주체 또는 허용 처리 자격,W,context → 연결 유효·cardPayments·현재 변경 판본)를 구분한다. 구독만 해당 안정 부모와 연결 행을 공유 잠그며 변경·해제자는 같은 순서 배타, 잠금 후 새 문장으로 읽는다. 설정 13의 화면값이나 목 전역 paymentVersion으로 업무 확정하지 않는다. 10 접수와 실행 허가 때 각각 다시 확인한다. 신규 요청에서 조회 실패는 503 READ_FAILED, 미연결·꺼짐은 409 CARD_PAYMENTS_DISABLED, 접수 이후 비활성화는 새 제출 중지·재확인이다. 제출 허가 뒤 경합은 외부 증거로만 판정한다. 12는 구독이면 비활성 안내 우선, 활성이어도 미지원이다. 일반/반복은 카드 공급 장애와 독립이다. 5-20에서 최초 행 부재·변경 잠금과 결과 판본을 재확인한다.
+- **카드 경계**. 편집·목록·preview의 표시와 구독 입금 안내용 13 HTTP, 10/12 내부 PaymentConnection.RequireCardState(현재 주체 또는 허용 처리 자격,W,context → 연결 유효·cardPayments·현재 변경 판본)를 구분한다. 구독만 W와 존재하는 PaymentConnection을 공유 잠그며 연결 관리 행 최초 삽입은 W 배타, 이후 연결 변경은 W 공유·해당 관리 행 배타, 잠금 후 새 문장으로 읽는다. 설정 13의 화면값이나 목 전역 paymentVersion으로 업무 확정하지 않는다. 10 접수와 실행 허가 때 각각 다시 확인한다. 신규 요청에서 연결 격리 또는 조회 실패는 503 READ_FAILED, 미연결·꺼짐은 409 CARD_PAYMENTS_DISABLED, 접수 이후 비활성화는 새 제출 중지·재확인이다. 제출 허가 뒤 경합은 외부 증거로만 판정한다. 12는 구독이면 비활성 안내 우선, 활성이어도 미지원이다. 일반/반복은 카드 공급 장애와 독립이다. [5-20 공개 port](../DB-SCHEMA/PAYMENT_CONNECTION.md#card-port)에서 최초 행 부재와 변경 판본을 정의한다.
 
 <a id="invoice-action-result"></a>
 ### API-INVOICE-02 GET 결과 확인
@@ -729,66 +729,313 @@ Idempotency-Key: 20000000-0000-4000-8000-000000000011
 
 표의 마지막 점 뒤 단어를 바꿔 명령 재생은 .replayed INFO, 각 요청 실패는 .failed로 예상 거절 WARN·내부 장애 ERROR를 남긴다. 반복 불명·증거 충돌·복원 불일치는 ERROR로 운영 확인한다. 이벤트는 requestId·동작·안전한 상태 분류·지연·오류 코드만 허용한다. 토큰·자격·헤더 값·연락처·제목·메시지·메모·금액·파일명·URL·외부 증거/키·공급자 원문을 로그·추적·예외에 넣지 않는다. 업무 이력은 본문 대신 보호된 대상·행위자·판본·결과 참조를 같은 T에 기록한다. 접속 거절 등 보안 기록과 진단 로그는 성공 이력과 구분한다. C09·10, BE/FE의 실제 기능·권한·경합·복구 이유 한글 주석과 DB01~08의 물리 설명을 적용한다. 실제 controller에는 `// 역할 :`·`// API :`, 한글 `// 기능 :` 및 번호 단계로 인가·잠금·대사 조건을 남긴다. FE hook·handler·adapter는 `// 기능 :`와 필요한 이유·의미를 기재하고 비동기 부작용에 이름 있는 함수를 쓴다. 기존 ref 폼을 새 API의 상태로 공유하지 않는다. 신규 복잡 폼의 RHF/Zod, TanStack Query 범위, 공통 HTTP client와 mock/live 독립 모드 검증을 인계한다. 공급자 경로 변경·발신 차단과 독립된 읽기/이력 복구를 검증하고, 기간별 키 유지·TLS·최소 DB 역할·보관 암호화·운영 비밀 주입 실패 시 해당 경로를 닫는다. 잘못된 실행 모드·개발 fixture 노출·mock 자동 대체·이중 저장을 금지한다.
 
+<a id="payment-wire"></a>
+## 5-20 · 온라인 수납 연결·카드 설정
+
+2026-12-27 KST · **draft · [5-20 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](../../EXECUTION_PLAN.md#stage5-20-review-20261227)** · [5-20 작성·자체 점검](../../EXECUTION_PLAN.md#stage5-20-draft-20261227) · [D09 연결 사전](../DB-SCHEMA/PAYMENT_CONNECTION.md) · [Q-027 및 잔여](../../OPEN_QUESTIONS.md#payment-open). 01~06은 5-17, 07~09는 5-18, 10~12와 02 결과는 5-19의 기존 상세 draft다. 13~16은 PaymentConnection application이 조정하는 User Web 신규 계약이며 기존 전용 HTTP가 없다. 실제 공급자 경로는 비활성이다. 아래 예시는 허용 조건을 충족한 경우의 합성 자료다.
+
+### 공통 요청·보안·결과 규격
+
+[공통 C01~14](COMMON.md)와 [5-4 접근](../DB-SCHEMA/WORKSPACE_TEAM.md#access)을 적용한다. **각 요청에서 별도로 허용한 필드만** 받는다. 표의 모든 필드가 필수·non-null·기본값 없음이며 null/생략 가능은 각 행에 명시한다. Id는 소문자 표준 UUID 문자열, R은 0..2147483647 JSON 정수, at은 UTC ISO 밀리초 Z다. 요청 기대값은 해당 자원의 실제 조회값이다. R의 형식 범위를 넘으면 400, R 범위 안이지만 실제 증가 여유가 없으면 신규 확정은 503 SOURCE_NOT_READY다. ID와 enum은 trim·대소문자 변환 없음, boolean은 JSON true/false만 허용한다.
+
+| DTO 공통 위치 | 필드와 wire 값 | 검사와 목적 |
+| --- | --- | --- |
+| path | workspaceId:Id(W), 15만 attemptId:Id(T) | 단일 경로 필수, 다른 W/타인 T는 404. 빈 경로는 라우팅 실패, 형식 오류 400 |
+| header | Authorization Bearer, X-Workspace-Membership:Id(M), X-Membership-Revision:십진 R 한 개씩 | App 로그인과 NAV-01의 현재 소속 기대값. 누락 bearer는 401, 잘못된 업무 헤더는 400. 제한 인증·외부 token·cookie 자격 불가 |
+| header | 14~16 Idempotency-Key:UUID v4, 13 result만 X-Payment-Result:원 키 UUID v4 | 서로 배타·한 개 필수. 다른 view·X-Invoice-Result·X-Invoice-Settings-Result·replaceIntent 금지. 키는 URL/본문/브라우저 기록·query key·추적에 넣지 않는다 |
+| header | X-Request-Id 선택, 14~16 Content-Type:application/json | [C03](COMMON.md#wire)·[C09](COMMON.md#observability). 서버가 검증·생성한 요청 ID를 응답, 추적 실패로 명령 재실행 금지 |
+| query / body / cookie | 13만 view, 14~16 query 없음·JSON 객체 하나. cookie 사용/발급/교체 없음 | 원시 UTF-8·중복 JSON 키/단일 헤더/query·prototype 키·잘못된 인코딩·NUL·고립 surrogate를 파싱/변환 전에 거절한다. 배열·숫자 문자열·부호/지수 판본·소수·공란·미지 필드·타입 강제 변환 금지 |
+| response | JSON 객체, Cache-Control: no-store | 업무 성공/오류 모두 동일. 허용 User Origin만, preflight에서 GET/POST/PUT과 위 헤더를 허용하고 X-Request-Id를 expose한다. CORS 허용만으로 인증하지 않는다. cookie 없이 bearer를 쓰고 교차 출처 요청의 Origin 검사, 외부 경로로 헤더 전달 금지 |
+
+현행 [BE 차이](../../EXISTING_BACKEND.md#payment-baseline)를 전제로 raw 처리 → AuthGuard·resolver → 전역 ValidationPipe와 ParseUUIDPipe, 빈 query/body는 EmptyRequestPipe 및 원시 무본문 검사 → controller의 닫힌 DTO → application → 명시 mapper다. 업무 상태는 순수 domain, 현재 자격과 원본·transaction·결과 순서는 application, DB·제한 공급자 검증·logger 구현은 infrastructure다. Auth.CurrentSession·Workspace.RequireAccess와 공개 query를 조립하며 controller가 직접 저장하지 않는다. domain은 Nest에, domain/application은 Prisma·HTTP·SDK·구체 logger나 설정에 의존하지 않는다.
+
+| 현재 접근 | 13 표시와 관리 | 14~16 및 확인 |
+| --- | --- | --- |
+| 일반 가입 활성 Owner, N+O | 표시와 관리. 다른 Owner 진행은 점유 여부만 | 14·16 가능. 15는 원 M/A·사용자·시도·소속 판본·로그인 세대까지 일치. result는 원 M/A와 현재 O로 조회 |
+| N인 비초대 일반 소속 | 목록 배너·현재 카드 표시와 읽기 전용 설정. 공급자 계정 정보·시도·관리 DTO 없음 | 변경·결과 불가 |
+| 초대 Partner / Collaborator | 전체 또는 선택 프로젝트 J가 있어도 N 불충족 | 후보·기존 키·직접 URL 모두 거절 |
+| 미가입·대기·만료·회수·정지·다른 W·플랫폼 ADMIN만 보유 | 업무 권한 없음 | 거절, 새 소속으로 옛 T나 K에 접근 불가 |
+
+사람 A 누락·복수·기존 역할 매핑 불명은 임의 보충하지 않는다. 13은 공간 단위이며 D·P 입력이 없다. 문서·활동 조회에는 별도 N/J와 해당 업무 권한이 필요하다. Dashboard는 연결된 상태에서 보이는 로컬 안내뿐이다. 실제 이메일·외부 ID·자격·공급자 계정 접근 URL은 Owner에게도 반환하지 않는다. 미확인 역할은 403, 필요한 사람 A의 누락·복수는 원본 손상으로 503 READ_FAILED(기존 명령 귀속을 확인할 수 없으면 RESULT_UNKNOWN)다. status에서 현재 목의 Stripe 연결 문구는 단일 허용 경로의 정적 표시다. live는 확인된 연결 표시만 쓰며 실제 브랜드 문구는 승인 경로에 한한다. 표시용 DOM에도 내부 연결 ID를 요구하지 않는다.
+
+모든 쓰기는 [D09 4~5절](../DB-SCHEMA/PAYMENT_CONNECTION.md#commands)의 T1 최초 결합과 T2 내부 확정이다. 키 영역은 W/M 공용이고 operation·대상·기대값·비밀이 아닌 선택을 결합한다. 원 결과 확인은 현재 접근을 먼저 확인한 후 만료 → 보존 규격·키·입력 일치 → 최초 응답 → 미완료 재개 순이다. 성공 재생에는 이미 소모된 단계·옛 R·카드값·현재 공급자 가동을 다시 요구하지 않는다. 13~16 모두 단건이며 검색·필터·정렬·페이지·합계·파일·내보내기 없음이다. 다음 HTTP 예시는 공통 bearer·소속·판본과 JSON 본문의 Content-Type을 표에서 상속하며 실제 자격은 생략한다. 모든 요청에 credentials를 보내지 않고(브라우저 credentials=omit) refresh cookie를 이 업무에서 읽거나 갱신하지 않는다. 각 새 의도는 현재 방문에서 생성한 암호학적 난수 UUID v4를 쓴다. 별도 결과 API와 공용 GET을 비교해 같은 W·현재 주체를 검증하고 원 키만으로 식별 가능한 13 result를 채택했다. 원 키를 함께 보내는 교차 view·복수 헤더와 한 요청의 복수 행동은 모두 거절한다.
+
 <a id="api-invoice-13"></a>
 ## API-INVOICE-13 — 온라인 수납 연결·카드 설정 읽기
 
 - **연결 요구·관계:** [REQ-INV-009](../../FUNCTIONAL_SPEC.md#fn-req-inv-009) / [관계](../../DATA_RELATIONSHIPS.md#data-req-inv-009) · [REQ-INV-006](../../FUNCTIONAL_SPEC.md#fn-req-inv-006) / [관계](../../DATA_RELATIONSHIPS.md#data-req-inv-006) · [REQ-INV-001](../../FUNCTIONAL_SPEC.md#fn-req-inv-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-inv-001) · [REQ-INV-003](../../FUNCTIONAL_SPEC.md#fn-req-inv-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-inv-003) · [REQ-INV-008](../../FUNCTIONAL_SPEC.md#fn-req-inv-008) / [관계](../../DATA_RELATIONSHIPS.md#data-req-inv-008)
-- **호출 화면·소비자:** User Web의 청구 목록 배너, 편집기, 내부 미리보기와 구독 수동입금 거절 안내는 연결 여부와 카드 활성 표시만 직접 조회한다. Owner 연결·설정 창 외에는 activeAttempt·계정/공급자 정보를 노출하지 않는다. 5-20에서 최소 투영을 확인한다.
-- **담당·목적:** PaymentConnection application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `GET /api/workspaces/:workspaceId/payment-connection` · N. Owner는 연결/카드 설정 변경 조건이며 조회 조건과 구분한다.
-- **요청 DTO 후보 `InvoicePaymentconnectionRequest`:** 기존 연결 관리용 윤곽은 query/body 없음. 목록·편집·미리보기·구독 입금 거절 안내용 최소 표시와 관리 요청을 서버가 구별하는 입력은 5-20에서 확정한다. 화면 경로나 referrer로 판단하지 않는다. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `InvoicePaymentconnectionResponse`:** 청구 표시용 200에는 연결 여부·카드 활성 여부만 필요하다. 기존 관리용 후보 connection:{id,provider,status,cardEnabled,revision} 또는 null과 activeAttempt는 Owner 관리 문맥에 한정한다. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 연결현재0..1과진행시도분리. 계정/코드/외부token원문제외.
-- **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 기존 전용 청구/수납 API 없음. PaymentConnection은 온라인 수납 연결 책임 후보이며 제품 구독과 분리. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [payment-types.ts](<../../../../FE/user-web/src/features/invoices/model/payment-types.ts>) · [create-invoice-payment-store.ts](<../../../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts>). event key `onehand.invoice.paymentConnection.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- `GET /api/workspaces/:workspaceId/payment-connection` · 200 · R, [짧은 공유 잠금](../DB-SCHEMA/PAYMENT_CONNECTION.md#atomic). PaymentConnection.Read가 한 목적만 조립한다. Body: 없음. GET은 인증 단계 진행·만료 확정·초기화·코드 발급·외부 확인을 실행하지 않는다.
+
+| PaymentReadRequest 위치 | 허용값 | 직접 소비자와 필요한 최소 결과 |
+| --- | --- | --- |
+| query view | banner | N, /app/invoices 목록 최초 표시·복귀. 미연결 배너를 결정한다 |
+| query view | status | N, 문서 상세·편집, 내부 고객형 미리보기, 구독형 Record Payment 안내, 비Owner 읽기 전용 Payment Methods. 카드 표시에만 사용한다 |
+| query view | manage | N+O, 연결창 열기·복귀·14~16 확정 후 현재 상태 확인. 다른 주체의 단계 인계 금지 |
+| query view + 전용 header | result + X-Payment-Result | 현재 N+O·원 M/A, ID가 없는 14·15·16 응답 소실 복구. 추가 action·대상·비밀값을 받지 않는다 |
+
+| PaymentReadResponse 필드 | 타입·필수 조건 | 출처·의미 |
+| --- | --- | --- |
+| view | 요청 enum 그대로 | 분기 밖 필드 제외. 합본 또는 권한만으로 구분하면 표시용 GET에서도 인증 진행을 노출한다 |
+| banner.connected | boolean | C의 확인된 연결 여부. C 부재 또는 시도만 있으면 false, Off도 true |
+| status.connected, status.cardEnabled | boolean 각 하나 | C의 확인 여부와 현재 cardPayments. 미연결이면 false/false다. true/false와 true/true 구분 |
+| manage.generation, serverTime (일반형) | R, at | 마지막 시작 순번(미시작 0), 잠금 후 현재 시각. 현재 연결 R과 무관하다 |
+| manage.connection | null 또는 {id:Id,provider:"stripe",revision:R,cardEnabled:boolean} | 미연결은 null. 승인 범위의 표시 기호와 실제 연결만 노출한다. `id`는 내부 connectionId다 |
+| manage.busy, activeAttempt | boolean, null 또는 아래 AttemptView | 일반형에서 열린 T가 있으면 busy=true. 같은 실행 문맥에서만 T를 노출한다. 타 Owner·재로그인·판본 변경이면 busy만 true. false면 반드시 null |
+| manage.lastAttempt | null 또는 {id:Id,version:R,state,reason} | 활성 건이 없고 마지막 generation이 원 실행 문맥에 속할 때만 해당 종결 T 요약. COMPLETED·CANCELLED·FAILED·EXPIRED, reason은 [안전한 분류](../DB-SCHEMA/PAYMENT_CONNECTION.md#states) 또는 null. 새 시도가 시작된 뒤 옛 종결 상세를 추측하지 않는다 |
+| AttemptView | id:Id, version:R, state, nextAction, externalPending:boolean, expiresAt:at 또는 null, resendAt:at 또는 null, validUntil:at 또는 null, deadline:at | state는 [미종결 T enum](../DB-SCHEMA/PAYMENT_CONNECTION.md#states) 그대로. WAITING만 도전 시각, READY만 증명 상한, 나머지는 null. 종료·기한의 효력은 서버가 판단한다 |
+| nextAction | wait / verify / resend / restart / complete / reconcile | STARTING·VERIFYING·RESENDING은 wait, WAITING은 verify(만료 시 resendAt이 있으면 resend, 없으면 restart), 유효 READY는 complete. 열린 X가 UNKNOWN/LOOKUP, STOPPING·HOLD는 reconcile. verify를 선택할 수 있는 WAITING에서도 resendAt 도래 시 별도 재요청 허용. 아래 우선순위로 기한과 미결을 판정한다. 재시작은 종결 확인 뒤에만 허용 |
+| externalPending | boolean | 미종결 X 또는 외부 수습 중이면 true. 기존 연결의 활성값과 별개다 |
+
+| result 전용 PaymentResult | 반환 필드 | 복구 순서 |
+| --- | --- | --- |
+| unobserved | view, state | K 없음. 원 요청이 늦게 도착할 수 있다. 미접수 확증으로 사용 금지 |
+| bound | view, state, operation, canResume:boolean | operation은 [K enum](../DB-SCHEMA/PAYMENT_CONNECTION.md#commands). canResume은 실행 기한 안의 같은 실행 세대·M 판본과 검증 키로 executionHash가 맞는지까지다. 원 입력 보유·현재 T·공급자 처리 가능성을 보증하지 않는다. true여도 원 요청만 재제출한다 |
+| closed | view, state, operation | 이미 마감 또는 실행 기한 이상. GET에서는 투영만 하고 K 갱신 없음 |
+| applied | view, state, operation, httpStatus:200/201/202, result:원 성공 객체 | 최초 내부 응답을 그대로 구성한다. 원래 202는 계속 202로 보고 현재 진행은 manage에서 확인한다. 이미 새 T가 존재해도 과거 취소를 새 T에 적용하지 않는다 |
+| 확인 기한 이상 / RETIRED | 410 RESULT_EXPIRED | 기한·권한은 결과보다 먼저 본다. 미확인 규격·원장 손상은 503 RESULT_UNKNOWN. 재생과 재시작 금지 |
+
+정상 예시는 같은 W의 서로 다른 시점 또는 대안에서 각각 `?view=banner`, `?view=status`, `?view=manage`를 조회하는 경우다. 세 번째는 시작 뒤 첫 단계가 준비된 상태다. 네 번째는 완료 후 16까지 적용한 관리 응답이다. 승인된 동일 주체 재확인 조건에서만 카드 Off와 대기 중인 시도가 공존할 수 있다. result 예시 네 가지는 각기 다른 의도다. 표시한 헤더는 첫 BEGIN에 대응한다.
+
+```json
+{"view":"banner","connected":false}
+```
+
+```json
+{"view":"status","connected":true,"cardEnabled":false}
+```
+
+```json
+{"view":"manage","restricted":false,"generation":1,"serverTime":"2026-12-27T08:00:10.000Z","connection":null,"busy":true,"lastAttempt":null,"activeAttempt":{"id":"a0000000-0000-4000-8000-000000000001","version":1,"state":"WAITING","nextAction":"verify","externalPending":false,"expiresAt":"2026-12-27T08:10:00.000Z","resendAt":"2026-12-27T08:01:00.000Z","validUntil":null,"deadline":"2026-12-27T08:30:00.000Z"}}
+```
+
+```json
+{"view":"manage","restricted":false,"generation":1,"serverTime":"2026-12-27T08:03:00.000Z","connection":{"id":"c0000000-0000-4000-8000-000000000001","provider":"stripe","revision":1,"cardEnabled":false},"busy":false,"activeAttempt":null,"lastAttempt":{"id":"a0000000-0000-4000-8000-000000000001","version":4,"state":"COMPLETED","reason":null}}
+```
+
+```http
+GET /api/workspaces/10000000-0000-4000-8000-000000000001/payment-connection?view=result
+X-Payment-Result: d0000000-0000-4000-8000-000000000001
+```
+
+```json
+{"view":"result","state":"applied","operation":"BEGIN","httpStatus":201,"result":{"attemptId":"a0000000-0000-4000-8000-000000000001","version":0,"state":"STARTING"}}
+```
+
+```json
+{"view":"result","state":"unobserved"}
+```
+
+```json
+{"view":"result","state":"bound","operation":"CARD","canResume":false}
+```
+
+```json
+{"view":"result","state":"closed","operation":"VERIFY"}
+```
+
+C.holdAt에서는 banner와 status가 503 READ_FAILED다. manage는 제한 응답만 가능하며 그 귀속·시도조차 안전하게 읽을 수 없거나 자료 유실·손상으로 일관된 조회가 불가능하면 503 READ_FAILED다. 읽기 실패는 미연결 배너·Off·설정 초기화로 해석하지 않는다. 13 result는 원 요청 본문이 없어서 지문 불일치를 판정하지 않는다. 입력 불일치 409는 원 명령 재제출에서만 가능하다. 잠금 대기 중에는 409 OPERATION_PENDING으로 확인을 잠시 보류한다.
+
+<a id="payment-limited"></a>
+#### 관리 응답의 구분과 안전한 중단
+
+`manage.restricted`는 필수 boolean이다. false면 위 일반형 모든 필드를 반환한다. true는 C.holdAt이 있고 원 공간과 시도 귀속은 정상인 경우만 가능하다. 이때 200의 필드는 아래 네 개뿐이다. 해당 연결의 유무·세대·카드값·기한·마지막 결과를 채우거나 null로 가장하지 않는다.
+
+| 제한형 필드 | 값과 소비 조건 |
+| --- | --- |
+| view, restricted | "manage", true. 연결 판단 불가 안내를 표시한다. 기존 표시·관리 캐시를 폐기하고 시작·진행·완료·카드 스위치를 막는다 |
+| busy | boolean, 미종결 T 존재 여부. 타 Owner나 재로그인은 이 값까지만 알 수 있다 |
+| activeAttempt | busy이고 동일한 유효 원 실행 문맥이면 {id:Id,version:R,state:미종결 T,canCancel:boolean}, 그 외 null. STOPPING·HOLD이면 false로 대사 중을 표시한다. 그 외에는 본인이 해당 판본에 중단을 요청할 수 있다. 안전한 즉시 종료를 보증하지 않는다 |
+
+예를 들어 최초 연결을 확인하는 동안 이전 외부 효과에 관한 검증된 상충 증거로 공간이 격리된 경우다. 동일 T의 일반형과 제한형을 합치지 않는다.
+
+```json
+{"view":"manage","restricted":true,"busy":true,"activeAttempt":{"id":"a0000000-0000-4000-8000-000000000001","version":2,"state":"VERIFYING","canCancel":true}}
+```
+
+- banner와 status가 같은 N이어도 목록에는 카드값이 필요 없다. 관리와 결과는 각각 현재 업무와 원 키 단건을 보며 권한·잠금·캐시가 다르다. banner/status에는 사람 A·원 실행 세대를 추가로 요구하지 않는다. manage·result와 변경은 정확한 사람 A까지 확인한다. 다른 Owner의 T를 직접 지목한 15는 404, 본인의 원 실행 세대가 바뀐 신규 진행은 403이다.
+- 일반형은 잠금 뒤 **동일 serverTime**으로 계산한다. STOPPING·HOLD 또는 UNKNOWN·LOOKUP이면 reconcile이 먼저다. 다음은 deadline 도래, READY의 validUntil 도래, 재요청 불가 WAITING 만료다. 미결이면 reconcile, 그 외 restart 안내만 가능하다. 아직 T가 열려 있으면 14를 막고 명시 중단 또는 서버 마감을 기다린다. 그 뒤에만 일반 단계의 wait·verify·resend·complete를 쓴다. WAITING에서 resendAt=null이면 만료돼도 재요청하지 않는다. externalPending은 열린 X 또는 STOPPING·HOLD에만 true다. nextAction은 다음 화면 안내다. 일반·제한형 모두 STOPPING·HOLD 외 미종결 상태는 명시 중단을 별도로 요청할 수 있다.
+- result는 제한형과 독립이다. ID·버전이 유실됐으면 manage로 현재 원 시도만 복원한다. 원 키로 찾은 과거 attemptId만으로 현재 버전을 추측하지 않는다. 다른 Owner·새 로그인에는 대리 취소 버튼을 노출하지 않고 [서버 마감](../DB-SCHEMA/PAYMENT_CONNECTION.md#states)으로 넘긴다. C의 격리 표시를 세우거나 해제하는 사용자 API는 없다.
+
+- 원격 경로가 나중에 철회되거나 제한된 경우 전진 안내를 실행 권한으로 해석하지 않는다. 화면은 해당 동작의 SOURCE_NOT_READY 뒤 그 단계의 자동 재호출을 중지한다. 15 cancel은 원 실행 문맥·현재 T 판본과 중단 가능 상태를 확인하되 C 격리, 원격 경로 철회, 도전 기한 만료만으로 거절하지 않는다. 서비스가 먼저 중단했으면 최신 상태로 복귀한다. 같은 키의 이전 결정은 현재 상태보다 먼저 복원한다.
+- 생성 전 실제 부재와 다른 공간의 ID를 구분하려고 타 공간을 조회하지 않는다. 16에서 현재 W가 미연결이면 어떤 형식상 유효한 ID에도 409 STATE_CONFLICT, 연결이 있되 ID가 다르면 404다. 13의 상태 표시·관리 조회는 원본 오류를 READ_FAILED, 실행 전 필수 자료 손상은 SOURCE_NOT_READY, K 자체 복구 불가는 RESULT_UNKNOWN으로 구분한다.
 
 <a id="api-invoice-14"></a>
 ## API-INVOICE-14 — 수납 연결 시도 시작
 
 - **연결 요구·관계:** [REQ-INV-009](../../FUNCTIONAL_SPEC.md#fn-req-inv-009) / [관계](../../DATA_RELATIONSHIPS.md#data-req-inv-009)
-- **호출 화면·소비자:** User Web — 온라인 수납 연결/설정, Owner 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** PaymentConnection application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `POST /api/workspaces/:workspaceId/payment-connection-attempts` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `InvoicePaymentattemptRequest`:** body provider:string(후속허용목록),returnPath:허용내부경로; 공급자계정자격원문금지. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `InvoicePaymentattemptResponse`:** 201 attempt{id,status,nextAction},safeRedirect?. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 유효소유공간·기존진행시도검사→연결의도준비.
-- **저장·rollback·이력:** E/H: 시도기록T→공급자연결DB밖→결과T. 현재가상Bonsai/Stripe코드를실제계약으로확정안함. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-INVOICE-14+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 외부 결과는 provider port에서 검증; durable 후속/결과 불명 기록 필요 후보, 구체 provider 방식은 보류.
-- **오류·FE 복구:** 409 진행시도,400 returnPath,502/503. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 실제고객카드청구/결제실행API없음. Q-027공급자확인필요. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [payment-types.ts](<../../../../FE/user-web/src/features/invoices/model/payment-types.ts>) · [create-invoice-payment-store.ts](<../../../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts>). event key `onehand.invoice.paymentAttempt.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- `POST /api/workspaces/:workspaceId/payment-connection-attempts` · N+O · T/E/H. PaymentConnection.Begin은 Connect의 첫 유효 클릭 한 건으로 새 T와 후속 준비를 접수한다. 기존 목의 FE 발급 attemptId와 live 제출 키는 다르다.
+
+| PaymentBeginRequest body | 타입·허용값 | 소비·거절 |
+| --- | --- | --- |
+| provider | "stripe" | 현행 단일 표시 대상과 서버 허용 대상의 일치를 검사하는 기호. 실제 공급자 지명/인증 규격은 미확정이다. PayPal 비활성, 임의 이름·계정·자격 거절 |
+| expectedGeneration | R | manage에서 읽은 시작 순번. 0 포함 필수, 신규 1 이상은 서버 할당. 임의 원격 URL·클라이언트 attemptId·accountId·email 금지 |
+
+| PaymentBeginResponse 201 | 타입 | 의미 |
+| --- | --- | --- |
+| attemptId, version, state | Id, 0, STARTING | W당 첫 미종결 시도와 X START의 내부 접수. 공급자 인증·계정 연결 성공은 포함하지 않는다 |
+
+1. W의 관리 접근과 결합을 확인한다. 이전 성공은 최초 T를 반환한다. 신규는 승인된 서버 경로·고정 복귀·활성 시도 부재·기대 generation을 확인해 T1에 묶는다. 현행 연결 UI는 미연결에서만 시작한다. C에 확인된 연결이 있으면 **같은 계정 재확인이 입증된 허용 경로** 외에는 STATE_CONFLICT다. 현재 그 경로의 제공 근거가 없어 연결된 공간의 직접 POST도 차단한다. 저장소 시험에서 다른 계정이 같은 ID를 쓰는 동작을 운영 계정 선택·교체로 열지 않는다.
+2. T2에서 첫 부모 또는 C를 보호하고 현재 경로·주체·세대를 재검사한다. [C·T·X·K와 필수 이력](../DB-SCHEMA/PAYMENT_CONNECTION.md#atomic)을 함께 확정한다. 준비 전 실패는 접수와 구분하고 201 소실 시 원 키부터 조회한다. active 점유 409 ATTEMPT_ACTIVE, 후발 판본 409 REVISION_CONFLICT, 미승인 공급자 503 SOURCE_NOT_READY. 구성된 경로를 다른 계정이나 공급자로 자동 대체하지 않는다.
+3. 13 manage에서 다음 허용 행동을 받는다. 현재 계약은 임의 safeRedirect를 반환하지 않는다. 외부 이동이 실제 필요하면 서버가 허용한 목적·정확한 origin/path·상관·만료·한 번 사용·복귀 방식을 공급자 규격과 확정한 뒤 별도 계약 변경이 필요하다.
+
+기존 고정 returnPath는 사용자 선택이 없어 요청에서 제외했다. `/app/invoices?view=payments`는 필요할 때 쓰는 내부 허용 목적지다. 문서 위에서 연 창은 현재 방문과 로컬 진입점을 보존한다. 원 경로·returnPath·safeRedirect·URL 변형이나 추가 키는 400이다. provider는 사용자가 본 유일한 연결 대상을 서버가 다른 대상으로 해석하지 않도록 일치 검사만 한다. 기존 목 인자를 직렬화하거나 이전 합본 초안의 body를 허용하지 않는다. T1에 보존한 scope·routeVersion이 바뀌면 T2는 새 경로로 실행하지 않는다. draft로 미배포인 규격 1을 함께 정정했다. 실제 구 결합이 발견되면 구 reader와 재현 가능한 판본 매핑 없이는 전환하지 않는다.
+
+```http
+POST /api/workspaces/10000000-0000-4000-8000-000000000001/payment-connection-attempts
+Idempotency-Key: d0000000-0000-4000-8000-000000000001
+```
+
+```json
+{"provider":"stripe","expectedGeneration":0}
+```
+
+```json
+{"attemptId":"a0000000-0000-4000-8000-000000000001","version":0,"state":"STARTING"}
+```
 
 <a id="api-invoice-15"></a>
 ## API-INVOICE-15 — 수납 연결 진행·재요청·취소
 
 - **연결 요구·관계:** [REQ-INV-009](../../FUNCTIONAL_SPEC.md#fn-req-inv-009) / [관계](../../DATA_RELATIONSHIPS.md#data-req-inv-009)
-- **호출 화면·소비자:** User Web — 온라인 수납 연결/설정, Owner 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** PaymentConnection application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `POST /api/workspaces/:workspaceId/payment-connection-attempts/:attemptId/actions` · O+해당시도. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `InvoicePaymentprogressRequest`:** body action:verify/resend/complete/cancel,proof?:opaque(string;실제공급자단계필요시). path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `InvoicePaymentprogressResponse`:** 200 attemptStatus,connection? 또는202 externalPending. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** server가유효시도/제공자검증결과판정. complete는현재연결/카드설정보존, cancel은기존연결미해제.
-- **저장·rollback·이력:** E/H: 시도전이T→외부검증DB밖→연결+시도결과T. 하나의활성시도/중복완료제한. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-INVOICE-15+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 외부 결과는 provider port에서 검증; durable 후속/결과 불명 기록 필요 후보, 구체 provider 방식은 보류.
-- **오류·FE 복구:** 409 expired/replaced/state,429 resend대기,502/503. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 가상코드단계를제품실연동에그대로노출하는결정아님. 공급자callback구체경로/서명5단계. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [payment-types.ts](<../../../../FE/user-web/src/features/invoices/model/payment-types.ts>) · [create-invoice-payment-store.ts](<../../../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts>). event key `onehand.invoice.paymentProgress.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- `POST /api/workspaces/:workspaceId/payment-connection-attempts/:attemptId/actions` · N+O+원 실행 문맥 · PaymentConnection.Progress. 사용자가 실제 확인·재요청·복귀 완료·중단을 선택한 현재 단계 하나만 진행한다. 15는 공급자가 호출하는 callback이 아니다.
+
+| PaymentActionRequest body | 허용값 | 규칙 |
+| --- | --- | --- |
+| action | "verify" / "resend" / "complete" / "cancel" | 다른 action과 조합 금지. 원문 code·proof·nonce·token·계정·단계·외부 URL·성공 flag 금지 |
+| expectedVersion | R | T의 현재 version, 0 허용. 다른 T·W·소속의 동일 숫자로 대체 불가. cancel도 현재 ID와 판본을 함께 고정 |
+
+| 사용자 행동과 transaction | 확인 순서와 저장 | PaymentActionResponse |
+| --- | --- | --- |
+| verify · T/E/H | WAITING·유효 단계와 제한 확인 → T1 결합 → T2 판본 재확인 후 VERIFYING + X VERIFY + K. 사용자 확인 **결과를 서버가 검증하도록 요청**한다. 사용자 클릭만으로 인증하지 않는다 | 202 {attemptId:Id,version:R,state:"VERIFYING"} |
+| resend · T/E/H | 재요청 가능한 WAITING과 현재 기한·누적 제한 확인 → 같은 순서로 RESENDING + X RESEND + K. 제출 이후 확인된 새 기한만 반영한다 | 202 같은 세 필드, state="RESENDING" |
+| complete · T | READY와 유효 증거 확인 → T1 → T2에서 현재 권한·대상·증거와 원 scope 및 기한을 DB에서 재검증 → C 최초 생성값 또는 같은 계정 갱신·T 종결·K. 재인증해도 당시 **최신** Off 유지 | 200 같은 세 필드, state="COMPLETED", connection:{id:Id,revision:R,cardEnabled:boolean} 필수 |
+| cancel · T 또는 T/E/H | 현재 미종결 T를 확인하고 T1/T2로 중단을 기록한다. 허가 전이거나 효과 없음 확증이면 즉시 종결, 미해결이면 STOPPING과 대사. C·카드 유지. HOLD/STOPPING·종결에 새 취소 금지 | 200 같은 세 필드, state="CANCELLED" 또는 중단 의사만 202 state="STOPPING" |
+
+모든 적용 응답의 version은 expectedVersion+1이며, complete 외에 connection 키는 없다. 외부 판정이 이후 T를 갱신해도 **원 HTTP 응답**은 바뀌지 않는다. 202 뒤에는 현재 T를 13 manage로 읽고 pending 단계에서는 verify/resend를 재실행하지 않는다. 사용자 요청과 X·E 판정의 rollback 및 남는 값은 [전이표](../DB-SCHEMA/PAYMENT_CONNECTION.md#states)와 [외부 처리](../DB-SCHEMA/PAYMENT_CONNECTION.md#external)에 따른다.
+
+- 만료/재요청 불가/다른 단계는 409 ATTEMPT_EXPIRED / STATE_CONFLICT, 구 판본은 409 REVISION_CONFLICT, 아직 재요청 대기·시도 제한은 429 RATE_LIMITED, 완료에서 다른 공급자 대상이 확인되면 409 TARGET_MISMATCH다. 격리에는 별도 검증과 확정이 필요하다. 공급자 측 거절·지연·미확정은 이미 202를 반환한 K를 4xx로 바꾸지 않는다. 안전한 실패/종료 사유와 진행 여부는 13에서 확인한다. 한도는 공급자가 관리하는 유효 단계·오류/재발급 결과와 서버 접근 제한을 모두 확인한다. 권한·기한·발급 세대·시도 제한을 새 요청이나 새로고침으로 초기화하지 않는다. 요청 제한에 필수인 보안 집계는 비밀 없는 전용 범위·기간·오류 유형만, OneHand 직접 코드 비교/횟수 표는 두지 않는다. 공급자가 필요한 누적 제한을 보증하지 못하면 승인 전 보류한다.
+- **복귀 경계**. 서버가 확인할 수 있는 승인 흐름만 후보로 두었다. 외부 증거가 없으면 complete 거절이다. 별도 callback·webhook·승인 이동과 서명/토큰 교환이 필요한지는 Q-027에서 정한다. 필요한 경우 수신자 인증·원 X 결합·중복/역순·현재 권한·비밀 폐기·대사·경로 소유를 추가하고 대응표를 다시 검토해야 한다. 현행 4개로 실제 외부 왕복까지 지원한다고 보지 않는다.
+
+현행 네 HTTP의 확인은 사용자가 공급자 측에서 승인한 단계의 결과를 서버가 원 작업과 대조할 수 있고, 이동 URL·브라우저 비밀·자체 코드 확인을 요구하지 않는 경우에만 성립한다. 현재 가상 6칸을 live verify와 연결해 입력을 버리고 성공으로 처리하지 않는다. 확인 방법·승인 근거가 없으면 14 및 신규 외부 진행은 503 SOURCE_NOT_READY다. 별도 callback·webhook을 임의 등록하지 않는다. Q-027에서 필요성이 입증되면 PaymentConnection이 사용자 bearer와 별개인 발신자 검증·일회 상관·[E 중복과 원자적 판정](../DB-SCHEMA/PAYMENT_CONNECTION.md#event-proof)을 소유한다. 브라우저 복귀만으로 E를 만들 수 없다.
+
+다음은 위 T의 판본 1에서 갈라지는 별도 사례다. 각 새 동작마다 다른 제출 키를 보낸다. verify의 외부 확인으로 READY 3이 되면 complete, 재요청 또는 취소는 각각 최초 WAITING에서 시작한다. 즉시 취소 사례는 이전 단계가 독립 인증으로 끝나 후속 효과가 없다고 확인된 경우다. 마지막은 VERIFYING 2에서 이미 외부 허가가 난 경우다.
+
+```http
+POST /api/workspaces/10000000-0000-4000-8000-000000000001/payment-connection-attempts/a0000000-0000-4000-8000-000000000001/actions
+Idempotency-Key: d0000000-0000-4000-8000-000000000002
+```
+
+```json
+{"action":"verify","expectedVersion":1}
+```
+
+```json
+{"attemptId":"a0000000-0000-4000-8000-000000000001","version":2,"state":"VERIFYING"}
+```
+
+```json
+{"action":"resend","expectedVersion":1}
+```
+
+```json
+{"attemptId":"a0000000-0000-4000-8000-000000000001","version":2,"state":"RESENDING"}
+```
+
+```json
+{"action":"complete","expectedVersion":3}
+```
+
+```json
+{"attemptId":"a0000000-0000-4000-8000-000000000001","version":4,"state":"COMPLETED","connection":{"id":"c0000000-0000-4000-8000-000000000001","revision":0,"cardEnabled":true}}
+```
+
+```json
+{"action":"cancel","expectedVersion":1}
+```
+
+```json
+{"attemptId":"a0000000-0000-4000-8000-000000000001","version":2,"state":"CANCELLED"}
+```
+
+```json
+{"action":"cancel","expectedVersion":2}
+```
+
+```json
+{"attemptId":"a0000000-0000-4000-8000-000000000001","version":3,"state":"STOPPING"}
+```
 
 <a id="api-invoice-16"></a>
 ## API-INVOICE-16 — 온라인 수납 카드 활성값 저장
 
 - **연결 요구·관계:** [REQ-INV-009](../../FUNCTIONAL_SPEC.md#fn-req-inv-009) / [관계](../../DATA_RELATIONSHIPS.md#data-req-inv-009)
-- **호출 화면·소비자:** User Web — 온라인 수납 연결/설정, Owner 행동 중 `PUT`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** PaymentConnection application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `PUT /api/workspaces/:workspaceId/payment-connection/card-setting` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `InvoiceCardsettingRequest`:** body connectionId:id,expectedRevision:int,enabled:boolean. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `InvoiceCardsettingResponse`:** 200 connectionId,cardEnabled,revision. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 현재연결확인→카드설정만갱신.
-- **저장·rollback·이력:** U: 연결설정+revision. 비활성은연결/청구/제품구독삭제아님; 실제결제중지규약은공급자상세설계. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-INVOICE-16+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 기존 전용 청구/수납 API 없음. PaymentConnection은 온라인 수납 연결 책임 후보이며 제품 구독과 분리. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [payment-types.ts](<../../../../FE/user-web/src/features/invoices/model/payment-types.ts>) · [create-invoice-payment-store.ts](<../../../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts>). event key `onehand.invoice.cardSetting.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- `PUT /api/workspaces/:workspaceId/payment-connection/card-setting` · N+O · T. PaymentConnection.SetCard가 스위치를 누른 순간의 **목표값**을 대입한다. 연결을 교체하거나 서버에서 현재값을 반전하지 않는다. 외부 호출·outbox 없음.
+
+| PaymentCardRequest body | 타입 | 검사 |
+| --- | --- | --- |
+| connectionId | Id | manage의 현재 내부 연결 ID. 미연결은 STATE_CONFLICT, 다른 공간·잘못된 대상은 404 |
+| expectedRevision | R | 조회한 연결 revision. 같아 보이는 값도 낡으면 REVISION_CONFLICT |
+| enabled | boolean | true On, false Off. 누락·null·문자열·0/1은 400 |
+
+| PaymentCardResponse 200 | 타입 | 출처 |
+| --- | --- | --- |
+| id, revision, cardEnabled | Id, R, boolean | C.connectionId, 기대 R+1, 직후 cardPayments. 동일 값 명시 저장도 +1 |
+
+T1에서 결합, T2에서 C 잠금·최신 자격·ID·R 및 현재 연결 무결성을 검사한 뒤 조건부 대입과 이력·K를 함께 확정한다. 실패하면 기존값 유지, 저장 중 동일 제어를 막는다. 재연결 시도 중이라도 유효한 C가 있으면 같은 규칙이다. 저장 직후 다른 Owner가 On으로 변경해도 아래 원 응답은 Off다. 다음 manage 조회가 완료될 때까지 스위치는 재제출 불가다.
+
+```http
+PUT /api/workspaces/10000000-0000-4000-8000-000000000001/payment-connection/card-setting
+Idempotency-Key: d0000000-0000-4000-8000-000000000003
+```
+
+```json
+{"connectionId":"c0000000-0000-4000-8000-000000000001","expectedRevision":0,"enabled":false}
+```
+
+```json
+{"id":"c0000000-0000-4000-8000-000000000001","revision":1,"cardEnabled":false}
+```
+
+<a id="payment-recovery"></a>
+### 13~16 오류·관측과 복구
+
+[C05](COMMON.md#errors)의 신규 envelope를 쓴다. 아래 예처럼 statusCode:int와 error:enum 필수, message는 안전한 안내, field는 허용 입력명, retryable은 boolean으로 각각 필요할 때만 제공한다. 외부 원문·이메일·식별값·stack은 없다. 응답 파싱 실패도 확정 여부부터 확인한다.
+
+```json
+{"statusCode":409,"error":"REVISION_CONFLICT","field":"expectedRevision","retryable":false}
+```
+
+| 분기·로그 수준 | 화면 처리와 다시 시도할 조건 |
+| --- | --- |
+| 400 VALIDATION_FAILED · debug/warn | 금지 필드·누락·중복·형식·잘못된 path/query/body/헤더. 최초 실패 필드로 복귀, 유효한 비밀 아닌 선택만 보존 |
+| 401 AUTH_REQUIRED / SESSION_EXPIRED, 403 FORBIDDEN · warn, 404 NOT_FOUND · info | 재인증·접근 차단·대상 유실 분리, 허용 내부 경로만 복귀. 소속 판본 변경은 409 REVISION_CONFLICT와 NAV 재확인. 다른 대상에 자동 대입 금지 |
+| 409 STATE_CONFLICT / ATTEMPT_ACTIVE / ATTEMPT_EXPIRED / TARGET_MISMATCH / REVISION_CONFLICT · warn | 종료된 키·미연결·단계·점유·기한·계정·판본을 구분하고 manage부터 재확인. 다른 사람이나 외부 대상의 정보는 숨긴다 |
+| 409 IDEMPOTENCY_MISMATCH · warn, OPERATION_PENDING · info, 410 RESULT_EXPIRED · info | 다른 동작·값·대상은 기존 키로 변경 불가. 진행 중이면 같은 결과 조회만, 파기 뒤에는 기존 성공의 재현·신규 제출 추정 금지 |
+| 429 RATE_LIMITED · warn | 서버 기한과 제한을 확인하고 허용 단계에서만 명시 재요청. 관리 조회만으로 제한이 초기화되지 않는다 |
+| 503 READ_FAILED / WRITE_FAILED / SOURCE_NOT_READY / RESULT_UNKNOWN, 500 INTERNAL_ERROR · error | 각각 읽기·확정 전 실패·승인 자료/판본 여유 없음·확정 불명·분류 불가다. 확정 여부 불명은 result부터, 읽기 실패는 해당 조회만, 실제 부재로 간주하지 않는다. 이미 접수한 외부 장애는 X의 별도 결과다 |
+
+이 명령이 새로 접수하는 X의 원격 결과는 T2 뒤에만 발생하므로 14/15 성공을 뒤늦게 502로 치환하지 않는다. C 격리 시 중단 이외 신규 실행은 503 SOURCE_NOT_READY다. 승인 경로 미구성은 503 SOURCE_NOT_READY로 새 외부 동작을 닫고 기존 결과·안전한 취소까지 막지 않는다. 13 bound의 canResume은 입력 지문에 비밀을 넣지 않고 실행 문맥만 비교한다. 키 유실로 비교가 불가능하면 false, 원 결과조차 신뢰할 수 없으면 RESULT_UNKNOWN이다. 이전 규격의 reader·검증기는 재생 기한까지 유지하고 원 키로 재전송한 POST/PUT의 검증 자체가 불가능하면 503 WRITE_FAILED로 차단한다. 인증과 원 키·보존 기한을 확인한 뒤 원 결합을 비교할 수 있어야 409 IDEMPOTENCY_MISMATCH를 판정한다. 원 K의 CLOSED 또는 실행 기한 이상은 409 STATE_CONFLICT, 미완료 결합의 실행 세대 불일치는 403 FORBIDDEN이다. 결과 확인 기한 이상은 양쪽 모두 410이다. 제출 키를 잃었거나 원 명령을 확인할 수 없는 경우 현재값만으로 덮어쓰거나 계정 전환 후 과거 입력을 재전송하지 않는다.
+
+| 명령과 안정 event key | 기록 시점과 후속 검사 |
+| --- | --- |
+| 13 `onehand.payment.read` | view별 성공 debug, 권한/오류는 위 수준. banner·status와 관리/원 결과를 분리해 캐시 오염과 이력 노출 검사 |
+| 14 `onehand.payment.begin` | 접수·재생 info. 같은 generation의 두 시작·접수 뒤 worker 장애와 201 소실 검사 |
+| 15 `onehand.payment.progress` | 허용 action·단계 전이·재생 info. 확인과 재요청/취소 경합, 만료 직전 대기, 지연 복귀·재로그인·완료 후 읽기 실패 검사 |
+| 16 `onehand.payment.card` | 저장·재생 info. 동시 변경·후행 재확인·구독 전달 허가 경합·GET 실패와 기존 카드 보존 검사 |
+| 외부 `onehand.payment.exchange` | 처리권·허가·정상 결과 info, 거절·대기 warn, 장기 불명·증거 상충·저장 실패 error. 허가 전후 중단·늦은 결과·역순·단순 미발견·중복 억제 만료 검사 |
+
+애플리케이션 logger port에 event key·결과 분류·requestId·최소 내부 상관 ID·재시도 가능 여부만 기록한다. 응답 오류와 진단을 분리한다. 본문·원 URL·연락처·세션·키/지문·공급자 식별자/자격/이동값·증거·인증 입력은 Gateway부터 APM·로그·FE 분석 모두 제거한다. 정상 UI 취소는 장애로 기록하지 않는다. [C10](COMMON.md#comments)의 BE 역할/API/기능과 번호별 처리 주석, FE 함수·handler·hook·adapter 위 한글 기능 한 문장과 복합 단계 번호·이유/의미, DB COMMENT를 구현 때 대조한다.
+
+<a id="payment-fe"></a>
+### 화면·오류·수명과 후속 수용 기준
+
+1. **경로**. User app/provider가 mock 또는 live를 조립한다. page는 /app/invoices와 /app/invoices/:invoiceId를 연결하고 feature hook이 명령과 조회를, component가 입력·초점·표시를 맡는다. 목록에서는 N이 도구 모음 또는 view=payments로 연다. 문서에서는 편집기의 Owner 제어와 별도 paymentOpen을 쓴다. 구독형 차단에서 설정으로 이동할 때는 입금 창을 먼저 닫고 원 Invoice actions를 복귀 대상으로 넘긴다. 문서 ID와 view=payments를 합친 URL은 현행 invalid다. tab=defaults 배경과 payments, create=invoice 별칭 동시 진입은 기존 렌더 조건을 구분하고 live에서는 중첩 제출을 막아 모호한 진입을 허용 목록으로 복구한다. 편집 중 연 설정은 같은 문서의 미저장 입력·스크롤·복귀 대상을 보존한다. 전체 페이지를 떠나야 하는 공급자 이동은 현재 지원하지 않는다. 안전한 복귀·초안 처리 근거 없이 문서를 외부로 넘기지 않는다.
+2. **소비**. 현재 InvoiceWorkspace의 무조건 조회와 !!payment.data는 실패를 미연결로 오인할 수 있다. live에서는 실제 배너 소비에만 banner(배너 닫기는 로컬, 설정은 별도 도구 모음), 상세 설정 문구·내부 preview 카드·구독형 수기 안내에는 status, Owner 창에만 manage를 쓴다. 미리보기 패널·읽기 전용 본문은 부모 데이터를 사용하며 신규 외부 요청이 없다. 구독형은 미저장 안내 → 연결 읽기/오류 → 미활성 안내 또는 활성이라도 수기 미지원이다. 전달창은 13을 직접 호출하지 않는다. 10/12가 [내부 port](../DB-SCHEMA/PAYMENT_CONNECTION.md#card-port)를 호출한다. 01~04·07~09에 관리 DTO를 합치지 않는다. 표시 조회 실패 때 편집 버튼은 미연결 설정을 단정하는 문구로 바꾸지 않는다. 목록의 배너 닫기와 Dashboard 안내 닫기는 새 명령을 만들지 않는다. pending·reconcile은 허용된 명시 중단 외에 현재 상태 읽기만 제공하고 서버가 허용한 요청 빈도 안에서만 다시 읽는다.
+3. **코드 화면**. 목에서 usePaymentFlow는 선택 UI 없이 처음 demo-a, 기저 계정이 있으면 해당 값을 참조한다. 첫 begin의 대상·UUID를 고정한다. 6칸은 개별 입력에서 ASCII 숫자 끝 한 자리, 붙여넣기에서 비숫자 제거 후 앞 6자리, 중간 빈칸은 공백, 끝 공백 제거다. 선행 0은 문자열로 유지한다. 방향키·빈칸 Backspace 이동, 빈 값/구멍/다른 값은 단계별 정확 일치 실패다. 앞뒤 공백이 붙은 원문을 store가 trim해 주지 않는다. 목은 첫 확인 후 연결 중 화면을 거쳐 두 번째 확인, returning에서 complete만 재시도한다. 첫 단계만 재요청, 두 번째 만료는 재시작이다.
+4. **경계**. 주입 시계 t에서 목의 정상 단계 만료 t+600000ms, 재요청 t+60000ms다. 정상일 때 +59999는 대기, +60000은 허용, +599999까지 확인 가능, +600000부터 거절한다. expired 시나리오는 첫 대기 중에도 즉시 갱신 가능하다. 목은 재요청해도 표본 코드가 같고 다음 단계 재확인 일부는 멱등 처리한다. 운영 인증 근거가 아니다. 실제 기한·재요청·실패 횟수 제한·검증 주체는 승인된 공급자 근거가 필요하다. 이전 도전의 승인 무효화와 제한 누적이 불가능하면 경로를 열지 않는다. [5-3](../DB-SCHEMA/AUTH.md#auth-challenge)의 일회 검증·기한·시도 제한 원칙만 참고한다. OneHand 직접 OTP에는 별도 발급·비밀 비교·발송·제한과 폐기 책임이 필요해 도입하지 않는다. FE는 serverTime과 경과시간으로 표시하고 재진입·자정·시계 변경 시 서버를 재조회한다. 시간대·DST·기기 시계로 실행 자격을 만들지 않는다. 목 store.verify는 단계별 상수 비교를 wait보다 먼저 하므로 틀린 입력은 만료 안내보다 먼저 거절될 수 있다. 첫 성공 뒤 connecting의 300ms는 화면 전환용이고 둘째 확인 성공은 returning에서 같은 T의 complete로 이어진다. 목 complete는 새 만료 검사가 없으며 live의 READY는 별도 증명 기한을 다시 본다.
+5. **수명**. usePaymentEntry의 실제 history key와 방문·contextRevision, usePaymentFlow의 phase/epoch·현재 T·최신 codeRef·최초 toggle snapshot, useInvoiceMutation의 동기 잠금과 controller 소유권을 함께 검사한다. 같은 렌더 중 중복 클릭·이전 단계 재제출·후발 finally·취소된 Retry·이전 안내 닫기가 새 방문을 바꾸지 않는다. 언어 변경은 원문·기한·초안·요청 유지, 기존 영문 목 문구를 live 오류 원문으로 노출하지 않는다. ESC·닫기·뒤/앞·다른 창·동일 URL 재진입·언마운트는 타이머/구독/초점 예약/비밀 입력 정리와 AbortSignal 전달이다. 명시 중단은 브라우저 폐기와 분리하여 현재 T를 고정해 15 cancel의 결과를 확인한다. 단순 뒤로가기·화면 이탈·로그아웃에는 취소 성공을 표시하지 않는다. 닫을 때 미종결 시도를 중단하려면 같은 대상과 현재 자격으로 15를 별도 제출하고, 요청 유실 시 원 키로 확인한다. 새 방문은 13 manage로 재판정한다.
+6. **조회와 성공**. 모드·계정·로그인 세대·W/M·접근 판본·목 문맥·view·조회 세대로 캐시와 공유 요청을 분리한다. 결과 조회는 병합·캐시·영속화 금지다. 동일 범위의 정상 publish만 이전 비민감 표시를 임시 유지하고 쓰기를 잠근다. 14/15 진행·중단은 manage, complete·16은 해당 W의 manage/status/banner를 무효화하고 현재 소비자만 다시 읽는다. 01·02 금액·내용, 07, 파일·시간·장부·구독·대시보드에는 새 쓰기나 일괄 reset이 없다. 다른 방문의 늦은 성공은 그 화면에 게시하지 않는다. 제한형·조회 실패·회수 시 이전 연결을 신뢰하거나 이전 화면의 카드 제어를 계속 사용하지 않는다. 계정·소속 변경·회수 시 개인화 캐시·초안·진행 요청을 폐기한다. 재로그인/새 탭은 서버 확인부터 한다.
+7. **복구**. 성공 DTO를 합성 전체 PaymentConnection으로 캐시에 쓰지 않는다. 확정 알림과 후속 GET 실패를 병존시키고 읽기만 복구한다. 원 키·대상·비밀 아닌 선택은 현재 허용 방문 메모리에서 원 응답을 확인할 때까지 유지한다. 201 소실은 13 result의 T, verify/resend는 원 version과 현재 T, complete는 당시 연결 R, cancel은 당시 T, 16은 직후 R·값을 확인한다. 원 키만 남으면 조회만, 원 입력만 남으면 자동 명령 금지다. 원격 증거 유실은 임의 재승인하지 않는다. 새 탭·새로고침에서 과거 키 재생을 보장하지 않는다. 타 탭의 변경은 기존 조회를 실시간 무효화한다고 가정하지 않는다. 관리창 재진입·포커스 복귀 때 진행 중인 요청의 세대와 화면 접근을 먼저 확인하고 최신값을 다시 읽는다. 새로고침·권한 변경 이후에는 타인의 진행 중 busy 상태를 자기 것으로 간주하지 않는다.
+8. **오류 시나리오**. read-error는 해당 조회와 Retry, connect-error는 목에서 attempts 등록 뒤의 1회 실패라 live 확정 불명과 구분한다. callback-error는 returning의 동일 완료, toggle-error는 기존값과 같은 목표·키 보존이다. expired는 첫 재요청/이후 재시작, denied는 제어 차단과 민감 자료 제거, slow는 요청 잠금·중단·지연 응답 검사를 뜻한다. HTTP 실패와 공급자 거절·UNKNOWN을 이 목 시나리오로 단정하지 않는다.
+9. **접근성·전환**. 단일 native Dialog의 제목·명시 닫기 버튼·6칸 이름·스위치 checked/disabled·status/alert를 구분한다. pending 종료 뒤 첫 활성 칸, 반환 Retry 중 진행 영역과 재실패 alert, 읽기 복구 뒤 기존 스위치/진입 버튼으로 소유 초점만 복귀한다. 모달 종료는 현재 목적지·원 트리거가 살아 있을 때만, 외부 이동 초점 보존이다. 조합 중/종료 직후 Enter·keyCode 229·중복 submit을 handler에서 막는다. 한국어 기본·일본어·영어, Tab/inert·키보드·터치·320/375px·200%·reduced motion·스크린리더는 후속 실행 항목이다. 단순 제어는 feature local state로 유지하고 새 폼/SDK 의존성을 추가하지 않는다.
+10. **전환 순서**. 공통 client가 App 자격과 갱신·취소를 맡고 adapter가 strict DTO·오류를 별도 표시/관리 모델로 바꾼다. mock은 기존 메모리·가상 화면·Reset과 업무 네트워크 무호출, live는 서버 영속 상태와 허용 API만 사용한다. 목 seed/숨은 data-account-id·외부 ID·시나리오 제어는 live DOM에 넣지 않는다. Admin 앱의 client와 권한을 공유하지 않는다. 원시 DTO·권한·DB·공급자 조건·구형 소비자 이행·회귀 검증과 해당 계약 confirmed 및 별도 구현 승인 전 실연동 금지다.
