@@ -1,6 +1,6 @@
 # DOCUMENT API · 제안서와 계약
 
-2026-12-27 KST · **계약 상태 draft** · 01~06 [5-14 별도 검토·보완 완료](#proposal-wire). [07~09는 5-15 별도 검토·보완 완료](#automation-wire). 10~13은 2026-12-17의 4단계 윤곽 별도 검토·보완 이력을 유지한다.
+2026-12-27 KST · **계약 상태 draft** · 01~06 [5-14 별도 검토·보완 완료](#proposal-wire). [07~09는 5-15 별도 검토·보완 완료](#automation-wire). 10~13은 5-16 별도 검토·보완 완료. 4단계 윤곽 검토 이력 유지.
 
 Proposals와 Contracts application이 각각 자기 문서를 맡는다. Clients/Projects/Company/Services/Scheduling 등은 공개 port로 협력한다. 관련 데이터는 [D08](../../DATA_RELATIONSHIPS.md#objects)다.
 
@@ -448,68 +448,221 @@ event key는 `onehand.document.<operation>.<outcome>`. 01~06 순서 proposalRead
 | 뒤로/앞으로·다른 제안·같은 URL 재방문·로그아웃 | 브라우저 방문 변경은 하위 취소와 달리 두 화면 모두 정리. 이미 저장한 값은 인가 후 다시 표시. 이전 응답으로 새 방문을 닫지 않음 |
 | 최초 두 추가·유형 종료·보관·정지 경합, 201 유실·키 교체 | [DB 9절](../DB-SCHEMA/PROPOSAL.md#automation-tx) 양 순서, 원 ID와 판본·행 수, 현재 권한·기한·rollback·파기 전후 결과, 로그 제거와 대량 조회를 실제 DB·HTTP·브라우저에서 후속 확인 |
 
-**이하 5-16 계약 10~13은 4단계 윤곽만 유지한다. 상세 설계 미착수.**
+<a id="contract-transport"></a>
+## 5-16 공통 전송 · DOCUMENT-10~13
+
+2026-12-27 KST · **draft · 5-16 별도 검토·보완 완료** · [별도 검토·보완](../../EXECUTION_PLAN.md#stage5-16-review-20261227) · [D08 계약](../DB-SCHEMA/CONTRACT.md) · [작성 근거](../../EXECUTION_PLAN.md#stage5-16-draft-20261227) · [공통 계약 C01~14](COMMON.md). 아래 네 신규 경로만 Contracts application이 조정한다. 01~09의 제안·전달·설정은 독립이다. 기존 전용 BE 경로·구 배포 DTO는 없다. 4단계의 단일 응답 후보를 화면별 조회와 확정 당시 최소 결과로 나눈다. 별도 안내·양식·초안·재처리 HTTP는 필요 없다.
+
+| 공통 요청/응답 위치 | 타입·필수성·기본·거절 |
+| --- | --- |
+| path workspaceId, contractId | UUID 문자열 ID. W 전부 필수, 경로의 계약 ID는 12·13에서만 필수. 예 W `10000000-0000-4000-8000-000000000001`, 계약 `60000000-0000-4000-8000-000000000006` |
+| Authorization, X-Workspace-Membership, X-Membership-Revision | 전부 Bearer App access, 현재 NAV-01 소속 M ID, M 판본 R의 십진 문자열(예 3). W.accessRevision은 서버 관리. 요청 ID를 발급하거나 읽지 못해도 제출 키와 섞지 않는다. 초대·제한 문맥·관리자·refresh 불가 |
+| Idempotency-Key, X-Contract-Result | 원 제출 UUID v4 한 개. 예 `90000000-0000-4000-8000-000000000009`. 전자는 11~13만, 후자는 10 result만 필수. 이외 금지. 키가 읽기 자격을 주지 않음 |
+| X-Asset-Draft | 11의 sowAssetId가 ID일 때만 해당 수신 draftId UUID v4 필수. 계약 ID·제출 키와 별도 |
+| Origin, X-Request-Id?, Content-Type | 신뢰 가능한 동일 출처 GET 외 허용 User Origin 필수. null·다중·미허용 거절. 추적 UUID 미제공·부적합 시 서버 발급. POST application/json 필수 |
+| query, body, cookie | GET은 표의 query만, **Body: 없음**. POST는 query 없음, 닫힌 JSON 객체 하나. HTTPS, credentials omit, cookie·X-Auth-Context·Set-Cookie 없음. Origin/CSRF 검사와 CORS 분리 |
+| 응답 | 모두 application/json, Vary: Origin, Cache-Control: no-store, X-Request-Id 및 교차 출처 해당 헤더 노출. OPTIONS는 허용 출처에 인증 없이 GET/POST와 위 요청 헤더만 허용 |
+
+- ?만 생략 가능, null은 명시한 곳만, 그 외 필수다. 추가/금지 필드·중복 JSON 키/단일 헤더/query·빈 ID·배열/객체 혼입·문자열 boolean·숫자 강제 변환·잘못된 인코딩·고립 surrogate·NUL은 400. false·0 보존. R은 JSON 정수 0..2147483647, 이 중 계약 revision·expectedRevision·signedRevision은 상태표상 각각 0..2·0..2·0..1만 허용한다. 시각 T는 UTC ISO 밀리초, D는 YYYY-MM-DD 달력일이다. 길이는 JS UTF-16, trim은 ECMAScript, 결합문자 임의 정규화·잘라내기 금지. 단일행 입력의 CR/LF는 HTML 입력과 달리 우회 전송 가능하므로 거절한다. 이름·직함·숫자 입력 등 단일행 칸은 FE에서도 trim 전에 줄바꿈·인코딩을 검사한다. 업무 범위는 여러 줄을 허용하고 내부 CR/LF를 임의 변환하지 않는다.
+- 등록 middleware에서 크기·출처·원시 중복과 빈값 보존 → AuthGuard/CurrentUserResolver(ResolveCurrentUserUseCase) → ValidationPipe의 transform·whitelist·forbid와 ParseUUIDPipe, 빈 query/body는 unknown+EmptyRequestPipe → controller의 외피/DTO 매핑 → use case가 권한과 원 키의 저장 규격을 선택 → 해당 판본별 strict DTO·domain 불변식 → [확정 순서](../DB-SCHEMA/CONTRACT.md#contract-order). 원 표현을 전역 변환 전에 확인한다. 기존 결합을 최신 DTO로 먼저 거부하지 않는다. 잠금 후 규격 차이는 다시 검증한다. guard 거절은 업무 미진입이다.
+- N은 현재 활성 User·W·JOINED·비초대 허용 소속, O는 그중 Owner, J는 해당 P 현재 접근이다. 계약·카드는 N+J, 작성·전환·서명·명령 확인은 O와 현재 M의 유일한 WORKSPACE_MEMBER Actor A 및 해당 J를 요구한다. 다른 Owner도 전환 가능하다. 서명은 원 M·A·연결 계정까지 같아야 한다. 12·13 신규 실행에는 같은 계약 상세를 현재 읽을 자격도 필요하다. 비Owner N은 읽기만, Partner 전체·Collaborator 선택 접근·DIRECT·SELECTED·플랫폼 ADMIN은 N/O를 대신하지 않는다. 미가입·만료·정지·회수·과거 소속·미대응 역할은 거절한다. W→M/A, W→P→C, 계약·회사·각 파일을 전부 검사한다. 하나라도 틀리면 해당 명령 전체 거절. 제한 개요에는 계약 카드를 싣지 않는다.
+
+| 현재 주체와 단계 | 제공·거절 기준 |
+| --- | --- |
+| 비초대 일반 소속 또는 Owner의 N+J | list와 project에는 계약 요약만 제공한다. 접근 가능한 P가 하나도 없는 list는 정상 빈 집합이다. 특정 P의 권한 없음은 빈 카드가 아니다. |
+| N+J가 동일 계약의 detail·미리보기를 요청 | ContractEditor의 지급 요약과 ContractDocument의 본문·공급자·서명란을 실제 열람할 수 있는 역할에만 해당 상세를 준다. 서명란의 당시 주소·표시명·서명 이름과 지급 정보까지 허용하는 근거가 없는 역할은 **상세와 그 로고를 함께 거절**한다. 임의 주소로 대체하거나 이름만 비운 불완전한 서명본을 만들지 않는다. 역할별 허용 근거는 Q-003·004에서 실연동 전 확인한다. |
+| O와 유일한 사람 A | 10 create-context 및 11은 작성자 본인 주소의 문서 사용이 허용돼야 한다. 11은 선택 P의 J, 12·13은 해당 상세 열람과 J가 추가로 필요하다. 13은 원 작성 M·A·계정으로 한정한다. 표시 이름·입력 이름 일치는 자격이 아니다. 결과는 원 W·M·A와 현재 O, 남은 대상 접근만 검사하며 본문이나 이메일을 재발급하지 않는다. |
+| 초대 Partner·Collaborator, 미가입·회수·정지·미매핑 | 전체/선택 프로젝트 권한과 별개로 계약 목록·개요 카드·직접 링크·검색·집계·파일·결과·변경을 차단한다. Admin 토큰으로 우회할 수 없다. |
+- **호출 방향**. Contracts → Workspace.CurrentAccess(W,M,인증 주체) → 현재 M·A·판본, Projects.ReadForContract(W,P 또는 허용 집합) → id·name·clientId·J, Clients.ReadForContract(W,C) → id·displayName, Company.DocumentDefaults(W) → 회사·기본값·로고, User 문서 표시 port → 본인 표시·허용 주소, Assets.AssetReferenceQuery → 상세의 표시용 메타데이터, Assets.AssetBinding → 11 수신 검증·새 링크 또는 12·13 잠근 기존 참조 검사. 각 호출에 목적·주체·같은 transaction context를 준다. 누락은 은닉/전제 오류, 장애는 503이다. 실제 등록 시 ContractsModule이 각 공개 interface의 구현 provider만 주입한다. 필수 모듈의 읽기·권한·저장 결과 중 하나라도 없으면 성공 DTO를 조립하지 않는다. 역방향 화면은 외부 조정자가 Contracts의 읽기 port를 합성하고 ASSET-02는 5-5 읽기 인가 projection을 이용한다. 상호 module import·repository 공유·저장 중 별도 HTTP 호출 금지. 상세 거절 대상은 canConvert·canSign을 별도 조회하거나 프로젝트 링크로 우회할 수 없다.
 
 <a id="api-document-10"></a>
 ## API-DOCUMENT-10 — 계약 목록·상세
 
-- **연결 요구·관계:** [REQ-CON-001](../../FUNCTIONAL_SPEC.md#fn-req-con-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-con-001) · [REQ-CON-003](../../FUNCTIONAL_SPEC.md#fn-req-con-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-con-003) · [REQ-PRJ-006](../../FUNCTIONAL_SPEC.md#fn-req-prj-006) / [관계](../../DATA_RELATIONSHIPS.md#data-req-prj-006)
-- **호출 화면·소비자:** User Web — `/app/contracts` 및 프로젝트 문맥 생성, Owner / 계약 목록/상세·가이드는 계약 읽기 범위. 계약 유형 변경은 Owner·Drafted이며, 개인 가이드 진행과 구분 / 프로젝트 개요의 연결 문서 행동 중 `GET`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Contracts application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `GET /api/workspaces/:workspaceId/contracts` · N. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `DocumentContractsRequest`:** query contractId?:id,projectId?:id,clientId?:id + C04. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `DocumentContractsResponse`:** 200 ContractSummary[] 또는 ContractDetail:id,title,client/project 식별(basics),basics/payment/body,authorId/name/email,brandSnapshot(생성 시 고정 로고 AssetRef|null),signature:null 가능,status,type,createdAt,revision; sentAt/customerSignature는 현행 미제공 null. basics의 SOW는 [첨부 참조](ASSET_API.md#consumers) 또는 null로 반환하고 이름만 표시한다. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정. 계약 생성 선택이 허용된 조회에만 회사명 기본값과 별도 작성자 이름을 구분해 투영한다. 계약의 당시 당사자와 구분한다. 프로젝트 개요의 계약 요약은 해당 P의 id·title·status·createdAt을 포함한다. 일반 목록의 projectOptions:{id,name}[]는 제안과 같은 권한 분리 원칙으로 허용 P 전체를 내부 조회한다. 당사자·본문을 후보에 넣지 않는다.
-- **처리·데이터 연결:** 저장계약과당시본문읽기. 개인가이드진행은workspace+user+contract 브라우저상태, API저장없음. 회사명 선택은 Company.DocumentDefaults의 제한 조회를 쓰며 개인 설정·전체 회사 편집 권한은 요구하지 않는다.
-- **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 각 endpoint의 proposals/contracts 소유 모듈이 전체 명령을 조정. 기존 전용 문서 API 없음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [contract-types.ts](<../../../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [기본 조건/첨부](<../../../../FE/user-web/src/features/contracts/model/contract-basics.ts>) · [create-contract-store.ts](<../../../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) · [project-tabs.ts](<../../../../FE/user-web/src/features/projects/model/project-tabs.ts>) · [project-detail.tsx](<../../../../FE/user-web/src/features/projects/components/project-detail.tsx>). event key `onehand.document.contracts.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **연결 요구·관계:** [REQ-CON-001](../../FUNCTIONAL_SPEC.md#fn-req-con-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-con-001) · [REQ-CON-002](../../FUNCTIONAL_SPEC.md#fn-req-con-002) / [관계](../../DATA_RELATIONSHIPS.md#data-req-con-002) · [REQ-CON-003](../../FUNCTIONAL_SPEC.md#fn-req-con-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-con-003) · [REQ-CON-004](../../FUNCTIONAL_SPEC.md#fn-req-con-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-con-004) · [REQ-PRJ-006](../../FUNCTIONAL_SPEC.md#fn-req-prj-006) / [관계](../../DATA_RELATIONSHIPS.md#data-req-prj-006)
+- **HTTP·접근:** `GET /api/workspaces/:workspaceId/contracts` · R 읽기 전용. 설정/문서/이력 생성 없음. 아래 view별 200, 실패·복구는 끝 표까지 적용한다.
+
+| ContractReadRequest.query view | 나머지 입력·소비자·접근 | ContractReadResponse 필수 필드 |
+| --- | --- | --- |
+| list(생략 기본) | 없음. /app/contracts 전체 목록 N, 각 행과 후보 J. 필터에서 새 계약 진입도 이 P를 초기값으로 사용 | view:list, items:ListRow[], projectOptions:{id:ID,name:string}[], canCreate:boolean(권한만) |
+| project | projectId:ID 필수. 프로젝트 개요 N+J | view:project, projectId:ID, items:Card[], canCreate:boolean |
+| detail | contractId:ID 필수. 목록·프로젝트·직접 링크·안내·전환·서명 진입 N+J | view:detail, contract:Detail, projectName:string(현재), canConvert·canSign:boolean |
+| create-context | 없음. 두 진입의 생성자 O+A, P 선택은 별도 | view:create-context, templateId:string, contentVersion:R, defaults:Defaults |
+| result | query 추가 없음, 원 키 헤더만. O+A, 관측 시 원 M·A·P와 J, SIGN은 원 작성자. 파기 뒤 원 W·M·A와 O만 확인해 410 | view:result, state:unobserved/bound/applied/closed, operation:create/convert/sign 또는 null(미관측만), canResume:boolean, result:해당 명령 성공 객체 또는 null(applied만 값). closed이며 create/sign이면 superseded:boolean 필수, 그 외 생략 |
+
+- Card = id:ID,title:string,status:Drafted/Finalized,createdAt:T. ListRow는 여기에 projectId:ID,clientName:string(계약 상대 표기)을 더한다. 계약 없는 프로젝트도 후보에 필요하다. 현재 이름을 ID로 결합한다. project는 해당 P 한 개의 카드만 받는다. 정렬은 둘 다 createdAt,id 오름차순(목 추가 순의 동률 보완), 프로젝트 후보는 PROJECT-01의 허용 원본 순이다. 브라우저 목록은 project 일치와 `(title+" "+clientName).toLowerCase().includes(q.toLowerCase())` 교집합이다. trim·번역·상태/고객 필터·사용자 정렬·페이지·전체 집계·내보내기 없음. 4단계 임의 clientId·검색 query는 받지 않는다. 목의 행마다 projects.find를 호출하는 방식은 계약 수×프로젝트 수만큼 비교할 수 있다. live에서는 한 번 만든 P ID→이름 색인으로 결합한다. 중복 ID·대상 누락·다른 projectId 응답은 실패다. 같은 이름의 별개 ID를 합치지 않는다. 목록의 발송일 칸은 고정 대시다.
+- list 첫 진입의 안내는 검색·P 필터가 없고 허용 행도 없을 때만 표시한다. 목 empty가 쓰기를 끄는 동작은 실제 빈 공간의 권한 규칙으로 쓰지 않는다. 권한 필터 후 본문·첨부·서명·요율을 빼고 한 번에 조회한다. []가 끝이다. 현행 즉시 검색·초기 안내·전체 프로젝트 필터를 위해 선택한 방식이다. 서버/브라우저 메모리와 매 입력 검색 비용은 행 수에 비례한다. 단일 시점 집합 조회와 P 일괄 재검사로 N+1·장기 행 잠금을 피한다. Q-026에서 실제 건수·최대 문자열·응답량·저사양 입력 지연·EXPLAIN·회수 대기를 검증한다. 허용 예산을 넘으면 부분 200 금지, 계약 확정 전 같은 검색 의미·권한·동률·스냅샷을 보장하는 분할 방식을 다시 설계한다.
+- Detail = Card + revision:R, type:Standardized/FullyEditable, basics:{templateId:string,clientId:ID,projectId:ID,country:"US",region:"CA",throughCompany:boolean,clientKind:company/individual,clientName:string,scopeText:string,sow:{displayName:string} 또는 null}에 11의 활성 명의 문자열만 추가(비활성 키·sowAssetId 제외), payment:아래 확정 지급값, body:string, contentVersion:R, branding:{defaultsRevision:R,header:none/abstract/plant,logo:AssetRef|null}, authorName·authorEmail:string, signature:null 또는 {id:ID,name:string,signedAt:T,signedRevision:R,mode:internal}, sentAt:null,customerSignature:null. AssetRef는 [ASSET-02](ASSET_API.md#api-asset-02)의 assetId·refId·displayName·mediaType·sizeBytes다. defaultsRevision은 당시 brandingRevision이다. 로고의 displayName은 null이며 SOW에는 읽기 자격·URL·스토리지 키가 없다. 작성자 주소는 서명란에 필요한 상세만, 역할별 실주소 제공 근거 미확보 시 해당 상세는 403(Q-003·004). actor/account 원 ID는 전송하지 않고 canSign으로 판정한다. 성공 뒤에도 서버가 다시 인가한다. canCreate는 O와 유일한 A 및 project의 경우 J, canConvert는 같은 변경 권한과 Drafted·Standardized, canSign은 변경 권한과 Drafted·원 작성자 일치로 계산한다. 작성 가능 표시로 C/P·회사 등 생성 전제 충족까지 보장하지 않는다.
+- Defaults = companyId:ID,companyName:string,authorName:string,authorEmail:string,brandFormat:1,brandHeader:none/abstract/plant,logoAssetId:ID|null 순이다. 표시·기본값 확인에만 사용하고 로고 바이트는 받지 않는다. 표시 이름은 5-7의 문서용 값, 주소는 별도로 허용된 계정 원본만 사용한다. 목은 세션 이름과 auth.getAccount의 이메일을 쓴다. live 표시명 전환은 제안한 기본 후보에만 적용하고 미수집/주소 사용 불가 시 조용히 다른 연락처를 넣지 않는다. 계정 주소를 확인할 수 없거나 제공이 금지되면 생성 불가. 미설정 회사도 개인 명의로 우회하지 않는다. 현재 목의 회사명 공란과 작성자 세션 이름은 별도 값이다. 제안의 세션명 대체 규칙을 계약에 적용하지 않는다. 이름·성은 5-7의 공백 아닌 부분을 공백 한 칸으로 결합하고 미이행 시에만 검증된 계정 이름을 쓴다. 둘 다 표시 근거가 없거나 단일행·길이 검사를 통과하지 못하면 생성을 중단한다. 미수집 값을 성·이메일·회사 contactId로 추정하지 않는다.
+- **예시**. 공통 W 경로에서 순서대로 `?view=list`, `?view=project&projectId=40000000-0000-4000-8000-000000000004`, `?view=create-context`, `?view=detail&contractId=60000000-0000-4000-8000-000000000006`, `?view=result`(13 원 키)의 독립 시점이다.
+
+```json
+{"view":"list","items":[{"id":"60000000-0000-4000-8000-000000000006","title":"Design Contract","status":"Drafted","createdAt":"2026-12-27T01:00:00.000Z","clientName":"Studio","projectId":"40000000-0000-4000-8000-000000000004"}],"projectOptions":[{"id":"40000000-0000-4000-8000-000000000004","name":"Web"}],"canCreate":true}
+```
+```json
+{"view":"project","projectId":"40000000-0000-4000-8000-000000000004","items":[{"id":"60000000-0000-4000-8000-000000000006","title":"Design Contract","status":"Drafted","createdAt":"2026-12-27T01:00:00.000Z"}],"canCreate":true}
+```
+```json
+{"view":"create-context","templateId":"contract-template:design","contentVersion":1,"defaults":{"companyId":"50000000-0000-4000-8000-000000000005","companyName":"Design Co","authorName":"Lee","authorEmail":"lee@example.org","brandFormat":1,"brandHeader":"none","logoAssetId":null}}
+```
+```json
+{"view":"detail","contract":{"id":"60000000-0000-4000-8000-000000000006","title":"Design Contract","status":"Drafted","createdAt":"2026-12-27T01:00:00.000Z","revision":0,"type":"Standardized","basics":{"templateId":"contract-template:design","clientId":"30000000-0000-4000-8000-000000000003","projectId":"40000000-0000-4000-8000-000000000004","country":"US","region":"CA","throughCompany":false,"representative":"Lee","clientKind":"company","clientName":"Studio","scopeText":"Design","sow":null},"payment":{"method":"hourly","currency":"USD","invoiceWhen":"end","rateMinor":2000,"depositMinor":0,"plannedAmountMinor":2000,"days":15,"lateFee":"10.04","start":"2027-01-01","end":"2027-01-31","autoSend":false},"contentVersion":1,"body":"This Contract is between Studio (the \"Client\") and Lee (the \"Designer\").\nThe Contract is dated [the date both parties sign].\n\n1. WORK AND PAYMENT.\n1.1 Project. The Client is hiring the Designer to do the following: Design\n\n1.2 Schedule. The Designer will begin work on 2027-01-01 and must finish the work by 2027-01-31.\n\n1.3 Payment. The Client will pay the Designer a rate of $20.00 (USD) per hour. Deposit: $0.00.\n\n1.4 Expenses. The Client will reimburse the Designer's expenses. Expenses do not need to be pre-approved by the Client.\n\n1.5 Invoices. The Designer will invoice the Client at the end of the project. The Client agrees to pay the amount owed within 15 days of receiving the invoice. Payment after that date will incur a late fee of 10.04% per month on the outstanding amount.\n\n1.6 Support. The Designer will not provide support for any deliverable once the Client accepts it, unless otherwise agreed in writing.\n\n2. OWNERSHIP AND LICENSES.\n2.1 Client Owns All Work Product.\n\nAdditional contract sections are unavailable.","branding":{"defaultsRevision":0,"header":"none","logo":null},"authorName":"Lee","authorEmail":"lee@example.org","signature":null,"sentAt":null,"customerSignature":null},"projectName":"Web","canConvert":true,"canSign":true}
+```
+```json
+{"view":"result","state":"applied","operation":"sign","canResume":false,"result":{"id":"60000000-0000-4000-8000-000000000006","revision":2,"signatureId":"70000000-0000-4000-8000-000000000007","changed":true}}
+```
+
+- 일반 읽기는 DB 4절의 같은 시점 조회 후 최신 인가, result는 별도 의도 잠금 경로다. 일시 실패는 빈 목록으로 바꾸지 않는다. 미관측은 늦은 T1 가능, 다른 M의 제출을 검색하지 않는다. bound만 마감 전 동일 실행 세대·권한·검증기와 guard 재현, 11의 관찰·양식·파일 유효, 12의 작성 상태와 전환 가능/이미 전환, 13의 현재 서명 가능/같은 이름 확인 조건을 만족할 때 canResume=true다. 입력 원문 보유·향후 실행 성공을 보장하지 않는다. 기한이 지난 BOUND는 마감 확인 전 false, closed는 미적용 종료, 결과 기한부터 410이다. guard의 throughCompany로 개인 명의일 때만 회사명을 비교에서 뺀다. 잠금 뒤에야 판정하며 진행 중 대기 한도 초과를 미관측으로 처리하지 않는다. applied는 과거 결과만 복구하고 실제 상세는 다시 읽는다.
+
+| 10 result 판정 순서 | 응답과 다음 동작 |
+| --- | --- |
+| 현재 인증·W·소속 헤더·O·A와 원 키 잠금 | 대기 한도 초과는 409 OPERATION_PENDING, 다른 소속을 검색하지 않는다. 행이 없으면 200 unobserved, operation과 result는 null, canResume=false다. |
+| 행 있음 | 원 주체·현재 대상 권한을 다시 검사한다. RETIRED 또는 확인 마감이면 410과 오류만, 그 전에는 저장한 operation을 소문자로 반환한다. 결과를 볼 수 없는 주체에게 저장한 동작·대상·대체 여부를 공개하지 않는다. |
+| BOUND | 200 bound, result=null. executionHash는 현재 인증 User·M 판본·사람·세션 ID·loginVersion과 원 intentHash로 재계산한다. 11은 guard의 C/P(명령 열)·명의 분기와 **현재** Defaults·C/P 표기로 contextHash를 다시 만들고 규격·주소·파일·기한을 별도로 확인한다. 12·13은 현재 상세 자격과 문서·참조 무결성을 요구한다. 12는 표준 R0에 기대 0 또는 이미 전환한 작성본에 기대 0/1이다. 13은 원 작성자이며 미서명은 현재 R 일치, 이미 서명됐다면 기대 R=signedRevision과 저장 이름의 nameHash 일치를 요구한다. 실행 전제 불일치는 canResume=false, 검사 자체의 장애는 503이다. |
+| APPLIED 또는 CLOSED | 200 applied는 원 201/200의 body만 result에 담는다. 200 closed는 result=null이며 11·13만 superseded를 포함한다. 둘 다 canResume=false다. GET은 마감·교체·실행을 하지 않는다. |
 
 <a id="api-document-11"></a>
 ## API-DOCUMENT-11 — 계약 기본·지급 조건 확정
 
 - **연결 요구·관계:** [REQ-CON-001](../../FUNCTIONAL_SPEC.md#fn-req-con-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-con-001) · [REQ-CON-002](../../FUNCTIONAL_SPEC.md#fn-req-con-002) / [관계](../../DATA_RELATIONSHIPS.md#data-req-con-002)
-- **호출 화면·소비자:** User Web — `/app/contracts` 및 프로젝트 문맥 생성, Owner / 계약 생성의 지급 조건 단계, Owner 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Contracts application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `POST /api/workspaces/:workspaceId/contracts` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `DocumentContractcreateRequest`:** body templateId:id(지원 Design),clientId:id,projectId:id,basics:{country:US,region:CA,throughCompany:boolean,companyName:string,businessType:string,representative:string,title:string,clientKind:company/individual,clientName:string,scopeText:string1~4000,sowAssetId:id|null},payment:{method:hourly,currency:USD,invoiceWhen:end,rate:decimal>0,deposit:decimal≥0,days:int0~365,lateFee:decimal0~100,start:date,end:date,autoSend:boolean}. 회사/개인 분기에 맞는 당사자명 trim1~200, 회사 businessType4종, 적용되는 title≤200; 금액상한999999999.99·소수2자리, 날짜1900~9998·start≤end.
-- **응답 DTO 후보 `DocumentContractcreateResponse`:** 201 ContractDetail(Drafted/Standardized). 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 고객/프로젝트·지원 양식·전체 조건 검증→회사/작성자 port snapshot→계약/본문 확정. 개인이면 companyName/businessType/title은 저장 시 공란, sole proprietorship이면 title 공란으로 현재 정규화 보존. 화면 분기 중 초안 보존과 최종 저장 정규화를 구분하며 비활성 값을 일괄 필수화하지 않는다. [회사 원본 관찰과 확정](../DB-SCHEMA/COMPANY.md#snapshot)에 따라 사용자 당사자 입력은 유지하고 생성 시점의 브랜드·로고를 별도로 고정한다.
-- **저장·rollback·이력:** T: 계약+조건/첨부참조/snapshot+의도. 실제자동청구/법적동의외부처리없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-DOCUMENT-11+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 각 endpoint의 proposals/contracts 소유 모듈이 전체 명령을 조정. 기존 전용 문서 API 없음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [contract-types.ts](<../../../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [기본 조건/첨부](<../../../../FE/user-web/src/features/contracts/model/contract-basics.ts>) · [contract-payment.ts](<../../../../FE/user-web/src/features/contracts/model/contract-payment.ts>). event key `onehand.document.contractCreate.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **HTTP·접근:** `POST /api/workspaces/:workspaceId/contracts` · O+J · T. 기존 C/P만 사용하며 생성은 마지막 선택을 제출할 때 한 번이다. 아래 순서가 ContractCreateRequest.body의 입력 사전이다. 선택·정적 문구·브라우저 안내와 실제 저장을 구분한다.
+
+| 위치 | 필드·타입·예 | 유효 조건과 출처 |
+| --- | --- | --- |
+| body | templateId:string,contentVersion:R,clientId:ID,projectId:ID | contract-template:design·1만. Client와 Project 선택 값. 프로젝트의 실제 고객·공간·접근 일치 필수 |
+| observed | defaults:관찰용 Defaults,clientDisplayName:string,projectName:string | 10 최초 응답과 선택 시 CLIENT-01·PROJECT-01 표기. 개인 명의의 defaults.companyName만 null 필수, 회사 명의는 원 회사명 필수. 편집한 clientName과 분리 |
+| basics | country:string,region:string,throughCompany:boolean | US, CA, 회사 명의 여부. 캐나다 선택 없음 |
+| basics | companyName?:string,businessType?:string,title?:string,representative?:string | 회사만 이름·사업 형태 필수. limited liability company, corporation, sole proprietorship, partnership만 가능. 개인사업자 외 회사는 title 전송(공란 가능, 원문 ≤200 후 trim). 개인은 representative만 필수. 비활성 칸 전송 금지 |
+| basics | clientKind:string,clientName:string,scopeText:string,sowAssetId:ID 또는 null | company/individual 사용자가 확정, C의 회사 유무로 강제하지 않음. 활성 당사자명은 trim 후 1..200. 업무 범위 필수, **원문** ≤4000, trim 후 비공백, 내부 개행 유지. 첨부 없음은 null 필수 |
+| payment | method:string,currency:string,invoiceWhen:string | hourly, USD, end 고정. 프로젝트 종료 시 청구한다는 문구 |
+| payment | rate:string,deposit:string | trim 후 ASCII 정수 1~9자리, 선택 소수점과 1~2자리. 요율 >0, 계약금 ≥0. 각각 최대 999999999.99 |
+| payment | days:string,lateFee:string | trim 없이 ASCII 1~3자리 정수일 0..365, 월 비율은 1~3자리와 선택 소수 1~2자리로 0..100. 100.01 거절 |
+| payment | start:D,end:D,autoSend:boolean | 두 날짜 모두 실재하는 1900~9998년, start≤end. 자동 발송 선택 true/false 필수 |
+| body | replaceIntent?:UUID v4 | 실패 뒤 명시 수정 시에만 원 제출 키. 13도 동일. [대체 절차](../DB-SCHEMA/CONTRACT.md#contract-order) |
+
+- **입력 수명**. /app/contracts 또는 프로젝트 개요의 `?project=P&create=contract` → 10 create-context와 CLIENT-01·PROJECT-01 각 view=choice, purpose=contract 직접 조회. P 진입은 해당 P와 C를 초기화하되 선택 변경 가능. 일반 진입에서 목 sample 접미사·첫 프로젝트 자동 연결 금지. 선택지 없음은 생성 불가, 조회 실패는 해당 원본 재시도다. ① General·Design·Blank Contract 중 지원 Design과 기존 C/P 검증 → ② 미국·주·당사자 → ③ 범위와 선택 첨부 → ④ 지급·기간 → ⑤ autoSend 확인과 11 전체 검증이다. Suggested는 General을 제외한다. 닫힌 추천창의 과거 선택 이벤트는 무시한다. 언어가 바뀌어도 ID로 확인한다. 이전·다음은 브라우저 내부 이동이다. CLIENT-01의 id·displayName과 PROJECT-01의 id·clientId·name을 ID로 대조한다. 두 원본의 시점 차이로 P의 고객을 찾지 못하면 임의 고객으로 대체하지 않고 관련 조회만 갱신한다. 선택 유지 여부는 ID와 표기를 함께 확인한다. 직접 URL에서 create-context와 두 선택지의 실패를 목록 0건과 구분한다.
+- 초기 US·지역 공란, 회사 명의 true·제공 회사명·사업 형태/직함 공란, 개인 후보는 작성자명, 고객 회사·displayName. 같은 C/국가 재선택은 초안 보존, 다른 C는 P를 비우고 상대 유형·이름을 초기화, 다른 국가는 지역 초기화 후 미지원 차단. 회사 토글·사업 형태 변경 시 숨긴 값은 로컬에만 유지한다. 목에서 남는 숨은 representative도 live 저장에서 제외한다. 제어 입력의 200자 제한과 검증 함수의 trim 후 검사를 구분하고 초과한 초기값을 자르지 않는다. 목 시급 20.0·계약금 공란·15일·10%·2024-02-06~03-08·true는 초기 표본이다. 프로젝트/회사에서 통화·요율·기간을 추론하거나 과거 표본 날짜를 운영 기본으로 강제하지 않는다. 운영 날짜 초기화는 Q-002, 명시 입력으로 검증 가능하다. 기간 변경은 양끝 재검증만 한다. 회사의 개인사업자 선택은 직함만 비활성화하고, 개인 명의 전환은 회사명·사업 형태·직함을 비활성화한다. 다시 표시하면 로컬 값을 복구한다. 회사 명의의 representative는 전송하지 않는다. 비활성 입력과 별도로 작성자 본인 표시가 남는다. 원문 기준 직함·범위와 trim 기준 이름의 차이를 단계 이동과 최종 제출에서 같이 검증한다. 200자 경계는 보조평면 문자 100개이고 결합문자는 각 코드 단위로 센다.
+- **관찰**. 5-14와 달리 고객·프로젝트 선저장이나 관찰 자격 위임이 없다. 10의 기본값을 고정하고 선택한 C/P의 표시값을 별도 보관한다. T1·T2가 현재 원본을 직접 얻어 11의 observed와 필드별 비교한다. 외부 입력으로 원본을 결정하지 않는다. 표시는 비교 조건이고 최초 열람 증명은 아니므로 별도 서명 토큰은 두지 않는다. 비교에 쓰는 회사명·고객 표시명·P 이름은 각각 1..120, 1..200, 1..200 UTF-16 단위와 표기를 그대로 검증한다. 작성자명은 1..241, 허용 주소는 1..254와 기존 계정 주소 검증을 적용한다. 200자를 넘는 개인 후보는 본인이 확인해 고쳐야 한다. 실제 값이 바뀌면 409, 최신 기본값·후보를 다시 읽고 차이를 알려 명시 재확인한다. 원 관찰을 자동 교체하지 않는다. 명시적 당사자 편집은 유지한다. 회사명 기본 후보는 회사 명의일 때만 비교한다(개인은 10의 원 회사명을 로컬에만 남기고 11의 관찰과 서버 비교에서 null). 로고 바이트 식별·기본값 규격·작성자 표시와 허용 주소·C/P 표기가 같다면 회사의 무관한 항목이나 동일 값 재저장에 충돌하지 않는다. 11이 사용한 두 회사 판본은 서버 기록이다.
+   - 고객 변경은 화면 선택과 관찰한 이름을 함께 바꾸며 P 관찰은 폐기한다. 같은 ID 재선택이나 자동 재조회로 기존 관찰을 갱신하지 않는다. 개인→회사 복귀도 처음 받은 회사명 기준이다. 로고는 같은 바이트를 가리키는 불변 객체 ID만 비교하고 새 참조 ID나 다른 설정의 판본만 바뀐 경우는 충돌시키지 않는다.
+   - observed 변조로 현재와 다른 값은 409다. 현재와 일치하게 바꾼 요청도 저장 가능한 값은 서버가 검증한 원본과 사용자가 편집할 수 있는 당사자뿐이다. 최초 열람 시각·특정 화면 통과·실제 동의를 증명하는 요구는 없다. 최초 의도 결합 후에는 같은 원본으로 바뀌어도 결합한 요청 값을 고칠 수 없다. 별도 observation은 사용하지 않는다.
+- **파일**. 파일 선택은 로컬 Blob 0..1개, application/pdf, text/plain, image/png, image/jpeg, image/webp, 1..2097152 bytes. contractFileError는 MIME·크기만 확인한다. 취소·잘못된 교체는 앞 파일을 유지하며 제거는 해당 임시 ID만 지운다. 제출 전에 [ASSET-01](ASSET_API.md#api-asset-01) CONTRACT_SOW로 독립 수신한다. meta.targetId=기존 C, projectId=P, draftId=새 초안 UUID. 5-5의 확장자·MIME·내용 판독·격리/기한을 통과한 같은 M·목적·조합만 11에 결합한다. C/P가 바뀌면 로컬 선택은 보존하되 이전 수신을 버리고 새 초안으로 확인·재수신한다. 타 사용자·타 계약·소모 파일 재사용 금지. 취소·교체 잔여는 기한 정리, 불명은 대사 후에만 진행한다. SOW는 별도 업무 범위를 대체하지 않으며 확정 후 파일명만 표시한다. 열기·다운로드·미리보기 추가 없음. 로고만 detail의 BRAND로 ASSET-02 `GET /api/assets/:assetId?use=member&workspaceId=W&refId=R`(여기서 R은 참조 UUID), 현재 N+J와 상세 역할 자격·계약 귀속을 실제 바이트 직전에 재인가. 응답 지연·교체·해제·계정 변경 때 Blob/URL을 폐기하고 공유 캐시에 남기지 않는다. 표시명은 meta.displayName의 안전한 basename이다. multipart 전송용 고정 filename에서 형식을 추론하지 않는다. 확장자는 보조 신호이며 현재 FE에 별도 확장자 필수 제한은 없다. 허용 MIME·실제 바이트·안전 판독과 5-5 표시명 조건을 모두 적용한다. 수신 응답 유실은 동일 수신 키·메타·바이트로 확인하고, 11 전송 후에는 반드시 계약 결과부터 조회한다. 현재 로고 교체로 기존 계약의 BRAND를 재결합하지 않는다.
+- **정밀도**. 모든 숫자 문자열은 전체 일치, 선행 0도 자리 수 포함, 부호·지수·쉼표·소수점 단독·공란 금지. 센트와 비율은 소수를 오른쪽 0 두 자리까지 채워 정수 변환한다. `" 00020.0 "`→2000, `"0.01"`→1, `"0"` 계약금→0, `"000"`일→0, 365 통과·366 거절. 999999999.99→99999999999 < 9007199254740991, 1000000000.00·1.001 거절. bigint→범위 확인 후 JSON 정수, numeric 곱셈·수량·전체 합산·세금·할인·환산 없음. Detail.payment의 고정 세 문자열, rateMinor·depositMinor·plannedAmountMinor·days 정수, lateFee는 소수 두 자리 문자열, start·end:D, autoSend:boolean. plannedAmountMinor=rateMinor는 시간당 표시용 파생값이다. 시간 기록·프로젝트 요율·회사 통화와 독립이다. days의 " 15 "·lateFee의 "10 "·".5"·"1."·"1e2"·"1,000"은 거절한다. 1900-02-29·2027-02-29·9999-01-01은 거절, 2000-02-29 및 같은 날 시작·종료는 허용한다. D는 파싱한 연월일과 다시 출력한 날짜를 대조한다. UTC 자정·DST·표시 시간대 변경으로 업무 기간을 이동하지 않는다.
+- **본문**. 서버가 고정한 Design 규격의 contractBody를 사용한다. 상대 이름과 회사명+California 사업 형태 또는 개인 명의자, 양측 서명 날짜 자리표시, 1.1 범위·1.2 일정·1.3 단가/계약금·1.4 비용·1.5 지급·1.6 지원, 2.1 제목과 미지원 안내까지만 생성한다. 작성자 직함·로고·자동 선택 등 구조화 표시를 새 조항으로 만들지 않는다. 금액은 정수 몫과 나머지 두 자리, 월 비율은 백분율 소수 최소 한 자리와 유효한 둘째 자리까지 표시한다. 목 contractBody와 ContractBody 강조의 toFixed(1)은 10.04→10.0, 0.01→0.0이므로 live 본문·강조·상세를 모두 10.04·0.01로 맞춘다. 10000은 100.0%다. 상세의 날짜 문자열은 D 그대로, 목록 생성일과 서명일은 UTC 기준으로 현지화한다. 영문 저장본을 UI 언어·서명일·최신 양식으로 재생성하지 않는다. 일반 텍스트와 개행으로 출력하고 사용자 문자열로 HTML·정규식·서명 영역을 만들지 않는다. 표준 작성본의 강조는 안전하게 확인한 범위에만 적용한다. 본문은 서버가 결정하며 FE가 본문·가격 계산 결과·서명 필드를 제출하지 않는다. 배포 시 같은 규격 번호에 다른 내용 금지, 허용 규격 불일치/철회는 새 실행 거절 후 명시 재확인, 기존 내용과 성공 결과는 유지한다(Q-012·023).
+
+| 입력 비율(%) | 저장한 0.01% 단위 | 목 본문·강조의 toFixed(1) | 상세 lateFee 문자열 | 저장 본문·표준 강조·서명본 |
+| --- | --- | --- | --- | --- |
+| 0.01 | 1 | 0.0 | "0.01" | 0.01% |
+| 10.04 | 1004 | 10.0 | "10.04" | 10.04% |
+| 10.05 | 1005 | 10.1 | "10.05" | 10.05% |
+| 99.99 | 9999 | 100.0 | "99.99" | 99.99% |
+| 100 | 10000 | 100.0 | "100.00" | 100.0% |
+
+- 상세·미리보기·서명은 같은 저장 원문과 정수에서 나온다. UI 통화 표시도 USD 소수 두 자리를 유지한다. 기존 ContractBody는 정규식 메타문자를 이스케이프하지만 전체 문단에서 같은 단어를 모두 찾고 빈 줄로 분할한다. 예컨대 상대방이 Client이거나 범위에 두 줄 개행과 1.2 Schedule.이 있으면 다른 문장까지 강조·제목 처리할 수 있다. live는 당시 규격의 고정 조각과 삽입 구간으로 **저장 본문과 일치한 위치**만 렌더한다. 전역 치환·HTML 삽입·입력에서 제목 추론을 하지 않는다. 줄바꿈과 공백을 보존하고 양방향 텍스트는 필드별로 격리한다. 서명란과 미지원 안내는 정해진 위치에만 배치한다. 전환·확정 후 강조를 없애도 원문은 바꾸지 않는다. 본문 대조 실패는 503 READ_FAILED, 서명 전 불일치는 503 WRITE_FAILED로 중단한다.
+- 양식·언어가 달라져도 기존 계약을 새 규격으로 변환하지 않는다. 구 렌더러가 없는 브라우저는 저장 일반 텍스트로만 읽고 변경은 호환 화면에서 재확인한다. 승인 규격과 문구·금액 표본을 서버별로 비교한다. 신규 생성 허용 목록 변경은 [DB 3절](../DB-SCHEMA/CONTRACT.md#contract-command)의 두 T 전환을 따른다. 기존 규격의 비교·읽기 지원과 신규 생성 자격은 별개다.
+- **201 ContractCreated**. DB 4절 T1·T2로 계약·조건·작성 원본·브랜드와 첨부·이력·결과를 모두 확정한다. 아래는 개인 명의 예시다.
+
+| 응답 DTO | 필수 필드 | 사용처 |
+| --- | --- | --- |
+| ContractCreated | id:ID, revision:정수 0, changed:논리 true | 당시 Drafted/Standardized. 새 ID로 10 detail을 읽는다. 나중에 전환·서명하더라도 생성 응답은 고정한다 |
+
+```json
+{"templateId":"contract-template:design","contentVersion":1,"clientId":"30000000-0000-4000-8000-000000000003","projectId":"40000000-0000-4000-8000-000000000004","observed":{"defaults":{"companyId":"50000000-0000-4000-8000-000000000005","companyName":null,"authorName":"Lee","authorEmail":"lee@example.org","brandFormat":1,"brandHeader":"none","logoAssetId":null},"clientDisplayName":"Studio","projectName":"Web"},"basics":{"country":"US","region":"CA","throughCompany":false,"representative":"Lee","clientKind":"company","clientName":"Studio","scopeText":"Design","sowAssetId":null},"payment":{"method":"hourly","currency":"USD","invoiceWhen":"end","rate":"20.0","deposit":"0","days":"15","lateFee":"10.04","start":"2027-01-01","end":"2027-01-31","autoSend":false}}
+```
+```json
+{"id":"60000000-0000-4000-8000-000000000006","revision":0,"changed":true}
+```
 
 <a id="api-document-12"></a>
 ## API-DOCUMENT-12 — 계약 유형 전환
 
 - **연결 요구·관계:** [REQ-CON-003](../../FUNCTIONAL_SPEC.md#fn-req-con-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-con-003)
-- **호출 화면·소비자:** User Web — 계약 목록/상세·가이드는 계약 읽기 범위. 계약 유형 변경은 Owner·Drafted이며, 개인 가이드 진행과 구분 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Contracts application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `POST /api/workspaces/:workspaceId/contracts/:contractId/conversion` · O+Drafted. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `DocumentContractconvertRequest`:** body expectedRevision:int,type:FullyEditable. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `DocumentContractconvertResponse`:** 200 ContractDetail. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 같은계약유형만전환, 본문편집기/고객서명기능추가없음.
-- **저장·rollback·이력:** U: 계약유형+revision. 사용자별가이드와별도. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-DOCUMENT-12+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 각 endpoint의 proposals/contracts 소유 모듈이 전체 명령을 조정. 기존 전용 문서 API 없음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [contract-types.ts](<../../../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../../../FE/user-web/src/features/contracts/data/create-contract-store.ts>). event key `onehand.document.contractConvert.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **HTTP·접근:** `POST /api/workspaces/:workspaceId/contracts/:contractId/conversion` · O+J · T. ContractEditor에서 Drafted·Standardized의 확인창을 열 때 ID·판본을 잡는다. 취소는 전송 없이 원 위치와 초점으로 복귀한다.
+
+| DTO | 필드·응답 |
+| --- | --- |
+| ContractConversionRequest.body | expectedRevision:R, type:string 고정 FullyEditable. FE Fully Editable 표시와 변환한다. 역전환·본문·replaceIntent 금지 |
+| ContractConverted · 200 | id:ID, revision:1, changed:boolean. 그때의 Drafted/FullyEditable. 변경 없음도 해당 의도의 결과로 고정 |
+
+현재 권한과 기존 결합을 확인한 신규 실행은 DB 2·4절 순서로 Finalized를 먼저 거절한다. Drafted이고 이미 전환됐다면 기대 R0 또는 R1이면 changed=false(미래 R2는 409), 그 밖에는 기대 R을 검사해 동일 ID의 유형·처리자·시각·판본만 바꾼다. 작성 표준 R0에서 두 탭이 다른 키로 전환만 경합하면 true 한 건, false 한 건이다. 같은 키면 최초 true를 재생한다. 원문·지급·파일·안내는 불변이다. 성공 시 창 닫기·해당 문서 전환 안내와 재조회, 실패 시 기존 모드와 재시도 유지. 편집 기능을 열지 않는다.
+
+```json
+{"expectedRevision":0,"type":"FullyEditable"}
+```
+```json
+{"id":"60000000-0000-4000-8000-000000000006","revision":1,"changed":true}
+```
 
 <a id="api-document-13"></a>
 ## API-DOCUMENT-13 — 작성자 본인 서명 기록
 
 - **연결 요구·관계:** [REQ-CON-004](../../FUNCTIONAL_SPEC.md#fn-req-con-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-con-004)
-- **호출 화면·소비자:** User Web — 계약 작성자 본인의 서명 창, Owner Drafted 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Contracts application이 이 조회/명령의 전체 처리를 조정한다. 협력 대상·공개 port와 변경 객체는 아래 처리·저장 항목 및 연결 데이터 관계를 따른다. 다른 모듈의 Prisma repository는 직접 공유하지 않는다.
-- **HTTP·접근:** `POST /api/workspaces/:workspaceId/contracts/:contractId/author-signature` · O+Drafted+본인작성자. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `DocumentContractsignRequest`:** body expectedRevision:int,name:string(trim1~200). path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `DocumentContractsignResponse`:** 200 ContractDetail(Finalized),authorSignature. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 본인작성관계확인→서명명/서버행위자/시각+Finalized.
-- **저장·rollback·이력:** T: 작성자서명+문서상태/revision+의도. 고객서명/외부전자서명공급자/outbox없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-DOCUMENT-13+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** 409 이미확정/다른이름/revision,403 타작성자. 같은의도동일결과. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 각 endpoint의 proposals/contracts 소유 모듈이 전체 명령을 조정. 기존 전용 문서 API 없음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [contract-types.ts](<../../../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../../../FE/user-web/src/features/contracts/data/create-contract-store.ts>). event key `onehand.document.contractSign.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+- **HTTP·접근:** `POST /api/workspaces/:workspaceId/contracts/:contractId/author-signature` · 원 작성자 O+J · T. 두 유형의 Drafted 상세에서만 진입한다. 새 Owner·동명이인·다른 A·재가입 M은 대리 서명할 수 없다. 실제 서명자 ID와 사용자가 쓴 이름을 분리한다. Finalized 화면의 Send 표시는 비활성 안내다.
+
+| DTO | 필드·응답 |
+| --- | --- |
+| ContractAuthorSignatureRequest.body | expectedRevision:R, name:string 단일행 trim 후 1..200, replaceIntent?:UUID v4. 본문에 계약 ID·유형·서명 ID·시각·계정·문서 내용 금지 |
+| ContractAuthorSigned · 200 | id:ID, revision:1 또는 2, signatureId:ID, changed:boolean. 당시 Finalized. 이름/이메일은 원장 응답에서 제외 |
+
+- 10의 최신 저장본에서 본문·모드·지급·SOW 이름·로고·작성자와 상대방을 확인한다. 주소·이름과 로고의 접근을 다시 확인하되 과거 문서를 최신 계정값으로 교체하지 않는다. 원래 이름은 placeholder이며 입력 초기값은 공란이다. FE는 입력 원문을 보존하고 useContractSignature의 trim 결과를 제출본으로 고정한다. 입력/표시 미리보기와 최종 확인을 분리하고 취소하면 입력만 폐기한다. 열 때의 ID·유형·R 및 표시 내용을 고정한다. 새 읽기가 다른 R이거나 필수 내용/로고를 확인할 수 없으면 이전 창으로 확정하지 않는다. 서버는 같은 R에서 내용·모드·참조가 달라질 수 없도록 DB 2절을 적용한다. 실제 사용자가 읽었다는 증명은 아니다. 현재 hook은 target에 ID·R만 잡고 최신 props로 작성 상태를 본다. live는 확인 창이 열린 뒤 동일 ID의 다른 유형·판본이 도착해도 제출 대상을 갈아 끼우지 않는다.
+- DB 4절에서 원 작성·접근 확인 후 적용된 원 키는 원래 결과다. 목 sign은 판본 검사 전 동명 서명을 반환한다. G43의 같은 키·외곽 공백 차이는 유지하되 새 키의 기존 서명 확인은 **expectedRevision=signedRevision**과 동일 trim 이름이 모두 맞을 때만 changed=false다. 현재 최종 R을 기대값으로 보내거나 전환 전 표준 R0을 전환 서명 R1에 대면 409 REVISION_CONFLICT다. 원 작성자의 신규 키에서는 판본을 먼저 검사하고 같은 서명 전 판본에 다른 이름은 409 FINALIZED다. 무변경 응답은 기존 서명 ID·최종 판본으로 확인한 사실만 뜻한다. 신규 서명 성공 안내·작성자/시각 덮어쓰기·서명 활동 재생성이 없다.
+- 미서명은 Drafted·기대 R과 해당 유형(표준 0, 전환 1)·파일을 검사하고 서명·Finalized·R·필수 이력·결과를 한 번에 쓴다. 실패하면 이름과 기존 계약이 남고 충돌 시 최신 내용을 확인한 뒤에만 새 제출이다. 성공은 읽기 전용 상세로 돌아간다. local-mock은 목 표시이며 live internal도 내부 기록이다. 고객 동의·법적 체결·서명 공급자·발송·입금·청구 효과 없음. 13의 동일 T에서 [5-5 검증](../DB-SCHEMA/ASSET.md)을 거쳐 파일 참조 무결성 실패 시 전체를 거절한다. 이 검사는 12도 동일하다. 13이 웹에서 SOW나 로고를 따로 읽는 경로는 없다.
+
+| 동시 요청 | 판정과 보존 |
+| --- | --- |
+| 13 동일 키 | 같은 이름·대상·기대값이면 최초 응답을 그대로 재생한다. 다른 이름·대상·판본이면 409 IDEMPOTENCY_MISMATCH다. |
+| 13 다른 키 | 먼저 잠근 요청이 확정하면 같은 작성본·동명은 200 changed=false, 이명은 409다. 늦게 도착해도 원 계정·M·A 불일치는 이름을 비교하기 전에 차단한다. |
+| 12와 13 | 전환 선행이면 표준을 본 서명은 409다. 전환 후 다른 탭이 같은 이름으로 먼저 서명해도 동일하다. 표준 서명 선행이면 전환은 409 FINALIZED다. 두 명령의 기존 APPLIED 재생은 각 원 결과를 보존한다. |
+
+```json
+{"expectedRevision":1,"name":"Lee"}
+```
+```json
+{"id":"60000000-0000-4000-8000-000000000006","revision":2,"signatureId":"70000000-0000-4000-8000-000000000007","changed":true}
+```
+
+신규 키로 같은 전환본 R1과 같은 이름을 확인한 경우의 200 예시다.
+
+```json
+{"id":"60000000-0000-4000-8000-000000000006","revision":2,"signatureId":"70000000-0000-4000-8000-000000000007","changed":false}
+```
+
+<a id="contract-binding"></a>
+### 계약 요청 정규화와 원본 확인
+
+[ContractCommand](../DB-SCHEMA/CONTRACT.md#contract-command)의 결합 배열은 JSON 객체의 수신 순서에 의존하지 않는다. 전송 유효성 확인 후 다음 고정 순서를 사용한다. 전송에서 금지한 키는 임의 null조차 거절하고, 내부 배열에서만 빈 자리에 null을 놓는다.
+
+| 결합 요소 | v1 순서 |
+| --- | --- |
+| observed | [defaults,clientDisplayName,projectName]. defaults=[companyId,companyName 또는 개인일 때 null,authorName,authorEmail,brandFormat,brandHeader,logoAssetId] |
+| basics | [country,region,throughCompany,companyName,businessType,title,representative,clientKind,clientName,scopeText,sowAssetId]. 활성 title의 빈 문자열과 비활성 null을 구별한다. |
+| payment | [method,currency,invoiceWhen,rate,deposit,days,lateFee,start,end,autoSend]. 숫자 입력은 원 문자열이다. |
+| 12·13 | [type] 또는 [trim한 name]. 기대 R은 공통 위치에 한 번만 둔다. 11·13의 replaceIntent는 이전 키 지문 자리, 11의 X-Asset-Draft는 마지막 자리다. |
+
+10 result는 원 키만 받는다. 11~13 POST 재생은 최초 원문·헤더가 필요하다. 소속 헤더는 현재 유효한 판본을 쓰되 원 소속 ID는 바꾸지 않는다. 같은 소속의 판본 변경은 실행 지문에만 영향을 준다. 입력을 검증할 구 규격을 선택하지 못하면 신규 계약이나 서명으로 우회하지 않는다.
+
+### 10~13 오류·재진입과 전환
+
+| status / error | 적용·노출·복구 |
+| --- | --- |
+| 410 RESULT_EXPIRED | 10 result 또는 11~13의 원 키 확인 마감부터 적용한다. 자동으로 새 제출하지 않고 현황을 대조한다 |
+| 400 VALIDATION_FAILED, INVALID_RELATION | 전부 잘못된 위치/타입·분기·조건, 11 보이는 C/P 불일치·조건과 파일 조합 오류, 12 잘못된 유형, 13 빈 이름. 안전한 필드만 표시·초점 복원. 미적용 확인 후 수정 |
+| 401 AUTH_REQUIRED / SESSION_EXPIRED, 403 FORBIDDEN, 404 NOT_FOUND | 인증 갱신/현재 역할·출처·본인·주소 범위 거절/타 공간·접근 불가 부모나 파일 은닉. 이전 데이터 제거 후 NAV 갱신 또는 안전한 복귀, 타인의 키 존재를 알리지 않음 |
+| 409 CONTEXT_CHANGED, SOURCE_CHANGED, ASSET_UNAVAILABLE | 소속 판본, 10 생성 원본 누락·11 관찰/지원 규격 변경, 11 임시 자산 만료·이미 소모. 재조회·명시 재확인/적합한 재수신. 회사 미설정이면 설정 준비 전 제출 차단 |
+| 409 REVISION_CONFLICT, FINALIZED | 12·13 확인 이후 변경·금지된 종결 변경. 새 상세로 복귀, 기존 창 판본 자동 올림 금지 |
+| 409 IDEMPOTENCY_MISMATCH, OPERATION_PENDING, EXECUTION_CHANGED, COMMAND_CLOSED | 같은 키의 다른 유효 입력 및 이전 실행 대체 불가는 IDEMPOTENCY_MISMATCH, 잠금 대기 초과는 OPERATION_PENDING, BOUND의 다른 세대 실행은 EXECUTION_CHANGED, 마감 또는 미적용 종결 키의 실행은 COMMAND_CLOSED다. 원 키별 10 result부터 확인한다. |
+| 413 PAYLOAD_TOO_LARGE, 415 UNSUPPORTED_MEDIA_TYPE, 429 RATE_LIMITED | 공통 한도·형식·요청 제한. ASSET-01 수신 오류는 그 경로에서만 복구한다. 재시도 전 기존 요청 결과 확인 |
+| 503 READ_FAILED / WRITE_FAILED / RESULT_UNKNOWN, 500 INTERNAL_ERROR(기존 InternalServerError도 매핑) | 원본 조회·검증기·저장/잠금·일관성 장애 또는 미예상 오류. 내부 장애는 일부 성공 응답 금지. timeout·abort·응답 해석 실패도 확정 불명일 수 있다 |
+
+```json
+{"statusCode":400,"error":"VALIDATION_FAILED","field":"payment.deposit","retryable":false}
+```
+
+1. **제출**. 로그인 세대·W·M·경로 진입 세대와 패널·대상별 동기 잠금, 마지막 유효 입력 복사와 한 키를 묶는다. IME 조합·종료 직후 같은 Enter/229를 제출로 쓰지 않는다. 진행 중 다음/뒤로·입력·중복 확인을 막는다. 첫 선택 대화창과 전환/서명창의 닫기·Escape는 해당 계층에서만, 후속 전체 화면의 이전과 이탈을 구분한다. 상단 프로젝트 링크 이동은 해당 P 화면으로 이탈하는 동작으로 처리한다. 명시 취소 전에는 단계 변경·언어 전환·일시 실패에도 입력을 보존한다. 제출 후 이탈·닫기·Abort는 서버 rollback 근거가 아니다.
+2. **결과**. 11~13의 원 키·동일 입력 재생은 처음 status와 body다. 다른 동작·대상·입력은 409, 서로 다른 키의 같은 작성 내용은 별개 계약을 만들 수 있다. 불명 중에는 새 키·입력 대체 금지. 같은 계정·소속의 보호된 휘발 메모리에서 원 키와 제출본을 고정해 10 result를 확인한다. 미관측은 원문이 있을 때 같은 키로만 다시 제출, bound는 canResume과 원문·세대가 모두 맞을 때만 같은 요청 재개, applied는 저장 완료로 전환, closed는 대체 여부부터 확인한다. 일반 마감이면 미적용 안내 후 명시한 새 의도만 가능하다. superseded=true면 이전 실행만 끝났으므로 승자 키로 확인하고 키 유실 시 대사 전 새 제출 금지다. **확정된 실패**로 편집을 열 때에도 이전 결합이 남아 있으면 11·13의 명시 대체를 사용한다. T1 자체 미결합이 확실하면 새 입력에 새 키를 쓴다. 실행 마감과 장기 정리는 DB 3~4절을 따른다. 미관측도 같은 실행 문맥에서만 재제출한다. bound의 false는 미적용 종료 증거가 아니다. T1 미결합 확정은 해당 요청이 결합 전에 거절되고 같은 키의 전송·백그라운드 재시도·응답 불명이 전혀 남지 않았을 때만 인정한다. 네트워크 오류나 단일 4xx만으로 다른 실행자 부재를 추정하지 않는다.
+   - 입력을 고칠 때 폼과 별개로 이전 a와 새 b의 확인 대상을 같은 인증 문맥에서만 유지한다. Edit 동작 자체를 서버가 인증하지 않는다. T1 중 응답을 잃으면 b부터 조회한다. b가 결합됐다면 b만 이어가고, b의 T1 거절이 확실하면 a로 돌아간다. b 미관측만으로 a가 여전히 유효하다고 보지 않는다. b의 성공 여부가 불명하면 같은 a→b 외 새 요청을 보내지 않는다. a가 먼저 적용됐으면 그 계약으로 복귀한다. a가 대체됐다면 b가 승자인지 확인한다. a의 결과만으로 승자를 유추하지 않는다. 닫힌 화면은 자동 복원·제출하지 않는다. 서명 창에서 기대값이 바뀌면 명시 대체도 금지한다. 기존 결과와 종결 여부부터 확인하고 새 상세에서만 다시 시작한다. 11에서 고객·프로젝트 변경 시 새 원본과 재수신한 파일을 결합한다. 12는 수정 입력이 없어 원 제출 확인이나 마감 후 재조회만 한다.
+   - 예컨대 11의 원 키가 대체되면 10 result는 `{"view":"result","state":"closed","operation":"create","canResume":false,"result":null,"superseded":true}`다. 제출마다 키는 다르다. 위 예시 11·12·13은 각각 `90000000-0000-4000-8000-000000000001`, `90000000-0000-4000-8000-000000000002`, `90000000-0000-4000-8000-000000000009`를 쓴다.
+3. **유실**. 재로그인 후 같은 M·A와 현재 권한으로 확인은 가능하나 이전 세대 BOUND 실행·대체는 불가하다. 회수·탈퇴·계정 교체는 키·입력·캐시를 비운다. 원 키만 있으면 결과 확인만 가능하다. 새로고침·다른 기기·키 유실·410이면 목록/상세로 현 상태를 대조하고 불명임을 알린다. 같은 이름·제목·시각만으로 이전 의도의 유일한 계약을 식별하지 않는다. 원문·로컬 파일 복구와 중복 없는 자동 재제출은 보장하지 않는다.
+4. **화면**. 목록/카드/상세·현재 조회 세대만 갱신한다. 첫 로드 실패·실제 무자료·조건 불일치·권한 거절을 구분한다. 생성 성공은 create만 제거해 확정 ID로 이동한다. 변경 후 해당 R 이상 재조회, 실패하면 ID와 성공 표시를 유지하고 조회만 재시도한다. 이전 성공·실패·finally·Retry가 현재 입력/잠금/초점/토스트를 바꾸지 않도록 진입 key·요청 번호·scope·활성 패널을 모두 대조한다. 취소는 유효한 프로젝트 출발 상태를 확인해 복귀하거나 목록으로 돌린다. 상세 경로 우선, 잘못된 project와 종속 create는 제거하고 잘못된 계약은 읽기 실패와 구분한다. 뒤로/앞으로·동일 URL 재진입도 새 세대다. 이전 pending 경로는 기존 redirect에서 정식 경로와 안전한 상태를 복원한다. 상세를 성공적으로 읽은 뒤에만 현재 ID를 방문 대상으로 반영한다. 현재 q replace·hash·state 복귀 중 검색어는 live에서 엔트리별 메모리로 옮긴다. 기존 q는 한 번 읽어 제거하고 로그에서 제외한다. 과거 기록 삭제나 새 탭 검색 복원을 보장하지 않는다. live 링크 생성·리다이렉트에 q를 복사하지 않는다. 기존 주소는 최초 HTTP 접근 이전에 UI가 지울 수 없으므로 웹 서버·프록시·분석·오류 수집에서 query를 제외하고 외부 전달도 차단한다. 이전 상세의 확인창은 같은 경로에 다시 들어와도 복원하지 않는다. 12·13에서 changed=false면 기존 상태 확인으로 안내한다.
+5. **안내**. 표준 작성본·다른 창 없음에서 개인 안내 0→1→2, 이전, 닫기와 마지막 완료를 구분한다. Escape는 안내를 닫으며 단계별 초점은 해당 창이 소유할 때만 이동한다. 같은 사용자·W·계약별 목 Map은 같은 provider 재진입에서 유지할 수 있다. 다른 탭·새 문서·reset에는 보장이 없다. live는 현재 소속 확인 후에만 열고 로그아웃·회수 시 메모리 폐기, 언어만 변경하면 단계 유지. 계약·판본·서명·발송과 무관하다.
+6. **인계**. User Web feature adapter에서 10의 목적별 query key·인증 범위와 mutation을 분리한다. 조회에는 세션 세대·W·M과 판본·진입 세대·view·P/계약 ID를 포함하고 AbortSignal을 전송까지 전달한다. result는 캐시·병합 없이 개별 조회한다. 재조회 실패 시 같은 권한의 기존 표시만 오류와 함께 유지하고 변경은 막는다. 목의 ContractData 한 묶음과 Blob 모델을 선택지·상세별 화면 모델로 분리한다. 단계별 폼 검증·별도 원문 snapshot·공통 오류 정책을 적용한다. JWT·의도·파일·본문은 URL·지속 query 캐시·분석 도구에 두지 않는다. type·UTC 시각·nullable 비활성 칸(폼 공란)·defaultsRevision·고정 브랜드·정수 금액·비율 표시를 변환한다. 목의 검증 전용 empty/slow/read-error/write-error/denied는 live 입력으로 받지 않는다. 서버 상태는 TanStack Query, 제어 입력과 변경 전 값·최초 제출은 폼과 별도 ref, 파생 필터는 화면이 소유한다. live 복합 폼은 React Hook Form·Zod에 단계/공동 검사를 대응한다. 현재 훅이 같은 도구를 모두 사용한다고 가정하지 않는다. mock 전체 행 성공은 live 최소 결과+상세 재조회로 전환한다. 계약별 동시 이중 쓰기와 장애 시 mock 성공 대체 금지. Admin Web 소비 없음. ASSET-01 전에 draftId·파일·전송 입력을 동결하고 수신 성공 시에만 해당 assetId를 포함한 11 제출본을 고정한다. 수신 실패는 11 미전송이며 원본 파일을 보존한다. 저장본 SOW는 표시명만 받으므로 기존 attachment.file과 data-attachment-id를 요구하지 않는다.
+7. **후속 협력만**. NAV-02/03의 외부 조정자가 Contracts.ReadSummary(W,M,허용 P,목적,기간,읽기 context)를 호출한다. 검색은 ID·제목·상태·계약 상대와 현재 P 이름, 대시보드는 허용 범위의 생성일·상태와 생성/서명 사건 식별자·시각·허용 표시 이름만 제공한다. 개인 서명 원문 제공은 목적·역할 확인 전 차단한다. 활동은 원 행에서 파생하고 지연 재생을 새 사건으로 세지 않는다. 5-29에서 범위·집계·최신 인가 재확인. 프로젝트 단계 변경·제안 수락·시간/청구·발송·재무와 공동 쓰기 없음. 5-17 이후가 계약 선택값을 청구 결정으로 읽지 않는다. DashboardActivity의 생성과 서명은 각각 계약 ID+생성 구분, 계약 ID+signatureId로 식별한다. 원 authorActorId·signerActorId는 내부에서만 행위자 범위를 대조한다. 당시 authorName과 입력 signatureName을 혼용하지 않고 후자 표시 근거가 없는 소비자에는 민감한 사건을 노출하지 않는다. 전환·가이드 이벤트를 만들지 않는다.
+8. **관측·검증**. 10~13 각각 onehand.document.contracts / contractCreate / contractConvert / contractSign(공통 onehand.document. 접두사)에 .succeeded/.failed/.replayed 사용(10은 재생 없음). application logger port에 허용 requestId·view/operation·인증/업무/commit 단계·오류 코드·소요시간·재시도 가능 여부·결과 분류만, 정상 info/조회 debug, 예상 입력 debug/warn, 권한·경합 warn, 내부 장애 error. 원 키·지문·URL query·party·메일·파일명·금액·본문·서명·세션과 SQL 상세 제거. 필수 증거는 접근 제한한 별도 보안 이력으로, 진단 로그 실패와 분리한다. C05 구/신 error 객체·문자열과 비정상 2xx를 adapter에서 정규화한다. 추적 헤더가 누락돼도 저장을 재전송하지 않는다. 정상 Abort·예상 401/403은 FE 장애로 올리지 않는다. logger 오류는 저장 결과를 바꾸지 않는다. BE 선언 위 `// 역할 : ...`, controller `// API : ...`, 내부 함수·FE 컴포넌트/handler/hook/adapter `// 기능 : ...`, 처리 순서 번호·FE 이유/의미 주석, DB 한글 COMMENT는 [DB 5절](../DB-SCHEMA/CONTRACT.md)과 대조한다. API별 실행 인계는 [수용·자체 점검표](../../EXECUTION_PLAN.md#stage5-16-draft-20261227)다. 실연동 전 BE·User Web 전용 앱 설정과 preflight·응답 헤더 노출을 검증하고, 임의 URL·Admin client 대체나 mock/live 동시 호출을 막는다.

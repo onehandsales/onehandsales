@@ -2,7 +2,7 @@
 
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
 
-**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
+**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
 
 ## 기준과 읽는 방법
 
@@ -1300,15 +1300,15 @@ flowchart LR
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
 | 객체·업무 의미 | 계약·당사자/업무 범위·첨부·브랜드 |
-| 관계·수량·필수/선택 | 계약→고객 1·프로젝트 1·작성자 1, SOW 첨부 0..1 |
+| 관계·수량·필수/선택 | 계약→고객 1·프로젝트 1·작성자 1, 회사 원본 1과 BRAND·SOW 각각 0..1 |
 | 소유권·접근 | Owner/같은 고객 프로젝트, 지원 Design 양식 |
 | 저장·상태·삭제/보존 | V 단계초안→M/S Drafted·Standardized; 최종 전 취소 미생성 |
-| 참조·독립 복사·시점값 | 당사자명·본문·브랜드·작성자 신원 생성 snapshot |
-| 독립/함께 확정 | 기본 정보와 CON-002 조건 함께 계약 생성 |
+| 참조·독립 복사·시점값 | 당사자명·본문·브랜드·작성자 신원 생성 snapshot. 원 작성 M·A 고정, 숨은 입력 제외. 개인은 회사명 비교를 생략하고 회사 ID와 브랜드는 확인한다. 고객 표기와 계약 상대 입력은 분리한다 |
+| 독립/함께 확정 | 기본 정보와 CON-002 조건 및 계약·독립 파일 참조·ContractCommand 결과를 공동 확정 |
 | 금액·날짜·일관성 | US/CA·지원 사업형태, 생성 instant; 파일 2MB |
 | 기존 모델 후보·근거 | B07 계약 후보; 과거 Document/Estimate 제안 이름으로 기능 확대 안 함 |
 
-근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [기본 조건/첨부](../../FE/user-web/src/features/contracts/model/contract-basics.ts) · F026 / Q-001·Q-012 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [기본 조건/첨부](../../FE/user-web/src/features/contracts/model/contract-basics.ts) · F026 / Q-001·Q-003·Q-004·Q-005·Q-012·Q-023 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-con-002"></a>
 ### REQ-CON-002 — 운영자: 수행·지급 조건 기록
@@ -1323,10 +1323,10 @@ flowchart LR
 | 저장·상태·삭제/보존 | 계약 생성 시 M→S, 뒤로 가기는 V 초안 보존 |
 | 참조·독립 복사·시점값 | 요율·선금·기간을 계약 당시 값으로 고정, 프로젝트 시간 합계와 독립 |
 | 독립/함께 확정 | CON-001 최종 확정에 결합 |
-| 금액·날짜·일관성 | hourly/USD/end, 요율>0·선금명시 0허용, 시작≤종료 date-only; plannedAmountMinor=rateMinor 표본이며 총 수행대금 아님 |
+| 금액·날짜·일관성 | hourly/USD/end, 연체율 0.01% 단위, 요율>0·선금명시 0허용, 시작≤종료 date-only; plannedAmountMinor=rateMinor는 시간당 표시값. 당시 조건과 저장 영문 본문이 불일치하면 전환·서명을 중단한다 |
 | 기존 모델 후보·근거 | B07 계약 종속 값; 자동청구 일정/채권 원장 신설 안 함 |
 
-근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [contract-payment.ts](<../../FE/user-web/src/features/contracts/model/contract-payment.ts>) · F026 / Q-002·Q-012·Q-015 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [contract-payment.ts](<../../FE/user-web/src/features/contracts/model/contract-payment.ts>) · F026 / Q-002·Q-005·Q-012·Q-015 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-con-003"></a>
 ### REQ-CON-003 — 운영자: 계약 읽기·편집 모드 전환
@@ -1338,13 +1338,13 @@ flowchart LR
 | 객체·업무 의미 | 계약 유형·가이드 상태 |
 | 관계·수량·필수/선택 | 계약당 유형 1. 가이드 상태는 작업공간+로그인 사용자+계약별 V/M 0..1이며 사용자 사이에 공유하지 않음 |
 | 소유권·접근 | 계약 유형 전환은 Owner·Drafted. 가이드는 해당 계약을 읽을 수 있는 사용자의 진행 상태이며 유형 변경 권한과 구분 |
-| 저장·상태·삭제/보존 | 유형 M→S 전환. 가이드 이동/닫기는 현재 문서의 메모리 UI 상태이고 새 문서에서 복구를 보장하지 않음; 계약 revision·서명·본문 불변 |
-| 참조·독립 복사·시점값 | 같은 계약 원본 참조, Fully Editable 복사 계약 생성 없음. 생성한 계약의 브랜드 저장본을 읽고 SOW 이름과 바이트 접근을 분리한다 |
+| 저장·상태·삭제/보존 | 유형 M→S 전환으로 최초 1회 revision 증가. 가이드 이동/닫기는 현재 문서의 메모리 UI 상태이며 계약 revision·서명·본문을 바꾸지 않는다. 새 문서에서 안내 복구를 보장하지 않음 |
+| 참조·독립 복사·시점값 | 같은 계약 원본 참조, Fully Editable 복사 계약 생성 없음. 생성한 계약의 브랜드 저장본을 읽고 SOW 이름과 바이트 접근을 분리한다. 로고는 상세 자격과 원 BRAND 참조로만 열람한다 |
 | 독립/함께 확정 | 유형 전환만 확정, 가이드와 독립 |
 | 금액·날짜·일관성 | 단계번호는 시점/문서 버전 아님 |
 | 기존 모델 후보·근거 | B07 유형값+B08 가이드, 자유조항 편집 모델 신설 안 함 |
 
-근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) · F026, F027, F028 / Q-012·Q-025 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) · F026, F027, F028 / Q-003·Q-004·Q-005·Q-012·Q-025 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-con-004"></a>
 ### REQ-CON-004 — 작성자: 본인 서명 단계 기록
@@ -1357,12 +1357,12 @@ flowchart LR
 | 관계·수량·필수/선택 | 계약 1→작성자서명 0..1, 서명→계약 1·작성자 1; 고객서명 없음 |
 | 소유권·접근 | 계약 작성자인 Owner 만 |
 | 저장·상태·삭제/보존 | M→S local-mock 서명+Finalized, 확정 후 이름 덮어쓰기 금지 |
-| 참조·독립 복사·시점값 | 이름·actorId·signedAt 고정, 고객 서명/법적 효력 증거 아님 |
-| 독립/함께 확정 | 서명 1건+Finalized 함께, 동일 의도 재시도 중복 없음 |
+| 참조·독립 복사·시점값 | 같은 Contract 행에 signatureId·이름·사람 Actor·signedAt·signedRevision=최종 판본−1과 같은 작성본의 불변 내용 고정, 고객 서명/법적 효력 증거 아님 |
+| 독립/함께 확정 | [5-5](COMMON/DB-SCHEMA/ASSET.md)에서 같은 계약의 기존 SOW·BRAND를 검증한 뒤 서명 1건·Finalized·판본·결과를 함께 확정한다. 기존 키 재생과 다른 키의 같은 서명 전 판본·같은 이름 무변경 확인을 분리한다 |
 | 금액·날짜·일관성 | signedAt instant, 금액·계약 조건 변경 없음 |
 | 기존 모델 후보·근거 | B07 서명 의미+B02 행위자 보존; 실전자서명 공급자는 미정 |
 
-근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) · F029 / Q-012·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) · F029 / Q-003·Q-004·Q-005·Q-012·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 청구·수납
