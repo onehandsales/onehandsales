@@ -1,8 +1,8 @@
-# 폼 작성·게시·공유 데이터 계약
+# 폼 작성·게시·공유와 공개 제출·응답 데이터 계약
 
-2026-12-27 KST · **draft** · [5-21](../../DETAILED_DESIGN_PLAN.md#unit-5-21) 별도 검토·보완 완료 · [검토 기록](../../EXECUTION_PLAN.md#stage5-21-review-20261227) · [작성 기록](../../EXECUTION_PLAN.md#stage5-21-draft-20261227) · [FORM-01~06](../API-SPEC/FORM_API.md#internal) · [공통 DB](COMMON.md)
+2026-12-27 KST · **draft** · [5-21](../../DETAILED_DESIGN_PLAN.md#unit-5-21) 별도 검토·보완 완료 · [검토 기록](../../EXECUTION_PLAN.md#stage5-21-review-20261227) · [작성 기록](../../EXECUTION_PLAN.md#stage5-21-draft-20261227) · [FORM-01~06](../API-SPEC/FORM_API.md#internal) · [공통 DB](COMMON.md) · [5-22 별도 검토·보완 완료](#public-data) · [별도 검토 기록](../../EXECUTION_PLAN.md#stage5-22-review-20261227)
 
-D10 중 Forms가 편집 원본과 게시 당시본, 공유 접수·전달, 내부 명령 결과를 소유한다. 아래 모델은 모두 **신규 설계 후보**다. 5-22의 공개 제출·응답·삭제·접수 확인은 인계 조건만 있다. 이 문서는 Prisma 변경이나 가동 중인 DB의 증거가 아니다.
+D10 중 Forms가 편집 원본과 게시 당시본, 공유 접수·전달, 내부 명령 결과를 소유한다. 아래 모델은 모두 **신규 설계 후보**다. 1~6절은 5-21, 4절의 삭제 확장과 7~8절은 5-22의 공개 제출·응답·삭제·접수 확인이다. 이 문서는 Prisma 변경이나 가동 중인 DB의 증거가 아니다.
 
 <a id="model"></a>
 ## 1. 업무 수명과 물리 사전
@@ -166,13 +166,13 @@ E는 추가 전용. 같은 H 아래 0..N건이며 각 사건의 세대는 해당
 | 열 | 타입·출처 | 의미·제약 |
 | --- | --- | --- |
 | workspaceId, membershipId, actorId, intentHash | W, M/A, 지문 | PK(W,M,intentHash), 최초 O의 공간·소속·행위자·의도 |
-| operation, state | FormOperation?, FormCommandState | 아래 다섯 명령(정리 전 필수), 네 상태 |
-| bindingVersion, keyVersion, bindingHash, executionHash | 양수?, 양수?, 지문?, 지문? | 직렬화 규격·용도별 키 묶음·최초 입력·실행 세대. 앞 세 열은 정리 전 필수, 마지막은 BOUND만 필수 |
+| operation, state | FormOperation?, FormCommandState | 5-21 다섯 명령 및 [5-22 삭제](#delete-bind)(정리 전 필수), 네 상태 |
+| bindingVersion, keyVersion, bindingHash, executionHash | 양수?, 양수?, 지문?, 지문? | 직렬화 규격·용도별 키 묶음·최초 입력·실행 세대. 앞 세 열은 정리 전 필수, 마지막은 BOUND 및 DELETE_RESPONSE의 APPLIED에서만 필수 |
 | formId, projectId, publicationId, shareId | ID? 각각 | F키, (projectId,W)→Project, (publicationId,formId,W)→P, (shareId,formId,W)→H. 아래 분기 외 NULL |
 | expectedContentRevision, expectedSettingsRevision | 수? 각각 | 원 명령이 확인한 C/S 판본 |
 | routeVersion, providerScopeId | 양수?, ID? | SHARE만 최초 승인된 경로·계정 범위 고정, T2에서 동일성 검사 |
 | predecessorHash, superseded | 지문?, 참 초기 false | 대체 시 이전 키 지문. (W,M,predecessorHash)→같은 표 PK, 대체 없으면 NULL. 대체된 CLOSED만 true. 자기 PK 지문 참조 금지 |
-| result | 문서? | APPLIED만 [성공 DTO](../API-SPEC/FORM_API.md#results) 그대로. 엄격한 operation별 키·형 검사. PII·메시지·입력·파일·자격 원문 없음 |
+| result | 문서? | 02~06 APPLIED만 [성공 DTO](../API-SPEC/FORM_API.md#results) 그대로. 엄격한 operation별 키·형 검사. PII·메시지·입력·파일·자격 원문 없음 |
 | boundAt, executeUntil, replayUntil | 시 각각 | 결합 시각 < 실행 마감 < 확인 마감. 최초 적용한 승인 정책에서 고정 |
 | appliedAt, closedAt, retiredAt | 시? 각각 | 적용, 미적용 마감, 최소화. 각 상태에 해당하는 한 필드만 필수, BOUND 모두 NULL |
 
@@ -186,7 +186,7 @@ E는 추가 전용. 같은 H 아래 0..N건이며 각 사건의 세대는 해당
 
 - T1은 BOUND만 INSERT. T2에서 원 결합·기한 고정, BOUND→APPLIED는 boundAt≤appliedAt<executeUntil, 미적용 BOUND→CLOSED는 boundAt≤closedAt<replayUntil 또는 늦은 청소 시 마감 이후 시각으로 기록한다. 결과와 실행권 동시 보유 금지. 기한 밖에는 청소 지연에도 실행 불가. APPLIED/CLOSED→RETIRED는 replayUntil 이후, PK·A·state·세 기준 시각·retiredAt만 보존하고 superseded=false, 나머지 NULL. 지연 청소는 먼저 마감한다. 역전이·원 결과 갱신 금지. 미확정 외부 H가 있어도 SHARE의 K는 이미 APPLIED다. 확인 만료는 H 대사 종료 사유가 아니다.
 - UNIQUE(W,M,predecessorHash) WHERE predecessorHash IS NOT NULL과 이전 K 잠금으로 단일 후속 보장. 대체의 자기 참조 FK는 이전 K가 존재한 뒤 새 K를 넣으므로 최초 생성에 순환 의존이 없다. 이전 K가 RETIRED여도 PK는 남는다. 새 K 최소화 시 선행 참조를 비우며, 이미 닫힌 이전 K로 다시 대체할 수 없다. K의 전이 때만 결과와 새 업무 행·기대 판본·신규 매핑을 지연 대조하고 그 뒤 더 최신 C/S에 옛 결과를 비교하지 않는다. UNIQUE(shareId) WHERE shareId IS NOT NULL. INDEX(executeUntil) WHERE state=BOUND와 INDEX(replayUntil) WHERE state IN (APPLIED,CLOSED)만 추가. 마감자는 후보별 같은 의도 잠금부터 획득한다.
-- intentHash는 ASCII FORM-INTENT·0 바이트·원 UUID v4 네트워크순 16바이트의 SHA-256. W/M에서 모든 명령이 같은 키 영역을 쓴다. bindingVersion=1은 요청 결합과 해당 operation 결과의 reader를 함께 식별한다. 규격 1은 [설정의 결합 방식](INVOICE_SETTINGS.md)처럼 UTF8 고정 순서 배열, 중첩 객체는 DTO 키 사전순의 키/값 쌍 배열, 누락은 키 없음, UUID 소문자, 정수 십진, RFC 8259 최소 escape·공백 없음. 질문·선택지 순서 보존, 삭제 집합만 UUID 정렬한다. 지문은 소문자 hex로 직렬화한다. bindingHash는 `["FORM",1,W,M,A,operation,pathFormId또는null,request,predecessorHash또는null]`의 용도 전용 HMAC-SHA-256. request에서 replaceIntent 원문은 제외한다. SHARE 관찰값·파일 ID·기대 판본·원문 공백도 입력이다. executionHash는 별도 키로 `["FORM-EXEC",1,W,M,A,intentHash,User.id,M.revision,sessionId,loginVersion]`에 결합한다. refresh만으로 세대를 바꾸지 않는다. 현재 권한·기한·업무 상태는 별도 재검사한다. 대체 시 원 K의 intentHash·bindingVersion·keyVersion으로 현재 실행 주체의 **원 키용** 지문을 재현한다. 새 키용 executionHash와 직접 비교하지 않는다. 검증 키 회전 중 옛 규격을 기한 내 보존하고 규격별 재현 실패 시 503으로 중단한다.
+- intentHash는 ASCII FORM-INTENT·0 바이트·원 UUID v4 네트워크순 16바이트의 SHA-256. W/M에서 모든 명령이 같은 키 영역을 쓴다. 02~06의 bindingVersion=1은 요청 결합과 해당 operation 결과의 reader를 함께 식별한다. 규격 1은 [설정의 결합 방식](INVOICE_SETTINGS.md)처럼 UTF8 고정 순서 배열, 중첩 객체는 DTO 키 사전순의 키/값 쌍 배열, 누락은 키 없음, UUID 소문자, 정수 십진, RFC 8259 최소 escape·공백 없음. 질문·선택지 순서 보존, 삭제 집합만 UUID 정렬한다. 지문은 소문자 hex로 직렬화한다. bindingHash는 `["FORM",1,W,M,A,operation,pathFormId또는null,request,predecessorHash또는null]`의 용도 전용 HMAC-SHA-256. request에서 replaceIntent 원문은 제외한다. SHARE 관찰값·파일 ID·기대 판본·원문 공백도 입력이다. executionHash는 별도 키로 `["FORM-EXEC",1,W,M,A,intentHash,User.id,M.revision,sessionId,loginVersion]`에 결합한다. refresh만으로 세대를 바꾸지 않는다. 현재 권한·기한·업무 상태는 별도 재검사한다. 대체 시 원 K의 intentHash·bindingVersion·keyVersion으로 현재 실행 주체의 **원 키용** 지문을 재현한다. 새 키용 executionHash와 직접 비교하지 않는다. 검증 키 회전 중 옛 규격을 기한 내 보존하고 규격별 재현 실패 시 503으로 중단한다.
 - 서버가 보는 최초는 **유효한 T1 commit**이다. T1 이전 거절·rollback은 키를 점유하지 않는다. 단일 성공 행만 쓰면 T2 실패 뒤 같은 키로 타 문서·수신자를 채택할 수 있다. 03·04는 기대 판본, 05는 출처 쌍으로도 한 전이를 보호하지만 실패 후 최초 입력과 다른 명령까지 구별하고 이전 결과를 되돌려야 하므로 K 결합을 공유한다. 02·06에는 이미 처리한 동일 내용의 정상 반복도 있다. H만으로 생성·저장 복구 불가, InvoiceCommand의 청구 전용 열·실행 lease는 가져오지 않는다.
 - 변경된 초안으로 다시 시도할 때 02·03·04·06만 replaceIntent 허용. 원 BOUND와 같은 실행 세대·W/M/A·operation·F(생성은 둘 다 없음)·기대값, 현재 대상 인가 및 서로 다른 새 키를 요구한다. 이전 SHARE는 프로젝트 변경 시 옛 J와 새 J도 확인한다. T1에서 이전 CLOSED(superseded=true)와 새 BOUND를 공동 확정한다. 새 키가 이미 있으면 그 결합/결과부터 확인하고 이전 행의 마감·파기를 다시 적용하지 않는다. 옛 T2 선행 APPLIED면 대체 거절, 대체 선행이면 옛 실행은 CLOSED. a→b와 a→c 중 하나만, b→a는 기존 키로 거절, b→c는 신규 키만. 대체 응답 유실은 b로 복구한다. a만 남으면 대체 사실까지만 확인한다. 05는 두 기대값이 전부라 변경 시 이전 판본 실행은 불가능하고 같은 쌍은 재확인만 한다. 동일 키/다른 입력·다른 명령·다른 F는 인가 후 409다. 요청 자체의 원 키가 먼저 APPLIED였으면 그 사용자에게 다시 적용을 권하지 않는다.
 - unobserved 후 늦은 첫 요청은 여전히 실행 가능하다. 존재하지 않는 이전 키를 대체로 간주하지 않는다. FE는 별도 입력을 보존하고 불명 동안 변경 제출을 보류한다. 원 요청을 계속할 때만 동일 키·동일 입력을 보낸다. 명백한 미접수(전송 전 중단 등)·지속되는 미적용 마감 또는 아래 세대 회수 확인 뒤 새 키를 쓴다. 임의의 두 신규 키를 서버가 한 클릭으로 추론할 수 없다. 키 유실 시 현재 목록·저장본은 당시 성공 증명이 아니다. 특히 02/06은 대사 전 자동 반복 금지. 원 입력·첨부만 잃으면 결과 확인만 가능하다.
@@ -204,7 +204,7 @@ E는 추가 전용. 같은 H 아래 0..N건이며 각 사건의 세대는 해당
 8. [현재 BE](../../EXISTING_BACKEND.md)의 32개 모델에 전용 폼이 없다. generic Object/Attribute/Record와 View의 동적 값·화면 구성, PublicContactRequest·SupportRequest는 순서·공개 판본·접수 근거를 대체하지 못한다. 제거된 외부 이메일·FollowUp·Deal/Product 구조를 복구하지 않는다. [기존 인증](AUTH.md)과 소속 기반 위에 5-4~9의 후보·FK를 먼저 이행한다. F→C/S→P→H→L→E→결정 FK→K→양방향 검사·인덱스·권한 순. Prisma `/// 기능 : ...`와 모든 테이블·열·enum 값·NULL·단위·관계·보존·인덱스의 한글 설명을 SQL COMMENT ON TABLE/COLUMN 등과 대조한다.
 9. 목 seed·loadSamples를 운영 backfill하지 않는다. 실제 이전 자료가 발견되면 W/M/A·ID 대응과 영속 이름, 당시 양식·참조·출처 쌍·공유·응답·외부 결과를 격리 복사해 개수·참조·중복·최신 순번과 대조한다. 유실 사본은 현재값으로 채우지 않는다. 읽기 호환 배포→검증된 전체 PUT 가능 클라이언트만 쓰기 전환→구 경로 차단 순서다. 부분 실패 시 새 쓰기·외부 작업을 멈추고 확정 자료와 발송 증거를 보존한 채 호환 reader로 복구한다. 백업 복원 후 K·P·파일·외부 고수위 대사 전 판본 재발급·재송신 금지. 구 규격·키 유실은 결과 불명으로 차단한다.
 
-10. **보존 종료와 복구 경계**. 전체 옛 P 영구 보존 서비스는 없다. 최신 P와 H·응답·결과·법적/복구 근거가 남는 P는 보존한다. Q-005 승인 뒤에만 보존 정리에서 F 배타→과거 P→관련 기록→파일 순으로 마지막 근거 종료와 공개 제외를 재확인한다. 참조 종료·파기 근거와 순번 기록을 함께 남기고, FK가 해소된 과거분만 정리한다. 승인된 공백은 최신 version과 순번 기록으로 구별한다. 최신 삭제·순번 재사용은 금지한다. 확인되지 않은 외부 효과가 있으면 H/L/E를 먼저 파기하지 않는다. H의 주소·이름과 메시지, C·P의 원문은 보호된 업무 저장소에만 두고 백업까지 접근을 제한한다. 보존 중 임의 문자열 치환은 응답/발송 근거를 훼손한다. 비식별화 또는 삭제 의무와 충돌하면 정책·키·복구 범위 결정 전 전환을 차단한다.
+10. **보존 종료와 복구 경계**. 전체 옛 P 영구 보존 서비스는 없다. 최신 P와 H·응답·발급 세대 G(FK가 보호하는 게시 행)·결과·법적/복구 근거가 남는 P는 보존한다. Q-005 승인 뒤에만 보존 정리에서 F 배타→과거 P→관련 기록→파일 순으로 마지막 근거 종료와 공개 제외를 재확인한다. 참조 종료·파기 근거와 순번 기록을 함께 남기고, FK가 해소된 과거분만 정리한다. 승인된 공백은 최신 version과 순번 기록으로 구별한다. 최신 삭제·순번 재사용은 금지한다. 확인되지 않은 외부 효과가 있으면 H/L/E를 먼저 파기하지 않는다. H의 주소·이름과 메시지, C·P의 원문은 보호된 업무 저장소에만 두고 백업까지 접근을 제한한다. 보존 중 임의 문자열 치환은 응답/발송 근거를 훼손한다. 비식별화 또는 삭제 의무와 충돌하면 정책·키·복구 범위 결정 전 전환을 차단한다.
 
 ### 모듈 협력과 실패 전파
 
@@ -249,8 +249,188 @@ Nest 조립 지점에서 Forms use case에 아래 좁은 공개 port를 주입�
 
 ### 명령·공개 경합의 판정 순서
 
-- K의 각 상태에서 operation별 표를 AND로 적용한다. BOUND/CLOSED의 02는 formId도 NULL, 나머지는 F 필수, APPLIED 전에는 P/H 모두 NULL. APPLIED의 05만 P 단독, 06만 P와 H 모두 필수다. SHARE의 nullable projectId 비교는 IS NOT DISTINCT FROM, routeVersion·providerScopeId·접수 시각은 해당 H와 일치한다. predecessorHash는 05 금지, 신규 결합에서만 설정한다. superseded=true는 같은 T에 유일한 후속이 생긴 CLOSED에서만 진입한다. 최소화된 후속에 대한 참조 유지를 강제하지 않는다. 결과는 업무별 유일한 원본과 대조하되 동일 P에 여러 K를 허용한다.
+- K의 각 상태에서 operation별 표를 AND로 적용한다. BOUND/CLOSED의 02는 formId도 NULL, 나머지는 F 필수, APPLIED 전에는 P/H 모두 NULL. APPLIED의 05만 P 단독, 06만 P와 H 모두 필수다. SHARE의 nullable projectId 비교는 IS NOT DISTINCT FROM, routeVersion·providerScopeId·접수 시각은 해당 H와 일치한다. predecessorHash는 05·10 금지, 신규 결합에서만 설정한다. superseded=true는 같은 T에 유일한 후속이 생긴 CLOSED에서만 진입한다. 최소화된 후속에 대한 참조 유지를 강제하지 않는다. 결과는 업무별 유일한 원본과 대조하되 동일 P에 여러 K를 허용한다.
 - 새 대체의 T1은 두 의도 잠금 뒤 **새 키부터** 본다. 없을 때만 이전이 기한 내 BOUND인지 확인한다. 새 본문에서 replaceIntent를 빼고 이전 K의 predecessorHash·규격·키로 원 결합 형식에 대입한다. 같으면 원 키 Retry, 다를 때만 대체한다. 이전 T2·마감과 경쟁하면 잠금 후 새 SQL로 상태를 다시 읽는다. 이전·새 J 중 하나라도 회수되면 전체 거절한다. APPLIED/CLOSED/RETIRED·부재를 교체하지 않는다. 이미 생긴 b의 재생에는 a의 실행 자격을 재요구하지 않는다. 기존 a의 성공은 b 성공이 아니다.
 - BOUND가 기한 지났다고 GET에서 미적용 종결을 확언하지 않는다. 실제 CLOSED 전까지 재개 불가로 표시하고, 신뢰 시각 역행/불확실 시 신규 결합·실행·마감·파기를 보류한다. 마감자는 기한 경과 또는 원 자격 폐기를 확인한 뒤 같은 잠금에서만 닫는다. 원 로그인 세대 전송이 더 이상 도착해도 실행할 수 없는 근거와 같은 M/A의 원 결과 재검사 조건은 [화면 계약](../API-SPEC/FORM_API.md#recovery)과 함께 적용한다.
 - 읽기 snapshot과 [쓰기 직렬화](https://www.postgresql.org/docs/current/transaction-iso.html)를 분리한다. READ COMMITTED에서 잠금 대기와 최신 판정을 같은 SELECT에 묶지 않는다. [공유 행 잠금](https://www.postgresql.org/docs/current/explicit-locking.html)을 쓴 뒤 별도 문장으로 버전·자격을 읽고 지연 검사도 미리 잠근 집합과 자기 INSERT만 만진다. 바뀐 대상·추가 잠금이 필요하면 T 전체를 다시 계획한다. C/S 병행 시 공통 W/M/A/F와 기기·세션은 공유, 서로 다른 K와 추가 전용 이력에 공통 순번 UPDATE를 넣지 않는다. 03/04가 05와 만나면 F 획득 순서로 결정된다. 파일 객체가 같을 때만 해당 객체 경합을 추가한다.
-- 공개 P1의 동일 제출은 기존 접수·원 지문 결합을 먼저 확인한다. P2가 최신이어도 같은 확정 건은 최초 결과, 다른 답변은 대체 불가다. 신규만 F 공유 후 새 SQL에서 최신 일치와 제출 자격·파일·CAPTCHA를 확인한다. P1 파일 수신·검증만 끝났으면 P2에 이전하지 않는다. 공개 읽기와 제출 사이에 잠금을 유지하지 않는다. 5-22가 제출 의도 잠금·증명 소모와 응답 저장·삭제 후 접수 확인을 이 경계에서 재검토한다.
+- 공개 P1의 동일 제출은 기존 접수·원 지문 결합을 먼저 확인한다. P2가 최신이어도 같은 확정 건은 08에서 중복 거절 후 11에서 최초 결과, 다른 답변은 대체 불가다. 신규만 F 공유 후 새 SQL에서 최신 일치와 제출 자격·파일·CAPTCHA를 확인한다. P1 파일 수신·검증만 끝났으면 P2에 이전하지 않는다. 공개 읽기와 제출 사이에 잠금을 유지하지 않는다. [5-22](#submission-transactions)는 같은 원 접수 확인을 11로 한정하고 08과 분리한다.
+
+<a id="public-data"></a>
+## 7. 공개 제출과 응답 · 5-22 별도 검토·보완 draft
+
+[API 전송·소비](../API-SPEC/FORM_API.md#public-outline) · [업무 근거와 자체 점검](../../EXECUTION_PLAN.md#stage5-22-draft-20261227) · [후속 조건](../../OPEN_QUESTIONS.md#submission-open) · [파일](ASSET.md) · [공통 DB01~08](COMMON.md)
+
+**D10 Forms 소유**. 앞의 8개 내부 모델과 구분한다. P는 이 절에서 FormPublication, H는 FormShare다. 공개 권한은 ‘공개 읽기’로 쓴다. 8절의 L은 접수 조회권이며 5-21 FormShareLease와 다르다. 07과 09는 투영이다. 12가 원 의도와 세대를 공급하고 08이 한 세대의 명령을 결합한다. 11은 원 의도에서 성공 결과만 읽고 10은 기존 K로 최초 대상을 결합한 뒤 응답 가시성을 끝낸다. 제출·삭제의 필수 이력은 각각 확정 행과 같은 T의 업무 이력으로 추적한다. 발송·자동 고객 생성·구독 명령 없음.
+
+| 신규 물리 원본 | 수량과 선택 근거 | 채택하지 않은 구조와 비용 |
+| --- | --- | --- |
+| FormSubmission U | F당 0..N개. 같은 답변을 보내도 다른 방문·명시적 추가 응답은 다른 U. 하나의 조회권과 보정 전후의 단일 접수 경계 | 방문 키·이메일 UNIQUE는 타인 충돌. 무상태 발급만으로는 폐기된 세대·선착 접수·늦은 파일을 구별하지 못한다 |
+| FormSubmissionGeneration G | U당 최초부터 연속 1..N개. 세대마다 한 제출 키만 결합, 교체 전후 요청과 CAPTCHA 처리 상태를 보존 | 모든 실패를 새 U로 만들면 중복된다. 가변 한 행에 마지막 키만 두면 이전 키의 입력·교체 재시도를 판정하기 어렵다. 별도 proof·시도·결과 원장을 다시 만들지 않는다 |
+| FormResponse R | U당 0..1, 접수 뒤 정확히 1. 영수증과 삭제 사실은 원문과 보존 경계가 다른 같은 행의 최소 열이다 | 08 완료만 기록하면 파일 수신·검증 중 이전 명령을 막지 못한다. 내부 K는 M/A 필수라 익명자에게 대입할 수 없다. 10의 최초 결합은 기존 내부 K에 두고 삭제 사실만 R에 남긴다 |
+| 기존 P·H 및 D16 | 응답 해석은 제출한 P 한 건, 귀속은 선택 H 한 건. [파일 수명](#response-files)은 AssetObject/Link만 사용 | 100요소 전체·설정과 최대 5천 옵션을 응답마다 다시 복제하지 않는다. 이력 조회용 질문과 선택지의 기준은 C가 될 수 없다 |
+
+[물리 사전](#model)의 W·F키·M/A·ID·글·수·양수·시·참·문서·지문과 Prisma/SQL 대응, 무기본값·NULL·한글 COMMENT·시각 규칙을 그대로 쓴다. 아래 표에서 쉼표로 묶은 열도 순서별 독립 열이다. PK·FK와 UNIQUE 외 아래 인덱스는 추가 후보, 상태별 부분 조건·CHECK·trigger는 별도 SQL이다. 별도 언급 없는 변경은 금지한다. 노출하지 않는 ID도 난수 UUID v4로 서버 발급한다.
+
+### FormSubmission · 원 접수 의도와 조회 만료
+
+| 열 | 타입·출처 | 설명·제약 |
+| --- | --- | --- |
+| id, workspaceId, formId | ID PK, W, ID · F키 | 서버의 원 의도, 게시 공간, 폼. UNIQUE(id,formId,workspaceId) |
+| shareId | ID? | 일반 링크 NULL. 지정하면 (shareId,formId,W)→H(id,formId,W). 검증된 최초 공유 고정. 새 G로도 변경 금지 |
+| startHash, initVerifier | 지문, 지문 | 최초 12 키의 범위 지문, 최초 인계 전용 비밀의 서버 검증값. UNIQUE(startHash). 원문·응답 proof는 저장하지 않는다 |
+| keyVersion, bindingVersion | 양수, 양수 1 | 이 의도의 비교 키 묶음과 정규 직렬화 판. 최초 생성 후 고정 |
+| generation | 양수 1 | 현재 G 순번. 교체에만 +1. 최대치에서는 409 GENERATION_EXHAUSTED, 기존 결과 확인 가능 |
+| createdAt, writeUntil, readUntil | 시 각각 | 첫 발급 시각, 모든 변경권의 최종 마감, 접수 확인 최종 마감. createdAt < writeUntil < readUntil. 교체·조회로 연장 금지 |
+| revokedAt | 시? | 제한 권한 전체 회수 시각. 최초 NULL→생성 이후 한 번. 소모·재게시·응답 삭제와 별개. 사유와 근거는 보안 이력 |
+
+INDEX(formId,workspaceId,id)로 부모 귀속과 이행을 검사한다. 시각만으로 접수 여부를 추측하지 않는다. U의 접수 여부는 UNIQUE R.submissionIntentId 존재로만 판정한다. readUntil은 서버의 독립 조회 마감이다. 회수자는 승인된 폐기 절차에 한하며 새로운 사용자 회수 기능은 없다.
+
+### FormSubmissionGeneration · 발급 세대와 제출 시도
+
+| 열 | 타입·출처 | 설명·제약 |
+| --- | --- | --- |
+| id, submissionIntentId, formId, workspaceId | ID PK, ID, ID, W | 최초/교체 시 발급한 submissionId, 원 U, 폼, 공간. (submissionIntentId,formId,W)→U. UNIQUE(id,submissionIntentId,formId,W) |
+| generation, publicationId | 양수, ID | U 내 순번, 사용자가 연 P. UNIQUE(submissionIntentId,generation), (publicationId,formId,W)→P(id,formId,W). publishedVersion은 P.version에서 읽는다 |
+| issueHash, proofVersion | 지문, 양수 | 발급 명령 키 지문, 이 세대의 변경 자격 발급 규격·보호 키 판. UNIQUE(submissionIntentId,issueHash). 최초 issueHash=U.startHash |
+| issuedAt, state | 시, FormSubmissionState | 발급 시각과 아래 전이 상태. 최초 OPEN, U.createdAt ≤ issuedAt < writeUntil |
+| intentHash, bindingHash | 지문? 각각 | 08 키 지문과 고정 입력 지문. 둘 다 미결합일 때만 NULL. UNIQUE(submissionIntentId,intentHash) WHERE intentHash IS NOT NULL |
+| boundAt, executeUntil | 시? 각각 | 발급 이후 최초 결합과 실행 기한. 결합 시에만 둘 다 필수. issuedAt ≤ boundAt < executeUntil ≤ writeUntil |
+| challengeId, providerScopeId, authorizedAt | ID?, ID?, 시? | 검증 요청 상관 ID(UNIQUE challengeId), 승인된 불변 공급자·계정·환경·검증 규격 범위, 호출 허가 기록 시각. 검증이 필요한 결합에서만 셋 다 필수, boundAt ≤ authorizedAt < executeUntil |
+| evidenceHash, verifiedAt, validUntil | 지문?, 시?, 시? | 검증된 일회 사건의 범위 지문, 서버 검증 시각, 실제 증거의 배타 만료. 승인 증거 채택 시에만 셋 다 필수. authorizedAt ≤ verifiedAt < validUntil. UNIQUE(providerScopeId,evidenceHash) WHERE evidenceHash IS NOT NULL |
+| endedAt, reason | 시?, FormSubmissionEnd? | 마감/소모 시각, 마감 근거. 아래 CLOSED만 사유 필수. 모든 사건 시각 이후 또는 동시. 만료 마감은 기한 뒤에도 가능 |
+
+- DB enum FormSubmissionState는 OPEN(미결합), VERIFYING(외부 확인 한 번 허가), READY(제출 실행 가능), APPLIED(접수 소모), CLOSED(영구 실행 불가). FormSubmissionEnd는 REPLACED(교체), EXPIRED(마감), REVOKED(회수), REJECTED(확정 거절), UNCERTAIN(검증 불명으로 사용 포기). 검증 불명은 공급자 실패 단정이 아니다. 내부 접수 불가와 별개로 대사 대상이다.
+- 각 선택 열 묶음은 전부 NULL 또는 전부 NOT NULL. OPEN은 결합·허가·증거·종료 전부 없음. VERIFYING은 결합+허가만. READY/APPLIED는 결합 필수, 허가와 증거는 둘 다 있거나 둘 다 없다. 결합이 있으면 실제 P.snapshot의 captcha와 허가 세 열의 유무가 일치해야 한다. 증거가 없는 VERIFYING은 true만, 승인 없이 READY/APPLIED는 false만 허용한다. APPLIED만 endedAt이 존재하면서 reason 없음, endedAt < executeUntil 및 증거가 있으면 < validUntil. CLOSED는 원래 묶음을 지우지 않고 종료 쌍 필수, 증거⇒허가⇒결합. REJECTED·UNCERTAIN은 검증 허가 후 증거 없는 경우만. 시간·상태 분기는 `IS TRUE`와 명시적 NOT NULL로 닫는다.
+- 지연 검사로 U.generation=max(G.generation), 직전+1과 최초 1, 순번 무공백·선행 세대 전부 CLOSED, 현 세대 한 건 및 APPLIED↔동일 R 1건을 보장한다. 과거 세대 변경·재개 금지. 최신 행의 CLOSED도 재인계 근거로만 남는다. G의 P·U의 H는 같은 F와 W여야 하고 H.publicationId=P.id일 필요는 없다. INDEX(state,executeUntil,id) WHERE state IN ('VERIFYING','READY')와 U(writeUntil,id)는 기한 마감용이다. 무기한 polling·응답 검색용 JSON GIN은 두지 않는다.
+
+### FormResponse · 제출 사실과 응답 원문
+
+| 열 | 타입·출처 | 설명·제약 |
+| --- | --- | --- |
+| id, submissionIntentId | ID PK, ID UNIQUE | 내부 응답 ID, 원 U의 유일 접수. 삭제 뒤에도 재할당 불가 |
+| submissionId, formId, workspaceId | ID, ID, W | 수락된 G, 응답 폼, 공간. (submissionId,submissionIntentId,formId,W)→G(id,submissionIntentId,formId,W). UNIQUE(id,formId,W) |
+| receiptId, createdAt | ID UNIQUE, 시 | 공개 전용 영수증 식별자와 접수 시각. receiptId <> id. G.endedAt과 일치. status=accepted는 파생 |
+| clientId, projectId | ID?, ID? | H가 있는 경우에만 H.clientId 필수 및 H.projectId와 NULL 포함 일치. (clientId,W)→Client, (projectId,W)→Project. 프로젝트 단독 금지. 연결 집계용으로 최초 귀속을 고정 |
+| schemaVersion, firstName, lastName, email, answers | 양수 1, 글?, 글?, 글?, 문서? | 답변 해석 판, 검증·trim한 이름·성·이메일, 게시 질문 ID별 원문/참조. 삭제만으로 NULL 전환 불가. 표시명은 두 이름 사이 U+0020 한 개 |
+| deletedAt, membershipId, actorId | 시?, M?, A? | 최초 숨김 시각과 현재 삭제한 소속·사람. 복합 FK는 [공통 사전](#model)과 동일. 공개 제출자에 대한 M/A 없음 |
+| erasedAt | 시? | 권한 있는 보존 종료 과정이 원문을 실제 제거한 시각. 없으면 원문 보존. 제품 삭제 API가 임의로 설정하지 않는다 |
+
+- 삭제자·삭제 시각 3열은 전부 NULL에서 전부 필수로 단 한 번, createdAt ≤ deletedAt. 최초 전이에 한해 삭제 K의 appliedAt과 일치. erasedAt은 삭제 뒤에만 허용, deletedAt ≤ erasedAt. 없으면 원문 4열 NOT NULL·answers는 객체, 있으면 모두 SQL NULL. 원문 폐기 전 ANSWER 보존 종료 근거가 필요하다. R의 참조·귀속은 보호된 최소 관리 데이터이며 11은 삭제 여부도 제공하지 않는다.
+- R→G→P, R→U→H를 따라간다. snapshot 열의 중복이나 현재 F.publishedVersion으로 과거 답변을 해석하지 않는다. v1 답변 객체는 [타입표](../API-SPEC/FORM_API.md#answers)의 알려진 키만, 누락과 JSON null 구별, 선택 순서·원 문자열 보존. upload 객체만 `{"refId":ID}`로 치환한다. 신규 업무에는 기록 표본용 source가 없다. 검색은 표시명·이메일, 정렬은 접수 시각·ID뿐이다. 질문별 행/타입별 테이블은 FK를 위해 게시 질문까지 분리하고 재조립해야 한다. 현 소비는 한 응답 단위이고 부분 수정이 없다.
+- BEFORE에서 원문/접수 열 변경과 DELETE를 막고 삭제·승인된 파기 열만 한 방향으로 허용한다. 원시 중복 키 검사는 jsonb·Prisma 변환 전이다. 로컬 CHECK 함수는 객체/문자열/배열/UUID/중복·길이 등 행 내부만 본다. 다른 표를 읽는 IMMUTABLE 함수 금지. application과 지연 검사에서 해당 G·U·P·H·각 ANSWER의 양방향 소유와 타입/옵션/필수·수량을 검사한다. URL·JS 변환은 버전 고정 application 검증과 쓰기 권한 제한으로 보완한다. FK 대상은 U·P·H의 (id,formId,W), G의 (id,submissionIntentId,formId,W), Client/Project의 (id,W) 모두 비부분 UNIQUE, 선택 FK는 명시적 존재 분기로 MATCH SIMPLE 우회 차단. 비교는 IS NOT DISTINCT FROM. R의 공개 키로 내부 상세를 조회하지 않는다.
+- 활성 부분 인덱스(deletedAt IS NULL) (W,formId,createdAt DESC,id ASC), (W,clientId,createdAt,id) 및 (W,projectId,formId,createdAt,id)로 기본 목록과 01·활동 집계 후보를 제한한다. NULL 고객/프로젝트는 해당 인덱스에서 제외한다. 반대 정렬과 부분 문자열은 별도 정렬·필터 비용이 든다. 검색 복사 열·양방향 인덱스·카운터를 선제 추가하지 않는다. 새 행과 삭제 때 각 인덱스 쓰기, 실제 분포·실행 계획은 Q-026로 검증한다.
+<a id="submission-transactions"></a>
+## 8. 자격·확정·실패 복구 · 5-22
+
+### 발급과 입력 결합
+
+- 12 start 전용 초기 비밀은 브라우저가 난수 32바이트로 생성한다. U.initVerifier는 전용 키로 그 비밀과 W/F/startHash를 검증하는 값이다. 일반 명령 결합에 비밀을 섞지 않는다. 같은 start 키가 유실된 응답을 다시 요청해도 이 비밀 없이는 자격을 얻지 못한다. 첫 G의 P와 U.shareId가 원 start 입력이다. 최초 쌍을 수신·검사한 즉시 초기 비밀을 버린다.
+- 발급기는 검증된 라이브러리와 분리한 서버 키로 기밀성·진위를 보장하는 불투명 자격을 발급한다. 변경 D는 목적·서비스/환경·U/W/F/H 또는 없음·G.id/순번·P.id/version·writeUntil, 조회 L은 별도 목적·서비스/환경·U/W/F/H 또는 없음·readUntil에 결합한다. L은 최초 G의 proofVersion을 유지한다. 읽기 허용만 남은 L은 D로 승격할 수 없다. 같은 논리 자격 재인계도 저장된 범위·시각만 사용하며 암호문 일치에 의존하지 않는다. 발급 키·비밀 원문·토큰을 결과 JSON으로 캐시하지 않는다. 여기서 L은 5-21 공유 처리권과 무관하다.
+- 수신·쓰기마다 D의 진위와 목적·기한·회수, U의 현 G, P·H 및 미접수를 재검사한다. **예외**로 교체 요청에는 구 D가 그 직전 발급 주체였음을 판정하며 접수 확인에는 L만 쓴다. 미접수 D는 구 P 검증 실패 뒤에도 같은 U의 다음 세대를 요청하는 데만 쓸 수 있다. 이미 소모한 최종 D의 중복 거절은 아래의 별도 분기다. 변경 마감이나 전체 회수를 넘기지 않는다. L은 재게시·D 교체·소모·R 숨김 뒤에도 원 U에만 유효하다. W/F의 제공 중단·명시 회수·기한 만료·증명 불가 시 결과 은닉. 현 연락처 또는 외부 발송 상태를 원 접수 재검증에 쓰지 않는다.
+- 독립 키의 HMAC-SHA-256으로 이름 공간을 나눈다. v1은 길이와 타입 태그를 붙인 UTF-8 원문, UUID 16바이트, 정수의 표준 십진, 명시적인 NULL/누락 태그, 키 바이트순 객체, 주어진 순서 배열로 직렬화한다. startHash=(START,W,F,12 키), 교체 issueHash=(ADVANCE,U,12 키), intentHash=(SUBMIT,U,08 키), bindingHash=(규격,U,G.id,W,F,H 또는 없음,P.version,trim한 이름·성·이메일,타입 검사한 answers의 **원문**과 assetId). 08의 shareId 생략과 null은 동일하다. 요청자 개인정보와 답변을 원장에 복사하지 않는다. 인증 proof·추적 ID·captchaProof를 지문에 넣지 않는다. U/G의 신뢰된 결합과 상태가 실행 문맥이므로 공개 명령에 별도 executionHash가 필요 없다.
+- 10은 [내부 K의 삭제 분기](#delete-bind)에 결합한다. 09 결과 확인은 현재 권한·같은 M/A에 한해 허용한다. 과거 성공 확인과 실행 자격을 구분한다.
+- 각 마감은 잠금 후 신뢰된 DB UTC 밀리초의 `now < deadline`이다. 같으면 만료. 최종 조건부 변경 직전에 다시 읽고 지연 제약까지 같은 짧은 T에서 끝낸다. statement 검사 시점이 판정 기준이며 클라이언트 도착·물리 commit 완료 시각을 소급 보장하지 않는다. DST·기기 시계로 연장 금지. 역행·키/판 손실·불완전 복원 의심 시 발급·확정·기한 마감·파기 중단, 원 결과를 증명하지 못하면 RESULT_UNKNOWN. Q-005·026에서 마감·시계 신뢰와 재생 여유를 정하기 전 임의 기간을 채택하지 않는다.
+
+### 명령별 상태와 경쟁
+
+| 시작 → 결과 | 실행자와 조건·공동 쓰기 | 실패·지연·복구 |
+| --- | --- | --- |
+| 없음 → OPEN | 12 start. 현 F/P와 지정 H를 검사해 U와 G1, 발급 이력 한 T. 같은 키 동시 최초는 잠금 뒤 같은 U 확인 | rollback이면 둘 다 없음. 같은 초기 자격과 키·판본의 재요청만 원 쌍 재인계. 유효한 첫 세대 OPEN·미접수·원 P 일치일 때만 허용. 재게시 뒤에는 11 확인·새 P 교체만 가능 |
+| OPEN → READY 또는 VERIFYING | 08 T1. 미접수와 현재 판본·관계·입력·파일을 검사해 키/지문과 마감을 고정한다. captcha=false면 READY, true면 같은 T에 외부 허가까지 고정 | 선행 문법 오류·T1 rollback은 미결합. 같은 명령의 다른 입력 409, 동일 입력 READY만 재개. VERIFYING은 조회 대기. 결합한 G에 새 키가 오면 409 |
+| VERIFYING → READY 또는 CLOSED | 원 검증 호출자 또는 검증된 결과 조회자가 승인 증거를 같은 G에 한 번만 조건부 기록한다. 거절·사용 포기는 닫는다 | 아직 결과가 없으면 실행 불가. 허가 이후 새 외부 호출 금지. 아래 보정은 그 증거로 R을 확정할 경로까지 끊는다 |
+| READY → APPLIED | 08 T2. 재인가·키/입력 동일·현재 P/공유·답변·파일·기한·필수 승인 재검사. R 생성·연결·G 소모·이력 한 T | 실패는 이 T만 rollback, READY에 유효 증거가 남으면 동일 입력 재개 가능. 201 유실은 11 우선. APPLIED·R을 따로 쓰지 않는다 |
+| OPEN/VERIFYING/READY → CLOSED | 12 advance, 기한 마감자 또는 회수자. 원 잠금에서 미접수를 확인하고 구 G 실행을 막는다. 승인 결과를 나중에 받아도 구 G 재개 금지 | 마감은 새 권한을 주지 않는다. 기한 경과만으로 GET에서 임의 상태 변경 금지 |
+| 직전 G 닫힘 → 다음 G OPEN | 12 advance는 미접수이고 구 D의 세대가 현 세대일 때만 구 G 종료·새 G INSERT·U 순번 CAS·이력을 함께 확정한다. 이미 CLOSED인 현 G도 전체 회수·변경 마감 전이면 재검증 후 교체 가능 | 최초 구 요청이 아직 도착하지 않았어도 교체 선행이면 도착한 D는 쓸 수 없다. T2 선행이면 교체 거절 후 11. 두 교체 중 하나만 성공. 응답 유실은 바로 전 D+같은 교체 키로 **해당 후속 G**만 확인 |
+| R 가시 → 숨김 | 10 동일 W/F/R, 현재 Owner·소속과 필요 J, deletedAt IS NULL. T1 결합 뒤 T2에서 삭제 3열·ANSWER 보존 전이·K 적용·이력 공동 확정 | 같은 삭제 원 결과 204, 다른 키는 404. 동시 제출 재도착·재게시·파일 정리로 부활하지 않는다 |
+| 숨김 → 원문 파기 | 승인된 보존 종료에 한함. 해당 링크와 원문 제거 근거를 함께 확인한다 | 기간 미정은 접근 중단·보존. 11의 원 결과와 중복 방지, 삭제자 이력을 별도 관리 |
+
+**선택 근거**. 12 start는 최초 키와 초기 비밀로 제한하고 advance는 선행 세대가 있어야 하므로 한 T의 비교·교체와 다음 행의 issueHash로 충분하다. 08은 CAPTCHA가 없을 때도 첫 유효 입력과 파일 검사를 통과한 뒤 저장 장애가 나면 그 키를 다른 입력에 쓰지 못하도록 T1을 남긴다. 최초 미결합까지 닫을 수 없는 replaceIntent 대신 **현재 G 전체를 원자적으로 끝내는** 방식을 사용한다. 전송 전 편집·로컬 오류는 G를 바꾸지 않는다. 전송 뒤 다른 입력·파일·다른 P·새 검증이 필요하면 11 후 12로 교체하고 새 명령 키를 사용한다. 같은 판이라도 교체한 G의 옛 임시 파일은 다시 수신한다. 구 키가 아직 T1에 없었다면 서버가 그 원문을 알 수 없으나 구 D가 차단된다. 입력을 잃어도 유효한 D와 L이 있으면 접수부터 확인한 뒤 보정할 수 있다. 10은 제출 세대와 별개로 K의 원 키를 보호한다. 삭제 대상 변경은 다른 확인과 새 의도가 필요한 독립 작업이다.
+
+<a id="captcha"></a>
+### 외부 확인의 조건부 경계
+
+1. 검증은 OPEN T1에서 현재 P.captcha가 true일 때만 준비한다. 공급자가 허용한 사이트/작업·대상 W/F/P·세대·의도를 서버가 검증할 수 있어야 한다. 발급 문맥 전달 방식과 증거 형식은 Q-027 전제다. 공개 boolean, 메일 발송 증거, 브라우저의 승인 주장을 사용하지 않는다.
+2. 승인된 첫 T1의 **확정 응답을 직접 받은 실행자**만 T 밖에서 검증 port를 한 번 호출한다. 매 호출 한도·기한을 재확인하고 HTTP·SDK 자동 재전송 금지. 허가 commit 불명·허가 후 중단·호출 결과 유실 때는 같은 proof를 재검증하지 않는다. 지연된 실행자가 나중에 공급자를 호출할 가능성도 있다. 공급자 검증만으로 서비스 응답이 생성되지는 않는다.
+3. 공급자 인증·목적·사이트·기한·검증 사건의 독립 식별과 일회 소비 보장을 확인한다. evidenceHash는 **proof와 분리된 검증 사건 ID**의 전용 키 지문이다. 같은 사건이 다른 U에서 다시 쓰이지 않도록 공급자 범위 전체에 유일해야 한다. 키 교체 중 고정 비교 키 유지 또는 쓰기 정지·대사 후 일괄 전환. 공급자가 서로 다른 ID를 재발행해 중복 승인이 가능한 경우 이 제약만 믿지 않는다. 원문 token·공급자 응답은 저장하지 않는다.
+4. 결과 T는 동일 잠금에서 challengeId·G·허가·상태·현 P·미접수·만료를 대조한다. 같은 성공은 무변경, 상충·늦은 증거는 기존 접수 변경 없이 보안 이력과 대사 대상으로 분리한다. 확정 후 T2 rollback은 해당 유효 READY만 재사용한다. 저장 실패·결과 불명은 신뢰할 수 있는 독립 결과 조회가 있을 때만 복구한다. 자동 조회를 가정하지 않는다. 없으면 구 G의 실행을 닫고 새 세대·새 사용자 검증을 요구한다. 이전 확인을 다른 세대에서 사용할 수 없다는 보장이 필요하다.
+5. 검증은 새 사용자 응답과 별개 경제·전달 효과가 없는 확인에 한정한다. 별도 outbox·장기 제출 lease나 메일 전달 원장을 복제하지 않는다. 공급자가 이 범위와 증명·일회성·남용 제한을 보장하지 못하면 captcha=true의 실제 제출 확정은 차단한다. false 제출·11·내부 응답 열람에는 공급자를 요구하지 않는다.
+
+**승인 문맥 전달**. 발급 당시 P가 검증을 요구하면 G.proofVersion의 별도 목적 키로 환경·providerScopeId·목적·허용 사이트·W/F·U·G·P·H 또는 없음·writeUntil을 묶은 비식별 상관값을 계산한다. [12](../API-SPEC/FORM_API.md#api-form-12)의 captchaContext다. 원 자격·U/G 식별자·비밀을 공급자에 주지 않는다. 승인된 공급자가 이 값을 검증 결과의 인증된 범위에 결합할 수 있어야 한다. 브라우저의 단순 echo는 무효다. 같은 문맥의 여러 확인 중에서도 T1이 한 challengeId만 허가한다. 발급 때 proofVersion이 전체 불변 설정(테넌트별 승인된 공급자 계정·검증 경로·사이트·비교 키 판 포함)을 선택한다. 검증 설정을 선택할 수 없으면 true인 P의 신규 12를 중단하고 기존 G를 교체하지 않는다. T1에서 그 판으로 재현한 providerScopeId만 기록하고 진행 중 공급자 전환을 금지한다. 외부 절차가 이 조건을 지원하지 않으면 해당 분기의 계약을 다시 확인한다.
+
+<a id="response-files"></a>
+### 파일·잠금·실제 처리 순서
+
+- Forms application이 [기존 순서](#transactions)와 [Assets 경계](ASSET.md)를 잇는다. 각 T는 READ COMMITTED, TransactionManager의 **동일 TransactionContext**를 접근·프로젝트·고객·자산 port와 이력까지 전달한다. 인프라만 실제 DB client를 해석한다. 외부 바이트·CAPTCHA 호출 동안 잠금을 유지하지 않는다.
+- 선두 transaction advisory lock은 규격 1 직렬화의 SHA-256 첫 8바이트 signed big-endian bigint. 각각 [FORM-START,W,F,원 12 키], [FORM-SUBMIT,U.id], 10은 5절의 FORM-LOCK(W,M,intentHash)으로 분리한다. 별도 FORM-DELETE 잠금은 쓰지 않는다. 원문·숫자 모두 로그 금지. 12 start는 최초 키, 12 advance·08·회수·마감은 U 배타, 11과 ASSET 수신/제공 검사는 U 공유. 같은 U의 모든 08 키를 이 잠금이 포괄한다. 10은 삭제 키 배타, 09 삭제 결과는 공유. 여러 키가 필요한 Assets는 자체 파일 키와 함께 실제 숫자 중복 제거·가장 강한 모드로 오름차순 선점. 해시 충돌은 대기만, 고정한 전용 지문과 대상·자격·입력을 다시 확인한다. 12 start 재인계는 기존 U 공유와 최초 키 배타가 필요하므로 기존 키 예비 조회 뒤 선두 집합을 계획한다. 최초 경쟁으로 없던 U가 나타나면 풀고 재계획한다.
+- 다음은 필요한 행만 User·자격→W→M/A→Project·참여→Client→F→C(09 현재 제목 사용 시)→P→H→U→G(순번순)→R→AssetObject→AssetLink→기기·세션→삭제 K→필수 이력이다. 일반 행은 종류별 PK 정렬. H에서 찾은 귀속·R의 원 P 등 사전 조회는 계획용이며 추가 잠금·승격 필요 시 rollback 후 다시 시작한다. 공개에는 내부 계정·소속·세션을 요구하지 않는다. 10 T1은 R 공유, T2는 변경할 R과 파일을 처음부터 FOR UPDATE, U/G·기존 P/H 등 보호 행은 FOR SHARE. 08은 G 변경 배타(선택 파일은 T1 검증 공유, T2 최초 연결 배타), 교체/회수는 U·G 배타, 05는 F 배타, 나머지 관련 읽기는 공유다. 공유 후 UPDATE 승격 금지. 지연 검사에서 새로 앞선 행을 잠그지 않는다. 일반 09 목록은 현재 자격 보호 뒤 한 문장의 권한·가시성 snapshot, 09 상세는 R 공유 후 새 문장, 다중 읽기는 [5절](#transactions)의 격리·재시작 규칙을 쓴다.
+- 잠금 대기 뒤 **새 SQL**로 현재 U/R·행 상태를 읽는다. 08의 동일 접수 판정은 유효한 자격 범위 안에서 신규 판본·현재 파일·CAPTCHA 검사보다 먼저다. 권한 회수 없이 유효기간 안에 있는 최종 APPLIED의 D는 같은 결합 여부를 판별해 409 ALREADY_ACCEPTED 또는 입력 충돌을 반환할 수 있을 뿐, R·영수증 열람·재실행 권한이 없다. 영수증 재확인은 L의 11 전용이다. U의 R이 확인되면 신규 처리로 내려가지 않는다. 손상·판별 불가는 503이다.
+- 상태·기대 세대·기한·NULL을 건 각 UPDATE는 영향 1행, 파일 집합은 기대 수와 일치해야 한다. 08 T2는 모든 ID 선할당→G 조건부 소모→R INSERT(최종 refId 포함)→잠근 STAGED의 최초 연결과 참조 INSERT→지연 대조·필수 이력→commit이다. 기본키는 즉시 검사하며 JSON 내부 ref는 지연 검사로 R과 연결한다. 최초 행 부재는 U 잠금과 UNIQUE로 보완한다. lock_timeout < T 제한 < 요청 제한, 교착·경합·마감·commit 불명은 T 밖에서 11 또는 09 결과 확인부터 한다. 확실한 rollback의 동일 입력·키만 제한 재시도한다.
+- ASSET-01의 각 검사와 02 stage 최종 검사는 동일한 U 공유 잠금 아래 Forms.FileAccessQuery가 D·미접수·현재 OPEN·G.id·F/P·H·upload 질문을 재확인한다. 08 결합부터 신규 stage 사용을 막고 READY의 원본 연결은 제출 T만 수행한다. 원격 쓰기 중 G가 바뀌거나 OPEN을 벗어나면 물리 결과는 저장소 대사로 남되 201·stage 제공·재연결 금지. 이미 받은 STAGED의 상한은 U.writeUntil 이내다. 동일 OPEN에서 미전송 수정만 같은 질문·파일을 유지한다.
+- Forms→AssetBinding은 소유 범위 WORKSPACE/W, 목적 FORM_ANSWER, G.id·P.version·shareId·F·childId=게시 질문 ID, 미소모·기한·수신 주체를 전부 비교한다. 선택된 파일당 RESPONSE/R.id/ANSWER/질문 ID, CURRENT·boundRevision=0·ACTIVE 하나만 소모한다. 최초 연결이므로 CURRENT이며 교체 API는 없다. P의 DOWNLOAD·숨긴 로고·배경은 별도 SNAPSHOT이다. 미선택·이전·늦은 수신은 접근만 즉시 끝내고 5-5가 별도 정리한다.
+- 10은 선택된 R의 ACTIVE만 RETAINED로 전이한다. Q-005 승인 후에만 RELEASED, 다른 ACTIVE/RETAINED가 없을 때만 실제 원본 삭제를 진행한다. 02는 초기 인가→T 밖 유한 버퍼·버전/길이/무결성 검사→최종 새 T에서 P라면 F 공유와 최신 공개 슬롯, 내부라면 현재 N/J와 R 공유·미삭제, stage면 D와 G를 확인한 뒤 즉시 제공한다. 회수·교체·삭제 선행 시 버퍼 폐기, 손상은 장애다. 이미 보낸 바이트는 회수할 수 없다. 정리는 객체 배타 뒤 참조만 확인하며 업무 부모를 역잠금하지 않는다.
+
+| 선행/경쟁 | 잠금 뒤 남는 결과 |
+| --- | --- |
+| 05↔07·08, 06↔08 | 07은 F 공유 시점 최신만. 08 T2가 먼저면 P1·R이 남고 05는 P2로 전진한다. 05가 먼저면 미접수 P1은 409. P1 검증·임시 파일만으로 잠금을 넘기지 않는다. 06 미확정 H는 404, H 확정 뒤 P2로 응답해도 H의 P1 유지 |
+| 08↔08·11·12 | 같은 U의 T1·T2는 직렬화한다. 두 READY 실행자 중 첫 T2만 생성, 다른 쪽은 11. 11 선행 null 뒤에도 08 도착 가능. 12 선행이면 구 T1·T2 모두 적용 불가. 다른 U는 W/F 공유 및 자기 행만 사용한다 |
+| 08↔10, 10↔11 | R이 없으면 10 불가. R 확정 뒤 삭제해도 U당 R 한 행이 남는다. 11은 가시성에 상관없이 같은 receipt, 08은 재생성 불가 |
+| 09↔10, 10↔10·회수·파기 | 읽기 시점 이후 목록은 바뀔 수 있어 실제 상세·파일·삭제는 재인가한다. R 전이는 한 번. 다른 키 후행은 미적용, 동일 키·실행 세대만 원 결과다. 회수 선행이면 실행·과거 결과 모두 거절. 파기는 동일 R 배타로 결과/읽기와 분리한다 |
+
+### 이행·보존·복원
+
+신규 테이블과 enum을 U→G→R 순서로 만든 뒤 양쪽 지연 trigger와 제한된 쓰기 경로를 붙인다. U의 순번은 역 FK 없이 지연 대조한다. W/F·P/H·M/A·Client/Project는 기존 비부분 UNIQUE부터 확인한다. 현재 User·Workspace·소속의 CASCADE가 R·공유·파일의 RESTRICT와 만나면 계정·공간 물리 삭제 전 전체 참조를 조사해 중단한다. 익명 응답에 임의 소속을 채우거나 삭제자 이력을 끊지 않는다. 기존 D16은 다형 부모/슬롯을 포트와 교차 검사로 검증한다.
+
+표본·목 메모리·generic Record·공개 문의를 자동 이관하지 않는다. 실제 이전 자료가 있으면 원 P·답변 ID·파일·귀속·접수 중복·삭제 마감 증거를 대조한다. 증명 불가 자료는 격리하고 구 쓰기를 중단한 뒤 제약 검증→동일 범위 읽기 대조→단일 쓰기 전환한다. 구 proof·원문 응답 ID 기반 소비자는 혼용 금지. 전환 실패 시 신규 쓰기를 멈추고 확인된 접수·삭제 기록을 보존하며 읽기만 호환 가능한 판으로 돌린다. 새 접수를 유실하는 DB 되돌리기는 금지한다.
+
+결과 재생 마감과 증거·중복 방지 보존은 별개다. 발급·입력 지문과 삭제 K의 비교 키는 키 전환 중 동일 선두 잠금에서 유효한 구 판까지 조회한다. 발급을 중지한 뒤에도 기존 proof 판독과 대조가 끝날 때까지 구 검증 키를 유지한다. 과거 요청을 신규로 받을 수 있는 동안 최소 차단값을 물리 제거하지 않는다. 조회 마감 뒤 원문·접수·귀속·삭제 증거·보안 기록별 파기, 참조 익명화와 백업 재삭제는 Q-005의 근거가 필요하다. 복원 시 U/G 최종 세대·P 순번·접수 및 삭제 누락·파일 보호·외부 검증 사건을 대사하고 유효했던 권한의 역행을 배제하기 전 재개하지 않는다. 기존 계약/키를 검증하지 못하면 자동 재발급하지 않는다.
+
+### 전이 제약과 사용자 문맥의 자체 점검
+
+- 표의 제약은 [5-21 물리 규칙](#model)을 상속한다. U는 INSERT 때 generation=1, revokedAt=NULL, 이후 generation 단독 +1 또는 최초 회수만 허용한다. 회수 시 현 미종결 G도 같은 T에서 닫고 기접수 R은 바꾸지 않는다. G는 INSERT 때 OPEN, OLD→NEW는 위 전이표만, 결합·검증·종료 시점별 열만 최초 1회 채운다. 승인 검증 결과는 verifiedAt < executeUntil, 발급·결합·종료는 시간 비감소, 교체 후속 issuedAt ≥ 직전 endedAt이다. 현재 미종결 세대의 중복은 (submissionIntentId) WHERE state IN ('OPEN','VERIFYING','READY') 부분 UNIQUE로 조기 차단한다. 구 G를 먼저 닫는다. APPLIED·CLOSED와 과거 G는 갱신 불가다.
+- U 삽입/변경·G 삽입/전이·R 삽입 모두에서 지연 constraint trigger가 **최종 상태를 재조회**한다. U와 현재 G 및 직전 행, R의 양방향 존재·일치, 실제 P에 따른 허가 필수성, H 귀속, 미접수일 때만 U 순번을 하나 올릴 수 있음을 대조한다. 첫 세대와 +1 전이 및 삭제 금지로 연속성을 보장하고 대규모 전수 검사는 이행 시 수행한다. 종료 없이 다음 세대를 넣거나 G만 소모할 수 없다. 승인된 폐기 때까지 U·G·R은 직접 DELETE 금지다.
+- R INSERT는 삭제·파기 열 전부 NULL, 최초 유효 답변과 ACTIVE 참조 집합 일치. 숨김 직후 원문 유지와 RETAINED, 파기 뒤 원문 없음과 RELEASED를 각 시점에 검사한다. R과 변경한 AssetLink 양쪽에서 검사하며 파기 순서상 승인된 보존 종료에서만 숨김 행의 RETAINED→RELEASED를 허용한다. ANSWER를 실제로 읽을 수 있는 기간과 보존할 기간을 분리한다. 파기 T는 R과 파일을 배타로 선점한다. OLD.answers의 전체 참조와 잠근 전용 링크 집합을 먼저 대조하고 원문 4열 NULL·erasedAt·전체 RELEASED·이력을 함께 변경한다. 지연 검사는 OLD와 전이 집합을 비교하며 이미 파기된 NEW의 NULL에서 답을 복원하지 않는다. 원문을 없앤 뒤에도 R의 FK가 남으므로 U/G/P/H까지 무조건 파기할 수 없다. 최소 기록과 귀속 해제 의무가 충돌하면 승인된 이행안 전까지 물리 파기 경로를 막는다.
+- 09는 응답 범위의 서브쿼리를 목록·total·인접 ID에 동일하게 적용한다. 삭제 확인 시점과 실제 10 실행은 별도다. 10과 09 deleteResult는 선두 삭제 키 잠금 뒤 현재 대상·권한을 재검사한다. K의 replayUntil 경과는 410이며 과거 키를 새 삭제에 쓰지 않는다. 원 키 조회 중 비교 키 소실·마감 검증 실패는 503이다. 같은 사용자라도 신규 M이나 실행 세대가 과거 DELETE를 재개할 수 없다.
+- 기한 감시는 만료 후보만 먼저 읽고 같은 잠금·현재 시각으로 재검사한 뒤 OPEN·VERIFYING·READY만 닫는다. 잔여가 있더라도 유효한 증거 없이 실행하지 않는다. 재검증이 필요한 READY는 사용자 교체 전까지 새 승인을 덧붙이지 않는다. 원 접수 조회는 FOR SHARE와 READ COMMITTED의 새 문장에서 처리하고 lock timeout과 실제 미접수를 구분한다. 여러 문장 읽기용 REPEATABLE READ에서 advisory 대기만으로 snapshot이 새로워진다고 가정하지 않는다. 외부 검증·파일 수신이 오래 걸려도 서로 다른 U를 하나의 W 배타 잠금에 묶지 않는다.
+
+### 조정 책임과 저장소 경계
+
+| 공개 계약과 방향 | 입력과 최소 결과 | 실패 시 영향 |
+| --- | --- | --- |
+| Forms → Auth·Workspace 및 Client/Project 읽기 | 09·10은 현재 user·세션·W/M 판·대상과 tx로 N/O·A·필요 J·고객 범위, 공개는 W 공개 제공과 H의 고정 ID 관계만 검증하는 제한된 업무 주체 | 내부 사람 정보를 공개 호출자로 대신하지 않는다. 최초/최종 인가 실패는 무반환·변경 중단, 실제 조회 오류는 503 |
+| Forms → Assets의 검증/연결/보존 | W·F·G·P·질문·assetId·요청 목적·R·슬롯·tx. 보호된 stage 확인과 ref 매핑 또는 보존 전이 수량 | 한 건이라도 불일치하면 전체 실패. 09는 허용한 ref의 메타데이터만 읽는다 |
+| Assets → Forms.FileAccessQuery | P 공개 ref, D의 G와 요청 질문, 또는 현재 App의 R/ANSWER·목적·tx | 최소 허용 범위/마감 또는 거절. 읽기 판단만 수행하고 Assets를 다시 호출하지 않는다 |
+| Forms → 검증 adapter | 확정한 challengeId·허용 경로·목적·상관값·메모리 proof, 별도 대사에는 상관 ID와 승인된 조회 자격만 | 검증된 사건·기한/거절/불명만 수신한다. 자동 접수·공급자 재전송 없음 |
+
+Nest 조립부가 판정 전용 query 구현과 쓰기 구현 의존성을 분리한다. 인가 판단자는 자기 원본만 읽고 command 또는 상호 모듈 import로 되돌아가지 않는다. domain에 Nest/HTTP/Prisma 타입을 넣지 않고 infrastructure가 TransactionContext와 검증·저장소 port 구현을 공급한다. 공개 발급/접수·내부 삭제의 외부 후속 발송은 없으며 별도 outbox를 운영하지 않는다.
+
+<a id="delete-bind"></a>
+### 내부 삭제의 최초 결합 · 5-22의 FormCommand 확장
+
+목 `deleteResponse`는 `bindCommand`로 F/R을 묶은 뒤 지연·쓰기 실패를 만난다. R의 삭제 성공만 기록하면 이 사이의 실패 뒤 같은 키로 다른 대상을 지울 수 있다. 응답당 한 번의 가시성 전이와 키당 한 대상의 결합은 별개다. 동일 Forms의 W/M/A·실행 세대·결과 마감이 필요한 10만 [내부 명령](#commands)을 확장한다. 별도 삭제 원장, 공개 U용 K, 제3의 제출 키, 가변 초안 대체는 두지 않는다.
+
+| K의 추가·변경 | 물리 제약과 한글 설명 |
+| --- | --- |
+| FormOperation.DELETE_RESPONSE | 내부 응답 한 건 삭제. 기존 5종은 규격 1 그대로, 이 값은 bindingVersion=2. RETIRED는 기존 최소 열만 남긴다 |
+| responseId | ID? · 최초 확인한 응답. 삭제의 BOUND/APPLIED/CLOSED만 필수. 같은 세 상태에서 formId 필수, (responseId,formId,W)→R(id,formId,W) RESTRICT. 다른 명령과 RETIRED는 SQL NULL |
+| 최초 키·실행 | K의 PK·intentHash와 5절의 선두 잠금 그대로. 삭제는 4절의 bindingHash 배열에서 판 2, operation=DELETE_RESPONSE, pathFormId=F, request=서버가 경로에서 구성한 responseId 한 필드 객체(R.id), 이전 키 null. executionHash는 4절 실행 배열의 판을 2로 한다. 단순 refresh는 같은 로그인 세대 |
+| 상태별 열 | 삭제는 projectId·publicationId·shareId·기대 두 판·routeVersion·providerScopeId·predecessorHash·result 모두 SQL NULL, superseded=false. 대상의 프로젝트는 R에서 읽는다. 적용된 204는 state와 appliedAt으로 재현한다. 기존 설계안의 R.deleteHash·deleteExecutionHash·deleteKeyVersion·replayUntil은 각각 K.intentHash·executionHash·keyVersion·replayUntil로 대체한다. 실행 지문은 삭제 APPLIED에도 확인 마감까지 유지하고 CLOSED에서는 비운다 |
+| 유일성·조회 | UNIQUE(responseId) WHERE operation='DELETE_RESPONSE' AND state='APPLIED'. 같은 R에 여러 BOUND는 가능하다. 성공 키 재생은 PK, 마감·파기는 기존 부분 인덱스. RETIRED로 인덱스에서 빠져도 R의 불변 deletedAt이 재삭제를 막는다 |
+
+1. **결합 T1**. 선두 키 잠금, 현재 주체·R의 W/F·고객·필요 J 인가 뒤 동일 키를 조회한다. 이미 있으면 원 규격·대상·세대·마감을 먼저 판정한다. 신규만 미삭제 R 공유 아래 K BOUND와 필수 이력을 확정한다. T1 이전 지연·거절·rollback은 서버에 결합이 없어 최초 유효 commit이 이긴다. 전송 전 FE가 대상·키·로그인 세대를 고정하고 대상 전환 시 그 키를 절대 넘기지 않는다. 서버가 보지 못한 클릭의 순서를 보장하지 않는다.
+2. **적용 T2**. 같은 선두부터 현재 자격과 R의 고정 귀속·원 실행 지문을 재검사한다. 선점 R·전용 참조·세션·K 잠금 뒤 새 SQL로 미삭제 및 기한을 확인하고 한 시각으로 R 3열과 링크 보존, K BOUND→APPLIED, 이력을 함께 쓴다. R 숨김과 K 적용 양쪽의 지연 검사가 같은 W/F/R·M/A·시각 및 유일 적용과 파일 집합을 확인한다. 이후 K 최소화에는 당시 전이를 재검사하지 않는다. R→K FK를 추가하지 않는다.
+3. **종료**. T2 오류면 해당 T만 rollback, BOUND 상태에서 원 실행만 재개한다. 다른 삭제가 먼저 성공하면 후행자의 미적용을 같은 잠금에서 확인하고 해당 BOUND만 CLOSED로 마감해 404를 반환한다. 아직 결합 전이면 404만 반환한다. 일시 실패·조회자 로그인 변경 자체는 종결 근거가 아니다. 원 세대 폐기 확증·실행 마감·결과 파기는 4~6절의 동일 잠금과 실제 시각을 따른다. 결과 GET은 마감 작업을 대신하지 않는다.
+4. **호환**. R 테이블 생성 후 먼저 K의 nullable 열과 enum 값을 추가해 commit한다. 새 enum 값을 사용할 수 있는 다음 migration에서 FK·부분 인덱스와 CHECK·전이 검사를 적용하고 mapper를 확장한다. 02~06 기존 행의 새 열 NULL과 구 판 재생을 검증하고 모든 reader와 마감자가 새 분기와 204를 처리할 때만 10 쓰기를 연다. 삭제 BOUND는 다른 명령의 대체 선행자가 될 수 없다. 실패 시 구 소비자의 새 enum 해석·청소를 막고 K/R·파일과 적용 이력을 보존한다.
+
+### 경합 재대조 · 5-22
+
+| 경계 | 잠금 뒤 지켜야 할 불변식과 실패 시 조치 |
+| --- | --- |
+| 05↔12, 11↔12, 12↔12 | 미발급은 START 잠금으로 부재를 보호한다. U 생성 때 G1.issuedAt=U.createdAt, 순번 1과 같은 issueHash. 기한은 승인된 서버 정책으로 한 번 정한다. U와 G의 시각은 고정 UTC 밀리초이며 revokedAt은 createdAt 이상, 쓰기·확인 마감과 독립이다. 신규만 F 공유 뒤 현재 P와 일치해야 한다. 선행 05가 있으면 구 P 신규 발급 거절, 후행 05는 발급받은 D의 신규 쓰기를 막는다. 기존 재인계는 원 판으로만 한다. 11은 U 공유, 교체는 U 배타여서 직전 null도 교체 시 다시 확인한다. 교체만으로 L과 접수는 바뀌지 않는다 |
+| 교체·회수와 G 마감 | 직전 G가 미종결이고 유효할 때만 REPLACED로 닫으며 같은 T의 바로 다음 G가 필수다. EXPIRED는 쓰기·실행 또는 승인 기한 중 실제 선행 마감, REVOKED는 U 전체 최초 회수와 동시, REJECTED·UNCERTAIN은 VERIFYING에서만 허용한다. 교체 시 이미 실행·승인 기한이 지난 미종결 G는 EXPIRED로 닫는다. 이미 닫힌 G의 사유를 교체·회수로 덮지 않는다. 현재 CLOSED라도 미접수·미회수·변경 마감 전이면 교체할 수 있다. 회수 후 INSERT·세대 증가 금지. APPLIED는 U 최신이어야 하며 이전 세대의 성공을 허용하지 않는다. 1..2147483647 이외 값 및 순환 거절 |
+| 승인·교체·검증 불명 | T1의 허가 시각은 boundAt과 같다. G.proofVersion으로 발급 설정을 재현할 수 없으면 검증을 시작하지 않는다. 인증된 공급자 결과만 허가 상관값·외부 사건을 검증해 저장한다. 늦은 호출자의 응답·조회자 결과는 동일 U 배타 뒤 같은 허가에서만 채택한다. 같은 사건으로 다른 G가 동시 승인하면 사건 부분 UNIQUE에서 하나만 가능하다. 패자는 rollback 후 범위·허가·기존 사건 재검사, 재사용 확증 시 거절하고 판정 불가 시 격리·확인한다. 인증되지 않은 값으로 남의 G를 닫지 않는다 |
+| 외부 호출 유실 | 검증 허가 뒤에만 호출한다. 불명일 때 인증된 독립 조회가 지원되면 원 범위·상관값으로만 T 밖에서 확인한다. 단순 미발견·다른 계정의 결과로 승인하지 않는다. 후속 확인 불가·기한 도달·사용자 교체 때는 원 접수 부재를 재검사하고 종료 사유를 구분한다. 확인자가 답변을 복원해 대신 제출할 수 없다. 원 D와 동일 입력을 가진 호출자가 유효 READY에서만 T2를 재개한다. 원본 없는 장기 재전송 원장을 추가하지 않는다 |
+| 08↔파일 | T1의 지문이 선택한 assetId를 고정한다. OPEN에서만 stage 수신·읽기, VERIFYING/READY에서는 새 수신과 브라우저 읽기를 모두 거절한다. T2 내부에서는 동일 결합·지문을 대조한 뒤 G에 속하는 기한 내 STAGED를 잠가 사용한다. 실제 만료·정리·대상 불일치는 T2 전체 취소, 미접수 확인 뒤 교체·재수신. stage의 수신·확인·소모 시점 모두 잠금과 대기 후 새 시각으로 expiresAt 미만을 검사한다. 파일은 별도 기한이 있어 READY만으로 수명 연장이나 성공을 보장하지 않는다 |
+| 08↔09·10·11, 원문 파기 | R에는 G와 정확히 일치하는 U/F/W가 있어야 한다. 08이 U 배타로 R을 만드는 중 11은 기다린 뒤 새 문장에서 읽는다. R 없는 10은 결합하지 않는다. 10과 파기는 R 배타, 11의 최소 R 읽기는 R 공유로 직렬화한다. 이들은 같은 U의 기접수를 미접수로 바꾸지 않는다. 09 결과 재생과 K 최소화는 같은 원 키 공유/배타로 나눈다. 파기 시 전용 링크의 ACTIVE·RETAINED 유무를 잠금 아래 판정한다 |
+| 09·10↔내부 권한 회수 | 계정·W/M·A·대상·기기/세션 보호 뒤 새 문장으로 현재 범위를 검증한다. 권한 판정과 조회 사이에는 회수자가 끼어들 수 없다. 목록에 필요한 많은 프로젝트·고객·응답은 한 문장의 동일 snapshot에서 집합 권한을 평가한다. 개별 행 전부를 배타로 잡지 않는다. 접근 변경 뒤 재사용은 금지한다. 공유 잠금용 T를 PostgreSQL READ ONLY로 열지 않는다 |
+| 파일 보존 | G가 P를 참조하는 동안 게시 행·해석 판·순번은 유지한다. 구 P의 미접수 G만으로 게시 바이트를 계속 보존할 필요는 없다. P의 해석용 참조 ID와 해제 이력은 남겨 보존 종료와 손상을 구별한다. [게시 참조](#publication)의 마지막 응답·승인된 증빙/복구 의무 등 별도 보호 근거를 잠근 뒤 해제할 수 있다. 기존 G의 교체·중복 판단은 이전 파일 바이트를 요구하지 않는다. 종료 U의 지문·귀속과 하위 G 일괄 폐기는 구 키 재도착·발급 남용·법적 보존을 검증하는 Q-005 승인 전까지 차단한다 |
+| 판본·키 변경 | start 키의 W/F 범위에서 동일 START 잠금 아래 허용된 모든 구 비교 판을 검사한다. 두 U가 보이거나 구 판 재현 불가이면 신규 생성 금지. U.keyVersion은 발급·명령 비교용으로 고정한다. 증거 중복 판별 키는 공급자 범위 수명 동안 한 값으로 유지하고 포장 키만 바꿀 수 있다. 비교 키 자체를 교체하려면 인증된 재대사 원천과 구·신 범위 중복 차단이 필요하다. 지문만으로 재계산할 수 없으면 해당 쓰기를 중지한다 |
