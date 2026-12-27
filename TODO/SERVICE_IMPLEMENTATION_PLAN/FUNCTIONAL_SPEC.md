@@ -1,6 +1,6 @@
 # 2단계 기능명세서 — 현재 FE 기준
 
-4단계 연결: [요구125개→API 후보](API_OUTLINE.md#requirement-map)와 [계약 정본](COMMON/API-SPEC/COMMON.md)을 추가했다. 요구125개를 유지하고 시간 편입/발송의 수용 기준 및 INV-005/006의 잘못 연결된 설명을 실제 소스에 맞춰 동기화했다. 변경 근거는 S4-V05/V12다. API 윤곽은draft·별도 검토·보완 완료/후속 잔여 유지이다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)는 별도 검토·보완 완료 / 후속 미결·검증 잔여 유지이고 [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 이후와 실제 구현은 미착수다.
+4단계 연결: [요구125개→API 후보](API_OUTLINE.md#requirement-map)와 [계약 정본](COMMON/API-SPEC/COMMON.md)을 추가했다. 요구125개를 유지하고 시간 편입/발송의 수용 기준 및 INV-005/006의 잘못 연결된 설명을 실제 소스에 맞춰 동기화했다. 변경 근거는 S4-V05/V12다. API 윤곽은draft·별도 검토·보완 완료/후속 잔여 유지이다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)는 별도 검토·보완 완료 / 후속 미결·검증 잔여 유지이고 [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 이후와 실제 구현은 미착수다.
 
 작성·검토일: 2026-12-16 KST · 검토 기준 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **3차 소스 대조·보완 / 실행 검증 한계 기록**
 
@@ -470,7 +470,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 대상 없음/접근 거절/복사 실패를 표시; 동명이인 자료 자동 병합 금지 |
 | 확인 기준 | 다른 고객의 자료가 섞이지 않고 연결 화면에서 동일 고객 ID 유지; 복사 실패를 성공으로 표시하지 않음. 탭별 실패는 분리하고 첫 페이지만 합산하거나 현재 편집한 제목을 과거 응답에 덮지 않는다 |
 | 코드/기준 근거 | [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) |
-| 원본·후속 연결 | F003, F021 / Q-003·Q-006 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F003, F021 / Q-002·Q-003·Q-006·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-cli-004"></a>
 ### REQ-CLI-004 — 운영자: 필요한 고객 정보 관리
@@ -545,7 +545,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 0건과 실패 구분, 필터/직접 주소로 프로젝트 접근 범위를 우회하지 않음 |
 | 확인 기준 | 보기 전환 후 같은 조건/대상이 유지되고 프로젝트 접근 제한을 우회하지 않음 |
 | 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) |
-| 원본·후속 연결 | F002, F105, F109 / Q-003·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F002, F105, F109 / Q-002·Q-003·Q-007·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-prj-003"></a>
 ### REQ-PRJ-003 — 운영자: 프로젝트 상태 관리
@@ -601,7 +601,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 파일·팀원 제거·예산 안내와 실제 명단 조회를 구분한다. 접근 불가나 없는 자료를 다른 프로젝트 것으로 대체하지 않음 |
 | 확인 기준 | 같은 프로젝트 문맥을 인계하고 상세↔전체 메뉴에서 ID·상태·합계가 일치 |
 | 코드/기준 근거 | [project-tabs.ts](<../../FE/user-web/src/features/projects/model/project-tabs.ts>) · [project-detail.tsx](<../../FE/user-web/src/features/projects/components/project-detail.tsx>) |
-| 원본·후속 연결 | F021, F092 / Q-001·Q-003·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F021, F092 / Q-001·Q-002·Q-003·Q-007·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-tsk"></a>
 ## 할 일·템플릿
@@ -807,7 +807,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 원본 billingStatus=billed·프로젝트 불일치·비청구 기록·요율 미입력은 선택 제외. 실제 다른 청구서의 snapshot 존재를 조회해 차단하지는 않음. 명시0요율 선택과 INV-007 양수 합계 발송 조건은 별개. 같은 청구서 내부 시간 ID 중복은 거절 |
 | 확인 기준 | 원본 시간은 유지되고 청구 취소는 청구 상태 미변경; 저장 후 같은 청구서 안의 중복 편입 방지; 문서 간 초안 편입과 발송/예약 충돌은 REQ-INV-004/007에서 구분 |
 | 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>); [time-entries](../../FE/user-web/src/features/time-tracking/components/time-entries.tsx); [project-time-panel](../../FE/user-web/src/features/projects/components/project-time-panel.tsx); [invoice-time-adapter](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts) |
-| 원본·후속 연결 | F072, F133 / Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F072, F133 / Q-002·Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-svc"></a>
 ## 서비스
@@ -1018,12 +1018,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | --- | --- |
 | 진입·접근 | `/app/invoices`, 고객/프로젝트 청구서 탭; 초대 소속 차단 |
 | 입력·검증 | 검색·프로젝트 ID·발행/기한/번호 정렬·문서 선택 |
-| 처리·상태·저장/연결 | 동일 청구 원본의 번호/고객/프로젝트/상태/금액을 표시하고 상세 진입 |
+| 처리·상태·저장/연결 | 동일 청구 원본의 번호/고객/프로젝트/상태/금액을 표시하고 상세에 진입한다. 목록의 수납 연결 배너와 상세의 카드 표시는 연결 조회 결과가 필요하다. 실패와 미연결을 구분한다. 반복·구독은 목록의 반복 표시를 유지한다. 상세에서 허용된 헤더·로고만 별도로 읽는다. |
 | 취소·복귀 | 상세에서 진입 목록/프로젝트로 복귀; 조건 해제는 원본 불변 |
 | 오류·재시도 | 없는 청구/접근 거절·0건·조회 오류 구분, 다른 청구서로 자동 대체하지 않음 |
 | 확인 기준 | 목록/상세/프로젝트가 동일 문서와 잔액을 표시 |
 | 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) |
-| 원본·후속 연결 | F070 / Q-003·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F070 / Q-002·Q-003·Q-013·Q-014 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-002"></a>
 ### REQ-INV-002 — 운영자: 청구 초안 생성
@@ -1032,12 +1032,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | --- | --- |
 | 진입·접근 | 청구서 생성, Owner·같은 고객/프로젝트 |
 | 입력·검증 | single/recurring/subscription·발행/기한은 실제 날짜1900~9998년, 반복1~99 weeks/months·수동/날짜 종료; 기한/종료일≥발행일 |
-| 처리·상태·저장/연결 | 선택 기본값 저장본으로 Drafted 한 건 생성; single은 숨은 반복 설정 미저장, 반복/구독은 회차 설정만 저장 |
+| 처리·상태·저장/연결 | 선택 기본값 저장본으로 Drafted 한 건 생성; single은 숨은 반복 설정 미저장, 반복/구독은 회차 설정만 저장 최초 제출 때 신규 기본값을 잡고 실제 생성 때 당시 회사·작성자·연락처·프로젝트와 브랜드를 복사한다. 브라우저 초기 기한과 실제 선택 날짜를 구분한다. |
 | 취소·복귀 | 생성 전 취소는 청구 미생성; 생성 후 편집 취소는 생성 자체 삭제가 아님 |
 | 오류·재시도 | 잘못된 날짜/기간·고객/프로젝트 불일치·중복 의도 검사; 실제 반복 발행/자동 결제는 없음 |
 | 확인 기준 | 선택 종류와 연결이 보존되고 반복 설정만으로 실제 회차가 발행되었다고 표시하지 않음 |
 | 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [invoice-document.ts](<../../FE/user-web/src/features/invoices/model/invoice-document.ts>) |
-| 원본·후속 연결 | F071 / Q-013·Q-015 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F071 / Q-002·Q-003·Q-004·Q-005·Q-013·Q-015·Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-003"></a>
 ### REQ-INV-003 — 운영자: 청구 내용 수정
@@ -1046,12 +1046,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | --- | --- |
 | 진입·접근 | 청구 상세 편집, Owner·미입금 Drafted |
 | 입력·검증 | 항목명1~200/설명≤5000·최대100항목·수량 소수4자리·단가2자리·단위·할인/세금0~100·노트≤5000/세금ID≤100·헤더·로고 각각 PNG/JPEG/WebP 한 개 이하, 첨부는 같은 이미지 또는 PDF/TXT 최대10개, 문서 내 파일 ID 중복 금지·파일별0초과~2MB; 일반 항목 수량/단가 정수부 최대9자리, 계산한 항목/소계/할인/세금/총액 각각99,999,999,999 minor 이하 |
-| 처리·상태·저장/연결 | 편집 초안 계산→변경 사항 저장→문서 revision/목록/미리보기 갱신; 할인 후 세금·센트 half-up, 서비스는 독립 복사. 일반 행에서 현재 USD 서비스 선택 시 수량 1로 초안에 복사한다. 선택 뒤 원본이 바뀌어도 사본을 유지하고 설명 5000 초과는 자르지 않고 저장 전 수정한다. 일반 행의 출처 확인과 편집 금액 검증을 분리하고 행 순서 이동에도 같은 행의 출처를 유지한다 |
+| 처리·상태·저장/연결 | 편집 초안 계산→변경 사항 저장→문서 revision/목록/미리보기 갱신; 할인 후 세금·센트 half-up, 서비스는 독립 복사. 일반 행에서 현재 USD 서비스 선택 시 수량 1로 초안에 복사한다. 선택 뒤 원본이 바뀌어도 사본을 유지하고 설명 5000 초과는 자르지 않고 저장 전 수정한다. 일반 행의 출처 확인과 편집 금액 검증을 분리하고 행 순서 이동에도 같은 행의 출처를 유지한다 미청구 알림과 수납 표시를 구분한다. 서비스는 로컬 선택 후 전체 저장, 시간은 검증 준비 후 전체 저장한다. 항목이 없는 문서는 저장 가능하나 발송은 불가하다. live 전체 저장은 원본 판본과 명시한 제거 항목·첨부를 함께 대조하며 일부 조회나 누락으로 삭제하지 않는다. |
 | 취소·복귀 | 변경 취소는 저장본 복원; 미저장 시간 추가/첨부도 폐기하되 원본 시간/서비스는 유지 |
 | 오류·재시도 | Sent/Scheduled/수납 후 내용 변경·오래된 revision·잘못된 파일/수량 거절; 실패 시 동일 초안 재시도 |
 | 확인 기준 | 저장/변경 취소가 분리되고 목록·미리보기 합계 일치; 발송/예약/수납 상태의 내용 덮어쓰기 거절. 현행 할인 후 계산·수정 제한을 기준으로 채택하며 실제 세무 적합성 확인과 구분 |
 | 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [create-invoice-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>) · [금액/항목 검증](../../FE/user-web/src/features/invoices/model/invoice-content.ts) |
-| 원본·후속 연결 | F073, F074 / Q-001·Q-002·Q-005·Q-010·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F073, F074 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-010·Q-013·Q-014·Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-004"></a>
 ### REQ-INV-004 — 운영자: 시간 기반 청구
@@ -1060,12 +1060,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | --- | --- |
 | 진입·접근 | 청구의 미청구 시간 추가/시간 기록 편집, Owner·편집 가능 문서 |
 | 입력·검증 | 같은 프로젝트의 양끝 포함 기간·선택 시간 ID 1개 이상·이전 시간 항목; 현재 시간 반올림 none만. billable이 false가 아니고 미청구이며 요율 미입력이 아닌 기록이 대상; 명시적 요율0을 공란과 혼동하지 않음. 청구 기간·시간 사본은 invoiceDay의 1900~9998년이다. 원본 허용 범위와 차이가 있어도 날짜를 고치지 않는다 |
-| 처리·상태·저장/연결 | 같은 요율의 선택 시간 snapshot을 항목으로 준비하고 청구 저장 때 문서 내용/금액/revision을 갱신. 원본 시간 billingStatus는 변경하지 않음(S3-R01 정정). 시간 수량은 원시 초 합계/3600의 소수3자리 표시이며 금액은 원본 amountMinor 합계; 표시 수량×요율로 재계산하지 않음. 할인 후 세금은 문서 전체에 적용 |
+| 처리·상태·저장/연결 | 같은 요율의 선택 시간 snapshot을 항목으로 준비하고 청구 저장 때 문서 내용/금액/revision을 갱신. 원본 시간 billingStatus는 변경하지 않음(S3-R01 정정). 시간 수량은 원시 초 합계/3600의 소수3자리 표시이며 금액은 원본 amountMinor 합계; 표시 수량×요율로 재계산하지 않음. 할인 후 세금은 문서 전체에 적용 확정 전 준비 응답을 잃으면 원 키와 선택으로 재전송하거나 원 키·문서 판본으로 발급 결과만 확인한다. |
 | 취소·복귀 | 선택 취소/청구 변경 취소는 원본 시간/기존 청구 상태 유지 |
 | 오류·재시도 | 원본 flag가 billed이거나 다른 공간/프로젝트·요율 미입력인 기록은 신규 선택에서 제외; 같은 문서 내부 중복 ID/시간 snapshot 변조를 거절. 다른 청구서의 편입을 차단하는 전역 유일성은 현재 없음 |
 | 확인 기준 | 편입 취소는 기존 청구/시간 불변; 같은 청구서 안에서 동일 시간 ID 중복 편입 방지. 현재 문서 저장은 시간 snapshot만 보관하며 원본 billingStatus를 바꾸거나 다른 청구서 편입을 차단하지 않음. 원시 초·금액 유지, 임의 분 단위 올림 없음(S3-R01 정정). 같은 시간의 문서 간 초안 편입은 허용되지만, 발송/예약 시 다른 청구서의 취소되지 않은 delivery snapshot에 포함된 시간과 중복되면 거절한다. 원본 시간/billingStatus는 변경하지 않으며 예약 취소는 해당 delivery만 제외한다(S4-V05 정정). |
 | 코드/기준 근거 | [invoice-time-editor.tsx](<../../FE/user-web/src/features/invoices/components/invoice-time-editor.tsx>) · [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [시간 수량/금액](../../FE/user-web/src/features/invoices/model/invoice-time.ts); [invoice-time-adapter](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts) |
-| 원본·후속 연결 | F072 / Q-002·Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F072 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-005"></a>
 
@@ -1082,7 +1082,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 각 설정 revision/입력/권한/쓰기 실패를 구분한다. 저장 후 조회 실패는 해당 설정 재조회. 설정을 실제 팁/자동징수/첨부 권한 실행으로 확대하지 않는다. |
 | 확인 기준 | 기본값은 신규 문서에 복사하고 기존 내용 snapshot은 유지; 공통 표시 설정은 기존 문서 미리보기에도 적용하되 원시 금액/입금은 불변, 미지원 동작은 안내 |
 | 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>); [invoice-values](../../FE/user-web/src/features/invoices/model/invoice-values.ts); [invoice-workspace](../../FE/user-web/src/features/invoices/components/invoice-workspace.tsx) |
-| 원본·후속 연결 | F070, F080, F081 / Q-013·Q-014·Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F070, F080, F081 / Q-002·Q-013·Q-014·Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-006"></a>
 ### REQ-INV-006 — 운영자: 발송 전 확인
@@ -1091,12 +1091,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | --- | --- |
 | 진입·접근 | 청구 상세의 고객형 미리보기·시간표/첨부 표시·편집/프로젝트 복귀; 같은 문서 읽기 권한 |
 | 입력·검증 | 문서 ID와 읽은 저장본·공간 현재 표시 설정을 사용. 미리보기 열기/닫기에는 새 업무 입력·저장 명령이 없다. |
-| 처리·상태·저장/연결 | 저장 청구/시간 snapshot·원시 금액/입금·현재 표시 설정으로 미리보기를 구성한다. 청구서로 돌아가기와 프로젝트로 돌아가기는 같은 ID/진입 문맥을 복원한다. 신규 기본값 저장은 REQ-INV-005다. |
+| 처리·상태·저장/연결 | 저장 청구/시간 snapshot·원시 금액/입금·현재 표시 설정으로 미리보기를 구성한다. 청구서로 돌아가기와 프로젝트로 돌아가기는 같은 ID/진입 문맥을 복원한다. 신규 기본값 저장은 REQ-INV-005다. 현재 표현은 [상세 투영](COMMON/API-SPEC/INVOICE_API.md#api-invoice-02)에서 조합한다. 설정 화면과 카드 상태 조회는 별도다. 공유 복사는 인가가 필요한 내부 주소만 사용한다. |
 | 취소·복귀 | 미리보기 닫기는 저장 내용 불변. 편집 취소의 효과는 INV-003/004를 따른다. |
 | 오류·재시도 | 상세/파일 조회 실패는 기존 ID로 조회만 재시도. 없는 청구서를 다른 문서나 공개 생성기 초안으로 바꾸지 않는다. |
 | 확인 기준 | 같은 청구서·합계·시간 내역으로 돌아오고 공개 생성기와 혼동하지 않음 |
 | 코드/기준 근거 | [미리보기](../../FE/user-web/src/features/invoices/components/invoice-customer-preview.tsx) · [미리보기 이동](../../FE/user-web/src/features/invoices/hooks/use-invoice-preview-share.ts) · [청구 workspace](../../FE/user-web/src/features/invoices/components/invoice-workspace.tsx) |
-| 원본·후속 연결 | F076 / Q-005·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F076 / Q-002·Q-003·Q-005·Q-013·Q-014·Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-007"></a>
 
@@ -1108,12 +1108,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | --- | --- |
 | 진입·접근 | 청구 발송/예약 창 및 예약 취소, Owner |
 | 입력·검증 | 같은 고객의 중복 없는 수신자 ID 한 개 이상·제목1~200자/본문≤5000자·해당 청구에 저장된 중복 없는 첨부 ID; 예약은 코드의 UTC 기준 오늘 이후 발행일 |
-| 처리·상태·저장/연결 | 목 전송/예약 이력에 수신자·문서 버전/금액 저장본 저장; 상태 Sent/Scheduled, 취소는 해당 예약 해제 |
+| 처리·상태·저장/연결 | 목 전송/예약 이력에 수신자·문서 버전/금액 저장본 저장; 상태 Sent/Scheduled, 취소는 해당 예약 해제 구독형 카드 상태는 발송 확정 직전 내부 협력으로 확인한다. |
 | 취소·복귀 | 확정 전 취소는 발송 이력 없음; 예약 취소와 실제 전송 완료 구분 |
 | 오류·재시도 | Scheduled는 취소 선행, 수납 후 재발송 거절, 빈 항목/비양수 합계·잘못된 첨부 거절; 같은 의도 중복 발송 방지 |
 | 확인 기준 | 수신자/첨부/문서 버전이 발송 이력과 일치; 예약 취소와 전송 완료 구분, 실패/재시도 중복 전송 방지. 목의 고정 시계·UTC 판단을 최종 시간대 정책으로 확정하지 않음. 같은 시간의 문서 간 초안 편입은 허용되지만, 발송/예약 시 다른 청구서의 취소되지 않은 delivery snapshot에 포함된 시간과 중복되면 거절한다. 원본 시간/billingStatus는 변경하지 않으며 예약 취소는 해당 delivery만 제외한다(S4-V05 정정). |
 | 코드/기준 근거 | [invoice-delivery.ts](<../../FE/user-web/src/features/invoices/model/invoice-delivery.ts>)
-| 원본·후속 연결 | F075 / Q-002·Q-013·Q-015·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F075 / Q-002·Q-009·Q-013·Q-014·Q-015·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-008"></a>
 
@@ -1125,7 +1125,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | --- | --- |
 | 진입·접근 | 청구 입금 기록, Owner·잔액 있는 일반 청구 |
 | 입력·검증 | 금액>0≤잔액·정수부1~10자리/소수≤2자리·안전한 정수cent, bank/cash/check/other·실제 입금일1900~9998년이면서 UTC 오늘 이하·메모/메시지 각각≤5000자·알림 boolean |
-| 처리·상태·저장/연결 | 명시 저장→receipt·paidMinor 증가→잔액0이면 Paid→장부에서 해당 receipt 수입 조회; 알림은 의도 저장 |
+| 처리·상태·저장/연결 | 명시 저장→receipt·paidMinor 증가→잔액0이면 Paid→장부에서 해당 receipt 수입 조회; 알림은 의도 저장 구독형에서는 카드 활성 여부를 읽어 안내만 나누고 어느 쪽도 수동 입금하지 않는다. |
 | 취소·복귀 | 저장 전 취소/실패는 잔액 불변; 저장 후 닫기는 입금 취소 아님 |
 | 오류·재시도 | Scheduled는 취소 선행, subscription 수동입금 거절, 초과/0/미래일/revision 오류 차단; 동일 의도 한 입금 |
 | 확인 기준 | 한 입금은 잔액과 장부에 한 번 반영; 취소/실패는 불변, 알림 선택을 실제 메일 발송으로 표시하지 않음. 현재 수동입금 허용/거절을 채택하고 실제 통지 연결·새 정정 업무와 구분 |
@@ -1957,7 +1957,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 템플릿→프로젝트 | 한 적용의 작업/하위/첨부를 한 번 복사, 복사본 수정이 원본 템플릿을 바꾸지 않음 |
 | 제안의 새 고객/프로젝트 | 단계별 저장 결과 구분, 제안 실패 후 재시도가 이미 저장된 고객/프로젝트를 재사용 |
 | 서비스/회사 브랜드→문서 | 새 문서에 값 복사, 서비스·기본값 변경이 이미 생성된 문서 금액/표현을 소급 변경하지 않음 |
-| 시간→청구→입금→장부 | 편집 취소와 저장 모두 원본 시간 불변, 문서 안의 중복 ID만 거절하며 문서 간 재편입 제한은 없음(S3-R01). 한 receipt가 잔액/장부에 한 번 반영 |
+| 시간→청구→입금→장부 | 편집 취소와 저장 모두 원본 시간 불변, 문서 안의 중복 ID만 거절하며 서로 다른 초안 간 재편입 가능(S3-R01). 전달·예약은 다른 문서의 취소되지 않은 전달 사본과 시간 충돌 검사(S4-V05). 한 receipt가 잔액/장부에 한 번 반영 |
 | 폼 편집→게시→응답 | 편집/설정 저장과 게시 구분, 응답 당시 snapshot 보존, 명시적 공유만 고객 연결, 삭제 후 동일 제출 재시도로 부활 없음 |
 | 예약 설정→공개 슬롯 | 저장한 기간/가용 시간/시간대로 조회, 슬롯 선택은 예약 확정/외부 일정 생성 아님 |
 | 비용 개별/일괄→CSV | 필터 조건과 CSV snapshot 일치, 실제 파일 수신 없음. 개인 전환의 연결 차이 Q-018은 해결하지 않고 두 경로를 명시 |
@@ -1968,7 +1968,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 
 - **현재: 3차 소스 대조·보완, 실행 검증 한계 기록.** 요구125개 상세/양방향 추적을 재점검했다. 초안 작성 당시의 별도 검토 대기는 과거 이력이며, 브라우저·Admin·실서비스 검증까지 완료한 상태는 아니다.
 - 현재 FE의 기능·규칙을 재승인받지 않는다. Q-018처럼 현재 코드의 차이는 명시하며, 실제 인증·발송·결제·보존·운영 환경 조건은 해당 후속 설계/연결에서 필요한 부분만 확인한다.
-- 현재 [3단계 데이터 관계 초안](DATA_RELATIONSHIPS.md)은 125개 2차 검토·보완 완료 상태다. [4단계 API 윤곽](API_OUTLINE.md)은 별도 검토·보완 완료이며 계약은 draft다. **[5-1 별도 검토·보완](EXECUTION_PLAN.md#stage5-1-review-20261217) 완료 / 후속 잔여 유지, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 별도 검토·보완 완료, 5-7 별도 검토·보완 완료, 5-8 별도 검토·보완 완료, 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 이후 미착수**이며 제품 코드/설정/목 저장 정책은 변경하지 않았다.
+- 현재 [3단계 데이터 관계 초안](DATA_RELATIONSHIPS.md)은 125개 2차 검토·보완 완료 상태다. [4단계 API 윤곽](API_OUTLINE.md)은 별도 검토·보완 완료이며 계약은 draft다. **[5-1 별도 검토·보완](EXECUTION_PLAN.md#stage5-1-review-20261217) 완료 / 후속 잔여 유지, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 별도 검토·보완 완료, 5-7 별도 검토·보완 완료, 5-8 별도 검토·보완 완료, 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 이후 미착수**이며 제품 코드/설정/목 저장 정책은 변경하지 않았다.
 - 기존 UWR-001/002 종료, VoiceOver 음성 제외, BP-052/U24·G06/Office·원본 자료 대기를 유지한다.
 - [초안 당시 기록](EXECUTION_PLAN.md#stage2-draft-20261216)과 [최신 3차 검토](EXECUTION_PLAN.md#stage2-third-review-20261216)를 구분해 실행/미실행 검증을 확인한다.
 
