@@ -1,6 +1,6 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 143개 중 기존 HTTP 재사용2·변경6·신규135으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 이후와 실제 구현은 미착수다.
+4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 143개 중 기존 HTTP 재사용2·변경6·신규135으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 이후와 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
 
@@ -258,3 +258,9 @@
 | 선행 draft·신규 | 현재 스키마에 5-4 WorkspaceMemberProject·새 접근 판, 5-6 WorkspaceCompany·5-7 개인 설정 설계·신규 로그인 세대가 모두 구현돼 있다고 볼 수 없다. 프로젝트·회사 담당·프로필을 이 업무에 연결하지 않는다. 기존 로그인과 제거된 개인 달력 모델을 전용하지 않고 [공간별 C/I/T/E/K](COMMON/DB-SCHEMA/SCHEDULING.md#calendar-schema)를 제안한다. 구 쓰기·복원·기존 CASCADE 충돌을 이행 전에 차단한다 |
 
 별도 대조에서 20260910010000은 같은 접두어의 관리자 정리와 `remove_schedule_meeting_ai_follow_up_schema`를 구분했다. 20260724030000의 메일 해제 토큰 nullable 변경은 캘린더 해제 권한이나 현 데이터의 근거가 없다. BE/package.json의 Prisma 6 계열, 현재 전역 요청 ID 문자의 검사 범위와 CORS 노출, 빈 본문·중복 처리, 읽기 전용 snapshot의 한계를 [5-23 전환](COMMON/API-SPEC/SCHEDULING_API.md#calendar-wire)과 [제약 인계](COMMON/DB-SCHEMA/SCHEDULING.md#calendar-migration)에 반영했다.
+
+### 5-24 · 예약 유형의 실제 기반과 신규 범위
+
+2026-12-28 KST · `47a4f713`. 바로 위 5-23의 BE 모듈·32개 모델·75개 migration 대조를 재확인했다. 383개 TS·25개 controller에 event-types·slots 전용 HTTP와 도메인은 없다. Prisma Workspace.name은 공개 회사 표시명의 최초 출처이고 organizationName·개인 설정·WorkspaceCompany 문서 브랜드와 구별한다. 기존 로그인·UserOAuthAccount는 외부 일정 접근권이 아니다. 종전 일정·회의·메일 전달 이력과 generic 날짜/보기 열은 [신규 EventType·EventTypeCalendar·EventTypeCommand](COMMON/DB-SCHEMA/SCHEDULING.md#event-schema)의 복합 FK·반복 규칙·세대별 결과를 제공하지 않는다. 기존 BE의 request ID·검증·인가·예외 처리와 Prisma transaction manager는 기반 후보다. [04~07](COMMON/API-SPEC/SCHEDULING_API.md#event-wire)의 원시 중복 거절·분기별 자격·페이지·헤더·제한·최신 snapshot·tzdb·재시도는 새 구현과 별도 검증이 필요하다.
+
+[별도 검토](EXECUTION_PLAN.md#stage5-24-review)에서 AuthGuard와 prisma-workspace-access-query 저장소의 bearer·첫 Actor 조회, 공통 예외 필터와 읽기 전용 snapshot을 대조했다. 현재 기반에 중복 헤더·원시 키 거절, 소속 판과 유일 Actor·이전 규격 검증, 변경 잠금과 결과 전용 응답까지 구현되어 있다고 판단하지 않는다. 04~07과 Y/B/D의 신규 분류를 유지한다.

@@ -2,7 +2,7 @@
 
 2026-12-17 KST · **계약 상태: draft** · 4단계 윤곽 별도 검토 이력 유지. **5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [이번 검토 기록](../../EXECUTION_PLAN.md#stage5-1-review-20261217)을 따른다. 영역별 상세 계약·실제 구현 검증 완료를 뜻하지 않는다.
 
-정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. [5-4 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
+정본 색인과 125개 대응은 [API_OUTLINE](../../API_OUTLINE.md). 이 파일과 영역별 `*_API.md`를 함께 읽는다. 공통 규칙을 상속한 항목도 실제 계약의 일부이며 영역별 예외가 우선한다. 경로·DTO 이름·HTTP/code는 후보이고 현재 구현을 뜻하지 않는다. [5-1](../../DETAILED_DESIGN_PLAN.md#unit-5-1)에 이어 [5-2 인증 01~08](AUTH_API.md#transport)은 별도 검토·보완 완료다. [5-3 인증](AUTH_API.md#challenge-wire)과 [설정 12](SETTINGS_API.md#api-settings-12)는 별도 검토·보완 완료다. [5-4 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 이후와 실제 구현은 미착수다. DB 공통 정본은 [DB-SCHEMA/COMMON](../DB-SCHEMA/COMMON.md)이며 같은 계약을 다른 문서에 복제하지 않는다.
 
 <a id="architecture"></a>
 ## C01. 책임·계층·모듈 협력
@@ -128,7 +128,7 @@ FE adapter는 endpoint별 허용된 구형/신형 shape를 `kind / safeCode / fi
 
 | 표기 | 의미와 기본 적용 |
 | --- | --- |
-| R | 조회: transaction 없음(변경/rollback/outbox 없음). 다중 읽기의 일관 snapshot 필요성은 해당 집계에서 검토. [ASSET-02](../DB-SCHEMA/ASSET.md#atomic)와 [CLIENT-01·02](../DB-SCHEMA/CLIENT.md#transactions) 및 [PROJECT-01·02](../DB-SCHEMA/PROJECT.md#atomic), [TASK-01·02·09·12](../DB-SCHEMA/TASK.md#task-atomic) 및 [INVOICE-13](INVOICE_API.md#api-invoice-13)·[SCHEDULING-01](SCHEDULING_API.md#api-scheduling-01)은 업무 변경 없이 최신 인가를 회수와 직렬화하는 짧은 잠금 transaction을 별도로 사용. DOCUMENT-01·07·10 일반 조회도 일반 읽기 snapshot과 반환 직전의 짧은 최신 검사를 구분한다 |
+| R | 조회: transaction 없음(변경/rollback/outbox 없음). 다중 읽기의 일관 snapshot 필요성은 해당 집계에서 검토. [ASSET-02](../DB-SCHEMA/ASSET.md#atomic)와 [CLIENT-01·02](../DB-SCHEMA/CLIENT.md#transactions) 및 [PROJECT-01·02](../DB-SCHEMA/PROJECT.md#atomic), [TASK-01·02·09·12](../DB-SCHEMA/TASK.md#task-atomic) 및 [INVOICE-13](INVOICE_API.md#api-invoice-13)·[SCHEDULING-01](SCHEDULING_API.md#api-scheduling-01)·[04·07](SCHEDULING_API.md#event-wire)은 업무 변경 없이 최신 인가를 회수와 직렬화하는 짧은 잠금 transaction을 별도로 사용. DOCUMENT-01·07·10 일반 조회도 일반 읽기 snapshot과 반환 직전의 짧은 최신 검사를 구분한다 |
 | T | 원자 변경 필요: 해당 API에 적힌 논리 객체+필수 업무 이력+중복 완료 결과를 함께 확정. 실패 시 해당 확정 transaction의 변경 전부 rollback. 앞선 독립 저장 및 계약상 먼저 캡처한 안전한 접수 snapshot은 보존 |
 | U | 단일 원자 조건부 갱신: 값+revision을 한 번에 변경. 별도 application transaction 불필요 후보. 이력/의도 기록을 별도 저장하면 T로 함께 묶는 구현 조건 |
 | E | 외부 협력: 로컬 의도 저장(T)→transaction 밖 공급자 호출→로컬 결과 확정(T). 외부 성공은 DB rollback으로 취소되지 않음. 결과 불명 기록/대사 필요 |
@@ -250,6 +250,7 @@ DTO 전체 필드와 enum·null 행렬, response/error envelope 호환, 인증/�
 | 내부 폼 5-21 | [01~06](FORM_API.md#internal). 01 result만 X-Form-Result, 02~06은 Idempotency-Key. W/M 공용 키 영역에서 명령·대상까지 결합한다. 두 헤더 preflight 허용, 제출·결과·교체 키 마스킹. 05 동일 저장 판본은 무변경 확인, 06의 로컬 접수와 실제 발송은 분리한다. 01 result의 closed는 실제 마감 뒤만, 만료된 미마감 BOUND는 재개 불가 | [D10](../DB-SCHEMA/FORM.md#commands) |
 | 공개 폼·응답 5-22 | [07~12](FORM_API.md#public-outline). 07은 P 읽기 전용, 12 start에서만 X-Submission-Init으로 변경/확인 자격을 함께 발급한다. X-Submission-Proof는 목적별 하나만 사용한다. 08·10·12 명령 키, 09의 X-Form-Search·X-Form-Delete-Result 및 발급 응답 헤더까지 CORS·마스킹 적용. 11은 최소 접수만, 08 성공 재전송은 유효 최종 D와 동일 결합에도 409 ALREADY_ACCEPTED로 11을 안내한다. 10은 02~06과 같은 Forms 내부 키 영역에서 T1 대상 결합 후 T2 숨김·204를 확정한다. 09 deleteResult로만 원 키를 확인한다 | [D10·D16](../DB-SCHEMA/FORM.md#public-data) |
 | [캘린더 5-23](SCHEDULING_API.md#calendar-wire) | 01 status는 N, manage·choices·result는 O. result만 X-Calendar-Result, 02·03·08만 Idempotency-Key, preflight 허용·전 구간 마스킹·키별 결과 병합 금지. 03의 202 원 결과와 현재 중단 상태 구분. 08 동일 선택은 K 순번만 증가. 410·413·415는 영역 오류표 적용 | D11 |
+| [예약 유형 5-24](SCHEDULING_API.md#event-wire) | 04 list·proposal N, detail·result O. X-Event-Result는 본인 결과에만 사용한다. 05·06은 W/M 안에서 operation·대상 통합 키와 draftId별 교체 세대를 함께 검사한다. 05는 확인한 공간명을 결합하고 새 로고가 있을 때만 X-Asset-Draft 추가. 06은 이전 판의 구간·알림·개별 달력·로고 제거를 대조한다. 07은 P·쿠키 없음, 공개 장소는 작성자가 직접 입력한 행사 정보만 허용한다. CORS·마스킹·기한은 해당 계약을 따른다 | D11·D16 |
 | 비용 개별/일괄 personal 전환의 관계 보존 차이 | 통일 CHECK나 공통 정규화로 연결 삭제하지 않음 | 5-26, Q-018 |
 | 기존 SQL의 복합 FK·CHECK·SET NULL·DEFERRABLE | 선언/SQL/권한 확인의 역할 분리, 기존 이력 보존 | DB 공통과 각 스키마 |
 

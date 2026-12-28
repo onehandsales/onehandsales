@@ -1,6 +1,6 @@
 # SCHEDULING API
 
-2026-12-28 KST · **draft · 5-23 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. 5-24는 윤곽 유지. [별도 검토·보완](../../EXECUTION_PLAN.md#stage5-23-review-20261228)
+2026-12-28 KST · **draft · 5-23 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [5-24 별도 검토·보완 완료](#event-wire). [5-24 검토 기록](../../EXECUTION_PLAN.md#stage5-24-review) · [5-23 검토 기록](../../EXECUTION_PLAN.md#stage5-23-review-20261228)
 
 4단계 기록 · 2026-12-17 KST · **계약 상태: draft / 별도 검토·보완 완료**
 
@@ -24,7 +24,7 @@
 <a id="calendar-wire"></a>
 ## 5-23 · 캘린더 연결과 선택 전송 계약
 
-2026-12-28 KST · **5-23 별도 검토·보완 완료** · draft. 01~03·08 신규 HTTP, [D11](../DB-SCHEMA/SCHEDULING.md#calendar-source). 아래 04~07은 5-24 소유의 기존 윤곽으로 **상세 미작성**이다. 위 표의 경로와 [공통 계약 C01~C14](COMMON.md#architecture)를 적용한다. [현재 BE](../../EXISTING_BACKEND.md#calendar-baseline)에 등록된 Scheduling controller는 없다.
+2026-12-28 KST · **5-23 별도 검토·보완 완료** · draft. 01~03·08 신규 HTTP, [D11](../DB-SCHEMA/SCHEDULING.md#calendar-source). 아래 [04~07](#event-wire)은 5-24 소유의 별도 draft다. 위 표의 경로와 [공통 계약 C01~C14](COMMON.md#architecture)를 적용한다. [현재 BE](../../EXISTING_BACKEND.md#calendar-baseline)에 등록된 Scheduling controller는 없다.
 
 User Web page → Scheduling feature hook → mode별 adapter → User 공통 client → Scheduling presentation → CalendarQueries/BeginConnection/FinishConnection/SelectCalendar application → [Auth.CurrentSession](../DB-SCHEMA/AUTH.md#payment-session)·[Workspace.RequireAccess](../DB-SCHEMA/WORKSPACE_TEAM.md#access)와 Scheduling 자체 port 순서다. Nest module에서 추상 port를 주입하고 요청/응답 mapper는 allowlist만 사용한다. domain은 Nest와 무관한 선택·전이 불변식, infra는 Prisma·잠금·외부 서비스 구현이다. controller의 직접 저장, application/domain의 Prisma·HTTP·SDK·구체 logger/설정 의존, 타 모듈 repository 공유·역방향 명령은 금지한다. 동일 T의 port에는 동일 TransactionContext를 전달한다. 공개 협력은 [5-24 인계](../DB-SCHEMA/SCHEDULING.md#calendar-port)에 한정한다.
 
@@ -258,71 +258,306 @@ view는 필수 단일 enum. status/result는 페이지 금지. 검색·임의 �
 {"attemptId":"51000000-0000-4000-8000-000000000003","version":2,"state":"STOPPING"}
 ```
 
-## 5-24 · 예약 유형과 공개 슬롯 (기존 윤곽, 상세 미작성)
+<a id="event-wire"></a>
+## 5-24 · 예약 유형·가용 시간·공개 슬롯
+
+2026-12-28 KST · **5-24 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · draft · [별도 검토](../../EXECUTION_PLAN.md#stage5-24-review). [DB 9~13절](../DB-SCHEMA/SCHEDULING.md#event-source) · [소유](../../DETAILED_DESIGN_PLAN.md#unit-5-24) · [자체 점검](../../EXECUTION_PLAN.md#stage5-24-write) · [잔여](../../OPEN_QUESTIONS.md#q524-review). 신규 04~07에 C01~C14와 아래 경계를 적용한다. 01~03·08은 [5-23](#calendar-wire) 계약이다. 네 경로 모두 현행 BE에 등록되지 않았다.
+
+### 호출과 권한
+
+| 주체와 문맥 | 허용 | 제한 |
+| --- | --- | --- |
+| N인 활성 비초대 일반 소속 | W 예약 메뉴, 01 status, 04 list·카드 링크·공유 복사·proposal | 비공개 상세·개별 달력·알림·제외·버퍼·내부 계정·파일 편집·명령 없음. 제안 자체는 별도 권한 |
+| N+O인 Owner | 위 조회와 01 choices·04 detail·05·06, 다른 O가 만든 유형 편집. 04 result는 키의 같은 M/A | 현재 JOINED·역할·W·유일한 사람 Actor가 필요하다. 작성자가 나가도 다른 O의 업무 권한은 유지한다. 위임 의존성은 별도 검증 |
+| Partner·Collaborator 등 초대 소속과 J만 있는 사용자, 미가입·대기·만료·회수·정지·익명·플랫폼 ADMIN | App 소속이 별도로 유효할 때만 해당 소속으로 재판정 | 프로젝트 참여·계정 이메일·회사 담당·Admin으로 N/O 우회 불가. Actor 누락·복수는 행위자 필요 분기 차단 |
+| P 익명·로그인 방문자 모두 | 07과 공개 ASSET-02의 현재 공개 로고. S 제한 자격 발급·사용 없음 | 로그인해도 같은 공개 필드만, 예약 계정·직원·내부 설정·원격 일정·다른 파일 접근 없음 |
+
+- 경로의 W=workspaceId, Y=eventTypeId는 하이픈 포함 소문자 UUID 문자열(ID), 실제 W/Y 쌍 필수다. 라우터 eventType과 URL slug는 업무 키의 대체값이 아니다. R=0..2147483647 정수, 양수=1 이상 R, 시=UTC 밀리초 ISO Z. query와 JSON 정수 토큰은 선행 0 없는 십진(0 허용 필드 제외), 소수·지수·부호·형 변환 금지. offset만 음수도 가능하다. 모든 DTO는 아래 필드만 필수, ?만 누락 가능, null은 명시한 경우만. boolean은 true/false, false·0·빈 배열은 해당 필드 규칙으로 판단한다.
+- App 04~06은 Authorization: Bearer App access, X-Workspace-Membership:ID, X-Membership-Revision:R 각 한 개 필수. NAV 기대 문맥을 쓰며 활성 계정·현재 기기/세션과 로그인 세대·소속·역할·대상 순 재검사. 재가입 M과 이전 M은 다르다. 05·06만 Idempotency-Key:UUID v4, Content-Type:application/json 필수, query 없음. X-Asset-Draft는 아래 05 조건에서만 허용한다. 04 result만 X-Event-Result:원 UUID v4 필수. 타 목적 헤더·중복·쉼표 병합·X-Calendar-Result·body나 query 대체 금지. GET은 `Body: 없음`. 07은 업무 자격 헤더 전부 금지, Authorization을 넣거나 401 refresh를 하지 않는다.
+- 공통 추적 헤더 X-Request-Id는 선택, 5-23의 1~128 ASCII·서버 재발급·응답 노출 규칙을 적용한다. HTTPS·credentials omit, ambient 쿠키 무시, 여기서 Set-Cookie·refresh 없음. 역프록시부터 헤더 병합 전 검사, 잘못된 URL escape·UTF-8·중복 디코드 키·같은 query 반복·객체 중복 키(escape 포함)·추가 키·prototype 오염 키·잘못된 타입·비객체 JSON·NUL·고립 surrogate 거절. Nest 전역 변환 전에 원시 검증한다. GET은 각 DTO·빈 본문 검사 후 application 호출, 변경은 공통 봉투를 검사해 손실 없는 본문을 넘기고 DB 12절의 기존 키 여부와 판에 맞는 DTO 규격으로 검증한다. 오류는 아래 공통 표.
+- 예시는 5-23의 01 choices 첫 C, 두 I 모두 target/busy, catalogRevision=0, usableUntil=03:00Z와 호환되는 **2026-12-28 월요일** 한 W의 순서다. W=10000000-0000-4000-8000-000000000001, W.name=한손. 02:10Z 최초 초안이 A1을 복사한 뒤 08이 A2로 바뀌어도 A1로 02:15Z 생성, 02:18Z 수정, 02:20Z 공개 조회다. 변경 예시의 키는 각각 52400000-0000-4000-8000-000000000007과 끝 008. 다른 결과 분기는 별도 시점/시도다.
+
+- 02:30Z는 이미 완료한 연결 **시도**의 마감이다. 03:00Z는 01의 관찰을 05/06 확정 또는 07의 응답 허가에 사용할 수 있는 배타적 상한이다. 후보 시간 자체의 상한으로 쓰지 않는다. 02:20Z에 09:00Z 이후 **설정상** 후보를 보여 줄 수 있다. 갱신 근거 없이 03:00Z에 도달하면 이후 사용은 차단한다. 월과 일 예시는 동일한 기준 시각에서 비교한 두 요청이다.
+
+| 요청 DTO · path는 위 표의 필수 ID | 전송·성공 DTO | 상태·사용 |
+| --- | --- | --- |
+| EventQuery · W | GET query만, EventList / EventDetail / ProposalChoices / EventResult | 200, view에 맞는 아래 한 형태만 |
+| CreateEvent · W | POST EventWrite+expectedWorkspaceName, EventSaved {eventTypeId:ID,revision:양수} | 201, 새 Y의 최초 판 |
+| ReplaceEvent · W/Y | PUT EventWrite+expectedRevision·removed·removedCalendarIds·removedLogoRefId, EventSaved | 200, 같은 Y의 확정 판 |
+| PublicQuery · W/Y | GET query만, PublicEventView / BookingMonthView | 200, 같은 W와 확인한 Y의 해당 판만 |
+
+모두 JSON 성공 본문과 X-Request-Id, 쿠키 변화 없음. 요청·응답의 Content-Type과 스키마·status·반환 ID·판·키 집합을 adapter가 검증한다. 05·06 성공 body가 없거나 해석에 실패하면 원 결과 조회로 전환한다. GET 예시는 해당 query와 반환 JSON이고 JSON 요청 body가 없다. 실제 요청 예는 `GET /api/public/workspaces/10000000-0000-4000-8000-000000000001/event-types/52400000-0000-4000-8000-000000000001/slots?view=month&expectedRevision=2&timeZone=UTC&month=2026-12&date=2026-12-28`이다.
 
 <a id="api-scheduling-04"></a>
 ## API-SCHEDULING-04 — 예약 유형 목록·상세
 
 - **연결 요구·관계:** [REQ-SCH-002](../../FUNCTIONAL_SPEC.md#fn-req-sch-002) / [관계](../../DATA_RELATIONSHIPS.md#data-req-sch-002) · [REQ-SCH-003](../../FUNCTIONAL_SPEC.md#fn-req-sch-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-sch-003) · [REQ-SCH-004](../../FUNCTIONAL_SPEC.md#fn-req-sch-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-sch-004) · [REQ-PRO-006](../../FUNCTIONAL_SPEC.md#fn-req-pro-006) / [관계](../../DATA_RELATIONSHIPS.md#data-req-pro-006)
-- **호출 화면·소비자:** User Web — 예약 유형 생성/편집, Owner / 유형의 가용 시간·고급 설정, Owner / 유형 브랜딩·공유, Owner / 제안 설정 읽기·규칙 유형 선택(변경만 Owner·미보관, Accepted 포함) 행동 중 `GET`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Scheduling application; calendar provider port. 예약 유형 목록·상세; D11 중 연결 요구의 객체만 사용. 5-15 선택지 분기는 내부 저장 유형만 읽는다. 외부 캘린더·슬롯 조회를 호출하지 않는다.
-- **HTTP·접근:** `GET /api/workspaces/:workspaceId/event-types` · N. 제안 자동화의 읽기 선택지에도 같은 범위를 적용한다.
-- **요청 DTO 후보 `SchedulingEventsRequest`:** query eventTypeId?:id + C04. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용. [5-15 협력](DOCUMENT_API.md#automation-wire)에만 query `view=proposal` 단독, 현재 W·N과 두 소속 헤더. eventTypeId·다른 query와 혼합 금지. 이 분기는 DOCUMENT-07 settings와 같은 App 인증·Origin·CORS·no-store·추적 규격을 쓰되 제안 ID나 제출·결과 헤더, body는 받지 않는다. 유형 열람 N과 문서 열람 N+J는 각자 검사한다.
-- **응답 DTO 후보 `SchedulingEventsResponse`:** 200 EventTypeSummary[] 또는 EventTypeDetail:id,revision,connectionId,calendarId,name,slug,duration/durationUnit,meetingType,location,description,confirmationEmail,timezone,includedCalendars,weekly,advanced,branding(logo는 [AssetRef](ASSET_API.md#consumers) 또는 null). 영속 값과 브라우저 선택 날짜를 분리. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정. 제안용은 200 {items:{id:ID,name:string,path:string 또는 null,available:boolean}[]}만 현행 rows.push처럼 추가 순서(수정 시 유지, 동률에도 안정적인 순서)로 반환한다. 같은 W의 허용 유형 ID 중복 금지. 0개는 {items:[]}, 실패와 구분한다. available은 현재 유형 선택 가능 여부이며 실제 빈 시간·예약 성공을 뜻하지 않는다. true면 현재 같은 출처 `/book/{W}/{id}/{slug}`(각 segment 인코딩), false면 path=null로 표시한다. 캘린더·연결·브랜딩·비공개 정보 제외. event-draft의 이름은 trim 비공백·원문 UTF-16 160 이하, slug는 1~100자리 영소문자·숫자 묶음을 한 개의 하이픈으로 이은 값이다. 표시 순번이나 경로를 키로 쓰지 않는다. 제안용은 추가 검색·필터·페이지·전체 집계 없이 허용 목록만 읽는다.
-- **처리·데이터 연결:** 유형·시간대·설정·브랜드의 저장본. 07과 별도 HTTP로 읽고, 09는 [공동 확정](../DB-SCHEMA/PROPOSAL.md#automation-tx) 중 Scheduling.RequireProposalEvent(ctx,W,M,eventTypeId)로 같은 W·현재 가용 ID를 잠금 확인한다. 5-24에서 부모 비부분 UNIQUE(id,W), 가용성 변경의 선행 잠금과 기존 참조 보존을 확인한다. 여기는 협력 경계만 작성했으며 04 상세는 미착수다. 유형 조회는 현재 세션·W·M과 허용 유형들의 표시·가용성 변경을 응답 직전 집합으로 재검사한다. 한 차례 다시 읽어도 경합하면 409다. 누적 규모·순서 근거와 변경자의 공통 행 잠금은 5-24에 인계한다. 가용 여부와 무관하게 반환 ID 중복이나 path 불일치는 정상 0건으로 처리하지 않는다.
-- **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님. 제안용 오류는 C05의 VALIDATION_FAILED, AUTH_REQUIRED/SESSION_EXPIRED, FORBIDDEN/NOT_FOUND, REVISION_CONFLICT, RATE_LIMITED, READ_FAILED, INTERNAL_ERROR를 사용한다. 실패한 조회와 남은 응답의 방문·권한을 대조한다. 명령의 원 성공은 DOCUMENT-07로 확인한다. 유형명·path·ID·검색값은 진단에 남기지 않는다.
-- **호환·5단계 잔여:** 신규 후보. 현재 전용 예약 유형 API 없음. 설정과 공개 슬롯까지만이며 예약 확정 객체/계약 없음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-scheduling-store.ts](<../../../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [유형/가용 시간 검증](<../../../../FE/user-web/src/features/scheduling/model/event-draft.ts>) · [고급 시간/알림 검증](<../../../../FE/user-web/src/features/scheduling/model/event-settings.ts>) · [proposal-automation.ts](<../../../../FE/user-web/src/features/proposals/model/proposal-automation.ts>) · [proposal-automation-settings](<../../../../FE/user-web/src/features/proposals/components/proposal-automation-settings.tsx>) · [use-proposal-automation](<../../../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts>). event key `onehand.scheduling.events.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments). 제안용 GET에는 succeeded(debug)·failed(경합 info, 인증·검증 warn, 장애 error)만 사용한다. 일반 재조회는 명령 재생이 아니다.
+
+- **GET /api/workspaces/:workspaceId/event-types**. Scheduling.EventQueries. query view 필수, 허용 조합은 아래뿐이다. 한 합본 GET은 권한과 크기 차이가 크다. 동일 경로의 구별 가능한 네 응답으로 격리하여 별도 상세·결과 API를 추가하지 않는다. 외부 호출·만료 처리·기본 행 생성·판 변경·업무 이력이 없는 R이다.
+
+| view | 추가 입력·소비자 | 200 DTO |
+| --- | --- | --- |
+| list · N | page?:양수, pageSize?:1..100. 또는 eventTypeId:ID 단독으로 직접 share·delete-info·완료 카드 찾기. 페이지와 ID 혼합 금지 | {view:"list",page:양수,pageSize:양수,total:R,items:Card[]}. Card={id:ID,name:문,meetingType:열거값,durationMinutes:양수,publicPath:문,revision:양수}. 같은 W에서 ID 지정은 page=pageSize=total=1 한 행 또는 404 |
+| detail · O | eventTypeId:ID 필수. 기존 유형 편집과 충돌 재조회 | {view:"detail",eventTypeId:ID,revision:양수,companyName:문,formatVersion:1,catalogRevision:R,draft:StoredDraft}. **저장 당시** 관찰 판, 현재 사용 가능 여부와 이름은 최신 01로 따로 확인한다. 비가용이어도 저장 ID와 포함값을 보존한다 |
+| proposal · N | 추가 없음. 제안 설정 화면의 독립 선택지 | {items:{id:ID,name:문,path:문 또는 null,available:참}[]}. 5-15 기존 모양을 보존해 view 필드 없음. 선택 가능이면 현재 path, 불가이면 null. 전체 추가 순서, 페이지/필터 없음 |
+| result · O | 추가 query 없음. 원 제출 키 헤더만으로 Y를 모르더라도 복구 | 아래 status별 구분. 키 없는 전체 명령 검색 없음 |
+
+- 목록은 page=1, pageSize=50 기본, 최대 100은 01과 맞춘 전송 제안이다. W 허용 집합의 전체 건수와 Y.ordinal,id 오름차순 페이지를 같은 문장에서 읽는다. offset은 bigint, total 초과는 503, 범위 밖은 200 빈 items와 실제 total. 같은 이름·생성 시각도 순서를 유지한다. 전체 목록이 필요하면 페이지를 순차 수집하며 중복 ID·total 변동·관찰 충돌 시 다시 읽는다. 신규 유형이 마지막 페이지라도 ID 지정으로 찾는다. 목록·상세·proposal 모두 검색·사용자 정렬·다른 집계 없음. 카드의 publicPath는 현재 저장된 동일 출처 상대 경로로 공개 가용성 보증이 아니다.
+- 04의 result 이외 조회는 W·권한→필요 집합을 관찰한 뒤 [DB 12절](../DB-SCHEMA/SCHEDULING.md#event-transaction)의 계획으로 잠근다. 같은 문장의 허용 집합·판·표시 내용과 응답 직전 권한·현재 시각 재검사, 변경 시 1회 재계획하고 계속 충돌하면 409. detail의 포함 달력 수·순서 또는 로고 관계 손상은 503으로 편집·제거를 차단하고, 독립 바이트 조회 실패는 기존 참조를 유지한다. 과거 목록 판으로 PUT하지 않는다.
+- proposal은 [DOCUMENT-07 settings](DOCUMENT_API.md)와 같은 방문에서 별도 병렬 GET이다. 규칙 저장 여부나 문서의 프로젝트 권한을 부여하지 않는다. 같은 W의 유형과 명시한 C/I의 적격·위임·완전 관찰을 집합으로 확인한다. 정상으로 판명된 비가용만 false, 확인 장애는 전체 503. 슬롯이 0개라도 유형 자체는 선택 가능하다. 중복 이름은 표시 순번으로 구별하고 실제 key는 ID. 현재 선택이 사라지면 이전 표시를 비활성화하고 재선택을 요구한다. 없음/모두 비가용은 관리 이동만 허용한다. 08 리마인더 설정은 별도 저장, DOCUMENT-09만 서버에서 RequireProposalEvent를 재검사한다. 설정 변경은 미보관 Owner·해당 제안 접근 등 5-15 조건을 따른다. Accepted 포함, 자동 발송 없음.
+
+- 목록은 페이지 단위로 표시하고 마지막 ID까지 필요할 때만 순차 수집한다. 별개 GET 사이의 원자적 snapshot을 보장하지 않는다. 기존 카드가 달라질 수 있어 편집은 최신 detail, 복사·완료는 해당 ID 최신 카드로 확인한다. 04 list의 링크는 경로 안내로만 사용한다. 경로가 있다고 07 접근을 보증하지 않는다. 04 proposal은 모든 유형과 중복 이름을 비교하고 기존 규칙을 재표시하므로 현행 일괄 읽기를 유지한다. C별로 관찰을 공유하고 Y별 B를 미리 모아 건수 증식과 N+1을 피한다. 총 행·역참조·바이트 예산 초과는 페이지 일부를 전부로 보이지 않고 503 READ_FAILED다. Q-026에서 한 화면 전체 규모를 입증할 수 없으면 5-15 소비자와 완결성 검사가 있는 페이지 계약을 먼저 재논의한다.
+- `?view=list` 생성 전과 `?view=list&eventTypeId=52400000-0000-4000-8000-000000000001` 생성 직후.
+
+```json
+{"view":"list","page":1,"pageSize":50,"total":0,"items":[]}
+```
+
+```json
+{"view":"list","page":1,"pageSize":1,"total":1,"items":[{"id":"52400000-0000-4000-8000-000000000001","name":"상담","meetingType":"phone","durationMinutes":30,"publicPath":"/book/10000000-0000-4000-8000-000000000001/52400000-0000-4000-8000-000000000001/call","revision":1}]}
+```
+
+`?view=detail&eventTypeId=52400000-0000-4000-8000-000000000001` 편집 전. `?view=proposal`은 수정 **후** 현재 경로다.
+
+```json
+{"view":"detail","companyName":"한손","eventTypeId":"52400000-0000-4000-8000-000000000001","revision":1,"formatVersion":1,"catalogRevision":0,"draft":{"connectionId":"52000000-0000-4000-8000-000000000001","calendarId":"53000000-0000-4000-8000-000000000001","includedCalendars":["53000000-0000-4000-8000-000000000001","53000000-0000-4000-8000-000000000002"],"name":"상담","slug":"call","duration":"0.5","durationUnit":"hours","meetingType":"phone","location":"02-0000-0000","description":"30분 상담","confirmationEmail":true,"timezone":"UTC","weekly":[{"day":0,"enabled":false,"ranges":[{"start":"09:00","end":"17:00","source":"52400000-0000-4000-8000-000000000001/1/d0r/0"}],"excluded":[]},{"day":1,"enabled":true,"ranges":[{"start":"09:00","end":"11:00","source":"52400000-0000-4000-8000-000000000001/1/d1r/0"}],"excluded":[{"start":"10:00","end":"10:30","source":"52400000-0000-4000-8000-000000000001/1/d1x/0"}]},{"day":2,"enabled":false,"ranges":[{"start":"09:00","end":"17:00","source":"52400000-0000-4000-8000-000000000001/1/d2r/0"}],"excluded":[]},{"day":3,"enabled":false,"ranges":[{"start":"09:00","end":"17:00","source":"52400000-0000-4000-8000-000000000001/1/d3r/0"}],"excluded":[]},{"day":4,"enabled":false,"ranges":[{"start":"09:00","end":"17:00","source":"52400000-0000-4000-8000-000000000001/1/d4r/0"}],"excluded":[]},{"day":5,"enabled":false,"ranges":[{"start":"09:00","end":"17:00","source":"52400000-0000-4000-8000-000000000001/1/d5r/0"}],"excluded":[]},{"day":6,"enabled":false,"ranges":[{"start":"09:00","end":"17:00","source":"52400000-0000-4000-8000-000000000001/1/d6r/0"}],"excluded":[]}],"advanced":{"horizonDays":"0","lead":"0","leadUnit":"hours","before":{"enabled":false,"value":"","unit":"minutes"},"after":{"enabled":false,"value":"15","unit":"minutes"},"question":false,"reminders":[{"value":"1","unit":"hours","source":"52400000-0000-4000-8000-000000000001/1/m/0"}]},"branding":{"theme":"Classic","custom":{"background":"#e6ebec","accent":"#d8dfe0"},"bonsai":false,"logo":{"assetId":"52400000-0000-4000-8000-000000000010","refId":"52400000-0000-4000-8000-000000000011","displayName":"상담.png","mediaType":"image/png","sizeBytes":16842}}}}
+```
+
+```json
+{"items":[{"id":"52400000-0000-4000-8000-000000000001","name":"상담","path":"/book/10000000-0000-4000-8000-000000000001/52400000-0000-4000-8000-000000000001/consult","available":true}]}
+```
+
+### 원 명령의 조회와 실행
+
+`?view=result`, X-Event-Result에 **개별** 명령 키를 보낸다. 현재 W·M·A·O와 원장 무결성을 먼저 확인한다. operation은 CREATE 또는 UPDATE. 각 예시의 키 집합이 정확한 응답형이다. unobserved는 같은 범위에서 관찰 못 한 키(다른 M/W 결과 비공개), bound는 실행 미확정이다. canResume은 원 로그인·소속 판·최신 세대·실행 기한이 일치하는지에 한정한 boolean이다. **원 DTO와 모든 실행 전제**가 확인되어야 실제 재개된다. closed는 종료 또는 executeUntil 도달, applied는 확인 가능한 최초 업무 성공과 원 status·결과만 뜻한다. GET으로 BOUND를 닫거나 실행하지 않는다. 검증 불능은 503 RESULT_UNKNOWN, replayUntil 이상/파기 후는 인가된 동일 주체에게 410 RESULT_EXPIRED다.
+
+```json
+{"view":"result","status":"unobserved"}
+```
+
+```json
+{"view":"result","status":"bound","operation":"CREATE","canResume":true}
+```
+
+```json
+{"view":"result","status":"closed","operation":"UPDATE"}
+```
+
+```json
+{"view":"result","status":"applied","operation":"CREATE","httpStatus":201,"result":{"eventTypeId":"52400000-0000-4000-8000-000000000001","revision":1}}
+```
+
+```json
+{"view":"result","status":"applied","operation":"UPDATE","httpStatus":200,"result":{"eventTypeId":"52400000-0000-4000-8000-000000000001","revision":2}}
+```
+
+| EventResult의 status | 공통 view="result"와 status 외 필수 필드 | UI 결정 |
+| --- | --- | --- |
+| unobserved | 없음 | 원 요청 지연 가능. 같은 실행 문맥·키·원문을 보유하면 동일 요청 수동 Retry, 변경은 DB 12절의 보정 세대로만 한다. 자동 새 명령 금지 |
+| bound | operation, canResume:참 | true와 원 DTO·키 보유 시에만 같은 명령 수동 Retry. false면 실행하지 않고 상태 재확인 |
+| applied | operation, httpStatus:201/200, result:EventSaved | 해당 원 시도의 saved를 기록하고 현재 카드를 읽는다 |
+| closed | operation | 새로 보정할 수 있으나 이미 더 높은 세대가 실행되었는지 먼저 확인한다 |
+
+이전 키와 새 키가 경쟁하면 각 result를 분리한다. 옛 키의 APPLIED가 먼저면 미확정 새 입력을 보존하며 그 ID의 현재 판에서 사용자가 다시 편집하도록 한다. 더 높은 BOUND가 먼저면 낮은 세대를 다시 보내지 않는다. 보정 중 원본이 바뀌면 새 detail과 초안을 비교하고 최신 source로 명시적으로 다시 구성한다. 5-23의 K와 이 결과를 합치지 않는다.
+
+- 04 result는 [원장](../DB-SCHEMA/SCHEDULING.md#event-transaction)의 키와 문맥을 공유 보호한 뒤 새 문장에서 원 M/A와 현재 권한·시각을 확인한다. unobserved는 그 **한 키**의 순간 관찰이다. 결과 조회에는 본문이 없어 같은 키로 어떤 입력을 의도했는지 검증할 수 없다. 브라우저는 원 시도와 보정본별로 키·세대·기대 판을 묶어 보관한다. 다른 입력이나 새 로그인에서 unobserved를 근거로 원 요청을 자동 재구성하지 않는다.
+- lock 대기 중인 동일 명령을 끝내 관찰하지 못하면 409 OPERATION_PENDING, 재조회 외 실행 없음. 보유한 같은 키를 다시 쓸 때만 원 규격으로 결합값을 검증한다. 실행 기한이 지나도 확인 기한 내에는 closed 또는 이미 적용한 결과를 구별한다. canResume은 재개 허가가 아니다. 구 키판/규격 소실·원장 손상·복구 중 공백은 503이고 조회 가능 기간이 명백히 끝난 **정상 표지**만 410이다. 결과 조회는 로고 접근권이나 당시 상세를 복원하지 않는다.
 
 <a id="api-scheduling-05"></a>
 ## API-SCHEDULING-05 — 예약 유형 생성
 
 - **연결 요구·관계:** [REQ-SCH-002](../../FUNCTIONAL_SPEC.md#fn-req-sch-002) / [관계](../../DATA_RELATIONSHIPS.md#data-req-sch-002) · [REQ-SCH-003](../../FUNCTIONAL_SPEC.md#fn-req-sch-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-sch-003) · [REQ-SCH-004](../../FUNCTIONAL_SPEC.md#fn-req-sch-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-sch-004)
-- **호출 화면·소비자:** User Web — 예약 유형 생성/편집, Owner / 유형의 가용 시간·고급 설정, Owner / 유형 브랜딩·공유, Owner 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Scheduling application; calendar provider port. 예약 유형 생성; D11 중 연결 요구의 객체만 사용.
-- **HTTP·접근:** `POST /api/workspaces/:workspaceId/event-types` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SchedulingCreateRequest`:** body connectionId:id,calendarId:id,name:string1~160,slug:string1~100(소문자/숫자/단일hyphen),duration:decimal string,durationUnit:minutes/hours,meetingType:video/phone/in-person,location:string≤500,description:string≤4000,confirmationEmail:boolean,timezone:IANA 허용5종,includedCalendars:all/id[] (선택형1개이상),weekly:{day:int0~6,enabled:boolean,ranges:{id,start:wall-time,end:wall-time}[],excluded:동일구조[]}[] (정확히7요일),advanced:{horizonDays:정수문자열0~365,lead:decimal string,leadUnit:minutes/hours/days,before/after:{enabled:boolean,value:string(비활성 원값 보존; 활성 시 수치 검증),unit:동일3종},question:boolean,reminders:{id,value:decimal string,unit:동일3종}[] (≤5)},branding:{theme:지원7종,custom:{background:string,accent:string}(Custom Theme에서만 #HEX6 검증),logoAssetId:id|null,bonsai:boolean}. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SchedulingCreateResponse`:** 201 EventTypeDetail+publicPath+revision; API-SCHEDULING-04의 필드와 생성 당시 회사명 snapshot을 사용한다.
-- **처리·데이터 연결:** 캘린더/포함 캘린더 소속·7요일/활성 가용·제외 구간 비겹침·24:00 종료를 검증한다. duration은 정수1~1440분, lead/reminder는0~525600분, 활성 before/after는0~1440분으로 계산하되 입력 단위와 비활성 buffer 초안값은 보존한다. video 외 장소 필수, slug 중복 허용. 사용자 지정 색은 Custom Theme에서 검증하고 로고5MB·reminder ID고유를 확인한다. 확인메일·추가질문·원본 브랜드 표시값은 저장만 하며 실제 예약/발송을 만들지 않는다.
-- **저장·rollback·이력:** T: 유형+가용구간/고급설정/브랜드+revision/의도. 확인메일/리마인더는설정만, 외부일정/메일실행없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-SCHEDULING-05+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** 400 구간/캘린더/색/이미지5MB,409 연결 문맥 변경/같은 의도 다른 입력. 새 유형에는 기존 유형 revision 검사를 요구하지 않는다. 같은 캘린더 재선택은 초안을 유지한다. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 현재 전용 예약 유형 API 없음. 설정과 공개 슬롯까지만이며 예약 확정 객체/계약 없음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-scheduling-store.ts](<../../../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [유형/가용 시간 검증](<../../../../FE/user-web/src/features/scheduling/model/event-draft.ts>) · [고급 시간/알림 검증](<../../../../FE/user-web/src/features/scheduling/model/event-settings.ts>). event key `onehand.scheduling.create.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+
+- **POST /api/workspaces/:workspaceId/event-types** · O · CreateEventType. 최초 로딩은 01 status와 04 list, 신규 작성 시 01 choices의 그룹과 항목. 중간 단계는 로컬, Branding 단계 Finish가 전체 최초 유효 제출이다. 독립 검토/게시 API나 별도 Review 저장 단계는 없다. 성공은 201 {eventTypeId:ID,revision:1}. ID만 알고 있어도 현재 카드와 경로를 조회할 수 있다.
+- 05/06 공통 JSON 객체 EventWrite={draftId:UUID v4,generation:양수,formatVersion:1,catalogRevision:R,draft:WriteDraft}. 05만 expectedWorkspaceName:비공백 문 필수, 06 전용 네 필드 금지. 06은 expectedWorkspaceName 금지. 새 로고를 05에서 연결할 때만 X-Asset-Draft 필수이며 draftId와 같아야 한다. 그 외 해당 헤더 금지. Idempotency-Key, draftId, clientKey, request ID는 각 용도에 새로 발급한다. 최초 generation=1, 보정 시 증가, 같은 명령은 그대로다.
+
+| WriteDraft의 필수 경로 | wire 값과 저장·응답 변환 |
+| --- | --- |
+| connectionId, calendarId, includedCalendars | ID, ID, 문자열 "all" 또는 같은 C의 고유 ID 배열 1개 이상. 현재 전체 01 선택지와 관찰 판을 대조한다 |
+| name, slug, duration, durationUnit | 문 1~160, ASCII slug 1~100, 분으로 정확히 환산 가능한 십진 문자열, minutes/hours. 단위 변경은 환산 입력을 자동 생성하지 않는다 |
+| meetingType, location, description, confirmationEmail | video/phone/in-person, 문 ≤500, 문 ≤4000, 참. 빈 문자열 허용은 [DB 11절의 값 규격](../DB-SCHEMA/SCHEDULING.md#event-values) 그대로다 |
+| timezone, weekly | 허용 IANA 문자열, {day:R 0..6,enabled:참,ranges:Interval[],excluded:Interval[]} 정확히 일곱 개. Interval={start:문,end:문} + 아래 행 키. 꺼진 날도 두 배열 필수 |
+| advanced | {horizonDays:숫자열,lead:십진 문자열,leadUnit:단위,before:Buffer,after:Buffer,question:참,reminders:Reminder[0..5]}. Buffer={enabled:참,value:문,unit:단위}, Reminder={value:십진 문자열,unit:단위} + 행 키. 단위는 minutes/hours/days. 숨은 값도 전송 |
+| branding | {theme:허용 이름,custom:{background:문,accent:문},bonsai:참,assetId:ID 또는 null}. null은 미첨부/명시 제거. 기존 로고 유지도 같은 assetId를 보낸다. branding 안에 refId·회사 로고·URL·base64 금지 |
+| 행 키 | 신규는 clientKey:UUID v4, 기존은 source:문 중 정확히 하나. 05는 신규만. 06·detail은 DB 11절의 판본별 경로와 삭제 검산을 따른다 |
+| StoredDraft | 위와 같은 **전체** 값에서 행 키는 source만, branding.assetId를 logo:AssetRef 또는 null로 교체. AssetRef={assetId:ID,refId:ID,displayName:문 또는 null,mediaType:이미지 MIME,sizeBytes:양수}. 선택지·작성 계정·내부 파일 주소는 없다 |
+
+- 이름·장소·시간·수치·설정·비활성 입력 규격은 DB 11절이 양쪽의 계약이다. 검증은 화면 단계 순, 최종 시 모든 단계 재검증. eventTypeId·W·A·companyName·durationMinutes·includedCount·createdAt·ordinal·publicPath 등 서버 결정값을 받을 수 없다. 새 초안이 처음 복사한 기본값을 제출 시점의 08 선택으로 바꾸지 않는다.
+
+- **공개 이름 확인**. 05는 이미 앱에서 읽은 NAV-01의 현재 W에 대한 workspaceName을 Finish 전에 그대로 보여 주고 그 문자열을 expectedWorkspaceName으로 보낸다. 작업공간 이름이 공개됨을 알린다. null·공백·다른 W·예전 소속 문맥이면 제출을 잠그고 문맥부터 재조회한다. 최초 결합과 적용 때 잠근 W.name과 정규화 없는 원문 비교가 다르면 409 STATE_CONFLICT, 초안 유지 후 새 이름을 확인한 보정 세대만 제출한다. 서버는 확인한 W.name에서만 복사한다. 04 detail의 companyName은 이전 공개명을 편집 중에도 확인하기 위한 읽기 전용 값으로 06 draft에 섞지 않는다. 회사 설정 조회·신규 동의 원장은 추가하지 않는다.
+- **로고**. useEventImage의 MIME·크기와 createImageBitmap 성공 확인은 로컬 예비 검사다. PNG/JPEG/WebP 한 개 1..5,242,880바이트. FE에 확장자·이름 길이 독립 규칙 없음. [ASSET-01](ASSET_API.md)의 별도 키와 multipart file 1개·meta 1개, purpose=EVENT_LOGO, workspaceId, 신규 draftId/기존 targetId, displayName=비공백 안전한 원 basename. 경로·제어문자 거절, 임의 200자 제한 없음. 확장자만 신뢰하지 않고 선언 MIME·실제 디코드·바이트 한도 검증. 복호 이미지 픽셀·메모리·메타데이터 보호 정책은 Q-026·005에서 확인 전 공개 전환 차단. 다른 이름/내용을 같은 업로드 키로 덮지 않는다.
+- 새 assetId를 확보한 뒤 05를 보낸다. 동일 stage의 유효 Retry, 파일 변경·소실·기한 만료 시 원 결과를 먼저 확인한 뒤 새 업로드와 보정 세대. ASSET-02 내부 로고는 use=member와 workspaceId·refId, 공개는 use=public과 refId만, 모두 path assetId 필요. 임시 미리보기는 로컬 우선. 링크·mark·바이트 책임은 [DB 13절](../DB-SCHEMA/SCHEDULING.md#event-dependencies)이다.
+- 05 T1은 입력 결합만 확정한다. T2가 현재 O·원 로그인·일치하는 C/I·목록 판·파일·W명과 D 실행 권한을 다시 확인하고 최초 Y/B/로고/판/순번과 필수 이력·명령 결과를 공동 확정한다. 원 성공은 회사나 08 변경 후에도 같은 ID다. 생성과 수정 모두 4단계의 전체 상세 반환 후보를 원 결과와 현재 표시의 혼용·개인정보 재보관 위험 때문에 최소 결과로 좁힌다.
+- 예시 05. 편집기에서 월요일만 켜고 월요일 구간과 제외, 기간·사전 시간·비활성 버퍼를 변경했다. `X-Asset-Draft: 52400000-0000-4000-8000-000000000002`.
+
+```json
+{"expectedWorkspaceName":"한손","draftId":"52400000-0000-4000-8000-000000000002","generation":1,"formatVersion":1,"catalogRevision":0,"draft":{"connectionId":"52000000-0000-4000-8000-000000000001","calendarId":"53000000-0000-4000-8000-000000000001","includedCalendars":["53000000-0000-4000-8000-000000000001","53000000-0000-4000-8000-000000000002"],"name":"상담","slug":"call","duration":"0.5","durationUnit":"hours","meetingType":"phone","location":"02-0000-0000","description":"30분 상담","confirmationEmail":true,"timezone":"UTC","weekly":[{"day":0,"enabled":false,"ranges":[{"clientKey":"52400000-0000-4000-8000-000000000024","start":"09:00","end":"17:00"}],"excluded":[]},{"day":1,"enabled":true,"ranges":[{"clientKey":"52400000-0000-4000-8000-000000000004","start":"09:00","end":"11:00"}],"excluded":[{"clientKey":"52400000-0000-4000-8000-000000000005","start":"10:00","end":"10:30"}]},{"day":2,"enabled":false,"ranges":[{"clientKey":"52400000-0000-4000-8000-000000000026","start":"09:00","end":"17:00"}],"excluded":[]},{"day":3,"enabled":false,"ranges":[{"clientKey":"52400000-0000-4000-8000-000000000027","start":"09:00","end":"17:00"}],"excluded":[]},{"day":4,"enabled":false,"ranges":[{"clientKey":"52400000-0000-4000-8000-000000000028","start":"09:00","end":"17:00"}],"excluded":[]},{"day":5,"enabled":false,"ranges":[{"clientKey":"52400000-0000-4000-8000-000000000029","start":"09:00","end":"17:00"}],"excluded":[]},{"day":6,"enabled":false,"ranges":[{"clientKey":"52400000-0000-4000-8000-000000000030","start":"09:00","end":"17:00"}],"excluded":[]}],"advanced":{"horizonDays":"0","lead":"0","leadUnit":"hours","before":{"enabled":false,"value":"","unit":"minutes"},"after":{"enabled":false,"value":"15","unit":"minutes"},"question":false,"reminders":[{"clientKey":"52400000-0000-4000-8000-000000000006","value":"1","unit":"hours"}]},"branding":{"theme":"Classic","custom":{"background":"#e6ebec","accent":"#d8dfe0"},"bonsai":false,"assetId":"52400000-0000-4000-8000-000000000010"}}}
+```
+
+```json
+{"eventTypeId":"52400000-0000-4000-8000-000000000001","revision":1}
+```
 
 <a id="api-scheduling-06"></a>
 ## API-SCHEDULING-06 — 예약 유형 전체 저장
 
 - **연결 요구·관계:** [REQ-SCH-002](../../FUNCTIONAL_SPEC.md#fn-req-sch-002) / [관계](../../DATA_RELATIONSHIPS.md#data-req-sch-002) · [REQ-SCH-003](../../FUNCTIONAL_SPEC.md#fn-req-sch-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-sch-003) · [REQ-SCH-004](../../FUNCTIONAL_SPEC.md#fn-req-sch-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-sch-004)
-- **호출 화면·소비자:** User Web — 예약 유형 생성/편집, Owner / 유형의 가용 시간·고급 설정, Owner / 유형 브랜딩·공유, Owner 행동 중 `PUT`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Scheduling application; calendar provider port. 예약 유형 전체 저장; D11 중 연결 요구의 객체만 사용.
-- **HTTP·접근:** `PUT /api/workspaces/:workspaceId/event-types/:eventTypeId` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SchedulingSaveRequest`:** body expectedRevision:int, connectionId:id,calendarId:id,name:string1~160,slug:string1~100(소문자/숫자/단일hyphen),duration:decimal string,durationUnit:minutes/hours,meetingType:video/phone/in-person,location:string≤500,description:string≤4000,confirmationEmail:boolean,timezone:IANA 허용5종,includedCalendars:all/id[] (선택형1개이상),weekly:{day:int0~6,enabled:boolean,ranges:{id,start:wall-time,end:wall-time}[],excluded:동일구조[]}[] (정확히7요일),advanced:{horizonDays:정수문자열0~365,lead:decimal string,leadUnit:minutes/hours/days,before/after:{enabled:boolean,value:string(비활성 원값 보존; 활성 시 수치 검증),unit:동일3종},question:boolean,reminders:{id,value:decimal string,unit:동일3종}[] (≤5)},branding:{theme:지원7종,custom:{background:string,accent:string}(Custom Theme에서만 #HEX6 검증),logoAssetId:id|null,bonsai:boolean}. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SchedulingSaveResponse`:** 200 EventTypeDetail+publicPath+revision; 회사명 생성 snapshot을 편집 때 현재 회사명으로 소급 변경하지 않는다.
-- **처리·데이터 연결:** 캘린더/포함 캘린더 소속·7요일/활성 가용·제외 구간 비겹침·24:00 종료를 검증한다. duration은 정수1~1440분, lead/reminder는0~525600분, 활성 before/after는0~1440분으로 계산하되 입력 단위와 비활성 buffer 초안값은 보존한다. video 외 장소 필수, slug 중복 허용. 사용자 지정 색은 Custom Theme에서 검증하고 로고5MB·reminder ID고유를 확인한다. 확인메일·추가질문·원본 브랜드 표시값은 저장만 하며 실제 예약/발송을 만들지 않는다.
-- **저장·rollback·이력:** T: 유형+가용구간/고급설정/브랜드+revision/의도. 확인메일/리마인더는설정만, 외부일정/메일실행없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-SCHEDULING-06+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** 400 구간/캘린더/색/이미지5MB,409 revision. 같은캘린더재선택은초안유지. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 현재 전용 예약 유형 API 없음. 설정과 공개 슬롯까지만이며 예약 확정 객체/계약 없음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-scheduling-store.ts](<../../../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [유형/가용 시간 검증](<../../../../FE/user-web/src/features/scheduling/model/event-draft.ts>) · [고급 시간/알림 검증](<../../../../FE/user-web/src/features/scheduling/model/event-settings.ts>). event key `onehand.scheduling.save.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+
+- **PUT /api/workspaces/:workspaceId/event-types/:eventTypeId** · O · ReplaceEventType. 04 detail 기준판에서 어느 단계든 Save 때 전체 검증한다. EventWrite에 expectedRevision:양수, removed:source 문자열 배열, removedCalendarIds:ID 배열, removedLogoRefId:ID 또는 null을 모두 요구한다. 제거 없음은 각각 []·[]·null이다. JSON 일부 PATCH·기본값 보충 없음. 200 {eventTypeId:ID,revision:양수}는 기대 판+1이다.
+- 05·06 모두 [DB 12절](../DB-SCHEMA/SCHEDULING.md#event-transaction)의 키·문맥 보호, T1 최초 결합과 T2 재검사·변경·복구를 적용한다. 동일 키의 원 결과가 있으면 현재 접근·입력 확인 후 먼저 반환한다. 새 쓰기만 현재 Y 판과 새 C의 전체 관찰 판을 검사한다. 목록 페이지만 읽은 소비자의 전체 저장을 허용하지 않는다. 06은 이전·목표 C와 I를 Y보다 앞에서 보호한다. 새 판 생성에 기존 제안·회사명·생성자·ID·추가 순서 불변. no-op인 08과 달리 같은 값의 명시 저장도 +1. 저장 중 새 파일·입력 잠금, 교체 실패 시 기존 ACTIVE 보존.
+
+- 06은 detail을 보존한 adapter가 사용자의 개별 해제·마지막 항목 해제·연결 변경과 로고 제거/교체 때만 제거 정보를 만든다. 기존 개별 ID 중 남지 않는 것만 **이전 position 순**으로 removedCalendarIds에 적는다. 기존 all은 저장한 B가 없어 항상 []다. 현재 활성 로고의 assetId를 바꾸거나 null로 지울 때만 **기존 refId**를 removedLogoRefId에 넣는다. 그대로면 같은 assetId와 null을 보낸다. 파일이 없을 때의 신규 추가도 null이다. 승인 안 된 ID의 존재를 알려주지 않는다.
+- 형식·중복·상호 모순은 400 INVALID_RELATION, 잠근 Y의 기대 판을 먼저 비교해 불일치하면 409 REVISION_CONFLICT, 판이 같은데 이전 집합과 불일치하면 400 INVALID_RELATION이다. 타 W/C·타 유형의 새 대상/파일은 404다. 화면 밖 항목·가려진 ID·로고 읽기 실패를 제거 동작으로 바꾸지 않는다. 기존 source를 모두 유지해도 숨은 scalar를 잘못 기본값으로 보낸 사실은 서버에서 알 수 없으므로 **완전한 detail을 읽은 adapter**만 저장 가능하게 한다.
+- `PUT …/event-types/52400000-0000-4000-8000-000000000001`. 첫 판의 알림만 명시 제거하고 slug를 바꾼다. 로고 ID는 유지한다.
+
+```json
+{"draftId":"52400000-0000-4000-8000-000000000003","generation":1,"formatVersion":1,"catalogRevision":0,"draft":{"connectionId":"52000000-0000-4000-8000-000000000001","calendarId":"53000000-0000-4000-8000-000000000001","includedCalendars":["53000000-0000-4000-8000-000000000001","53000000-0000-4000-8000-000000000002"],"name":"상담","slug":"consult","duration":"0.5","durationUnit":"hours","meetingType":"phone","location":"02-0000-0000","description":"30분 상담","confirmationEmail":true,"timezone":"UTC","weekly":[{"day":0,"enabled":false,"ranges":[{"start":"09:00","end":"17:00","source":"52400000-0000-4000-8000-000000000001/1/d0r/0"}],"excluded":[]},{"day":1,"enabled":true,"ranges":[{"start":"09:00","end":"11:00","source":"52400000-0000-4000-8000-000000000001/1/d1r/0"}],"excluded":[{"start":"10:00","end":"10:30","source":"52400000-0000-4000-8000-000000000001/1/d1x/0"}]},{"day":2,"enabled":false,"ranges":[{"start":"09:00","end":"17:00","source":"52400000-0000-4000-8000-000000000001/1/d2r/0"}],"excluded":[]},{"day":3,"enabled":false,"ranges":[{"start":"09:00","end":"17:00","source":"52400000-0000-4000-8000-000000000001/1/d3r/0"}],"excluded":[]},{"day":4,"enabled":false,"ranges":[{"start":"09:00","end":"17:00","source":"52400000-0000-4000-8000-000000000001/1/d4r/0"}],"excluded":[]},{"day":5,"enabled":false,"ranges":[{"start":"09:00","end":"17:00","source":"52400000-0000-4000-8000-000000000001/1/d5r/0"}],"excluded":[]},{"day":6,"enabled":false,"ranges":[{"start":"09:00","end":"17:00","source":"52400000-0000-4000-8000-000000000001/1/d6r/0"}],"excluded":[]}],"advanced":{"horizonDays":"0","lead":"0","leadUnit":"hours","before":{"enabled":false,"value":"","unit":"minutes"},"after":{"enabled":false,"value":"15","unit":"minutes"},"question":false,"reminders":[]},"branding":{"theme":"Classic","custom":{"background":"#e6ebec","accent":"#d8dfe0"},"bonsai":false,"assetId":"52400000-0000-4000-8000-000000000010"}},"expectedRevision":1,"removed":["52400000-0000-4000-8000-000000000001/1/m/0"],"removedCalendarIds":[],"removedLogoRefId":null}
+```
+
+```json
+{"eventTypeId":"52400000-0000-4000-8000-000000000001","revision":2}
+```
 
 <a id="api-scheduling-07"></a>
 ## API-SCHEDULING-07 — 공개 예약 유형·슬롯 조회
 
 - **연결 요구·관계:** [REQ-SCH-005](../../FUNCTIONAL_SPEC.md#fn-req-sch-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-sch-005)
-- **호출 화면·소비자:** 공개/인증 경계 — 공개 `/book/:workspaceId/:eventTypeId/:slug?` 행동 중 `GET`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Scheduling application; calendar provider port. 공개 예약 유형·슬롯 조회; D11 중 연결 요구의 객체만 사용.
-- **HTTP·접근:** `GET /api/public/workspaces/:workspaceId/event-types/:eventTypeId/slots` · P. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `SchedulingPublicRequest`:** query month:YYYY-MM,date?:date,timeZone?:허용IANA. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `SchedulingPublicResponse`:** 200 publicEvent:{id,name,description,companyName,durationMinutes,meetingType,location,timezone:IANA,branding(logo는 [PublicAssetRef](ASSET_API.md#consumers) 또는 null),canonicalSlug},dates:date[],slots:{startAt:UTC ISO,endAt:UTC ISO,displayLocal}[]; 내부 연결계정/캘린더 목록 제외. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 저장유형의wall-time/zone/기간/버퍼/제외로계산. FEslug불일치는canonical로replace. 슬롯선택은브라우저상태.
-- **저장·rollback·이력:** R: 읽기 전용. 원본 변경·rollback·outbox 없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** GET은 중복 실행 부작용 없음. 변경 key/outbox 불필요.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 실제외부busy일정사용조건은provider후속확인. 예약확정/중복예약잠금/고객초대API신설없음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-scheduling-store.ts](<../../../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [공개 주소 정규화](<../../../../FE/user-web/src/features/scheduling/hooks/use-public-booking.ts>). event key `onehand.scheduling.public.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+
+- **GET /api/public/workspaces/:workspaceId/event-types/:eventTypeId/slots** · P · PublicEventQueries. W+Y로 현재 저장 유형을 찾는다. `/book/:workspaceId/:eventTypeId/:slug?`는 한 segment씩 정확히 한 번 인코딩한다. slug는 식별자·인가·UNIQUE가 아니다. 누락·불일치·과거/대문자/비ASCII 단일 꼬리는 조회 성공 후 canonicalSlug로 같은 출처 replace, 추가 history 항목 없음. 다른 W에서 같은 ID를 찾아 주지 않는다. 경로 분리자·역슬래시·중복 인코딩·잘못된 escape·점 경로·여분 segment는 재해석 없이 잘못된 경로 처리. 내부 공유 URL은 connectionId를 분할해 만들지 않는다.
+- 현재 readPublic와 readPublicMonth의 장애·Retry가 분리되어 있다. **view 필수**. 첫 유형과 월 계산은 분리하되 한 달 날짜와 선택 일 슬롯은 같은 계산 결과에서 얻는다. 한 합본 응답이 실패해 제목·정상 주소까지 잃거나 월 전체의 모든 슬롯을 매번 내려보내는 비용을 줄인다. 별도 일별 API나 예약 명령은 없다.
+
+| view | 허용 query | 200 응답 |
+| --- | --- | --- |
+| event | 추가 없음. 직접 진입, 판 충돌, 제목/주소 갱신 | {view:"event",revision:양수,publicEvent:{id:ID,name:문,description:문,companyName:문,durationMinutes:양수,meetingType:열거값,location:문,timezone:지원 zone,canonicalSlug:문,branding:{background:적용 hex,accent:적용 hex,showOneHand:참,logo:PublicAssetRef 또는 null}}}. 공개 로고는 {assetId:ID,refId:ID,displayName:null} |
+| month | expectedRevision:양수 필수, timeZone?:지원 zone, month?:YYYY-MM, date?:YYYY-MM-DD. 외부 URL의 zone만 timeZone으로 변환. slug는 보내지 않는다 | {view:"month",revision:양수,asOf:시,timeZone:지원 zone,month:문,minDate:날짜,maxDate:날짜,dates:날짜[],date:날짜 또는 null,slots:Slot[]}. Slot={startAt:시,endAt:시,startOffsetMinutes:부호 있는 정수,endOffsetMinutes:부호 있는 정수}. 두 offset은 표시 zone의 해당 순간 동쪽을 양수로 나타낸 분 |
+
+- timeZone 생략은 Y.timeZone, month 생략은 date의 월 → 없으면 표시 zone의 서버 오늘 월. date가 있으면 해당 월과 일치해야 한다. date 없는 응답은 date=null과 slots=[], dates로 월 가용일만 제공한다. date 있으면 **해당 시작일만** UTC 순 slots, 날짜가 실제 있으나 후보가 없으면 요청 날짜 그대로와 빈 slots. dates는 항상 그 달 전체에서 한 건 이상인 날짜 오름차순·중복 없음. 페이지·추가 정렬·검색·총계 없음. 첫 표시에서 브라우저의 잘못된 현재 시각을 강제하지 않는다.
+- 언어 독립 표시를 위해 UTC 양 끝과 offset으로 현지 날짜·시분을 복원한다. 이름·설명·공개 표시명과 입력한 전화/대면 장소는 PublicBookingView에서 실제 출력되므로 공개할 내용임을 편집기에 명시한다. 별도 계정 전화·이메일은 사용하지 않는다. video는 location="", 생성한 회의 주소 없음. FE의 public row 사본에서 내부 W·C·I·A·계정·비활성 색·테마명·질문·버퍼·주간표·제외·리마인더·공급자 응답을 뺀다. EventBranding의 showBrand 체크가 저장한 branding.bonsai를 showOneHand로 변환한다. PublicBookingView의 조건과 같이 true일 때만 OneHandBrand 헤더를 보인다. false도 필수이며 사용자 로고 유무와 독립이다.
+- P는 유효한 같은 W/Y, 위임과 대상·포함 적격이 확인된 현재 원본만 제공한다. 부재·타 W·확정 비가용은 같은 404, 확인 불가·손상·계산 장애는 내부 이유 없는 503이다. 원격 busy는 **이 계산의 입력이 아니다**. 월 판 불일치는 409로 event부터 갱신한다. 로고의 독립 02 실패는 자리만 비우고 같은 현행 참조를 재확인한다. 알려진 정상 관계의 실물 읽기 실패와 부모 참조 무결성 오류를 구별한다.
+- `?view=event`와 `?view=month&expectedRevision=2&timeZone=UTC&month=2026-12`, 같은 월에 `&date=2026-12-28`을 추가한 순서다. 02:20Z 관찰 기준 월요일 09~11시 중 10:00~10:30 제외, 선택된 두 I는 유효, lead와 실효 버퍼 0이다.
+
+```json
+{"view":"event","revision":2,"publicEvent":{"id":"52400000-0000-4000-8000-000000000001","name":"상담","description":"30분 상담","companyName":"한손","durationMinutes":30,"meetingType":"phone","location":"02-0000-0000","timezone":"UTC","canonicalSlug":"consult","branding":{"background":"#084c3b","accent":"#5c7b61","logo":{"assetId":"52400000-0000-4000-8000-000000000010","refId":"52400000-0000-4000-8000-000000000011","displayName":null},"showOneHand":false}}}
+```
+
+```json
+{"view":"month","revision":2,"asOf":"2026-12-28T02:20:00.000Z","timeZone":"UTC","month":"2026-12","minDate":"2026-12-28","maxDate":"2026-12-28","dates":["2026-12-28"],"date":null,"slots":[]}
+```
+
+```json
+{"view":"month","revision":2,"asOf":"2026-12-28T02:20:00.000Z","timeZone":"UTC","month":"2026-12","minDate":"2026-12-28","maxDate":"2026-12-28","dates":["2026-12-28"],"date":"2026-12-28","slots":[{"startAt":"2026-12-28T09:00:00.000Z","endAt":"2026-12-28T09:30:00.000Z","startOffsetMinutes":0,"endOffsetMinutes":0},{"startAt":"2026-12-28T09:30:00.000Z","endAt":"2026-12-28T10:00:00.000Z","startOffsetMinutes":0,"endOffsetMinutes":0},{"startAt":"2026-12-28T10:30:00.000Z","endAt":"2026-12-28T11:00:00.000Z","startOffsetMinutes":0,"endOffsetMinutes":0}]}
+```
+
+<a id="booking-calculation"></a>
+### 07 계산 계약과 수기 기대값
+
+[booking-time](../../../../FE/user-web/src/features/scheduling/model/booking-time.ts)과 [기존 경계 시험](../../../../FE/user-web/src/features/scheduling/model/booking-time.test.ts)의 기준을 읽어 계산했다. 아래는 정적 대입이며 시험 실행 결과가 아니다.
+
+1. validBookingDate는 2000-01-01..2100-12-31의 실제 Gregorian 날짜만 ISO 자정 왕복 검사한다. 2000·2024-02-29 허용, 2025·2100-02-29와 04-31·월 00/13은 거절한다. bookingCalendar는 일요일부터 선행 빈칸 후 실제 일수다. 예로 2024-02는 목요일 시작 4칸+29일, 2025-02는 토요일 시작 6칸+28일. shiftBookingMonth는 월 첫날±1, 2026-12→2027-01, 2000-01 이전·2100-12 이후 UI 이동 금지. date 전용 산술 addBookingDays는 UTC 날짜 필드를 써 현지 달력 하루를 더한다. 24시간 경과를 다음 현지 자정으로 간주하지 않는다. 내부 탐색의 앞뒤 여유와 horizon은 입력 연도 검증 밖도 계산할 수 있어야 하고 공개 시작일만 허용 구간으로 자른다.
+2. Z=Y.timeZone, V=표시 timeZone. DB에서 한 번 읽은 now=asOf, Z의 오늘 L, 마지막 날 H=L+horizonDays **포함**, U=Z의 H 다음날 00:00 최초 instant. V의 minDate=max(현지 now 일,2000-01-01), maxDate=min(현지 U−1ms 일,2100-12-31). 지원 시계·자정 근거가 없는 계산은 명시 실패, 월이 범위 밖이면 정상 빈 달이다. lead는 now부터의 실제 경과 분이고 H는 현지 날짜라 별개다.
+3. V 요청 월 첫날−2일 이상, 다음 월 첫날+2일 미만의 날짜를 Z의 날짜 후보로 순회한다. 다섯 zone의 시차를 덮는 목의 여유다. L..H와 enabled를 만족한 Z 날짜에서 **자정부터 30분 간격** 00:00..23:30, 가용 시작이나 duration으로 격자를 재시작하지 않는다. bookingWall은 IANA formatter(h23·연월일·분)로 instant→현지와 offset을 얻는다. wallInstants는 현지 성분을 UTC로 놓은 n에 대해 n−24h,n,n+24h의 서로 다른 offset o를 얻고 n−o를 역변환해 날짜와 분이 정확히 일치한 instant만 정렬한다. 정상 1, gap 0, fold 2. 서버는 해당 zone 규칙의 가능한 instant 전체를 구해 같은 왕복·중복 제거를 한다.
+4. s≥now+lead, e=s+durationMinutes. fits는 **UTC 경과 분**으로 [s−before,e+after)를 보호한다. 꺼진 버퍼는 0. 첫 순간과 끝−1ms가 둘 다 시작의 Z 날짜여야 한다. 같은 offset의 연속 구간은 현지 [시작 분,마지막 분+1)이 병합 가용 안에 있고 제외와 교집합이 없어야 한다. offset이 달라지면 실제 경과 1분씩 Z로 바꿔 모든 [m,m+1)을 확인한다. 존재하지 않은 분은 차감하지 않으며 반복 분은 두 번 검사한다. end 자체가 자정인 것은 가능, 마지막 분이 다음 날짜면 불가. before가 now보다 앞이어도 lead는 s에만 적용한다.
+5. **V의 시작일**이 요청 월인 것만 날짜별로 모은다. 동일 UTC s만 중복 제거, 서로 다른 s는 현지 표시가 같아도 보존한다. e와 양 끝 offset은 버퍼를 빼고 계산한다. schedulingSlot은 언어별 표시, 양 끝 offset이 바뀌면 각각 표시, BookingSlots는 같은 라벨끼리도 시작 offset을 표시한다. 날짜를 넘기면 끝의 현지 날짜를 구별한다. 선택 키는 이 방문·W/Y·판·V·날짜와 startAt이다. label·슬롯 순번은 식별자가 아니다.
+
+**계산 표**. 다음 각 행은 독립 사례다. 별도 표기 없으면 2026-01-05 월요일 00:00Z, Z=V=UTC, horizon=0, lead=before=after=0, duration=30분, 월 2026-01, 해당 요일만 활성이다. 날짜 열은 전체 dates, slots는 그 날짜 요청의 UTC 시작→끝이다. 빈칸을 생략한 시각은 같은 날이고 모든 구간은 끝 미포함이다.
+
+| 조건 | 후보·중간 판정 | dates | slots (Z 표기는 UTC) |
+| --- | --- | --- | --- |
+| 09:00~10:00 | 09:00,09:30의 끝 ≤10:00. 10:00은 범위 밖 | 01-05 | 09:00→09:30, 09:30→10:00 |
+| 09:10~10:00, 11:00~11:45 | 09:10 격자 없음. 11:30 끝 12:00 초과 | 01-05 | 09:30→10:00, 11:00→11:30 |
+| 09~10,10~11, 길이 60 | 병합 09~11. 09:30 가능, 10:30 끝 초과 | 01-05 | 09→10, 09:30→10:30, 10→11 |
+| 위 조건에서 뒤 30분, 다시 31분 | 09:30의 보호 끝 11:00은 허용, 11:01은 거절 | 둘 다 01-05 | 30분은 09→10, 09:30→10:30. 31분은 09→10 |
+| 09~11, 제외 09:30~10:15 | 인접 09시 통과, 09:30·10시는 양의 겹침 | 01-05 | 09→09:30, 10:30→11 |
+| 09~11, 전후 15분 | 보호 08:45~09:45,09:15~10:15,09:45~10:45,10:15~11:15 중 가운데 둘 | 01-05 | 09:30→10, 10→10:30 |
+| 위에 제외 10:30~10:40 추가 | 10시 예약 본체는 인접하지만 뒤 버퍼가 겹친다 | 01-05 | 09:30→10 |
+| 09~10, now=09:00, lead 30 | 09:30 정확히 허용. now가 1ms 늦으면 둘 다 제거 | 01-05 / [] | 09:30→10 / [] |
+| 월·화·수 09~09:30, horizon=1 | H=06, U=07 00Z. 수요일 탈락. 0이면 월만 남는다 | 01-05,01-06 | 각 날짜 09→09:30 |
+| 23:30~24:00, V=서울 | e=06 00Z, 마지막 분은 05 23:59. V=06 08:30~09. 뒤 1분이면 불가 | 01-06 | 05 23:30→06 00:00 |
+| Z=서울, V=뉴욕, now=2026-01-31 15:00Z, 일 00~01 | L=02-01. UTC 01-31 15시, V 10시. V 2월은 비어 있다 | 01-31 | 15→15:30, 15:30→16 |
+| Z=뉴욕, V=서울, now=2026-12-31 05Z, 목 23~24, 요청 2027-01 | L=12-31, V=01-01 13~14. UTC 날짜도 연도 변경 | 2027-01-01 | 01 04→04:30, 04:30→05 |
+
+**DST**. [미국 전환 기준](https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst)과 [영국 전환 기준](https://www.gov.uk/when-do-the-clocks-change)을 적용한 2026년 일요일들이다. Z=V=America/New_York, 현지 자정 now, horizon 0, 해당 월·일, 사전 시간 0. 3월 8일은 05Z→다음날 04Z(23h), 11월 1일은 04Z→다음날 05Z(25h). 고정 offset이나 매주 같은 UTC 시각 하나로는 이 규칙을 나타낼 수 없다.
+
+| 가용·길이 | 실제 중간값 | dates와 해당 일 slots UTC |
+| --- | --- | --- |
+| 03-08 01~04, 60분 | 01:00 EST=06Z, 01:30=06:30Z. 02:00·02:30의 두 offset 후보 모두 왕복 실패. 03:00 EDT=07Z. 03:30 종료 초과 | 03-08 · 06→07, 06:30→07:30, 07→08 |
+| 위에 제외 02:00~03:00 | 실제 존재 분 없음. 06:30→07:30의 벽시계는 01:30(−300)→03:30(−240) | 03-08 · 06→07, 06:30→07:30, 07→08 |
+| 위 가용, 길이 30, 뒤 30, 제외 03:00~03:15 | 06→06:30 보호 끝 07Z 정확히 허용. 06:30 본체는 07Z에서 끝나지만 보호 끝 07:30이라 버퍼만 겹친다. 07시 제외, 07:30 보호 끝 초과 | 03-08 · 06→06:30 |
+| 11-01 01~02, 30분 | 01:00과 01:30이 −240,−300 두 번씩. 05:30→06은 현지 01:30→01:00, 실제 30분. 05·06의 01:00 표시는 offset으로 구별 | 11-01 · 05→05:30, 05:30→06, 06→06:30, 06:30→07 |
+| 위 가용, 60분 | 05→06은 현지 양 끝이 01시, 05:30→06:30도 01:30 두 번, 06:30은 02시 초과 | 11-01 · 05→06, 05:30→06:30, 06→07 |
+| 위 가용 30분, 제외 01:15~01:45 | 두 번의 01시대 각 후보가 모두 겹친다 | [] · [] |
+| 11-01 01~02, 30분, 앞 30, V=Asia/Seoul | 05는 보호 시작 00:30으로 탈락. 06의 앞 30분은 EDT 01:30, 본체는 EST 01:00. 서울은 +540 하나로 14:30,15,15:30 | 11-01 · 05:30→06, 06→06:30, 06:30→07 |
+
+London은 03-29 01:30이 없고 10-25 01:30은 00:30Z·01:30Z다. 03-08의 뉴욕 01:30→03:30은 London에서는 06:30→07:30이다. 목 Intl은 instant의 현지 성분을 읽는다. [PostgreSQL의 모호한 입력 처리](https://www.postgresql.org/docs/current/datetime-invalid-input.html)는 gap에 전환 전, fold에 전환 후 offset 하나를 배정할 수 있어 단일 변환으로 대체하지 않는다. 서버는 [IANA 규칙](https://www.iana.org/time-zones) 판을 배포와 함께 식별하고 가능한 instant 열거·왕복과 UTC 정렬을 검증한다. 브라우저가 다른 판이면 응답 offset과 UTC로 표시하고 임의 현지 보정·재분류를 금지한다. 서버 판 변경 시 캐시 무효화·기존 설정 재계산, 저장한 wall-time은 그대로다. 2024-03-10·11-03 등 기존 시험도 언어·서버·DB와 후속 비교한다.
+
+- **London 검산**. 현지 일요일만, 전후 버퍼·lead·horizon 모두 0, Z=V=Europe/London이다. 03-29는 00Z부터 23Z 직전까지다. 00~03에서 60분이면 현지 00·00:30·02가 UTC 00→01, 00:30→01:30, 01→02로 남는다. 01:00·01:30은 역변환 불일치, 02:30은 끝 초과다. 01~02 제외도 같다. 날짜는 [03-29]다. 10-25는 전날 23Z부터 다음날 00Z 직전까지다. 01~02에서 30분은 +60과 0분 두 offset으로 UTC 00→00:30, 00:30→01, 01→01:30, 01:30→02, 날짜 [10-25]다. 60분이면 시작 00·00:30·01, 01:15~01:45 제외 시 두 반복 구간의 30분 후보 모두 사라진다.
+- **짧은 길이**. 일반 표 첫 행에서 15분은 09→09:15, 09:30→09:45 두 개, 45분은 09→09:45 한 개다. 두 경우 모두 날짜 [01-05]다. lead=30분이면 09:30Z의 마지막 기준 시각은 09:00:00.000Z다. 09:00:00.001Z에는 없다. 23:30~24:00의 끝이 다음 날짜면 UTC 시작과 별개로 V의 끝 날짜도 안내한다.
+
+### 계산 비용과 신선도
+
+- 31일+4일=최대 35일, enabled 전부여도 35×48=1,680개 현지 격자. 분할 range 수가 격자를 늘리지 않는다. offset 후보 3개와 왕복 최대 3개로 wallInstants에 최대 10,080회 현지 변환, 허용 zone의 보수적 2배 상한 3,360 instant. fits 양끝·원점과 표시 양끝을 합쳐 최대 16,800회 추가(달력 경계 소수 호출 제외). 서로 다른 offset의 같은 현지일을 전부 검사할 때만 후보당 최대 1,500분, 전부 그 경우로 잡은 느슨한 상한은 504만 회다. 실제 측정값이 아니다.
+- 매번 merged 정렬하는 목과 달리 서버는 요일별 구간·제외를 한 번 정렬하고 분 단위 가용 표와 전환일의 실제 분별 불가 누적합을 사용해 같은 포함 관계를 검사할 수 있다. 구간 수 n에 O(n log n), 주간 7×1440바이트(1분 1바이트 가정), 35×1501×4≈210KB의 누적합 상한. zone별 Intl formatter 재사용, 응답에는 날짜 31개와 한 V 날짜 최대 50개(현재 zone의 25시간·30분 격자)만 필요하다. 슬롯당 약 140바이트면 약 7KB+달력·헤더, 객체·문자열·parser 복사와 동시 요청 k배 별도다. 비활성 배열과 긴 숫자열은 업무상 무제한 실행 보장이 없어 바이트·노드 수·깊이·연산 예산이 필요하다.
+- 점유·예약이 없고 lead·now·권한이 변해 월 DB 행이나 materialized 결과는 만들지 않는다. 기본은 요청별 계산, 무조건 일별 분리하면 월 표시용 반복 호출이 늘어난다. formatter·판별 전처리만 제한 캐시 후보, W/Y/revision·Z/V·월/일·tzdb·C/승인/목록/접근 판과 사용 상한으로 격리한다. 완성 응답 공유 캐시 없음. 동일 방문·같은 관찰의 진행 중 GET만 병합한다. 계산은 잠금 밖, 전달 직전 별도 짧은 T로 공개 가능성·판·참조·기한 재검사. 새 now에서 날짜/lead 경계가 바뀌면 재필터·재산정하고 반복 변경 시 결과를 내지 않는다.
+- 슬롯의 표시 한계는 s−lead까지 포함이며 초과 직후 탈락한다. 브라우저는 내부 lead를 받지 않으므로 과거 결과를 현재 보증으로 쓰지 않는다. 목의 15초 tick·분 키 외에 live는 다음 UTC 분 경계와 직후, 포커스·재진입·선택 직전에 현재 월을 재확인한다. 정각 조회 결과의 등호 후보는 시간 진행 직후 낡을 수 있어 asOf 시점의 안내임을 표시한다. 확인 중·차단·실패 시 조작을 막고 사라진 선택을 해제한다. 반복 공개 조회에 연산·동시성·시간대별 병합·요청 제한을 적용하되 수치와 부하 검증은 Q-026이다.
+
+**시계와 전송 경계**
+
+- asOf는 실제 마지막 **후보 판정 표본**이다. 늦은 계산이 lead 경계를 넘으면 잠금 밖에서 같은 판의 후보를 새 표본으로 걸러 dates·slots·asOf를 함께 바꾼다. 자정·Z/V 현지 날짜·관찰·tzdb가 바뀌면 minDate/maxDate와 월 기본값도 다시 산출한다. 단순히 응답 시각만 새로 쓰지 않는다. 재인가에서 Y 판만 달라지면 409, 위임·참조가 확정 비가용이면 404, 확인 장애·재산정 반복은 503이다. 기한과 권한은 응답 허가 시점까지 검사하며 전송 중의 시간 경과나 그 뒤의 회수를 보증하지 않는다.
+- 유효한 표시 월이 조회 범위에서 멀리 떨어져 있어도 빈 달로 연다. 예를 들어 12월만 허용하는데 8월에 진입하면 목의 다음 버튼은 켜져도 moveMonth가 9월을 거절한다. live는 버튼과 handler 양쪽에서 **이전은 현재 월>min월, 다음은 현재 월<max월**, 이동할 월은 2000-01..2100-12라는 동일 조건을 쓴다. 8→9→10→11→12와 반대쪽 복귀 모두 한 달씩 가능하고 date·선택을 해제한다. 실패한 월의 재시도와 유효한 빈 달을 구분한다. 2000-01 탐색 시작은 1999-12-30, 2100-12 탐색 마지막은 2101-01-02다. Z 오늘이 2100-12-31이라도 365일 뒤 H와 그 다음날 자정을 먼저 계산한 뒤 **표시 날짜**만 자른다. 내부 한계·시계 밖으로 minDate>maxDate이면 503으로 중단한다.
+- 목의 비용 추정에서 10,080과 16,800은 bookingWall 호출분이다. 그 외 기준일·상한 4회와 다음 자정 wallInstants 최대 6회, 통과분 display.format 양끝 최대 6,720회가 있다. 5,040,000은 분 검사만의 느슨한 곱이고 매분 merged·excluded까지 다시 보면 비용이 커진다. 7일 표와 **실제 instant 순** 누적합은 gap의 빈 분을 생성하지 않고 fold 양쪽을 따로 포함해야 한다. 35×1501×4=210,140바이트에 주간 표 10,080바이트, 입력 파싱·문자열·동시 처리 등은 별도다. 현재 다섯 zone의 30분 격자와 시간 단위 offset, 한 번의 1시간 반복을 전제로 표시일 50개를 쓴다. tzdb 변경 시 재검산한다.
+- 원시 JSON 바이트·깊이·키/노드·배열별 총합·정규화 뒤 원문·DB jsonb·상세 및 다음 PUT의 source/removed 확장까지 예산을 따로 검사한다. 비활성 구간·무효 버퍼도 포함한다. 예를 들어 n행을 전부 교체하면 새 n개 키와 기존 n개 source가 함께 온다. 저장은 가능한데 상세 또는 전체 교체가 불가능한 한도 조합으로 전환하지 않는다. 413은 쓰기 전 중단, 서버의 조회/계산 예산 부족은 503, 반복 요청 제한은 429다. Q-026에서 gateway·Nest parser·저장·복구 예산을 함께 정한다. 공개 조회는 내부 편집 JSON을 응답에 싣지 않는다.
+
+<a id="event-recovery"></a>
+### 04~07 공통 예외·전송과 구현 인계
+
+원시 형식·인증은 공통 guard·resolver·pipe 경계에서, 업무 관계는 대상 접근을 확인한 application에서 거절한다. 오류 body는 C05의 필수 statusCode:int·error:코드와 허용된 field?:필드 경로·retryable?:참만 사용한다. 유효성 오류는 고정 필드명과 배열 위치까지만, 원문과 타인 ID는 금지한다. 아래 별도 코드도 같은 형식이다.
+
+| 분기·status/error | 상태와 복귀 |
+| --- | --- |
+| 전체 400 VALIDATION_FAILED / INVALID_RELATION | query·헤더·JSON·enum·배열·조건 관계·시각 검증 실패. 해당 단계와 필드로 복귀, 본문 echo 금지. 05/06 413 PAYLOAD_TOO_LARGE, 415 UNSUPPORTED_MEDIA_TYPE은 전송량/JSON 종류, 파일 자체는 ASSET-01 계약 적용 |
+| App 401 AUTH_REQUIRED / SESSION_EXPIRED, 전체 403 FORBIDDEN / 404 NOT_FOUND | 현재 로그인 복귀와 접근 회수 분리. 외부 Origin 거절도 403. W/Y/다른 C·I/파일 혼입은 은닉. 07은 업무 로그인 유도 없음. 권한 소실 시 민감 초안·캐시 제거 |
+| 04~07 409 REVISION_CONFLICT / STATE_CONFLICT | 소속·유형·목록 판/수정 충돌, 공개 계산 중 판 교체. 04의 계획 반복 변경·05/06의 공개명 변경/마감/포화/부적격은 상태 충돌. 07은 409 중 REVISION_CONFLICT만 사용한다. 01·04 또는 07만 새로 읽어 현재와 편집본 비교. 같은 값도 무음 저장 안 함 |
+| 05/06 409 IDEMPOTENCY_MISMATCH / DRAFT_APPLIED, 04 result·05/06 409 OPERATION_PENDING | 키 결합 불일치, 잠긴 동시 처리, 해당 초안의 앞선 성공. 이전 개별 키로 04 결과 확인. 다른 입력의 성공을 지금 입력의 성공으로 표시하지 않는다 |
+| 04 result·05/06 410 RESULT_EXPIRED, 503 RESULT_UNKNOWN | 확인 기한 종료 또는 결과·commit 불명. 현재 목록과 알려진 ID 재조회. 성공 추정·자동 새 생성 금지. 일시 불명은 원 키로만 확인 |
+| 전체 429 RATE_LIMITED, 503 READ_FAILED, 500 INTERNAL_ERROR, 변경 503 WRITE_FAILED | 읽기·계산·무결성 장애와 0건을 구분한다. 확실한 rollback에서만 동일 입력 Retry. 응답 유실·파싱 오류·타임아웃은 04 result 먼저. GET만 다시 실패하면 이미 성공한 POST/PUT 재실행 금지 |
+
+C05 봉투의 충돌 예시. 내부 판본·원문·DB 오류 상세를 반환하지 않는다.
+
+```json
+{"statusCode":409,"error":"REVISION_CONFLICT","field":"expectedRevision","retryable":false}
+```
+
+- User 허용 Origin 정확 일치, 같은 출처 GET의 Origin 생략만 허용, 쓰기는 Origin 필수. 외부 링크 유입과 외부 Origin의 API 읽기를 구별한다. OPTIONS는 인증 없이 출처·경로별 GET/POST/PUT와 해당 헤더 이름만 검사한다. 같은 04 경로에서는 결과 헤더 이름까지 허용하되 실제 GET에서 view별 값을 엄격히 대조한다. 07은 App 헤더 없는 공개 집합만 허용한다. Vary: Origin, Access-Control-Expose-Headers: X-Request-Id. 추적 누락은 재명령 사유가 아니다. TLS, no-store, CDN·프록시·서비스 워커 영속 캐시/교차 계정 병합 금지. 공개 URL은 허용 경로와 표시 조건만 사용하고 Referrer-Policy no-referrer, noindex, CSP의 스크립트·이미지 출처 제한과 frame-ancestors 차단. 문자열은 텍스트로 렌더, 색은 검증한 hex만, 파일명·location·설명을 HTML·실행 링크로 쓰지 않는다.
+- 공개 날짜를 반복 비교하면 업무 시간대를 추측할 수 있다. 현재 안내용 후보 이외 일정/제외 원인·실시간 busy·사람 식별자를 숨긴다. 존재/비가용 판정은 균일하게 응답하고 잘못된 ID·월·지원 외 시간대는 계산 전 차단한다. W/Y·출처별 처리량, 동시 계산·요청/응답 크기·실패 반복을 제한한다. 로그인·영속 방문자 추적을 추가하지 않는다. 이름·전화·장소·회사명·초안·파일은 업무 저장 및 백업의 접근·암호화 범위, D의 키는 별도 관리 대상이다. 보존·파기·정책·실측은 [미결](../../OPEN_QUESTIONS.md#q524) 참조.
+- event key는 04 `onehand.scheduling.events.list/detail/proposal/result` 중 해당 마지막 단어 하나, 05 `onehand.scheduling.events.create`, 06 `onehand.scheduling.events.replace`, 07 `onehand.scheduling.slots.event/month` 중 해당 하나에 .succeeded/.failed, 변경 재생만 .replayed를 붙인다. structured logger port로 조회 성공 debug, 변경 commit·재생 info, 예상 취소 debug, 검증·경합·접근 거절 info/warn, 저장·조회·계산 장애와 무결성 실패 error. requestId·operation·status·안전한 내부 상관 ID·집계량·소요·재시도 가능성만. 토큰·쿠키·명령/문맥/결과 헤더·지문·사용자 원문·이메일·슬롯·시각표·파일명·URL·stack·요청 전체를 브라우저/프록시/APM/오류에서 제거한다.
+- BE presentation은 RequestIdMiddleware·guard·resolver와 원시/구조 DTO·오류 매핑, Scheduling application은 인가·시간·유형·공개 조회와 TransactionContext 조정, domain은 규칙·판정, infra만 Prisma/SQL·저장소·시계 해석을 담당한다. Auth·Workspace·Assets 공개 port를 주입하고 Proposals가 Scheduling을 호출한다. 타 모듈 DB 직접 접근·역주입·T 내부 외부 호출 금지. class/interface `// 역할 :`, controller `// API :`, mapper 포함 함수 `// 기능 :`를 선언·데코레이터 위에, 흐름은 번호 한글 주석. DB는 [10절](../DB-SCHEMA/SCHEDULING.md#event-schema)과 SQL COMMENT를 대조한다.
+
+### 실제 방문·입력 수명과 후속 시험
+
+목의 usePublicBooking은 date 없는 monthKey로 받아 온 days[날짜] 배열 길이로 달력·날짜 선택과 시간 버튼을 함께 제어한다. live에서는 BookingCalendar와 selectDate가 **dates의 집합**으로 활성일을 확인한다. 빈 슬롯을 임의로 채우지 않는다. 날짜를 선택하면 date를 포함한 month를 다시 읽고 BookingSlots와 canSelect는 그 응답의 slots만 사용한다. 최신 event의 expectedRevision·방문·표시 zone·월·date(없음 포함)·시계 경계·요청 순번이 맞고 asOf가 역행하지 않을 때만 dates와 선택일 결과를 함께 교체한다. 월 응답만으로 일별 결과를 덮거나 표시 시간대가 바뀌기 전 선택을 자동 이월하지 않는다.
+
+- **최초·정규화**. event 성공 전에 retained의 이전 공개명·로고·헤더를 새 대상의 현재 값으로 쓰지 않는다. 동일 대상도 404·권한/무결성 오류이면 즉시 격리한다. 정규 경로 교체는 검증한 zone/month/date만 보존하고 외부 URL·미지 키를 그대로 반사하지 않는다. 중복·잘못된 조건은 오류와 초기화로 보내며 첫 값만 취하지 않는다. date·month 모두 없으면 서버에 생략해 첫 응답의 timeZone·month를 사용한다. 이 생략 문맥과 명시 월은 별개로 관리한다. 날짜 변경 시 date 포함 응답에서 해당 날짜가 dates에 있는지와 slots 비어 있음이 일관돼야 한다. 빈 달 안내도 Object.keys(days) 대신 dates.length로 판정한다.
+- **슬롯 클릭**. 목의 context에 dataUpdatedAt이 있어 선택 직전 다시 읽으면 클릭을 낸 context 자체가 바뀐다. live는 확인 대기 중 방문·W/Y·기대 판·V·월·날짜·startAt·endAt·양 끝 원 offset과 요청 순번만 일시 고정한다. 이전 GET과 병합하지 않고 date 포함 월을 한 번 조회한다. 다른 클릭·방문·날짜·판 전환이나 새 요청에 추월되면 폐기한다. 해당 응답에 같은 UTC 시작·종료와 양끝 offset이 여전히 있을 때만 **새 관찰 문맥에서** 선택 표시한다. 재확인 결과를 다시 클릭으로 보내지 않는다. 실패하면 선택 성공을 표시하지 않고 월 재조회만 허용한다. 같은 01:30 표시라도 UTC가 다르면 대체하지 않는다. 언어별 표시는 양 끝 instant에 각각 응답 offset을 더한 뒤 UTC 성분으로 포맷해 브라우저 zone 규칙을 중복 적용하지 않는다.
+- **저장 후 조회**. 05/06 응답의 대상·예상 결과 판과 일치한 최초 결과만 committed로 잠근다. 요청 전 시작된 GET과 합치지 않는다. ID가 같아도 확인한 판보다 낮은 카드·detail·늦은 placeholder는 완료 근거가 될 수 없다. 새 조회가 실패하거나 ID가 없거나 권한이 바뀌면 저장과 확인 실패를 따로 표시하고 그 화면의 이전 복사·링크·Retry를 무효화한다. 완료한 쓰기를 재호출하지 않는다. 저장 중 들어온 미확정 IME·이미지·후속 편집은 전송 snapshot에 합치지 않고 같은 유효 방문에서만 분리해 대조한다.
+
+- **공개 화면의 선행 오류**. 07 event와 month 어느 쪽이든 404이면 제목·전화/장소·이미지·헤더와 선택을 즉시 내리고 임시 URL을 해제한다. 공개 403도 표시를 닫는다. 409이면 오래된 event와 월을 함께 비우고 event부터 한 번 새로 읽는다. 503은 내부 손상과 계산 일시 실패를 외부 코드로 식별할 수 없으므로 공개 필드를 가리고 event 재확인 뒤 같은 판일 때만 해당 월 조회를 다시 허용한다. 같은 방문에서 event를 계속 표시해도 되는 경우는 월의 입력 오류·요청 제한처럼 독립성이 명확한 경우다. 로고 바이트만 실패하면 해당 이미지부터 내리고 02의 403/404면 이전 event를 다시 확인하기 전 참조를 재사용하지 않는다. 이미 전달된 정보는 회수할 수 없다.
+
+| 화면·트리거 | FE 상태와 전환·실패 후 조작 |
+| --- | --- |
+| /app/scheduling 및 /app/pending/booking·scheduling 복귀 | page가 route guard와 방문 키를 소유한다. 01 status false는 안내, 연결만 있고 유형 0이면 빈 목록. 01과 04의 실패를 미연결로 합치지 않는다. connect·calendars는 5-23, upgrade는 정적 안내다. 새 유형은 first와 O를 확인하고 한 번만 초기화한다 |
+| scheduleView | 없음은 목록. connect/calendars/new/upgrade에 eventType 금지, edit/share/delete-info에는 하나 필수. 목의 params.get 첫 값·빈 값 무시 위험을 보완해 중복·미지원·공란·타 W 거절, 닫으면 두 키만 정리하고 안전한 이전 문맥으로 복귀한다. share는 N 카드, edit는 O. delete-info는 카드 버튼이 O 전용이지만 목 직접 URL은 selected만 있으면 정적 설명이 열린다. live도 이 안내로 새 권한을 만들지 않는다. 삭제·upgrade 설명에서 쓰기·결제 없음 |
+| Details→Availability→Advanced→Branding | useEventEditor의 base·latest·phaseId. 신규는 현재까지, 편집은 모든 설정 검증 후 첫 오류 단계로 이동한다. useAvailabilityCalendars가 별도로 useScheduling을 구독하므로 01 choices를 직접 소비한다. 부분 로딩·목록 판 혼합은 저장 불가. 닫힌 패널·삭제된 구간·이전 단계 handler는 무시, 재조회 중 기존 초안·오류·원래 선택과 비가용 참조를 보존한다 |
+| 색·로고 | CustomColors 열기와 적용/취소 분리. 파일 재선택은 이전 판독 폐기, 이미지 처리 중 단계 변경·제출 제한. 실패한 마지막 파일만 Retry. 판독 취소는 기존 로고 유지, 제거만 명시 null. bitmap.close와 Object URL 해제, 이탈·권한 회수·재선택 뒤 늦은 완료/실패/finally 폐기 |
+| Finish/Save | 실제 버튼·Enter·onSubmit 모두 중복 가드. latest 복사와 대상·기대 판·명령 입력을 첫 유효 제출에서 고정한다. attempted·pending 중 추가 편집 금지. 실패 후 같은 입력 Retry와 Edit inputs를 분리한다. 보정 초안·이전 키·미확정 입력은 분리한다. 목 create 재조회가 현재 행, save 재생이 최초 사본이라는 차이를 live에서는 D의 최초 결과와 04 최신 조회로 통일한다 |
+| 201/200 뒤 | saved에 ID·판을 고정하고 04 카드/목록·해당 detail·proposal 선택지와 해당 07 event/month 및 이전 로고 조회를 무효화한다. 완료창은 ID로 현재 경로 확인 뒤 표시·열기, 수정은 확인 후 목록의 해당 카드와 알림으로 복귀한다. loading·실패·저장했으나 현재 확인 불가 구분. Retry는 조회만, 더 큰 최신 판은 현재 표시로 구분한다. 규칙/개인 설정/다른 유형은 수정하지 않는다 |
+| 공유·목록 | eventTypePath로 현재 origin의 절대 링크를 만든다. useEventCopy는 현재 방문에서만 Clipboard 성공을 알리고 실패는 재시도·직접 선택 가능한 읽기 전용 URL로 복귀한다. 복사 뒤 slug 변경은 예전 주소에서 replace. 새 링크 열기 후에만 07, 복사·알림 해제·공유창 닫기 자체는 HTTP 없음 |
+| 공개 방문 | usePublicBooking과 BookingCalendar/Slots. event 실패는 event부터, 같은 대상의 월 계산 일시 실패는 월 Retry. 아래의 접근·판 오류가 우선한다. 중복 zone/month/date·틀린 달력일은 월 호출 차단, 초기화는 세 키만 replace 제거한다. 월±1은 date 해제, 날짜 선택은 현재 dates만, zone 변경은 month/date를 유지하고 새 결과를 검사한다. 뒤/앞·새 방문·관찰 판 교체·현재 조건 밖의 UTC 선택은 폐기한다. 선택은 조건부 로컬 표시이며 서버 변경 없음 |
+| 공통 이탈·재진입 | 취소·Escape·뒤로가기·다른 ID/설정/공간으로 이동 시 요청·리스너·구독·타이머·초점 예약 정리. 미저장 편집기는 실제 방문 종료 시 폐기하고 새 방문에서 자동 제출하지 않는다. history 동일 URL도 별도 방문, 자기 slug replace만 현재 정규화 문맥으로 잇는다. 확정 여부가 불명인 키는 같은 권한의 문서 메모리에서 분리 확인, 권한 회수·종료 시 비밀·임시 입력 파기. abort가 서버 rollback은 아니다 |
+
+- User app/provider가 모드·인증·방문·시계를 조립하고 page가 공개 feature와 경로, hook이 TanStack Query와 편집 상태, component가 제어 props와 콜백, adapter가 DTO·오류·목 변환, 공통 client가 bearer·전송을 담당한다. 현재 useState/ref 편집기다. 복잡한 입력의 RHF·Zod 적용 시에도 비활성 값 보존과 원시 문자열 검사를 검증한다. Admin 독립 앱에 새 호출 없음. 조립 실패·지원 밖 모드는 차단하고 mock은 정적 자원·개발 HMR 외 네트워크 0을 후속 확인한다. live 장애 시 표본 대체·이중 쓰기 금지.
+- query key는 모드·현재 계정/세션 세대·W/M/판·대상·방문·view·페이지·관찰 판·표시 조건·분 경계를 필요별로 구분한다. result는 원 키 대신 요청별 비밀 아닌 메모리 핸들, 병합·영속 금지. gcTime=0, retry=false인 목과 같이 retained/placeholderData는 같은 문맥의 표시만 유지한다. ready는 최신 성공·fetch 종료·실제 데이터, prepared는 최초 준비 여부, editable은 현재 역할과 유효 상태까지 필요하다. 01의 선택만 바뀌면 이후 신규 기본값만 갱신, 관찰·권한 변경 때 해당 01/04/07·제안 가용성과 로고를 다시 확인한다. 다른 문서의 변경은 재방문·포커스·재조회 시 확인하며 실시간 전파를 약속하지 않는다.
+- AbortSignal을 store 대기와 HTTP까지 잇고 entry.key·contextRevision·version·phase·요청 순번을 성공/실패/finally/Retry·알림마다 비교한다. normal/empty/read-error/write-error/slow/denied, callback-error는 5-23 가상 연결 실패로 분리한다. reset은 이전 작업 폐기, 유효한 publish는 초안을 덮지 않는다. 실제 세션·서버 자료를 목 초기화로 삭제하지 않는다.
+- 한국어 기본·일본어·영어 전환은 입력·키·선택·시간대·시계를 유지한다. 조합 중/종료 직후 Enter·229와 중복 제출 차단, label·aria-invalid·describedby·status/alert·아이콘 이름·button type 명시. 소유한 초점만 첫 오류/저장 실패/완료 제목·삭제 후 이웃·현재 카드/트리거로 돌린다. 외부 초점을 뺏지 않는다. 키보드·터치·320/375px·200%·대비·reduced motion·실제 OS 클립보드는 후속 검증한다. FE 변경 함수에 한글 `// 기능 :`와 번호, 비자명한 제약 `// 이유 :`·모호한 소유 `// 의미 :`를 사용하고 복합 익명 처리 분리·임시 console 금지.
 
 <a id="api-scheduling-08"></a>
 ## API-SCHEDULING-08 — 연결 캘린더 선택 저장

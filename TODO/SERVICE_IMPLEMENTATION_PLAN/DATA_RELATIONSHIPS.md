@@ -2,7 +2,7 @@
 
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
 
-**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
+**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
 
 ## 기준과 읽는 방법
 
@@ -1717,15 +1717,15 @@ flowchart LR
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
 | 객체·업무 의미 | 예약 유형·이벤트 초안 |
-| 관계·수량·필수/선택 | 유형→공간 1·Owner1·연결 1·캘린더 1, 연결→유형 0..N |
-| 소유권·접근 | Owner/유효 연결 캘린더 |
+| 관계·수량·필수/선택 | 유형→공간 1·생성 소속/사람 각 1·대상 연결/달력 각 1. 연결→유형 0..N. 명령은 입력 교체 세대별, 편집 문맥별 성공 0..1 |
+| 소유권·접근 | 공간 소유. 작성자와 현재 변경자 분리. N 카드·제안용 최소 목록, O 상세·변경, 원 소속 O만 본인 명령 확인 |
 | 저장·상태·삭제/보존 | V→M/S 유형, 생성/편집 취소 저장본 유지 |
-| 참조·독립 복사·시점값 | 신규 초안만 최초 연결 순번의 현재 선택 복사. 이후 연결 참조와 유형 고유 설정 분리; 공개 회사명은 생성 당시 공간 이름 저장본, slug 는 표시 주소이고 유형 ID 가 식별 |
-| 독립/함께 확정 | 유형 세부/가용/고급/브랜딩 함께 저장 |
+| 참조·독립 복사·시점값 | 신규 초안만 최초 연결 순번의 현재 선택 복사. 이후 연결 참조와 유형 고유 설정 분리; 공개 회사명은 05에서 확인한 생성 당시 공간 이름 저장본, slug 는 표시 주소이고 유형 ID 가 식별 |
+| 독립/함께 확정 | [EventType·EventTypeCalendar·EventTypeCommand](COMMON/DB-SCHEMA/SCHEDULING.md#event-schema), 현행 로고·필수 이력 공동 확정. 전체 명시 저장은 동일값도 판 증가 |
 | 금액·날짜·일관성 | 길이 1~1440분, slug 중복 금지 현재 없음; createdAt instant |
 | 기존 모델 후보·근거 | B07 유형 후보, 예약 확정 Booking 객체는 현재 요구 없음 |
 
-근거: [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [유형/가용 시간 검증](../../FE/user-web/src/features/scheduling/model/event-draft.ts) · F043, F045, F046, F111 / Q-003·Q-004·Q-005·Q-017 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [유형/가용 시간 검증](../../FE/user-web/src/features/scheduling/model/event-draft.ts) · F043, F045, F046, F111 / Q-003·Q-004·Q-005·Q-015·Q-017·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-sch-003"></a>
 ### REQ-SCH-003 — 운영자: 예약 가능 시간 정하기
@@ -1738,12 +1738,12 @@ flowchart LR
 | 관계·수량·필수/선택 | 유형 1→7개 고유 요일→가용/제외 0..N, 해당 연결의 포함 캘린더 1..N/전체(빈 배열 불가), 리마인더 0..5 |
 | 소유권·접근 | Owner·연결 계정 소속 캘린더 |
 | 저장·상태·삭제/보존 | V→M/S 유형 설정, 슬롯은 계산 결과 |
-| 참조·독립 복사·시점값 | 01에서 후보 조회, 포함 설정은 유형별 저장본. 유형 시간대/구간 원본 참조, 실제 캘린더 바쁨/발송 결과와 구분 |
+| 참조·독립 복사·시점값 | 목록 관찰 판과 유형 판은 독립. all은 같은 연결에서 현재 사용 가능한 가용 확인 집합을 가리키며 개별은 순서와 ID를 저장한다. 저장 설정과 실제 busy·발송 분리 |
 | 독립/함께 확정 | SCH-002 유형 저장에 결합, 구간 일부만 확정하지 않음 |
-| 금액·날짜·일관성 | IANA·벽시계 start/end·24:00·겹침/길이·버퍼/기간 일관성, 날짜별 DST 는 후속 검증 |
+| 금액·날짜·일관성 | 같은 행의 IANA와 wall-time, 종료 24:00, 비활성 원문 보존. [DST 수기 사례](COMMON/API-SPEC/SCHEDULING_API.md#booking-calculation)와 실제 검증을 분리한다 |
 | 기존 모델 후보·근거 | B07 종속 설정, 요일/시간 슬롯별 거래 테이블 불필요 |
 
-근거: [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [유형/가용 시간 검증](../../FE/user-web/src/features/scheduling/model/event-draft.ts) · [고급 시간/알림 검증](../../FE/user-web/src/features/scheduling/model/event-settings.ts) · F044, F047 / Q-002·Q-003·Q-004·Q-005·Q-015·Q-017 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [유형/가용 시간 검증](../../FE/user-web/src/features/scheduling/model/event-draft.ts) · [고급 시간/알림 검증](../../FE/user-web/src/features/scheduling/model/event-settings.ts) · F044, F047 / Q-002·Q-003·Q-004·Q-005·Q-015·Q-017·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-sch-004"></a>
 ### REQ-SCH-004 — 운영자: 공개 예약 화면 안내
@@ -1754,14 +1754,14 @@ flowchart LR
 | --- | --- |
 | 객체·업무 의미 | 예약 유형 브랜딩·공유 주소 |
 | 관계·수량·필수/선택 | 유형 1→브랜딩 1·로고 0..1; 주소는 공간/유형 ID 와 slug |
-| 소유권·접근 | Owner 편집, 외부는 공개 투영 |
+| 소유권·접근 | O 브랜딩·내부 편집 로고, N 카드·복사, P 공개 중인 현재 유형의 적용 색·로고 |
 | 저장·상태·삭제/보존 | M/B→S, 복사/닫기는 유형 변경 없음 |
-| 참조·독립 복사·시점값 | 현재 저장 유형 브랜드 참조, 회사 문서 브랜드와 별도 |
+| 참조·독립 복사·시점값 | EVENT.LOGO의 CURRENT 참조와 유형 테마. 회사 문서 브랜드 및 생성 당시 이름과 독립, 교체된 참조는 보존과 제공을 구별 |
 | 독립/함께 확정 | 유형 저장으로 확정, 링크 복사는 독립 로컬 결과 |
 | 금액·날짜·일관성 | 예약 로고 5MB, 색상/테마; 금액 없음 |
 | 기존 모델 후보·근거 | B07/D16 설정 의미+B08 링크, 공유 이력 자동 생성 없음 |
 
-근거: [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · F046, F112 / Q-017·Q-020 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · F046, F112 / Q-003·Q-004·Q-005·Q-017·Q-020·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-sch-005"></a>
 ### REQ-SCH-005 — 외부 응답자: 가능한 시간 확인
@@ -1772,14 +1772,14 @@ flowchart LR
 | --- | --- |
 | 객체·업무 의미 | 공개 유형 투영·계산 슬롯·선택 |
 | 관계·수량·필수/선택 | 공간/유형 ID→유형 0..1, 가용일→슬롯 0..N, 선택 0..1; 예약확정 0건 |
-| 소유권·접근 | 비로그인 공개 정보만, 내부 캘린더 자격/업무 열람 없음 |
-| 저장·상태·삭제/보존 | 유형 M/S 읽기, 월/날짜/시간대/선택 V; 취소는 선택 해제 |
-| 참조·독립 복사·시점값 | slug 불일치 replace 정리, 선택 시간대가 같은 instant 표시 |
+| 소유권·접근 | 익명·로그인 모두 같은 P 공개 필드만, 내부 캘린더·계정·숨김 설정 제외 |
+| 저장·상태·삭제/보존 | 유형 저장본 읽기, 월/날짜/시간대는 URL, 선택은 현재 UTC 시작 instant. 문맥·판·가용 결과가 달라지면 다시 확인 |
+| 참조·독립 복사·시점값 | slug 불일치 replace 정리. 표시 시간대 변경 시 월·날짜는 유지하고 해당 지역 시작일로 후보를 다시 분류한다. 이전 슬롯 선택은 넘기지 않는다. 공개 표시 여부는 유형의 bonsai 값에서 showOneHand로 투영하며 공개 로고와 독립이다 |
 | 독립/함께 확정 | 조회/선택만, 예약·고객·메일·외부 일정 생성 없음 |
-| 금액·날짜·일관성 | 유형 IANA→슬롯 instant→방문자 시간대 표시, 날짜 경계 유지 |
+| 금액·날짜·일관성 | Z의 현지 요일·벽시계→가능한 instant 0/1/2개→경과 분·제외·버퍼→방문자 지역 시작일. 슬롯 거래 저장 없음 |
 | 기존 모델 후보·근거 | B08 계산 투영+B07 유형; Booking/참석자/확정 초대 모델 신설 안 함 |
 
-근거: [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [공개 주소 정규화](../../FE/user-web/src/features/scheduling/hooks/use-public-booking.ts) · F048 / Q-017 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · [공개 주소 정규화](../../FE/user-web/src/features/scheduling/hooks/use-public-booking.ts) · F048 / Q-002·Q-017·Q-020·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 장부

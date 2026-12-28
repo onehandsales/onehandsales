@@ -1,6 +1,8 @@
 # 서비스 구현 실행 순서
 
-2026-12-28 KST · **5-23 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 캘린더 연결·선택 · [DB](COMMON/DB-SCHEMA/SCHEDULING.md#calendar-source) · [API 01~03·08](COMMON/API-SPEC/SCHEDULING_API.md#calendar-wire) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-23-draft-20261228) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-23-review-20261228) · [결정·잔여](OPEN_QUESTIONS.md#calendar-open) · draft. 5-24 이후 상세 설계·6단계 전체 검토·구현 미착수.
+2026-12-28 KST · **5-24 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 예약 유형·가용 시간·공개 슬롯 · [DB](COMMON/DB-SCHEMA/SCHEDULING.md#event-source) · [API 04~07](COMMON/API-SPEC/SCHEDULING_API.md#event-wire) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-24-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-24-review) · [결정·잔여](OPEN_QUESTIONS.md#q524-review) · draft. 5-25 이후 상세 설계·6단계·구현 미착수.
+
+직전 기록 · 2026-12-28 KST · **5-23 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 캘린더 연결·선택 · [DB](COMMON/DB-SCHEMA/SCHEDULING.md#calendar-source) · [API 01~03·08](COMMON/API-SPEC/SCHEDULING_API.md#calendar-wire) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-23-draft-20261228) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-23-review-20261228) · [결정·잔여](OPEN_QUESTIONS.md#calendar-open) · draft. 5-24 이후 상세 설계·6단계 전체 검토·구현 미착수.
 
 직전 기록 · 2026-12-27 KST · **[5-22 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](#stage5-22-review-20261227)** · 공개 폼 제출·접수 복구·응답 · [DB](COMMON/DB-SCHEMA/FORM.md#public-data) · [API 07~12](COMMON/API-SPEC/FORM_API.md#public-outline) · [결정·잔여](OPEN_QUESTIONS.md#submission-open) · draft. 5-23 이후 상세 설계·6단계 전체 검토·구현 미착수.
 
@@ -60,7 +62,7 @@
 | 2 | 기능명세 작성·검토 | 요구별 진입·입력 검증·상태·권한·저장·취소·오류·재시도·업무 연결을 작성하고 FE와 대조 | 3차 소스 대조·보완 / 실행 검증 한계 기록 |
 | 3 | 데이터 관계 초안 | 객체·관계·소유 작업공간/사용자·저장 위치·삭제/보존·일관성이 필요한 처리 단위를 정리 | 125개 2차 검토·보완 완료 / 후속 잔여 추적 |
 | 4 | API 윤곽 | [125개 대응/143개후보](API_OUTLINE.md), [공통 계약](COMMON/API-SPEC/COMMON.md)·16개영역 API 정본 | 별도 검토·보완 완료 / 후속 잔여 유지 · draft |
-| 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, [공통 규칙 별도 검토·보완 완료](#design-rules-review-20261223), [5-5 별도 검토·보완 완료](#stage5-5-review-20261223), [5-6 별도 검토·보완 완료](#stage5-6-review-20261224), [5-7 별도 검토·보완 완료](#stage5-7-review-20261224), [5-8 별도 검토·보완 완료](#stage5-8-review-20261224), 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24~5-29 미착수 |
+| 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, [공통 규칙 별도 검토·보완 완료](#design-rules-review-20261223), [5-5 별도 검토·보완 완료](#stage5-5-review-20261223), [5-6 별도 검토·보완 완료](#stage5-6-review-20261224), [5-7 별도 검토·보완 완료](#stage5-7-review-20261224), [5-8 별도 검토·보완 완료](#stage5-8-review-20261224), 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25~5-29 미착수 |
 | 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | 미착수 |
 | 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | 미착수 |
 | 8 | 전체 통합 검수 | 고객→프로젝트→업무→문서→청구/입금 등 연결 흐름과 세 언어·세션·복귀를 검증, 발견 수정·재확인 | 미착수 |
@@ -69,7 +71,7 @@
 
 ## 5단계 작업 단위별 진행
 
-[DETAILED_DESIGN_PLAN](DETAILED_DESIGN_PLAN.md)이 세부 의존성·소유권·125개 요구/143개 API 대응의 정본이다. 각 단위는 작성·자체 점검 후 별도 검토를 기다리고, 사용자 요청에 따른 검토·보완·재검토를 마친 뒤 다음 단위의 착수를 판단한다. 현재 5-1부터 5-23까지 각 단위의 별도 검토·보완을 마쳤다. 후속 미결과 검증 잔여를 유지한다. 5-24 이후·6단계 전체 검토·구현은 시작하지 않았다.
+[DETAILED_DESIGN_PLAN](DETAILED_DESIGN_PLAN.md)이 세부 의존성·소유권·125개 요구/143개 API 대응의 정본이다. 각 단위는 작성·자체 점검 후 별도 검토를 기다리고, 사용자 요청에 따른 검토·보완·재검토를 마친 뒤 다음 단위의 착수를 판단한다. 현재 5-1부터 5-24까지 각 단위의 별도 검토·보완을 마쳤다. 후속 미결과 검증 잔여를 유지한다. 5-25 이후·6단계 전체 검토·구현은 시작하지 않았다.
 
 [공통 작업 규칙](DESIGN_WORK_RULES.md)과 [공통 검토 규칙](DESIGN_REVIEW_RULES.md)을 단위별 요청과 함께 사용한다. [작성 후 자체 점검](DESIGN_WORK_RULES.md#self-check)과 [사용자 요청에 따른 별도 검토](DESIGN_REVIEW_RULES.md#repeat)는 각각의 회차에 근거와 잔여를 남긴다. [공통 규칙 검토 근거와 단위별 적용 확인](#design-rules-review-20261223)을 참조한다.
 
@@ -4438,3 +4440,260 @@ Critical은 권한·보안 또는 비가역적인 잘못된 효과, Major는 저
 - 다음 [5-24 예약 유형·가용 시간·공개 슬롯](DETAILED_DESIGN_PLAN.md#unit-5-24)은 별도 요청으로 draft 작성에 착수할 수 있다. 5-1·5-5·5-6·5-23과 5-15 협력에서 REQ-PRO-006·SCH-002~005, 04~07의 제안용 후보·저장 참조·가용 판정·공개 최소 투영을 확인한다. 실제 busy나 예약 확정을 전제로 두지 않는다. 5-24 이후 상세 설계·6단계·구현은 미착수다.
 
 **5-23 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · draft.
+
+<a id="stage5-24-write"></a>
+## 5-24 예약 유형·가용 시간·공개 슬롯 · 2026-12-28 KST 작성·자체 점검
+
+[배정](DETAILED_DESIGN_PLAN.md#unit-5-24) · [DB 9~13절](COMMON/DB-SCHEMA/SCHEDULING.md#event-source) · [API 04~07](COMMON/API-SPEC/SCHEDULING_API.md#event-wire) · [슬롯 대입표](COMMON/API-SPEC/SCHEDULING_API.md#booking-calculation) · [미결](OPEN_QUESTIONS.md#q524). 기존 5-23 본문·26예와 검토 이력은 보존했다. 이 절은 작성자의 정적 자체 점검이다.
+
+### 시작 기준과 규칙의 적용
+
+- 시작 시 main `47a4f7132cd64b0a6cdf7ffd326726fd1e9178d3`, 로컬 origin/main 대비 앞섬 12·뒤처짐 0. 추적 diff·staged·미추적 없음. [작성 규칙](DESIGN_WORK_RULES.md) 전체·예시와 검토 규칙의 이전 발견 적용 조건, 루트 및 AGENT/README의 시작 순서를 확인했다. [5-23 확인 기록](#stage5-23-review-20261228)에서 사용한 기준 `26b19145` 이후 계획 밖 tracked 차이 없음, 현행 AGENT Markdown 146개, 새 규칙·staged·미추적 차이 없음. 동일한 역할별 하위 지침·결정 상태·이전 소스 전수 결과는 이 비교로 재사용하고 아래 쟁점과 실제 소비 지점을 다시 읽었다.
+- PM 000·021·036 및 PLANNING의 현재 구현/대응표와 UXUI 026. OneHand와 실제 채택 업무를 우선하고 원본의 미수록 단계나 예전 목표를 추가하지 않는다. 04 카드·07 허용 필드와 설정 실행 한계를 사용자 동작에서 재확인한다.
+
+| 기술 규칙·현행 근거 | 적용 위치·판단 | 구현 때 반례 |
+| --- | --- | --- |
+| SOFTWARE_AGENT/BACKEND_AGENT의 ARCHITECTURE·DECISIONS·API_CONTRACT·TRANSACTION·COMMENT_AND_LOGGING·OBSERVABILITY·검토표, BE/AGENTS·README·ARCHITECTURE | API 전송·예외와 DB 12절. 한 Nest 앱의 presentation→application→domain, infra 의존은 port로 한정. 기존 RequestIdMiddleware/guard·resolver·pipe·filter, PrismaTransactionManager의 읽기 RR와 첫 인증만으로 최종 접근을 보장하지 않는다 | raw 중복 키와 오류 mapper, 동일 TransactionContext·경합 후 새 문장, 데코레이터 위 역할/API/기능과 번호 주석, 로그 마스킹 검사 |
+| FRONT_AGENT DECISIONS·STATE_AND_DATA·MOCK_FIRST_DEVELOPMENT·컴포넌트·접근성·주석과 검토표, FE 루트 및 User/Admin README·ARCHITECTURE | API 방문·복구표. provider가 모드, page가 route, hook이 단계별 원문·query, adapter가 DTO·오류, client가 자격을 담당한다. Admin 독립 | 브라우저 이탈·재진입, 키보드·IME, 한글 기능/이유/의미·번호 주석, mock의 업무 요청 0과 live 실패의 표본 대체 금지 |
+| DB_SCHEMA README·AUTH_USER_SCHEMA·TIME_AND_TIMEZONE_POLICY·제거 이력과 DB01~08 | DB 10~13절 시간·소속·SQL별 제약. 같은 Y에 zone과 현지 구간, UTC 순간은 timestamptz(3), 날짜·표시 zone과 분리 | 지연 검사·실제 인덱스·NULL·이행/복원, Prisma 한글 설명과 물리 TABLE/COLUMN COMMENT 대조 |
+| SOFTWARE_AGENT/COMMON 경계·ENVIRONMENT·ERROR·QA_CHECKLIST 및 C01~C14 | API 04~07. 현행 Origin 환경 식별과 필요한 허용 헤더·추적 노출 분리. 비밀값과 저장소 위치는 문서/로그에 기록하지 않음 | CORS·빈 요청·쿠키·추적 누락·기존 예외 호환·공개 과부하·보존/복원 검증 |
+
+### 실제 근거와 선행 정정의 적용
+
+1. [User 예약 기능](../../FE/user-web/src/features/scheduling)에서 scheduling-types/copy/entry-context/context, create-scheduling-store, event-draft/settings/path, booking-time을 실제 component와 연결했다. pages/scheduling·app/router의 기존 두 redirect, scheduling-workspace·calendar-connection·scheduling-upgrade·event-type-editor/card·event-details/availability/advanced/branding·availability-ranges·event-link-share와 public-booking-view·booking-calendar/slots를 따라갔다. use-scheduling·entry/mutation/composition, use-calendar-connection·availability-calendars·event-editor/image/copy·public-booking의 가드, 최신 참조, 모달·조회·저장·실패 종료를 확인했다.
+2. 실제 호출을 기능 밖으로 검색했다. app-providers·router 외 [제안 자동화](../../FE/user-web/src/features/proposals) store.read/current·설정·폼·hook이 소비한다. 목은 unavailable-event 시나리오로 참조 오류를 흉내 낸다. 5-15의 현재 W와 명시 달력 사용 근거를 실제 검증하는 책임은 live에 필요하다. 개인/회사 설정·검색·대시보드에서 유형 또는 슬롯을 직접 읽는 새 업무 호출은 없다.
+3. scheduling.test·create/draft/edit/focus/public과 router의 connection/list/draft/review/finish/public lifetime 시험, scheduling-connection·connected(B12), event-types·event-edit·event-draft·public-booking·booking-time, proposal-automation의 입력/접근/이탈/오류·회귀 기대를 읽었다. 실제 UI에는 가상 계정 선택 제어가 없다. sample-secondary 직접 연결·목의 공급자 오류, 임의 draft 입력·시간 주입과 정상 조작을 나눴다. 예전 검토라는 이름의 시험이나 검토 문서는 별도 검토 화면의 근거가 아니다.
+4. [원본 분석 색인](../../bonsai_analysis/SOURCE_ANALYSIS_REVIEW.md)과 [화면 대응](FE_COVERAGE.md)의 F042~048·111·112를 확인했다. F042는 Cronofy 경유와 복귀, Google 로그인·동의 자체 미수록. F043 기본, F044 고급, F045 편집, F046 색·로고, F047 포함/가용, **F048 공개 날짜 화면**, F111 목록과 F112 링크 복사다. 현재 FE의 Google 표본, 회사 표시명, UTC 격자·복구 수단의 근거를 공급자 정책이나 원본 서버의 산식으로 해석하지 않았다.
+5. [G49~51 추가 검토](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G51.md)에서 B12의 단계·조회 Retry·입력/초점 보존, [G52~53](../BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS/G53.md)에서 현재 카드 복귀·복사·공개 Reset·이전 실패/slug 교체와 후속 정정, G54의 규칙 ID/저장 문구, G83~84의 연결·금융 값 비간섭, [R11](../BONSAI_FE_MOCK_PLAN/COMMON/RESEARCH-GOALS/R11.md)의 미제공 예약 경계를 대조했다. [TG24](../TOSS_UXUI_PLAN/TG24.md)와 [TG42](../TOSS_UXUI_PLAN/TG42.md)의 사용자 확인은 유형 오류 수정·서울·저장·공개 선택 등 안내 범위만 적용한다. 모든 고급 조건·파일/색·실제 발송/예약·실환경 검증 완료로 확대하지 않았다.
+6. [BE 조사](EXISTING_BACKEND.md)와 실제 main/AppModule·인가·검증·저장소·filter, [Prisma](../../BE/prisma/schema.prisma)와 migration의 생성·변경·제거를 대조했다. 20260614~15 일정·회의, 20260722 알림, 0723010000·0723021125 달력과 인덱스, 0724020000 외부 메일, 20260910010000 도메인 제거와 10040000 영업 제거, 09-18·21 Actor 귀속, 후속 generic 키와 값 저장을 구분했다. 5-4의 역할·새 세대, C/I 등 선행 후보가 실 DB에 배포됐다고 가정하지 않았다.
+
+| 선행 근거 | 이번 선택과 제외한 구조 |
+| --- | --- |
+| 5-1~4 COMMON·AUTH·WORKSPACE_TEAM 및 AUTH/TEAM API | N/O/J/P/S·M 판·Actor·원 로그인 실행과 현재 결과 확인 분리. 공개 방문에 Google 로그인·제한 자격·세션 회전을 요구하지 않는다 |
+| 5-5 ASSET 양 정본, 5-6 COMPANY, 5-7 표시 설정, 5-8~13 ID·부모·순서·시간 단위 | 유형 로고 최초/기존 수신과 현재 제공, W.name 최초 복사. 회사·담당자·프로필 시간대·장부/프로젝트/타이머 데이터와 독립 |
+| C514-01~19·V514-01~23, C515-01~15·V515-01~19 | 외부 전달·결과 유실 구분, 특히 V515-07~09·14·19의 지연 요청/확정 규칙과 DOCUMENT-07/08/09 협력. 실제 전달 작업 추가 없음 |
+| C516-01~19·V516-01~23, C517-01~20·V517-01~25 | V516-19·20·23 및 V517-19·23의 원본 관찰·부모·복구. 구간은 독립 참조가 없어 영속 하위 행 대신 판별 대응과 명시 제거 |
+| C518-01~16·V518-01~24, C519-01~22·V519-01~25 | V518-12·13·18·19·22·23, V519-07·10~12·17~19·23~25의 변경 판·원 결과·늦은 실행. 확인 메일과 리마인더는 설정만 저장 |
+| C520-01~22·V520-01~24, C521-01~24·V521-01~25 | 공급자 권한·효과·조건부 보존, 명령/전체 저장·파일 정본 대조. 유형은 현재 원본만 공개, 별도 폼 게시 snapshot·발송 처리권 불필요 |
+| C522-01~26·V522-01~25 | 미관찰과 미확정 구별, 원 결과·세대 교체와 역색인 재계산. 07은 R, 제출 자격·접수 기록 없음 |
+| C523-01~26·V523-01~26 | V01~06 위임/관찰, V07~14 승인·결과와 계약 한계, V15~17 순번·복구·FE, V18 선행 잠금, V19~26 가용성·기한·원장·진행 상태를 01/08과 04~07에서 교차 확인. C의 08 no-op과 Y의 명시 저장을 분리한다 |
+
+### 양방향 추적과 수용 조건
+
+| 대상·근거 | 직접 HTTP와 값·내부 협력 | 시작·결과·복귀와 정적 판정 |
+| --- | --- | --- |
+| REQ-PRO-006 · create-proposal-automation-store, G54 | DOCUMENT-07·08·09 + 04 proposal, Y→C/I의 현재 사용 검사와 실제 규칙의 Y 복합 FK | N 선택지, 미보관 O 추가. 이름 변경은 현재 경로만, 비가용이면 09 거절·기존 규칙 보존. 제안 원 결과는 DOCUMENT-07 |
+| REQ-SCH-002 · newDraft/createType/saveType | 01 choices, 04 list/detail/result, 05·06 → Y/B/D | A1을 복사한 초안 뒤 A2 선택은 08 업무. 해당 초안 A1 유지. 201/200 후 GET 오류 시 ID와 판 보존·카드 조회만 Retry |
+| REQ-SCH-003 · changeDraftCalendar/availabilityIssue/advancedIssue | 01의 포함 후보를 직접 구독, 04~06으로 Y.weekly/advanced와 B 확정 | 비활성 값 보존, 유효한 전체 교체만 성공. 목록 판 충돌은 409, 새 01과 기존 입력 비교. 08·실제 발송 없음 |
+| REQ-SCH-004 · EventBranding/EventTypeCard/EventLinkShare | 04~06 및 ASSET-01·02. Y.branding·hasLogo ↔ EVENT.LOGO | O 편집 로고 실패 시 기존 유지. N 경로 복사 실패는 수동 선택·Retry. 공개 화면으로 이동한 뒤 07 |
+| REQ-SCH-005 · usePublicBooking/BookingSlots | 07 event/month 및 ASSET-02 public. 저장 Y·현재 가용 근거→날짜/instant | P. 구 slug replace, 0건과 실패 구분, 이전 revision 월 응답 폐기. 선택 뒤에도 생성 행 0 |
+| REQ-QUA-001 | scheduling-copy·i18n과 시간 표시 | 한국어·일본어·영어 변경에 원문·시계·선택·의도 유지 |
+| REQ-QUA-002 | editor.saved·D·04 result, 공개 row/month | 로고·상세·월 오류 분리, 성공 후 GET만 재시도 |
+| REQ-QUA-003 | Y/B/D 영속, 목 reset 차이 | 새 문서도 현재 인가 후 ID 조회. 단순 방문 키로 이전 명령 재개 불가 |
+| REQ-QUA-004 | 권한표·C 승인·I 복합 FK | 타 W·초대·회수·재가입·ADMIN 차단, 공개 별도 |
+| REQ-QUA-005 | T1/T2·교체 세대·지연 검사 | 같은 키 입력 교체 409, Y/B/로고/결과/이력 중 일부 실패는 전체 T2 rollback |
+| REQ-QUA-006 | booking-time과 DB 11절 | 정확한 정수 분·현지 요일·UTC DST 표를 각 구현에서 대조 |
+| REQ-QUA-007 | composition·focus·lifetime | Enter 229, 첫 오류·외부 초점·카드 복귀, 확대·좁은 화면·키보드 |
+| REQ-QUA-008 | API 자격·오류·관측 | 명령 키·초안·전화·위치·파일명 로그 금지, P 현재 필드만 |
+| REQ-QUA-009 | useEventImage·ASSET-01/02 | 0바이트·초과·타 문맥 거절, 기존 로고 유지·권한 소실 시 Object URL 폐기 |
+| REQ-QUA-010 | 월 비용·기한·백업 복원 | 긴 비활성 입력·공개 반복·판 역행·연결 소실에 안전 중단. Q-026 실측 전 |
+| REQ-QUA-011 | C/I 관찰·문서 규칙·메일 설정 | 공급자 미확인과 빈 일정 구분, 성공한 외부 실행 없음 |
+| REQ-QUA-012 | 원본과 OneHand·upgrade·삭제 안내 | 표본 스위치·안내·슬롯 선택으로 발송·예약·삭제·결제 성공을 표시하지 않는다 |
+
+### 작성 중 발견과 보완 · C524
+
+Critical은 권한·비밀·의도하지 않은 확정이나 원본 유실 위험, Major는 필수 동작·정합성·복구, Minor는 추적·표시 차이다. 회차 1은 실제 동작과 기존 윤곽의 대조, 2는 변경된 계약에서 소비자와 실패 경로로 되짚은 자체 점검이다. 아래 판정은 정적 대조에 한한다.
+
+| 회차·ID·중요도 | 실제 근거와 영향 | 직접 반영 | 정적 재확인·남은 조건 |
+| --- | --- | --- | --- |
+| 1 C524-01 Critical 합본 권한 | read 전체와 N을 그대로 연결하면 계정·시간표가 노출된다 | 04 list/proposal N, detail과 변경 O, result 원 M/A까지 | 카드/제안에서 I·설정 없음. 01 최소 권한과 일치 |
+| 1 C524-02 Major 소유자 | ownerId는 preview.session에서 온다. 사용자 개인 자료로 보면 탈퇴 때 소실된다 | DB 9~10절 W 귀속과 생성·수정 M/A 고정 | 타 O 편집과 원 승인자 검사는 독립. 실제 위임 Q-027 |
+| 1 C524-03 Major 기본값 | newDraft의 첫 기준을 최신 연결이나 임의 페이지로 바꾸면 A에서 B로 이동한다 | DB 13절 최초 순번과 초안 복사 | D1·D2=A1, D3=A2, 기존 Y 불변. 08 선택 판을 06 조건에서 제외 |
+| 1 C524-04 Major 명시 참조 | selectionRequired가 모든 기존 유형의 사용 불가를 뜻하지 않는다 | RequireCalendars에서 명시 대상과 포함, 현재 관찰 판·기한 재검사 | 기본값만 부적격이면 유효한 다른 저장 ID는 유지. 거절과 503 구분 |
+| 1 C524-05 Major 포함 목록 | EventAvailability는 같은 C에서 포함을 유지하고 마지막 해제 때 all로 돌아간다 | DB B의 복합 키·순서, all의 현재 BUSY/BOTH 정의 | 다른 C 선택은 초기화. 차단·누락을 빈 일정으로 처리하지 않는다 |
+| 1 C524-06 Major 회사명 | createType의 공간 표시명과 문서 회사 정보를 혼용하면 예전 주소의 이름이 달라진다 | COMPANY와 DB 9절에 W.name의 최초 복사 | 06·회사 개명은 불변, 미확인 공개 근거는 이행 차단 |
+| 1 C524-07 Major 주소 | event-path는 W/Y를 사용한다. 이름 자동 생성·slug 유일화는 같은 이름의 별개 유형을 막는다 | 04·07과 값 규격에서 수동 입력, 중복 허용, 현재 slug replace | 예전 링크와 신규 path는 같은 ID다. 복사 실패는 로컬 재시도 |
+| 1 C524-08 Major 숫자 | Number 반올림은 긴 소수의 분 정수 여부를 바꾼다 | DB 11절 원문·단위, 십진 자리 검사, 검산한 분 | 0.1시간은 6분, 0.1분은 거절. 단위 변경과 원문 복구 대조 |
+| 1 C524-09 Major 구간 | availabilityIssue와 셀 토글은 인접·합치기·제외 절단 의미가 다르다 | 7일 고유, 24:00 끝, 배열별 겹침 금지와 계산 시 병합 | 가용 밖/전체 제외 허용, 끝 인접 통과. 비활성 주말도 전달 |
+| 1 C524-10 Critical 숨은 설정 | 빈 버퍼·꺼진 요일·비활성 custom을 제외하면 다시 열 때 입력을 잃는다 | 04 detail과 05·06 공통 필수 구조, 활성 규칙과 구조 검증 분리 | 빈 원문 유지, 다시 켜면 유효성 확인. 영상 전환의 위치 제거는 별도 명시 동작 |
+| 1 C524-11 Critical 전체 저장 | UI 구간 키만 전달하면 부분 조회와 삭제를 구별할 수 없다 | 06에서 이전 판·경로별 source, 새 clientKey, removed의 전체 분할 | 타 유형·종류·판 혼입 차단. 하위 영속 ID 없음. 알림 제거 예시와 상세 대응 |
+| 1 C524-12 Major 수정 판 | saveType은 selectCalendar와 같은 값 처리 방식이 다르다 | Y의 06은 매번 조건부 +1 | 1→2→같은 값 3, 기대 2 충돌 후 재확인 4. 최대에서 추가 변경 금지 |
+| 1 C524-13 Critical 늦은 생성 | unobserved 직후 옛 05가 도착하면 보정본과 함께 생길 수 있다 | D에 편집 문맥·세대와 적용 유일성, T1 결합·T2 확정 | 새 T1 먼저면 옛 실행 차단. 옛 성공 먼저면 그 ID 확인, 보정본 분리. 별개 초안은 독립 |
+| 1 C524-14 Major 최초 결과 | 목의 create 재조회와 save 사본은 이후 수정 시 의미가 다르다 | 04 result, 201·200은 최초 ID·판만 | 저장 후 GET 또는 응답 해석 실패 시 결과와 현재 조회 분리. 재로그인은 확인만 가능 |
+| 1 C524-15 Critical 공개 파일 | 임시 로고와 현재 로고의 assetId만으로 접근하면 타 유형·교체 전 이미지가 열린다 | ASSET 양 정본과 DB 13절에 신규/기존 수신 문맥·현재 refId·재인가 | 신규 실패 시 임시만 유지. 이전 RETAINED 접근 차단. 실물 파기 Q-005 |
+| 1 C524-16 Critical 공개 투영 | PublicEventType과 내부 초안 복사는 비활성 설정·연결 노출 위험 | 07은 실제 표시한 이름·설명·전화/대면 위치·적용 색·현재 로고 등 허용 목록 | 공개 주의 고지, 영상 위치 공란. 로그인으로 필드 확대 없음 |
+| 1 C524-17 Major 시간 의미 | wallInstants·fits가 gap과 fold를 별도로 처리한다 | DB 현지 요일·IANA, 07 가능한 UTC 열거와 실제 경과 분 검산 | 뉴욕 03-08 02:30은 0개, 11-01 01:00은 두 개. 라이브러리·tzdb 대조 잔여 |
+| 1 C524-18 Major 후보 경계 | 09:10 시작과 09:30 후보, 제외 인접·버퍼만 겹침을 구별해야 한다 | 07 자정 기준 30분 격자, lead 등호·현지 마지막 날 포함, 표시 시작일 분류 | 계산 표의 일반·월말·DST 사례를 손으로 재대입. 실제 시험은 미실행 |
+| 1 C524-19 Major 확정 오인 | BookingSlots의 선택과 question·reminders·메일 설정에는 실행 요청이 없다 | 07 읽기, 선택은 방문 내 UTC 키, 별도 슬롯·발송 객체 없음 | 반복 조회와 선택으로 예약·고객·알림 행 0. 원격 busy 보증 Q-027 |
+| 1 C524-20 Major 제안 규칙 | 제안 UI의 04와 DOCUMENT-09의 내부 확인은 다른 시점이다 | PROPOSAL과 DB 13절의 같은 W FK, 잠금 후 가용성 검사 | 09 T1/T2·07 재개 판단에서 승인자→C/I→Y, 과거 규칙과 결과 보존 |
+| 2 C524-21 Critical 공동 확정 | Y 판·개별 포함 B·파일·D가 따로 확정되면 반쪽 성공이 남는다 | DB 10·12절 OLD/NEW와 같은 T 변경 집합 양방향 검사 | 구 B 제거 뒤 C 교체 가능, 필수 이력·후행 제약 실패 시 T2 전체 rollback. 실제 SQL 검증 잔여 |
+| 2 C524-22 Critical 장기 복구 | D 결과 파기·백업 역행 시 같은 편집기가 성공을 반복할 수 있다 | 적용 사실은 RETIRED에도 유일, 원본·지문 정리와 복원 검산 분리 | 기한 뒤 410, 불명 503. 실행 및 파기·키 보존 기간은 Q-005·026 |
+| 2 C524-23 Major 조회 수명 | 분 경계와 표시 시간대 전환 중 이전 월·완료 응답이 남을 수 있다 | 07 asOf·판·선택 전 재확인, 이탈 및 Retry별 방문 검사 | 날짜·시간대·판이 달라진 응답으로 선택 복귀 금지. 계산량·OS 검증 Q-026 |
+| 2 C524-24 Major 달력 버튼 | 목 days 배열 길이를 월 dates만 오는 live에 그대로 쓰면 모든 날짜가 잠긴다 | BookingCalendar·selectDate는 dates 기준, 시간 버튼은 명시일 응답만 | date 없는 월과 선택일 응답, 같은 이름의 두 UTC 후보를 구별한다 |
+| 2 C524-25 Critical 관찰 손상 | C가 있는데 ordinal 1이 없거나 I 또는 개별 포함의 끝 B 유실이면 다른 연결/축소된 전체를 사용할 위험 | 5-23의 count와 itemCount, Y.includedCount와 실제 개별 B의 수·순서 검사를 10·13절과 04에 연결 | 손상은 503. 정상 비가용의 first=null 및 정상 0건과 분리 |
+| 2 C524-26 Major 공유와 관리 | 카드 공유와 O 전용 브랜딩·내부 로고를 동일 권한으로 해석할 수 있다 | 기능·관계·04와 ASSET-02에 N 복사, O 편집·P 현재 로고 구분 | 복사로 07 직접 호출 없음. 공유·삭제 안내 URL로 편집·삭제 불가 |
+| 2 C524-27 Minor 역추적 | 공급자·시간·파일·권한과 품질 위험 일부가 Q 역색인에서 빠져 있었다 | 요구·기능·관계·OPEN_QUESTIONS 양방향 10쌍 반영 | API 소비와 작업 배정은 그대로, 기존 미결 종결 없음 |
+
+### 보완 영향과 단위 전체 자체 점검 결과
+
+- 업무 5개·품질 12개에서 시작해 04 네 분기, 05·06, 07 두 분기와 Y/B/D, 01·08·Assets·제안·Workspace 역방향까지 다시 대조했다. 5-1 공통 헤더·소유 경계, 5-5 로고 및 5-6 이름, 5-15 참조에 정정 반영. AUTH·TEAM·WORKSPACE_TEAM의 현재 권한과 FORM의 게시·명령·첨부 계약 자체는 바꾸지 않았다. 검색·대시보드에 유형용 직접 HTTP나 새 집계 의존이 없어 5-29에는 실제 소비 변경 시 재확인만 남긴다.
+- 요구 125, API 143개·16영역, 작업 29단위, 미결 28묶음. API_OUTLINE 양방향과 API 본문·배정은 334쌍, 요구↔단위 279쌍, 143개 API의 소유 단위 각 1개. 요구↔미결은 369→379쌍. SCH-002 위임 1, SCH-003 처리 규모·공급자 2, SCH-004 접근·인증·보존·파일 자원 4, SCH-005 시간 의미·처리 규모·공급자 3. 신규 요구·API·미결 항목은 없다.
+- 문서만 대상으로 링크·앵커·표·코드 블록·ID 집합·중복 키·diff를 검사했다. 5-23의 DB 5모델과 01~03·08 상세·기존 JSON 26개를 유지하고 신규 17개를 합쳐 43개다. 예시의 생성 1판과 상세 source, 2판의 알림 제거·기존 로고·변경한 slug, 현재 달력과 공개 월·선택일을 다시 대조했다. 02:20Z 월요일 한 날짜, UTC 09:00·09:30·10:30 각 30분이다. 문서에서 수정 가능한 차이는 반영했다.
+- **다음 별도 검토 집중점**은 공개 표시명·위치와 로고의 사용 근거, 최초 위임·선택 부적격과 명시 대상의 차이, 비활성 값과 분할/병합 대응, 미관찰·보정·파기 및 복원 경합, 제안·파일과 지연 검사의 실제 잠금, DST 전환·현재 시각과 부하 상한이다. 정책·공급자 근거 부족과 미실행 검증은 [Q별 조건](OPEN_QUESTIONS.md#q524)을 유지한다.
+- 계획 문서만 변경했다. 실제 제품·시험·SQL·Prisma·브라우저·부하·공급자 검증, 5-24 별도 검토, 5-25 이후 상세 설계, 6단계, 구현·Git stage/커밋·merge·push·배포는 진행하지 않았다.
+
+**5-24 작성 완료 / 별도 검토 대기** · draft.
+
+<a id="stage5-24-review"></a>
+## 5-24 예약 유형·가용 시간·공개 슬롯 · 2026-12-28 KST 별도 검토·보완
+
+[단위와 경계](DETAILED_DESIGN_PLAN.md#unit-5-24) · [작성 당시 기록](#stage5-24-write) · [DB 9~13절](COMMON/DB-SCHEMA/SCHEDULING.md#event-source) · [04~07](COMMON/API-SPEC/SCHEDULING_API.md#event-wire) · [잔여](OPEN_QUESTIONS.md#q524-review). 계약은 draft다.
+
+### 검토 기준과 독립 조사
+
+- 시작은 main `47a4f7132cd64b0a6cdf7ffd326726fd1e9178d3`, 로컬 origin/main 기준 앞섬 12·뒤처짐 0. 기존 추적 변경은 계획 Markdown 17개 +649/−136, staged·미추적 없음. 변경 전후의 HEAD·파일과 작성분을 구분했다. 작성 분량에 보완을 누적하고 검토 이력과 5-23의 26개 JSON을 보존했다.
+- [작성 규칙](DESIGN_WORK_RULES.md)·[검토 규칙](DESIGN_REVIEW_RULES.md) 전체와 예시, 시작 안내·AGENT 색인과 결정 상태를 확인했다. 5-23과 작성 회차에서 사용한 `26b19145`부터 이번 시작까지 계획 밖 추적 차이와 staged·미추적 파일이 없다. 변경 없는 AGENT 146개 Markdown의 선행 확인 범위, BE/FE 구조와 이전 검수 기록을 재사용하고 이번 쟁점의 기술 원문·업무 호출부·검증 함수와 검수 증거는 직접 대조했다. 작성 C 표와 개수를 판정 근거로 삼지 않았다.
+- 1차는 사용자 행동에서 읽기·변경·비저장 분기를 복원하고, 정본에서 소비자·기존 데이터로 역추적했다. 아래 첫 판정과 V 기록에 따라 정본을 수정한 뒤 영향 범위와 미수정 범위를 다시 대조했다. 현행 구현 관찰·후속 live 계약·운영 근거 부족을 구분한다.
+
+| 현행 기준·직접 대조 위치 | 이번 적용과 실제 차이 | 구현 승인 뒤 확인할 반례 |
+| --- | --- | --- |
+| PM 결정 000·021·026·036 및 PLANNING, UXUI 026과 검토표, 원본 분석 색인·목표/검수 이력 | F042는 Cronofy 경유, Google 로그인·동의 화면은 미수록이다. F043 기본·044 고급·045 편집·046 브랜드·047 가용·048 공개일·111 목록·112 복사와 실제 G49~54 채택을 구분한다. 목의 Google 표본은 실제 위임이 아니다 | 미연결·가상 연결 실패와 원격 불명, 미지원 예약 확정·발송 문구, OneHand 헤더 조건 |
+| SOFTWARE_AGENT/BACKEND_AGENT 결정·API_CONTRACT·TRANSACTION·OBSERVABILITY·COMMENT_AND_LOGGING·검토표, BE/AGENTS | API 공통 전송·오류·관측과 DB 12절. main.ts의 전역 ValidationPipe 변환과 AuthGuard.getBearerToken의 분리, RequestIdMiddleware, HttpExceptionFilter의 가변 message/body만으로 원시 중복 키·고정 C05·민감 필드 제거를 충족하지 않는다. 라우트별 파싱 전 보호와 전용 오류 mapper 필요 | guard에서 차단된 요청·중복 Authorization·인코딩 키·payload 초과도 안전한 오류와 요청 ID. 데코레이터 앞 역할/API/기능과 흐름 번호 한글 주석, 로깅 port 구분 |
+| FRONT_AGENT DECISIONS·STATE_AND_DATA·MOCK_FIRST_DEVELOPMENT·WEB_ACCESSIBILITY_AND_LAYOUT·주석·검토표, User/Admin README와 경계 | API 방문·수명 표. page/진입 키, query hook, 컴포넌트 입력, adapter 계약과 공통 client를 나눈다. 목 단일 store의 publish와 원격 저장·GET 분리. Admin 앱 신규 소비 없음 | 한국어·일본어·영어 전환, IME·Enter·Escape·초점·좁은 폭·확대, 동일 URL 새 방문 및 이전 Retry, mock 업무 네트워크 차단, 한글 기능·이유 주석 |
+| DB_SCHEMA·인증·TIME_AND_TIMEZONE_POLICY, 실제 Prisma·SQL | DB 10~13절. 가용은 현지 반복값, 마감·생성은 UTC 순간이다. Prisma의 복합 키와 SQL 부분 UNIQUE·CHECK·전이·지연 검사 역할을 나눈다 | 동일 Y의 B·로고·D 불일치 rollback, 기존 CASCADE 경로와 RESTRICT, Prisma 한글 설명과 DB COMMENT·카탈로그·복원 대조 |
+| COMMON의 전환표·ENVIRONMENT·ERROR·QA 및 5-1 공통 C01~14 | App과 P의 요청 자격·Origin 분리. BE USER_WEB_ORIGIN/ADMIN_WEB_ORIGIN과 공통 설정 경계를 확인했다. 기존 전역 허용 범위를 아래 공개 읽기에 자동 승계하지 않는다. 04~07은 신규다 | CORS/OPTIONS·노출 헤더, 설정 조립 실패·비밀 누락·브라우저 캐시·APM·부분 배포와 구 소비자 차단. 실제 설정값·운영 환경은 검증하지 않았다 |
+
+**실제 소비 복원**
+
+1. pages/scheduling·scheduling-workspace·scheduling-upgrade·calendar-connection·scheduling-entry-context·scheduling-context와 useScheduling/Entry/Mutation/Composition, useCalendarConnection에서 최초·복귀·직접 URL과 잘못된 조합을 대조했다. `/app/scheduling` 및 이전 경로, 연결 유무와 유형 0개, connect/calendars·new·edit·share·delete-info·upgrade를 분리했다. 목의 query 첫 값이나 직접 URL로 안내가 열려도 쓰기 권한은 생기지 않는다. 추가 가상 계정 표본은 store 시험의 범위다.
+2. scheduling-types·copy, EventTypeCard·EventTypeEditor·Details·Availability·AvailabilityRanges·Advanced·Branding·EventLinkShare, event-draft/settings/path, create-scheduling-store와 useEventEditor/Image/Copy/AvailabilityCalendars를 대조했다. 실제 신규는 Details→Availability→Advanced→Branding→Finish다. review-lifetime은 독립 Review 화면의 증거가 아니다. 편집 Save는 현재 단계에서 전체를 검증한다. 목의 직접 호출로 가능한 임의 ID·숨은 video 위치·중복 달력과 화면의 실제 토글을 구별했다.
+3. PublicBookingView·BookingCalendar·BookingSlots와 usePublicBooking, booking-time에서 공개 표시 조건과 클릭 시점까지 따라갔다. 제안은 ProposalAutomationForm/Settings·useProposalAutomation·useAutomationQuery/Save·createProposalAutomationStore의 read/current/저장과 양쪽 proposal-automation 시험을 대조했다. FE 전체에서 개인 설정·회사·검색·대시보드의 전용 유형 소비를 찾지 못했다. 상위 문맥, 정적 안내·클립보드·방문 상태는 별도 HTTP가 없다.
+4. pages의 scheduling·create/draft/edit/focus/public, scheduling-connection·connected, event-types·event-edit·event-draft·public-booking과 router의 connection/list/draft/review/finish/public lifetime 시험, 접근·이탈·복귀 검사를 읽었다. G49~51·B12의 재시도/입력 보존, G52~53의 카드·복사·공개 경계, G54 제안 참조, G83·84 연결·회귀, R11 미지원 범위, TG24·42와 후속 정정의 확인 범위를 대조했다. 사용자 검수는 현재 목의 근거로 한정한다.
+5. BE/src의 전용 라우트 부재, prisma-workspace-access-query의 actors[0], prisma-transaction-manager의 읽기 전용 RepeatableRead와 timeoutMs 위임을 확인했다. 첫 Actor만 반환하면 복수 오류를 놓친다. 명령과 최종 인가에는 단일 M/A 검사, 쓰기 가능한 READ COMMITTED의 TransactionContext·잠금 뒤 새 문장이 필요하다. 기존 generic CRUD·OAuth·알림·문의·오류 보고 경로를 전용 계약에 재사용하지 않는다.
+
+**선행 대조**. 5-1~4의 공개·인증·소속 판·세션·회수, 5-5 양 정본의 수신→현재 참조→보존, 5-6~7 회사·표시 설정, 5-8~13의 부모/ID·조건부 변경·날짜/시간·비공개 경계를 대조했다. 5-14~23의 기존 작성 C 209개와 별도 V 239개의 ID 및 해당 수정 근거를 아래 적용 범위로 분류했다.
+
+| 선행 기록 | 재적용과 제외 경계 |
+| --- | --- |
+| C514-01~19·V514-01~23 / C515-01~15·V515-01~19 | 제안 snapshot과 현재 선택지는 수명이 다르다. 특히 V515-07~09·14·19의 이전 요청과 재실행 경계, 07·09의 결과 판정에 현재 가용성 검사와 원 결과를 분리했다 |
+| C516-01~19·V516-01~23 / C517-01~20·V517-01~25 | V516-19·20·23의 미관찰과 재결합, V517-07·19·23의 전체 PUT·지연 명령·마감에 대입했다. 독립 참조가 없는 구간은 판별 source, 실제 FK가 필요한 달력만 B다 |
+| C518-01~16·V518-01~24 / C519-01~22·V519-01~25 | V518-12·13·18·19·22·23, V519-07·10~12·17~19·23~25의 명시 저장·조건 열·마감·키 유실·파일 잠금을 확인했다. 전송 허가·대사·외부 실행을 설정 저장에 붙이지 않았다 |
+| C520-01~22·V520-01~24 / C521-01~24·V521-01~25 | 과거 결과·늦은 증거·RETIRED와 원 키 재사용 방지, 파일·전체 입력·게시 후 원본 불변 기준을 대입했다. Y는 저장 즉시 최신판을 읽으며 별도 게시·전달 사본이 없다 |
+| C522-01~26·V522-01~25 | 공개 읽기와 내부 권한·미확정 입력·세대 교체·파기·역색인을 대조했다. 07은 제출·접수·제한 자격이 필요 없는 조회다 |
+| C523-01~26·V523-01~26 | V01~06 위임·승인 출처·순번·개수, 07~14 증거와 대사·기한, 15~17 선택과 재생, 18~22 잠금·지연·usableUntil, 23~26 기존 선택·원장·상태까지 대조했다. 08 동일값 no-op과 06 명시 저장을 분리한다 |
+
+### 1차 독립 검토의 발견과 직접 보완
+
+중요도는 공개·데이터 유실·중복 실행 경로를 Critical, 실제 조작·정합성과 복구를 해치는 계약 공백을 Major, 설명·색인 보정을 Minor로 분류했다. 아래의 API와 DB는 각각 Scheduling 공유 정본이다. 보완은 설계 문서에 한정한다.
+
+| ID·중요도 | 실제 입력·근거와 영향 | 수정 위치와 재확인 조건 |
+| --- | --- | --- |
+| V524-01 Critical | SCH-002·005, store.createType은 생성 순간 공간명을 읽는다. Finish 뒤 W 개명이 먼저면 보지 못한 정보가 공개될 수 있다 | 05 expectedWorkspaceName을 앱 문맥에서 확인해 두 T의 W.name과 비교한다. DB 9·12, COMPANY, 04 detail·07에는 최초 복사만 반환한다. 개명 선행 409, 이전 성공 재생은 불변이다 |
+| V524-02 Major | SCH-004·005, event-branding의 showBrand와 public-booking-view 39행에 필요한 조건이 07에서 사라졌다 | DB 11·07의 showOneHand는 bonsai의 공개 boolean이다. false/true와 사용자 이미지 유무를 독립 확인한다 |
+| V524-03 Major | SCH-004·005, eventTextColor의 임계값은 Olive와 Coffee의 실제 일반 글자 대비를 보장하지 못한다 | DB 11에 두 대비 계산과 글자색 대안 명시. 테마 7개·custom 원문은 고정하고 최종 CSS는 Q-026이다 |
+| V524-04 Critical | SCH-003·004, 06의 기존 removed만으로 개별 달력→all, 로고 조회 실패→null을 정상 제거와 구분할 수 없다 | 06·DB 11, 양쪽 Assets 정본에 이전 순서의 제거 ID와 기존 refId 대조. 실제 제거 동작 없는 초깃값 대체를 차단한다 |
+| V524-05 Major | SCH-003, toggleAvailability에서 오른쪽 조각만 남아도 새 키다. 병합·절단 뒤 잘못된 source 중복 위험 | DB 11에 왼쪽 유지·오른쪽 신규, 안정 병합 첫 행, 완전 제거 예를 명시했다. 계산용 병합은 무변경이다 |
+| V524-06 Critical | SCH-002~004, 현재 Y와 과거 D의 값 일치만으로 같은 T의 적용과 B·활성 링크의 단독 변경 금지를 입증할 수 없다 | DB 12와 ASSET에 권한 제한된 T별 예상/실제 변경 집합, 지연 양방향 검산·강제 시점. 구 D 파기와 RETAINED 정리는 제외한다 |
+| V524-07 Major | SCH-002~004, 이전 DTO를 최신 유효성부터 적용하거나 교체 시 새 키로 옛 executionHash를 계산하면 원 성공을 찾지 못한다 | DB 12·04 result에서 구 규격 우선, 기존 키와 실행 문맥으로 대조. 검증 불능은 503이다 |
+| V524-08 Critical | SCH-002~004, Edit inputs 뒤 g2 무효·rollback이면 g1이 적용될 수 있고 draftId만으로 새 탭을 묶을 수 없다 | 05·06 T1/T2 경합표에 최초 g2·세대 점프·원 성공 선행·키/문맥 유실·마감 책임을 분리했다. 미관찰 후 신규 생성 금지 |
+| V524-09 Major | SCH-002~004, 04 result에서 잠금 대기·canResume 표시와 실제 재시도가 혼재했다 | 04·오류표에 OPERATION_PENDING, 현재 M/A 확인, 키만 있을 때 조회, 재로그인·기한 뒤 실행 차단을 대조했다 |
+| V524-10 Major | SCH-002·003, 01 ready는 TARGET만 있는 연결도 가능하다. 옛 연결 만료까지 새 참조 변경의 자격 조건으로 삼으면 복구할 수 없다 | DB 12·13에 전체 BUSY 0, selectionRequired와 유효한 명시값, 이전 귀속 보호와 신규 사용권을 분리했다 |
+| V524-11 Major | PRO-006, 선택지 일부를 전체로 보거나 슬롯 0을 비가용으로 읽을 위험. 5-15에 후행 판정 전 문구 잔존 | 04·PROPOSAL·DOCUMENT의 완전 조회와 집합 비용, 09 양 T·07 재개 잠금, 슬롯 0과 장애 분리. 기존 FK 유지 |
+| V524-12 Major | SCH-002, 04 카드 ID만 같으면 EventTypeEditor.confirmed가 낮은 판도 완료로 쓸 수 있다 | API 수명 표에 결과 판 하한과 확정 후 시작한 GET만 허용. 생성·수정은 다시 실행하지 않는다 |
+| V524-13 Major | SCH-005, BookingCalendar 다음 버튼과 moveMonth의 범위 검사 불일치 | 07에 8→12월 허용 방향 복귀, 지원 연도 밖 차단, 양끝 내부 탐색일과 역전 중단을 명시했다 |
+| V524-14 Major | SCH-005, month의 날짜만 제공할 때 days 길이·빈 월 안내·날짜 클릭이 어긋난다. 선택 전 조회가 dataUpdatedAt을 바꾼다 | dates와 일별 응답 일치, 클릭 대기와 새 문맥 확정, fold 두 instant와 offset 비교로 보완했다 |
+| V524-15 Major | SCH-005, 오래 걸린 결과에 응답 시각만 갱신하면 lead나 자정을 넘긴 후보가 남는다 | 07의 실제 판정 표본·재계산, 표시 zone·tzdb·인가 상한과 409/404/503 분기. 완료 응답 캐시 없음 |
+| V524-16 Major | SCH-002~005, 편집기 상한만 계산하면 상세 source와 전량 교체 크기를 놓친다. 변환 수에서 출력 포맷 비용도 빠졌다 | API 계산 비용에 왕복·노드·출력·동시 예산을 나눴다. Q-026 실측 전 처리량 미확정 |
+| V524-17 Critical | SCH-004·005, 파일명을 감춰도 EVENT_LOGO의 위치 등 메타데이터를 공개할 수 있다 | ASSET-01 수신·이행에서 공개 안전성 입증, 02 현재 참조·최종 허가 검사. 미입증 제공 차단, 실물 검사 잔여 |
+| V524-18 Minor | SCH-002·005, 설정/실행·처리 규모·OneHand 표시의 후속 조건이 직접 역추적되지 않았다 | 요구·기능·관계·질문에 세 쌍 추가. 변경 전 379쌍과 별도로 새 양방향 집합을 비교한다 |
+
+### 작성 당시 27개 판단의 개별 재판정
+
+유지는 근거를 다시 대입해 동일 결론을 얻은 항목이다. 보강·수정은 작성 때 구분한 업무를 유지하면서 아래 조건을 추가하거나 바꿨다. 실행 결과가 필요한 부분은 잔여다.
+
+| 최초 ID·재판정 | 실제 근거·보완 효과 | 반례·부작용과 남는 조건 |
+| --- | --- | --- |
+| C524-01 유지 | store.read 합본을 분리해 N은 카드·최소 선택지, O만 상세 | N으로 01 관리·내부 로고를 우회하지 못한다. 페이지와 상세의 시점은 분리한다 |
+| C524-02 유지 | assertScope의 preview.session.id는 생성 단서다. W 소유와 최초 M/A는 고정한다 | 다른 O 편집 가능, 최초 작성자 탈퇴로 참조가 사라지지 않는다. 달력 위임은 별개다 |
+| C524-03 유지 | newDraft가 ordinal 1의 선택을 복사한다. D1·D2=A1, D3=A2 | B 추가·B2 선택·A2 변경은 앞선 두 초안을 덮지 않는다. 첫 연결 장애 시 자동 대체 금지 |
+| C524-04 보강 | 기본값만 막힌 selectionRequired와 명시한 유효한 다른 I를 분리한다 | V524-10. C 사용 불가·기존 참조 복구와 새로운 선택 자격을 나눴다 |
+| C524-05 보강 | changeDraftCalendar와 포함 토글대로 같은 C에서 유지, 다른 C에서 all이다 | V524-04·10. 마지막 제거도 명시 검산, all은 완전한 같은 C의 현재 BUSY/BOTH다. 원격 free 보장 없음 |
+| C524-06 보강 | session.workspaces의 이름을 최초 복사, 수정에도 불변이다 | V524-01. W 개명과 표시 동의 경합을 막는다. 미설정 회사와 My company 목 대체값을 섞지 않는다 |
+| C524-07 보강 | eventTypePath의 W/Y가 식별자다. 같은 slug 허용, 과거 주소 replace | 미지 query를 반사하지 않는다. 공개 조건·잘못된 escape·이력 왕복은 브라우저 검증 필요 |
+| C524-08 유지 | settingMinutes와 eventDetailsIssue의 Number 오차를 자리수 계산으로 바로잡는다 | 0.575일은 828분, 1.00000000000000001분은 오류. 원문과 단위 유지, 긴 입력 예산은 Q-026 |
+| C524-09 보강 | intervalIssue와 availableRange의 반개방·인접·전체 제외를 대입했다 | V524-05. 셀 토글만 키가 달라질 수 있다. 조회가 병합 배열로 입력을 덮지 않는다 |
+| C524-10 보강 | 꺼진 주말·버퍼·custom도 필수, 값 검증과 계산만 활성 조건이다 | V524-16. 비활성 미완성 입력도 크기와 인코딩 검사를 통과해야 한다 |
+| C524-11 보강 | source와 clientKey는 해당 판 편집용이다. 이전 전체 집합을 유지/제거로 분할한다 | V524-04·05. 유효하나 잘못 구성한 전체 payload의 사용자 의도까지 서버가 알 수 없다 |
+| C524-12 유지 | saveType의 같은 값 저장도 +1, 새 판이 이전 요청을 차단한다 | 08의 choiceOrder·selection revision과 분리, 충돌 때 원문 대조 후 재입력 |
+| C524-13 보강 | 늦은 최초 생성은 Y 생존 키만으로 막기 어렵다. D 문맥·최대 세대가 필요하다 | V524-08. g2 결합 전 g1이 이길 수 있고 다른 문서에서 새 초안까지 병합하지 않는다 |
+| C524-14 보강 | 목의 생성 현재본/수정 최초본 차이를 결과 ID·당시 판으로 통일한다 | V524-07·09·12. 04에서 키 보유와 동일 입력·실행 세대 보유를 구분한다 |
+| C524-15 보강 | Assets에서 EVENT_LOGO 수신과 CURRENT 제공을 나눈다. 새 로고가 실패해도 이전 원본을 유지한다 | V524-04·17. 위치 등 파일 자체와 제거 증표 확인, 전송 개시 뒤 바이트 회수는 불가하다 |
+| C524-16 수정 | PublicBookingView의 회사·설명·회의·전화/장소·색·이미지와 조건부 OneHand 헤더가 필요하다 | V524-01~03. 새 boolean만 추가하고 개인 계정·위임·비활성 설정·파일명은 제외한다 |
+| C524-17 유지 | wallInstants 왕복과 fits의 실제 경과 분으로 gap/fold를 구분한다 | DB 단일 변환으로 fold를 축소하지 않는다. 양쪽 offset과 배포 tzdb 차이는 후속 검증이다 |
+| C524-18 보강 | 30분 격자, 마지막 현지일 포함·뒤 경계 제외, lead 등호를 확인했다 | V524-13·15·16. 지원 범위 양끝·늦은 응답 재계산, 비용은 측정 전 상한이다 |
+| C524-19 유지 | BookingSlots의 선택은 방문 안의 시작 instant다 | 날짜·판 전환 때 재확인, 고객·예약·점유·메일 없는 안내만 유지한다 |
+| C524-20 보강 | G54의 설정 조회와 현재 선택지·추가 직전 참조 판정이 다르다 | V524-11. 09·07 재개는 현재 적격, 과거 규칙·성공은 FK 보존. 읽기 예산 검증 필요 |
+| C524-21 보강 | Y·B·D와 ACTIVE·필수 기록 모두 같은 T2가 필요하다 | V524-06. 즉시 FK 순서와 최종 양방향 검사를 구체화했다. 실 DB 권한·pool·rollback 검증 잔여 |
+| C524-22 보강 | 적용 시각·최대 세대 표지는 RETIRED 후에도 같은 초안을 지킨다 | V524-07~09. 키/판 유실·복구점 불명은 재개 금지, 물리 파기는 Q-005 |
+| C524-23 보강 | useScheduling과 usePublicBooking에서 보존 원본과 최신 조작 가능 결과를 구분한다 | V524-12~15. 저장 후 낮은 판·오래된 시계·다른 방문의 Retry를 거절한다 |
+| C524-24 보강 | 날짜 활성은 dates, 선택은 date별 최신 slots로 바꾼다 | V524-14. 빈 월과 클릭 대기까지 분리, 일자 추가 GET 실패 때 이전 선택 금지 |
+| C524-25 보강 | ordinal 1 유실, itemCount와 includedCount 손상은 빈 목록과 다르다 | V524-04·06·10. 같은 개수 교체는 실제 ID와 입력 대조가 필요하고 복원 시 별도 대사한다 |
+| C524-26 유지 | 일반 카드의 복사·열기와 O만의 편집·공개 로고를 분리한다 | 링크 복사가 07을 부르지 않는다. 주소 안내가 현재 공개 가능성을 보증하지 않는다 |
+| C524-27 보강 | 작성 때 늘린 10쌍은 모두 소비·미결 근거가 있다 | V524-18의 3쌍을 추가했다. 채택한 동작의 재결정이나 새 Q 묶음은 없다 |
+
+### 수정 영향과 단위 전체 재대조
+
+| 요구·API·처리 단위 | 최초 조사 → 보완 후 소비와 영속 경계 | 권한·실패·재진입 확인 |
+| --- | --- | --- |
+| REQ-PRO-006 | DOCUMENT-07 설정·08 리마인더·09 규칙, 04 proposal. settings/rule은 Proposals 소유, 선택지는 현재 W의 Y 순번, 명시 달력 적격과 현재 path | N 선택지는 개별 달력 없음. 제안 권한은 독립, 09와 07 BOUND만 현재 참조를 확인한다. 비가용 false/null, 확인 불가 503. 이름·slug 변경에 기존 규칙 불변 |
+| REQ-SCH-002 | 01 choices, 04 list/detail/result, 05·06 Y와 D. 실제 신규 최초값·소요 시간·명칭·주소·대면/전화/영상·확인 메일과 W명 고정 | N 카드·O 상세·원 M/A인 현재 O 결과. 같은 방식은 위치 유지, 변경 때 초기화. 성공 후 GET만 다시 한다 |
+| REQ-SCH-003 | 01 선택지를 useAvailabilityCalendars가 직접 구독, 04~06의 Y 주간/고급·B를 함께 읽고 쓴다 | 다른 연결의 ID·부분 목록·옛 catalogRevision 거절. 끈 원문·재활성 오류·24:00·중복·인접·전체 제외·마지막 개별 제거와 all 대조. 연결 기본값 변경 08은 두 요구의 직접 호출이 아니다 |
+| REQ-SCH-004 | 04~06 및 ASSET-01·02. 로컬 색 적용/취소, 원문 보존, 5 MiB 포함·0 거절, 이전 로고와 신규 stage, 사용자 로고와 OneHand 표시 분리 | N 카드 공유·O만 관리, 클립보드 실패는 기존 URL 직접 선택·재시도. 새 화면 진입 후에만 07. 이탈 중 늦은 이미지 성공·실패는 폐기 |
+| REQ-SCH-005 | 07 event/month·ASSET-02 P. W/Y와 현재 적격→공개 필드·사용자 로고, 달력·선택 일·UTC 후보 | 로그인 유무와 무관한 P, S 발급 없음. 404·409·503·실제 0건과 로고 단독 실패 분리, 조회가 저장이나 외부 실행을 만들지 않는다 |
+
+| 공통 요구 | 적용 결과와 남는 실행 검증 |
+| --- | --- |
+| REQ-QUA-001 | 언어별 라벨·시각과 서버 입력 원문 분리. 전환 뒤 단계·값·UTC 선택·의도 유지 시험 |
+| REQ-QUA-002 | 요청 순서·phaseId·이탈·재시도·다른 탭·reset/publish 재대조. saved 뒤 조회 실패가 재명령으로 가지 않는지 시험 |
+| REQ-QUA-003 | Y·B와 최소 D·FK 영속, 편집/슬롯 로컬. 재로그인 후 현재 결과·복원 뒤 중복 금지 대사 |
+| REQ-QUA-004 | N/O/J/P/S와 M/A·기기·위임 분리, 회원 재가입·타 W·비Owner 파일·대상 탐색 거절 시험 |
+| REQ-QUA-005 | T1 결합·T2 적용, 같은 판 충돌·정리와 참조 변경·교체 세대·지연 검사 실패 원자성 시험 |
+| REQ-QUA-006 | 현지 날짜와 UTC 경과 분, 환산 정수·계절 시각·서버/브라우저 tzdb 비교. 금액·환전 없음 |
+| REQ-QUA-007 | 대비·키보드·확대·조합 종료·저장 오류 alert·모달 복귀, 외부 초점 유지 확인 필요 |
+| REQ-QUA-008 | 회사·장소 공개 전 확인, query·경로·header와 예외·APM 마스킹, 계정 전환·권한 회수 뒤 캐시 및 CORS 시험 |
+| REQ-QUA-009 | MIME·실제 이미지·메타데이터, 같은 문맥의 stage와 현행 ACTIVE, 바이트 반환 직전 권한 재확인 시험 |
+| REQ-QUA-010 | 응답·잠금·연산 예산·관찰 키·재해 복구를 분리했다. 부하·복원 실측은 Q-026 |
+| REQ-QUA-011 | 승인·완전 관찰과 실제 busy를 구분한다. 메일·알림·회의는 설정까지만, 공급자 근거 Q-027 유지 |
+| REQ-QUA-012 | F042·048의 관찰, OneHand 공개 표시 조건, 업그레이드·삭제 안내와 실제 미제공 범위를 분리했다 |
+
+**객체에서 역추적**
+
+- Y는 05만 W별 순번·최초 이름·작성자와 판 1 생성, 06은 Y 조건부 한 행과 판+1, 04·07은 목적별 읽기다. 7일·고급·브랜드는 규격별 키·타입·상태·값 검사, 영역별 편집기 키는 저장하지 않는다. 색·소수·꺼진 구간·회의 위치와 표시 DTO를 양방향 대조했다. B는 Y와 같은 W/C인 I만, all이면 0행, 개별은 count·순서·중복·이전 제거 집합과 최종 ID 일치가 필요하다.
+- D는 CREATE/UPDATE의 대상 묶음과 BOUND/APPLIED/CLOSED/RETIRED의 시각·결과·지문 필수/금지, 결과 ID와 당시 판, 실행과 재생 마감을 대조했다. 상태별 명시 null 검사로 MATCH SIMPLE과 CHECK UNKNOWN을 보완한다. 복합 FK 대상은 비부분 고유 키다. 새 B 삽입은 Y 다음, C 교체는 이전 B 제거부터다. D의 성공은 새 Y **또는** 한 판의 증가와 함께 한 번만 확정한다. 명령별 별도 원장·하위 편집 이력·월별 슬롯 영속·새 outbox는 필요 없다.
+- C/I/T/E/K 다섯 모델에서 C의 선택과 위임, I의 대상/가용 검사 능력, T와 E의 승인, K의 선택 순번을 대조했다. 04~07은 그 원본을 변경하지 않는다. AssetObject·AssetLink는 Assets, Workspace.name은 Workspace, ProposalAutomationSettings·Rule은 Proposals 소유다. C의 선택이나 Y의 편집이 다른 유형·규칙·회사의 저장값을 바꾸지 않는다. 내부 port에 같은 TransactionContext를 전달한다.
+- 실 Prisma의 User·Workspace·WorkspaceMember·Actor·AuthDevice·AuthSession·UserOAuthAccount와 generic Object/Attribute/Record/RecordAttributeValue/ViewAttributeSetting/ViewGroupSetting 정의, 문의·오류 모델을 확인했다. WorkspaceMemberProject·WorkspaceCompany·Assets·승인·제안은 선행 후보이며 Y/B/D는 신규다. SQL 20260614020000 Schedule·ScheduleDeal, 20260615000000 MeetingNote, 20260722010000 알림, 20260723010000 외부 달력·Source, 20260724020000 메일·OAuth·FollowUp 계열과 변경 기록은 20260910010000 및 20260910020000의 제거까지 추적했다. 날짜형 범용 값과 제거된 업무 행을 이행 자료로 추정하지 않는다. 실제 부모·자식·참조·성공 표지·이력 대사와 SQL 제약 복원이 전환 조건이다.
+
+### 2차 · 영향 범위와 단위 전체를 다시 본 결과
+
+공개 표시와 로고, 현재/보정 입력과 04 재생, 07의 다른 날짜·틀린 판과 실패 복귀를 새 DTO부터 실제 소비 방향으로 재대입했다. 04의 분기별 권한·최소값, 01/08·05/06의 다른 판본, 세 모델의 최초/변경·장애, 수정하지 않은 제안·인증·회원·개인 설정·목 검수 및 품질 12개까지 포함했다. 다음 추가 문제를 정본에 반영했다.
+
+| ID·중요도 | 반례와 영향 | 보완·재확인 |
+| --- | --- | --- |
+| V524-19 Critical | SCH-005, month 실패 시 무조건 제목을 유지하면 공개 권한이 끊긴 뒤에도 이전 전화·장소·로고가 남는다. 503은 외부에서 원인 구분이 어렵다 | API 회수·실패 수명. 403/404 숨김, 409 event부터 갱신, 503 재확인과 별도 이미지 실패 분리. 공개 오류 코드와 반복 대기 충돌 표도 맞췄다 |
+| V524-20 Major | SCH-002~004, 전역 최신 DTO 검사가 T1보다 먼저 구 규격 요청을 제거할 수 있다 | API 공통 전송과 DB 12절. 파싱 전 검사·공통 봉투, 원 판별 검증·최초 성공 우선. 첫 요청에는 현행 DTO를 전부 적용한다 |
+| V524-21 Major | SCH-004·005, 05/06이 LINKED에도 최초 부착 마감을 적용하거나 07이 usableUntil 뒤의 미래 **후보 시각**을 없앨 수 있다 | Assets와 유형 DB, API 예시에 적용 시점 구분. STAGED에서만 최초 마감, 이후 ACTIVE와 현재 접근, 원 결과에는 두 전제 모두 재부과하지 않는다. 메타데이터 거절과 일시 검사 장애도 분리했다 |
+| V524-22 Major | SCH-002, 맨 뒤 Y만 사라지면 max+1과 연속성만으로 순번 재사용을 발견하지 못한다 | DB 10·13절. 생성 기록·파기 후 표지·이력·복원 후 증분과 대조, 신뢰할 수 없으면 재개 차단 |
+
+### 3차 · 보완 영향과 최종 단위 전체 검토
+
+- **수정 영향**. 공개 노출은 내부 입력의 공개 고지→현재 W 비교→생성 당시 이름·로고·표시값→07·02→오류 시 숨김 순서로 재확인했다. 원장에는 이름 원문·파일·자격을 저장하지 않는다. 기한은 T의 마감, C의 사용 관찰, Object의 최초 부착, D의 실행/재생, 슬롯 후보 탈락을 따로 검사했다. 04 result와 05/06 최초 재생은 같은 결과이고 위임이 회수되어도 과거 성공을 재실행하지 않는다. T2와 정리·회수·개명 양 순서, 실제 이행·복구점 근거 소실 시 중단까지 다시 확인했다.
+- **전체 범위**. 다시 복원한 업무 5개·품질 12개, 04 list/detail/proposal/result·05 생성·06 전체 저장·07 event/month와 Y/B/D 전 필드·상태·공개/내부 투영·협력 범위의 추가/제외 ID는 없다. 앞의 요구·객체 표와 C524-01~27 각각에 대해 변경 없는 정상·빈 결과 및 잘못된 입력·다른 W와 대상·시간/수치·권한 회수·중복·충돌·취소·유실·복구·백업을 재대입했다. N은 활성 비초대 소속만, O는 현재 공간 Owner, P는 로그인과 무관한 공개 표시다. Partner·Collaborator의 초대 접근, J 단독, 대기·만료·회수·정지·ADMIN으로 내부 권한을 높이지 않는다. AUTH·TEAM·WORKSPACE_TEAM·FORM의 권한·명령 정본은 변경할 조건이 없다.
+- **예시 대조**. 5-23의 기존 26개를 그 단위 내 순번으로 1~6 미연결·대기·연결·두 I, 7~12 미관찰/결합/적용/종료 및 같은 202의 현재 상태, 13~16 시작 g1 v0→완료 v3, 17~20 다른 시도의 취소 v1·중단 v2, 21~26 선택 0→1과 no-op 판 1·순번 2·재생/409로 확인했다. 5-24의 17개는 1~4 빈 목록·현재 카드·편집 전 detail·수정 후 proposal, 5~9 미관찰/결합/별개 종료/두 적용, 10~13 생성·수정 각 요청/성공, 14~17 공개 event·월·일·충돌이다. 서로 다른 시도의 대안 분기를 한 상태로 잇지 않았다.
+- **예시 연결**. 02:10Z C 첫 A1, A2 선택 후에도 02:15Z 05에서 A1·두 I·관찰 판 0을 유지한다. 한손·Classic·showOneHand=false·로고 유지, 02:18Z 06은 기대 1에서 알림 m/0만 제거, 개별 달력 제거 []·로고 제거 null, call→consult·판 2다. 02:20Z는 03:00Z 전이다. 2026-12-28 월요일 UTC 09~11 네 후보 중 10시 반개방 제외로 09:00·09:30·10:30만 남는다. date 없는 월은 해당 날짜 한 개와 빈 slots, 일 조회는 세 시작과 각 +30분이다.
+- **시간표 역산**. [일반 12행과 전환 7행](COMMON/API-SPEC/SCHEDULING_API.md#api-scheduling-07)의 순서대로 일반 시작 수는 2, 2, 3, 2/1, 2, 2, 1, 1/0, 2/1, 1/0, 2, 2다. 기간 두 날짜와 버퍼·등호 조건을 포함한다. 뉴욕 03-08은 UTC 06·06:30·07 세 개, gap 제외도 3, 뒤 버퍼와 03:00 제외로 1이다. 11-01은 30분 4개·60분 3개·반복 구간 제외 0개·앞 버퍼와 서울 표시 3개다. 런던 03-29·10-25도 각각 23·25시간, 01:30은 0·2개로 다시 계산했다. 월·연도 경계, 표시 날짜와 경과 분, 누적합 비용은 수기/정적 근거다.
+- **대응표**. 요구 125개 중 직접 호출 95개, API 143개·16영역·소유 29단위, 미결 28묶음. API_OUTLINE의 양쪽 표·계약 본문·계획 배정 334쌍, 요구와 단위 본문/역표 279쌍, API 소유 각 한 곳. 04~07 자체는 4+3+3+1=11쌍이다. 요구·기능·관계·미결 역표는 379+3=382쌍이다. 추가는 SCH-002의 Q-015·026, SCH-005의 Q-020이다. 직접 HTTP를 새로 만들지 않았다. 작성 당시 보완한 10쌍은 유지했다.
+- **잔여와 이관**. Q-001·006·007·013은 기존 제안/고객/프로젝트/청구의 권한·실제 범위에 한정하고 Q-011·015·022는 규칙과 설정까지, Q-023·025는 자료/제공 범위에 적용했다. Q-017·020의 FE 채택은 유지한다. [Q-002·003·004·005·026·027](OPEN_QUESTIONS.md#q524-review)의 실운영·공급자·파기·검증 조건은 계약 확정과 전환에 남는다. 원본에서 확인 못 한 계정 동의·실제 busy는 보장하지 않는다. 제품·시험·Prisma·SQL·실 DB·브라우저·부하·외부 공급자를 실행하지 않았다.
+- [5-25](DETAILED_DESIGN_PLAN.md#unit-5-25)는 별도 요청 시 작성 착수 가능하다. 5-1 공통·5-5 영수증·5-9 프로젝트·5-19 입금 원본과 D12 표시를 먼저 대조한다. 수동 수입과 입금 투영의 중복 금지, 표본 제외, 통화별 전체 집계와 필터·페이지, Q-018 개인 비용 표시와 5-26 재확인이 조건이다. 5-29는 언어·복귀·공개 안내 경계만 남기며 새 예약 검색·집계 소비는 확인되지 않았다. 후속 상세·6단계·구현 미착수.
+- 1차 18건과 2차 추가 4건, 총 22건(Critical 6·Major 15·Minor 1)을 정본에 반영했다. 기존 27건은 유지 8·보강 18·수정 1이다. 전체 단위 재검토에서 보완 필요·미확인으로 남은 대상 ID는 없다. 계획 문서만 대상으로 링크·앵커·표·코드 블록·JSON 중복 키와 예시 연결, 수정 파일과 Git diff를 확인했다.
+
+**5-24 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · draft.

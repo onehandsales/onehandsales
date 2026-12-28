@@ -1,6 +1,6 @@
-# 캘린더 연결과 선택 · D11
+# 캘린더 연결·선택과 예약 유형·공개 슬롯 · D11
 
-2026-12-28 KST · **5-23 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · draft. [소유 단위](../../DETAILED_DESIGN_PLAN.md#unit-5-23) · [API 01~03·08](../API-SPEC/SCHEDULING_API.md#calendar-wire) · [근거·점검](../../EXECUTION_PLAN.md#stage5-23-draft-20261228) · [미결](../../OPEN_QUESTIONS.md#calendar-open). 이 파일에서 5-24의 예약 유형·가용 시간·공개 슬롯은 **연결 확인 대기**다. [별도 검토·보완](../../EXECUTION_PLAN.md#stage5-23-review-20261228)
+2026-12-28 KST · **5-23 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · draft. [소유 단위](../../DETAILED_DESIGN_PLAN.md#unit-5-23) · [API 01~03·08](../API-SPEC/SCHEDULING_API.md#calendar-wire) · [근거·점검](../../EXECUTION_PLAN.md#stage5-23-draft-20261228) · [미결](../../OPEN_QUESTIONS.md#calendar-open). 5-23은 1~8절의 C/I/T/E/K를 소유한다. [5-24](#event-source)는 9절 이후의 유형·가용 시간·공개 슬롯을 소유한다. [별도 검토·보완](../../EXECUTION_PLAN.md#stage5-23-review-20261228) · [5-24 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-24-review)
 
 <a id="calendar-source"></a>
 ## 1. 어느 값이 남는가
@@ -271,9 +271,9 @@ STOPPING·HOLD·기한 지난 EXCHANGING과 미진행 WAITING/READY는 기한 �
 | 05/06 → Scheduling.RequireCalendars(ctx,W,M,connectionId,calendarId,includedCalendars,관찰 catalogRevision) | 현재 O와 C 공유→I ID순 공유→유형 원본 순으로 동일 T에서 확인. C의 현 사용 가능성·목록 판본·대상 적격·모든 포함 ID의 귀속/능력을 검사해 검증된 ID와 관찰 판만 전달한다. 다른 계정 혼입·비어 있는 개별 집합·중복은 거절한다. "all"은 해당 연결의 가용 검사 가능 집합을 의미하는 토큰으로 유지한다. 실제 busy 조회 시점·권한·범위는 5-24와 Q-027에서 다시 확인한다. 적격 가용 달력을 확인할 수 없는 상태를 빈 일정으로 간주하지 않는다. 같은 C에서 유형의 대상 달력만 변경하면 포함 목록은 보존하고 다른 C로 직접 이동하면 all로 초기화한다. 목에서 마지막 개별 항목을 빼는 행동도 all로 돌아간다 |
 | 04/07·제안 협력 | 04의 기존 저장 참조는 선택 변경과 독립, 비가용 표시 뒤 신규 확정 차단. 07은 공개 표시·계산용 투영만 쓴다. 5-15 DOCUMENT-07 화면은 [04 proposal](../API-SPEC/SCHEDULING_API.md#api-scheduling-04), DOCUMENT-09는 [RequireProposalEvent](PROPOSAL.md#automation-tx)를 사용한다. 가용성에 C가 필요해지면 유형 선조회와 원 승인자 선행 보호 후 C/I→유형 순으로 보호하고 유형을 잠근 뒤 C로 역호출하지 않는다. 변경 충돌 시 재계획, 비가용 과거 참조 보존. [제안의 같은 잠금 순서](PROPOSAL.md#automation-tx)를 참조한다. 5-29에 연결 정보 제공 없음 |
 
-04의 EventTypeDetail 후보 중 연결·달력·포함 ID는 편집 전용이다. N 목록·제안용 available 계산에는 01의 계정 정보를 우회 반환하지 않는다. 5-24는 실제 권한·최소 투영과 관찰 판 전달, 07의 비가용 시 안전한 반환을 다시 확인한다.
+04의 EventTypeDetail 후보 중 연결·달력·포함 ID는 편집 전용이다. N 목록·제안용 available 계산에는 01의 계정 정보를 우회 반환하지 않는다. 5-24의 [유형 협력](#event-dependencies)과 [공개 반환](../API-SPEC/SCHEDULING_API.md#api-scheduling-07)에서 이 경계를 구체화했다.
 
-01 목록과 항목은 같은 W/M·허용된 C별로 나눠 01의 Group/Default 또는 Option과 전체 수·사용 관찰 상한을 반환한다. 05/06은 명시한 대상과 포함 목록에 대해 동일 context의 사용 가능한 C·catalogRevision과 실제 I를 확인한다. 달력 조회 장애·관찰 소실은 503, 타 W/C·확인할 수 없는 ID는 404, 노출된 목록의 잘못된 형식·빈 배열·중복은 400, 관찰 판 충돌·사용 불가는 409다. 대상은 TARGET/BOTH, 개별 포함은 BUSY/BOTH만 가능하다. 관리 기본값이 selectionRequired여도 유형의 명시 대상·포함값이 유효하면 해당 참조를 따로 검사한다. 전체 집합이 확인되지 않거나 가용 검사 후보가 없으면 임의로 ‘항상 가능’으로 판단하지 않는다. "all"의 실시간 조회가 필요한 경로는 Q-027 근거까지 차단한다. 실제 일정 조회를 현행 목 슬롯의 전제로 추가하지 않는다. 5-24가 저장 때의 구체 오류·가용성 적용 범위를 재검사한다.
+01 목록과 항목은 같은 W/M·허용된 C별로 나눠 01의 Group/Default 또는 Option과 전체 수·사용 관찰 상한을 반환한다. 05/06은 명시한 대상과 포함 목록에 대해 동일 context의 사용 가능한 C·catalogRevision과 실제 I를 확인한다. 달력 조회 장애·관찰 소실은 503, 타 W/C·확인할 수 없는 ID는 404, 노출된 목록의 잘못된 형식·빈 배열·중복은 400, 관찰 판 충돌·사용 불가는 409다. 대상은 TARGET/BOTH, 개별 포함은 BUSY/BOTH만 가능하다. 관리 기본값이 selectionRequired여도 유형의 명시 대상·포함값이 유효하면 해당 참조를 따로 검사한다. 전체 집합이 확인되지 않거나 가용 검사 후보가 없으면 임의로 ‘항상 가능’으로 판단하지 않는다. "all"의 실시간 조회가 필요한 경로는 Q-027 근거까지 차단한다. 실제 일정 조회를 현행 목 슬롯의 전제로 추가하지 않는다. 5-24의 [저장 시 검증](#event-transaction)이 이 조건을 적용한다.
 
 A(순번 1,A1)에서 초안 D1=A/A1/all. B(2,B1) 추가 후 B2를 선택해도 D2=A/A1/all이다. A2로 바꾼 다음 D3=A/A2/all이다. 열어 둔 D1과 기존 유형 A/A1/[A1]은 그대로다. 선택 저장이 유형 저장보다 먼저라도 명시한 원 달력이 여전히 유효하면 선택 revision 변화만으로 저장을 막지 않는다. 반대로 목록/권한 판본이 달라지면 최신값 확인 전 자동 교체하지 않는다. 첫 C가 만료·격리되면 기본값 없음과 원인을 표시하고 B로 전환하지 않는다. 직접 선택은 이미 열린 편집기의 유효한 선택지만 허용한다.
 
@@ -288,3 +288,193 @@ A(순번 1,A1)에서 초안 D1=A/A1/all. B(2,B1) 추가 후 B2를 선택해도 D
 - 신규 FK로 기존 W/M/A의 CASCADE 삭제가 막힐 수 있다. 소속 회수와 물리 삭제를 분리한다. 로그인 세션은 청소 가능하되 과거 M/A·연결·유형 참조를 무단 제거하거나 재귀속하지 않는다. T와 K의 최고 순번·종료 사실, C와 I의 과거 키, 사건 중복 차단값 및 필수 이력을 구 요청/증거 수용 기간에 보존한다. Q-005에서 탈퇴·가명화·참조 분리·구 키 수용 종료·백업 폐기를 결정하기 전 hard delete 금지. 기한 만료는 결과 조회 종료이며 원격 자격 폐기 증명이 아니다.
 - 현재 전용 데이터 이행 자료 없음. 삭제된 외부 일정 테이블·목 표본을 seed하지 않는다. 실제 기존 자료가 발견되면 W/M/A 유일성, 원 주체·위임, 첫 연결 순서, 달력 관계, 중복·고아·NULL·유형 참조, 판본 및 시간 근거를 조사한다. 구 쓰기 차단→호환 reader와 제약 준비→입증된 값만 이행→양방향 검산·제약 검증→읽기/쓰기 일괄 전환. 순서 추측·중복 병합 금지. 실패 시 미전환 유지, 신규 commit 뒤에는 구 writer로 회귀하지 않고 정방향 복구한다.
 - 복원 후 별도 보존한 확정 이력·최고 순번·로그인/키 세대·외부 작업과 대조하기 전 격리한다. 중간 공백·끝 행 유실은 max나 UNIQUE만으로 검출 불가다. 복구 근거가 없으면 비어 보이는 공간도 미사용으로 시작하지 않는다. 장기 미사용·회수·복원 시 자격을 먼저 무효화/격리하고 검증된 재승인 전 원격 사용을 금지한다. Q-026 규모·지연·복구 검증과 Q-027 대사가 선행한다.
+
+<a id="event-source"></a>
+## 9. 5-24 예약 유형·가용 시간·공개 슬롯
+
+2026-12-28 KST · **5-24 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · draft · [별도 검토](../../EXECUTION_PLAN.md#stage5-24-review). [단위](../../DETAILED_DESIGN_PLAN.md#unit-5-24) · [04~07](../API-SPEC/SCHEDULING_API.md#event-wire) · [근거·자체 점검](../../EXECUTION_PLAN.md#stage5-24-write) · [미결](../../OPEN_QUESTIONS.md#q524-review). 이후 절에서 유형은 Y, 포함 달력은 B, 유형 명령은 D로 적는다. C/I/T/E/K는 앞 절과 같다.
+
+| 관찰·값의 수명 | D11의 소유와 대안 판단 |
+| --- | --- |
+| SchedulingState.version은 publish, contextRevision은 시나리오 등 실행 문맥 교체, intent는 편집기 최초 유효 요청과 Retry를 잇는다 | 목의 참조 동일성·배열 인덱스·페이지 방문 키는 저장하지 않는다. C.revision(기본 선택), K.choiceOrder(같은 소속 선택 순번), C.catalogRevision(달력 사용 관찰), Y.revision(유형 전체), D.generation(입력 교체)은 독립이다 |
+| [store](../../../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts)의 eventTypes, eventCompanyNames와 draft | **Scheduling 소유 신규 Y**. 카드와 제안은 같은 ID·삽입 순서, 편집은 전체 입력 하나, 공개는 최신 검증본이다. 테마·요일·알림만 별도 저장하거나 독립 조회하지 않아 설정 행·요일별 7행·구간별 FK 대신 엄격한 JSON 배열과 단일 판본을 택했다. 단일 무형식 JSON은 달력 귀속과 조회 인덱스·판본 비교에 부적합하다 |
+| 가용 검사 목록과 사진 | 외부 참조가 있는 개별 포함만 **신규 B**로 분리한다. 같은 연결의 I와 관계를 SQL로 보장하고 순서를 보존한다. 로고는 5-5 Assets의 기존 설계 Object/Link에만 원본·슬롯, Y에는 일치 검사용 유무만 둔다. 문서 회사 로고·프로필과 무관하다 |
+| 최초 성공과 이후 편집 | **신규 D**. Y에 생성 키만 두면 먼저 실패한 입력과 여러 번의 PUT 원 결과를 잃는다. K의 연결 시도·선택 순번·외부 상태 제약도 맞지 않는다. 생성·수정의 동일한 교체·복구를 한 원장에 둔다. 명령에 원문 snapshot이나 하위 ID 이력을 쌓지 않는다 |
+| PublicEventType, BookingMonth, 링크, 선택 | 읽을 때 Y와 가용 근거를 일치시켜 계산하는 투영. 별도 게시·공유·고객·예약·슬롯 점유·발송·busy·처리권·무제한 편집 이력 테이블 없음. 확정 이력은 DB 공통 필수 이력 port를 사용한다. 5-29에 새 검색 색인이나 대시보드 연결 없음 |
+
+- W 소유. FE ownerId는 useScheduling의 scope.actorId 곧 preview.session.id이며 **생성자 단서**다. 실제 생성 M/A는 검증한 최초 O, 마지막 수정 M/A는 해당 T2의 O. 다른 O도 편집한다. C 최초 승인자·08 변경자·제안 작성자·회사 담당 계정은 각각 독립이다. 작성자 역할 상실·탈퇴·재가입으로 Y나 제안 FK를 재귀속하지 않는다. 원 C 위임 의존성만 [5-23](#calendar-source)에 따라 별도 검사한다.
+- **공개 회사명**은 목 session.workspaces에서 W.id로 찾은 name의 최초 복사다. 이 값의 live 원본은 Workspace.name이다. 05가 Workspace의 이름 조회 port로 잠근 W에서 읽어 그대로 고정한다. 앱의 NAV-01 workspaceName으로 표시하고 사용자가 확인한 expectedWorkspaceName을 T1·T2에서 같은 W.name과 정확히 대조한다. 개명 선행은 재확인, 생성 선행은 첫 복사 유지다. [회사](COMPANY.md)의 WorkspaceCompany.name·organizationName·문서 브랜드와 값이 달라도 교체하지 않는다. 회사 설정 미생성·변경은 무관하다. W 삭제·접근 소실은 거절, 공간명이 없거나 공백·유효하지 않거나 확인한 이름과 다르면 409, 읽기 장애 503. 목의 My company 대체 문자열이나 내부 이메일을 공개하지 않는다. W명 및 전화/장소·설명·이미지의 공개 범위를 생성 전에 알린다. 이행 시 해당 이름의 공개 근거가 없으면 노출을 차단한다.
+- 현행 Prisma에는 Y/B/D도 C/I도 없다. CalendarConnection과 WorkspaceMemberProject, WorkspaceCompany, ProposalAutomationSettings/Rule, AssetObject/Link는 선행 후보이며 W·User·M·Actor·AuthDevice·AuthSession은 실재 기반과 후속 변경을 구별한다. UserOAuthAccount, 범용 ObjectDefinition·AttributeDefinition·RecordDefinition·RecordAttributeValueDefinition, ViewAttributeSettingDefinition·ViewGroupSettingDefinition에는 이 경계의 권한·복합 키·일괄 확정이 없다. 과거 Schedule·ScheduleDeal·MeetingNote·ExternalCalendarConnection/Source·외부 메일·FollowUp 계열을 되살리거나 표본 데이터를 이관하지 않는다.
+
+<a id="event-schema"></a>
+## 10. 물리 사전과 양방향 제약
+
+2절의 타입·기본값·ID·시각·한글 설명·RESTRICT 원칙을 그대로 쓴다. J는 Prisma Json @db.JsonB / PostgreSQL jsonb, ?만 SQL NULL, JSON null은 허용하지 않는다. W는 workspaceId. 세 표 각각 W→Workspace(id), M/A 열이 있는 표는 각 (소속,W)·(사람,W)→2절의 비부분 고유 키. 최초/변경 때 A.type·A.workspaceMemberId·M.userId·현재 계정이 한 사람인지 강제하고 사람을 재배정하지 않는다. ORM nested write의 순서에 기대지 않는다.
+
+### EventType · 작업공간 예약 유형 Y
+
+| 열 | 타입 | 출처·검사와 의미 |
+| --- | --- | --- |
+| id, workspaceId | ID PK, ID | 서버 발급 불변 공개 대상과 소유 W |
+| ordinal, createdAt | 양수, 시 | W별 생성 확정 순번, DB에서 취한 최초 생성 순간 |
+| membershipId, actorId | ID, ID | 최초 생성 소속·사람 |
+| changedMembershipId, changedActorId, changedAt | ID, ID, 시 | 마지막 저장 소속·사람과 확정 순간. 최초에는 생성자와 생성 시각 |
+| revision, formatVersion | 양수, 양수 | 최초 1, 저장마다 +1. 값 해석 규격은 현재 1, 개별 수정으로 바꾸지 않는다 |
+| companyName | 문 | W 표시명 최초 snapshot, 비공백. 생성 후 불변 |
+| name, slug, description | 문, 문, 문 | 제목·주소 꼬리·설명 원문. 11절 길이와 문법. 이름·slug 중복 허용 |
+| meetingType, location, confirmationEmail | EventMeeting, 문, 참 | VIDEO/PHONE/IN_PERSON과 조건부 장소·전화, 메일 설정만 저장 |
+| duration, durationUnit, durationMinutes | 문, EventDurationUnit, 양수 | 입력 원문, MINUTES/HOURS, 서버가 같은 원문에서 검산한 1..1440분 |
+| connectionId, calendarId, catalogRevision | ID, ID, R | 저장자가 명시한 C와 대상 I, 저장 당시 C의 완전 목록 판. 최신 판을 가리키는 FK가 아니다 |
+| includeAll, includedCount, timeZone | 참, R, 문 | all이면 개별 수 0, 개별이면 제출한 ID 개수 1 이상. 기준 IANA zone은 사용자 표시 시간대로 대체 금지 |
+| weekly, advanced, branding | J, J, J | 요일과 구간, 고급 설정, 로고를 제외한 테마 원문. 11절 규격 |
+| hasLogo | 참 | 서버가 최종 EVENT.LOGO 활성 참조에서 정한 유무. 파일 ID·URL·바이트 중복 저장 없음 |
+
+- 비부분 UNIQUE(id,W), UNIQUE(id,connectionId,W), UNIQUE(W,ordinal). (connectionId,W)→C(id,W), (calendarId,connectionId,W)→I(id,connectionId,W). [제안](PROPOSAL.md)의 (eventTypeId,W)는 Y(id,W)만 참조한다. B와 달리 C 변경에 따라 FK가 움직이지 않는다. INDEX(connectionId,W,id)와 INDEX(calendarId,connectionId,W)는 관찰 변경 영향·FK 확인, W 순번 키는 카드와 proposal 순회용이다. 생성 시각 역행·동률에도 기존 순번 유지. createdAt≤changedAt, OLD.changedAt≤NEW.changedAt, OLD.revision+1=NEW.revision은 더 넓은 정수에서 비교. ID·W·최초 주체·순번·생성 시각·회사명 불변. 동일 값 저장도 판본 증가, 08은 Y UPDATE 없음.
+- 05 T2만 W별 EVENT-ORDER 배타 잠금 후 새 문장으로 max(ordinal)+1(최초 1). rollback이면 할당도 소멸한다. sequence의 호출 순서·createdAt/UUID 정렬보다 rows.push의 확정 순서에 가깝다. W 자체를 배타로 잡지 않는다. 삭제 금지, 1부터 빈틈 없는 이행 검산과 백업 대조 실패 시 발급 중단. 순번·revision 최대에서 필요한 증가만 409, 대체·재사용 없이 확장 이행한다.
+
+- 운영 중 순번 연속성과 복원 시 맨 끝 Y의 누락을 구분한다. 양수 UNIQUE에서 count=max(ordinal)로 중간 공백을 확인할 수 있으나 끝 유실은 검출하지 못한다. 정상 경로의 Y 삭제·재번호는 금지한다. 이행/복원·손상 의심 시 W별로 검증한 초기 집합과 이후 실제 생성 적용 기록(파기 후에도 남은 CREATE·appliedAt), 필수 이력과 복구 지점 이후 증분을 대조한다. 같은 복원본의 MAX 하나로 순번을 재개하지 않는다. 근거가 없으면 발급·조회 전환을 차단한다.
+
+### EventTypeCalendar · 개별 가용 확인 달력 B
+
+| 열 | 타입 | 출처·검사와 의미 |
+| --- | --- | --- |
+| eventTypeId, connectionId, workspaceId | ID, ID, ID | 같은 유형·연결·공간. (eventTypeId,connectionId,W)→Y(id,connectionId,W) |
+| calendarId, position | ID, R | (calendarId,connectionId,W)→I(id,connectionId,W), 입력 배열의 0 기반 위치 |
+
+PK(eventTypeId,calendarId), 비부분 UNIQUE(eventTypeId,position), INDEX(calendarId,connectionId,W,eventTypeId)로 참조 역조회. all이면 0행, 아니면 1개 이상이며 min=0, max=count−1. 개별 대상 I 자체 포함은 필수가 아니다. 최초 Y 후 B, 변경 시 Y를 먼저 잠그고 구 B 제거 → Y 조건부 변경 → B 삽입이라 즉시 FK가 순환하지 않는다. 같은 집합·순서·C면 유지한다. B 단독 변경 금지. Y.includedCount는 서버가 유효 입력에서 산출한다. 지연 검사와 상세·가용성 읽기에서 동일 Y의 B 총수와 일치하고 개별이면 position이 연속이어야 한다. 끝 항목 하나가 유실되어도 목록을 줄여 쓰지 않는다. 불일치 시 확정은 rollback, 읽기는 503이다. 수가 같은 잘못된 교체는 개수만으로 검출할 수 없어 쓰기 때 정렬된 position별 ID를 입력과 비교하고 이행·복원 때 확정본과 대조한다. I가 BLOCKED여도 과거 FK 유지, 이행·재확인으로 I 소속을 바꾸지 않는다.
+
+### EventTypeCommand · 유형 변경 의도와 최초 결과 D
+
+| 열 | 타입 | 출처·검사와 의미 |
+| --- | --- | --- |
+| workspaceId, membershipId, actorId | ID, ID, ID | 요청 W·원 소속·실행 사람 |
+| intentHash, draftId, generation | H, ID, 양수 | 제출 키 비교값, 같은 편집기에서 한 확정만 허용하는 문맥 UUID, 제출 세대 |
+| operation, state | EventOperation, EventCommandState | CREATE/UPDATE, BOUND/APPLIED/CLOSED/RETIRED |
+| targetId, expectedRevision | ID?, 양수? | UPDATE에서만 필수 원 유형과 기대 판. CREATE는 양쪽 NULL |
+| bindingVersion, keyVersion, bindingHash, executionHash | 양수?, 양수?, H?, H? | 입력·결과 규격 1, HMAC 키 묶음 판, 최초 입력과 실행 자격 비교값 |
+| boundAt, executeUntil, replayUntil | 시, 시, 시 | 최초 결합과 실행·원 결과 확인의 배타 마감. 최초 서버 결정 후 고정 |
+| appliedAt, closedAt, retiredAt | 시?, 시?, 시? | 성공·실행 종료·결과 파기 순간 |
+| resultId, resultRevision | ID?, 양수? | 최초 적용된 Y와 당시 판본. status는 CREATE 201, UPDATE 200에서 도출 |
+
+- PK(W,membershipId,intentHash). 비부분 UNIQUE(W,membershipId,draftId,generation)로 최대 세대 확인, **각각** WHERE state=BOUND 및 WHERE appliedAt IS NOT NULL인 부분 UNIQUE(W,membershipId,draftId)로 실행 후보 하나·전체 성공 하나. UNIQUE(resultId,resultRevision) WHERE resultId IS NOT NULL. FK(targetId,W), (resultId,W) 각각 → Y(id,W). MATCH SIMPLE의 null 생략은 표의 명시 분기에만 허용한다. INDEX(targetId,W)와 BOUND executeUntil, APPLIED/CLOSED replayUntil 부분 인덱스는 영향·기한 처리용이다. 큰 본문 GIN·비밀 지문 검색·중복 정렬 인덱스는 쓰기 비용 때문에 두지 않는다.
+- 같은 문맥의 W/M/A·operation·target 고정, expectation은 새 세대에서 재확인한 판으로 바꿀 수 있다. generation은 FE가 유효 제출을 고칠 때만 증가, 순번이 건너뛸 수 있다. 최초 관찰이 2여도 1을 거절한다. 같은 세대의 다른 키는 STATE_CONFLICT다. 성공 뒤 같은 문맥에 추가 INSERT 불가. 실행 중인 행은 항상 최대 세대이며 성공과 공존 불가. 최대 양수에서는 재순환 금지. **기한 전에 닫은 결과도** 원래 replayUntil까지만 제공한다.
+
+| 전이 | 반드시 존재하는 값 | 금지·불변 조건 |
+| --- | --- | --- |
+| 최초 → BOUND | 공통 필수 열, 규격·키판·두 지문, operation별 대상 묶음 | 세 전이 시각·두 결과 모두 NULL. boundAt < executeUntil < replayUntil |
+| BOUND → APPLIED | executionHash 외 기존 결합 + appliedAt과 결과 두 열, boundAt≤appliedAt<executeUntil | closedAt·retiredAt NULL. CREATE 결과 판 1, UPDATE 결과 ID=targetId·판=expectedRevision+1 |
+| BOUND → CLOSED | executionHash 외 기존 결합 + closedAt≥boundAt. 교체·확정 불가·실행 만료 | appliedAt·retiredAt·결과 NULL. transient rollback과 commit 응답 유실을 종료로 단정하지 않는다 |
+| APPLIED 또는 CLOSED → RETIRED | 기존 둘 중 정확히 한 전이 시각 및 retiredAt≥replayUntil, 두 선행 시각 중 존재하는 것 이상 | 규격·키판·지문·결과 두 열 NULL로 정리. PK·문맥·세대·operation·요청 대상 묶음·선후·성공 표지는 재실행 금지용으로 남긴다 |
+
+executionHash는 BOUND에서만 필수이고 벗어날 때 NULL로 지운다. 결합 판·키판·bindingHash는 RETIRED 이전에만 필수다. 모든 CHECK는 필수의 IS NOT NULL과 금지의 IS NULL, 분기식 IS TRUE를 결합한다. SQL UNKNOWN 또는 JSON null 통과를 금지한다. UPDATE trigger는 표의 OLD→NEW 때만 열 집합을 허용하고 기한·출처 변경, DELETE·재개방을 막는다. 실행 기한이 지난 BOUND는 먼저 CLOSED로 바꾸고 이후 파기한다. 마감 시각 자체가 적용을 제한하며 정리 지연은 연장이 아니다. 최소 표지의 물리 삭제·익명화는 Q-005의 복원 후 재실행 차단 대책과 함께 결정한다.
+
+<a id="event-values"></a>
+## 11. 초안과 DB가 공유하는 값 규격 1
+
+[기본·구간](../../../../FE/user-web/src/features/scheduling/model/event-draft.ts) · [고급·브랜드](../../../../FE/user-web/src/features/scheduling/model/event-settings.ts) · [편집기](../../../../FE/user-web/src/features/scheduling/hooks/use-event-editor.ts). 원시 전송 검사 → 필수 키·타입·문자 → 아래 순수 규칙 → 권한 안의 실제 귀속·판본·파일 → 같은 규격 저장. 읽을 때도 규격과 파생값을 확인한다.
+
+| 입력과 최초값 | FE 확인과 서버·저장 기준 |
+| --- | --- |
+| name "", slug "" | 이름은 ECMAScript trim 비공백, **원문** 1~160 UTF-16 단위. 이름 변경이 slug를 만들거나 바꾸지 않는다. 사용자가 직접 쓴 slug 전체가 ASCII `[a-z0-9]+(?:-[a-z0-9]+)*`, 1~100. 대문자·비ASCII·앞뒤/연속 하이픈·공백·구분자·% 인코딩을 본문에서 수정해 받지 않는다 |
+| meetingType video, location "", description "", confirmationEmail true | video·phone·in-person만 enum으로 일대일 변환. 같은 방식 재선택은 유지, 다른 방식은 chooseMeeting이 위치를 지운다. 전화·대면은 trim 비공백, 원문 ≤500. 전화번호 정규식 추가 없음. 영상은 화면에 위치 입력이 없어 빈 문자열만 받는다. 목 직접 호출의 숨은 값은 공개 유출 방지를 위해 이행 확인 전 격리. 설명 최대 4000, 빈 값·공백 허용. disabled Google Meet와 체크값으로 회의·발송 없음 |
+| duration "30", durationUnit minutes | minutes/hours, 1..1440 정수 분. 원문과 단위로만 편집 복원, 카드·공개·계산은 검산한 분 사용 |
+| timezone Asia/Kuala_Lumpur | Asia/Kuala_Lumpur, Asia/Seoul, UTC, America/New_York, Europe/London 정확히 다섯 값. wire timezone↔Y.timeZone, 방문자의 timeZone과 분리 |
+| weekly | 저장 배열은 정확히 7개의 {day:정수 0..6,enabled:참,ranges:구간[],excluded:구간[]}. 일요일 0부터 토요일 6까지 각 한 번, 신규는 월~금만 활성. **꺼진 주말도** 처음에 09:00~17:00 한 행, 제외 없음. 배열 순서는 보존하고 계산은 day로 찾는다. 구간 저장형은 {start:문,end:문} |
+| advanced | {horizonDays:문,lead:문,leadUnit:단위,before:버퍼,after:버퍼,question:참,reminders:알림[]}. horizonDays "30"은 ASCII 숫자 한 개 이상으로 0..365 현지 일. lead "8" hours는 0..525600분. question false는 고정 질문 사용 스위치이며 질문 원문·답변 수신 없음 |
+| 버퍼와 알림 | 버퍼 {enabled:참,value:문,unit:단위} 각각 false,"15",minutes, 켜면 0..1440분. 꺼도 빈 값·미완성 원문과 단위 유지, 계산만 0. 알림 {value:문,unit:단위} 0..5행, 최초 **한 행** "1" hours. 추가도 같은 값, 중복 시각 허용, 각 0..525600분. lead·버퍼·알림 단위는 minutes/hours/days. 재활성 시 다시 검사 |
+| branding | {theme:문,custom:{background:문,accent:문},bonsai:참}. 최초 Standard와 그 색, false. 사용자 색 편집 중에는 지역 초안, 취소는 원복, 적용 후 테마를 바꿔도 custom을 유지. Custom Theme에서만 각 값이 ASCII #와 6자리 hex 전체 일치, 대소문자 보존·공백 금지. 비활성 원문은 문자열로만 보존하고 CSS에 적용하지 않는다. 목의 in 검사 대신 정확한 일곱 이름만 허용. bonsai는 기존 스위치 저장값으로, true이면 07의 showOneHand를 통해 OneHand 헤더를 표시한다 |
+| logo·포함 목록 | wire의 별도 assetId/null과 includedCalendars가 참조를 결정한다. DB JSON에는 File·URL·자격·선택지·I 사본이 없다 |
+
+테마별 배경/강조는 Standard #e6ebec/#d8dfe0, Classic #084c3b/#5c7b61, Sunrise #ffa52f/#ffd235, Sky #c2e6e3/#9dcfd0, Coffee #242b27/#9b735d, Olive #737b72/#90968c, Custom Theme는 저장한 두 색이다. 서버의 공개 투영은 적용 색만 반환한다. eventTextColor의 대비 처리와 키보드 초점 대비를 따로 확인한다.
+
+- **대비 반례**. eventTextColor는 상대 휘도 0.179를 넘으면 #0b1713을 고른다. 이 글자의 휘도는 약 0.0073이라 Olive 배경 #737b72(0.1903)는 약 4.19대1, Coffee 강조 #9b735d(0.2002)는 약 4.37대1이다. [일반 본문 대비 기준](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) 4.5에 미달한다. live는 각 실제 바탕과 현재 글자의 비를 반올림 전에 확인하고 부족할 때 검정/흰색 중 높은 쪽을 쓴다. 저장 색이나 테마를 바꾸지 않는다. 선택·포커스·비활성·겹친 배경의 최종 CSS는 Q-026에서 확인한다.
+- **수치 검산**. 001.50 hours는 90분, .5와 1.은 문법 오류다. Number 곱도 0.1 hours→6, 0.55 hours→33이지만 0.575 days→827.9999999999999여서 목의 정수 검사를 실패한다. 정확한 575×1440÷1000=828로 양쪽을 통일한다. 1.00000000000000001 minutes는 Number에서 1로 접혀도 거절한다. 이 두 차이는 정수 분 규칙의 구현 오차다. 원문 손실을 막고 0.1 minutes의 0.1분·활성 버퍼 1.5 days의 2160분을 반올림/절단으로 통과시키지 않는다. 꺼진 입력의 원문은 재활성 전 계산에 넣지 않는다.
+
+- 일반 텍스트는 유효 UTF-8과 Unicode scalar만, 조합형·한/일·이모지·내부 공백·외곽 공백을 정규화·절단하지 않는다. 보조 평면은 두 단위, 결합 문자는 각각 센다. NUL·고립 surrogate·잘못된 인코딩은 거절한다. 단일행의 CR/LF는 브라우저 입력에서 남지 않아 HTTP에서 거절, 설명 textarea는 CRLF와 CR을 LF로 맞춘 뒤 길이·지문·저장에 같은 문자열을 쓴다. 탭은 본문에 보존하되 필수성은 trim으로 확인한다. 그 밖의 C0·DEL 제어문자는 저장 전 오류로 알리고 몰래 제거하지 않는다. SQL btrim·length와 JS trim·length의 차이 때문에 공백 집합과 UTF-16 길이 함수를 이행 규격에 고정한다.
+- **십진수**. 활성 값은 ASCII `[0-9]+(?:\.[0-9]+)?` 전체 일치. 0·00·001.50 허용 여부는 이어지는 값 검사에 따른다. +1, −1, -0, .5, 1., 공백, 지수·쉼표·Infinity·NaN은 오류. 단위만 바꿔도 원문은 그대로이며 1 hours→1 minutes는 60→1분이다. 목의 Number×계수 후 isInteger는 0.07시간처럼 4.2분을 거절하나 0.55시간=33분 등 정확한 환산은 십진 기준으로 판정한다. 0.575일은 828분이며 이진 부동소수점 곱이 정수 바로 아래로 내려가는 경우에도 허용한다. 0.1시간=6분, 0.1분 불가, 1.5일=2160분은 lead·알림만 가능, 24시간·365일은 해당 상한 포함. MAX_SAFE_INTEGER와 더 큰 값은 변환 전 범위 밖. 1.00000000000000001분의 Number 반올림 성공은 그대로 채택하지 않는다.
+- 부호 없는 자리열 n, 소수 자릿수 s, 계수 f=1/60/1440 중 하나에 대해 n×f가 10^s로 나누어떨어지고 몫이 범위 안이어야 한다. 선행·소수 말단 0은 계산 복사본에서만 제거. 기약 소수 자릿수가 2와 5의 계수로 가능한 한계(각 f의 2·5 인수 개수 중 큰 값)를 넘으면 비정수다. 유효 정수부 길이와 계수를 먼저 검사해 거대한 지수·부동소수점·무제한 Decimal 생성을 피한다. 원문 저장은 Decimal 단독의 01.00 손실과 분 단독의 단위 손실을 막는다. 지문도 원문 기준이라 01과 1은 다르다.
+- **구간**. 활성일 ranges 최소 1, excluded 0 이상. HH:mm은 00:00..23:59, end만 24:00=1440 허용. 초·24:01·역전·동일·자정 통과 불가. 두 배열을 각각 분으로 복사 정렬해 이전 end>다음 start이면 부분·포함·동일 모두 거절한다. 인접은 허용하고 계산에서만 연속 합친다. [start,end)에서 제외와 양의 길이로 겹치는 분을 뺀다. 가용 밖·전체·여러 구간에 걸친 제외도 저장 가능, 빈 결과는 정상이다. 전 요일 꺼짐도 가능하다. 비활성은 빈 배열·빈 시각·겹친 수정 중 문자열도 보존, 구조와 문자만 검사하고 다시 켤 때 값 검증. 마지막 range 제거 후 활성 저장은 차단한다.
+- AvailabilityRanges의 명시 추가는 빈 두 칸, 제거는 해당 키 한 행이다. EventAvailability의 17칸 창은 시작 540분, 이동 0..930분에서 30분 칸을 표시한다. 양쪽 배열이 유효할 때만 셀을 토글한다. 이미 전부 가능하면 그 칸을 제외에 합치고, 아니면 겹치는 제외를 잘라 양쪽을 보존하며 가용에 합치고 켠다. 이 **편집**이 만든 병합·분할과 계산용 임시 정렬을 구분한다. 화면을 닫거나 비활성화하는 것만으로 영속 삭제하지 않는다.
+- DB는 scalar CHECK와 규격별 순수 함수로 jsonb_typeof, 정확한 키 집합·null 부재·배열 길이·각 원소의 타입·정수·일곱 고유 day·단위·active 분기·색·겹침·durationMinutes 일치를 검사한다. 비객체에 키 순회·문자열에 숫자 cast를 먼저 적용하지 않는다. 타입 확인 뒤 분기하고 오류는 거절한다. 원시 중복 키와 숫자 표기는 jsonb 변환 전 검사만 가능하다. 외부 표를 참조하는 함수·시계·현재 tzdb를 CHECK에 넣지 않는다.
+
+### 전체 PUT의 행 대응과 누락 방지
+
+1. 범위·제외·리마인더의 목 id는 UI 조작 키다. 독립 CRUD·제안 FK·과거 응답 해석이 없어 영속 ID와 별도 이력은 생략한다. **04 detail의 완전한 특정 판**에서만 유효한 source를 서버가 `{Y.id}/{revision}/{경로}/{0기반순번}`으로 재구성한다. 경로는 d0r..d6r, d0x..d6x 또는 m(알림). ASCII 정규 십진이다. 이 값은 권한 증명이 아니다. 신규는 FE UUID v4 clientKey만, 기존은 source만 받는다. 양쪽 모두 저장 JSON에서 제거한다.
+2. 06은 잠금 뒤 전 판의 모든 source를 재생성한다. 같은 경로에 한 번 유지한 source와 removed에 한 번 열거한 source가 교집합 없이 그 집합을 정확히 덮어야 한다. 타 Y·판·요일·종류, 중복 clientKey(본문 전체), 빈 키, 누락·몰래 이동은 거절한다. 삭제 후 다시 추가·병합·분할은 사라진 키를 제거하고 생성 부분은 새 키, 남은 동일 행은 원 source다. 같은 경로에서만 재정렬 가능. 05에는 기존/제거 키가 없다. 06에 신규만 보내고 제거 목록을 생략할 수 없다.
+3. 전체 detail에서 지원하는 규격의 원본과 독립 편집본을 만들고 실제 제거 동작에서만 removed를 누적한다. 페이지 일부·목록·공개 투영·외부 목록 재조회로 편집을 초기화하거나 차집합 전체를 자동 삭제하지 않는다. 숨김 설정도 필수, 끄기 전에 편집한 값이 있어도 보존한다. 구형 필드 누락·모르는 판은 저장 불가. 사용자가 실제로 지운 동작과 완전하지만 잘못 만든 payload를 서버만으로 구별할 수 없어 adapter의 숨김·편집 이력을 후속 시험한다. 성공 후 편집기가 종료되어 영속 키 대응표가 필요 없다. 다음 편집은 최신 detail로 키를 다시 만들며 유실된 저장 응답을 다른 판의 순번에 맞춰 복원하지 않는다.
+
+4. **편집 예**. 일요일 제외 x0=09~11에서 09:30~10을 다시 열면 왼쪽 09~09:30만 x0 유지, 오른쪽 10~11은 신규 키다. 09~09:30을 열어 오른쪽만 남으면 목의 새 ID처럼 오른쪽에 신규 키를 주고 x0는 removed에 둔다. 09~09:30 r0와 10~11 r1 사이를 채우면 시작 순 안정 정렬의 첫 행 r0만 남겨 09~11로 바꾸고 r1 제거다. 신규 구간이 앞서 병합되면 신규만 남을 수도 있다. 사라진 신규 키는 removed에 넣지 않는다. 순서만 바꾸면 source는 유지하고 새 배열 순서로 저장한다. detail 재조회 전에는 다음 판 source를 만들어 쓰지 않는다.
+5. **참조 삭제**. B의 이전 순서 [I2,I1]에서 [I1,I3]이면 제거 [I2], all 또는 다른 C면 [I2,I1] 전부다. 같은 집합의 재배열은 제거 []다. 이전 ACTIVE의 유지/교체/제거에는 06의 removedLogoRefId와 assetId 조합을 잠근 W/Y의 한 참조에 대조한다. 새 ID는 원 편집에 허용된 stage만 받는다. 같은 개수로 바꿔도 제거·유지와 최종 순서를 각각 확인한다. Y의 판·제거 증표·B·활성 로고가 모두 맞기 전에 하나도 바꾸지 않는다. 두 제거 필드는 명령 결합에만 남고 별도 참조 이력으로 저장하지 않는다.
+
+<a id="event-transaction"></a>
+## 12. 변경의 순서·재시도·원 결과
+
+### 입력을 바꿀 때의 경쟁
+
+- 편집기마다 UUID v4 draftId를 한 번 생성, 처음 유효한 제출은 generation=1과 임의 UUID v4 Idempotency-Key를 가진다. 같은 입력 Retry는 세 값·대상·판본·로고·행 키·배열 순서를 고정한다. 실패 후 Edit inputs는 원 시도를 보관하고 같은 draftId에서 세대와 명령 키를 새로 준비한다. 새 유효 입력이 **서버 T1에 결합될 때** 이전 실행을 막는다. 사용자가 편집 버튼을 누른 순간이나 abort로 실행이 취소되는 보장은 없다.
+- 단일 T도 성공 중복은 막지만 미확정 중 수정 전후 입력을 묶지 못한다. 수정의 기대 판만으로도 옛 요청이 먼저 확정될 수 있다. 두 명령에 D의 T1/T2를 공용으로 쓰며 교체 체인·외부 lease를 추가하지 않는다. 독립 초안/탭은 이름·slug가 같아도 합치지 않는다. 동일 키를 다른 초안·operation·유형에 사용하면 409다.
+- 4절의 규격 1과 같은 바이트 규칙. intentHash는 ASCII EVENT-INTENT, 0바이트 한 개, 원 UUID 네트워크순 16바이트의 SHA-256. HMAC-SHA-256의 용도 분리 키로 bindingHash는 [EVENT-BIND,1,W,M,A,intentHash,operation,targetId 또는 null,X-Asset-Draft 또는 null,정규 DTO], executionHash는 [EVENT-EXEC,1,W,M,A,intentHash,userId,M.revision,sessionId,loginVersion]을 계산한다. DTO 객체는 **키 ASCII 오름차순의 [키,값] 배열로 재귀 변환**, 배열은 원 순서, 정수·bool·null은 JSON 값, 문자열은 UTF-8 JSON.stringify 규칙. 빈칸·정밀도·clientKey·removed·removedCalendarIds·removedLogoRefId·assetId와 05의 expectedWorkspaceName도 해당 DTO에 포함, 서버의 현재 이름·시각·요청 ID 제외. 다이제스트 일정 시간 비교. 원 입력·키·파일은 D에 넣지 않는다. 구 규격과 검증 키를 기한까지 격리 보존하며 회전 후에도 기존 입력으로 재검증한다.
+- **T1**. 공통 전송·원시 구조와 경로·키 형식, 현재 O와 원 M/A·W를 검사한다. 이 단계에서 최신 규격으로 DTO를 변환하거나 현재 부모를 필수로 읽지 않는다. 기존 키는 현재 M/A의 결과 기한과 RETIRED 여부를 먼저 확인하고 기한 안에서 원 규격으로 입력 비교 후 APPLIED이면 현재 O에게 최초 ID·판만 재생한다. 현재 달력·로고·옛 expectedRevision 검사는 새 실행에만 적용한다. CLOSED 또는 만료는 재실행 불가. BOUND는 같은 실행 세대·입력·실행 기한만 T2로 간다. 첫 키면 현행 규격으로 유효 구조·문자·값 확인 후 같은 문맥의 성공(파기 후 표지 포함), 기존 대상 불일치, 같거나 낮은 세대를 먼저 거절한다. 유효한 대상·새 기대 판·공개 이름 비교(05)·source 분할·참조 제거(06)·달력·파일을 검사하고 이전 BOUND 종료와 새 BOUND 삽입을 함께 확정한다. 교체는 같은 로그인·소속 판의 미마감 BOUND만 가능하다. 실행 자격이 달라졌다면 원 요청을 진행하거나 그 권한으로 종료시키지 않고 원 세대의 무효·마감을 서버가 확정한 뒤 새 입력을 받는다. 새 요청의 검증 실패·T1 rollback은 이전 요청을 닫지 않는다. 아직 적용 가능함을 알려 기존 결과부터 조회한다.
+- **T2**. 같은 키와 문맥을 다시 잠그고 현재 최대 BOUND·원 실행자·기한·입력과 모든 확정 조건을 재확인한다. CREATE는 W 이름·순번·Y v1, UPDATE는 `WHERE id=? AND workspaceId=? AND revision=?`로 정확히 한 행과 v+1을 얻는다. B·로고·최종 hasLogo·D APPLIED·필수 이력을 같이 commit한다. UPDATE에서 Y와 리비전 필드는 한 번만 쓴다. 유효하지 않은 세대/기한은 무효화하고, 영구 충돌은 업무 변경 없이 확인된 BOUND만 CLOSED로 끝낸다. 부분 실패 시 전체 T2 rollback, T1 결합만 남는다. commit 불명은 실패로 닫지 않는다. 적용 뒤 더 큰 판이 있어도 동일 키는 최초 판을 돌려준다. D.appliedAt은 생성이면 Y.createdAt, 생성·수정 모두 Y.changedAt과 같은 DB 표본이다.
+- 새 세대가 먼저 결합하면 지연된 T1은 최대 세대, 옛 T2는 CLOSED에서 막힌다. 원 T2 먼저면 새 세대는 409 DRAFT_APPLIED, 원 키로 결과를 읽고 아직 저장하지 않은 내용을 분리해 현재 detail과 대조한다. 같은 세대 다른 키는 409, 서로 다른 독립 초안은 별도 생성, 독립 06은 같은 판 중 하나만 성공한다. unobserved는 조회 시점의 부재다. 원 키·초안 유실 시 목록으로 돌아가 현재 결과를 확인하고 자동 새 생성 금지. 별개 문서에서 같은 이름으로 다시 시작한 독립 요청까지 중복 방지하지 않는다.
+- **기한**. 최초 결합부터 고정된 두 마감(Q-005·026의 정책값), 실행 시점에는 01의 usableUntil(C.validUntil)·임시 파일 expiresAt도 별개로 검사한다. 대기 후 DB 현재 시각이 각 경계 이상이면 그 경계가 보호하는 동작만 중단한다. 임시 기한은 STAGED의 최초 연결에만 적용하며 이미 LINKED인 로고 유지·원 결과 확인에 적용하지 않는다. 시계 역행·키 유실·복원 정합성 불명은 503 RESULT_UNKNOWN, 마감·종료·회수 상태를 되돌리지 않는다. result는 최신 소속 헤더의 동일 M/A·현재 O에게만 허용한다. refresh로 유지한 원 세션과 달리 재로그인/역할 판 변경은 과거 BOUND 재개 불가, 재가입은 다른 M이다. 민감한 원 실행 정보 없이 결과의 확인과 처리 재개를 구분한다.
+
+**D의 결정 순서와 한계**
+
+| 같은 W/M 문맥에서 관찰한 순서 | 변경 가능 범위와 복구 |
+| --- | --- |
+| 05 원 키 k1 미도착 또는 T1 rollback → 보정 k2/g2 T1 먼저 commit | 최대 세대 2. 늦은 g1은 409 STATE_CONFLICT, 세대 건너뜀도 같은 비교다. 최대 세대는 성공뿐 아니라 CLOSED·RETIRED를 포함해 구한다. 과거 요청이 새 키만 써도 동일하다 |
+| g1 BOUND → 새 g2가 무효·T1 실패 → g1 T2 | g1이 여전히 적용될 수 있다. g2를 실패로 알리고 두 입력을 분리해 k1부터 확인한다. g2가 유효하면 원 **k1 행의 intentHash·keyVersion**과 현재 실행 문맥으로 g1.executionHash를 검사하고 g1 종료와 g2 결합을 같은 T에서 처리한다. g3가 먼저 결합하면 g2도 낮은 세대다 |
+| 06 g1 예상 7 → g2 예상 7 | g2 T1이 이기면 g1 실행 불가. g1 T2가 이기면 Y=8, g2는 DRAFT_APPLIED. 다른 draft의 예상 7은 REVISION_CONFLICT다. 새 로그인에서 같은 소속이어도 원 실행이 불가능하면 기존 결합을 새 자격으로 갈아 끼우지 않는다 |
+| 같은 키 재전송·기한 경계 | 재생은 키에서 찾은 D의 규격으로 요청 전체를 재구성한다. 같은 키로 대상·세대·기대 판·한 글자·제거 순서라도 바꾸면 409 IDEMPOTENCY_MISMATCH. 정확히 executeUntil부터는 BOUND도 실행 불가, APPLIED는 replayUntil 미만까지 확인 가능하다. 동일 문맥의 성공 표지는 결과 폐기 뒤에도 **새 키**를 막는다 |
+| 원 키/입력·파일·문맥 유실 | 원 키만 있으면 04 result로 확인만 가능하다. 입력 없이 재개하지 않는다. 키를 잃어도 draftId와 최대 발급 세대·원 실행 문맥이 확실하면 사용자가 확인한 더 높은 세대로만 보정할 수 있다. 이미 적용됐으면 새 적용은 거절하고 현재 목록에서 확인한다. 원 ID가 없고 이름도 중복이면 어느 건인지는 보증할 수 없다. 문맥·세대마저 없으면 자동 제출 금지다 |
+| D 마감 처리 | 인증된 내부 마감 처리자가 기한 인덱스에서 후보만 찾고 건별 동일 선두 키와 D 잠금 뒤 조건부 전이한다. 만료 또는 로그인·소속 판의 불가역 무효를 입증할 때만 CLOSED, 조회 만료 뒤 RETIRED. 단순 장애는 대기로 두며 BOUND를 스스로 실행하지 않는다. 기한이 지났다면 다음 명령 T1도 마감 조건을 다시 확인해 먼저 종료할 수 있다 |
+
+draftId·generation은 기기나 사용자를 인증하지 않는다. 전혀 도착하지 않은 키와 입력의 최초 결합을 서버가 증명할 수 없고, 유실된 문맥을 복구하거나 별도 탭의 독립 생성을 합치지 않는다. 같은 draft의 중복 적용을 막는 05도 단일 성공 행으로는 **적용 전** 다른 키의 보정이 먼저 수락된 사실을 지킬 수 없다. 06의 판 비교는 첫 확정 뒤의 갱신만 막는다. 둘 다 보정과 원 키 재생을 위해 T1을 유지한다. 사전 발급 API·별도 replaceIntent는 이 범위에서 원문 유실을 해결하지 못한다. 최대 generation에 이르면 이전 실행이 종결되었다는 서버 근거 없이 새 문맥을 자동 발급하지 않는다. 다른 문맥을 사용자가 명시적으로 여는 경우에도 미확정 건을 별도로 표시한다.
+
+### 잠금 계획과 최종 제약
+
+1. Scheduling application이 소유하는 **각각의 짧은 READ COMMITTED**에 같은 TransactionContext를 전달한다. 먼저 신뢰 가능한 식별자를 검증하고 현재 Y의 C/I, 변경 후 후보, 승인 출처·원 사용자, 기존 B·로고, 현재 D의 문맥을 비잠금으로 조사한다. 신규 키와 교체되는 이전 키, [EVENT-KEY,W,M,intentHash], [EVENT-DRAFT,W,M,draftId], 05 T2의 [EVENT-ORDER,W]를 5절처럼 UTF-8 정규 배열의 SHA-256 앞 8바이트 signed big-endian으로 계산한다. 실제 bigint를 강한 모드로 중복 제거·오름차순 정렬하여 pg_advisory_xact_lock, 결과 조회는 공유형. 04에서 키만 있고 행이 없으면 키 보호 후 다시 읽고 문맥이 나타나면 재계획한다. 최초 행 부재는 이 잠금과 UNIQUE가 보호한다.
+2. 각 종류 내 UUID 오름차순으로 **현재와 의존 승인자의 User·자격 → W → M·A → 필요한 프로젝트·참여·제안 측 선행 부모 → T → C → I → 필요한 E → Y → B → AssetObject → AssetLink → 기기·세션 → 명령 → 필수 이력**. D끼리는 PK 바이트순. 제안 전체 순서 안에서 Scheduling이 필요한 구간만 끼워 넣는다. 05의 이름은 W 공유 보호, WorkspaceCompany 잠금 없음. P는 요청자의 계정·M·세션을 얻지 않고 위임이 의존하는 주체만 내부에서 확인한다. 적용 결과만 읽을 때는 C·I·파일과 원 승인자를 요구하지 않는다.
+3. 검증은 FOR SHARE, 변경은 처음부터 FOR UPDATE, 새 행은 부모·의도 선점 후 삽입. 06 T2는 Y와 수정할 B·참조·참조 쓰기 대상 Object를 배타로 시작하며 T1은 업무 행을 검증만 한다. 부분 목록을 전체로 간주하지 않는다. 각 대기 후 **새 SQL**로 권한·승인 출처·참조 집합·판본·명령을 다시 읽는다. 계획이 다르면 역순 보강·승격 없이 rollback하고 처음부터 한 번 재계획한다. RR 고정 snapshot은 기다린 뒤 변경을 놓치거나 직렬화 실패할 수 있어 최종 인가에 쓰지 않는다. 같은 명령의 확실한 rollback(40P01/40001 포함)에만 내부 재시도 총 1회, lock_timeout < transaction timeout < HTTP 잔여 시간, 수치는 Q-026. 경합 지속 409, 자원 한계 503, commit 불명은 result로만 확인한다.
+4. 지연 constraint trigger는 **Y/B 양쪽**, D 및 5-5의 해당 참조 변경 경로에서 OLD·NEW가 가리키는 부모를 대상으로 최종 B 집합, 로고 유무와 귀속, 최초/수정 D와 판본을 검산한다. Y INSERT/판 증가마다 같은 W·Y·판·M/A·시각에 새 APPLIED 하나, D 적용마다 같은 T에 해당 생성 또는 직전 판에서의 갱신 하나를 요구한다. UPDATE에서 대상 판+1이고 이전 성공 판과 충돌하지 않는다. Y는 단일 T에 한 번만 적용, B·활성 로고 변경에는 같은 Y 생성/증가가 필요하다. 구현은 쓰기 port에 묶인 T 전용 변경 집합(OLD/NEW, PK·판·행 수, 동일 tx)을 수집해 양방향으로 검사하며 기존 APPLIED 파기·참조만의 보존 종료는 새 변경으로 세지 않는다. 일반 role의 직접 DML은 막는다. 즉시 FK 부모와 최종 검사 대상은 순서 안에서 이미 보호하고 지연 검사에서 다른 모듈 행을 새로 잠그지 않는다. 제약을 commit 전에 강제 평가하고 실제 시계·접근·임시 마감과 변경 행 수를 최종 확인한다. 하나라도 실패하면 전체 rollback한다.
+5. 필수 생성/저장 이력은 대상·W·행위 M/A·작업·이전/새 판·시간·안전한 상관 ID만, 필수 보안 이력과 함께 확정한다. P 조회·브라우저 취소/복사·명령 재생으로 업무 이력 추가 없음. 진단 로그는 commit 증명이 아니다. 외부 저장소 읽기·쓰기와 공급자 호출을 업무 T에 넣지 않는다.
+
+**잠금과 PostgreSQL 구현 경계**
+
+- EVENT-KEY는 소문자 hex 지문, EVENT-DRAFT는 소문자 UUID를 사용한다. 04 result는 대상 키에서 고정한 원 D만 읽고 없으면 해당 키의 부재를 재검사한다. 문맥 경합에 필요한 D·이전 키가 더 발견되면 최초 계획부터 다시 시작한다. 05/06은 ASSET-01의 별도 수신 명령이 끝난 뒤 assetId로만 결합한다. 수신 의도 키나 CAL-K/START/ORDER/EVENT/GRANT를 다시 잡지 않는다. 달력 재확인·08과는 C/I 공유·배타, 파일 정리와는 Object에서 만난다. Y의 B를 바꾸기 전 C/I·Y를 선점하며 기존 B는 Y,position 순이다. 같은 W의 별개 생성만 순번 할당 때문에 짧게 직렬화한다.
+- 같은 transaction임을 **현재 행의 시각 일치**만으로 판정할 수 없다. 구현 후보는 쓰기 전용 DB 루틴과 transaction별 임시 변경표다. 고정된 신뢰 스키마의 제한된 소유자로만 실행한다. 일반 호출자에게 원본 DML·TRUNCATE·임시 객체 생성 권한을 주지 않는다. T2 진입 때 그 연결의 전용 임시 표를 새로 만들고 ON COMMIT DROP, 선재하면 중단한다. 같은 물리 연결과 TransactionContext를 끝까지 유지한다. 영속 업무 테이블이나 전 세션 공용 변수로 만들지 않는다.
+- 루틴이 검증한 명령·Y·기대/결과 판·예상 B의 순서와 ID·유지/제거/신규 참조를 기록한다. 일반 AFTER ROW trigger가 실제 Y INSERT/UPDATE, B 추가·제거, EVENT.LOGO의 ACTIVE 진입/이탈, D의 BOUND→APPLIED에서 OLD/NEW의 양쪽 키·판·M/A·전이·시각을 해당되는 만큼 별도로 쌓는다. B UPDATE·부모 바꿔치기는 금지한다. 수신만 한 Object·다른 목적의 링크·이전 참조 보존 종료·T1과 마감은 이 경로를 요구하지 않는다. 실제 해당 전이에 표가 없으면 실패한다.
+- [PostgreSQL 제약 트리거](https://www.postgresql.org/docs/current/sql-createtrigger.html)는 AFTER ROW, DEFERRABLE INITIALLY DEFERRED로 둔다. 문장별 transition table을 지연 검사에 직접 붙이지 않는다. 부모별 한 번 최종 집합을 검사하고 이후 행 호출은 이미 검사한 변경 건수가 같은지 본다. D 적용 한 건과 Y 전이 한 건을 양방향으로 맞추고 B의 전체 position/ID, ACTIVE 한 건 또는 0건과 hasLogo·Object·목적·boundRevision을 **예정값과 실제 최종값** 모두로 확인한다. 단독 B·링크 변경, 과거 D 재사용, 개수만 맞는 바꿔치기는 실패다. 필수 이력까지 쓴 뒤 [관련 제약 즉시 평가](https://www.postgresql.org/docs/current/sql-set-constraints.html), 최종 검사 이후 DML 없이 commit한다. 구현 시 pool 재사용·권한 분리·각 문장 실패·rollback 뒤 잔존 여부를 확인하기 전 쓰기를 열지 않는다.
+- 이전 C가 막혔다면 04 detail은 달력에 관해 저장한 ID만 복원하고 나머지 유형 설정은 그대로 돌려준다. 06으로 사용자가 유효한 다른 C를 고칠 때 이전 C/I·B의 **무결성과 기존 귀속**은 보호하되 만료된 위임을 다시 요구하지 않는다. 새로 제출한 전체 참조에만 현재 사용 자격을 요구한다. 과거 승인자로 재인증하지 않는다. 원본 손상으로 이전 집합 자체를 확인할 수 없으면 503이다.
+
+<a id="event-dependencies"></a>
+## 13. 달력·제안·파일 협력과 경합
+
+| 소비자 | 입력과 처리 결과 |
+| --- | --- |
+| 01 choices, 신규 편집기 | [7절](#calendar-port)의 ListCalendarChoices. W 안 ordinal 1인 A/A1을 D1에 한 번 복사. B 연결 추가·B2 선택 뒤 D2=A/A1, A2 선택 후 D3=A/A2. D1·D2와 저장 유형 A1·개별 포함값은 그대로다. 정상 미연결·첫 연결 비가용·첫 선택 불능은 first=null, 페이지 밖은 별도 first. 연결이 있는데 순번 1 유실·개수 불일치면 503 READ_FAILED, 두 번째를 첫 연결로 보지 않는다. 후순위 자동 대입 없음 |
+| 05·06 | Scheduling.RequireCalendars(ctx,W,M,connectionId,calendarId,includedCalendars,catalogRevision) → 잠금 검증한 C·대상·포함 방식과 ID·관찰 판·usableUntil. 01이 돌려준 **선택한 C의 현재 관찰 판**을 보낸다. 전 판으로 저장된 Y는 최신 01에서 목록 변경을 명시 확인한 후 새 판으로 저장한다. catalogRevision 불일치 409, 타 W/C·미확인 ID 404, 조회 장애 503. 거절된 명령의 Y·B·참조는 유지한다 |
+| 04·07·제안 | 내부에서 Y의 **명시한** C와 I·B를 현재의 완전한 관찰로 재판정한다. 이전 저장 관찰 판만 달라졌다고 현재 유효한 참조를 끊지 않는다. 04 proposal은 브라우저 GET, DOCUMENT-09는 Scheduling.RequireProposalEvent(ctx,W,M,eventTypeId) → 확인된 같은 ID만, 07은 공개 projection port다. 명령 결과·기존 규칙 조회는 현재 available을 과거 성공 조건으로 쓰지 않는다 |
+
+- C.grantAttemptId와 완료 T·승인 E·불변 scope, C.itemCount와 차단 항목까지 포함한 같은 C의 I 총수 일치를 확인한다. 선택·포함 대상이 남아 있어도 개수 손상은 확인 장애로 차단한다. 의존 위임은 최초 승인자 현재 활성 O·A와 grantMembershipRevision/grantCutoffOrder를 비교하고, 독립 위임의 입증 없는 예외는 금지한다. **hold·revoked·expired·empty**는 사용 불가, **unavailable**의 확인 장애는 503. ready도 대상 TARGET/BOTH와 개별 BUSY/BOTH를 다시 검사한다. selectionRequired는 기본값만 없을 수 있어 명시값을 따로 검사한다. BLOCKED·관찰 기한 도달은 유효 처리 금지. access/완전한 catalog와 validUntil이 가리키는 것은 서버가 채택한 관찰의 한계다. 사용 시점의 원격 권한이나 실제 일정 비어 있음을 증명하지 않는다.
+- **all**은 같은 C의 현재 완전한 BUSY/BOTH 집합이라는 토큰으로 저장한다. 이후 확인된 추가 달력도 포함하고 타 C의 공유 달력은 별개다. 후보 0·일부 누락·확인 불가를 한가함으로 바꾸지 않는다. 개별은 입력 순서대로 비어 있지 않은 고유 ID들이다. 개별 중 하나가 막혀도 자동 축소·all 변경을 하지 않는다. 같은 대상 재선택은 초안 유지, 같은 C의 다른 대상은 포함 유지, 다른 C를 명시 선택하면 all로 초기화한다. all에서 개별 첫 선택은 한 항목, 마지막 개별 제거는 all로 복귀한다. 목 직접 호출의 중복 ID는 저장 전 거절한다.
+
+- 01의 ready·first는 기본 **대상**을 읽을 수 있다는 뜻이다. TARGET만 있고 BUSY/BOTH가 0이면 01의 정상 선택도 유형 저장을 보장하지 않는다. 신규 초기 복사와 실제 저장 가능 상태를 나누고 05·06은 완전한 관찰에서 후보 0이면 409, proposal은 false, 07은 404다. 일부 관찰·연결 근거 손상은 503이다. grantAttemptId와 현재 승인 E를 묶고 08의 선택만 바뀌면 현재 명시 대상의 사용 가능성은 유지한다. 유형 작성자가 이탈해도 원 승인자의 위임 조건만 따로 확인한다.
+- **파일**. [AssetLink](ASSET.md) 및 [01·02](../API-SPEC/ASSET_API.md)의 EVENT_LOGO. 최초 브라우저 선택은 로컬 검증·decode, live 최초 확정 전에 새 파일만 01로 받는다. W·M·사용자·목적·신규 draftId 또는 편집 targetId를 보호한다. T1의 확인은 연결이 아니다. T2에서 같은 유효 STAGED만 LINKED로, ownerKind=EVENT, ownerId=slotId=Y.id, slot=LOGO, CURRENT·ACTIVE, boundRevision=확정 판으로 생성한다. 신규 유형 생성 실패는 원자적으로 되돌려 stage만 남는다. 같은 Y의 변경 없는 ACTIVE는 재발급 없이 원 boundRevision을 유지한다. 교체·명시 제거 시 기존 ACTIVE부터 RETAINED로 전환해 새 조회 차단, 새 파일은 다른 refId. 보존 종료 근거가 생겨야 RELEASED, 다른 참조도 없어야 5-5 정리 대상이다.
+- **조회**. ASSET-02는 공개 가능 Y의 현재 참조 하나만 P로 역확인한다. 내부는 동일 W의 현재 O에게 허용된 편집 유형, 임시는 원 수신 문맥만 허용한다. 02가 최초 판정 → 외부 실물 읽기 → 같은 순서로 최신 부모·기한·참조·권한·버전 재검사 후 바이트 반환을 허가한다. 바뀌었으면 읽은 바이트를 버리고 새 조회. 이미 허가해 보낸 바이트 회수는 보장하지 않는다. 정리와 경합하면 Object 선점 뒤 활성·보존 참조 및 기한 재확인, 정리 선행 시 신규 부착 금지. 숨기거나 실패한 이미지를 null 제거로 해석하지 않는다.
+
+| 경합·시작 | 순서·최종 결과 |
+| --- | --- |
+| 05/05, 06/06 | 동일 키는 한 결합, 다른 draft의 같은 이름은 W 순번순으로 각 201. Y 1→2 명시 저장, 동일값 새 저장도 2→3. 다른 탭 기대 2는 같은 값도 409. 최신 재확인 뒤 3→4. 최대 판은 추가 저장 거절. 예전 적용 키는 당시 판만 재생 |
+| 05·06/08·재확인·권한 회수 | C 공유와 08·관찰 변경 배타로 순서 결정. 08 먼저라도 선택 판만 변경이면 원 I로 저장 가능하다. 목록 변경·원 승인자 차단이 먼저면 저장 중지, Y 먼저면 기존 ID 유지 후 사용 재판정. 다른 유형 편집끼리는 C 공유, W 전체 배타 없음 |
+| 05/회사 변경, 06/로고·07 | W 개명과 최초 복사는 잠금 선후로 결정, 독립 회사 변경은 영향 없음. Y 배타가 먼저면 새 판으로 다시 읽고, 조회가 먼저면 그 시점의 한 판만 허용. 동시 교체 중 패자는 409와 미연결 파일만 남음 |
+| 06/제안 추가 | 5-15의 09 T1·T2 및 DOCUMENT-07 result 재개 판단은 의존 User·M/A를 먼저 계획하고 C/I→Y 공유. 06은 이전/새 연결 집합을 정렬해 확보한 후 Y 배타. 06 선행이면 동일 ID 개명 허용, 비가용 409, 타 W 404, 조회 장애 503. 규칙 선행이면 기존 ID 유지, 최신 명칭과 경로만 다시 읽는다. Scheduling이 제안 규칙을 쓰거나 역으로 잠그지 않는다 |
+| D 마감·파기/늦은 T2·결과 | 동일 문맥·키에서 먼저 잠근 작업 뒤 재판정. 마감 먼저면 실행 없음, 적용 먼저면 종료로 바꿀 수 없다. 기한 뒤 원 결과는 410, 파기 후에도 미관찰로 돌아가지 않는다. 읽기 권한 회수 먼저면 상세/결과를 내주지 않는다 |
+
+### 이행·검증 인계
+
+- Workspace·Actor와 5-23의 비부분 키 및 Assets 공통 타입 확인 → enum·Y → B·D → 제안 복합 FK·부분 인덱스·검사 함수·지연 trigger·한글 COMMENT. 공용 AssetOwner/Slot의 EVENT·LOGO 적용을 확인한다. 순환 FK 없음. 실제 생성 전 W/M/A와 User·세션의 기존 CASCADE 경로를 조사한다. 신규 RESTRICT가 선행 제거를 막으면 계정·소속 종료와 물리 삭제를 분리하고 Q-005 대체 보존·익명화 근거 전에는 물리 제거를 차단한다.
+- Prisma는 동명 스칼라·enum·물리 키와 가능한 relation, SQL migration은 CHECK·부분/지연·복합 FK 누락·역방향 검사·한글 테이블/열 COMMENT를 담당한다. 공유 열이나 introspection이 손실한 제약은 SQL과 카탈로그 비교로 유지한다. 규격과 단위·null·보존 주석을 Prisma `/// 기능 :`와 맞춘다. 공통 의무 이력 구현과 동일 T 보장이 없으면 쓰기 전환 차단.
+- 자료가 발견되면 최초 순번·W 공개명·생성자·초기/현재 판·이전 명령의 적용 근거·관찰·일곱 요일·숨김 값·중복 문맥·참조 실물을 검산한다. 과거 적용 키를 합성하지 않는다. 불명은 격리, 새 데이터만 빈 상태로 시작 가능하다. 구 판 독자부터 갱신하고 누락 PUT 차단, 권한·키·시계·규격·인덱스·복원 대조 후 W 단위 단일 writer로 전환한다. 부분 실패 시 쓰기·공개를 중단하고 복구 가능한 새 자료를 보존한다. 반대 순서 제거는 사용 참조와 새 쓰기가 없는 검증 환경에 한한다.
+- 백업 복원 후에는 D의 최대 세대·종료/성공 표지, Y 순번·판본, 제안 FK, C의 위임·접근, 파일 버전과 외부 정리, 필수 이력을 복구 지점 이후의 commit 기록과 대조한다. 공백이 있으면 예전 명령 재개와 새 발급·공개를 막는다. 보존 종료·암호화 키 교체·복구 목표·최대 규모는 Q-005·026, 외부 접근은 Q-027. 실 DB 실행·부하·공급자 확인을 한 결과가 아니다.

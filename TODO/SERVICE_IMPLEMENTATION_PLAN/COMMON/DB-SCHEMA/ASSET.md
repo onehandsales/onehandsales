@@ -139,3 +139,9 @@ ACTIVE는 retainedAt·releasedAt 둘 다 NULL, RETAINED는 retainedAt만 필수,
 - 5-2/4의 자격·복합 키 준비 → 새 enum/행/인덱스·제약·주석 → 저장소 비공개·삭제 제한·복원 연습 → 업무별 동일 T port와 양쪽 참조 대조 → 해당 소비자 순차 전환이다. 기존 소속 존재만 검사하는 경로·참조 없는 구형 쓰기는 전환 전 차단한다. 보호된 실자료가 생기면 mock으로 되돌려 숨기지 않는다. 불일치 시 쓰기·정리 중지, 읽기도 증명 가능한 범위만 유지하고 원장·버전·백업을 함께 대사한다. 외부 객체의 영구 제거 뒤 DB rollback만으로 복구할 수 없다.
 - Q-005 확정 전 강제 CASCADE나 FK 비활성화로 탈퇴를 처리하지 않는다. 삭제 요청 기록·현재 세션 종료, 소속 회수, 실제 계정/공간 제거를 나누고 기존 User→WorkspaceMember·Actor 등의 관계 및 신규 RESTRICT·보존 행과 익명화 영향을 함께 시험한다.
 - [DB07](COMMON.md#comments) 기준으로 표의 업무 설명·단위·기본값·NULL·관계·삭제 의도와 상태표를 Prisma `/// 기능 : ...` 및 migration `COMMENT ON TABLE`·`COMMENT ON COLUMN`에 대응한다. SQL CHECK·부분 인덱스, enum 값과 FK 방향, 실제 카탈로그의 테이블/열 설명, 제약·쿼리 계획, 동시 최초 INSERT·rollback·만료 경계·백업 복원 뒤 바이트 무결성은 후속 구현 검증이다.
+
+### 5-24 · 예약 유형 로고
+
+[EVENT.LOGO](SCHEDULING.md#event-dependencies)는 EVENT_LOGO 목적 하나, scope는 W, ownerId=slotId=EventType.id, 최초 연결은 CURRENT·ACTIVE와 연결한 유형 판이다. 05 신규는 원 draftId, 06은 기존 targetId로 검증한다. 내부 편집 O와 공개 가능 유형의 P를 분리한다. 04 카드·제안용 선택지는 로고 소유권을 주지 않는다. 공개 판정에 필요한 승인자·연결·달력은 먼저 계획하고 유형 → Object → Link 순으로 양쪽의 hasLogo와 현재 참조를 확인한다. 교체되지 않은 파일의 boundRevision은 최초값을 유지한다. expiresAt은 최초 연결 마감이므로 이후 유지·제공은 LINKED와 현재 참조·부모의 권한을 검사한다. 유형 저장이나 공개 조회에 회사 브랜드 복사·파일 신규 쓰기를 넣지 않는다.
+
+[5-24 공동 검사](SCHEDULING.md#event-transaction). EVENT의 ACTIVE 진입·이탈은 같은 T의 Y 생성/판 증가와 D 적용을 요구한다. Y.hasLogo=true일 때만 해당 유형의 정확한 CURRENT·ACTIVE 한 건을 허용한다. 새 링크는 그 판, 유지된 링크는 불변인 최초 연결 판(1 이상 현재 판 이하)이다. RETAINED→RELEASED만으로 Y를 쓰지 않는다. 업무에서 정리로 역잠금을 만들지 않으며 신규 연결은 STAGED의 동일 Object와 현재 마감까지 확인한다.

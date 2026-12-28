@@ -49,7 +49,7 @@
 | 합계 | 서버의 동일 계산 규칙으로 산출. 저장할 경우 원본 항목과 같은 확정 구간에서 일치 보장 | 표시값에서 역산·현재 페이지 합계의 전체 합계 취급 금지. snapshot 금액은 현재 원본 변경으로 재계산하지 않음. [5-14](PROPOSAL.md#proposal-rows)의 USD 행은 범위 제한 장정수, 전체/선택 합은 numeric으로 산출하고 JSON 십진 정수 문자열로 전달한다 |
 | 날짜 전용 | SQL date / Prisma DateTime @db.Date 후보. API YYYY-MM-DD, 달력 유효성·업무별 연도 범위 검사 | DateTime 운반 타입이어도 업무 의미는 날짜. adapter에서 날짜를 보존하며 사용자 timezone 변환으로 하루 이동 금지 |
 | 사건 시각 | SQL timestamptz(3) / Prisma DateTime @db.Timestamptz(3), API UTC ISO string | 서버 만료/확정 시각은 서버 clock. 사용자가 지정한 업무 날짜와 혼동하지 않음 |
-| 현지 일정 | 현지 날짜/요일·벽시계 시간과 IANA zone을 함께 저장 | DST 중복/존재하지 않는 시간과 슬롯 계산은 5-23/5-24. 사용자 프로필 timezone을 모든 업무에 일괄 적용하지 않음 |
+| 현지 일정 | 현지 날짜/요일·벽시계 시간과 IANA zone을 함께 저장 | 5-23의 승인·관찰 마감은 instant, [5-24의 현지 반복과 DST](../API-SPEC/SCHEDULING_API.md#booking-calculation)는 날짜별 실제 instant를 열거한다. 사용자 프로필 timezone을 모든 업무에 일괄 적용하지 않음 |
 | 경과 시간 | 정수 seconds. 브라우저 실행 타이머는 단조 시계 구간 합산 후 저장 명령으로 확정 | 서버가 제출 초만으로 실제 경과를 증명하지 않음. 원시 초·시간 금액과 표시용 시간 수량을 분리 |
 | 버전 | 저장 aggregate/subresource의 비음수 정수 revision. 명령별 저장 범위·증가 조건 명시 | FE contextRevision/generation과 다름. updatedAt 대체 금지. 생성/append의 입력 revision 유무와 같은 값/no-op의 증가 여부는 API C06 예외를 보존 |
 | 공란·선택 | 관계 없음은 nullable FK, 사용자 입력 공란/0/false는 해당 필드의 의미대로 보존 | 공란 외래 키, 논리 OR 기본값 처리로 0 또는 false 제거, PATCH 누락을 null로 변환 금지 |
