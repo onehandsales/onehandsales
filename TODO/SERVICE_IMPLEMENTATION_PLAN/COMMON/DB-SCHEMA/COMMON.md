@@ -44,7 +44,7 @@
 
 | 의미 | 저장·전달 기준 | 적용 제한 |
 | --- | --- | --- |
-| 금액 | 통화 코드와 최소 단위 정수의 쌍. SQL bigint 후보, Prisma BigInt는 infrastructure에서 변환. API는 안전한 JSON 정수 범위와 해당 업무의 더 작은 한도를 검사 | DB bigint 전체 범위를 JSON number로 직렬화하지 않음. 범위 확대는 문자열 계약·FE 영향까지 별도 변경 |
+| 금액 | 통화 코드와 최소 단위 정수의 쌍. SQL bigint 후보, Prisma BigInt는 infrastructure에서 변환. 숫자 응답은 안전한 JSON 정수 범위와 업무 한도를 검사한다. 5-25는 합계와 개별 minor 모두 십진 정수 문자열로 매핑 | DB bigint 전체 범위를 JSON number로 직렬화하지 않음. 범위 확대는 문자열 계약·FE 영향까지 별도 변경 |
 | 단가·수량·비율 | API 십진 문자열을 허용 정밀도로 검증. 정수 스케일 또는 numeric(p,s) 중 업무 계산·조회에 맞는 형태를 각 단위에서 선택 | float/double로 금액의 정답을 정하지 않음. 일반 수량4자리·단가2자리 등 기존 업무별 차이 보존; 모든 업무를 같은 scale로 강제하지 않음 |
 | 합계 | 서버의 동일 계산 규칙으로 산출. 저장할 경우 원본 항목과 같은 확정 구간에서 일치 보장 | 표시값에서 역산·현재 페이지 합계의 전체 합계 취급 금지. snapshot 금액은 현재 원본 변경으로 재계산하지 않음. [5-14](PROPOSAL.md#proposal-rows)의 USD 행은 범위 제한 장정수, 전체/선택 합은 numeric으로 산출하고 JSON 십진 정수 문자열로 전달한다 |
 | 날짜 전용 | SQL date / Prisma DateTime @db.Date 후보. API YYYY-MM-DD, 달력 유효성·업무별 연도 범위 검사 | DateTime 운반 타입이어도 업무 의미는 날짜. adapter에서 날짜를 보존하며 사용자 timezone 변환으로 하루 이동 금지 |
@@ -78,7 +78,7 @@
 | 청구 시간 | [5-17 기한부 준비·영속 사본](INVOICE.md#invoice-prep), 원본 불변, 청구 내 시간 ID 중복 제한. 문서 간 초안 재편입과 [발송 시 취소되지 않은 전달별 시간 충돌](INVOICE.md#invoice-effects)을 구분한다. 실패 확증만으로 점유를 풀지 않는다 | 5-12·5-17·5-19 |
 | 브랜드/로고 | 저장 필드는 brandingRevision/settingsRevision. FE BrandSave의 brandRevision→brandingRevision, companyRevision→settingsRevision 비교 입력이며 별도 저장 버전 4개가 아님. 로고 변경 때만 두 저장 버전을 함께 검사/증가 | 5-6 |
 | 폼 | 내용·설정 독립 저장, 마지막 게시 순번과 게시 시점 결합·처리권 발급과 증거 분리, 응답 당시 snapshot. 현재 전체 과거 게시본 보존을 자동 요구하지 않음 | [5-21](FORM.md#model)·5-22 |
-| 입금/장부 | [receipt와 누적액·파생 잔액·상태 일치](INVOICE.md#invoice-payment-facts). 장부 수입은 receipt 투영이며 별도 수동 수입 생성 아님 | 5-19·5-25 |
+| 입금/장부 | [receipt와 누적액·파생 잔액·상태 일치](INVOICE.md#invoice-payment-facts). 장부 수입은 [입금별 조회 투영](LEDGER.md)과 독립 수동 원본의 합집합. 공간 표시 설정 판·명령 결과와 거래일·UTC 시각 분리. 수입 전체 조건 합산과 정렬 경계 이후 목록을 분리한다. 명령 접수·적용 표지는 K와 별도 대사 가능해야 한다 | 5-19·5-25 |
 | [온라인 수납](PAYMENT_CONNECTION.md) | 연결 시작 세대·확인 단계·명령과 계정/카드 판본 분리. W별 현재 연결 최대 하나, 미종결 시도 최대 하나. [사건별 증거](PAYMENT_CONNECTION.md#event-proof)는 수신 경로와 결정 근거를 구분한다. 구독형 조회와 변경 경합은 [공개 port](PAYMENT_CONNECTION.md#card-port)에서 확인한다 | 5-20·5-19 |
 | 비용 개인 전환 | 개별은 관계 해제, 일괄은 유지. 둘 다 청구 불가 | 5-26, Q-018 유지. personal→모든 관계 NULL CHECK 금지 |
 | 설정만 있는 기능 | 예약 확정·은행 동기화·규칙 실행을 설정 저장에서 자동 생성하지 않음 | 5-15·5-24·5-29 |

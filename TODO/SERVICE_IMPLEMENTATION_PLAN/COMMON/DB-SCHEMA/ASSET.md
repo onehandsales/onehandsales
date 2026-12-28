@@ -145,3 +145,7 @@ ACTIVE는 retainedAt·releasedAt 둘 다 NULL, RETAINED는 retainedAt만 필수,
 [EVENT.LOGO](SCHEDULING.md#event-dependencies)는 EVENT_LOGO 목적 하나, scope는 W, ownerId=slotId=EventType.id, 최초 연결은 CURRENT·ACTIVE와 연결한 유형 판이다. 05 신규는 원 draftId, 06은 기존 targetId로 검증한다. 내부 편집 O와 공개 가능 유형의 P를 분리한다. 04 카드·제안용 선택지는 로고 소유권을 주지 않는다. 공개 판정에 필요한 승인자·연결·달력은 먼저 계획하고 유형 → Object → Link 순으로 양쪽의 hasLogo와 현재 참조를 확인한다. 교체되지 않은 파일의 boundRevision은 최초값을 유지한다. expiresAt은 최초 연결 마감이므로 이후 유지·제공은 LINKED와 현재 참조·부모의 권한을 검사한다. 유형 저장이나 공개 조회에 회사 브랜드 복사·파일 신규 쓰기를 넣지 않는다.
 
 [5-24 공동 검사](SCHEDULING.md#event-transaction). EVENT의 ACTIVE 진입·이탈은 같은 T의 Y 생성/판 증가와 D 적용을 요구한다. Y.hasLogo=true일 때만 해당 유형의 정확한 CURRENT·ACTIVE 한 건을 허용한다. 새 링크는 그 판, 유지된 링크는 불변인 최초 연결 판(1 이상 현재 판 이하)이다. RETAINED→RELEASED만으로 Y를 쓰지 않는다. 업무에서 정리로 역잠금을 만들지 않으며 신규 연결은 STAGED의 동일 Object와 현재 마감까지 확인한다.
+
+### 5-25 비용 증빙 조회 경계
+
+[장부](LEDGER.md)에서 비용별 현재 EXPENSE.RECEIPT 활성 참조 0..1을 확인한다. 존재 필터는 EXISTS, 원문과 보존용 참조는 목록에 내보내지 않는다. O와 현재 비용·귀속 P 권한으로만 메타와 바이트를 읽는다. 일괄 개인 전환으로 남은 P도 재검사한다. 청구 입금 ID는 증빙 참조가 아니다. 5-26에서 비용 판과 교체·제거·보존 전이의 같은 확정 구간을 재대조한다.

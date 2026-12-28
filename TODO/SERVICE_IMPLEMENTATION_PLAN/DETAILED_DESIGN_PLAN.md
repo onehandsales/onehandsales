@@ -1,6 +1,8 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-28 KST · **5-24 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 예약 유형·가용 시간·공개 슬롯 · [DB](COMMON/DB-SCHEMA/SCHEDULING.md#event-source) · [API 04~07](COMMON/API-SPEC/SCHEDULING_API.md#event-wire) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-24-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-24-review) · [결정·잔여](OPEN_QUESTIONS.md#q524-review) · draft. 5-25 이후 상세 설계·6단계·구현 미착수.
+2026-12-28 KST · **5-25 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 장부 조회·수동 수입·입금 투영 · [DB](COMMON/DB-SCHEMA/LEDGER.md) · [API 01~04](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-25-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-25-review) · [결정·잔여](OPEN_QUESTIONS.md#stage5-25-open) · draft. 5-26 이후·6단계·구현 미착수.
+
+직전 기록 · 2026-12-28 KST · **5-24 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 예약 유형·가용 시간·공개 슬롯 · [DB](COMMON/DB-SCHEMA/SCHEDULING.md#event-source) · [API 04~07](COMMON/API-SPEC/SCHEDULING_API.md#event-wire) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-24-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-24-review) · [결정·잔여](OPEN_QUESTIONS.md#q524-review) · draft. 5-25 이후 상세 설계·6단계·구현 미착수.
 
 직전 기록 · 2026-12-28 KST · **5-23 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 캘린더 연결·선택 · [DB](COMMON/DB-SCHEMA/SCHEDULING.md#calendar-source) · [API 01~03·08](COMMON/API-SPEC/SCHEDULING_API.md#calendar-wire) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-23-draft-20261228) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-23-review-20261228) · [결정·잔여](OPEN_QUESTIONS.md#calendar-open) · draft. 5-24 이후 상세 설계·6단계 전체 검토·구현 미착수.
 
@@ -44,7 +46,7 @@
 
 2026-12-18 KST · 5-4 기준 `main` / HEAD `382cbcb556d4fb1f4148758656bca29b890d24c7` · 5-3 기준 `main` / HEAD `6d53ed6bc490cac06487176c3831c446d7e3b118` · 5-2 기준 `main` / HEAD `f09acf40486862151e456d904f46cdd20f615c74` · 5-1 기준 `650ec7c65dec5fcf04ba10e7d42488a432216a10`
 
-**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
+**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
 
 <a id="workflow"></a>
 ## 진행·정본·의존성
@@ -100,7 +102,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [5-22](#unit-5-22) | 공개 폼 제출·접수 복구·응답 | 6 | [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-5](#unit-5-5) · [5-21](#unit-5-21) | [5-22 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-22-review-20261227) |
 | [5-23](#unit-5-23) | 캘린더 연결·선택 | 4 | [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-4](#unit-5-4) | [별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-23-draft-20261228) |
 | [5-24](#unit-5-24) | 예약 유형·가용 시간·공개 슬롯 | 4 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-6](#unit-5-6) · [5-23](#unit-5-23) | [별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-24-review) |
-| [5-25](#unit-5-25) | 장부 조회·수동 수입·입금 투영 | 4 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-9](#unit-5-9) · [5-19](#unit-5-19) | 미착수 |
+| [5-25](#unit-5-25) | 장부 조회·수동 수입·입금 투영 | 4 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-9](#unit-5-9) · [5-19](#unit-5-19) | 5-25 별도 검토·보완 완료 |
 | [5-26](#unit-5-26) | 비용·분류·일괄 변경 | 4 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-25](#unit-5-25) | 미착수 |
 | [5-27](#unit-5-27) | 비용 CSV 내보내기·반입 | 4 | [5-1](#unit-5-1) · [5-26](#unit-5-26) | 미착수 |
 | [5-28](#unit-5-28) | 제품 구독·구매·해지·의견 | 8 | [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-7](#unit-5-7) | 미착수 |
@@ -450,13 +452,15 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 <a id="unit-5-25"></a>
 ### 5-25. 장부 조회·수동 수입·입금 투영
 
-- **관련 요구:** [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-LED-001](API_OUTLINE.md#api-req-led-001), [REQ-LED-002](API_OUTLINE.md#api-req-led-002), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-LED-005](API_OUTLINE.md#api-req-led-005), [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-INV-008](API_OUTLINE.md#api-req-inv-008). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
+**5-25 별도 검토·보완 완료** · [D12](COMMON/DB-SCHEMA/LEDGER.md) · [조회·설정·추가·삭제](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01) · [자체 점검](EXECUTION_PLAN.md#stage5-25-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-25-review). 5-26의 분류 생성과 5-25의 기존 분류 조회를 함께 배정했다. draft.
+
+- **관련 요구:** [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-LED-001](API_OUTLINE.md#api-req-led-001), [REQ-LED-002](API_OUTLINE.md#api-req-led-002), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-LED-004](API_OUTLINE.md#api-req-led-004), [REQ-LED-005](API_OUTLINE.md#api-req-led-005), [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-INV-008](API_OUTLINE.md#api-req-inv-008). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-LEDGER-01](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01), [API-LEDGER-02](COMMON/API-SPEC/LEDGER_API.md#api-ledger-02), [API-LEDGER-03](COMMON/API-SPEC/LEDGER_API.md#api-ledger-03), [API-LEDGER-04](COMMON/API-SPEC/LEDGER_API.md#api-ledger-04).
-- **객체·경계:** D12 수동 수입/표시 선호/receipt 투영.
+- **객체·경계:** D12의 ManualIncome·LedgerDisplaySetting·LedgerCommand 소유. 입금은 5-19 조회 투영, 비용·분류·증빙 조회는 5-26·5-5와 협력.
 - **선행·연결:** [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-9](#unit-5-9) · [5-19](#unit-5-19). 5-26 비용 상세 영수증과 집계와 재대조; 조회가 기존 표본을 실거래로 합성하지 않음.
-- **산출물 정본:** [LEDGER_API.md](COMMON/API-SPEC/LEDGER_API.md); DB `COMMON/DB-SCHEMA/LEDGER.md` (후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
+- **산출물 정본:** [LEDGER_API.md](COMMON/API-SPEC/LEDGER_API.md) 01~04 · [LEDGER.md](COMMON/DB-SCHEMA/LEDGER.md). 05~12는 후속 윤곽만 유지.
 - **작성 완료 기준:** 전체 집계·개인 비용 표시·수동 수입 생성/삭제. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
-- **별도 검토 집중점:** receipt 수입 중복 생성 금지·필터/페이지/통화·잠금. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
+- **별도 검토 집중점:** receipt 수입 중복 생성 금지·필터/페이지/통화·잠금. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다. 수입은 단일 표에서 연속 조회하며 전체 합계와 분리한다. 5-19는 LED-002에 원본을 공급하고 12의 직접 호출은 INV-008에 귀속한다.
 - **미결·차단:** 5-26 비용 집계와 재대조; 조회가 기존 표본을 실거래로 합성하지 않음. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다.
 
 <a id="unit-5-26"></a>
@@ -599,9 +603,9 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [REQ-SCH-004](API_OUTLINE.md#api-req-sch-004) · 운영자: 공개 예약 화면 안내 | [5-5](#unit-5-5) · [5-24](#unit-5-24) | H·I·B·E(조건부) · API 5개, 정본은 아래 API 소유표 |
 | [REQ-SCH-005](API_OUTLINE.md#api-req-sch-005) · 외부 응답자: 가능한 시간 확인 | [5-5](#unit-5-5) · [5-24](#unit-5-24) | H·I·B·E(storage 조건부) · API 2개, 정본은 아래 API 소유표 |
 | [REQ-LED-001](API_OUTLINE.md#api-req-led-001) · 운영자: 수입·지출 파악 | [5-25](#unit-5-25) | H·I·B · API 2개, 정본은 아래 API 소유표 |
-| [REQ-LED-002](API_OUTLINE.md#api-req-led-002) · 운영자: 수입 관리 | [5-19](#unit-5-19) · [5-25](#unit-5-25) | H·I·B · API 4개, 정본은 아래 API 소유표 |
+| [REQ-LED-002](API_OUTLINE.md#api-req-led-002) · 운영자: 수입 관리 | [5-19](#unit-5-19) · [5-25](#unit-5-25) | H·I·B · API 3개, 정본은 아래 API 소유표 |
 | [REQ-LED-003](API_OUTLINE.md#api-req-led-003) · 운영자: 비용 기록 | [5-5](#unit-5-5) · [5-9](#unit-5-9) · [5-25](#unit-5-25) · [5-26](#unit-5-26) | H·I·B·E(조건부) · API 6개, 정본은 아래 API 소유표 |
-| [REQ-LED-004](API_OUTLINE.md#api-req-led-004) · 운영자: 비용 분류 | [5-26](#unit-5-26) | H·I·B · API 1개, 정본은 아래 API 소유표 |
+| [REQ-LED-004](API_OUTLINE.md#api-req-led-004) · 운영자: 비용 분류 | [5-25](#unit-5-25) · [5-26](#unit-5-26) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-LED-005](API_OUTLINE.md#api-req-led-005) · 운영자: 비용 탐색·일괄 변경 | [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-25](#unit-5-25) · [5-26](#unit-5-26) | H·I·B · API 4개, 정본은 아래 API 소유표 |
 | [REQ-LED-006](API_OUTLINE.md#api-req-led-006) · 운영자: 비용 자료 내보내기 | [5-27](#unit-5-27) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-LED-007](API_OUTLINE.md#api-req-led-007) · 운영자: 기존 비용 일괄 반입 | [5-27](#unit-5-27) | H·I·B · API 2개, 정본은 아래 API 소유표 |
@@ -706,12 +710,12 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [API-INVOICE-09](COMMON/API-SPEC/INVOICE_API.md#api-invoice-09) · 공간 청구 표시 설정 저장 | [5-18](#unit-5-18) | [REQ-INV-005](API_OUTLINE.md#api-req-inv-005) |
 | [API-INVOICE-10](COMMON/API-SPEC/INVOICE_API.md#api-invoice-10) · 청구 즉시 전달·예약 접수 | [5-19](#unit-5-19) | [REQ-INV-007](API_OUTLINE.md#api-req-inv-007) |
 | [API-INVOICE-11](COMMON/API-SPEC/INVOICE_API.md#api-invoice-11) · 아직 실행되지 않은 청구 예약 취소 | [5-19](#unit-5-19) | [REQ-INV-007](API_OUTLINE.md#api-req-inv-007) |
-| [API-INVOICE-12](COMMON/API-SPEC/INVOICE_API.md#api-invoice-12) · 입금 한 건 기록 | [5-19](#unit-5-19) | [REQ-INV-008](API_OUTLINE.md#api-req-inv-008), [REQ-LED-002](API_OUTLINE.md#api-req-led-002) |
+| [API-INVOICE-12](COMMON/API-SPEC/INVOICE_API.md#api-invoice-12) · 입금 한 건 기록 | [5-19](#unit-5-19) | [REQ-INV-008](API_OUTLINE.md#api-req-inv-008) |
 | [API-INVOICE-13](COMMON/API-SPEC/INVOICE_API.md#api-invoice-13) · 온라인 수납 연결·카드 설정 읽기 | [5-20](#unit-5-20) | [REQ-INV-006](API_OUTLINE.md#api-req-inv-006), [REQ-INV-009](API_OUTLINE.md#api-req-inv-009), [REQ-INV-001](API_OUTLINE.md#api-req-inv-001), [REQ-INV-003](API_OUTLINE.md#api-req-inv-003), [REQ-INV-008](API_OUTLINE.md#api-req-inv-008) |
 | [API-INVOICE-14](COMMON/API-SPEC/INVOICE_API.md#api-invoice-14) · 수납 연결 시도 시작 | [5-20](#unit-5-20) | [REQ-INV-009](API_OUTLINE.md#api-req-inv-009) |
 | [API-INVOICE-15](COMMON/API-SPEC/INVOICE_API.md#api-invoice-15) · 수납 연결 진행·재요청·취소 | [5-20](#unit-5-20) | [REQ-INV-009](API_OUTLINE.md#api-req-inv-009) |
 | [API-INVOICE-16](COMMON/API-SPEC/INVOICE_API.md#api-invoice-16) · 온라인 수납 카드 활성값 저장 | [5-20](#unit-5-20) | [REQ-INV-009](API_OUTLINE.md#api-req-inv-009) |
-| [API-LEDGER-01](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01) · 장부 요약·수입·비용 조회 | [5-25](#unit-5-25) | [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-LED-001](API_OUTLINE.md#api-req-led-001), [REQ-LED-002](API_OUTLINE.md#api-req-led-002), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-LED-005](API_OUTLINE.md#api-req-led-005), [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006) |
+| [API-LEDGER-01](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01) · 장부 요약·수입·비용 조회 | [5-25](#unit-5-25) | [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-LED-001](API_OUTLINE.md#api-req-led-001), [REQ-LED-002](API_OUTLINE.md#api-req-led-002), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-LED-004](API_OUTLINE.md#api-req-led-004), [REQ-LED-005](API_OUTLINE.md#api-req-led-005), [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006) |
 | [API-LEDGER-02](COMMON/API-SPEC/LEDGER_API.md#api-ledger-02) · 개인 비용 포함 표시 설정 | [5-25](#unit-5-25) | [REQ-LED-001](API_OUTLINE.md#api-req-led-001) |
 | [API-LEDGER-03](COMMON/API-SPEC/LEDGER_API.md#api-ledger-03) · 수동 수입 추가 | [5-25](#unit-5-25) | [REQ-LED-002](API_OUTLINE.md#api-req-led-002) |
 | [API-LEDGER-04](COMMON/API-SPEC/LEDGER_API.md#api-ledger-04) · 수동 수입 삭제 | [5-25](#unit-5-25) | [REQ-LED-002](API_OUTLINE.md#api-req-led-002) |
