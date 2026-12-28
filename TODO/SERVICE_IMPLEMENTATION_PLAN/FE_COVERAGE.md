@@ -193,7 +193,7 @@ Admin Web 페이지는 `pages/login`·`pages/home` 두 단위이며 `REQ-ADM-001
 | `/app/pending/referral` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
 | `/app/pending/scheduling` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
 | `/app/pending/services` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
-| `/app/pending/subscription` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
+| `/app/pending/subscription` | router · 설정의 구독 화면으로 query/hash/state 보존 replace. 계정 메뉴와 setup-dashboard 체험 배너는 이동만 수행 | `REQ-NAV-004` |
 | `/app/pending/tasks` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
 | `/app/pending/team` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
 | `/app/pending/time-tracking` | router · 기존 주소의 별칭/복귀 | `REQ-NAV-004` |
@@ -211,7 +211,7 @@ Admin Web 페이지는 `pages/login`·`pages/home` 두 단위이며 `REQ-ADM-001
 | `/app/settings/integrations` | router | `REQ-SET-008` |
 | `/app/settings/notifications` | router | `REQ-SET-005` |
 | `/app/settings/profile` | router | `REQ-SET-004`, `REQ-SET-007` |
-| `/app/settings/subscription` | router | `REQ-SUB-001`, `REQ-SUB-002`, `REQ-SUB-003`, `REQ-SUB-004` |
+| `/app/settings/subscription` | router · 별칭 또는 설정 진입 뒤 현재 구독 재조회 | `REQ-SUB-001`, `REQ-SUB-002`, `REQ-SUB-003`, `REQ-SUB-004` |
 | `/app/settings/team` | router | `REQ-TEAM-001`, `REQ-TEAM-002`, `REQ-TEAM-003`, `REQ-TEAM-004` |
 | `/app/tasks` | router | `REQ-TSK-001`, `REQ-TSK-002`, `REQ-TSK-003`, `REQ-TSK-004`, `REQ-TSK-005`, `REQ-TSK-006`, `REQ-TSK-007`, `REQ-TSK-008`, `REQ-TSK-009`, `REQ-TSK-010` |
 | `/app/time-tracking` | router | `REQ-TIM-001`, `REQ-TIM-002`, `REQ-TIM-003`, `REQ-TIM-004` |
@@ -599,7 +599,7 @@ Admin Web 페이지는 `pages/login`·`pages/home` 두 단위이며 `REQ-ADM-001
 | `/password/new` | router | `REQ-AUTH-005` |
 | `/password/reset` | router | `REQ-AUTH-005` |
 | `/payments` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-NAV-004`, `REQ-PUB-002` |
-| `/preview/subscription` | 공개 목적지 카탈로그 · 미지원/후속 안내 | `REQ-PUB-003`, `REQ-NAV-004` |
+| `/preview/subscription` | 보관한 공개 플랜 선택 요약 · 로그인/설정 인계와 가격 복귀. 직접 구매 미실행 | `REQ-PUB-003`, `REQ-NAV-004` |
 | `/pricing` | router | `REQ-PUB-003` |
 | `/proposal-template/accounting-request-for-proposal` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
 | `/proposal-template/accounting-services` | 템플릿 카탈로그 | `REQ-PUB-010`, `REQ-PUB-011` |
@@ -1072,10 +1072,10 @@ User Web 경로 패턴 664개. 별도 Admin Web: `/login`, `/`, `*` → `REQ-ADM
 | `REQ-TEAM-002` | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-team-002) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-team-002) | F068 |
 | `REQ-TEAM-003` | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [수락 hook](../../FE/user-web/src/features/invitations/hooks/use-invitation.ts) · [초대 경계](../../FE/user-web/src/app/router/route-boundaries.tsx) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-team-003) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-team-003) | F002 |
 | `REQ-TEAM-004` | [team-row-menu.tsx](<../../FE/user-web/src/features/team/components/team-row-menu.tsx>) · [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-team-004) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-team-004) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) | F123 |
-| `REQ-SUB-001` | [subscription.ts](<../../FE/user-web/src/features/product-subscription/model/subscription.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sub-001) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-sub-001) · [본인 이름 초기값](../../FE/user-web/src/features/product-subscription/components/subscription-checkout.tsx) · [카드 로컬 검증](../../FE/user-web/src/features/product-subscription/model/card-input.ts) | F126 |
-| `REQ-SUB-002` | [subscription.ts](<../../FE/user-web/src/features/product-subscription/model/subscription.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sub-002) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-sub-002) | F116, F126 |
-| `REQ-SUB-003` | [cancellation.ts](<../../FE/user-web/src/features/product-subscription/model/cancellation.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sub-003) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-sub-003) | F127 |
-| `REQ-SUB-004` | [cancellation.ts](<../../FE/user-web/src/features/product-subscription/model/cancellation.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sub-004) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-sub-004) | F127 |
+| `REQ-SUB-001` | [subscription.ts](<../../FE/user-web/src/features/product-subscription/model/subscription.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sub-001) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-sub-001) · [본인 이름 초기값](../../FE/user-web/src/features/product-subscription/components/subscription-checkout.tsx) · [카드 로컬 검증](../../FE/user-web/src/features/product-subscription/model/card-input.ts) · [5-28 호출·복귀](COMMON/API-SPEC/SUBSCRIPTION_API.md#lifetime) | F126 |
+| `REQ-SUB-002` | [subscription.ts](<../../FE/user-web/src/features/product-subscription/model/subscription.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sub-002) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-sub-002) · [5-28 호출·복귀](COMMON/API-SPEC/SUBSCRIPTION_API.md#lifetime) | F116, F126 |
+| `REQ-SUB-003` | [cancellation.ts](<../../FE/user-web/src/features/product-subscription/model/cancellation.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sub-003) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-sub-003) · [5-28 호출·복귀](COMMON/API-SPEC/SUBSCRIPTION_API.md#lifetime) | F127 |
+| `REQ-SUB-004` | [cancellation.ts](<../../FE/user-web/src/features/product-subscription/model/cancellation.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-sub-004) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-sub-004) · [5-28 호출·복귀](COMMON/API-SPEC/SUBSCRIPTION_API.md#lifetime) | F127 |
 | `REQ-BEN-001` | [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) · [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-ben-001) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-ben-001) | F025 |
 | `REQ-BEN-002` | [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) · [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-ben-002) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-ben-002) | F004 |
 | `REQ-BEN-003` | [perks-source.ts](<../../FE/user-web/src/features/perks/data/perks-source.ts>) · [기능명세](FUNCTIONAL_SPEC.md#fn-req-ben-003) · [데이터 관계](DATA_RELATIONSHIPS.md#data-req-ben-003) | F088 |
@@ -1290,3 +1290,5 @@ User Web [제안 상세](../../FE/user-web/src/features/proposals/components/pro
 G62~70의 장부·분류·수입·비용·은행 안내와 개요 집계, 청구 입금·프로젝트·대시보드 교차 사용처를 [5-25 작성 근거](EXECUTION_PLAN.md#stage5-25-write)에 연결했다. G63의 분류 읽기와 07 생성, G67의 수동 수입과 5-19 입금, G69의 0원 그룹과 실제 거래를 구분한다. 이전 실험·검수 상태는 유지한다.
 
 [5-25 별도 검토](EXECUTION_PLAN.md#stage5-25-review)에서 LedgerIncomes 청구 링크와 청구 화면의 실제 기록 명령을 분리했다. 목의 단일 수입 표는 live에서 경계별로 읽고 개요와 조건 전체 금액을 유지한다. DashboardBookkeeping과 ProjectExpenseSummary는 각각 별도 장부 조회 소비자다. 현재 FE에서 운영 HTTP가 구현됐다는 의미는 없다.
+
+[5-28 별도 검토](EXECUTION_PLAN.md#stage5-28-review)에서 account-menu·setup-dashboard의 별칭, SettingsNavigation의 직접 이동과 공개 플랜 전달을 구분했다. 체험 배너는 로컬 닫기다. SubscriptionPanel의 영수증은 목의 현재 행을 열며 상세 파일·별도 결제 호출이 없다. 승인 미결·기간 경과·읽기 전용 최소 응답·열린 상세 재인가는 운영 전환 조건이다.

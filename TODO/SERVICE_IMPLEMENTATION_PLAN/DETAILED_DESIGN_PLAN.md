@@ -1,6 +1,8 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-28 KST · **5-27 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 비용 CSV 내보내기·반입 · [DB](COMMON/DB-SCHEMA/EXPENSE_IMPORT_EXPORT.md) · [API 09~12](COMMON/API-SPEC/LEDGER_API.md#csv-contract) · [01 결과](COMMON/API-SPEC/LEDGER_API.md#csv-result) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-27-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-27-review) · [결정·잔여](OPEN_QUESTIONS.md#stage5-27-open) · draft. 5-28 이후·6단계·구현 미착수.
+2026-12-28 KST · **5-28 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [제품 구독·구매·해지·의견](DETAILED_DESIGN_PLAN.md#unit-5-28) · [DB](COMMON/DB-SCHEMA/SUBSCRIPTION.md) · [API 01~08](COMMON/API-SPEC/SUBSCRIPTION_API.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-28-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-28-review) · [결정·잔여](OPEN_QUESTIONS.md#stage5-28-open) · draft. 5-29·6단계·구현 미착수.
+
+직전 기록 · 2026-12-28 KST · **5-27 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 비용 CSV 내보내기·반입 · [DB](COMMON/DB-SCHEMA/EXPENSE_IMPORT_EXPORT.md) · [API 09~12](COMMON/API-SPEC/LEDGER_API.md#csv-contract) · [01 결과](COMMON/API-SPEC/LEDGER_API.md#csv-result) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-27-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-27-review) · [결정·잔여](OPEN_QUESTIONS.md#stage5-27-open) · draft. 5-28 이후·6단계·구현 미착수.
 
 직전 기록 · 2026-12-28 KST · **5-26 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 비용·분류·일괄 변경 · [DB](COMMON/DB-SCHEMA/EXPENSE.md) · [API 05~08](COMMON/API-SPEC/LEDGER_API.md#expense-write) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-26-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-26-review) · [결정·잔여](OPEN_QUESTIONS.md#stage5-26-open) · draft. 5-27 이후·6단계·구현 미착수.
 
@@ -50,7 +52,7 @@
 
 2026-12-18 KST · 5-4 기준 `main` / HEAD `382cbcb556d4fb1f4148758656bca29b890d24c7` · 5-3 기준 `main` / HEAD `6d53ed6bc490cac06487176c3831c446d7e3b118` · 5-2 기준 `main` / HEAD `f09acf40486862151e456d904f46cdd20f615c74` · 5-1 기준 `650ec7c65dec5fcf04ba10e7d42488a432216a10`
 
-**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28~5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
+**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 및 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
 
 <a id="workflow"></a>
 ## 진행·정본·의존성
@@ -109,7 +111,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [5-25](#unit-5-25) | 장부 조회·수동 수입·입금 투영 | 4 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-9](#unit-5-9) · [5-19](#unit-5-19) | 5-25 별도 검토·보완 완료 |
 | [5-26](#unit-5-26) | 비용·분류·일괄 변경 | 4 | [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-25](#unit-5-25) | 5-26 별도 검토·보완 완료 |
 | [5-27](#unit-5-27) | 비용 CSV 내보내기·반입 | 4 | [5-1](#unit-5-1) · [5-4](#unit-5-4) · [5-7](#unit-5-7) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-25](#unit-5-25) · [5-26](#unit-5-26) | 5-27 별도 검토·보완 완료 |
-| [5-28](#unit-5-28) | 제품 구독·구매·해지·의견 | 8 | [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-7](#unit-5-7) | 미착수 |
+| [5-28](#unit-5-28) | 제품 구독·구매·해지·의견 | 8 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-7](#unit-5-7) | 5-28 별도 검토·보완 완료 |
 | [5-29](#unit-5-29) | 업무 검색·대시보드·독립 API 없는 요구 | 2 | [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-4](#unit-5-4) · [5-7](#unit-5-7) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-10](#unit-5-10) · [5-11](#unit-5-11) · [5-12](#unit-5-12) · [5-14](#unit-5-14) · [5-16](#unit-5-16) · [5-17](#unit-5-17) · [5-19](#unit-5-19) · [5-21](#unit-5-21) · [5-22](#unit-5-22) · [5-24](#unit-5-24) · [5-25](#unit-5-25) · [5-26](#unit-5-26) · [5-27](#unit-5-27) · [5-28](#unit-5-28) | 미착수 |
 
 <a id="object-ownership"></a>
@@ -131,7 +133,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | D10 폼 | [5-21 Form·Content(질문/선택지)·Settings·Publication·Share·ShareLease·ShareEvidence·Command](COMMON/DB-SCHEMA/FORM.md#model), [5-22 FormSubmission·FormSubmissionGeneration·FormResponse](COMMON/DB-SCHEMA/FORM.md#public-data) | FORM.md의 게시본은 5-21 소유, 응답 안의 시점값과 내부 Command의 삭제 분기는 5-22 소유. 응답은 불변 게시본 참조, D16 연결은 5-5, 5-29는 활동 범위 재확인 |
 | D11 예약 | 5-23 연결 시도·연결/캘린더 선택, 5-24 유형/가용·제외/슬롯 투영 | [SCHEDULING.md](COMMON/DB-SCHEMA/SCHEDULING.md#calendar-schema)의 C/I/T/E/K는 5-23 소유, [EventType·EventTypeCalendar·EventTypeCommand](COMMON/DB-SCHEMA/SCHEDULING.md#event-schema)는 5-24 소유. 5-15 참조·5-5 로고 협력. 예약 확정 객체는 없음 |
 | D12 장부 | 5-25 수동 수입/표시 선호·조회, 5-26 비용/분류·같은 장부 명령의 비용 확장과 대상 판, 5-27 준비본·당시 행·반입·원천, 공용 K의 CSV 결과 | receipt 원본은 5-19. 집계·반입의 비용 저장은 5-26 소유 port 사용 |
-| D13 제품 구독 | 5-28 구독·구매 견적/의도·제품 영수증·해지 예약/의견 | D09의 고객 청구·수납과 별개. 구매/해지/의견의 확정 범위도 별도 |
+| D13 제품 구독 | [5-28 K·P·S·R·C·F](COMMON/DB-SCHEMA/SUBSCRIPTION.md) 명령·구매 견적/승인·구독·제품 영수증·해지 준비/예약·의견 | D09의 고객 청구·수납과 별개. 구매/해지/의견의 확정 범위도 별도 |
 | D14 설정·공개 표시 | 5-6 WorkspaceCompany(로고 연결·브랜드·공개), PortalSettings, CompanyCommand, [5-18 InvoiceDefaults·InvoicePresentation·InvoiceSettingWrite](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md) | 회사 세부·브랜드는 저장 revision 두 개를 구분. 현재 설정 참조와 문서 복사본도 구분 |
 | D15 콘텐츠·읽기 결과 | 5-29 검색/대시보드 조합과 독립 API 없는 요구의 경계, 개별 보고는 5-12/25 | 정적/브라우저 상태에 화면별 테이블을 추가하지 않음. 보고 원본은 각 소유 단위 |
 | D16 기술 의미 | [5-5 AssetObject·AssetLink](COMMON/DB-SCHEMA/ASSET.md) 수신·바이트·참조·대사·정리. 업무별 의도·결과·이력·snapshot·revision은 해당 명령 소유 단위 | 5-1은 공통 규칙만 소유. 공통 outbox/의도 물리 저장소를 선택하면 최초 도입 단위가 정본/인프라 port 담당을 지정하고 이후 단위는 이를 참조. Assets에 모든 업무 이력·의도를 몰아넣지 않음 |
@@ -498,14 +500,16 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 <a id="unit-5-28"></a>
 ### 5-28. 제품 구독·구매·해지·의견
 
+**5-28 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [작성·자체 점검](EXECUTION_PLAN.md#stage5-28-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-28-review) · [미결](OPEN_QUESTIONS.md#stage5-28-open) · draft.
+
 - **관련 요구:** [REQ-SUB-001](API_OUTLINE.md#api-req-sub-001), [REQ-SUB-002](API_OUTLINE.md#api-req-sub-002), [REQ-SUB-003](API_OUTLINE.md#api-req-sub-003), [REQ-SUB-004](API_OUTLINE.md#api-req-sub-004). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-SUBSCRIPTION-01](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-01), [API-SUBSCRIPTION-02](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-02), [API-SUBSCRIPTION-03](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-03), [API-SUBSCRIPTION-04](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-04), [API-SUBSCRIPTION-05](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-05), [API-SUBSCRIPTION-06](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-06), [API-SUBSCRIPTION-07](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-07), [API-SUBSCRIPTION-08](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-08).
 - **객체·경계:** D13 제품 구독/구매/영수증/해지/의견.
-- **선행·연결:** [5-1](#unit-5-1) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-7](#unit-5-7). Q-021/027 실제 가격/결제 공급자. 단위가 커지면 구매/해지로 추가 분리 가능.
-- **산출물 정본:** [SUBSCRIPTION_API.md](COMMON/API-SPEC/SUBSCRIPTION_API.md); DB `COMMON/DB-SCHEMA/SUBSCRIPTION.md` (후속 작성 예정). API별 상태와 관련 객체의 소유 단위를 표시한다.
+- **선행·연결:** [5-1](#unit-5-1) · [5-2](#unit-5-2) · [5-3](#unit-5-3) · [5-4](#unit-5-4) · [5-7](#unit-5-7). Q-021/027 실제 가격/결제 공급자. 구매/조회와 해지/의견을 각각 대조한 뒤 한 단위로 다시 연결했다. 5-2 로그인 세대, 5-17~20 청구 분리, 5-21~27 외부 효과·복구 조건을 참조한다.
+- **산출물 정본:** [SUBSCRIPTION_API.md](COMMON/API-SPEC/SUBSCRIPTION_API.md); DB [SUBSCRIPTION.md](COMMON/DB-SCHEMA/SUBSCRIPTION.md). API별 상태와 관련 객체의 소유 단위를 표시한다.
 - **작성 완료 기준:** 구매 의도/외부 승인·확정·해지 예약·의견 별도 저장. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
-- **별도 검토 집중점:** 중복 결제·결과 불명·기간 말 해지와 현재 사용권·의견 실패. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다.
-- **미결·차단:** Q-021/027 실제 가격/결제 공급자. 단위가 커지면 구매/해지로 추가 분리 가능. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다.
+- **별도 검토 집중점:** 중복 결제·결과 불명·기간 말 해지와 현재 사용권·의견 실패. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다. 두 Owner의 구매 선점·외부 허가 직후 장애·주문 폐쇄 증거·세대 상실·답변 파기·예약 기한을 다시 대입한다.
+- **미결·차단:** Q-021/027 실제 가격/결제 공급자. [판매·인가·대사·보존](OPEN_QUESTIONS.md#stage5-28-open)의 확인 전 실연동 차단. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다.
 
 <a id="unit-5-29"></a>
 ### 5-29. 업무 검색·대시보드·독립 API 없는 요구
@@ -630,7 +634,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [REQ-TEAM-002](API_OUTLINE.md#api-req-team-002) · 운영자: 업무 참여 초대 | [5-4](#unit-5-4) · [5-9](#unit-5-9) | H·I·B·E(조건부) · API 2개, 정본은 아래 API 소유표 |
 | [REQ-TEAM-003](API_OUTLINE.md#api-req-team-003) · 초대받은 사람: 참여 | [5-4](#unit-5-4) | H·I·B·E(조건부) · API 3개, 정본은 아래 API 소유표 |
 | [REQ-TEAM-004](API_OUTLINE.md#api-req-team-004) · 운영자: 초대·멤버 접근 회수 | [5-4](#unit-5-4) | H·I·B · API 2개, 정본은 아래 API 소유표 |
-| [REQ-SUB-001](API_OUTLINE.md#api-req-sub-001) · 제품 결제 담당자: 이용 구독 시작 | [5-7](#unit-5-7) · [5-28](#unit-5-28) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
+| [REQ-SUB-001](API_OUTLINE.md#api-req-sub-001) · 제품 결제 담당자: 이용 구독 시작 | [5-7](#unit-5-7) · [5-28](#unit-5-28) | H·I·B·E(조건부) · API 5개, 정본은 아래 API 소유표 |
 | [REQ-SUB-002](API_OUTLINE.md#api-req-sub-002) · 제품 결제 담당자: 구독 이력 확인 | [5-28](#unit-5-28) | H·I·B · API 1개, 정본은 아래 API 소유표 |
 | [REQ-SUB-003](API_OUTLINE.md#api-req-sub-003) · 제품 결제 담당자: 기간 말 해지 요청 | [5-28](#unit-5-28) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-SUB-004](API_OUTLINE.md#api-req-sub-004) · 제품 결제 담당자: 해지 의견 전달 | [5-28](#unit-5-28) | H·I·B · API 2개, 정본은 아래 API 소유표 |
@@ -771,7 +775,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [API-SETTINGS-10](COMMON/API-SPEC/SETTINGS_API.md#api-settings-10) · 개인 알림 선호 조회 | [5-7](#unit-5-7) | [REQ-SET-005](API_OUTLINE.md#api-req-set-005) |
 | [API-SETTINGS-11](COMMON/API-SPEC/SETTINGS_API.md#api-settings-11) · 개인 알림 선호 저장 | [5-7](#unit-5-7) | [REQ-SET-005](API_OUTLINE.md#api-req-set-005) |
 | [API-SETTINGS-12](COMMON/API-SPEC/SETTINGS_API.md#api-settings-12) · 계정 삭제 요청 확인 기록 | [5-3](#unit-5-3) | [REQ-SET-007](API_OUTLINE.md#api-req-set-007) |
-| [API-SUBSCRIPTION-01](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-01) · 제품 구독·영수증·해지 결과 | [5-28](#unit-5-28) | [REQ-SUB-002](API_OUTLINE.md#api-req-sub-002), [REQ-SUB-003](API_OUTLINE.md#api-req-sub-003), [REQ-SUB-004](API_OUTLINE.md#api-req-sub-004) |
+| [API-SUBSCRIPTION-01](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-01) · 제품 구독·영수증·해지 결과 | [5-28](#unit-5-28) | [REQ-SUB-001, REQ-SUB-002](API_OUTLINE.md#api-req-sub-002), [REQ-SUB-003](API_OUTLINE.md#api-req-sub-003), [REQ-SUB-004](API_OUTLINE.md#api-req-sub-004) |
 | [API-SUBSCRIPTION-02](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-02) · 제품 구독 구매 견적·의도 | [5-28](#unit-5-28) | [REQ-SUB-001](API_OUTLINE.md#api-req-sub-001) |
 | [API-SUBSCRIPTION-03](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-03) · 검증된 결제 결과로 구독 확정 | [5-28](#unit-5-28) | [REQ-SUB-001](API_OUTLINE.md#api-req-sub-001) |
 | [API-SUBSCRIPTION-04](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-04) · 미확정 구매 의도 취소 | [5-28](#unit-5-28) | [REQ-SUB-001](API_OUTLINE.md#api-req-sub-001) |
