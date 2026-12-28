@@ -2,7 +2,7 @@
 
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
 
-**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
+**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
 
 ## 기준과 읽는 방법
 
@@ -129,7 +129,7 @@ flowchart LR
 | 폼 | 내용 저장과 설정 저장은 각각; 게시 시 두 저장 버전을 같은 snapshot으로 고정; 응답+접수 중복 방지 결과 | 게시 후 조회 실패에도 게시본 유지. 응답 삭제 후 접수 식별 유지, 재제출로 복원 금지 |
 | 제안 자동화 | 하위 규칙 하나의 저장, 상위 리마인더 저장은 각각 | 하위 확정 후 닫기/조회 실패는 규칙 유지. 미저장 상위 초안은 별개 |
 | 팀 | 수락 결과와 사용자/공간 접근 연결; 해당 소속 회수와 초대 기반 접근 차단 | 원래 계정·비밀번호·다른 공간·과거 업무 기록 유지 |
-| 장부 | CSV 전 행 또는 비용 일괄 변경 전 대상 검증 후 전체 확정 | 내보내기는 읽기 snapshot, 원장 변경 없음 |
+| 장부 | CSV 전 행 또는 비용 일괄 변경 전 대상 검증 후 전체 확정 | 내보내기는 당시 집합·결과만 저장하며 비용 원본 변경 없음 |
 | 제품 구독 | 구매 구독+영수증+동일 의도 결과; 해지 예약 자체 | 해지 의견은 독립 저장. 의견 실패/취소로 해지 예약을 롤백하지 않음 |
 
 <a id="values"></a>
@@ -1883,16 +1883,16 @@ flowchart LR
 
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
-| 객체·업무 의미 | 비용 내보내기 행 snapshot·메모리 CSV |
+| 객체·업무 의미 | 목 메모리 CSV, [5-27 준비본과 당시 행](COMMON/DB-SCHEMA/EXPENSE_IMPORT_EXPORT.md#csv-export-db) |
 | 관계·수량·필수/선택 | 현재 조건의 전체 비용 0..N→내보내기 결과 1, 페이지/선택 일부와 다름 |
-| 소유권·접근 | 현재 비용 조회 범위 |
-| 저장·상태·삭제/보존 | M/V 생성→ready→preview, 원장 불변; 실제 파일 다운로드/메일 없음 |
-| 참조·독립 복사·시점값 | 생성 시 행 고정, 이후 비용 수정과 분리; 메모/첨부 제외 |
-| 독립/함께 확정 | 준비 결과 확인 독립, 저장 비용 변경 없음 |
+| 소유권·접근 | Bookkeeping. 재무 승인 후 본인 W/M/A와 원 접근 차수로 당시 필터·옛 연결과 현재 각 비용 모두 확인, 조건 0건의 존재 근거 포함 |
+| 저장·상태·삭제/보존 | 목 generating→ready→preview. 운영은 공용 명령과 당시 행을 결합한 뒤 ready 확정, 재생 기한 이후 보류 해제 시 준비본 공동 파기, 파기 후 원 차수 검증 불가로 열람 차단. X 불변 |
+| 참조·독립 복사·시점값 | 접수 T의 단일 관찰로 행 고정, 이후 비용 수정과 분리. 메모/첨부 제외 |
+| 독립/함께 확정 | 원 키로 최초 결과 확인. 본문은 고정 규격으로 조회, 원본 변경과 독립 |
 | 금액·날짜·일관성 | Name/Date/Category/Amount/Currency, 통화/일자 보존·UTF-8 BOM/수식 접두 완화 |
 | 기존 모델 후보·근거 | B08 일시 출력 의미, 영구 export 원장/보관 기간 신설 안 함 |
 
-근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [use-expense-export.ts](<../../FE/user-web/src/features/bookkeeping/hooks/use-expense-export.ts>) · [expense-export-dialog.tsx](<../../FE/user-web/src/features/bookkeeping/components/expense-export-dialog.tsx>) · F016 / Q-005·Q-018·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [use-expense-export.ts](<../../FE/user-web/src/features/bookkeeping/hooks/use-expense-export.ts>) · [expense-export-dialog.tsx](<../../FE/user-web/src/features/bookkeeping/components/expense-export-dialog.tsx>) · F016 / Q-002·Q-003·Q-004·Q-005·Q-018·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-led-007"></a>
 ### REQ-LED-007 — 운영자: 기존 비용 일괄 반입
@@ -1902,15 +1902,15 @@ flowchart LR
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
 | 객체·업무 의미 | CSV 입력·열 위치 매핑·검증 행·반입 결과/출처 |
-| 관계·수량·필수/선택 | 반입의도 1→파일 1→데이터 1..1000→비용 N; 각 비용→출처 request/file/record/line |
-| 소유권·접근 | Owner/현재 공간 |
-| 저장·상태·삭제/보존 | V/B 파싱/검증→M/S 전 행, 확정 전 교체/취소 미생성 |
-| 참조·독립 복사·시점값 | 열 ID 는 위치, 같은 열 복수매핑 가능; 원본 행 출처 보존, 파일 영구 보관 미정 |
-| 독립/함께 확정 | 전 행 검증 통과 시 전부 비용 생성+의도 결과, 동일 의도 중복 반입 없음 |
+| 관계·수량·필수/선택 | 반입 1→[원천 대응](COMMON/DB-SCHEMA/EXPENSE_IMPORT_EXPORT.md#csv-import-db) 1..1000→각 IMPORT 비용 한 건. 선택 버전·논리 순번·시작 물리 줄을 보존 |
+| 소유권·접근 | Bookkeeping. 본인 반입, 현재 Owner와 전 행 재인가. X 자체는 공간 소유 |
+| 저장·상태·삭제/보존 | 브라우저 선택·파싱과 서버 재검증 후 명령 결합. 결과 만료와 비용의 원천 수명 분리 |
+| 참조·독립 복사·시점값 | 위치 ID 복수 매핑 가능. 서버에 파일·파일명·매핑 원문 미보관. 비용명은 반입한 내부 개행까지 원본에 유지하고 개명만 단일행으로 받는다. 최초 ID 집합 고정, 이후 현재 표시값만 조회 |
+| 독립/함께 확정 | U/L·비용 판 0·명령 성공·필수 이력 전부 공동 확정, 수동 생성과 배타. 이전 요청 지연·응답 소실은 원 키 확인 |
 | 금액·날짜·일관성 | 양수 minor/통화 기본 USD·1900~2100일자·2MB/열수·셀 한도, Billable 오류우선 |
 | 기존 모델 후보·근거 | B07 반입출처/결과 의미, 과거 제거된 Import 모델을 현재 존재로 보지 않음 |
 
-근거: [expense-csv.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-csv.ts>) · [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>); [read-expense-csv](../../FE/user-web/src/features/bookkeeping/model/read-expense-csv.ts) · F122 / Q-018·Q-019 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [expense-csv.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-csv.ts>) · [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>); [read-expense-csv](../../FE/user-web/src/features/bookkeeping/model/read-expense-csv.ts) · F122 / Q-002·Q-003·Q-004·Q-005·Q-018·Q-019·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-led-008"></a>
 ### REQ-LED-008 — 운영자: 은행 자료 연동 준비

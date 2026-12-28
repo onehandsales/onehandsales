@@ -1,6 +1,6 @@
 # 장부 조회·수동 수입·입금 투영 DB 상세 설계
 
-2026-12-28 KST · **draft · 5-25 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [작업 배정](../../DETAILED_DESIGN_PLAN.md) · [D12](../../DATA_RELATIONSHIPS.md#data-req-led-001) · [01~04 전송·사례](../API-SPEC/LEDGER_API.md) · [공통 DB01~08](COMMON.md). 신규 후보이며 현행 migration이나 실행 결과로 읽지 않는다. [5-26 비용](EXPENSE.md)과 5-27 CSV(예정 `EXPENSE_IMPORT_EXPORT.md`)는 협력 조건만 기술한다. [별도 검토 기록](../../EXECUTION_PLAN.md#stage5-25-review).
+2026-12-28 KST · **draft · 5-25 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [작업 배정](../../DETAILED_DESIGN_PLAN.md) · [D12](../../DATA_RELATIONSHIPS.md#data-req-led-001) · [01~04 전송·사례](../API-SPEC/LEDGER_API.md) · [공통 DB01~08](COMMON.md). 신규 후보이며 현행 migration이나 실행 결과로 읽지 않는다. [5-26 비용](EXPENSE.md)과 [5-27 CSV](EXPENSE_IMPORT_EXPORT.md)는 협력 조건만 기술한다. [별도 검토 기록](../../EXECUTION_PLAN.md#stage5-25-review).
 
 ## 1. 원본 경계와 대안
 
@@ -46,7 +46,7 @@
 
 ## 4. LedgerCommand K와 명령 상태
 
-02~04에 대한 기본 정의다. [05~08의 K 확장과 대상별 결과](EXPENSE.md#expense-command)는 같은 PK와 보존·이력 규칙을 쓴다. operation 네 값과 nullable expenseCount·categoryResultId를 추가한다. 기존 세 명령은 이 두 열 NULL, 신규 네 명령의 기존 I/S 전용 열은 NULL이다. operation별 CHECK·성공 대조·제한 함수는 동시에 전환하며 기존 비교 규격 1과 과거 결과를 유지한다. 일곱 operation의 [결합 행렬](EXPENSE.md#expense-matrix)을 함께 적용한다. 아래 세 명령 전용 값·전이와 공통 상태·시각 조건의 적용 범위를 분리한다.
+02~04에 대한 기본 정의다. [05~08의 K 확장과 대상별 결과](EXPENSE.md#expense-command)는 같은 PK와 보존·이력 규칙을 쓴다. operation 네 값과 nullable expenseCount·categoryResultId를 추가한다. 기존 세 명령은 이 두 열 NULL, 신규 네 명령의 기존 I/S 전용 열은 NULL이다. operation별 CHECK·성공 대조·제한 함수는 동시에 전환하며 기존 비교 규격 1과 과거 결과를 유지한다. 일곱 operation의 [결합 행렬](EXPENSE.md#expense-matrix)을 함께 적용한다. 아래 세 명령 전용 값·전이와 공통 상태·시각 조건의 적용 범위를 분리한다. 09·11은 [CSV 명령 2종](EXPENSE_IMPORT_EXPORT.md#csv-command)과 기존 7종의 배타 OR를 적용한다. v3 K와 E 또는 U, 의도별 위임 결과를 포함해 9종 36조합이다. 10·12는 K를 만들지 않는다. 작업 간 키 충돌을 알리기 전 원 작업과 현재 작업 양쪽을 인가한다. [CSV의 조회 수명](../API-SPEC/LEDGER_API.md#csv-result)이 우선한다. 특히 CSV_EXPORT는 실행 지문 파기 뒤 원 차수를 입증할 수 없어 404로 숨긴다.
 
 | 열 | 타입 | 값과 한글 의미 |
 | --- | --- | --- |
@@ -119,9 +119,9 @@ Bookkeeping application이 각 T를 소유한다. TransactionManager의 동일 T
 | 공개 application/query port · 전부 현재 주체·W·위의 읽기 context 필수 | 입력·최소 반환·변경 시 영향 |
 | --- | --- |
 | Invoices.ReadReceiptIncome | 허용 J와 고객의 교집합, paidDate 양끝 또는 단일 B, 목록일 때만 경계(day,출처,ID)와 상한 k+1. B별 receiptId, invoiceId, number, clientId, projectId, paidDate, amountMinor, USD. 같은 권한 predicate에서 경계 적용 전 월별 sum/count·존재 검사와 현재 허용 부모 재검사 가능. EUR/GBP 기간에는 입금 합계 0. I와 출처가 다른 같은 UUID도 보존. 설정·청구 이력·메모 없음 |
-| Bookkeeping 내부 ReadExpenses / ListCategories (5-26 공급) | 화면 목적, 확정 필터, S 유효값, 권한 있는 P와 고객, X ID 또는 페이지. W의 X당 1행과 revision, 개인·청구·상환·반복 상태, G·프로젝트/고객 귀속, 증빙 유무·상세는 API 01에 한정. G의 색·그룹·잠금·추가 순서, 비용의 안정 추가 순서가 필요하다. 분류 추가·개별/일괄·CSV 확정은 같은 T의 X/G·참조를 보며 완료 후 관련 관찰을 무효화한다 |
+| Bookkeeping 내부 ReadExpenses / ListCategories (5-26 공급) | 화면 목적, 확정 필터, S 유효값, 권한 있는 P와 고객, X ID 또는 페이지. W의 X당 1행과 revision, 개인·청구·상환·반복 상태, G·프로젝트/고객 귀속, 증빙 유무는 01·09 조건에 사용하고 증빙 상세는 01에 한정. G의 색·그룹·잠금·추가 순서, 비용의 안정 추가 순서가 필요하다. 분류 추가·개별/일괄·CSV 확정은 같은 T의 X/G·참조를 보며 완료 후 관련 관찰을 무효화한다 |
 | 프로젝트·대시보드 | 현재 FE는 각각 장부 hook을 직접 사용하므로 live 01의 별도 소비자다. project는 N+J의 지정 P 하나, 전 기간 personal=false, 통화별 sum 및 reimbursed 양분만. dashboard는 기간·통화별 동일 수입/비용·월과 기간·통화·S 적용 전 허용 거래 존재값을 받는다. 5-29가 내부 조합할 경우 같은 주체·시점의 Bookkeeping.ReadFinanceSummary로 이 값만 재사용하고 NAV와 HTTP를 중복 합산하지 않는다 |
-| 영수증·CSV | 5-5의 현재 EXPENSE.RECEIPT 연결만 EXISTS, 다른 X/W 금지. 상세 메타와 바이트 인가 분리. 5-27은 준비 시점 허용된 확정 조건 전체 비용 snapshot을 소유한다. 이미 준비한 파일·반입 결과를 장부 재조회로 변경하지 않는다 |
+| 영수증·CSV | 5-5의 현재 EXPENSE.RECEIPT 연결만 EXISTS, 다른 X/W 금지. 상세 메타와 바이트 인가 분리. 5-27은 준비 시점 허용된 확정 조건 전체 비용 snapshot을 소유한다. 이미 준비한 다섯 셀과 최초 반입 결과를 장부 재조회로 변경하지 않는다 |
 
 개인 전환 시 개별은 고객·P 해제, 일괄은 기존 연결 유지, 둘 다 청구 불가. 공통 NULL 강제 금지. 개인이며 연결이 남아도 P 개요에서 제외한다. 장부의 고객·P 필터에는 표시 허용된 실제 연결만 매칭한다. 청구 완료/상환 완료의 변경 잠금은 유지하되 해당 비용 자체를 합계에서 빼지 않는다. [5-26 전이표](EXPENSE.md#personal-transitions)처럼 개인 유지 개별 저장도 해제된다. Q-018 통일 여부는 미결이다.
 
