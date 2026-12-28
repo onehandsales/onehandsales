@@ -148,4 +148,4 @@ ACTIVE는 retainedAt·releasedAt 둘 다 NULL, RETAINED는 retainedAt만 필수,
 
 ### 5-25 비용 증빙 조회 경계
 
-[장부](LEDGER.md)에서 비용별 현재 EXPENSE.RECEIPT 활성 참조 0..1을 확인한다. 존재 필터는 EXISTS, 원문과 보존용 참조는 목록에 내보내지 않는다. O와 현재 비용·귀속 P 권한으로만 메타와 바이트를 읽는다. 일괄 개인 전환으로 남은 P도 재검사한다. 청구 입금 ID는 증빙 참조가 아니다. 5-26에서 비용 판과 교체·제거·보존 전이의 같은 확정 구간을 재대조한다.
+[장부](LEDGER.md)에서 비용별 현재 EXPENSE.RECEIPT 활성 참조 0..1을 확인한다. 존재 필터는 EXISTS, 원문과 보존용 참조는 목록에 내보내지 않는다. O와 현재 비용·귀속 P 권한으로만 메타와 바이트를 읽는다. 일괄 개인 전환으로 남은 P도 재검사한다. 청구 입금 ID는 증빙 참조가 아니다. [비용 저장](EXPENSE.md#expense-asset)은 X.hasReceipt와 ACTIVE 0..1, 판과 참조 변경을 같은 T에서 양방향 대조한다. 기존 참조 유지는 최초 수신 문맥을 바꾸지 않고 현재 X의 P로 인가한다. RETAINED를 현재 증빙으로 열지 않는다. 비용의 FileAccessQuery 구현은 Bookkeeping에 둔다. 수신 시 목적 P와 최초 연결 P를 일치시키고 이후 keep은 현재 X의 귀속으로 인가한다. [7절](EXPENSE.md#expense-asset)의 슬롯 전후 대조에는 AssetBinding, 업무 조회에는 AssetReferenceQuery를 쓴다. 전용 잠금·연결 함수와 지연 제약을 통해 현재 링크만 별도 확정할 수 없도록 한다.

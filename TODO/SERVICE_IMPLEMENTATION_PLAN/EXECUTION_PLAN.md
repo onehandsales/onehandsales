@@ -1,6 +1,8 @@
 # 서비스 구현 실행 순서
 
-2026-12-28 KST · **5-25 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 장부 조회·수동 수입·입금 투영 · [DB](COMMON/DB-SCHEMA/LEDGER.md) · [API 01~04](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-25-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-25-review) · [결정·잔여](OPEN_QUESTIONS.md#stage5-25-open) · draft. 5-26 이후·6단계·구현 미착수.
+2026-12-28 KST · **5-26 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 비용·분류·일괄 변경 · [DB](COMMON/DB-SCHEMA/EXPENSE.md) · [API 05~08](COMMON/API-SPEC/LEDGER_API.md#expense-write) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-26-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-26-review) · [결정·잔여](OPEN_QUESTIONS.md#stage5-26-open) · draft. 5-27 이후·6단계·구현 미착수.
+
+직전 기록 · 2026-12-28 KST · **5-25 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 장부 조회·수동 수입·입금 투영 · [DB](COMMON/DB-SCHEMA/LEDGER.md) · [API 01~04](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-25-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-25-review) · [결정·잔여](OPEN_QUESTIONS.md#stage5-25-open) · draft. 5-26 이후·6단계·구현 미착수.
 
 직전 기록 · 2026-12-28 KST · **5-24 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · 예약 유형·가용 시간·공개 슬롯 · [DB](COMMON/DB-SCHEMA/SCHEDULING.md#event-source) · [API 04~07](COMMON/API-SPEC/SCHEDULING_API.md#event-wire) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-24-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-24-review) · [결정·잔여](OPEN_QUESTIONS.md#q524-review) · draft. 5-25 이후 상세 설계·6단계·구현 미착수.
 
@@ -64,7 +66,7 @@
 | 2 | 기능명세 작성·검토 | 요구별 진입·입력 검증·상태·권한·저장·취소·오류·재시도·업무 연결을 작성하고 FE와 대조 | 3차 소스 대조·보완 / 실행 검증 한계 기록 |
 | 3 | 데이터 관계 초안 | 객체·관계·소유 작업공간/사용자·저장 위치·삭제/보존·일관성이 필요한 처리 단위를 정리 | 125개 2차 검토·보완 완료 / 후속 잔여 추적 |
 | 4 | API 윤곽 | [125개 대응/143개후보](API_OUTLINE.md), [공통 계약](COMMON/API-SPEC/COMMON.md)·16개영역 API 정본 | 별도 검토·보완 완료 / 후속 잔여 유지 · draft |
-| 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, [공통 규칙 별도 검토·보완 완료](#design-rules-review-20261223), [5-5 별도 검토·보완 완료](#stage5-5-review-20261223), [5-6 별도 검토·보완 완료](#stage5-6-review-20261224), [5-7 별도 검토·보완 완료](#stage5-7-review-20261224), [5-8 별도 검토·보완 완료](#stage5-8-review-20261224), 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26~5-29 미착수 |
+| 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, [공통 규칙 별도 검토·보완 완료](#design-rules-review-20261223), [5-5 별도 검토·보완 완료](#stage5-5-review-20261223), [5-6 별도 검토·보완 완료](#stage5-6-review-20261224), [5-7 별도 검토·보완 완료](#stage5-7-review-20261224), [5-8 별도 검토·보완 완료](#stage5-8-review-20261224), 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27~5-29 미착수 |
 | 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | 미착수 |
 | 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | 미착수 |
 | 8 | 전체 통합 검수 | 고객→프로젝트→업무→문서→청구/입금 등 연결 흐름과 세 언어·세션·복귀를 검증, 발견 수정·재확인 | 미착수 |
@@ -73,7 +75,7 @@
 
 ## 5단계 작업 단위별 진행
 
-[DETAILED_DESIGN_PLAN](DETAILED_DESIGN_PLAN.md)이 세부 의존성·소유권·125개 요구/143개 API 대응의 정본이다. 각 단위는 작성·자체 점검 후 별도 검토를 기다리고, 사용자 요청에 따른 검토·보완·재검토를 마친 뒤 다음 단위의 착수를 판단한다. 현재 5-1부터 5-25까지 각 단위의 별도 검토·보완을 마쳤다. 후속 미결과 검증 잔여를 유지한다. 5-26 이후·6단계 전체 검토·구현은 시작하지 않았다.
+[DETAILED_DESIGN_PLAN](DETAILED_DESIGN_PLAN.md)이 세부 의존성·소유권·125개 요구/143개 API 대응의 정본이다. 각 단위는 작성·자체 점검 후 별도 검토를 기다리고, 사용자 요청에 따른 검토·보완·재검토를 마친 뒤 다음 단위의 착수를 판단한다. 현재 5-1부터 5-26까지 각 단위의 별도 검토·보완을 마쳤다. 후속 미결과 검증 잔여를 유지한다. 5-27 이후·6단계 전체 검토·구현은 시작하지 않았다.
 
 [공통 작업 규칙](DESIGN_WORK_RULES.md)과 [공통 검토 규칙](DESIGN_REVIEW_RULES.md)을 단위별 요청과 함께 사용한다. [작성 후 자체 점검](DESIGN_WORK_RULES.md#self-check)과 [사용자 요청에 따른 별도 검토](DESIGN_REVIEW_RULES.md#repeat)는 각각의 회차에 근거와 잔여를 남긴다. [공통 규칙 검토 근거와 단위별 적용 확인](#design-rules-review-20261223)을 참조한다.
 
@@ -4966,3 +4968,251 @@ Q-001·006·007·013은 프로젝트·고객·청구 입력과 표시 경계, Q-
 [5-26 비용·분류·일괄 변경](DETAILED_DESIGN_PLAN.md#unit-5-26)은 별도 작성 요청 시 착수 가능하다. 5-1·5-5·5-8·5-9·5-25와 Q-018을 선행으로 05~08이 X/G의 귀속·판·잠금, 개인 전환 두 경로, 증빙의 유지/교체/제거, 선택 전부 공동 확정과 01 조회 투영을 함께 재확인해야 한다. 5-27은 확정 조건·접근 가능한 CSV 준비본과 반입 결과, 5-29는 부분 실패·발행/수납일·금액과 재조회만 인계했다.
 
 **5-25 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · draft.
+
+<a id="stage5-26-write"></a>
+## 5-26 비용·분류·일괄 변경 · 2026-12-28 KST 작성·양방향 자체 점검
+
+**5-26 작성 완료 / 별도 검토 대기** · draft. [단위](DETAILED_DESIGN_PLAN.md#unit-5-26) · [DB](COMMON/DB-SCHEMA/EXPENSE.md) · [API](COMMON/API-SPEC/LEDGER_API.md#expense-write) · [현재 판정과 후속 조건](OPEN_QUESTIONS.md#stage5-26-open). 기존 5-25 검토·보완까지의 기록은 당시 범위로 유지한다.
+
+### 기준본과 기술 규칙 적용
+
+- 시작은 main `460147be096efe52a990899283d3d1668b9e9dd4`, 로컬 origin/main보다 14커밋 앞섰다. 추적 diff·staged diff·미추적 모두 없음. 계획 위치·현황·배정과 DESIGN_WORK_RULES 1~10절 및 예시 전체를 대조했다. 이번 범위는 설계와 자체 점검이다.
+- AGENT/README와 PM·UXUI·SOFTWARE 역할별 진입점·결정 색인, 이번 쟁점의 적용 원문 및 실제 호출부를 확인했다. 5-25의 [작성](#stage5-25-write)·[검토](#stage5-25-review)에서 사용한 `26b19145` 기준부터 시작 HEAD까지 AGENT·FE·BE·원본 분석의 경로·본문 차이가 없었다. AGENT Markdown 146개와 공통 기술 기준의 기존 조사, 기존 BE·Prisma·SQL 이력, 5-5 파일과 5-25 장부 정본의 공통 해석을 재사용했다. 변경된 계획과 비용 소비·수명·접근·실패·잠금은 현행 파일과 이번 설계를 다시 대조했다. 기존 글의 완료 표시는 새 설계의 실행 증거로 쓰지 않았다.
+- [공통 규칙의 적용 범위](DESIGN_WORK_RULES.md)와 각 정본의 연결을 아래에 적는다. 설계상 차이는 live 전환 전 확인 항목이다.
+
+| 근거 정본·절 | 설계에 적용한 조건과 현행 차이 | 구현 승인 뒤 확인 |
+| --- | --- | --- |
+| PM_AGENT 결정 현황·000·021·026·PLANNING 및 문서 작성/기획 검토, UXUI_AGENT 결정 026·검토 기준 | 원본 관찰, 현행 입력·명시 저장·복귀, 미채택 기능 구별. PM 036은 조사 배경, 과거 UX 025와 FE 006은 현행 상세 설계의 제한으로 쓰지 않음 | 3개 언어·문구·실사용 흐름, 안내를 거래·반복 실행으로 오인하지 않는지 확인 |
+| SOFTWARE_AGENT/BACKEND_AGENT README·ARCHITECTURE·CONVENTION·DECISIONS·API_SPEC/API_CONTRACT·TRANSACTION·ENGINEERING_REVIEW_CHECKLIST와 BE/AGENTS | API 전송·실패 절, DB 8절. 원시 입력과 guard 뒤 Pipe, controller→application→domain과 공개 port, Prisma adapter·단일 TransactionContext, 필수 이력과 부가 진단 분리 | 금지 의존성·controller 거절·마지막 판 검사·제한 함수·오류 필터·commit 불명, DTO와 handler의 한글 기능 주석 |
+| FRONT_AGENT 결정·STATE_AND_DATA·MOCK_FIRST_DEVELOPMENT·검토표, FE 루트 및 User/Admin 지침 | [화면 수명](COMMON/API-SPEC/LEDGER_API.md#expense-ui). User provider·공통 client·기능 adapter와 현재 목 경계, URL/서버 상태/입력 분리, Admin 소비 없음 | 오래된 요청·publish·input ref·키 유실·focus·접근 제어·IME, hook과 handler의 한글 설명 |
+| DB_SCHEMA 결정·AUTH·TIME_AND_TIMEZONE_POLICY와 DB01~08 | DB 2~10절. 동일인·복합 FK·NULL·상태 조합·달력일·UTC 사건·정수 금액·권한/보존·이행, Prisma와 SQL의 한글 설명 대응 | 실제 migration·pg_catalog COMMENT·우회 권한 차단·동시 갱신·복원 대사 |
+| SOFTWARE_AGENT/COMMON 전환표·IMPLEMENTATION_BOUNDARY·ENVIRONMENT·ERROR·QA_CHECKLIST, C01~14 | 원 의도와 실행 자격, 에러 정규화·preflight·자격과 쿠키 분리·검색/키/본문 마스킹. 현재 공통 필터만으로 새 계약이 충족되지 않음 | USER_WEB_ORIGIN과 ADMIN_WEB_ORIGIN 분리·gateway·CORS·로그 차단·이행/복구·테스트 환경. 비밀값을 문서화하지 않음 |
+
+### 실제 근거와 채택 범위
+
+1. [FE 역색인](FE_COVERAGE.md)과 bonsai_analysis/FLOW_REVIEW_MATRIX.md를 원본 순번 대신 화면명으로 대조했다. F008 개요·비용, F009 분류, F010 반복 비용, F011 이미지/메모, F012 손익, F013 선택 분류, F014 은행, F015 수입 삭제, F016 내보내기, F017 필터다. 실제 바이트 수명·접근권·transaction·잠금·기본 사전 보장은 캡처에서 나오지 않는다.
+2. TODO/BONSAI_FE_MOCK_PLAN/COMMON/GOAL-SPECS의 G62 입금, G63 장부·분류, G64 비용, G65 다중 변경, G66 검색, G67 수입, G68 CSV, G69 보고, G70 은행 안내와 G83·G84의 통합·제공 범위를 나눴다. R13~16·20과 R20_RESULT 및 TODO/BONSAI_PARITY의 BACKLOG·COVERAGE·EXECUTION_PLAN을 대조했다. G64 이미지 판독·미저장 취소, R15의 G63 일반 읽기·필터/기간 정정, R16의 반입·은행 경계, B10의 분류 Save·최신 필터·날짜·IME·복귀·차트 보완을 적용했다. B12 폼과 마지막 회귀 기록을 별도 비용 인가·DB 검증으로 세지 않았다.
+3. TODO/TOSS_UXUI_PLAN의 TG21·25에서 입금 200·잔액 344.50과 장부 연결을 구별했다. **비용 측 추가 확인 근거**는 TG26 79~82의 프로젝트 이동·80 생성·999 취소·90 저장, TG27 114~121의 기존 90과 반입 25/15, TG42 157~162·203의 언어·CSV 확인 범위다. 앞 회차의 수입 위주 요약을 보완한다. 전 경로·잠금 사전·운영 파일 수명까지 사용자 검수가 끝난 것으로 확대하지 않는다.
+4. FE/user-web/src/features/bookkeeping의 TS/TSX 87개와 pages/bookkeeping*.tsx 22개 범위에서 실제 파일과 참조를 검색했다. app/router/router.tsx 113~114·AppShell·QueryScope→pages/bookkeeping→BookkeepingWorkspace/ExpenseCreateHost→useBookkeeping·Entry·Navigation·Mutation→create-bookkeeping-store를 추적했다. BookkeepingContent 98·126~136의 선택/복귀, 144~174의 개별 수정·생성 알림, 239~250의 상세·분류·일괄 창과 useExpenseFilters·Selection의 비용 결과가 기준이다. 프로젝트 출발과 장부 안의 로컬 생성은 복귀 방법이 다르다.
+5. bookkeeping-types 실제 명칭은 LedgerExpense·LedgerCategory·ExpenseDraft·LedgerFile·ExpenseTarget·BulkExpenseInput이다. 목 scope.actorId는 preview.session.id 계열이고 W Map과 미리보기 세대가 분리된다. 업무 행에 로그인 계정 ownerId를 합성하지 않는다. 현행 state.version과 contextRevision은 저장 판이 아니다. expense-values 8~50, expense-commands 13~55, bulk-expense-commands 9~18과 create-bookkeeping-store의 분류 추가·실패 주입·publish, useExpenseDraft 13·41~50과 useExpenseImage, useCategoryDraft, useBulkExpenseDraft 10~35를 대조했다. 목의 직접 호출에서만 가능한 변조·다른 내용 재요청·현재 페이지 밖 선택을 UI 동작과 분리한다.
+6. ExpenseEditor 43~51, ExpenseDetail, CategoryEditor·LedgerCategories, BulkExpenseEditor, LedgerLists·LedgerExpenseBreakdown 및 ledger-overview/presentation/labels·expense-date-range·expense-filters, project-expense-summary와 dashboard의 소비 조건을 확인했다. 단건의 날짜 입력과 목록 기간 달력, 60색과 정적 집계 그룹, 실제 id와 표시명, P 선택과 고객 필터, 장부 표시와 대시보드·전 기간 P를 분리했다. expense-csv·expense-export/expense-import-commands에서 내보낼 전체 조건과 신규 반입 원천을 대조했다.
+7. 실제 시험의 근거는 bookkeeping-store·expense-store·bulk-expense-store·expense-filters·ledger-overview·ledger-connected, expense-export·expense-import·expense-import-connected·expense-csv·read-expense-csv, pages의 bookkeeping·connected·extra-review·batch·expense·expense-image·bulk·filters·overview·export와 해당 lifetime, expense-create-entry/recovery 및 프로젝트 연결·이탈/초점 시험이다. 특히 동일 intent·변경 입력, 이미지 거절/복귀, 잠긴 대상, 실패 후 보정과 동일 Retry, 느린 응답·이전 창·언어·IME를 정적 인수 사례로 읽었다. 목 저장소의 최초 입력 실행과 live의 키 불일치 거절은 분리한다.
+8. [기존 BE 대조](EXISTING_BACKEND.md#expense-baseline). BE/src 383 TS·controller 25개, schema.prisma 32모델·migration SQL 75개 범위에서 등록/접근/transaction/예외와 날짜·금액·참여·과거 제거 이력을 대조했다. 전용 BE·DB는 미구현이다. [비용 전송](COMMON/API-SPEC/LEDGER_API.md#expense-write)·[제약](COMMON/DB-SCHEMA/EXPENSE.md#expense-tx)에서 거꾸로 전역 Pipe·Actor 선택·현재 접근·SQL 유효키·기존 CASCADE와 신규 RESTRICT, 미추적 DB 문서까지 확인한다.
+
+### 요구에서 동작·저장으로, 결과에서 소비자로
+
+| 요구·행동 | 실제 근거·범위 | 직접 HTTP와 원본 | 권한·확정·복귀 및 후행 |
+| --- | --- | --- | --- |
+| [REQ-LED-003](FUNCTIONAL_SPEC.md#fn-req-led-003) 생성·개별 저장 | ExpenseCreateHost·ExpenseEditor·ExpenseDetail, expenseValues/saveExpense | [01·05·06과 PROJECT-01, ASSET-01·02](API_OUTLINE.md#api-req-led-003). X·P→C·G·K·Tgt와 현재 AssetLink. 초안·미리보기는 브라우저 | O+J·현재 대상, 판 0/기대+1과 증빙·이력 동시 확정. 실패 시 이전 원본, 적용 뒤 현재 읽기 실패는 상세 GET만. 프로젝트 선택만 있어 독립 고객 생성·조회 없음 |
+| [REQ-LED-004](FUNCTIONAL_SPEC.md#fn-req-led-004) 분류 | LedgerCategories·CategoryEditor·categoryPalette | [01 categories·07](API_OUTLINE.md#api-req-led-004). G와 K, 사전 추가 순서. 비용창에서 직접 07 호출 없음 | N 사전, O 추가. 최초 ID로 재조회, 동명과 재생을 구분. 잠금 분류의 초기 공급은 별도 증거 필요 |
+| [REQ-LED-005](FUNCTIONAL_SPEC.md#fn-req-led-005) 조회·선택·일괄 | useExpenseFilters/Selection·BulkExpenseEditor·bulkExpenses | [CLIENT-01·PROJECT-01·01·08](API_OUTLINE.md#api-req-led-005). 조회 후보와 현재 페이지 선택, X 전부·K·Tgt 및 G. 선택창만 열 때 업무 쓰기 없음 | 허용된 사업 목록과 O 변경 분리. 실패 시 전체 불변, 충돌은 다시 선택. 적용 후 count와 현재 조건 재조회. 상세·증빙 열람은 LED-003으로 이동 후 호출 |
+
+- 위 6+2+4 직접 쌍과 API 역색인·단위 배정을 다시 맞췄다. **현행은 목 호출**이고 H는 live 전환 시 브라우저가 직접 호출할 계약이다. 검색·선택·router state·미리보기·정적 안내는 API가 아니다. Assets만 원문 저장소를 다룬다. ProjectScope·현재 접근 port는 모듈 간 내부 호출이다. 고객을 비용 본문에 직접 보내지 않는다.
+- LED-001의 01/02는 조건·표시만, PRJ-006·NAV-003의 01 project/dashboard는 다음 관찰, INV-008은 입금 원본과 내부 ReadReceiptIncome의 협력이다. 5-25 V525-14의 LED-002→INVOICE-12 미연결을 같은 기준으로 유지했다. 다른 단위의 화면에서 이동·무효화한다는 이유로 변경 API를 추가 배정하지 않는다. [반입 협력](COMMON/DB-SCHEMA/EXPENSE.md#expense-read)은 같은 Bookkeeping 안에서 X 생성 검증을 공유한다. 행별 05 HTTP는 일부 성공·다른 키·잘못된 원천을 만들 수 있다. 09~12, 5-29는 인수 경계만 두었다.
+- 5-1 공통 C01~14·DB01~08, 5-2·3 로그인과 refresh·기기/계정·세션, 5-4 N/O/J·사람·현재 판, 5-5 목적·수신/연결/교체와 바이트 제공, 5-6·7 회사 및 사용자 설정, 5-8·9 고객/프로젝트 귀속, 5-10~13 의도·일괄/공동 확정·금액·시간·목록 경계를 재대조했다. 업무에 없는 시간 타이머·공유 게시·전달·개인 설정·환산은 만들지 않는다. AUTH·TEAM·WORKSPACE_TEAM·COMPANY·CLIENT·NAV·INVOICE·PAYMENT_CONNECTION 등 선행 정의는 그 범위에서 재사용한다.
+
+| 선행 단위와 확인한 C/V 범위(각 01부터) | 적용한 반례·제외한 구조 |
+| --- | --- |
+| 5-14 C514-19 / V514-23 | 최초 제출자와 현재 사용자, M 재가입 및 원 실행 자격 구별. 고객 선저장 없음 |
+| 5-15 C515-15 / V515-19 | 최초 유효 결합과 현재 실행 재검사. 같은 제출의 교체 버튼이 없어 replaceIntent 미채택 |
+| 5-16 C516-19 / V516-23 | 실제 J·목적과 파일 접근 구분. 영수증은 문서 snapshot 복사 아님 |
+| 5-17 C517-20 / V517-25 | 금액·판·전체 PUT과 참조 누락. 하위 가변 배열이 없어 항목 삭제 집합 대신 receipt 동작 사용 |
+| 5-18 C518-16 / V518-24 | 명시 저장과 의도 재생 분리. X 판 증가는 실제 두 변경 함수가 근거 |
+| 5-19 C519-22 / V519-25 | 한 입금의 한 투영·거래일·최초 결과. 비용에서 실제 수납/상환을 실행하지 않음 |
+| 5-20 C520-22 / V520-24 | 외부 불명·확정 구분. 수신은 별도, 로컬 비용에는 공급자 처리권 없음 |
+| 5-21 C521-24 / V521-25 | 숨은 값·원문·구형 소비자. 표시 없는 메모와 가려진 null 구별, 꺼진 반복은 실제 저장 시 제거 |
+| 5-22 C522-26 / V522-25 | 최소 접수·복원·구키 방어. 비용 삭제와 사용자 복원 기능 없음 |
+| 5-23 C523-26 / V523-26 | 원 소속·현재 접근과 조회 시점. 08 대상 판은 캘린더 선택 no-op/순번과 독립 |
+| 5-24 C524-27 / V524-22 | T1 전 지연·보정·원본 소실. 제출 후 입력 잠금 경로이므로 세대 교체를 붙이지 않음. draftId는 파일용 |
+| 5-25 C525-27 / V525-20 | 01 전체 조건·25건·인가·집계와 K 확장, V525-01·04·13의 승인/재검사/증빙 및 14 직접 소비 원칙. 한 API의 오류를 새 쓰기로 복구하지 않음 |
+
+| 공통 요구 | 003·004·005 공통 수용 조건 및 해당 경로 | 후속 확인 |
+| --- | --- | --- |
+| REQ-QUA-001 | 한·일·영에서 원문·선택·숫자·그룹 ID 유지, 번역이 잠금을 결정하지 않음 | 언어 전환 중 제출·실패 |
+| REQ-QUA-002 | 미입력·검증·수신·저장·조회 실패 분리. 원 결과와 현재 관찰 병행 | 확정 후 읽기만 Retry |
+| REQ-QUA-003 | 서버 X/G/K와 선택·기간·입력 수명 분리, 이전 방문 응답 폐기 | reset·새 창·재로그인·복원 |
+| REQ-QUA-004 | N/O/J와 M/A, 현재 P·개인·사전·일괄 전부·결과 권한 | 권한 회수·필터/존재 추론 |
+| REQ-QUA-005 | 최초 유효 결합·전체 판 대조·원자 확정 | 중복·반대 순서·이력 실패 |
+| REQ-QUA-006 | 003 금액/달력일과 005 범위, 004 분류 합계, 통화별 정수 계산 | 최대값·월말·UTC 자정 |
+| REQ-QUA-007 | 날짜·팔레트·표 다중 선택·모달·첫 오류·이전/외부 초점 | 좁은 폭·확대·터치·키보드·IME |
+| REQ-QUA-008 | 메모·검색·본문·파일·키·소속과 대상 정보 비기록, 결과 최소화 | Origin·헤더 중복·APM |
+| REQ-QUA-009 | 003 이미지 한 장, 005 존재 필터만, 004 파일 없음 | decode·오래된 refId·교체·회수 |
+| REQ-QUA-010 | 전체 집계·페이지·기여 재검사, Tgt 누적과 복원 근거 | Q-026 성능·실환경·운영 대응 |
+| REQ-QUA-011 | 파일 수신 외 외부 효과 없음. 반복 설정과 청구 가능은 실행 증거가 아님 | 저장소 불명·실제 정리 |
+| REQ-QUA-012 | 원본·정적 그룹·실제 분류와 OneHand 안내 구별. 은행·세무·가격/혜택·법적 약속 추가 없음 | 빈 상태·미지원 문구와 표본 비이행 |
+
+### 작성 중 발견·직접 보완과 재점검
+
+아래 회차는 작성 중 자체 점검 순서다. 중요도는 영향 기준이다. [입력과 증빙](COMMON/API-SPEC/LEDGER_API.md#expense-fields), [판·금액 계산표](COMMON/API-SPEC/LEDGER_API.md#expense-cases), [명령 상태](COMMON/DB-SCHEMA/EXPENSE.md#expense-command), [조회 협력](COMMON/DB-SCHEMA/EXPENSE.md#expense-read)에 출발 상태와 남는 결과를 기록했다.
+
+| 회차·ID·중요도 | 문제·근거와 영향 | 보완한 위치와 처리 | 재확인·잔여 |
+| --- | --- | --- | --- |
+| 1 C526-01 Critical | LED-003·005, 목 전체 LedgerData와 첫 Actor로 개인·메모·증빙 노출 가능 | 01/변경 권한표·DB 2/9, O와 N 승인·J·원 M/A 구별 | 미승인 차단, 사업→개인의 존재·필터·합계까지 확인. Q-003·004 |
+| 1 C526-02 Major | expenseProjects는 P 선택, 독립 C 입력 시 타 고객 혼입 | DB 4, PROJECT 양쪽·관계·05/06에 P FK와 C 파생 | P 변경 시 둘 다 재인가, 해제 시 C 없음. 다른 고객의 P 재선택 가능 |
+| 1 C526-03 Critical | expenseDraftFromRow는 개인 P를 숨기지만 saveExpense는 개인 메모만 바꿔도 연결 해제 | 기능·관계·DB 5와 06에 해제 안내와 취소, 08과 구분 | 거래표 2→9→10에서 유지·해제·자동 복원 없음. Q-018 |
+| 1 C526-04 Major | 개인 분류를 이름으로 찾거나 없을 때 두 경로를 통일할 위험 | G의 코드·잠금·W 부분 UNIQUE, 일반 동명 허용 | 0건 개별 NULL·08 409, 복수 손상 503. 기존 잠금 일반 분류 선택 가능 |
+| 1 C526-05 Question | 목 20개 잠금 분류·14개 표시 그룹을 seed로 오인 | DB 3·Q-018에 승인 사전과 미분류 구별 | 실제 초기 공급 미결. 사전 없이 07 성공해도 시스템 분류는 생기지 않음 |
+| 1 C526-06 Major | LED-004, ExpenseEditor 내부에 07·그룹 편집이 있다는 전제 | 07과 분류 관리의 동명·동색·60색, 독립 ID·추가 순서 | 2인 별개 키는 두 건, 같은 키는 한 건. 다른 창의 비용 초안 불변 |
+| 1 C526-07 Major | ledgerAmount 원문·부동소수점·날짜가 저장과 집계에서 달라질 수 있음 | 05/06과 DB 4, 01과 같은 정수·UTC 사건/거래일 구분 | 001.20→120, 최대 99999999999, 윤년·미래·합계·원 지문 일치 |
+| 1 C526-08 Major | 반복의 빈 문자열과 꺼진 초안을 실제 저장값으로 오인 | recurrence.count↔두 nullable 열↔recurring.interval, off 시 제거 | 껐다 켜기와 저장 후 재편집 구별, 01 예시 판 2 null. Q-015 실행 없음 |
+| 1 C526-09 Critical | 가려진 상세·목록 PUT, 서버 상태 변조·잠긴 비용 메모 수정 | 01 완전성, formatVersion, 서버 열 보존과 OLD 잠금 | billed 또는 상환이면 단일/일괄 모두 차단. 변경하지 않은 영수증 유지 |
+| 1 C526-10 Critical | receiptAssetId 하나로 유지·제거·교체 및 타 슬롯 혼입을 식별 못함 | 5-5 양쪽과 DB 7에 5개 action·활성 수·기존 refId·새 assetId | 이전 연결 제거 실패·교체 패자 rollback, 이전 파일 접근은 별도 회수 |
+| 1 C526-11 Critical | 수신 뒤 P 이동, 기존 파일 유지에도 최초 P만 검사할 위험 | 신규 STAGED의 최종 P와 기존 ACTIVE의 현재 X/P 분리 | 첫 연결 전 P 변경은 재수신, keep은 이전·새 접근 검사. 정리·반환 경합 Q-027 |
+| 1 C526-12 Major | 목 hasReceipt 단독 true를 실제 파일로 복제 | 표본·링크 손상·메타 정상/바이트 실패 분리 | 표본 이행 금지, 활성 손상 시 편집 차단, 읽기만 실패 시 ASSET-02만 Retry |
+| 1 C526-13 Critical | useBulkExpenseDraft의 혼합 초기값을 행별 유지로 오해 | 08 두 최종값 필수, 미선택과 명시 clear 구분 | 사업으로 대입할 때 각 billable 유지, 개인이면 모두 false. 선택 취소·창 닫기 분리 |
+| 1 C526-14 Major | 선택이 검색 전체로 확장되거나 조회로 기대판이 바뀔 위험 | 현재 보이는 25건과 별개인 명시 집합 전송 | 1·25·26건 및 필터 밖 직접 호출 재인가. 처리 예산 Q-026 |
+| 1 C526-15 Critical | 겹친 일괄·개별 변경과 중복 UPDATE FROM은 오적용·교착 위험 | DB 8, 입력 중복 거절·유일 Tgt·정렬 잠금·실제 결과 양방향 차집합 | B,C 하나의 충돌과 역순 C,D 전체 거절, 이력 실패 2건→0건 확정 |
+| 1 C526-16 Major | 동일 값에 선택 no-op 적용 시 목 판과 불일치 | 두 변경 함수에서 동일 대입도 +1, 같은 의도 재생은 제외 | 0→1→2→3→충돌 후 4와 최대 판 거절. C의 동일 분류도 증가 |
+| 1 C526-17 Critical | 목 시도 Map끼리 키 범위·취소 수명이 다름 | 5-25 K 확장과 T1/T2, 키는 W/M 공용, 4종 고정 배열 | 동일 키 다른 동작·대상·기대판·파일 거절, 순열·정규 금액만 같은 입력 |
+| 1 C526-18 Critical | T1 이전 지연과 unobserved 뒤 새 키가 두 생성을 확정할 수 있음 | DB 6, 최초 미송신/미적용 입증 전 자동 교체 금지 | T1 전 선착, BOUND 뒤 충돌, T2 rollback 재개. 독립 키와 키 유실 한계 유지 |
+| 1 C526-19 Major | 목 write→read에서 저장 확정과 이후 GET 실패를 혼동 | 01 result에 원 ID·판/건수만, 저장 응답과 관찰 분리 | 적용 후 더 높은 판·숨김·상세 실패·새 로그인은 원 결과와 현재 권한으로 복귀 |
+| 1 C526-20 Critical | 성공만 기록하거나 대상/이력 마지막 행 유실 | X/G/K/Tgt 제한 함수·trigger, 업무별 배타 원천과 최소 표지 | RETIRED 뒤 성공 유일, 원본과 증거 동시 유실은 내부 감지 불가. Q-005 대사 |
+| 1 C526-21 Critical | S·M만 재검사하면 P 이동·개인 전환·증빙 교체 누락 | RR 첫 관찰과 최종 RC X 재투영을 분리 | 현재 행 판·전체 합계와 반환 필드 비교. 최종 SQL 이후 변경·같은 합계의 다른 기여 ID는 보장 밖 |
+| 1 C526-22 Major | 개인 잔존 FK·영수증 JOIN·페이지 합계가 집계 증식 | Project·장부·DB 9, 활성 EXISTS·X당 한 번·전 기간 비개인 P | 단계별 양쪽 S·P/Q, 같은 고객·다른 통화·기간 밖·26번째 비용 검산 |
+| 1 C526-23 Major | CSV 반입에서 05 행별 호출·수동 성공을 중복 요구할 위험 | 11→같은 T 내부 생성 port, IMPORT 별도 원천, 09 전체 조건·10 재인가 | 12 조회 실패로 재반입 금지. 후행에서 원천 FK·보존 확인 |
+| 2 C526-24 Major | URL 중복·닫힌 창의 Retry와 publish 뒤 이전 결과가 다음 화면을 오염 | API 화면 수명에 원 경로·state·세대·오류 동일성·초점 | 같은 URL 재진입·파일 취소·다른 모달 복귀 구분. 실기 Q-026 |
+| 2 C526-25 Minor | 전방향 윤곽에 모든 비용에 CSV 안내, 종전 05 응답을 상세로 간주 | API 윤곽·FE 색인·공통 전송·01 인계에 실제 목적과 01 expense 지정 | 05~08 역방향 확인, 09~12 원문과 5-25 기존 20예시 유지 |
+| 2 C526-26 Major | Q-005 두 보존 경로와 Q-027 파일 실수신 누락 | 요구·기능·데이터·미결 양방향에 세 쌍 반영 | 원천 목록과 역색인 재계수. 신규 질문과 신규 API 없음 |
+| 3 C526-27 Major | 운영 0건과 목 empty 쓰기 거절, 줄바꿈 정규화가 전체 저장에 미치는 차이 | 빈 공간 첫 생성 허용, 미변경 메모 원문 보존, 기존 null과 가림 분리 | 초안 편집·취소·재진입과 첫 비용/분류, 미수정 CRLF 왕복을 인계 |
+| 3 C526-28 Critical | K의 기존 세 분기 CHECK·닫힌 결과 전이가 새 네 분기와 충돌할 수 있음 | DB 6·장부 DB 4에 배타 분기, count 고정·07 결과 전이·마감 권한 명시 | 02~04의 새 열 NULL과 05~08의 기존 전용 열 NULL, 지문 판·누락 행·파기 후 재적용 차단 대조 |
+| 3 C526-29 Major | 01 일반 조회 병합을 결과 조회에까지 허용하면 마감 전후·세대가 다른 상태를 재사용할 수 있음 | 기존 5-25대로 검색·결과·변경 병합 금지, 이중 클릭만 송신 전 차단 | 같은 키도 01 result 독립 판정, W/M·현재 자격·기한을 재확인 |
+
+### 보완 영향과 단위 전체 자체 점검 결과
+
+1. 1차에는 실제 화면→요구·기능→데이터 관계·API→원본과 제약을 확인했다. 2차에는 반대로 DB·명령·파일에서 실제 재조회 응답, 취소/이탈·후행 소비까지 되짚고 요구·기능·FE/BE 조사·관계·윤곽·배정·질문을 동기화했다. 3차에는 공통·프로젝트·파일·장부 양쪽 정본, 미작성 CSV와의 경계, 결과 요청 병합과 판·원 결과 충돌을 다시 확인했다. 마지막에는 변경 영향과 대상 단위 전체를 다시 대조했다. 작성 범위에서 추가로 고칠 누락은 찾지 못했다. 별도 검토 판정은 내리지 않았다.
+2. 요구 125 · API 143 · 영역 16 · 작업 단위 29 · 질문 28개다. 직접 요구↔API **334쌍**, 요구↔단위 **280쌍**, API↔담당 **143쌍** 그대로다. 각 집합과 중복을 요구 행/기능명세/데이터 관계, API 윤곽 양방향/영역별 목차·본문/단위 배정, 단위 본문과 역색인에서 비교했다. 요구↔미결은 **398+3=401쌍**이며 요구·기능·관계와 질문 역색인이 같다. 질문별 대표 영향과 전체 역색인을 구분했다. 각 소유 API와 모든 업무·공통 품질 요구의 미확인 ID는 없다.
+3. 문서 정적 검사에서 5-25 JSON 20개와 09~12 시작 앵커부터 끝까지의 내용이 시작본과 같다. 신규 21개 포함 41개 JSON을 중복 키 없이 파싱하고 60색을 원 배열과 비교했다. 07에서 선택할 ID→05 수신·판 0→06 keep과 판 1→08 현재 판 2/1, 원래 05의 판 0과 08의 count=2→02 판 1을 비교했다. 입금 3000과 두 비용 9000+1000으로 개인 포함/제외 손익 −7000/3000이 성립한다. 5-25의 다른 W는 분류 0건·비용 1200이므로 같은 전환 조건이 아니다.
+4. 독립 A/B/C/D 표본의 조건부 적용·rollback·재생을 다시 계산했다. 판은 0000→1000→2100→2100→2210→2221, 충돌·이력 실패·원 결과 재생 뒤에도 2221, 메모 개별 저장과 사업 복귀 뒤 3221→4221이다. S별 비용/분류/청구 가능/프로젝트/손익/건수 6개 행을 별도 산술과 대조했다. 접근 회수와 기간·통화·깊은 페이지, 영수증 바이트 실패는 01의 관찰·상태 기준으로 되짚었다. 문서상의 산술과 예시 검사이며 제품 실행 증거가 아니다.
+5. 로컬 참조·앵커·표 열·코드 블록, 변경 문서와 신규 미추적 EXPENSE.md의 내용·공백, Git diff와 staged 여부를 별도로 검사했다. 시작 HEAD와 브랜치 그대로, 계획 Markdown 18개 수정과 신규 DB 1개, staged 없음이다. 제품·테스트·환경·이전 검토 이력은 변경하지 않았다.
+6. **실행 잔여**. 실제 BE/FE, migration·DB 제약·교착/복원·브라우저·접근성·성능·외부 저장소를 실행하지 않았다. 과거 기본 5초 2,140건 중 2,056통과·84실패, 실패 포함 19파일 130건의 15초 재실행 통과는 기본 조건 전수 재통과를 뜻하지 않는다. 기존 UWR-001/002 종료, VoiceOver 음성 제외, G06/Office·기존 자료·정책 대기를 유지한다. Q-003·004·005·018·019·026·027의 확정·구현·통합·제공 전 조건과 선행 미결은 유지한다. 실제 연동은 대상 계약 confirmed 이상과 별도 구현 승인 이후다.
+
+**다음 별도 검토 집중점**은 개인 유지 개별 저장의 연결 해제와 분류 부재, 승인 전 재무·증빙 차단 및 RR/RC 중간 전환, 최초 수신 P와 현재 P, 전체 편집 원문·숨은 필드, 겹친 일괄 요청의 대상 판·이력 양방향 검사, 기존 세 명령과 확장 네 명령의 공용 키·이전 입력 지연·마감/유실, 반입 행의 배타 원천이다.
+
+**5-26 작성 완료 / 별도 검토 대기**. 5-27 이후 상세 설계, 6단계 전체 검토, 실행 검증과 Git 커밋을 진행하지 않았다.
+
+<a id="stage5-26-review"></a>
+## 5-26 비용·분류·일괄 변경 · 2026-12-28 KST 별도 검토와 보완
+
+대상은 [5-26 배정](DETAILED_DESIGN_PLAN.md#unit-5-26)과 [작성 당시 기록](#stage5-26-write)의 전 범위다. [비용 DB](COMMON/DB-SCHEMA/EXPENSE.md) · [장부 DB](COMMON/DB-SCHEMA/LEDGER.md) · [비용 API](COMMON/API-SPEC/LEDGER_API.md#expense-write) · [결정과 차단 조건](OPEN_QUESTIONS.md#stage5-26-open). 계약은 draft다.
+
+### 1차 독립 대조의 출발점
+
+- main `460147be096efe52a990899283d3d1668b9e9dd4`, 로컬 origin/main 대비 +14. 추적 Markdown 18개 +613/−137, 미추적 비용 DB 206줄, staged 없음. 기존 변경은 모두 이 단위의 작성·자체 점검과 선행 참조 정정이다. 작성 당시 C의 결론을 채택하기 전에 실제 입구·입력·목 저장·다음 읽기에서 요구·데이터 관계·계약으로 올라가고 역으로 각 값의 소비자와 미지원 경계를 찾았다.
+- [작성 규칙](DESIGN_WORK_RULES.md)과 [별도 검토 규칙](DESIGN_REVIEW_RULES.md) 전체 적용. 저장소·AGENT 진입점과 역할별 README/결정 현황, PM 000·021·026 및 검토 기준, UXUI 026, SOFTWARE 하위의 아래 쟁점 원문과 실제 호출부를 직접 확인했다. AGENT Markdown 146개와 FE·BE·bonsai_analysis·루트 README는 5-25 조사 기준 `26b19145`부터 HEAD·작업본까지 경로/내용 차이 및 staged·미추적 변경 없음. 변경 없는 규칙 전수 분류·과거 결정과 BE 전수 목록은 5-25 조사 및 위 작성 기록의 범위를 재사용했다. 중복 조사한 파일 수를 합산하지 않았다. 원본 관찰은 분석 문서·검수 기록 범위다.
+- PM·UXUI는 기능 동등성과 현행 채택 여부를 나눴다. FE_COVERAGE의 F008~011은 FLOW_REVIEW_MATRIX의 관찰 011·008·010·009에 화면명으로 대응한다. 개요·분류·반복·이미지/메모 관찰이 운영 사전·파일 정리의 증거는 아니다. F012~017의 손익·일괄 분류·은행·수입 삭제·내보내기·필터 중 은행·다운로드의 부분 관찰이나 수입 삭제를 비용 삭제와 실연동으로 확장하지 않았다.
+- G62 입금부터 G63~66 장부/분류·비용·다중·필터, G67~70 수입·CSV·보고·은행, G83/84의 연계·제공 조건을 R13~16·R20/RESULT와 B10·B12의 BACKLOG·COVERAGE·실행 기록으로 역확인했다. G64 파일 취소, G66 필터 복귀와 후속 날짜·초점·IME 정정을 반영했다. B12의 폼·종합 회귀는 비용 전용 증거와 구분했다. TG21·25의 입금 200과 미수 344.50은 X가 아니다. TG26 79~82행은 프로젝트 80 생성→999 취소 후 80→90 저장, TG27 114~121행은 기존 90과 신규 25·15의 보존(같은 조건이면 130), TG42 155~162·203행은 언어·CSV 범위다. 파일 교체 경합·모든 권한·운영 성능을 검증한 기록은 없다.
+- FE/user-web/src/features/bookkeeping 전체 87개와 pages/bookkeeping*.tsx 22개, router·AppShell·전역 생성·프로젝트·dashboard·선택지·공통 창을 검색했다. 실제 근거는 위 작성 근거 4~7의 파일 목록, expense-values:8~50, expense-commands:29~41, bulk-expense-commands:9~18, bookkeeping-values:14~18, bookkeeping-workspace:62~70·132~134·239~250, expense-create-host:30~45, use-expense-selection:16, use-expense-draft:43~46, use-bulk-expense-draft:11~34, use-category-draft, use-expense-image:20~40, use-bookkeeping 계열과 각 호출자다. store·filters·overview·connected·export/import/CSV의 단위 시험과 expense·image·bulk·filter·entry·recovery·extra-review·lifetime 페이지 시험을 정적으로 대조했다. 화면을 실행한 결과로 인용하지 않는다.
+- BE의 등록 모듈·25 controller, main의 전역 검증·예외 처리, AuthGuard/공간 접근 resolver·prisma-workspace-access-query.repository와 transaction manager를 실제 경로와 대조했다. 첫 소속/사람 검색과 Admin 인증만으로 유일 A·O 또는 X 접근을 증명할 수 없다. schema.prisma 32모델과 migration SQL 75개에서 User·Workspace·WorkspaceMember·TeamMember·Actor·AuthDevice/Session 및 generic Object/Attribute/Record/View는 현행, Deal·FollowUp 계열은 생성 후 20260910010000/040000 제거, 20260913010000 소속·20260918010000 Actor 이력과 구분했다. WorkspaceMemberProject·WorkspaceCompany·Client/Contact·Project/Board·Assets·Invoice/Receipt·I/S/K는 선행 **후보**다. 금액 Decimal과 범용 레코드로 새 원본·판·명령을 대체하지 않는다.
+
+| 현행 지침과 선행 대조 | 확인한 적용 지점과 이후 검증 |
+| --- | --- |
+| BACKEND_AGENT ARCHITECTURE·CONVENTION의 API_SPEC/API_CONTRACT·TRANSACTION·검토표, BE/AGENTS | API 공통 전송→각 handler 책임→DB 8절. 파싱 전 원시 키·타입, guard/pipe, 모듈 공개 port·공유 TransactionContext, 최초 결과 mapper·예외·필수 이력. T형에 외부 outbox 없음. 실제 등록·DTO·한글 선언 주석·번호별 흐름과 rollback을 구현 뒤 대조 |
+| FRONT_AGENT STATE_AND_DATA·MOCK_FIRST_DEVELOPMENT·검토표와 User/Admin 지침 | API 화면 수명. provider→기능 adapter→hook→component, URL/선택·모달·언어·IME와 값 보존, mock/live 실패 분리. 한글 기능 주석·초점·이전 응답·사용자용 문구·진단 잔여. Admin 경로 추가 없음 |
+| DB_SCHEMA 결정·AUTH·TIME_AND_TIMEZONE_POLICY | DB 2~10절과 공통 DB01~08. 실제 FK 대상·CHECK UNKNOWN·이전 판과 마지막 판, DATE/UTC·minor, NOLOGIN·보존·이행. 한글 Prisma 설명과 실제 COMMENT 및 pg_catalog·실제 role·FK 경합은 후속 검사 |
+| SOFTWARE_AGENT/COMMON 전환표·구현 경계·환경·오류·QA | 공통 C01~14와 전송·보안·실패 복귀. User Origin, preflight, 쿠키·refresh 분리, 민감 헤더·로그, 실제 저장소와 로컬 T, 이전 reader·writer 동시 차단. 환경·실서비스 검증은 미실행 |
+| 5-1~5-13 | 공통 계약·기기/로그인·회수·현재 M/A, Assets의 수신/업무 연결/읽기, 회사·개인 설정 미소비, 고객/P와 역할, 작업·시간의 명시 집합·일괄 확정·정수와 전체 합계 기준을 적용했다. I/S 및 통화 설정과 X의 업무 판을 공유하지 않는다 |
+| 5-14~5-25 | 위 선행 표의 각 C/V 01부터 끝까지 ID 집합과 보완 결론을 대조했다. 14~16의 최초 주체·접수·파일, 17~19의 전체 PUT·같은 값·입금 단일 투영, 20~22의 외부 불명·숨은 값·최소 접수, 23~25의 no-op·세대 교체·키 고정/재인가를 각각 X에 대입했다. 5-25 V525-01·04·13·14와 K 확장을 다시 맞췄다. 삭제·문서 복사·교체 세대·자동 실행은 이 업무에 없다 |
+
+### 작성 발견 29건 재판정
+
+아래는 1차의 판단 및 보완 후 결과다. 유지도 역효과·남은 확인을 함께 적었다. V는 이번 별도 검토의 새 발견 번호다.
+
+| ID | 실제 근거에서 내린 판정과 보완 효과 | 부작용·후행 조건 |
+| --- | --- | --- |
+| C526-01 | 유지·보강. N의 사전 읽기와 민감 금액·존재 승인을 분리해 차분 누설 차단 | 일반 관리 화면 축소, Q-003 및 V01 |
+| C526-02 | 유지·보강. expenseProjects의 P만 받고 C를 파생해 불일치 제거 | 부모 재귀속을 DB에서도 금지해야 함, V02 |
+| C526-03 | 유지·정정. 개인 유지도 saveExpense가 P/C 삭제 | 메모만 저장해도 유실, 안내는 live 조건 V03 |
+| C526-04 | 유지. groupKey와 잠금으로 판별, 개별 NULL과 일괄 거절 구분 | 정상 부재와 사전 손상 구분 V04 |
+| C526-05 | 조건부. 거래·잠금 20개·정적 14그룹을 이행하지 않음 | 07로 Hₚ 생성 불가, 공급을 약속한 경로는 Q-018 확인 전 차단 |
+| C526-06 | 유지·보강. 별도 창 07만, 60색·동명 중복 허용 | 같은 표시명 선택 혼동, 추가 순서로 구별 V04 |
+| C526-07 | 유지. trim 후 정규 minor, UTC 초안·달력일과 기록 시각 분리 | 금지 문자·표시 변환은 원문과 별도, V05 |
+| C526-08 | 유지·보강. 초안 off 값 유지, off 확정은 두 열 NULL | 재편집 때 없어짐, 한 열 NULL 우회 차단 V06. Q-015 실행 제외 |
+| C526-09 | 유지·보강. 완전한 O 상세와 형식 판·기대판·서버 열 불변 | 소비자가 만든 유효한 빈 값까지 서버가 알아낼 수 없음 V07 |
+| C526-10 | 유지·보강. 이전 refId와 새 assetId를 action별 검사 | 로컬 교체 후 제거는 원첨부도 잃을 수 있음 V08 |
+| C526-11 | 유지·보강. 수신/최초 P 일치, keep은 현재 귀속 | 수신 후 변경 시 재수신 비용·최종 상태 대조 V09 |
+| C526-12 | 유지. Travel 표본과 활성 손상·바이트만 실패를 분리 | 존재 조건 이전 링크 대조 비용 V10 |
+| C526-13 | 유지·보강. 초기 사업, 두 값 대입. 선택 G만 바꿔도 종류 변경 가능 | mixed=false 반례, 제출 전 영향 안내 V11 |
+| C526-14 | 유지·보강. 선택 판 유지, 25행은 페이지 단위 | passive 갱신 후 재선택 V12, 서버 예산 Q-026 |
+| C526-15 | 유지. 중복 없는 Tgt와 정렬 잠금, 실제 집합 비교 | 겹치는 대상은 대기·전체 실패. V13·14, Q-026 |
+| C526-16 | 유지. 두 저장 함수 모두 동일 값에도 +1, 같은 키는 과거 결과 | 낡은 판이 같아 보여도 충돌. 최대 판은 증가 중단 |
+| C526-17 | 유지·보강. 기존 W/M 공용 K와 비교 규격 분리 | 구 reader·정리자 동시 이행 V15 |
+| C526-18 | 유지·보강. 유효 T1 선착, 원문 고정이 서버 도착순을 결정하지 않음 | 미관찰 보정·키 유실 한계 V16 |
+| C526-19 | 유지·보강. 원 ID/판/건수와 GET 실패 분리 | count만으로 이전 ID 재구성 불가 V17 |
+| C526-20 | 유지·보강. Tgt와 성공 유일성, 권한·실제 변경·이력 공동 확인 | 단계별 근거와 특권 우회 한계 V13~15 |
+| C526-21 | 유지·보강. RR 뒤 현재 RC에서 X만 필요한 투영 재계산 | 동액 기여자 교체·마지막 SQL 이후 한계 V10·18 |
+| C526-22 | 유지. 허용 X별 한 번, 표시와 전 기간 비개인 P 분리 | 분류·증빙 JOIN 증식 금지, 비용 V18·판 계산 V19 |
+| C526-23 | 유지·보강. IMPORT와 수동 판 0 배타, 한 T의 내부 port | 준비 당시와 현재 양쪽 접근 V20, Q-019 |
+| C526-24 | 유지·보강. 같은 URL 재방문도 다른 입력 수명 | origin의 저장과 복귀 가능성 차이 V21 |
+| C526-25 | 유지. 분류 관리·프로젝트 후보·필터·증빙 직접 연결 확인 | 05 성공은 상세가 아님. 뒤 화면·CSV 협력 별도 |
+| C526-26 | 유지. LED-003의 저장소와 004·005의 보존을 역추적 | +3은 작성 때 반영, 이번 증감 없음. Q-005·027 |
+| C526-27 | 유지·보강. mock empty와 운영 최초 작성 구분, 메모 원문 보호 | textarea의 LF 및 되돌리기 V05, 실기 Q-026 |
+| C526-28 | 정정. 이전 값 조건만 분리, 공통 시각·상태식은 일곱 종류 모두에 적용 | CHECK를 통째로 OR 하면 새 분기가 우회 V15 |
+| C526-29 | 유지. 같은 키의 result도 매번 독립 조회 | 요청 증가, 기한·손상·현재 접근 V17·22 |
+
+### 별도 검토에서 새로 발견한 사항과 직접 보완
+
+1차는 기존 결과와 독립적으로 입력과 성공 상태가 갈라지는 반례부터 구성했다. Critical은 권한 우회·거래/증빙 유실·중복/부분 확정 경로, Major는 정상 경로 차단·상태 오인·복구 실패, Minor는 계산 전제나 참조 혼동이다. 아래 DB는 EXPENSE, API는 LEDGER_API다. 번호 01~21은 최초 전체 대조, 22~24는 보완 영향 재검토에서 확인했다.
+
+| 회차·ID·중요도 | 요구·소스 또는 제약과 영향 | 직접 고친 정본·범위 | 수정 뒤 같은 반례와 잔여 |
+| --- | --- | --- | --- |
+| 1 V526-01 Critical | 003~005, G63 사전 읽기에 사용 건수·설정 원값을 합치면 비승인 재무 노출 | API 권한·categories. 사용자 이름 공유 범위와 X 파생 정보 분리 | N은 사전만, 설정 null. Q-003 승인 전 금액·0건 추론도 금지 |
+| 1 V526-02 Critical | 003, Project의 3열 UNIQUE만으로 X가 참조한 P의 고객 교체 가능 | PROJECT DB와 비용 DB 4, 관계 003. P 생성 후 ID/W/C 직접 대체 금지 | 개명은 표시만, 다른 고객 선택은 X의 P 변경과 이전/새 범위 확인 |
+| 1 V526-03 Critical | 003, expenseDraftFromRow·saveExpense의 숨은 P 해제와 안내 구현 여부 혼동 | 기능명세 003·06과 API 전이 반례 | 메모·이름·파일·같은 값도 해제, 미송신 취소는 원본 유지. 실제 안내는 구현 뒤 시험 |
+| 1 V526-04 Major | 004·005, 동명·동색 선택과 PERSONAL 정상 부재·기존 행 손상 혼동 | DB 3·화면 수명·Q-018. G ID와 사전 순서, 설치 증거 대조 | 07 동명 추가도 시스템 G가 되지 않음. 원래 0이면 08 개인 409, 손상이면 503 |
+| 1 V526-05 Major | 003, ExpenseEditor의 textarea 값 재독출 시 미편집 CRLF 손실 | API 입력 규칙. [HTML textarea](https://html.spec.whatwg.org/multipage/form-elements.html#the-textarea-element)와 [React 제어 입력](https://react.dev/reference/react-dom/components/textarea)에 맞춰 raw와 LF 기준 분리 | 4단위가 화면 3단위, 편집 후 원상복귀도 raw로 지문화. IME·제어문자·실기 Q-026 |
+| 1 V526-06 Major | 003, repeatCount NULL과 유효 단위만 남으면 단순 범위식은 UNKNOWN | DB 4, 두 열 모두 명시적 존재 또는 둘 다 NULL | 한쪽만 채우면 실패, 비활성 저장 후 재편집은 공란 |
+| 1 V526-07 Critical | 003, 01의 가림 null을 기본값으로 바꾼 PUT은 유효한 삭제처럼 보임 | API 01→06. 상세·현재 O·원형 및 판 확인을 adapter와 서버로 구분 | 행만 가진 편집 중단, 임의 유효값을 만든 호출자의 의도 증명 불가 |
+| 1 V526-08 Critical | 003, useExpenseImage의 로컬 교체 후 제거와 실패 후 유지 혼동 | API receipt. 원 ACTIVE를 기준으로 remove/none, 실패 시 keepPrevious | 선택 취소는 유지, 명시 제거와 편집 취소는 분리. 늦은 decode 폐기 |
+| 1 V526-09 Critical | 003, 수신 전제와 T2 직후 상태를 함께 요구하면 정상 연결 불가. FileAccessQuery 호출 방향 모호 | ASSET 양쪽·DB 7. 신규 목적 P·draft/target과 연결 후 현재 P, 소유 업무의 읽기 port 구분 | keep은 현재 접근, 교체는 새 LINKED·옛 RETAINED, rollback 시 옛 ACTIVE. 기한·정리 Q-005·027 |
+| 1 V526-10 Critical | 003·005, false만 보고 필터를 먼저 적용하면 손상된 링크가 페이지 밖에 숨음 | DB 9, 장부와 자산의 조회 port. 증빙 의존 후보를 절단 전에 대조 | 부정합은 실패, 원문 장애만 있으면 메타 유지. 대량 EXISTS·재대조 Q-026 |
+| 1 V526-11 Critical | 005, BulkExpenseEditor의 mixed는 G만 비교. 두 NULL에도 개인→사업이 가능 | 기능명세 005·08. 실제 두 값 대입, 전환 수·효과 안내 분리 | 일괄 개인의 잔존 P는 사업 복귀 후 집계에 재진입. 취소 시 변화 없음 |
+| 1 V526-12 Major | 005, openBulk는 현재 ID 포함만 확인. publish 후 옛 판으로 최신 행처럼 보임 | API 08·화면 수명. 선택 판 유지·전송 전 재대조 | 빠지거나 달라지면 재선택, 전송 뒤에는 원 결과부터 확인 |
+| 1 V526-13 Critical | 003~005, 앱 직접 DML을 막으면 FOR SHARE도 권한 부족. UPDATE 부여는 직접 쓰기 우회 | 공통 DB04·LEDGER 4·DB 8.2. 소유 모듈별 제한 잠금 함수·역할 분리 | READ ONLY와 잠금 T 분리. 실제 role, EXECUTE·멤버십·RLS·trigger 우회는 이행 전 검증 |
+| 1 V526-14 Critical | 003~005, 생성 T1에는 X/G ID가 없고 최종 행 검사만으로 공동 확정 증명 불가 | DB 8.2. 단계별 증거·제한 함수·실제 RETURNING·양방향 차집합 | 05·07은 확정 때만 대상 생성, 06·08은 같은 수의 다른 ID도 실패. 특권·공동 유실은 독립 대사 전 차단 |
+| 1 V526-15 Critical | 003~005, 구 CHECK 전체를 구 operation으로 감싸면 신규 상태·시각 우회 | DB 6과 장부 DB 4의 7×4 행렬·기존 부분 UNIQUE·비교 판 유지 | 성공만 result FK, RETIRED에도 판 유일, 버전 1/2 혼용 실패. reader·정리자 동시 전환 |
+| 1 V526-16 Critical | 003·004, T1 이전 지연 시 unobserved 뒤 새 키면 이중 생성, 무조건 대기도 복구 불가 | API 불명 결과·DB 6. 고정 입력 동일 Retry, 미송신·실제 마감 또는 원 실행 불능 입증 | 새 탭/로그인만으로 종료를 추정하지 않음. 키가 없으면 자동 복구 중단 |
+| 1 V526-17 Major | 003~005, 08 count가 지금 선택과 같아도 이전 집합인지 불명. 재생 전 과거 P를 강제할 위험 | API result·관계 005·DB 8.1. 원 K의 현재 대상 인가, 적용과 현재 상세 분리 | 최초 count만 복구, 다른 방문 선택 보존. 현재 열람 불가면 결과 차단 |
+| 1 V526-18 Major | 003·005, 재투영 시 S 부재·부모 보호와 일괄 대기 비용 누락 가능 | 장부 DB 6·DB 9. S 공유 선점과 ProjectBoard 순서, 최대 대기 사례 | S 최초 저장과 경합 시 재관찰, 동액 집계는 ID 보장 아님. 실제 대기 Q-026 |
+| 1 V526-19 Minor | 005, 단계별 다른 키라는 전제와 8번 재생 모순 | API 검산표에 재생 키·독립 표본·25/26/50/51 경계 명시 | B 판 2를 과거 1로 덮지 않음. 동일 판 선행과 이력 실패 역순도 대조 |
+| 1 V526-20 Critical | 003·005 협력, 준비 이후 P가 변경된 X만 재인가하면 과거 P 조건 정보 노출 | DB 9·Q-019에 이전/현재 범위와 빈 준비본 조건 추가 | 회수 시 전체 전달 차단. 09~12 윤곽 유지, 원천 제약은 5-27 |
+| 1 V526-21 Major | 003·005, ExpenseCreateHost가 이전 query/state를 복사, 프로젝트 외 origin에 복귀를 과장 | API 화면 수명. 목적별 키·현재 방문·P 후보와 내부 복귀 경로 검증 | 다른 W/이전 방문·중복/잘못된 기본값 자동 적용 차단. 실제 history 검증 잔여 |
+| 2 V526-22 Major | 003~005, RETIRED 의도적 지문 제거와 기한 내 비교 근거 손상 혼동 | API result의 인가·근거·만료 순서, 05/06 수신 후 불가 마감 경계 | 온전한 종료 410, 판독 불명 503, 마감 전 기한 지난 bound는 재개 불가 |
+| 2 V526-23 Critical | 003, ExpenseImage는 실제 LedgerFile.file, expenseAttachment는 Blob을 요구한다. AssetRef만으로 같은 검사를 통과할 수 없어 keep 유실 위험 | API 영수증 편집 상태. 기존 ref·로컬 신규 파일·동작과 표시용 바이트 분리 | 메타 정상·바이트만 실패해도 keep 가능. 늦은 미리보기는 새 선택을 덮지 않음 |
+| 2 V526-24 Critical | 005, 같은 ID·판을 갱신했어도 잘못된 청구 가능/분류 대입을 놓칠 수 있음 | DB 8.1. 잠긴 전 상태에서 산출한 두 최종값과 billable까지 NULL 안전 비교 | [UPDATE FROM](https://www.postgresql.org/docs/current/sql-update.html)에 유일한 원천만 투입, 다른 값 한 건도 확정 0 |
+
+### 보완 영향 재검토
+
+- 1차 수정에서 시작해 01의 표시 범위·결과→05~08 원본→개별 이력·참조→현재 상세·프로젝트·집계와 그 역순을 대조했다. V22~24를 추가 보완하고 기한 직전/동시, 이전 증빙을 읽지 못한 O의 메모 변경, 동일 값이 섞인 일괄 요청을 다시 대입했다. 공통 DB 보완 중 빠졌던 기존 DB05 retention 앵커는 로컬 링크 전수 검사에서 발견하여 복구했다.
+- 공통 DB04는 제한 role을 쓰는 잠금 경로의 권한을 명확히 했다. 5-2~4의 User·인증·가입/회수와 같은 행 순서, 5-5 AssetBinding·FileAccessQuery·AssetReferenceQuery와 상위 재호출 금지, 5-9의 ProjectScope와 고정 C, 5-25의 K/판/선택·RC 검사를 재대조했다. X의 P 재선택은 허용하고 P 자체의 C 재귀속만 막는다. 5-8 고객 읽기나 5-19의 입금과 5-20 결제 연결에 새 효과가 없다. 인증·팀·회사·개인 설정·고객·청구·NAV의 소유 API와 저장 구조는 유지한다.
+- 02의 원 설정은 08의 쓰기 전제가 아니다. 08·06의 새 판이나 S 때문에 필터 밖으로 이동해도 원 확정은 유지한다. 09 전집합, 10 기존 준비본, 11 IMPORT 판 0, 12 원 결과와 5-29 기간·통화별 재무 카드의 후행 계약은 협력 경계만 확인했다. 05를 반입 행마다 HTTP 호출하거나 실패한 카드 때문에 원 업무를 재실행할 수 없다.
+
+### 수정본 전체 재검토와 최종 판정
+
+1차 21건과 영향 재검토 3건(총 Critical 15·Major 8·Minor 1)의 보완 뒤 전체를 다시 대조했다. 권한표의 일반 N 금액 예시에도 승인 전제를 표시하고 08 POST 재생의 count와 01 GET 포장을 명시적으로 구분했다(V01·17). API 역색인 05~08과 FE 세 경로에 이 회차를 연결했다. 아래 판정은 해당 정정까지 포함한다.
+
+| 대상·최초 판정 | 변경 후 정방향과 역방향 확인 결과 |
+| --- | --- |
+| REQ-LED-003 · 보완 필요 | 확인. 편집 프로젝트명·고객명은 PROJECT-01 expense, 고객 입력 없음. 01 categories/expense→05 신규 또는 06 전체→현재 01과 원 result. ASSET-01·02는 수신·열람만. G 생성·CLIENT-01 미소비. 6쌍 |
+| REQ-LED-004 · 보완 필요 | 확인. 01 categories의 실제 ID와 07 생성 ID를 양방향 대조. 필터·표시·선택 재조회만, 비용 편집 중 07 없음. 2쌍. 사전 공급은 Q-018 조건부 |
+| REQ-LED-005 · 보완 필요 | 확인. CLIENT-01·PROJECT-01 expense-filter의 ID와 01 expenses의 전체 결과·25행, 08 선택 판과 01 result. 4쌍. 검색·선택·닫기만으로 쓰지 않음 |
+| 01 overview/dashboard/project · 재인가 보강 | 확인. X별 한 번, 기간·통화·S와 전 기간 P·비개인·상환별 합계 분리. 승인 전 N은 거절. 마지막 SQL과 첫 관찰의 차이만 재검사하며 새 입금·다른 HTTP 시점은 구별 |
+| 01 categories/expenses/expense/result · 보완 필요 | 확인. 사전과 개인 원값, 페이지와 단건, 마스킹과 실제 null, 원 명령과 현재 원본 분리. 검색과 결과 헤더 상호 금지. income/incomes와 02~04에는 비용 명령을 적용하지 않음 |
+| API-LEDGER-05·06 / Expense · 보완 필요 | 확인. 형식 1·정수 minor·DATE·반복 쌍·잠금·변경자·이전/신규 J와 영수증 다섯 동작 검사. 05 201 판 0, 06 200 기대+1. 최초 ID·순번·생성자·반입 원천 보존 |
+| API-LEDGER-07 / ExpenseCategory · 보완 필요 | 확인. 201 새 ID. 추가 순번·검증한 사전과 사용자 행 양립, 수정 기능 없어 revision 생략. 미분류는 NULL. 신규 0건과 손상 구별 |
+| API-LEDGER-08 / ExpenseCommandTarget · 보완 필요 | 확인. 200 최초 count만. X마다 기대·성공 판을 고유 보존하고 잠긴 전후 집합을 대조한다. 일부 성공 없음. 08 전용 영속 작업·추가 HTTP 불필요 |
+| LedgerCommand·I/S와 기존 역할·보존 · 보완 필요 | 확인. 7종×4상태와 두 RETIRED 분기, PK·FK·NULL·지문/시한·단계별 주체·동시 적용·최소화 대조. 이행·복원·물리 파기·CASCADE 충돌은 Q-003~005·026 전제 |
+| Assets·P/C·인증·기기·소속·Actor · 보완 필요 | 확인. X 최초 작성자는 장기 독점 소유자가 아니다. current O와 연결 J, M.userId·사람 A, 최초 수신자/현재 열람자, 로그인 세대·회수/재가입을 구분. 보존 링크는 열람 불가 |
+| 별도 저장·HTTP 없는 동작 · 확인 | 초안 왕복·현재 페이지 선택·검색 입력·router state·이미지 미리보기·정적 그룹·취소는 브라우저 수명. import/export는 별도 소유. InvoiceReceipt는 수입 투영만, 비용 증빙·청구/상환·반복 실행과 무관 |
+
+**공통 품질 최종 대조**. 위 작성 표의 REQ-QUA-001~012 각각을 세 업무의 사용·거절·복귀 경로에 적용했다. 001 언어 전환과 원문·ID, 002 확정과 조회만 Retry, 003 재진입과 복구 키 유실, 004 N/O/J·필터와 합계 차단, 005 대상 전원과 필수 이력, 006 정수·기간·원문, 007 IME·초점·좁은 폭, 008 노출·헤더·로그, 009 003의 단일 이미지·005의 존재만·004 첨부 없음, 010 대량 조회·보존·복구, 011 파일 저장소 외 외부 실행 없음, 012 표본·안내와 미제공 기능 구분을 확인했다. 004는 역할 승인, 007·009~011은 아래 실환경·공급자 근거가 필요한 분기를 조건부로 남긴다.
+
+**정적 검산과 남은 조건**
+
+- 원래 20개와 신규 21개 JSON의 원문·순서 유지, 중복 키 없이 파싱했다. 1~8 사전/요약/목록/단건/P, 9~12 상태 대안, 13~15 표시, 16~17 수입, 18~20 삭제·재조회·충돌을 대응했다. 5-25 W는 G 0개, 표시 false/1에 3000+2000−1200=3800, 수동 삭제 뒤 1800이다. 21~27 수신/생성/상세/편집, 28~29 선행 분류, 30~34 일괄/원 결과/현재, 35~40 표시 전후·목록/P, 41 충돌은 다른 W다. 실행 순서 07→수신→05→06→08→02에서 1000+8000→1000+9000, refId 유지, A/B 2/1, P 사업 0, 개인 포함 −7000·제외 3000, 조건 밖 0행도 hasAny=true다.
+- [판·금액 계산표](COMMON/API-SPEC/LEDGER_API.md#expense-cases) 전 행을 다시 계산했다. 0000→1000→2100→2100→2210→2221→세 번 2221→3221→4221, 반대 승자 3321. 2월 5000 수입에서 S=false 비용은 14000→15000→5000→6000→15000, 해당 손익 −9000→−10000→0→−1000→−10000이다. 같은 고객의 P/Q, 기간 밖·EUR, 기여자 교체, 잠긴 행, 25·26·50·51건과 마지막 페이지 이탈까지 확인했다. 합계와 ordinal 순서, 증빙·상환 여부를 혼합하지 않는다.
+- 50,000 X 두 번과 30,000 I/B 한 번은 130,000 후보, X 정렬 약 780,482 비교와 96B×5만×20=96MB는 단순 가정이다. 실제 권한·증빙·COUNT·색인·WAL·서버 직렬화/풀·기기 메모리·대기와 기본 시간 조건 회귀는 측정하지 않았다. 실제 제품·시험·DB·외부 파일 작업은 수행하지 않았다. 과거 제한 시간 조건과 재실행의 차이도 위 작성 기록 그대로다.
+- 요구 125개, API 143개/16영역, 단위 29개, 질문 28묶음. API_OUTLINE 양방향과 영역 본문·브라우저 소비·배정, 기능/데이터/질문 역색인에서 요구↔API 334, 요구↔단위 280, API↔소유 단위 143, 요구↔질문 401쌍이다. 작성 전 398에서 작성 때 보완한 003→027, 004·005→005 세 쌍만 증가했다. 별도 검토 중 ID·쌍 증감과 누락·중복 없음. 01 result는 기존 소비와 K 확장으로 충분하다. 09~12 기존 윤곽과 이력은 보존했다.
+- Q-002 금액·시간, 014 수납, 015 설정, 018 경로 차이의 채택은 유지한다. 역할·인증·보존과 초기 사전의 운영 근거, Q-019 원천과 접근, Q-026 실측, Q-027 저장소 증거는 [미결표](OPEN_QUESTIONS.md#stage5-26-open)의 차단 시점에 재확인한다. 그 밖의 Q-001·006·007·013·020·022·023·025는 기존 결정 범위를 넓히지 않는다.
+- **5-27 작성 착수 가능**. 별도 요청에서 5-1·5-26과 5-25 가시성, Q-019를 출발점으로 당시 전체 조건·기존 준비본 재인가, 반입 한 건과 원천별 X 판 0의 배타 대응·공동 확정·결과 재조회 책임을 확인한다. 제공 승인과 별개다. 5-27 이후 설계·6단계·구현은 미착수다.
+
+**5-26 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. 최종 정적 검토 범위에 보완 필요·미확인 ID·사유 없는 제외 없음. 계약은 draft다.

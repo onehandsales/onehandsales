@@ -68,6 +68,9 @@
 
 기존 [List/Entry migration](../../../../BE/prisma/migrations/20261008030000_create_list_definition_entry_and_values/migration.sql)의 XOR CHECK, 공간/부모 복합 FK, 컬럼 지정 SET NULL, DEFERRABLE은 Prisma만 읽으면 놓치는 제약이다. 기존 View의 단일 ID FK가 모든 공간 일치를 보장한다고 가정하지 않는다. 실제 PostgreSQL 버전/Prisma 지원과 생성 SQL은 구현 전 별도로 검증하며 기존 이력을 재작성하지 않는다.
 
+
+**제한 함수와 잠금 권한(5-25·26에서 재확인)**. PostgreSQL의 [잠금 읽기](https://www.postgresql.org/docs/17/sql-select.html)에는 SELECT 외에 잠글 관계의 한 열 이상에 UPDATE 권한이 필요하다. 직접 DML을 금지한 앱에 이를 우회 부여하지 않는다. 각 소유 모듈의 제한된 잠금·저장 함수만 실행하도록 한다. [SECURITY DEFINER](https://www.postgresql.org/docs/current/sql-createfunction.html)의 전용 NOLOGIN 실행 소유자와 DDL·테이블 소유자를 분리하고 실행 소유자에게 필요한 열의 최소 권한만 준다. 앱에는 해당 role 멤버십·SET ROLE·DDL·TRUNCATE·트리거 비활성화·복제 우회 권한이 없다. 생성과 PUBLIC EXECUTE 회수·지정 role 부여를 같은 T에서 한다. 신뢰 스키마만 고정하고 pg_temp는 마지막, 객체명 한정, 호출자 제공 SQL·객체명 금지다. 배포 전 실제 role로 허용 함수·금지 직접 쓰기·잠금·FK·RLS 적용 여부를 각각 확인한다. 현재 운영 권한을 확인한 기록은 아니다.
+
 <a id="retention"></a>
 ## DB05. 보존·삭제·독립 저장
 
@@ -80,7 +83,7 @@
 | 폼 | 내용·설정 독립 저장, 마지막 게시 순번과 게시 시점 결합·처리권 발급과 증거 분리, 응답 당시 snapshot. 현재 전체 과거 게시본 보존을 자동 요구하지 않음 | [5-21](FORM.md#model)·5-22 |
 | 입금/장부 | [receipt와 누적액·파생 잔액·상태 일치](INVOICE.md#invoice-payment-facts). 장부 수입은 [입금별 조회 투영](LEDGER.md)과 독립 수동 원본의 합집합. 공간 표시 설정 판·명령 결과와 거래일·UTC 시각 분리. 수입 전체 조건 합산과 정렬 경계 이후 목록을 분리한다. 명령 접수·적용 표지는 K와 별도 대사 가능해야 한다 | 5-19·5-25 |
 | [온라인 수납](PAYMENT_CONNECTION.md) | 연결 시작 세대·확인 단계·명령과 계정/카드 판본 분리. W별 현재 연결 최대 하나, 미종결 시도 최대 하나. [사건별 증거](PAYMENT_CONNECTION.md#event-proof)는 수신 경로와 결정 근거를 구분한다. 구독형 조회와 변경 경합은 [공개 port](PAYMENT_CONNECTION.md#card-port)에서 확인한다 | 5-20·5-19 |
-| 비용 개인 전환 | 개별은 관계 해제, 일괄은 유지. 둘 다 청구 불가 | 5-26, Q-018 유지. personal→모든 관계 NULL CHECK 금지 |
+| 비용 개인 전환 | 개별은 관계 해제, 일괄은 유지. 둘 다 청구 불가 | [5-26 전이 제약](EXPENSE.md#personal-transitions), Q-018 유지. personal→모든 관계 NULL CHECK 금지 |
 | 설정만 있는 기능 | 예약 확정·은행 동기화·규칙 실행을 설정 저장에서 자동 생성하지 않음 | 5-15·5-24·5-29 |
 | 구독 해지 | 구매·해지 예약·의견은 서로 다른 처리/확정 범위 | 5-28 |
 

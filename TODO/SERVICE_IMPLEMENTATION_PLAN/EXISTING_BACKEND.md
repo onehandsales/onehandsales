@@ -1,6 +1,6 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 143개 중 기존 HTTP 재사용2·변경6·신규135으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 이후와 실제 구현은 미착수다.
+4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 143개 중 기존 HTTP 재사용2·변경6·신규135으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 이후와 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
 
@@ -268,3 +268,12 @@
 ### 5-25 · 장부와 입금의 기존 기반
 
 현재 BE의 인증·공간·기기·세션과 TransactionManager는 재사용 후보이다. 실제 등록된 장부 HTTP, 수동 수입·표시 설정·명령·청구 입금 원본은 없다. generic numberValue·User.defaultCurrencyCode·Currency와 과거 Deal·FollowUp 비용을 거래로 전환하지 않는다. 5-19의 입금 query와 5-26의 비용/분류 공급은 설계 의존이다. [DB·이행](COMMON/DB-SCHEMA/LEDGER.md)과 [신규 4개 계약](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01)에 정수 합계·최신 인가·명령 복구를 분리했다. 현행 TeamMember와 5-4 후보 WorkspaceMemberProject를 구분한다. 현행 Actor의 PK와 (id,workspaceId) UNIQUE는 재사용하고 5-4의 사람별 유일성, 5-2의 loginVersion 보완이 필요하다.
+
+<a id="expense-baseline"></a>
+### 5-26 · 비용·분류·일괄 변경의 기존 기반
+
+[비용 원본](COMMON/DB-SCHEMA/EXPENSE.md)과 [LEDGER-05~08](COMMON/API-SPEC/LEDGER_API.md#expense-write)은 **신규 설계**다. 5-25의 조사 기준과 동일한 BE다. src/main.ts의 ValidationPipe와 app.module.ts의 등록 모듈, 실제 인증·소속 조회, RequestIdMiddleware·AuthGuard·HttpExceptionFilter·TransactionManager에서 시작한다. 전용 controller·제한 저장 함수·수신 파일 참조·ledger 결과 조회는 없다. 현재 접근 쿼리의 첫 Actor 선택만으로 명령 주체가 유일해지지 않는다. 새 resolver와 공개 port에 접근 재검사를 적용하고 원시 본문·파싱·guard·mapper 순서를 [전송 규칙](COMMON/API-SPEC/LEDGER_API.md#expense-write)과 일치시킨다.
+
+- BE/prisma/schema.prisma의 User·Workspace·WorkspaceMember·TeamMember·Actor·AuthDevice·AuthSession은 현재 기반이다. WorkspaceMemberProject와 접근 판, WorkspaceCompany·Client/ClientContact·Project·AssetObject/AssetLink·Invoice/InvoiceReceipt·ManualIncome/LedgerDisplaySetting/LedgerCommand는 선행 설계에 의존한다. 현재 User 통화·개인 기본값은 비용의 통화나 접근 설정을 결정하지 않는다.
+- ObjectDefinition·AttributeDefinition·RecordDefinition·RecordAttributeValueDefinition의 numberValue와 날짜, ViewAttributeSettingDefinition·ViewGroupSettingDefinition은 필드와 보기 설정이다. W/P/G 귀속·금액·잠금·원 명령과 전체 판 집합을 보장하지 않는다. 20260612000000 Deal·20260724020000 FollowUpDeliveryAttempt, 20260728010000/020000 통화 관련 변경, 20260910010000/040000 제거 SQL을 생성 시점과 구별한다. 과거 영업 금액·전송 비용·기존 조회 설정을 비용 원본으로 이행하지 않는다.
+- 05/06/08은 Expense와 대상별 ExpenseCommandTarget, 07은 ExpenseCategory, 모두 같은 LedgerCommand를 확장한다. 저장소가 소유한 입력 정규화·상태 전이·잠금·판 대조를 HTTP DTO, CSV 행 또는 기존 generic 편집에 위임하지 않는다. 소속·사람의 복합키와 기존 삭제 방향 정합성, DB COMMENT·권한·동시성·이행은 구현 단계 확인 사항이다.

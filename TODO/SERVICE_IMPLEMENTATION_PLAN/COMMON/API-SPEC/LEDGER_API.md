@@ -25,7 +25,7 @@
 
 ## 5-25 · 장부 조회·수동 수입·입금 투영
 
-2026-12-28 KST · **draft · 5-25 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. 01~04만 아래 상세가 우선한다. 05~08은 5-26, 09~12는 5-27 윤곽이며 기존 검토 이력을 유지한다. [장부 DB 1~8절](../DB-SCHEMA/LEDGER.md) · [공통 C01~11](COMMON.md) · [5-19 입금](INVOICE_API.md#api-invoice-12) · [작업 배정](../../DETAILED_DESIGN_PLAN.md). 현재 목 호출에서 live로 전환할 계약이며 BE endpoint는 미구현이다. [별도 검토 기록](../../EXECUTION_PLAN.md#stage5-25-review).
+2026-12-28 KST · **draft · 5-25 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. 01~04는 이 절, 05~08과 01의 비용 명령 결과는 [5-26](#expense-write)의 상세가 우선한다. 09~12는 5-27 윤곽이며 기존 검토 이력을 유지한다. [장부 DB 1~8절](../DB-SCHEMA/LEDGER.md) · [공통 C01~11](COMMON.md) · [5-19 입금](INVOICE_API.md#api-invoice-12) · [작업 배정](../../DETAILED_DESIGN_PLAN.md). 현재 목 호출에서 live로 전환할 계약이며 BE endpoint는 미구현이다. [별도 검토 기록](../../EXECUTION_PLAN.md#stage5-25-review).
 
 ### 공통 전송과 책임
 
@@ -35,18 +35,18 @@ User Web 보호 요청. gateway·middleware가 크기·헤더·JSON 중복을 �
 | --- | --- |
 | path workspaceId=W, 04 incomeId | 전부 필수. 기본 ID=정규 소문자 UUID, incomeId는 아래 출처 접두 포함 문자열, 경로 한 세그먼트. 빈 값·구분자·이중 escape·잘못된 UTF-8 거절. W 예시 `10000000-0000-4000-8000-000000000001`. 예시 경로의 W는 이 값으로 치환 |
 | header Authorization, X-Workspace-Membership, X-Membership-Revision | 매 요청 Bearer app access, M UUID 한 개(예 `10000000-0000-4000-8000-000000000002`), 현재 소속 판 R의 정규 십진 문자열(예 0) 필수. token·M·W의 동일인 확인. 판 R은 JSON 정수 0..2147483647 |
-| Idempotency-Key, X-Ledger-Result | 02~04에 전자 하나 필수, 01 result에만 후자 하나 필수. 모두 원 제출 UUID v4. 예시 k2/k3/k4는 `20000000-0000-4000-8000-000000000002`/`20000000-0000-4000-8000-000000000003`/`20000000-0000-4000-8000-000000000004`. 서로 혼용·URL 전달 금지 |
+| Idempotency-Key, X-Ledger-Result | 02~08에 전자 하나 필수, 01 result에만 후자 하나 필수. 모두 원 제출 UUID v4. 예시 k2/k3/k4는 `20000000-0000-4000-8000-000000000002`/`20000000-0000-4000-8000-000000000003`/`20000000-0000-4000-8000-000000000004`. 서로 혼용·URL 전달 금지 |
 | X-Ledger-Search, X-Request-Id | 전자는 expenses에만 아래 규격 선택, 후자는 공통 추적용 선택(예 `20000000-0000-4000-8000-000000000005`), 서버의 검증·발급값만 응답에 반환. 결과 키로 재사용 금지 |
-| query·body·cookie | 01만 query, 02·03만 application/json UTF-8 단일 객체. GET·DELETE **Body: 없음**. cookie 입력·발행·refresh 없음, fetch credentials omit. 보호 요청 실패 시 5-2의 별도 refresh만 허용 |
+| query·body·cookie | 01만 query, 02·03 및 05~08은 application/json UTF-8 단일 객체. GET·DELETE **Body: 없음**. cookie 입력·발행·refresh 없음, fetch credentials omit. 보호 요청 실패 시 5-2의 별도 refresh만 허용 |
 
-기재된 필드만 허용하고 ?는 생략 가능, null은 명시한 응답에만 허용한다. 누락·undefined 직렬화·공란·숫자/불리언 문자열 자동 변환·0/false의 기본값 대체·중첩/빈 배열·추가 필드·중복 JSON 키(escape 해제 후 포함)·중복 query/단일 header·잘못된 Content-Type을 거절한다. 요청 크기·헤더·query 한도는 gateway와 BE 양쪽에서 parse 전 제한한다(Q-026 수치). 응답 JSON은 모든 필드 필수, 빈 목록은 [], 표시명·메모는 텍스트로만 escape한다. 성공에 Set-Cookie 없음. 204 외에는 JSON, 오류도 공통 형식이다.
+01~04의 경우 기재된 필드만 허용하고 ?는 생략 가능, null은 명시한 응답에만 허용한다. 누락·undefined 직렬화·공란·숫자/불리언 문자열 자동 변환·0/false의 기본값 대체·중첩/빈 배열·추가 필드·중복 JSON 키(escape 해제 후 포함)·중복 query/단일 header·잘못된 Content-Type을 거절한다. 요청 크기·헤더·query 한도는 gateway와 BE 양쪽에서 parse 전 제한한다(Q-026 수치). 응답 JSON은 모든 필드 필수, 빈 목록은 [], 표시명·메모는 텍스트로만 escape한다. 성공에 Set-Cookie 없음. 204 외에는 JSON, 오류도 공통 형식이다.
 
 ### 열람 행렬
 
 | 현재 자격 | 허용 읽기 | 금지·추가 조건 |
 | --- | --- | --- |
-| N 중 입증된 비초대 일반 소속 | 장부 메뉴, 업무 수입·사업 비용 목록과 허용 합계·차트, 분류, 업무 비용 상세, dashboard. 개별 B는 청구 읽기와 J까지, 번호·금액·일자와 상세 이동 | G63 읽기 전용 분류·G67 읽기 전용 목록과 4단계 N을 적용한다. 수동 수입 금액·표시는 읽되 자유 입력명은 null로 가리고 ‘수동 수입’으로 표시. 개인 X, 설정 원값, 민감 메모/증빙·관리·명령 결과 없음 |
-| O(현재 공간 Owner) | 위 N에 실제 수입명, 설정, 개인 X, 허용 X 메모와 첨부, 02~04. 원 결과는 같은 M/A의 현재 O만 | 다른 O가 추가한 I도 삭제 가능. 다른 사람의 명령 결과는 금지. W별 공유 표시와 개인 열람권은 독립 |
+| N 중 입증된 비초대 일반 소속 | 장부 메뉴·분류. 아래 Q-003 승인 후에만 업무 수입·사업 비용 목록과 허용 합계·차트, 업무 비용 상세, dashboard. 개별 B는 청구 읽기와 J까지, 번호·금액·일자와 상세 이동 | G63 읽기 전용 분류·G67 읽기 전용 목록과 4단계 N을 적용한다. 수동 수입 금액·표시는 읽되 자유 입력명은 null로 가리고 ‘수동 수입’으로 표시. 개인 X, 설정 원값, 민감 메모/증빙·관리·명령 결과 없음 |
+| O(현재 공간 Owner) | 위 N에 실제 수입명, 설정, 개인 X, 허용 X 메모와 첨부, 02~08. 원 결과는 같은 M/A의 현재 O만 | 다른 O가 추가한 I도 삭제 가능. 다른 사람의 명령 결과는 금지. W별 공유 표시와 개인 열람권은 독립 |
 | N+J | project에 지정한 접근 가능한 P의 비용 합계만. 일반 목록·개요에서도 P가 있으면 항상 그 J와 연결 고객의 현재 허용 관계 검사 | 고객 읽기, 같은 고객의 다른 P, J만으로 장부 접근을 확대하지 않는다. 고객/프로젝트 이름을 수입에 배포하지 않는다 |
 | Partner·Collaborator, 대기·만료·미가입·회수·정지, ADMIN 단독, 방문자 | 없음. P 공개·S 제한 인증도 없음 | Partner의 전체 프로젝트와 Collaborator 선택 소속도 N을 주지 않는다. ADMIN이 별도 가입했으면 그 업무 자격만 판단 |
 
@@ -103,7 +103,7 @@ hasAny는 overview·dashboard의 전체·incomes의 수입·expenses의 비용 �
 
 ### 원 명령 읽기
 
-Result는 미관찰 `{state:"unobserved"}` 외에는 operation:DISPLAY/CREATE/DELETE와 state가 필수다. 세 operation 모두 bound는 canResume:boolean과 executeUntil:UTC ISO 밀리초 필수. 현재 같은 실행 세대·자격·기한과 02 당시 기대 S 판 및 증가 여유, 04 당시 대상 I의 활성 조건을 해당 명령에 적용해 true 후보를 결정하며 원 입력 보유·동일성은 쓰기에서만 검증한다. closed는 실제 미적용 마감된 명령만, 결과와 실행 권한 없음. applied는 httpStatus:200/201/204와 result:각 최초 성공 DTO(204만 null) 필수. 현재 S나 I를 조회해서 과거 값을 합성하지 않는다. result는 원문이 없어도 현재 O+원 M/A가 키로 조회한다. 확인 중 잠금 한도 409 OPERATION_PENDING, 조회 기한 도달 410 RESULT_EXPIRED, 계보·판독 불명 503 RESULT_UNKNOWN. bound 기한 경과 후 마감 전에는 false다. unobserved는 현재 W/M의 키와 접수 이력이 없을 때만이다. 기존 K의 A 불일치나 근거 불명은 비공개로 중단한다. closed는 state·operation만 반환한다. applied에 원문·현재 값·canResume을 덧붙이지 않는다. GET은 마감·재개를 하지 않는다. 클라이언트는 예상 operation과 응답이 다르면 진행하지 않는다. 키만으로 동일 operation의 입력 일치를 검증할 수 없으며 실제 비교는 변경 요청에서 한다.
+Result는 미관찰 `{state:"unobserved"}` 외에는 operation:DISPLAY/CREATE/DELETE 또는 [비용 4종](#expense-recovery)과 state가 필수다. 앞 세 operation 모두 bound는 canResume:boolean과 executeUntil:UTC ISO 밀리초 필수. 현재 같은 실행 세대·자격·기한과 02 당시 기대 S 판 및 증가 여유, 04 당시 대상 I의 활성 조건을 해당 명령에 적용해 true 후보를 결정하며 원 입력 보유·동일성은 쓰기에서만 검증한다. closed는 실제 미적용 마감된 명령만, 결과와 실행 권한 없음. applied는 httpStatus:200/201/204와 result:각 최초 성공 DTO(204만 null) 필수. 현재 S나 I를 조회해서 과거 값을 합성하지 않는다. result는 원문이 없어도 현재 O+원 M/A가 키로 조회한다. 확인 중 잠금 한도 409 OPERATION_PENDING, 조회 기한 도달 410 RESULT_EXPIRED, 계보·판독 불명 503 RESULT_UNKNOWN. bound 기한 경과 후 마감 전에는 false다. unobserved는 현재 W/M의 키와 접수 이력이 없을 때만이다. 기존 K의 A 불일치나 근거 불명은 비공개로 중단한다. closed는 state·operation만 반환한다. applied에 원문·현재 값·canResume을 덧붙이지 않는다. GET은 마감·재개를 하지 않는다. 클라이언트는 예상 operation과 응답이 다르면 진행하지 않는다. 키만으로 동일 operation의 입력 일치를 검증할 수 없으며 실제 비교는 변경 요청에서 한다.
 
 ### 01 요청과 정상 200 예시
 
@@ -281,7 +281,7 @@ S가 없으면 true로 읽고 최초 명시 대입에 행을 만든다. 같은 �
 - 5-26 변경·5-27 반입 확정은 X 목록·직접 상세·분류·개요·dashboard·이전 및 이후 P를 무효화한다. 07 분류 추가는 categories와 개요·필터/선택지, 정렬을 다시 읽는다. 비용 상세는 잠긴 billed 또는 reimbursed여도 열람권과 편집권을 구분한다. 일괄 편집은 현재 페이지의 명시 X ID와 revision만 인계한다. 5-27의 CSV는 개요에서 emptyExpenseFilters+확정 기간·통화, 비용 탭에서 filters.applied를 넘기되 페이지·선택은 제외한다. 09·10은 N 개인 자료 차단과 현재 J를 동일하게 검사하고 이전 준비본은 유지한다. 시점 후 접근이 축소되면 기존 snapshot 공개를 차단한다. 손익 보고서·청구 CSV·연결·세금 체험은 비활성 안내이며 홍보 닫기는 브라우저 동작이다. 검색·고객·회사·개인 설정에 장부 조회를 새로 만들지 않는다. 표시 설정 변경 뒤 및 파일 교체·권한 회수 뒤에도 이전 CSV의 노출 허용 여부를 현재 권한에서 재검사한다. 시간 경과나 표시 필터 변경만으로 확정 자료를 새 조건으로 재작성하지 않는다.
 - X의 hasReceipt는 증빙 존재, B는 입금 사실이다. X당 활성 EXPENSE.RECEIPT 0..1을 검사한다. 다중 활성·귀속 손상은 원본 금액을 증식시키지 않고 해당 증빙 판정이 필요한 요청을 실패시킨다. 비용 목록과 상세는 같은 hasReceipt 기준이다. 활성 참조의 바이트만 일시 불가하면 true와 상세의 사용 가능 메타를 유지하고 증빙만 실패 표시한다. 가려진 메타·파일 없는 목 표본은 attachment=null로 구분한다. null이면 바이트 요청을 만들지 않고 O에게만 실제 유실을 안내한다. AssetRef가 있을 때만 ASSET-02를 별도 호출한다. 5-5 이미지 PNG/JPEG/WebP 1..2097152 byte·trim 후 비공백 파일명(원문 UTF-16 ≤200)·실제 내용·decode 검사, 01 수신과 업무 연결 분리, 부모 O+J 확인 후 현재 refId만 02로 읽는다. 보존 중인 옛 파일은 일반 조회에서 제외한다. X 저장/교체·정리 경합은 부모→객체→참조 순, 같은 T에서 연결과 업무 판 확정, 바이트 전송 직전 다시 인가한다. 활성 link가 있으나 메타 판독이 실패하면 O 편집을 열지 않는다. 메타 오류와 바이트 장애를 구분한다. 유지·교체·제거는 명시적으로 구분하고 기존 link를 유지한 채 P를 바꾸는 경우에도 현재 X의 새 귀속으로 권한을 다시 검사한다. 최초 수신 P 검증과 변경 후의 접근은 별개다.
 
-**5-26·27 인계**. `attachment`는 {assetId:ID,refId:ID,displayName:string 또는 null,mediaType:image/png·image/jpeg·image/webp,sizeBytes:int 1..2097152}다. 01의 ExpenseDetail이 05·06의 향후 성공 본문과 만날 때 amountMinor 문자열, 회수·잠금 판정용 billingStatus, 반복 interval과 후보 입력 recurrence.count의 변환, 추가 순서·귀속·개인 범위·영수증 참조 일치를 확인한다. 메모·증빙이 가려진 N 응답을 편집 원본으로 쓰지 않는다. 활성 메타가 존재해도 O+현재 X 및 J 재확인에 실패하면 바이트는 제공하지 않는다. 금액·목록·categoryId는 바이트 재시도에 따라 변경하지 않는다. G 추가 직후 X의 분류가 이전 categories에 없으면 두 관찰을 갱신하고 계속 불일치할 때만 손상 처리한다. 읽기와 분리된 원본·비용 일괄 변경·CSV 저장의 전체 계약은 후속 소유 단위에 남긴다.
+**5-26·27 인계**. `attachment`는 {assetId:ID,refId:ID,displayName:string 또는 null,mediaType:image/png·image/jpeg·image/webp,sizeBytes:int 1..2097152}다. 05·06의 최초 성공 {expenseId,revision} 뒤 01의 ExpenseDetail을 다시 받아 amountMinor 문자열, 회수·잠금 판정용 billingStatus, 반복 interval과 저장 입력 recurrence.count의 변환, 추가 순서·귀속·개인 범위·영수증 참조 일치를 확인한다. 메모·증빙이 가려진 N 응답을 편집 원본으로 쓰지 않는다. 활성 메타가 존재해도 O+현재 X 및 J 재확인에 실패하면 바이트는 제공하지 않는다. 금액·목록·categoryId는 바이트 재시도에 따라 변경하지 않는다. G 추가 직후 X의 분류가 이전 categories에 없으면 두 관찰을 갱신하고 계속 불일치할 때만 손상 처리한다. 편집은 [전체 입력 규격](#expense-fields), CSV 저장은 5-27의 범위다.
 
 ### 화면 수명과 전환
 
@@ -306,7 +306,7 @@ S가 없으면 true로 읽고 최초 명시 대입에 행을 만든다. 같은 �
 | D 10000, B1=3000, B2=2000, B3=5000 | 각 누적 3000→5000→10000, 잔액 7000→5000→0. B 3건 합 10000, 누적 합 18000 사용 금지. 같은 날도 세 건, 1/31·2/1·2/2면 월 3000·7000. 응답 소실·재생은 증가 0, rollback B 제외 |
 | 같은 날 D1에 2000 두 번, D2에 2000, I 2000 | 수입 4건 8000. I 삭제 후 세 건 6000. 고객/프로젝트명 변경으로 B 수와 원금 불변, D2 접근 상실 시 4000만. 타 W B와 기간 밖 수입 제외 |
 | JSON 예시 1/31~2/1, S true→false→I 삭제 | 03 추가 전 최초 3000−(1200+400)=1400. 02 후 1800. 03 후 1월 3000, 2월 2000−1200=800 → 3800, 평균 X 600, 미분류 100%. 04 후 B만 1800 |
-| P1 사업 X 26건 각 100 중 10건 상환·그중 2건 billed, P1 연결 개인 400, P2 사업 500 | P1 개요 2600=상환 1000+미상환 1600. P1만 허용된 N의 장부 2600, 25+1건. O는 두 P 모두 접근하므로 S=false 3100, true 3500, 이 중 P1 필터는 2600 또는 3000이다. 같은 고객으로 P2 권한을 얻지 않는다 |
+| P1 사업 X 26건 각 100 중 10건 상환·그중 2건 billed, P1 연결 개인 400, P2 사업 500 | P1 개요 2600=상환 1000+미상환 1600. 재무 범위 승인 후 P1만 허용된 N의 장부 2600, 25+1건. O는 두 P 모두 접근하므로 S=false 3100, true 3500, 이 중 P1 필터는 2600 또는 3000이다. 같은 고객으로 P2 권한을 얻지 않는다 |
 | 2025-12-31~2026-02-01, 1월 거래 없음 | 월수 3, 24개 표시 축에서 3개만 inPeriod, 빈 1월도 0. 일반 축의 기간 밖 tooltip은 0과 범위 밖 안내, compact 축에서는 제외. 해당 기간 거래 없음과 실제 최초 0건은 hasAny로 구분 |
 | 최대 I 반복 | 90071×99999999999=9007099999909929, 90072건은 9007199999909928로 JS 안전 정수 초과. JSON·레이블·접근성 텍스트에 정확한 문자열 유지 |
 | 비용 25/26/50/51건 각각 100 | pages는 1/2/2/3, 끝은 25/1/25/1건, 합 2500/2600/5000/5100이다. 51→50이면 3쪽은 빈 items와 total="50", pages="2"로 돌아와 2쪽을 다시 읽는다 |
@@ -322,71 +322,417 @@ ledgerOverview의 관찰 그룹 Ads & Marketing, Personal, Contract Labor, Emplo
 - 한글 주석은 선언·데코레이터 바로 위에 BE `// 역할 :`(class/interface), `// API :`(controller method), `// 기능 :`(내부 함수와 mapper), FE `// 기능 :`(컴포넌트·hook·handler·adapter와 이름 있는 함수)를 쓴다. 복수 단계는 `// 1.`부터 의도와 순서를, 입력 고정·회수·복귀의 비자명한 제약은 `// 이유 :`, 불명확한 타입은 `// 의미 :`로 설명한다. 분기·부작용 callback 분리, 직접 console 출력 금지. DB는 `/// 기능 :`와 실제 COMMENT를 맞춘다.
 - 후속 실행은 01 각 최소 DTO·J/개인 회수·두 페이지·동일 snapshot·첨부 손상, 02 R0 동시 대입·같은 값·다른 O, 03 T1/T2 실패와 입금 직후 재조회, 04 동시 승자·204 유실·삭제 후 옛 201, 전 경로 access refresh·preflight·마스킹·기한·정리·백업·느린 응답과 접근성 순으로 검증한다. 이번에는 정적 대조만 수행했다.
 
-## 5-26·5-27 비용과 CSV · 기존 윤곽 유지
+<a id="expense-write"></a>
+## 5-26 · 비용·분류·일괄 변경
+
+2026-12-28 KST · **draft · 5-26 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [배정](../../DETAILED_DESIGN_PLAN.md#unit-5-26) · [DB 정본](../DB-SCHEMA/EXPENSE.md) · [작성·자체 점검](../../EXECUTION_PLAN.md#stage5-26-write) · [별도 검토·보완](../../EXECUTION_PLAN.md#stage5-26-review). 05~08은 Bookkeeping의 신규 HTTP다. 01은 5-25 소유로 유지하며 비용 편집 원본과 result만 보강한다. 기존 BE controller와 범용 Record에는 이 업무와 원자 저장 계약이 없다. 09~12는 5-27 연결 확인 대기다.
+
+4단계의 상세 본문·changedIds/revisions 성공 후보는 각각 최초 ID·판 또는 건수로 좁힌다. 현재 표시명·메모·첨부나 후속 편집을 원 결과로 오인하지 않도록 한다. 07은 불변 ID로 사전을 다시 찾는다. 아직 전용 BE가 없어 운영 중인 HTTP를 교체하는 작업은 없다. 목 consumer와 4단계 후보의 응답명·형식, 단일 receiptAssetId, 조회와 변경의 결합은 live 전환 전에 아래 형식으로 함께 교체한다. [기존 4단계 판정과 역색인](../../API_OUTLINE.md#api-req-led-003)은 유지한다.
+
+### 네 변경 요청에 공통인 전송·응답
+
+[접근](COMMON.md#access) · [오류](COMMON.md#errors) · [호환](COMMON.md#stage5-compatibility) · [실제 업무 전이](../DB-SCHEMA/EXPENSE.md#personal-transitions) · [저장 순서](../DB-SCHEMA/EXPENSE.md#expense-tx).
+
+[공통 C01~14](COMMON.md)와 위 5-25의 공통 전송·열람 행렬·오류를 상속한다. 아래는 **각 05·06·07·08에 모두 적용**한다. UI의 명시 제출은 각각 하나의 T형 업무 변경이다. 접수 T1에는 원본 효과가 없고 T2만 업무를 확정한다. 자동 저장·조회 겸 저장·목 fallback·외부 실행 없음. 각 요청에 검색·필터·집계·페이지·정렬·메시지 outbox는 없다. 08의 대상 순서는 결과에 영향이 없다.
+
+| 위치·필드 | 타입·필수성·예 | 검사와 응답 |
+| --- | --- | --- |
+| path workspaceId, 06만 expenseId | 필수 ID. 이 절의 예시 W는 `50000000-0000-4000-8000-000000000001`, X는 아래 05 결과다 | 소문자 표준 UUID 한 세그먼트, 잘못된 escape·구분자·이중 인코딩 거절. W를 body·query에서 다시 받지 않는다 |
+| header Authorization, X-Workspace-Membership, X-Membership-Revision | Bearer App access, M UUID(`50000000-0000-4000-8000-000000000002`), 현재 소속판 정규 십진(예 0) 각각 필수 | [5-4](TEAM_API.md)와 [현재 로그인](AUTH_API.md) 검사. 쿠키 입력·변경·Set-Cookie 없음. credentials omit, refresh cookie는 전용 인증 경로만 |
+| header Idempotency-Key | 최초 유효 제출 시 UUID v4 하나 필수. k5..k8은 `51000000-0000-4000-8000-000000000005`부터 끝자리 6·7·8로 구별 | W/M 공용 02~08 키. 01 result는 이 헤더 없이 **X-Ledger-Result**에 원 키 하나. 검색·다른 결과 헤더와 혼용 금지 |
+| header X-Asset-Draft | 05 receipt.action=add에만 필수인 수신 meta.draftId와 같은 UUID v4. 예 `52000000-0000-4000-8000-000000000001` | 이외 전부 금지. 06은 수신 meta.targetId에 현재 X를 사용한다. 파일 키와 업무 키·초안 키는 서로 구분 |
+| header Origin, Content-Type, X-Request-Id | 앞 둘 필수. 정확한 허용 User Origin과 application/json(UTF-8), 추적 ID 선택 예 `expense.05-1` | 5-25와 동일한 검증·재발급·서버 응답. 노출 헤더는 X-Request-Id만, 읽지 못해도 업무 재실행 금지 |
+| query, body | query 없음. body는 아래 DTO의 **단일 객체** 필수. body와 중첩에는 아래 필드만 허용 | 누락·null·공란·빈 배열은 명시된 예외 외 400. ID·수치·bool·enum 자동 변환과 false/0 대체 금지. revision은 R=0..2147483647, 정수 토큰만 |
+| 성공 | 각 표의 JSON 필드 전부 필수·비NULL. 별도 형식의 설정·원본·파일·로그 정보 없음 | 201/200을 재생할 때 최초 status와 DTO를 유지하고 요청 추적값만 새로 준다. 현재 업무 내용과 별개 |
+
+- USER_WEB_ORIGIN만 허용한다. 누락·불일치·null Origin, 다른 ADMIN_WEB_ORIGIN·교차 사이트 요청은 403 AUTH_ORIGIN_DENIED다. 자격 없는 OPTIONS는 허용 경로의 POST 또는 PUT, 해당 Content-Type·Authorization·소속 두 헤더·Idempotency-Key·X-Request-Id 및 05에만 X-Asset-Draft를 허용한다. GET의 결과 헤더는 01만 허용한다. Vary Origin, Allow-Credentials 불필요. 실제 요청에서 분기·중복·결합 헤더를 재검사한다. Cache-Control private, no-store, Referrer-Policy no-referrer, 공유 CDN·service worker·자동 녹화·영속 query 저장 금지다.
+- gateway와 middleware에서 압축 해제 후 유한 크기·배열 길이·깊이·헤더 예산을 제한한다. 단일 UTF-8, 중복 키(escape 해제 후 동일 이름 포함)·고립 surrogate·NUL·원래 타입·중복 header를 JSON 변환 전에 판별한다. Guard/접근 resolver → 전역 ValidationPipe와 필드 DTO·ParseUUIDPipe·빈 query EmptyRequestPipe → controller → application 순이다. 현재 transform·whitelist만으로 사라진 중복/원시 타입을 복원할 수 없다. Guard 실패는 업무 처리 전 거절한다.
+- 조정 application은 [DB 8절](../DB-SCHEMA/EXPENSE.md#expense-tx)의 같은 context에서 인가·검증·조건부 변경·공동 확정을 조정한다. domain은 전이와 금액·잠금 규칙, infrastructure는 SQL·Prisma/금액 변환과 adapter를 맡는다. HTTP/Prisma/외부 SDK 타입을 port에 노출하지 않는다. 05~08이 청구 입금 조회를 호출하지 않는다.
+
+### 권한과 01 편집 원본
+
+| 주체·사용 목적 | 허용 경계 |
+| --- | --- |
+| 현재 O | N 포함. W의 모든 적격 비용, 개인·메모·분류·설정, 현재 증빙명과 바이트, 다른 O의 X도 허용한다. 연결 시 J와 현재 C를 매번 검사한다. 05~08·개별/일괄 개인 전환은 O만. 06·08은 미청구·미상환만 |
+| 비초대 일반 N | 메뉴·01 categories의 잠금 포함 사전 열람. **Q-003 승인 전** 사업 비용명·금액·거래일·연결 ID·상태·증빙 존재 여부와 파생 재무 정보는 거절한다. 거래가 없다는 추측도 total·hasAny·필터·CSV로 제공하지 않는다. 승인 후에도 허용한 사업 X와 J만, clientId·메모·첨부·설정 원값 null, 개인 X·파일명·바이트·쓰기는 금지 |
+| Partner·Collaborator, 프로젝트 접근만 있는 주체 | J만으로 N/O가 되지 않는다. 고객을 통해 같은 고객의 다른 P로 범위를 넓힐 수 없다 |
+| 미가입·초대 대기/만료·회수·정지, 플랫폼 ADMIN 단독, 방문자 | 장부와 파일 접근 없음. 공개 P·제한 S 인증 없음. Actor 누락·복수·사용자 불일치·이전 세대·다른 W/M이면 차단 |
+| 원 결과 | **같은 W/M/A의 현재 O**만. 대상 전부의 현재 열람·귀속까지 재검사한다. 신규 로그인은 확인만, 다른 M으로 재가입하면 옛 결과 노출 금지. 판본·상태·실행 지문 검사는 아래 재개 조건을 따른다 |
+
+- 목록·개요·dashboard·필터·hasAny·total/pages·CSV·프로젝트·파일과 명령 결과에 같은 경계를 적용한다. 접근하지 못하는 프로젝트의 행은 집계 **전** 제외한다. 임의 ID 조회는 동일한 404, 권한 집합을 계산할 수 없으면 503이다. 상세를 가려 놓고 금액 차분·유무 필터로 개인 거래를 노출하지 않는다. N의 categories는 G63에서 읽는 공용 사전 자체만 허용한다. 사용자 입력 이름도 같은 공유 범위임을 알리고 X 예시·거래 유무·건수·사용 프로젝트·증빙·작성자를 사전에 덧붙이지 않는다. S 원값은 O만 받는다. 이 경계는 일반 소속의 재무 승인과 분리한다.
+- 01 expense의 ExpenseDetail을 현재 O로 새로 받아야 한다. 기존 01 응답 필드와 20개 예시는 그대로다. 해당 판의 필수 키 모두와 타입·실제 null 조합, 현재 O, 같은 W/X, 편집 가능한 상태, 완전한 사전·P 선택지, hasReceipt↔attachment를 확인한 경우에만 live adapter가 **formatVersion=1** 편집 원본을 만든다. 일반 N의 가려진 null·ExpenseRow·placeholder·반입 요약·저장 응답은 사용할 수 없다. 손상된 활성 링크·가려진 메모는 비어 있음으로 대체하지 않는다. 신규 필드 도입 시 형식 판을 올려 구형 PUT을 먼저 막는다. 서버는 완전한 필드와 최신 판·현재 참조를 확인할 수 있고 사용자가 실제로 읽었는지는 증명하지 못한다.
+- detail의 amountMinor를 부동소수점 없이 두 자리 소수로, recurring.interval을 interval 입력 문자열로 옮긴다. 개인이면 categoryId 선택란은 빈 값, P는 숨겨진 초안값으로 보존한다. G·P 이름은 별도 현재 선택지에서 찾는다. 원래 있던 ID가 보이지 않으면 선택지를 다시 읽고 계속 불일치하면 저장을 막는다. 상태·C·등록 순서·importSource·questionableDeduction은 서버가 보존한다. 일반 열람에서 가려진 attachment=null은 바이트 장애나 첨부 삭제로 표시하지 않는다. O의 정상 미첨부만 hasReceipt=false와 null이다. formatVersion은 소비자가 선언하는 구조 판이다. 서버가 거절할 수 있는 것은 누락·잘못된 조합·기대판·실제 슬롯 불일치와 권한 위반이다. 임의로 유효한 빈 메모나 null을 채운 호출자가 전체 상세를 읽었는지는 알 수 없다. adapter는 완전한 원본과 명시적으로 바꾼 입력을 구별하고, 비어 있는 기본값으로 누락을 메우지 않는다.
+
+<a id="expense-fields"></a>
+### 05·06 공통 ExpenseWrite 필드
+
+| body 필드 | 타입·최초값과 요청 | 서버 확정과 01 재조회 |
+| --- | --- | --- |
+| formatVersion | 필수 정수 1, adapter 규격 | 구형·미지원 형식 거절. X.revision·소속판·FE version과 독립 |
+| name | 필수 string, 처음 "", trim 후 UTF-16 1..200 | 한 줄. 03 name과 같은 원시 금지 문자. 외곽은 ECMAScript trim, 내부 공백·한글·일본어·이모지·결합문자 보존 |
+| amount | 필수 decimal string, 처음 "" | 아래 정확한 정수 변환. X.amountMinor, 응답 Minor 문자열 |
+| currency, day | 필수 string 각각 USD/EUR/GBP 중 하나와 YYYY-MM-DD. 최초 USD·현재 UTC 일자 | 달력일만. 기간/통화 필터, 회사·개인 기본 통화가 초기값을 덮지 않는다 |
+| personal, billable | 필수 boolean, 처음 false,false | 개인은 반드시 true,false 조합. 사업은 billable 둘 다 허용한다. billed·상환 여부를 입력할 수 없다 |
+| projectId, categoryId | 키 둘 다 필수, 각각 ID 또는 미지정 null. 브라우저 ""를 명시적 null로 변환 | 사업은 현재 적격 P와 PERSONAL 외 G 선택/해제. P에서만 C 결정. 개인은 둘 다 null로 보내며 서버가 아래 Hₚ를 결정 |
+| recurring | 필수 boolean, 최초 false | false일 때 recurrence 금지, DB 두 열 NULL, 상세 recurring=null |
+| recurrence.count, recurrence.unit | true일 때만 필수 객체의 정수 1..9999와 문자열 days/weeks/months/years | 단위와 값을 그대로 저장해 상세 recurring={interval,unit}로 반환. count는 실행 횟수와 다르다 |
+| note | 필수 string, 최초 "", trim 없이 UTF-16 0..5000 | 탭·CR·LF 허용, 나머지 C0·DEL·C1 금지. 공백만도 보존. 빈 문자열과 가려진 응답 null 구분 |
+| receipt | 필수 객체, 최초 {action:"none"} | 아래 닫힌 조합 중 하나. 기존 윤곽 receiptAssetId 단독·빈 객체·null·Blob 금지 |
+| expectedRevision | 06만 필수 R, 05 금지 | 원 조회 X 판, 0도 유효하다. 최대는 새 갱신 불가 |
+
+- ExpenseEditor는 name maxLength=200, note=5000, 금액과 반복은 inputMode만 둔다. 단일행은 원문 CRLF·탭·줄/문단 구분자 포함 제어값을 거절하고, 이름/금액의 유효 외곽 공백만 제거한다. 제어문자를 trim으로 숨기지 않는다. 이름 100개 보충 평면 이모지=200, 여기에 한 글자 추가 시 거절한다. 브라우저의 name 입력 전 길이 제한과 직접 호출의 trim 후 검증을 구별한다. textarea에서 입력한 줄바꿈은 LF, 전송된 CRLF는 2단위로 보존한다. 이름·메모·파일명은 텍스트로만 표시한다. 브라우저 textarea가 CRLF를 LF로 정규화할 수 있으므로 원본 메모와 화면 문자열을 분리한다. 사용자가 메모를 바꾸지 않았으면 원래 줄바꿈까지 보낸다. 의도적 편집만 현재 입력값을 보낸다. live에서는 최초 상세의 raw를 불변으로 두고 CRLF·단독 CR만 LF로 바꾼 표시 기준과 같은 값으로 제어 입력을 시작한다. onChange에서 표시 상태와 latest를 동기 갱신한다. 제출 때 기준과 같으면 되돌린 경우까지 raw, 다르면 편집 LF 값을 선택해 실제 송신 문자열의 길이를 다시 검사하고 그 값을 고정·지문화한다. 예를 들어 `a\r\nb`는 원문 4단위, 화면 3단위다. DOM 재독출·FormData만으로 복원하지 않는다. 현행 hook의 직접 복사에 추가할 보호 조건이다.
+- amount는 trim 후 ASCII `[0-9]{1,9}(\.[0-9]{1,2})?` 전체 일치와 양수다. 0·0.00·-0·음수·+1·.5·1.·1.001·0.009·지수·쉼표·통화 기호·내부 공백·Infinity/NaN·1000000000·MAX_SAFE_INTEGER·긴 숫자·JSON number는 400이다. "0.01"→1, "1"/"1.0"/"1.00"→100, " 001.20 "→120, "999999999.99"→99999999999. 원문은 브라우저가 보존하고 서버는 정수부×100+우측 0 채운 소수부를 정확히 계산한다. 지문과 응답은 십진 정수 문자열, DB bigint, SUM은 numeric, FE는 BigInt로 통화별 표시한다. 환전·세금 환산·입력 반올림 없음.
+- day는 1900-01-01, 2000-02-29, 2100-12-31 허용, 1900/2026/2100-02-29와 범위 밖·월일 오류·시각 결합 거절. 2026-12-31T23:59:59.999Z에서 초기 날짜는 12-31, 1ms 뒤 새 초안은 2027-01-01이다. 서울에서 이미 1월이어도 입력·집계 일자를 바꾸지 않는다. UTC 생성/수정 T는 서버 결정이다.
+- 반복의 UI interval·unit은 처음 둘 다 ""다. 활성 시 `[1-9][0-9]{0,3}` 그대로만 변환한다. 1·9999 허용, 빈 값·공백·0·음수·+1·01·소수·10000·미지원 단위·누락은 거절한다. 단위 변경은 숫자 대입값 유지, 환산 없음. 끄면 같은 초안에 잘못된 입력도 남아 다시 켜면 검증하지만 꺼진 채 저장하면 숨은 값은 저장하지 않고 재편집 때 비어 있다. Q-015에 따라 설정만 저장한다.
+- 공통으로 W·ownerId·actorId·clientId·importSource·createdAt·changedAt·ordinal·revision·hasReceipt·attachment·billingStatus·reimbursed·questionableDeduction·추가 키는 금지한다. 개인일 때 숨은 P·분류는 제출 복사본에서 null, billable은 false로 만든다. 개별은 Hₚ=잠긴 PERSONAL 한 건, 없으면 미분류로 확정한다. 복수는 503 손상이다.
+
+<a id="expense-files"></a>
+### 05·06 영수증 전송
+
+| receipt.action | 추가 필드(전부 필수 ID) | 허용 이전 상태와 결과 |
+| --- | --- | --- |
+| none | 없음 | 05 또는 미첨부 06. 이전 ACTIVE가 있으면 거절 |
+| add | assetId | 05 또는 미첨부 06. 해당 수신을 소모해 신규 refId 발급 |
+| keep | refId | 06의 현재 활성 참조와 정확히 같아야 한다. 기존 파일을 다시 수신하지 않는다 |
+| replace | refId, assetId | 06의 현재 참조와 새 STAGED를 대조해 이전 보존과 새 연결을 함께 확정 |
+| remove | refId | 06의 현재 참조를 명시적으로 보존 전환하고 첨부 없음으로 확정 |
+
+- 각 행에 없는 필드는 null도 금지한다. 미첨부와 사용자가 제거한 상태, 기존 유지와 다른 대상 파일 삽입을 단일 nullable ID로 구별하기 어렵다. 별도 업무 변경 API는 X와 증빙의 판을 갈라 놓으므로 추가하지 않는다.
+- 실제 expenseFileError는 MIME image/png·image/jpeg·image/webp와 1..2,097,152바이트, expenseAttachment는 Blob·ledger-file: 접두·trim 결과 비공란·trim 전 파일명 UTF-16≤200을 검사한다. useExpenseImage는 createImageBitmap 후 close한다. 확장자 단독 허용 목록은 없으며 목 직접 호출은 decode 증거가 아니다. 서버는 [파일 용도표](ASSET_API.md#purposes)와 실제 서명·전체 decode·안전한 basename, 픽셀·풀린 메모리·시간·동시 처리 예산을 검증한다. 확장자나 MIME만 믿지 않는다. Q-026·027의 검사·저장 증거 전 실수신 금지다.
+- 신규 선택만 [ASSET-01](ASSET_API.md#api-asset-01)에 별도 파일 키로 multipart file 하나와 meta 하나를 보낸다. 검증 완료 201의 assetId·expiresAt을 같은 시도에 고정한다. 미리보기·선택 취소만으로 저장하지 않는다. 05는 draftId, 06은 targetId만, 최종 P가 있으면 projectId 필수다. P 변경·개인 전환으로 수신 범위가 달라지면 이전 임시 ID로 연결하지 않는다. 미송신이 확실하거나 원 업무 미적용 종료를 확인한 뒤에만 변경된 목적지로 새로 수신한다. 이미 BOUND이면 원 결과부터 확인한다. T2 실패 시 이전 ACTIVE는 유지하고 신규 파일은 원 기한까지 남긴다.
+- 기존 메타는 ExpenseDetail.attachment의 AssetRef다. [ASSET-02](ASSET_API.md#api-asset-02) `GET /api/assets/:assetId?use=member&workspaceId=W&refId=...`를 O로 별도 요청한다. 수신 ID나 다른 X의 refId만으로 허용하지 않는다. 바이트 장애는 기존 메타·keep 유지와 02만 Retry, 실제 활성 메타 손상은 편집 중단, 목 Travel expenses의 표시 전용 true/null을 live 링크로 합성하지 않는다. [참조·보존·회수 순서](../DB-SCHEMA/EXPENSE.md#expense-asset)를 적용한다. live 편집 상태는 원본 AssetRef 또는 없음, 로컬 신규 LedgerFile 또는 없음, 명시한 변경 동작을 분리한다. 목 expenseAttachment의 Blob·로컬 ID 검사는 새 선택에만 적용한다. ExpenseImage용 바이트가 늦거나 실패해도 기존 참조를 가짜 Blob으로 채우거나 null로 덮지 않는다. W/X/판/refId/방문이 같은 성공만 미리보기에 쓰고 새 선택을 역전시키지 않는다. 교체 파일을 고른 뒤 제거하면 최초 원본에 활성 참조가 있었는지로 remove와 none을 구분한다. 기존 증빙까지 제거될 때는 그 효과를 전송 전에 보여 주고 취소를 허용한다. keepPrevious는 실패 시의 직전 미리보기 유지다. 로컬 교체 미리보기 뒤 편집 전체를 취소하면 마지막 저장 원본으로 돌아가며 별도 undo 기능은 없다.
+
+### 예시를 읽는 순서
+
+5-25의 W에서는 G가 비어 있어 08 개인 대입이 409다. 아래는 **다른 W**에서 검증된 기존 Hₚ(끝 003, PERSONAL, 잠금)와 미분류 사업 비용 B(끝 006, 판 0, 같은 P, 미상환·청구 불가, USD 10)가 있는 경우다. 2026년 2월에는 B와 2월 1일 입금 USD 30 한 건만 있고 S는 가상 true/0이다. 07 → 파일 수신 → 05 → 06 → 08 → 02 → 01 순이다. 공통 헤더는 위 표, 모든 본문은 실제 전송 형태다.
 
 <a id="api-ledger-05"></a>
 ## API-LEDGER-05 — 비용 생성
 
 - **연결 요구·관계:** [REQ-LED-003](../../FUNCTIONAL_SPEC.md#fn-req-led-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-led-003)
-- **호출 화면·소비자:** User Web — 비용 생성/개별 편집, Owner·청구/상환 완료 아님 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Bookkeeping application; Invoices receipt query port. 비용 생성; D12 중 연결 요구의 객체만 사용.
-- **HTTP·접근:** `POST /api/workspaces/:workspaceId/expenses` · O; 새 비용의 청구/상환 상태는 서버 초기값. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `LedgerExpensecreateRequest`:** body name:string1~200,amount:decimal>0(2자리),currency:USD/EUR/GBP,day:date1900~2100,categoryId:id|null,personal:boolean,billable:boolean,projectId:id|null,recurring:boolean,recurrence?:{count:int1~9999,unit:days/weeks/months/years},note:string≤5000,receiptAssetId:id|null. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `LedgerExpensecreateResponse`:** 201 ExpenseDetail{id,name,amountMinor,currency,day,categoryId:null 가능,personal,billable,reimbursed,projectId/clientId:null 가능,recurring:null 가능,note,hasReceipt,attachment:AssetRef|null,revision}; clientId는 project에서 서버 결정. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 같은 공간의 분류/프로젝트·이미지 영수증0초과2MB/파일명≤200 검증. personal=true는 잠긴 PERSONAL 분류를 선택하고 billable=false,clientId/projectId=null로 저장한다. 사업 비용에서 PERSONAL 분류를 직접 지정하지 못한다. recurring=false는 숨은 반복값 미저장. 이전 표본에 hasReceipt=true이나 실제 attachment가 없을 수 있으며 새 파일 미선택만으로 이 표시를 소거하지 않는다. 신규/기존 비용 편집은 [PROJECT-01 expense](PROJECT_API.md#api-project-01)의 허용 P를 선택하고 서버가 연결 고객을 확인한다. 조회용 expense-filter와 구분한다. 편집 후보는 P와 고객 표시명을 함께 쓰며 입력에서 별도 고객 관계를 결정하지 않는다.
-- **저장·rollback·이력:** T: 비용+영수증참조+revision/의도. 실제반복비용생성/outbox없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-LEDGER-05+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** 409 같은 의도 다른 입력,400 관계/금액/날짜/반복. 새 비용에는 기존 비용 revision/잠금 오류를 요구하지 않는다. Q-018의 개별/일괄 경로 차이는 보존한다. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 기존 범용 Record가 비용 잠금/일괄/반입/receipt 투영을 보장하지 않음. 전용 HTTP 신규 후보. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-bookkeeping-store.ts](<../../../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [expense-commands.ts](<../../../../FE/user-web/src/features/bookkeeping/data/expense-commands.ts>) · [expense-values.ts](<../../../../FE/user-web/src/features/bookkeeping/model/expense-values.ts>). event key `onehand.ledger.expenseCreate.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+
+**신규 · POST /api/workspaces/:workspaceId/expenses · O · EXPENSE_CREATE**. 장부 개요·비용 탭, AppShell 전역 또는 프로젝트의 ExpenseCreateHost에서 새 비용 저장 시에만 사용한다. ExpenseCreateRequest는 [ExpenseWrite](#expense-fields) 전부에서 expectedRevision을 제외한다. 프로젝트 진입 기본값은 변경 가능한 선택이다. 이전 화면의 expenseProject가 잘못되면 조용히 미연결로 저장하지 않는다.
+
+1. 진입 시 [PROJECT-01](PROJECT_API.md#api-project-01) view=choice, purpose=expense의 프로젝트명·고객명과 01 categories를 확인한다. 금액·반복·이미지 검증 후 최초 유효 입력을 고정하고 새 이미지면 먼저 01 수신을 끝낸다. 제출 시 검색·읽기 조건과 분리한다.
+2. Bookkeeping이 K를 확인하고 신규이면 W와 현재 O·목적 P/C·G·수신을 검증해 T1을 확정한다. T2에서 재검사 후 W의 X 순번·ID 할당, 최초 M/A·시각·판 0·서버 상태·귀속·반복·증빙과 Tgt, K·필수 이력을 한 번에 확정한다. 한 항목 실패 시 X 없음, 독립 수신·분류는 유지한다.
+3. 같은 키 재생은 최초 201만 준다. 같은 거래를 명시적으로 또 추가하면 새 키·새 X다. ID를 모르거나 201 파싱에 실패하면 01 result를 우선한다. 저장 뒤 현재 상세·개요·검색·해당 P·dashboard를 다시 읽고 필터 밖이라도 새 비용 생성으로 복구하지 않는다.
+
+| ExpenseCreateResponse · 201 | 타입과 사용 |
+| --- | --- |
+| expenseId, revision | ID, R=0. 최초로 등록한 X의 상세 재조회 주소와 판. 현재 상세 본문은 01에서만 읽는다 |
+
+07 다음, 파일용 별도 키 `51000000-0000-4000-8000-000000000009`로 PNG 18,432바이트와 함께 보낸 ASSET-01 meta 및 그 201이다. 처음 수신한 후 2026-02-02T02:55:00.000Z에 업무를 확정한다고 가정한다.
+
+```json
+{"purpose":"EXPENSE_RECEIPT","workspaceId":"50000000-0000-4000-8000-000000000001","draftId":"52000000-0000-4000-8000-000000000001","projectId":"50000000-0000-4000-8000-000000000004","displayName":"print.png"}
+```
+
+```json
+{"assetId":"53000000-0000-4000-8000-000000000001","status":"validated","mediaType":"image/png","sizeBytes":18432,"expiresAt":"2026-02-02T03:10:00.000Z"}
+```
+
+`POST /api/workspaces/W/expenses`, k5와 위 X-Asset-Draft. 요청과 201이다.
+
+```json
+{"formatVersion":1,"name":" Print ","amount":"080.00","currency":"USD","day":"2026-02-02","personal":false,"billable":true,"projectId":"50000000-0000-4000-8000-000000000004","categoryId":"50000000-0000-4000-8000-000000000007","recurring":true,"recurrence":{"count":1,"unit":"months"},"note":"시안","receipt":{"action":"add","assetId":"53000000-0000-4000-8000-000000000001"}}
+```
+
+```json
+{"expenseId":"50000000-0000-4000-8000-000000000008","revision":0}
+```
+
+`GET /api/workspaces/W/ledger?view=expense&expenseId=50000000-0000-4000-8000-000000000008`의 O용 200이다. 활성 링크는 이 판에 최초 생성됐다.
+
+```json
+{"item":{"id":"50000000-0000-4000-8000-000000000008","revision":0,"name":"Print","amountMinor":"8000","currency":"USD","day":"2026-02-02","categoryId":"50000000-0000-4000-8000-000000000007","personal":false,"billable":true,"reimbursed":false,"billingStatus":"unbilled","recurring":{"interval":1,"unit":"months"},"hasReceipt":true,"projectId":"50000000-0000-4000-8000-000000000004","clientId":"50000000-0000-4000-8000-000000000005","note":"시안","attachment":{"assetId":"53000000-0000-4000-8000-000000000001","refId":"53000000-0000-4000-8000-000000000002","displayName":"print.png","mediaType":"image/png","sizeBytes":18432}}}
+```
 
 <a id="api-ledger-06"></a>
 ## API-LEDGER-06 — 비용 개별 저장
 
 - **연결 요구·관계:** [REQ-LED-003](../../FUNCTIONAL_SPEC.md#fn-req-led-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-led-003)
-- **호출 화면·소비자:** User Web — 비용 생성/개별 편집, Owner·청구/상환 완료 아님 행동 중 `PUT`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Bookkeeping application; Invoices receipt query port. 비용 개별 저장; D12 중 연결 요구의 객체만 사용.
-- **HTTP·접근:** `PUT /api/workspaces/:workspaceId/expenses/:expenseId` · O;청구/상환완료잠금제외. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `LedgerExpenseeditRequest`:** body expectedRevision:int,name:string1~200,amount:decimal>0(2자리),currency:USD/EUR/GBP,day:date1900~2100,categoryId:id|null,personal:boolean,billable:boolean,projectId:id|null,recurring:boolean,recurrence?:{count:int1~9999,unit:days/weeks/months/years},note:string≤5000,receiptAssetId:id|null. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `LedgerExpenseeditResponse`:** 200 ExpenseDetail{id,name,amountMinor,currency,day,categoryId:null 가능,personal,billable,reimbursed,projectId/clientId:null 가능,recurring:null 가능,note,hasReceipt,attachment:AssetRef|null,revision}; clientId는 project에서 서버 결정. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 같은 공간의 분류/프로젝트·이미지 영수증0초과2MB/파일명≤200 검증. personal=true는 잠긴 PERSONAL 분류를 선택하고 billable=false,clientId/projectId=null로 저장한다. 사업 비용에서 PERSONAL 분류를 직접 지정하지 못한다. recurring=false는 숨은 반복값 미저장. 이전 표본에 hasReceipt=true이나 실제 attachment가 없을 수 있으며 새 파일 미선택만으로 이 표시를 소거하지 않는다.
-- **저장·rollback·이력:** T: 비용+영수증참조+revision/의도. 실제반복비용생성/outbox없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-LEDGER-06+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** 409 잠금/revision,400 관계/금액/날짜/반복. Q-018일괄경로와차이보존. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 기존 범용 Record가 비용 잠금/일괄/반입/receipt 투영을 보장하지 않음. 전용 HTTP 신규 후보. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-bookkeeping-store.ts](<../../../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [expense-commands.ts](<../../../../FE/user-web/src/features/bookkeeping/data/expense-commands.ts>) · [expense-values.ts](<../../../../FE/user-web/src/features/bookkeeping/model/expense-values.ts>). event key `onehand.ledger.expenseEdit.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+
+**신규 · PUT /api/workspaces/:workspaceId/expenses/:expenseId · O · EXPENSE_UPDATE**. ExpenseDetail에서 편집한 한 건을 명시 저장한다. ExpenseUpdateRequest는 [ExpenseWrite](#expense-fields)와 expectedRevision 전부다. 사용자 편집 가능 필드를 전부 보내는 실제 saveExpense에 맞춘다. PATCH는 숨은 필드의 유지/해제 의미를 바꾸고 상태별 여러 요청은 원자성을 잃는다.
+
+1. 현재 상세에서 편집을 열어 ID와 기대 판을 복사한다. 수신·편집 중 P와 G를 임의로 바꾸지 않는다. 개인 저장 시 **이미 개인이어도** 연결이 남아 있으면 이번 저장으로 해제될 P를 표시하고 저장 전 취소할 수 있어야 한다. 개인→사업에서는 사용자가 본 최종 선택 P만 적용한다. 기존 슬롯은 명시한 [receipt](#expense-files)만 변경한다. 해제 효과 안내는 현행 처리 결과를 보호할 live 전환 조건이다.
+2. K 확인 후 T1에 현재 X와 이전·목표 P/C, 분류, 청구·상환 잠금, 기대판과 기존 refId·새 수신, 판 증가 여유를 검증하고 Tgt를 결합한다. T2에서 같은 전제 재확인 → 원본 한 행 조건부 갱신·슬롯 전이 → 실제 판 대응·K·이력 공동 확정이다. 동일 값의 명시 저장도 +1이다. 생성자·ID·ordinal·생성 시각·잠금 상태·반입 대응을 유지한다.
+3. 두 O나 여러 탭의 낡은 판은 현재와 같은 입력도 409다. 최초 성공의 재생은 최신 판 검사보다 먼저다. 파일 교체와 08도 같은 X를 잠근다. 오직 성공 때 현재 상세·양쪽 P와 관계된 화면을 갱신한다. 0→1→동일 대입 2→다른 탭 선확정 3이면 기대 2는 거절, 사용자 재확인 후 새 키·기대 3→4다. 최대 2147483647에서 새 저장 409, 판 1의 기존 성공 재생은 1이고 현재 판 불변이다.
+
+| ExpenseUpdateResponse · 200 | 타입과 사용 |
+| --- | --- |
+| expenseId, revision | path와 같은 ID, 최초 성공 R=expectedRevision+1. 이전 상태와 같은 내용도 새 저장 판이다 |
+
+`PUT /api/workspaces/W/expenses/50000000-0000-4000-8000-000000000008`, k6. 원 파일과 P를 유지하고 90으로 수정하며 반복을 끈다. 요청과 200이다.
+
+```json
+{"formatVersion":1,"expectedRevision":0,"name":"Print final","amount":"90","currency":"USD","day":"2026-02-02","personal":false,"billable":true,"projectId":"50000000-0000-4000-8000-000000000004","categoryId":"50000000-0000-4000-8000-000000000007","recurring":false,"note":"확정\n보관","receipt":{"action":"keep","refId":"53000000-0000-4000-8000-000000000002"}}
+```
+
+```json
+{"expenseId":"50000000-0000-4000-8000-000000000008","revision":1}
+```
 
 <a id="api-ledger-07"></a>
 ## API-LEDGER-07 — 비용 분류 생성
 
 - **연결 요구·관계:** [REQ-LED-004](../../FUNCTIONAL_SPEC.md#fn-req-led-004) / [관계](../../DATA_RELATIONSHIPS.md#data-req-led-004)
-- **호출 화면·소비자:** User Web — 장부 분류 추가, Owner 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Bookkeeping application; Invoices receipt query port. 비용 분류 생성; D12 중 연결 요구의 객체만 사용.
-- **HTTP·접근:** `POST /api/workspaces/:workspaceId/expense-categories` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `LedgerCategoryRequest`:** body name:string(trim1~200),color:고정팔레트enum. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `LedgerCategoryResponse`:** 201 Category{id,name,color,group:OTHER EXPENSES,locked:false}; 기존 분류의 group/locked도 목록에서 제공한다.
-- **처리·데이터 연결:** 기존잠금그룹/분류와구분→새선택지생성.
-- **저장·rollback·이력:** T: 분류+의도. 임의색/기존분류수정·삭제API없음. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-LEDGER-07+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** C05 공통: 입력/관계400, 인증401, 권한403/은닉404, revision·상태409, 저장/조회503. 초안 보존과 동일 의도 복구. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. 기존 범용 Record가 비용 잠금/일괄/반입/receipt 투영을 보장하지 않음. 전용 HTTP 신규 후보. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-bookkeeping-store.ts](<../../../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [분류 검증](<../../../../FE/user-web/src/features/bookkeeping/model/bookkeeping-values.ts>). event key `onehand.ledger.category.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+
+**신규 · POST /api/workspaces/:workspaceId/expense-categories · O · CATEGORY_CREATE**. 분류 관리의 CategoryEditor 저장이다. ExpenseEditor에는 기존 분류 선택과 해제만 있다. 같은 편집창 안에서 분류 생성·자동 선택한다는 전제로 API를 결합하지 않는다.
+
+| CategoryCreateRequest body / CategoryCreateResponse | 타입·검증·출처 |
+| --- | --- |
+| name | 필수 string, 처음 "". 05 name과 같은 단일행·trim·UTF-16 1..200. 표시명 중복 허용 |
+| color | 필수 string, 처음 "". 아래 12열×5색의 **정확한 소문자** 중 하나. 대문자·공백·임의 6자리·축약·투명도 거절 |
+| 201 categoryId | 필수 ID. 새 G 한 건의 ID, 01 categories에서 역할·그룹·표시명을 재확인한다 |
+
+bookkeeping-values.categoryPalette의 열 순서다. 공백은 값 구분이다. 기존 잠금 분류 표시색에는 이 생성 제한을 소급하지 않는다.
+
+```text
+#ad191b #c72525 #f3322c #dc6468 #fac1c8
+#7b104b #b41454 #e91157 #e95486 #f1b3c7
+#411475 #711c92 #8d249e #a95bba #d8b1dc
+#29177e #472a96 #5d35a6 #8768be #c2bcdf
+#181f68 #2c368c #3948a8 #6f7abb #c0bee0
+#113c8c #1768c6 #218cf0 #57a6ea #afd5f3
+#07518c #087bc1 #0b9ee9 #40b2e6 #b1e2f4
+#00585a #07899c #03adc3 #3cbed2 #b2e4e8
+#08493b #086b61 #008d80 #4ba99f #b2d8d4
+#174b38 #2b8135 #40a341 #77bd78 #c8e6c9
+#315c20 #58952f #83b93c #a8cf70 #dceabd
+#797318 #a5aa20 #c6d72a #d8e36e #edf0b5
+```
+
+1. 빈 값·형식과 O 검증, 같은 K의 최초 결과 확인, T1의 이름·색 고정 후 T2에서 권한 재검사·G의 최초 추가 순번과 ID·등록 M/A·시각 부여 → OTHER EXPENSES, locked=false 한 행과 K·이력 확정이다. group·locked·ordinal·revision·생성 주체 지정은 금지한다.
+2. 표시명 Personal이나 잠긴 분류와 동명·동색·다른 대소문자, 두 O가 같은 값으로 각각 추가해도 서로 다른 ID다. 01 사전은 등록순, UI가 그룹별로 묶는다. 기존 X·분류 순서와 금액은 그대로고 새 분류는 개요에서 0부터 시작한다. 잠금 해제·수정·삭제 호출 없음.
+3. 201 소실은 result로 ID를 찾는다. 사전·분류 합계·필터와 선택지 관찰을 갱신한다. 다른 창에서 분류가 늘어도 현재 비용 초안의 선택은 ID로 유지한다. 분류 GET 실패는 새 07 호출 사유가 아니다.
+
+예시의 첫 명령 `POST /api/workspaces/W/expense-categories`, k7. 요청과 201이다.
+
+```json
+{"name":"인쇄","color":"#218cf0"}
+```
+
+```json
+{"categoryId":"50000000-0000-4000-8000-000000000007"}
+```
 
 <a id="api-ledger-08"></a>
 ## API-LEDGER-08 — 비용 개인 여부·분류 일괄 변경
 
 - **연결 요구·관계:** [REQ-LED-005](../../FUNCTIONAL_SPEC.md#fn-req-led-005) / [관계](../../DATA_RELATIONSHIPS.md#data-req-led-005)
-- **호출 화면·소비자:** User Web — 비용 목록의 검색/필터/다중 선택·일괄 편집, Owner 변경 행동 중 `POST`에 해당하는 명시 조회/확정만 호출.
-- **담당·목적:** Bookkeeping application; Invoices receipt query port. 비용 개인 여부·분류 일괄 변경; D12 중 연결 요구의 객체만 사용.
-- **HTTP·접근:** `POST /api/workspaces/:workspaceId/expenses/bulk-updates` · O. [C02](COMMON.md#access)의 계정/공간/대상 검증을 함께 적용.
-- **요청 DTO 후보 `LedgerBulkRequest`:** body targets:{id,expectedRevision}[] (선택 전부),personal:boolean,categoryId:id|null; 현재 BulkExpenseInput의 두 최종값을 함께 전달. path 변수는 모두 필수 ID(C03), 지정하지 않은 query/body는 없음; header/cookie/의도 전달은 [C03](COMMON.md#wire). null/누락/빈 문자열은 C03 및 연결 기능명세 입력 검증을 적용.
-- **응답 DTO 후보 `LedgerBulkResponse`:** 200 changedIds,revisions. 명시된 삭제204는 DTO 없음. 목록은 [C04](COMMON.md#lists), nullable은 C03. ID/행위자/확정시각/revision/계산합계/검증된 공급자 결과는 서버가 결정.
-- **처리·데이터 연결:** 전 대상의 중복 ID·잠금/소속/revision과 분류를 검증→personal/categoryId만 일괄 변경한다. 개인이면 잠긴 PERSONAL 분류·billable=false, 사업이면 PERSONAL 외 분류 또는 null. 기존 clientId/projectId는 유지(Q-018), 사업으로 되돌릴 때 기존 billable을 임의 true로 만들지 않는다.
-- **저장·rollback·이력:** T: 전대상비용+revision/의도. 하나실패하면전체rollback. [C06](COMMON.md#atomicity)의 T/U/E/H를 적용. 본 데이터와 그 변경을 증명하는 업무 이력은 같은 확정 구간; UI 열기/닫기는 이력 생성 사유가 아님.
-- **중복·외부·후속 처리:** 동일 의도는 `API-LEDGER-08+대상+사용자/공간` 범위의 같은 키·같은 입력으로 복구(C06). 로컬 확정만이면 outbox 불필요; 이 항목에 별도로 보류된 부작용은 조건 충족 전 실행하지 않음.
-- **오류·FE 복구:** 409 한대상잠금/충돌,400 관계/필드. 전체선택초안보존. [C05](COMMON.md#errors). 조회 실패와 0건 구분; 명령 확정 후 재조회 실패는 저장 ID로 조회만 복구. 취소는 이미 확정한 업무 rollback이 아님.
-- **호환·5단계 잔여:** 신규 후보. Q-018해결전개별/일괄공통정규화로연결을임의제거하지않음. FE adapter가 기존 store 모델/오류를 유지하며 DTO에 매핑한다. 세부 필드/enum/ID·error envelope·페이지·동시성/보존은 [C11](COMMON.md#deferred).
-- **근거·관측:** [create-bookkeeping-store.ts](<../../../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [bulk-expense-commands.ts](<../../../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts>) · [expense-values.ts](<../../../../FE/user-web/src/features/bookkeeping/model/expense-values.ts>). event key `onehand.ledger.bulk.succeeded/failed/replayed` 후보; requestId/민감정보 제거는 [C09](COMMON.md#observability). 후속 코드/DB 한글 주석은 [C10](COMMON.md#comments).
+
+**신규 · POST /api/workspaces/:workspaceId/expenses/bulk-updates · O · EXPENSE_BULK**. 비용 탭의 Edit Multiple에서 사용자가 명시한 모든 비용에 한 쌍의 최종값을 대입한다.
+
+| BulkExpenseRequest body / BulkExpenseResponse | 타입·검증·의미 |
+| --- | --- |
+| targets | 필수 비어 있지 않은 객체 배열. 대상 1개 가능. 같은 ID면 판이 달라도 중복 거절. ID 정렬 전 검증, 배열 순열은 같은 명령 |
+| targets[].id, targets[].expectedRevision | ID와 R 각각 필수. 선택 시점 X와 판이다. 최신 관찰에서 판만 자동 치환 금지 |
+| personal | 필수 boolean. true는 모두 개인, false는 모두 사업이다 |
+| categoryId | 키 필수. true이면 null만 허용하고 W의 Hₚ 한 건을 강제한다. false이면 적격 사업 G의 ID 또는 명시적 null로 미분류 대입 |
+| 200 count | 필수 양의 JSON 정수, 대상 수와 같은 판 증가 수. 값 차이가 있는 행 수와 구분한다. 한 행도 빠진 성공은 없다 |
+
+1. useExpenseSelection은 현재 페이지의 명시 선택과 전체 토글이다. 다른 페이지 합집합·필터 전체 변경이 아니다. 열 때 ID가 현재 페이지에 있는지 확인하고 선택 판과 함께 복제한다. 초깃값은 혼합 여부와 관계없이 **사업·분류 미선택**이다. mixed는 선택한 categoryId 집합이 여럿일 때의 안내다. 사업에서 미선택 ""는 제출 불가, __clear는 null이다. 개인 선택은 분류를 숨기고 null을 보낸다. 사업→개인→사업 왕복은 초안의 직전 분류 선택을 유지한다. 분류만 바꾸려던 경우에도 최종 사업이 전체에 대입된다. 두 필드 중 하나를 생략해 유지하는 모드는 없다.
+2. 페이지 25건은 UI 선택 경계다. 26건 이상·필터 밖·다른 페이지의 ID도 서버가 페이지 소속을 증명할 수 없고, 같은 규칙으로 모든 명시 대상의 현재 W·권한·판을 검사한다. 형식상 R 범위, 유한한 body·대상·잠금·처리시간 예산 내에서만 수락한다. 숫자 한도는 Q-026에서 정상 25건 지원과 초과 방어를 실측해 정한다. 초과는 413, 조용한 자르기·분할 commit 없음.
+3. 현재 O와 K 확인 → T1의 전체 집합·각 P/C·분류와 판·잠금 검사와 Tgt 고정 → T2에서 같은 순서로 전부 잠가 최신 조건 재검사 → [DB 8절](../DB-SCHEMA/EXPENSE.md#expense-tx)의 고유 집합 UPDATE와 RETURNING 비교 → 각 판·이력과 K 전체 공동 확정이다. 개인이면 모두 billable=false, 사업이면 행별 기존 billable 유지다. 양쪽 다 각 P/C·영수증·반복·메모·서버 상태 유지, 동일 값도 각 판 +1이다.
+
+**전송 전 보호 조건**. 현재 mixed는 G ID만 비교한다. 사업 미분류와 Hₚ 없이 개별 저장한 개인 미분류를 함께 고르면 mixed=false여도 개인 상태는 다르다. 사업에서 `__clear`를 선택하면 둘 다 사업 미분류가 된다. P가 남은 개인을 사업으로 돌리면 프로젝트 합계에도 다시 들어간다. live는 대상 수·최종 두 값·개인/사업 전환 수와 연결 유지·청구 불가 효과를 제출 전에 보여 주고 사용자가 취소할 수 있게 한다. 이는 추가 보호 조건이며 현재 창이 전환 수까지 알린다는 뜻은 아니다. 선택의 일부만 대입하거나 변경 없는 행을 빼는 방식은 현행 의미와 다르다.
+
+전체 토글은 전부 선택 중이면 비우고, 아니면 보이는 행만으로 집합을 만들며 기존 ID의 판은 유지한다. 목은 열 때 페이지 포함 여부를 확인한다. live는 재조회·publish 전후 ID뿐 아니라 선택 판도 대조한다. 떠난 행·바뀐 판·잠긴 대상이 있으면 전송을 막고 현재 목록에서 다시 선택하게 한다. 이미 송신했으면 원 결과 확인이 먼저다. 창 취소와 선택 모드 종료를 구별한다.
+
+
+`POST /api/workspaces/W/expenses/bulk-updates`, k8. A=05 결과, B=기존 사업 비용이다. 입력 순서와 반대로 B부터 잠근다.
+
+```json
+{"targets":[{"id":"50000000-0000-4000-8000-000000000008","expectedRevision":1},{"id":"50000000-0000-4000-8000-000000000006","expectedRevision":0}],"personal":true,"categoryId":null}
+```
+
+```json
+{"count":2}
+```
+
+### 연결한 최초 결과와 현재 조회
+
+`GET /api/workspaces/W/ledger?view=result`와 X-Ledger-Result=k8, 다음은 같은 URL에 k5를 단독으로 넣은 두 200이다. k8으로 08 POST의 대상 순서만 바꿔 재생하면 200과 최초 {count}만 받는다. 아래 GET의 상태·operation·httpStatus·result 포장은 POST 응답에 붙이지 않는다.
+
+```json
+{"state":"applied","operation":"EXPENSE_BULK","httpStatus":200,"result":{"count":2}}
+```
+
+```json
+{"state":"applied","operation":"EXPENSE_CREATE","httpStatus":201,"result":{"expenseId":"50000000-0000-4000-8000-000000000008","revision":0}}
+```
+
+같은 01 expense 주소를 다시 읽으면 A는 판 2다. 영수증은 계속 같은 ACTIVE이며 B는 판 1이다.
+
+```json
+{"item":{"id":"50000000-0000-4000-8000-000000000008","revision":2,"name":"Print final","amountMinor":"9000","currency":"USD","day":"2026-02-02","categoryId":"50000000-0000-4000-8000-000000000003","personal":true,"billable":false,"reimbursed":false,"billingStatus":"unbilled","recurring":null,"hasReceipt":true,"projectId":"50000000-0000-4000-8000-000000000004","clientId":"50000000-0000-4000-8000-000000000005","note":"확정\n보관","attachment":{"assetId":"53000000-0000-4000-8000-000000000001","refId":"53000000-0000-4000-8000-000000000002","displayName":"print.png","mediaType":"image/png","sizeBytes":18432}}}
+```
+
+`GET /api/workspaces/W/ledger?view=overview&from=2026-02-01&to=2026-02-28&currency=USD`, O의 S 변경 전 200이다.
+
+```json
+{"currency":"USD","manualMinor":"0","paidMinor":"3000","expenseMinor":"10000","profitMinor":"-7000","monthsData":[{"month":"2026-02","manualMinor":"0","paidMinor":"3000","expenseMinor":"10000"}],"hasAny":true,"months":1,"billableMinor":"0","nonBillableMinor":"10000","categories":[{"id":"50000000-0000-4000-8000-000000000003","name":"Personal","color":"#838a86","group":"PERSONAL","minor":"10000"},{"id":"50000000-0000-4000-8000-000000000007","name":"인쇄","color":"#218cf0","group":"OTHER EXPENSES","minor":"0"}],"uncategorizedMinor":"0"}
+```
+
+`PUT /api/workspaces/W/ledger/display-settings`에 별도 키 `51000000-0000-4000-8000-000000000002`로 보낸 02와 그 200이다.
+
+```json
+{"includePersonal":false,"expectedRevision":0}
+```
+
+```json
+{"includePersonal":false,"revision":1}
+```
+
+같은 overview, `GET /api/workspaces/W/ledger?view=expenses`, `GET /api/workspaces/W/ledger?view=project&projectId=50000000-0000-4000-8000-000000000004` 순으로 읽은 200이다.
+
+```json
+{"currency":"USD","manualMinor":"0","paidMinor":"3000","expenseMinor":"0","profitMinor":"3000","monthsData":[{"month":"2026-02","manualMinor":"0","paidMinor":"3000","expenseMinor":"0"}],"hasAny":true,"months":1,"billableMinor":"0","nonBillableMinor":"0","categories":[{"id":"50000000-0000-4000-8000-000000000003","name":"Personal","color":"#838a86","group":"PERSONAL","minor":"0"},{"id":"50000000-0000-4000-8000-000000000007","name":"인쇄","color":"#218cf0","group":"OTHER EXPENSES","minor":"0"}],"uncategorizedMinor":"0"}
+```
+
+```json
+{"items":[],"hasAny":true,"total":"0","page":1,"pageSize":25,"pages":"1"}
+```
+
+```json
+{"items":[]}
+```
+
+B 1000 → 05 뒤 9000 → 06 뒤 10000이다. 08 전 P 미상환 합계도 10000이다. 08이 두 행을 모두 개인으로 바꿔 P에는 통화 행이 없고, O의 hasAny는 S를 끈 뒤에도 true다. 상세 O의 실제 연결과 02 설정 판은 독립이다. 5-25 W의 실제 기존 대상과 그 판으로 08 개인 전환을 시도하면 Hₚ 부재로 409다. 위 다른 W의 ID를 그대로 보내면 404다.
+
+<a id="expense-recovery"></a>
+### 01 result 확장과 05~08 실패 복구
+
+`GET /api/workspaces/:workspaceId/ledger?view=result`의 5-25 공통 자격과 X-Ledger-Result 한 개를 쓴다. **Body: 없음**. 입력·operation·대상 ID를 query로 보충하지 않는다. 상태 DTO는 LedgerResult의 확장이며 아래 각 행의 필드만 필수다. 같은 W/M·로그인 문맥·키여도 결과 요청은 병합하지 않는다. 버튼의 연속 클릭은 송신 전 차단한다. 다른 키·대상·접근 판·방문과 결과를 공유하지 않는다. 비용 변경은 자동 재전송·요청 병합 대상이 아니다. 01 권한을 통과해도 operation별 현재 대상 접근을 다시 확인한다.
+
+| 01 결과 상태 · 200 | 필드·조회 시점과 다음 동작 |
+| --- | --- |
+| unobserved | state만. 정상 복구 계보에서 W/M/키의 K와 독립 접수 증거 모두 없음. 지연된 원본이 도착할 수 있다 |
+| bound | state, operation, executeUntil:UTC ISO 밀리초, canResume:boolean. 원 M/A의 현재 O와 원 실행 자격·기한 및 기록된 X 전부의 판/상태/접근을 확인한 후보값이다. true도 원 입력·파일·목적지 적합성 보장은 없다 |
+| applied | state, operation, httpStatus와 result. EXPENSE_CREATE=201 {expenseId,revision:0}, EXPENSE_UPDATE=200 {expenseId,revision}, CATEGORY_CREATE=201 {categoryId}, EXPENSE_BULK=200 {count}. K·Tgt·이력에서만 복구한다 |
+| closed | state, operation만. 실제 미적용 종료. 만료 뒤 마감 전 bound는 false다. 조회로 마감하거나 저장하지 않는다 |
+
+- 위 상태는 [K와 Tgt](../DB-SCHEMA/EXPENSE.md#expense-command)로 판정한다. 01은 원 키만 필요하며 같은 operation 안의 입력 동일성은 증명하지 못한다. 원 요청과 다른 operation이면 UI는 적용하지 않는다. 실행 재개는 원 경로·키·본문·조건부 초안 헤더와 같은 실행 문맥에서만 가능하다. 현재 권한·이력·기한 → 동일 키/규격과 정규 입력 지문 → 최초 성공 → 미완료 → 현재 실행 전제 순이다. 과거 성공을 되찾을 때 현재 청구 잠금·새 판·교체된 refId·기한이 지난 옛 수신으로 재실행하지 않는다.
+- 정상 refresh는 동일 sessionId·loginVersion과 M 판을 확인한다. 로그아웃·다른 로그인·Owner 회수 뒤 복구·정지 해제 때는 무효화된 원 세대를 다시 쓰지 않는다. 동일 M/A와 현재 O면 허용 범위 안에서 결과만 읽을 수 있다. 이전 M을 재가입한 M으로 치환하지 않는다. 원 키 상실은 복구 불명, 원 입력/파일이 없으면 조회만 가능하다. 이미 STAGED ID와 완전한 원 업무 DTO를 가진 경우에는 로컬 바이트를 다시 보낼 필요가 없다.
+- 키가 같고 대상·판·operation·파일 action 또는 입력이 다르면 409다. 다른 키로 같은 제출을 보정하면 05·07의 지연 원본과 **둘 다** 성공할 수 있다. UI 잠금은 네트워크 취소가 아니다. T1 전·후의 서로 다른 보장은 DB 6절을 따른다. 실행 마감·재생 종료·복원 계보 불명·비교 키 유실 뒤에는 자동 재전송하지 않는다. 기존 01 result에 네 operation을 추가한다. 원 키를 잃었을 때 같은 금액이나 이름으로 원 의도를 찾는 경로는 없다.
+
+**불명 결과를 다시 여는 순서**
+
+1. 같은 키의 확인은 현재 인가, 원장·이력의 온전성, 조회 마감(대기 후 반환 직전 포함)을 검사한다. 온전한 만료 표지는 410이고 RETIRED에서 의도적으로 지운 지문을 복원하지 않는다. 기한 안에 필요한 규격·비교 키·실행 지문이나 K/Tgt가 손상돼 판독을 신뢰할 수 없으면 503이다. 만료 여부 자체가 불명인 경우도 503이다. 다른 M의 unobserved는 옛 M의 증거가 아니다. 실행 시한이 지나도 마감 전에는 state=bound, canResume=false다.
+2. 05·07은 모르는 ID를 applied로 얻고, 06은 고정 X와 기대판+1, 08은 고정 대상의 수와 대조한다. operation·상태·HTTP·필드 조합이 맞지 않으면 성공으로 적용하지 않는다. 08 count는 원 키의 전부 확정 여부와 건수 확인에 충분하다. 같은 크기의 어느 선택이었는지 역산할 수 없다. 로컬 원 집합이 없으면 과거 성공 건수만 알리고 관련 목록·집계를 새로 읽는다. 다른 창의 현재 선택을 지우거나 개별 판을 추정하지 않는다. 접수 때와 다른 입력을 같은 키로 시도한 경우 GET만으로 그 입력의 성공을 주장하지 않는다.
+3. 결과가 불명일 때 원 키·고정 입력과 실행 자격이 남아 있으면 명시적 동일 Retry만 허용한다. T1 이전 손실도 원 입력 그대로 재전송하면 한 키로 수렴한다. 원 T2 rollback은 BOUND를 지우지 않는다. 늦은 요청이 가능한 상태에서 보정본이 무효이거나 새 T1이 실패해도 원 요청은 적용될 수 있다. 별개 키로 원 제출을 자동 대체하지 않는다.
+4. 미송신이 확실하거나 closed가 확인되면 사용자가 다시 검토해 새로 제출할 수 있다. unobserved만으로는 이 조건이 되지 않는다. 예외로 원 송신에 사용한 **모든** 로그인 세대가 서버에서 불가역 종료됐고 이전 전송의 자동 refresh·재전송이 더는 없음을 입증한 경우를 본다. 그 뒤 같은 W/M/A의 현재 O가 원 키를 다시 확인한다. 먼저 잠근 옛 T1/T2는 세대 종료 전에 확정·취소가 끝나며 늦은 T는 최신 자격에서 막힌다. 이 순서와 정상 복구 계보가 입증된 뒤에도 미관찰이면 새 의도를 시작할 수 있다. 재로그인 자체·로컬 로그아웃·경과 시간은 이 증명이 아니다. 기존 BOUND는 마감 후 확인한다. 시한이 지난 명령이나 키 유실로 결과를 모르면 자동 복구를 중단하고 거래를 대사한다. 불명인 시도가 별개의 정상 거래까지 차단하는 공간 잠금을 만들지 않는다.
+
+| 적용 대상과 오류 HTTP / error | 원본·표시·다음 동작 |
+| --- | --- |
+| 전부 400 VALIDATION_FAILED / INVALID_RELATION | 원시 타입·기본값 오인·필수·금지 조합·판 형식, 05/06 금액·날짜·간격·개인 입력, 07 이름/팔레트, 08 빈 집합/중복/혼합 오류. 허용한 필드 오류만 표시 |
+| 전부 401 AUTH_REQUIRED / SESSION_EXPIRED, 403 AUTH_ORIGIN_DENIED / FORBIDDEN, 404 NOT_FOUND | 업무 진입 거절, 타 W·비허용 P/G/X·파일 혼입은 동일 은닉. 선택 집합에서 실패 ID·현재 판을 누설하지 않는다. 권한 상실 시 민감 초안·캐시와 object URL 폐기 |
+| 전부 409 REVISION_CONFLICT / STATE_CONFLICT | 소속판 불일치, 06/08 X 판·잠금·증가 한계, Hₚ가 없는 08 개인, 순번 고갈, 기존 슬롯 불일치·신규 파일 만료·마감. 상태를 다시 읽고 대상과 사용자 의사를 재확인한다 |
+| 전부 409 IDEMPOTENCY_MISMATCH / OPERATION_PENDING, 410 RESULT_EXPIRED | 다른 유효 입력은 거절. 진행/잠금 한도는 원 키로 확인, 결과 기한 종료는 재접수 금지 |
+| 전부 413 PAYLOAD_TOO_LARGE, 415 UNSUPPORTED_MEDIA_TYPE, 429 RATE_LIMITED | 요청 예산·잘못된 형식·호출 제한. gateway의 431·비JSON 실패도 adapter가 분리한다. 파일 413 FILE_TOO_LARGE·415 FILE_TYPE_UNSUPPORTED·502/503 EXTERNAL_UNAVAILABLE은 Assets 전용 |
+| 전부 503 READ_FAILED / WRITE_FAILED / RESULT_UNKNOWN, 500 INTERNAL_ERROR | 접근 근거·원본 손상/읽기 실패, 확실한 저장 rollback, 적용·계보 불명, 미예상 오류 구별. 5xx·timeout·전송 취소·잘못된 2xx 본문은 결과부터 확인한다 |
+
+08에서 현재 권한이 있는 대상의 판 하나가 다를 때의 409다. X 변경·부분 이력 없음이다.
+
+```json
+{"statusCode":409,"error":"REVISION_CONFLICT","field":"targets","retryable":false}
+```
+
+결과가 불명확할 때 **새 키 자동 제출 금지**다. 원 결과 확인 중 409 OPERATION_PENDING이면 같은 GET만 다시 시도한다. 재생 기한 경계는 반환 직전에도 검사한다. K 또는 이력 불일치·복원 미완·비교/실행 규격 판독 불가면 503 RESULT_UNKNOWN, 확실한 RETIRED·조회 기한 종료는 410이다. 저장의 실제 적용 여부와 retryable을 분리한다. 영구 불가 여부가 확인되지 않은 단순 장애를 closed로 바꾸지 않는다.
+
+<a id="expense-cases"></a>
+### 별도 거래 표본으로 판·집계 검산
+
+이 절은 위 JSON과 독립이다. 이 계산표 전용 W·현재 O·USD·2월, S=true와 false를 나란히 계산한다. X ID 바이트순 A<B<C<D다. P와 Q는 같은 고객의 다른 프로젝트, g와 h는 사업 분류, H는 잠긴 PERSONAL, –는 미분류다. 시작은 모두 사업·미청구·미상환·판 0이다.
+
+| X | 거래일 | minor | P | G | billable |
+| --- | --- | --- | --- | --- | --- |
+| A | 02-01 | 8000 | P | g | true |
+| B | 02-02 | 1000 | P | – | false |
+| C | 02-03 | 2000 | Q | h | true |
+| D | 02-04 | 3000 | 없음 | h | false |
+
+0의 네 생성과 1~7·9·10은 각각 다른 키다. 8만 2의 키를 재사용한다. 기대와 실제는 적은 대상 순서, 판 벡터는 A/B/C/D 각각 한 자리를 붙였다(2100은 2,1,0,0). U는 조건부 X 갱신 수/확정 수다. 08은 같은 값도 명시 대입이다.
+
+| 순서·요청 | 기대 / 잠금 뒤 실제 | X 잠금·U | 확정 값·판 벡터 | 최초 결과·후행 |
+| --- | --- | --- | --- | --- |
+| 0. 05 네 번 | 없음 | 각 INSERT 1 | 위 표, 0000 | 각각 201·판 0 |
+| 1. 06 A | 0 / 0 | A 1/1 | 9000, 증빙 추가, 1000 | 200 A 판 1 |
+| 2. 08 B,A 개인 | 0,1 / 0,1 | A→B 2/2 | 모두 H·청구 불가·P 유지, 2100 | 200 count=2 |
+| 3. 겹친 08 B,C 사업 h | 0,0 / 1,0 | B→C 0/0 | 판 하나가 달라 2100 유지 | 409, T1이 끝났다면 BOUND 후 불가 마감 |
+| 4. 재확인 08 C,B 사업 h | 0,1 / 0,1 | B→C 2/2 | B 사업·청구 불가·P, C 이미 같아도 +1, 2210 | 200 count=2 |
+| 5. 08 D,C 사업 g | 0,1 / 0,1 | C→D 2/2 | C,D 모두 g, 2221 | 200 count=2 |
+| 6. 반대 순서 독립 08 C,D 개인 | 1,0 / 2,1 | C→D 0/0 | 앞선 5가 먼저 확정, 2221 | 409, 순서만 바꿔도 낡은 판 |
+| 7. 08 A,B 사업 h, 이력 실패 | 2,2 / 2,2 | A→B 2/0 | 전부 rollback, 2221 | 503, 같은 키는 BOUND |
+| 8. 2의 키를 A,B 순열로 재전송 | 1,0 / 2,2 | 현재 접근 공유 0/0 | 과거 B 판 1을 현재에 쓰지 않음, 2221 | 200 최초 count=2 |
+| 9. 06 A 개인 메모만 수정 | 2 / 2 | A 1/1 | H 유지, P/C 해제, 파일 keep, 3221 | 200 A 판 3 |
+| 10. 06 A 사업 h | 3 / 3 | A 1/1 | P 미선택, 청구 불가, 파일 제거, 4221 | 200 A 판 4 |
+| 별도 경계 D가 R 최대, C,D 대입 | 2,2147483647 / 동일 | C→D 0/0 | 두 원본 그대로, wrap 금지 | 409, 기존 성공 조회 가능 |
+
+7의 실패한 키가 재개되지 않은 상태에서 9가 먼저 확정하면 7의 지연 T2는 A 판 충돌로 전부 거절된다. 반대로 7이 먼저 재개되면 판 3321이고 9가 충돌한다. 같은 판의 두 O가 25건을 역순으로 보낸 경우도 정렬 뒤 선행 25건만 성공한다. 1건의 billed·reimbursed·접근 상실, 갱신 도중 마지막 FK 실패, 이력 하나 누락도 각각 확정 수 0이다. 실제 한 건/여러 건 선택과 26개 직접 입력은 구별한다.
+
+2월 수입은 수동 2000+입금 3000=5000이다. 아래 값은 **최소 단위**다. S별 전체 비용은 같은 달의 monthsData·dashboard 비용과 같다. 사업 분류 g/h/미분류는 S와 무관하고 H는 S=true일 때만 더한다. P와 Q는 전 기간이며 아래 모든 P/Q 금액은 미상환, 상환 0이다.
+
+| 위 단계 | S 참/거짓 비용 | g / h / 미분류 / H | 청구 가능 / 불가(참·거짓) | P / Q | 손익 참/거짓 | 01 expenses total 참/거짓 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 14000/14000 | 8000/5000/1000/0 | 10000 / 4000·4000 | 9000/2000 | -9000/-9000 | 4/4 |
+| 1 | 15000/15000 | 9000/5000/1000/0 | 11000 / 4000·4000 | 10000/2000 | -10000/-10000 | 4/4 |
+| 2·3 | 15000/5000 | 0/5000/0/10000 | 2000 / 13000·3000 | 0/2000 | -10000/0 | 4/2 |
+| 4 | 15000/6000 | 0/6000/0/9000 | 2000 / 13000·4000 | 1000/2000 | -10000/-1000 | 4/3 |
+| 5~9 | 15000/6000 | 5000/1000/0/9000 | 2000 / 13000·4000 | 1000/2000 | -10000/-1000 | 4/3 |
+| 10 | 15000/15000 | 5000/10000/0/0 | 2000 / 13000·13000 | 1000/2000 | -10000/-10000 | 4/4 |
+
+- 위 4단계의 D는 5단계 전까지 h 그대로다. 각 단계의 pages=1과 hasAny=true다. P 필터·그 고객 필터는 2에서 S=true일 때 각각 A+B와 A+B+C, false일 때 없음과 C다. 9에서 A는 P 필터에서도 사라진다. 1~9의 A만 영수증 유무에 매칭하며 S=false의 개인 기간에는 숨긴다. 지난 CSV 준비본은 원래대로 보존하고 새 준비에는 현재 조건을 쓴다.
+- 10 뒤 05로 개인 H 400 추가하면 true/false=15400/15000, H=400, 청구 불가=13400/13000, 손익=-10400/-10000, total=5/4다. P/Q는 불변이다. 잠긴 **기존** 사업 비용 E(P,g,4000,billed·미상환), F(P,미분류,5000,unbilled·상환) 둘 다 청구 가능인 표본까지 포함하면 24400/24000, g=9000, h=10000, 미분류=5000, H=400/0, 청구 가능=11000, 불가=13400/13000, P=10000(미상환 5000+상환 5000), Q=2000, 손익=-19400/-19000, total=7/6이다. 청구서나 상환 사실을 별도 거래로 더하지 않는다.
+- 같은 조건에서 3월 P의 USD 600과 2월 P의 EUR 700이 추가되면 2월 USD 수치는 그대로다. 전 기간 P는 USD 10600(미상환 5600·상환 5000), EUR 700(미상환 700)이다. W 내 Q만 미허용인 **승인된** 일반 N의 2월 USD 비용은 24000−2000=22000, g=7000·h=10000·미분류=5000, 청구 가능 9000, total=5, 허용 수입이 같은 경우 손익 -17000이다. 승인 전에는 403이다.
+- 별도 P 사업 1달러씩 26건이면 total="26", pages="2", hasAny=true, 두 번째 페이지 1행, 전체·월·P=2600이다. 마지막 한 건을 일괄 개인으로 바꾸면 S=false에서 25/1, 이전 page=2는 빈 배열, 전체·P=2500, S=true 합계 2600이다. 권한·S 이외 검색 조건은 개요로 전파하지 않는다. 개인만 남은 O의 S=false는 hasAny=true·total="0"·pages="1", 미허용 행만 있는 N의 허용된 관찰은 false·0·1이다.
+
+**전환을 한 건으로 분리한 반례**. 현재 O, 같은 달·통화의 9000 한 건, p의 고객 c, Hₚ 존재, 다른 필터 없음이다. 표의 비교 행은 출발점과 판이 같은 독립 분기다. 표시쌍은 S=true / false일 때 목록·개요·dashboard·새 CSV 대상의 해당 비용 기여액이다. p 또는 c 필터에는 그 연결이 있을 때만 표시쌍이 기여한다. 직접 단건은 S로 숨기지 않는다.
+
+| 출발 → 행동 | 개인·청구 가능 | P/C·G | 판 | 표시쌍 | 프로젝트 |
+| --- | --- | --- | --- | --- | --- |
+| 05 사업 a | 아니오·예 | p/c·g | 0 | 9000/9000 | 9000 |
+| 05 개인 | 예·아니오 | 없음·Hₚ | 0 | 9000/0 | 0 |
+| a → 제출 전 개인·사업 왕복 | 아니오·예 | p/c·g | 0 | 9000/9000 | 9000 |
+| a → 06 동일 사업 | 아니오·예 | p/c·g | 1 | 9000/9000 | 9000 |
+| a → 06 개인 b | 예·아니오 | 없음·Hₚ | 1 | 9000/0 | 0 |
+| a → 08 개인 d | 예·아니오 | p/c·Hₚ | 1 | 9000/0 | 0 |
+| d → 08 다시 개인 | 예·아니오 | p/c·Hₚ | 2 | 9000/0 | 0 |
+| d → 06 개인, 이름·메모·증빙 중 하나만 또는 미변경 | 예·아니오 | 없음·Hₚ | 2 | 9000/0 | 0 |
+| d → 06 사업, 남은 p 확인·분류 해제 | 아니오·아니오 | p/c·없음 | 2 | 9000/9000 | 9000 |
+| d → 08 사업 h | 아니오·아니오 | p/c·h | 2 | 9000/9000 | 9000 |
+| b → 06 사업 h, P 미선택 또는 08 사업 h | 아니오·아니오 | 없음·h | 2 | 9000/9000 | 0 |
+
+- d의 개인 유지 개별 저장은 숨은 p와 c 필터에서 빠진다. 현행 저장 규칙은 유지하되 live는 최신 상세와 대조해 연결 해제를 **제출 전에** 알리고 취소 시 원본·판·증빙을 유지한다. 권한이 사라진 p를 무시하고 자동 해제하지 않는다. b에서 06으로 p를 다시 명시하면 비용이 p에 다시 들어간다. 08은 과거 연결을 복원하지 않는다.
+- 별도 동일 X의 판은 05→0, 06→1, 그대로 명시 저장→2, 다른 탭→3, 옛 2 제출→409/3 유지, 재확인→4다. 판 2 성공 키 재생은 200/2이고 현재 4다. 2147483646→2147483647 뒤 증가는 409다. 25·26·50·51개의 100씩이면 pages=1·2·2·3, 총액 2500·2600·5000·5100, 마지막 페이지 25·1·25·1행이다. 51번째가 필터 밖으로 이동하면 3페이지는 0행, 2페이지로 재조회한다.
+
+<a id="expense-ui"></a>
+### 화면 수명과 관측·검증 인계
+
+1. **진입**. /app/bookkeeping의 기본 overview, tab=expenses/income/categories를 구분한다. 개요·비용 탭의 생성은 BookkeepingContent의 로컬 창이다. 기존 상세는 tab=expenses&expense=ID, 편집은 그 상세 안의 상태다. categories→분류 추가와 선택→일괄 편집도 창 상태다. bank=connect는 expenses에서만 가능하고 expense/income과 양립하지 않는다. 수입 ID는 income 탭만 가능하다. 비용 필터의 from/to/currency·estatus/ecategory/eclient/eproject/emin/emax/ereceipt/eq/esort/edir/epage와 기간 초안을 구분한다. 잘못된 탭·빈 ID·대상 불일치·잘못된 기간은 오류와 조건 초기화를 제공한다. 목 URLSearchParams.get은 중복의 첫 값만 본다. live에서는 같은 제어 키 중복·잘못된 인코딩을 쓰기 전에 거절한다. 기존 eq는 01의 비영속 검색 복귀 규칙을 따른다.
+2. AppShell의 비초대 전역 create=expense와 프로젝트 링크의 expenseProject는 ExpenseCreateHost를 연다. 프로젝트에서는 현재 ID를 기본 선택한다. 신뢰한 같은 W의 원 경로·hash·state만 복귀에 쓰고 다른 공간 ID·잘못된 조합·외부 이동은 폐기한다. create 없는 잔여 expenseProject는 자동 입력하지 않는다. 다른 창 위에서 전역 생성으로 진입한 경우 원래 창은 복귀 문맥일 뿐 동시 저장 대상이 아니다. 취소는 두 생성 키만 지워 replace, 성공은 상세로 replace하며 상충하는 income/bank/task/applyTemplate/timeEntry를 지운다. dashboardReturn·expenseCreateOrigin과 프로젝트·설정 복귀는 현재 W·허용 경로·접근을 재확인한다. 개요·비용 탭 생성은 현재 탭에 ID와 안내를 남긴다. 06 취소는 편집 버튼, 저장은 같은 ID의 현재 상세로 돌아간다. 실제 /app에서 돌아갈 때는 dashboardReturn, 프로젝트·상충 query의 원 화면은 expenseCreateOrigin에 workspaceId·pathname·search·hash·state를 묶는다. popstate 재진입은 새 방문이며 이 state 자체는 권한이나 쓰기 증거가 아니다. 실제 origin에 임의의 상충 query가 저장돼도 모든 설정창의 자동 복귀를 보장하지 않는다. live는 전역 메뉴가 복사한 이전 expenseProject·중복 create를 신뢰하지 않는다. 프로젝트 경로와 기본 P가 다르거나 P가 현재 선택지에 없으면 자동 대체 없이 준비를 멈춘다. 성공·취소 모두 목적지별 허용 키만 다시 구성하고 이전 검색 원문·중첩 state를 복사하지 않는다. 복귀는 현재 계정·로그인·W/M·방문에서 만든 유효한 내부 문맥만 사용하고 조작·실효 시 안전한 현재 장부로 돌아간다.
+3. **조회와 초안**. User provider가 mock/live와 store·공통 인증 client를 구성한다. page가 기능을 조합하고 hook이 방문과 query·mutation, component가 입력과 초점, 순수 model이 검증, adapter가 DTO·오류·구독 해제를 담당한다. Admin에는 경로·도구를 추가하지 않는다. 현재 useState·useRef 초안과 TanStack Query를 실제 사용한다. 향후 복합 폼의 React Hook Form·Zod 적용 시에도 파일·활성 분기·고정 snapshot을 보존하고 변환 전 타입과 실제 동작을 먼저 확인한다. UI에서 fixture·HTTP에 직접 의존하지 않는다.
+4. useBookkeeping의 keepPreviousData·gcTime=0·retry=false와 방문 key, preview.revision, store.version/contextRevision을 X 판과 구분한다. 초기 조회 성공 전·재조회 중·오류·placeholder는 편집 근거가 아니다. 전역 생성의 준비 화면은 닫을 수 있고 조회 실패 시 준비만 Retry한다. 기존 상세·G·P가 준비되면 한 번 복사한다. 새로운 판이 와도 입력을 자동 초기화하지 않는다. 허용된 동일 문맥의 retained 값에는 갱신 실패와 재조회만 제공한다. 접근 불명·다른 문맥은 지운다. 실제 쿼리 키는 모드·계정/로그인 세대·W/M/판·접근·view·대상·조건·민감 검색의 메모리 식별자로 나눈다. result는 키 원문을 cache key에 쓰지 않고 일반 GET이나 다른 result와 병합하지 않는다. 목 editable은 owner이고 denied·empty 시나리오가 아닌 조건이다. preparation·pending·attempted와 화면별 오류/조회 조건이 따로 있다. ready·prepared는 live에서 이 조건을 합친 준비 상태를 설명하며 별도 저장 필드가 아니다. 비용 창은 기존 G 선택·해제만 제공한다. 다른 O가 추가한 G는 사전만 갱신한다. 같은 이름·색을 합치지 않고 ID를 유지하며 live 선택지에서는 중복 표시명을 사전 추가 순서로 구분한다.
+5. **입력**. useExpenseDraft·useCategoryDraft·useBulkExpenseDraft의 latest를 사용한다. 유효성 실패 전에는 자유롭게 보정한다. 선택한 파일은 input을 비워 재선택을 허용하고 이전 reader를 취소한다. decode 성공 후 최신 요청만 교체한다. 읽는 중 취소·실패 시 Retry/이전 유지·명시 제거를 구분하고 이전 미리보기와 입력을 보존한다. 닫기·교체·권한 상실 때 object URL 해제, 늦은 bitmap.close와 결과 폐기를 보장한다. 선택창만 취소하면 기존 파일을 지우지 않는다. 읽기/미해결 오류/선택지 실패 중 제출을 막는다. AbortController는 이미 시작한 createImageBitmap의 중단을 보증하지 않는다. 이전 요청의 결과·오류·finally는 현재 시도에 반영하지 않는다.
+6. **고정**. 처음 유효한 제출에서 intent, 현재 W/M/세대, X와 기대판 또는 선택 집합, 모든 사용자 값과 파일을 동기 복사하고 재입력을 잠근다. 필요 시 staging 응답으로 완전한 전송 DTO를 한 번 조립한다. 전송 전 파일 단계만 실패하면 업무 미송신 여부와 파일 의도를 구분한다. 최초 업무 송신 뒤에는 같은 시도의 입력 변경·추가 편집·이중 클릭을 막고 동일 Retry 또는 닫기만 허용한다. 새 편집은 별도 방문에서 미확정 결과부터 확인한다. 네트워크 오류나 T2 실패를 이유로 다른 금액·파일·대상을 원 키에 넣지 않는다. 현재 hook은 창 초기화 때 UUID를 미리 만들고 유효 제출 때 값을 고정한다. live에서 이 값은 최초 전송 전까지 예약일 뿐이다. 입력 정정이 가능한 전송 전 오류와, 시도 후 잠긴 채 원 입력만 Retry하는 실패를 구분한다.
+7. **성공과 복귀**. 목의 세 hook은 write→read를 한 mutation에서 수행한다. 06·08은 직후 다른 O가 판을 바꿔도 재조회 실패로 보일 수 있다. live는 201/200 또는 applied 확인 즉시 별도 메모리에 최초 성공을 고정해 쓰기 버튼을 닫는다. 05는 ID만으로 현재 상세를 다시 읽고, 06은 현재 판이 더 높아도 최초 성공을 유지한다. 07은 ID로 사전만 찾고, 08은 해당 방문의 고정 선택과 일치할 때만 선택을 해제하고 count를 안내한다. GET 실패·현재 권한 404·파일 미리보기 오류·필터 밖 이동을 **새 변경으로 복구하지 않는다**. 실제 저장액·개인 여부는 원 확정 입력, 현재 화면은 현재 조회로 구별한다. 실제 기간·통화 밖 안내와 갱신된 O의 S=false 개인 숨김 안내를 구분한다. 설정 조회 실패는 저장만 안내한다.
+8. X 확정 뒤 같은 W의 해당 상세·이전/새 조건 목록과 필터 건수·개요·분류 합계·대시보드·이전/새 P·관련 증빙을 갱신한다. 08처럼 이전 P가 응답에 없으면 같은 W의 영향을 배제할 수 없는 project 관찰을 무효화한다. G 추가는 사전·선택지·분류 합계와 관련 목록만, S 변경은 표시 의존 화면만 갱신한다. 원 수입·청구·P/C 원본·이미 확정한 CSV는 다시 저장하지 않는다. 새 관찰은 primary에서 읽고 기존 GET을 취소·세대 폐기한다. 비어 버린 마지막 페이지는 같은 조건의 유효 페이지로 복귀한다.
+9. **수명**. 행 토글은 ID와 최초 판, 현재 페이지 전체 선택은 보이는 집합만 사용한다. 일괄 창 취소는 선택 유지, 선택 취소·필터/페이지 이동·이력 변경은 새 cycle이다. 같은 경로 재방문, 앞뒤 이동, 다른 X·탭·프로젝트·설정·계정·모드 변경, reset은 entry 세대와 pending을 폐기한다. publish의 조회 판 변경은 현재 방문의 서버 성공을 취소하지 않는다. entry.signal과 AbortController, 요청 ref·시나리오·세대·현재 error·visit.closed를 함께 확인한다. 이전 Retry·성공·실패·finally·삭제된 알림의 닫기·지연 focus가 새 화면 상태를 바꾸지 못하게 한다. 허용 문맥에서 미확정 키/동결 입력·확정 결과·현재 편집은 분리하고 이탈 후 별도 현재 관찰만 갱신한다. 로그아웃·권한 회수는 민감 자료를 폐기한다. 새 문서에서는 복구 키가 없을 수 있다.
+10. **조작과 접근성**. 한국어·일본어·영어 전환에도 입력·금액 원문·필터·타이머·세대 유지, IME 조합/229와 compositionend 직후 Enter를 한 task 동안 막는다. 이름·숫자·날짜 텍스트/native date·색 버튼·분류·영수증의 label, aria-invalid/describedby와 첫 오류 초점, 실패 alert와 재시도 접근을 확인한다. Escape·닫기·취소 때 여는 버튼이나 기존 행으로, 사라졌으면 새 비용/페이지/제목으로 복귀한다. 외부 초점을 빼앗지 않는다. 좁은 폭·확대·키보드·터치에서 표 머리글·선택 수·가로 스크롤·모달 초점과 reduced motion을 유지한다.
+11. **진단**. 05/06/07/08의 event key는 각각 `onehand.ledger.expenseCreate`, `onehand.ledger.expenseEdit`, `onehand.ledger.category`, `onehand.ledger.bulk`에 .succeeded/.failed/.replayed를 붙인다. 01 result는 onehand.ledger.read다. logger port의 DEBUG 읽기, INFO 성공·재생·정상 대기, WARN 입력·권한·충돌, ERROR 손상·결과 불명·예상 밖 실패. requestId·모듈·operation·결과 코드·소요·commitState·retryable만 허용한다. 요청 ID와 민감 키가 같으면 기록 전 교체한다. 키·소속/대상 집합·파일명·경로·메모·지문·금액·본문·SQL bind·스택·외부 오류 원문은 FE·proxy·APM에도 남기지 않는다. 정상 취소와 업무 이력은 진단과 구분한다.
+12. **인계**. 위 5-25의 BE·FE 한글 주석 규약을 controller, 권한·T1/T2·저장 함수·mapper, 편집/선택 handler·hook·adapter에 각각 적용한다. DB의 필드별 한글 COMMENT와 실제 migration을 대조한다. confirmed와 구현 승인 뒤 05 수신·commit 소실, 06 숨은 P·미첨부와 교체, 07 동명·색과 응답 소실, 08 역순·한 대상 실패·최대 판, 모든 경로의 본문/Guard·현재 자격·이력·마감·복원·동시 관찰·언어/IME/초점·CORS·로그를 검증한다. mock의 normal/slow/denied/empty/read-error/write-error와 새 문서 초기화는 실서비스 보장이 아니다. 현재 구현·실환경 검증은 미실행이다.
+
+| 실제 목 상태 | 관찰과 전환 검사 |
+| --- | --- |
+| normal / slow | 120 / 1500ms 대기와 generation 변화, 중복 클릭·화면 이탈을 확인한다. 서버 지연 한도로 사용하지 않는다 |
+| denied / empty | 전자는 접근 거절, 후자는 빈 합본·includePersonal=true 및 쓰기 금지다. live의 적격 O가 실제 0건에서 첫 X·G를 생성할 수 있어야 한다 |
+| read-error / write-error | 실패 주입 뒤 같은 방문의 최신 Retry만 허용한다. 유효 제출 후 입력 고정과 최초 확정 뒤 GET 단독 복구를 따로 검증한다 |
+
+현재 saveExpense는 마지막 관찰 signal 취소 시 미확정 시도를 지울 수 있다. 분류·일괄의 시도 Map은 reset 수명이다. 목에서는 같은 의도에 직접 다른 입력을 주어 최초 입력이 실행될 수 있다. 서버는 T1 이후 다른 유효 입력을 409로 거절한다. 일반적인 UI에서 잠긴 폼으로 이 경로에 들어갈 수 있다고 해석하지 않는다.
+
+## 5-27 · 비용 CSV 내보내기·반입 · 기존 윤곽 유지
+
+09~12는 상세 미작성이다. 아래 후보의 05 상세 필드 참조는 5-26 변경 이후 **01 expense의 허용된 현재 상세**를 뜻한다. 반입 행의 원천 대응·이력·결과와 [공동 확정 경계](../DB-SCHEMA/EXPENSE.md#expense-read)는 5-27에서 확인한다. 기존 윤곽의 Invoices receipt query port는 장부 공통 의존의 흔적이다. 비용 CSV에 청구 입금 자료를 섞거나 호출할 근거가 없다. 5-27은 회수·원천 일치와 함께 이 문구를 재확인한다.
 
 <a id="api-ledger-09"></a>
 ## API-LEDGER-09 — 비용 CSV 보기용 snapshot 준비

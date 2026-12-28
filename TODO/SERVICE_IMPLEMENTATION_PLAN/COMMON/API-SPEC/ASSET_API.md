@@ -82,7 +82,7 @@ Forms가 [12](FORM_API.md#api-form-12)에서 서버 원 의도·변경 세대와
 | meta.workspaceId | UUID 문자열 조건부 | PROFILE_PHOTO는 금지, 나머지는 필수. S는 게시 공간과 일치해야 한다 |
 | meta.targetId, meta.draftId | 각각 UUID 문자열 조건부 | 용도표의 기존 대상 및 신규 편집 문맥만 허용한다. ‘또는’은 대안으로 적은 두 필드 중 정확히 하나다. TEMPLATE_IMAGE는 targetId 필수에 childId/draftId 택일이다. draftId는 FE가 해당 편집을 시작할 때 생성한 UUID v4, 동일 저장에 한해 업무 요청의 `X-Asset-Draft`로도 전달한다 |
 | meta.childId, meta.clientChildKey | 각각 UUID 문자열 조건부 | 용도표의 기존 하위 대상과 새 질문을 구별한다. 새 질문 키는 FE가 만든 UUID v4로 FORM-03의 clientQuestionKey와 같아야 한다 |
-| meta.projectId | UUID 문자열 조건부 | CONTRACT_SOW 필수, EXPENSE_RECEIPT는 프로젝트 연결 시에만 보낸다. 나머지는 금지한다. 기존 문서의 프로젝트는 서버가 소유 원본에서 결정한다. 수신 때와 최초 연결 때 검증한 프로젝트가 다르면 다시 수신한다 |
+| meta.projectId | UUID 문자열 조건부 | CONTRACT_SOW 필수, EXPENSE_RECEIPT는 프로젝트 연결 시에만 보낸다. 나머지는 금지한다. 기존 문서의 프로젝트는 서버가 소유 원본에서 결정한다. 수신 때와 최초 연결 때 검증한 프로젝트가 다르면 다시 수신한다. 비용의 이미 연결한 refId를 유지할 때는 최초 수신 문맥을 보존하고 변경 전후 프로젝트를 검사한다. 이후 읽기는 현재 비용 귀속으로 인가한다 |
 | meta.publishedVersion, meta.shareId | JSON 양의 정수(≤2147483647), UUID 문자열 | FORM_ANSWER 전용. 판본 필수, 공유 진입이면 공유 ID 필수. 일반 진입이면 생략. FORM-08의 미지정/null 공유를 같은 없음으로 비교한다 |
 | meta.displayName | 문자열 조건부 | PROFILE_PHOTO·PROPOSAL_COVER는 금지한다. 나머지는 내부 편집·첨부명·다운로드에 쓰는 원 파일의 basename 필수다. 표시 권한이 없는 소비자에게는 응답 스키마에 따라 생략하거나 null로 제한한다 |
 
@@ -175,7 +175,7 @@ X-Membership-Revision: 4
 | AssetRef.displayName | 필수 string 또는 null | 표시 권한·필요가 없으면 null. P에는 download 질문의 안전한 파일 표시명만 허용 |
 | AssetRef.mediaType, sizeBytes | 필수 허용 MIME 문자열, 양의 정수 | 검증 결과. 이름만 표시하는 화면은 bytes를 요청하지 않는다. 저장소의 원본 위치는 미포함 |
 | PublicAssetRef | assetId·refId UUID 문자열 필수, displayName string 또는 null 필수 | P의 허용된 필드만 투영한다. 미표시 파일, 작성자·내부 소유 ID·답변 정보 없음 |
-| 소유 요청의 단일 assetId, 배열 assetIds | 해당 필드가 nullable이면 null은 제거, PATCH 누락은 유지, 전체 교체 배열 []는 비움 | 서버는 새 STAGED 또는 같은 부모·슬롯의 기존 ACTIVE만 허용한다. 배열은 유효한 UUID를 순서대로 한 번씩만 받는다. 삭제·숨김·보존을 구분한다. [CLIENT-08](CLIENT_API.md#api-client-08)의 미변경 슬롯은 호출하지 않으며 신규 명령은 새 STAGED 연결 또는 명시 제거만 허용한다 |
+| 소유 요청의 단일 assetId, 배열 assetIds | [비용의 명시적 action](LEDGER_API.md#expense-files)은 별도 규격이다. 그 밖에 해당 필드가 nullable이면 null은 제거, PATCH 누락은 유지, 전체 교체 배열 []는 비움 | 서버는 새 STAGED 또는 같은 부모·슬롯의 기존 ACTIVE만 허용한다. 배열은 유효한 UUID를 순서대로 한 번씩만 받는다. 삭제·숨김·보존을 구분한다. [CLIENT-08](CLIENT_API.md#api-client-08)의 미변경 슬롯은 호출하지 않으며 신규 명령은 새 STAGED 연결 또는 명시 제거만 허용한다 |
 | 신규 편집 키 | 조건부 header X-Asset-Draft 또는 질문별 body clientQuestionKey | TASK-15 항목 생성·DOCUMENT-11·SCHEDULING-05·LEDGER-05에서 draftId로 수신했다면 같은 UUID를 헤더에 한 번 보낸다. FORM-03의 신규 질문은 body의 해당 키를 사용한다. 소속·목적·부모·하위 행과 함께 검사한다. 업무 결과에서 발급한 영속 슬롯과 첨부 참조로 교체한다 |
 
 **응답 결합**. 단일 이미지·첨부는 업무 필드에 해당 Ref 또는 null을 넣고, 여러 첨부는 업무가 저장한 순서로 돌려준다. FORM-07은 실제 공개할 설정·질문의 해당 위치에, FORM-09는 내려받을 수 있는 저장 답변에만 `refId: UUID 문자열 또는 null`을 두고 목록의 같은 refId 하나와만 연결한다. 미표시 원본 ID·내부 슬롯 ID·배열 순서로 추정하지 않는다. 필수 참조를 찾지 못한 경우 조회 오류로 처리한다. 표시 이름만 필요한 계약·청구 첨부는 이름을 렌더링하고 02를 호출하지 않는다. 내부 FORM.DOWNLOAD는 O의 유지용 AssetRef 또는 읽기 전용 표시명 객체만 허용하고 두 경우 모두 바이트를 열지 않는다. 계약 SOW는 예외로 상세 응답에 displayName만 있고 바이트용 AssetRef를 보내지 않는다. 계약 로고는 별도 BRAND의 AssetRef를 쓰며 displayName은 null이다.
@@ -196,7 +196,7 @@ X-Membership-Revision: 4
 | [5-21](FORM_API.md#internal) 01·03~05와 5-22의 07 | 질문과 표현은 별도 판본이다. 01의 편집 질문·설정과 07 최신 게시본은 각각 자기 참조를 사용한다. 내부 download는 파일명만 표시하고 공개 제공만 02로 읽는다. 게시가 두 저장 판본을 고정하고 같은 T에서 PUBLICATION 참조를 만든다. 같은 두 원본 판본의 재게시에는 게시 ID·refId를 그대로 쓰며 P/S를 교체하지 않는다. 공유 기록이 초안·과거 공개 URL을 열어 주지 않는다. 재게시 후 기존 응답이 가리키는 판본·파일은 [게시본 보존 조건](../DB-SCHEMA/ASSET.md#atomic)으로 유지한다 |
 | 5-22 [폼](FORM_API.md) 07~12 | 07의 공개 본문은 최신 게시본과 PublicAssetRef로 제한한다. [제출 자격 인계](#submission)는 별도다. 08은 제출 의도/문맥·판본·공유·각 질문·필수·captcha를 다시 검증하고 **응답 당시 게시 snapshot 보존, 비공개 ANSWER 연결, 제출 소모, 최소 접수 결과**를 함께 확정한다. 09는 허용된 상세에서만 답변 파일을 읽는다. 10 삭제 뒤에도 11의 최소 접수 확인과 바이트 접근을 분리한다. 새 응답에 이전 수신을 넘기지 않는다 |
 | 5-24 [예약](SCHEDULING_API.md) 04~07 | [05·06](SCHEDULING_API.md#api-scheduling-05)의 현재 O·유형·달력·판 확인 후 같은 T에서 연결한다. 04 detail의 O만 member, 07은 현재 공개할 수 있는 유형의 현행 로고만 public. N 카드·proposal에는 참조가 없다. 06의 removedLogoRefId는 기존 ACTIVE의 명시 교체·제거 확인용이며 01의 업로드 키와 독립이다 |
-| 5-25·26 [장부·비용](LEDGER_API.md) 01·05·06·08 | 개별 원본의 영수증만 변경한다. 일괄 작업은 파일 목록을 교체하지 않는다. 프로젝트 연결 변경 시 현재 허용 범위를 재판정하고 Q-018의 개인 전환 차이를 유지한다 |
+| 5-25·26 [장부·비용](LEDGER_API.md) 01·05·06·08 | 05의 새 수신은 초안, 06의 새 수신은 비용 대상에 결합하고 최종 프로젝트까지 대조한다. 기존 refId 유지·제거와 새 assetId 추가·교체를 구분한다. 일괄 작업은 파일 목록을 교체하지 않는다. 프로젝트 연결 변경 시 현재 허용 범위를 재판정하고 Q-018의 개인 전환 차이를 유지한다 |
 
 <a id="errors"></a>
 ## 오류·전환·수용 사례

@@ -2,7 +2,7 @@
 
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
 
-**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
+**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 이후와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
 
 ## 기준과 읽는 방법
 
@@ -75,7 +75,7 @@
 | D09 청구·수납 | 청구서 고객1·프로젝트1, 항목0..100·입금0..N·전달0..N. 시간 항목은 선택 시간의 고정값/출처를 보유. 현재 시간 원본과 청구서는 N:M 복사 관계이며 같은 청구서 안에서는 시간 ID당1회다. 입금은 청구서1에 필수 | INV [5-17](COMMON/DB-SCHEMA/INVOICE.md)은 번호·내용·순서·저장 명령 및 한정된 준비 수명을 소유한다. [5-19](COMMON/DB-SCHEMA/INVOICE.md#invoice-fulfilment)는 전달·시간 충돌·시도·입금과 원 명령 결과·상태 전이를 소유한다. [5-20](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md)은 W별 연결·시도·외부 처리·카드 설정과 그 결과를 소유한다. |
 | D10 폼 | 작업공간 폼1 → 질문0..100·게시본0..N·공유0..N·응답0..N이라는 논리. 현재 store는 최신 게시본과 응답 내부 snapshot을 보유하며 전체 과거 게시본 저장소를 요구하지 않음. 응답은 제출 시 게시본1, 공유0..1 | [FRM 5-21](COMMON/DB-SCHEMA/FORM.md) · [5-22 U 1→G 1..N, R 0..1](COMMON/DB-SCHEMA/FORM.md#public-data). live는 응답이 참조하는 불변 게시본을 유지한다 |
 | D11 예약 | [연결 시도·승인·복수 연결·달력 선택·명령 결과](COMMON/DB-SCHEMA/SCHEDULING.md#calendar-source), 예약 유형·요일 구간/제외·고급 설정·브랜딩. 유형 저장은 유효한 연결/달력 1개를 검사하고 이후 비가용이어도 기존 참조를 보존한다. 공개 슬롯은 계산 결과, 예약 확정 객체는 현재 없음 | SCH, PRO-006 |
-| D12 장부 | 수동 수입, 청구 입금의 수입 투영, 비용·분류·반입 출처, 표시 선호. 비용의 고객/프로젝트는 선택, 분류0..1. receipt 수입은 receipt당1개의 조회 결과로 중복 집계 금지 | LED, INV-008, NAV-003, PRJ-006 · [5-25](COMMON/DB-SCHEMA/LEDGER.md) |
+| D12 장부 | 수동 수입, 청구 입금의 수입 투영, 비용·분류·반입 출처, 표시 선호. 비용은 선택 프로젝트로 고객 파생, 분류0..1. receipt 수입은 receipt당1개의 조회 결과로 중복 집계 금지 | LED, INV-008, NAV-003, PRJ-006 · [5-25](COMMON/DB-SCHEMA/LEDGER.md) · [5-26](COMMON/DB-SCHEMA/EXPENSE.md) |
 | D13 제품 구독 | OneHand 이용 구독, 가격 견적/구매 의도, 제품 영수증, 해지 예약과 선택 의견. 현재 공간당 구독0..1, 구독1 → 영수증0..N, 해지예약0..1 → 의견0..1. 고객 청구서의 subscription 종류와 별개 | SUB |
 | D14 설정·공개 표시 | 자기 회사·설정 명령 결과(D16), 회사 로고/브랜드 기본값, 포털 설정, [청구 기본값·표시·제출 결과](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md), 공개 회사 프로필 설정. 별도 저장 단위/버전을 구분하며 모든 설정을 개인 사용자 값으로 합치지 않음 | AUTH-001·002·004(초기 공급), CLI-006, SET, INV-001~003/005/006 |
 | D15 콘텐츠·읽기 결과 | 소개/FAQ/기사/양식/가격/혜택 자료, 기사 평가, 공개 가입 의도/청구 초안, 검색 최근 방문, 대시보드/보고 투영. 업무 원본/콘텐츠/방문 상태를 분리하며 화면별 테이블 불필요 | PUB, NAV, BEN |
@@ -1830,15 +1830,15 @@ flowchart LR
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
 | 객체·업무 의미 | 비용·분류·프로젝트/고객·반복 설정·영수증 |
-| 관계·수량·필수/선택 | 비용→공간 1·분류 0..1·프로젝트 0..1·그 고객 0..1·첨부 0..1 |
-| 소유권·접근 | Owner·미청구/미상환, 관련 객체 같은 공간 |
-| 저장·상태·삭제/보존 | M/B→S, 개별 personal 저장은 연결 해제/billable=false; 원본/표본 영수증 구분 |
+| 관계·수량·필수/선택 | 비용→공간 1·분류 0..1·프로젝트 0..1·연결한 프로젝트마다 고정 고객 1(파생)·활성 첨부 0..1 |
+| 소유권·접근 | Owner·미청구/미상환, 관련 객체 같은 공간. 공간 소유, 원 작성 소속·Actor와 변경자 구별. 이전·새 프로젝트 접근 모두 확인 |
+| 저장·상태·삭제/보존 | M/B→S, 개별 personal 저장은 연결 해제/billable=false; 원본/표본 영수증 구분. 반복 해제 시 간격·단위 NULL, 현재 증빙 0..1, 구 참조는 보존 |
 | 참조·독립 복사·시점값 | 프로젝트 고객 참조·비용 당시 금액, 영수증 파일 연결. 보유 표시 하나로 읽기 가능한 바이트를 합성하지 않는다. 편집 후보에는 연결 고객 표시명만 조합한다 |
-| 독립/함께 확정 | 비용 내용/종속 연결/영수증 함께 저장, 취소 초안 폐기 |
+| 독립/함께 확정 | 비용 내용/종속 연결/영수증 함께 저장, 취소 초안 폐기. 05/06의 최초 결과·대상 판과 이력까지 같은 확정 단위 |
 | 금액·날짜·일관성 | 양수 minor/통화/date-only, 반복 interval/unit 저장만; 실제 회차 생성 없음 |
-| 기존 모델 후보·근거 | B07 비용후보, Q-018으로 전체 personal 연결 null 제약 확정 금지 |
+| 기존 모델 후보·근거 | B07 [Expense](COMMON/DB-SCHEMA/EXPENSE.md#expense)와 AssetLink. Q-018 경로별 차이를 유지 |
 
-근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [expense-commands.ts](<../../FE/user-web/src/features/bookkeeping/data/expense-commands.ts>) · [expense-values.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-values.ts>) · F008, F010, F011 / Q-002·Q-003·Q-004·Q-005·Q-015·Q-018·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [expense-commands.ts](<../../FE/user-web/src/features/bookkeeping/data/expense-commands.ts>) · [expense-values.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-values.ts>) · F008, F010, F011 / Q-002·Q-003·Q-004·Q-005·Q-015·Q-018·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-led-004"></a>
 ### REQ-LED-004 — 운영자: 비용 분류
@@ -1850,13 +1850,13 @@ flowchart LR
 | 객체·업무 의미 | 공간 비용 분류 |
 | 관계·수량·필수/선택 | 공간 1→분류 0..N, 분류 1→비용 0..N |
 | 소유권·접근 | N 분류 전체 조회, Owner 생성. 개인 거래 노출과 구분 |
-| 저장·상태·삭제/보존 | M→S, 취소 미생성; 기존/잠금 분류 수정·삭제 UI 없음 |
+| 저장·상태·삭제/보존 | M→S, 취소 미생성; 기존/잠금 분류 수정·삭제 UI 없음. 공간별 추가 순서와 ID, 잠금 PERSONAL 최대 한 건, 초기 공급 미결 |
 | 참조·독립 복사·시점값 | 비용은 분류 ID 참조, 표시명/그룹/색은 정의 값 |
-| 독립/함께 확정 | 분류 한 건 생성, 비용 저장과 별도 |
+| 독립/함께 확정 | 분류 한 건 생성, 비용 저장과 별도. 07 원 결과와 생성 사실·이력 공동 확정 |
 | 금액·날짜·일관성 | 이름/고정색상·group/locked 의미, 금액 없음 |
-| 기존 모델 후보·근거 | B03 또는 B07 정의 후보; 서비스/프로젝트 태그와 무조건 합치지 않음 |
+| 기존 모델 후보·근거 | B07 [ExpenseCategory](COMMON/DB-SCHEMA/EXPENSE.md#category). 표시 그룹·태그와 독립, 동명 허용 |
 
-근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [분류 검증](../../FE/user-web/src/features/bookkeeping/model/bookkeeping-values.ts) · F008, F009 / Q-003·Q-004·Q-018·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [분류 검증](../../FE/user-web/src/features/bookkeeping/model/bookkeeping-values.ts) · F008, F009 / Q-003·Q-004·Q-005·Q-018·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-led-005"></a>
 ### REQ-LED-005 — 운영자: 비용 탐색·일괄 변경
@@ -1868,13 +1868,13 @@ flowchart LR
 | 객체·업무 의미 | 비용 선택 집합과 일괄 편집 |
 | 관계·수량·필수/선택 | 의도 1→서로 다른 비용 1..N, 각 ID/revision 필요 |
 | 소유권·접근 | Owner·모든 대상 같은 공간/편집 가능 |
-| 저장·상태·삭제/보존 | V 선택→M/S 일괄; personal 은 billable=false 이나 고객/프로젝트 유지(Q-018) |
+| 저장·상태·삭제/보존 | V 선택→M/S 일괄; personal 은 billable=false 이나 고객/프로젝트 유지(Q-018). 현재 페이지의 ID와 기대 판을 고정하고 두 최종값 대입 |
 | 참조·독립 복사·시점값 | 원본 비용 참조, 금액/반복/첨부 복제 없음. 필터용 후보는 고객 ID로 허용된 프로젝트를 좁힌다 |
-| 독립/함께 확정 | 전 대상 검증 후 전부 변경 또는 전부 거절 |
+| 독립/함께 확정 | 전 대상 검증 후 전부 변경 또는 전부 거절. 접수 ID·기대판과 실제 확정 ID·다음 판을 양방향 대조하며 최초 성공은 건수만 반환한다. 원 선택이 없으면 건수로 과거 ID를 추정할 수 없다 |
 | 금액·날짜·일관성 | 대상별 revision, 금액/일자는 불변 |
-| 기존 모델 후보·근거 | B07 일괄 명령 의미; Q-018 미해결, 별도 비용모델 신설 안 함 |
+| 기존 모델 후보·근거 | B07 [LedgerCommand 확장과 ExpenseCommandTarget](COMMON/DB-SCHEMA/EXPENSE.md#expense-command), X 복제 없음 |
 
-근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [bulk-expense-commands.ts](<../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts>) · [expense-values.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-values.ts>) · F013, F017 / Q-002·Q-003·Q-004·Q-018·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · [bulk-expense-commands.ts](<../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts>) · [expense-values.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-values.ts>) · F013, F017 / Q-002·Q-003·Q-004·Q-005·Q-018·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-led-006"></a>
 ### REQ-LED-006 — 운영자: 비용 자료 내보내기
