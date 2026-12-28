@@ -142,7 +142,9 @@ User 1→기기 0..N. 기존 인덱스 userId는 계정별 탐색, (userId, devi
 [5-3 영수증](#deletion-confirmation)의 세션 귀속은 같은 회수 T에서 검사하고 세대와 함께 불변 사본으로 남긴다. 영수증만을 위한 UNIQUE(userId,id)와 장기 FK는 두지 않는다.
 
 <a id="payment-session"></a>
-[5-20 수납 연결](PAYMENT_CONNECTION.md#atomic)은 Auth.CurrentSession이 검증한 내부 세션 ID·loginVersion을 실행 문맥에 결합한다. 원 사용자 요청은 검증한 App 자격과 기대 세대를 사용한다. 후속 처리자는 제한된 서비스 자격과 이미 접수된 원 User·세션 ID·세대·같은 TransactionContext로 해당 세대의 현재 유효 여부만 확인한다. 기기·세션을 최종 잠근 뒤 계정·자격·회수·만료를 다시 확인하며 자격 발급·회전·최근 사용 갱신은 없다. 일반 refresh는 세대를 유지한다. 재로그인·회수 확증은 원 실행 중지, 조회 장애는 진행 보류다. 이미 허가된 효과의 증거 수습과 원 결과의 현재 읽기 권한을 구분한다.
+[5-20 수납 연결](PAYMENT_CONNECTION.md#atomic)과 [5-23 캘린더 연결](SCHEDULING.md#calendar-attempt)은 Auth.CurrentSession이 검증한 내부 세션 ID·loginVersion을 실행 문맥에 결합한다. 원 사용자 요청은 검증한 App 자격과 기대 세대를 사용한다. 후속 처리자는 제한된 서비스 자격과 이미 접수된 원 User·세션 ID·세대·같은 TransactionContext로 해당 세대의 현재 유효 여부만 확인한다. 기기·세션을 최종 잠근 뒤 계정·자격·회수·만료를 다시 확인하며 자격 발급·회전·최근 사용 갱신은 없다. 일반 refresh는 세대를 유지한다. 캘린더의 연결자 의존 위임에는 User가 동일 T 안에서 원 계정의 활성과 authCutoffOrder를 최초·재승인 때 제공하고 이후 사용 시 일치만 검증한다. 과거 원 세션의 계속 로그인을 요구하지 않는다. 재로그인·회수 확증은 원 실행 중지, 조회 장애는 진행 보류다. 이미 허가된 효과의 증거 수습과 원 결과의 현재 읽기 권한을 구분한다.
+
+5-23의 승인 의존 검사는 Scheduling 조정자가 **User의 공개 계정 상태 조회**에 동일 context와 대상 User ID, 저장한 차단 순번을 주는 내부 협력이다. 최초 유효한 승인 확정 때만 현재 순번을 받고 이후에는 활성·일치 여부만 받는다. 타인의 bearer·비밀번호·세션 목록을 읽지 않는다. 요청자와 원 승인자의 User 행은 먼저 ID순으로 한 번씩 보호한다. 확정한 위임의 재검사는 연결 진행 중 원 세션·세대 검사와 분리한다. 로그아웃·비밀번호 변경만으로 authCutoffOrder를 새로 올리지 않는다. 이때 세션 회전·회수의 영향은 해당 인증 계약을 따르며, 정지 후 해제는 차단 순번이 달라져 이전 의존 위임을 되살리지 못한다. 실제 위임 철회 의무는 공급자 조건에 남긴다.
 
 User·기기 각 1→세션 0..N. 기존 독립 FK 둘은 서로 다른 소유자를 DB 수준에서 배제하지 못한다. 제안은 (userId, authDeviceId) → AuthDevice(userId, id) 복합 FK로 기기 단독 FK를 대체하고 사용자 FK를 유지한다. 기존 userId·authDeviceId·status·expiresAt 각각의 인덱스는 계정/기기별 회수·상태 조회·만료 조회용이다.
 
