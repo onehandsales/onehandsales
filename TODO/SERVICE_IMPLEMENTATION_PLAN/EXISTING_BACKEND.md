@@ -309,3 +309,9 @@ LED-006·007의 [09~12와 01의 CSV 결과](COMMON/API-SPEC/LEDGER_API.md#csv-co
 ### 5단계 재검토 2차 · 기존 어댑터의 적용 한계
 
 [실제 트랜잭션 구현](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)의 읽기 전용 경로는 첫 일관 관찰에 쓸 후보이고 최종 행 잠금용 RC에는 그대로 쓸 수 없다. context 생략 시 기본 client로 돌아가는 동작도 여러 내부 port를 묶는 구간에서는 허용하지 않는다. 실제 [스키마](../../BE/prisma/schema.prisma)의 User 표시·시간대, 사람 Actor, ErrorReport와 범용 객체·값·View는 소유 판본·수신 슬롯·시간 실행 유일성·사본의 성공 집합 증거를 제공하지 않는다. 현 제품에 없는 제약·함수·권한·COMMENT와 이행 검증은 [계약 후보](COMMON/DB-SCHEMA/COMMON.md#work-commit)로만 인계한다.
+
+### 5단계 재검토 3차 · D08~11·14와 공통 인프라
+
+[근거 및 차이](EXECUTION_PLAN.md#stage5-recheck-3). 현재 AppModule과 Prisma의 사용자·공간·소속·Actor는 자격 원본 후보다. Object·Attribute·Record·View는 문서·입금·접수·선택 지문과 전체 슬롯 제약을 제공하지 않는다. 삭제된 일정·Google 연결·후속 영업 이력도 새 원본으로 사용할 수 없다. 신규 업무 49개 HTTP와 물리 후보·저장 권한·독립 대사 증거는 후속 구현 대상이다.
+
+공통 ValidationPipe·예외 필터·인증/공간 조회·transaction 어댑터를 재사용할 때도 원문 중복 키·조건부 금지, 현재 단일 소속과 사람 Actor, 자격별 오류/로그 가림, 잠금용 RC와 RR 관찰의 별도 종료, 한 T 안의 공개 port에 같은 연결 전달을 확인한다. 기존 SQL과 Prisma 선언만으로 새 RESTRICT와 기존 CASCADE 충돌, DB role 우회 방지·실제 COMMENT·복구 실효성을 검증했다고 보지 않는다.

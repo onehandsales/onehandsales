@@ -470,7 +470,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 대상 없음/접근 거절/복사 실패를 표시; 동명이인 자료 자동 병합 금지 |
 | 확인 기준 | 다른 고객의 자료가 섞이지 않고 연결 화면에서 동일 고객 ID 유지; 복사 실패를 성공으로 표시하지 않음. 탭별 실패는 분리하고 첫 페이지만 합산하거나 현재 편집한 제목을 과거 응답에 덮지 않는다 |
 | 코드/기준 근거 | [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) |
-| 원본·후속 연결 | F003, F021 / Q-002·Q-003·Q-006·Q-013·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F003, F021 / Q-002·Q-003·Q-005·Q-006·Q-013·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-cli-004"></a>
 ### REQ-CLI-004 — 운영자: 필요한 고객 정보 관리
@@ -807,7 +807,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 원본 billingStatus=billed·프로젝트 불일치·비청구 기록·요율 미입력은 선택 제외. 실제 다른 청구서의 snapshot 존재를 조회해 차단하지는 않음. 명시0요율 선택과 INV-007 양수 합계 발송 조건은 별개. 같은 청구서 내부 시간 ID 중복은 거절 |
 | 확인 기준 | 원본 시간은 유지되고 청구 취소는 청구 상태 미변경; 저장 후 같은 청구서 안의 중복 편입 방지; 문서 간 초안 편입과 발송/예약 충돌은 REQ-INV-004/007에서 구분 |
 | 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>); [time-entries](../../FE/user-web/src/features/time-tracking/components/time-entries.tsx); [project-time-panel](../../FE/user-web/src/features/projects/components/project-time-panel.tsx); [invoice-time-adapter](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts) |
-| 원본·후속 연결 | F072, F133 / Q-002·Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F072, F133 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-svc"></a>
 ## 서비스
@@ -873,7 +873,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 생성 실패는 남은 업무 범위를 구분; 같은 입력/제출 의도는 기존 생성 고객/프로젝트 재사용, 미제공 템플릿 생성 금지 |
 | 확인 기준 | 제안서와 연결 고객/프로젝트가 일치하고 사용 불가 양식은 허위 생성하지 않음. 같은 입력/의도 재시도는 먼저 저장된 고객·프로젝트를 재사용하며 제안 취소를 전체 업무 롤백으로 표시하지 않음 |
 | 코드/기준 근거 | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) |
-| 원본·후속 연결 | F030 / Q-003·Q-004·Q-005·Q-011·Q-020·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F030 / Q-003·Q-004·Q-005·Q-011·Q-020·Q-023·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-pro-002"></a>
 ### REQ-PRO-002 — 운영자: 제안 항목 구성
@@ -887,7 +887,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | Sent/Accepted/보관·오래된 revision·다른 통화/공간 서비스 거절; 실패 시 초안 재시도. 이미 추가한 요청의 응답 소실은 원 제안 결과부터 확인한다 |
 | 확인 기준 | 제안서 항목 변경은 원본 서비스와 독립이고 합계/통화가 일치; 발송/수락/보관된 문서의 항목 수정은 거절하고 원본 보존 |
 | 코드/기준 근거 | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) |
-| 원본·후속 연결 | F030 / Q-002·Q-005·Q-010·Q-011 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F030 / Q-002·Q-003·Q-004·Q-005·Q-010·Q-011·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-pro-003"></a>
 ### REQ-PRO-003 — 운영자: 문서 표현 확인
@@ -901,7 +901,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 발송/수락/보관 후 변경 거절, 미지원 옵션을 적용 성공으로 표시하지 않음 |
 | 확인 기준 | 저장된 선택이 미리보기와 일치하고 읽기 전용 상태·미지원 옵션을 수정/적용 완료로 표시하지 않음 |
 | 코드/기준 근거 | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-style](../../FE/user-web/src/features/proposals/model/proposal-style.ts) |
-| 원본·후속 연결 | F032, F034 / Q-003·Q-005·Q-011·Q-020·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F032, F034 / Q-003·Q-004·Q-005·Q-011·Q-020·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-pro-004"></a>
 ### REQ-PRO-004 — 운영자: 제안 전달
@@ -915,7 +915,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 수신자 변경·형식/제목/본문 오류·이미 지난 만료·판본 충돌을 구분해 처리한다. 같은 의도는 원 접수 결과부터 확인하고 미발송 종결 후 재요청은 새 의도로 확인한다. 실제 메일 전달 성공은 실연동 단계에서 별도 검증 |
 | 확인 기준 | 실제 전달 서비스 결과와 접수 상태를 구분하고 실패/재시도에서 중복 발송 방지 |
 | 코드/기준 근거 | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>); [proposal-delivery](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts) |
-| 원본·후속 연결 | F036 / Q-002·Q-003·Q-005·Q-011·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F036 / Q-002·Q-003·Q-004·Q-005·Q-011·Q-023·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-pro-005"></a>
 ### REQ-PRO-005 — 운영자: 유효기간·합의 상태 정리
@@ -929,7 +929,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 잘못된 패키지·미발송 수락·Accepted/보관 변경 제한·충돌 거절; 고객 동의/계약/청구 자동 생성 없음 |
 | 확인 기준 | 선택 항목·행위자·시각과 상태를 보존하고 보관만으로 수락/거절이 바뀌지 않음; 읽기 전용 문서 변경은 거절. 현재 수정/내부 수락 제한을 채택하고 고객 수락 확장은 별도 |
 | 코드/기준 근거 | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-delivery](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts); [proposal-actions](../../FE/user-web/src/features/proposals/components/proposal-actions.tsx) |
-| 원본·후속 연결 | F031, F035, F037 / Q-001·Q-002·Q-005·Q-011 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F031, F035, F037 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-011 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-pro-006"></a>
 ### REQ-PRO-006 — 운영자: 후속 업무 규칙 준비
@@ -943,7 +943,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 없는 유형/공간·입력/권한·revision 충돌 거절. 미확정 실패는 고정한 원입력/의도로 재시도, 확정 후 검증 실패는 저장 ID/설정 조회만 재시도. 원입력 변경은 미확정 의도를 끝내고 새 의도로 처리; 외부 실행 완료로 표시하지 않음. 유형 비가용은 원문 보존·신규 선택 차단, 결과 불명은 원 키로 먼저 확인. 이전 규칙 추가가 실행 대기 중이면 확실한 실패 뒤의 수정 제출만 원 의도 종료와 새 결합을 함께 처리한다. 대체된 이전 키로 신규 등록을 결정하지 않는다. |
 | 확인 기준 | 상위 리마인더와 하위 규칙의 저장/취소 결과·유형 접근이 일치; 하위 저장 성공은 창을 닫고 상위 미저장 변경은 버리며 실제 발송/예약 완료로 표시하지 않음 |
 | 코드/기준 근거 | [proposal-automation.ts](<../../FE/user-web/src/features/proposals/model/proposal-automation.ts>); [proposal-automation-settings](../../FE/user-web/src/features/proposals/components/proposal-automation-settings.tsx); [use-proposal-automation](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts) · [상세](COMMON/API-SPEC/DOCUMENT_API.md#automation-wire) · [검수](FE_COVERAGE.md#proposal-fe-5-15) |
-| 원본·후속 연결 | F033 / Q-003·Q-005·Q-011·Q-015·Q-017·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F033 / Q-003·Q-004·Q-005·Q-011·Q-015·Q-017·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-con"></a>
 ## 계약서
@@ -976,7 +976,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 빈 선금과0·잘못된 날짜/소수/기간을 구분; autoSend 선택을 실제 자동 청구/법적 효력으로 처리하지 않음 |
 | 확인 기준 | 입력 조건과 작성 문서가 일치하고 목 선택값을 법적 효력·실제 자동 청구로 표시하지 않음 |
 | 코드/기준 근거 | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [contract-payment.ts](<../../FE/user-web/src/features/contracts/model/contract-payment.ts>) |
-| 원본·후속 연결 | F026 / Q-002·Q-005·Q-012·Q-015 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F026 / Q-002·Q-003·Q-004·Q-005·Q-012·Q-015 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-con-003"></a>
 ### REQ-CON-003 — 운영자: 계약 읽기·편집 모드 전환
@@ -990,7 +990,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | Finalized 변경/대상 충돌은 거절. 작성 중 이미 전환된 동일 유형은 기대 판본 0·1에서만 무변경; Fully Editable 표시가 실제 자유 조항 편집 지원을 뜻하지 않음 |
 | 확인 기준 | 같은 계약을 유지하며 전환 취소는 기존 모드 보존; 확정 문서 모드 변경이나 실제 없는 편집 능력을 약속하지 않음 |
 | 코드/기준 근거 | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) |
-| 원본·후속 연결 | F026, F027, F028 / Q-003·Q-004·Q-005·Q-012·Q-025·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F026, F027, F028 / Q-003·Q-004·Q-005·Q-012·Q-025·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-con-004"></a>
 ### REQ-CON-004 — 작성자: 본인 서명 단계 기록
@@ -1023,7 +1023,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 없는 청구/접근 거절·0건·조회 오류 구분, 다른 청구서로 자동 대체하지 않음 |
 | 확인 기준 | 목록/상세/프로젝트가 동일 문서와 잔액을 표시 |
 | 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) |
-| 원본·후속 연결 | F070 / Q-002·Q-003·Q-013·Q-014·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F070 / Q-002·Q-003·Q-005·Q-013·Q-014·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-002"></a>
 ### REQ-INV-002 — 운영자: 청구 초안 생성
@@ -1037,7 +1037,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 잘못된 날짜/기간·고객/프로젝트 불일치·중복 의도 검사; 실제 반복 발행/자동 결제는 없음 |
 | 확인 기준 | 선택 종류와 연결이 보존되고 반복 설정만으로 실제 회차가 발행되었다고 표시하지 않음 |
 | 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [invoice-document.ts](<../../FE/user-web/src/features/invoices/model/invoice-document.ts>) |
-| 원본·후속 연결 | F071 / Q-002·Q-003·Q-004·Q-005·Q-013·Q-015·Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F071 / Q-002·Q-003·Q-004·Q-005·Q-013·Q-015·Q-020·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-003"></a>
 ### REQ-INV-003 — 운영자: 청구 내용 수정
@@ -1051,7 +1051,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | Sent/Scheduled/수납 후 내용 변경·오래된 revision·잘못된 파일/수량 거절; 실패 시 동일 초안 재시도 |
 | 확인 기준 | 저장/변경 취소가 분리되고 목록·미리보기 합계 일치; 발송/예약/수납 상태의 내용 덮어쓰기 거절. 현행 할인 후 계산·수정 제한을 기준으로 채택하며 실제 세무 적합성 확인과 구분 |
 | 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [create-invoice-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>) · [금액/항목 검증](../../FE/user-web/src/features/invoices/model/invoice-content.ts) |
-| 원본·후속 연결 | F073, F074 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-010·Q-013·Q-014·Q-020·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F073, F074 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-010·Q-013·Q-014·Q-020·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-004"></a>
 ### REQ-INV-004 — 운영자: 시간 기반 청구
@@ -1065,7 +1065,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 원본 flag가 billed이거나 다른 공간/프로젝트·요율 미입력인 기록은 신규 선택에서 제외; 같은 문서 내부 중복 ID/시간 snapshot 변조를 거절. 다른 청구서의 편입을 차단하는 전역 유일성은 현재 없음 |
 | 확인 기준 | 편입 취소는 기존 청구/시간 불변; 같은 청구서 안에서 동일 시간 ID 중복 편입 방지. 현재 문서 저장은 시간 snapshot만 보관하며 원본 billingStatus를 바꾸거나 다른 청구서 편입을 차단하지 않음. 원시 초·금액 유지, 임의 분 단위 올림 없음(S3-R01 정정). 같은 시간의 문서 간 초안 편입은 허용되지만, 발송/예약 시 다른 청구서의 취소되지 않은 delivery snapshot에 포함된 시간과 중복되면 거절한다. 원본 시간/billingStatus는 변경하지 않으며 예약 취소는 해당 delivery만 제외한다(S4-V05 정정). |
 | 코드/기준 근거 | [invoice-time-editor.tsx](<../../FE/user-web/src/features/invoices/components/invoice-time-editor.tsx>) · [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [시간 수량/금액](../../FE/user-web/src/features/invoices/model/invoice-time.ts); [invoice-time-adapter](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts) |
-| 원본·후속 연결 | F072 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F072 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-005"></a>
 
@@ -1113,7 +1113,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | Scheduled는 취소 선행, 수납 후 재발송 거절, 빈 항목/비양수 합계·잘못된 첨부 거절; 같은 의도 중복 발송 방지 |
 | 확인 기준 | 수신자/첨부/문서 버전이 발송 이력과 일치; 예약 취소와 전송 완료 구분, 실패/재시도 중복 전송 방지. 목의 고정 시계·UTC 판단을 최종 시간대 정책으로 확정하지 않음. 같은 시간의 문서 간 초안 편입은 허용되지만, 발송/예약 시 다른 청구서의 취소되지 않은 delivery snapshot에 포함된 시간과 중복되면 거절한다. 원본 시간/billingStatus는 변경하지 않으며 예약 취소는 해당 delivery만 제외한다(S4-V05 정정). |
 | 코드/기준 근거 | [invoice-delivery.ts](<../../FE/user-web/src/features/invoices/model/invoice-delivery.ts>)
-| 원본·후속 연결 | F075 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013·Q-014·Q-015·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F075 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013·Q-014·Q-015·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 별도 API 검토 보완: 같은 시간의 문서 간 초안 편입은 허용되지만, 발송/예약 시 다른 청구서의 취소되지 않은 delivery snapshot에 포함된 시간과 중복되면 거절한다. 원본 시간/billingStatus는 변경하지 않으며 예약 취소는 해당 delivery만 제외한다(S4-V05 정정). [근거](../../FE/user-web/src/features/invoices/data/invoice-delivery-adapter.ts).
 
@@ -1130,7 +1130,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | Scheduled는 취소 선행, subscription 수동입금 거절, 초과/0/미래일/revision 오류 차단; 동일 의도 한 입금. [02 result](COMMON/API-SPEC/INVOICE_API.md#invoice-action-result)에서 해당 입금과 당시 잔액 확인 |
 | 확인 기준 | 한 입금은 잔액과 장부에 한 번 반영; 취소/실패는 불변, 알림 선택을 실제 메일 발송으로 표시하지 않음. 현재 수동입금 허용/거절을 채택하고 실제 통지 연결·새 정정 업무와 구분 |
 | 코드/기준 근거 | [invoice-receipt.ts](<../../FE/user-web/src/features/invoices/model/invoice-receipt.ts>) · [invoice-receipt-adapter.ts](<../../FE/user-web/src/features/invoices/data/invoice-receipt-adapter.ts>) · [invoice-document.ts](<../../FE/user-web/src/features/invoices/model/invoice-document.ts>) |
-| 원본·후속 연결 | F077 / Q-002·Q-003·Q-004·Q-005·Q-013·Q-014·Q-018·Q-022·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F077 / Q-002·Q-003·Q-004·Q-005·Q-013·Q-014·Q-018·Q-022·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-009"></a>
 ### REQ-INV-009 — 운영자: 온라인 수납 준비
@@ -1144,7 +1144,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 읽기 실패와 미연결, 만료·재요청 대기·복귀·저장 실패, 외부 불명을 구분한다. 13 result로 원 제출을 확인하고 확정 후에는 GET만 복구한다. 격리 시 연결 표시는 중지하고 권한이 남은 원 시도의 중단 여부만 확인한다. Dashboard는 기존 안내만 유지한다 |
 | 확인 기준 | 연결 시도 취소는 기존 연결을 해제하지 않고, 카드 비활성도 연결/청구서/구독을 삭제하지 않음; 실제 확인 전 실연결/고객 결제 성공으로 표시하지 않음 |
 | 코드/기준 근거 | [payment-types.ts](<../../FE/user-web/src/features/invoices/model/payment-types.ts>) · [create-invoice-payment-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts>) |
-| 원본·후속 연결 | F078, F079 / Q-003·Q-004·Q-005·Q-014·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F078, F079 / Q-003·Q-004·Q-005·Q-014·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-frm"></a>
 ## 폼·응답
@@ -1163,7 +1163,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 내용 미수록 템플릿은 안내/생성 거절; 같은 생성 의도 중복 없음 |
 | 확인 기준 | 선택 템플릿을 독립 폼으로 만들고 미지원 템플릿 경계를 표시 |
 | 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) |
-| 원본·후속 연결 | F049, F050, F051, F052, F057 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F049, F050, F051, F052, F057 / Q-003·Q-004·Q-005·Q-016·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-frm-002"></a>
 ### REQ-FRM-002 — 운영자: 질문 편집
@@ -1177,7 +1177,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 중복/다른 폼 질문 ID·빈 제목/선택지·잘못된 파일·revision 오류 거절; 실패 초안 유지 |
 | 확인 기준 | 편집 후 저장/취소가 구분되고 질문 ID와 응답 해석이 순서 변경에도 유지 |
 | 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [질문 타입/한도](../../FE/user-web/src/features/forms/model/form-editing.ts) |
-| 원본·후속 연결 | F058, F062 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F058, F062 / Q-003·Q-004·Q-005·Q-016·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-frm-003"></a>
 ### REQ-FRM-003 — 운영자: 폼 표현·제출 설정
@@ -1219,7 +1219,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 다른 고객 담당자/프로젝트·미게시 폼·복사/목 발송 실패 구분; 실제 메일/수신자 신원 보장 아님 |
 | 확인 기준 | 선택 문맥과 공유 이력 일치, 다른 고객의 담당자/프로젝트 조합 거절; 복사 실패/목 발송·실제 전달 구분. 현재 최신 게시본 방식을 채택하고 링크별 고정은 별도 확장; 고객/프로젝트 변경에 따른 종속 초안 초기화와 같은 ID 재선택 보존을 확인; 복사 자체는 새 공유 이력 없음 |
 | 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · [form-sharing.ts](<../../FE/user-web/src/features/forms/model/form-sharing.ts>) |
-| 원본·후속 연결 | F063 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F063 / Q-003·Q-004·Q-005·Q-016·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-frm-006"></a>
 ### REQ-FRM-006 — 운영자: 제출 내용 확인
@@ -1233,7 +1233,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 다른 폼/공간 응답·없는 연결 고객 거절; 이름/이메일로 CRM 고객 자동 생성/매칭 없음 |
 | 확인 기준 | 응답 당시 게시본·답변·명시적 연결만 보존하고 다른 폼/공간 자료를 노출하지 않음; 인쇄용 보기와 실제 인쇄 완료 구분 |
 | 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) |
-| 원본·후속 연결 | F057, F059, F061 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F057, F059, F061 / Q-003·Q-004·Q-005·Q-016·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-frm-007"></a>
 ### REQ-FRM-007 — 외부 응답자: 폼 제출
@@ -1261,7 +1261,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 타 대상·다른 키의 기삭제는 거절. 204 소실은 현재 권한과 원 소속으로 09에서 확인한다. 동일 실행 세대에서만 결합한 대상 재개·204 재생. 공개 11은 삭제 화면에서 호출하지 않는다. 원 제출 재전송으로 복원되지 않는다 |
 | 확인 기준 | 취소는 불변, 삭제 뒤 같은 제출 재시도로 응답이 복원되지 않음; 실제 보존/복구/파일 삭제 범위는 정책 필요 |
 | 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) |
-| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-sch"></a>
 ## 예약 설정·공개 슬롯

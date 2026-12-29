@@ -684,7 +684,7 @@ flowchart LR
 | 금액·날짜·일관성 | 청구 소유 원본에서 같은 기준일·허용 고객 전체의 미도래/기한 경과 잔액과 입금액을 계산한다. 고객 표에 합계나 통화 사본 없음 |
 | 기존 모델 후보·근거 | B07 고객과 업무 원본을 참조하고 B08에서 표시한다. B03은 전환 대조용이며 고객 탭별 저장 없음 |
 
-근거: [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) · F003, F021 / Q-002·Q-003·Q-006·Q-013·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) · F003, F021 / Q-002·Q-003·Q-005·Q-006·Q-013·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-cli-004"></a>
 ### REQ-CLI-004 — 운영자: 필요한 고객 정보 관리
@@ -1113,7 +1113,7 @@ flowchart LR
 | 금액·날짜·일관성 | 명시 0요율 허용, 공란 제외; 금액 양수 발송 규칙과 구분. 시간 원본의 허용 상한과 청구 기간·문서 합계의 상한은 독립이다. [편입 경계](COMMON/DB-SCHEMA/TIME.md#time-ports)에서 확인한다 |
 | 기존 모델 후보·근거 | B07 N:M 복사 후보, S3-R01/Q-013에서 이전 명세 정정; 독립 화면 테이블 불필요 |
 
-근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>); [time-entries](../../FE/user-web/src/features/time-tracking/components/time-entries.tsx); [project-time-panel](../../FE/user-web/src/features/projects/components/project-time-panel.tsx); [invoice-time-adapter](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts) · F072, F133 / Q-002·Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>); [time-entries](../../FE/user-web/src/features/time-tracking/components/time-entries.tsx); [project-time-panel](../../FE/user-web/src/features/projects/components/project-time-panel.tsx); [invoice-time-adapter](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts) · F072, F133 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 서비스
@@ -1195,7 +1195,7 @@ flowchart LR
 | 금액·날짜·일관성 | USD 패키지 금액, createdAt instant; 회사 현재값 소급 반영 안 함 |
 | 기존 모델 후보·근거 | B07 제안+B03 고객/B02 회사 후보 |
 
-근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · F030 / Q-003·Q-004·Q-005·Q-011·Q-020·Q-023 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · F030 / Q-003·Q-004·Q-005·Q-011·Q-020·Q-023·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-pro-002"></a>
 ### REQ-PRO-002 — 운영자: 제안 항목 구성
@@ -1213,7 +1213,7 @@ flowchart LR
 | 금액·날짜·일관성 | 동일 USD·비음수금액, 원본 서비스 변경이 제안 금액 변경 아님 |
 | 기존 모델 후보·근거 | B07 항목 후보; 서비스 FK 만 저장 불충분 |
 
-근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · F030 / Q-002·Q-005·Q-010·Q-011 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>) · F030 / Q-002·Q-003·Q-004·Q-005·Q-010·Q-011·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-pro-003"></a>
 ### REQ-PRO-003 — 운영자: 문서 표현 확인
@@ -1231,7 +1231,7 @@ flowchart LR
 | 금액·날짜·일관성 | HEX/alpha/폭 검증, 이미지 2MB, 금액 변경 없음 |
 | 기존 모델 후보·근거 | B07/D16 문서 표현 값; B05 조회 View 와 다른 객체 |
 
-근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-style](../../FE/user-web/src/features/proposals/model/proposal-style.ts) · F032, F034 / Q-003·Q-005·Q-011·Q-020·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-style](../../FE/user-web/src/features/proposals/model/proposal-style.ts) · F032, F034 / Q-003·Q-004·Q-005·Q-011·Q-020·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-pro-004"></a>
 ### REQ-PRO-004 — 운영자: 제안 전달
@@ -1249,7 +1249,7 @@ flowchart LR
 | 금액·날짜·일관성 | 상대 날짜 UTC 계산, 선택일 다음날 UTC0시 만료; 전달 instant |
 | 기존 모델 후보·근거 | B07 전달 의미. ProposalDelivery와 처리권·근거를 위한 ProposalDeliveryAttempt가 QUA-011에 대응한다. Q-027 제공 조건은 미확정 |
 
-근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>); [proposal-delivery](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts) · F036 / Q-002·Q-003·Q-005·Q-011·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>); [proposal-delivery](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts) · F036 / Q-002·Q-003·Q-004·Q-005·Q-011·Q-023·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-pro-005"></a>
 ### REQ-PRO-005 — 운영자: 유효기간·합의 상태 정리
@@ -1267,7 +1267,7 @@ flowchart LR
 | 금액·날짜·일관성 | 만료일 date-only·수락 instant; 수락에서 만료일 자체 차단 없음 |
 | 기존 모델 후보·근거 | B07 제안 상태 의미; 계약·청구 객체를 수락 부작용으로 만들지 않음 |
 
-근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-delivery](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts); [proposal-actions](../../FE/user-web/src/features/proposals/components/proposal-actions.tsx) · F031, F035, F037 / Q-001·Q-002·Q-005·Q-011 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-delivery](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts); [proposal-actions](../../FE/user-web/src/features/proposals/components/proposal-actions.tsx) · F031, F035, F037 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-011 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-pro-006"></a>
 ### REQ-PRO-006 — 운영자: 후속 업무 규칙 준비
@@ -1285,7 +1285,7 @@ flowchart LR
 | 금액·날짜·일관성 | 금액·실행일 없음. 제목·메시지 각 원문 1~175 코드 포인트, 순서는 추가 판본, 생성 시각 UTC |
 | 기존 모델 후보·근거 | B07 비교 후 별도 설정과 규칙, D11 예약 유형 참조. [기존 BE](EXISTING_BACKEND.md#proposal-be-5-15) |
 
-근거: [proposal-automation.ts](<../../FE/user-web/src/features/proposals/model/proposal-automation.ts>); [proposal-automation-settings](../../FE/user-web/src/features/proposals/components/proposal-automation-settings.tsx); [use-proposal-automation](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts) · F033 / Q-003·Q-005·Q-011·Q-015·Q-017·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-automation.ts](<../../FE/user-web/src/features/proposals/model/proposal-automation.ts>); [proposal-automation-settings](../../FE/user-web/src/features/proposals/components/proposal-automation-settings.tsx); [use-proposal-automation](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts) · F033 / Q-003·Q-004·Q-005·Q-011·Q-015·Q-017·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 계약
@@ -1326,7 +1326,7 @@ flowchart LR
 | 금액·날짜·일관성 | hourly/USD/end, 연체율 0.01% 단위, 요율>0·선금명시 0허용, 시작≤종료 date-only; plannedAmountMinor=rateMinor는 시간당 표시값. 당시 조건과 저장 영문 본문이 불일치하면 전환·서명을 중단한다 |
 | 기존 모델 후보·근거 | B07 계약 종속 값; 자동청구 일정/채권 원장 신설 안 함 |
 
-근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [contract-payment.ts](<../../FE/user-web/src/features/contracts/model/contract-payment.ts>) · F026 / Q-002·Q-005·Q-012·Q-015 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [contract-payment.ts](<../../FE/user-web/src/features/contracts/model/contract-payment.ts>) · F026 / Q-002·Q-003·Q-004·Q-005·Q-012·Q-015 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-con-003"></a>
 ### REQ-CON-003 — 운영자: 계약 읽기·편집 모드 전환
@@ -1344,7 +1344,7 @@ flowchart LR
 | 금액·날짜·일관성 | 단계번호는 시점/문서 버전 아님 |
 | 기존 모델 후보·근거 | B07 유형값+B08 가이드, 자유조항 편집 모델 신설 안 함 |
 
-근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) · F026, F027, F028 / Q-003·Q-004·Q-005·Q-012·Q-025·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) · F026, F027, F028 / Q-003·Q-004·Q-005·Q-012·Q-025·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-con-004"></a>
 ### REQ-CON-004 — 작성자: 본인 서명 단계 기록
@@ -1385,7 +1385,7 @@ flowchart LR
 | 금액·날짜·일관성 | total/paid/잔액 USD, 발행/기한 date-only |
 | 기존 모델 후보·근거 | B07 청구 원본+B08 조회 |
 
-근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · F070 / Q-002·Q-003·Q-013·Q-014·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · F070 / Q-002·Q-003·Q-005·Q-013·Q-014·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-inv-002"></a>
 ### REQ-INV-002 — 운영자: 청구 초안 생성
@@ -1403,7 +1403,7 @@ flowchart LR
 | 금액·날짜·일관성 | USD, issued≤due/until date-only, 반복 interval/unit 는 설정 |
 | 기존 모델 후보·근거 | B07 청구 후보, 고객 subscription 청구와 D13 제품 구독 분리 |
 
-근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [invoice-document.ts](<../../FE/user-web/src/features/invoices/model/invoice-document.ts>) · F071 / Q-002·Q-003·Q-004·Q-005·Q-013·Q-015·Q-020 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [invoice-document.ts](<../../FE/user-web/src/features/invoices/model/invoice-document.ts>) · F071 / Q-002·Q-003·Q-004·Q-005·Q-013·Q-015·Q-020·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-inv-003"></a>
 ### REQ-INV-003 — 운영자: 청구 내용 수정
@@ -1421,7 +1421,7 @@ flowchart LR
 | 금액·날짜·일관성 | 일반수량 4자리/가격 2자리, 할인후세금 half-up, 각계산값상한 99,999,999,999minor |
 | 기존 모델 후보·근거 | B07/D16 후보, 금액값과 문서 표현을 generic 문자열만으로 처리 불가 |
 
-근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [create-invoice-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>) · [금액/항목 검증](../../FE/user-web/src/features/invoices/model/invoice-content.ts) · F073, F074 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-010·Q-013·Q-014·Q-020·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [create-invoice-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>) · [금액/항목 검증](../../FE/user-web/src/features/invoices/model/invoice-content.ts) · F073, F074 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-010·Q-013·Q-014·Q-020·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-inv-004"></a>
 ### REQ-INV-004 — 운영자: 시간 기반 청구
@@ -1439,7 +1439,7 @@ flowchart LR
 | 금액·날짜·일관성 | 요율 0 허용/공란 제외, 동일 요율 그룹·수량 3자리 표시·금액은 원본 합계 |
 | 기존 모델 후보·근거 | B07 N:M snapshot 후보; S3-R01/Q-013 정정, 다른 문서 중복 차단을 새 제약으로 확정하지 않음 |
 
-근거: [invoice-time-editor.tsx](<../../FE/user-web/src/features/invoices/components/invoice-time-editor.tsx>) · [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [시간 수량/금액](../../FE/user-web/src/features/invoices/model/invoice-time.ts); [invoice-time-adapter](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts) · F072 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [invoice-time-editor.tsx](<../../FE/user-web/src/features/invoices/components/invoice-time-editor.tsx>) · [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [시간 수량/금액](../../FE/user-web/src/features/invoices/model/invoice-time.ts); [invoice-time-adapter](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts) · F072 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 별도 API 검토 보완: 같은 시간의 문서 간 초안 편입은 허용되지만, 발송/예약 시 다른 청구서의 취소되지 않은 delivery snapshot에 포함된 시간과 중복되면 거절한다. 원본 시간/billingStatus는 변경하지 않으며 예약 취소는 해당 delivery만 제외한다(S4-V05 정정). [근거](../../FE/user-web/src/features/invoices/data/invoice-delivery-adapter.ts).
 
@@ -1497,7 +1497,7 @@ flowchart LR
 | 금액·날짜·일관성 | 발송합계>0, 예약발행일 UTC 오늘이후, 사건 instant 와날짜분리 |
 | 기존 모델 후보·근거 | B07 과거 전달 구조와 구분. 5-19 내구성 있는 제출·결과 복구, 실제 공급자 조건은 별도 확인 |
 
-근거: [invoice-delivery.ts](<../../FE/user-web/src/features/invoices/model/invoice-delivery.ts>) · F075 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013·Q-014·Q-015·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [invoice-delivery.ts](<../../FE/user-web/src/features/invoices/model/invoice-delivery.ts>) · F075 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013·Q-014·Q-015·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 별도 API 검토 보완: 같은 시간의 문서 간 초안 편입은 허용되지만, 발송/예약 시 다른 청구서의 취소되지 않은 delivery snapshot에 포함된 시간과 중복되면 거절한다. 원본 시간/billingStatus는 변경하지 않으며 예약 취소는 해당 delivery만 제외한다(S4-V05 정정). [근거](../../FE/user-web/src/features/invoices/data/invoice-delivery-adapter.ts).
 
@@ -1517,7 +1517,7 @@ flowchart LR
 | 금액·날짜·일관성 | 0<금액≤잔액, 입금일≤UTC 오늘, 기록시각 instant; 양수 총액을 모두 받은 경우만 Paid |
 | 기존 모델 후보·근거 | B07 입금원장후보, D12 조회투영연결; 실제 PG 결과아님 |
 
-근거: [invoice-receipt.ts](<../../FE/user-web/src/features/invoices/model/invoice-receipt.ts>) · [invoice-receipt-adapter.ts](<../../FE/user-web/src/features/invoices/data/invoice-receipt-adapter.ts>) · [invoice-document.ts](<../../FE/user-web/src/features/invoices/model/invoice-document.ts>) · F077 / Q-002·Q-003·Q-004·Q-005·Q-013·Q-014·Q-018·Q-022·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [invoice-receipt.ts](<../../FE/user-web/src/features/invoices/model/invoice-receipt.ts>) · [invoice-receipt-adapter.ts](<../../FE/user-web/src/features/invoices/data/invoice-receipt-adapter.ts>) · [invoice-document.ts](<../../FE/user-web/src/features/invoices/model/invoice-document.ts>) · F077 / Q-002·Q-003·Q-004·Q-005·Q-013·Q-014·Q-018·Q-022·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-inv-009"></a>
 ### REQ-INV-009 — 운영자: 온라인 수납 준비
@@ -1535,7 +1535,7 @@ flowchart LR
 | 금액·날짜·일관성 | UTC 확인·재요청·실행·처리권·결과 확인 기한 분리. 실거래 금액 없음. 구독형 전달·입금 검사는 같은 transaction에서 연결 현재값 사용 |
 | 기존 모델 후보·근거 | B07 후보를 구체화했다. UserOAuthAccount·제품 구독·입금과 분리한다. 실제 외부 경로는 Q-027 조건부 |
 
-근거: [payment-types.ts](<../../FE/user-web/src/features/invoices/model/payment-types.ts>) · [create-invoice-payment-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts>) · F078, F079 / Q-003·Q-004·Q-005·Q-014·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [payment-types.ts](<../../FE/user-web/src/features/invoices/model/payment-types.ts>) · [create-invoice-payment-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts>) · F078, F079 / Q-003·Q-004·Q-005·Q-014·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 폼
@@ -1558,7 +1558,7 @@ flowchart LR
 | 금액·날짜·일관성 | 생성 instant, 내용/설정 revision 별도 |
 | 기존 모델 후보·근거 | B07 폼 후보; 프로젝트 연결은 공유/응답의 선택 문맥이지 폼 원본 소유 아님 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · F049, F050, F051, F052, F057 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · F049, F050, F051, F052, F057 / Q-003·Q-004·Q-005·Q-016·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-002"></a>
 ### REQ-FRM-002 — 운영자: 질문 편집
@@ -1576,7 +1576,7 @@ flowchart LR
 | 금액·날짜·일관성 | 질문 타입 13종·필수 규칙, 표시 전용 요소는 답변 없음; 파일 2MB |
 | 기존 모델 후보·근거 | B07 종속 질문 후보, 질문마다 별도 물리 테이블 요구 아님 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [질문 타입/한도](../../FE/user-web/src/features/forms/model/form-editing.ts) · F058, F062 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [질문 타입/한도](../../FE/user-web/src/features/forms/model/form-editing.ts) · F058, F062 / Q-003·Q-004·Q-005·Q-016·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-003"></a>
 ### REQ-FRM-003 — 운영자: 폼 표현·제출 설정
@@ -1630,7 +1630,7 @@ flowchart LR
 | 금액·날짜·일관성 | createdAt instant·메시지 원문, 목은 실제 전달시각 생성 안 함. live 발송시각은 공급자 확증 때만 |
 | 기존 모델 후보·근거 | B07 공유 의미 후보, 링크복사 이벤트별 원장 불필요 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · [form-sharing.ts](<../../FE/user-web/src/features/forms/model/form-sharing.ts>) · F063 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · [form-sharing.ts](<../../FE/user-web/src/features/forms/model/form-sharing.ts>) · F063 / Q-003·Q-004·Q-005·Q-016·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-006"></a>
 ### REQ-FRM-006 — 운영자: 제출 내용 확인
@@ -1648,7 +1648,7 @@ flowchart LR
 | 금액·날짜·일관성 | 응답 createdAt instant·질문 날짜답변 date-only |
 | 기존 모델 후보·근거 | B07 응답후보, 고객회사/담당자 객체와 독립 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · F057, F059, F061 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · F057, F059, F061 / Q-003·Q-004·Q-005·Q-016·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-007"></a>
 ### REQ-FRM-007 — 외부 응답자: 폼 제출
@@ -1684,7 +1684,7 @@ flowchart LR
 | 금액·날짜·일관성 | 삭제 확인은 업무 상태; 별도 보존 기간 숫자 없음 |
 | 기존 모델 후보·근거 | B07 보존 보완, receipt 까지 cascade 삭제 불가 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 예약
