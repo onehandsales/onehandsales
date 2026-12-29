@@ -1920,15 +1920,15 @@ flowchart LR
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
 | 객체·업무 의미 | 은행 연결 안내/진행 상태; 실제 계좌/거래 없음 |
-| 관계·수량·필수/선택 | 공간 연결 의도 0..1, 원장 거래와 신규 관계 없음 |
-| 소유권·접근 | Owner 연결 시도 |
-| 저장·상태·삭제/보존 | V/M 안내·실패·취소, 기존 원장 유지 |
+| 관계·수량·필수/선택 | 목의 사용자·공간 쌍마다 마지막 시도 표시 0..1. 내부 시도는 방문 판본과 의도별로 여럿일 수 있다. 원장 거래와 신규 관계 없음 |
+| 소유권·접근 | 비초대 일반 소속과 Owner의 미연결 상태·소개, Owner의 모의 진행. 자기 시도만 참조하며 접근 거절을 상태 없음으로 바꾸지 않는다 |
+| 저장·상태·삭제/보존 | 목 메모리. 진행 취소·문맥 무효화와 전체 reset을 구분한다. 원장·수입·비용은 불변이고 실제 은행 자격·거래 저장 없음 |
 | 참조·독립 복사·시점값 | 지원 상태 참조, 가상 시도를 실제 은행 계좌로 복사 안 함 |
 | 독립/함께 확정 | 외부 확정/거래 저장 없음 |
 | 금액·날짜·일관성 | 실제 잔고/정산시각 생성 안 함 |
 | 기존 모델 후보·근거 | B08 현재 안내, 실제 은행 데이터 구조는 외부 조건 후속 |
 
-근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · F014 / Q-003·Q-019·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · F014 / Q-003·Q-019·Q-027 — [처리 기준](OPEN_QUESTIONS.md) [bank-connection-commands.ts](../../FE/user-web/src/features/bookkeeping/data/bank-connection-commands.ts) · [use-bank-connection.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-bank-connection.ts)
 
 
 ## 설정
@@ -2069,7 +2069,7 @@ flowchart LR
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
 | 객체·업무 의미 | 연동/가져오기 카탈로그·목적지 |
-| 관계·수량·필수/선택 | 안내→지원 비용 CSV 또는 미지원 목적지, 신규 외부 계정 없음 |
+| 관계·수량·필수/선택 | 설정 화면이 지원하는 비용 CSV의 입력·결과 창을 소유하고 생성 거래는 LED-007의 비용 원본이다. 내보내기는 장부로 이동하며 미지원 안내로 외부 계정을 생성하지 않는다 |
 | 소유권·접근 | 현재 계정/영역 접근, 비용 반입은 Owner |
 | 저장·상태·삭제/보존 | C/V, 안내 종료 시 기존 업무 유지 |
 | 참조·독립 복사·시점값 | 지원 상태/목적지 참조 |
@@ -2359,14 +2359,14 @@ flowchart LR
 | --- | --- |
 | 객체·업무 의미 | 처리 상태·대상 버전·확정 결과 식별 |
 | 관계·수량·필수/선택 | 요청 1→대상/의도 1, 확정 결과 0..1; 토스트마다 원장을 만들지 않음 |
-| 소유권·접근 | 현재 사용자/공간/대상에 결과 적용 |
+| 소유권·접근 | 현재 사용자/공간/대상에 결과 적용. 별도 Admin 확인은 업무 공간과 분리한 현재 앱·시도 세대로 판정 |
 | 저장·상태·삭제/보존 | V 상태와 M/S 확정 결과 분리, 저장 후 조회 실패는 재조회 |
 | 참조·독립 복사·시점값 | 초안/저장본/저장된 snapshot 구별 |
 | 독립/함께 확정 | 각 기능의 명시 확정 단위, 이전 완료 업무를 취소하지 않음 |
 | 금액·날짜·일관성 | revision과 요청 세대 분리, 성공 시각을 추정해 생성하지 않음 |
 | 기존 모델 후보·근거 | B07/D16의 필요한 결과 식별과 B08 UI 상태; Q-028 예외 유지 |
 
-근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-028 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-qua-003"></a>
 ### REQ-QUA-003 — 멤버: 업무를 다시 이어가기

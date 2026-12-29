@@ -1,5 +1,7 @@
 # 2단계 기능명세서 — 현재 FE 기준
 
+2026-12-29 KST · [6단계 1차 검토 결과](EXECUTION_PLAN.md#stage6-round1-result) · [125개별 근거](EXECUTION_PLAN.md#stage6-round1-items). 목·실제 소비와 운영 전환 시 필요한 보호 조건을 각 ID의 검증·복귀에 구분했다. 계약 draft.
+
 4단계 연결: [요구125개→API 후보](API_OUTLINE.md#requirement-map)와 [계약 정본](COMMON/API-SPEC/COMMON.md)을 추가했다. 요구125개를 유지하고 시간 편입/발송의 수용 기준 및 INV-005/006의 잘못 연결된 설명을 실제 소스에 맞춰 동기화했다. 변경 근거는 S4-V05/V12다. API 윤곽은draft·별도 검토·보완 완료/후속 잔여 유지이다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)는 별도 검토·보완 완료 / 후속 미결·검증 잔여 유지이고 [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-29 별도 검토·보완 완료, 실제 구현은 미착수다.
 
 작성·검토일: 2026-12-16 KST · 검토 기준 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **3차 소스 대조·보완 / 실행 검증 한계 기록**
@@ -155,12 +157,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | 비로그인 `/blog`, `/blog/:slug` |
-| 입력·검증 | 검색어·카테고리·글/관련 글 선택 |
+| 입력·검증 | 검색어·카테고리·글/관련 글 선택. 목의 q는 처음 256 UTF-16 단위다. General은 전체, 나머지는 선택 분류에서 ko·ja·en 중 한 언어의 제목+공백+요약을 trim한 검색어로 대소문자 무시 부분 비교한다. 6개씩 표시한다 |
 | 처리·상태·저장/연결 | 검색/분류에 맞는 목록을 보여주고 정확한 slug의 본문과 관련 글로 이동 |
-| 취소·복귀 | 글에서 목록 복귀 시 진입 문맥 사용; 글 열기는 업무 생성 없음 |
+| 취소·복귀 | 글에서 목록 복귀 시 진입 문맥 사용; 글 열기는 업무 생성 없음. 조합 중 확정을 미루고 변경한 검색은 200ms 후 현재 방문에서만 replace하며 page를 해제한다. 마지막 범위로 보정한 페이지와 미수록 글을 구별한다 |
 | 오류·재시도 | 검색 0건과 없는 글을 구분; 알 수 없는 slug에 다른 글을 대신 표시하지 않음 |
 | 확인 기준 | 직접 글 주소·검색 결과·빈 결과·목록 복귀가 연결되고 잘못된 글은 없는 상태 표시 |
-| 코드/기준 근거 | [article-catalog.ts](<../../FE/user-web/src/features/public-content/data/article-catalog.ts>) |
+| 코드/기준 근거 | [article-catalog.ts](<../../FE/user-web/src/features/public-content/data/article-catalog.ts>). 추가 근거 [use-blog-search.ts](../../FE/user-web/src/features/public-content/hooks/use-blog-search.ts) |
 | 원본·후속 연결 | F005, F006, F007 / Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-pub-006"></a>
@@ -169,12 +171,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | `/help`, `/help/collections/:collectionId`, `/help/articles/:articleId` |
-| 입력·검증 | 검색어·컬렉션·기사·목차 항목 |
+| 입력·검증 | 검색어·컬렉션·기사·목차 항목. 도움말은 명시 제출이다. q의 앞 256 UTF-16 단위를 trim하고 컬렉션 안에서 aliases와 한·일 제목을 부분 비교한다. 2521928에는 기사 4409019도 포함한다. 기사 주소는 첫 하이픈 앞 ID로 찾아 예전 slug를 허용한다 |
 | 처리·상태·저장/연결 | 검색→컬렉션/기사, 목차→해당 본문 위치; 표시 기사의 읽기 위치와 돌아갈 문맥 유지 |
-| 취소·복귀 | 닫기/뒤로 가기는 도움말 진입 화면으로 복귀; 업무 원본 불변 |
-| 오류·재시도 | 없는 기사/분류·빈 검색을 구분하고 잘못된 외부 복귀 주소 사용 금지 |
+| 취소·복귀 | 닫기/뒤로 가기는 도움말 진입 화면으로 복귀; 업무 원본 불변. 목록·기사에서 검색하면 /help, 컬렉션이면 현재 경로를 유지한다. 조합 중 제출을 차단한다. 허용된 도움말·지원·고객 포털 출처만 내부 복귀에 사용한다 |
+| 오류·재시도 | 없는 기사/분류·빈 검색을 구분하고 잘못된 외부 복귀 주소 사용 금지. 주소 lang이 없거나 첫 값이 en일 때 본문·검색을 제공한다. 다른 값은 언어 미제공 안내에서 lang만 제거하고 같은 경로와 나머지 query·hash·state를 유지한다. 앱의 표시 언어 전환과 별개다 |
 | 확인 기준 | 검색·분류에서 같은 기사로 진입하고 목차·뒤로 가기가 맞는 위치로 연결 |
-| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/help/index.tsx>) · [help-context.ts](<../../FE/user-web/src/features/public-help/data/help-context.ts>) |
+| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/help/index.tsx>) · [help-context.ts](<../../FE/user-web/src/features/public-help/data/help-context.ts>). 추가 근거 [use-help-search-form.ts](../../FE/user-web/src/features/public-help/hooks/use-help-search-form.ts) · [help-catalog.ts](../../FE/user-web/src/features/public-help/data/help-catalog.ts) · [help-index.tsx](../../FE/user-web/src/features/public-help/components/help-index.tsx) · [help-navigation.ts](../../FE/user-web/src/features/public-help/data/help-navigation.ts) |
 | 원본·후속 연결 | F065, F066 / Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-pub-007"></a>
@@ -184,11 +186,11 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | --- | --- |
 | 진입·접근 | 도움말 기사 하단 평가, 해당 기사 ID |
 | 입력·검증 | negative/neutral/positive 반응 중 하나 |
-| 처리·상태·저장/연결 | 선택→저장 중→저장/오류; 기사별 반응을 로컬 저장하고 다른 기사 평가는 유지 |
+| 처리·상태·저장/연결 | 선택→저장 중→저장/오류; 기사별 반응을 로컬 저장하고 다른 기사 평가는 유지. 도움말 Provider가 살아 있는 동안의 기사별 메모리다. 저장 시 현재 방문 키와 목 판본을 확인한다. 새 문서·도움말 재마운트 이후 복원이나 외부 전송을 약속하지 않는다 |
 | 취소·복귀 | 취소 버튼은 저장 진행 중 요청을 중단; 저장된 평가 전체 삭제 기능을 의미하지 않음 |
 | 오류·재시도 | 실패 시 같은 기사·선택으로 재시도; 취소된 지연 결과를 성공 상태로 덮지 않음 |
 | 확인 기준 | 성공 시 해당 기사의 선택만 반영, 진행 중 취소/실패 시 성공 표시나 타 기사 변경 없음 |
-| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/help/index.tsx>) · [help-context.ts](<../../FE/user-web/src/features/public-help/data/help-context.ts>) · [help-feedback.tsx](<../../FE/user-web/src/features/public-help/components/help-feedback.tsx>) |
+| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/help/index.tsx>) · [help-context.ts](<../../FE/user-web/src/features/public-help/data/help-context.ts>) · [help-feedback.tsx](<../../FE/user-web/src/features/public-help/components/help-feedback.tsx>). 추가 근거 [help-provider.tsx](../../FE/user-web/src/features/public-help/components/help-provider.tsx) · [use-help-feedback.ts](../../FE/user-web/src/features/public-help/hooks/use-help-feedback.ts) |
 | 원본·후속 연결 | F066 / Q-005·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-pub-008"></a>
@@ -225,12 +227,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | 공개 템플릿 목록/유형/상세; 실제 주소는 카탈로그 참조 |
-| 입력·검증 | 유형·검색·업종/분류·템플릿 선택 |
+| 입력·검증 | 유형·검색·업종/분류·템플릿 선택. 유형은 type 우선, 없으면 주소의 유형을 쓴다. 업종과 교집합에서 세 언어 제목을 부분 비교하고 24개씩 표시한다. 목 q는 앞 256 UTF-16 단위, 조합 중에는 대기하고 변경 후 200ms에 page를 지워 현재 이력을 교체한다 |
 | 처리·상태·저장/연결 | 목록 조건→상세→사용/맞춤 CTA→해당 양식 선택 의도를 가입에 인계 |
-| 취소·복귀 | 상세에서 기존 목록 문맥으로 복귀; 탐색만으로 계정 문서 생성 없음 |
+| 취소·복귀 | 상세에서 기존 목록 문맥으로 복귀; 탐색만으로 계정 문서 생성 없음. 검색 지우기와 유형·업종 초기화를 구별한다. 목록은 catalog, 관찰 별칭은 상세 경로에도 쓰이며 검색 결과에 자동 추가되지 않는다 |
 | 오류·재시도 | 없는 템플릿·본문 미수록·사용 불가를 구분하고 다른 양식을 대체 생성하지 않음 |
 | 확인 기준 | 필터와 상세의 양식이 일치하고 가입 인계에서 선택 의도 보존 |
-| 코드/기준 근거 | [template-catalog.ts](<../../FE/user-web/src/features/public-template/data/template-catalog.ts>) · [template-reader.ts](<../../FE/user-web/src/features/public-template/data/template-reader.ts>) |
+| 코드/기준 근거 | [template-catalog.ts](<../../FE/user-web/src/features/public-template/data/template-catalog.ts>) · [template-reader.ts](<../../FE/user-web/src/features/public-template/data/template-reader.ts>). 추가 근거 [use-template-search.ts](../../FE/user-web/src/features/public-template/hooks/use-template-search.ts) |
 | 원본·후속 연결 | F055, F056, F069 / Q-023·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-pub-011"></a>
@@ -243,8 +245,8 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | InvoiceDownloads는 file 있는 형식만 정적 링크로 연다. 나머지는 로컬 안내, 사용/가입 CTA는 별도 인계다 |
 | 취소·복귀 | 안내 닫기는 미저장 선택만 종료 |
 | 오류·재시도 | G06 실제 파일 수신·Office 대기 유지; 링크 열기만으로 파일 정상 수신/열람 성공 처리하지 않음 |
-| 확인 기준 | 제공 가능한 파일만 실제 수신 성공으로 표시하고 미제공·실패는 구분 |
-| 코드/기준 근거 | [template-catalog.ts](<../../FE/user-web/src/features/public-template/data/template-catalog.ts>) · [template-reader.ts](<../../FE/user-web/src/features/public-template/data/template-reader.ts>) |
+| 확인 기준 | 파일이 있으면 다운로드 링크, 없으면 안내만 제공한다. 클릭만으로 실제 수신 성공을 표시하지 않는다. 현재 5개 자료 카드에서 카드당 Excel·Word·PDF 링크와 Google Sheets·Docs 안내를 구별한다. 수신·열기 판정은 별도다 |
+| 코드/기준 근거 | [template-catalog.ts](<../../FE/user-web/src/features/public-template/data/template-catalog.ts>) · [template-reader.ts](<../../FE/user-web/src/features/public-template/data/template-reader.ts>). 추가 근거 [invoice-downloads.tsx](../../FE/user-web/src/features/public-template/components/invoice-downloads.tsx) |
 | 원본·후속 연결 | F069 / Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-pub-012"></a>
@@ -253,10 +255,10 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | 비로그인 `/invoice-generator` |
-| 입력·검증 | 발신/고객 이름·주소는 선택, 기한은1900년 이후 유효 YYYY-MM-DD; UI 항목 최대100행, 활성 행 설명 필수·수량/단가 각각0~1000000(0 허용), 완전 빈 행 제외. 통화 KRW/JPY/USD/EUR·할인/세금0~100 소수2자리·로고 |
-| 처리·상태·저장/연결 | 수량 최대 소수3자리·단가2자리, 할인 후 세금·센트 반올림으로 미리보기; 완성 초안을 가입 의도로 전달 |
+| 입력·검증 | 발신/고객 이름·주소는 선택, 기한은1900년 이후 유효 YYYY-MM-DD; UI 항목 최대100행, 활성 행 설명 필수·수량/단가 각각0~1000000(0 허용), 완전 빈 행 제외. 통화 KRW/JPY/USD/EUR·할인/세금0~100 소수2자리·로고. 로고는 목에서 PNG·JPEG·WebP·GIF MIME, 최대 2,097,152바이트와 실제 이미지 판독을 검사한다. 0바이트를 크기만으로 거르지 않아도 실제 decode 실패로 반영을 막는다. 공개 방문의 File 한 개이며 회사 로고 수신이 아니다 |
+| 처리·상태·저장/연결 | 수량 최대 소수3자리·단가2자리, 할인 후 세금·센트 반올림으로 미리보기; 완성 초안을 가입 의도로 전달. 초기 기한 2024-02-15·기본 세율 15와 할인율 0은 표본이다. 수량·단가는 trim 후 정수부 1~7자리이며 끝 소수점도 허용한다. 이 공개 계산기는 네 통화 모두 1/100 표시 단위로 행마다 절반 올림한 뒤 합산하고 할인·세금도 각각 절반 올림한다 |
 | 취소·복귀 | 편집/행 제거는 독립 공개 초안만 변경; 앱 청구서 자동 생성 없음; 새 문서의 초안 영속성 보장 없음 |
-| 오류·재시도 | 활성 항목 최소1개·설명 필수·수량/단가 범위/소수·비율·유효 날짜 검사. 지수/음수/과도한 숫자를 거절하고 오류 항목을 안내; 인계 성공을 만들지 않음 |
+| 오류·재시도 | 활성 항목 최소1개·설명 필수·수량/단가 범위/소수·비율·유효 날짜 검사. 지수/음수/과도한 숫자를 거절하고 오류 항목을 안내; 인계 성공을 만들지 않음. 다른 이미지 선택·제거로 늦은 성공을 무효화하고 임시 URL을 해제한다. 읽는 중 제출·이탈 뒤 완료를 막고 인계 실패 시 현재 초안으로 재시도한다 |
 | 확인 기준 | 항목/합계가 일치하고 언어 전환·인계에서 값 보존; 로그인 업무 청구서가 임의 생성되지 않음 |
 | 코드/기준 근거 | [use-invoice-generator.ts](<../../FE/user-web/src/features/public-invoice/hooks/use-invoice-generator.ts>) · [index.tsx](<../../FE/user-web/src/pages/auth-boundary/index.tsx>); [invoice-draft](../../FE/user-web/src/features/public-invoice/model/invoice-draft.ts) |
 | 원본·후속 연결 | F134 / Q-002·Q-013·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
@@ -272,12 +274,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | 비로그인 `/signup`, 공개 선택 의도 포함 가능 |
-| 입력·검증 | 이름1~100자, 이메일 형식/최대256자, 비밀번호10~128자·대소문자/숫자/기호 중3종, 로컬 captcha 확인 |
+| 입력·검증 | 이름1~100자, 이메일 형식/최대256자, 비밀번호10~128자·대소문자/숫자/기호 중3종, 로컬 captcha 확인. 목은 이름·이메일의 원문 길이를 먼저 제한하는 조건과 trim 결과의 필수·형식 조건을 함께 쓴다. 비밀번호 분류는 ASCII 소문자·대문자·숫자·그 외다. 공백이나 비ASCII도 마지막 부류라는 사실은 운영 보안 강도의 증거가 아니다 |
 | 처리·상태·저장/연결 | 검증→중복 계정 확인→목 가입→회사 초기 설정/인계; 동일 가입 의도의 중복 생성 방지. 일반 가입은 계정 결과에 초기 공간 ID와 Owner 문맥도 함께 만들며 회사 정보는 온보딩에서 별도 저장. 기존 공간의 초대 수락과 구분 live 일반 가입이 새 공간을 확정할 때만 [청구 설정 초기화](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)도 포함한다. |
 | 취소·복귀 | 제출 전 이탈은 미생성, 확인 시나리오의 미확인 초안만 해당 취소 경로에서 정리. 확정 후 온보딩 이탈은 계정 삭제가 아니며 요청 중 이탈만으로 서버 실패를 단정하지 않음 |
 | 오류·재시도 | 필드 오류/중복/저장 실패 구분; captcha는 실제 봇 검증 아님; 예시 자격을 기존 계정으로 안내하지 않음 |
 | 확인 기준 | 정상 가입은 하나의 계정에 연결되고 실패/중복 제출은 별도 계정을 만들지 않음; 후속 영속성 필요 |
-| 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
+| 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>). 추가 근거 [auth-validation.ts](../../FE/user-web/src/features/mock-auth/model/auth-validation.ts) · [use-signup.ts](../../FE/user-web/src/features/mock-auth/hooks/use-signup.ts) |
 | 원본·후속 연결 | F002, F086, F134 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-auth-002"></a>
@@ -390,11 +392,11 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | --- | --- |
 | 진입·접근 | 앱 전역 검색, 로그인·공간 및 대상 접근 필요 |
 | 입력·검증 | 검색어로 고객/프로젝트/할 일/청구/계약/제안 6종을 함께 찾는다. 빈 값은 현재 허용된 최근 방문 최대 20쌍이다 |
-| 처리·상태·저장/연결 | 허용된 검색 결과를 종류+ID로 식별→정확한 상세로 이동한다. 동명 행도 종류와 ID로 구분한다. 초대는 허용된 프로젝트와 활성 작업만 검색하고 프로젝트 단계는 가린다. 원본 상세에 성공한 방문만 기록한다. 검색 자체와 바로가기는 분리한다. |
+| 처리·상태·저장/연결 | 허용된 검색 결과를 종류+ID로 식별→정확한 상세로 이동한다. 동명 행도 종류와 ID로 구분한다. 초대는 허용된 프로젝트와 활성 작업만 검색하고 프로젝트 단계는 가린다. 원본 상세에 성공한 방문만 기록한다. 검색 자체와 바로가기는 분리한다. 목은 조합이 끝난 뒤 200ms에 확정한다. 공란이면 actor·공간별 최근 종류+ID를 현재 결과와 교차한다. contracts·계약서·契約書 중 하나가 비어 있지 않은 확정어를 포함하고 조회 오류가 없으면 계약 목록 바로가기를 앞에 둔다. 이 라벨 비교만으로 권한을 보장할 수 없다. 운영은 NAV-02가 계약 탐색을 허용할 때만 제공하며 행·총수·최근 방문에서 제외한다 |
 | 취소·복귀 | 검색 닫기는 결과/최근 방문의 삭제 아님; 상세에서 진입 문맥 복귀 |
-| 오류·재시도 | 접근 불가/삭제된 최근 대상은 열리지 않음; 빈 결과와 조회 실패 구분 |
+| 오류·재시도 | 접근 불가/삭제된 최근 대상은 열리지 않음; 빈 결과와 조회 실패 구분. 조건·방문이 바뀌면 이전 선택·Retry를 막고 현재 대상 권한을 다시 검사한다. 초대 범위에서 사라진 계약을 라벨, 최근 목록, 복귀 화면으로 열지 않는다 |
 | 확인 기준 | 같은 제목의 다른 종류를 구분하며 권한 있는 결과만 정확한 상세로 이동 |
-| 코드/기준 근거 | [create-search-store.ts](<../../FE/user-web/src/features/global-search/data/create-search-store.ts>) |
+| 코드/기준 근거 | [create-search-store.ts](<../../FE/user-web/src/features/global-search/data/create-search-store.ts>). 추가 근거 [use-search-dialog.ts](../../FE/user-web/src/features/global-search/hooks/use-search-dialog.ts) · [search-sources.ts](../../FE/user-web/src/features/global-search/data/search-sources.ts) |
 | 원본·후속 연결 | F113 / Q-002·Q-003·Q-004·Q-005·Q-011·Q-012·Q-013·Q-015·Q-025·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-nav-003"></a>
@@ -417,7 +419,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | 공개/보호 경로 직접 진입·별칭·없는 ID·렌더 오류 |
-| 입력·검증 | 주소·허용 내부 복귀값·재시도 |
+| 입력·검증 | 주소·허용 내부 복귀값·재시도. 초대 소속은 /app 및 /app/pending/projects에서 /app/projects로, /app/pending/tasks에서 /app/tasks로 교체한다. 프로젝트 ID 표기는 보존한다. 본인 프로필·알림·계정 모드와 프로젝트·할 일 경로만 허용하며 pending 별칭 진입이 실제 시간 화면의 열람권까지 부여하지 않는다 |
 | 처리·상태·저장/연결 | 별칭은 정해진 경로로 연결; 없는 주소/대상·권한 거절·오류 화면은 각 경계에 맞춰 복귀 제공 |
 | 취소·복귀 | 내부 뒤로/목록 복귀와 렌더 오류 복귀를 구분. RouteFailure의 홈 링크는 `<a href="/">` 전체 문서 이동이므로 목 계정·업무·미저장 타이머 보존을 보장하지 않음; 명시 Reset 버튼 호출 여부와 문서 재생성은 별개 |
 | 오류·재시도 | 무한 리다이렉트·임의 대상 대체·보호 정보 노출 금지; 재시도는 현재 대상/접근 문맥으로 실행 |
@@ -984,12 +986,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | 계약 목록/상세·가이드는 각각의 계약 읽기 범위. 작성자 주소·서명명·지급 조건을 포함한 상세와 로고는 허용 역할만 접근한다. 계약 유형 변경은 Owner·Drafted이며, 개인 가이드 진행과 구분 |
-| 입력·검증 | 계약 ID·가이드 단계·Fully Editable 전환 확인 |
+| 입력·검증 | 계약 ID·가이드 단계·Fully Editable 전환 확인. 목 목록은 선택 프로젝트와 계약 제목+공백+계약 당시 상대명 조건의 교집합이다. 양쪽을 소문자로 바꿔 부분 비교하고 q를 trim하지 않는다. 고객의 현재 명칭·상태를 보충하지 않는다 |
 | 처리·상태·저장/연결 | 전환 시 같은 계약 유형만 변경. 가이드의 다음/이전/닫기/완료는 작업공간+로그인 사용자+계약별 메모리 상태이며 다른 사용자와 공유하지 않음; 계약 revision·본문·서명 상태와 별개이고 새 문서 복구는 보장하지 않음. 작성본 로고를 표시하고 SOW는 이름만 노출한다. 고객용 파일 제공 기능을 추가하지 않는다 |
 | 취소·복귀 | 전환 취소는 기존 유형 유지; 가이드 닫기는 문서 저장 아님 |
 | 오류·재시도 | Finalized 변경/대상 충돌은 거절. 작성 중 이미 전환된 동일 유형은 기대 판본 0·1에서만 무변경; Fully Editable 표시가 실제 자유 조항 편집 지원을 뜻하지 않음 |
 | 확인 기준 | 같은 계약을 유지하며 전환 취소는 기존 모드 보존; 확정 문서 모드 변경이나 실제 없는 편집 능력을 약속하지 않음 |
-| 코드/기준 근거 | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) |
+| 코드/기준 근거 | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>). 추가 근거 [contract-list.tsx](../../FE/user-web/src/features/contracts/components/contract-list.tsx) · [use-contract-search.ts](../../FE/user-web/src/features/contracts/hooks/use-contract-search.ts) |
 | 원본·후속 연결 | F026, F027, F028 / Q-003·Q-004·Q-005·Q-012·Q-025·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-con-004"></a>
@@ -1017,12 +1019,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | `/app/invoices`, 고객/프로젝트 청구서 탭; 초대 소속 차단 |
-| 입력·검증 | 검색·프로젝트 ID·발행/기한/번호 정렬·문서 선택 |
+| 입력·검증 | 검색·프로젝트 ID·발행/기한/번호 정렬·문서 선택. 목 목록은 선택 프로젝트와 번호+공백+고객명+공백+프로젝트명 조건을 함께 적용한다. trim한 검색어를 en-US 소문자로 부분 비교하고 기본 발행일 내림차순, 번호는 수치 비교, 동률 ID도 같은 방향이다. 조회 조건 변경만으로 청구를 갱신하지 않는다 |
 | 처리·상태·저장/연결 | 동일 청구 원본의 번호/고객/프로젝트/상태/금액을 표시하고 상세에 진입한다. 목록의 수납 연결 배너와 상세의 카드 표시는 연결 조회 결과가 필요하다. 실패와 미연결을 구분한다. 반복·구독은 목록의 반복 표시를 유지한다. 상세에서 허용된 헤더·로고만 별도로 읽는다. |
 | 취소·복귀 | 상세에서 진입 목록/프로젝트로 복귀; 조건 해제는 원본 불변 |
 | 오류·재시도 | 없는 청구/접근 거절·0건·조회 오류 구분, 다른 청구서로 자동 대체하지 않음 |
 | 확인 기준 | 목록/상세/프로젝트가 동일 문서와 잔액을 표시 |
-| 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) |
+| 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>). 추가 근거 [invoice-list.tsx](../../FE/user-web/src/features/invoices/components/invoice-list.tsx) · [invoice-values.ts](../../FE/user-web/src/features/invoices/model/invoice-values.ts) |
 | 원본·후속 연결 | F070 / Q-002·Q-003·Q-005·Q-013·Q-014·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-002"></a>
@@ -1157,12 +1159,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | `/app/forms` 목록/템플릿에서 Owner 생성. 프로젝트는 기존 연결 폼 진입·복귀 문맥 |
-| 입력·검증 | 빈 폼 또는 내용 있는 템플릿·유형/업종 검색 |
+| 입력·검증 | 빈 폼 또는 내용 있는 템플릿·유형/업종 검색. 목록의 formSearch는 저장 제목, 카탈로그의 templateSearch는 양식 제목에서 trim 후 대소문자 무시 부분 검색한다. 후자는 유형·업종을 함께 적용해 11개씩 보여 준다. 탭·분류·양의 정수 페이지·미리보기 ID가 잘못되면 안내와 조건 복구를 제공한다 |
 | 처리·상태·저장/연결 | 명시 생성→독립 폼 ID·초안/설정; 원본 질문/선택지 ID를 새 폼 소속으로 복사. 지원 내용이 있는 정적 판본만 새 질문·선택지 ID로 복사한다 |
 | 취소·복귀 | 생성 전 취소는 미생성, 생성 후 편집 취소는 이미 생성된 폼 삭제 아님 |
 | 오류·재시도 | 내용 미수록 템플릿은 안내/생성 거절; 같은 생성 의도 중복 없음 |
-| 확인 기준 | 선택 템플릿을 독립 폼으로 만들고 미지원 템플릿 경계를 표시 |
-| 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) |
+| 확인 기준 | 선택 템플릿을 독립 폼으로 만들고 미지원 템플릿 경계를 표시. 12개가 맞으면 두 번째 페이지에는 1개다. 필터 후의 0건과 없는 양식·미수록 본문을 분리한다 |
+| 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>). 추가 근거 [form-workspace.tsx](../../FE/user-web/src/features/forms/components/form-workspace.tsx) · [form-catalog.ts](../../FE/user-web/src/features/forms/model/form-catalog.ts) · [form-template-browser.tsx](../../FE/user-web/src/features/forms/components/form-template-browser.tsx) |
 | 원본·후속 연결 | F049, F050, F051, F052, F057 / Q-003·Q-004·Q-005·Q-016·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-frm-002"></a>
@@ -1227,12 +1229,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | 폼 응답 목록/상세·인쇄용 보기, 현재 N과 R·고객·필요 프로젝트 접근 검사 |
-| 입력·검증 | 응답 ID·이전/다음·파일/연결 고객 선택 |
-| 처리·상태·저장/연결 | 응답 당시 게시본·입력 원문으로 표시; 명시적 공유의 고객/프로젝트만 연결, 일반 응답은 미연결. 09는 인가된 고객/프로젝트 범위와 검색·정렬을 탐색 전체에 적용한다 |
+| 입력·검증 | 응답 ID·이전/다음·파일/연결 고객 선택. 허용 범위 내에서 표시명+공백+이메일을 trim한 검색어로 소문자 부분 비교한다. 생성 시각 asc/desc, 동률 ID 오름차순이다. 잘못된 정렬은 조건 초기화로 복귀한다 |
+| 처리·상태·저장/연결 | 응답 당시 게시본·입력 원문으로 표시; 명시적 공유의 고객/프로젝트만 연결, 일반 응답은 미연결. 09는 인가된 고객/프로젝트 범위와 검색·정렬을 탐색 전체에 적용한다. 직접 지정한 ID는 접근 가능한 원본에서 확인한다. 검색만 벗어난 상세는 열되 양쪽 이동을 제공하지 않는다. 프로젝트 범위 밖이거나 삭제된 대상은 열지 않는다. 목 URL의 responseSearch를 운영 URL·이력에 남기지 않는다 |
 | 취소·복귀 | 응답 목록·폼/고객으로 복귀; 인쇄용 보기 열기는 데이터 변경/실제 인쇄 완료 아님 |
 | 오류·재시도 | 다른 폼/공간 응답·없는 연결 고객 거절; 이름/이메일로 CRM 고객 자동 생성/매칭 없음 |
 | 확인 기준 | 응답 당시 게시본·답변·명시적 연결만 보존하고 다른 폼/공간 자료를 노출하지 않음; 인쇄용 보기와 실제 인쇄 완료 구분 |
-| 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) |
+| 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>). 추가 근거 [form-responses.tsx](../../FE/user-web/src/features/forms/components/form-responses.tsx) · [use-form-response-navigation.ts](../../FE/user-web/src/features/forms/hooks/use-form-response-navigation.ts) |
 | 원본·후속 연결 | F057, F059, F061 / Q-003·Q-004·Q-005·Q-016·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-frm-007"></a>
@@ -1432,13 +1434,13 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 
 | 항목 | 명세 |
 | --- | --- |
-| 진입·접근 | 비용에서 Integrations 또는 직접 진입. 반입은 Owner, 확인은 원 소속·현재 Owner와 대상 전체 권한 |
+| 진입·접근 | 비용에서 Integrations 또는 직접 진입. 반입은 Owner, 확인은 원 소속·현재 Owner와 대상 전체 권한. 비용 메뉴에서 /app/settings/integrations#expense-import로 이동하거나 은행 안내에서 진입한다. hash는 Expenses 선택과 초점의 근거이고 반입 권한이나 제출 지시가 아니다 |
 | 입력·검증 | UTF-8 쉼표 .csv 1~2,097,152바이트·파일명≤255, 헤더3~50열·데이터1~1000레코드·셀≤10000 UTF-16 단위, 행별 열 수 일치. Name/Amount/Date 필수 매핑·Billable/Currency 선택; 이름이 아닌 열 위치 ID로 매핑하고 같은 열 복수 사용 허용 |
 | 처리·상태·저장/연결 | 읽기→열 매핑→모든 행 검증→명시 확정→비용 일괄 생성. Name trim 후 1~200 UTF-16 단위(인용 내부 개행 LF 보존)·금액0초과~999999999.99/소수2자리·날짜1900~2100년; Currency trim/대문자화 후 USD/EUR/GBP(공란USD), Billable trim/소문자화 후 공란/true/false |
-| 취소·복귀 | 교체·취소는 로컬 초안을 정리한다. 미확정 송신의 확인용 키·상태를 창 수명과 분리한다. 송신 후 확정은 취소로 추정하지 않는다. [11·12](COMMON/API-SPEC/LEDGER_API.md#api-ledger-11)와 01 result로 원 ID·현재 허용 행을 확인하고 장부·상세로 이동한다 |
+| 취소·복귀 | 교체·취소는 로컬 초안을 정리한다. 미확정 송신의 확인용 키·상태를 창 수명과 분리한다. 송신 후 확정은 취소로 추정하지 않는다. [11·12](COMMON/API-SPEC/LEDGER_API.md#api-ledger-11)와 01 result로 원 ID·현재 허용 행을 확인하고 장부·상세로 이동한다. ledgerImportOrigin의 사용자·공간이 일치하는 경우에만 원래 hash를 되쓴다. 저장 결과의 상세 이동과 설정 복귀에서 이전 파일·매핑을 주소로 복원하지 않는다 |
 | 오류·재시도 | 행 길이/빈 데이터·인용 구문/제어문자·형식/범위 오류 표시. 매핑 중 전체 오류, 제출 후 Billable 오류가 있으면 이를 먼저 표시하고 해소 후 나머지 오류 표시. 전체 오류가 없어야 원자 반입, 같은 반입 의도 중복 방지 |
 | 확인 기준 | 전체 성공 또는 미생성. 정상 중복 행 보존, 같은 키 이중 확정 금지. 12 또는 장부 갱신 실패는 해당 조회만 다시 한다 |
-| 코드/기준 근거 | [expense-csv.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-csv.ts>) · [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>); [read-expense-csv](../../FE/user-web/src/features/bookkeeping/model/read-expense-csv.ts) |
+| 코드/기준 근거 | [expense-csv.ts](<../../FE/user-web/src/features/bookkeeping/model/expense-csv.ts>) · [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>); [read-expense-csv](../../FE/user-web/src/features/bookkeeping/model/read-expense-csv.ts). 추가 근거 [integrations/index.tsx](../../FE/user-web/src/pages/integrations/index.tsx) · [expense-import-panel.tsx](../../FE/user-web/src/features/bookkeeping/components/expense-import-panel.tsx) · [use-expense-import.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-expense-import.ts) |
 | 원본·후속 연결 | F122 / Q-002·Q-003·Q-004·Q-005·Q-018·Q-019·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-led-008"></a>
@@ -1446,13 +1448,13 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 
 | 항목 | 명세 |
 | --- | --- |
-| 진입·접근 | 은행 연결 안내, Owner |
-| 입력·검증 | 현재 연결 의도·연결 진행/취소 |
-| 처리·상태·저장/연결 | 기존 은행 안내·미지원/실패 경계 표시; 실제 거래 동기화/계좌/수입 생성 없음 |
-| 취소·복귀 | 연결 취소는 원장/비용/수입 유지 |
-| 오류·재시도 | 연결 실패를 성공으로 바꾸지 않고 복귀 제공; 실제 은행 공급자/대사는 후속 연결 범위 |
+| 진입·접근 | 장부 비용 탭의 도구·빈 상태 또는 `tab=expenses&bank=connect`. 목의 비초대 일반 소속과 Owner는 미연결 상태를 읽고 소개를 열 수 있다. Owner만 다음 단계 진행 가능. 거절·초대 소속과 다른 탭·단건 상세의 혼합을 구분한다 |
+| 입력·검증 | 최신 상태 조회에 성공해야 소개를 연다. 일반 소속은 Owner 안내와 닫기만 가능하고 직접 진행 호출도 거절한다. 본인·공간별 마지막 시도 외의 계좌·금융 정보는 없다 |
+| 처리·상태·저장/연결 | 소개→Owner 진행→실패 또는 미지원. 연결 성공은 없고 계좌 ID·거래·수입을 만들지 않는다. 정적 미연결 안내가 일반 소속의 민감 재무 열람권을 부여하지 않는다 |
+| 취소·복귀 | 진행 중 취소·이탈은 현재 목 시도를 종료한다. 비용 탭 진입 위치로 복귀하거나 설정의 비용 반입으로 이동한다. 이전 방문이 외부 초점을 빼앗지 않는다 |
+| 오류·재시도 | 조회 실패는 조회만 재시도한다. 진행 실패는 동일 의도의 명시적 재시도, 미지원은 닫기다. 실제 은행 연동·자동 대사·동기화는 범위 밖이다 |
 | 확인 기준 | 미연결 상태를 정직하게 표시하고 취소/실패에 장부 변경 없음 |
-| 코드/기준 근거 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) |
+| 코드/기준 근거 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>). 추가 근거 [use-bank-connection.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-bank-connection.ts) · [bank-connection-dialog.tsx](../../FE/user-web/src/features/bookkeeping/components/bank-connection-dialog.tsx) · [bank-connection-commands.ts](../../FE/user-web/src/features/bookkeeping/data/bank-connection-commands.ts) · [bookkeeping-bank.test.tsx](../../FE/user-web/src/pages/bookkeeping-bank.test.tsx) |
 | 원본·후속 연결 | F014 / Q-003·Q-019·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-set"></a>
@@ -1536,12 +1538,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | `/app/settings/client-mode`, 인증된 본인 |
-| 입력·검증 | 현재 Contractor/Business 모드 안내·지원 경로 |
+| 입력·검증 | 현재 Contractor/Business 모드 안내·지원 경로. accountId·userId·workspaceId·mode·plan은 값이 비거나 중복이어도 조회하지 않는다 |
 | 처리·상태·저장/연결 | 읽기 전용 현재 모드/안내 표시; 실제 계정 권한/회사/업무 변환 없음 |
-| 취소·복귀 | 안내 닫기/설정 복귀는 원본 유지 |
+| 취소·복귀 | 안내 닫기/설정 복귀는 원본 유지. 복구는 해당 키의 모든 값을 지워 현 경로로 replace한다. 나머지 query·hash·state는 유지하고 새 방문이나 외부 초점을 이전 복구가 덮지 않는다 |
 | 오류·재시도 | 없는/권한/읽기 실패 구분; 버튼 클릭을 모드 전환 완료로 표시하지 않음 |
 | 확인 기준 | 안내에서 현재 모드를 알 수 있고 클릭만으로 권한·업무가 변경됐다고 표시하지 않음 |
-| 코드/기준 근거 | [client-mode-panel.tsx](<../../FE/user-web/src/features/account-settings/components/client-mode-panel.tsx>) |
+| 코드/기준 근거 | [client-mode-panel.tsx](<../../FE/user-web/src/features/account-settings/components/client-mode-panel.tsx>). 추가 근거 [client-mode/index.tsx](../../FE/user-web/src/pages/client-mode/index.tsx) |
 | 원본·후속 연결 | F116, F121 / Q-003·Q-020·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-set-007"></a>
@@ -1563,13 +1565,13 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 
 | 항목 | 명세 |
 | --- | --- |
-| 진입·접근 | `/app/settings/integrations` 및 가져오기 안내 |
-| 입력·검증 | 연동/CSV 종류·지원하는 비용 반입 선택 |
-| 처리·상태·저장/연결 | 비용 CSV는 LED-007로 연결, 나머지 연결/반입은 현재 안내·미지원 상태 표시 |
-| 취소·복귀 | 안내 닫기/설정 복귀; 클릭만으로 외부 계정/데이터 생성 없음 |
+| 진입·접근 | `/app/settings/integrations` 및 가져오기 안내. 목에서는 초대·denied를 제외한 소속이 조회한다. 반입 파일을 고르고 확정하는 권한은 Owner에게만 있으며 empty 시나리오는 쓰기를 막는다. 운영에서 비용이 0건이라는 이유로 쓰기를 막지 않는다 |
+| 입력·검증 | 연동/CSV 종류·지원하는 비용 반입 선택. workspaceId·userId·fileId·requestId·mapping·importType 중 하나라도 query에 있으면 가져오기 대신 오류를 표시한다. 해당 키를 모두 제거한 뒤 다시 진입한다 |
+| 처리·상태·저장/연결 | 비용 CSV는 LED-007로 연결, 나머지 연결/반입은 현재 안내·미지원 상태 표시. 비용 가져오기는 이 화면 안에서 파일 선택부터 결과 확인까지 진행한다. 내보내기 쪽 비용 링크는 expense·income·bank를 제거하고 장부 비용 탭으로 이동한다. 클릭으로 준비·다운로드를 실행하지 않는다 |
+| 취소·복귀 | 안내 닫기/설정 복귀; 클릭만으로 외부 계정/데이터 생성 없음. importReturn은 설정 경로와 현재 사용자·공간 및 search·hash 형식이 맞을 때만 사용한다. 외부 서비스 요청 버튼은 로컬 안내를 닫으면 끝난다 |
 | 오류·재시도 | 없는 공급자/미지원 종류를 성공 처리하지 않음; 이전 시도 실패를 정상 연결로 덮지 않음 |
 | 확인 기준 | 지원하는 비용 반입으로 연결되고 다른 연결을 성공으로 오인시키지 않음 |
-| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/integrations/index.tsx>) |
+| 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/integrations/index.tsx>). 추가 근거 [expense-import-panel.tsx](../../FE/user-web/src/features/bookkeeping/components/expense-import-panel.tsx) · [bookkeeping-workspace.tsx](../../FE/user-web/src/features/bookkeeping/components/bookkeeping-workspace.tsx) |
 | 원본·후속 연결 | F116, F122 / Q-003·Q-019·Q-025·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-team"></a>
@@ -1705,12 +1707,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | `/app/referral`, 현재 사용자/공간 접근 |
-| 입력·검증 | 자신의 추천 코드/로컬 링크·복사 |
+| 입력·검증 | 자신의 추천 코드/로컬 링크·복사. 앱 안의 actorId·userId·accountId·workspaceId·referralId·token·code는 존재만으로 거절한다. 공개 주소의 경로 코드 해석과 구분한다 |
 | 처리·상태·저장/연결 | 사용자/공간에 맞는 링크와 현재 표본 현황 표시→복사 결과 idle/pending/success/denied/unsupported/failed 구분 |
-| 취소·복귀 | 닫기/복귀는 기록/업무 불변 |
+| 취소·복귀 | 닫기/복귀는 기록/업무 불변. 복구는 해당 키의 모든 값을 지워 현 경로로 replace한다. 나머지 query·hash·state는 유지하고 새 방문이나 외부 초점을 이전 복구가 덮지 않는다 |
 | 오류·재시도 | 조회/클립보드 실패 표시; 링크 조회·복사만으로 초대 발송·추천 귀속·무료 개월 발생 없음 |
 | 확인 기준 | 올바른 링크만 복사하고 실패 표시; 링크 조회/복사만으로 보상이 발생하지 않음 |
-| 코드/기준 근거 | [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) · [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>) |
+| 코드/기준 근거 | [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) · [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>). 추가 근거 [referral/index.tsx](../../FE/user-web/src/pages/referral/index.tsx) |
 | 원본·후속 연결 | F025 / Q-003·Q-024 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-ben-002"></a>
@@ -1733,12 +1735,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | `/app/perks`, 현재 사용자/공간 접근 |
-| 입력·검증 | 혜택 카드·CTA와 자료 출처 |
+| 입력·검증 | 혜택 카드·CTA와 자료 출처. actorId·userId·accountId·workspaceId·perkId·providerId·ctaId·token·returnTo를 받으면 카드 대신 오류를 표시한다 |
 | 처리·상태·저장/연결 | 카드별 CTA로 로컬 안내 창을 연다. 공식 출처는 참고 자료이며 외부 가입·할인은 실행하지 않는다 |
-| 취소·복귀 | 카드/안내 닫기·앱 복귀는 업무 불변 |
+| 취소·복귀 | 카드/안내 닫기·앱 복귀는 업무 불변. 복구는 해당 키의 모든 값을 지워 현 경로로 replace한다. 나머지 query·hash·state는 유지하고 새 방문이나 외부 초점을 이전 복구가 덮지 않는다 |
 | 오류·재시도 | 카드 읽기 실패와 접근 거절을 구분한다. 과거 혜택을 현재 보장하거나 자격을 임의 확정하지 않는다 |
 | 확인 기준 | 혜택의 과거 자료/현재 제공 여부를 구분하고 미확인 자격/할인을 확정 약속하지 않음 |
-| 코드/기준 근거 | [perks-source.ts](<../../FE/user-web/src/features/perks/data/perks-source.ts>) · [CTA 안내](../../FE/user-web/src/features/perks/components/perks-panel.tsx) |
+| 코드/기준 근거 | [perks-source.ts](<../../FE/user-web/src/features/perks/data/perks-source.ts>) · [CTA 안내](../../FE/user-web/src/features/perks/components/perks-panel.tsx). 추가 근거 [perks/index.tsx](../../FE/user-web/src/pages/perks/index.tsx) |
 | 원본·후속 연결 | F088 / Q-003·Q-023·Q-024 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-adm"></a>
@@ -1752,12 +1754,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | 별도 Admin Web 로그인·보호 홈; 플랫폼 관리자 |
-| 입력·검증 | 기존 Backend access token·서버 관리자 확인 |
-| 처리·상태·저장/연결 | 기존 `/admin/api/me` 응답으로 ADMIN 자격 확인→보호 홈; 업무 공간 Owner와 별도 |
+| 입력·검증 | 기존 Backend access token·서버 관리자 확인. 현재 입력은 password 형식으로 가리고 trim한 토큰이 공란이거나 처리 중이면 버튼을 막는다. 별도 Admin client에서 Bearer로 /admin/api/me만 확인한다 |
+| 처리·상태·저장/연결 | 기존 `/admin/api/me` 응답으로 ADMIN 자격 확인→보호 홈; 업무 공간 Owner와 별도. 현행 client는 성공 JSON을 타입 단언한다. 로그인 화면 이동과 보호 경로는 ADMIN을 확인하지만 이 단언으로 필드 유효성까지 검증하지 못한다 |
 | 취소·복귀 | 로그인 취소/실패는 관리자 접근 성립 안 함 |
 | 오류·재시도 | 잘못된/만료/비ADMIN 토큰·통신 실패 거절; 현재 턴에서 실서버 응답을 검증한 것은 아님 |
-| 확인 기준 | 서버가 ADMIN으로 확인한 경우만 보호 화면 진입, 일반 사용자/만료 토큰 차단 |
-| 코드/기준 근거 | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>) |
+| 확인 기준 | 서버가 ADMIN으로 확인한 경우만 보호 화면 진입, 일반 사용자/만료 토큰 차단. 운영은 AUTH-08의 현재 시도·응답 형식·ADMIN을 함께 확인한 뒤에만 자격과 상태를 적용한다. 2xx라도 잘못된 형식이면 보호 화면·해당 시도의 자격과 입력을 정리하고 이전 실패는 새 입력에 영향을 주지 않는다 |
+| 코드/기준 근거 | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>). 추가 근거 [login/index.tsx](../../FE/admin-web/src/pages/login/index.tsx) · [admin-api-client.ts](../../FE/admin-web/src/lib/admin-api-client.ts) · [admin-auth-api.ts](../../FE/admin-web/src/features/auth/api/admin-auth-api.ts) |
 | 원본·후속 연결 | 기존 Admin/BE 코드; Bonsai User Web 원본·TG 사용자 검수 밖 / Q-004·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-adm-002"></a>
@@ -1766,12 +1768,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | Admin 인증 오류·로그아웃·없는 경로 |
-| 입력·검증 | 재시도/로그아웃·복귀 선택 |
+| 입력·검증 | 재시도/로그아웃·복귀 선택. 현재 보호 경로는 pathname+search를 state.from으로 넘기고 로그인 화면은 문자열의 첫 슬래시만 검사한다. 잘못된 주소의 * 복귀와 로그인 후 전달받은 값의 검증은 별개다 |
 | 처리·상태·저장/연결 | 현재 순차 흐름에서 인증 실패/로그아웃은 client의 토큰·관리자 상태를 정리하고 보호 경로를 차단한다. 로그인 폼의 입력값은 실패 시 남을 수 있다. 다만 verifyAdminMe의 await 뒤 현재 요청/세션 검사와 취소 처리가 없어, 로그아웃 등 문맥 변경과 응답이 경합하면 늦은 성공이 user/role을 다시 설정할 수 있는 소스상 위험이 있다. 지연 실패의 새 토큰 삭제, 이전 finally의 새 pending 해제, 편집·이탈 뒤 이동도 [Q-028 설계](COMMON/API-SPEC/AUTH_API.md#api-auth-08)의 차단 대상이다. 실행 재현과 제품 수정은 남아 있다 |
 | 취소·복귀 | 순차 로그아웃 뒤 보호 화면 복귀는 차단. 진행 중 자격 확인을 로그아웃이 취소하지 않는 경계는 별도 기술 확인 대상으로 남기며 User Web의 요청 세대/취소 보호를 이 앱에도 구현됐다고 간주하지 않음 |
 | 오류·재시도 | 재시도는 서버 자격을 다시 확인. 앞 요청의 늦은 성공/실패가 새 상태를 덮지 않아야 한다는 수용 목표는 유지하되 현재 가드 부재·실제 경합 재현 미실행을 기록; 제품 수정은 이번 범위 밖 |
-| 확인 기준 | 실패/로그아웃 후 토큰과 관리자 상태가 제거되고 보호 화면에 머물지 않음 |
-| 코드/기준 근거 | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>)
+| 확인 기준 | 실패/로그아웃 후 토큰과 관리자 상태가 제거되고 보호 화면에 머물지 않음. 운영은 동일 출처의 허용된 보호 경로만 복원한다. 현재 대상은 / 하나이며 외부·해석 불가·로그인 순환·없는 경로는 /로 복구한다. [AUTH-08](COMMON/API-SPEC/AUTH_API.md#api-auth-08)의 세대별 폐기와 함께 검증한다 |
+| 코드/기준 근거 | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>) · [protected-admin-route.tsx](../../FE/admin-web/src/features/auth/protected-admin-route.tsx) · [login/index.tsx](../../FE/admin-web/src/pages/login/index.tsx) |
 | 원본·후속 연결 | 기존 Admin/BE 코드; Bonsai User Web 원본·TG 사용자 검수 밖 / Q-004·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-qua"></a>
@@ -1788,7 +1790,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 입력·검증 | ko 기본·ja/en 전환, 사용자 입력/날짜/돈/ID |
 | 처리·상태·저장/연결 | UI 문구만 전환하고 원문·초안·선택·타이머·세션·통화/시간대 의미 보존; Admin 확대 없음. 언어 선호만 브라우저 origin의 localStorage(onehand.locale)에 저장하며 계정/공간별 서버 값이 아님. 읽기 실패/지원 외 값은 ko, 쓰기 실패에도 현재 언어 전환은 유지; 별도 탭 즉시 동기화 없음 |
 | 취소·복귀 | 언어 메뉴 닫기/전환은 저장·취소·로그아웃이 아님 |
-| 오류·재시도 | 미번역/길이/조합 입력 문제는 같은 업무 검수로 확인; 번역 감수 미실행을 완료로 표시하지 않음 |
+| 오류·재시도 | 미번역/길이/조합 입력 문제는 같은 업무 검수로 확인; 번역 감수 미실행을 완료로 표시하지 않음. onehand.locale이 없거나 유효하지 않거나 읽을 수 없으면 ko, 쓰기가 실패해도 현재 문서의 선택과 html lang은 유지한다. 도움말 lang query를 전역 선호로 기록하지 않는다 |
 | 확인 기준 | 언어 전환으로 초안·선택·세션·타이머·원문·ID·통화·시간대가 바뀌지 않음 |
 | 코드/기준 근거 | [026_uxui_toss_clarity_simplicity.md](<../../AGENT/UXUI_AGENT/DECISIONS/026_uxui_toss_clarity_simplicity.md>) · [locale-provider.tsx](<../../FE/user-web/src/lib/i18n/locale-provider.tsx>) · [locale.ts](<../../FE/user-web/src/lib/i18n/locale.ts>) |
 | 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-026·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
@@ -1800,12 +1802,12 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | --- | --- |
 | 진입·접근 | 모든 조회/변경/공유 결과 |
 | 입력·검증 | 현재 대상·입력·진행 의도·저장 상태 |
-| 처리·상태·저장/연결 | 초기/로딩/빈/성공/실패·저장 전/후를 구분하고 성공 결과만 반영 |
+| 처리·상태·저장/연결 | 초기/로딩/빈/성공/실패·저장 전/후를 구분하고 성공 결과만 반영. 미송신·미확정·확정 후 읽기 실패를 분리한다. 후자의 반입은 확정 ID로 조회만 다시 한다. 화면을 닫거나 AbortController를 호출해도 서버 미실행이 증명되지 않는다 |
 | 취소·복귀 | 취소는 그 미저장 요청 범위; 이전 완료 자동 저장/별도 고객 생성까지 롤백하지 않음 |
 | 오류·재시도 | 결과 불명은 재조회로 확인; 취소/접근 변경 후 늦은 응답이 새 대상/계정을 덮지 않음; Admin 자격 확인의 지연 응답 가드 부재는 REQ-ADM-002/Q-028의 소스상 위험으로 남기며 현재 전 앱 충족이라고 표시하지 않음 |
-| 확인 기준 | 실패를 성공으로 표시하지 않고 완료 여부 불명 시 결과 확인 가능; 취소한 이전 요청이 새 대상 변경 불가 |
-| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
-| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+| 확인 기준 | 실패를 성공으로 표시하지 않고 완료 여부 불명 시 결과 확인 가능; 취소한 이전 요청이 새 대상 변경 불가. 이전 성공·오류·finally·알림·Retry가 현재 입력·잠금·자격을 변경할 수 없다. 특히 Admin은 Q-028의 미구현 보호를 별도 검증한다 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [use-bookkeeping-mutation.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-bookkeeping-mutation.ts) · [use-expense-import.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-expense-import.ts) · [auth-provider.tsx](../../FE/admin-web/src/features/auth/auth-provider.tsx) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-003"></a>
 ### REQ-QUA-003 — 멤버: 업무를 다시 이어가기
@@ -1817,8 +1819,8 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 후속 서버 연결 후 새로고침/재로그인/허용 다른 세션에서 저장값 재조회 목표; 현재 메모리 구현과 분리 |
 | 취소·복귀 | 미저장 초안·파일·타이머의 새 문서 복구를 보장하지 않음 |
 | 오류·재시도 | 서버 영속성 검증은 7~8단계; 현재 목 새 탭 초기화를 이 목표의 성공/정상 저장으로 간주하지 않음 |
-| 확인 기준 | 성공 저장한 데이터를 새로고침·재로그인·권한 있는 다른 세션에서 동일 ID로 다시 조회 |
-| 코드/기준 근거 | [app-providers.tsx](<../../FE/user-web/src/app/providers/app-providers.tsx>) · [README.md](<../../TODO/SERVICE_IMPLEMENTATION_PLAN/README.md>) |
+| 확인 기준 | 성공 저장한 데이터를 새로고침·재로그인·권한 있는 다른 세션에서 동일 ID로 다시 조회. 남아 있는 표시값·새 문서의 동일 표본만으로 영속성을 판정하지 않는다. 저장 ID와 업무 판본, 현재 접근을 확인한다 |
+| 코드/기준 근거 | [app-providers.tsx](<../../FE/user-web/src/app/providers/app-providers.tsx>) · [README.md](<../../TODO/SERVICE_IMPLEMENTATION_PLAN/README.md>). 추가 근거 [create-preview-runtime.ts](../../FE/user-web/src/mocks/create-preview-runtime.ts) · [query-scope.tsx](../../FE/user-web/src/app/providers/query-scope.tsx) |
 | 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-004"></a>
@@ -1830,9 +1832,9 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 입력·검증 | 로그인 사용자·공간 소속·프로젝트 권한·공개 게시 대상 |
 | 처리·상태·저장/연결 | 현재 FE 접근 규칙을 후속 서버에서도 검증하는 목표; 공개 폼/예약 입력은 내부 멤버 권한과 별개; Admin 플랫폼 자격의 비동기 세션 경계는 REQ-ADM-002/Q-028 기술 확인 대상이며 업무 공간 Owner와 분리 |
 | 취소·복귀 | 권한 회수·계정/공간 변경 시 이전 지연 요청 차단 |
-| 오류·재시도 | ID/URL 직접 입력·검색·파일/공유 주소로 다른 공간 비공개 자료를 읽거나 수정하지 못해야 함; 서버 검증 미실행 |
+| 오류·재시도 | ID/URL 직접 입력·검색·파일/공유 주소로 다른 공간 비공개 자료를 읽거나 수정하지 못해야 함; 서버 검증 미실행. 허용되지 않은 행은 라벨·관계명·건수·최근 방문·열어 둔 상세·첨부 유무·재시도에서도 다시 노출하지 않는다. 목의 메뉴 숨김과 서버 인가 증거를 구분한다 |
 | 확인 기준 | 다른 공간/고객 ID 직접 입력·검색·파일 URL·공유 링크로 비공개 자료에 접근 불가 |
-| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [route-boundaries.tsx](../../FE/user-web/src/app/router/route-boundaries.tsx) · [search-sources.ts](../../FE/user-web/src/features/global-search/data/search-sources.ts) |
 | 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-003·Q-020·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-005"></a>
@@ -1845,8 +1847,8 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 한 명령의 부작용 한 번, 다른 새 의도와 구분; 원자 처리 범위는 기능별로 정의 |
 | 취소·복귀 | 취소/실패는 해당 저장 단위의 미확정 변경만 폐기. 프로젝트 생성 중 선저장 고객, 제안 생성 중 선저장 고객/프로젝트, 자동화의 독립 규칙/리마인더, 확정된 게시본은 후속 취소/조회 실패로 되돌리지 않음 |
 | 오류·재시도 | 중복 클릭·재시도·오래된 저장본에서 무음 덮어쓰기 금지; 일부 저장 결과가 있다면 구분해서 복구 |
-| 확인 기준 | 청구 시간/입금/장부/템플릿/반입에서 한 요청의 부작용은 한 번; 충돌 시 무음 덮어쓰기 없음 |
-| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [use-proposal-automation](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts); [use-form-publication](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts) |
+| 확인 기준 | 청구 시간/입금/장부/템플릿/반입에서 한 요청의 부작용은 한 번; 충돌 시 무음 덮어쓰기 없음. 일괄 대상 중 한 건 충돌이나 반입 마지막 행 실패에서도 앞 행이 남지 않아야 한다. 새 의도의 동일 금액과 같은 의도의 재도착을 별도로 대조한다 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [use-proposal-automation](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts); [use-form-publication](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts). 추가 근거 [bulk-expense-commands.ts](../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts) · [expense-import-commands.ts](../../FE/user-web/src/features/bookkeeping/data/expense-import-commands.ts) |
 | 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-009·Q-013·Q-018 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-006"></a>
@@ -1859,8 +1861,8 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 기능별 현재 정밀도/계산 순서 유지: 공개 수량3자리/앱 일반 항목4자리, 시간 항목은 수량3자리 표시·원시초로 계산해 저장한 minor 금액 합산; 이종 통화 자동 환전 없음 |
 | 취소·복귀 | 표시 언어/기간 변경은 원시 금액/일자 변경 아님 |
 | 오류·재시도 | 실제 날짜·소수/크기 오류 거절; 표본 날짜와 실제 시계 구분, 세무 적합성/환전 정책을 새로 확정하지 않음 |
-| 확인 기준 | 확정 사례별 계산 결과가 목록/문서/장부에서 일치; 언어·시간대 표시 변경으로 원본 금액/일자가 변하지 않음 |
-| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 확인 기준 | 확정 사례별 계산 결과가 목록/문서/장부에서 일치; 언어·시간대 표시 변경으로 원본 금액/일자가 변하지 않음. 공개 계산기·업무 청구·시간 항목에 같은 입력 자릿수를 강제하지 않는다. 실제 달력일과 UTC 시각, 표시 언어와 슬롯 시간대를 따로 바꿔 확인한다 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [invoice-draft.ts](../../FE/user-web/src/features/public-invoice/model/invoice-draft.ts) · [invoice-time.ts](../../FE/user-web/src/features/invoices/model/invoice-time.ts) · [booking-time.ts](../../FE/user-web/src/features/scheduling/model/booking-time.ts) |
 | 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-002·Q-009·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-007"></a>
@@ -1873,8 +1875,8 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 주요 버튼/입력/표·필터 이용, 모달 종료 초점 복귀, IME 조합 중 조기 제출 방지; 스크롤 연출 없이도 본문 접근 |
 | 취소·복귀 | Escape가 현재 편집 취소인지 창 닫기인지 구분; 저장 완료를 되돌리지 않음 |
 | 오류·재시도 | VoiceOver 음성 검증 제외 유지; 실제 기기/음성/원어민 검증을 실행하지 않았다면 그대로 기록 |
-| 확인 기준 | 주요 업무를 키보드/좁은 폭에서 수행하고 모달 종료 후 초점 복귀; 한/일 조합 중 조기 제출 없음 |
-| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 확인 기준 | 주요 업무를 키보드/좁은 폭에서 수행하고 모달 종료 후 초점 복귀; 한/일 조합 중 조기 제출 없음. 조합 종료 직후 확정 키의 중복 동작도 확인한다. 닫을 때 원 조작이 사라졌으면 현재 문맥의 대체 지점으로 옮기고 이미 이동한 외부 초점을 빼앗지 않는다. 좁은 폭·확대·터치에서 같은 조작과 오류 보정이 가능해야 한다 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [use-interaction-composition.ts](../../FE/user-web/src/lib/use-interaction-composition.ts) · [dialog.tsx](../../FE/user-web/src/components/ui/dialog.tsx) · [accessibility-audit.test.tsx](../../FE/user-web/src/app/router/accessibility-audit.test.tsx) |
 | 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-008"></a>
@@ -1887,8 +1889,8 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 현재 카드 원문과 가상 결제 결과 분리 등 근거 보존; 실제 자격/권한 확인은 서버/공급자에 연결하는 목표 |
 | 취소·복귀 | 인증 취소/로그아웃 시 화면 자격 정리; 업무 데이터 삭제와 구분 |
 | 오류·재시도 | 비밀번호/토큰/카드 보안정보 로그 노출 금지, 신뢰하지 않은 입력만으로 권한 부여 금지; 운영 보안 검증은 후속 |
-| 확인 기준 | 비밀번호·카드 보안정보는 응답에 포함하지 않고 자격은 검증된 인증 성공의 전용 전달 경로에서만 제공한다. 비밀의 로그·일반/오류 응답 노출과 신뢰할 수 없는 값에 의한 권한 부여 금지 |
-| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 확인 기준 | 비밀번호·카드 보안정보는 응답에 포함하지 않고 자격은 검증된 인증 성공의 전용 전달 경로에서만 제공한다. 비밀의 로그·일반/오류 응답 노출과 신뢰할 수 없는 값에 의한 권한 부여 금지. 주소·이력·검색 헤더·오류·관측 자료에 자격과 업무 원문이 남지 않도록 검사한다. 현재 목 카드 입력은 실제 승인이나 운영 카드 수집 허가의 근거가 아니다 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [admin-api-client.ts](../../FE/admin-web/src/lib/admin-api-client.ts) · [subscription-checkout.tsx](../../FE/user-web/src/features/product-subscription/components/subscription-checkout.tsx) |
 | 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-004·Q-005·Q-027·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-009"></a>
@@ -1896,13 +1898,13 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 
 | 항목 | 명세 |
 | --- | --- |
-| 진입·접근 | 고객·포털/회사·개인/템플릿·복사 작업/문서·청구/폼/예약/비용 파일 |
+| 진입·접근 | 공개 계산기·정적 양식·고객·포털/회사·개인/템플릿·복사 작업/문서·청구/폼/예약/비용 파일 |
 | 입력·검증 | 도메인별 형식·용량·대상 ID·파일 읽기/미리보기 |
-| 처리·상태·저장/연결 | 유효한 선택 파일만 해당 저장/게시본에 연결; 로컬 File/Blob을 원격 업로드 완료로 표시하지 않음. 대상별 형식·수량·실제 바이트와 임시/확정 권한은 [5-5 용도표](COMMON/API-SPEC/ASSET_API.md#purposes)를 참조한다 |
+| 처리·상태·저장/연결 | 유효한 선택 파일만 해당 저장/게시본에 연결; 로컬 File/Blob을 원격 업로드 완료로 표시하지 않음. 대상별 형식·수량·실제 바이트와 임시/확정 권한은 [5-5 용도표](COMMON/API-SPEC/ASSET_API.md#purposes)를 참조한다. 공개 계산기 로고의 로컬 GIF 허용과 정적 문서 링크는 5-5 수신 용도 확장이 아니다. 링크 선택·판독 완료·업무 저장·바이트 제공은 각각 판정한다 |
 | 취소·복귀 | 파일 교체/읽기 취소는 기존 저장 자료 보존, 늦게 끝난 다른 파일 결과 폐기 |
 | 오류·재시도 | 권한·형식/빈 파일/크기·읽기/다운로드 실패 구분; 실제 파일 수신·보존·접근은 후속 검증 |
 | 확인 기준 | 파일 오류/취소 시 기존 자료 보존, 타인의 임시 파일 연결과 권한 없는 열람 차단, 실제 전달 결과 구분. 개인·소속·공개·제출 권한을 최종 제공 전에 재검사하고 독립 복사본·고정본의 사용 여부를 각 소유 업무에서 검사 |
-| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [use-invoice-generator.ts](../../FE/user-web/src/features/public-invoice/hooks/use-invoice-generator.ts) |
 | 원본·후속 연결 | F011; 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-003·Q-005·Q-016·Q-023·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-010"></a>
@@ -1915,8 +1917,8 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 확인된 목표로 성능/복원/오류 추적 검증 기록; 1단계에서 임의 수치·SLA를 약속하지 않음 |
 | 취소·복귀 | 설정/배포/복원 실행은 별도 단계이며 이번 문서 작업에서 수행하지 않음 |
 | 오류·재시도 | 미측정/미실행을 통과로 표시하지 않고 대상 조건·실행 결과·잔여를 구분 |
-| 확인 기준 | 합의한 데이터 규모/브라우저/복구 사례로 후속 검증하고 측정하지 않은 성능·가용성 수치를 약속하지 않음 |
-| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 확인 기준 | 합의한 데이터 규모/브라우저/복구 사례로 후속 검증하고 측정하지 않은 성능·가용성 수치를 약속하지 않음. 대량 조회·언어 전환·재요청에서 메모리와 대기·오류를 관측한다. 목 지연이나 시간 제한을 늘린 일부 시험의 통과로 전체 성능·기본 조건 통과를 선언하지 않는다 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [query-scope.tsx](../../FE/user-web/src/app/providers/query-scope.tsx) · [use-expense-export.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-expense-export.ts) |
 | 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-011"></a>
@@ -1929,8 +1931,8 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 현재 설정 저장/가상 성공/미지원과 후속 실제 접수/성공/실패를 구분 |
 | 취소·복귀 | 진행 취소가 외부 완료 결과를 자동 철회한다는 가정 금지; 해당 기능 계약으로 확인 |
 | 오류·재시도 | 공급자 확인 없는 로컬 성공을 실제 완료로 표시하지 않고 결과 불명·재시도·중복을 추적; 실제 연동 설계는 다음 단계들 |
-| 확인 기준 | 공급자 확인 없는 로컬 성공을 실제 완료로 표시하지 않고 재시도·중복·취소 결과를 추적 |
-| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
+| 확인 기준 | 공급자 확인 없는 로컬 성공을 실제 완료로 표시하지 않고 재시도·중복·취소 결과를 추적. 승인·발송 결과 불명은 기존 시도의 증거를 먼저 대조한다. 로컬 취소·오류만으로 새 과금이나 발송을 시작하지 않는다 |
+| 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [use-calendar-connection.ts](../../FE/user-web/src/features/scheduling/hooks/use-calendar-connection.ts) · [use-subscription.ts](../../FE/user-web/src/features/product-subscription/hooks/use-subscription.ts) |
 | 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-015·Q-017·Q-019·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-012"></a>
@@ -1943,8 +1945,8 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | Bonsai 참고 원문/과거 혜택/표본 가격을 자사 실적·정책·현재 혜택으로 오인시키지 않음 |
 | 취소·복귀 | 안내 열기/닫기와 실제 신청/결제/동의 성립을 구분 |
 | 오류·재시도 | 자료 없음/G06·Office 대기는 유지하고 제공 확인 전 완료로 표시하지 않음 |
-| 확인 기준 | Bonsai 참고 콘텐츠/표본 가격/과거 자료가 OneHand의 실적·정책·실제 혜택으로 오인되지 않음 |
-| 코드/기준 근거 | [000_확정_결정.md](<../../AGENT/PM_AGENT/DECISIONS/000_확정_결정.md>) · [DECISIONS-AND-BLOCKERS.md](<../../TODO/TOSS_UXUI_PLAN/DECISIONS-AND-BLOCKERS.md>) |
+| 확인 기준 | Bonsai 참고 콘텐츠/표본 가격/과거 자료가 OneHand의 실적·정책·실제 혜택으로 오인되지 않음. 자료·가격·혜택 안내에서 선택·복사 후 실제로 도달한 단계까지만 표시하고 예약·할인·수신의 성공을 추정하지 않는다 |
+| 코드/기준 근거 | [000_확정_결정.md](<../../AGENT/PM_AGENT/DECISIONS/000_확정_결정.md>) · [DECISIONS-AND-BLOCKERS.md](<../../TODO/TOSS_UXUI_PLAN/DECISIONS-AND-BLOCKERS.md>). 추가 근거 [pricing-plans.tsx](../../FE/user-web/src/features/public-commercial/components/pricing-plans.tsx) · [invoice-downloads.tsx](../../FE/user-web/src/features/public-template/components/invoice-downloads.tsx) · [perks-panel.tsx](../../FE/user-web/src/features/perks/components/perks-panel.tsx) |
 | 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-021·Q-023·Q-024 — [처리 기준](OPEN_QUESTIONS.md) |
 
 ## 업무 연결 검토 시나리오
@@ -1966,10 +1968,10 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 
 ## 남은 확인과 단계 종료 상태
 
-- **현재: 3차 소스 대조·보완, 실행 검증 한계 기록.** 요구125개 상세/양방향 추적을 재점검했다. 초안 작성 당시의 별도 검토 대기는 과거 이력이며, 브라우저·Admin·실서비스 검증까지 완료한 상태는 아니다.
+- **2단계 당시 3차 소스 대조·보완, 실행 검증 한계 기록.** 요구125개 상세/양방향 추적을 재점검했다. 초안 작성 당시의 별도 검토 대기는 과거 이력이며, 브라우저·Admin·실서비스 검증까지 완료한 상태는 아니다.
 - 현재 FE의 기능·규칙을 재승인받지 않는다. Q-018처럼 현재 코드의 차이는 명시하며, 실제 인증·발송·결제·보존·운영 환경 조건은 해당 후속 설계/연결에서 필요한 부분만 확인한다.
 - 현재 [3단계 데이터 관계 초안](DATA_RELATIONSHIPS.md)은 125개 2차 검토·보완 완료 상태다. [4단계 API 윤곽](API_OUTLINE.md)은 별도 검토·보완 완료이며 계약은 draft다. **[5-1 별도 검토·보완](EXECUTION_PLAN.md#stage5-1-review-20261217) 완료 / 후속 잔여 유지, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 별도 검토·보완 완료, 5-7 별도 검토·보완 완료, 5-8 별도 검토·보완 완료, 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료**이며 제품 코드/설정/목 저장 정책은 변경하지 않았다.
 - 기존 UWR-001/002 종료, VoiceOver 음성 제외, BP-052/U24·G06/Office·원본 자료 대기를 유지한다.
-- [초안 당시 기록](EXECUTION_PLAN.md#stage2-draft-20261216)과 [최신 3차 검토](EXECUTION_PLAN.md#stage2-third-review-20261216)를 구분해 실행/미실행 검증을 확인한다.
+- [초안 당시 기록](EXECUTION_PLAN.md#stage2-draft-20261216)과 [2단계 3차 검토](EXECUTION_PLAN.md#stage2-third-review-20261216)를 구분해 실행/미실행 검증을 확인한다.
 
 - 이번 기존 테스트 실행에서는 기본5초 조건84실패가 있었고, 실패19파일130건은15초 진단에서 통과했다. 표준 조건 안정성은 남은 검증이다. 명세의 확인 기준을 충족한 실행 증거와 전체 브라우저/실서비스 검증을 혼동하지 않는다.

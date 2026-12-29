@@ -1,6 +1,8 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-29 KST · **5단계 재검토 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 5단계 상세 설계 완료 / 6단계 착수 가능·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](EXECUTION_PLAN.md#stage5-recheck-5) · [29개 단위](EXECUTION_PLAN.md#stage5-recheck-5-units) · [88건 판정](EXECUTION_PLAN.md#stage5-recheck-5-evidence) · [차단 조건](OPEN_QUESTIONS.md#stage5-recheck-5-open) · [인계](EXECUTION_PLAN.md#stage5-recheck-5-gate). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 589쌍, API↔단위 143쌍. 계약 draft. 6단계는 별도 요청 후 진행하며 구현 승인은 별개다.
+2026-12-29 KST · **6단계 1차 요구사항·FE·기능명세 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [1차 발견](EXECUTION_PLAN.md#stage6-round1) · [125개 판정](EXECUTION_PLAN.md#stage6-round1-items) · [검산·인계](EXECUTION_PLAN.md#stage6-round1-result). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 590쌍, API↔단위 143쌍. 계약 draft. 2차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
+
+5단계 종료 당시 · 2026-12-29 KST · **5단계 재검토 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 5단계 상세 설계 완료 / 6단계 착수 가능·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](EXECUTION_PLAN.md#stage5-recheck-5) · [29개 단위](EXECUTION_PLAN.md#stage5-recheck-5-units) · [88건 판정](EXECUTION_PLAN.md#stage5-recheck-5-evidence) · [차단 조건](OPEN_QUESTIONS.md#stage5-recheck-5-open) · [인계](EXECUTION_PLAN.md#stage5-recheck-5-gate). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 589쌍, API↔단위 143쌍. 계약 draft. 6단계는 별도 요청 후 진행하며 구현 승인은 별개다.
 
 4차 당시 기록 · 2026-12-29 KST · **5단계 재검토 4차(5-25~5-29) 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-recheck-4) · [미결](OPEN_QUESTIONS.md#stage5-recheck-4-open) · draft. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 588쌍. 다음은 별도 요청 시 5차 종합 재검토. 6단계·구현 미착수.
 
@@ -628,7 +630,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [REQ-LED-005](API_OUTLINE.md#api-req-led-005) · 운영자: 비용 탐색·일괄 변경 | [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-25](#unit-5-25) · [5-26](#unit-5-26) | H·I·B · API 4개, 정본은 아래 API 소유표 |
 | [REQ-LED-006](API_OUTLINE.md#api-req-led-006) · 운영자: 비용 자료 내보내기 | [5-25](#unit-5-25) · [5-27](#unit-5-27) | H·I·B · API 3개, 정본은 아래 API 소유표 |
 | [REQ-LED-007](API_OUTLINE.md#api-req-led-007) · 운영자: 기존 비용 일괄 반입 | [5-25](#unit-5-25) · [5-27](#unit-5-27) | H·I·B · API 3개, 정본은 아래 API 소유표 |
-| [REQ-LED-008](API_OUTLINE.md#api-req-led-008) · 운영자: 은행 자료 연동 준비 | [5-29](#unit-5-29) | B·S · 독립 HTTP 없음: bookkeeping 은행 연결 안내/취소/실패. 실제 계좌·거래 동기화 API는 미확정 확장; 원장 불변. |
+| [REQ-LED-008](API_OUTLINE.md#api-req-led-008) · 운영자: 은행 자료 연동 준비 | [5-29](#unit-5-29) | B·S · 독립 HTTP 없음: bookkeeping 비초대 소속의 미연결 소개와 Owner 모의 진행/취소/실패. 실제 계좌·거래 동기화 API는 미확정 확장; 원장 불변. |
 | [REQ-SET-001](API_OUTLINE.md#api-req-set-001) · 운영자: 회사 정보 관리 | [5-5](#unit-5-5) · [5-6](#unit-5-6) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-SET-002](API_OUTLINE.md#api-req-set-002) · 운영자: 문서 브랜드 기본값 | [5-5](#unit-5-5) · [5-6](#unit-5-6) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-SET-003](API_OUTLINE.md#api-req-set-003) · 운영자/방문자: 공개 회사 프로필 | [5-5](#unit-5-5) · [5-6](#unit-5-6) | H·I·B·E(storage 조건부) · API 4개, 정본은 아래 API 소유표 |
@@ -636,7 +638,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [REQ-SET-005](API_OUTLINE.md#api-req-set-005) · 멤버: 알림 선호 관리 | [5-7](#unit-5-7) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-SET-006](API_OUTLINE.md#api-req-set-006) · 멤버: 계정 사용 모드 이해 | [5-29](#unit-5-29) | B·S · 독립 HTTP 없음: client-mode 현재 contractor 읽기 안내. 기존 인증 문맥으로 접근, 실제 모드 전환/권한 변환 API 없음. |
 | [REQ-SET-007](API_OUTLINE.md#api-req-set-007) · 멤버: 계정 삭제 요청 | [5-3](#unit-5-3) · [5-12](#unit-5-12) | H·I·B·E(조건부) · API 1개, 정본은 아래 API 소유표 |
-| [REQ-SET-008](API_OUTLINE.md#api-req-set-008) · 운영자: 가져오기·연동 찾기 | [5-29](#unit-5-29) | B·S · 독립 HTTP 없음: integrations 카탈로그·가져오기 안내. 비용 CSV만 LEDGER import 재사용; 기타 공급자 클릭으로 연결 생성 안함. |
+| [REQ-SET-008](API_OUTLINE.md#api-req-set-008) · 운영자: 가져오기·연동 찾기 | [5-29](#unit-5-29) | B·S · 독립 HTTP 없음: integrations 안내와 장부 이동. 같은 화면의 비용 파일 선택·반입·결과 확인은 LED-007 소유. 다른 공급자 클릭으로 연결 생성 없음. |
 | [REQ-TEAM-001](API_OUTLINE.md#api-req-team-001) · 운영자: 협업 관계 확인 | [5-4](#unit-5-4) | H·I·B · API 1개, 정본은 아래 API 소유표 |
 | [REQ-TEAM-002](API_OUTLINE.md#api-req-team-002) · 운영자: 업무 참여 초대 | [5-4](#unit-5-4) · [5-9](#unit-5-9) | H·I·B·E(조건부) · API 3개, 정본은 아래 API 소유표 |
 | [REQ-TEAM-003](API_OUTLINE.md#api-req-team-003) · 초대받은 사람: 참여 | [5-4](#unit-5-4) | H·I·B·E(조건부) · API 3개, 정본은 아래 API 소유표 |
