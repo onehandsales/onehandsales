@@ -548,7 +548,7 @@ flowchart LR
 | 금액·날짜·일관성 | 통화는 회사 선호이며 기존 문서 환산 없음; 완료 시각은 후속 사건 의미 |
 | 기존 모델 후보·근거 | B02 기반+B07 회사 설정 보완; 기존 직군 온보딩과 동일 객체 아님 |
 
-근거: [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [index.tsx](<../../FE/user-web/src/pages/auth-boundary/index.tsx>) · F087 / Q-002·Q-003·Q-025 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [index.tsx](<../../FE/user-web/src/pages/auth-boundary/index.tsx>) · F087 / Q-002·Q-003·Q-005·Q-025 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 탐색·요약
@@ -648,7 +648,7 @@ flowchart LR
 | 금액·날짜·일관성 | 날짜/돈 없음; 회사명 선택·담당자/이메일 필수의 차이 |
 | 기존 모델 후보·근거 | B03 기반 대조 후 [B07 전용 구조](COMMON/DB-SCHEMA/CLIENT.md#schema) 제안. 과거 삭제된 Company/Contact는 현행 모델에서 제외 |
 
-근거: [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) · F003 / Q-006 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) · F003 / Q-003·Q-005·Q-006 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-cli-002"></a>
 ### REQ-CLI-002 — 멤버: 고객 찾기
@@ -666,7 +666,7 @@ flowchart LR
 | 금액·날짜·일관성 | 날짜/금액 없음 |
 | 기존 모델 후보·근거 | B03은 이행 대조용, B07 고객과 B08 화면 처리. 검색·정렬 전용 테이블 불필요 |
 
-근거: [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) · [client-list.tsx](<../../FE/user-web/src/features/clients/components/client-list.tsx>) · F019 / Q-003·Q-006·Q-025 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) · [client-list.tsx](<../../FE/user-web/src/features/clients/components/client-list.tsx>) · F019 / Q-003·Q-006·Q-025·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-cli-003"></a>
 ### REQ-CLI-003 — 멤버: 고객별 업무 확인
@@ -684,7 +684,7 @@ flowchart LR
 | 금액·날짜·일관성 | 청구 소유 원본에서 같은 기준일·허용 고객 전체의 미도래/기한 경과 잔액과 입금액을 계산한다. 고객 표에 합계나 통화 사본 없음 |
 | 기존 모델 후보·근거 | B07 고객과 업무 원본을 참조하고 B08에서 표시한다. B03은 전환 대조용이며 고객 탭별 저장 없음 |
 
-근거: [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) · F003, F021 / Q-002·Q-003·Q-006·Q-013 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) · F003, F021 / Q-002·Q-003·Q-006·Q-013·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-cli-004"></a>
 ### REQ-CLI-004 — 운영자: 필요한 고객 정보 관리
@@ -702,7 +702,7 @@ flowchart LR
 | 금액·날짜·일관성 | 정의명 대소문자 무관 유일, 값≤1000자; 날짜/돈 타입 추가 안 함 |
 | 기존 모델 후보·근거 | B03의 다중형 값과 단일 텍스트·삭제 책임을 대조해 [B07 전용 정의·값](COMMON/DB-SCHEMA/CLIENT.md#schema) 제안 |
 
-근거: [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) · [고객 접근/저장](../../FE/user-web/src/features/clients/data/create-client-store.ts) · F019, F020 / Q-005·Q-006·Q-025 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) · [고객 접근/저장](../../FE/user-web/src/features/clients/data/create-client-store.ts) · F019, F020 / Q-003·Q-005·Q-006·Q-025·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-cli-005"></a>
 ### REQ-CLI-005 — 운영자: 고객 이미지 관리
@@ -720,7 +720,7 @@ flowchart LR
 | 금액·날짜·일관성 | PNG/JPEG/WebP 0초과~2MB, 이미지 버전과 고객 일반 revision 구분 |
 | 기존 모델 후보·근거 | B07/D16 파일 관계 후보; 기존 접수 스크린샷과 합치지 않음 |
 
-근거: [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) · [고객 접근/저장](../../FE/user-web/src/features/clients/data/create-client-store.ts) · F023 / Q-005·Q-006 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) · [고객 접근/저장](../../FE/user-web/src/features/clients/data/create-client-store.ts) · F023 / Q-003·Q-005·Q-006·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-cli-006"></a>
 ### REQ-CLI-006 — 운영자: 고객 포털 표시 설정
@@ -738,7 +738,7 @@ flowchart LR
 | 금액·날짜·일관성 | 설정 ID/revision, 헤더 최대 2 MiB; 금액/고객 인증 시각 없음 |
 | 기존 모델 후보·근거 | B02/B07 설정 보완, 고객별 Portal 테이블/접근 세션 신설 안 함 |
 
-근거: [create-portal-store.ts](<../../FE/user-web/src/features/client-portal/data/create-portal-store.ts>) · [client-portal-tab.tsx](<../../FE/user-web/src/features/client-portal/components/client-portal-tab.tsx>) · [portal-header-dialog.tsx](<../../FE/user-web/src/features/client-portal/components/portal-header-dialog.tsx>) · [use-portal-settings.ts](<../../FE/user-web/src/features/client-portal/hooks/use-portal-settings.ts>) · F019, F022 / Q-020 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-portal-store.ts](<../../FE/user-web/src/features/client-portal/data/create-portal-store.ts>) · [client-portal-tab.tsx](<../../FE/user-web/src/features/client-portal/components/client-portal-tab.tsx>) · [portal-header-dialog.tsx](<../../FE/user-web/src/features/client-portal/components/portal-header-dialog.tsx>) · [use-portal-settings.ts](<../../FE/user-web/src/features/client-portal/hooks/use-portal-settings.ts>) · F019, F022 / Q-003·Q-005·Q-020·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 프로젝트
@@ -761,7 +761,7 @@ flowchart LR
 | 금액·날짜·일관성 | 이름필수, 날짜/합계는 초기값; 진입 열 단계와 New Lead 차이 |
 | 기존 모델 후보·근거 | B02 기반+B07 프로젝트 의미; 범용 Record 생성만으로 충족 안 됨 |
 
-근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [new-client-dialog](../../FE/user-web/src/features/clients/components/new-client-dialog.tsx) · F021, F107 / Q-003·Q-007 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [new-client-dialog](../../FE/user-web/src/features/clients/components/new-client-dialog.tsx) · F021, F107 / Q-003·Q-005·Q-007 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-prj-002"></a>
 ### REQ-PRJ-002 — 멤버: 진행 업무 탐색
@@ -779,7 +779,7 @@ flowchart LR
 | 금액·날짜·일관성 | 단계/기간은 원본; 필터 변경이 상태 변경 아님 |
 | 기존 모델 후보·근거 | B07 원본+B08 조회, B05 저장 View 는 추가 요구 아님 |
 
-근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · F002, F105, F109 / Q-002·Q-003·Q-007·Q-013 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · F002, F105, F109 / Q-002·Q-003·Q-007·Q-013·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-prj-003"></a>
 ### REQ-PRJ-003 — 운영자: 프로젝트 상태 관리
@@ -797,7 +797,7 @@ flowchart LR
 | 금액·날짜·일관성 | 단계명에 날짜/서명/돈 결과를 추론하지 않음 |
 | 기존 모델 후보·근거 | B07 상태 보완; B03 StatusOption 으로 실제 계약 체결 의미를 만들지 않음 |
 
-근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts) · F104, F108 / Q-007 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts) · F104, F108 / Q-003·Q-005·Q-007·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-prj-004"></a>
 ### REQ-PRJ-004 — 운영자: 프로젝트 분류
@@ -815,7 +815,7 @@ flowchart LR
 | 금액·날짜·일관성 | 태그 이름 공백/대소문자 정규화, 프로젝트/태그 revision 분리 |
 | 기존 모델 후보·근거 | B03/B07 분류 관계 후보; 태그 문구를 프로젝트마다 복사하지 않음 |
 
-근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts) · F102, F106 / Q-007 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts) · F102, F106 / Q-003·Q-005·Q-007 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-prj-005"></a>
 ### REQ-PRJ-005 — 운영자: 업무 조건 설정
@@ -833,7 +833,7 @@ flowchart LR
 | 금액·날짜·일관성 | USD/hourly, 요율 0허용; start≤end, date-only; 리마인더는 설정 |
 | 기존 모델 후보·근거 | B07 프로젝트 설정 보완; 범용 금액/시각값 혼합 금지 |
 
-근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts) · [설정 입력](../../FE/user-web/src/features/projects/model/project-settings.ts) · [수동 시간 초기값](../../FE/user-web/src/features/time-tracking/components/time-entry-host.tsx) · [타이머 초기값](../../FE/user-web/src/features/time-tracking/data/create-time-store.ts) · F092, F102, F103 / Q-002·Q-007 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts) · [설정 입력](../../FE/user-web/src/features/projects/model/project-settings.ts) · [수동 시간 초기값](../../FE/user-web/src/features/time-tracking/components/time-entry-host.tsx) · [타이머 초기값](../../FE/user-web/src/features/time-tracking/data/create-time-store.ts) · F092, F102, F103 / Q-002·Q-003·Q-005·Q-007 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-prj-006"></a>
 ### REQ-PRJ-006 — 멤버: 연결 업무 이어가기
@@ -874,7 +874,7 @@ flowchart LR
 | 금액·날짜·일관성 | 상태 고정 3종·선택 마감일은 date-only |
 | 기존 모델 후보·근거 | B07 작업 의미 후보, B03/B04 사용 여부는 후속 검토 |
 
-근거: [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · F093 / Q-003·Q-008 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · F093 / Q-003·Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-tsk-002"></a>
 ### REQ-TSK-002 — 멤버: 할 일 조회·완료
@@ -892,7 +892,7 @@ flowchart LR
 | 금액·날짜·일관성 | 완료=Done, 해제=To Do; 별도 완료 시각 필드 신설 안 함 |
 | 기존 모델 후보·근거 | B07 기존 작업 사용+B08 조회, 보기별 작업 중복 저장 없음 |
 
-근거: [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) · [task-board.tsx](<../../FE/user-web/src/features/tasks/components/task-board.tsx>) · F002, F054, F128 / Q-008·Q-025 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) · [task-board.tsx](<../../FE/user-web/src/features/tasks/components/task-board.tsx>) · F002, F054, F128 / Q-003·Q-005·Q-008·Q-025·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-tsk-003"></a>
 ### REQ-TSK-003 — 멤버: 할 일 수정
@@ -910,7 +910,7 @@ flowchart LR
 | 금액·날짜·일관성 | 마감일 date-only, revision 충돌 차단 |
 | 기존 모델 후보·근거 | B07 보완; 데이터 이동/프로젝트 재배정 기능 추가 안 함 |
 
-근거: [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) · [수정/이동 제한](../../FE/user-web/src/features/tasks/data/create-task-store.ts) · F093 / Q-003·Q-008 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) · [수정/이동 제한](../../FE/user-web/src/features/tasks/data/create-task-store.ts) · F093 / Q-003·Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-tsk-004"></a>
 ### REQ-TSK-004 — 멤버: 하위 작업 관리
@@ -928,7 +928,7 @@ flowchart LR
 | 금액·날짜·일관성 | 완료 boolean, 하위 revision; 금액 없음 |
 | 기존 모델 후보·근거 | B07 종속 객체 후보, 자기참조 임의 다단계 트리로 확대 안 함 |
 
-근거: [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · F096, F100 / Q-003·Q-008 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · F096, F100 / Q-003·Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-tsk-005"></a>
 ### REQ-TSK-005 — 멤버: 의견과 변경 이력 확인
@@ -946,7 +946,7 @@ flowchart LR
 | 금액·날짜·일관성 | 활동 at 은 사건 시각, 표본 표시와 구분 |
 | 기존 모델 후보·근거 | B07 활동+B02 Actor 참고; 소속 회수 후 작성자 표시 보존 필요 |
 
-근거: [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [댓글 저장](../../FE/user-web/src/features/tasks/data/create-task-store.ts) · F094 / Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [댓글 저장](../../FE/user-web/src/features/tasks/data/create-task-store.ts) · F094 / Q-003·Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-tsk-006"></a>
 ### REQ-TSK-006 — 운영자: 상태 표시 관리
@@ -964,7 +964,7 @@ flowchart LR
 | 금액·날짜·일관성 | 이름 대소문자 무관 중복 금지, Done 마지막, 고정 8색 |
 | 기존 모델 후보·근거 | 초기 B03 StatusOption 후보는 속성 종속이라 제외. [5-11 표시 원본](COMMON/DB-SCHEMA/TASK.md#db-5-11)에서 세 ID 전체를 한 세트로 소유 |
 
-근거: [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [task-status-settings.tsx](<../../FE/user-web/src/features/tasks/components/task-status-settings.tsx>) · [task-status-values.ts](<../../FE/user-web/src/features/tasks/model/task-status-values.ts>) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · F101 / Q-008 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [task-status-settings.tsx](<../../FE/user-web/src/features/tasks/components/task-status-settings.tsx>) · [task-status-values.ts](<../../FE/user-web/src/features/tasks/model/task-status-values.ts>) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · F101 / Q-003·Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-tsk-007"></a>
 ### REQ-TSK-007 — 운영자: 업무 정리
@@ -982,7 +982,7 @@ flowchart LR
 | 금액·날짜·일관성 | 시간 초/금액 불변; 보관 상태와 완료 상태 구분 |
 | 기존 모델 후보·근거 | B07/B02 보존 보완, generic cascade 를 시간까지 적용 불가 |
 
-근거: [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) · F097, F099 / Q-005·Q-008·Q-009 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) · F097, F099 / Q-003·Q-005·Q-008·Q-009 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-tsk-008"></a>
 ### REQ-TSK-008 — 운영자: 반복 사용할 작업 묶음 만들기
@@ -1000,7 +1000,7 @@ flowchart LR
 | 금액·날짜·일관성 | 이름 1~120·revision; 날짜/돈 없음 |
 | 기존 모델 후보·근거 | B07 템플릿 개념 후보, 단순 목록 참여 B04와 다름 |
 
-근거: [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) · [template-values.ts](<../../FE/user-web/src/features/task-template/model/template-values.ts>) · F128, F130 / Q-008 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) · [template-values.ts](<../../FE/user-web/src/features/task-template/model/template-values.ts>) · F128, F130 / Q-003·Q-005·Q-008·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-tsk-009"></a>
 ### REQ-TSK-009 — 운영자: 템플릿 항목 편집
@@ -1018,7 +1018,7 @@ flowchart LR
 | 금액·날짜·일관성 | 이름/설명 한도, 이미지 2MB; 수행 시간/마감 필드 신설 없음 |
 | 기존 모델 후보·근거 | B07/D16 후보; 일반 작업 autosave 와 다른 저장 단위 |
 
-근거: [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) · [template-values.ts](<../../FE/user-web/src/features/task-template/model/template-values.ts>) · F131 / Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) · [template-values.ts](<../../FE/user-web/src/features/task-template/model/template-values.ts>) · F131 / Q-003·Q-005·Q-008·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-tsk-010"></a>
 ### REQ-TSK-010 — 운영자: 템플릿을 프로젝트에 적용
@@ -1036,7 +1036,7 @@ flowchart LR
 | 금액·날짜·일관성 | To Do·무기한·무담당, 하위 체크 false·무담당, 과거 수행 시간 복사 없음 |
 | 기존 모델 후보·근거 | B07 복사 의미+B04 단순 참조 대체 불가 |
 
-근거: [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) · F129 / Q-003·Q-005·Q-008·Q-009 — [처리 기준](OPEN_QUESTIONS.md) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>)
+근거: [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) · F129 / Q-003·Q-005·Q-008·Q-009·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>)
 
 
 ## 시간
@@ -1059,7 +1059,7 @@ flowchart LR
 | 금액·날짜·일관성 | 1초이상 정수, rateMissing 과 0 구분, 원시 초×센트 요율/3600을 기록마다 한 번 반올림; day 는 date-only |
 | 기존 모델 후보·근거 | B07 시간 원본 후보; 작업 자식으로만 저장하면 보존 요구 위반 |
 
-근거: [time-types.ts](<../../FE/user-web/src/features/time-tracking/model/time-types.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) · [수동 초기값](../../FE/user-web/src/features/time-tracking/components/time-entry-host.tsx) · [프로젝트 변경/요율](../../FE/user-web/src/features/time-tracking/components/manual-time-form.tsx) · [project-settings.ts](<../../FE/user-web/src/features/projects/model/project-settings.ts>) · F095 / Q-002·Q-003·Q-009 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [time-types.ts](<../../FE/user-web/src/features/time-tracking/model/time-types.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) · [수동 초기값](../../FE/user-web/src/features/time-tracking/components/time-entry-host.tsx) · [프로젝트 변경/요율](../../FE/user-web/src/features/time-tracking/components/manual-time-form.tsx) · [project-settings.ts](<../../FE/user-web/src/features/projects/model/project-settings.ts>) · F095 / Q-002·Q-003·Q-005·Q-009 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-tim-002"></a>
 ### REQ-TIM-002 — 멤버: 실제 수행 시간 재기
@@ -1077,7 +1077,7 @@ flowchart LR
 | 금액·날짜·일관성 | 단조 시계 실행구간→정수초, pause 구간 제외; day/instant 분리 |
 | 기존 모델 후보·근거 | B07 시간 사용+B08 타이머 V; 다중 기기 타이머 정책 확정 안 함 |
 
-근거: [timer-fields.tsx](<../../FE/user-web/src/features/time-tracking/components/timer-fields.tsx>) · [time-types.ts](<../../FE/user-web/src/features/time-tracking/model/time-types.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) · [project-settings.ts](<../../FE/user-web/src/features/projects/model/project-settings.ts>) · F098, F125 / Q-002·Q-003·Q-004·Q-009 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [timer-fields.tsx](<../../FE/user-web/src/features/time-tracking/components/timer-fields.tsx>) · [time-types.ts](<../../FE/user-web/src/features/time-tracking/model/time-types.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) · [project-settings.ts](<../../FE/user-web/src/features/projects/model/project-settings.ts>) · F098, F125 / Q-002·Q-003·Q-004·Q-005·Q-009 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-tim-003"></a>
 ### REQ-TIM-003 — 멤버: 시간·청구 현황 조회
@@ -1095,7 +1095,7 @@ flowchart LR
 | 금액·날짜·일관성 | 기간 양끝·초/금액 합계·미입력 요율 구분, 통화 무단 합산 금지 |
 | 기존 모델 후보·근거 | B08 투영+B07 시간, 보고별 중복 기록 저장 없음 |
 
-근거: [time-report.ts](<../../FE/user-web/src/features/time-tracking/model/time-report.ts>) · F133 / Q-002·Q-003·Q-009 — [처리 기준](OPEN_QUESTIONS.md) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>)
+근거: [time-report.ts](<../../FE/user-web/src/features/time-tracking/model/time-report.ts>) · F133 / Q-002·Q-003·Q-009·Q-026 — [처리 기준](OPEN_QUESTIONS.md) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>)
 
 <a id="data-req-tim-004"></a>
 ### REQ-TIM-004 — 운영자: 미청구 시간을 청구로 연결
@@ -1136,7 +1136,7 @@ flowchart LR
 | 금액·날짜·일관성 | 가격 minor/통화/단위를 함께 표시 |
 | 기존 모델 후보·근거 | B07 서비스 의미+B08 카탈로그 |
 
-근거: [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) · F073, F114 / Q-003·Q-010 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) · F073, F114 / Q-003·Q-010·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-svc-002"></a>
 ### REQ-SVC-002 — 운영자: 서비스 단가 관리
@@ -1154,7 +1154,7 @@ flowchart LR
 | 금액·날짜·일관성 | 가격 0허용·USD/EUR/GBP·단위 4종, 소수 2자리 |
 | 기존 모델 후보·근거 | B07 후보, 과거 Product 제거 SQL 을 현재 모델로 재사용 단정 안 함 |
 
-근거: [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) · [service-values.ts](<../../FE/user-web/src/features/services/model/service-values.ts>) · [create-service-store.ts](<../../FE/user-web/src/features/services/data/create-service-store.ts>) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-002·Q-005·Q-010 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) · [service-values.ts](<../../FE/user-web/src/features/services/model/service-values.ts>) · [create-service-store.ts](<../../FE/user-web/src/features/services/data/create-service-store.ts>) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-002·Q-003·Q-005·Q-010 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-svc-003"></a>
 ### REQ-SVC-003 — 운영자: 원본 서비스 양식 재사용
@@ -1172,7 +1172,7 @@ flowchart LR
 | 금액·날짜·일관성 | 원본 가격·통화·단위 그대로, 환전 없음 |
 | 기존 모델 후보·근거 | B07 복사/분류 의미 후보 |
 
-근거: [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) · [create-service-store.ts](<../../FE/user-web/src/features/services/data/create-service-store.ts>) · F115 / Q-010·Q-023 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) · [create-service-store.ts](<../../FE/user-web/src/features/services/data/create-service-store.ts>) · F115 / Q-003·Q-005·Q-010·Q-023 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 제안
@@ -1231,7 +1231,7 @@ flowchart LR
 | 금액·날짜·일관성 | HEX/alpha/폭 검증, 이미지 2MB, 금액 변경 없음 |
 | 기존 모델 후보·근거 | B07/D16 문서 표현 값; B05 조회 View 와 다른 객체 |
 
-근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-style](../../FE/user-web/src/features/proposals/model/proposal-style.ts) · F032, F034 / Q-003·Q-005·Q-011·Q-020·Q-023 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-style](../../FE/user-web/src/features/proposals/model/proposal-style.ts) · F032, F034 / Q-003·Q-005·Q-011·Q-020·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-pro-004"></a>
 ### REQ-PRO-004 — 운영자: 제안 전달
@@ -1308,7 +1308,7 @@ flowchart LR
 | 금액·날짜·일관성 | US/CA·지원 사업형태, 생성 instant; 파일 2MB |
 | 기존 모델 후보·근거 | B07 계약 후보; 과거 Document/Estimate 제안 이름으로 기능 확대 안 함 |
 
-근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [기본 조건/첨부](../../FE/user-web/src/features/contracts/model/contract-basics.ts) · F026 / Q-001·Q-003·Q-004·Q-005·Q-012·Q-023 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [기본 조건/첨부](../../FE/user-web/src/features/contracts/model/contract-basics.ts) · F026 / Q-001·Q-003·Q-004·Q-005·Q-012·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-con-002"></a>
 ### REQ-CON-002 — 운영자: 수행·지급 조건 기록
@@ -1344,7 +1344,7 @@ flowchart LR
 | 금액·날짜·일관성 | 단계번호는 시점/문서 버전 아님 |
 | 기존 모델 후보·근거 | B07 유형값+B08 가이드, 자유조항 편집 모델 신설 안 함 |
 
-근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) · F026, F027, F028 / Q-003·Q-004·Q-005·Q-012·Q-025 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) · F026, F027, F028 / Q-003·Q-004·Q-005·Q-012·Q-025·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-con-004"></a>
 ### REQ-CON-004 — 작성자: 본인 서명 단계 기록
@@ -1385,7 +1385,7 @@ flowchart LR
 | 금액·날짜·일관성 | total/paid/잔액 USD, 발행/기한 date-only |
 | 기존 모델 후보·근거 | B07 청구 원본+B08 조회 |
 
-근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · F070 / Q-002·Q-003·Q-013·Q-014 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · F070 / Q-002·Q-003·Q-013·Q-014·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-inv-002"></a>
 ### REQ-INV-002 — 운영자: 청구 초안 생성
@@ -1421,7 +1421,7 @@ flowchart LR
 | 금액·날짜·일관성 | 일반수량 4자리/가격 2자리, 할인후세금 half-up, 각계산값상한 99,999,999,999minor |
 | 기존 모델 후보·근거 | B07/D16 후보, 금액값과 문서 표현을 generic 문자열만으로 처리 불가 |
 
-근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [create-invoice-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>) · [금액/항목 검증](../../FE/user-web/src/features/invoices/model/invoice-content.ts) · F073, F074 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-010·Q-013·Q-014·Q-020 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [create-invoice-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>) · [금액/항목 검증](../../FE/user-web/src/features/invoices/model/invoice-content.ts) · F073, F074 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-010·Q-013·Q-014·Q-020·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-inv-004"></a>
 ### REQ-INV-004 — 운영자: 시간 기반 청구
@@ -1477,7 +1477,7 @@ flowchart LR
 | 금액·날짜·일관성 | 편집 상세와 미리보기의 소계/할인/세금/잔액·시간 원시값 일치 |
 | 기존 모델 후보·근거 | B05/D09의 기존 문서 조회와 표시 설정/파일 port 재사용. 미리보기 전용 테이블 없음 |
 
-근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [기본값 검증](../../FE/user-web/src/features/invoices/model/invoice-values.ts); [create-invoice-store](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts) · F076 / Q-002·Q-003·Q-005·Q-013·Q-014·Q-020 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [기본값 검증](../../FE/user-web/src/features/invoices/model/invoice-values.ts); [create-invoice-store](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts) · F076 / Q-002·Q-003·Q-005·Q-013·Q-014·Q-020·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 보완 근거: [고객형 미리보기](../../FE/user-web/src/features/invoices/components/invoice-customer-preview.tsx) · [저장본 PDF 표시/시간표/내부 링크 패널](../../FE/user-web/src/features/invoices/components/invoice-preview-panels.tsx). PDF 표시는 실제 PDF 파일 발급 API가 아니며 공유 주소도 인증된 내부 주소다.
 
@@ -1576,7 +1576,7 @@ flowchart LR
 | 금액·날짜·일관성 | 질문 타입 13종·필수 규칙, 표시 전용 요소는 답변 없음; 파일 2MB |
 | 기존 모델 후보·근거 | B07 종속 질문 후보, 질문마다 별도 물리 테이블 요구 아님 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [질문 타입/한도](../../FE/user-web/src/features/forms/model/form-editing.ts) · F058, F062 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [질문 타입/한도](../../FE/user-web/src/features/forms/model/form-editing.ts) · F058, F062 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-003"></a>
 ### REQ-FRM-003 — 운영자: 폼 표현·제출 설정
@@ -1594,7 +1594,7 @@ flowchart LR
 | 금액·날짜·일관성 | 이미지 2MB·HEX/정렬·captcha boolean; 실제 봇 판정 데이터 아님 |
 | 기존 모델 후보·근거 | B07/D16 설정·파일 의미, OS/외부 captcha 자격 저장 없음 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [설정/이미지 검증](../../FE/user-web/src/features/forms/model/form-settings.ts) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016·Q-020 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [설정/이미지 검증](../../FE/user-web/src/features/forms/model/form-settings.ts) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016·Q-020·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-004"></a>
 ### REQ-FRM-004 — 운영자: 작성본 게시
@@ -1612,7 +1612,7 @@ flowchart LR
 | 금액·날짜·일관성 | publishedAt instant, 두 source revision 과 게시 version 의미 구분 |
 | 기존 모델 후보·근거 | B07 게시 의미 후보; generic 현재값 참조만으로 불충분 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>); [use-form-publication](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>); [use-form-publication](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-005"></a>
 ### REQ-FRM-005 — 운영자: 고객에게 폼 공유
@@ -1648,7 +1648,7 @@ flowchart LR
 | 금액·날짜·일관성 | 응답 createdAt instant·질문 날짜답변 date-only |
 | 기존 모델 후보·근거 | B07 응답후보, 고객회사/담당자 객체와 독립 |
 
-근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · F057, F059, F061 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) · F057, F059, F061 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-frm-007"></a>
 ### REQ-FRM-007 — 외부 응답자: 폼 제출
@@ -1761,7 +1761,7 @@ flowchart LR
 | 금액·날짜·일관성 | 예약 로고 5MB, 색상/테마; 금액 없음 |
 | 기존 모델 후보·근거 | B07/D16 설정 의미+B08 링크, 공유 이력 자동 생성 없음 |
 
-근거: [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · F046, F112 / Q-003·Q-004·Q-005·Q-017·Q-020·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) · F046, F112 / Q-003·Q-004·Q-005·Q-017·Q-020·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-sch-005"></a>
 ### REQ-SCH-005 — 외부 응답자: 가능한 시간 확인
@@ -1951,7 +1951,7 @@ flowchart LR
 | 금액·날짜·일관성 | 공란 이름은 Owner 이름으로 저장, 회사 통화 변경은 환전 아님; 로고 최대 2 MiB |
 | 기존 모델 후보·근거 | B02/B07 보완, BE 공간명80자와 FE 회사명120자를 같은 필드로 강제하지 않음 |
 
-근거: [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../FE/user-web/src/features/company-settings/model/settings-types.ts>) · [index.tsx](<../../FE/user-web/src/pages/company-settings/index.tsx>) · [use-company-logo.ts](<../../FE/user-web/src/features/company-settings/hooks/use-company-logo.ts>) · F039, F040, F116 / Q-002·Q-003·Q-005 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../FE/user-web/src/features/company-settings/model/settings-types.ts>) · [index.tsx](<../../FE/user-web/src/pages/company-settings/index.tsx>) · [use-company-logo.ts](<../../FE/user-web/src/features/company-settings/hooks/use-company-logo.ts>) · F039, F040, F116 / Q-002·Q-003·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-set-002"></a>
 ### REQ-SET-002 — 운영자: 문서 브랜드 기본값
@@ -1969,7 +1969,7 @@ flowchart LR
 | 금액·날짜·일관성 | 지원 헤더/로고·revision 검증; 금액 변경 없음 |
 | 기존 모델 후보·근거 | B07/D14 후보, 모든 문서를 live 참조로 단순화할 수 없음 |
 
-근거: [branding-types.ts](<../../FE/user-web/src/features/document-branding/model/branding-types.ts>) · F074, F116, F119 / Q-020·Q-021·Q-023 — [처리 기준](OPEN_QUESTIONS.md) · [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>)
+근거: [branding-types.ts](<../../FE/user-web/src/features/document-branding/model/branding-types.ts>) · F074, F116, F119 / Q-003·Q-005·Q-020·Q-021·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md) · [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>)
 
 <a id="data-req-set-003"></a>
 ### REQ-SET-003 — 운영자/방문자: 공개 회사 프로필
@@ -1987,7 +1987,7 @@ flowchart LR
 | 금액·날짜·일관성 | slug는 소문자/숫자/분리 하이픈 1~60자. 예약 주소는 공간/유형 ID로 식별하며 slug 중복을 허용하므로 SCH-002와 유일성 범위를 통일하지 않음 |
 | 기존 모델 후보·근거 | B02/B07 설정+B08 투영; 고객 포털 인증과 다름 |
 
-근거: [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../FE/user-web/src/features/company-settings/model/settings-types.ts>) · F118 / Q-020·Q-023 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../FE/user-web/src/features/company-settings/model/settings-types.ts>) · F118 / Q-003·Q-005·Q-020·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-set-004"></a>
 ### REQ-SET-004 — 멤버: 개인 정보 관리
@@ -2005,7 +2005,7 @@ flowchart LR
 | 금액·날짜·일관성 | 이름/이메일/파일 한도; 금액/시간대 자동 변경 없음 |
 | 기존 모델 후보·근거 | B01의 User와 별도 UserDisplayProfile, 개인 명령 결과 UserSettingsCommand, 5-5 AssetLink. 표시 주소는 자격이나 타인 공유 근거가 아니다 |
 
-근거: [profile-types.ts](<../../FE/user-web/src/features/account-settings/model/profile-types.ts>) · [create-profile-store.ts](<../../FE/user-web/src/features/account-settings/data/create-profile-store.ts>) · F116, F124 / Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [profile-types.ts](<../../FE/user-web/src/features/account-settings/model/profile-types.ts>) · [create-profile-store.ts](<../../FE/user-web/src/features/account-settings/data/create-profile-store.ts>) · F116, F124 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-set-005"></a>
 ### REQ-SET-005 — 멤버: 알림 선호 관리
@@ -2023,7 +2023,7 @@ flowchart LR
 | 금액·날짜·일관성 | 타이머 알림 간격1~10080 정수분, 실제 발송/수신 시각 없음 |
 | 기존 모델 후보·근거 | [UserNotificationPreference와 UserSettingsCommand](COMMON/DB-SCHEMA/USER_SETTINGS.md#command) 후보. B08 모의 상태만 별도이며 실제 구독·발송 데이터는 만들지 않는다 |
 
-근거: [create-notification-store.ts](<../../FE/user-web/src/features/account-settings/data/create-notification-store.ts>) · [모의 권한 창](../../FE/user-web/src/features/account-settings/components/desktop-notifications.tsx) · F116, F120 / Q-022 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-notification-store.ts](<../../FE/user-web/src/features/account-settings/data/create-notification-store.ts>) · [모의 권한 창](../../FE/user-web/src/features/account-settings/components/desktop-notifications.tsx) · F116, F120 / Q-005·Q-022 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-set-006"></a>
 ### REQ-SET-006 — 멤버: 계정 사용 모드 이해

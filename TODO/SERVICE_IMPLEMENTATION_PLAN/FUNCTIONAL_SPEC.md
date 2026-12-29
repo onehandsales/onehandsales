@@ -362,7 +362,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 필수 입력·제안 이메일 형식/중복·권한/저장 실패 시 현재 단계 보존; 팀 이메일 제안을 실제 초대 발송으로 간주하지 않음 |
 | 확인 기준 | 일반 가입의 초기 공간에서 단계 전후 입력 보존, 완료 전/후 분기와 재진입이 일관되고 회사 설정·대시보드가 같은 공간을 참조; 이메일 제안과 실제 초대 발송은 구분 |
 | 코드/기준 근거 | [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [index.tsx](<../../FE/user-web/src/pages/auth-boundary/index.tsx>) |
-| 원본·후속 연결 | F087 / Q-002·Q-003·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F087 / Q-002·Q-003·Q-005·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-nav"></a>
 ## 탐색·대시보드
@@ -442,7 +442,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 필드 오류·권한/저장 실패 표시, 같은 생성 의도 재시도로 고객 중복 방지 |
 | 확인 기준 | 유효 입력 저장 시 고객·기본 연락처가 일관되게 생긴다. 제출 전 취소는 미생성, 제출 후 이탈은 원 의도의 결과를 확인하며 확정 고객을 삭제하지 않는다. 현재 필수 조건을 기준으로 채택하고 미제공 중복 처리는 Q-006의 후속 범위 |
 | 코드/기준 근거 | [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>)
-| 원본·후속 연결 | F003 / Q-006 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F003 / Q-003·Q-005·Q-006 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-cli-002"></a>
 ### REQ-CLI-002 — 멤버: 고객 찾기
@@ -456,7 +456,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 0건/조회 실패 구분; 고급 태그 필터가 적용된 것처럼 표시하지 않음 |
 | 확인 기준 | 검색/정렬 결과와 상세 대상이 일치하고 조건 해제/복귀 시 목록 회복; 안내 버튼을 실제 필터 적용으로 표시하지 않음 |
 | 코드/기준 근거 | [create-client-store.ts](<../../FE/user-web/src/features/clients/data/create-client-store.ts>) · [client-list.tsx](<../../FE/user-web/src/features/clients/components/client-list.tsx>) |
-| 원본·후속 연결 | F019 / Q-003·Q-006·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F019 / Q-003·Q-006·Q-025·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-cli-003"></a>
 ### REQ-CLI-003 — 멤버: 고객별 업무 확인
@@ -470,7 +470,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 대상 없음/접근 거절/복사 실패를 표시; 동명이인 자료 자동 병합 금지 |
 | 확인 기준 | 다른 고객의 자료가 섞이지 않고 연결 화면에서 동일 고객 ID 유지; 복사 실패를 성공으로 표시하지 않음. 탭별 실패는 분리하고 첫 페이지만 합산하거나 현재 편집한 제목을 과거 응답에 덮지 않는다 |
 | 코드/기준 근거 | [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) |
-| 원본·후속 연결 | F003, F021 / Q-002·Q-003·Q-006·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F003, F021 / Q-002·Q-003·Q-006·Q-013·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-cli-004"></a>
 ### REQ-CLI-004 — 운영자: 필요한 고객 정보 관리
@@ -484,7 +484,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 중복/빈 정의·오래된 수정/접근 오류를 모델 검증으로 거절; 삭제 범위는 한 고객에만 한정되지 않음 |
 | 확인 기준 | 정의 이름 변경은 같은 공간의 모든 참조에 반영, 값 수정은 해당 고객만 변경. 정의 삭제는 확인 후 그 필드의 고객별 값도 제거하는 현재 범위를 명시; 취소·충돌은 원본 보존, 실제 보존/복구 정책은 미결 |
 | 코드/기준 근거 | [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) · [고객 접근/저장](../../FE/user-web/src/features/clients/data/create-client-store.ts) · [설정](../../FE/user-web/src/features/clients/components/client-tabs.tsx) · [값 편집](../../FE/user-web/src/features/clients/components/client-field-values.tsx) |
-| 원본·후속 연결 | F019, F020 / Q-005·Q-006·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F019, F020 / Q-003·Q-005·Q-006·Q-025·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-cli-005"></a>
 ### REQ-CLI-005 — 운영자: 고객 이미지 관리
@@ -498,7 +498,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 지원하지 않는 파일·읽기 실패·대상 변경 시 기존 이미지 유지; 원격 업로드 완료 아님 |
 | 확인 기준 | 유효 파일만 대상 고객에 반영, 선택 취소/읽기 실패 시 기존 이미지 유지 |
 | 코드/기준 근거 | [client-edits.ts](<../../FE/user-web/src/features/clients/model/client-edits.ts>) · [고객 접근/저장](../../FE/user-web/src/features/clients/data/create-client-store.ts) · [이미지 초안](../../FE/user-web/src/features/clients/hooks/use-client-image-draft.ts) · [저장/제거](../../FE/user-web/src/features/clients/components/client-image-control.tsx) |
-| 원본·후속 연결 | F023 / Q-005·Q-006 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F023 / Q-003·Q-005·Q-006·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-cli-006"></a>
 ### REQ-CLI-006 — 운영자: 고객 포털 표시 설정
@@ -512,7 +512,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 저장 전 실패는 같은 의도 재시도, 저장 후 조회 실패는 같은 설정 ID 재조회만 수행. 재조회 취소도 확정값 유지; 미리보기를 실제 고객 공개 완료로 표시하지 않음. 응답 자체를 잃은 경우에는 06에서 원 명령을 읽기 전용으로 확인한다. 현재값만으로 성공을 추정하지 않는다. |
 | 확인 기준 | 저장 설정과 미리보기 일치; 미리보기를 고객에게 실제 공개 완료로 표시하지 않음; 공간 공통 스위치 즉시 저장과 헤더 명시 저장/초안 취소를 구분하며 저장 후 조회 실패·취소에도 확정값 유지 |
 | 코드/기준 근거 | [create-portal-store.ts](<../../FE/user-web/src/features/client-portal/data/create-portal-store.ts>) · [client-portal-tab.tsx](<../../FE/user-web/src/features/client-portal/components/client-portal-tab.tsx>) · [portal-header-dialog.tsx](<../../FE/user-web/src/features/client-portal/components/portal-header-dialog.tsx>) · [use-portal-settings.ts](<../../FE/user-web/src/features/client-portal/hooks/use-portal-settings.ts>) |
-| 원본·후속 연결 | F019, F022 / Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F019, F022 / Q-003·Q-005·Q-020·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-prj"></a>
 ## 프로젝트
@@ -531,7 +531,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 없는/다른 공간 고객·이름 오류/접근 거절; 동일 생성 의도는 한 프로젝트만 생성. 고객 선저장 뒤 프로젝트 실패 시 그 고객 ID를 재사용하며 새 고객을 자동 재생성하지 않음 |
 | 확인 기준 | 생성한 한 프로젝트가 고객·전체 목록에 같은 ID로 나타남; 제출 전 프로젝트 취소는 프로젝트 미생성이며 먼저 저장한 신규 고객은 유지 |
 | 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [new-client-dialog](../../FE/user-web/src/features/clients/components/new-client-dialog.tsx) |
-| 원본·후속 연결 | F021, F107 / Q-003·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F021, F107 / Q-003·Q-005·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-prj-002"></a>
 ### REQ-PRJ-002 — 멤버: 진행 업무 탐색
@@ -545,7 +545,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 0건과 실패 구분, 필터/직접 주소로 프로젝트 접근 범위를 우회하지 않음 |
 | 확인 기준 | 보기 전환 후 같은 조건/대상이 유지되고 프로젝트 접근 제한을 우회하지 않음 |
 | 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) |
-| 원본·후속 연결 | F002, F105, F109 / Q-002·Q-003·Q-007·Q-013 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F002, F105, F109 / Q-002·Q-003·Q-007·Q-013·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-prj-003"></a>
 ### REQ-PRJ-003 — 운영자: 프로젝트 상태 관리
@@ -559,7 +559,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 오래된 대상/권한 거절 시 재조회; 단계 이름으로 실제 계약 체결·결제 상태를 바꾸지 않음 |
 | 확인 기준 | 허용된 단계 변경이 목록·상세·연결 표시에서 일치하고 단계 이름만으로 실제 계약 체결/입금 완료가 발생하지 않음 |
 | 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts) |
-| 원본·후속 연결 | F104, F108 / Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F104, F108 / Q-003·Q-005·Q-007·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-prj-004"></a>
 ### REQ-PRJ-004 — 운영자: 프로젝트 분류
@@ -573,7 +573,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 잘못된 대상/태그·중복 정의명·충돌·쓰기 실패 시 원본을 보존하고 재조회/재시도. 정의 이름 변경의 공유 영향과 프로젝트 연결 해제의 개별 영향을 구분 |
 | 확인 기준 | 해당 태그를 참조하는 프로젝트 표시가 일관되고 적용 취소는 기존 연결 유지 |
 | 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts) |
-| 원본·후속 연결 | F102, F106 / Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F102, F106 / Q-003·Q-005·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-prj-005"></a>
 ### REQ-PRJ-005 — 운영자: 업무 조건 설정
@@ -587,7 +587,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 잘못된 요율/날짜·권한/충돌은 거절; 설정 저장을 실제 자동 알림/청구 실행으로 표시하지 않음 |
 | 확인 기준 | 저장/취소가 일관되고 날짜·요율 오류 시 기존 설정 유지; 기존 문서 금액을 소급 변경하지 않음 |
 | 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts) · [설정 입력](../../FE/user-web/src/features/projects/model/project-settings.ts) · [수동 시간 초기값](../../FE/user-web/src/features/time-tracking/components/time-entry-host.tsx) · [타이머 초기값](../../FE/user-web/src/features/time-tracking/data/create-time-store.ts) |
-| 원본·후속 연결 | F092, F102, F103 / Q-002·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F092, F102, F103 / Q-002·Q-003·Q-005·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-prj-006"></a>
 ### REQ-PRJ-006 — 멤버: 연결 업무 이어가기
@@ -620,7 +620,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 프로젝트/담당자 관계·날짜·필수 오류, 저장 실패 시 초안 유지/재시도; 중복 제출은 한 작업 |
 | 확인 기준 | 저장한 항목만 한 번 생성되며 프로젝트와 전체 할 일에서 같은 항목 확인 |
 | 코드/기준 근거 | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [선택과 blur](../../FE/user-web/src/features/tasks/components/task-panel.tsx) · [첫 저장](../../FE/user-web/src/features/tasks/hooks/use-task-editor.ts) |
-| 원본·후속 연결 | F093 / Q-003·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F093 / Q-003·Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tsk-002"></a>
 ### REQ-TSK-002 — 멤버: 할 일 조회·완료
@@ -634,7 +634,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 삭제/접근 변경 작업은 표시/변경 거절; 조회 실패를 0건으로 숨기지 않음 |
 | 확인 기준 | 검색/조건 변경이 업무 상태를 바꾸지 않고 대시보드·프로젝트·전체 할 일의 완료/진행 전환이 같은 작업 ID에 반영 |
 | 코드/기준 근거 | [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) · [task-board.tsx](<../../FE/user-web/src/features/tasks/components/task-board.tsx>) |
-| 원본·후속 연결 | F002, F054, F128 / Q-008·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F002, F054, F128 / Q-003·Q-005·Q-008·Q-025·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tsk-003"></a>
 ### REQ-TSK-003 — 멤버: 할 일 수정
@@ -648,7 +648,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 실패 시 원본 보존/동일 필드 재시도, 충돌은 저장값 재확인; 언어 전환 중 다른 대상 덮어쓰기 금지 |
 | 확인 기준 | 저장 여부/실패를 알 수 있고 창 닫기가 이미 저장된 변경을 취소한 것으로 표시되지 않음 |
 | 코드/기준 근거 | [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) · [수정/이동 제한](../../FE/user-web/src/features/tasks/data/create-task-store.ts) |
-| 원본·후속 연결 | F093 / Q-003·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F093 / Q-003·Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tsk-004"></a>
 ### REQ-TSK-004 — 멤버: 하위 작업 관리
@@ -662,7 +662,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 부모 없음/접근 불가·하위 충돌·빈 제목 거절; 같은 제출 중복 하위 생성 방지 |
 | 확인 기준 | 하위 항목만 변경되고 부모 내용은 보존; 취소한 추가는 생성되지 않음 |
 | 코드/기준 근거 | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) |
-| 원본·후속 연결 | F096, F100 / Q-003·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F096, F100 / Q-003·Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tsk-005"></a>
 ### REQ-TSK-005 — 멤버: 의견과 변경 이력 확인
@@ -676,7 +676,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 부모 제거/권한 변경·저장 실패 시 성공 댓글을 만들지 않음; 동일 등록 의도로 재시도 |
 | 확인 기준 | 재시도에 댓글 중복이 없고 언어 전환 중 미등록 댓글과 등록 원문이 보존 |
 | 코드/기준 근거 | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [댓글 저장](../../FE/user-web/src/features/tasks/data/create-task-store.ts) |
-| 원본·후속 연결 | F094 / Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F094 / Q-003·Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tsk-006"></a>
 ### REQ-TSK-006 — 운영자: 상태 표시 관리
@@ -690,7 +690,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 빈/중복 상태 ID·중복/초과 이름·팔레트 밖 색·새 상태/삭제·Done 이동·비Owner·충돌 거절; 키보드 순서 변경도 같은 규칙 |
 | 확인 기준 | 설정 후 기존 할 일의 상태 식별자·완료 의미·Done 마지막 위치를 유지하고 모든 보기에 새 표시 반영; 현재 권한은 채택하고 상태 확장은 별도 요청 |
 | 코드/기준 근거 | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [task-status-settings.tsx](<../../FE/user-web/src/features/tasks/components/task-status-settings.tsx>) · [task-status-values.ts](<../../FE/user-web/src/features/tasks/model/task-status-values.ts>) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) |
-| 원본·후속 연결 | F101 / Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F101 / Q-003·Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tsk-007"></a>
 ### REQ-TSK-007 — 운영자: 업무 정리
@@ -704,7 +704,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 대상 변경/비Owner/쓰기 실패는 원본 보존; 미저장 타이머 영향 안내, 시간 원본 삭제로 확대하지 않음 |
 | 확인 기준 | 확인한 대상만 처리하고 다른 할 일/저장 시간은 유지; 취소는 불변. 저장 시간의 연결 할 일이 없어져도 기록을 삭제하지 않으며, 미저장 타이머 종료 영향을 알림 |
 | 코드/기준 근거 | [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) |
-| 원본·후속 연결 | F097, F099 / Q-005·Q-008·Q-009 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F097, F099 / Q-003·Q-005·Q-008·Q-009 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tsk-008"></a>
 ### REQ-TSK-008 — 운영자: 반복 사용할 작업 묶음 만들기
@@ -718,7 +718,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 빈/길이 오류·권한/충돌/저장 실패 표시; 같은 생성 의도 중복 방지 |
 | 확인 기준 | 저장 후 원본 템플릿을 다시 조회할 수 있고 취소는 원본 유지 |
 | 코드/기준 근거 | [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) · [template-values.ts](<../../FE/user-web/src/features/task-template/model/template-values.ts>) |
-| 원본·후속 연결 | F128, F130 / Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F128, F130 / Q-003·Q-005·Q-008·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tsk-009"></a>
 ### REQ-TSK-009 — 운영자: 템플릿 항목 편집
@@ -732,7 +732,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 잘못된 파일/하위 ID·충돌·실패 시 원본과 편집본 분리 유지. 같은 의도는 동일 입력만 재시도, 미확정 결과 확인 후 수정 입력은 새 의도로 분리 |
 | 확인 기준 | 편집 취소는 원본 불변, 저장 후 하위 작업·파일이 해당 템플릿에 유지 |
 | 코드/기준 근거 | [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [create-template-store.ts](<../../FE/user-web/src/features/task-template/data/create-template-store.ts>) · [template-values.ts](<../../FE/user-web/src/features/task-template/model/template-values.ts>) |
-| 원본·후속 연결 | F131 / Q-005·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F131 / Q-003·Q-005·Q-008·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tsk-010"></a>
 ### REQ-TSK-010 — 운영자: 템플릿을 프로젝트에 적용
@@ -746,7 +746,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 목표/권한/템플릿 변경 시 거절; 동일 의도 재시도는 중복 복사 방지; 일반 할 일 첨부 직접 추가는 안내 |
 | 확인 기준 | 한 적용 요청은 항목을 한 번 생성하고 복사된 하위 작업·첨부를 상세에서 확인; 복사본 수정이 원본에 역반영되지 않음. 새로운 재적용 의도는 구분 |
 | 코드/기준 근거 | [template-types.ts](<../../FE/user-web/src/features/task-template/model/template-types.ts>) · [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) · [create-task-store.ts](<../../FE/user-web/src/features/tasks/data/create-task-store.ts>) · [task-types.ts](<../../FE/user-web/src/features/tasks/model/task-types.ts>) |
-| 원본·후속 연결 | F129 / Q-003·Q-005·Q-008·Q-009 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F129 / Q-003·Q-005·Q-008·Q-009·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-tim"></a>
 ## 시간 기록
@@ -765,7 +765,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 없는 프로젝트/작업·허용되지 않은 팀원·시간/요율/날짜 오류 거절; 동일 의도로 같은 기록만 저장 |
 | 확인 기준 | 저장 전 취소 시 합계 불변, 저장 후 상세/시간 목록에 동일 기록 한 건; 권한 밖 팀원/프로젝트 조합 거절. 요율 없음과 0을 구분 |
 | 코드/기준 근거 | [time-types.ts](<../../FE/user-web/src/features/time-tracking/model/time-types.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) · [수동 초기값](../../FE/user-web/src/features/time-tracking/components/time-entry-host.tsx) · [프로젝트 변경/요율](../../FE/user-web/src/features/time-tracking/components/manual-time-form.tsx) · [project-settings.ts](<../../FE/user-web/src/features/projects/model/project-settings.ts>) |
-| 원본·후속 연결 | F095 / Q-002·Q-003·Q-009 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F095 / Q-002·Q-003·Q-005·Q-009 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tim-002"></a>
 ### REQ-TIM-002 — 멤버: 실제 수행 시간 재기
@@ -779,7 +779,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 저장 실패는 재시도, 0초/연결 불가 저장 거절; 일반 로그아웃은 미저장 타이머 복구 보장 없음. 계정 삭제 확인의 특수 로컬 복귀와 구분 |
 | 확인 기준 | 일시정지 중 증가하지 않고 최종 선택한 연결·요율·메모로 한 기록 저장; 창 닫기와 타이머 종료 구분. 동시 기기/세션 만료 정책은 미결 |
 | 코드/기준 근거 | [timer-fields.tsx](<../../FE/user-web/src/features/time-tracking/components/timer-fields.tsx>) · [time-types.ts](<../../FE/user-web/src/features/time-tracking/model/time-types.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) · [project-settings.ts](<../../FE/user-web/src/features/projects/model/project-settings.ts>) |
-| 원본·후속 연결 | F098, F125 / Q-002·Q-003·Q-004·Q-009 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F098, F125 / Q-002·Q-003·Q-004·Q-005·Q-009 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tim-003"></a>
 ### REQ-TIM-003 — 멤버: 시간·청구 현황 조회
@@ -793,7 +793,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 0건/미입력 요율/과거 표본 합계/조회 실패를 구분; 삭제된 작업의 저장 시간도 별도 기록으로 유지 |
 | 확인 기준 | 동일 조건의 상세 기록 합과 보고 값 일치; 날짜 변경으로 기록 자체는 변경되지 않음 |
 | 코드/기준 근거 | [time-report.ts](<../../FE/user-web/src/features/time-tracking/model/time-report.ts>) · [create-time-store.ts](<../../FE/user-web/src/features/time-tracking/data/create-time-store.ts>) |
-| 원본·후속 연결 | F133 / Q-002·Q-003·Q-009 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F133 / Q-002·Q-003·Q-009·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tim-004"></a>
 ### REQ-TIM-004 — 운영자: 미청구 시간을 청구로 연결
@@ -826,7 +826,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 빈 목록·검색0건·조회 실패·없는 서비스를 구분하고 다른 항목으로 대체하지 않음. 실제 서비스가 0건인 공간도 Owner의 미분류 등록·최초 복사가 가능해야 한다 |
 | 확인 기준 | 조건에 맞는 서비스·통화·단위가 표시되고 선택 대상을 혼동하지 않음 |
 | 코드/기준 근거 | [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) |
-| 원본·후속 연결 | F073, F114 / Q-003·Q-010 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F073, F114 / Q-003·Q-010·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-svc-002"></a>
 ### REQ-SVC-002 — 운영자: 서비스 단가 관리
@@ -840,7 +840,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 유효하지 않은 금액/단위/분류·revision 충돌 거절; 삭제 후 문서 복사본 금액은 바뀌지 않음. 응답 소실은 원 의도 확인, 저장 확정 후 실패는 재조회만 |
 | 확인 기준 | 저장 후 조회 일치, 취소는 불변, 원본 수정/삭제가 기존 문서 금액을 임의 변경하지 않음 |
 | 코드/기준 근거 | [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) · [service-values.ts](<../../FE/user-web/src/features/services/model/service-values.ts>) · [create-service-store.ts](<../../FE/user-web/src/features/services/data/create-service-store.ts>) |
-| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-002·Q-005·Q-010 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-002·Q-003·Q-005·Q-010 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-svc-003"></a>
 ### REQ-SVC-003 — 운영자: 원본 서비스 양식 재사용
@@ -854,7 +854,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 미제공 양식/없는 ID·실패를 명시하고 같은 의도 재시도 중복 생성 방지 |
 | 확인 기준 | 선택 양식이 독립 서비스로 생성되며 해당 원본 분류는 공간 안에서 생성/재사용; 같은 요청 재시도는 서비스·분류 중복 생성 없음 |
 | 코드/기준 근거 | [service-types.ts](<../../FE/user-web/src/features/services/model/service-types.ts>) · [create-service-store.ts](<../../FE/user-web/src/features/services/data/create-service-store.ts>) |
-| 원본·후속 연결 | F115 / Q-010·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F115 / Q-003·Q-005·Q-010·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-pro"></a>
 ## 제안서
@@ -901,7 +901,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 발송/수락/보관 후 변경 거절, 미지원 옵션을 적용 성공으로 표시하지 않음 |
 | 확인 기준 | 저장된 선택이 미리보기와 일치하고 읽기 전용 상태·미지원 옵션을 수정/적용 완료로 표시하지 않음 |
 | 코드/기준 근거 | [proposal-types.ts](<../../FE/user-web/src/features/proposals/model/proposal-types.ts>) · [create-proposal-store.ts](<../../FE/user-web/src/features/proposals/data/create-proposal-store.ts>); [proposal-style](../../FE/user-web/src/features/proposals/model/proposal-style.ts) |
-| 원본·후속 연결 | F032, F034 / Q-003·Q-005·Q-011·Q-020·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F032, F034 / Q-003·Q-005·Q-011·Q-020·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-pro-004"></a>
 ### REQ-PRO-004 — 운영자: 제안 전달
@@ -962,7 +962,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 필수/고객-프로젝트 관계·지원 양식/파일·권한 오류 거절; 원본 변경은 명시 재확인, 응답 불명은 원 결과부터 확인, 미수록 본문 창작 없음 |
 | 확인 기준 | 단계 전후 이동에 입력 보존, 최종 생성 전 취소는 계약 미생성 |
 | 코드/기준 근거 | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [기본 조건/첨부](../../FE/user-web/src/features/contracts/model/contract-basics.ts) |
-| 원본·후속 연결 | F026 / Q-001·Q-003·Q-004·Q-005·Q-012·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F026 / Q-001·Q-003·Q-004·Q-005·Q-012·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-con-002"></a>
 ### REQ-CON-002 — 운영자: 수행·지급 조건 기록
@@ -990,7 +990,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | Finalized 변경/대상 충돌은 거절. 작성 중 이미 전환된 동일 유형은 기대 판본 0·1에서만 무변경; Fully Editable 표시가 실제 자유 조항 편집 지원을 뜻하지 않음 |
 | 확인 기준 | 같은 계약을 유지하며 전환 취소는 기존 모드 보존; 확정 문서 모드 변경이나 실제 없는 편집 능력을 약속하지 않음 |
 | 코드/기준 근거 | [contract-types.ts](<../../FE/user-web/src/features/contracts/model/contract-types.ts>) · [create-contract-store.ts](<../../FE/user-web/src/features/contracts/data/create-contract-store.ts>) |
-| 원본·후속 연결 | F026, F027, F028 / Q-003·Q-004·Q-005·Q-012·Q-025 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F026, F027, F028 / Q-003·Q-004·Q-005·Q-012·Q-025·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-con-004"></a>
 ### REQ-CON-004 — 작성자: 본인 서명 단계 기록
@@ -1023,7 +1023,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 없는 청구/접근 거절·0건·조회 오류 구분, 다른 청구서로 자동 대체하지 않음 |
 | 확인 기준 | 목록/상세/프로젝트가 동일 문서와 잔액을 표시 |
 | 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) |
-| 원본·후속 연결 | F070 / Q-002·Q-003·Q-013·Q-014 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F070 / Q-002·Q-003·Q-013·Q-014·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-002"></a>
 ### REQ-INV-002 — 운영자: 청구 초안 생성
@@ -1051,7 +1051,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | Sent/Scheduled/수납 후 내용 변경·오래된 revision·잘못된 파일/수량 거절; 실패 시 동일 초안 재시도 |
 | 확인 기준 | 저장/변경 취소가 분리되고 목록·미리보기 합계 일치; 발송/예약/수납 상태의 내용 덮어쓰기 거절. 현행 할인 후 계산·수정 제한을 기준으로 채택하며 실제 세무 적합성 확인과 구분 |
 | 코드/기준 근거 | [invoice-types.ts](<../../FE/user-web/src/features/invoices/model/invoice-types.ts>) · [create-invoice-store.ts](<../../FE/user-web/src/features/invoices/data/create-invoice-store.ts>) · [금액/항목 검증](../../FE/user-web/src/features/invoices/model/invoice-content.ts) |
-| 원본·후속 연결 | F073, F074 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-010·Q-013·Q-014·Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F073, F074 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-010·Q-013·Q-014·Q-020·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-004"></a>
 ### REQ-INV-004 — 운영자: 시간 기반 청구
@@ -1096,7 +1096,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 상세/파일 조회 실패는 기존 ID로 조회만 재시도. 없는 청구서를 다른 문서나 공개 생성기 초안으로 바꾸지 않는다. |
 | 확인 기준 | 같은 청구서·합계·시간 내역으로 돌아오고 공개 생성기와 혼동하지 않음 |
 | 코드/기준 근거 | [미리보기](../../FE/user-web/src/features/invoices/components/invoice-customer-preview.tsx) · [미리보기 이동](../../FE/user-web/src/features/invoices/hooks/use-invoice-preview-share.ts) · [청구 workspace](../../FE/user-web/src/features/invoices/components/invoice-workspace.tsx) |
-| 원본·후속 연결 | F076 / Q-002·Q-003·Q-005·Q-013·Q-014·Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F076 / Q-002·Q-003·Q-005·Q-013·Q-014·Q-020·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-inv-007"></a>
 
@@ -1177,7 +1177,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 중복/다른 폼 질문 ID·빈 제목/선택지·잘못된 파일·revision 오류 거절; 실패 초안 유지 |
 | 확인 기준 | 편집 후 저장/취소가 구분되고 질문 ID와 응답 해석이 순서 변경에도 유지 |
 | 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [질문 타입/한도](../../FE/user-web/src/features/forms/model/form-editing.ts) |
-| 원본·후속 연결 | F058, F062 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F058, F062 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-frm-003"></a>
 ### REQ-FRM-003 — 운영자: 폼 표현·제출 설정
@@ -1191,7 +1191,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 색상/지원 형식/정렬·권한/충돌 오류 거절; captcha 체크를 실제 봇 검증으로 표시하지 않음 |
 | 확인 기준 | 설정과 미리보기 일치; 체크 UI만으로 실제 봇 검증이 수행됐다고 표시하지 않음 |
 | 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [설정/이미지 검증](../../FE/user-web/src/features/forms/model/form-settings.ts) |
-| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016·Q-020 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016·Q-020·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-frm-004"></a>
 ### REQ-FRM-004 — 운영자: 작성본 게시
@@ -1205,7 +1205,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 저장본 변경/유효하지 않은 입력은 게시 거절, 미저장 편집은 게시하지 않음. 게시 확정 후 조회 실패는 게시됨을 안내하고 해당 ID의 게시 버전 조회만 재시도(저장 명령 반복 없음). [FORM-01](COMMON/API-SPEC/FORM_API.md#api-form-01) 원 결과 및 현재 표시를 구분한다 |
 | 확인 기준 | 미게시 변경은 외부에 노출되지 않고 게시 버전으로만 응답 해석; 게시 확정 뒤 조회 실패/닫기로 게시본을 되돌리거나 재게시하지 않음 |
 | 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>); [use-form-publication](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts) |
-| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-frm-005"></a>
 ### REQ-FRM-005 — 운영자: 고객에게 폼 공유
@@ -1233,7 +1233,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 다른 폼/공간 응답·없는 연결 고객 거절; 이름/이메일로 CRM 고객 자동 생성/매칭 없음 |
 | 확인 기준 | 응답 당시 게시본·답변·명시적 연결만 보존하고 다른 폼/공간 자료를 노출하지 않음; 인쇄용 보기와 실제 인쇄 완료 구분 |
 | 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>) · [create-form-store.ts](<../../FE/user-web/src/features/forms/data/create-form-store.ts>) |
-| 원본·후속 연결 | F057, F059, F061 / Q-003·Q-004·Q-005·Q-016 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F057, F059, F061 / Q-003·Q-004·Q-005·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-frm-007"></a>
 ### REQ-FRM-007 — 외부 응답자: 폼 제출
@@ -1322,7 +1322,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 파일/색/클립보드 실패 표시, 로컬 이미지 저장을 원격 업로드 성공으로 간주하지 않음 |
 | 확인 기준 | 현재 유형의 URL과 표시가 일치하고 복사 성공/실패를 구분 |
 | 코드/기준 근거 | [create-scheduling-store.ts](<../../FE/user-web/src/features/scheduling/data/create-scheduling-store.ts>) |
-| 원본·후속 연결 | F046, F112 / Q-003·Q-004·Q-005·Q-017·Q-020·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F046, F112 / Q-003·Q-004·Q-005·Q-017·Q-020·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-sch-005"></a>
 ### REQ-SCH-005 — 외부 응답자: 가능한 시간 확인
@@ -1472,7 +1472,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 국가/통화·파일/주소·revision·Owner 권한 검증; 읽기/저장 실패 시 현재 저장본/초안을 구분 |
 | 확인 기준 | 수정/취소·재조회가 일치; 회사 통화 변경이 과거 문서 통화를 임의 변환하지 않음. 담당자 변경/권한 이전을 구현 완료로 해석하지 않음; 빈 회사 이름은 Owner 이름으로 저장하며 로고 읽기 성공과 회사 Save 확정을 구분 |
 | 코드/기준 근거 | [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../FE/user-web/src/features/company-settings/model/settings-types.ts>) · [index.tsx](<../../FE/user-web/src/pages/company-settings/index.tsx>) · [use-company-logo.ts](<../../FE/user-web/src/features/company-settings/hooks/use-company-logo.ts>) |
-| 원본·후속 연결 | F039, F040, F116 / Q-002·Q-003·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F039, F040, F116 / Q-002·Q-003·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-set-002"></a>
 ### REQ-SET-002 — 운영자: 문서 브랜드 기본값
@@ -1486,7 +1486,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 지원하지 않는 왕관/유료 옵션·파일 오류·회사/브랜딩 revision 충돌 거절; 참고 옵션 이름과 OneHand 제품 브랜드를 구분 |
 | 확인 기준 | 회사와 공유하는 로고의 동반 수정 여부를 구분하고 새 문서에만 생성 시점 기본값 적용, 기존 문서 값과 미지원 유료 옵션을 구분 |
 | 코드/기준 근거 | [branding-types.ts](<../../FE/user-web/src/features/document-branding/model/branding-types.ts>) · [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) |
-| 원본·후속 연결 | F074, F116, F119 / Q-020·Q-021·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F074, F116, F119 / Q-003·Q-005·Q-020·Q-021·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-set-003"></a>
 ### REQ-SET-003 — 운영자/방문자: 공개 회사 프로필
@@ -1500,7 +1500,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 없는/비활성 주소에서 내부 회사 정보 노출 금지; 잘못된 slug·중복/저장 오류는 현재 검증 경계로 표시 |
 | 확인 기준 | 공개 설정에 맞는 정보만 보이고 비활성/없는 주소에서 내부 정보 노출 없음. 저장본 미리보기와 실제 공개 경로 구분 |
 | 코드/기준 근거 | [create-company-store.ts](<../../FE/user-web/src/features/company-setup/data/create-company-store.ts>) · [settings-types.ts](<../../FE/user-web/src/features/company-settings/model/settings-types.ts>) |
-| 원본·후속 연결 | F118 / Q-020·Q-023 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F118 / Q-003·Q-005·Q-020·Q-023·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-set-004"></a>
 ### REQ-SET-004 — 멤버: 개인 정보 관리
@@ -1514,7 +1514,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 다른 계정/낡은 revision·필드 오류 거절; 같은 요청에는 같은 입력만 재시도, 로그인 이메일 변경 기능으로 확대하지 않음 |
 | 확인 기준 | 본인 프로필과 헤더/관련 표시 일치; 표시 이메일 수정 후에도 로그인 자격은 유지. 실제 로그인 이메일 변경을 새 기능으로 추가하지 않음 |
 | 코드/기준 근거 | [profile-types.ts](<../../FE/user-web/src/features/account-settings/model/profile-types.ts>) · [create-profile-store.ts](<../../FE/user-web/src/features/account-settings/data/create-profile-store.ts>) · [입력 검증](../../FE/user-web/src/features/account-settings/model/profile-validation.ts) · [사진](../../FE/user-web/src/features/account-settings/components/profile-photo.tsx) · [편집](../../FE/user-web/src/features/account-settings/hooks/use-profile-editor.ts) |
-| 원본·후속 연결 | F116, F124 / Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F116, F124 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-set-005"></a>
 ### REQ-SET-005 — 멤버: 알림 선호 관리
@@ -1528,7 +1528,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 0/공란/소수 간격·모의 거부/미지원·저장 오류 구분; 실패 후 같은 본인 문맥에서 재시도. 선호/모의 권한 성공은 실제 권한 획득·메일/푸시 발송 증거가 아님 |
 | 확인 기준 | 사용자별 설정 보존, 모의 권한 거부/미지원 표시; 선호 저장·모의 권한 선택·실제 기기 권한/발송을 구분. 같은 값 명시 저장은 선호 판본 유지 |
 | 코드/기준 근거 | [create-notification-store.ts](<../../FE/user-web/src/features/account-settings/data/create-notification-store.ts>) · [모의 권한 창](../../FE/user-web/src/features/account-settings/components/desktop-notifications.tsx) · [선호 검증](../../FE/user-web/src/features/account-settings/model/notification-types.ts) · [저장·재조회](../../FE/user-web/src/features/account-settings/hooks/use-notification-editor.ts) · [복귀](../../FE/user-web/src/features/account-settings/components/notification-form.tsx) |
-| 원본·후속 연결 | F116, F120 / Q-022 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F116, F120 / Q-005·Q-022 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-set-006"></a>
 ### REQ-SET-006 — 멤버: 계정 사용 모드 이해

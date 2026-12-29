@@ -528,3 +528,11 @@ LED-006과 LED-007은 각각 서버 준비본/반입 ID를 모를 때 [01 result
 ### 5단계 재검토 1차 · 팀 명단과 초대
 
 [REQ-TEAM-002](#api-req-team-002)는 초대 초안의 기준인 [TEAM-01](COMMON/API-SPEC/TEAM_API.md#api-team-01) team의 accessRevision을 02에 직접 제출한다. 05의 대상 확인값과 다르다. 02·05의 [결과 전용 모드](COMMON/API-SPEC/TEAM_API.md#team-outcomes)는 같은 경로다. 직접 연결 337→338쌍, 143 API·16영역과 소유 단위는 유지한다. 기존 4단계 검토 이력은 당시 기준이다.
+
+### 5단계 재검토 2차 · 호출과 협력 구분
+
+[대조 기록](EXECUTION_PLAN.md#stage5-recheck-2). 5-5~13 소유 52개에 요구에서 직접 연결되는 166쌍을 유지한다. 01 등은 해당 영역 번호다.
+
+- 로컬 파일 선택은 HTTP가 없다. 실제 수신은 [ASSET-01](COMMON/API-SPEC/ASSET_API.md#api-asset-01), 업무가 현재 제공하는 바이트만 02다. 공개 프로필 로고와 본인 사진은 다른 자격이다. 폼 숨김·사본 유지·삭제·발송 준비의 AssetBinding은 내부 협력이다.
+- 회사·개인 표시는 SETTINGS에서 읽고 이미 만들어진 제안·계약·청구의 브랜드나 작성자를 덮지 않는다. 프로젝트 초대는 TEAM-01의 공간 판과 PROJECT-01의 허용 후보, TEAM-02의 현재 검사로 나뉜다. 고객 선저장과 프로젝트 생성, 03 이후 본인 판 갱신도 독립이다.
+- 작업 정리와 시간 저장의 상호 배제, 템플릿 적용의 W 비교, 대시보드 시간 요약은 내부 협력이다. 제안 선택은 SERVICE-01과 문서 명령에서의 검증, 청구는 01과 02 및 문서 저장으로 구분한다. [기존 영역별 결과 확인](COMMON/API-SPEC/COMMON.md#work-recovery)에 별도 API를 더하지 않는다.

@@ -284,7 +284,7 @@ R 실패는 빈 목록으로 치환하지 않고 같은 조건을 재시도한�
 | DTO | 필드·위치·타입 | 검증·출처 |
 | --- | --- | --- |
 | ClientFieldValueRequest | body value:string 필수 | trim 없이 0..1000. 공백 유지, `""`는 표시 내용 비우기, null·누락은 400. 원문을 숫자·목록으로 변환하지 않는다 |
-| 같은 요청 | body expectedFieldRevision:R, expectedValueRevision:R 필수 | 활성 정의와 편집한 값의 원 판본. 미생성 값만 0. 두 판본 중 하나라도 다르면 409 |
+| 같은 요청 | body expectedFieldRevision:R, expectedValueRevision:R 필수 | 활성 정의와 편집한 값의 원 판본. 미생성 값만 0. 이전 저장 근거가 있는 부재는 복구 전 거절. 두 판본 중 하나라도 다르면 409 |
 | ClientFieldValueResponse | 200 clientId:ID, fieldId:ID, clientRevision:R, fieldRevision:R, valueRevision:R | 고객·정의 ID, 고객 +1, 확인한 정의 판본 그대로, 해당 값 +1. 원문은 02에서 읽는다 |
 
 ```json
@@ -372,3 +372,7 @@ R 실패는 빈 목록으로 치환하지 않고 같은 조건을 재시도한�
 | 공통 | T1/T2 전후 장애·대기·같은 키로 다른 동작·대상·입력, 새 로그인·회수 후 재가입·미관측·마감·키 회전 → [원장](../DB-SCHEMA/CLIENT.md#commands)과 응답 대조. 공통 pipe/guard/filter/CORS·DB 제약/이행·FE mock/live 회귀 포함 |
 
 후속 구현은 [C10](COMMON.md#comments)과 AGENT의 계층·주석·검토표를 적용한다. BE class/interface `// 역할 : ...`, controller method `// API : ...`, 내부 함수·mapper `// 기능 : ...`를 선언·데코레이터 위에 둔다. 권한 재확인·잠금·공동 저장·복구는 `// 1. ...`, `// 2. ...`로 의도를 설명한다. FE 신규/동작 변경 컴포넌트·hook·함수·handler/adapter 위 한 줄 `// 기능 : ...`, 필요시 `// 이유 : ...`·`// 의미 : ...`로 번역과 원명, 판본·폐기 순서의 이유를 한국어로 설명한다. 함수명 단순 번역과 임시 console 출력 금지. DB 주석·catalog, 구현 전 확정/승인 조건과 남은 정책은 [DB 이행](../DB-SCHEMA/CLIENT.md#migration)·[Q 항목](../../OPEN_QUESTIONS.md#clients-5-8)을 따른다. 비동기·분기·부작용 callback은 이름 있는 함수로 분리하고 FE도 여러 의미 있는 처리 단계에는 번호를 붙인다. 단순 JSX·setter·값 전달에 불필요한 주석을 달지 않는다. 실제 연동은 관련 계약 confirmed와 별도 구현 승인 뒤에만 진행한다.
+
+### 2차 보완 · 정의·값·이미지의 독립 실패
+
+06 성공은 전체 정의 사전·고객별 값 투영을 무효화한다. 02의 열린 값 편집은 fieldId와 정의·값 판을 모두 유지하고 종료를 확인하면 사라진 입력을 동명 새 정의에 재전송하지 않는다. 07이 먼저 확정되고 06이 뒤따르면 07의 원 판과 현재 정의 부재가 공존한다. 활성 정의의 저장 증거와 현재 값이 다르면 503 READ_FAILED로 격리한다. 07·08 성공 뒤 02/바이트 실패 시 저장은 유지하고 읽기만 재시도한다. 고객 생성과 후속 프로젝트 실패도 분리한다. [공통 복구](COMMON.md#work-recovery)를 적용한다.

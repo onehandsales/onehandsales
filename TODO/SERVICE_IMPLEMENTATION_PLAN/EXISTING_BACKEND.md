@@ -305,3 +305,7 @@ LED-006·007의 [09~12와 01의 CSV 결과](COMMON/API-SPEC/LEDGER_API.md#csv-co
 ### 5단계 재검토 1차 · D01·D02 차이
 
 현행 04~08과 Prisma의 AuthDevice·AuthSession, WorkspaceMember·Actor 및 SQL의 기존 FK는 [전이 근거](COMMON/DB-SCHEMA/AUTH.md#session-event)와 [소속 전이](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md#work-read)를 제공하지 않는다. AuthRegistrationAttempt.issueOrder, AuthSession.eventRevision, AuthSessionEvent, 최초 가입과 초대의 제한 저장 함수, 팀 명단 기대판 및 결과 전용 요청은 draft다. 기존 회전의 id 갱신과 generic 접근 조회에 이 보장이 있는 것으로 해석하지 않는다.
+
+### 5단계 재검토 2차 · 기존 어댑터의 적용 한계
+
+[실제 트랜잭션 구현](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)의 읽기 전용 경로는 첫 일관 관찰에 쓸 후보이고 최종 행 잠금용 RC에는 그대로 쓸 수 없다. context 생략 시 기본 client로 돌아가는 동작도 여러 내부 port를 묶는 구간에서는 허용하지 않는다. 실제 [스키마](../../BE/prisma/schema.prisma)의 User 표시·시간대, 사람 Actor, ErrorReport와 범용 객체·값·View는 소유 판본·수신 슬롯·시간 실행 유일성·사본의 성공 집합 증거를 제공하지 않는다. 현 제품에 없는 제약·함수·권한·COMMENT와 이행 검증은 [계약 후보](COMMON/DB-SCHEMA/COMMON.md#work-commit)로만 인계한다.

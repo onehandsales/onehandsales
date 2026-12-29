@@ -244,3 +244,8 @@ view는 명시한 소문자 문자열 그대로다. Idempotency-Key 및 다른 q
 - event key는 01 `onehand.time.entries.succeeded`·`onehand.time.entries.failed`, 02 `onehand.time.save.succeeded`·`onehand.time.save.replayed`·`onehand.time.save.failed`다. application logger port로 requestId·고정 view/source·결과 분류·소요·재시도성만 허용한다. 정상 읽기 debug, 확정·재생 info, 검증·기대 충돌 debug/info, 인증·인가·의도 불일치 warn, DB·결과 불명·내부 오류 error. 외부 공급자 호출 없음. FE 취소를 서버 실패로 기록하지 않는다. URL·헤더·키·지문·메모·이름·행·금액·자격·원 오류·stack은 일반 로그·분석·브라우저 영속 캐시에 남기지 않는다. 원본·백업의 저장 보호와 감사 접근 통제는 Q-005·026 조건이다.
 - 후속 구현에서 BE는 선언·데코레이터 위 `// 역할 : ...`, controller `// API : ...`, 내부 mapper까지 `// 기능 : ...`와 권한·T1·T2·결과 처리 `// 1. ...` 순서다. FE는 컴포넌트·hook·handler·adapter와 명명 함수의 한 줄 한글 `// 기능 : ...`, 다단계 번호·필요한 `// 이유 : ...`·`// 의미 : ...`를 사용한다. 부작용 callback 분리, 임시 console 금지. 단순 번역 대신 입력 소유·기기 계측과 서버 확정의 차이·복구 이유를 적는다. DB 주석은 [도입 조건](../DB-SCHEMA/TIME.md#time-migration)을 따른다.
 - **미실행**. 실제 controller에 원문·전역 pipe·Origin·preflight·필터·request ID 노출, 01 각 view의 다른 W/과거 M/제한 역할·빈 결과·오류·다량 집계, 02 수동/타이머 경계·DB 금액·복합 FK·기한, 동시 최초 키·다른 키 동일 실행·정리·적용 순번·순번 실패·commit 유실을 주입해 검증한다. 화면은 목/live 전환, 언어·키보드·자정·DST·절전·두 탭·회수·G76 복귀·저장 후 읽기 실패에서 표시·순서·입력·중복 여부를 확인한다. 청구 후보·snapshot 검증은 해당 업무와 함께 수행한다.
+
+### 2차 보완 · 실행과 결과 판독 예
+
+- 같은 탭에서 600ms 정지 후 재개해 600ms 더 썼으면 1초다. 0초는 저장 불가다. 02의 타이머 7초·20.00 USD는 4센트다. 같은 실행·다른 의도가 미확정 원장 대기 뒤 원본을 발견하면 새 시간도 원 결과 ID도 주지 않는다. 원 키의 01 result로 확인한다. 회전 후 원 입력을 보전한 경우와 재로그인 뒤 결과 확인만 가능한 경우를 구별한다. 계정 확인 예외 복귀도 새 실행 ID로 우회하지 않는다.
+- records의 referenceDay 26일과 보고 초기 구간 11~25일은 별개다. 전 기간 7초가 이 구간에 들어가지는 않는다. 별도 수동 1,800초를 같은 날·P에 더한 경우 1,807초, 금액을 정한 행 합 4센트·미입력 1건이다. 미입력의 행 금액은 null, 0 요율이면 0이다. 01의 해당 권한·목적에만 표시한다. 후속 보고·후보 갱신 실패에는 [읽기만 재시도](COMMON.md#work-recovery)한다.
