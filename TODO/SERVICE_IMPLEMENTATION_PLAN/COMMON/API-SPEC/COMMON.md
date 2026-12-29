@@ -62,9 +62,9 @@ DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장�
 | query | GET 필터/검색/정렬/페이지. 타입·허용 enum/range 검사, 미지 필드 거절. 개인 정보인 검색어는 로그/request context에 남기지 않음 |
 | header | 보호 API의 `Authorization: Bearer <App access token>`, `X-Request-Id`는 추적용. 변경 의도는 아래 `Idempotency-Key` 후보. 소속/역할은 header/body의 주장으로 신뢰하지 않음. [5-5의 신규 편집 문맥](ASSET_API.md#consumers)이 필요한 부모 저장에만 X-Asset-Draft 단일 헤더를 허용하고 preflight에 포함한다. ASSET-01 자체는 meta.draftId로 받는다. 이 키는 인가·중복 방지 키로 쓰지 않는다 |
 | cookie | 현재 refresh cookie는 HttpOnly 경계. 인증 API의 cookie/Origin 검사를 유지하고 bearer 업무 API에 쿠키 인증을 묵시 추가하지 않음. [전송·Origin·CORS 설계](AUTH_API.md#transport)의 [세대 선택값·05 전용 헤더](AUTH_API.md#browser-context)는 5-2의 변경 후보이며 기존 서버에 없음 · [5-3 제한 쿠키](AUTH_API.md#challenge-wire)는 목적과 발급 계열 전용이며 App 권한이 없다 |
-| body | 명령 DTO. GET body 없음. DELETE의 expectedRevision은 query, 의도는 header 후보로 하여 body 없는 클라이언트와 호환. 다른 변경의 expectedRevision은 body 정수≥0 후보 |
+| body | 명령 DTO. GET과 아래 여섯 DELETE는 본문이 없다. TEAM-05·CLIENT-06·SERVICE-05만 query expectedRevision 필수. FORM-10·LEDGER-04·SUBSCRIPTION-07은 query도 금지한다. 원 의도는 지정 헤더로 보낸다. 다른 변경의 expectedRevision은 body 정수≥0 후보 |
 | 누락/null/빈 문자열 | PATCH 누락=유지, null=명시 해제 가능 필드만, 빈 문자열=검증 후 각 기능의 공란 의미. 명시 저장 PUT의 편집 필드는 모두 전달하며 필수 필드 누락을 임의 초기화로 보완하지 않음. optional 설명이 있으면 그 의미 우선 |
-| 문자열/숫자 | ID/이메일/날짜는 문자열. 입력 금액/수량은 일반 십진 문자열 후보(지수·NaN/Infinity 거절), 저장/응답 minor/seconds/revision은 안전한 정수, 5-25 minor와 건수는 정밀도 보존용 십진 정수 문자열. 0·null·미입력은 구분. bool을 문자열 truthy로 해석하지 않음 |
+| 문자열/숫자 | ID/이메일/날짜는 문자열. 입력 금액/수량은 일반 십진 문자열 후보(지수·NaN/Infinity 거절), 응답 정수는 필드별 JSON number 또는 십진 문자열로 고정한다. 같은 이름도 행과 합계가 다르다. 아래 C03 대조표를 적용한다. 0·null·미입력은 구분. bool을 문자열 truthy로 해석하지 않음 |
 | 결과 | 조회200, 생성201, 수정/확정200, 삭제204(body 없음), 외부 접수202 후보. 기존 API의 실제 status는 별도 관찰을 우선하며 변경 영향을 명시. 성공 응답은 필요한 DTO만, 내부 모델 전체 직렬화 금지 |
 
 응답의 nullable은 미지정·연결 없음·제거된 표시값 외에 개별 DTO가 명시한 필드별 비공개(TEAM-01 email, NAV-01 companySummary 등)도 포함한다. 해당 값으로 실재 여부를 판별하거나 전체 저장에 덮어쓰지 않는다. 자격·업무 접근 거절이나 조회 실패를 null 성공으로 숨기지 않는다. `id/revision/createdAt/updatedAt` 중 해당 업무에 필요한 값만 반환한다. 신규 업무 DTO의 `...Summary`는 목록 표시, `...Detail`은 편집/미리보기에 필요한 해당 업무값으로 제한한다. 상세 세부 enum/전체 필드 스키마는 5단계에서 확정한다.
@@ -81,6 +81,14 @@ DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장�
 - request의 희망 상태와 서버 확정 상태를 구분한다. 사용자가 선택하는 작업 상태·업무 날짜는 입력이고, 발송 성공·결제 승인·행위자·계산 합계는 서버 검증 결과다.
 - 성공 body를 공통 `{data: ...}`로 일괄 감싸지 않는다. 기존 AUTH refresh/logout의 POST 기본201·응답 형태와 profile의 nullable 필드는 기존 소비자 호환을 보존한다. 삭제204는 본문/JSON 파싱 없음. ASSET 같은 비JSON 응답은 Content-Type·내용/다운로드 방식·실패 형식을 해당 계약에서 명시한다. LEDGER-10은 JSON 안의 CSV 문자열이다.
 - `PUT`은 명시한 범위를 모두 전송한다. 5-1 S5-1-R02의 TASK-04 전체 draft는 현 목의 전달 근거다. [5-10 상세](TASK_API.md#api-task-04)에서 live는 저장 계기와 확정 의도를 맞춰 부모 판본과 한 필드의 PATCH로 정정한다. 05는 완료 목표 PUT, 07은 하위 판본과 변경 subset PATCH다. SETTINGS-07의 포털 한 필드 PATCH도 개별 계약을 따른다.
+
+### C03 소비자별 정수와 무본문 · 6단계 3차
+
+| wire 위치 | 생성과 검산 | 화면에서 거절할 혼합 |
+| --- | --- | --- |
+| TIME-01·02, INVOICE-01·02·05·06 | 시간 한 행 seconds와 허용한 rateMinor·amountMinor는 안전 정수이고 미가격은 해당 행의 null 규칙을 따른다. TIME의 Sum, 청구의 Balance 세 금액과 시간 사본의 묶음 seconds는 십진 문자열이다. 청구서 한 장·입금·준비 항목의 금액은 정수다 | JSON 키 이름으로 변환기를 선택하지 않는다. 제한 행에서 빠진 금액을 0원으로 복원하거나 합계 문자열을 숫자에 더하지 않는다 |
+| NAV-03과 LEDGER | NAV 기간 합산 seconds·금액은 문자열, count·unpricedCount는 정수다. 장부의 단건과 합계 금액, 목록의 total·pages, 내보내기 rowCount·byteLength·position은 문자열이다. 손익은 음수 가능. 비용 pageSize·판본·08 count·반입 rowCount는 정수다 | DB numeric 합계는 정수성 검사 후 소수부·지수 없는 십진 표기로, BigInt는 JSON 직렬화 전에 변환한다. 내보내기의 `"0"`과 반입의 양수 한도, nextPosition의 null을 구분한다. 합계가 9007199254740993이면 같은 문자열로 유지한다 |
+| 삭제 및 상태 명령 | 위 여섯 DELETE는 전부 204. 결과 전용 GET의 200 안에 당시 204 또는 삭제 식별 근거가 있는 경우와 구별한다. TASK-11의 정리와 TASK-15의 항목 삭제는 POST다 | 204는 JSON을 읽지 않고 완료한다. 빈 200·202·잘린 JSON을 같은 성공으로 처리하지 않는다. 조회 실패 후 삭제를 새 키로 반복하지 않는다 |
 
 <a id="lists"></a>
 ## C04. 목록·집계·선택지
@@ -112,6 +120,7 @@ DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장�
 | 상태/수정 충돌 | 409 / REVISION_CONFLICT, STATE_CONFLICT | 저장본 재조회·초안 별도 유지; 무음 덮어쓰기/자동 재명령 금지 | warn |
 | 같은 키 다른 내용/진행 중 | 409 / IDEMPOTENCY_MISMATCH, OPERATION_PENDING | 원의도 확인, 진행 결과 조회 또는 동일 키 재시도; 새 생성 금지 | warn/info |
 | 업로드 크기/형식 | 413 / FILE_TOO_LARGE; 415 / FILE_TYPE_UNSUPPORTED | 기존 파일 유지·새 선택 안내 | warn, 파일 원문/이름 제외 |
+| 검색·자격 전송 한도 | FORM-01·09와 NAV-02·03에서 애플리케이션이 총 헤더 한도 초과를 식별하면 431 / HEADER_TOO_LARGE, retryable=false. 문법·개별 필드 검증은 400 | 입구에서 URL·헤더를 거절한 414·431은 JSON·추적 ID가 없을 수 있다. 브라우저가 상태를 읽지 못하면 전송 오류로 둔다. 필터·자격·비교값을 빼서 재호출하지 않는다. 변경 요청은 이 응답만으로 미실행을 보증하지 않는다 | warn, 구간·길이 구분만 기록 |
 | 제한/공급자 문제 | 429 / RATE_LIMITED; 502·503 / EXTERNAL_UNAVAILABLE | 재시도 가능 여부/대기 안내, 이미 접수된 ID 조회 | warn/error, 공급자 원문 제거 |
 | 결과 불명·조회/저장 실패 | 503 / RESULT_UNKNOWN, READ_FAILED, WRITE_FAILED; 500 / INTERNAL_ERROR | 저장 확정 여부를 구분. 조회 실패는 빈 목록·저장 실패로 바꾸지 않음 | error, 안전한 원인 분류 |
 
@@ -164,10 +173,10 @@ revision 예외는 현재 계약을 보존한다. API-DOCUMENT-09의 독립 규�
 
 - User Web은 feature 내부 data-source를 HTTP adapter로 교체할 수 있도록 하고 mock/live는 조립 지점에서 명시 선택한다. 실패 시 mock 성공 fallback 금지. Admin은 User feature/Query 라이브러리를 자동 공유하지 않는다.
 - route/search params는 대상/필터, 폼 hook은 dirty/오류, Query는 서버 조회/갱신, provider는 session/workspace/locale, 로컬 timer는 실행 문맥을 소유한다.
-- query key는 사용자/공간/모드/대상/조건을 포함하되 토큰·이메일·본문은 넣지 않는다. 원문 검색어의 key 취급은 비밀/PII 노출 방지 구현 검토 대상이며 로그/영속 캐시에 남기지 않는다.
+- query key는 사용자/공간/모드/대상/조건을 포함하되 토큰·이메일·본문은 넣지 않는다. 조건은 같은 방문에서 실제 조건과 일대일 대응하는 메모리 핸들로 구분한다. 원문 검색어·자격·의도 키를 key·로그·영속 캐시에 남기지 않는다. URL이 같아도 헤더의 검색·선택·판본·제한 자격·연속 조회 문맥이 다르면 요청과 결과를 공유하지 않는다.
 - mutation 시작 시 대상/입력/revision/의도를 고정한다. 로그아웃/접근 회수 시 진행 조회 취소·관련 캐시 제거·지연 결과 무시. Q-028 Admin 구현은 아직 이 보호가 없으므로 완료로 표시하지 않는다.
 - 신규 생성 명시 저장, 기존 작업 blur/선택 저장, 템플릿 전체 저장, 선저장/독립 설정 등을 API별로 보존한다. 언어 변경으로 초안/타이머/댓글을 재생성하거나 재전송하지 않는다.
-- 성공 후 해당 상세·목록·연결 요약만 invalidate. 저장 중 닫기/Abort와 서버 확정 취소를 혼동하지 않고 결과를 재확인한다. 조회 실패에도 기존 값과 오류를 함께 표시한다.
+- 성공 후 해당 상세·목록·연결 요약만 invalidate. 저장 중 닫기/Abort와 서버 확정 취소를 혼동하지 않고 결과를 재확인한다. 조회 실패 때의 이전 표시는 C07 아래 조건에 한한다. 확정 사실과 이전 원문은 수명이 다르다.
 
 ### 5-1 적용: FE 전환 수용 조건
 
@@ -175,7 +184,29 @@ revision 예외는 현재 계약을 보존한다. API-DOCUMENT-09의 독립 규�
 
 빠른 A→B 전환, 저장 중 로그아웃/권한 회수, 느린 실패와 새 성공의 역순 도착, 성공 후 GET 실패, 같은 key 재시도를 필수 영향 시나리오로 연결한다. 문서만 작성한 지금 Q-028의 Admin 늦은 결과 적용은 해결되지 않았다. 언어 전환은 표시 상태이며 가입/저장/발송의 새 의도나 데이터 변환을 발생시키지 않는다.
 
+### C07 응답 채택 순서 · 6단계 3차
+
+1. 전달 전 화면 계약(method·경로·선택한 view/action·대상·요청 조건·허용 status)을 고정한다. 서버 원시 입력에서 JSON 이스케이프 해제 후 같은 키, 단일 헤더 중복과 query에서 같은 디코딩 이름의 중복을 객체화·덮어쓰기·병합 **전** 거절한다. 허용한 배열은 원소별 규칙을 적용한다. 예컨대 `view=x&%76iew=y`는 둘, `"id"`와 `"\u0069d"`는 같은 키다. 한 번 해석한 path·query를 다시 풀지 않는다. 프록시와 parser가 이미 하나로 만들면 DTO 검사로 복구할 수 없어 해당 입력 경계를 먼저 고친다.
+2. 응답을 해당 시도에 귀속하고 status→자료 형식→필수 헤더와 DTO→판별값·요청 대상·상호 관계를 검사한다. 키가 허용되지 않는 폐쇄형은 추가 키도 거절하고 원문 단계에서 중복 키·잘못된 UTF-8·수치 손실을 막는다. 단순 `response.json() as T`는 증명이 아니다. 기존 호환 응답은 그 계약의 허용 투영만 쓴다. 성공형·오류형을 혼합하거나 다른 목적의 넓은 응답에서 임의 필드를 잘라 성공시키지 않는다. ASSET-02의 성공 바이트, FORM-12의 두 자격, 무본문과 선택 추적 헤더의 차이를 유지한다.
+3. 현재 방문·계정·W/M·로그인 세대·시도·요청 순서가 계속 같은 때만 publish한다. 권한이 확실한 동일 조건의 비민감 자료만 허용된 범위에서 오래된 표시와 오류를 함께 둔다. 401/403, 대상 은닉, 실제 문맥 변경, 민감 원문 재인가 불능은 관련 표시·캐시·Blob URL·복귀 상태까지 닫는다. 원 명령의 결과 확인에 필요한 허용된 최소 근거와 사용자가 아직 제출하지 않은 초안은 각각의 수명을 따른다. 같은 입력만으로 재실행하지 않는다.
+4. 유효한 최초 성공 뒤 새 읽기가 실패하면 읽기만 재시도한다. HTTP 성공 자체를 검증할 수 없으면 쓰기는 불명, 읽기는 읽기 실패다. 결과 확인에서 최초 확정과 현재값을 따로 복원한다. `202`는 해당 접수만 증명한다. 자동 refresh가 기존 POST·PUT·PATCH·DELETE를 일괄 재송신하지 않는다. 같은 세대의 명시 재개도 원 요청·기한·실행권을 다시 검사한다.
+
 <a id="values"></a>
+#### C07 · 같은 결과 단어의 서로 다른 응답 위치
+
+HTTP 상태, 업무 상태, 원 명령의 적용 여부를 별개로 검사한다. 아래는 소비자 판별 순서다. 요청한 operation·원래 대상과 해당 API의 필수/금지 열을 확인한 뒤에만 화면 내부 상태로 바꾼다. 공통 client에서 키 이름만으로 상태를 추정하거나 생략된 필드에 null을 일괄 보충하지 않는다.
+
+| 소비 경로 | 읽는 위치와 반례 |
+| --- | --- |
+| TEAM-02·05, SETTINGS-12 | TEAM은 원 method의 X-Team-Mode=result, SETTINGS는 recover 동작이다. 새 GET을 만들지 않는다. 05의 204와 12의 과거 회수 결과 200을 구별한다 |
+| SETTINGS-01·06과 08·10 | 회사·포털은 결과 헤더가 있는 조회의 command와 현재 원본을 구분한다. 개인의 신형 전체 응답은 current와 result다. name 전용·구형·공개 조회에는 전체 편집 필드를 요구하지 않는다 |
+| CLIENT-01·02와 PROJECT·TASK·TIME·SERVICE | CLIENT의 state는 결합 상태이고 적용된 status는 원 성공 번호다. REMOVE_FIELD의 204에도 결과 조회에는 제거한 필드·판이 있다. PROJECT·TASK·SERVICE의 operation, TIME의 source를 각각 검사한다. SERVICE limited는 새 복사나 현재 편집의 근거가 아니다 |
+| DOCUMENT·FORM | 내부 결과 조회는 해당 view와 state로 읽는다. 대체된 이전 키의 superseded 표시는 그 의도가 성공했다는 의미가 아니다. FORM-09의 deleted, 11의 receipt와 01의 applied는 서로 바꿀 수 없다 |
+| INVOICE-01·02·06·07·13 | 01·02는 생성/편집과 전달/취소/입금을 분리한다. 06 recover는 준비본, 07은 kind와 설정 판이 본문에 직접 나온다. 13의 httpStatus와 시도 상태가 현재 연결 승인·실제 입금을 증명하지 않는다 |
+| SCHEDULING-01·04 | status가 unobserved/bound/applied/closed이고 httpStatus는 원 적용 응답의 번호다. 연결 취소의 최초 202·STOPPING은 유지하면서 currentState만 STOPPING→CANCELLED가 될 수 있다. 유형 결과나 일반 완료에 이 필드를 붙이지 않는다 |
+| LEDGER-01·SUBSCRIPTION-01 | 장부 미관찰은 state만, 구독 미관찰은 operation·executeUntil·httpStatus·result·closure의 명시 null과 canResume=false도 필요하다. 구독 pending은 원 승인 확인 중이다. 원 204를 공통 빈 성공 객체로 만들지 않는다 |
+| NAV-02·03 | 검색의 필수 원본 장애는 전체 오류다. activity의 여섯 원본과 timeline의 네 원본은 sources의 ok/unavailable/failed를 각각 검사하고 failed만 sectionErrors와 대응한다. 전부 불허는 403, 허용 원본 전부 실패·필수 부모 실패는 503이다. 제목·건수·메일의 재인가 실패를 0으로 대체하지 않는다 |
+
 ## C08. 금액·시간·파일
 
 현재 검증 정본은 [기능명세](../../FUNCTIONAL_SPEC.md)와 [관계 값 규칙](../../DATA_RELATIONSHIPS.md#values). 각 API에서 해당 요구의 입력 한도를 적용한다. 통화 집합은 회사/서비스/청구/공개 생성기별로 다르며 통화 변경은 과거 금액 환전이 아니다.
@@ -247,7 +278,7 @@ DTO 전체 필드와 enum·null 행렬, response/error envelope 호환, 인증/�
 | 청구 설정 5-18 | [07~09](INVOICE_API.md#invoice-settings-wire). 설정별 GET·편집 가능 값 전체 PUT. W/M 공용 키의 최초 입력을 T1에 결합하고 T2에서 해당 설정·판본·결과만 함께 확정한다. 07 result에만 X-Invoice-Settings-Result, 값 조회와 결과 캐시 병합 금지. 문서 03·04와 별개로 BOUND·APPLIED·CLOSED·RETIRED를 관리하고 대체 키를 사용하지 않는다 | [D14](../DB-SCHEMA/INVOICE_SETTINGS.md#result) |
 | 청구 전달·입금 5-19 | [10~12·02 result](INVOICE_API.md#invoice-actions). 03·04와 W/M 의도 공간 공유, 10 내부(즉시↔예약 포함)·12 내부에서만 같은 문서·기대 판본의 확인된 BOUND 대체 가능. 11은 path의 특정 미착수 예약만 취소한다. 02 결과와 현재 처리 상태, 202와 외부 발송을 분리한다 | [D09](../DB-SCHEMA/INVOICE.md#invoice-action-commands) |
 | 온라인 수납 연결 5-20 | [13~16](INVOICE_API.md#payment-wire). W/M 공용 독립 의도 키, 13 result만 X-Payment-Result, 14~16만 Idempotency-Key. 둘 다 preflight 허용·추적 전체 마스킹. W·C 공유 읽기와 최초 W 배타/이후 C 변경 배타. 격리는 표시 실패와 관리자의 중단 전용 응답을 구분한다. 구독형 내부 검사와 13 HTTP를 분리한다 | [D09 연결](../DB-SCHEMA/PAYMENT_CONNECTION.md#commands) |
-| 내부 폼 5-21 | [01~06](FORM_API.md#internal). 01 result만 X-Form-Result, 02~06은 Idempotency-Key. W/M 공용 키 영역에서 명령·대상까지 결합한다. 두 헤더 preflight 허용, 제출·결과·교체 키 마스킹. 05 동일 저장 판본은 무변경 확인, 06의 로컬 접수와 실제 발송은 분리한다. 01 result의 closed는 실제 마감 뒤만, 만료된 미마감 BOUND는 재개 불가 | [D10](../DB-SCHEMA/FORM.md#commands) |
+| 내부 폼 5-21 | [01~06](FORM_API.md#internal). 01 list만 X-Form-Search 선택, result만 X-Form-Result, 02~06은 Idempotency-Key. W/M 공용 키 영역에서 명령·대상까지 결합한다. 각 경로의 헤더 preflight 허용, 제출·결과·교체 키 마스킹. 05 동일 저장 판본은 무변경 확인, 06의 로컬 접수와 실제 발송은 분리한다. 01 result의 closed는 실제 마감 뒤만, 만료된 미마감 BOUND는 재개 불가 | [D10](../DB-SCHEMA/FORM.md#commands) |
 | 공개 폼·응답 5-22 | [07~12](FORM_API.md#public-outline). 07은 P 읽기 전용, 12 start에서만 X-Submission-Init으로 변경/확인 자격을 함께 발급한다. X-Submission-Proof는 목적별 하나만 사용한다. 08·10·12 명령 키, 09의 X-Form-Search·X-Form-Delete-Result 및 발급 응답 헤더까지 CORS·마스킹 적용. 12 성공에만 start는 X-Submission-Write·X-Submission-Read, advance는 X-Submission-Write만 명시 노출하며 기존 Read를 유지한다. 요청 허용 헤더와 응답 노출 헤더는 분리한다. 11은 최소 접수만, 08 성공 재전송은 유효 최종 D와 동일 결합에도 409 ALREADY_ACCEPTED로 11을 안내한다. 10은 02~06과 같은 Forms 내부 키 영역에서 T1 대상 결합 후 T2 숨김·204를 확정한다. 09 deleteResult로만 원 키를 확인한다 | [D10·D16](../DB-SCHEMA/FORM.md#public-data) |
 | [캘린더 5-23](SCHEDULING_API.md#calendar-wire) | 01 status는 N, manage·choices·result는 O. result만 X-Calendar-Result, 02·03·08만 Idempotency-Key, preflight 허용·전 구간 마스킹·키별 결과 병합 금지. 03의 202 원 결과와 현재 중단 상태 구분. 08 동일 선택은 K 순번만 증가. 410·413·415는 영역 오류표 적용 | D11 |
 | [예약 유형 5-24](SCHEDULING_API.md#event-wire) | 04 list·proposal N, detail·result O. X-Event-Result는 본인 결과에만 사용한다. 05·06은 W/M 안에서 operation·대상 통합 키와 draftId별 교체 세대를 함께 검사한다. 05는 확인한 공간명을 결합하고 새 로고가 있을 때만 X-Asset-Draft 추가. 06은 이전 판의 구간·알림·개별 달력·로고 제거를 대조한다. 07은 P·쿠키 없음, 공개 장소는 작성자가 직접 입력한 행사 정보만 허용한다. CORS·마스킹·기한은 해당 계약을 따른다 | D11·D16 |
@@ -296,3 +327,8 @@ DTO 전체 필드와 enum·null 행렬, response/error envelope 호환, 인증/�
 - Vary와 출처 검사를 거친 OPTIONS는 method·경로별 가능한 헤더 이름만 허용한다. 실제 목적·값·단일성·신원은 본 요청에서 다시 검사한다. [AUTH-13](AUTH_API.md)의 password-reset 조회에만 X-Challenge-Proof, [TEAM-03·04](TEAM_API.md)에만 X-Invitation-Proof, 05에만 X-Removal-Target이 필요하다. 세 헤더는 응답 노출·URL·일반 추적·병합 키에서 제외한다. result 전용 헤더도 같은 방식으로 격리한다. FORM-12의 발급 응답 등 명시한 예외는 해당 origin과 분기만 연다.
 - 키 범위는 C06과 C12의 **모듈별 명령 공간**을 함께 적용한다. 키를 공유하는 경우 요청한 동작의 접근만 검사하고 기존 키의 다른 동작·대상·존재를 알려주면 안 된다. 선조회는 잠금 계획 전용이다. 실제 원장의 현재 허용 범위와 요청 경로의 자격을 각각 확인한 뒤에만 불일치·원 응답을 공개한다. 이미 삭제된 원본은 정본이 허용한 최소 종료 증거로 판정한다. 원래 키를 찾은 뒤 보호할 의도·부모·순번이 달라지면 전부 되돌리고 다시 계획한다. 입력 비교 실패·접근 회수·증거 손상을 미관찰이나 새 실행으로 바꾸지 않는다.
 - 서버의 최초 결합 전에는 뒤늦게 도착한 원 요청도 최초가 될 수 있다. 단일 T인 TEAM-02·05는 같은 입력·키·실행 문맥 외 재시도를 닫고 기존 실행 불가 근거를 요구한다. 입력 교체형은 양 세대의 전이가 함께 확정돼야 한다. result 전용 호출은 TEAM의 POST/DELETE 모드를 포함해 재개·자동 마감·새 자격 발급이 없다. 실제 재개·마감·제한 자격 소모는 소유 계약의 독립 전이다. 미확정이 장기화하면 대사 책임자와 원작업을 유지한다. 증거가 부족한 상태를 성공·실패로 종결하지 않는다.
+
+### C05·06 · 독립 증거와 결과 응답 (6단계 3차)
+
+- [DB 공통 근거](../DB-SCHEMA/COMMON.md#transition-evidence)를 요구하는 경로는 자격·현재 대상과 원 주체를 검사한 뒤 원 키의 단계, 실제 원장·업무 효과·필수 이력을 대조한다. 정상 계보에서만 각 업무의 미관찰 표현을 쓴다. 타 범위 은닉은 그대로다. 관찰 권한이 있는 키에서 필수 근거 누락·대상 교체·판본 역행이 드러나면 미관찰·기한 종료·새 T1로 처리하지 않는다. 판단을 멈추고 재실행을 막는다. 업무의 전용 실패를 우선하고 달리 정하지 않은 내부 명령의 확정 불명은 503 RESULT_UNKNOWN이다. 공개 접수·인증에는 해당 비열거 응답만 준다.
+- 원 전이와 독립 증거의 digest, 실행 비교 열, 내부 순번, provider 응답과 보안 로그는 wire에 추가하지 않는다. 전이 증거만으로 성공 DTO·파일 접근·토큰·실행 허가를 재발급하지 않는다. 정상 파기의 잔존 근거와 부분 유실은 구별한다. 원장과 증거가 함께 사라질 수 있는 복원 구간은 독립 확인 전까지 신규 실행도 막는다. 읽기 전용 조회에 새 증거를 기록하지 않는다.

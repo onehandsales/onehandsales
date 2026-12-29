@@ -166,8 +166,8 @@ R 실패는 빈 목록으로 치환하지 않고 같은 조건을 재시도한�
 | 02 이후 별도 소비 · 같은 W와 고객 ID 고정 | 필요한 반환과 복귀 경계 |
 | --- | --- |
 | [PROJECT-01](PROJECT_API.md#api-project-01) · ClientProjects | `view=client`의 clientId는 필수다. N과 각 J를 교차한 고객별 전체 id·clientId·name·stage. 고객 경유 생성은 이 고객을 고정한다. 직접 경로·state의 다른 고객/프로젝트 조합을 먼저 거절한다 |
-| [INVOICE-01](INVOICE_API.md#api-invoice-01) · ClientInvoices | 허용 청구서 행과 전체 잔액 세 종류는 [01 client 전체 집계](INVOICE_API.md#api-invoice-01)를 따른다. 생성은 별도 O, 고객 진입은 이 고객의 프로젝트만 제안한다. 프로젝트 경유와 고객 인수가 충돌하면 다른 고객으로 묵시 전환하지 않는다 |
-| [FORM-01](FORM_API.md#api-form-01) · ClientForms | 고객별 응답 요약과 Owner의 게시 폼 선택지를 구별한다. 선택한 응답의 formId·responseId·고객 귀속은 이동 후에도 Forms가 검증한다. 응답 상세는 기존 FORM-09의 책임이다 |
+| [INVOICE-01](INVOICE_API.md#api-invoice-01) · ClientInvoices | 허용 청구서 행과 전체 잔액 세 종류는 [01 client 전체 집계](INVOICE_API.md#api-invoice-01)를 따른다. 화면의 invoiceBalances는 목 원본 계산이다. live Card에 없는 due·paidMinor를 채워 재합산하지 않는다. 응답의 clientId·asOf·통화를 확인하고 balances의 정수 문자열을 표시한다. 생성은 별도 O, 고객 진입은 이 고객의 프로젝트만 제안한다. 프로젝트 경유와 고객 인수가 충돌하면 다른 고객으로 묵시 전환하지 않는다 |
+| [FORM-01](FORM_API.md#api-form-01) · ClientForms | 고객별 응답 요약(제출 당시 title·displayName·responseId)과 Owner의 게시 폼 선택지를 구별한다. 선택한 응답의 formId·responseId·고객 귀속은 이동 후에도 Forms가 검증한다. 응답 상세는 기존 FORM-09의 책임이다 |
 
 - 숨은 탭을 미리 읽어도 고객·업무 권한을 생략하지 않는다. 고객 변경·회수 시 탭별 결과·공유 대화상자·sent 안내와 진행 요청을 함께 무효화한다. `ClientBusinessReturn`의 프로젝트/폼 clientWorkOrigin과 청구 invoiceOrigin은 계정·W·소속·허용된 상세 경로·원 고객·탭을 대조한다. `previewReturnPath` 검증과 동일하게 외부/변조 복귀를 막고, 출처 불명은 현재 허용 화면으로 돌아간다. 상세의 목록 복귀는 유효한 clientListFrom 또는 `/app/clients`다.
 

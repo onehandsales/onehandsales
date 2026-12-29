@@ -1,6 +1,8 @@
 # 서비스 구현 실행 순서
 
-2026-12-29 KST · **6단계 2차 기능명세·데이터 관계·DB 설계 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [2차 발견](EXECUTION_PLAN.md#stage6-round2) · [23개 DB 정본](EXECUTION_PLAN.md#stage6-round2-models) · [125개 판정](EXECUTION_PLAN.md#stage6-round2-items) · [검산·인계](EXECUTION_PLAN.md#stage6-round2-result). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 593쌍, API↔단위 143쌍. 계약 draft. 3차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
+2026-12-29 KST · **6단계 3차 기능명세·API·DB·FE 소비 계약 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [발견·보완](EXECUTION_PLAN.md#stage6-round3) · [143개 계약](EXECUTION_PLAN.md#stage6-round3-items) · [125개 요구](EXECUTION_PLAN.md#stage6-round3-req) · [검산·인계](EXECUTION_PLAN.md#stage6-round3-result). 16영역·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 597쌍, API↔단위 143쌍. 계약 draft. 4차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
+
+> 2차 당시 기록 · 2026-12-29 KST · **6단계 2차 기능명세·데이터 관계·DB 설계 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [2차 발견](EXECUTION_PLAN.md#stage6-round2) · [23개 DB 정본](EXECUTION_PLAN.md#stage6-round2-models) · [125개 판정](EXECUTION_PLAN.md#stage6-round2-items) · [검산·인계](EXECUTION_PLAN.md#stage6-round2-result). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 593쌍, API↔단위 143쌍. 계약 draft. 3차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
 
 1차 당시 · 2026-12-29 KST · **6단계 1차 요구사항·FE·기능명세 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [1차 발견](EXECUTION_PLAN.md#stage6-round1) · [125개 판정](EXECUTION_PLAN.md#stage6-round1-items) · [검산·인계](EXECUTION_PLAN.md#stage6-round1-result). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 590쌍, API↔단위 143쌍. 계약 draft. 2차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
 
@@ -81,7 +83,7 @@
 | 3 | 데이터 관계 초안 | 객체·관계·소유 작업공간/사용자·저장 위치·삭제/보존·일관성이 필요한 처리 단위를 정리 | 125개 2차 검토·보완 완료 / 후속 잔여 추적 |
 | 4 | API 윤곽 | [125개 대응/143개후보](API_OUTLINE.md), [공통 계약](COMMON/API-SPEC/COMMON.md)·16개영역 API 정본 | 별도 검토·보완 완료 / 후속 잔여 유지 · draft |
 | 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, [공통 규칙 별도 검토·보완 완료](#design-rules-review-20261223), [5-5 별도 검토·보완 완료](#stage5-5-review-20261223), [5-6 별도 검토·보완 완료](#stage5-6-review-20261224), [5-7 별도 검토·보완 완료](#stage5-7-review-20261224), [5-8 별도 검토·보완 완료](#stage5-8-review-20261224), 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료. [5차 종합과 5단계 완료](#stage5-recheck-5-gate) |
-| 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | [1·2차 완료](#stage6-round2-result) · [3~5차](#stage6-plan) 미착수 |
+| 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | [1~3차 완료](#stage6-round3-result) · [4·5차](#stage6-plan) 미착수 |
 | 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | 미착수 |
 | 8 | 전체 통합 검수 | 고객→프로젝트→업무→문서→청구/입금 등 연결 흐름과 세 언어·세션·복귀를 검증, 발견 수정·재확인 | 미착수 |
 | 9 | 제공·배포 준비 | 실행 환경·비밀 설정·백업/복구·관측·사용 안내·필수 정책을 점검하고 제공 환경에서 검수 | 미착수 |
@@ -135,7 +137,7 @@
 
 ## 진행 기록
 
-> **5-1 당시의 진행 기록**. 5단계 종료 수량은 [5차 대조](#stage5-recheck-5), 현재 수량은 [6단계 2차](#stage6-round2-result)를 따른다.
+> **5-1 당시의 진행 기록**. 5단계 종료 수량은 [5차 대조](#stage5-recheck-5), 현재 수량은 [6단계 3차](#stage6-round3-result)를 따른다.
 >
 > 현재 산출물: [요구 125개](REQUIREMENTS.md), [FE·원본 대응](FE_COVERAGE.md), [기준·후속 확인 28묶음](OPEN_QUESTIONS.md), [기존 BE 대응](EXISTING_BACKEND.md), [기능명세 125개](FUNCTIONAL_SPEC.md), [데이터 관계 125개](DATA_RELATIONSHIPS.md), [API 윤곽과 142개 후보](API_OUTLINE.md). 기능 113개/품질 12개는 요구 관리 단위이며 구현 완료 수가 아니다. 1~4단계의 작성·별도 검토 이력을 보존하며 현재는 **5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**다. Q-018/Q-028·2단계 실행 검증 잔여를 유지하고, 시간 청구의 과거 명세 단정은 [S3-R01](#stage3-draft-20261216) 정정을 적용한다. 아래 회차별 미착수·검토 대기는 당시 이력이며 현재 상태는 위 진행표와 [5-1 별도 검토 기록](#stage5-1-review-20261217)을 따른다. 5-2 이후와 6단계·실제 구현은 미착수다.
 
@@ -8679,3 +8681,441 @@ Name,Name,,Billable,Currency\r\n
 | 5차 | 독립 근거를 먼저 공급할 경로와 기존 전용 사건만 쓰는 경로를 분리해 의존 순서를 정한다. Q별 정책·증빙·검증 차단과 7단계 승인 여부를 별도로 판단한다 |
 
 **6단계 2차 기능명세·데이터 관계·DB 설계 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. 계약 draft. 3~5차·전체 완료 판정·실제 구현·실행 검증·외부 연동은 미착수.
+
+<a id="stage6-round3"></a>
+## 6단계 3차 · 기능명세·API·DB·FE 소비 계약 정합성
+
+2026-12-29 KST · 시작 main `569c65d7d12fa621fd7e572d356c7dd59b467959`, 로컬 origin/main 대비 +8, 추적·staged·미추적 변경 없음. [회차 범위](#stage6-plan) · [선행 발견](#stage6-round3-prior) · [영역별 근거](#stage6-round3-areas) · [API별 판정](#stage6-round3-items) · [요구별 역대조](#stage6-round3-req) · [검산·결론](#stage6-round3-result). draft. 소비에 필요한 요청·응답의 성립 여부까지 다룬다.
+
+### 기준과 독립 대조 방법
+
+- [작성](DESIGN_WORK_RULES.md)·[검토](DESIGN_REVIEW_RULES.md) 전체, [배정](DETAILED_DESIGN_PLAN.md), [기존 서버](EXISTING_BACKEND.md), [화면 역색인](FE_COVERAGE.md), [1차 화면·시험](#stage6-round1-items)과 [2차 객체·제약](#stage6-round2-models)을 대조했다. 5-1~29의 작성·검토와 P1~P5는 [5차 종합](#stage5-recheck-5)의 인계에서 출발했다. 회차별 이력은 당시 결론으로 유지한다. 특히 자격·소속 판, 부모 파일, 외부 허가, 명령 응답, 공개 투영의 보완이 각 API의 최초 절 뒤에도 있어 공통부·후속 확장·이행 절까지 합쳤다.
+- 5단계 말 `6a5f349f` 이후 AGENT·FE·BE·원본 분석·기존 개발/검수 자료의 변경을 Git으로 구별했다. 변동 없는 134개 원본 흐름과 186개 대응, 제품 결정·G/B/R/TG·후속 정정 근거와 시험의 과거 관찰 범위는 재사용했다. 원본 직접 대응이 있는 요구 106개 외 19개에 가상의 원본 근거를 붙이지 않았다. 현행 구현과 충돌할 수 있는 화면·권한·반환 필드에는 현재 코드를 우선 재대입했다. 목의 일괄 반환·시드·검수용 직접 명령은 live에서 생기는 데이터나 별도 API의 근거로 삼지 않았다.
+- 라우터와 import 도달 집합을 재산출했다. User 939파일(기능 35·페이지 43개 폴더), 경로 664개에는 정적 양식 경로도 포함한다. Admin 15파일과 `/`·`/login`·나머지 경계, 시험 파일 User 296·Admin 1을 검색했다. 125행의 소스와 관련 시험을 도달 집합 및 시험 목록과 대조했다. 단독 fixture·제어기·미연결 파일은 직접 소비로 세지 않았다. 시험 소스의 기대값과 실제 실행 성공을 구별한다.
+- 역방향은 API별 method와 동적 경로, 입력이 오는 쪽(방문·선택·자격·확인값), 응답을 만드는 조회·저장 원본, 그 값으로 가능한 다음 행동을 따라갔다. 17개 API 문서의 목록/본문과 요구 연결, 23개 DB 문서의 소유·참조, Prisma 32모델·406개 스칼라와 SQL 이행 75개의 재구성 결과를 구별했다. 기존 User 인증·본인/프로필과 Admin me의 실제 controller, Origin·전역 pipe·예외 필터, refresh와 직접 fetch를 대조했다. 신규 135, 변경 6(AUTH 01·04~06, SETTINGS 08·09), 재사용 2(AUTH 07·08)는 설계 분류다. 현재 서버가 143개를 구현한 것으로 읽지 않는다.
+
+### 독립 대조와 수정 이력
+
+| ID·중요도·위험 | 직접 근거와 반례 | 보완·영향 | 재대입 결과와 남은 조건 |
+| --- | --- | --- | --- |
+| S63-01 Major · 삭제의 잘못된 재송신 | 공통 기대판 안내만 따르면 DELETE에 없는 body를 붙이거나 정상 204를 파싱 실패로 재시도한다. TEAM-05는 대상 확인값과 mode까지 필요하다 | [C03](COMMON/API-SPEC/COMMON.md)과 여섯 경로를 대조하고 query 기대판이 있는 TEAM-05·CLIENT-06·SERVICE-05와 query도 없는 FORM-10·LEDGER-04·SUBSCRIPTION-07을 분리했다 | 전부 본문 없음. TASK-11·15의 삭제는 POST·200으로 판을 읽는다. 빈 200은 성공으로 처리하지 않는다. 구 client·proxy 확인 Q-026 |
+| S63-02 Major · 같은 필드의 수치 손실 | TIME-01·INVOICE-01/02·LEDGER-01/10/11·NAV-03에서 seconds·paidMinor·rowCount가 경로마다 다르다. 단일 number 변환으로 9007199254740993이 손상된다 | C03에 행·문서·합계·준비본별 wire 타입과 역변환을 추가했다. 정밀 합계를 작은 수의 DTO로 강제하지 않는다 | 집계는 문자열, 허용된 낱행·판·개수는 각 DTO의 안전 범위. 0·미가격·열람 제한을 구분했다. 실제 포매터는 Q-002·026 |
+| S63-03 Major · 다른 요청의 내용 재사용 | QUA-002·004·008, Admin의 타입 단언, 같은 URL의 검색·결과 헤더와 지연된 finally. 단일 키를 객체화한 뒤에는 중복도 검출할 수 없다 | C07에 원시 입력·응답의 중복 검사, 조건 핸들, 목적별 응답 판별·세대와 이전 상태 폐기, 확정 뒤 읽기 실패를 명시했다 | 같은 URL에 다른 키·자격, 잘못된 2xx, 권한을 잃은 기존 표시를 재대입했다. 이전 응답·알림·Blob은 다시 쓰지 않는다. Q-004·026·028 |
+| S63-04 Major · 유실을 미관찰로 해석 | S62-03·08, 명령 행은 없고 독립 전이 또는 원천 행만 남거나 동일 개수의 다른 대상이 남은 경우 | C05·06에 실제 원본·원장·필수 이력·독립 증거 비교와 외부 공개 금지 명시. 해당 전이의 결과를 만드는 곳에만 적용 | 손상은 새 실행·정상 만료가 될 수 없다. 공개 비열거·타인 은닉 유지. 동시 유실은 DB만으로 증명할 수 없어 복구 구간 실행 차단. Q-005·026·027 |
+| S63-05 Minor · 판본 인계 검산 부족 | PRJ-001의 dialog 최초 Owner와 TEAM-002 초대가 같은 공간을 읽은 뒤 DIRECT가 먼저 확정된다. 기존 예시만으로 요청자 판과 대상 판을 혼동할 수 있었다 | [TEAM](COMMON/API-SPEC/TEAM_API.md)에 initial-owner와 409를 추가하고 PROJECT-03의 실 ID·이름, NAV-01과 원 키 복구에 대입했다 | 현재 헤더만 바뀌어도 이전 W 기대판으로 초대하지 않는다. 제안 경로에는 두 Owner 필드를 추가하지 않았다. Q-003·004 |
+| S63-06 Major · 폼 제목 노출 | FRM-001의 form-workspace와 FRM-006의 form-responses는 서로 다른 검색이다. 01의 q는 제목을 URL에 남기고 09의 보호 조건과 달랐다 | [FORM](COMMON/API-SPEC/FORM_API.md) 01 list에만 제목용 X-Form-Search, 09에는 응답용 유지. C12·기능·윤곽·구 링크와 방문 수명 동기화 | 의뢰→7J2Y66Kw, trim 공란은 생략. 잘못된 헤더·다른 view·q·중복은 거절. 새 검색은 이전 조건이나 제목·이메일을 로그에 남기지 않는다. 기존 URL의 이미 전달된 기록은 회수 불가. Q-026 |
+| S63-07 Major · 저장 0건과 검색 0건 혼동 | 같은 두 화면에서 필터 전 길이로 다른 안내와 공유 위치를 정한다. 필터 결과와 별도 GET 사이 생성·삭제, 권한 밖 R만 있을 때 total만으로 결정할 수 없다 | FORM-01·09의 list에만 필수 hasAny. [DB](COMMON/DB-SCHEMA/FORM.md)·기능·관계·윤곽과 기존 예시 두 개, 빈 예시 두 개를 맞췄다 | 같은 가시 범위에서 필터 전 EXISTS와 필터 후 전체·페이지. true/0, false/0, 범위 밖, 503, 권한 상실을 분리했다. canShare·공개 링크 권한과 독립. 구 응답으로 임의 보간 금지. Q-016·026 |
+| S63-08 Major · 화면 잔액·관계 오표시 | CLI-003의 client-invoices·invoice-balances는 전체 원본을 받지만 Card에는 due와 paidMinor가 없다. PRJ-002의 두 조회 사이 접근 변경, client-forms의 제출 제목과 현재 제목도 다르다 | [CLIENT](COMMON/API-SPEC/CLIENT_API.md)·[PROJECT](COMMON/API-SPEC/PROJECT_API.md)와 상위 명세에 INVOICE-01 client와 project-balances의 표시 책임, FORM-01 응답 요약과 다음 상세 분리를 보완했다 | 허용 집합의 잔액만 읽고 누락된 P에 0원을 채우지 않는다. 동명이인·다른 출처와 탭 실패를 분리했다. Q-003·014·016 |
+| S63-09 Minor · 양쪽 색인에서 빠진 영향 | 프런트에서 원래 판을 쓰는 PRJ-001과 잔액 소비 두 곳, 고객별 제출 이력은 내부 참조 이상의 영향을 받는다 | 요구·기능·관계·[미결 양방향](OPEN_QUESTIONS.md)에서 PRJ-001↔004, CLI-003↔014·016, PRJ-002↔014를 복원했다 | 네 쌍만 증가. 서비스 전체의 공통 로그인과 후속 화면을 이유로 호출 수를 늘리지 않았다 |
+| S63-10 Major · 영향 재검토에서 헤더 한도 누락 | 같은 요청에 검색 헤더와 연속 조회 값·인증 헤더가 함께 붙는다. FORM만 431을 처리하면 NAV-02의 긴 유효 입력을 빈 검색으로 재전송할 위험이 있다 | [NAV](COMMON/API-SPEC/NAV_API.md)와 C05에 400 형식·431 전체 한도·앞단 비JSON 차단의 차이와 재시도 금지 반영 | match 최대 2000과 recent 최대 919 ASCII는 대안이다. 토큰·검색 조건·비교값을 뺀 재요청 금지. 414·431 미노출은 전송 실패, 실제 proxy·CORS 경계 Q-026 |
+
+
+<a id="stage6-round3-prior"></a>
+### 1·2차 발견별 재판정
+
+| 인계 | 요청을 만들고 응답을 사용할 수 있는 조건 | 판정·남는 제한 |
+| --- | --- | --- |
+| S61-01 | 은행 소개·닫기와 모의 진행을 LEDGER-01의 빈 원본이나 11의 반입 요청으로 만들지 않는다 | 유지. LED-008은 독립 호출 없음 |
+| S61-02 | 연동 설정 진입은 읽기 문맥이다. 실제 파일·매핑이 준비된 LED-007만 11, 성공이면 12, ID 유실이면 01 result | 유지. hash·이전 방문으로 POST 불가 |
+| S61-03 | 기사·자료의 6/24개, 도움말의 언어·명시 제출은 NAV-02의 100개 전송·최근 20개와 목적이 다르다 | 유지. 각 검색 범위에서만 복귀 |
+| S61-04 | public의 반응 메모리·실제 배포 자료·형식 안내는 ASSET의 업무 수신도 사용자별 저장도 아니다 | 유지. 실제 자산 없는 형식은 안내만 |
+| S61-05 | 공개 초안의 수량 소수 3자리와 내부 청구의 4자리, 로고 판독과 허용 목적을 대조했다. 공개 GIF 허용 여부로 업로드를 결정하지 않는다 | 유지. 공개 계산기는 INVOICE-04·ASSET-01 미호출 |
+| S61-06 | 가입은 원문과 정리 후 한도, 기기·신원 증명을 분리한다. password 확인 입력과 소셜 안내는 서버 자격이 아니다 | 유지. AUTH-02·04·09에서 검증한 신규 주체만 첫 W 공급 |
+| S61-07 | NAV-02와 J 단독의 허용 종류, 별칭·최근 결과의 원본 접근을 다시 비교했다. 검색 탭의 안내를 허용 ID로 만들지 않는다 | 유지. NAV-03 집계·본문도 별도 확인, S63-10 |
+| S61-08 | 계약·청구 목록의 조건과 폼 제목·응답 검색은 다른 입력이다. 검색 밖의 허용 상세와 원본 없음은 다르다 | 보완 S63-06·07. 삭제·권한 상실이면 인접 행이나 옛 원문을 내주지 않음 |
+| S61-09 | 관리자 전용 me의 형식 및 역할·현재 요청·허용 복귀 경로를 모두 검사해야 한다. 성공 상태 코드만으로는 부족하다 | 보완 S63-03. Q-028의 실제 Admin 전환 전 차단 |
+| S61-10 | 관리자 logout 후 이전 요청 성공·실패·finally 모두 차단해야 한다. 새 방문의 pending은 독립이다 | 유지. QUA-002와 Q-028, 세션을 User로 전환하지 않음 |
+| S61-11 | Client Mode·추천·혜택의 query를 자격이나 서버 쓰기로 전달하지 않는다. 취소 복귀에서 외부 초점 우선 | 유지. 별도 업무 API 없음 |
+| S61-12 | 품질 요구는 12개 모두 화면과 경계별 실패 조건을 검사했다. 파일 바이트 자체의 직접 소비만 QUA-009에 배정한다 | 유지. 직접 API 배정이 없는 품질 11개도 적용 |
+| S62-01 | 과거 제거·재생성 이름을 현재 응답 원천으로 삼지 않는다. 서버의 UTC 시각과 거래일 문자열을 구분하고 nullable 필드를 임의 보충하지 않는다 | 유지. 신규 구현의 Prisma 한글 설명·SQL COMMENT 확인은 별도 |
+| S62-02 | WorkspaceMembershipEvent의 전후 판·대상과 최초 DIRECT를 대조한다. UI는 사건 열 없이 현재 M과 W 판을 다시 얻을 수 있다 | 보완 S63-05. 원 처리자와 참여자가 다를 수 있음 |
+| S62-03 | TransitionEvidence로 키 유실·원천 대체·승인 관찰과 업무 성공을 분리한다. 브라우저에는 해당 결과 종류만 노출한다 | 보완 S63-04. 증거만으로 재발급·새 과금 금지 |
+| S62-04 | 구 writer가 새 PUT의 숨은 필드를 덮거나 이전 목록이 hasAny를 빼는 상황을 적용했다 | 유지·보완 S63-03·07. 호환 읽기→구 쓰기 정지·배출→대조→제한 경로 개방 |
+| S62-05 | 가입과 초대, 작업 기대판·정리 후 시간 부모, 목표/검사 달력, 설정 기본값과 행 유실을 분리했다 | 유지. 실제 공급 D14·뒤의 회사 첫 저장·장부 가상 판 0은 다른 경우 |
+| S62-06 | 회사 명령의 bindingVersion·executionHash는 종결 후 예전 세대의 실행을 재허용할 수 없다. 조회용 비교와 다르다 | 유지. SETTINGS-01 result 성격의 조회에 내부 지문 금지 |
+| S62-07 | 성공 보존 종료 뒤 같은 키 도착·복원 중 부분 유실·공급자 대사 공백은 일반 GET 재시도와 다르다 | 유지. QUA-005·010·011의 Q-005 추적, S63-04 |
+| S62-08 | LEDGER-01 result에서 기존 7종과 CSV 두 작업의 입력이 다르다. 06·08 실제 대상, 09 최초 캡처·준비 결과, 11 대응 ID를 대조한다 | 보완 S63-04. 같은 개수·다른 ID나 손상된 본문은 성공 불가 |
+
+<a id="stage6-round3-areas"></a>
+### 영역별 근거와 양쪽 책임
+
+[API 공통 C01~14](COMMON/API-SPEC/COMMON.md)·[DB 공통 DB01~08](COMMON/DB-SCHEMA/COMMON.md)은 아래 전 행에 적용한다. 영역의 소스는 진입점 예시다. 각 ID의 실제 화면·입력·시험은 아래 요구별 근거와 1차 표, 필드 사전·오류·기본값·제약·복구는 API 링크의 본문 및 같은 파일의 공통부와 후행 보완, 원본은 아래 DB와 2차 모델 표가 각각 정본이다. 분산된 원본을 읽을 때에는 소유 모듈의 공개 port만 이용한다. 예시 수는 문서에 등장하는 순서로 세므로 타 모듈 예시도 실린 파일에서 한 번만 센다.
+
+| 영역 | API / 주분기 | JSON 블록 + 인라인 | FE에서 다시 확인한 진입점 | 관련 원본 | 접근·현재값·실패 판정 |
+| --- | --- | --- | --- | --- | --- |
+| [AUTH](COMMON/API-SPEC/AUTH_API.md) | 13 / 23 | 1 + 33 | [use-signup.ts](../../FE/user-web/src/features/mock-auth/hooks/use-signup.ts) · [create-auth-store.ts](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts) · [use-login.ts](../../FE/user-web/src/features/mock-auth/hooks/use-login.ts) · [use-two-factor.ts](../../FE/user-web/src/features/mock-auth/hooks/use-two-factor.ts) | [AUTH](COMMON/DB-SCHEMA/AUTH.md) · [WORKSPACE_TEAM](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md) · [USER_SETTINGS](COMMON/DB-SCHEMA/USER_SETTINGS.md) · [INVOICE_SETTINGS](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md) | 공개·제한·User 본인·플랫폼 관리자. Admin은 admin-api-client의 별도 자격과 me만, 세대가 다르면 2xx도 폐기. challenge 상태·쿠키는 세션 복구와 분리 |
+| [NAV](COMMON/API-SPEC/NAV_API.md) | 3 / 12 | 14 + 2 | [route-boundaries.tsx](../../FE/user-web/src/app/router/route-boundaries.tsx) · [create-search-store.ts](../../FE/user-web/src/features/global-search/data/create-search-store.ts) · [use-dashboard.ts](../../FE/user-web/src/features/dashboard/hooks/use-dashboard.ts) | [READ_MODELS](COMMON/DB-SCHEMA/READ_MODELS.md) · [WORKSPACE_TEAM](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md) | W 해석 뒤 N/J·영역별 표시권. 프로젝트 개요와 홈, 최근·메일 재검사. finance는 발행·미수, 장부 대시보드는 입금·손익 |
+| [TEAM](COMMON/API-SPEC/TEAM_API.md) | 5 / 15 | 2 + 11 | [team-table.tsx](../../FE/user-web/src/features/team/components/team-table.tsx) · [new-project-dialog.tsx](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx) · [use-team.ts](../../FE/user-web/src/features/team/hooks/use-team.ts) | [WORKSPACE_TEAM](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md) · [AUTH](COMMON/DB-SCHEMA/AUTH.md) | N/J/O와 초대 증명. pending·expired·joined의 노출 필드 분리. apply와 result에 동일 method·목적·키·입력 필요 |
+| [ASSET](COMMON/API-SPEC/ASSET_API.md) | 2 / 22 | 3 + 1 | [client-avatar.tsx](../../FE/user-web/src/features/clients/components/client-avatar.tsx) · [template-files.tsx](../../FE/user-web/src/features/task-template/components/template-files.tsx) · [use-expense-image.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-expense-image.ts) | [ASSET](COMMON/DB-SCHEMA/ASSET.md) | 허용 슬롯·액터·영속 참조 쌍. 수신자와 현재 열람자를 분리. 임시/공개/내부 자격 교차 금지, 실패 시 부모 자체를 지우지 않음 |
+| [SETTINGS](COMMON/API-SPEC/SETTINGS_API.md) | 12 / 25 | 25 + 11 | [use-company-editor.ts](../../FE/user-web/src/features/company-settings/hooks/use-company-editor.ts) · [use-profile-editor.ts](../../FE/user-web/src/features/account-settings/hooks/use-profile-editor.ts) · [use-notification-editor.ts](../../FE/user-web/src/features/account-settings/hooks/use-notification-editor.ts) · [use-account-deletion.ts](../../FE/user-web/src/features/account-settings/hooks/use-account-deletion.ts) | [COMPANY](COMMON/DB-SCHEMA/COMPANY.md) · [USER_SETTINGS](COMMON/DB-SCHEMA/USER_SETTINGS.md) · [AUTH](COMMON/DB-SCHEMA/AUTH.md) | 회사 O와 공개 P, 개인 A, 삭제 요청 재확인. 미생성·누락·숨김 분리, 선호 저장으로 발송하지 않음 |
+| [CLIENT](COMMON/API-SPEC/CLIENT_API.md) | 8 / 22 | 16 + 8 | [create-client-store.ts](../../FE/user-web/src/features/clients/data/create-client-store.ts) · [client-detail.tsx](../../FE/user-web/src/features/clients/components/client-detail.tsx) · [client-invoices.tsx](../../FE/user-web/src/features/invoices/components/client-invoices.tsx) · [client-forms.tsx](../../FE/user-web/src/features/forms/components/client-forms.tsx) | [CLIENT](COMMON/DB-SCHEMA/CLIENT.md) | N의 허용 행, 목적별 O와 관계 접근 별도. 정의 제거 후 값 쓰기 차단. 고객 탭은 잔액과 응답을 타 모듈의 직접 view로 읽음 |
+| [PROJECT](COMMON/API-SPEC/PROJECT_API.md) | 7 / 29 | 8 + 29 | [new-project-dialog.tsx](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx) · [project-client-picker.tsx](../../FE/user-web/src/features/projects/components/project-client-picker.tsx) · [project-table.tsx](../../FE/user-web/src/features/projects/components/project-table.tsx) | [PROJECT](COMMON/DB-SCHEMA/PROJECT.md) · [WORKSPACE_TEAM](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md) | N/J, 초대 제한 투영. 보드·사전·P와 참여 변경의 판 구별. 필터가 이동 대상 순서를 결정하지 않음 |
+| [TASK](COMMON/API-SPEC/TASK_API.md) | 16 / 39 | 9 + 38 | [create-task-store.ts](../../FE/user-web/src/features/tasks/data/create-task-store.ts) · [task-actions.tsx](../../FE/user-web/src/features/tasks/components/task-actions.tsx) · [template-task-editor.tsx](../../FE/user-web/src/features/task-template/components/template-task-editor.tsx) | [TASK](COMMON/DB-SCHEMA/TASK.md) · [ASSET](COMMON/DB-SCHEMA/ASSET.md) | J·작업별 편집권, 정리 O+J. 하위 판·댓글·과거 표시 보존, 템플릿과 적용 작업·이미지 참조 수명 분리 |
+| [TIME](COMMON/API-SPEC/TIME_API.md) | 2 / 10 | 3 + 13 | [manual-time-form.tsx](../../FE/user-web/src/features/time-tracking/components/manual-time-form.tsx) · [timer-fields.tsx](../../FE/user-web/src/features/time-tracking/components/timer-fields.tsx) · [time-report.ts](../../FE/user-web/src/features/time-tracking/model/time-report.ts) | [TIME](COMMON/DB-SCHEMA/TIME.md) · [TASK](COMMON/DB-SCHEMA/TASK.md) | 수행 가능 M과 저장 주체, 과거 기여자를 구분. 실행 중은 브라우저, 확정 후 원시 초·미가격·전체 합계. 청구 점유와 분리 |
+| [SERVICE](COMMON/API-SPEC/SERVICE_API.md) | 6 / 10 | 6 + 13 | [service-workspace.tsx](../../FE/user-web/src/features/services/components/service-workspace.tsx) · [create-service-store.ts](../../FE/user-web/src/features/services/data/create-service-store.ts) · [proposal-service-picker.tsx](../../FE/user-web/src/features/proposals/components/proposal-service-picker.tsx) | [SERVICE](COMMON/DB-SCHEMA/SERVICE.md) | 목록/편집 권한과 문서 선택 권한 재확인. 정적 표본은 catalog 판으로 복사, 청구 증표는 승인·결제 증거가 아님 |
+| [DOCUMENT](COMMON/API-SPEC/DOCUMENT_API.md) | 13 / 30 | 13 + 36 | [proposal-send.tsx](../../FE/user-web/src/features/proposals/components/proposal-send.tsx) · [proposal-automation.ts](../../FE/user-web/src/features/proposals/model/proposal-automation.ts) · [create-contract-store.ts](../../FE/user-web/src/features/contracts/data/create-contract-store.ts) | [PROPOSAL](COMMON/DB-SCHEMA/PROPOSAL.md) · [CONTRACT](COMMON/DB-SCHEMA/CONTRACT.md) · [SERVICE](COMMON/DB-SCHEMA/SERVICE.md) · [SCHEDULING](COMMON/DB-SCHEMA/SCHEDULING.md) | N 및 J에 상태·작성자·O 조건 추가. 본문/표현·전달 당시 사본·후속 설정·계약 서명 판 분리. 외부 성공 추정 금지 |
+| [INVOICE](COMMON/API-SPEC/INVOICE_API.md) | 16 / 38 | 68 + 0 | [invoice-time-editor.tsx](../../FE/user-web/src/features/invoices/components/invoice-time-editor.tsx) · [invoice-receipt-adapter.ts](../../FE/user-web/src/features/invoices/data/invoice-receipt-adapter.ts) · [create-invoice-payment-store.ts](../../FE/user-web/src/features/invoices/data/create-invoice-payment-store.ts) | [INVOICE](COMMON/DB-SCHEMA/INVOICE.md) · [INVOICE_SETTINGS](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md) · [PAYMENT_CONNECTION](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md) · [TIME](COMMON/DB-SCHEMA/TIME.md) | N/J와 O 명령 구별. 발행·전달·편집본·실제 입금·수납 연결 분리. 취소는 미발송 근거, 202는 실행 완료 전 |
+| [FORM](COMMON/API-SPEC/FORM_API.md) | 12 / 23 | 40 + 4 | [form-workspace.tsx](../../FE/user-web/src/features/forms/components/form-workspace.tsx) · [form-responses.tsx](../../FE/user-web/src/features/forms/components/form-responses.tsx) · [use-form-response.ts](../../FE/user-web/src/features/forms/hooks/use-form-response.ts) | [FORM](COMMON/DB-SCHEMA/FORM.md) · [ASSET](COMMON/DB-SCHEMA/ASSET.md) | 내부 N/O·출처 J와 게시 P·제출 제한 자격 분리. 공개는 게시 당시 자료, 원 접수와 내부 R 열람권 구별 |
+| [SCHEDULING](COMMON/API-SPEC/SCHEDULING_API.md) | 8 / 19 | 43 + 0 | [use-calendar-connection.ts](../../FE/user-web/src/features/scheduling/hooks/use-calendar-connection.ts) · [use-public-booking.ts](../../FE/user-web/src/features/scheduling/hooks/use-public-booking.ts) | [SCHEDULING](COMMON/DB-SCHEMA/SCHEDULING.md) | 연결·위임과 유형 설정, 공개 달력 투영 독립. 실패를 가용 슬롯으로 취급하지 않음. 실제 예약 쓰기 없음 |
+| [LEDGER](COMMON/API-SPEC/LEDGER_API.md) | 12 / 30 | 70 + 4 | [use-bookkeeping-mutation.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-bookkeeping-mutation.ts) · [use-expense-draft.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-expense-draft.ts) · [use-expense-export.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-expense-export.ts) · [use-expense-import.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-expense-import.ts) | [LEDGER](COMMON/DB-SCHEMA/LEDGER.md) · [EXPENSE](COMMON/DB-SCHEMA/EXPENSE.md) · [EXPENSE_IMPORT_EXPORT](COMMON/DB-SCHEMA/EXPENSE_IMPORT_EXPORT.md) · [INVOICE](COMMON/DB-SCHEMA/INVOICE.md) | 현재 재무 승인과 O·J, 개인 포함과 열람권은 별도. 수입은 실제 입금과 수동, 비용은 수동·반입 원천. CSV 준비·현재 공개 가능 범위 양쪽 대조 |
+| [SUBSCRIPTION](COMMON/API-SPEC/SUBSCRIPTION_API.md) | 8 / 11 | 36 + 0 | [subscription-checkout.tsx](../../FE/user-web/src/features/product-subscription/components/subscription-checkout.tsx) · [card-input.ts](../../FE/user-web/src/features/product-subscription/model/card-input.ts) · [cancellation.ts](../../FE/user-web/src/features/product-subscription/model/cancellation.ts) | [SUBSCRIPTION](COMMON/DB-SCHEMA/SUBSCRIPTION.md) | 승인 reader의 최소 이력과 O 본인 결과. 상품 결제 허가와 외부 관찰·내부 확정 구분. 고객 청구·수납에 합산 금지 |
+
+공통 문서의 인라인 빈 배열 1개를 더한다.
+
+<a id="stage6-round3-items"></a>
+### 143개 소비 계약과 분기별 판정
+
+- 한 API에서 같은 입력·반환을 공유하는 호출은 한 번 센다. 주요 분기는 표에 열거한 실제 action·view·mode·purpose·경로별 입력 또는 성공형 중 **그 행에서 나눈 기준**을 쓴다. 공통 처리인 경우 1이다. 예를 들어 NAV-03은 6 view 중 activity·mail이 전체/지정 P로 갈려 8, LEDGER-01은 결과의 추가 query 없음·CSV_EXPORT·CSV_IMPORT가 갈려 11이다. 합계 358은 표의 개별 합이며 하나의 고정된 상태 공간 크기가 아니다. 설명용 이름이나 `×` 뒤의 숫자를 wire 값으로 보내지 않는다.
+- 직교하는 권한·필드 유무·목록의 empty/partial·명령 결과 상태와 오류 조합은 아래 상태 대조 및 연결한 각 API의 폐쇄형 DTO 기준으로 검사한다. 이들은 별도 API나 주분기 수로 중복 가산하지 않는다. `확인`은 해당 소비 계약으로 판정 가능한 경우, `조건부`는 역할·민감 투영·전송 경계 또는 외부 증거 등에 따라 일부 경로를 닫아야 하는 경우다. 모든 행에 공통 적용하는 구현·성능·증거 검증 잔여는 이 판정 밖에 따로 둔다.
+- 예시 번호는 영역 내 코드 블록과 완결된 인라인 객체·배열의 **등장 순서**다. 동일 문서의 J 번호나 물리 줄 번호와 다르다. 영역 접두사가 다르면 그 문서의 번호다. 공통 오류·문법 표시는 아래 별도 집계한다. 요청·응답이 실제로 없는 경로에 합성 JSON을 요구하지 않는다. 성공 열은 외부 효과와 분리한 HTTP status다.
+
+| 계약·방식 | 직접 요구(REQ- 생략) | 수 · 구별한 행동/입출력 | 성공 | 예시 | 소비·원본·실패 경계 |
+| --- | --- | --- | --- | --- | --- |
+| [API-AUTH-01](COMMON/API-SPEC/AUTH_API.md#api-auth-01) · GET | AUTH-002 | 1 · providers | 200 | 3 | 조건부 · 공개 제공자 목록·enabled만으로 교환을 승인하지 않음 |
+| [API-AUTH-02](COMMON/API-SPEC/AUTH_API.md#api-auth-02) · POST | AUTH-001 | 2 · session/verify-email | 201 | 2·4~6 | 조건부 · 일반 가입은 D01과 W·Owner·Actor·초기 설정, 제한 단계에는 업무 세션 없음 |
+| [API-AUTH-03](COMMON/API-SPEC/AUTH_API.md#api-auth-03) · POST | AUTH-003 | 2 · session/two-factor | 200 | 7~9 | 조건부 · 로그인 비밀·기기 검증 후 추가 인증이면 12로, 정상만 본인 조회 |
+| [API-AUTH-04](COMMON/API-SPEC/AUTH_API.md#api-auth-04) · POST | AUTH-002·AUTH-003 | 3 · login/signup/legacy | 201 | 1·10~11 | 조건부 · 소셜 복귀의 외부 bearer와 기기 입력, 기존 주체와 검증한 신규 가입 분리 |
+| [API-AUTH-05](COMMON/API-SPEC/AUTH_API.md#api-auth-05) · POST | AUTH-003 | 1 · refresh | 201 | 12 | 조건부 · 선택한 쿠키만 회전, 같은 로그인 안에서만 늦은 결과 채택 |
+| [API-AUTH-06](COMMON/API-SPEC/AUTH_API.md#api-auth-06) · POST | AUTH-003 | 1 · logout | 201 | 13 | 조건부 · 서버 세션 회수와 브라우저 세대 종료, 이전 로그아웃으로 새 쿠키 제거 금지 |
+| [API-AUTH-07](COMMON/API-SPEC/AUTH_API.md#api-auth-07) · GET | AUTH-003·NAV-001 | 1 · me | 200 | 14 | 확인 · User 본인만 복원, 소속은 NAV에서 다시 읽음 |
+| [API-AUTH-08](COMMON/API-SPEC/AUTH_API.md#api-auth-08) · GET | ADM-001·ADM-002 | 1 · adminMe | 200 | 15 | 조건부 · 관리 앱 전용 자격·ADMIN 응답과 현재 시도 검증, 401/403 분리 |
+| [API-AUTH-09](COMMON/API-SPEC/AUTH_API.md#api-auth-09) · POST | AUTH-004 | 2 · confirm/cancel | 200 | 17~20 | 조건부 · 주소 proof와 제한 문맥, 성공에만 최초 자격 발급 |
+| [API-AUTH-10](COMMON/API-SPEC/AUTH_API.md#api-auth-10) · POST | AUTH-005 | 1 · reset-start | 202 | 21~22 | 조건부 · 복구 요청 접수, 존재 여부·메일 성공 비공개 |
+| [API-AUTH-11](COMMON/API-SPEC/AUTH_API.md#api-auth-11) · POST | AUTH-005 | 2 · complete/cancel | 200 | 23~26 | 조건부 · proof와 새 암호 구분, 종료 후 로그인 |
+| [API-AUTH-12](COMMON/API-SPEC/AUTH_API.md#api-auth-12) · POST | AUTH-006 | 3 · verify/resend/cancel | 200 | 27~32 | 조건부 · 코드 검증과 새 challenge 교체, 이전 코드로 세션 불가 |
+| [API-AUTH-13](COMMON/API-SPEC/AUTH_API.md#api-auth-13) · GET | AUTH-004·AUTH-005·AUTH-006 | 3 · 이메일/복구/추가인증 | 200 | 33~34 | 조건부 · 계열 상태와 다음 행동만, 사용 후 비밀 재발급 없음 |
+| [API-NAV-01](COMMON/API-SPEC/NAV_API.md#api-nav-01) · GET | AUTH-007·NAV-001·PRJ-001·PRO-001·TEAM-003 | 2 · 최초/지정 | 200 | 1~2 | 확인 · 계정의 W/M·두 판본·현재 역할, 무소속과 거절 분리 |
+| [API-NAV-02](COMMON/API-SPEC/NAV_API.md#api-nav-02) · GET | NAV-002 | 2 · match/recent | 200 | 3~5·15 | 조건부 · 고객·프로젝트·작업·청구·계약·제안, 초대 J와 최근 20개 재검사 |
+| [API-NAV-03](COMMON/API-SPEC/NAV_API.md#api-nav-03) · GET | NAV-003·PRJ-006 | 8 · setup/activity×2/mail×2/timeline/time/finance | 200 | 6~14·16 | 조건부 · 홈·지정 P 구별, 사건 권한·시각과 부분 실패, 손익은 장부 |
+| [API-TEAM-01](COMMON/API-SPEC/TEAM_API.md#api-team-01) · GET | NAV-003·PRJ-001·PRJ-006·TSK-001·TSK-003·TSK-004·TIM-001·TEAM-001·TEAM-002·TEAM-004 | 7 · team/initial-owner/project/assignee/time/project-team/setup | 200 | 2~4·12 | 조건부 · 초대 화면 판·이름·주소 표시권·활성 후보와 완료 표시 분리 |
+| [API-TEAM-02](COMMON/API-SPEC/TEAM_API.md#api-team-02) · POST | TEAM-002 | 2 · apply/result | 201 | 5~6·13 | 조건부 · 초대 시 W 기대판, Collaborator 선택과 Partner 전체, 원 pending과 현재 상태 분리 |
+| [API-TEAM-03](COMMON/API-SPEC/TEAM_API.md#api-team-03) · GET | TEAM-003 | 1 · invitation | 200 | 7 | 조건부 · 서명한 W/I 제한 정보, 회원 목록과 쿠키 접근 없음 |
+| [API-TEAM-04](COMMON/API-SPEC/TEAM_API.md#api-team-04) · POST | TEAM-003 | 3 · existing/new/new+ownershipProof | 200·201 | 8~11 | 조건부 · 현재 계정 또는 검증한 초대 계정, 세션은 신규 1회만 |
+| [API-TEAM-05](COMMON/API-SPEC/TEAM_API.md#api-team-05) · DELETE | TEAM-004 | 2 · apply/result | 204 | 무본문 | 확인 · 대상 M·기대판·제거 확인값, 회수 후 새 가입과 분리 |
+| [API-ASSET-01](COMMON/API-SPEC/ASSET_API.md#api-asset-01) · POST | NAV-003·CLI-005·CLI-006·TSK-009·PRO-003·CON-001·INV-003·FRM-002·FRM-003·FRM-007·SCH-004·LED-003·SET-001·SET-002·SET-004·QUA-009 | 16 · purpose별16 | 201 | 1~4, LEDGER 21~22, SETTINGS 26 | 조건부 · 업무 슬롯별 meta·바이트, 수신 ID는 소유 저장 전 STAGED |
+| [API-ASSET-02](COMMON/API-SPEC/ASSET_API.md#api-asset-02) · GET | NAV-003·CLI-002·CLI-003·CLI-005·CLI-006·TSK-002·TSK-008·TSK-009·TSK-010·PRO-003·PRO-004·CON-003·INV-001·INV-003·INV-006·FRM-003·FRM-004·FRM-006·FRM-007·SCH-004·SCH-005·LED-003·SET-001·SET-002·SET-003·SET-004·QUA-009 | 6 · member/self/public/stage×3 | 200 | HTTP·바이트 | 조건부 · 참조 쌍 또는 임시 W·본인·제출 자격, 반환 직전 부모 재인가 |
+| [API-SETTINGS-01](COMMON/API-SPEC/SETTINGS_API.md#api-settings-01) · GET | AUTH-007·NAV-003·SET-001·SET-002·SET-003 | 4 · 현재/SETUP/DETAILS/BRAND | 200 | 1·3~4 | 확인 · 회사 유무·두 판과 최초 결과 분리, 원본 유실은 초기화 금지 |
+| [API-SETTINGS-02](COMMON/API-SPEC/SETTINGS_API.md#api-settings-02) · POST | AUTH-007 | 1 · setup | 201 | 5~6 | 확인 · 초기 회사 확정과 이미 공급한 기본 설정 구별 |
+| [API-SETTINGS-03](COMMON/API-SPEC/SETTINGS_API.md#api-settings-03) · PUT | NAV-003·SET-001·SET-003 | 1 · details | 200 | 7~8 | 확인 · 상세·로고·공개 주소, 숨은 값은 해당 판 전체 기준본에서만 |
+| [API-SETTINGS-04](COMMON/API-SPEC/SETTINGS_API.md#api-settings-04) · PUT | SET-002 | 1 · brand | 200 | 9~12 | 확인 · 문서 기본 스타일·로고 독립 판, 이전 문서 사본 불변 |
+| [API-SETTINGS-05](COMMON/API-SPEC/SETTINGS_API.md#api-settings-05) · GET | SET-003 | 2 · enabled/disabled | 200 | 13~14 | 조건부 · 공개 slug와 허용 필드만, 숨긴 로고 바이트 금지 |
+| [API-SETTINGS-06](COMMON/API-SPEC/SETTINGS_API.md#api-settings-06) · GET | CLI-006 | 2 · 현재/PORTAL | 200 | 2·15 | 확인 · 포털 판과 현재 회사 표시, 원 결과로 현재값 덮기 금지 |
+| [API-SETTINGS-07](COMMON/API-SPEC/SETTINGS_API.md#api-settings-07) · PATCH | CLI-006 | 3 · enabled/bonsaiBranding/header | 200 | 16~21 | 확인 · 한 필드만 대입, 명시 제거와 유지 분리 |
+| [API-SETTINGS-08](COMMON/API-SPEC/SETTINGS_API.md#api-settings-08) · GET | NAV-001·SET-004·SUB-001 | 4 · legacy/name/personal/personal+result | 200 | 24~25·28 | 확인 · 본인 이름 축소와 사진·표시 주소, 구형 전역 응답 차단 |
+| [API-SETTINGS-09](COMMON/API-SPEC/SETTINGS_API.md#api-settings-09) · PATCH | SET-004 | 2 · legacy/personal | 200 | 27 | 확인 · 표시 프로필과 구형 계정 독립, 미변경 사진과 삭제 구분 |
+| [API-SETTINGS-10](COMMON/API-SPEC/SETTINGS_API.md#api-settings-10) · GET | SET-005 | 2 · 현재/결과 | 200 | 23·29·31 | 확인 · 알림 선호 및 타이머 초기값, 원 성공 이후 최신 판 허용 |
+| [API-SETTINGS-11](COMMON/API-SPEC/SETTINGS_API.md#api-settings-11) · PUT | SET-005 | 1 · preferences | 200 | 30·32 | 확인 · 전체 선호 명시 저장, 실제 발송 없음 |
+| [API-SETTINGS-12](COMMON/API-SPEC/SETTINGS_API.md#api-settings-12) · POST | SET-007 | 2 · confirm/recover | 202·200 | 33~36 | 조건부 · 재확인·세션 종료와 본인 영수증만 구별, 물리 삭제 없음 |
+| [API-CLIENT-01](COMMON/API-SPEC/CLIENT_API.md#api-client-01) · GET | CLI-001·CLI-002·CLI-003·CLI-004·PRJ-001·TIM-004·PRO-001·CON-001·INV-002·INV-007·FRM-005·LED-005 | 12 · list/tags/settings/project/choice×5/recipients×2/result | 200 | 2~8 | 조건부 · 선택 이름과 실제 수신자 분리, 03~06 복구 |
+| [API-CLIENT-02](COMMON/API-SPEC/CLIENT_API.md#api-client-02) · GET | CLI-003·CLI-004·CLI-005 | 2 · detail/result | 200 | 9~10 | 조건부 · 담당자·값·이미지 판, 07·08 원 결과 |
+| [API-CLIENT-03](COMMON/API-SPEC/CLIENT_API.md#api-client-03) · POST | CLI-001·PRJ-001·PRO-001 | 1 · create | 201 | 11~13 | 확인 · 고객과 기본 연락처·태그 관계 동시 생성, 선저장 후 재사용 |
+| [API-CLIENT-04](COMMON/API-SPEC/CLIENT_API.md#api-client-04) · POST | CLI-004 | 1 · field-create | 201 | 14~15·24 | 확인 · 공간 정의 이름 충돌과 새 정의 판 |
+| [API-CLIENT-05](COMMON/API-SPEC/CLIENT_API.md#api-client-05) · PATCH | CLI-004 | 1 · field-rename | 200 | 16~17·24 | 확인 · 이름만 수정, 기존 연결 값 유지 |
+| [API-CLIENT-06](COMMON/API-SPEC/CLIENT_API.md#api-client-06) · DELETE | CLI-004 | 1 · field-delete | 204 | 무본문 | 확인 · 정의 기대판, 연결 값 포함 원자 제거 |
+| [API-CLIENT-07](COMMON/API-SPEC/CLIENT_API.md#api-client-07) · PUT | CLI-004 | 2 · 값/비움 | 200 | 18~19 | 확인 · 정의·개별 값 판 검증, 다른 고객 불변 |
+| [API-CLIENT-08](COMMON/API-SPEC/CLIENT_API.md#api-client-08) · PUT | CLI-005 | 2 · 연결/제거 | 200 | 20~23 | 확인 · 이미지 기대판과 단일 ACTIVE, 미변경 미호출 |
+| [API-PROJECT-01](COMMON/API-SPEC/PROJECT_API.md#api-project-01) · GET | CLI-003·PRJ-001·PRJ-002·PRJ-003·PRJ-004·TSK-001·TSK-010·TIM-001·TIM-002·TIM-004·PRO-001·CON-001·INV-002·FRM-005·LED-003·LED-005·TEAM-002 | 15 · directory×2/client/choice×11/result | 200 | 2~13 | 조건부 · 일반 보드와 협업 축소, clientId·이름·요율 목적별 차이 |
+| [API-PROJECT-02](COMMON/API-SPEC/PROJECT_API.md#api-project-02) · GET | PRJ-003·PRJ-004·PRJ-005·PRJ-006 | 3 · standard/collaboration/result | 200 | 2~4·14~16 | 확인 · 고객·팀·업무 조건의 허용 범위, 04~07 복구 |
+| [API-PROJECT-03](COMMON/API-SPEC/PROJECT_API.md#api-project-03) · POST | PRJ-001·PRO-001 | 4 · global/client/column/제안global | 201 | 17~20 | 확인 · 창만 기대 Owner, DIRECT 이후 NAV 갱신 |
+| [API-PROJECT-04](COMMON/API-SPEC/PROJECT_API.md#api-project-04) · PATCH | PRJ-003·PRJ-004 | 3 · rename/move/unlink-tag | 200 | 21~27 | 확인 · 카드·보드·사전 기대판은 각각 별개 |
+| [API-PROJECT-05](COMMON/API-SPEC/PROJECT_API.md#api-project-05) · POST | PRJ-004 | 2 · name/tagId | 200·201 | 28~32 | 확인 · 태그 신규와 기존 재사용·연결, 카드와 사전 검증 |
+| [API-PROJECT-06](COMMON/API-SPEC/PROJECT_API.md#api-project-06) · PATCH | PRJ-004 | 1 · rename-tag | 200 | 33~34 | 확인 · 공간 공통 이름 변경권, P 접근만으로 불가 |
+| [API-PROJECT-07](COMMON/API-SPEC/PROJECT_API.md#api-project-07) · PUT | PRJ-005 | 1 · settings | 200 | 35~36 | 확인 · 업무 조건 전체, 다른 판·사본과 분리 |
+| [API-TASK-01](COMMON/API-SPEC/TASK_API.md#api-task-01) · GET | NAV-003·PRJ-006·TSK-001·TSK-002·TSK-007·TIM-001·TIM-002 | 6 · board/summary/dashboard/choice×2/result | 200 | 1~8 | 확인 · 활성 행과 완료 포함 요약, 시간 manual·timer 선택, 생성 복구 |
+| [API-TASK-02](COMMON/API-SPEC/TASK_API.md#api-task-02) · GET | NAV-003·TSK-002·TSK-003·TSK-004·TSK-005·TSK-007·TSK-010 | 3 · detail/result/cleanup-result | 200 | 1~3·9~10 | 확인 · 상세·하위·댓글과 정리된 원 대상의 최소 결과 구분 |
+| [API-TASK-03](COMMON/API-SPEC/TASK_API.md#api-task-03) · POST | TSK-001 | 1 · create | 201 | 11~12 | 확인 · 현재 P·담당 가능 M과 최초 작업 판 |
+| [API-TASK-04](COMMON/API-SPEC/TASK_API.md#api-task-04) · PATCH | TSK-003 | 5 · title/description/status/assigneeId/dueDate | 200 | 13~15 | 확인 · 한 필드만, 담당 해제와 필드 생략 구분 |
+| [API-TASK-05](COMMON/API-SPEC/TASK_API.md#api-task-05) · PUT | NAV-003·TSK-002 | 2 · 완료/해제 | 200 | 16~17 | 확인 · 대시보드 목표 boolean, 이전 명령 재생은 재토글 금지 |
+| [API-TASK-06](COMMON/API-SPEC/TASK_API.md#api-task-06) · POST | TSK-004 | 1 · subtask | 201 | 18~19 | 확인 · 부모·하위 최초 판과 활동 연계 |
+| [API-TASK-07](COMMON/API-SPEC/TASK_API.md#api-task-07) · PATCH | TSK-004 | 5 · 제목/완료/담당/제목+완료/제목+담당 | 200 | 20~21 | 확인 · 하위·부모 판, 완료와 담당 동시 제출 거절 |
+| [API-TASK-08](COMMON/API-SPEC/TASK_API.md#api-task-08) · POST | TSK-005 | 1 · comment | 201 | 22~23 | 확인 · 댓글과 사건 확정, 저자·발생 시각 서버 결정 |
+| [API-TASK-09](COMMON/API-SPEC/TASK_API.md#api-task-09) · GET | TSK-001·TSK-006 | 2 · 현재/결과 | 200 | 27 | 확인 · 상태 이름·순서의 현재 사전과 설정 결과 |
+| [API-TASK-10](COMMON/API-SPEC/TASK_API.md#api-task-10) · PUT | TSK-006 | 1 · statuses | 200 | 28~29 | 확인 · 세 상태 집합 전체, 작업 상태의 고정 키 유지 |
+| [API-TASK-11](COMMON/API-SPEC/TASK_API.md#api-task-11) · POST | NAV-003·TSK-007 | 2 · archive/delete | 200 | 30~31 | 확인 · 정리 확인 시점의 두 판과 현재 Owner, 과거 기록 보존 |
+| [API-TASK-12](COMMON/API-SPEC/TASK_API.md#api-task-12) · GET | TSK-008·TSK-009·TSK-010 | 4 · list/detail/preview/result | 200 | 25~26·32~34·46 | 확인 · 항목 순서·파일 사본, 적용과 수정 결과 분리 |
+| [API-TASK-13](COMMON/API-SPEC/TASK_API.md#api-task-13) · POST | TSK-008 | 1 · template-create | 201 | 35~36 | 확인 · 독립 묶음 생성, 목록 실패로 재생성 금지 |
+| [API-TASK-14](COMMON/API-SPEC/TASK_API.md#api-task-14) · PATCH | TSK-008 | 1 · template-rename | 200 | 37~38 | 확인 · 묶음 기준판 검증 |
+| [API-TASK-15](COMMON/API-SPEC/TASK_API.md#api-task-15) · POST | TSK-009 | 3 · create/update/delete | 201·200 | 39~44 | 확인 · 항목 유무·교체 이미지와 템플릿 판 공동 확정 |
+| [API-TASK-16](COMMON/API-SPEC/TASK_API.md#api-task-16) · POST | TSK-010 | 1 · apply | 201 | 45 | 조건부 · 양쪽 판 확인 후 작업과 파일 참조를 한 번씩 복사 |
+| [API-TIME-01](COMMON/API-SPEC/TIME_API.md#api-time-01) · GET | PRJ-006·TSK-002·TIM-001·TIM-002·TIM-003 | 8 · records/overview/project×2/task-detail/standby/result/calendar | 200 | 1~11 | 조건부 · 전집합·제한 요약·업무일과 저장 결과 분리 |
+| [API-TIME-02](COMMON/API-SPEC/TIME_API.md#api-time-02) · POST | TIM-001·TIM-002 | 2 · manual/timer | 201 | 12~16 | 확인 · 수행자 또는 본인 실행 ID, 원시 초와 요율·미가격 |
+| [API-SERVICE-01](COMMON/API-SPEC/SERVICE_API.md#api-service-01) · GET | SVC-001·SVC-002·SVC-003·PRO-002·INV-003 | 4 · library/proposal/invoice/result | 200 | 1~10 | 확인 · 분류와 선택 시점 값, 종료 후 허용 결과만 |
+| [API-SERVICE-02](COMMON/API-SPEC/SERVICE_API.md#api-service-02) · GET | SVC-001·SVC-002·SVC-003·INV-003 | 2 · detail/invoice-copy | 200 | 11~12 | 확인 · 편집과 청구 편입의 관찰 증표 분리 |
+| [API-SERVICE-03](COMMON/API-SPEC/SERVICE_API.md#api-service-03) · POST | SVC-002 | 1 · create | 201 | 13~14 | 확인 · 공간 분류와 단가 검증, 동일 이름으로 의도 추정 금지 |
+| [API-SERVICE-04](COMMON/API-SPEC/SERVICE_API.md#api-service-04) · PUT | SVC-002 | 1 · update | 200 | 15~16 | 확인 · 판 대조, 이미 복사한 문서에 전파 금지 |
+| [API-SERVICE-05](COMMON/API-SPEC/SERVICE_API.md#api-service-05) · DELETE | SVC-002 | 1 · delete | 204 | 무본문 | 확인 · 기대판과 기한 안의 원 결과, 사본의 가격 유지 |
+| [API-SERVICE-06](COMMON/API-SPEC/SERVICE_API.md#api-service-06) · POST | SVC-003 | 1 · catalog | 201 | 17~18 | 확인 · 고정 카탈로그 판과 별개인 새 사용자 서비스 |
+| [API-DOCUMENT-01](COMMON/API-SPEC/DOCUMENT_API.md#api-document-01) · GET | PRJ-006·PRO-001·PRO-002·PRO-003·PRO-004·PRO-005 | 6 · list/project/detail/create-context/delivery/result | 200 | 1~6 | 조건부 · 제안·보관 포함 존재·선저장 관찰과 실제 전달 증거 분리 |
+| [API-DOCUMENT-02](COMMON/API-SPEC/DOCUMENT_API.md#api-document-02) · POST | PRO-001 | 1 · create | 201 | 7~8 | 확인 · 양식 판과 허용 C/P·회사 관찰, 선저장 ID 재사용 |
+| [API-DOCUMENT-03](COMMON/API-SPEC/DOCUMENT_API.md#api-document-03) · POST | PRO-002 | 2 · update/copy-service | 200 | 9~12 | 확인 · 패키지 편집과 서비스 판 대조 사본 |
+| [API-DOCUMENT-04](COMMON/API-SPEC/DOCUMENT_API.md#api-document-04) · PUT | PRO-003 | 1 · style | 200 | 13~14 | 확인 · 전체 테마·표지, 유지와 제거 구별 |
+| [API-DOCUMENT-05](COMMON/API-SPEC/DOCUMENT_API.md#api-document-05) · POST | PRO-004 | 1 · delivery | 202 | 15~16 | 조건부 · 수신자는 저장본, 접수 후 delivery 조회, 도달 추정 금지 |
+| [API-DOCUMENT-06](COMMON/API-SPEC/DOCUMENT_API.md#api-document-06) · POST | PRO-005 | 3 · set-expiration/accept/archive | 200 | 17~22 | 확인 · 달력일 해제·패키지 집합·보관, 외부 수락 없음 |
+| [API-DOCUMENT-07](COMMON/API-SPEC/DOCUMENT_API.md#api-document-07) · GET | PRO-006 | 2 · settings/result | 200 | 24~27·34 | 확인 · 제안 설정 전용 판과 보관 전 원 결과 |
+| [API-DOCUMENT-08](COMMON/API-SPEC/DOCUMENT_API.md#api-document-08) · PUT | PRO-006 | 2 · on/off | 200 | 29~30 | 확인 · reminder boolean 저장, 본문 판·자동 발송 불변 |
+| [API-DOCUMENT-09](COMMON/API-SPEC/DOCUMENT_API.md#api-document-09) · POST | PRO-006 | 1 · proposal-accepted+schedule-event | 201 | 31~33·35 | 확인 · 유형 ID와 제목·메시지 원문, 대체 키는 이전 미확정만 |
+| [API-DOCUMENT-10](COMMON/API-SPEC/DOCUMENT_API.md#api-document-10) · GET | PRJ-006·CON-001·CON-002·CON-003·CON-004 | 5 · list/project/detail/create-context/result | 200 | 36~40·49 | 조건부 · 계약·서명·브랜드와 허용 표시명, SOW 바이트 제외 |
+| [API-DOCUMENT-11](COMMON/API-SPEC/DOCUMENT_API.md#api-document-11) · POST | CON-001·CON-002 | 4 · 본인·회사명의×고객두종 | 201 | 41~42·48 | 확인 · 고객·프로젝트·비활성 키와 SOW·지급 사본 검증 |
+| [API-DOCUMENT-12](COMMON/API-SPEC/DOCUMENT_API.md#api-document-12) · POST | CON-003 | 1 · FullyEditable | 200 | 43~44 | 확인 · 단방향 유형 전환, 기존 서명 잠금 |
+| [API-DOCUMENT-13](COMMON/API-SPEC/DOCUMENT_API.md#api-document-13) · POST | CON-004 | 1 · sign | 200 | 45~47 | 확인 · 작성자 본인만, 동일 서명과 새 본문 구분 |
+| [API-INVOICE-01](COMMON/API-SPEC/INVOICE_API.md#api-invoice-01) · GET | CLI-003·PRJ-002·PRJ-006·TIM-004·INV-001·INV-002·INV-003·INV-004 | 8 · list/client/project×2/project-balances/timesheets/create-context/result | 200 | 2~12 | 조건부 · P 전체와 summaryOnly, 시점 잔액과 생성·편집 결과 |
+| [API-INVOICE-02](COMMON/API-SPEC/INVOICE_API.md#api-invoice-02) · GET | TIM-004·INV-001·INV-003·INV-004·INV-005·INV-006·INV-007·INV-008 | 3 · detail/preview/result | 200 | 13~14·34~37 | 조건부 · 편집·미리보기와 전달·취소·입금 원 결과 |
+| [API-INVOICE-03](COMMON/API-SPEC/INVOICE_API.md#api-invoice-03) · POST | TIM-004·INV-002 | 3 · single/recurring/subscription | 201 | 15~16 | 확인 · 최초 번호·종류별 반복값, 제품 구매 아님 |
+| [API-INVOICE-04](COMMON/API-SPEC/INVOICE_API.md#api-invoice-04) · PUT | TIM-004·INV-003·INV-004 | 1 · save | 200 | 17~18 | 확인 · 전체 편집, 신규 키·기존 ID·제거 집합과 서비스·준비 시간 사본 |
+| [API-INVOICE-05](COMMON/API-SPEC/INVOICE_API.md#api-invoice-05) · GET | TIM-004·INV-003·INV-004 | 1 · eligible | 200 | 19 | 확인 · 청구 가능 원시 초와 요율, 범위·금액 제외 분리 |
+| [API-INVOICE-06](COMMON/API-SPEC/INVOICE_API.md#api-invoice-06) · POST | TIM-004·INV-004 | 2 · prepare/recover | 200 | 20~22 | 확인 · 준비본 ID 유실은 원 키·판, 재준비나 문서 변경 없음 |
+| [API-INVOICE-07](COMMON/API-SPEC/INVOICE_API.md#api-invoice-07) · GET | INV-005 | 3 · defaults/presentation/result | 200 | 24~29 | 확인 · 생성 기본값과 현재 표시의 독립 판 |
+| [API-INVOICE-08](COMMON/API-SPEC/INVOICE_API.md#api-invoice-08) · PUT | INV-005 | 1 · defaults | 200 | 23·30~31 | 확인 · 적용할 새 청구의 조건, 기존 문서 보존 |
+| [API-INVOICE-09](COMMON/API-SPEC/INVOICE_API.md#api-invoice-09) · PUT | INV-005 | 1 · presentation | 200 | 32~33 | 확인 · 공간 표시 변경, 전달 당시 사본 보존 |
+| [API-INVOICE-10](COMMON/API-SPEC/INVOICE_API.md#api-invoice-10) · POST | INV-007 | 2 · send/schedule | 202 | 38~41 | 조건부 · 수신자 관찰·불변 본문과 시간 점유, 외부 성공 구분 |
+| [API-INVOICE-11](COMMON/API-SPEC/INVOICE_API.md#api-invoice-11) · POST | INV-007 | 1 · cancel | 200 | 42 | 조건부 · 미실행 증거 확인 후 해당 예약만 해제 |
+| [API-INVOICE-12](COMMON/API-SPEC/INVOICE_API.md#api-invoice-12) · POST | INV-008 | 1 · receipt | 201 | 43~44 | 확인 · 입금일·금액·수단, 실제 잔액과 입금 1건 공동 확정 |
+| [API-INVOICE-13](COMMON/API-SPEC/INVOICE_API.md#api-invoice-13) · GET | INV-001·INV-003·INV-006·INV-008·INV-009 | 4 · banner/status/manage/result | 200 | 45~53 | 조건부 · 표시·기본 카드·연결 관리·기존 의도 분리 |
+| [API-INVOICE-14](COMMON/API-SPEC/INVOICE_API.md#api-invoice-14) · POST | INV-009 | 1 · begin | 201 | 54~55 | 조건부 · 공간 연결 순번, 공급자 자격 원문 제외 |
+| [API-INVOICE-15](COMMON/API-SPEC/INVOICE_API.md#api-invoice-15) · POST | INV-009 | 4 · verify/resend/complete/cancel | 202·200 | 56~65 | 조건부 · 시도 판과 허가, 진행·중단 대사와 종결 구분 |
+| [API-INVOICE-16](COMMON/API-SPEC/INVOICE_API.md#api-invoice-16) · PUT | INV-009 | 2 · on/off | 200 | 66~68 | 조건부 · 실제 연결·판 검증, 카드 표시로 입금 생성 금지 |
+| [API-FORM-01](COMMON/API-SPEC/FORM_API.md#api-form-01) · GET | CLI-003·PRJ-006·FRM-001·FRM-002·FRM-003·FRM-004·FRM-005 | 7 · list/detail/publishedChoice/client/project/share/result | 200 | 2~12·43 | 조건부 · 현재 C·설정, 연결 탭과 공유 증거, 검색 전 가시 존재 |
+| [API-FORM-02](COMMON/API-SPEC/FORM_API.md#api-form-02) · POST | FRM-001 | 2 · blank/template | 201 | 13~16 | 확인 · 빈 초안과 지원 양식 판, 질문·선택지 새 ID |
+| [API-FORM-03](COMMON/API-SPEC/FORM_API.md#api-form-03) · PUT | FRM-002 | 1 · content | 200 | 17~20 | 확인 · 13형 질문 전체·순서·다운로드 슬롯과 내용 판 |
+| [API-FORM-04](COMMON/API-SPEC/FORM_API.md#api-form-04) · PUT | FRM-003 | 1 · settings | 200 | 21~22 | 확인 · 배경·로고·표현과 captcha 설정 판 |
+| [API-FORM-05](COMMON/API-SPEC/FORM_API.md#api-form-05) · POST | FRM-004 | 1 · publish | 200 | 23~24 | 확인 · 내용과 설정 두 판, 같은 조합이면 현재 게시 재사용 |
+| [API-FORM-06](COMMON/API-SPEC/FORM_API.md#api-form-06) · POST | FRM-005 | 1 · share | 202 | 25~26 | 조건부 · C/P/담당자·관찰 주소 검증, 접수 시 게시 판 고정 |
+| [API-FORM-07](COMMON/API-SPEC/FORM_API.md#api-form-07) · GET | FRM-004·FRM-007 | 2 · 일반/공유 | 200 | 27 | 조건부 · 링크는 최신 공개 사본, 승인 파일만 |
+| [API-FORM-08](COMMON/API-SPEC/FORM_API.md#api-form-08) · POST | FRM-007 | 1 · submit | 201 | 32~33 | 조건부 · 세대·답변·필수 선택·파일·검증과 최소 receipt, 재열람은 11 |
+| [API-FORM-09](COMMON/API-SPEC/FORM_API.md#api-form-09) · GET | FRM-006·FRM-008 | 3 · list/detail/deleteResult | 200 | 36~41·44 | 조건부 · 출처·검색·정렬·인접 ID·ANSWER, 삭제 복구와 분리 |
+| [API-FORM-10](COMMON/API-SPEC/FORM_API.md#api-form-10) · DELETE | FRM-008 | 1 · delete | 204 | 무본문 | 확인 · 대상 삭제 후 숨김과 접수 증거 보존 |
+| [API-FORM-11](COMMON/API-SPEC/FORM_API.md#api-form-11) · GET | FRM-007 | 1 · receipt | 200 | 34~35 | 조건부 · 읽기 자격만, null은 늦은 제출 배제 불가 |
+| [API-FORM-12](COMMON/API-SPEC/FORM_API.md#api-form-12) · POST | FRM-007 | 2 · start/advance | 201 | 28~31 | 조건부 · 초기 난수 또는 직전 쓰기 자격, 두 헤더의 같은 응답 확인 |
+| [API-SCHEDULING-01](COMMON/API-SPEC/SCHEDULING_API.md#api-scheduling-01) · GET | SCH-001·SCH-002·SCH-003 | 5 · status/manage/choices×2/result | 200 | 1~12·42 | 조건부 · 연결 현황·시도·그룹/연결별 후보·원 결과 |
+| [API-SCHEDULING-02](COMMON/API-SPEC/SCHEDULING_API.md#api-scheduling-02) · POST | SCH-001 | 1 · begin | 201 | 13~14 | 조건부 · 최초 승인과 재인증, 다른 연결에 위임 금지 |
+| [API-SCHEDULING-03](COMMON/API-SPEC/SCHEDULING_API.md#api-scheduling-03) · POST | SCH-001 | 2 · complete/cancel | 200·202 | 15~20 | 조건부 · 시도·판 검증, STOPPING은 외부 중단 미확인 |
+| [API-SCHEDULING-04](COMMON/API-SPEC/SCHEDULING_API.md#api-scheduling-04) · GET | PRO-006·SCH-002·SCH-003·SCH-004 | 5 · list×2/detail/proposal/result | 200 | DOCUMENT 28, 21~29 | 조건부 · 목록 페이지와 특정 유형, 후속 규칙용 축소 선택지 |
+| [API-SCHEDULING-05](COMMON/API-SPEC/SCHEDULING_API.md#api-scheduling-05) · POST | SCH-002·SCH-003·SCH-004 | 1 · create | 201 | 30~31 | 조건부 · 회사 표시·초안 세대, 신규 유형과 로고 |
+| [API-SCHEDULING-06](COMMON/API-SPEC/SCHEDULING_API.md#api-scheduling-06) · PUT | SCH-002·SCH-003·SCH-004 | 1 · save | 200 | 32~33 | 조건부 · 기존 판과 전체 가용 시간·제외·달력 집합 |
+| [API-SCHEDULING-07](COMMON/API-SPEC/SCHEDULING_API.md#api-scheduling-07) · GET | SCH-005 | 3 · event/month/month+date | 200 | 34~36 | 조건부 · 공개 시각대와 월·일별 슬롯, 외부 조회 장애 차단 |
+| [API-SCHEDULING-08](COMMON/API-SPEC/SCHEDULING_API.md#api-scheduling-08) · PATCH | SCH-001 | 1 · select | 200 | 38~41 | 조건부 · 연결 한 건만 판 대조, 동일 선택의 무변경 |
+| [API-LEDGER-01](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01) · GET | NAV-003·PRJ-006·LED-001·LED-002·LED-003·LED-004·LED-005·LED-006·LED-007 | 11 · overview/dashboard/incomes/income/categories/expenses/expense/project/result×3 | 200 | 1~12·15·18~19·25·32~35·38~40·50·59·72~74 | 조건부 · 입금·수동 구별, 25행과 전체, 기존 7종 및 CSV 두 결과 |
+| [API-LEDGER-02](COMMON/API-SPEC/LEDGER_API.md#api-ledger-02) · PUT | LED-001 | 2 · on/off | 200 | 13~14·20·36~37 | 조건부 · W 단위 개인 표시, 권한과 분리 |
+| [API-LEDGER-03](COMMON/API-SPEC/LEDGER_API.md#api-ledger-03) · POST | LED-002 | 1 · create | 201 | 16~17 | 조건부 · 수동 원본 하나, 청구 입금으로 중복 계산 금지 |
+| [API-LEDGER-04](COMMON/API-SPEC/LEDGER_API.md#api-ledger-04) · DELETE | LED-002 | 1 · delete | 204 | 무본문 | 조건부 · 수동 ID만 삭제, 원 생성 결과 유지 |
+| [API-LEDGER-05](COMMON/API-SPEC/LEDGER_API.md#api-ledger-05) · POST | LED-003 | 2 · none/add | 201 | 23~24 | 조건부 · MANUAL 판 0, 영수증은 draft 헤더 대조 |
+| [API-LEDGER-06](COMMON/API-SPEC/LEDGER_API.md#api-ledger-06) · PUT | LED-003 | 5 · none/add/keep/replace/remove | 200 | 26~27·67~68 | 조건부 · 편집 기준 상세·기대판·원문·관계 활성 확인 |
+| [API-LEDGER-07](COMMON/API-SPEC/LEDGER_API.md#api-ledger-07) · POST | LED-004 | 1 · category | 201 | 28~29 | 조건부 · 일반 분류 생성, 같은 명칭·색상 허용 |
+| [API-LEDGER-08](COMMON/API-SPEC/LEDGER_API.md#api-ledger-08) · POST | LED-005 | 2 · 개인/사업 | 200 | 30~31·41 | 조건부 · 1~25개 ID·판과 두 값 동시 대입, 한 건 충돌도 전부 취소 |
+| [API-LEDGER-09](COMMON/API-SPEC/LEDGER_API.md#api-ledger-09) · POST | LED-006 | 1 · export | 201 | 42~46·48~49·63~64·70~71 | 조건부 · 검색 포함 조건 전체, 표시·권한 및 캡처 시점 고정 |
+| [API-LEDGER-10](COMMON/API-SPEC/LEDGER_API.md#api-ledger-10) · GET | LED-006 | 2 · 최초/후속 | 200 | 47·51~52·65 | 조건부 · 준비본과 현재 열람권, 원 위치의 CSV 조각만 |
+| [API-LEDGER-11](COMMON/API-SPEC/LEDGER_API.md#api-ledger-11) · POST | LED-007 | 1 · import | 201 | 53~58·60·66 | 조건부 · 원문·위치 매핑, 검증 통과 전 행 원천과 동일 집합 |
+| [API-LEDGER-12](COMMON/API-SPEC/LEDGER_API.md#api-ledger-12) · GET | LED-007 | 1 · receipt | 200 | 61~62·69 | 조건부 · 최초 ID 순서와 현재 축소 비용 분리 |
+| [API-SUBSCRIPTION-01](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-01) · GET | SUB-001·SUB-002·SUB-003·SUB-004 | 3 · current×2/result | 200 | 1·7·10·12~13·16·21~22·26·28~32·34~36 | 조건부 · reader·owner 분리, 진행과 원 키 결과 |
+| [API-SUBSCRIPTION-02](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-02) · POST | SUB-001 | 2 · monthly/yearly | 201 | 2~3·5~6·33 | 조건부 · Starter 가격판과 견적 기한, 실가격 미정 |
+| [API-SUBSCRIPTION-03](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-03) · POST | SUB-001 | 1 · buy | 202·200 | 8~9·11 | 조건부 · proof 검증·실행 허가 이후 대사, 승인과 영수증 공동 확정 |
+| [API-SUBSCRIPTION-04](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-04) · POST | SUB-001 | 1 · drop-purchase | 200 | 4 | 조건부 · 허가 전 구매 의도 중단 |
+| [API-SUBSCRIPTION-05](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-05) · POST | SUB-003 | 1 · prepare-cancel | 201 | 14~15·17~18 | 조건부 · 해지 사유와 현재 구독 사본 |
+| [API-SUBSCRIPTION-06](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-06) · POST | SUB-003 | 1 · schedule | 200 | 19~20 | 조건부 · 준비판·기한·유효 구독, 기간 말 해지 예약 |
+| [API-SUBSCRIPTION-07](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-07) · DELETE | SUB-003 | 1 · drop-cancel | 204 | 무본문 | 조건부 · 미확정 준비만 취소, 예약 철회 아님 |
+| [API-SUBSCRIPTION-08](COMMON/API-SPEC/SUBSCRIPTION_API.md#api-subscription-08) · POST | SUB-004 | 1 · feedback | 201 | 23~25·27 | 조건부 · 확정 예약의 독립 의견과 결과 복구 |
+
+<a id="stage6-round3-req"></a>
+### 125개 요구에서 호출로 되짚은 결과
+
+요구 링크마다 기능명세·관계·호출 이유를 함께 연결한다. 번호는 해당 영역의 API 끝 두 자리(선행 0 생략), 마지막 열의 번호는 [Q 묶음](OPEN_QUESTIONS.md)이다. 같은 호출의 여러 화면은 앞 표의 분기와 함께 읽는다. 직접 소비하는 API에 조건부 경로가 있으면 해당 요구에도 보수적으로 표시했다. 실제 미지원 기능, 간접 port, 다음 화면의 후속 API는 현재 화면의 직접 배정에서 제외했다. 독립 HTTP가 없는 행의 확인은 무호출 근거에 대한 판정이다.
+
+| 요구 | 소비 행동·소스 | 직접 호출 또는 무호출 근거 | 판정·Q |
+| --- | --- | --- | --- |
+| [REQ-PUB-001](API_OUTLINE.md#api-req-pub-001) | 제품 이해·진입 · [hero-story.ts](../../FE/user-web/src/features/public-web/model/hero-story.ts) | 없음 · 공개 홈·CTA·가입 의도만 인계 | 확인 · 023 |
+| [REQ-PUB-002](API_OUTLINE.md#api-req-pub-002) | 업무별 적합성 판단 · [introduction-data.ts](../../FE/user-web/src/features/public-introduction/data/introduction-data.ts) | 없음 · 업무 소개와 정적 목적지 | 확인 · 023·025 |
+| [REQ-PUB-003](API_OUTLINE.md#api-req-pub-003) | 요금 비교 · [pricing-plans.tsx](../../FE/user-web/src/features/public-commercial/components/pricing-plans.tsx) | 없음 · 요금 비교만, 실제 구매는 구독 화면 | 확인 · 002·021 |
+| [REQ-PUB-004](API_OUTLINE.md#api-req-pub-004) | 후기 출처 확인 · [reviews/index.tsx](../../FE/user-web/src/pages/reviews/index.tsx) | 없음 · 인용·후기와 출처 이동 | 확인 · 023 |
+| [REQ-PUB-005](API_OUTLINE.md#api-req-pub-005) | 자료 탐색 · [use-blog-search.ts](../../FE/user-web/src/features/public-content/hooks/use-blog-search.ts) | 없음 · 기사 목록·General 및 로컬 조건 | 확인 · 023 |
+| [REQ-PUB-006](API_OUTLINE.md#api-req-pub-006) | 도움말 찾기 · [help-index.tsx](../../FE/user-web/src/features/public-help/components/help-index.tsx) | 없음 · 도움말 언어·명시 검색·복귀 | 확인 · 023 |
+| [REQ-PUB-007](API_OUTLINE.md#api-req-pub-007) | 유용성 피드백 · [help-provider.tsx](../../FE/user-web/src/features/public-help/components/help-provider.tsx) | 없음 · 도움말 반응은 현재 문서 수명 | 확인 · 005·023 |
+| [REQ-PUB-008](API_OUTLINE.md#api-req-pub-008) | 지원 방법 찾기 · [support/index.tsx](../../FE/user-web/src/pages/support/index.tsx) | 없음 · 지원 경로 선택·외부 이동 | 확인 · 023·027 |
+| [REQ-PUB-009](API_OUTLINE.md#api-req-pub-009) | 회사·약관·외부 안내 확인 · [company-destinations.ts](../../FE/user-web/src/features/public-company/data/company-destinations.ts) | 없음 · 회사·약관·외부 링크 | 확인 · 023 |
+| [REQ-PUB-010](API_OUTLINE.md#api-req-pub-010) | 문서 양식 찾기 · [use-template-search.ts](../../FE/user-web/src/features/public-template/hooks/use-template-search.ts) | 없음 · 정적 자료 목록·유형·업종·페이지 | 확인 · 023·025 |
+| [REQ-PUB-011](API_OUTLINE.md#api-req-pub-011) | 양식 자료 받기 · [invoice-downloads.tsx](../../FE/user-web/src/features/public-template/components/invoice-downloads.tsx) | 없음 · 배포 자산과 형식 선택, 미제공분 안내 | 확인 · 023·027 |
+| [REQ-PUB-012](API_OUTLINE.md#api-req-pub-012) | 가입 전 청구 초안 작성 · [invoice-draft.ts](../../FE/user-web/src/features/public-invoice/model/invoice-draft.ts) | 없음 · 공개 계산·로컬 로고, 청구 저장 없음 | 확인 · 002·013·023 |
+| [REQ-AUTH-001](API_OUTLINE.md#api-req-auth-001) | 계정 생성 · [auth-validation.ts](../../FE/user-web/src/features/mock-auth/model/auth-validation.ts) | AUTH 2 | 조건부 · 003·004·005·027 |
+| [REQ-AUTH-002](API_OUTLINE.md#api-req-auth-002) | 소셜 계정 이용 · [signup/index.tsx](../../FE/user-web/src/pages/signup/index.tsx) | AUTH 1·4 | 조건부 · 003·004·005·027 |
+| [REQ-AUTH-003](API_OUTLINE.md#api-req-auth-003) | 로그인·로그아웃·복귀 · [use-login.ts](../../FE/user-web/src/features/mock-auth/hooks/use-login.ts) | AUTH 3~7 | 조건부 · 004·005·027 |
+| [REQ-AUTH-004](API_OUTLINE.md#api-req-auth-004) | 이메일 소유 확인 · [use-email-verification.ts](../../FE/user-web/src/features/mock-auth/hooks/use-email-verification.ts) | AUTH 9·13 | 조건부 · 003·004·005·027 |
+| [REQ-AUTH-005](API_OUTLINE.md#api-req-auth-005) | 비밀번호 복구 · [use-reset-request.ts](../../FE/user-web/src/features/mock-auth/hooks/use-reset-request.ts) | AUTH 10~11·13 | 조건부 · 004·005·027 |
+| [REQ-AUTH-006](API_OUTLINE.md#api-req-auth-006) | 추가 인증 · [use-two-factor.ts](../../FE/user-web/src/features/mock-auth/hooks/use-two-factor.ts) | AUTH 12~13 | 조건부 · 004·004·005·027 |
+| [REQ-AUTH-007](API_OUTLINE.md#api-req-auth-007) | 업무 공간 준비 · [use-onboarding.ts](../../FE/user-web/src/features/company-setup/hooks/use-onboarding.ts) | SETTINGS 1~2 · NAV 1 | 확인 · 002·003·005·025 |
+| [REQ-NAV-001](API_OUTLINE.md#api-req-nav-001) | 자기 공간의 업무 이동 · [app-shell.tsx](../../FE/user-web/src/app/layouts/app-shell.tsx) | AUTH 7 · NAV 1 · SETTINGS 8 | 확인 · 003·003·004·005 |
+| [REQ-NAV-002](API_OUTLINE.md#api-req-nav-002) | 연결된 자료 찾기 · [use-search-dialog.ts](../../FE/user-web/src/features/global-search/hooks/use-search-dialog.ts) | NAV 2 | 조건부 · 002·003·004·005·011·012·013·015·025·026 |
+| [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003) | 업무·재무 현황 파악 · [setup-dashboard/index.tsx](../../FE/user-web/src/pages/setup-dashboard/index.tsx) | NAV 3 · TASK 1~2·5·11 · LEDGER 1 · TEAM 1 · SETTINGS 1·3 · ASSET 1~2 | 조건부 · 002·003·004·005·009·011·012·013·014·015·016·018·026·027 |
+| [REQ-NAV-004](API_OUTLINE.md#api-req-nav-004) | 직접 진입·오류 복귀 · [route-boundaries.tsx](../../FE/user-web/src/app/router/route-boundaries.tsx) | 없음 · 경로·별칭·오류 복귀, 목적지에서 재인가 | 확인 · 003·004·005·026 |
+| [REQ-CLI-001](API_OUTLINE.md#api-req-cli-001) | 고객 등록 · [use-client-creation.ts](../../FE/user-web/src/features/clients/hooks/use-client-creation.ts) | CLIENT 1·3 | 조건부 · 006·003·005·006 |
+| [REQ-CLI-002](API_OUTLINE.md#api-req-cli-002) | 고객 찾기 · [client-list.tsx](../../FE/user-web/src/features/clients/components/client-list.tsx) | CLIENT 1 · ASSET 2 | 조건부 · 003·006·025·026·027 |
+| [REQ-CLI-003](API_OUTLINE.md#api-req-cli-003) | 고객별 업무 확인 · [client-detail.tsx](../../FE/user-web/src/features/clients/components/client-detail.tsx) | CLIENT 1~2 · PROJECT 1 · INVOICE 1 · FORM 1 · ASSET 2 | 조건부 · 002·003·005·006·013·014·016·027 |
+| [REQ-CLI-004](API_OUTLINE.md#api-req-cli-004) | 필요한 고객 정보 관리 · [client-edits.ts](../../FE/user-web/src/features/clients/model/client-edits.ts) | CLIENT 1~2·4~7 | 조건부 · 003·005·006·025·026 |
+| [REQ-CLI-005](API_OUTLINE.md#api-req-cli-005) | 고객 이미지 관리 · [use-client-image-draft.ts](../../FE/user-web/src/features/clients/hooks/use-client-image-draft.ts) | CLIENT 2·8 · ASSET 1~2 | 조건부 · 003·005·006·027 |
+| [REQ-CLI-006](API_OUTLINE.md#api-req-cli-006) | 고객 포털 표시 설정 · [client-portal-tab.tsx](../../FE/user-web/src/features/client-portal/components/client-portal-tab.tsx) | SETTINGS 6~7 · ASSET 1~2 | 조건부 · 003·005·020·027 |
+| [REQ-PRJ-001](API_OUTLINE.md#api-req-prj-001) | 고객의 수행 업무 만들기 · [project-create-host.tsx](../../FE/user-web/src/features/projects/components/project-create-host.tsx) | CLIENT 1·3 · PROJECT 1·3 · TEAM 1 · NAV 1 | 조건부 · 003·004·005·007 |
+| [REQ-PRJ-002](API_OUTLINE.md#api-req-prj-002) | 진행 업무 탐색 · [project-view.ts](../../FE/user-web/src/features/projects/model/project-view.ts) | PROJECT 1 · INVOICE 1 | 조건부 · 002·003·007·013·014·026 |
+| [REQ-PRJ-003](API_OUTLINE.md#api-req-prj-003) | 프로젝트 상태 관리 · [project-edits.ts](../../FE/user-web/src/features/projects/model/project-edits.ts) | PROJECT 1~2·4 | 조건부 · 003·005·007·026 |
+| [REQ-PRJ-004](API_OUTLINE.md#api-req-prj-004) | 프로젝트 분류 · [project-tags-dialog.tsx](../../FE/user-web/src/features/projects/components/project-tags-dialog.tsx) | PROJECT 1~2·4~6 | 조건부 · 003·005·007 |
+| [REQ-PRJ-005](API_OUTLINE.md#api-req-prj-005) | 업무 조건 설정 · [project-settings-form.tsx](../../FE/user-web/src/features/projects/components/project-settings-form.tsx) | PROJECT 2·7 | 확인 · 002·003·005·007 |
+| [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006) | 연결 업무 이어가기 · [project-detail.tsx](../../FE/user-web/src/features/projects/components/project-detail.tsx) | PROJECT 2 · TASK 1 · TIME 1 · DOCUMENT 1·10 · INVOICE 1 · FORM 1 · TEAM 1 · LEDGER 1 · NAV 3 | 조건부 · 001·002·003·004·005·007·009·011·012·013·014·015·016·018·026·027 |
+| [REQ-TSK-001](API_OUTLINE.md#api-req-tsk-001) | 수행할 일 생성 · [use-task-editor.ts](../../FE/user-web/src/features/tasks/hooks/use-task-editor.ts) | TASK 1·3·9 · TEAM 1 · PROJECT 1 | 조건부 · 003·005·008 |
+| [REQ-TSK-002](API_OUTLINE.md#api-req-tsk-002) | 할 일 조회·완료 · [task-board.tsx](../../FE/user-web/src/features/tasks/components/task-board.tsx) | TASK 1~2·5 · ASSET 2 · TIME 1 | 조건부 · 003·005·008·025·026·027 |
+| [REQ-TSK-003](API_OUTLINE.md#api-req-tsk-003) | 할 일 수정 · [task-panel.tsx](../../FE/user-web/src/features/tasks/components/task-panel.tsx) | TASK 2·4 · TEAM 1 | 조건부 · 003·005·008 |
+| [REQ-TSK-004](API_OUTLINE.md#api-req-tsk-004) | 하위 작업 관리 · [subtask-row.tsx](../../FE/user-web/src/features/tasks/components/subtask-row.tsx) | TASK 2·6~7 · TEAM 1 | 조건부 · 003·005·008 |
+| [REQ-TSK-005](API_OUTLINE.md#api-req-tsk-005) | 의견과 변경 이력 확인 · [task-comment-form.tsx](../../FE/user-web/src/features/tasks/components/task-comment-form.tsx) | TASK 2·8 | 확인 · 003·005·008 |
+| [REQ-TSK-006](API_OUTLINE.md#api-req-tsk-006) | 상태 표시 관리 · [task-status-values.ts](../../FE/user-web/src/features/tasks/model/task-status-values.ts) | TASK 9~10 | 확인 · 003·005·008 |
+| [REQ-TSK-007](API_OUTLINE.md#api-req-tsk-007) | 업무 정리 · [task-actions.tsx](../../FE/user-web/src/features/tasks/components/task-actions.tsx) | TASK 1~2·11 | 확인 · 003·005·008·009 |
+| [REQ-TSK-008](API_OUTLINE.md#api-req-tsk-008) | 반복 사용할 작업 묶음 만들기 · [template-name-dialog.tsx](../../FE/user-web/src/features/task-template/components/template-name-dialog.tsx) | TASK 12~14 · ASSET 2 | 조건부 · 003·005·008·027 |
+| [REQ-TSK-009](API_OUTLINE.md#api-req-tsk-009) | 템플릿 항목 편집 · [template-task-editor.tsx](../../FE/user-web/src/features/task-template/components/template-task-editor.tsx) | TASK 12·15 · ASSET 1~2 | 조건부 · 003·005·008·026·027 |
+| [REQ-TSK-010](API_OUTLINE.md#api-req-tsk-010) | 템플릿을 프로젝트에 적용 · [template-apply-host.tsx](../../FE/user-web/src/features/task-template/components/template-apply-host.tsx) | TASK 2·12·16 · ASSET 2 · PROJECT 1 | 조건부 · 003·005·008·009·026·027 |
+| [REQ-TIM-001](API_OUTLINE.md#api-req-tim-001) | 수행 시간 직접 기록 · [use-manual-time.ts](../../FE/user-web/src/features/time-tracking/hooks/use-manual-time.ts) | PROJECT 1 · TIME 1~2 · TEAM 1 · TASK 1 | 조건부 · 002·003·005·009 |
+| [REQ-TIM-002](API_OUTLINE.md#api-req-tim-002) | 실제 수행 시간 재기 · [use-timer.ts](../../FE/user-web/src/features/time-tracking/hooks/use-timer.ts) | TIME 1~2 · PROJECT 1 · TASK 1 | 조건부 · 002·003·004·005·009 |
+| [REQ-TIM-003](API_OUTLINE.md#api-req-tim-003) | 시간·청구 현황 조회 · [time-report.ts](../../FE/user-web/src/features/time-tracking/model/time-report.ts) | TIME 1 | 조건부 · 002·003·009·026 |
+| [REQ-TIM-004](API_OUTLINE.md#api-req-tim-004) | 미청구 시간을 청구로 연결 · [time-entries.tsx](../../FE/user-web/src/features/time-tracking/components/time-entries.tsx) | CLIENT 1 · PROJECT 1 · INVOICE 1~6 | 조건부 · 002·003·004·005·009·013·026 |
+| [REQ-SVC-001](API_OUTLINE.md#api-req-svc-001) | 재사용 단가 찾기 · [service-workspace.tsx](../../FE/user-web/src/features/services/components/service-workspace.tsx) | SERVICE 1~2 | 확인 · 003·010·026 |
+| [REQ-SVC-002](API_OUTLINE.md#api-req-svc-002) | 서비스 단가 관리 · [service-values.ts](../../FE/user-web/src/features/services/model/service-values.ts) | SERVICE 1~5 | 확인 · 002·003·005·010 |
+| [REQ-SVC-003](API_OUTLINE.md#api-req-svc-003) | 원본 서비스 양식 재사용 · [use-service-templates.ts](../../FE/user-web/src/features/services/hooks/use-service-templates.ts) | SERVICE 1~2·6 | 확인 · 003·005·010·023 |
+| [REQ-PRO-001](API_OUTLINE.md#api-req-pro-001) | 고객에게 제안 준비 · [proposal-create.tsx](../../FE/user-web/src/features/proposals/components/proposal-create.tsx) | CLIENT 1·3 · PROJECT 1·3 · DOCUMENT 1~2 · NAV 1 | 조건부 · 003·004·005·011·020·023·026·027 |
+| [REQ-PRO-002](API_OUTLINE.md#api-req-pro-002) | 제안 항목 구성 · [proposal-item-editor.tsx](../../FE/user-web/src/features/proposals/components/proposal-item-editor.tsx) | SERVICE 1 · DOCUMENT 1·3 | 조건부 · 002·003·004·005·010·011·026 |
+| [REQ-PRO-003](API_OUTLINE.md#api-req-pro-003) | 문서 표현 확인 · [proposal-style.ts](../../FE/user-web/src/features/proposals/model/proposal-style.ts) | DOCUMENT 1·4 · ASSET 1~2 | 조건부 · 003·004·005·011·020·023·027 |
+| [REQ-PRO-004](API_OUTLINE.md#api-req-pro-004) | 제안 전달 · [use-proposal-send.ts](../../FE/user-web/src/features/proposals/hooks/use-proposal-send.ts) | DOCUMENT 1·5 · ASSET 2 | 조건부 · 002·003·004·005·011·023·026·027 |
+| [REQ-PRO-005](API_OUTLINE.md#api-req-pro-005) | 유효기간·합의 상태 정리 · [proposal-delivery.ts](../../FE/user-web/src/features/proposals/model/proposal-delivery.ts) | DOCUMENT 1·6 | 조건부 · 001·002·003·004·005·011 |
+| [REQ-PRO-006](API_OUTLINE.md#api-req-pro-006) | 후속 업무 규칙 준비 · [use-proposal-automation.ts](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts) | DOCUMENT 7~9 · SCHEDULING 4 | 조건부 · 003·004·005·011·015·017·026·027 |
+| [REQ-CON-001](API_OUTLINE.md#api-req-con-001) | 합의 문서 준비 · [contract-wizard.tsx](../../FE/user-web/src/features/contracts/components/contract-wizard.tsx) | CLIENT 1 · PROJECT 1 · DOCUMENT 10~11 · ASSET 1 | 조건부 · 001·003·004·005·012·023·027 |
+| [REQ-CON-002](API_OUTLINE.md#api-req-con-002) | 수행·지급 조건 기록 · [contract-payment.ts](../../FE/user-web/src/features/contracts/model/contract-payment.ts) | DOCUMENT 10~11 | 조건부 · 002·003·004·005·012·015 |
+| [REQ-CON-003](API_OUTLINE.md#api-req-con-003) | 계약 읽기·편집 모드 전환 · [contract-list.tsx](../../FE/user-web/src/features/contracts/components/contract-list.tsx) | DOCUMENT 10·12 · ASSET 2 | 조건부 · 003·004·005·012·025·026·027 |
+| [REQ-CON-004](API_OUTLINE.md#api-req-con-004) | 본인 서명 단계 기록 · [use-contract-signature.ts](../../FE/user-web/src/features/contracts/hooks/use-contract-signature.ts) | DOCUMENT 10·13 | 조건부 · 003·004·005·012·027 |
+| [REQ-INV-001](API_OUTLINE.md#api-req-inv-001) | 고객 청구 조회 · [invoice-values.ts](../../FE/user-web/src/features/invoices/model/invoice-values.ts) | INVOICE 1~2·13 · ASSET 2 | 조건부 · 002·003·005·013·014·026·027 |
+| [REQ-INV-002](API_OUTLINE.md#api-req-inv-002) | 청구 초안 생성 · [use-invoice-creation.ts](../../FE/user-web/src/features/invoices/hooks/use-invoice-creation.ts) | CLIENT 1 · PROJECT 1 · INVOICE 1·3 | 조건부 · 002·003·004·005·013·015·020·027 |
+| [REQ-INV-003](API_OUTLINE.md#api-req-inv-003) | 청구 내용 수정 · [invoice-content.ts](../../FE/user-web/src/features/invoices/model/invoice-content.ts) | SERVICE 1~2 · INVOICE 1~2·4~5·13 · ASSET 1~2 | 조건부 · 001·001·002·003·004·005·010·013·014·020·026·027 |
+| [REQ-INV-004](API_OUTLINE.md#api-req-inv-004) | 시간 기반 청구 · [invoice-time.ts](../../FE/user-web/src/features/invoices/model/invoice-time.ts) | INVOICE 1~2·4~6 | 조건부 · 002·003·004·005·009·013·026 |
+| [REQ-INV-005](API_OUTLINE.md#api-req-inv-005) | 기본값·표현 설정 · [invoice-defaults.tsx](../../FE/user-web/src/features/invoices/components/invoice-defaults.tsx) | INVOICE 2·7~9 | 조건부 · 002·003·004·005·013·014·020 |
+| [REQ-INV-006](API_OUTLINE.md#api-req-inv-006) | 발송 전 확인 · [invoice-customer-preview.tsx](../../FE/user-web/src/features/invoices/components/invoice-customer-preview.tsx) | INVOICE 2·13 · ASSET 2 | 조건부 · 002·003·005·013·014·020·027 |
+| [REQ-INV-007](API_OUTLINE.md#api-req-inv-007) | 청구 전달·예약 · [use-invoice-delivery.ts](../../FE/user-web/src/features/invoices/hooks/use-invoice-delivery.ts) | CLIENT 1 · INVOICE 2·10~11 | 조건부 · 002·003·004·005·009·013·014·015·026·027 |
+| [REQ-INV-008](API_OUTLINE.md#api-req-inv-008) | 수납과 잔액 기록 · [invoice-receipt.ts](../../FE/user-web/src/features/invoices/model/invoice-receipt.ts) | INVOICE 2·12~13 | 조건부 · 002·003·004·005·013·014·018·022·026·027 |
+| [REQ-INV-009](API_OUTLINE.md#api-req-inv-009) | 온라인 수납 준비 · [use-payment-connection.ts](../../FE/user-web/src/features/invoices/hooks/use-payment-connection.ts) | INVOICE 13~16 | 조건부 · 003·004·005·014·026·027 |
+| [REQ-FRM-001](API_OUTLINE.md#api-req-frm-001) | 정보 수집 양식 생성 · [form-catalog.ts](../../FE/user-web/src/features/forms/model/form-catalog.ts) | FORM 1~2 | 조건부 · 003·004·005·016·026 |
+| [REQ-FRM-002](API_OUTLINE.md#api-req-frm-002) | 질문 편집 · [form-editing.ts](../../FE/user-web/src/features/forms/model/form-editing.ts) | FORM 1·3 · ASSET 1 | 조건부 · 003·004·005·016·026·027 |
+| [REQ-FRM-003](API_OUTLINE.md#api-req-frm-003) | 폼 표현·제출 설정 · [form-settings.ts](../../FE/user-web/src/features/forms/model/form-settings.ts) | FORM 1·4 · ASSET 1~2 | 조건부 · 003·004·005·016·020·027 |
+| [REQ-FRM-004](API_OUTLINE.md#api-req-frm-004) | 작성본 게시 · [use-form-publication.ts](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts) | FORM 1·5·7 · ASSET 2 | 조건부 · 003·004·005·016·027 |
+| [REQ-FRM-005](API_OUTLINE.md#api-req-frm-005) | 고객에게 폼 공유 · [use-form-share.ts](../../FE/user-web/src/features/forms/hooks/use-form-share.ts) | CLIENT 1 · PROJECT 1 · FORM 1·6 | 조건부 · 003·004·005·016·026·027 |
+| [REQ-FRM-006](API_OUTLINE.md#api-req-frm-006) | 제출 내용 확인 · [form-responses.tsx](../../FE/user-web/src/features/forms/components/form-responses.tsx) | FORM 9 · ASSET 2 | 조건부 · 003·004·005·016·026·027 |
+| [REQ-FRM-007](API_OUTLINE.md#api-req-frm-007) | 폼 제출 · [use-form-response.ts](../../FE/user-web/src/features/forms/hooks/use-form-response.ts) | FORM 7~8·11~12 · ASSET 1~2 | 조건부 · 005·016·026·027 |
+| [REQ-FRM-008](API_OUTLINE.md#api-req-frm-008) | 응답 삭제 · [use-response-deletion.ts](../../FE/user-web/src/features/forms/hooks/use-response-deletion.ts) | FORM 9~10 | 조건부 · 003·004·005·016·027 |
+| [REQ-SCH-001](API_OUTLINE.md#api-req-sch-001) | 캘린더 연결 준비 · [use-calendar-connection.ts](../../FE/user-web/src/features/scheduling/hooks/use-calendar-connection.ts) | SCHEDULING 1~3·8 | 조건부 · 003·004·005·017·026·027 |
+| [REQ-SCH-002](API_OUTLINE.md#api-req-sch-002) | 예약 유형 관리 · [use-event-editor.ts](../../FE/user-web/src/features/scheduling/hooks/use-event-editor.ts) | SCHEDULING 1·4~6 | 조건부 · 003·004·005·015·017·026·027 |
+| [REQ-SCH-003](API_OUTLINE.md#api-req-sch-003) | 예약 가능 시간 정하기 · [use-availability-calendars.ts](../../FE/user-web/src/features/scheduling/hooks/use-availability-calendars.ts) | SCHEDULING 1·4~6 | 조건부 · 002·003·004·005·015·017·026·027 |
+| [REQ-SCH-004](API_OUTLINE.md#api-req-sch-004) | 공개 예약 화면 안내 · [use-event-image.ts](../../FE/user-web/src/features/scheduling/hooks/use-event-image.ts) | SCHEDULING 4~6 · ASSET 1~2 | 조건부 · 003·004·005·017·020·026·027 |
+| [REQ-SCH-005](API_OUTLINE.md#api-req-sch-005) | 가능한 시간 확인 · [use-public-booking.ts](../../FE/user-web/src/features/scheduling/hooks/use-public-booking.ts) | SCHEDULING 7 · ASSET 2 | 조건부 · 002·017·020·026·027 |
+| [REQ-LED-001](API_OUTLINE.md#api-req-led-001) | 수입·지출 파악 · [ledger-overview.ts](../../FE/user-web/src/features/bookkeeping/model/ledger-overview.ts) | LEDGER 1~2 | 조건부 · 002·003·004·005·014·018·026 |
+| [REQ-LED-002](API_OUTLINE.md#api-req-led-002) | 수입 관리 · [income-commands.ts](../../FE/user-web/src/features/bookkeeping/data/income-commands.ts) | LEDGER 1·3~4 | 조건부 · 002·003·004·005·014·018·026 |
+| [REQ-LED-003](API_OUTLINE.md#api-req-led-003) | 비용 기록 · [expense-values.ts](../../FE/user-web/src/features/bookkeeping/model/expense-values.ts) | LEDGER 1·5~6 · ASSET 1~2 · PROJECT 1 | 조건부 · 018·002·003·004·005·015·018·026·027 |
+| [REQ-LED-004](API_OUTLINE.md#api-req-led-004) | 비용 분류 · [use-category-draft.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-category-draft.ts) | LEDGER 1·7 | 조건부 · 003·004·005·018·026 |
+| [REQ-LED-005](API_OUTLINE.md#api-req-led-005) | 비용 탐색·일괄 변경 · [bulk-expense-commands.ts](../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts) | CLIENT 1 · PROJECT 1 · LEDGER 1·8 | 조건부 · 018·002·003·004·005·018·026 |
+| [REQ-LED-006](API_OUTLINE.md#api-req-led-006) | 비용 자료 내보내기 · [expense-export.ts](../../FE/user-web/src/features/bookkeeping/model/expense-export.ts) | LEDGER 1·9~10 | 조건부 · 002·003·004·005·018·026·027 |
+| [REQ-LED-007](API_OUTLINE.md#api-req-led-007) | 기존 비용 일괄 반입 · [use-expense-import.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-expense-import.ts) | LEDGER 1·11~12 | 조건부 · 002·003·004·005·018·019·026 |
+| [REQ-LED-008](API_OUTLINE.md#api-req-led-008) | 은행 자료 연동 준비 · [use-bank-connection.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-bank-connection.ts) | 없음 · 은행 소개·모의 진행, 계좌 원본 없음 | 확인 · 003·019·027 |
+| [REQ-SET-001](API_OUTLINE.md#api-req-set-001) | 회사 정보 관리 · [use-company-editor.ts](../../FE/user-web/src/features/company-settings/hooks/use-company-editor.ts) | SETTINGS 1·3 · ASSET 1~2 | 조건부 · 002·003·005·027 |
+| [REQ-SET-002](API_OUTLINE.md#api-req-set-002) | 문서 브랜드 기본값 · [use-branding-editor.ts](../../FE/user-web/src/features/document-branding/hooks/use-branding-editor.ts) | SETTINGS 1·4 · ASSET 1~2 | 조건부 · 003·005·020·021·023·027 |
+| [REQ-SET-003](API_OUTLINE.md#api-req-set-003) | 공개 회사 프로필 · [public-company-summary.tsx](../../FE/user-web/src/features/company-settings/components/public-company-summary.tsx) | SETTINGS 1·3·5 · ASSET 2 | 조건부 · 003·005·020·023·027 |
+| [REQ-SET-004](API_OUTLINE.md#api-req-set-004) | 개인 정보 관리 · [profile-validation.ts](../../FE/user-web/src/features/account-settings/model/profile-validation.ts) | SETTINGS 8~9 · ASSET 1~2 | 조건부 · 003·004·005·027 |
+| [REQ-SET-005](API_OUTLINE.md#api-req-set-005) | 알림 선호 관리 · [use-notification-editor.ts](../../FE/user-web/src/features/account-settings/hooks/use-notification-editor.ts) | SETTINGS 10~11 | 확인 · 005·022 |
+| [REQ-SET-006](API_OUTLINE.md#api-req-set-006) | 계정 사용 모드 이해 · [client-mode/index.tsx](../../FE/user-web/src/pages/client-mode/index.tsx) | 없음 · Client Mode 안내, 실제 계정 전환 없음 | 확인 · 003·020·025 |
+| [REQ-SET-007](API_OUTLINE.md#api-req-set-007) | 계정 삭제 요청 · [use-account-deletion.ts](../../FE/user-web/src/features/account-settings/hooks/use-account-deletion.ts) | SETTINGS 12 | 조건부 · 003·004·005·027 |
+| [REQ-SET-008](API_OUTLINE.md#api-req-set-008) | 가져오기·연동 찾기 · [integrations/index.tsx](../../FE/user-web/src/pages/integrations/index.tsx) | 없음 · 연동 목록과 복귀, 반입은 LED-007 | 확인 · 003·019·025·027 |
+| [REQ-TEAM-001](API_OUTLINE.md#api-req-team-001) | 협업 관계 확인 · [team-table.tsx](../../FE/user-web/src/features/team/components/team-table.tsx) | TEAM 1 | 조건부 · 003 |
+| [REQ-TEAM-002](API_OUTLINE.md#api-req-team-002) | 업무 참여 초대 · [invite-dialog.tsx](../../FE/user-web/src/features/team/components/invite-dialog.tsx) | TEAM 1~2 · PROJECT 1 | 조건부 · 003·004·005·027 |
+| [REQ-TEAM-003](API_OUTLINE.md#api-req-team-003) | 참여 · [use-invitation.ts](../../FE/user-web/src/features/invitations/hooks/use-invitation.ts) | TEAM 3~4 · NAV 1 | 조건부 · 003·004·005·027 |
+| [REQ-TEAM-004](API_OUTLINE.md#api-req-team-004) | 초대·멤버 접근 회수 · [remove-dialog.tsx](../../FE/user-web/src/features/team/components/remove-dialog.tsx) | TEAM 1·5 | 조건부 · 003·004·005 |
+| [REQ-SUB-001](API_OUTLINE.md#api-req-sub-001) | 이용 구독 시작 · [subscription-checkout.tsx](../../FE/user-web/src/features/product-subscription/components/subscription-checkout.tsx) | SUBSCRIPTION 1~4 · SETTINGS 8 | 조건부 · 002·003·004·005·021·026·027 |
+| [REQ-SUB-002](API_OUTLINE.md#api-req-sub-002) | 구독 이력 확인 · [subscription-panel.tsx](../../FE/user-web/src/features/product-subscription/components/subscription-panel.tsx) | SUBSCRIPTION 1 | 조건부 · 002·003·004·005·021·026 |
+| [REQ-SUB-003](API_OUTLINE.md#api-req-sub-003) | 기간 말 해지 요청 · [use-cancellation.ts](../../FE/user-web/src/features/product-subscription/hooks/use-cancellation.ts) | SUBSCRIPTION 1·5~7 | 조건부 · 002·003·004·005·021·026·027 |
+| [REQ-SUB-004](API_OUTLINE.md#api-req-sub-004) | 해지 의견 전달 · [create-cancellation-commands.ts](../../FE/user-web/src/features/product-subscription/data/create-cancellation-commands.ts) | SUBSCRIPTION 1·8 | 조건부 · 003·004·005·021·026 |
+| [REQ-BEN-001](API_OUTLINE.md#api-req-ben-001) | 추천 링크 확인·복사 · [use-referral.ts](../../FE/user-web/src/features/referral/hooks/use-referral.ts) | 없음 · 추천 링크 표시·로컬 복사 | 확인 · 003·024 |
+| [REQ-BEN-002](API_OUTLINE.md#api-req-ben-002) | 추천·제휴 안내 읽기 · [referral/index.tsx](../../FE/user-web/src/pages/referral/index.tsx) | 없음 · 추천·제휴 안내와 공개 이동 | 확인 · 023·024 |
+| [REQ-BEN-003](API_OUTLINE.md#api-req-ben-003) | 혜택 자료 보기 · [perks-panel.tsx](../../FE/user-web/src/features/perks/components/perks-panel.tsx) | 없음 · 정적 혜택, 보상 실행 없음 | 확인 · 003·023·024 |
+| [REQ-ADM-001](API_OUTLINE.md#api-req-adm-001) | 자격 확인 · [login/index.tsx](../../FE/admin-web/src/pages/login/index.tsx) | AUTH 8 | 조건부 · 004·028 |
+| [REQ-ADM-002](API_OUTLINE.md#api-req-adm-002) | 세션 정리 · [auth-provider.tsx](../../FE/admin-web/src/features/auth/auth-provider.tsx) | AUTH 8 | 조건부 · 028·004·028 |
+| [REQ-QUA-001](API_OUTLINE.md#api-req-qua-001) | 언어에 관계없이 같은 업무 · [locale.ts](../../FE/user-web/src/lib/i18n/locale.ts) | 없음 · 언어별 키·원문 유지·오류 번역 | 확인 · 028·026·028 |
+| [REQ-QUA-002](API_OUTLINE.md#api-req-qua-002) | 저장 결과 신뢰 · [use-bookkeeping-mutation.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-bookkeeping-mutation.ts) | 없음 · 쓰기 성공 후 조회 실패와 이전 시도 격리 | 확인 · 005·028 |
+| [REQ-QUA-003](API_OUTLINE.md#api-req-qua-003) | 업무를 다시 이어가기 · [query-scope.tsx](../../FE/user-web/src/app/providers/query-scope.tsx) | 없음 · 방문·문맥·검증된 복귀 | 확인 · 005 |
+| [REQ-QUA-004](API_OUTLINE.md#api-req-qua-004) | 허용된 정보만 접근 · [route-boundaries.tsx](../../FE/user-web/src/app/router/route-boundaries.tsx) | 없음 · 기능·대상 권한을 호출마다 검사 | 확인 · 003·020·028 |
+| [REQ-QUA-005](API_OUTLINE.md#api-req-qua-005) | 중복·부분 저장 방지 · [expense-import-commands.ts](../../FE/user-web/src/features/bookkeeping/data/expense-import-commands.ts) | 없음 · 키·시도·원 결과로 중복 차단 | 확인 · 005·009·013·018 |
+| [REQ-QUA-006](API_OUTLINE.md#api-req-qua-006) | 금액·날짜 의미 보존 · [invoice-time.ts](../../FE/user-web/src/features/invoices/model/invoice-time.ts) | 없음 · 금액·달력·시간의 필드별 표현 | 확인 · 002·009·013 |
+| [REQ-QUA-007](API_OUTLINE.md#api-req-qua-007) | 기기·입력 방식에 따른 접근 · [use-interaction-composition.ts](../../FE/user-web/src/lib/use-interaction-composition.ts) | 없음 · IME·초점·터치·좁은 화면 | 확인 · 026 |
+| [REQ-QUA-008](API_OUTLINE.md#api-req-qua-008) | 민감 정보 보호 · [admin-api-client.ts](../../FE/admin-web/src/lib/admin-api-client.ts) | 없음 · 전송·진단·민감 자료 제거 | 확인 · 004·005·027·028 |
+| [REQ-QUA-009](API_OUTLINE.md#api-req-qua-009) | 파일을 안전하게 사용 · [use-object-url.ts](../../FE/user-web/src/lib/use-object-url.ts) | ASSET 1~2 | 조건부 · 003·005·016·023·026·027 |
+| [REQ-QUA-010](API_OUTLINE.md#api-req-qua-010) | 서비스 유지 · [use-expense-export.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-expense-export.ts) | 없음 · 장애·부하·캐시 무효화 | 확인 · 005·026 |
+| [REQ-QUA-011](API_OUTLINE.md#api-req-qua-011) | 외부 실행 결과 신뢰 · [use-calendar-connection.ts](../../FE/user-web/src/features/scheduling/hooks/use-calendar-connection.ts) | 없음 · 외부 허가·대사·중복 방지 | 확인 · 005·015·017·019·027 |
+| [REQ-QUA-012](API_OUTLINE.md#api-req-qua-012) | 제품 안내 신뢰 · [pricing-plans.tsx](../../FE/user-web/src/features/public-commercial/components/pricing-plans.tsx) | 없음 · 안내와 실처리 구별 | 확인 · 021·023·024 |
+
+### 판별값·오류·복귀 재대입
+
+| 경계 | 허용한 분기와 반례 | 소비 및 중단 조건 |
+| --- | --- | --- |
+| C01~03·12, DB01~02 | path의 W·부모·대상, query의 view와 허용 조건, 별개인 수신·제출·연속·결과 헤더, body의 action과 기대판을 먼저 구분한다. 같은 이름의 중복 키·미지 키·null과 공란·부호/형변환·0·false·빈 집합을 각 DTO에 넣었다 | 경로와 본문 ID가 닮아도 부모·공간 FK와 P의 고정 고객을 확인한다. ProjectBoard 판, M.revision, W.accessRevision, 원본 revision은 서로 대체하지 않는다. UUID가 맞아도 다른 화면의 필수 확인값을 만들어 주지 않는다 |
+| 자격·오류 | AUTH 09~13의 valid/expired/locked/used/cancelled/revoked/replaced/pending/unknown은 목적·제한 자격과 조합한다. confirm·complete·verify와 resend·wait·복귀는 다른 동작이다. X-Challenge-Proof와 X-Invitation-Proof를 바꿔 쓸 수 없다 | 현재 제한 자격을 잃으면 상태보다 비열거 거절 우선. 인증 경계의 기존 code/형태는 C05 예외를 유지한다. Admin의 bearer·me와 User refresh를 섞지 않는다. 정상 회전은 같은 로그인, 새 로그인에는 이전 실행권 없음. SETTINGS-12 recover의 sessionRevoked는 과거 결과다 |
+| 업무 역할 | N은 비초대 업무, O는 현재 Owner, J는 P별 확인. Partner의 모든 P, Collaborator 선택 0개, DIRECT와 일반 접근·초대 대기·만료·회수·재가입을 구분한다. ADMIN은 W의 O가 아니다 | W/M 헤더는 주장값이다. 활성 사용자·실제 세션 및 세대·해당 소속과 유일한 사람 Actor·각 기능·대상을 검사한다. 현재 일반 소속의 민감정보는 별도 승인 전 차단한다. 이름·선택지·건수·연결 활동·파일·원 결과도 같은 상한이다. 표시권 축소는 빈 값으로 편집할 권한이 아니다 |
+| ASSET 01·02 | CLIENT_AVATAR, PORTAL_HEADER, TEMPLATE_IMAGE, PROPOSAL_COVER, CONTRACT_SOW, INVOICE_HEADER, INVOICE_LOGO, INVOICE_ATTACHMENT, FORM_DOWNLOAD, FORM_BACKGROUND, FORM_LOGO, FORM_ANSWER, EVENT_LOGO, EXPENSE_RECEIPT, COMPANY_LOGO, PROFILE_PHOTO를 목적별로 대입했다 | member/self/public은 허용된 참조 쌍, stage는 W·본인·제출 문맥별 임시 자산으로 refId 금지. 검증된 201만으로 연결·열람하지 않는다. ACTIVE의 현재 부모 또는 독립 사본에서 반환 직전 재인가한다. RETAINED·RELEASED·기한 경과와 바이트 일시 장애를 구분한다 |
+| 선택·변경 | CLIENT의 choice는 proposal/contract/invoice/form/expense, recipients는 form/invoice다. PROJECT의 task/template/invite, manual/timer, proposal/contract/invoice/form, expense/expense-filter의 행 모양과 추가 clientId를 비교했다 | 고객 이름을 연락처로 쓰지 않는다. timer 기본 요율, template 판, invite의 ID와 이름, 비용 편집의 clientName과 필터의 clientId를 구분한다. 선저장한 고객·P는 다음 명령 실패에도 유지한다 |
+| 전체 편집 | SETTINGS 상세·브랜드·포털과 개인, TASK 상태·항목, 문서·청구·폼·일정·비용의 최초 읽기와 같은 판의 편집 가능한 원본을 기준으로 한다. 제목만 수정해도 숨은 원본이 필요하면 부분 행을 PUT으로 승격하지 않는다 | FE가 기준본·변경 여부·로컬 파일을 보관하고 서버는 필드 집합과 부모·판·참조·허용되는 변경만 검증한다. 명시 null, 필드 없음, 불변 필드, 유지·교체·제거가 다르다. 목의 전체 상태를 작은 성공 결과로 덮어쓰지 않는다 |
+| FORM 03·07~12 | short/long/number/single/multiple/date/content/download/upload/dropdown/rating/website/phone의 옵션·필수·표시와 제출을 구별한다. content·download는 응답 상세의 답변 대상에서 빠진다. 12 start와 advance의 자격 헤더가 다르다 | 08은 현재 쓰기 세대·고정 게시 판·파일·captcha를 검증한다. 11의 null은 미실행 확증이 아니다. 09 deleteResult는 unobserved/bound/closed/deleted, bound만 canResume. 삭제해도 공개 접수로 답변을 복구하지 않는다. 제목·응답 검색은 독립 문맥이다 |
+| 조회 C04·06·08, DB03~04 | 외부 원본 호출을 잠금 안에 두지 않는다. 원본 port에 같은 TransactionContext를 전달한다. 단일 SQL, 짧은 잠금형 RC, 장부·NAV의 읽기 전용 RR 관찰 후 별도 RC 재인가를 각 선언에 맞춰 구분한다 | 잠금을 기다린 뒤 새 SQL로 확인한다. 서로 다른 GET을 동일 시점으로 가정하지 않는다. 최초 관찰과 현재 권한·근거가 요구대로 맞지 않으면 재조회 또는 실패다. 마지막 검사를 지난 뒤 외부로 나간 내용의 회수를 보장하지 않는다 |
+| 결과 C05~07·13, DB04~06 | 원 키가 유효해도 최초 결합 전 도착 지연, BOUND, APPLIED, CLOSED, RETIRED를 구분한다. 읽기 분기의 unobserved, bound, applied, closed는 그 상태를 명시한 API만 쓴다. 회사 unavailable, 서비스 limited, 폼 deleted, 구독 pending 등 전용 모양을 우선한다 | 실제 신규·원 실행 재개는 입력, 실행 문맥, 기한, 현재 권한을 다시 확인한다. 확인만으로 마감·재실행하지 않는다. 같은 키의 다른 입력·operation은 충돌, 다른 키의 정상 동일 거래는 허용한다. 최초 성공 뒤 현재 원본이 바뀌어도 결과를 그 값으로 재작성하지 않는다 |
+| 명령 원본 | LEDGER의 DISPLAY/CREATE/DELETE/EXPENSE_CREATE/EXPENSE_UPDATE/CATEGORY_CREATE/EXPENSE_BULK/CSV_EXPORT/CSV_IMPORT와 구독의 QUOTE/BUY/DROP_PURCHASE/PREPARE/SCHEDULE/DROP_CANCEL/FEEDBACK은 각 원장·상태표가 책임진다 | 관리 이벤트·변경판·업무 대상·원천·최소 성공과 필수 이력을 함께 확정한다. FK·UNIQUE·CHECK는 귀속·형식, OLD→NEW와 제한 함수는 실제 변경, 지연 검사는 최종 양방향, 독립 증거는 유실 검출을 분담한다. 단일 건수나 최종 행으로 실행 이력을 대신하지 않는다 |
+| 외부 허가 | 제안·청구·공유 접수, 수납과 달력 위임, 구독 승인과 단순 설정을 나눴다. verify/resend 진행, complete, 취소의 STOPPING과 CANCELLED, 구독의 202 확인 중과 200 확정은 서로 다르다 | 허가 확정 불명 또는 외부 성공 후 내부 실패는 먼저 원작업 조회·대사다. 새 공급자 작업 금지. 회수 뒤 새 허가와 이미 허가된 결과 수습을 분리한다. 위조·역순·중복을 구분할 증거와 미효과 보장이 없으면 외부 전환 중지 |
+| 전송·복귀 C07·09·12 | 허용 Origin·경로별 무자격 OPTIONS, 실제 요청 단일 헤더·cookie 포함 여부와 노출 헤더 분리. 일반 업무 credentials omit, refresh·제한 쿠키·탈퇴 confirm은 해당 경계만 사용한다. GET result와 검색·연속 조건은 URL만으로 캐시·병합하지 않는다 | 유효한 최초 제출에 입력·의도·판·세대 고정. 중복·Abort·reset·publish 경합과 이전 finally 차단. 실패 시 허용한 입력만 보존, 변경 성공과 후속 GET 오류를 따로 표시한다. 직접 URL의 중복·다른 출처·과거 state로 변경하지 않는다. ko/ja/en 전환, IME 직후 Enter, 첫 오류·모달·외부 초점·터치·확대는 같은 방문의 동작을 유지한다 |
+| 실패와 진단 | 400 구조·관계, 401 인증, 403 기능, 404 은닉, 409 판/의도, 410 전용 만료, 413·415 파일, 422 승인 거절, 429 제한, 5xx 장애·미확정은 해당 경로가 허용한 code로만 해석한다. 채널 진입·자격 검사를 뒤의 상세 오류로 우회하지 않는다 | 신규 오류와 기존 DomainError·Nest 응답·예상 밖 HTML·깨진 UTF-8을 분리한다. 200 빈 집합, 200 허용 영역별 실패, 공통 실패, 204, 확정 불명을 혼용하지 않는다. event key는 각 정본의 동작과 실제 결과로, 조회 debug·변경 info·거절 warn·내부 실패 error 등 선언을 따른다. 비밀·검색어·메일·제출 원문·raw URL·PAN/CVC·credential·provider 응답은 로그/APM에 남기지 않는다 |
+
+<a id="stage6-round3-result"></a>
+### JSON 전수 검산과 대표 연결
+
+- 17개 문서에서 fenced json 357개, 인라인으로 완결된 객체·배열 204개를 문서별로 파싱했다. 최초 353+204에서 TEAM과 FORM 각각 두 블록 추가. FORM 목록 예시 두 곳은 기존 예시 안에 hasAny만 보완했다. 합계 561개 중 빈 표기 6개(COMMON 1, CLIENT 1·11, PROJECT 1, SERVICE 1, LEDGER 42)도 문법 집계에 포함했다. 따라서 561개가 모두 HTTP 성공 전문인 것은 아니다. LEDGER 70·SUBSCRIPTION 36·NAV 14는 각각 블록 수다. 공통 오류/상태는 AUTH 16, TEAM 1, DOCUMENT 23, FORM 1·42, INVOICE 1, PROJECT 37, SCHEDULING 37·43, SERVICE 19, SETTINGS 22, TASK 24·47로 분리했다. 같은 오류형은 해당 경로에서 허용한 code/field로만 사용한다.
+- 별도로 INVOICE-03의 두 recurrence 교체 조각과 06의 두 previous 대안은 각각 외곽 객체로 감싸 파싱했다. SETTINGS 20·21처럼 부분 입력은 같은 표의 공통 키를 넣어 판단했다. 타입 표기·정규식·개별 문자열 리터럴을 완성된 본문으로 세지 않았다. http 블록 17개는 ASSET-02 1, SETTINGS 전송·01·05·06 6, INVOICE 07~09·11·13~16 10이다. text 블록 1개는 비용 색상표다. ASSET-02는 바이트, DELETE 6개는 무본문과 실제 요청 예로 대조했다.
+- 중복 키와 비표준 상수를 거부하고 하위 객체까지 검사했다. 561개에서 중첩 포함 객체 1,009개, 수치 741회, UUID 모양 606회, 독립 날짜 118회, UTC 시각 113회, statusCode 오류 객체 38개다. 반복 출현을 포함하며 예시용 W·U·T·불능 proof는 실자격이 아니다. 유효한 CSV 문자열 안의 잘못된 날짜는 행 검증 반례다. 실제 명령 시퀀스를 표시한 것만 서로 연결했다.
+
+| 사례·예시 번호 | 계산과 연결 결과 |
+| --- | --- |
+| AUTH 5·8·11·19·30 / TEAM 12·13 / PROJECT 17·18·5 | 인증 성공의 세대 선택값과 추가 확인 교체를 구분했다. 프로젝트 예시의 표시 대상 …006이 요청자와 같은 변형에서 M 2→3, W 7→8, P …002 판 0. 원 결과가 18과 같아야 한다. 최신 헤더와 이전 초대 기대판 7이면 409다 |
+| ASSET 1·3 / CLIENT 9·20~23 | …871 고객, …e49 PNG 18,432바이트와 ref …c17. 수신과 이미지 확정 분리, 이미지 0→1→2, 고객 1→2→3. 제거 후 최초 성공 결과가 옛 파일 열람권을 복원하지 않는다 |
+| SETTINGS 1~4·16~21·26~28·33~36 | 회사 없음·기존 원본과 포털 판 분리. 한 필드만 저장하고 false·null·누락을 바꾸지 않는다. 사진 수신은 본인, 회수 영수증 202→본인 recover 200은 새 세션을 끊지 않는다 |
+| TASK 39~46 / TIME 1·14·15 | 항목 생성·편집·삭제와 적용 입력을 분리했다. 적용의 원 묶음 판 3·대상 P 기대판 2, 두 결과는 끝 세 글자가 같아도 전체 ID가 서로 다르다. 별도 타이머 7초×2000/3600=3.888…→4, 저장 ID와 기록 행 일치 |
+| SERVICE 12 / DOCUMENT 6~22·41~47 | invoice-copy의 문서·판·항목키를 다른 견적에 쓸 수 없다. 제안 생성 판 0→서비스 1→항목 2→표현 3→접수 4, 별도 전달 결과 판 5 뒤 만료·수락·보관 6·7·8. 계약 전환·서명은 계약 판, 같은 서명 재확인은 2 유지 |
+| INVOICE 3·5·13·16~21·42·44 | 최초 0과 편집 후 판 1을 구별했다. 7+3600=3607초, 표시 1.002와 별개로 4+2000=2004. 1.25×19.99→2499, 소계 4503, 할인 450, 세액 294, 합 4347. 고객·프로젝트의 미수 4347은 같은 청구다. 판 1에서 1000 입금한 갈래는 판 2·잔액 3347, 예약 취소의 판 3과 잇지 않는다 |
+| FORM 2·27~37·43·44 | 제목 일치 1행과 다른 제목 0행 모두 hasAny=true. 별도 응답 사례에서 G 1→2, receipt 33=35, null 34는 미관찰 갈래. 같은 답변 파일의 ref만 현재 권한으로 사용한다. 삭제 뒤 출처 없는 별개 목록은 false/0이다 |
+| SCHEDULING 30~36·38~41 | 유형 판 1→2, 0.5시간→30분. UTC 2026-12-28 09:00·09:30·10:30 세 시작점과 각 끝 시각. 월만 보면 슬롯 배열은 비어 있다. 별도 선택은 같은 값에서 revision 1 유지, choiceOrder 1→2 |
+| LEDGER 2·3·11·17~19 / 23~38 | 최초 2000+3000−1200=3800, 수동 삭제 뒤 1800. 별개 공간의 A 8000 판 0→9000 판 1, B 1000 판 0. 일괄 개인 후 A 2·B 1, 기존 프로젝트 관계 유지·청구 불가·프로젝트 업무비 제외. 개별 개인 저장은 관계를 해제한다. 개인 포함 3000−10000=−7000, 제외 3000. 명령 결과 33은 여전히 판 0이다 |
+| LEDGER 47·51·53~71 | BOM·CRLF 포함 0/1/3/4행은 49/130/238/292바이트, 합 0/90/130/150. 중복 Name은 위치 0·1, 첫 데이터 2~3행, 빈 4행 뒤 5행 record:3에서 오류 5개 중 Billable 우선, 보정 후 4개다. 90+25+15=130, 58=59의 원 결과. 재반입 …014·015는 …012·013과 독립이다. 69의 두 행은 판 1·2, 현재 25·20, 준비본은 소급 수정하지 않는다 |
+| SUBSCRIPTION 3~30 | 목의 월 2500 취소와 연 2100×12=25200을 나눴다. 견적 12:02→12:12 UTC, 관찰 중 202와 BUY 확정 200은 다른 단계다. 6·11·20·27과 각 다음 GET의 result가 같다. 첫 해지 준비 취소의 204, 별도 예약과 의견을 분리했다. 기간 끝 2025-02-08은 2024-02-08에서 366일 뒤로 사용권 즉시 소멸이 아니다 |
+| NAV 3~16 | 최근과 match, 활동의 전체/프로젝트/메일과 원본 일부 실패, 전체 503·상세 은닉·비교값 409를 분리했다. 8의 두 날과 4건은 청구 1800초·1000, 미청구 960초·500과 미가격 1, 청구 불가 120초로 일치한다. 청구 발행액을 장부 수입에 합치지 않는다 |
+
+### 규칙 적용과 설계 선택
+
+| 현행 기준 | 결과와 후속 검증 |
+| --- | --- |
+| [PM·UXUI와 역할 경계](../../AGENT/README.md) | 원본의 관찰·채택 및 제품 결정, 현재 화면과 미지원 안내, live 보호 대책을 구별했다. G06/Office·기존 자료는 정책 대기다. UWR-001·002 종결과 VoiceOver 음성 검증 제외를 유지한다. UI·문구·신규 기능을 추가하지 않았다 |
+| BACKEND_AGENT · API_SPEC/CONTRACT·presentation·transaction | C01~06·09·12·13에 method·인증·검증·반환·오류·관측을 대응했다. Guard는 접근, Pipe는 구조, application은 도메인 호출과 transaction, 외부 adapter는 승인된 연동을 맡는다. 실제 middleware에서 중복·과대 입력을 먼저 감지해야 한다. 기존 POST 201과 신규 200/202를 framework 기본값으로 추정하지 않는다 |
+| FRONT_AGENT · 상태·mock·화면·접근성·Admin | C03~05·07·08에 DTO별 adapter, query와 명령 분리, 허용된 재진입 및 초점·IME·언어를 대조했다. 현재 목의 write→read와 전역 상태 반환은 성공 증명이 아니다. User와 Admin client·자격·캐시·닫기·재시도 수명은 독립이다 |
+| DB_SCHEMA · AUTH_USER·시간·기존/제거 영역 | DB01~08과 S62의 소유자·판·제약을 적용했다. CHECK UNKNOWN·선택 FK에 의존하지 않고 상태별 존재와 동일 공간·실제 ID 집합을 확인한다. 기존 CASCADE·역참조·순환 삽입·제한 함수와 role, 구 writer 차단 및 복원은 실제 이행 전 검증한다. 새 물리 열 없이 FORM 조회를 보완했다 |
+| SOFTWARE_AGENT COMMON · 오류·환경·구현 경계·QA | C08~14에 Origin·자격·추적·관측·성공/오류 분리와 주석을 대조했다. 한글로 BE/FE 함수의 의도·부작용·복귀 조건, Prisma 설명과 실제 DB COMMENT를 남기는 것은 구현 완료 기준이다. 지금의 정적 대조로 해당 실행 검사를 통과했다고 보지 않는다 |
+
+- **구조 판단.** 하나의 전역 응답 DTO로 통합하면 초대·현재 원본·공개·내부·원 성공의 가시성이 섞인다. 반대로 view마다 분리하면 같은 소유자·인가·현재 판을 읽는 분기까지 새 경로가 생긴다. 닫힌 판별값과 전용 응답을 유지한다. 같은 URL이라도 인증·결과·검색용 헤더가 다르면 합치지 않는다. 제목 유무 별도 조회는 시점과 호출 수가 늘어 같은 SQL에서 투영하고, CSV의 준비와 내용·반입과 결과는 성공 뒤 독립 조회가 필요해 분리를 유지한다. 143개에서 추가·제거·통합·분리 0, 명시적인 소비 목적 없는 경로 0이다.
+- **저장과 복구.** 단일 내부 확정으로 충분한 사건, 지연 제출을 구별할 최초 입력 결합(T1)과 실제 반영(T2), 교체하는 제출 세대, 외부 실행 허가를 구별했다. 입력을 다시 만들 수 없는 결과는 원 키 조회와 업무별 최소 결과로 복구한다. 원 입력까지 필요한 재전송, ID만 있는 현재 조회, 원 키조차 잃은 경우를 구별한다. 늦은 실행이 가능한 동안 새 키 제출로 해결하지 않는다. 사라진 원장·필수 증거를 채우려고 GET에서 재실행하지 않는다. 읽기 투영·브라우저 상태에는 신규 원장을 두지 않는다.
+- **실제 공급 전 제한.** [미결 28묶음](OPEN_QUESTIONS.md#stage5-recheck-5-open)의 결정·중단/재개 시점을 유지한다. 조건부 행은 인용한 요구의 Q와 함께 아래 조건을 적용한다. 확인 행도 다른 단계의 외부 연동·실측·제품 정책까지 승인하지 않는다.
+
+| 관련 범위 | 확정·채택 범위와 실제 재개 조건 |
+| --- | --- |
+| Q-001~005 · AUTH·TEAM·SETTINGS·NAV 및 모든 원본 | 현재 단계별 자격과 고정 주체를 유지한다. 동일인·위임·세션 연속성, 일반 소속의 표시권, 불명 키의 보존 및 파기 기준이 없으면 해당 민감 응답·실행·파기를 닫는다. 결정·이행과 복구 증거가 필요하다 |
+| Q-006~010 · CLIENT·PROJECT·TASK·TIME·SERVICE | 이름·선택지·목록과 전체 사전을 구분한다. 미승인 권한/요율·점유·복사 근거가 필요한 변경과 편입을 제한하고 표본 외 실데이터 및 접근 판을 확인한 뒤 전환한다 |
+| Q-011~017 · DOCUMENT·INVOICE·FORM·SCHEDULING | 현재 작성·저장·설정·표시·내부 수락·서명과 명시 입금을 유지한다. 전달·공개 자료·제출·calendar는 수신자·검증 권한·현재 위임·외부 결과 증거가 없으면 중단한다. 자동 실행과 실제 예약은 추가하지 않는다 |
+| Q-018~022 · LEDGER·SETTINGS·SUBSCRIPTION | 개인 전환 경로와 분류 사전 부재, 표시권·공개 범위, 최초 준비본·반입 1:1 원천을 유지한다. 기본 PERSONAL 부재 시 일괄 개인 변경은 차단한다. CSV는 보기까지다. 실제 가격·과금 주체·갱신 중단·사용권 근거 없이 구매/해지 실처리나 외부 알림을 열지 않는다 |
+| Q-023~025 · 공개/추천/기존 자료 | 자료 근거가 있는 배포 자산과 안내만 허용한다. CMS·보상·외부 자동화·사라진 구 업무를 생성하지 않는다. 추가 자료와 정책 결정 전 범위 동결 |
+| Q-026~028 · 전환·공급자·Admin | 프록시의 헤더·본문 크기와 CORS·쿠키, 운영량·브라우저·보조기술·오류/재시도 실측은 잔여다. 파일 저장소·인증·메일·CAPTCHA·승인·달력의 원 작업 조회, 미효과·취소·멱등 증거가 부족한 경로는 실연동 차단. 관리자 2xx 검증·로그아웃 후 늦은 응답 격리 전 실제 자격 전환 차단 |
+
+### 영향 범위 재대조와 인계
+
+1. 1차 독립 대조에서 S63-01~09를 분리했다. 공통 소비 규칙을 16개 영역으로, 두 목록의 신호를 고객·프로젝트·게시·내부 응답·삭제 결과까지, 금액을 청구 원본과 사용처까지 다시 추적했다. 검색 전송을 비교하며 S63-10을 추가해 공통·NAV의 실제 실패 처리를 보완했다.
+2. 보완 후 이전 예시와 추가 예시, 직접 호출과 역색인, 125개 요구 및 143개 하위 계약을 다시 대조했다. GET 45·POST 63·PUT 20·PATCH 9·DELETE 6이다. method와 경로를 동적 자리까지 비교했다. 16영역·주분기 358개, API 확인 70·조건부 73, 요구 확인 40·조건부 85, 보완 필요·미확인·사유 없는 제외 각 0이다. 이는 이번 소비 기준의 분류로 2차 저장 관점 분류와 독립이다.
+3. 전체 125개(업무 113·품질 12), 직접 HTTP 있는 요구 95·없는 요구 30(업무 19·품질 11). 요구↔API 338, 요구↔29단위 282, API↔단위 143(각각 단일 담당), 요구↔28묶음 593→597이다. S63-09 외 증감 및 양방향 차이 0. 이력과 기존 소유 범위를 유지했다. 최종 정적 범위에서 추가 발견 없음. 10건 중 Major 8·Minor 2다.
+4. **4차 착수 가능·미착수.** 현재 HEAD 이후 바뀐 근거부터 확인한다. 업무를 가로지르는 접근 회수와 지연 실행, 명령·필수 증거의 부분 유실/복원, 잠금·외부 허가·정리, RR→RC 재검사와 전체 집계·파일·CSV·동시 요청의 메모리/풀/지연 비용을 인계한다. **5차**는 실제 정책·공급자 차단 범위, 검증 순서와 7단계 착수 판단을 맡는다. 그 전까지 6단계 전체 완료·구현 승인·계약 확정은 보류한다.
+
+**6단계 3차 기능명세·API·DB·FE 소비 계약 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. 계약 draft. 4·5차·실제 구현·실행 검증·외부 연동 미착수.

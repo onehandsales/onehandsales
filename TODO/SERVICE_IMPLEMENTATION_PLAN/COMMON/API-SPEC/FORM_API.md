@@ -44,7 +44,7 @@
 ### 공통 전송·처리
 
 - 모든 path ID, 영속 ID와 하위 참조는 canonical UUID 문자열, client 키·의도 키는 난수 UUID v4. 카탈로그 ID는 별도 문자열. R은 JSON 정수 0..2147483647, V는 양의 R, t는 UTC ISO 8601 밀리초 Z. 표·예시의 필드는 별도 선택 표시가 없으면 전부 필수, 명시한 null만 허용한다. 불리언 false·정수 0·빈 배열·공란을 누락으로 간주하지 않는다.
-- 매 요청 Authorization Bearer(App), X-Workspace-Membership ID, X-Membership-Revision 십진 R 필수, X-Request-Id는 선택 UUID 추적용이다. 이 추적 ID만 누락·부적합 시 서버가 발급한다. 02~06만 Idempotency-Key 필수, 01 result만 X-Form-Result 필수. 단일 값 외 중복·쉼표 병합·교차 헤더 금지. URL·쿠키에 제출 키 금지. credential 없는 허용 User Web origin OPTIONS에서 GET/POST/PUT, 위 헤더와 Content-Type을 허용하고 X-Request-Id만 응답 추적용 노출한다. 02~06의 누락·미허용 Origin은 403 FORBIDDEN, 01 동일 출처 GET의 Origin 부재로 인증을 대신하지 않는다. 업무 fetch credentials omit, refresh는 [인증 전용](AUTH_API.md) 쿠키·Origin/CSRF 검사 경로로 분리한다. Cache-Control private, no-store, 공유 캐시·서비스워커 저장 금지.
+- 매 요청 Authorization Bearer(App), X-Workspace-Membership ID, X-Membership-Revision 십진 R 필수, X-Request-Id는 선택 UUID 추적용이다. 이 추적 ID만 누락·부적합 시 서버가 발급한다. 02~06만 Idempotency-Key 필수, 01 result만 X-Form-Result 필수, 01 list만 선택 X-Form-Search. OPTIONS는 같은 GET 경로의 두 이름을 허용하되 본 요청에서 혼용을 거절한다. 단일 값 외 중복·쉼표 병합·교차 헤더 금지. URL·쿠키에 제출 키 금지. credential 없는 허용 User Web origin OPTIONS에서 GET/POST/PUT, 위 헤더와 Content-Type을 허용하고 X-Request-Id만 응답 추적용 노출한다. 02~06의 누락·미허용 Origin은 403 FORBIDDEN, 01 동일 출처 GET의 Origin 부재로 인증을 대신하지 않는다. 업무 fetch credentials omit, refresh는 [인증 전용](AUTH_API.md) 쿠키·Origin/CSRF 검사 경로로 분리한다. Cache-Control private, no-store, 공유 캐시·서비스워커 저장 금지.
 - 01만 query, body 없음. 변경은 query 없음, application/json UTF8 객체 하나. [요청 예산](../DB-SCHEMA/FORM.md#publication)·깊이·배열 수와 중복 JSON 키를 raw 단계에서 검사한다. 알려지지 않은 필드·중복 query·타입 강제 변환·경로 혼입·NUL·고립 surrogate·잘못된 인코딩 거절. 일반 문구는 UTF-16 code unit 원 길이로 계산(한글/일본어 보통 1, 이모지 보통 2, 결합문자는 각 단위, CRLF 2). 명시한 비공백 판정에만 ECMAScript trim. 저장과 지문은 외곽·내부 공백·줄바꿈·탭·대소문자·조합 원문 유지. 이름·제목도 텍스트로 escape하고 메일 헤더에 삽입하지 않는다.
 - guard가 인증·공간을 검증하고 DTO/pipe가 중첩 필드·사전 타입을 검증한다. Controller는 path/header/query/body 매핑, application은 [TransactionManager와 결정 순서](../DB-SCHEMA/FORM.md#transactions), domain은 질문·표현·게시 전이, infrastructure adapter는 Prisma·매개변수화 SQL·외부 port를 맡는다. FE·백엔드 공용 Prisma 객체 직렬화, 모듈 간 직접 repository 접근 금지.
 - 02~06 공통 T1·T2와 원 결과 우선 규칙은 [K](../DB-SCHEMA/FORM.md#commands). 02·03·04·06에만 선택 `replaceIntent:UUIDv4` 한 개를 body에 허용한다. 기존 BOUND를 같은 대상·명령·기대값·실행 세대에서 다른 유효 입력으로 교체할 때만 기존 키를 넣고 새 제출 키를 쓴다. 누락은 독립 명령. 최초 키와 같거나 null이면 400, 기존 키와 동일 본문을 대체로 보내거나 이전 상태 불가·경합이면 409 STATE_CONFLICT. 재시도는 대체 값까지 원문 유지. APPLIED는 최초 HTTP status·DTO 그대로, CLOSED는 409 STATE_CONFLICT로 01 result 확인. BOUND 재개는 현재 실행권과 원 입력 모두 필요하다.
@@ -91,7 +91,7 @@ BE class/interface 위 `// 역할 :`, controller method 위 `// API :`, 내부 �
 
 | view·추가 조건 | 소비자·권한 | items 한 건 또는 단건 전체 |
 | --- | --- | --- |
-| list · Page, q 선택 | /app/forms 최초·검색 N | {formId,title:글,createdAt:t,questionCount:R,responseCount:건수}. 현재 C, 생성 시각·ID 오름차순 |
+| list · Page + hasAny:boolean, 선택 헤더 X-Form-Search | /app/forms 최초·검색 N | {formId,title:글,createdAt:t,questionCount:R,responseCount:건수}. 검색 전 같은 가시 집합의 존재 여부. 현재 C, 생성 시각·ID 오름차순 |
 | detail · formId 필수, projectId 선택 | 편집/설정·확인·저장 후 N. 프로젝트 출발이면 J와 명시 연결도 확인 | {view,formId,contentRevision:R,settingsRevision:R,content,settings,published:Pub 또는 null}. 읽기 전용은 아래 파일 축소 투영, 명령 권한은 별도 |
 | publishedChoice · Page | 고객 탭에서 공유 시작 O | {formId,title:현재 C 제목,publishedVersion:V}. P가 있는 F 전체, 응답 0건 포함. 생성 시각·ID 오름차순 |
 | client · clientId 필수, Page | 고객 상세 Forms 탭 N+해당 고객, 각 R에 필요 J | {clientId,formId,responseId,title:제출 당시 제목,displayName:제출 표시명}. 제출 시각·ID 오름차순 |
@@ -100,16 +100,16 @@ BE class/interface 위 `// 역할 :`, controller method 위 `// API :`, 내부 �
 | result · query 추가 없음 | 원 키 결과 복구 O+K 귀속 | [아래 분기](#results). 목록·관리 결과와 병합하지 않는다 |
 
 - content는 03의 title·description·questions. 각 질문은 questionId, type, title, description, required, options[{optionId,label}], attachment:O는 AssetRef, 비Owner는 {displayName:안전한 문자열}, 파일 없으면 양쪽 null. settings는 04의 14개 값 중 backgroundAssetId/ logoAssetId 대신 background/ logo에 각각 [AssetRef](ASSET_API.md) 또는 null. `Pub={publicationId:ID,publishedVersion:V,sourceContentRevision:R,sourceSettingsRevision:R,publishedAt:t}`. P 없음만 null. 비Owner의 숨겨진 logo는 항상 null로 투영한다. O는 재편집할 기존 logo 메타데이터를 보존한다. 이 응답은 권한에 따라 다르며 읽기 전용 값을 저장 원본으로 승격하지 않는다. 질문의 download 버튼은 비활성 이름 표시, 02 바이트 요청 없음. 현재 편집 표현 이미지는 별도 ASSET-02다. FormLogo의 로컬 URL 생성 시점을 모방해 숨김 파일을 미리 열지 않는다. O의 숨긴 로고는 편집에서 다시 표시할 때만 이미지 요청한다. 폼 상세에서 응답·수신자·전체 게시 이력을 읽지 않는다.
-- list의 q는 원 문자열 생략/trim 공란이면 전체. formSearch와 같은 trim 후 locale 비의존 소문자 부분 일치, %와 _도 문자 그대로다. DB collation/ILIKE를 그대로 등치하지 않고 동일 Unicode 소문자 규격과 바인딩한 리터럴 비교를 확인한다. 긴 검색어는 유효 제목이 매치할 수 없는 경우 0건, 전송 한도 초과는 414 URI_TOO_LONG으로 축약 안내. URL의 formSearch는 현재 FE 공유 조건이다. live는 요청 URL·history에 민감어 잔존을 안내하고 외부 referrer·분석/접근 로그로 보내지 않는다. 언어 변경으로 검색·선택 ID를 바꾸지 않는다.
-- 권한 집합과 전체 total 계산 후 페이지. 빈 목록과 검색 0건은 검색 전 같은 방문의 비필터 결과로 구별한다. 검색 URL 직접 진입·무효화 뒤 q가 있고 total=0이면 같은 view에서 q 없이 page=1,pageSize=1로 존재만 재확인한다. 두 요청 사이 변경은 새 조회로 갱신하며 실패하면 미등록으로 단정하지 않는다. 첫 페이지를 전체 선택지로 가정하지 않고 끝까지 탐색 가능하게 한다. 변경 감지 시 첫 페이지부터 재조회하고 누적 중 ID 중복 제거, 다른 페이지 사이 고정 snapshot을 보장하지 않는다. count는 SQL bigint를 안전 범위 검사 후 반환한다. 5-22의 Responses projection을 같은 읽기 문장에 조립한다. 1회 상세·공유와 페이지가 필요한 목록을 분리해 전체 JSON·응답 배열·페이지별 N+1을 피한다. 새 endpoint로 같은 W·인가·결과 처리를 반복할 필요가 없다.
+- list의 선택 헤더 X-Form-Search는 09와 같은 trim·대소문자 보존·UTF-8·패딩 없는 표준 base64url이다. 빈 검색창은 헤더 생략, 빈 헤더·비정규 인코딩·중복·타 view·query q는 400 VALIDATION_FAILED다. 한도 초과는 431 HEADER_TOO_LARGE, 입구에서 JSON 없이 실패해도 입력을 보존하고 자르거나 무검색으로 대체하지 않는다. 목 formSearch처럼 제목과 trim 검색어를 같은 ECMAScript Unicode 판으로 소문자화해 부분 비교한다. %·_도 리터럴이다. live에서는 제목·응답 검색을 서로 다른 방문 메모리에 둔다. 구 링크는 단일 값만 읽은 뒤 replace로 제거하고 새 URL·이력·referrer·query key·APM·헤더 로그에 기록하지 않는다. 언어 변경은 검색을 유지한다. 재진입에서 원문이 없으면 무검색을 표시한다. 이전 검색 결과와 새 조건은 병합하지 않는다.
+- 권한 집합과 전체 total 계산 후 페이지. list만 같은 문장 안에서 검색 전 가시 F의 EXISTS를 hasAny로 함께 보낸다. 필수이며 다른 Page에는 추가하지 않는다. false면 total=0, 무검색이면 hasAny=(total>0)이다. 검색 중 true·0이면 조건 불일치, total>0·빈 items면 범위 밖 페이지다. 직전 비필터 캐시나 두 번째 요청으로 판정하지 않는다. 첫 페이지를 전체 선택지로 가정하지 않고 끝까지 탐색 가능하게 한다. 변경 감지 시 첫 페이지부터 재조회하고 누적 중 ID 중복 제거, 다른 페이지 사이 고정 snapshot을 보장하지 않는다. count는 SQL bigint를 안전 범위 검사 후 반환한다. 5-22의 Responses projection을 같은 읽기 문장에 조립한다. 1회 상세·공유와 페이지가 필요한 목록을 분리해 전체 JSON·응답 배열·페이지별 N+1을 피한다. 새 endpoint로 같은 W·인가·결과 처리를 반복할 필요가 없다.
 - client는 명시적으로 그 고객에 귀속되고 필요한 J까지 충족한 미삭제 응답만, 공개 입력 이름/주소 추정이나 공유만으로 생성하지 않는다. project는 같은 W에서 N+J로 허용한 H와 미삭제 응답을 각각 formId로 구한 UNION에 해당 프로젝트 응답만 먼저 집계해 LEFT JOIN한다. 접수된 H는 미발송·실패·불명이어도 남고 상태를 발송 완료로 표시하지 않는다. 마지막 응답 삭제 후 H가 있으면 0건 유지, 없으면 제외. list도 동일 권한의 미삭제 응답을 폼별 한 번만 센다. 질문·선택지·파일과 곱하지 않는다.
 - share.deliveryStatus는 QUEUED/CLAIMED/SUBMITTING→pending, RECEIVED→accepted, SENT→sent, FAILED→failed, UNKNOWN→unknown, conflictAt이 있으면 상태에 우선해 unknown, LOOKUP은 기존 접수 근거가 있으면 accepted 아니면 unknown이다. 이 view의 email은 접수 후 확인 안내용이며 권한 상실 시 전체 결과를 지운다.
 
-예시 W=11111111-1111-4111-8111-111111111111. 같은 폼을 생성·수정·게시한 뒤 프로젝트에 공유하고 한 건 제출된 시점이다. 아래 순서는 `?view=list&q=의뢰`(UTF8 URL 인코딩), `?view=detail&formId=22222222-1111-4111-8111-111111111111`, `?view=publishedChoice`, `?view=client&clientId=99999999-1111-4111-8111-111111111111`, `?view=project&projectId=bbbbbbbb-1111-4111-8111-111111111111`, `?view=share&formId=22222222-1111-4111-8111-111111111111&shareId=88888888-1111-4111-8111-111111111111`다.
+예시 W=11111111-1111-4111-8111-111111111111. 같은 폼을 생성·수정·게시한 뒤 프로젝트에 공유하고 한 건 제출된 시점이다. 아래 순서는 `?view=list`와 `X-Form-Search: 7J2Y66Kw`(의뢰), `?view=detail&formId=22222222-1111-4111-8111-111111111111`, `?view=publishedChoice`, `?view=client&clientId=99999999-1111-4111-8111-111111111111`, `?view=project&projectId=bbbbbbbb-1111-4111-8111-111111111111`, `?view=share&formId=22222222-1111-4111-8111-111111111111&shareId=88888888-1111-4111-8111-111111111111`다.
 
 
 ```json
-{"view":"list","items":[{"formId":"22222222-1111-4111-8111-111111111111","title":"의뢰서","createdAt":"2026-12-27T01:00:00.000Z","questionCount":1,"responseCount":1}],"total":1,"page":1,"pageSize":50}
+{"view":"list","hasAny":true,"items":[{"formId":"22222222-1111-4111-8111-111111111111","title":"의뢰서","createdAt":"2026-12-27T01:00:00.000Z","questionCount":1,"responseCount":1}],"total":1,"page":1,"pageSize":50}
 ```
 
 
@@ -619,20 +619,20 @@ answers의 키는 P 안의 질문 id 원문이다. 스칼라 변환·중복·타
 
 | view | 추가 입력과 호출 | 최소 출력 |
 | --- | --- | --- |
-| list | 목록·검색·복귀. 01과 같은 page·pageSize 선택. responseId 금지 | view, formId:ID, title:현재 C 제목, published:boolean, canShare:boolean, items:Summary[], total·page·pageSize:01과 동일 |
+| list | 목록·검색·복귀. 01과 같은 page·pageSize 선택. responseId 금지 | view, formId:ID, title:현재 C 제목, published:boolean, canShare:boolean, hasAny:boolean, items:Summary[], total·page·pageSize:01과 동일 |
 | detail | responseId:ID 필수, 페이지 금지. 메뉴·직접 링크·이전/다음·삭제 확인과 고객 경유 상세 | view, formId, title, published, canShare, response:Summary 확장, previousId·nextId:ID 또는 null. 삭제 확인만 필요하고 유효한 목록 행이 있으면 본문 선조회 불필요 |
 | deleteResult | responseId:ID와 X-Form-Delete-Result:원 10 키만 필수. 현재 O·원 범위 검사. 다른 query·검색 헤더 금지 | view, state:"deleted"(APPLIED), "unobserved"(키 미관찰), "bound"(결합됨), "closed"(미적용 마감). bound만 canResume:boolean 필수. 다른 키의 삭제 사실이나 R 원문을 복원하지 않는다 |
 
 - list/detail은 선택 clientId 또는 projectId 한 개까지, responseOrder?:desc(기본)/asc. 고객 출처는 해당 고객에 연결한 미삭제 R, 프로젝트 출처는 명시 H 또는 R이 있는 해당 F의 그 프로젝트 응답만 허용한다. 출처가 없는 일반 목록도 현재 행별 권한을 검사한다. 마지막 삭제 후 고객 행이 사라지면 출처 탭으로 복귀한다. 삭제 결과 확인은 기존 R의 고정 귀속과 원 M/A·현재 O/J로 판단하고 현재 목록 잔존을 요구하지 않는다. K가 다른 operation이면 409, 이미 최소화됐거나 확인 기한을 넘겼으면 410 RESULT_EXPIRED다. 미관찰도 현 O·R 고정 귀속까지 확인하고, 같은 원 키가 다른 대상에 결합됐다면 409 IDEMPOTENCY_MISMATCH다. 행/소속 접근을 잃었으면 은닉한다.
 - list/detail만 X-Form-Search 선택(trim 후 비어 있지 않은 UTF-8 검색어(대소문자 유지)을 padding 없는 base64url로 전송). 검색창 trim 공란은 헤더를 생략한다. 잘못된 인코딩·빈 헤더는 400이다. 목 responseSearch는 URL에 있으므로 live는 방문 내 메모리로 유지하고 과거 링크는 처음 읽은 뒤 민감어를 replace로 제거한다. 헤더는 암호화가 아니므로 마스킹한다. 요청 한도 초과 431 HEADER_TOO_LARGE, 잘라 검색하지 않는다. `(displayName+" "+email).toLowerCase().includes(query.trim().toLowerCase())`와 일치하도록 ECMAScript Unicode 판·대소문자·공백·리터럴 비교를 고정한다. SQL wildcard와 정렬 규칙에 맡기지 않는다.
-- 존재·인가·삭제 제외→검색→createdAt 지정 방향, 동률 ID 오름차순→전체 total과 페이지 또는 전후 ID를 같은 읽기 시점에 계산한다. 빈 items와 503 구분. 상세가 검색 밖이나 대상 범위 안이면 열되 양 옆은 null, 첫/끝은 해당 방향 null. 목록 마지막 행에 탐색을 가두지 않는다. 페이지 간 쓰기로 중복·누락 가능, 현재 조건으로 다시 읽고 범위 밖이면 마지막 유효 페이지를 다시 요청한다. 부분 목록을 전체 집계로 사용하지 않는다.
-- Summary={responseId:ID,displayName:string,email:string,createdAt:t,clientId:ID|null}. 고객 이동은 명시 귀속과 현재 허용된 ID로만, 다음 화면이 재인가한다. canShare는 O·현재 게시·필요 J의 표시 힌트다. detail은 여기에 firstName·lastName·submittedTitle:string, publishedVersion:V, questions:[{id:ID,type,title,options:[{id,label}]}], answers:08의 보존형, answerAssetRefs:AssetRef[]를 추가한다. 당시 게시 순서에서 content·download 제외, 답변도 표시 대상만. upload는 refId로만 목록의 한 AssetRef와 매칭, ASSET-02 use=member + workspaceId·assetId·refId 재인가. 인쇄용 모드는 동일 상세의 로컬 표현이며 실제 인쇄 완료나 다운로드 기록이 아니다.
+- 존재·인가·삭제 제외→목록만 같은 범위의 검색 전 hasAny 계산→검색→createdAt 지정 방향, 동률 ID 오름차순→전체 total과 페이지 또는 전후 ID를 같은 읽기 시점에 계산한다. 빈 items와 503 구분. 상세가 검색 밖이나 대상 범위 안이면 열되 양 옆은 null, 첫/끝은 해당 방향 null. 목록 마지막 행에 탐색을 가두지 않는다. 페이지 간 쓰기로 중복·누락 가능, 현재 조건으로 다시 읽고 범위 밖이면 마지막 유효 페이지를 다시 요청한다. 부분 목록을 전체 집계로 사용하지 않는다.
+- Summary={responseId:ID,displayName:string,email:string,createdAt:t,clientId:ID|null}. 고객 이동은 명시 귀속과 현재 허용된 ID로만, 다음 화면이 재인가한다. canShare는 **메일 탭**의 O·현재 게시·필요 J 표시 힌트다. 목 FormShareButton의 창 전체 차단값으로 쓰지 않는다. N이 현재 볼 수 있는 게시 폼은 W와 formId로 기본 링크·임베드를 복사한다. 응답의 과거 publishedVersion, 응답 ID·수신자·shareId를 기본 링크에 넣지 않는다. 메일 후보·확정은 06의 현재 O와 대상별 검사를 별도로 거친다. detail은 여기에 firstName·lastName·submittedTitle:string, publishedVersion:V, questions:[{id:ID,type,title,options:[{id,label}]}], answers:08의 보존형, answerAssetRefs:AssetRef[]를 추가한다. 당시 게시 순서에서 content·download 제외, 답변도 표시 대상만. upload는 refId로만 목록의 한 AssetRef와 매칭, ASSET-02 use=member + workspaceId·assetId·refId 재인가. 인쇄용 모드는 동일 상세의 로컬 표현이며 실제 인쇄 완료나 다운로드 기록이 아니다.
 - N의 표시명·메일·본문은 해당 목록 검색과 응답 열람으로 제한한다. 검색·집계에는 answers와 P 전체를 읽지 않는다. 01의 client/project 카드, 09의 실제 응답 탐색·상세, 10 삭제, 이후 화면의 고객 API가 각각 책임을 갖는다.
 
 `?view=list&page=1`과 `?view=detail&responseId=50000000-0000-4000-8000-000000000001`의 200이다.
 
 ```json
-{"view":"list","formId":"10000000-0000-4000-8000-000000000001","title":"의뢰","published":true,"canShare":true,"items":[{"responseId":"50000000-0000-4000-8000-000000000001","displayName":"민서 김","email":"Form@example.test","createdAt":"2026-12-27T02:00:00.000Z","clientId":null}],"total":1,"page":1,"pageSize":50}
+{"view":"list","hasAny":true,"formId":"10000000-0000-4000-8000-000000000001","title":"의뢰","published":true,"canShare":true,"items":[{"responseId":"50000000-0000-4000-8000-000000000001","displayName":"민서 김","email":"Form@example.test","createdAt":"2026-12-27T02:00:00.000Z","clientId":null}],"total":1,"page":1,"pageSize":50}
 ```
 
 ```json
@@ -699,7 +699,7 @@ answers의 키는 P 안의 질문 id 원문이다. 스칼라 변환·중복·타
 - 08·11·12의 필수 제한 헤더 부재·목적/형식/기한·회수 실패는 401 AUTH_REQUIRED, 이중 자격은 400 VALIDATION_FAILED다. 인증된 문맥을 다른 W/F·H에 사용하면 404 NOT_FOUND. 검증 키 자체의 유실은 위조로 단정하지 않고 503 RESULT_UNKNOWN이다. ASSET-01·02는 [파일 고유 은닉 규칙](ASSET_API.md)을 적용한다. 유효한 변경권으로 08에 보낸 미지 질문·옵션/표시 전용 값 오류는 400, 같은 질문의 만료·소모 파일은 409 STATE_CONFLICT, 타인 파일은 404다.
 - 같은 U의 G1에서 최초 POST가 지연된 채 11이 null이면 G1을 유지한 동일 전송 또는 12 advance만 허용한다. G2 발급 성공은 G1의 미접수와 실행 종료를 함께 보장한다. G1이 먼저 성공하면 교체가 실패하고 G2용 수정 초안을 보낸 적 없는 상태로 남긴다. 11의 결과를 그 수정안 승인으로 표시하지 않는다. 다른 U의 동일 이메일·동일 답변은 독립 제출이다.
 - P1에서 실제 성공 후 P2로 바뀌었으면 같은 U에서 L이 가리키는 P1 receipt를 유지한다. P1의 OPEN 파일·검증 허가만 있고 P2가 먼저면 P2 재조회→확인→같은 U 교체→재수신·재검증이다. 주소 재진입과 단순 공유 복사를 새 응답 동의로 해석하지 않는다.
-- 09 목록은 해당 F에 응답이 없으면 total=0, items=[]다. 검색 중 0건은 같은 인가 범위의 무검색 확인과 구분한다. 01 detail에는 전체 응답 수가 없다. 수가 실제 필요한 소비자는 무검색 09의 total 또는 01 list의 동일 범위 건수를 쓴다. 목록과 상세·인쇄·삭제 결과를 한 응답에 묶지 않는다. 상세용 09를 삭제 결과 판별로 대체하거나 이미 숨긴 R 원문을 삭제 확인에 다시 주지 않는다.
+- 09 list의 hasAny는 현재 F와 지정한 고객/프로젝트 출처에서 인가한 미삭제 R에 대한 검색 전 EXISTS다. 기존 form-responses의 정렬 오류→미게시→응답 없음→검색 무결과/목록 순서다. 01 list와 같은 true·0, false·0, 페이지 밖 규칙을 쓴다. 응답 유무에 따른 공유 버튼 위치는 hasAny, 메일 가능 여부는 canShare다. 01 detail에는 전체 응답 수가 없다. 수가 실제 필요한 소비자는 무검색 09의 total 또는 01 list의 동일 범위 건수를 쓴다. 목록과 상세·인쇄·삭제 결과를 한 응답에 묶지 않는다. 상세용 09를 삭제 결과 판별로 대체하거나 이미 숨긴 R 원문을 삭제 확인에 다시 주지 않는다.
 - 입력 필드와 오류 흐름은 View→hook→목/live adapter→공개/내부 분리 client→상태별 mapper로 이어진다. service에서 HTTP client를 직접 중복 생성하지 않는다. 204의 빈 body를 JSON 파싱하지 않는다. API 키·프로필·토큰을 FE 빌드 환경에 넣지 않는다. 현재 BE 구현과 [확정 전 검사](../../EXISTING_BACKEND.md#response-baseline)를 분리한다.
 
 ### API 필드·처리 단위 색인
@@ -713,7 +713,7 @@ answers의 키는 P 안의 질문 id 원문이다. 스칼라 변환·중복·타
 | 12 advance T | 같은 body에 action=advance. X-Submission-Proof D | 201 같은 body 규격, D만 새로 발급. 현재 U의 G 교체와 이력 |
 | 08 T, 조건부 E/H | body publishedVersion:V, shareId?:ID/null, firstName·lastName·email:string, answers:객체, captchaProof?:string. X-Submission-Proof D | 201 receipt. T1 결합, 필요한 외부 검증과 승인 기록, T2 접수·답변·참조·소모·이력. 외부 승인 없이 true 접수 불가 |
 | 11 R | query 없음. X-Submission-Proof L | 200 receipt:접수 객체/null. U 공유로 접수 시점을 한정하는 읽기 T |
-| 09 list R | query view=list, page?·pageSize?:양의 정수, responseOrder?:enum, clientId? 또는 projectId?:ID. X-Form-Search 선택 | 200 목록 투영·전체 건수. 단일 snapshot, 권한 보호 시 짧은 읽기 T |
+| 09 list R | query view=list, page?·pageSize?:양의 정수, responseOrder?:enum, clientId? 또는 projectId?:ID. X-Form-Search 선택 | 200 목록 투영·검색 전 존재·조건 전체 건수. 단일 snapshot, 권한 보호 시 짧은 읽기 T |
 | 09 detail R | query view=detail, responseId:ID, 같은 출처·정렬·검색 선택, page 금지 | 200 당시 응답·현재 제목·인접 ID. R과 권한 행 공유 읽기 T |
 | 09 deleteResult R | query view=deleteResult, responseId:ID. X-Form-Delete-Result:UUID v4 | 200 state와 view, bound에만 canResume. 원 키 공유 읽기 T. 공개 L은 받지 않는다 |
 | 10 T | path responseId:ID, query/body 없음 | 204. T1 원 대상 결합, T2 가시성·파일·원 결과·이력 공동 확정, 별도 외부 삭제 없음 |
@@ -737,7 +737,7 @@ answers의 키는 P 안의 질문 id 원문이다. 스칼라 변환·중복·타
 
 **읽기와 복귀**. G48에서 허용 멤버에게 열린 응답 읽기, 제출 내용·원문 파일을 확인하는 FRM-006, 목록 메일 열과 검색, 상세·인쇄용 표시가 09와 ANSWER의 근거다. 각 요청마다 현재 N과 대상 R·고객·필요 J를 함께 요구한다. J만 갖거나 고객을 열 수 있다는 사실만으로는 부족하다. 01의 건수·표시명 및 활동에서 메일·본문·파일을 제외한다. 사용자가 이름에 메일을 입력했을 가능성도 있어 표시명은 개인정보로 보호한다. 고객 링크가 ID만 넘기는 목 경로는 live에서 출처를 함께 넘긴다. 프로젝트 개요에서 편집/공유를 연 경우 응답 화면을 실제 열 때만 09를 호출한다. 잘못된 출처는 조용히 전체 범위로 넓히지 않는다. detail의 응답은 submitted로 매핑하고 표본 source 분기를 공개하지 않는다. 날짜 표시는 responseDate의 Asia/Seoul·언어별 표기, 정렬은 UTC다.
 
-- 검색어는 조합 완료 뒤 방문 메모리의 원문에서 매번 생성한다. 예컨대 한글 200자(600바이트)는 base64url 800자다. 실제 허용 총량은 Authorization·경로·기타 헤더까지 합쳐 CDN/프록시/Node 중 최소 예산으로 검증한다. 초과 시 조건을 유지하고 입력을 줄이도록 안내한다. 입구에서 차단한 431은 JSON·추적 ID가 없을 수 있다. 오류와 0건을 구별한다. 긴 검색이 필수인데 지원할 수 없으면 Q-026에서 본문 검색 계약을 먼저 재검토한다. URL의 이전 검색어 제거로 기존 브라우저·서버 기록까지 지워지지는 않는다. 검색어 없이 공유한 주소·메모리가 없는 재진입은 무검색임을 표시한다.
+- 01 list 및 09 list/detail의 검색어는 조합 완료 뒤 방문 메모리의 원문에서 매번 생성한다. 예컨대 한글 200자(600바이트)는 base64url 800자다. 실제 허용 총량은 Authorization·경로·기타 헤더까지 합쳐 CDN/프록시/Node 중 최소 예산으로 검증한다. 초과 시 조건을 유지하고 입력을 줄이도록 안내한다. 입구에서 차단한 431은 JSON·추적 ID가 없을 수 있다. 오류와 0건을 구별한다. 긴 검색이 필수인데 지원할 수 없으면 Q-026에서 본문 검색 계약을 먼저 재검토한다. URL의 이전 검색어 제거로 기존 브라우저·서버 기록까지 지워지지는 않는다. 검색어 없이 공유한 주소·메모리가 없는 재진입은 무검색임을 표시한다.
 - 08에서 유효하지 않은 파일 교체는 기존 선택과 오류를 모두 보존한다. 새 파일에 별도 수신 키와 로컬 선택 순번을 부여해 늦은 성공이 현재 선택을 바꾸지 않게 한다. T1 이후에는 서버 stage를 다시 읽는 대신 전송 사본의 assetId로 재개한다. 사본·원 파일을 잃으면 임의 확인이나 같은 키 변경을 하지 않는다. 11 이후 교체·재선택으로 보정한다.
 - 10의 키·대상은 미확정 중 다른 행으로 넘기지 않는다. 09 deleteResult가 deleted면 204와 동일하게 복귀한다. closed면 기존 명령의 미적용을 표시하고 목록을 다시 읽는다. canResume=false 또는 불명에서 자동으로 새 키를 만들지 않는다. 확인창 닫기·이탈 후 원 요청은 확정될 수 있다. 재진입 시 삭제된 원문을 캐시에서 재표시하지 않는다.
 - 12 발급·08·11·ASSET 수신과 읽기는 서비스 전체, 허용 출처·공개 W/F 및 발급 뒤 U별로 횟수·동시성·누적 바이트·미완료 작업을 제한한다. 실제 방문당 최대 100개 선택과 무제한 교체 요청은 구분한다. 429와 timeout은 저장 여부를 말하지 않는다. IP·User-Agent를 방문 권한이나 업무 열로 사용하지 않는다. 필요한 보안 관측의 최소화·분리·폐기 기준과 허용치는 Q-005·026 검증 전제다.
@@ -747,3 +747,17 @@ answers의 키는 P 안의 질문 id 원문이다. 스칼라 변환·중복·타
 - 01의 현재 C/S 각각에 대해 원 판·원문·질문/선택지 ID·원 슬롯과 편집 상태를 보전한다. textarea가 줄바꿈을 바꿔 보여도 미편집 전송 원문은 보전하고 바뀐 필드만 해당 형식으로 다시 검증한다. 기존 질문 제거는 확정한 제거 집합으로만 전송한다. 03 성공 뒤 04 실패는 두 판을 분리해 복귀한다. 05에는 실제 저장한 두 판만 쓴다. 06 접수 뒤 상태 조회 실패는 재공유 사유가 아니다.
 - 07에서 다른 게시·공유 문맥을 관찰하면 예전 입력·파일을 자동 이식하지 않는다. 같은 방문에서 12 교체와 이전 08이 경합하면 U의 확정 순서에 따라 기존 접수 확인 또는 새 세대로 복귀한다. 새 세대의 D와 U 조회용 L을 구별한다. 08 성공 후 본문·접수 ID 유실 시 유효한 L로 11을 조회한다. D만으로 과거 접수를 반환하거나 11의 빈 관찰로 미실행을 확정하지 않는다. 자격 소실 시 공개 링크·내부 로그인·파일 ID로 우회하지 않는다.
 - 09의 total·앞뒤 ID와 보이는 목록에 같은 권한·삭제 조건을 적용한다. 읽기 장애는 빈 응답으로 치환하지 않는다. 10의 원 204 확인과 11의 최소 확인은 서로 대체 불가다. 삭제 성공 후 실패한 목록/인접 상세만 다시 읽는다. 삭제·회수로 현재 응답이 사라지면 이전 보기·인쇄·미리보기와 object URL을 정리하고 남은 목록의 안전한 위치로만 초점을 돌린다. 이미 전달된 출력물 회수까지 보장하지 않는다.
+
+### 6단계 3차 · 목록과 응답 검색의 독립 검산
+
+01 예시와 같은 W, 같은 F 한 개. 다른 제목으로 검색할 때 목록 200의 전체 값이다. 09 예시는 별개 F에서 마지막 응답을 삭제한 후에도 게시와 현재 Owner 권한이 유지된 경우의 무검색 200이다. 두 응답 모두 items가 비어 있어도 안내·공유 위치가 다르다.
+
+```json
+{"view":"list","hasAny":true,"items":[],"total":0,"page":1,"pageSize":50}
+```
+
+```json
+{"view":"list","hasAny":false,"formId":"10000000-0000-4000-8000-000000000001","title":"의뢰","published":true,"canShare":true,"items":[],"total":0,"page":1,"pageSize":50}
+```
+
+01 list와 09 list 이외에 hasAny를 확장하지 않는다. 목록에서 검색을 바꿀 때 page를 1로 돌리고 두 종류의 검색 핸들과 페이지를 분리한다. 목 URL 동작을 보존하는 테스트와 live의 이력 제거·새 방문·권한 변경·검색 직후 삭제·중복 헤더·431·구 응답 거절을 나눠 검증한다. 변경 전 DTO를 합성하지 않고 양쪽 전환 전에는 해당 live 목록을 열지 않는다.

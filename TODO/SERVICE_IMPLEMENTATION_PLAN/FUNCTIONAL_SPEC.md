@@ -1,5 +1,7 @@
 # 2단계 기능명세서 — 현재 FE 기준
 
+2026-12-29 KST · [6단계 3차 소비 계약 대조](EXECUTION_PLAN.md#stage6-round3) · 고객·프로젝트의 잔액 원천과 폼·응답의 검색 전 존재, 방문별 입력과 복귀를 구분한다. 계약 draft.
+
 2026-12-29 KST · [6단계 2차 데이터 대응](EXECUTION_PLAN.md#stage6-round2-items) · QUA-005·010·011의 중복·복원·외부 대사에 필요한 최소 근거의 보존 조건을 반영했다. 기존 요구 ID·제공 범위 유지, 계약 draft.
 
 1차 당시 · 2026-12-29 KST · [6단계 1차 검토 결과](EXECUTION_PLAN.md#stage6-round1-result) · [125개별 근거](EXECUTION_PLAN.md#stage6-round1-items). 목·실제 소비와 운영 전환 시 필요한 보호 조건을 각 ID의 검증·복귀에 구분했다. 계약 draft.
@@ -474,7 +476,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 대상 없음/접근 거절/복사 실패를 표시; 동명이인 자료 자동 병합 금지 |
 | 확인 기준 | 다른 고객의 자료가 섞이지 않고 연결 화면에서 동일 고객 ID 유지; 복사 실패를 성공으로 표시하지 않음. 탭별 실패는 분리하고 첫 페이지만 합산하거나 현재 편집한 제목을 과거 응답에 덮지 않는다 |
 | 코드/기준 근거 | [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) |
-| 원본·후속 연결 | F003, F021 / Q-002·Q-003·Q-005·Q-006·Q-013·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F003, F021 / Q-002·Q-003·Q-005·Q-006·Q-013·Q-014·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-cli-004"></a>
 ### REQ-CLI-004 — 운영자: 필요한 고객 정보 관리
@@ -535,7 +537,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 없는/다른 공간 고객·이름 오류/접근 거절; 동일 생성 의도는 한 프로젝트만 생성. 고객 선저장 뒤 프로젝트 실패 시 그 고객 ID를 재사용하며 새 고객을 자동 재생성하지 않음 |
 | 확인 기준 | 생성한 한 프로젝트가 고객·전체 목록에 같은 ID로 나타남; 제출 전 프로젝트 취소는 프로젝트 미생성이며 먼저 저장한 신규 고객은 유지 |
 | 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [new-client-dialog](../../FE/user-web/src/features/clients/components/new-client-dialog.tsx) |
-| 원본·후속 연결 | F021, F107 / Q-003·Q-005·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F021, F107 / Q-003·Q-004·Q-005·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-prj-002"></a>
 ### REQ-PRJ-002 — 멤버: 진행 업무 탐색
@@ -549,7 +551,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 0건과 실패 구분, 필터/직접 주소로 프로젝트 접근 범위를 우회하지 않음 |
 | 확인 기준 | 보기 전환 후 같은 조건/대상이 유지되고 프로젝트 접근 제한을 우회하지 않음 |
 | 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) |
-| 원본·후속 연결 | F002, F105, F109 / Q-002·Q-003·Q-007·Q-013·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F002, F105, F109 / Q-002·Q-003·Q-007·Q-013·Q-014·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-prj-003"></a>
 ### REQ-PRJ-003 — 운영자: 프로젝트 상태 관리
@@ -1161,11 +1163,11 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 항목 | 명세 |
 | --- | --- |
 | 진입·접근 | `/app/forms` 목록/템플릿에서 Owner 생성. 프로젝트는 기존 연결 폼 진입·복귀 문맥 |
-| 입력·검증 | 빈 폼 또는 내용 있는 템플릿·유형/업종 검색. 목록의 formSearch는 저장 제목, 카탈로그의 templateSearch는 양식 제목에서 trim 후 대소문자 무시 부분 검색한다. 후자는 유형·업종을 함께 적용해 11개씩 보여 준다. 탭·분류·양의 정수 페이지·미리보기 ID가 잘못되면 안내와 조건 복구를 제공한다 |
+| 입력·검증 | 빈 폼 또는 내용 있는 템플릿·유형/업종 검색. 목록의 formSearch는 저장 제목, 카탈로그의 templateSearch는 양식 제목에서 trim 후 대소문자 무시 부분 검색한다. 운영 전환 시 제목 원문은 응답 검색과 분리한 방문 메모리에서만 유지하고 URL·이력에 남기지 않는다. 카탈로그는 유형·업종을 함께 적용해 11개씩 보여 준다. 탭·분류·양의 정수 페이지·미리보기 ID가 잘못되면 안내와 조건 복구를 제공한다 |
 | 처리·상태·저장/연결 | 명시 생성→독립 폼 ID·초안/설정; 원본 질문/선택지 ID를 새 폼 소속으로 복사. 지원 내용이 있는 정적 판본만 새 질문·선택지 ID로 복사한다 |
 | 취소·복귀 | 생성 전 취소는 미생성, 생성 후 편집 취소는 이미 생성된 폼 삭제 아님 |
 | 오류·재시도 | 내용 미수록 템플릿은 안내/생성 거절; 같은 생성 의도 중복 없음 |
-| 확인 기준 | 선택 템플릿을 독립 폼으로 만들고 미지원 템플릿 경계를 표시. 12개가 맞으면 두 번째 페이지에는 1개다. 필터 후의 0건과 없는 양식·미수록 본문을 분리한다 |
+| 확인 기준 | 선택 템플릿을 독립 폼으로 만들고 미지원 템플릿 경계를 표시. 12개가 맞으면 두 번째 페이지에는 1개다. 현재 접근 범위에서 같은 시점의 검색 전 존재와 필터 후의 0건과 없는 양식·미수록 본문을 분리한다 |
 | 코드/기준 근거 | [form-types.ts](<../../FE/user-web/src/features/forms/model/form-types.ts>). 추가 근거 [form-workspace.tsx](../../FE/user-web/src/features/forms/components/form-workspace.tsx) · [form-catalog.ts](../../FE/user-web/src/features/forms/model/form-catalog.ts) · [form-template-browser.tsx](../../FE/user-web/src/features/forms/components/form-template-browser.tsx) |
 | 원본·후속 연결 | F049, F050, F051, F052, F057 / Q-003·Q-004·Q-005·Q-016·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
@@ -1232,7 +1234,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | --- | --- |
 | 진입·접근 | 폼 응답 목록/상세·인쇄용 보기, 현재 N과 R·고객·필요 프로젝트 접근 검사 |
 | 입력·검증 | 응답 ID·이전/다음·파일/연결 고객 선택. 허용 범위 내에서 표시명+공백+이메일을 trim한 검색어로 소문자 부분 비교한다. 생성 시각 asc/desc, 동률 ID 오름차순이다. 잘못된 정렬은 조건 초기화로 복귀한다 |
-| 처리·상태·저장/연결 | 응답 당시 게시본·입력 원문으로 표시; 명시적 공유의 고객/프로젝트만 연결, 일반 응답은 미연결. 09는 인가된 고객/프로젝트 범위와 검색·정렬을 탐색 전체에 적용한다. 직접 지정한 ID는 접근 가능한 원본에서 확인한다. 검색만 벗어난 상세는 열되 양쪽 이동을 제공하지 않는다. 프로젝트 범위 밖이거나 삭제된 대상은 열지 않는다. 목 URL의 responseSearch를 운영 URL·이력에 남기지 않는다 |
+| 처리·상태·저장/연결 | 응답 당시 게시본·입력 원문으로 표시; 명시적 공유의 고객/프로젝트만 연결, 일반 응답은 미연결. 09는 인가된 고객/프로젝트 범위와 검색·정렬을 탐색 전체에 적용한다. 직접 지정한 ID는 접근 가능한 원본에서 확인한다. 검색만 벗어난 상세는 열되 양쪽 이동을 제공하지 않는다. 프로젝트 범위 밖이거나 삭제된 대상은 열지 않는다. 응답의 검색 전 존재와 조건 전체 건수는 같은 출처·열람 범위·시점에서 구한다. 현재 게시 링크 복사와 메일 공유 권한은 별개다. 목 URL의 responseSearch를 운영 URL·이력에 남기지 않는다 |
 | 취소·복귀 | 응답 목록·폼/고객으로 복귀; 인쇄용 보기 열기는 데이터 변경/실제 인쇄 완료 아님 |
 | 오류·재시도 | 다른 폼/공간 응답·없는 연결 고객 거절; 이름/이메일로 CRM 고객 자동 생성/매칭 없음 |
 | 확인 기준 | 응답 당시 게시본·답변·명시적 연결만 보존하고 다른 폼/공간 자료를 노출하지 않음; 인쇄용 보기와 실제 인쇄 완료 구분 |

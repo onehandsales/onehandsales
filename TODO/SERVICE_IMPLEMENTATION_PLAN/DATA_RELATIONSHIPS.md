@@ -1,5 +1,7 @@
 # 3단계 데이터 관계 초안
 
+2026-12-29 KST · [6단계 3차 소비 계약 대조](EXECUTION_PLAN.md#stage6-round3) · 표시 합계·검색 전 존재는 권한을 적용한 원본에서 투영한다. 별도 저장이나 신규 관계는 없다. 계약 draft.
+
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
 
 **상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료, 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
@@ -678,13 +680,13 @@ flowchart LR
 | 객체·업무 의미 | 고객과 연결 프로젝트/청구/폼·정보 투영 |
 | 관계·수량·필수/선택 | 고객 1→프로젝트/청구 0..N; 폼 탭은 폼별 명시 공유를 거쳐 같은 고객에 연결된 응답 0..N. 게시·공유만으로 응답을 생성하지 않음 |
 | 소유권·접근 | 고객 및 연결 대상 각각 같은 공간 접근 |
-| 저장·상태·삭제/보존 | M/S 원본 조회, 탭 이동·복사로 변경 없음 |
+| 저장·상태·삭제/보존 | M/S 원본 조회, 탭 이동·복사로 변경 없음. 청구 원문 전체가 없어도 허용 집합의 연체·미수·입금은 같은 조회의 balances로 결정한다. 고객 탭에서 응답을 고른 뒤 해당 F·R의 접근과 귀속도 다시 확인한다 |
 | 참조·독립 복사·시점값 | 고객 ID로 연결. 프로젝트 현재 이름·단계, 청구 소유 원본의 행과 합계, 응답이 보관한 제출 시 제목·표시명을 구별; 추가 연락처/노트/상태는 안내이며 신규 원본 아님. 대표 이미지는 CLI-005와 동일한 참조다 |
 | 독립/함께 확정 | 이메일 복사는 로컬 결과, 업무 저장 없음 |
 | 금액·날짜·일관성 | 청구 소유 원본에서 같은 기준일·허용 고객 전체의 미도래/기한 경과 잔액과 입금액을 계산한다. 고객 표에 합계나 통화 사본 없음 |
 | 기존 모델 후보·근거 | B07 고객과 업무 원본을 참조하고 B08에서 표시한다. B03은 전환 대조용이며 고객 탭별 저장 없음 |
 
-근거: [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) · F003, F021 / Q-002·Q-003·Q-005·Q-006·Q-013·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [client-detail.tsx](<../../FE/user-web/src/features/clients/components/client-detail.tsx>) · F003, F021 / Q-002·Q-003·Q-005·Q-006·Q-013·Q-014·Q-016·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-cli-004"></a>
 ### REQ-CLI-004 — 운영자: 필요한 고객 정보 관리
@@ -761,7 +763,7 @@ flowchart LR
 | 금액·날짜·일관성 | 이름필수, 날짜/합계는 초기값; 진입 열 단계와 New Lead 차이 |
 | 기존 모델 후보·근거 | B02 기반+B07 프로젝트 의미; 범용 Record 생성만으로 충족 안 됨 |
 
-근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [new-client-dialog](../../FE/user-web/src/features/clients/components/new-client-dialog.tsx) · F021, F107 / Q-003·Q-005·Q-007 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [new-client-dialog](../../FE/user-web/src/features/clients/components/new-client-dialog.tsx) · F021, F107 / Q-003·Q-004·Q-005·Q-007 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-prj-002"></a>
 ### REQ-PRJ-002 — 멤버: 진행 업무 탐색
@@ -773,13 +775,13 @@ flowchart LR
 | 객체·업무 의미 | 프로젝트 목록/보드 투영 |
 | 관계·수량·필수/선택 | 같은 프로젝트 0..N 을 두 보기로 표시, 고객 1 참조 |
 | 소유권·접근 | 초대 전체/선택 프로젝트 범위 |
-| 저장·상태·삭제/보존 | 원본 M→S, 필터/보기 V; 권한 내 표의 잔액은 청구 원본 참조. 삭제/보관 정책 추가 없음 |
+| 저장·상태·삭제/보존 | 원본 M→S, 필터/보기 V; 권한 내 표의 잔액은 청구 원본 참조. 삭제/보관 정책 추가 없음. 일반 목록은 모든 허용 프로젝트의 balances를 ID로 맞추고 누락과 세 금액이 모두 0인 경우를 구별한다. 초대 범위에는 이 금액을 싣지 않는다 |
 | 참조·독립 복사·시점값 | 현재 프로젝트/고객 참조 |
 | 독립/함께 확정 | 읽기만 |
 | 금액·날짜·일관성 | 단계/기간은 원본; 필터 변경이 상태 변경 아님 |
 | 기존 모델 후보·근거 | B07 원본+B08 조회, B05 저장 View 는 추가 요구 아님 |
 
-근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · F002, F105, F109 / Q-002·Q-003·Q-007·Q-013·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · F002, F105, F109 / Q-002·Q-003·Q-007·Q-013·Q-014·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-prj-003"></a>
 ### REQ-PRJ-003 — 운영자: 프로젝트 상태 관리
@@ -1552,7 +1554,7 @@ flowchart LR
 | 객체·업무 의미 | 작업공간 폼·초안·표시 설정·선택 템플릿 |
 | 관계·수량·필수/선택 | 공간 1→폼 0..N, 폼→템플릿 0..1; 생성 시 프로젝트 필수 관계 없음 |
 | 소유권·접근 | Owner 생성/같은 공간 |
-| 저장·상태·삭제/보존 | M→S, 생성 후 편집 취소는 폼 삭제 아님 |
+| 저장·상태·삭제/보존 | M→S, 생성 후 편집 취소는 폼 삭제 아님. 목록은 같은 가시 집합에서 검색 전 존재와 검색 후 전체 건수·페이지를 투영한다. 제목 검색은 방문 상태이며 저장하지 않는다 |
 | 참조·독립 복사·시점값 | 내용 있는 템플릿의 질문/선택지를 새 폼의 질문·선택지 ID로 독립 복사 |
 | 독립/함께 확정 | 폼과 초기 내용/설정 및 마지막 게시 순번 0을 함께 생성. 서버 카탈로그 판본과 최초 생성 결과를 결합한다 |
 | 금액·날짜·일관성 | 생성 instant, 내용/설정 revision 별도 |
@@ -1642,7 +1644,7 @@ flowchart LR
 | 객체·업무 의미 | 응답·게시 당시 질문/답변·선택 고객 연결 |
 | 관계·수량·필수/선택 | 응답→폼 1·snapshot1·공유 0..1, client/project 각 0..1은 공유에서만 |
 | 소유권·접근 | N+현재 폼·응답 범위, 귀속된 고객·프로젝트 J 확인. 01 요약·09 상세·답변 첨부 인가 분리 |
-| 저장·상태·삭제/보존 | M→S 응답, 인쇄용 보기 V; 일반 이름/이메일로 고객 자동 생성/매칭 없음 |
+| 저장·상태·삭제/보존 | M→S 응답, 인쇄용 보기 V; 일반 이름/이메일로 고객 자동 생성/매칭 없음. 09 목록의 hasAny는 해당 출처 안의 삭제·접근 제외 후 검색 전 존재다. 검색 후 total이나 명시적 고객 연결이 없는 타 범위 건수로 대체하지 않는다 |
 | 참조·독립 복사·시점값 | 응답 당시 질문/설정·답변 원문 고정, 현재 폼 변경 소급 안 함 |
 | 독립/함께 확정 | 조회만, 파일 읽기는 응답 범위 확인 |
 | 금액·날짜·일관성 | 응답 createdAt instant·질문 날짜답변 date-only |
