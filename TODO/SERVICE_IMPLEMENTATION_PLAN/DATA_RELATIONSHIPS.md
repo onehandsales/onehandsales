@@ -65,21 +65,21 @@
 | 묶음 | 객체의 의미와 핵심 관계 | 요구 연결 |
 | --- | --- | --- |
 | D01 인증·개인 | 사용자, 인증 자격/소셜 연결, 세션·기기·[세션 전이 근거](COMMON/DB-SCHEMA/AUTH.md#session-event), 가입 전 시도·목적별 challenge와 처리 이력, [표시 프로필, 알림 선호, 개인 명령 결과](COMMON/DB-SCHEMA/USER_SETTINGS.md), 삭제 확인 의도. 사용자 1 → 여러 인증 연결/세션, 프로필·선호 각각 현재 0..1. 표시 이메일과 로그인 자격 분리 | AUTH, SET-004~007, ADM |
-| D02 작업공간·협업 | 공간, 자기 회사 설정, 소속/초대, 프로젝트 접근 범위, 행위자. [5-4 제안](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md)은 수락 전 소속의 사용자 0, 수락 후 1. 기존 계정 여부와 구분. Collaborator 선택 프로젝트 0..N, Partner 전체 접근과 초기 Owner 직접 참여는 별도 근거다. NAV-003 팀 표시는 현재 소속·초대의 파생값 | AUTH-001·002·004(일반 가입 완료), AUTH-007, NAV-001, TEAM, SET-001~003 |
+| D02 작업공간·협업 | 공간, 자기 회사 설정(D14) 참조, 소속/초대, 프로젝트 접근 범위, 행위자. [5-4 제안](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md)은 수락 전 소속의 사용자 0, 수락 후 1. 기존 계정 여부와 구분. Collaborator 선택 프로젝트 0..N, Partner 전체 접근과 초기 Owner 직접 참여는 별도 근거다. NAV-003 팀 표시는 현재 소속·초대의 파생값 | AUTH-001·002·004(일반 가입 완료), AUTH-007, NAV-001, TEAM, SET-001~003 |
 | D03 고객 | 고객 회사, 담당자, 기본 담당자 연결, 고객 태그, 공간 공통 사용자 필드와 고객별 값. 생성 시 고객/담당자 각1; 구조상 고객의 담당자 집합과 기본 담당자 구분. 추가 담당자 CRUD 신설 없음. [5-8 원본](COMMON/DB-SCHEMA/CLIENT.md)은 태그 사전·연결과 명령 결과를 포함하며 이미지의 실제 참조는 D16 | CLI-001~005 |
 | [D04 프로젝트](COMMON/DB-SCHEMA/PROJECT.md) | 프로젝트는 고객 1에 필수 연결, 고객은 프로젝트 0..N. 프로젝트 태그와 프로젝트는 N:M. 단계/설정은 프로젝트에 종속. 공간 보드 순서와 명령 결과를 함께 추적한다. 접근 멤버는 소속+개별/전체 프로젝트 권한에서 판단 | PRJ |
-| D05 작업·양식 | 작업은 프로젝트 1, 담당자 0..1, 하위 작업/활동/파일 0..N. 공간 상태 정의는 고정 ID 3개. 작업 템플릿 1 → 항목 0..N → 하위/파일 0..N; 적용 결과 작업은 독립 객체 | TSK |
-| D06 시간 | 시간 기록은 프로젝트 1·기록 팀원1·작업0..1. 저장 후 작업이 없어져도 기록/당시 작업명 유지. [시간 원본·제출 의도](COMMON/DB-SCHEMA/TIME.md#time-ownership)는 다른 수명이다. 실행 타이머는 현재 사용자/공간의 V 상태이며 저장 기록과 별개 | TIM, INV-004 |
+| D05 작업·양식 | 작업은 프로젝트 1, 담당자 0..1, 하위 작업/활동/파일 0..N. 공간 상태 정의는 고정 ID 3개다. 적용 중의 변경 감지용 WorkspaceTaskSourceRevision은 D02 소유이고 5-11에서 정의한다. 작업 템플릿 1 → 항목 0..N → 하위/파일 0..N; 적용 결과 작업은 독립 객체 | TSK |
+| D06 시간 | 시간 기록은 프로젝트 1·기록 팀원1·작업0..1. 저장 뒤 작업을 보관·삭제해도 부모 식별자와 당시 제목을 유지한다. 시간의 FK가 남은 부모를 물리 삭제하지 않는다. [시간 원본·제출 의도](COMMON/DB-SCHEMA/TIME.md#time-ownership)는 다른 수명이다. 실행 타이머는 현재 사용자/공간의 V 상태이며 저장 기록과 별개 | TIM, INV-004 |
 | D07 서비스 | 공간 서비스, 선택 분류, 읽기 전용 템플릿/원본 분류. 서비스 1 → 분류0..1; 분류1 → 서비스0..N. 문서로 가져간 내용/단가와 원본 독립 | SVC, PRO-002, INV-003 · [D07 상세](COMMON/DB-SCHEMA/SERVICE.md#service-ownership) |
 | D08 제안·계약 | 제안/계약 각각 고객1·프로젝트1. 제안의 섹션/패키지·전달 이력·내부 수락·보관, 계약의 당사자/범위/지급 조건·작성자 서명. 회사·수신자·가격·브랜딩의 시점 저장본 필요 | PRO, CON · [제안 5-14](COMMON/DB-SCHEMA/PROPOSAL.md) · [설정과 규칙 5-15](COMMON/DB-SCHEMA/PROPOSAL.md#proposal-automation) |
 | D09 청구·수납 | 청구서 고객1·프로젝트1, 항목0..100·입금0..N·전달0..N. 시간 항목은 선택 시간의 고정값/출처를 보유. 현재 시간 원본과 청구서는 N:M 복사 관계이며 같은 청구서 안에서는 시간 ID당1회다. 입금은 청구서1에 필수 | INV [5-17](COMMON/DB-SCHEMA/INVOICE.md)은 번호·내용·순서·저장 명령 및 한정된 준비 수명을 소유한다. [5-19](COMMON/DB-SCHEMA/INVOICE.md#invoice-fulfilment)는 전달·시간 충돌·시도·입금과 원 명령 결과·상태 전이를 소유한다. [5-20](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md)은 W별 연결·시도·외부 처리·카드 설정과 그 결과를 소유한다. |
 | D10 폼 | 작업공간 폼1 → 질문0..100·게시본0..N·공유0..N·응답0..N이라는 논리. 현재 store는 최신 게시본과 응답 내부 snapshot을 보유하며 전체 과거 게시본 저장소를 요구하지 않음. 응답은 제출 시 게시본1, 공유0..1 | [FRM 5-21](COMMON/DB-SCHEMA/FORM.md) · [5-22 U 1→G 1..N, R 0..1](COMMON/DB-SCHEMA/FORM.md#public-data). live는 응답이 참조하는 불변 게시본을 유지한다 |
-| D11 예약 | [연결 시도·승인·복수 연결·달력 선택·명령 결과](COMMON/DB-SCHEMA/SCHEDULING.md#calendar-source), 예약 유형·요일 구간/제외·고급 설정·브랜딩. 유형 저장은 유효한 연결/달력 1개를 검사하고 이후 비가용이어도 기존 참조를 보존한다. 공개 슬롯은 계산 결과, 예약 확정 객체는 현재 없음 | SCH, PRO-006 |
-| D12 장부 | 수동 수입, 청구 입금의 수입 투영, 비용·분류·반입 출처, 표시 선호. 비용은 선택 프로젝트로 고객 파생, 분류0..1. receipt 수입은 receipt당1개의 조회 결과로 중복 집계 금지 | LED, INV-008, NAV-003, PRJ-006 · [5-25](COMMON/DB-SCHEMA/LEDGER.md) · [5-26](COMMON/DB-SCHEMA/EXPENSE.md) |
+| D11 예약 | [연결 시도·승인·복수 연결·달력 선택·명령 결과](COMMON/DB-SCHEMA/SCHEDULING.md#calendar-source), 예약 유형·요일 구간/제외·고급 설정·브랜딩. 유형 저장은 대상 연결 1개·대상 달력 1개와 같은 연결의 가용 검사 범위(전체 또는 개별 1..N)를 검사하고 이후 비가용이어도 기존 참조를 보존한다. 공개 슬롯은 계산 결과, 예약 확정 객체는 현재 없음 | SCH, PRO-006 |
+| D12 장부 | 수동 수입, 청구 입금의 수입 투영, 비용·분류·반입 출처, 공간 표시 설정. 개인 비용 표시값은 실제 조회권과 분리한다. 비용은 선택 프로젝트로 고객 파생, 분류0..1. receipt 수입은 receipt당1개의 조회 결과로 중복 집계 금지 | LED, INV-008, NAV-003, PRJ-006 · [5-25](COMMON/DB-SCHEMA/LEDGER.md) · [5-26](COMMON/DB-SCHEMA/EXPENSE.md) |
 | D13 제품 구독 | OneHand 이용 구독, 가격 견적/구매 의도, 제품 영수증, 해지 예약과 선택 의견. 현재 공간당 구독0..1, 구독1 → 현재 최초 구매 영수증 1(목 목록 형식 유지), 해지예약0..1 → 의견0..1. 고객 청구서의 subscription 종류와 별개. [D13 정본](COMMON/DB-SCHEMA/SUBSCRIPTION.md)에 명령과 미실행 의도 포함 | SUB |
 | D14 설정·공개 표시 | 자기 회사·설정 명령 결과(D16), 회사 로고/브랜드 기본값, 포털 설정, [청구 기본값·표시·제출 결과](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md), 공개 회사 프로필 설정. 별도 저장 단위/버전을 구분하며 모든 설정을 개인 사용자 값으로 합치지 않음 | AUTH-001·002·004(초기 공급), CLI-006, SET, INV-001~003/005/006 |
 | D15 콘텐츠·읽기 결과 | 소개/FAQ/기사/양식/가격/혜택 자료, 기사 평가, 공개 가입 의도/청구 초안, 검색 최근 방문, 대시보드/보고 투영. 업무 원본/콘텐츠/방문 상태를 분리하며 화면별 테이블 불필요 | PUB, NAV, PRJ-006, LED-008, SET-006·008, BEN |
-| D16 공통 기술 의미 | [파일 참조/바이트](COMMON/DB-SCHEMA/ASSET.md), 제출 의도/확정 결과, 수정 버전·행위자 시각·원본 근거. 필요한 업무에만 부착할 논리 요소. 모든 클릭별 감사/트랜잭션 테이블을 추가하는 결정 아님 | QUA 및 저장 기능 |
+| D16 공통 기술 의미 | [파일 참조/바이트](COMMON/DB-SCHEMA/ASSET.md), 제출 의도/확정 결과, 수정 버전·행위자 시각·원본 근거. [공통 전이 근거](COMMON/DB-SCHEMA/COMMON.md#transition-evidence)는 독립 대조가 필요한 경로만 사용한다. 필요한 업무에만 부착할 논리 요소. 모든 클릭별 감사/트랜잭션 테이블을 추가하는 결정 아님 | QUA 및 저장 기능 |
 
 ```mermaid
 flowchart LR
@@ -436,7 +436,7 @@ flowchart LR
 | 소유권·접근 | 가입자 본인, 이메일 중복 판정과 공개 오류의 정보 노출 구분 |
 | 저장·상태·삭제/보존 | 현재 M은 미확인 계정·공간 ID도 준비한다. [인증 DB 초안](COMMON/DB-SCHEMA/AUTH.md)은 S의 가입 시도와 완료 계정을 분리한다. 주소는 경합 탐지, 검증된 발급자·주체는 귀속 확인, 의도 키는 동일 제출 대사에만 쓴다. 외부 결과 불명은 중복 실행 금지. 공급자 책임은 Q-004 |
 | 참조·독립 복사·시점값 | 입력 이름/로그인 이메일과 공개 intent 구분; 공개 청구를 자동 원장화 안 함 |
-| 독립/함께 확정 | 일반 가입의 계정+초기 공간 식별/Owner 문맥을 같은 결과로 확정. 이후 자기 회사 입력/완료는 별도 단계이며 초대 가입에 새 Owner 공간을 강제하지 않음 신규 일반 가입 완료 때만 W·M·사람 A와 [D14 두 설정](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)을 함께 확정한다. |
+| 독립/함께 확정 | 일반 가입의 계정+초기 공간 식별/Owner 문맥을 같은 결과로 확정. 이후 자기 회사 입력/완료는 별도 단계이며 초대 가입에 새 Owner 공간을 강제하지 않음. 신규 일반 가입 완료 때만 W·M·사람 A와 [D14 두 설정](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)을 함께 확정한다. 같은 T에서 WorkspaceTaskSourceRevision을 1로 만들고, 승인·도입한 고객 사전만 한 번 초기화한다. 회사·포털 및 비용 표본은 공급하지 않는다. |
 | 금액·날짜·일관성 | 가입 사건은 instant; 목 고정 계정/코드를 서비스 값으로 사용 안 함 |
 | 기존 모델 후보·근거 | B01 재사용/자격 보완+B02 소속 후보; 평문 비밀번호 영구 모델 금지 |
 
@@ -454,7 +454,7 @@ flowchart LR
 | 소유권·접근 | 검증된 제공자 사용자와 대상 내부 계정 |
 | 저장·상태·삭제/보존 | 현재 화면은 안내만 표시하며 계정·세션을 저장하지 않는다. M의 소셜 fixture와 기존 BE OAuth 연결 S를 구분한다. 이 교환에서 공급자 자격 원문을 저장하지 않는다 |
 | 참조·독립 복사·시점값 | 제공자 ID 참조·표시 이메일 snapshot 과 인증 신뢰 구분 |
-| 독립/함께 확정 | 후속 검증 이후 기존 연결 로그인 또는 일반 가입 공동 확정. 검증 전 취소 시 새 세션 없음. 창 닫기와 서버 확정 취소는 구분 신규 일반 가입 완료 때만 W·M·사람 A와 [D14 두 설정](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)을 함께 확정한다. |
+| 독립/함께 확정 | 후속 검증 이후 기존 연결 로그인 또는 일반 가입 공동 확정. 검증 전 취소 시 새 세션 없음. 창 닫기와 서버 확정 취소는 구분. 신규 일반 가입 완료 때만 W·M·사람 A와 [D14 두 설정](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)을 함께 확정한다. 기존 외부 연결 로그인은 초기 공급 0회다. 새 W의 경우만 작업 적용 순번 1과 도입한 고객 사전을 AUTH-001과 같은 T에서 준비한다. |
 | 금액·날짜·일관성 | 토큰 만료는 instant; 가상 성공 시각과 실인증 구분 |
 | 기존 모델 후보·근거 | B01 재사용 후보; Google/Apple FE 범위, 기존 LINE/KAKAO 를 새 UI 로 추가 안 함 |
 
@@ -490,7 +490,7 @@ flowchart LR
 | 소유권·접근 | 해당 가입 의도/계정만 확인 |
 | 저장·상태·삭제/보존 | 현재 M에서 취소는 해당 미확인 목 초안과 challenge만 제거한다. live의 외부 결과 불명은 [대사와 주소 점유](COMMON/DB-SCHEMA/AUTH.md#challenge-commit)를 유지한다. 기존 계정/공간/업무 삭제 없음 |
 | 참조·독립 복사·시점값 | 확인 이메일 대상 고정, 다른 계정/이미 확인 계정 보존 |
-| 독립/함께 확정 | 확인 증거와 외부 성공 대사를 분리한다. 로컬 소비는 가입 완료·초기 공간·Owner·기기·세션과 공동 확정, 취소 후 늦은 응답 활성화 금지 신규 일반 가입 완료 때만 W·M·사람 A와 [D14 두 설정](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)을 함께 확정한다. |
+| 독립/함께 확정 | 확인 증거와 외부 성공 대사를 분리한다. 로컬 소비는 가입 완료·초기 공간·Owner·기기·세션과 공동 확정, 취소 후 늦은 응답 활성화 금지. 신규 일반 가입 완료 때만 W·M·사람 A와 [D14 두 설정](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)을 함께 확정한다. 확인이 새 W를 만드는 경로도 작업 적용 순번 1과 도입한 고객 사전까지 AUTH-001과 같은 T다. 확인 재생으로 다시 공급하지 않는다. |
 | 금액·날짜·일관성 | 만료/사용 사건 의미 필요, 실제 기간·메일 전달은 미정 |
 | 기존 모델 후보·근거 | B01 변경/신규 challenge 의미; 기존 Prisma 에 이메일 확인 전용 모델 없음 |
 
@@ -757,7 +757,7 @@ flowchart LR
 | 소유권·접근 | 초대 소속 쓰기 차단, 고객 같은 공간 검증 |
 | 저장·상태·삭제/보존 | M→S; 초기 DIRECT·프로젝트·판본·결과는 함께 저장하고 실패/취소 시 선저장 고객 보존. 생성자와 초기 참여자를 구분하고 NAV-01에서 W 및 본인의 현재 M 판본을 다시 받는다 |
 | 참조·독립 복사·시점값 | 고객은 참조, origin/초기 단계는 생성값; seed 활동과 구분 |
-| 독립/함께 확정 | 신규 고객 먼저 독립 저장, 이후 프로젝트·초기 직접 참여·소속 및 보드 판본·의도 결과 공동 확정 |
+| 독립/함께 확정 | 신규 고객 먼저 독립 저장, 이후 프로젝트·초기 직접 참여·소속 및 보드 판본·의도 결과 공동 확정. 실제 초기 Owner의 M·W 판과 DIRECT_ADDED, 작업 적용 비교 순번까지 한 T다. 이미 확정한 고객은 유지한다. |
 | 금액·날짜·일관성 | 이름필수, 날짜/합계는 초기값; 진입 열 단계와 New Lead 차이 |
 | 기존 모델 후보·근거 | B02 기반+B07 프로젝트 의미; 범용 Record 생성만으로 충족 안 됨 |
 
@@ -978,7 +978,7 @@ flowchart LR
 | 소유권·접근 | Owner, 보드·대시보드·상세의 메뉴를 열 때 고정한 대상 본문·상세 판본/공간 확인 |
 | 저장·상태·삭제/보존 | 활성에서 보관 또는 삭제 표지로만 전이, 둘 다 현재 노출 종료. 물리 제거는 Q-005 대기.  저장 시간 보존, 해당 미저장 타이머 폐기 |
 | 참조·독립 복사·시점값 | 시간의 작업 ID/이름은 과거 참조; 작업 생존을 저장 시간 필수 조건으로 만들지 않음 |
-| 독립/함께 확정 | 작업 생명주기 변경과 활성 작업 접근 종료; 저장 시간 삭제 없음. 담당·하위·댓글의 실변경도 확인 당시 상세 판본과 대조한다. 시간 저장과 정리는 같은 활성 부모에서 직렬화하며 기기 타이머의 후속 폐기는 DB rollback과 분리한다 |
+| 독립/함께 확정 | 작업 생명주기 변경과 활성 작업 접근 종료; 저장 시간 삭제 없음. 담당·하위·댓글의 실변경도 확인 당시 상세 판본과 대조한다. 시간 저장과 정리는 같은 활성 부모에서 직렬화하며 기기 타이머의 후속 폐기는 DB rollback과 분리한다. 정리 후 시간 FK가 가리키는 부모 키는 보존한다. 물리 삭제로 시간을 연쇄 제거하지 않는다. |
 | 금액·날짜·일관성 | 시간 초/금액 불변; 보관 상태와 완료 상태 구분 |
 | 기존 모델 후보·근거 | B07/B02 보존 보완, generic cascade 를 시간까지 적용 불가 |
 
@@ -1721,7 +1721,7 @@ flowchart LR
 | 소유권·접근 | 공간 소유. 작성자와 현재 변경자 분리. N 카드·제안용 최소 목록, O 상세·변경, 원 소속 O만 본인 명령 확인 |
 | 저장·상태·삭제/보존 | V→M/S 유형, 생성/편집 취소 저장본 유지 |
 | 참조·독립 복사·시점값 | 신규 초안만 최초 연결 순번의 현재 선택 복사. 이후 연결 참조와 유형 고유 설정 분리; 공개 회사명은 05에서 확인한 생성 당시 공간 이름 저장본, slug 는 표시 주소이고 유형 ID 가 식별 |
-| 독립/함께 확정 | [EventType·EventTypeCalendar·EventTypeCommand](COMMON/DB-SCHEMA/SCHEDULING.md#event-schema), 현행 로고·필수 이력 공동 확정. 전체 명시 저장은 동일값도 판 증가 |
+| 독립/함께 확정 | [EventType·EventTypeCalendar·EventTypeCommand](COMMON/DB-SCHEMA/SCHEDULING.md#event-schema), 현행 로고·필수 이력 공동 확정. 전체 명시 저장은 동일값도 판 증가. 목표 달력은 하나다. all은 별도 가용 확인 관계 0개, 개별은 같은 연결의 순서 있는 1개 이상이며 목표를 자동으로 더하지 않는다. |
 | 금액·날짜·일관성 | 길이 1~1440분, slug 중복 금지 현재 없음; createdAt instant |
 | 기존 모델 후보·근거 | B07 유형 후보, 예약 확정 Booking 객체는 현재 요구 없음 |
 
@@ -1798,7 +1798,7 @@ flowchart LR
 | 소유권·접근 | 초대 소속 차단, 일반 소속은 재무 공개 승인이 확인된 범위에서만 행·존재·합계 조회. 공간당 표시 설정 0..1, Owner만 저장·개인 비용 접근 후보 |
 | 저장·상태·삭제/보존 | 원본 M→S, 조회필터 V, 저장 표시선호 M→S; 원장 변경과 별개 |
 | 참조·독립 복사·시점값 | 원본 참조/receipt 투영; 과거 요약 표본 분리 |
-| 독립/함께 확정 | 동일 관찰의 집계와 현재 접근 재검사. 표시 설정·판 증가·결과·필수 이력 공동 확정 |
+| 독립/함께 확정 | 동일 관찰의 집계와 현재 접근 재검사. 표시 설정·판 증가·결과·필수 이력 공동 확정. W의 최초 무이력만 true·0이다. 기존 성공 근거가 있으면 현재 행 누락을 미설정으로 복구하지 않는다. |
 | 금액·날짜·일관성 | 기간/통화별 합계, 서로 다른 통화 자동 합산 없음 |
 | 기존 모델 후보·근거 | B07 원장/설정+B08 집계, 대시보드 숫자 별도 거래 아님 |
 
@@ -2416,11 +2416,11 @@ flowchart LR
 | 소유권·접근 | 같은 접근 문맥, 실행 시 원본/권한 재확인 |
 | 저장·상태·삭제/보존 | 현재 M 시도 맵, 후속 S 중복 방지 결과 필요; 실제 구조/기간 미정 |
 | 참조·독립 복사·시점값 | 원입력/당시 결과 보존, 다른 입력으로 같은 의도를 조용히 덮지 않음 |
-| 독립/함께 확정 | 공통 확정 경계 적용, 독립 선저장 고객/규칙/게시본은 후속 실패에도 유지 |
+| 독립/함께 확정 | 공통 확정 경계 적용, 독립 선저장 고객/규칙/게시본은 후속 실패에도 유지. 원본과 명령의 실제 변경·최소 근거를 같은 T에서 맞추고 보존 종료 시 대체 증거와 차단선을 확인한다. |
 | 금액·날짜·일관성 | 낡은 revision 충돌, 합계/초/수납 일관성은 각 도메인 기준 |
 | 기존 모델 후보·근거 | B07/D16 공통 의미, 요구마다 중복 방지 테이블을 만들지 않음 |
 
-근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [use-proposal-automation](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts); [use-form-publication](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-009·Q-013·Q-018 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [use-proposal-automation](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts); [use-form-publication](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-009·Q-013·Q-018 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-qua-006"></a>
 ### REQ-QUA-006 — 운영자: 금액·날짜 의미 보존
@@ -2506,11 +2506,11 @@ flowchart LR
 | 소유권·접근 | 운영 접근 범위 미정, 업무 사용자 권한과 분리 |
 | 저장·상태·삭제/보존 | 설계/검증 문서 및 기존 B06 접수 기반 참고; 새 운영 데이터 처리 없음 |
 | 참조·독립 복사·시점값 | 테스트/백업 결과는 실행 조건과 시점 보존, 과거 통과를 현재 보장으로 복사하지 않음 |
-| 독립/함께 확정 | 운영 설정/복원/배포 작업은 별도 단계 |
+| 독립/함께 확정 | 운영 설정/복원/배포 작업은 별도 단계. 복원 시 최신 확정 경계·파기 목록·시퀀스 상한과 복원본을 대조한다. 함께 유실된 사실은 같은 DB로 입증할 수 없다. |
 | 금액·날짜·일관성 | RPO/RTO/SLA/규모·보존 기간의 임의 수치 없음 |
 | 기존 모델 후보·근거 | B08 품질 요구+B06 후보, 성능/백업 실측 미실행 |
 
-근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-026 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-qua-011"></a>
 ### REQ-QUA-011 — 멤버/수신자: 외부 실행 결과 신뢰
@@ -2524,11 +2524,11 @@ flowchart LR
 | 소유권·접근 | 도메인 소유 공간/사용자와 제공자 자격 분리 |
 | 저장·상태·삭제/보존 | 현재 가상 성공/설정 M, 후속 실제 결과 저장 경계 별도; 안내 전용 기능에는 새 실행을 만들지 않음 |
 | 참조·독립 복사·시점값 | 로컬 설정/목 receipt와 검증된 외부 결과를 같은 증거로 취급하지 않음 |
-| 독립/함께 확정 | 외부 완료는 로컬 취소로 자동 철회되지 않음; 상세 계약4~5단계 이후 |
+| 독립/함께 확정 | 외부 완료는 로컬 취소로 자동 철회되지 않음; 상세 계약4~5단계 이후. 원 거래·허가·시도와 효과의 안전한 대응만 보존한다. 공급자 비밀·원문은 분리 파기하고 증거 단절 시 새 호출을 막는다. |
 | 금액·날짜·일관성 | 요청 시각/외부 처리 시각/정산일은 역할별 구분 |
 | 기존 모델 후보·근거 | B07 결과 연결 후보, 공급자/큐/웹훅/endpoint 설계는 이번 범위 아님 |
 
-근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-015·Q-017·Q-019·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-015·Q-017·Q-019·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-qua-012"></a>
 ### REQ-QUA-012 — 방문자/멤버: 제품 안내 신뢰
@@ -2547,3 +2547,12 @@ flowchart LR
 | 기존 모델 후보·근거 | B08: 안내 신뢰 품질 요구, 전용 DB 객체 불필요; G06/Office 대기 유지 |
 
 근거: [000_확정_결정.md](<../../AGENT/PM_AGENT/DECISIONS/000_확정_결정.md>) · [DECISIONS-AND-BLOCKERS.md](<../../TODO/TOSS_UXUI_PLAN/DECISIONS-AND-BLOCKERS.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-021·Q-023·Q-024 — [처리 기준](OPEN_QUESTIONS.md)
+
+<a id="data-physical-review"></a>
+## 6단계 2차 · 논리 관계에서 물리 소유자로
+
+[요구별 정방향](EXECUTION_PLAN.md#stage6-round2-items)과 [정본별 역방향](EXECUTION_PLAN.md#stage6-round2-models)은 이 문서의 125개 절과 D01~D16 사전을 같은 기준으로 읽는다. 현행 표와 과거 제거는 [기존 서버 대조](EXISTING_BACKEND.md#stage6-physical)를 따른다. 같은 파일에 정의한 모델 수가 곧 해당 모듈의 소유 수는 아니다.
+
+- 가입은 Auth가 조정한다. Workspace는 W/M·사람과 최초 사건·[적용 순번](COMMON/DB-SCHEMA/TASK.md#apply-generation)을, Clients는 도입한 초기 사전만, Invoices는 기본값·표시를 같은 T에 공급한다. D14 회사·포털은 이후 최초 설정, D12 표시 설정은 무이력 가상값, D05 상태 표시는 고정 상태에 덧씌울 선택 값이다. 기존 보유·정리·이행 근거가 있으면 무조건 초기화하지 않는다.
+- D02의 [판별 전이](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md#access-events)는 접근을 바꾸는 실제 관계만 기록한다. 프로젝트 이름 변경과 시간 추가가 작업 적용 순번을 바꾸어도 권한 변경 사건을 만들지 않는다. 초대 수락은 기존 공간의 작업 순번을 초기화하지 않는다.
+- D16 파일의 물리 원본·슬롯, 명령의 확정 결과, 필요한 [독립 전이 근거](COMMON/DB-SCHEMA/COMMON.md#transition-evidence)를 구분한다. 현재값·행 수가 같아도 대상 변경·외부 효과·원 수신자의 현재 접근을 추정할 수 없다. 조회용 D15에 과거 거래·첨부·보안 이력 복사본을 새로 저장하지 않는다.

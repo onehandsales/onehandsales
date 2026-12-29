@@ -323,3 +323,51 @@ LED-006·007의 [09~12와 01의 CSV 결과](COMMON/API-SPEC/LEDGER_API.md#csv-co
 ### 5차에서 재확인한 전송 경계
 
 [RequestIdMiddleware](../../BE/src/shared/presentation/middleware/request-id.middleware.ts)는 trim 후 길이만 검사해 그대로 요청·응답에 넣는다. [main.ts](../../BE/src/main.ts)의 CORS 설정으로 경로별 허용 헤더·응답 노출·프록시 비식별이 입증되지 않는다. [C09](COMMON/API-SPEC/COMMON.md)의 신뢰 경계에서 새 추적값을 만드는 보호와 제한 헤더·쿠키 분기는 전환 시 필요하다. [기존 소속 조회](../../BE/src/modules/workspace/infrastructure/persistence/prisma-workspace-access-query.repository.ts)의 첫 Actor나 현재 membership만으로 위임 연속성을 판정할 수 없다. 실제 메일·인증·DB role과 응답·로그는 미검증이다.
+
+<a id="stage6-physical"></a>
+## 6단계 2차 · 물리 원본과 이행 차이
+
+[현재 Prisma](../../BE/prisma/schema.prisma)와 [migration](../../BE/prisma/migrations)의 생성·이름 변경·컬럼 변경·제거를 파일 순으로 대조했다. 열 406개(관계 전용 필드 256개 별도), FK 128개의 자식 열 순서→부모 표·열 순서, enum 25종 96값이다. 아래 FK 수는 이 표가 참조하는 방향이다. Prisma 선언과 SQL의 **대상 집합**이 같다. ORM의 역관계, 제약 이름, 부분 조건과 물리 동작은 서로 대체할 수 없다.
+
+| 현재 물리명 | 열 | FK | 2차 사용·변경 판정 |
+| --- | ---: | ---: | --- |
+| User | 20 | 0 | D01 · authCutoffOrder 추가. 프로필 원문과 로그인 주소 분리, 탈퇴 후 과거 행 유지 |
+| Workspace | 7 | 0 | D02 · accessRevision 추가. 최초 가입 1, 새 참여·소속 전이와 동시 증가 |
+| WorkspaceMember | 7 | 2 | D02 · state·addressKey·revokedAt·revision 추가, userId·joinedAt 선택화, 역할·기본값·활성 유일성 변경 |
+| Team | 8 | 1 | 기존 조직 그룹 유지. 초대 소속·DIRECT의 대체 키로 쓰지 않음 |
+| TeamMember | 8 | 3 | 기존 조직 그룹 유지. 초대 소속·DIRECT의 대체 키로 쓰지 않음 |
+| Actor | 9 | 2 | D02 · 기존 열, 사람만 부분 유일 추가. 필수 소속 FK와 비사람 유형 유지 |
+| ObjectDefinition | 13 | 4 | 기존 범용 정의·값 구조 보존. 신규 업무의 귀속·판·확정 근거로 전용하지 않음 |
+| ListDefinition | 11 | 3 | 기존 범용 정의·값 구조 보존. 신규 업무의 귀속·판·확정 근거로 전용하지 않음 |
+| ListEntryDefinition | 8 | 5 | 기존 범용 정의·값 구조 보존. 신규 업무의 귀속·판·확정 근거로 전용하지 않음 |
+| ListEntryValueDefinition | 21 | 11 | 기존 범용 정의·값 구조 보존. 신규 업무의 귀속·판·확정 근거로 전용하지 않음 |
+| AttributeDefinition | 16 | 5 | 기존 범용 정의·값 구조 보존. 신규 업무의 귀속·판·확정 근거로 전용하지 않음 |
+| RecordDefinition | 7 | 4 | 기존 범용 정의·값 구조 보존. 신규 업무의 귀속·판·확정 근거로 전용하지 않음 |
+| RecordAttributeValueDefinition | 21 | 11 | 기존 범용 정의·값 구조 보존. 신규 업무의 귀속·판·확정 근거로 전용하지 않음 |
+| SelectOption | 10 | 4 | 기존 범용 정의·값 구조 보존. 신규 업무의 귀속·판·확정 근거로 전용하지 않음 |
+| StatusOption | 10 | 4 | 기존 범용 정의·값 구조 보존. 신규 업무의 귀속·판·확정 근거로 전용하지 않음 |
+| RelationshipDefinition | 10 | 7 | 기존 범용 정의·값 구조 보존. 신규 업무의 귀속·판·확정 근거로 전용하지 않음 |
+| ErrorReport | 19 | 1 | 기존 접수·진단 영역. 업무 보안 이력·목 안내로 재사용하지 않음 |
+| SupportRequest | 13 | 1 | 기존 접수·진단 영역. 업무 보안 이력·목 안내로 재사용하지 않음 |
+| PublicContactRequest | 21 | 0 | 기존 접수·진단 영역. 업무 보안 이력·목 안내로 재사용하지 않음 |
+| UserOAuthAccount | 10 | 1 | D01 · 현 키 재사용. provider+주체의 신뢰 범위 확인 전 병합 금지 |
+| AuthDevice | 11 | 1 | D01 · lastAuthOrder 추가. 같은 U·슬롯의 늦은 발급 차단 |
+| AuthSession | 12 | 2 | D01 · loginVersion·eventRevision 추가. 기기·U 고정, refresh 전이와 새 로그인 분리 |
+| ViewDefinition | 14 | 5 | 기존 화면 설정 유지. 단일 ID 참조만으로 새 업무 공간을 인가하지 않음 |
+| ViewAttributeSettingDefinition | 16 | 5 | 기존 화면 설정 유지. 단일 ID 참조만으로 새 업무 공간을 인가하지 않음 |
+| ViewFilterGroupDefinition | 10 | 5 | 기존 화면 설정 유지. 단일 ID 참조만으로 새 업무 공간을 인가하지 않음 |
+| ViewFilterConditionDefinition | 15 | 6 | 기존 화면 설정 유지. 단일 ID 참조만으로 새 업무 공간을 인가하지 않음 |
+| ViewSortDefinition | 13 | 5 | 기존 화면 설정 유지. 단일 ID 참조만으로 새 업무 공간을 인가하지 않음 |
+| ViewGroupDefinition | 14 | 5 | 기존 화면 설정 유지. 단일 ID 참조만으로 새 업무 공간을 인가하지 않음 |
+| ViewGroupSettingDefinition | 17 | 8 | 기존 화면 설정 유지. 단일 ID 참조만으로 새 업무 공간을 인가하지 않음 |
+| ViewWidgetDefinition | 13 | 5 | 기존 화면 설정 유지. 단일 ID 참조만으로 새 업무 공간을 인가하지 않음 |
+| ViewWorkDependencyDefinition | 13 | 7 | 기존 화면 설정 유지. 단일 ID 참조만으로 새 업무 공간을 인가하지 않음 |
+| ViewFavoriteDefinition | 9 | 5 | 기존 화면 설정 유지. 단일 ID 참조만으로 새 업무 공간을 인가하지 않음 |
+
+- 현행 32개 중 열 변경 후보 5개(신규 열 9개), 열 추가 없이 유일성 강화 1개, 기존 키로 자격 연결 조건만 강화 1개다. 나머지 25개는 테이블 변경 없이 보존하고 기존 진입점의 접근 검사는 별도로 이행한다. 새 FK가 부모를 참조한다고 부모를 신설로 세지 않았다. 새 enum 값은 사용 T 전에 반영하며 WorkspaceMemberRole의 기존 ADMIN·MEMBER와 플랫폼 역할을 바꾸어 넣지 않는다.
+- 75개 파일에서 CREATE TABLE 96회, 기존 이름 변경 5회, 앞서 생성된 표의 DROP 64회, 남은 이름 32개다. ListDefinition은 제거 후 재생성되어 **현재 없는 이름 63개**와 분리한다. 재구축 직전 이 저장소에 생성 이력이 없는 View 계열 10개에 대한 방어적 DROP IF EXISTS는 실제 존재나 유실의 증거로 세지 않았다. 소문자 표 3개와 SelectOptionDefinition·StatusOptionDefinition의 개명도 삭제로 세지 않았다.
+- 과거에만 확인된 물리명 63개. AccountDeletionRequest, AdminAuditLog, AdminOperationCheckRun, AdminSensitiveAccessLog, AiJob, AiProviderCallLog, AiWeeklySalesReport, AiWeeklySalesReportSuggestion, BrowserPushSubscription, BusinessCardScanLog, Company, CompanyField, CompanyMemoLog, CompanyRegion, CompanyUserPrivateMemoLog, Contact, ContactDepartment, ContactJobGrade, ContactMemoLog, ContactUserPrivateMemoLog, Deal, DealActivity, DealCompany, DealContact, DealFollowingActionLog, DealMemoLog, DealProduct, ExternalCalendarConnection, ExternalCalendarSource, ExternalEmailConnection, ExternalEmailOAuthState, FollowUpConsentNotice, FollowUpDeliveryAttempt, FollowUpMessage, FollowUpMessageTarget, ImportJob, ImportJobError, ImportJobRow, ImportTemplate, ImportUploadedFile, ImportUserLog, ImportUserLogRow, MeetingNote, MeetingNoteCompany, MeetingNoteContact, MeetingNoteDeal, MeetingNoteProduct, Notification, NotificationDeliveryAttempt, Product, ProductAnalyticsEvent, ProductCategory, ProductMemoLog, ProductStatus, ProductUserPrivateMemoLog, RetentionCohortSnapshot, Schedule, ScheduleDeal, SmsSenderNumber, TrashRecoveryRequest, UserActivationSnapshot, UserDataExportRequest, UserNotificationSetting. 예전 Company·Product·ImportJob·ExternalCalendarConnection·AccountDeletionRequest의 이름이나 COMMENT는 현재 회사·서비스·비용 반입·일정·삭제 확인의 출처가 아니다. 회수할 실제 자료가 있으면 원래 키·소유권·시점·정리 승인과 중복을 대사하기 전 자동 적재하지 않는다.
+- 물리 열은 UUID 160·text 88·timestamptz(3) 78·date 2·integer 16·jsonb 16·boolean 10·decimal(30,10) 3·enum 33이다. 20260914의 조건부 동적 SQL은 네 인증 표의 17열을 UTC로 해석한다. 이미 변환된 열을 다시 이동하지 않는다. Actor.workspaceMemberId와 RecordAttributeValueDefinition.attributeType의 NOT NULL 추가, AttributeDefinition.objectDefinitionId의 해제, UserRole 개명과 OAuthProvider 재정의까지 반영했다. 범용 수치형을 청구·시간 정밀도 규칙으로 옮기지 않는다.
+- 저장소의 명시적 COMMENT ON TABLE/COLUMN과 이름 변경을 현 이름으로 추적하면 표 5개(User·UserOAuthAccount·AuthDevice·AuthSession·Actor), 열 60개(User 17·외부 연결 10·기기 11·세션 12·Actor 9·ObjectDefinition.recordTitleAttributeDefinitionId 1)에 대응 문장이 확인되지 않는다. 존재하는 문장도 한글·의미 일치가 자동 보장되지 않는다(예: User.platformRole 영문). [DB07](COMMON/DB-SCHEMA/COMMON.md#comments)을 적용해 전환 전에 기존 카탈로그·Prisma 설명과 차집합을 구하고, 확인한 차이만 새 migration으로 보완한다. 과거 SQL을 고치지 않는다.
+- BE 패키지 범위 ^6.0.0, 잠금 파일의 Prisma와 client 6.19.3 기준이다. 기존 PrismaReadSnapshotRunner는 읽기 전용 RR과 잘못된 context 거절을 제공한다. 실제 프로젝트·장부·파일·위임 저장 함수, 전용 role, 권한 회수와 최종 RC까지 제공하는 근거가 아니다. prisma-workspace-access-query.repository의 첫 Actor 선택과 onboarding의 OWNER 우선 조회, 기존 소속 복합 유일 키를 쓰는 소비자를 바꾸기 전에는 미가입·회수·새 M 병행 쓰기를 막는다. 일반 조회·조직·기존 View 경로도 포함한다.
+- DB 버전·적용 순서·이전 백필과 실제 데이터 상태·배포 권한은 미확인 운영 조건이다. 컬럼 지정 SET NULL·부분 유일·지연 관계·함수 권한은 실제 서버와 격리 이행에서 확인한다. 기존 CASCADE의 물리 삭제를 회수로 사용하지 않는다. 이행 실패 시 쓰기를 닫고 영향 집합·승인된 기준선·시퀀스와 독립적인 파기 목록을 대사한다. 새 상태를 구형 writer에 노출한 채 코드만 되돌리지 않는다.

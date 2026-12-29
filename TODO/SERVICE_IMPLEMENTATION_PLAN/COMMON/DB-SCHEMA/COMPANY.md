@@ -78,6 +78,7 @@
 | operation | CompanyOperation | SETUP 02, DETAILS 03, BRAND 04, PORTAL 07. 시점·입력 결합과 결과 형태를 정한다 |
 | field | PortalField? | 07이면 ENABLED 활성, BRANDING 표시, HEADER 헤더 중 하나. 나머지 NULL |
 | intentHash, inputHash, keyVersion | 지문 UNIQUE, 지문?, 수 | 각각 범위+의도 키와 정규 요청의 목적별 서버 HMAC-SHA-256 소문자 hex, 사용한 양수 키 판본. 입력 지문은 비교 기한 뒤 파기 가능 |
+| bindingVersion, executionHash | 수, 지문? | 양수 비교 규격과 최초 실행 세대의 결합. BOUND에서만 지문 필수, 종결과 동시에 NULL. 아래 2차 보완의 같은 두 열이다 |
 | state | CompanyCommandState 기본 BOUND | BOUND 입력 확정만, APPLIED 업무와 결과 확정, CLOSED 미적용으로 종료 |
 | resultId | ID? | APPLIED일 때 02~04는 회사, 07은 포털의 당시 PK 사본. 명령 이력의 ID이며 FK를 통한 현재 열람이나 복원 권한이 아니다 |
 | settingsRevision, brandingRevision, portalRevision | 각각 수? | 확정 직후 결과의 해당 판본 사본. 현재 판본이 바뀌어도 불변 |
@@ -160,4 +161,4 @@
 
 가입의 W·Owner·Actor와 초기 접근 문맥에서는 미설정이 정상이다. 가입 T의 D14는 [청구 설정 원본](INVOICE_SETTINGS.md#initialization)이다. 작업 적용 순번·도입한 고객 초기 사전도 같은 T에 공급하지만 회사·포털 완료 행은 아직 생성하지 않는다. 02에서만 두 원본과 결과 및 필수 이력을 공동 확정한다. 회사만 있거나 포털만 있거나 과거 02 성공 후 둘 다 없으면 미설정으로 재생성하지 않는다. 승인한 기존 공간 이행 명세 및 영속 02 결과 ID·W와 양방향 대조하고 손상은 실패로 격리한다.
 
-CompanyCommand에 bindingVersion(수, 양수 필수, 정규화·실행 형식)과 executionHash(지문?, 별도 목적의 HMAC-SHA-256)를 추가한다. T1에서 의도·동작·서버 확인 계정·sessionId·loginVersion·W·M·M 판·동일인 Actor로 고정한다. CHECK로 BOUND만 32바이트의 소문자 hex 64자리(char(64), ^[0-9a-f]{64}$) 필수, 종결과 동시에 NULL이다. T2는 동일 세대·소속 판과 현재 권한을 둘 다 요구한다. 최초 판을 복원할 수 없는 BOUND는 재결합하지 않는다. 키 회전과 입력 형식 변경을 따로 이행하고 결과는 최초 귀속에서만 현재 권한으로 확인한다. 재조회한 최신 브랜드나 담당자가 원 명령 결과를 바꾸지 않는다.
+CompanyCommand에 bindingVersion(수, 양수 필수, 정규화·실행 형식)과 executionHash(지문?, 별도 목적의 HMAC-SHA-256)를 위 명령 사전에 반영했다. T1에서 의도·동작·서버 확인 계정·sessionId·loginVersion·W·M·M 판·동일인 Actor로 고정한다. CHECK로 BOUND만 32바이트의 소문자 hex 64자리(char(64), ^[0-9a-f]{64}$) 필수, 종결과 동시에 NULL이다. T2는 동일 세대·소속 판과 현재 권한을 둘 다 요구한다. 최초 판을 복원할 수 없는 BOUND는 재결합하지 않는다. 키 회전과 입력 형식 변경을 따로 이행하고 결과는 최초 귀속에서만 현재 권한으로 확인한다. 재조회한 최신 브랜드나 담당자가 원 명령 결과를 바꾸지 않는다.

@@ -1,6 +1,8 @@
 # 2단계 기능명세서 — 현재 FE 기준
 
-2026-12-29 KST · [6단계 1차 검토 결과](EXECUTION_PLAN.md#stage6-round1-result) · [125개별 근거](EXECUTION_PLAN.md#stage6-round1-items). 목·실제 소비와 운영 전환 시 필요한 보호 조건을 각 ID의 검증·복귀에 구분했다. 계약 draft.
+2026-12-29 KST · [6단계 2차 데이터 대응](EXECUTION_PLAN.md#stage6-round2-items) · QUA-005·010·011의 중복·복원·외부 대사에 필요한 최소 근거의 보존 조건을 반영했다. 기존 요구 ID·제공 범위 유지, 계약 draft.
+
+1차 당시 · 2026-12-29 KST · [6단계 1차 검토 결과](EXECUTION_PLAN.md#stage6-round1-result) · [125개별 근거](EXECUTION_PLAN.md#stage6-round1-items). 목·실제 소비와 운영 전환 시 필요한 보호 조건을 각 ID의 검증·복귀에 구분했다. 계약 draft.
 
 4단계 연결: [요구125개→API 후보](API_OUTLINE.md#requirement-map)와 [계약 정본](COMMON/API-SPEC/COMMON.md)을 추가했다. 요구125개를 유지하고 시간 편입/발송의 수용 기준 및 INV-005/006의 잘못 연결된 설명을 실제 소스에 맞춰 동기화했다. 변경 근거는 S4-V05/V12다. API 윤곽은draft·별도 검토·보완 완료/후속 잔여 유지이다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)는 별도 검토·보완 완료 / 후속 미결·검증 잔여 유지이고 [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-29 별도 검토·보완 완료, 실제 구현은 미착수다.
 
@@ -1847,9 +1849,9 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 한 명령의 부작용 한 번, 다른 새 의도와 구분; 원자 처리 범위는 기능별로 정의 |
 | 취소·복귀 | 취소/실패는 해당 저장 단위의 미확정 변경만 폐기. 프로젝트 생성 중 선저장 고객, 제안 생성 중 선저장 고객/프로젝트, 자동화의 독립 규칙/리마인더, 확정된 게시본은 후속 취소/조회 실패로 되돌리지 않음 |
 | 오류·재시도 | 중복 클릭·재시도·오래된 저장본에서 무음 덮어쓰기 금지; 일부 저장 결과가 있다면 구분해서 복구 |
-| 확인 기준 | 청구 시간/입금/장부/템플릿/반입에서 한 요청의 부작용은 한 번; 충돌 시 무음 덮어쓰기 없음. 일괄 대상 중 한 건 충돌이나 반입 마지막 행 실패에서도 앞 행이 남지 않아야 한다. 새 의도의 동일 금액과 같은 의도의 재도착을 별도로 대조한다 |
+| 확인 기준 | 청구 시간/입금/장부/템플릿/반입에서 한 요청의 부작용은 한 번; 충돌 시 무음 덮어쓰기 없음. 일괄 대상 중 한 건 충돌이나 반입 마지막 행 실패에서도 앞 행이 남지 않아야 한다. 새 의도의 동일 금액과 같은 의도의 재도착을 별도로 대조한다. 재생 기한과 중복 방지 근거의 수명을 분리한다. 같은 수의 다른 대상 대체·접수 증거만 유실된 경우에는 재실행을 닫고 대사한다. |
 | 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [use-proposal-automation](../../FE/user-web/src/features/proposals/hooks/use-proposal-automation.ts); [use-form-publication](../../FE/user-web/src/features/forms/hooks/use-form-publication.ts). 추가 근거 [bulk-expense-commands.ts](../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts) · [expense-import-commands.ts](../../FE/user-web/src/features/bookkeeping/data/expense-import-commands.ts) |
-| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-009·Q-013·Q-018 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-009·Q-013·Q-018 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-006"></a>
 ### REQ-QUA-006 — 운영자: 금액·날짜 의미 보존
@@ -1917,9 +1919,9 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 확인된 목표로 성능/복원/오류 추적 검증 기록; 1단계에서 임의 수치·SLA를 약속하지 않음 |
 | 취소·복귀 | 설정/배포/복원 실행은 별도 단계이며 이번 문서 작업에서 수행하지 않음 |
 | 오류·재시도 | 미측정/미실행을 통과로 표시하지 않고 대상 조건·실행 결과·잔여를 구분 |
-| 확인 기준 | 합의한 데이터 규모/브라우저/복구 사례로 후속 검증하고 측정하지 않은 성능·가용성 수치를 약속하지 않음. 대량 조회·언어 전환·재요청에서 메모리와 대기·오류를 관측한다. 목 지연이나 시간 제한을 늘린 일부 시험의 통과로 전체 성능·기본 조건 통과를 선언하지 않는다 |
+| 확인 기준 | 합의한 데이터 규모/브라우저/복구 사례로 후속 검증하고 측정하지 않은 성능·가용성 수치를 약속하지 않음. 대량 조회·언어 전환·재요청에서 메모리와 대기·오류를 관측한다. 목 지연이나 시간 제한을 늘린 일부 시험의 통과로 전체 성능·기본 조건 통과를 선언하지 않는다. 백업 시점 이후 확정과 파기를 독립 근거로 비교한다. 복구 가능한 범위와 재개 금지 범위를 표시한다. |
 | 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [query-scope.tsx](../../FE/user-web/src/app/providers/query-scope.tsx) · [use-expense-export.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-expense-export.ts) |
-| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-011"></a>
 ### REQ-QUA-011 — 멤버/수신자: 외부 실행 결과 신뢰
@@ -1931,9 +1933,9 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 현재 설정 저장/가상 성공/미지원과 후속 실제 접수/성공/실패를 구분 |
 | 취소·복귀 | 진행 취소가 외부 완료 결과를 자동 철회한다는 가정 금지; 해당 기능 계약으로 확인 |
 | 오류·재시도 | 공급자 확인 없는 로컬 성공을 실제 완료로 표시하지 않고 결과 불명·재시도·중복을 추적; 실제 연동 설계는 다음 단계들 |
-| 확인 기준 | 공급자 확인 없는 로컬 성공을 실제 완료로 표시하지 않고 재시도·중복·취소 결과를 추적. 승인·발송 결과 불명은 기존 시도의 증거를 먼저 대조한다. 로컬 취소·오류만으로 새 과금이나 발송을 시작하지 않는다 |
+| 확인 기준 | 공급자 확인 없는 로컬 성공을 실제 완료로 표시하지 않고 재시도·중복·취소 결과를 추적. 승인·발송 결과 불명은 기존 시도의 증거를 먼저 대조한다. 로컬 취소·오류만으로 새 과금이나 발송을 시작하지 않는다. 금전·발송 효과가 불명이면 증거 보존과 재조회 가능 기간을 먼저 확인한다. 증거가 사라져도 미실행으로 바꾸지 않는다. |
 | 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [use-calendar-connection.ts](../../FE/user-web/src/features/scheduling/hooks/use-calendar-connection.ts) · [use-subscription.ts](../../FE/user-web/src/features/product-subscription/hooks/use-subscription.ts) |
-| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-015·Q-017·Q-019·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-015·Q-017·Q-019·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-012"></a>
 ### REQ-QUA-012 — 방문자/멤버: 제품 안내 신뢰

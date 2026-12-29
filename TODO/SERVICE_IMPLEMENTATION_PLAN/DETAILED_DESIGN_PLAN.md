@@ -1,6 +1,8 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-29 KST · **6단계 1차 요구사항·FE·기능명세 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [1차 발견](EXECUTION_PLAN.md#stage6-round1) · [125개 판정](EXECUTION_PLAN.md#stage6-round1-items) · [검산·인계](EXECUTION_PLAN.md#stage6-round1-result). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 590쌍, API↔단위 143쌍. 계약 draft. 2차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
+2026-12-29 KST · **6단계 2차 기능명세·데이터 관계·DB 설계 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [2차 발견](EXECUTION_PLAN.md#stage6-round2) · [23개 DB 정본](EXECUTION_PLAN.md#stage6-round2-models) · [125개 판정](EXECUTION_PLAN.md#stage6-round2-items) · [검산·인계](EXECUTION_PLAN.md#stage6-round2-result). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 593쌍, API↔단위 143쌍. 계약 draft. 3차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
+
+1차 당시 · 2026-12-29 KST · **6단계 1차 요구사항·FE·기능명세 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [1차 발견](EXECUTION_PLAN.md#stage6-round1) · [125개 판정](EXECUTION_PLAN.md#stage6-round1-items) · [검산·인계](EXECUTION_PLAN.md#stage6-round1-result). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 590쌍, API↔단위 143쌍. 계약 draft. 2차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
 
 5단계 종료 당시 · 2026-12-29 KST · **5단계 재검토 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 5단계 상세 설계 완료 / 6단계 착수 가능·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](EXECUTION_PLAN.md#stage5-recheck-5) · [29개 단위](EXECUTION_PLAN.md#stage5-recheck-5-units) · [88건 판정](EXECUTION_PLAN.md#stage5-recheck-5-evidence) · [차단 조건](OPEN_QUESTIONS.md#stage5-recheck-5-open) · [인계](EXECUTION_PLAN.md#stage5-recheck-5-gate). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 589쌍, API↔단위 143쌍. 계약 draft. 6단계는 별도 요청 후 진행하며 구현 승인은 별개다.
 
@@ -144,7 +146,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | D13 제품 구독 | [5-28 K·P·S·R·C·F](COMMON/DB-SCHEMA/SUBSCRIPTION.md) 명령·구매 견적/승인·구독·제품 영수증·해지 준비/예약·의견 | D09의 고객 청구·수납과 별개. 구매/해지/의견의 확정 범위도 별도 |
 | D14 설정·공개 표시 | 5-6 WorkspaceCompany(로고 연결·브랜드·공개), PortalSettings, CompanyCommand, [5-18 InvoiceDefaults·InvoicePresentation·InvoiceSettingWrite](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md) | 회사 세부·브랜드는 저장 revision 두 개를 구분. 현재 설정 참조와 문서 복사본도 구분 |
 | D15 콘텐츠·읽기 결과 | [5-29](COMMON/DB-SCHEMA/READ_MODELS.md) 검색/대시보드 조합과 독립 API 없는 요구의 경계, 개별 보고는 5-12/25 | 정적/브라우저 상태에 화면별 테이블을 추가하지 않음. 보고 원본은 각 소유 단위 |
-| D16 기술 의미 | [5-5 AssetObject·AssetLink](COMMON/DB-SCHEMA/ASSET.md) 수신·바이트·참조·대사·정리. 업무별 의도·결과·이력·snapshot·revision은 해당 명령 소유 단위 | 5-1은 공통 규칙만 소유. 공통 outbox/의도 물리 저장소를 선택하면 최초 도입 단위가 정본/인프라 port 담당을 지정하고 이후 단위는 이를 참조. Assets에 모든 업무 이력·의도를 몰아넣지 않음 |
+| D16 기술 의미 | [5-5 AssetObject·AssetLink](COMMON/DB-SCHEMA/ASSET.md) 수신·바이트·참조·대사·정리. 업무별 의도·결과·이력·snapshot·revision은 해당 명령 소유 단위 | 5-1은 공통 규칙만 소유. 공통 outbox/의도 물리 저장소를 선택하면 최초 도입 단위가 정본/인프라 port 담당을 지정하고 이후 단위는 이를 참조. Assets에 모든 업무 이력·의도를 몰아넣지 않는다. 6단계 2차에서 독립 대조가 필요한 전이의 [공통 기술 저장 경계](COMMON/DB-SCHEMA/COMMON.md#transition-evidence)를 명시했다. 업무별 원장·전용 사건은 기존 소유 유지. |
 
 <a id="cross-unit-review"></a>
 ## 후행 단위에서 다시 확인할 연결
@@ -178,7 +180,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 
 - **관련 요구:** [REQ-QUA-001](API_OUTLINE.md#api-req-qua-001), [REQ-QUA-002](API_OUTLINE.md#api-req-qua-002), [REQ-QUA-003](API_OUTLINE.md#api-req-qua-003), [REQ-QUA-004](API_OUTLINE.md#api-req-qua-004), [REQ-QUA-005](API_OUTLINE.md#api-req-qua-005), [REQ-QUA-006](API_OUTLINE.md#api-req-qua-006), [REQ-QUA-007](API_OUTLINE.md#api-req-qua-007), [REQ-QUA-008](API_OUTLINE.md#api-req-qua-008), [REQ-QUA-009](API_OUTLINE.md#api-req-qua-009), [REQ-QUA-010](API_OUTLINE.md#api-req-qua-010), [REQ-QUA-011](API_OUTLINE.md#api-req-qua-011), [REQ-QUA-012](API_OUTLINE.md#api-req-qua-012). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** 독립 endpoint 없음. 공통 C01~C14는 모든 API에 적용.
-- **객체·경계:** D01~D16의 공통 의미; 독립 업무 테이블 없음.
+- **객체·경계:** D01~D16의 공통 의미; 독립 업무 테이블 없음. 독립 증거가 필요한 경로는 DB 공통의 TransitionEvidence 규격을 따른다.
 - **선행·연결:** 기존1~4단계. Q-018/Q-028·공급자·보존·실행 잔여를 단위에 배정.
 - **산출물 정본:** [공통 API](COMMON/API-SPEC/COMMON.md); DB `COMMON/DB-SCHEMA/COMMON.md` (이번 작성). API별 상태와 관련 객체의 소유 단위를 표시한다.
 - **작성 완료 기준:** 공통 타입·권한·저장·복구·관측·DB 설명과 호환 기준. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.

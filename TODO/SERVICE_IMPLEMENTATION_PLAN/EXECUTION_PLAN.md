@@ -1,6 +1,8 @@
 # 서비스 구현 실행 순서
 
-2026-12-29 KST · **6단계 1차 요구사항·FE·기능명세 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [1차 발견](EXECUTION_PLAN.md#stage6-round1) · [125개 판정](EXECUTION_PLAN.md#stage6-round1-items) · [검산·인계](EXECUTION_PLAN.md#stage6-round1-result). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 590쌍, API↔단위 143쌍. 계약 draft. 2차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
+2026-12-29 KST · **6단계 2차 기능명세·데이터 관계·DB 설계 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [2차 발견](EXECUTION_PLAN.md#stage6-round2) · [23개 DB 정본](EXECUTION_PLAN.md#stage6-round2-models) · [125개 판정](EXECUTION_PLAN.md#stage6-round2-items) · [검산·인계](EXECUTION_PLAN.md#stage6-round2-result). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 593쌍, API↔단위 143쌍. 계약 draft. 3차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
+
+1차 당시 · 2026-12-29 KST · **6단계 1차 요구사항·FE·기능명세 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [1차 발견](EXECUTION_PLAN.md#stage6-round1) · [125개 판정](EXECUTION_PLAN.md#stage6-round1-items) · [검산·인계](EXECUTION_PLAN.md#stage6-round1-result). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 590쌍, API↔단위 143쌍. 계약 draft. 2차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
 
 5단계 종료 당시 · 2026-12-29 KST · **5단계 재검토 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 5단계 상세 설계 완료 / 6단계 착수 가능·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](EXECUTION_PLAN.md#stage5-recheck-5) · [29개 단위](EXECUTION_PLAN.md#stage5-recheck-5-units) · [88건 판정](EXECUTION_PLAN.md#stage5-recheck-5-evidence) · [차단 조건](OPEN_QUESTIONS.md#stage5-recheck-5-open) · [인계](EXECUTION_PLAN.md#stage5-recheck-5-gate). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 589쌍, API↔단위 143쌍. 계약 draft. 6단계는 별도 요청 후 진행하며 구현 승인은 별개다.
 
@@ -79,7 +81,7 @@
 | 3 | 데이터 관계 초안 | 객체·관계·소유 작업공간/사용자·저장 위치·삭제/보존·일관성이 필요한 처리 단위를 정리 | 125개 2차 검토·보완 완료 / 후속 잔여 추적 |
 | 4 | API 윤곽 | [125개 대응/143개후보](API_OUTLINE.md), [공통 계약](COMMON/API-SPEC/COMMON.md)·16개영역 API 정본 | 별도 검토·보완 완료 / 후속 잔여 유지 · draft |
 | 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, [공통 규칙 별도 검토·보완 완료](#design-rules-review-20261223), [5-5 별도 검토·보완 완료](#stage5-5-review-20261223), [5-6 별도 검토·보완 완료](#stage5-6-review-20261224), [5-7 별도 검토·보완 완료](#stage5-7-review-20261224), [5-8 별도 검토·보완 완료](#stage5-8-review-20261224), 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료. [5차 종합과 5단계 완료](#stage5-recheck-5-gate) |
-| 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | [1차 완료](#stage6-round1-result) · [2~5차](#stage6-plan) 미착수 |
+| 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | [1·2차 완료](#stage6-round2-result) · [3~5차](#stage6-plan) 미착수 |
 | 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | 미착수 |
 | 8 | 전체 통합 검수 | 고객→프로젝트→업무→문서→청구/입금 등 연결 흐름과 세 언어·세션·복귀를 검증, 발견 수정·재확인 | 미착수 |
 | 9 | 제공·배포 준비 | 실행 환경·비밀 설정·백업/복구·관측·사용 안내·필수 정책을 점검하고 제공 환경에서 검수 | 미착수 |
@@ -133,7 +135,7 @@
 
 ## 진행 기록
 
-> **5-1 당시의 진행 기록**. 5단계 종료 수량은 [5차 대조](#stage5-recheck-5), 이번 수량은 [6단계 1차](#stage6-round1-result)를 따른다.
+> **5-1 당시의 진행 기록**. 5단계 종료 수량은 [5차 대조](#stage5-recheck-5), 현재 수량은 [6단계 2차](#stage6-round2-result)를 따른다.
 >
 > 현재 산출물: [요구 125개](REQUIREMENTS.md), [FE·원본 대응](FE_COVERAGE.md), [기준·후속 확인 28묶음](OPEN_QUESTIONS.md), [기존 BE 대응](EXISTING_BACKEND.md), [기능명세 125개](FUNCTIONAL_SPEC.md), [데이터 관계 125개](DATA_RELATIONSHIPS.md), [API 윤곽과 142개 후보](API_OUTLINE.md). 기능 113개/품질 12개는 요구 관리 단위이며 구현 완료 수가 아니다. 1~4단계의 작성·별도 검토 이력을 보존하며 현재는 **5-1 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**다. Q-018/Q-028·2단계 실행 검증 잔여를 유지하고, 시간 청구의 과거 명세 단정은 [S3-R01](#stage3-draft-20261216) 정정을 적용한다. 아래 회차별 미착수·검토 대기는 당시 이력이며 현재 상태는 위 진행표와 [5-1 별도 검토 기록](#stage5-1-review-20261217)을 따른다. 5-2 이후와 6단계·실제 구현은 미착수다.
 
@@ -8422,3 +8424,258 @@ Name,Name,,Billable,Currency\r\n
 | 5차 | 회차별 변경과 Q별 정책·자료·외부 증거·실행 검증을 다시 분류하고 의존성에 따른 구현 순서와 7단계 착수 가능 범위를 별도 판단한다. |
 
 **6단계 1차 요구사항·FE·기능명세 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. 계약 draft. 2~5차, 6단계 전체 판정, 실제 구현·실행 검증·외부 실연동은 미착수다.
+
+<a id="stage6-round2"></a>
+## 6단계 2차 · 기능명세·데이터 관계·DB 전체 설계 정합성
+
+2026-12-29 KST · 시작 main, `6d8c0e317e6adb0bd9aed629ad099c2092d6f375`, 로컬 origin/main보다 7커밋 앞섬. 기존 diff·staged·미추적 없음. [계획](#stage6-plan)의 두 번째 검토로 [1차 인계](#stage6-round1-result)를 받았다. 범위는 설계와 저장소 정적 대조다. 전체 HTTP 동작과 회차를 가로지르는 장애 주입·운영 검증은 수행하지 않았다.
+
+### 조사 순서와 근거
+
+1. [진행표](DETAILED_DESIGN_PLAN.md)와 5-1~29 작성·별도 검토의 구간을 나누어 기존 발견 1,064개와 완료 기록, [1차](#stage5-recheck-1) 18·[2차](#stage5-recheck-2) 22·[3차](#stage5-recheck-3) 24·[4차](#stage5-recheck-4) 24·[종합](#stage5-recheck-5) 7개의 영향을 확인했다. 앞선 검토의 자료 계보는 유지하고, 저장 판정은 현재 열·소유자·실제 소비에서 다시 시작했다. 가입 초기 공급·권한 회수, 파일 사본·시간 편입, 위임·입금·폼 응답, CSV·구독·조회 권한, 공통 이행과 파기를 각각 다시 연결했다.
+2. 5단계 종료 6a5f349f 이후 AGENT·FE·BE·원본·기존 검수 자료 변경은 없다. [1차 요구별 근거](#stage6-round1-items)의 제품 결정·G·B/R·TG·정정 기록, 원 관찰과 현행 채택 구분을 재사용했다. 두 앱 import 도달 범위(User 939·Admin 15), 125행의 소비 파일·회귀 파일, 원본 흐름 134개와 직접 대응 186쌍(106요구)을 다시 대조했다. 나머지 19개는 결정·공통 기준 등 해당 근거를 따른다. 단순 파일 수·시험 이름으로 실제 저장이나 통과를 판정하지 않았다.
+3. 각 기능의 값 생성·숨김·취소·복귀에서 [관계](DATA_RELATIONSHIPS.md#data-physical-review)를 거쳐 DB 표와 열을 지정했다. 반대로 23개 정본의 물리 사전·본문 추가 열·판별식·이행 조건과 [Prisma 및 SQL 전개](EXISTING_BACKEND.md#stage6-physical)에서 출발해 저장 주체와 같은 업무의 실패 사례를 찾았다. 공용 파일의 뒤 절 확장, 부모 쪽 키, FK 필수성, 순번, 읽기 전용 및 무저장도 포함했다. API는 입력·반환 및 귀속에 직접 닿는 계약만 확인했다.
+4. 현행 AGENT에서 PM의 행위자·제공 경계와 UXUI의 현행 화면·이탈·복귀를 적용했다. BACKEND_AGENT의 업무별 소유·명시적 port·조정자·같은 TransactionContext, FRONT_AGENT의 목/운영 분리·입력/요청 세대·언어/IME/초점 유지, DB_SCHEMA의 실제 이름·타입·시각·제약·한글 설명, COMMON의 민감값 제거·오류·환경별 전환을 아래 반례에 적용했다. FE·BE 주석과 Prisma 한글 설명은 구현 때 검증한다. 실제 DB COMMENT와 권한 검증 결과를 문서로 대체하지 않는다.
+
+### 처음 발견과 수정 후 판정
+
+| ID·중요도 | 최초 불일치와 영향 | 직접 보완·검사한 반례 |
+| --- | --- | --- |
+| S62-01 Minor | 현재 필드·제거 표·주석 수를 서로 다른 시점에서 세면 재생성된 표나 동적 UTC 전환을 누락한다. 기존 주석의 공백도 신규 제약 설명만으로 메울 수 없다 | EXISTING_BACKEND에서 실명별 열·FK·변경 범위, UTC 17열, 열 개명과 과거 제거를 재산출했다. 승인된 새 migration과 실제 카탈로그 대조는 후속이다 |
+| S62-02 Major | TEAM·PRJ-001에서 DIRECT와 명령으로 참여는 입증해도 어느 W/M 판 사이에서 발생했는지 식별되지 않았다. 두 Owner와 동시 초대에서 무관한 변경과 회수 후 복귀를 구분하지 못한다 | WORKSPACE_TEAM의 기존 사건에 결과 접근 판과 DIRECT 대상·종류 추가, PROJECT-03·D02·04에 연결했다. 원 처리자≠참여자, 같은 시각, 과거 명령 정리, 소속 판 공백을 재대조했다. 연속성 부재는 허가 중지다 |
+| S62-03 Major | K만 유실되면 미접수와 같은 모습이다. 논리적 필수 이력 port만으로는 독립 조회 키·실제 보존 대상·승인 관찰과 내부 확정의 분리를 구현하기 어렵다 | DB 공통·LEDGER·SCHEDULING·SUBSCRIPTION과 D16에 [최소 증거](COMMON/DB-SCHEMA/COMMON.md#transition-evidence) 규격 추가. 소유자별 실물 키, 별도 단계·보안 쌍과 대상, 무변경·유실·회신 중복·동시 유실의 한계를 재검사했다. 단일 원본만 필요한 흐름은 추가 기록하지 않는다 |
+| S62-04 Major | 공통의 최종 검사 뒤 구 writer를 끄거나 FORM의 새 쓰기 개방 후 구 경로를 막으면 그 사이 예전 전체 저장이 게시 사본·숨은 값을 덮을 수 있다 | DB 공통과 FORM 이행 순서를 읽기 호환 → 구 쓰기 중지·진행분 배출 → 마지막 대조 → 제한 경로 개방으로 정렬했다. 다른 정본에도 적용해 구 코드 복귀·이미 허가한 발송·부분 전환에서 재송신을 막았다 |
+| S62-05 Major | D02 일반 가입·D05 제출 비교 순번, 정리 후 D06 부모, D11 목표와 검사 달력 수, D12 공간 설정이 요약과 개별 정본에서 서로 다르게 해석될 수 있었다 | DATA_RELATIONSHIPS의 사전과 해당 요구에 공급 시점·부모 보존·전체/개별 관계·가상값 경계를 복원했다. 가입 확인 재도착, 시간 있는 작업 정리, 다른 달력만 선택, 성공 후 설정 행 유실을 대입했다 |
+| S62-06 Minor | CompanyCommand의 보완 절에 있는 실행 비교 두 열이 최초 열 표에 없어 표만 이행하면 이전 로그인 요청의 실행 조건을 잃는다 | COMPANY의 동일 사전에 bindingVersion·executionHash를 반영했다. BOUND에서만 실행 지문 필수, 종결 후에는 비운다. 입력 대조와 세대 대조를 분리하고 새 열로 두 번 세지 않았다 |
+| S62-07 Major | QUA-005·010·011에서 보존이 끊긴 직후의 재실행·복원·대사를 Q-005로 역추적할 수 없었다. 양방향 표가 같은 수로 누락됐다 | 요구·기능·관계·Q 역색인을 같이 고쳤다. 결과 만료와 중복 방지 종료, 백업의 실제 파기, 공급자 증거 단절을 구분했다. 기간·공급자·측정은 확정하지 않았다 |
+| S62-08 Major | 영향 재검사에서 D12 확장의 T1을 기본 세 동작처럼 해석하면 06·08 대상이나 09 캡처가 빠지고, 단순 사건 머리만으로는 CSV의 같은 수·다른 행 대체와 내용 손상을 구분할 수 없었다 | LEDGER·EXPENSE_IMPORT_EXPORT·DB 공통을 재보완했다. E 최초 집합과 준비 완료 바이트, U 원천의 세 검산을 다른 단계로 고정하고 실제 원본과 같은 32바이트로 대조한다. E 파기 뒤 U 검산은 유지한다 |
+
+<a id="stage6-round2-models"></a>
+### 저장 객체에서 소비 근거로 · 23개 정본과 D01~16
+
+신규 표 후보는 기존 109개와 이번 공통 근거 1개, 총 110개다. 열·제약·enum·읽기 port·파일 목적·기존 명령의 동작 확장은 별도 표가 아니다. 순번 객체 AuthIssueOrderSeq·TaskListOrderSeq·TimeEntryOrderSeq·ServiceLibraryOrderSeq도 별도다. 롤백으로 건너뛴 값은 누락 증거가 아니며 복구 시 발급 고수위를 별도 확인한다. 아래는 **최초 물리 정의 문서** 기준이다. WorkspaceTaskSourceRevision은 TASK에 정의된 Workspace 소유, AuthInvitationAttempt는 WORKSPACE_TEAM에 정의된 Auth 소유다. 기존 32개와 과거 제거는 [별도 실명표](EXISTING_BACKEND.md#stage6-physical)에 분리했다.
+
+| 영역·정본 | 신규 후보 수와 실명 | 소비 요구군 | 열·관계·제약·열람/종료의 역검사 | 결과 또는 보완 후 확인 ID |
+| --- | --- | --- | --- | --- |
+| D16 · [COMMON](COMMON/DB-SCHEMA/COMMON.md) | 1 · TransitionEvidence | QUA-002·005·010·011 | 업무 원장과 독립된 단계 PK로 접수 유실·실제 효과·파기를 대조한다. 공용 DML이나 업무 payload 저장은 허용하지 않는다 | S62-02·03·04·08 |
+| D01 · [AUTH](COMMON/DB-SCHEMA/AUTH.md) | 6 · AuthEmailIdentity, AuthRegistrationAttempt, AuthChallenge, AuthChallengeOperation, AccountDeletionConfirmation, AuthSessionEvent | AUTH-001~006, SET-007, ADM | 기존 4표에 자격·시도·목적별 세대·확인 및 세션별 사건을 연결한다. 발급 순번과 회전 사건은 별개다. 로그인 뒤 같은 세대의 지연 요청과 새 로그인 세대를 분리한다 | S62-01 |
+| D01 · [USER_SETTINGS](COMMON/DB-SCHEMA/USER_SETTINGS.md) | 3 · UserDisplayProfile, UserNotificationPreference, UserSettingsCommand | SET-004·005 | 계정 PK, 사진 PERSONAL 복합 참조. 초기 표시 복사와 알림 가상 기본값, 실제 변경과 무변경 결과를 구분한다. 이메일 확인·발송 근거로 쓰지 않는다 | 확인 |
+| D02 · [WORKSPACE_TEAM](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md) | 4 · WorkspaceInvitation, WorkspaceMemberProject, WorkspaceMembershipEvent, AuthInvitationAttempt | TEAM, AUTH, NAV-001, PRJ-001 | 가입 전 사용자 NULL, 활성 쌍 부분 유일, 사람 Actor와 대상 M의 동일인 확인. 소속 판과 공간 판을 각각 추적한다. 직접 참여와 선택 초대를 섞지 않는다 | S62-01·02 |
+| D03 · [CLIENT](COMMON/DB-SCHEMA/CLIENT.md) | 7 · Client, ClientContact, ClientTag, ClientTagAssignment, ClientField, ClientFieldValue, ClientCommand | CLI-001~005 | 고객→기본 담당자 지연 FK와 담당자→고객 즉시 FK, 태그와 고객별 정의 값의 W를 맞춘다. 정의 삭제와 연결 값 제거는 한 T다. 선점 주소로 고객을 병합하지 않는다 | S62-05 |
+| D04 · [PROJECT](COMMON/DB-SCHEMA/PROJECT.md) | 5 · ProjectBoard, Project, ProjectTag, ProjectTagAssignment, ProjectCommand | PRJ-001~006 | 고객·프로젝트·공간 3열 비부분 키와 고객 불변 검사를 구분한다. 보드와 카드 판, 태그 사전과 연결, 생성 시 DIRECT를 함께 대조한다 | S62-02 |
+| D05 · [TASK](COMMON/DB-SCHEMA/TASK.md) | 12 · Task, TaskSubtask, TaskActivity, TaskImage, TaskCommand, TaskStatusDisplay, TaskTemplate, TaskTemplateItem, TaskTemplateSubtask, TaskTemplateImage, TaskApplyResult, WorkspaceTaskSourceRevision | TSK, TIM-001·002 | 작업·상세 판, 하위 순서·활동 순번과 이미지 슬롯, 템플릿 원본·독립 COPY·적용별 taskId를 비교한다. 적용 감지 값은 Workspace 소유다. 정리 뒤 시간의 작업 FK는 유지한다 | S62-05 |
+| D06 · [TIME](COMMON/DB-SCHEMA/TIME.md) | 2 · TimeEntry, TimeSaveCommand | TIM, INV-004 | P·M·A·선택 작업 FK, 정수 초와 nullable 요율·금액 쌍, TIMER의 실행 키와 의도 키를 검사한다. 출처 없는 이행 예외는 신규 입력에 허용하지 않는다 | 확인 |
+| D07 · [SERVICE](COMMON/DB-SCHEMA/SERVICE.md) | 3 · ServiceCategory, Service, ServiceCommand | SVC, PRO-002, INV-003 | 분류별 출처 유일과 반복 복사 허용, 목록 순번과 문서 선택 당시 값 분리. 편집 종료로 과거 사본이 달라지지 않는다 | 확인 |
+| D08 · [PROPOSAL](COMMON/DB-SCHEMA/PROPOSAL.md) | 7 · Proposal, ProposalPackage, ProposalDelivery, ProposalDeliveryAttempt, ProposalCommand, ProposalAutomationSettings, ProposalAutomationRule | PRO | 패키지 귀속·선택 집합, 전달본과 시도 번호·허가·외부 판정을 분리한다. 후속 내용은 설정 판과 예약 유형 출처를 보존하며 자동 실행하지 않는다 | 확인 |
+| D08 · [CONTRACT](COMMON/DB-SCHEMA/CONTRACT.md) | 2 · Contract, ContractCommand | CON | 고객·P·회사 키, 서명자 귀속과 작성자 일치, 서명 뒤 전이 금지. 고정 SOW·브랜드와 브라우저 가이드를 분리한다 | 확인 |
+| D09 · [INVOICE](COMMON/DB-SCHEMA/INVOICE.md) | 10 · Invoice, InvoiceNumberCounter, InvoiceItem, InvoiceTimeSnapshot, InvoiceTimePreparation, InvoiceCommand, InvoiceDelivery, InvoiceDeliveryTime, InvoiceDeliveryAttempt, InvoiceReceipt | INV-001~004·006~008, TIM-004, LED-001·002 | 공간 번호와 문서 판, 일반/시간 항목의 조건부 열, 준비·사본·전달별 점유, 입금별 결과 판과 잔액을 대조한다. 항목 정렬용 지연 UNIQUE는 FK 부모가 아니다 | 확인 |
+| D09 · [PAYMENT_CONNECTION](COMMON/DB-SCHEMA/PAYMENT_CONNECTION.md) | 5 · PaymentConnection, PaymentConnectionAttempt, PaymentConnectionExchange, PaymentConnectionEvidence, PaymentConnectionWrite | INV-009 | W 연결·시도 세대·허가된 교환·회신 출처·설정 판을 나눈다. 늦은 승인은 현재 연결과 대사한다. 카드 설정에 실제 과금 자격을 저장하지 않는다 | 확인 |
+| D10 · [FORM](COMMON/DB-SCHEMA/FORM.md) | 11 · Form, FormContent, FormSettings, FormPublication, FormShare, FormShareLease, FormShareEvidence, FormCommand, FormSubmission, FormSubmissionGeneration, FormResponse | FRM | 두 판→게시본, 공유·처리권·증거, 공개 의도·세대·응답 접수의 귀속을 대조한다. 명시된 공유만 고객과 연결한다. 숨김과 erasedAt은 별도다 | S62-04 |
+| D11 · [SCHEDULING](COMMON/DB-SCHEMA/SCHEDULING.md) | 8 · CalendarConnection, CalendarItem, CalendarConnectionAttempt, CalendarConnectionEvidence, CalendarCommand, EventType, EventTypeCalendar, EventTypeCommand | SCH, PRO-006 | 연결별 순번·목록 판·현재 선택, 검증 시도·증거, 유형 세대와 목표/가용 확인 달력의 복합 FK를 검사한다. 슬롯은 조회 결과다 | S62-03·05 |
+| D12 · [LEDGER](COMMON/DB-SCHEMA/LEDGER.md) | 3 · ManualIncome, LedgerDisplaySetting, LedgerCommand | LED-001~007, NAV-003 | 수동 원본의 생성/삭제와 입금 투영, 공간 표시 판의 무이력 기본, 지문·명령 상태와 별도 전이 근거를 확인한다. 9개 동작에서 공용 PK 유지 | S62-03·05·08 |
+| D12 · [EXPENSE](COMMON/DB-SCHEMA/EXPENSE.md) | 3 · ExpenseCategory, Expense, ExpenseCommandTarget | LED-003~005·007 | 작업공간 귀속·당시와 최종 M/A, 개인 경로별 연결과 잠금, 원본·대상별 판·성공 집합을 확인한다. 분류 이름·색 중복 허용, PERSONAL 부분 유일 | 확인 |
+| D12 · [EXPENSE_IMPORT_EXPORT](COMMON/DB-SCHEMA/EXPENSE_IMPORT_EXPORT.md) | 4 · ExpenseExport, ExpenseExportRow, ExpenseImport, ExpenseImportRow | LED-006·007, SET-008 | 준비 당시 순서·증인·조건·현재 권한, 반입별 논리 순서·물리 줄·비용 ID를 대조한다. K의 CSV 두 확장과 최초 판 배타성을 검사한다 | S62-03·08 |
+| D13 · [SUBSCRIPTION](COMMON/DB-SCHEMA/SUBSCRIPTION.md) | 6 · ProductSubscriptionCommand, ProductPurchaseIntent, ProductSubscription, ProductSubscriptionReceipt, ProductCancellationIntent, ProductCancellationFeedback | SUB | 상품 견적·허가·대사와 실제 구독·영수증을 분리한다. 예약 ID의 비부분 키와 활성 예약 부분 유일, 의견 한 건 및 종결 후 성공 유일성을 확인한다 | S62-03 |
+| D14 · [COMPANY](COMMON/DB-SCHEMA/COMPANY.md) | 3 · WorkspaceCompany, PortalSettings, CompanyCommand | AUTH-007, SET-001~003, CLI-006 | 회사·포털 일대일, 설정·브랜드·포털 판과 업무별 keyVersion을 구분한다. 두 원본 최초 저장과 이미 확정된 값의 유실은 다른 경로다 | S62-05·06 |
+| D14 · [INVOICE_SETTINGS](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md) | 3 · InvoiceDefaults, InvoicePresentation, InvoiceSettingWrite | INV-005, AUTH-001·002·004 | W별 기본값과 표시 원본 각 1, 가입과 같은 T에 판 0을 공급한다. 이전 결과와 실제 두 현재 판을 구분한다. 초기값 유실은 읽기로 채우지 않는다 | S62-05 |
+| D15 · [READ_MODELS](COMMON/DB-SCHEMA/READ_MODELS.md) | 0 · 없음 | PUB, NAV-002~004, PRJ-006, BEN, LED-008, SET-006·008 | 영속 모델과 신규 색인 0개. 업무별 허용 집합에 대한 재조회·정적 자원·현 문서 상태다. 메일 열람이나 열린 상세도 이전 허가를 재사용하지 않는다 | S62-05 |
+| D16 · [ASSET](COMMON/DB-SCHEMA/ASSET.md) | 2 · AssetObject, AssetLink | QUA-009 및 첨부 업무 | 수신 목적·실물 버전·범위와 현재/복사/당시 슬롯을 나눈다. 부모와 원본을 현재 권한으로 확인한다. AssetBinding은 공개 협력 계약으로 열/표를 추가하지 않는다 | 확인 |
+
+<a id="stage6-round2-items"></a>
+### 요구에서 데이터로 · 125개 판정
+
+왼쪽은 실제 행동과 원본·소스까지 이어지는 기능명세, 그 옆은 관계 절이다. D 번호는 핵심 원본·참조를 표시한다. 공통 W/M·자격·전이 근거가 필요한 모든 행에 중복 표기하지 않았다. ‘보완’ 번호는 S62다. ‘확인’은 해당 저장/무저장 설계가 성립한다는 판정이다. ‘조건부’는 [Q별 차단과 재개 근거](OPEN_QUESTIONS.md#stage5-recheck-5-open) 중 특히 자격·초기 공급·권리·원본·저장소·공급자·파기·검증에 따라 해당 경로를 닫는 경우다. 두 판정 모두 실제 정책과 실행 검증을 면제하지 않는다. 마지막 열은 직접 연결된 Q 번호다.
+
+| 요구·기능 | 데이터 관계·소유 | 보존할 사실·실패 경계 또는 무저장 근거 | 최종 판정 | Q |
+| --- | --- | --- | --- | --- |
+| [REQ-PUB-001](FUNCTIONAL_SPEC.md#fn-req-pub-001) | [D15 홈 콘텐츠·가입 선택](DATA_RELATIONSHIPS.md#data-req-pub-001) | 진입 의도만 인계하고 User 생성은 가입 확정 때다 | 확인 | 023 |
+| [REQ-PUB-002](FUNCTIONAL_SPEC.md#fn-req-pub-002) | [D15 업무 소개·FAQ](DATA_RELATIONSHIPS.md#data-req-pub-002) | 탐색 상태에 고객·프로젝트 행을 만들지 않는다 | 확인 | 023·025 |
+| [REQ-PUB-003](FUNCTIONAL_SPEC.md#fn-req-pub-003) | [D15·D13 가격표](DATA_RELATIONSHIPS.md#data-req-pub-003) | 비교 주기와 가입 선택은 구매 견적·승인 증명이 아니다 | 확인 | 002·021 |
+| [REQ-PUB-004](FUNCTIONAL_SPEC.md#fn-req-pub-004) | [D15 후기 자료](DATA_RELATIONSHIPS.md#data-req-pub-004) | 허용된 출처만 노출하고 실제 고객 후기로 이행하지 않는다 | 확인 | 023 |
+| [REQ-PUB-005](FUNCTIONAL_SPEC.md#fn-req-pub-005) | [D15 기사](DATA_RELATIONSHIPS.md#data-req-pub-005) | 언어·검색·분류·6개 페이지가 바뀌어도 정적 원문은 같다 | 확인 | 023 |
+| [REQ-PUB-006](FUNCTIONAL_SPEC.md#fn-req-pub-006) | [D15 도움말](DATA_RELATIONSHIPS.md#data-req-pub-006) | 명시 제출 검색·목차·이력 이동은 해당 언어 자료에서 복원한다 | 확인 | 023 |
+| [REQ-PUB-007](FUNCTIONAL_SPEC.md#fn-req-pub-007) | [D15 반응](DATA_RELATIONSHIPS.md#data-req-pub-007) | 기사별 Provider 수명까지만 유지하고 평가 집계는 생성하지 않는다 | 확인 | 005·023 |
+| [REQ-PUB-008](FUNCTIONAL_SPEC.md#fn-req-pub-008) | [D15 지원 경로](DATA_RELATIONSHIPS.md#data-req-pub-008) | 복귀 위치와 기존 SupportRequest 접수를 분리한다 | 확인 | 023·027 |
+| [REQ-PUB-009](FUNCTIONAL_SPEC.md#fn-req-pub-009) | [D15 회사·약관](DATA_RELATIONSHIPS.md#data-req-pub-009) | 외부 목적지 안내를 수신·동의 사실로 저장하지 않는다 | 확인 | 023 |
+| [REQ-PUB-010](FUNCTIONAL_SPEC.md#fn-req-pub-010) | [D15 양식 목록](DATA_RELATIONSHIPS.md#data-req-pub-010) | 유형·업종·검색·24개 단위는 문서 사본과 독립이다 | 확인 | 023·025 |
+| [REQ-PUB-011](FUNCTIONAL_SPEC.md#fn-req-pub-011) | [D15 양식 자원](DATA_RELATIONSHIPS.md#data-req-pub-011) | 배포된 형식과 선택 안내를 나누고 파일 수신 이력을 만들지 않는다 | 확인 | 023·027 |
+| [REQ-PUB-012](FUNCTIONAL_SPEC.md#fn-req-pub-012) | [D15 공개 계산기](DATA_RELATIONSHIPS.md#data-req-pub-012) | 행별 계산·로고는 방문 초안이다. 가입해도 Invoice·AssetLink 없음 | 확인 | 002·013·023 |
+| [REQ-AUTH-001](FUNCTIONAL_SPEC.md#fn-req-auth-001) | [D01·D02·D14 가입 시도](DATA_RELATIONSHIPS.md#data-req-auth-001) | 일반 가입만 자격·소속·사람·초기 원본 공동 확정. 중복 주소는 주체 증명이 아니다 | 보완 05 → 조건부 | 003·004·005·027 |
+| [REQ-AUTH-002](FUNCTIONAL_SPEC.md#fn-req-auth-002) | [D01·D02 외부 계정](DATA_RELATIONSHIPS.md#data-req-auth-002) | 공급자와 검증 주체로 연결한다. 기존 로그인은 초기 W를 다시 만들지 않는다 | 보완 05 → 조건부 | 003·004·005·027 |
+| [REQ-AUTH-003](FUNCTIONAL_SPEC.md#fn-req-auth-003) | [D01·D02 기기·세션](DATA_RELATIONSHIPS.md#data-req-auth-003) | 회전 사건과 로그인 세대를 분리하고 로그아웃은 원 세대만 종료한다 | 조건부 | 004·005·027 |
+| [REQ-AUTH-004](FUNCTIONAL_SPEC.md#fn-req-auth-004) | [D01·D02 확인](DATA_RELATIONSHIPS.md#data-req-auth-004) | 재발급은 이전 자격을 닫는다. 가입 확인과 가입용 원시도는 한 번만 소모한다 | 보완 05 → 조건부 | 003·004·005·027 |
+| [REQ-AUTH-005](FUNCTIONAL_SPEC.md#fn-req-auth-005) | [D01 복구](DATA_RELATIONSHIPS.md#data-req-auth-005) | 실계정 존재와 공개 접수를 분리한다. 변경 차단선 이전 자격으로 복구하지 않는다 | 조건부 | 004·005·027 |
+| [REQ-AUTH-006](FUNCTIONAL_SPEC.md#fn-req-auth-006) | [D01 추가 인증](DATA_RELATIONSHIPS.md#data-req-auth-006) | 목적·기기·제한 문맥이 다른 확인은 소모·세션 발급 불가 | 조건부 | 004·005·027 |
+| [REQ-AUTH-007](FUNCTIONAL_SPEC.md#fn-req-auth-007) | [D02·D14 초기 회사](DATA_RELATIONSHIPS.md#data-req-auth-007) | 최초 완료 전 회사 0건 허용. 완료 때 포털과 한 쌍이며 팀 이메일은 초대가 아니다 | 보완 05 → 조건부 | 002·003·005·025 |
+| [REQ-NAV-001](FUNCTIONAL_SPEC.md#fn-req-nav-001) | [D01·D02 현재 공간](DATA_RELATIONSHIPS.md#data-req-nav-001) | 활성 소속·현재 사람·접근 판을 확인한다. 이전 방문은 권한 근거가 아니다 | 확인 | 003·004·005 |
+| [REQ-NAV-002](FUNCTIONAL_SPEC.md#fn-req-nav-002) | [D15·D02 검색](DATA_RELATIONSHIPS.md#data-req-nav-002) | 여섯 원본과 최근 20개를 재인가한다. 바로가기·별칭은 거래나 최근 결과를 늘리지 않는다 | 확인 | 002·003·004·005·011·012·013·015·025·026 |
+| [REQ-NAV-003](FUNCTIONAL_SPEC.md#fn-req-nav-003) | [D15·D09·D12 대시보드](DATA_RELATIONSHIPS.md#data-req-nav-003) | 허용 사건과 전체 조건을 읽는다. 발행·미수는 실제 입금에 더하지 않는다 | 확인 | 002·003·004·005·009·011·012·013·014·015·016·018·026·027 |
+| [REQ-NAV-004](FUNCTIONAL_SPEC.md#fn-req-nav-004) | [D15 직접 진입](DATA_RELATIONSHIPS.md#data-req-nav-004) | 대상·복귀 상태 재검사. 오류 경로로 잘못된 ID를 생성하지 않는다 | 확인 | 003·004·005·026 |
+| [REQ-CLI-001](FUNCTIONAL_SPEC.md#fn-req-cli-001) | [D03 고객·담당자](DATA_RELATIONSHIPS.md#data-req-cli-001) | 최초 한 쌍의 상호 FK를 같은 T에서 완성한다. 이메일 중복은 동일인 증거가 아니다 | 확인 | 003·005·006 |
+| [REQ-CLI-002](FUNCTIONAL_SPEC.md#fn-req-cli-002) | [D03 목록](DATA_RELATIONSHIPS.md#data-req-cli-002) | 검색·정렬 전에 허용 고객을 정하고 태그 수로 고객 수가 늘지 않는다 | 확인 | 003·006·025·026·027 |
+| [REQ-CLI-003](FUNCTIONAL_SPEC.md#fn-req-cli-003) | [D03·D04·D09·D10 연결 상세](DATA_RELATIONSHIPS.md#data-req-cli-003) | 고객 일치와 각 프로젝트·입금·공유 귀속을 함께 검사한다 | 확인 | 002·003·005·006·013·027 |
+| [REQ-CLI-004](FUNCTIONAL_SPEC.md#fn-req-cli-004) | [D03 정의·값](DATA_RELATIONSHIPS.md#data-req-cli-004) | 공간 정의 개명은 값의 ID를 유지하고 삭제 때 그 정의 값만 같이 정리한다 | 조건부 | 003·005·006·025·026 |
+| [REQ-CLI-005](FUNCTIONAL_SPEC.md#fn-req-cli-005) | [D03·D16 이미지](DATA_RELATIONSHIPS.md#data-req-cli-005) | 수신 뒤 고객 갱신 실패 시 이전 슬롯이 유효하다. 미연결 파일만 정리한다 | 조건부 | 003·005·006·027 |
+| [REQ-CLI-006](FUNCTIONAL_SPEC.md#fn-req-cli-006) | [D14·D16 포털](DATA_RELATIONSHIPS.md#data-req-cli-006) | 공간 회사와 일대일. 고객별 설정을 만들지 않고 기존 헤더 참조를 확인한다 | 보완 06 → 조건부 | 003·005·020·027 |
+| [REQ-PRJ-001](FUNCTIONAL_SPEC.md#fn-req-prj-001) | [D04·D02·D03 프로젝트](DATA_RELATIONSHIPS.md#data-req-prj-001) | 고객은 생성 후 고정한다. DIRECT·보드·접근 판과 생성 사건을 같이 기록한다 | 보완 02 → 조건부 | 003·005·007 |
+| [REQ-PRJ-002](FUNCTIONAL_SPEC.md#fn-req-prj-002) | [D04 보드](DATA_RELATIONSHIPS.md#data-req-prj-002) | 전체 순서와 고객별 부분 목록을 분리하고 가려진 카드 수를 새지 않게 한다 | 확인 | 002·003·007·013·026 |
+| [REQ-PRJ-003](FUNCTIONAL_SPEC.md#fn-req-prj-003) | [D04 단계](DATA_RELATIONSHIPS.md#data-req-prj-003) | 보드 이동 때 밀린 위치까지 검사한다. 완료 단계로 실제 입금을 만들지 않는다 | 확인 | 003·005·007·026 |
+| [REQ-PRJ-004](FUNCTIONAL_SPEC.md#fn-req-prj-004) | [D04 이름·태그](DATA_RELATIONSHIPS.md#data-req-prj-004) | 사전 개명과 한 카드 연결 해제의 영향 범위가 다르다 | 확인 | 003·005·007 |
+| [REQ-PRJ-005](FUNCTIONAL_SPEC.md#fn-req-prj-005) | [D04·D06 조건](DATA_RELATIONSHIPS.md#data-req-prj-005) | 기간과 시간당 단가를 저장한다. 과거 기록 금액에는 소급 적용하지 않는다 | 확인 | 002·003·005·007 |
+| [REQ-PRJ-006](FUNCTIONAL_SPEC.md#fn-req-prj-006) | [D04·D15 개요](DATA_RELATIONSHIPS.md#data-req-prj-006) | 선택 프로젝트의 접근 범위로 제한한다. 개인 비용·다른 프로젝트 사건 제외 | 확인 | 001·002·003·004·005·007·009·011·012·013·014·015·016·018·026·027 |
+| [REQ-TSK-001](FUNCTIONAL_SPEC.md#fn-req-tsk-001) | [D05·D04 생성](DATA_RELATIONSHIPS.md#data-req-tsk-001) | 프로젝트·최초 담당자 범위와 생성 판·사건을 함께 대조한다 | 확인 | 003·005·008 |
+| [REQ-TSK-002](FUNCTIONAL_SPEC.md#fn-req-tsk-002) | [D05 목록·완료](DATA_RELATIONSHIPS.md#data-req-tsk-002) | 고정 상태와 표시 이름 분리. 회수된 담당자를 새 배정으로 재사용하지 않는다 | 확인 | 003·005·008·025·026·027 |
+| [REQ-TSK-003](FUNCTIONAL_SPEC.md#fn-req-tsk-003) | [D05 편집](DATA_RELATIONSHIPS.md#data-req-tsk-003) | 부모와 상세 판의 적용 필드를 구분한다. 낡은 저장으로 댓글을 덮지 않는다 | 확인 | 003·005·008 |
+| [REQ-TSK-004](FUNCTIONAL_SPEC.md#fn-req-tsk-004) | [D05 하위](DATA_RELATIONSHIPS.md#data-req-tsk-004) | 부모·공간·순번·담당자를 확인한다. 부모 완료와 하위 체크는 독립이다 | 확인 | 003·005·008 |
+| [REQ-TSK-005](FUNCTIONAL_SPEC.md#fn-req-tsk-005) | [D05 댓글·활동](DATA_RELATIONSHIPS.md#data-req-tsk-005) | 사건 당시 이름·제목·순번은 보존하고 열람은 현재 작업 권한으로 판단한다 | 확인 | 003·005·008 |
+| [REQ-TSK-006](FUNCTIONAL_SPEC.md#fn-req-tsk-006) | [D05 상태 표시](DATA_RELATIONSHIPS.md#data-req-tsk-006) | 초기 세 상태와 저장본 유실을 구분한다. 이름 변경으로 원 상태 ID는 바뀌지 않는다 | 확인 | 003·005·008 |
+| [REQ-TSK-007](FUNCTIONAL_SPEC.md#fn-req-tsk-007) | [D05·D06 정리](DATA_RELATIONSHIPS.md#data-req-tsk-007) | 작업이 숨겨진 뒤에도 시간 FK·저장 제목은 유지하고 미저장 타이머만 폐기한다 | 보완 05 → 확인 | 003·005·008·009 |
+| [REQ-TSK-008](FUNCTIONAL_SPEC.md#fn-req-tsk-008) | [D05 템플릿](DATA_RELATIONSHIPS.md#data-req-tsk-008) | 목록과 이름은 공간 원본이다. 실제 수행 작업과 같은 행을 공유하지 않는다 | 확인 | 003·005·008·027 |
+| [REQ-TSK-009](FUNCTIONAL_SPEC.md#fn-req-tsk-009) | [D05·D16 구성 항목](DATA_RELATIONSHIPS.md#data-req-tsk-009) | 하위 체크·이미지 슬롯은 명시 저장 때만 교체한다. 숨긴 사본은 결과에 재노출하지 않는다 | 조건부 | 003·005·008·026·027 |
+| [REQ-TSK-010](FUNCTIONAL_SPEC.md#fn-req-tsk-010) | [D05·D16 적용](DATA_RELATIONSHIPS.md#data-req-tsk-010) | 비교 순번과 결과별 새 작업 ID를 대조한다. 이미지 COPY 하나라도 실패하면 전부 취소한다 | 보완 05 → 조건부 | 003·005·008·009·026·027 |
+| [REQ-TIM-001](FUNCTIONAL_SPEC.md#fn-req-tim-001) | [D06·D04 수동](DATA_RELATIONSHIPS.md#data-req-tim-001) | 수행 소속과 입력 Actor를 분리한다. 요율 NULL과 0은 서로 다르다 | 보완 05 → 확인 | 002·003·005·009 |
+| [REQ-TIM-002](FUNCTIONAL_SPEC.md#fn-req-tim-002) | [D06·D15 타이머](DATA_RELATIONSHIPS.md#data-req-tim-002) | 브라우저 실행과 정지 후 확정을 분리하고 같은 실행 두 번 저장을 거절한다 | 확인 | 002·003·004·005·009 |
+| [REQ-TIM-003](FUNCTIONAL_SPEC.md#fn-req-tim-003) | [D06 보고](DATA_RELATIONSHIPS.md#data-req-tim-003) | 업무일·원시 초와 기록별 금액을 합한다. 페이지와 표본 누적값은 제외한다 | 확인 | 002·003·009·026 |
+| [REQ-TIM-004](FUNCTIONAL_SPEC.md#fn-req-tim-004) | [D06·D09 편입](DATA_RELATIONSHIPS.md#data-req-tim-004) | 선택과 청구 저장은 점유가 아니다. 다른 문서의 유효 전달과 겹칠 때 막는다 | 확인 | 002·003·004·005·009·013·026 |
+| [REQ-SVC-001](FUNCTIONAL_SPEC.md#fn-req-svc-001) | [D07 단가 검색](DATA_RELATIONSHIPS.md#data-req-svc-001) | 공간 원본과 허용된 정적 카탈로그를 분리한다. 검색은 분류를 만들지 않는다 | 확인 | 003·010·026 |
+| [REQ-SVC-002](FUNCTIONAL_SPEC.md#fn-req-svc-002) | [D07 서비스](DATA_RELATIONSHIPS.md#data-req-svc-002) | 단가 0·미분류 허용. 삭제 후 신규 선택을 막고 문서 사본은 보존한다 | 확인 | 002·003·005·010 |
+| [REQ-SVC-003](FUNCTIONAL_SPEC.md#fn-req-svc-003) | [D07 복사](DATA_RELATIONSHIPS.md#data-req-svc-003) | 같은 출처 분류를 재사용해도 새 의도는 다른 서비스다. 원 요청 재생은 같은 결과다 | 확인 | 003·005·010·023 |
+| [REQ-PRO-001](FUNCTIONAL_SPEC.md#fn-req-pro-001) | [D08·D03·D04 생성](DATA_RELATIONSHIPS.md#data-req-pro-001) | 고객·프로젝트 선저장이 끝난 뒤 제안이 실패해도 앞선 원본은 유지한다 | 조건부 | 003·004·005·011·020·023·026·027 |
+| [REQ-PRO-002](FUNCTIONAL_SPEC.md#fn-req-pro-002) | [D08·D07 패키지](DATA_RELATIONSHIPS.md#data-req-pro-002) | 당시 선택 단가와 출처를 고정한다. 이후 원 서비스 개명이 덮어쓰지 않는다 | 확인 | 002·003·004·005·010·011·026 |
+| [REQ-PRO-003](FUNCTIONAL_SPEC.md#fn-req-pro-003) | [D08·D14·D16 표현](DATA_RELATIONSHIPS.md#data-req-pro-003) | 브랜드 사본·사용자 색·표지 연결을 분리하고 전달본은 현재 편집과 독립이다 | 조건부 | 003·004·005·011·020·023·027 |
+| [REQ-PRO-004](FUNCTIONAL_SPEC.md#fn-req-pro-004) | [D08·D16 전달](DATA_RELATIONSHIPS.md#data-req-pro-004) | 의뢰·실행 허가·외부 성공·불명을 구별한다. 효과가 불명이면 재전송 금지 | 조건부 | 002·003·004·005·011·023·026·027 |
+| [REQ-PRO-005](FUNCTIONAL_SPEC.md#fn-req-pro-005) | [D08 수락·보관](DATA_RELATIONSHIPS.md#data-req-pro-005) | 유효 선택과 상태 판을 검사한다. 내부 수락은 고객 서명이나 입금이 아니다 | 확인 | 001·002·003·004·005·011 |
+| [REQ-PRO-006](FUNCTIONAL_SPEC.md#fn-req-pro-006) | [D08·D11 후속 설정](DATA_RELATIONSHIPS.md#data-req-pro-006) | 리마인더와 유형 참조 규칙은 본문 판과 별개다. 삭제 경합에서 유효 대상을 검사한다 | 조건부 | 003·004·005·011·015·017·026·027 |
+| [REQ-CON-001](FUNCTIONAL_SPEC.md#fn-req-con-001) | [D08·D14·D16 계약](DATA_RELATIONSHIPS.md#data-req-con-001) | 당사자·브랜드·SOW를 생성 당시 고정한다. 제안 원본을 변경하지 않는다 | 조건부 | 001·003·004·005·012·023·027 |
+| [REQ-CON-002](FUNCTIONAL_SPEC.md#fn-req-con-002) | [D08 조건](DATA_RELATIONSHIPS.md#data-req-con-002) | 허용된 수행·지급 조건만 저장한다. 표현상 금액과 청구 수납은 분리한다 | 확인 | 002·003·004·005·012·015 |
+| [REQ-CON-003](FUNCTIONAL_SPEC.md#fn-req-con-003) | [D08·D15 유형](DATA_RELATIONSHIPS.md#data-req-con-003) | 같은 계약에서 전환한다. 사용자별 가이드와 검색 위치는 별도 기록하지 않는다 | 확인 | 003·004·005·012·025·026·027 |
+| [REQ-CON-004](FUNCTIONAL_SPEC.md#fn-req-con-004) | [D08 서명](DATA_RELATIONSHIPS.md#data-req-con-004) | 본인·현재 자격·기대판 확인 후 한 번만 저장하고 서명 뒤 본문 변경을 막는다 | 조건부 | 003·004·005·012·027 |
+| [REQ-INV-001](FUNCTIONAL_SPEC.md#fn-req-inv-001) | [D09 조회](DATA_RELATIONSHIPS.md#data-req-inv-001) | 문서 번호·ID 정렬과 검색 조건 밖 상세를 구분한다. 수납액은 입금 원본에서 검산한다 | 확인 | 002·003·005·013·014·026·027 |
+| [REQ-INV-002](FUNCTIONAL_SPEC.md#fn-req-inv-002) | [D09·D14 초안](DATA_RELATIONSHIPS.md#data-req-inv-002) | 번호와 청구·기본값 사본을 함께 확정한다. 반복 설정만으로 다음 문서는 없다 | 조건부 | 002·003·004·005·013·015·020·027 |
+| [REQ-INV-003](FUNCTIONAL_SPEC.md#fn-req-inv-003) | [D09·D16 편집](DATA_RELATIONSHIPS.md#data-req-inv-003) | 전체 항목·첨부 순서·금액을 대조한다. 전달·입금 뒤 수정은 차단한다 | 조건부 | 001·002·003·004·005·010·013·014·020·026·027 |
+| [REQ-INV-004](FUNCTIONAL_SPEC.md#fn-req-inv-004) | [D09·D06 시간](DATA_RELATIONSHIPS.md#data-req-inv-004) | 준비 만료와 문서 고정 사본을 구별한다. 기록별 반올림을 사용한다 | 확인 | 002·003·004·005·009·013·026 |
+| [REQ-INV-005](FUNCTIONAL_SPEC.md#fn-req-inv-005) | [D14 기본값·표시](DATA_RELATIONSHIPS.md#data-req-inv-005) | 두 초기 행과 각 판을 구분한다. 기존 청구의 생성 기본값은 유지한다 | 조건부 | 002·003·004·005·013·014·020 |
+| [REQ-INV-006](FUNCTIONAL_SPEC.md#fn-req-inv-006) | [D09·D14 미리보기](DATA_RELATIONSHIPS.md#data-req-inv-006) | 현재 표현과 당시 시간·입금으로 읽고 전달 사본을 다시 쓰지 않는다 | 확인 | 002·003·005·013·014·020·027 |
+| [REQ-INV-007](FUNCTIONAL_SPEC.md#fn-req-inv-007) | [D09·D16 전달](DATA_RELATIONSHIPS.md#data-req-inv-007) | 수신자·첨부·점유를 동결한다. 미발송 확증 있는 예약 취소에만 해당 점유를 해제한다 | 조건부 | 002·003·004·005·009·013·014·015·026·027 |
+| [REQ-INV-008](FUNCTIONAL_SPEC.md#fn-req-inv-008) | [D09·D12 입금](DATA_RELATIONSHIPS.md#data-req-inv-008) | 입금·누계·문서 판과 결과를 같은 T로 확정한다. 장부는 입금 ID별 한 번 읽는다 | 확인 | 002·003·004·005·013·014·018·022·026·027 |
+| [REQ-INV-009](FUNCTIONAL_SPEC.md#fn-req-inv-009) | [D09 연결](DATA_RELATIONSHIPS.md#data-req-inv-009) | 시도·교환·증거와 현재 카드 허용을 분리한다. 연결만으로 입금·구독을 만들지 않는다 | 조건부 | 003·004·005·014·026·027 |
+| [REQ-FRM-001](FUNCTIONAL_SPEC.md#fn-req-frm-001) | [D10 폼](DATA_RELATIONSHIPS.md#data-req-frm-001) | 작성본·표현 행을 함께 생성한다. 검색 조건으로 초기 표본을 적재하지 않는다 | 확인 | 003·004·005·016·026 |
+| [REQ-FRM-002](FUNCTIONAL_SPEC.md#fn-req-frm-002) | [D10·D16 내용](DATA_RELATIONSHIPS.md#data-req-frm-002) | 질문 키·선택지·순서와 다운로드 슬롯을 같이 검증한다 | 조건부 | 003·004·005·016·026·027 |
+| [REQ-FRM-003](FUNCTIONAL_SPEC.md#fn-req-frm-003) | [D10·D16 설정](DATA_RELATIONSHIPS.md#data-req-frm-003) | 숨긴 로고·배경 원본과 표시 스위치를 구분한다. 내용과 별도 판이다 | 조건부 | 003·004·005·016·020·027 |
+| [REQ-FRM-004](FUNCTIONAL_SPEC.md#fn-req-frm-004) | [D10·D16 게시](DATA_RELATIONSHIPS.md#data-req-frm-004) | 저장된 두 판을 한 게시본으로 고정한다. 재게시 후 과거 응답의 질문은 그대로다 | 보완 04 → 조건부 | 003·004·005·016·027 |
+| [REQ-FRM-005](FUNCTIONAL_SPEC.md#fn-req-frm-005) | [D10·D03·D04 공유](DATA_RELATIONSHIPS.md#data-req-frm-005) | 공유 당시 대상과 전달 시도·증거가 대응한다. 링크만으로 응답 읽기 불가 | 보완 04 → 조건부 | 003·004·005·016·026·027 |
+| [REQ-FRM-006](FUNCTIONAL_SPEC.md#fn-req-frm-006) | [D10 응답](DATA_RELATIONSHIPS.md#data-req-frm-006) | 제출 당시 질문·답변과 허용된 명시 귀속을 읽는다. 이름으로 고객을 추론하지 않는다 | 확인 | 003·004·005·016·026·027 |
+| [REQ-FRM-007](FUNCTIONAL_SPEC.md#fn-req-frm-007) | [D10·D16 공개 제출](DATA_RELATIONSHIPS.md#data-req-frm-007) | 게시 판본·제한 세대·접수·응답·답변 파일을 묶는다. 다른 의도의 파일 거절 | 보완 04 → 조건부 | 005·016·026·027 |
+| [REQ-FRM-008](FUNCTIONAL_SPEC.md#fn-req-frm-008) | [D10 숨김](DATA_RELATIONSHIPS.md#data-req-frm-008) | 응답만 비노출한다. 원문 파기·중복 차단·최소 접수 수명은 별도로 확인한다 | 조건부 | 003·004·005·016·027 |
+| [REQ-SCH-001](FUNCTIONAL_SPEC.md#fn-req-sch-001) | [D11 연결](DATA_RELATIONSHIPS.md#data-req-sch-001) | 동일 연결의 선택 판과 공급자 목록 판을 구분한다. 오류를 빈 일정으로 저장하지 않는다 | 보완 03 → 조건부 | 003·004·005·017·026·027 |
+| [REQ-SCH-002](FUNCTIONAL_SPEC.md#fn-req-sch-002) | [D11 유형](DATA_RELATIONSHIPS.md#data-req-sch-002) | 한 연결의 한 대상과 가용 확인 달력을 구분한다. 새 연결로 기존 유형을 덮지 않는다 | 보완 05 → 조건부 | 003·004·005·015·017·026·027 |
+| [REQ-SCH-003](FUNCTIONAL_SPEC.md#fn-req-sch-003) | [D11 가용](DATA_RELATIONSHIPS.md#data-req-sch-003) | 요일·제외 구간·기준 zone을 저장한다. UTC 경과 시간과 현지 격자를 구분한다 | 보완 05 → 조건부 | 002·003·004·005·015·017·026·027 |
+| [REQ-SCH-004](FUNCTIONAL_SPEC.md#fn-req-sch-004) | [D11·D16 공개 표현](DATA_RELATIONSHIPS.md#data-req-sch-004) | 유형 이름과 로고 슬롯을 재검사한다. 비공개 달력은 내보내지 않는다 | 조건부 | 003·004·005·017·020·026·027 |
+| [REQ-SCH-005](FUNCTIONAL_SPEC.md#fn-req-sch-005) | [D11 공개 슬롯](DATA_RELATIONSHIPS.md#data-req-sch-005) | 현재 허용 범위로 교집합을 계산한다. 후보 선택은 실제 예약을 만들지 않는다 | 조건부 | 002·017·020·026·027 |
+| [REQ-LED-001](FUNCTIONAL_SPEC.md#fn-req-led-001) | [D12·D09 집계](DATA_RELATIONSHIPS.md#data-req-led-001) | 공간 표시 판과 개인 열람권을 분리한다. 실제 입금과 수동 수입만 더한다 | 보완 03·05 → 확인 | 002·003·004·005·014·018·026 |
+| [REQ-LED-002](FUNCTIONAL_SPEC.md#fn-req-led-002) | [D12 수입](DATA_RELATIONSHIPS.md#data-req-led-002) | 수동 삭제와 청구 입금 불변을 구분한다. 응답 유실은 키로 확인한다 | 확인 | 002·003·004·005·014·018·026 |
+| [REQ-LED-003](FUNCTIONAL_SPEC.md#fn-req-led-003) | [D12·D04·D16 비용](DATA_RELATIONSHIPS.md#data-req-led-003) | 업무 공간이 소유하고 고객은 프로젝트에서 파생한다. 명시적 개인 저장은 연결을 해제한다 | 조건부 | 002·003·004·005·015·018·026·027 |
+| [REQ-LED-004](FUNCTIONAL_SPEC.md#fn-req-led-004) | [D12 분류](DATA_RELATIONSHIPS.md#data-req-led-004) | 이름 중복은 허용한다. 잠금 PERSONAL을 이름으로 추론하거나 자동 공급하지 않는다 | 조건부 | 003·004·005·018·026 |
+| [REQ-LED-005](FUNCTIONAL_SPEC.md#fn-req-led-005) | [D12 일괄](DATA_RELATIONSHIPS.md#data-req-led-005) | 기대판 집합과 결과판을 양방향 비교한다. 개인 전환은 관계를 유지하고 청구를 끈다 | 조건부 | 002·003·004·005·018·026 |
+| [REQ-LED-006](FUNCTIONAL_SPEC.md#fn-req-led-006) | [D12 내보내기](DATA_RELATIONSHIPS.md#data-req-led-006) | 현재 페이지와 독립적으로 당시 행을 고정한다. 양 시점 권한이 있어야 내용 열람 가능 | 보완 03·08 → 조건부 | 002·003·004·005·018·026·027 |
+| [REQ-LED-007](FUNCTIONAL_SPEC.md#fn-req-led-007) | [D12 반입](DATA_RELATIONSHIPS.md#data-req-led-007) | 행·실제 비용·판 0 원천이 일대일이다. 수정 뒤에도 원천을 바꾸지 않는다 | 보완 03·08 → 조건부 | 002·003·004·005·018·019·026 |
+| [REQ-LED-008](FUNCTIONAL_SPEC.md#fn-req-led-008) | [D15 은행](DATA_RELATIONSHIPS.md#data-req-led-008) | 소개·모의 진행만 있다. 금융 계좌나 실적을 적재하지 않는다 | 확인 | 003·019·027 |
+| [REQ-SET-001](FUNCTIONAL_SPEC.md#fn-req-set-001) | [D14·D16 회사](DATA_RELATIONSHIPS.md#data-req-set-001) | 신규 W와 최초 회사 저장은 독립이다. 로고 판과 상세 완료를 구분한다 | 보완 06 → 조건부 | 002·003·005·027 |
+| [REQ-SET-002](FUNCTIONAL_SPEC.md#fn-req-set-002) | [D14·D08·D09 브랜드](DATA_RELATIONSHIPS.md#data-req-set-002) | 기본값 변경은 생성된 문서의 사본에 소급하지 않는다 | 보완 06 → 조건부 | 003·005·020·021·023·027 |
+| [REQ-SET-003](FUNCTIONAL_SPEC.md#fn-req-set-003) | [D14 공개 회사](DATA_RELATIONSHIPS.md#data-req-set-003) | 공개 설정과 허용 필드만 읽는다. slug가 내부 접근 자격은 아니다 | 보완 06 → 조건부 | 003·005·020·023·027 |
+| [REQ-SET-004](FUNCTIONAL_SPEC.md#fn-req-set-004) | [D01·D16 표시](DATA_RELATIONSHIPS.md#data-req-set-004) | 본인 사진과 표시 이메일은 로그인 자격·회사 로고와 독립이다 | 조건부 | 003·004·005·027 |
+| [REQ-SET-005](FUNCTIONAL_SPEC.md#fn-req-set-005) | [D01 알림](DATA_RELATIONSHIPS.md#data-req-set-005) | 미저장 선호와 최초 변경을 구분한다. 선호가 발송 성공을 뜻하지 않는다 | 확인 | 005·022 |
+| [REQ-SET-006](FUNCTIONAL_SPEC.md#fn-req-set-006) | [D15 모드](DATA_RELATIONSHIPS.md#data-req-set-006) | 현재 모드 안내는 역할 변경·계정 전환 이력이 아니다 | 확인 | 003·020·025 |
+| [REQ-SET-007](FUNCTIONAL_SPEC.md#fn-req-set-007) | [D01 삭제 확인](DATA_RELATIONSHIPS.md#data-req-set-007) | 재인증 요청과 특정 세대 종료를 묶고 실제 물리 삭제는 수행하지 않는다 | 조건부 | 003·004·005·027 |
+| [REQ-SET-008](FUNCTIONAL_SPEC.md#fn-req-set-008) | [D15·D12 연동](DATA_RELATIONSHIPS.md#data-req-set-008) | 설정 내 파일·매핑은 화면 상태다. 확정만 반입 원천에 연결한다 | 확인 | 003·019·025·027 |
+| [REQ-TEAM-001](FUNCTIONAL_SPEC.md#fn-req-team-001) | [D02 명단](DATA_RELATIONSHIPS.md#data-req-team-001) | 현재 소속·초대와 허용된 참조만 읽는다. 선택 가능과 표시 가능은 다르다 | 보완 02 → 확인 | 003 |
+| [REQ-TEAM-002](FUNCTIONAL_SPEC.md#fn-req-team-002) | [D02·D04 초대](DATA_RELATIONSHIPS.md#data-req-team-002) | 대기 소속·선택 집합·사건을 함께 기록한다. 만료는 재가입이 아니다 | 보완 02 → 조건부 | 003·004·005·027 |
+| [REQ-TEAM-003](FUNCTIONAL_SPEC.md#fn-req-team-003) | [D02·D01 수락](DATA_RELATIONSHIPS.md#data-req-team-003) | 같은 대기 M에 계정·사람을 한 번 연결한다. 새 개인 공간은 만들지 않는다 | 보완 02 → 조건부 | 003·004·005·027 |
+| [REQ-TEAM-004](FUNCTIONAL_SPEC.md#fn-req-team-004) | [D02 회수](DATA_RELATIONSHIPS.md#data-req-team-004) | 활성 관계만 종료한다. 과거 Actor·기여는 새 M으로 이전하지 않는다 | 보완 02 → 확인 | 003·004·005 |
+| [REQ-SUB-001](FUNCTIONAL_SPEC.md#fn-req-sub-001) | [D13 구매](DATA_RELATIONSHIPS.md#data-req-sub-001) | 가격판·단일 승인 허가와 실제 승인을 구별한다. 확인한 승인만 구독과 제품 영수증으로 묶는다 | 보완 03 → 조건부 | 002·003·004·005·021·026·027 |
+| [REQ-SUB-002](FUNCTIONAL_SPEC.md#fn-req-sub-002) | [D13 이력](DATA_RELATIONSHIPS.md#data-req-sub-002) | 공간의 구독과 영수증을 읽는다. 고객 청구와 별도 ID다 | 조건부 | 002·003·004·005·021·026 |
+| [REQ-SUB-003](FUNCTIONAL_SPEC.md#fn-req-sub-003) | [D13 해지](DATA_RELATIONSHIPS.md#data-req-sub-003) | 준비 사본·기대판과 기간 말 예약을 대조한다. 현재 사용권을 즉시 없애지 않는다 | 조건부 | 002·003·004·005·021·026·027 |
+| [REQ-SUB-004](FUNCTIONAL_SPEC.md#fn-req-sub-004) | [D13 의견](DATA_RELATIONSHIPS.md#data-req-sub-004) | 확정 예약에 한 답변만 연결한다. 의견 실패는 예약을 취소하지 않는다 | 조건부 | 003·004·005·021·026 |
+| [REQ-BEN-001](FUNCTIONAL_SPEC.md#fn-req-ben-001) | [D15 추천](DATA_RELATIONSHIPS.md#data-req-ben-001) | 표시 코드와 복사 상태만 쓴다. 추천 귀속·보상 원장은 없다 | 확인 | 003·024 |
+| [REQ-BEN-002](FUNCTIONAL_SPEC.md#fn-req-ben-002) | [D15 공개 안내](DATA_RELATIONSHIPS.md#data-req-ben-002) | 도착 문맥은 지급·전환 추적 사건이 아니다 | 확인 | 023·024 |
+| [REQ-BEN-003](FUNCTIONAL_SPEC.md#fn-req-ben-003) | [D15 혜택](DATA_RELATIONSHIPS.md#data-req-ben-003) | 카탈로그와 화면 안의 동작만 허용한다. 외부 이용 실적은 저장하지 않는다 | 확인 | 003·023·024 |
+| [REQ-ADM-001](FUNCTIONAL_SPEC.md#fn-req-adm-001) | [D01 관리자 읽기](DATA_RELATIONSHIPS.md#data-req-adm-001) | 현재 세션과 플랫폼 역할을 확인한다. W 업무 승인이나 사용자 앱 상태를 가져오지 않는다 | 조건부 | 004·028 |
+| [REQ-ADM-002](FUNCTIONAL_SPEC.md#fn-req-adm-002) | [D01·D15 세션 정리](DATA_RELATIONSHIPS.md#data-req-adm-002) | 관리 앱의 현 요청만 반영한다. 로컬 로그아웃을 서버 전체 회수로 기록하지 않는다 | 조건부 | 004·028 |
+| [REQ-QUA-001](FUNCTIONAL_SPEC.md#fn-req-qua-001) | [D15 다국어](DATA_RELATIONSHIPS.md#data-req-qua-001) | 정적 번역 키와 사용자 원문을 구분한다. 언어 변경은 업무 수정이 아니다 | 확인 | 026·028 |
+| [REQ-QUA-002](FUNCTIONAL_SPEC.md#fn-req-qua-002) | [D01·D16 결과](DATA_RELATIONSHIPS.md#data-req-qua-002) | 저장 확정과 재조회 실패를 분리한다. 관리자 이전 응답으로 자격을 되살리지 않는다 | 확인 | 005·028 |
+| [REQ-QUA-003](FUNCTIONAL_SPEC.md#fn-req-qua-003) | [D01·D02·D16 복귀](DATA_RELATIONSHIPS.md#data-req-qua-003) | 현재 소속으로 다시 읽는다. 미제출 초안의 서버 복원을 약속하지 않는다 | 확인 | 005 |
+| [REQ-QUA-004](FUNCTIONAL_SPEC.md#fn-req-qua-004) | [D01·D02·D16 접근](DATA_RELATIONSHIPS.md#data-req-qua-004) | 역할 외 대상·부모·공개 자격을 다시 확인한다. 과거 성공은 현재 열람권이 아니다 | 확인 | 003·020·028 |
+| [REQ-QUA-005](FUNCTIONAL_SPEC.md#fn-req-qua-005) | [D16 중복](DATA_RELATIONSHIPS.md#data-req-qua-005) | 기대·실제·결과·필수 증거를 비교한다. 부분 유실을 새 요청으로 취급하지 않는다 | 보완 03·07 → 확인 | 005·009·013·018 |
+| [REQ-QUA-006](FUNCTIONAL_SPEC.md#fn-req-qua-006) | [D06·D07·D08·D09·D11·D12·D13 금액·일시](DATA_RELATIONSHIPS.md#data-req-qua-006) | 원시 초·거래일·instant·통화와 정수 스케일의 경계를 보존한다 | 확인 | 002·009·013 |
+| [REQ-QUA-007](FUNCTIONAL_SPEC.md#fn-req-qua-007) | [D15 접근성](DATA_RELATIONSHIPS.md#data-req-qua-007) | 초점·조합·화면 폭·동작 감소는 브라우저 책임이며 업무 저장과 분리한다 | 확인 | 026 |
+| [REQ-QUA-008](FUNCTIONAL_SPEC.md#fn-req-qua-008) | [D01·D02·D16 민감값](DATA_RELATIONSHIPS.md#data-req-qua-008) | 비밀·임시 자격·파일을 로그와 복구 본문에서 제외한다 | 조건부 | 004·005·027·028 |
+| [REQ-QUA-009](FUNCTIONAL_SPEC.md#fn-req-qua-009) | [D16 파일](DATA_RELATIONSHIPS.md#data-req-qua-009) | 현재 업무 부모와 용도를 다시 확인한다. 수신 원본과 각 슬롯 사본은 다른 수명이다 | 조건부 | 003·005·016·023·026·027 |
+| [REQ-QUA-010](FUNCTIONAL_SPEC.md#fn-req-qua-010) | [D16 운영](DATA_RELATIONSHIPS.md#data-req-qua-010) | 복원 경계와 실제 파기 근거를 대조한다. 용량·성능은 측정 전 조건부다 | 보완 01·04·07 → 조건부 | 005·026 |
+| [REQ-QUA-011](FUNCTIONAL_SPEC.md#fn-req-qua-011) | [D16 외부](DATA_RELATIONSHIPS.md#data-req-qua-011) | 허가·시도·회신·효과 확정을 분리한다. 미확정이면 조회와 대사만 허용한다 | 보완 03·07 → 조건부 | 005·015·017·019·027 |
+| [REQ-QUA-012](FUNCTIONAL_SPEC.md#fn-req-qua-012) | [D15 제품 안내](DATA_RELATIONSHIPS.md#data-req-qua-012) | 정적 출처와 실제 제공 여부를 확인한다. 표본을 운영 거래로 전환하지 않는다 | 확인 | 021·023·024 |
+
+### 1차 발견별 재판정과 저장 영향
+
+| 인계 | 현재 소비 근거·독립 판정 | 보완 또는 남은 조건 |
+| --- | --- | --- |
+| S61-01 | bank-connection-commands와 소개 창의 읽기·진행은 다른 권한이다. 미연결은 은행 원본 0건 조회가 아니다 | D15 안내만 유지, 실제 계좌·연동·금액 저장 없음 |
+| S61-02 | 설정 파일 선택 후 expense-csv와 확정 명령이 만든 비용만 D12다. hash·router 상태는 반입 의도가 아니다 | 독립 증거와 최초 IMPORT 대응을 S62-08로 확인했다 |
+| S61-03 | 기사·도움말·자료의 정렬·공백·명시 검색·페이지가 달라도 원문 소유자는 해당 콘텐츠다 | D15의 조건 상태, 저장 검색 원본 없음 |
+| S61-04 | 도움말 반응은 문서 수명, 자료 형식의 선택과 실제 배포 파일은 구분한다 | 배포 근거 없는 바이트와 반응 영속화 제외 |
+| S61-05 | invoice-draft의 수량 3자리와 공개 로고 판독은 내부 4자리 수량 및 업로드 사전과 별개다 | GIF 조건을 업무 슬롯에 전파하지 않고 D09의 정수 계산만 업무 저장에 적용 |
+| S61-06 | 이름·이메일 원문 길이, 암호 확인과 가입 근거는 다르다. 목 강도 판정은 AuthEmailIdentity가 아니다 | 검증된 주체와 실제 첫 공간의 공동 공급 조건을 S62-05로 동기화 |
+| S61-07 | 검색 바로가기·별칭은 대상 열람권이 없다. create-search-store의 최근 키로 권한을 유추할 수 없다 | D02의 소속·개별 참여를 다시 확인한다. D15의 관계명·결과 수에도 같은 범위 적용 |
+| S61-08 | 계약 검색·청구 번호·폼 제목·응답 순서의 원본과 목록 조건이 다르다. 검색 밖 상세와 삭제는 별개다 | 고유 ID와 현재 권한을 함께 조회한다. 필터 저장용 테이블 없음 |
+| S61-09 | 관리 앱의 me·logout과 실제 resolve-current-user의 세션 해석은 독립이다. 이전 요청의 화면 수명은 세션 사건 순번으로 대체할 수 없다 | D01 그대로, 잘못된 2xx·복귀 경로·경합 보완은 Q-028 전환 조건 |
+| S61-10 | QUA-002↔Q-028은 보존한다. 오래된 finally는 새 관리 화면에 대한 쓰기 권한이 없다 | 서버 판과 FE 요청 세대를 분리한다. 반복 대조에서 추가 품질 3쌍은 S62-07로 처리 |
+| S61-11 | 설정 모드와 혜택 복귀 지점, 추천 목적지는 UI 값이다. query만으로 본인이나 실적이 결정되지 않는다 | 계정·귀속·지급 FK 신설 없음 |
+| S61-12 | 12개 품질 요구를 원본·읽기·이력·화면 상태로 나눠 다시 확인했다. 저장·보안 근거는 원본과 다른 수명이 가능하다 | S62-03·07·08 반영. 입력 원문·번역·초점·성능·외부 효과의 실환경 검증은 남긴다 |
+
+### 통합 계산과 실패 경계
+
+아래 ID는 계산 설명용 별칭이다. 각 행의 독립 표본은 서로 연결하지 않는다. 표시 단위가 달러인 경우도 저장·검산은 USD cent다.
+
+| 사례와 입력 | 중간값·반례·확정 범위 |
+| --- | --- |
+| W1 가입과 프로젝트 | 일반 가입 후 W1 접근 판 1·M1 판 0·사람 A1 하나, 적용 비교 순번 1, 청구 두 설정 R0, 회사 행 없음. 별도 최초 설정에서 회사·포털 각 1. 첫 P1 생성으로 M1=1·W1=2·비교 순번=2, DIRECT 1과 DIRECT_ADDED 한 건이다. 시간 한 건 저장은 비교 순번만 3으로 올린다. 무관한 초대 후 W1=3·대기 M2=0, 수락 후 W1=4·M2=1, 회수 후 W1=5·M2=2. M1은 1 유지. 만료 시각·재생만으로 판을 올리지 않는다. 중간 한 사건 누락 시 위임을 재개하지 않는다 |
+| W2 시간 → 청구 | T1=7초·T2=3600초, 시급 2000. 각 기록에서 (초×2000+1800)을 3600으로 나눈 정수 몫을 합하면 4+2000=2004, 수량 표시는 1.002시간이다. 별도 1초는 1cent다. 일반 행 1.25×1999→2499, 합 4503, 할인 1000bps→450, 나머지 4053, 세금 725bps→294, 총 4347이다. 청구 D1 R0에서 두 시간 선택 준비로 판 불변, 저장 R1, 예약 L1 R2에서 점유 2개, 미착수·미발송 취소 R3에서 그 점유 0개. 원시 초·미청구 속성과 당시 사본은 유지한다. 9999년의 시간은 D06 보고만 되고 청구는 9998년까지다 |
+| W3 입금과 조회 | 미입금 10000의 D2 R7에서 B1=3000 → R8·잔액 7000, B2=2000 → R9·5000, B3=5000 → R10·0·PAID. 마지막 이력 실패면 R9·누계 5000·B 두 개 그대로다. 같은 B1 키 재생은 당시 3000, 현재 수입은 성공 경로에서 총 10000. 별도 수동 수입 1200 추가 후 11200, 해당 수입 삭제 후 10000. 발행액을 재합산하지 않는다. 권한 없는 거래·기간 밖 입금·다른 통화는 별도다 |
+| W4 비용·원천 | TG26의 A 수동 8000 R0 → 999달러 입력 취소로 그대로 → 9000 R1. TG27의 두 행 2500·1500을 같은 범위로 놓은 계산에서 첫 순번 2이면 record:2→B(2), record:3→C(3), 각각 IMPORT R0. 세 건 13000, 프로젝트는 A만 9000. 동일 키 재생은 그대로, 별도 의도 반입은 새 순번 4·5로 합계 17000. **재반입 전 분기**에서 A를 일괄 개인으로 바꾸면 R2, P 유지·청구 불가·프로젝트 0, 장부 포함 13000·제외 4000. 이후 메모만 개별 저장해도 개인이면 R3·P 해제다. 기존 준비본은 재인가 후에만 당시 셀 그대로 읽는다 |
+| W5 CSV 물리 줄 | 줄바꿈을 이스케이프한 입력 `Name,Amount,Date\r\n"첫\r\n줄",25,2026-12-01\r\n\r\nTea,15,2026-12-02`. 2~3행은 한 레코드, 4행은 빈 줄이다. column:0·1·2를 차례로 매핑하면 record:2의 시작은 2, record:3은 5다. 셀의 개행은 LF 하나이고 기본 USD, 합 4000이다. 마지막 행 오류·동일 수의 ID 바꿔치기·순번 잔여 1이면 2행 전체를 확정하지 않는다. 내용 화면은 다운로드·수신 Asset이 아니다 |
+| W6 제품 구독 | 월간 목 25달러=2500, 연 252달러=25200, 월 환산 2100. UTC 2024-01-31 월 견적의 끝은 02-29, 2024-02-29 연 견적은 2025-02-28이다. 승인 허가 ACK 불명이면 새 송신 0회. 검증된 승인과 자격을 확인한 확정에서 구매 P·구독 S·영수증 R가 대응한다. 기간 말 예약은 종료 직전까지 현재 기간 표시를 보존한다. 의견 실패로 예약을 취소하지 않는다. 고객 입금 0건, 실제 판매 조건은 미정이다 |
+| W7 폼과 파일 | F의 두 저장 판을 P1에 고정 → 제한 제출 의도 U의 현재 세대 G에 받은 ANSWER → 한 응답·한 접수·허용 슬롯 집합. 내용 교체와 P2 게시가 P1의 답변 출처를 바꾸지 않는다. 응답 숨김 뒤 파일 조회는 거절, 기존 접수의 중복 차단은 유지한다. 파일 수신 후 확정 실패는 미연결 수명, 실제 파기는 승인된 보호 참조 종료 뒤다 |
+| W8 일정과 조회 | 연결 C1의 대상 I1, 개별 검사 [I2,I3]은 순서 0·1이고 I1을 더하지 않는다. 전체 검사는 관계 0건과 includeAll=true다. 다른 연결 I4는 FK에서 실패한다. America/New_York 2026-03-08 02:30은 존재하지 않고 11-01 01:30의 UTC 후보는 05:30·06:30이다. 현지 문자열만으로 두 instant를 합치지 않는다. 실제 슬롯은 5-24의 격자·가용·차단 규칙으로 계산하고 예약을 쓰지 않는다 |
+
+### 구현 경계·복잡성 판정
+
+- **실제 강제 범위.** 고정 키·필수 열·enum·CHECK·부분 유일은 행과 허용 조합을 검사한다. 선택 FK는 MATCH SIMPLE 생략 경로와 NULL 동반 규칙을 따로 확인한다. 참조 부모는 비부분·비지연 유일 키다. 고객의 기본 담당자 역참조만 지연하고 서버가 할당한 두 ID를 한 T에서 완성한다. 변경 전후 불변 열·삭제·상태 전이는 즉시 검사한다. 지연 검사는 최종 관계만 검사하므로 실제 잠근 OLD·RETURNING·결과·사건을 제한 함수에서 양쪽 차집합으로 대조한다. 금액·판이 같아도 다른 행을 허용하지 않는다. 원시 중복 JSON 키는 jsonb 변환 전에 검사한다.
+- **조정.** 업무별 잠금이 필요한 RC와 읽기 전용 RR을 구분한다. 선행 의도·순번 키를 실키로 정렬하고 부모·대상·FK·이력 순으로 처음부터 필요한 모드를 쓴다. 대기 후 새 SQL, 명령 CAS 직전 자체 판 증가와 현재 자격을 확인한다. 처리 도중 추가 상위 잠금이 필요하면 전체 rollback한다. 실물·인증·발송·CAPTCHA·승인을 DB 안에서 기다리지 않는다. 제한 함수는 NOLOGIN 소유자와 고정 검색 경로, 허용 서명 EXECUTE만 두고 PUBLIC·직접 DML·상속 우회를 차단한다. 실제 권한·교착·전환은 DB 검증이 필요하다.
+- **읽기.** 같은 관찰 안에서 허용된 원본별로 먼저 합산하고 새 RC에서 대상·판·사람·가시성과 파일을 재검사한다. 26건이면 페이지 25+1, 전체 합계·내보내기는 26건이다. 행·준비본은 합계가 같아도 대상·판 교체를 허용하지 않는다. 장부의 합계 전용 응답은 옛 접근이 유효하고 월·분류·상환·정렬·존재를 포함한 공개 투영이 같을 때만 동액 대체를 허용한다. 마지막 판정 뒤의 변경은 순차 조회와 재진입에서 다시 확인한다. D15 신규 물리 저장·색인 0개는 현재의 설계 선택이다. 허용 범위 재계산·FK 검사·정렬·검산·WAL·풀 대기 비용은 실측 전이다.
+- **단순화.** 결과 한 건으로 충분한 기존 전이에 범용 원장을 중복 생성하지 않는다. 선저장 뒤에는 새 의도로 과거 성공을 취소할 수 없다. 첫 결합이 확정된 입력·실행 세대를 보호하는 T1/T2와, 입력 교체 세대 및 외부 허가는 각각 지연 요청 위험이 있는 소유 업무에만 둔다. 서버가 결합하기 전의 지연은 미관찰만으로 배제할 수 없다. 현재 부모만으로 재현할 수 없는 전달·게시·CSV와 원천만 별도 사본을 둔다. 개수만 남기는 대안은 같은 수의 다른 대상 대체를 놓치고 모든 payload를 보관하는 대안은 파기·열람 범위를 늘린다.
+
+<a id="stage6-round2-result"></a>
+### 2차 재검토 결과와 인계
+
+- **처음 대조.** S62-01~07을 발견했다. 저장 주체·열과 실제 소비가 어긋난 부분, 이행 순서와 유실 검출, Q 양쪽의 동시 누락을 고쳤다. 최초 109개 후보의 추가·변경·무저장을 다시 나눴다. D02의 두 판과 참여 사건은 기존 표 확장, D16의 최소 근거만 새 표 1개다. 업무나 HTTP 진입을 추가하지 않았다.
+- **수정 영향 재검토.** 신규 가입 → 회사·청구 설정 → DIRECT·초대 → 위임 소비, 파일 → 문서·게시·응답, 시간 → 청구·입금 → 장부, 비용 → 반입·준비본, 승인 관찰 → 내부 확정에서 생산자와 소비자를 왕복했다. 원 명령만 남거나 반대로 증거만 남은 경우를 다시 대조하다 S62-08을 발견했다. 전용 결과와 별도 검산의 중복을 줄이고, 같은 키의 단계·대상·보존과 실제 파기 후 검사를 구별했다. 교체 전 구간과 허가한 외부 효과는 확인 없이 재실행하지 않는다.
+- **수정 후 전체 대조.** 125개 요구·기능·관계와 판정표가 일대일이다. 업무 113·품질 12 중 확인 68, 조건부 57, 보완 필요·미확인·사유 없는 제외 각 0이다. S61 12개와 S62 8개(Major 6·Minor 2), D01~16, 23개 정본의 신규 표 110개·별도 순번 4개, [기존·변경·제거](EXISTING_BACKEND.md#stage6-physical)와 위 사례를 다시 대조했다. 단독 저장·집합 교체·정리 후 재도착과 조건부 미개방 경계를 포함했다. 마지막 전체 범위에서 추가 발견 없음.
+- **대응표.** 125개 요구, 16영역 143개 API, 29단위, 28묶음. 요구↔API 338, 요구↔단위 282, API↔단위 143은 변화 없다. 독립 HTTP 없는 업무 19·품질 11도 각각 소비 또는 무저장 근거가 있다. 요구↔미결만 590 → 593이다. Q-005의 보존·중복 방지·복원·미확정 효과 근거에 QUA-005·010·011을 연결했다. 직접 HTTP와 내부 port·표본·브라우저 상태·후속 처리의 구분, 공유 정본의 소유 단위는 동일하다. S62의 DB 내부 근거를 HTTP 응답에 노출하지 않는다.
+
+[Q-001~028의 결정과 차단·재개 조건](OPEN_QUESTIONS.md#stage5-recheck-5-open)은 유지한다. 위 요구별 Q를 역으로 적용한다.
+
+| 범위 | 현재 저장 판단과 안전한 중단 조건 |
+| --- | --- |
+| Q-001~005 | 제안 내부 수락·계약 경계를 지킨다. 금액 단위·시각·자격·권한은 원본 규칙을 사용한다. 미승인 재무 노출, 확인되지 않은 동일인 연결, 보존·삭제 기준 없는 실물 파기는 닫는다. 정책·인증 증거·확정 이력과 복원 기준을 확보한 범위만 전환한다 |
+| Q-006~010 | 현행 고객·프로젝트·작업·서비스 저장과 시간 원시 초를 유지한다. 담당자·사본·시간 점유를 함께 검사하고 이행 자료와 동시성 근거가 없는 편입은 중단한다 |
+| Q-011~017 | 전달·작성자 서명·청구·입금·폼·예약의 전용 상태와 사본을 쓴다. 설정 저장으로 실행을 추정하지 않는다. 외부 효과 미확정은 대사에 맡기고 확인되지 않은 서명·승인·자동 실행은 열지 않는다 |
+| Q-018~022 | 개인 전환 경로 차이·비용 CSV·회사 설정·목 구독·알림 선호를 유지한다. 초기 사전·공개 자료·실제 가격·과금 주체·재발송 근거가 필요한 각 경로는 승인·공급자 증명 전 닫는다 |
+| Q-023~025 | 공개·정적 자료·추천·혜택·제외 기능은 채택한 범위만 읽는다. 배포 파일·권리·기존 자료 근거가 없는 원본을 만들지 않는다. G06/Office·기존 자료와 정책 대기, UWR-001·002 종결 유지 |
+| Q-026~028 | 처리 규모·잠금·격리·DB role·COMMENT·복구 훈련과 접근성은 실행 전이다. VoiceOver 음성 검증 제외 유지. 외부 실물·승인·회신·파기 조건은 공급자별 증거가 필요하다. Admin의 독립 자격·이전 응답 차단은 전환 전 실제 앱 경합에서 확인한다 |
+
+| 인계 | 다음 검토의 출발점 |
+| --- | --- |
+| 3차 착수 가능 | 이 판정 후 변경 차이부터 확인한다. 143개 HTTP의 DTO·소유 port·오류·FE 소비에서 TEAM/PROJECT의 변경 전후 판, 회사 최초 공급과 숨은 값, 장부 원 결과·CSV 두 단계, 업무 파일과 공개 자산, Admin 요청 세대를 구분한다. 2차에서 남은 검토 차단 ID는 없다 |
+| 4차 | 실행자와 대상 M이 다른 DIRECT, 위임 중 회수·복귀, 과거 허가의 결과 수습, 이력 한쪽·동시 유실, 구 writer 배출과 전환, 파일·CSV 실제 파기 및 대량 검산의 경합과 비용을 조합한다 |
+| 5차 | 독립 근거를 먼저 공급할 경로와 기존 전용 사건만 쓰는 경로를 분리해 의존 순서를 정한다. Q별 정책·증빙·검증 차단과 7단계 승인 여부를 별도로 판단한다 |
+
+**6단계 2차 기능명세·데이터 관계·DB 설계 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. 계약 draft. 3~5차·전체 완료 판정·실제 구현·실행 검증·외부 연동은 미착수.
