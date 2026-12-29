@@ -120,7 +120,7 @@ Bookkeeping application이 각 T를 소유한다. TransactionManager의 동일 T
 | --- | --- |
 | Invoices.ReadReceiptIncome | 허용 J와 고객의 교집합, paidDate 양끝 또는 단일 B, 목록일 때만 경계(day,출처,ID)와 상한 k+1. B별 receiptId, invoiceId, number, clientId, projectId, paidDate, amountMinor, USD. 같은 권한 predicate에서 경계 적용 전 월별 sum/count·존재 검사와 현재 허용 부모 재검사 가능. EUR/GBP 기간에는 입금 합계 0. I와 출처가 다른 같은 UUID도 보존. 설정·청구 이력·메모 없음 |
 | Bookkeeping 내부 ReadExpenses / ListCategories (5-26 공급) | 화면 목적, 확정 필터, S 유효값, 권한 있는 P와 고객, X ID 또는 페이지. W의 X당 1행과 revision, 개인·청구·상환·반복 상태, G·프로젝트/고객 귀속, 증빙 유무는 01·09 조건에 사용하고 증빙 상세는 01에 한정. G의 색·그룹·잠금·추가 순서, 비용의 안정 추가 순서가 필요하다. 분류 추가·개별/일괄·CSV 확정은 같은 T의 X/G·참조를 보며 완료 후 관련 관찰을 무효화한다 |
-| 프로젝트·대시보드 | 현재 FE는 각각 장부 hook을 직접 사용하므로 live 01의 별도 소비자다. project는 N+J의 지정 P 하나, 전 기간 personal=false, 통화별 sum 및 reimbursed 양분만. dashboard는 기간·통화별 동일 수입/비용·월과 기간·통화·S 적용 전 허용 거래 존재값을 받는다. 5-29가 내부 조합할 경우 같은 주체·시점의 Bookkeeping.ReadFinanceSummary로 이 값만 재사용하고 NAV와 HTTP를 중복 합산하지 않는다 |
+| 프로젝트·대시보드 | 현재 FE는 각각 장부 hook을 직접 사용하므로 live 01의 별도 소비자다. project는 N+J의 지정 P 하나, 전 기간 personal=false, 통화별 sum 및 reimbursed 양분만. dashboard는 기간·통화별 동일 수입/비용·월과 기간·통화·S 적용 전 허용 거래 존재값을 받는다. 5-29에서 브라우저가 이 응답을 직접 쓴다. NAV-03 finance는 미수/연체만 조합하며 입금·비용을 다시 조회하지 않는다 |
 | 영수증·CSV | 5-5의 현재 EXPENSE.RECEIPT 연결만 EXISTS, 다른 X/W 금지. 상세 메타와 바이트 인가 분리. 5-27은 준비 시점 허용된 확정 조건 전체 비용 snapshot을 소유한다. 이미 준비한 다섯 셀과 최초 반입 결과를 장부 재조회로 변경하지 않는다 |
 
 개인 전환 시 개별은 고객·P 해제, 일괄은 기존 연결 유지, 둘 다 청구 불가. 공통 NULL 강제 금지. 개인이며 연결이 남아도 P 개요에서 제외한다. 장부의 고객·P 필터에는 표시 허용된 실제 연결만 매칭한다. 청구 완료/상환 완료의 변경 잠금은 유지하되 해당 비용 자체를 합계에서 빼지 않는다. [5-26 전이표](EXPENSE.md#personal-transitions)처럼 개인 유지 개별 저장도 해제된다. Q-018 통일 여부는 미결이다.

@@ -2,7 +2,7 @@
 
 2026-12-27 KST · **draft · [5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지](../../EXECUTION_PLAN.md#stage5-19-review-20261227)** · [5-19 작성·자체 점검](../../EXECUTION_PLAN.md#stage5-19-draft-20261227) · **draft · 5-17 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [HTTP 01~06](../API-SPEC/INVOICE_API.md#invoice-wire) · [배정](../../DETAILED_DESIGN_PLAN.md#unit-5-17) · [자체 점검](../../EXECUTION_PLAN.md#stage5-17-draft-20261227) · [별도 검토](../../EXECUTION_PLAN.md#stage5-17-review-20261227)
 
-Invoices가 5-17에서 아래 여섯 모델을 새로 소유한다. [공통 DB01~08](COMMON.md) 적용. 5-19와 이 파일을 공유한다. [5-19 전달·예약 취소·입금](#invoice-fulfilment)은 신규 네 모델과 기존 두 모델의 확장을 다룬다. [5-18 기본값·표시 원본](INVOICE_SETTINGS.md#capture)의 공급과 02 투영은 대조했다. [5-20 연결 수단](PAYMENT_CONNECTION.md#card-port)의 카드 상태를 구독형에 한해 협력한다. [5-25 수입](LEDGER.md)의 입금일·출처·집계를 대조했다. 5-29 검색·활동은 해당 단위에서 확인한다. 제품 이용료·공개 생성기는 별개다.
+Invoices가 5-17에서 아래 여섯 모델을 새로 소유한다. [공통 DB01~08](COMMON.md) 적용. 5-19와 이 파일을 공유한다. [5-19 전달·예약 취소·입금](#invoice-fulfilment)은 신규 네 모델과 기존 두 모델의 확장을 다룬다. [5-18 기본값·표시 원본](INVOICE_SETTINGS.md#capture)의 공급과 02 투영은 대조했다. [5-20 연결 수단](PAYMENT_CONNECTION.md#card-port)의 카드 상태를 구독형에 한해 협력한다. [5-25 수입](LEDGER.md)의 입금일·출처·집계를 대조했다. 5-29 [검색·활동과 메일](../API-SPEC/NAV_API.md#nav-common)의 원본 범위를 대조했다. 제품 이용료·공개 생성기는 별개다.
 
 <a id="invoice-source"></a>
 ## 1. 저장 경계와 표기

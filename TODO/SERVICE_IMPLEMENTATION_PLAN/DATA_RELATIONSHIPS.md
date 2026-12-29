@@ -2,7 +2,7 @@
 
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
 
-**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29와 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
+**상태: 125개 요구의 2차 검토·보완 완료 / 후속 잔여 추적.** 보완 후 재대조에서 추가로 발견한 관계 초안의 누락·모순은 없으며, 단계 전환 판정과 기존 미결의 영향은 [2차 검토 결과](EXECUTION_PLAN.md#stage3-second-review-20261217)를 따른다. 이 문서의 객체는 업무 개념이다. 객체 수는 테이블 수가 아니며 물리 테이블·컬럼·키·인덱스·API·마이그레이션을 확정하지 않는다. 이 기록의3단계 종료 시점에는4~10단계 미착수였다. 현재 후속 [4단계 API 윤곽](API_OUTLINE.md#requirement-map)은 별도 검토·보완 완료/후속 잔여 유지다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했고 후속 미결·검증 잔여 유지이며, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료, 실제 구현은 미착수다. [작성/점검 기록](EXECUTION_PLAN.md#stage3-draft-20261216) · [1차 별도 검토](EXECUTION_PLAN.md#stage3-review-20261217)
 
 ## 기준과 읽는 방법
 
@@ -78,7 +78,7 @@
 | D12 장부 | 수동 수입, 청구 입금의 수입 투영, 비용·분류·반입 출처, 표시 선호. 비용은 선택 프로젝트로 고객 파생, 분류0..1. receipt 수입은 receipt당1개의 조회 결과로 중복 집계 금지 | LED, INV-008, NAV-003, PRJ-006 · [5-25](COMMON/DB-SCHEMA/LEDGER.md) · [5-26](COMMON/DB-SCHEMA/EXPENSE.md) |
 | D13 제품 구독 | OneHand 이용 구독, 가격 견적/구매 의도, 제품 영수증, 해지 예약과 선택 의견. 현재 공간당 구독0..1, 구독1 → 현재 최초 구매 영수증 1(목 목록 형식 유지), 해지예약0..1 → 의견0..1. 고객 청구서의 subscription 종류와 별개. [D13 정본](COMMON/DB-SCHEMA/SUBSCRIPTION.md)에 명령과 미실행 의도 포함 | SUB |
 | D14 설정·공개 표시 | 자기 회사·설정 명령 결과(D16), 회사 로고/브랜드 기본값, 포털 설정, [청구 기본값·표시·제출 결과](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md), 공개 회사 프로필 설정. 별도 저장 단위/버전을 구분하며 모든 설정을 개인 사용자 값으로 합치지 않음 | AUTH-001·002·004(초기 공급), CLI-006, SET, INV-001~003/005/006 |
-| D15 콘텐츠·읽기 결과 | 소개/FAQ/기사/양식/가격/혜택 자료, 기사 평가, 공개 가입 의도/청구 초안, 검색 최근 방문, 대시보드/보고 투영. 업무 원본/콘텐츠/방문 상태를 분리하며 화면별 테이블 불필요 | PUB, NAV, BEN |
+| D15 콘텐츠·읽기 결과 | 소개/FAQ/기사/양식/가격/혜택 자료, 기사 평가, 공개 가입 의도/청구 초안, 검색 최근 방문, 대시보드/보고 투영. 업무 원본/콘텐츠/방문 상태를 분리하며 화면별 테이블 불필요 | PUB, NAV, PRJ-006, LED-008, SET-006·008, BEN |
 | D16 공통 기술 의미 | [파일 참조/바이트](COMMON/DB-SCHEMA/ASSET.md), 제출 의도/확정 결과, 수정 버전·행위자 시각·원본 근거. 필요한 업무에만 부착할 논리 요소. 모든 클릭별 감사/트랜잭션 테이블을 추가하는 결정 아님 | QUA 및 저장 기능 |
 
 ```mermaid
@@ -393,7 +393,7 @@ flowchart LR
 | 객체·업무 의미 | 형식별 자료 제공 상태·수신 의도 |
 | 관계·수량·필수/선택 | 양식 1→제공 형식 0..N, 실제 파일 0..N 은 자료 존재 시만 |
 | 소유권·접근 | 공개 안내·허용 자료만 |
-| 저장·상태·삭제/보존 | C/V, G06·Office 미수신 자료를 B/S 파일로 만들지 않음 |
+| 저장·상태·삭제/보존 | C/V. 배포된 정적 파일과 누락 형식을 구분한다. 클릭으로 업무 파일·수신 이력을 만들지 않는다 |
 | 참조·독립 복사·시점값 | 원본 파일/형식 참조, 가짜 URL·빈 파일 대체 없음 |
 | 독립/함께 확정 | 수신 안내와 실제 다운로드/가입은 별개 |
 | 금액·날짜·일관성 | 수신 성공 시각을 임의 기록하지 않음 |
@@ -582,14 +582,14 @@ flowchart LR
 | --- | --- |
 | 객체·업무 의미 | 검색 투영·개인 최근 방문 참조 |
 | 관계·수량·필수/선택 | 사용자+공간 1→최근 참조 0..20; identity 는 종류+ID, 업무 원본 1 |
-| 소유권·접근 | 허용된 6종류 원본만, 제거/권한 상실 대상 제외 |
-| 저장·상태·삭제/보존 | V/M 최근 방문; 로그아웃/Reset 에서 제거, 업무 원본 불변; 서버 검색 이력 저장 미정 |
-| 참조·독립 복사·시점값 | 현재 원본을 다시 읽음; 같은 이름 합치기/복사 원장 없음 |
+| 소유권·접근 | 허용된 6종류 원본만, 제거/권한 상실 대상 제외. 초대의 J는 허용 프로젝트 관계명과 활성 작업으로 한정하고 프로젝트 단계·고객 상세·계약 진입은 제외 |
+| 저장·상태·삭제/보존 | 문서 메모리에 로그인 세대·계정·공간·소속별 허용 상세의 종류와 ID 최대 20개. 로그아웃·Reset·문서 종료 시 제거. 원본 변경·서버 검색 이력 없음 |
+| 참조·독립 복사·시점값 | 현재 원본을 다시 읽음; 같은 이름 합치기/복사 원장 없음. 연속 조회는 허용된 순서와 표시값에 결합하고 비공개 메모의 변경을 노출하지 않음 |
 | 독립/함께 확정 | 상세 성공 방문 기록만 독립, 검색은 읽기 |
 | 금액·날짜·일관성 | 최근 순서와 실제 업무 활동 시각을 혼동하지 않음 |
 | 기존 모델 후보·근거 | B08 투영, B05 개인 즐겨찾기와 다른 의미 |
 
-근거: [create-search-store.ts](<../../FE/user-web/src/features/global-search/data/create-search-store.ts>) · F113 / Q-003·Q-005·Q-025 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-search-store.ts](<../../FE/user-web/src/features/global-search/data/create-search-store.ts>) · F113 / Q-002·Q-003·Q-004·Q-005·Q-025·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-nav-003"></a>
 ### REQ-NAV-003 — 운영자: 업무·재무 현황 파악
@@ -598,16 +598,16 @@ flowchart LR
 
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
-| 객체·업무 의미 | 프로젝트/작업/시간/장부 요약·활동 투영과 D02 팀 단계 표시. Owner 외 미만료 대기·가입 행의 존재만 투영하고 이력이나 발송 결과를 저장하지 않는다. 회사 상세 단계는 현재 회사의 detailsComplete로 판단한다 폼 생성·공유 접수·미삭제 응답은 Forms의 권한 내 사건 투영이다. 공유 메일 보기는 O와 해당 J에 한정하고 응답자 이메일을 대체 표시하지 않는다. |
+| 객체·업무 의미 | 프로젝트/작업/시간/장부 요약·활동 투영과 D02 팀 단계 표시. Owner 외 미만료 대기·가입 행의 존재만 투영하고 이력이나 발송 결과를 저장하지 않는다. 회사 상세 단계는 현재 회사의 detailsComplete로 판단한다. 폼 생성·공유 접수·미삭제 응답은 Forms의 권한 내 사건 투영이다. 공유 메일 보기는 O와 해당 J에 한정하고 응답자 이메일을 대체 표시하지 않는다. |
 | 관계·수량·필수/선택 | 원본 여러 건→기간/통화별 요약 1; 요약당 새 거래 생성 없음 |
 | 소유권·접근 | 현재 사용자 공간/프로젝트 접근 범위 |
 | 저장·상태·삭제/보존 | 원본 M→S, 집계는 파생; 표본 과거 합계와 상세 없음 구분. 시간은 [D06 집계 port](COMMON/DB-SCHEMA/TIME.md#time-ports)에서 허용 기간·분류별로 읽고 실행·별도 과거 요약은 제외한다 |
-| 참조·독립 복사·시점값 | 원본 참조·활동 snapshot, seed 에서 가짜 상세 역생성 금지 |
+| 참조·독립 복사·시점값 | 원본별 현재 접근과 당시 사건 표시를 읽기 때 투영, seed 에서 가짜 상세 역생성 금지 |
 | 독립/함께 확정 | 조회는 독립; 완료 버튼은 TSK-002 원본 변경, 행 메뉴의 Owner 정리는 TSK-007과 같은 작업 ID·본문/상세 판본으로 처리한다. 초기 안내의 회사 상세 창은 SET-001 회사 저장과 같은 파일·공개 상태 확정 경계를 사용한다. 안내 요약에는 설문·제안 주소를 포함하지 않는다. |
 | 금액·날짜·일관성 | 통화별 합계·기간 date-only, 활동 instant/표본 표시 분리 |
 | 기존 모델 후보·근거 | B08 조회, B07 각 업무 원본 재사용; 별도 대시보드 원장 불필요 |
 
-근거: [index.tsx](<../../FE/user-web/src/pages/setup-dashboard/index.tsx>) · [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) · [회사 상세](../../FE/user-web/src/features/company-settings/components/company-details-dialog.tsx) · [회사 편집](../../FE/user-web/src/features/company-settings/hooks/use-company-editor.ts) · F038, F039, F040, F041, F054 / Q-002·Q-003·Q-018 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [index.tsx](<../../FE/user-web/src/pages/setup-dashboard/index.tsx>) · [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) · [회사 상세](../../FE/user-web/src/features/company-settings/components/company-details-dialog.tsx) · [회사 편집](../../FE/user-web/src/features/company-settings/hooks/use-company-editor.ts) · F038, F039, F040, F041, F054 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013·Q-014·Q-016·Q-018·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-nav-004"></a>
 ### REQ-NAV-004 — 모든 사용자: 직접 진입·오류 복귀
@@ -625,7 +625,7 @@ flowchart LR
 | 금액·날짜·일관성 | 별도 돈/시각 없음 |
 | 기존 모델 후보·근거 | B08: 오류 화면마다 모델 불필요 |
 
-근거: [router.tsx](<../../FE/user-web/src/app/router/router.tsx>) · [route-boundaries.tsx](<../../FE/user-web/src/app/router/route-boundaries.tsx>) · F001 / Q-003 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [router.tsx](<../../FE/user-web/src/app/router/router.tsx>) · [route-boundaries.tsx](<../../FE/user-web/src/app/router/route-boundaries.tsx>) · F001 / Q-003·Q-004 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 고객
@@ -846,12 +846,12 @@ flowchart LR
 | 관계·수량·필수/선택 | 프로젝트 1→할 일/시간/제안/계약/청구 0..N; 폼은 해당 프로젝트 명시 공유 또는 미삭제 응답의 formId 합집합, 공유만 있어도 0건으로 표시 |
 | 소유권·접근 | 프로젝트/대상 업무 도메인 권한 모두 확인. 제안은 N과 J 교집합으로 보관 포함 카드를 읽는다 |
 | 저장·상태·삭제/보존 | M/S 참조; 탭 이동 V, 팀 명단·청구 시간·공유된 폼·비용·활동은 각 원본 조회. 파일/팀원 제거/예산 안내는 신규 저장 없음 |
-| 참조·독립 복사·시점값 | 동일 ID 연결; 과거 recordedOverview 는 표본으로 분리 |
+| 참조·독립 복사·시점값 | 동일 ID 연결; 과거 recordedOverview 는 표본으로 분리 활동은 지정 P 사건에 한정한다. 보관 제안 카드와 이동 불가 상태를 구분한다. |
 | 독립/함께 확정 | 이동과 개별 업무 생성 독립 |
 | 금액·날짜·일관성 | 각 원본 날짜/통화 합계 유지 |
 | 기존 모델 후보·근거 | B07 참조+B08 조회; 안내 탭별 객체 신설 안 함 |
 
-근거: [project-tabs.ts](<../../FE/user-web/src/features/projects/model/project-tabs.ts>) · [project-detail.tsx](<../../FE/user-web/src/features/projects/components/project-detail.tsx>) · F021, F092 / Q-001·Q-002·Q-003·Q-007·Q-013·Q-018 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [project-tabs.ts](<../../FE/user-web/src/features/projects/model/project-tabs.ts>) · [project-detail.tsx](<../../FE/user-web/src/features/projects/components/project-detail.tsx>) · F021, F092 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-007·Q-009·Q-013·Q-016·Q-018·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 할 일·템플릿
@@ -1928,7 +1928,7 @@ flowchart LR
 | 금액·날짜·일관성 | 실제 잔고/정산시각 생성 안 함 |
 | 기존 모델 후보·근거 | B08 현재 안내, 실제 은행 데이터 구조는 외부 조건 후속 |
 
-근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · F014 / Q-019·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · F014 / Q-003·Q-019·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 설정
@@ -2041,7 +2041,7 @@ flowchart LR
 | 금액·날짜·일관성 | 금액/시각 없음 |
 | 기존 모델 후보·근거 | B08 안내; Contractor/Business 모드별 새 계정 모델을 만들지 않음 |
 
-근거: [client-mode-panel.tsx](<../../FE/user-web/src/features/account-settings/components/client-mode-panel.tsx>) · F116, F121 / Q-020·Q-025 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [client-mode-panel.tsx](<../../FE/user-web/src/features/account-settings/components/client-mode-panel.tsx>) · F116, F121 / Q-003·Q-020·Q-025 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-set-007"></a>
 ### REQ-SET-007 — 멤버: 계정 삭제 요청
@@ -2077,7 +2077,7 @@ flowchart LR
 | 금액·날짜·일관성 | 금액/연동 완료 시각 없음 |
 | 기존 모델 후보·근거 | B08, 공급자마다 접속 테이블을 만들지 않음 |
 
-근거: [index.tsx](<../../FE/user-web/src/pages/integrations/index.tsx>) · F116, F122 / Q-019·Q-025·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [index.tsx](<../../FE/user-web/src/pages/integrations/index.tsx>) · F116, F122 / Q-003·Q-019·Q-025·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 팀
@@ -2252,7 +2252,7 @@ flowchart LR
 | 금액·날짜·일관성 | 표본 무료 개월/현황과 실제 금액/기간은 별개 |
 | 기존 모델 후보·근거 | B08 읽기/표본, 추천 귀속·보상 모델 추가 근거 없음 |
 
-근거: [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) · [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>) · F025 / Q-024 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [referral-source.ts](<../../FE/user-web/src/features/referral/data/referral-source.ts>) · [company-destinations.ts](<../../FE/user-web/src/features/public-company/data/company-destinations.ts>) · F025 / Q-003·Q-024 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-ben-002"></a>
 ### REQ-BEN-002 — 방문자: 추천·제휴 안내 읽기
@@ -2261,12 +2261,12 @@ flowchart LR
 
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
-| 객체·업무 의미 | 추천/제휴 공개 안내·가입 인계 |
-| 관계·수량·필수/선택 | 코드→안내/선택 의도 0..1, 사용자/팀 초대 소속 자동 연결 없음 |
+| 객체·업무 의미 | 추천 도착·제휴 공개 안내와 홈 복귀 |
+| 관계·수량·필수/선택 | 도착 코드 한 개의 형식 안내. 가입 의도·팀 초대·할인 연결 없음 |
 | 소유권·접근 | 비로그인 공개 읽기 |
 | 저장·상태·삭제/보존 | C/V; 안내 닫기로 계정/혜택 생성 없음 |
 | 참조·독립 복사·시점값 | 코드 출처 참조, 인증된 추천 귀속/확정 할인 아님 |
-| 독립/함께 확정 | 가입은 AUTH의 별도 확정, 제휴 자동 신청 없음 |
+| 독립/함께 확정 | 안내만 읽고 홈으로 이동한다. 가입 인계·자동 신청 없음 |
 | 금액·날짜·일관성 | 실제 할인/보상 기간 신설 없음 |
 | 기존 모델 후보·근거 | B08, 추천 귀속/제휴 계정 모델을 확정하지 않음 |
 
@@ -2279,8 +2279,8 @@ flowchart LR
 
 | 항목 | 데이터 관계 초안 |
 | --- | --- |
-| 객체·업무 의미 | 혜택 카탈로그·공식 참고 목적지 |
-| 관계·수량·필수/선택 | 카드 1→자료/허용 HTTPS 주소 0..N |
+| 객체·업무 의미 | 혜택 카탈로그·출처·로컬 CTA 안내 |
+| 관계·수량·필수/선택 | 카드별 주 CTA와 선택 CTA, 선택한 안내 0..1 |
 | 소유권·접근 | 현재 사용자/공간 접근 |
 | 저장·상태·삭제/보존 | C/V 읽기, 실제 외부 신청/혜택 원장 없음 |
 | 참조·독립 복사·시점값 | 과거 자료 출처 유지, 현재 혜택 보장 아님 |
@@ -2288,7 +2288,7 @@ flowchart LR
 | 금액·날짜·일관성 | 표본 혜택 조건과 현재 유효 기간 미확인을 구분 |
 | 기존 모델 후보·근거 | B08 콘텐츠, 공급자별 할인 계약 테이블 불필요 |
 
-근거: [perks-source.ts](<../../FE/user-web/src/features/perks/data/perks-source.ts>) · F088 / Q-023·Q-024 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [perks-source.ts](<../../FE/user-web/src/features/perks/data/perks-source.ts>) · F088 / Q-003·Q-023·Q-024 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 관리자

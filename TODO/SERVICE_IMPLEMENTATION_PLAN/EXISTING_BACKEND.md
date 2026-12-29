@@ -1,6 +1,6 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
-4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 143개 중 기존 HTTP 재사용2·변경6·신규135으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-29와 실제 구현은 미착수다.
+4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 143개 중 기존 HTTP 재사용2·변경6·신규135으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-29 별도 검토·보완 완료, 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
 
@@ -288,3 +288,16 @@ LED-006·007의 [09~12와 01의 CSV 결과](COMMON/API-SPEC/LEDGER_API.md#csv-co
 - main.ts·AuthGuard·EmptyRequestPipe·HttpExceptionFilter 및 PrismaTransactionManager의 일반 transaction과 조회 snapshot은 재사용 출발점이다. 현재 단순 소속 조회, User/WorkspaceMember/Actor 참조와 CASCADE, 로그인·기기만으로 원 세대·결제 권한·정산을 입증하지 못한다. 원시 중복 검출·전용 헤더와 CORS, 현재 권한 port, 제한 함수·필수 이력·주문 대사와 격리 입력이 추가로 필요하다. [정적 대조와 후속 검증](EXECUTION_PLAN.md#stage5-28-write).
 
 [5-28 검토 보완](EXECUTION_PLAN.md#stage5-28-review). WorkspaceMember·Actor의 비부분 복합 UNIQUE를 재사용할 수 있으나 기존 구조에는 주문 선점·가맹 거래 중복 차단·영구 미청구·가격 교체 동기화·내부 발급과 대사 이력의 동시 확정 근거가 없다. 현행 Prisma·SQL만으로 판매를 열지 않는다.
+
+### 5-29 · 기존 BE에서 D15로 연결할 부분
+
+2026-12-29 KST · [읽기 정본](COMMON/DB-SCHEMA/READ_MODELS.md) · [요청과 전환](COMMON/API-SPEC/NAV_API.md#nav-common). 현행 `BE/src` TS 383개 경로에서 모듈·컨트롤러·자격과 유사 읽기를 검색하고 `BE/prisma/schema.prisma` 32모델과 migrations 75개 SQL의 생성·제거 이력을 대조했다. 배포 DB 확인은 하지 않았다.
+
+| 기존 진입점/객체 | 재사용 또는 차이 | 5-29 적용 |
+| --- | --- | --- |
+| main.ts·AppModule, shared/presentation/guards/auth.guard.ts·admin.guard.ts, CurrentUserResolver, http-exception.filter.ts | 앱 인증·DTO·예외 변환의 틀. Admin guard와 현행 bearer만으로 N/J/O·업무 Actor·로그인 세대가 완성되지 않는다. 현행 CORS/추적 노출과 오류 shape에 전환이 필요 | 보호 GET 2개와 공개 읽기 port 신규. AppModule 등록, 5-2~4 자격·권한 적용, 허용 출처·추가 헤더·노출 헤더·safe code와 logger 차단을 먼저 확인 |
+| workspace의 user-sidebar-workspaces.controller.ts·기존 generic 목록, modules/search | ObjectDefinition·AttributeDefinition·RecordDefinition·ViewDefinition·위젯·즐겨찾기는 동적 자료 구성이다. 6종 원본·필드 권한·과거 사건·입금일과 연결된 전용 endpoint 없음 | 사용자 설정, SupportRequest·PublicContactRequest·ErrorReport·과거 Deal/FollowUp으로 조회·지원·실적 기능을 대신 만들지 않는다 |
+| User·Workspace·WorkspaceMember·TeamMember·Actor·AuthDevice·AuthSession와 기존 SQL | 같은 계정/공간·현재 소속·별도 플랫폼 권한을 구분한다. 기존 FK·역할·삭제 전파만으로 새 업무 P 참여·판본·문서 이력이 보장되지 않는다 | 원본 모듈별 이행과 활성 자료 대사 선행. D15 신규 FK/SQL·기본 행·seed·물리 삭제 대상 없음 |
+| TransactionManager port·shared/infrastructure/prisma/prisma-transaction-manager.ts | transaction 경계와 context 사용 관례를 재사용한다. 동일 connection RR read only·savepoint/영역 복구와 별도 단일 관찰 RC 조합은 구현 보장 전 | C12 어댑터 전환 때 격리 수준·취소·풀·세션 및 권한 변경을 실제 검증한다. 실패 시 혼합 결과를 반환하지 않는다 |
+
+[5-29 재대조](EXECUTION_PLAN.md#stage5-29-review)에서 두 신규 GET의 조립 경계를 확인했다. 기존 guard와 TransactionManager가 소유자별 인가 SQL을 한 문장으로 묶어 주지는 않는다. [D15 4절](COMMON/DB-SCHEMA/READ_MODELS.md#consistency)의 같은 RR 연결·독립 장애 복구와 최종 검증 계획을 지원하기 전 해당 응답을 운영에 노출하지 않는다. 원본별 migration·선행 판본·실제 권한 대사는 각 소유자의 이행 조건이다.

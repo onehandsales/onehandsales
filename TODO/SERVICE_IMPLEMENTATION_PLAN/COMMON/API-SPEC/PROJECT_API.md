@@ -76,7 +76,7 @@ User의 보드·표·협업 목록·고객 탭·참여 초대와 업무별 선�
 | --- | --- |
 | 공통(result 제외) | view:요청 enum, total:R, items:목적별 배열. 권한 적용 후 전체 길이. 0이면 [] |
 | directory 일반 N+각 J | scope:`standard`, boardRevision:R 또는 null(전체 순서 접근 불가), tagDefinitions:Tag[] 또는 null(공간 사전 접근 불가), items:Card[]. Card = id:ID, name:Title, clientId:ID, clientName:string, stage:S, startDate:D/null, tags:Tag[], revision:R. Tag = id:ID, name:TagName, color:`purple`, revision:R. 순서는 배열로만 전달. 일부 J만 허용된 N에는 허용 카드의 연결 태그만, 공간 사전 권한이 없으면 미사용·다른 카드 전용 정의 제외. 빈 사전 []과 비인가 null 구별 |
-| directory 초대 J | scope:`collaboration`, items:{id:ID,name:Title,clientName:string,startDate:D/null,tags:{name:TagName}[]}[]만 공통 필드에 추가. 전체 고객 ID·위치·사전·판본·단계·재무 제외 |
+| directory 초대 J | scope:`collaboration`, items:{id:ID,name:Title,clientName:string,startDate:D/null,tags:{name:TagName}[]}[]만 공통 필드에 추가. 전체 고객 ID·위치·사전·판본·단계·재무 제외 [NAV-02](NAV_API.md#api-nav-02)의 초대 검색·최근에도 고객 표시명만 관계로 제공한다. stage는 null, 날짜도 없으면 보조 표시를 생략한다. |
 | client | clientId:ID, items:{id:ID,clientId:ID,name:Title,stage:S}[] 전체. 다른 고객 일치 건·금액·담당자 금지 |
 | choice | purpose:요청 enum, items:{id:ID,name:Title}[]에 아래 허용 필드만 추가. 작업별 현재 조건과 J 교차 |
 | result | [ProjectResultResponse](#result)만. 03 생성용. id를 잃은 경우에도 원 키로 확인 |
