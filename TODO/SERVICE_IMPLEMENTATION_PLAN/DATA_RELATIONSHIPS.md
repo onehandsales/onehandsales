@@ -185,7 +185,7 @@ flowchart LR
 
 | 항목 | 현재 근거와 영향 | 이번 처리 / 남은 확인 |
 | --- | --- | --- |
-| Q-018 비용 개인 전환 | [개별](../../FE/user-web/src/features/bookkeeping/data/expense-commands.ts)은 고객/프로젝트 해제, [일괄](../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts)은 연결 유지, 둘 다 billable=false. 비용 관계·일괄 불변식에 직접 영향 | 선택 고객/프로젝트 관계를 유지하고 두 경로 차이 기록. `personal이면 연결 반드시 없음` 제약은 확정 불가. 어느 동작으로 통일할지는 미해결이며 코드/정책 변경 없음 |
+| Q-018 비용 개인 전환 | [개별](../../FE/user-web/src/features/bookkeeping/data/expense-commands.ts)은 고객/프로젝트 해제, [일괄](../../FE/user-web/src/features/bookkeeping/data/bulk-expense-commands.ts)은 연결 유지, 둘 다 billable=false. 비용 관계·일괄 불변식에 직접 영향 | 선택 고객/프로젝트 관계를 유지하고 두 경로 차이 기록. `personal이면 연결 반드시 없음` 제약은 확정 불가. 개별은 이미 개인인 비용을 재저장해도 해제한다. 통일을 별도로 요청할 때만 정책 판단이 필요하다 |
 | Q-013 관련 기존 명세 오류 / S3-R01 | [청구 저장](../../FE/user-web/src/features/invoices/data/create-invoice-store.ts)의 updateDocument는 문서만 갱신. [시간 선택](../../FE/user-web/src/features/invoices/data/invoice-time-adapter.ts)은 원본 flag를 읽지만 다른 청구서를 조회하지 않음. [내용 검증](../../FE/user-web/src/features/invoices/model/invoice-content.ts)은 문서 안에서만 ID 중복을 거절. [기존 테스트 소스](../../FE/user-web/src/features/invoices/data/invoice-time-store.test.ts)도 저장 후 프로젝트 불변·다른 청구서 시간 준비를 명시 | 이전 요구/명세의 ‘저장 시 billed 전환·다른 청구서 중복 차단’ 구현 단정을 정정. 현행 FE의 N:M snapshot 복사와 문서 내부 중복 방지가 기준. 초안 편입을 전역 일회로 제한하는 변경은 별도 정책이다. 현행 발송/예약 단계의 활성 delivery 충돌 검사는 S4-V05에서 추가 확인했으며 초안 편입과 구분한다. 소스 확인이며 이번 실행 재현/제품 수정 아님 |
 | Q-028 Admin 지연 응답 | [AuthProvider](../../FE/admin-web/src/features/auth/auth-provider.tsx)의 await 뒤 요청 세대/취소 확인 없음. 로그아웃 뒤 늦은 성공으로 user/role 복귀 가능 | DB 객체 추가 사유가 아닌 FE 세션 수명·인증 결과 적용 문제. 기존 User/세션/플랫폼 역할 관계 유지, 실제 경합 재현·수정 검증은 미실행. BE guard 우회로 단정하지 않음 |
 | 기본 조건 테스트 안정성 | 이전 전체2,140건:2,056통과·84실패. 실패19파일130건은15초 조건 재실행 통과. 기본 조건 전체 재통과와 다름 | 관계 변경/요구 누락 증거로 사용하지 않음. 실시간 목 대기·타임아웃 후 정리 문제 추정과 중복/취소 수용 조건을 분리. 기본 조건 안정성·동시 처리의 후속 실행 검증 필요 |
@@ -2114,11 +2114,11 @@ flowchart LR
 | 소유권·접근 | Owner, 대상 프로젝트 모두 같은 공간 |
 | 저장·상태·삭제/보존 | M→S pending; 제출 전 취소 미생성, 실제 메일 아님 |
 | 참조·독립 복사·시점값 | 입력 이메일과 역할/범위 고정, 수락 계정 참조는 이후 |
-| 독립/함께 확정 | 팀 명단의 공간 기대판을 확인해 초대·접근 제안·사건 함께 확정, 현재 중복 이메일/관계 검사 유지. 만료도 명시 제거 전 중복이다. 실제 전달은 별도 조건 |
+| 독립/함께 확정 | 팀 명단의 공간 기대판을 확인해 초대·접근 제안·사건 함께 확정, 현재 중복 이메일/관계 검사 유지. 만료도 명시 제거 전 중복이다. 실제 전달은 OFF. 승인 시에만 발신 주체와 접수 시점 차단선·판을 별도 보존하고 최초 허가 전 연속성 확인 |
 | 금액·날짜·일관성 | joinedOn 없음, 실제 만료기간/메일전달시각 미정 |
 | 기존 모델 후보·근거 | B02/B07 초대·범위 후보; 최소 1프로젝트 제약 신설 안 함 |
 
-근거: [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F068 / Q-003·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F068 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-team-003"></a>
 ### REQ-TEAM-003 — 초대받은 사람: 참여

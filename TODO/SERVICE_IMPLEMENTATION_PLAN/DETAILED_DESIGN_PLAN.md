@@ -1,6 +1,8 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-29 KST · **5단계 재검토 4차(5-25~5-29) 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-recheck-4) · [미결](OPEN_QUESTIONS.md#stage5-recheck-4-open) · draft. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 588쌍. 다음은 별도 요청 시 5차 종합 재검토. 6단계·구현 미착수.
+2026-12-29 KST · **5단계 재검토 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 5단계 상세 설계 완료 / 6단계 착수 가능·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](EXECUTION_PLAN.md#stage5-recheck-5) · [29개 단위](EXECUTION_PLAN.md#stage5-recheck-5-units) · [88건 판정](EXECUTION_PLAN.md#stage5-recheck-5-evidence) · [차단 조건](OPEN_QUESTIONS.md#stage5-recheck-5-open) · [인계](EXECUTION_PLAN.md#stage5-recheck-5-gate). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 589쌍, API↔단위 143쌍. 계약 draft. 6단계는 별도 요청 후 진행하며 구현 승인은 별개다.
+
+4차 당시 기록 · 2026-12-29 KST · **5단계 재검토 4차(5-25~5-29) 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-recheck-4) · [미결](OPEN_QUESTIONS.md#stage5-recheck-4-open) · draft. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 588쌍. 다음은 별도 요청 시 5차 종합 재검토. 6단계·구현 미착수.
 
 직전 기록 · 2026-12-29 KST · **5-29 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [D15](COMMON/DB-SCHEMA/READ_MODELS.md) · [NAV-02·03](COMMON/API-SPEC/NAV_API.md#nav-common) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-29-write) · [잔여](OPEN_QUESTIONS.md#stage5-29-open) · [검토·보완](EXECUTION_PLAN.md#stage5-29-review) · [5단계 인계](EXECUTION_PLAN.md#stage5-handoff) · draft. 29개 단위 작성·별도 검토 완료, 6단계·구현 미착수.
 
@@ -56,7 +58,7 @@
 
 2026-12-18 KST · 5-4 기준 `main` / HEAD `382cbcb556d4fb1f4148758656bca29b890d24c7` · 5-3 기준 `main` / HEAD `6d53ed6bc490cac06487176c3831c446d7e3b118` · 5-2 기준 `main` / HEAD `f09acf40486862151e456d904f46cdd20f615c74` · 5-1 기준 `650ec7c65dec5fcf04ba10e7d42488a432216a10`
 
-**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료, 6단계·실제 구현은 미착수이며 모든 계약은 draft다.
+**5-4 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-4-review-20261218) · [5-4 작성·자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218). **5-3 별도 검토·보완 완료** · [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218). **5-2 별도 검토·보완 완료** · [별도 검토 결과](EXECUTION_PLAN.md#stage5-2-review-20261218) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). [5-1 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-1-review-20261217)와 후속 미결·검증 잔여를 유지한다. 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료. [5차 종합과 5단계 완료](EXECUTION_PLAN.md#stage5-recheck-5-gate). 6단계는 착수 가능·미착수다. 구현은 시작하지 않았고 모든 계약은 draft다.
 
 <a id="workflow"></a>
 ## 진행·정본·의존성
@@ -481,11 +483,11 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 - **관련 요구:** [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-LED-004](API_OUTLINE.md#api-req-led-004), [REQ-LED-005](API_OUTLINE.md#api-req-led-005). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-LEDGER-05](COMMON/API-SPEC/LEDGER_API.md#api-ledger-05), [API-LEDGER-06](COMMON/API-SPEC/LEDGER_API.md#api-ledger-06), [API-LEDGER-07](COMMON/API-SPEC/LEDGER_API.md#api-ledger-07), [API-LEDGER-08](COMMON/API-SPEC/LEDGER_API.md#api-ledger-08).
 - **객체·경계:** D12 비용/분류/참조/첨부. Expense·ExpenseCategory·ExpenseCommandTarget, 5-25 LedgerCommand 확장과 01 result 연계, 5-5의 현행 참조 재사용.
-- **선행·연결:** [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-25](#unit-5-25). Q-018 통일정책 미결 유지; 공통 CHECK로 두 동작 통합 금지.
+- **선행·연결:** [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-25](#unit-5-25). Q-018은 개별 해제·일괄 유지를 적용한다. 공통 CHECK로 통합하지 않는다. 통일을 요청할 때만 정책을 결정한다.
 - **산출물 정본:** [LEDGER_API.md 05~08](COMMON/API-SPEC/LEDGER_API.md#expense-write) · [EXPENSE.md](COMMON/DB-SCHEMA/EXPENSE.md). 09~12는 [5-27](#unit-5-27)에서 별도 검토·보완했다.
 - **작성 완료 기준:** 개별 저장·개인 전환·분류·전체 대상 일괄 확정. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
 - **별도 검토 집중점:** Q-018 개별/일괄 관계 차이·billed/reimbursed 잠금·각 revision. 관련 입력·응답·권한·저장·취소·복귀와 연결 업무까지 재대조한다. 전체 편집 원본·숨은 연결 해제, 수신 후 프로젝트 변경, 분류 0건, 겹친 08의 전원 판·최초 결과·지연 재개와 01 최종 검사를 확인한다.
-- **미결·차단:** Q-018 통일정책 미결 유지; 공통 CHECK로 두 동작 통합 금지. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다. 초기 잠금 사전 공급·일반 소속 재무 승인·실제 파일 저장소·보존·대량 처리 검증을 별도로 남긴다.
+- **미결·차단:** Q-018은 개별 해제·일괄 유지를 적용한다. 공통 CHECK로 통합하지 않는다. 통일을 요청할 때만 정책을 결정한다. 구체 미결은 기존 OPEN_QUESTIONS를 참조하며 임의로 해소하지 않는다. 초기 잠금 사전 공급·일반 소속 재무 승인·실제 파일 저장소·보존·대량 처리 검증을 별도로 남긴다.
 
 <a id="unit-5-27"></a>
 ### 5-27. 비용 CSV 내보내기·반입

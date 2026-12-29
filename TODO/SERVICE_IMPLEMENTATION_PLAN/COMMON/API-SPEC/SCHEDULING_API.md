@@ -45,7 +45,7 @@ User Web page → Scheduling feature hook → mode별 adapter → User 공통 cl
 | path | workspaceId:ID, 03에만 attemptId:ID, 08에만 connectionId:ID | 해당 경로 모두 필수. ID는 하이픈 포함 소문자 UUID. W·하위 실제 귀속 재검사 |
 | header | Authorization: Bearer App access, X-Workspace-Membership:ID, X-Membership-Revision:십진 R | 각각 하나 필수. 현재 발급 세대 조회. query/body/쿠키 대체 금지 |
 | header | Idempotency-Key:UUID v4 / X-Calendar-Result:UUID v4 | 02·03·08은 전자 필수, 01 result만 후자에 원 키 필수. 서로 혼합·타 목적·중복·쉼표 결합 금지 |
-| header | X-Request-Id?:string, Content-Type:application/json | 추적 ID만 선택. 공백 제거 후 안전한 ASCII 영숫자·점·밑줄·하이픈 1~128, 미제공/부적합 시 서버 UUID. 제출 키·결과 키와 같은 값은 추적에 재사용하지 않는다. Content-Type은 JSON 쓰기에 필수 |
+| header | X-Request-Id?:string, Content-Type:application/json | 추적 ID만 선택. C09의 신뢰 경계 UUID만 이어 받고 나머지는 서버가 새 UUID 발급. 제출 키·결과 키와 같은 값은 추적에 재사용하지 않는다. Content-Type은 JSON 쓰기에 필수 |
 | query/body | 01만 아래 query, Body: 없음. 변경은 query 없음·JSON 객체 하나 | 01 필터 외 업무 query 금지. body와 query의 위치 교환 불가 |
 | cookie / 응답 | 요청 credentials omit. 응답은 명시한 JSON, no-store, X-Request-Id | 모든 분기 쿠키 발급·교체 없음. refresh·제한 자격은 [Auth 전용 경계](AUTH_API.md#transport). 추적 헤더만 유실돼도 재명령 금지 |
 
@@ -274,7 +274,7 @@ view는 필수 단일 enum. status/result는 페이지 금지. 검색·임의 �
 
 - 경로의 W=workspaceId, Y=eventTypeId는 하이픈 포함 소문자 UUID 문자열(ID), 실제 W/Y 쌍 필수다. 라우터 eventType과 URL slug는 업무 키의 대체값이 아니다. R=0..2147483647 정수, 양수=1 이상 R, 시=UTC 밀리초 ISO Z. query와 JSON 정수 토큰은 선행 0 없는 십진(0 허용 필드 제외), 소수·지수·부호·형 변환 금지. offset만 음수도 가능하다. 모든 DTO는 아래 필드만 필수, ?만 누락 가능, null은 명시한 경우만. boolean은 true/false, false·0·빈 배열은 해당 필드 규칙으로 판단한다.
 - App 04~06은 Authorization: Bearer App access, X-Workspace-Membership:ID, X-Membership-Revision:R 각 한 개 필수. NAV 기대 문맥을 쓰며 활성 계정·현재 기기/세션과 로그인 세대·소속·역할·대상 순 재검사. 재가입 M과 이전 M은 다르다. 05·06만 Idempotency-Key:UUID v4, Content-Type:application/json 필수, query 없음. X-Asset-Draft는 아래 05 조건에서만 허용한다. 04 result만 X-Event-Result:원 UUID v4 필수. 타 목적 헤더·중복·쉼표 병합·X-Calendar-Result·body나 query 대체 금지. GET은 `Body: 없음`. 07은 업무 자격 헤더 전부 금지, Authorization을 넣거나 401 refresh를 하지 않는다.
-- 공통 추적 헤더 X-Request-Id는 선택, 5-23의 1~128 ASCII·서버 재발급·응답 노출 규칙을 적용한다. HTTPS·credentials omit, ambient 쿠키 무시, 여기서 Set-Cookie·refresh 없음. 역프록시부터 헤더 병합 전 검사, 잘못된 URL escape·UTF-8·중복 디코드 키·같은 query 반복·객체 중복 키(escape 포함)·추가 키·prototype 오염 키·잘못된 타입·비객체 JSON·NUL·고립 surrogate 거절. Nest 전역 변환 전에 원시 검증한다. GET은 각 DTO·빈 본문 검사 후 application 호출, 변경은 공통 봉투를 검사해 손실 없는 본문을 넘기고 DB 12절의 기존 키 여부와 판에 맞는 DTO 규격으로 검증한다. 오류는 아래 공통 표.
+- 공통 추적 헤더 X-Request-Id는 선택, 5-23의 C09 신뢰 경계 UUID·서버 재발급·응답 노출 규칙을 적용한다. HTTPS·credentials omit, ambient 쿠키 무시, 여기서 Set-Cookie·refresh 없음. 역프록시부터 헤더 병합 전 검사, 잘못된 URL escape·UTF-8·중복 디코드 키·같은 query 반복·객체 중복 키(escape 포함)·추가 키·prototype 오염 키·잘못된 타입·비객체 JSON·NUL·고립 surrogate 거절. Nest 전역 변환 전에 원시 검증한다. GET은 각 DTO·빈 본문 검사 후 application 호출, 변경은 공통 봉투를 검사해 손실 없는 본문을 넘기고 DB 12절의 기존 키 여부와 판에 맞는 DTO 규격으로 검증한다. 오류는 아래 공통 표.
 - 예시는 5-23의 01 choices 첫 C, 두 I 모두 target/busy, catalogRevision=0, usableUntil=03:00Z와 호환되는 **2026-12-28 월요일** 한 W의 순서다. W=10000000-0000-4000-8000-000000000001, W.name=한손. 02:10Z 최초 초안이 A1을 복사한 뒤 08이 A2로 바뀌어도 A1로 02:15Z 생성, 02:18Z 수정, 02:20Z 공개 조회다. 변경 예시의 키는 각각 52400000-0000-4000-8000-000000000007과 끝 008. 다른 결과 분기는 별도 시점/시도다.
 
 - 02:30Z는 이미 완료한 연결 **시도**의 마감이다. 03:00Z는 01의 관찰을 05/06 확정 또는 07의 응답 허가에 사용할 수 있는 배타적 상한이다. 후보 시간 자체의 상한으로 쓰지 않는다. 02:20Z에 09:00Z 이후 **설정상** 후보를 보여 줄 수 있다. 갱신 근거 없이 03:00Z에 도달하면 이후 사용은 차단한다. 월과 일 예시는 동일한 기준 시각에서 비교한 두 요청이다.

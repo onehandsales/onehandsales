@@ -319,3 +319,7 @@ LED-006·007의 [09~12와 01의 CSV 결과](COMMON/API-SPEC/LEDGER_API.md#csv-co
 ### 5단계 재검토 4차 · 현행 기반과 필요한 차이
 
 `BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts`의 PrismaReadSnapshotRunner는 한 transaction의 RepeatableRead와 SET TRANSACTION READ ONLY, statement 15000ms·timeout 20000ms·maxWait 5000ms를 설정한다. D15의 SAVEPOINT 부분 복구와 별도 RC 단일 검증문, D12·13의 공유 잠금형 RC와 허가·정리 권한은 각 별도 어댑터 검증 대상이다. 장부/구독 키별 쓰기나 CSV 캡처를 이 읽기 runner에 넣지 않는다. 현재 generic search·Record/View, 예외 필터와 CORS 설정은 여섯 원본 인가·결제 자격 비기록·CSV 13 MiB 예외 및 중복 헤더 차단의 증거가 아니다. 현 Prisma/이행에는 D12·D13 후보와 전용 저장 함수·role·실제 COMMENT가 없고 D15는 새 저장을 요구하지 않는다.
+
+### 5차에서 재확인한 전송 경계
+
+[RequestIdMiddleware](../../BE/src/shared/presentation/middleware/request-id.middleware.ts)는 trim 후 길이만 검사해 그대로 요청·응답에 넣는다. [main.ts](../../BE/src/main.ts)의 CORS 설정으로 경로별 허용 헤더·응답 노출·프록시 비식별이 입증되지 않는다. [C09](COMMON/API-SPEC/COMMON.md)의 신뢰 경계에서 새 추적값을 만드는 보호와 제한 헤더·쿠키 분기는 전환 시 필요하다. [기존 소속 조회](../../BE/src/modules/workspace/infrastructure/persistence/prisma-workspace-access-query.repository.ts)의 첫 Actor나 현재 membership만으로 위임 연속성을 판정할 수 없다. 실제 메일·인증·DB role과 응답·로그는 미검증이다.

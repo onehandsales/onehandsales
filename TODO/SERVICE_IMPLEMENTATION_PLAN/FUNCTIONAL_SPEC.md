@@ -1600,10 +1600,10 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 입력·검증 | 이메일 형식/최대254자·Collaborator/Partner·현재 공간의 유효 프로젝트 ID. 현재 Collaborator 선택 목록의 비어 있음은 검증에서 거절하지 않으며 최소1개 정책을 추가하지 않음 |
 | 처리·상태·저장/연결 | 명시 초대→pending 관계/초대 문맥 생성. 역할 전환 중 선택 목록은 폼에 유지하고 제출된 ID 전부의 유효성을 검사한다. Partner는 allProjects=true·개별 projectIds 빈 배열, Collaborator는 선택 ID 중복 제거·allProjects=false로 저장해 수락으로 인계. Partner를 전역 재무/고객 쓰기 권한으로 확대하지 않음 |
 | 취소·복귀 | 제출 전 취소는 미생성. live 전송 후 닫기는 원 결과 확인이 필요하며 확정 뒤 닫아도 초대를 제거하지 않는다 |
-| 오류·재시도 | 동일 이메일/관계 중복·없는 프로젝트·역할/권한·쓰기 실패 검사; 실제 초대 메일 전송은 없음. live는 팀 명단 공간 판본 충돌 시 재확인, 확정 불명은 실행 없는 결과 확인 |
+| 오류·재시도 | 동일 이메일/관계 중복·없는 프로젝트·역할/권한·쓰기 실패 검사; 실제 초대 메일 전송은 없음. 발신 위임·계정 차단선·늦은 접수 배제 근거가 없으면 실제 전달은 열지 않는다. live는 팀 명단 공간 판본 충돌 시 재확인, 확정 불명은 실행 없는 결과 확인 |
 | 확인 기준 | 같은 대상/요청 중복을 구분하며 취소는 초대 없음; 선택한 접근 범위를 인계 |
 | 코드/기준 근거 | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>)
-| 원본·후속 연결 | F068 / Q-003·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F068 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-team-003"></a>
 ### REQ-TEAM-003 — 초대받은 사람: 참여
