@@ -1,6 +1,8 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-29 KST · **5-29 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [D15](COMMON/DB-SCHEMA/READ_MODELS.md) · [NAV-02·03](COMMON/API-SPEC/NAV_API.md#nav-common) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-29-write) · [잔여](OPEN_QUESTIONS.md#stage5-29-open) · [검토·보완](EXECUTION_PLAN.md#stage5-29-review) · [5단계 인계](EXECUTION_PLAN.md#stage5-handoff) · draft. 29개 단위 작성·별도 검토 완료, 6단계·구현 미착수.
+2026-12-29 KST · **5단계 재검토 1차(5-1~5-4) 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-recheck-1) · [미결](OPEN_QUESTIONS.md#stage5-recheck-1-open) · draft. 요구↔API 338쌍, 요구↔단위 280쌍, 요구↔미결 471쌍. 다음은 별도 요청 시 2차(5-5~5-13). 6단계·구현 미착수.
+
+직전 기록 · 2026-12-29 KST · **5-29 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [D15](COMMON/DB-SCHEMA/READ_MODELS.md) · [NAV-02·03](COMMON/API-SPEC/NAV_API.md#nav-common) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-29-write) · [잔여](OPEN_QUESTIONS.md#stage5-29-open) · [검토·보완](EXECUTION_PLAN.md#stage5-29-review) · [5단계 인계](EXECUTION_PLAN.md#stage5-handoff) · draft. 29개 단위 작성·별도 검토 완료, 6단계·구현 미착수.
 
 직전 기록 · 2026-12-28 KST · **5-28 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [제품 구독·구매·해지·의견](DETAILED_DESIGN_PLAN.md#unit-5-28) · [DB](COMMON/DB-SCHEMA/SUBSCRIPTION.md) · [API 01~08](COMMON/API-SPEC/SUBSCRIPTION_API.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-28-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-28-review) · [결정·잔여](OPEN_QUESTIONS.md#stage5-28-open) · draft. 5-29·6단계·구현 미착수.
 
@@ -123,7 +125,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 
 | 논리 묶음 | 하위 객체의 설계 담당 | 다른 단위의 소비·보존 경계 |
 | --- | --- | --- |
-| D01 인증·개인 | 5-2 계정/자격 연결·기기·세션, 5-3 challenge/삭제 확인 의도, 5-7 표시 프로필/알림 선호 | 기존 User 기반을 확장할 때 자격/표시 필드를 구분하고 User 공개 port로 협력. AUTH.md에 별도 User 원본을 다시 만들지 않음 |
+| D01 인증·개인 | 5-2 계정/자격 연결·기기·세션·전이 근거, 5-3 challenge/삭제 확인 의도, 5-7 표시 프로필/알림 선호 | 기존 User 기반을 확장할 때 자격/표시 필드를 구분하고 User 공개 port로 협력. AUTH.md에 별도 User 원본을 다시 만들지 않음 |
 | D02 작업공간·협업 | 5-4 Workspace/소속·초대/Actor·프로젝트 접근, Auth 소유 초대 전용 가입 시도와 협력, 5-6 자기 회사/온보딩, 5-11 적용 중 변경 비교 port | 가입의 공간 생성은 Workspace 소유 port, 회사 설정은 Company 책임. NAV가 초기 대상의 완료를 재확인. 5-9는 프로젝트 원본만 소유 |
 | D03 고객 | [5-8](COMMON/DB-SCHEMA/CLIENT.md) 고객·기본 담당자·태그/연결·필드 정의/값·고객 명령 결과 | 다른 업무의 고객 선택은 query, 문서 당사자 snapshot은 각 문서 소유 |
 | D04 프로젝트 | [5-9](#unit-5-9) 프로젝트·보드·태그·연결·명령, 단계와 조건은 프로젝트에 포함 | 접근 관계는 5-4, 업무 탭의 작업·시간·문서는 각 원본 query |
@@ -184,7 +186,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 
 - **관련 요구:** [REQ-AUTH-001](API_OUTLINE.md#api-req-auth-001), [REQ-AUTH-002](API_OUTLINE.md#api-req-auth-002), [REQ-AUTH-003](API_OUTLINE.md#api-req-auth-003), [REQ-NAV-001](API_OUTLINE.md#api-req-nav-001), [REQ-ADM-001](API_OUTLINE.md#api-req-adm-001), [REQ-ADM-002](API_OUTLINE.md#api-req-adm-002), [REQ-AUTH-004](API_OUTLINE.md#api-req-auth-004). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-AUTH-01](COMMON/API-SPEC/AUTH_API.md#api-auth-01), [API-AUTH-02](COMMON/API-SPEC/AUTH_API.md#api-auth-02), [API-AUTH-03](COMMON/API-SPEC/AUTH_API.md#api-auth-03), [API-AUTH-04](COMMON/API-SPEC/AUTH_API.md#api-auth-04), [API-AUTH-05](COMMON/API-SPEC/AUTH_API.md#api-auth-05), [API-AUTH-06](COMMON/API-SPEC/AUTH_API.md#api-auth-06), [API-AUTH-07](COMMON/API-SPEC/AUTH_API.md#api-auth-07), [API-AUTH-08](COMMON/API-SPEC/AUTH_API.md#api-auth-08).
-- **객체·경계:** D01 계정·이메일 자격 연결·OAuth·일반 가입 시도·기기·세션. D02 초기 공간/소속 공동 확정은 공개 port 경계까지다. AUTH-004는 확인 성공 후 일반 가입 완료 T에 한정한다. 신규 W의 [D14 공급](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)까지 같은 context를 넘긴다.
+- **객체·경계:** D01 계정·이메일 자격 연결·OAuth·일반 가입 시도·기기·세션 및 [AuthSessionEvent](COMMON/DB-SCHEMA/AUTH.md#session-event). D02 초기 공간/소속 공동 확정은 공개 port 경계까지다. AUTH-004는 확인 성공 후 일반 가입 완료 T에 한정한다. 신규 W의 [D14 공급](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)까지 같은 context를 넘긴다.
 - **선행·연결:** [5-1](#unit-5-1). 제한 자격은 5-3, 초기 소속·초대·접근은 5-4, 파일·대상별 권한은 5-5, 회사 설정은 5-6, 표시 프로필은 5-7에서 재대조한다.
 - **산출물 정본:** [API 01~08](COMMON/API-SPEC/AUTH_API.md#transport) · [인증 DB](COMMON/DB-SCHEMA/AUTH.md) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-2-draft-20261218). 공유 문서의 09~13과 challenge 상세는 5-2 작성·검토 범위에서 제외했다. [별도 검토·영향 재대조](EXECUTION_PLAN.md#stage5-2-review-20261218)를 완료했다. 5-3 연결 보완은 아래 작성 기록에 남겼다.
 - **작성 완료 기준:** 가입/로그인/교환/refresh/logout/me와 Admin 응답, 기존 세션 재사용. 위 공통 필수 칸과 기존/신규·전환 구분을 충족한다.
@@ -634,7 +636,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [REQ-SET-007](API_OUTLINE.md#api-req-set-007) · 멤버: 계정 삭제 요청 | [5-3](#unit-5-3) · [5-12](#unit-5-12) | H·I·B·E(조건부) · API 1개, 정본은 아래 API 소유표 |
 | [REQ-SET-008](API_OUTLINE.md#api-req-set-008) · 운영자: 가져오기·연동 찾기 | [5-29](#unit-5-29) | B·S · 독립 HTTP 없음: integrations 카탈로그·가져오기 안내. 비용 CSV만 LEDGER import 재사용; 기타 공급자 클릭으로 연결 생성 안함. |
 | [REQ-TEAM-001](API_OUTLINE.md#api-req-team-001) · 운영자: 협업 관계 확인 | [5-4](#unit-5-4) | H·I·B · API 1개, 정본은 아래 API 소유표 |
-| [REQ-TEAM-002](API_OUTLINE.md#api-req-team-002) · 운영자: 업무 참여 초대 | [5-4](#unit-5-4) · [5-9](#unit-5-9) | H·I·B·E(조건부) · API 2개, 정본은 아래 API 소유표 |
+| [REQ-TEAM-002](API_OUTLINE.md#api-req-team-002) · 운영자: 업무 참여 초대 | [5-4](#unit-5-4) · [5-9](#unit-5-9) | H·I·B·E(조건부) · API 3개, 정본은 아래 API 소유표 |
 | [REQ-TEAM-003](API_OUTLINE.md#api-req-team-003) · 초대받은 사람: 참여 | [5-4](#unit-5-4) | H·I·B·E(조건부) · API 3개, 정본은 아래 API 소유표 |
 | [REQ-TEAM-004](API_OUTLINE.md#api-req-team-004) · 운영자: 초대·멤버 접근 회수 | [5-4](#unit-5-4) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-SUB-001](API_OUTLINE.md#api-req-sub-001) · 제품 결제 담당자: 이용 구독 시작 | [5-7](#unit-5-7) · [5-28](#unit-5-28) | H·I·B·E(조건부) · API 5개, 정본은 아래 API 소유표 |
@@ -802,7 +804,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [API-TASK-14](COMMON/API-SPEC/TASK_API.md#api-task-14) · 작업 템플릿 이름 저장 | [5-11](#unit-5-11) | [REQ-TSK-008](API_OUTLINE.md#api-req-tsk-008) |
 | [API-TASK-15](COMMON/API-SPEC/TASK_API.md#api-task-15) · 템플릿 항목 편집 명령 | [5-11](#unit-5-11) | [REQ-TSK-009](API_OUTLINE.md#api-req-tsk-009) |
 | [API-TASK-16](COMMON/API-SPEC/TASK_API.md#api-task-16) · 템플릿을 프로젝트에 일괄 복사 | [5-11](#unit-5-11) | [REQ-TSK-010](API_OUTLINE.md#api-req-tsk-010) |
-| [API-TEAM-01](COMMON/API-SPEC/TEAM_API.md#api-team-01) · 팀 소속·초대·프로젝트 팀원 선택지 | [5-4](#unit-5-4) | [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-TSK-001](API_OUTLINE.md#api-req-tsk-001), [REQ-TSK-003](API_OUTLINE.md#api-req-tsk-003), [REQ-TSK-004](API_OUTLINE.md#api-req-tsk-004), [REQ-TIM-001](API_OUTLINE.md#api-req-tim-001), [REQ-TEAM-001](API_OUTLINE.md#api-req-team-001), [REQ-TEAM-004](API_OUTLINE.md#api-req-team-004) · [REQ-PRJ-001](API_OUTLINE.md#api-req-prj-001) · [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006) |
+| [API-TEAM-01](COMMON/API-SPEC/TEAM_API.md#api-team-01) · 팀 소속·초대·프로젝트 팀원 선택지 | [5-4](#unit-5-4) | [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-TSK-001](API_OUTLINE.md#api-req-tsk-001), [REQ-TSK-003](API_OUTLINE.md#api-req-tsk-003), [REQ-TSK-004](API_OUTLINE.md#api-req-tsk-004), [REQ-TIM-001](API_OUTLINE.md#api-req-tim-001), [REQ-TEAM-001](API_OUTLINE.md#api-req-team-001), [REQ-TEAM-002](API_OUTLINE.md#api-req-team-002), [REQ-TEAM-004](API_OUTLINE.md#api-req-team-004) · [REQ-PRJ-001](API_OUTLINE.md#api-req-prj-001) · [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006) |
 | [API-TEAM-02](COMMON/API-SPEC/TEAM_API.md#api-team-02) · 팀 초대 생성 | [5-4](#unit-5-4) | [REQ-TEAM-002](API_OUTLINE.md#api-req-team-002) |
 | [API-TEAM-03](COMMON/API-SPEC/TEAM_API.md#api-team-03) · 초대 수락용 제한 정보 | [5-4](#unit-5-4) | [REQ-TEAM-003](API_OUTLINE.md#api-req-team-003) |
 | [API-TEAM-04](COMMON/API-SPEC/TEAM_API.md#api-team-04) · 초대 수락과 기존·신규 계정 연결 | [5-4](#unit-5-4) | [REQ-TEAM-003](API_OUTLINE.md#api-req-team-003) |

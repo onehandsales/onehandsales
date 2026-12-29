@@ -278,7 +278,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 필드 오류/중복/저장 실패 구분; captcha는 실제 봇 검증 아님; 예시 자격을 기존 계정으로 안내하지 않음 |
 | 확인 기준 | 정상 가입은 하나의 계정에 연결되고 실패/중복 제출은 별도 계정을 만들지 않음; 후속 영속성 필요 |
 | 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
-| 원본·후속 연결 | F002, F086, F134 / Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F002, F086, F134 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-auth-002"></a>
 ### REQ-AUTH-002 — 가입자: 소셜 계정 이용
@@ -292,7 +292,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 현재 안내를 성공으로 처리하지 않는다. 후속 공급자 실패/취소·주체 충돌을 구분하고 동일 이메일만으로 자동 연결하지 않는다 |
 | 확인 기준 | 실제 인증 결과로만 세션 성립; 취소/실패 시 계정·업무 공간이 임의 생성되지 않음 |
 | 코드/기준 근거 | [가입 화면](../../FE/user-web/src/pages/signup/index.tsx) · [로그인 화면](../../FE/user-web/src/pages/login/index.tsx) · [목 store](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts) |
-| 원본·후속 연결 | [F086](<../../bonsai_analysis/flows/Onboarding/ANALYSIS.md>)은 Google 가입 대안 노출까지만 뒷받침한다. 실제 제공자 연동의 직접 근거는 없다. [01](COMMON/API-SPEC/AUTH_API.md#api-auth-01)·[04](COMMON/API-SPEC/AUTH_API.md#api-auth-04) / Q-004·Q-027 |
+| 원본·후속 연결 | [F086](<../../bonsai_analysis/flows/Onboarding/ANALYSIS.md>)은 Google 가입 대안 노출까지만 뒷받침한다. 실제 제공자 연동의 직접 근거는 없다. [01](COMMON/API-SPEC/AUTH_API.md#api-auth-01)·[04](COMMON/API-SPEC/AUTH_API.md#api-auth-04) / Q-003·Q-004·Q-005·Q-027 |
 
 <a id="fn-req-auth-003"></a>
 ### REQ-AUTH-003 — 멤버: 로그인·로그아웃·복귀
@@ -306,7 +306,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 미등록 이메일과 잘못된 비밀번호는 같은 credentials 오류; 미확인 계정·세션 만료 안내와 구분. 외부 임의 returnTo 거절, 실패 후 입력 재검토/재시도 |
 | 확인 기준 | 등록한 계정으로 본인 공간에 진입; 로그아웃 후 보호 데이터 접근 차단; 외부 임의 주소로 복귀하지 않음 |
 | 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>)
-| 원본·후속 연결 | F002, F083, F085, F117 / Q-004 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F002, F083, F085, F117 / Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-auth-004"></a>
 ### REQ-AUTH-004 — 가입자: 이메일 소유 확인
@@ -320,7 +320,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 만료·재사용·대상 불일치 차단; 실제 메일 발송은 후속 연결이며 안내 주소 방문을 발송 성공으로 처리하지 않음 |
 | 확인 기준 | 실서비스에서 요구하기로 정한 확인만 유효 대상에 반영하고 다른 계정·만료·재사용은 차단; 실제 메일 발송 결과 별도 |
 | 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>)
-| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-004·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-auth-005"></a>
 ### REQ-AUTH-005 — 멤버: 비밀번호 복구
@@ -334,7 +334,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 약한 암호는 지우고 초점 복원, 재시도 오류는 현재 입력 유지. 없는/만료/사용된 challenge와 입력 오류 구분. 다른 계정 변경 금지, 실제 전달·이전 세션 정책 미확정 |
 | 확인 기준 | 유효 본인 복구만 비밀번호 변경, 만료/재사용 차단, 취소는 기존 자격 유지 |
 | 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [새 비밀번호 입력](../../FE/user-web/src/features/mock-auth/hooks/use-new-password.ts) |
-| 원본·후속 연결 | F084 / Q-004·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F084 / Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-auth-006"></a>
 ### REQ-AUTH-006 — 멤버: 추가 인증
@@ -348,7 +348,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 현재 목 코드는 오입력3회에 challenge 만료; 새 코드 요청은 새 challenge ID/시도0으로 교체하고 실제 메시지는 보내지 않음. 만료/다른 세션·지연 응답 거절. 실제 2FA 공급자의 코드/횟수/등록 정책으로 확정하지 않음 |
 | 확인 기준 | 추가 인증이 요구되는 세션은 미완료 시 보호 화면에 진입하지 못하고 정상 확인 후 원래 목적지로 복귀; 적용 대상·방식은 Q-004 결정 |
 | 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>)
-| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-004 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-auth-007"></a>
 ### REQ-AUTH-007 — 가입자: 업무 공간 준비
@@ -381,7 +381,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 권한 거절/미지원 목적지는 명시; 검증 도구의 공간 전환·Reset·오류 주입을 제품 기능으로 노출하지 않음 |
 | 확인 기준 | 메뉴에서 같은 공간의 업무로 이동·복귀하고 계정/초대 등으로 접근 문맥이 바뀌면 이전 목록·초안·지연 응답이 섞이지 않음. 공간 전환 UI 추가는 Q-003 |
 | 코드/기준 근거 | [app-shell.tsx](<../../FE/user-web/src/app/layouts/app-shell.tsx>) · [account-menu.tsx](<../../FE/user-web/src/features/mock-auth/components/account-menu.tsx>) |
-| 원본·후속 연결 | F003, F053 / Q-003·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F003, F053 / Q-003·Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-nav-002"></a>
 ### REQ-NAV-002 — 멤버: 연결된 자료 찾기
@@ -531,7 +531,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 없는/다른 공간 고객·이름 오류/접근 거절; 동일 생성 의도는 한 프로젝트만 생성. 고객 선저장 뒤 프로젝트 실패 시 그 고객 ID를 재사용하며 새 고객을 자동 재생성하지 않음 |
 | 확인 기준 | 생성한 한 프로젝트가 고객·전체 목록에 같은 ID로 나타남; 제출 전 프로젝트 취소는 프로젝트 미생성이며 먼저 저장한 신규 고객은 유지 |
 | 코드/기준 근거 | [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [new-client-dialog](../../FE/user-web/src/features/clients/components/new-client-dialog.tsx) |
-| 원본·후속 연결 | F021, F107 / Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F021, F107 / Q-003·Q-007 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-prj-002"></a>
 ### REQ-PRJ-002 — 멤버: 진행 업무 탐색
@@ -648,7 +648,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 실패 시 원본 보존/동일 필드 재시도, 충돌은 저장값 재확인; 언어 전환 중 다른 대상 덮어쓰기 금지 |
 | 확인 기준 | 저장 여부/실패를 알 수 있고 창 닫기가 이미 저장된 변경을 취소한 것으로 표시되지 않음 |
 | 코드/기준 근거 | [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) · [수정/이동 제한](../../FE/user-web/src/features/tasks/data/create-task-store.ts) |
-| 원본·후속 연결 | F093 / Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F093 / Q-003·Q-008 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-tsk-004"></a>
 ### REQ-TSK-004 — 멤버: 하위 작업 관리
@@ -1556,7 +1556,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 현재 대화상자에서 암호 오류 안내, 확인 도중 실패 시 동일 의도 재시도, 수정 시 의도 분리. 이전 계정/공간의 지연 응답과 중복 제출 차단. live 확정 불명은 원키와 본인 재확인으로 결과만 읽고 새 세대에 삭제 의도를 재제출하지 않음 |
 | 확인 기준 | 본인 확인/최종 확인 전 삭제 없음; 실제 삭제 범위·업무 소유권·보존 정책과 결과를 명확히 구분 |
 | 코드/기준 근거 | [account-deletion-types.ts](<../../FE/user-web/src/features/mock-auth/model/account-deletion-types.ts>) |
-| 원본·후속 연결 | F117 / Q-003·Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F117 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-set-008"></a>
 ### REQ-SET-008 — 운영자: 가져오기·연동 찾기
@@ -1599,11 +1599,11 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 진입·접근 | 팀 초대 창, Owner |
 | 입력·검증 | 이메일 형식/최대254자·Collaborator/Partner·현재 공간의 유효 프로젝트 ID. 현재 Collaborator 선택 목록의 비어 있음은 검증에서 거절하지 않으며 최소1개 정책을 추가하지 않음 |
 | 처리·상태·저장/연결 | 명시 초대→pending 관계/초대 문맥 생성. 역할 전환 중 선택 목록은 폼에 유지하고 제출된 ID 전부의 유효성을 검사한다. Partner는 allProjects=true·개별 projectIds 빈 배열, Collaborator는 선택 ID 중복 제거·allProjects=false로 저장해 수락으로 인계. Partner를 전역 재무/고객 쓰기 권한으로 확대하지 않음 |
-| 취소·복귀 | 확정 전 취소는 새 초대 없음; 저장 완료 뒤 닫기는 초대 제거 아님 |
-| 오류·재시도 | 동일 이메일/관계 중복·없는 프로젝트·역할/권한·쓰기 실패 검사; 실제 초대 메일 전송은 없음 |
+| 취소·복귀 | 제출 전 취소는 미생성. live 전송 후 닫기는 원 결과 확인이 필요하며 확정 뒤 닫아도 초대를 제거하지 않는다 |
+| 오류·재시도 | 동일 이메일/관계 중복·없는 프로젝트·역할/권한·쓰기 실패 검사; 실제 초대 메일 전송은 없음. live는 팀 명단 공간 판본 충돌 시 재확인, 확정 불명은 실행 없는 결과 확인 |
 | 확인 기준 | 같은 대상/요청 중복을 구분하며 취소는 초대 없음; 선택한 접근 범위를 인계 |
 | 코드/기준 근거 | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>)
-| 원본·후속 연결 | F068 / Q-003·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F068 / Q-003·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-team-003"></a>
 ### REQ-TEAM-003 — 초대받은 사람: 참여
@@ -1617,7 +1617,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 만료/제거/이미 수락·이메일 불일치·계정 문맥 변경 거절; 같은 수락 결과를 중복 소속으로 만들지 않음 |
 | 확인 기준 | 유효 초대만 해당 공간/프로젝트로 참여하고 이메일이 다른 로그인은 수락 불가; 기존 계정의 다른 공간·역할·자격을 보존 |
 | 코드/기준 근거 | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
-| 원본·후속 연결 | F002 / Q-003·Q-004·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F002 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-team-004"></a>
 ### REQ-TEAM-004 — 운영자: 초대·멤버 접근 회수
@@ -1758,7 +1758,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 잘못된/만료/비ADMIN 토큰·통신 실패 거절; 현재 턴에서 실서버 응답을 검증한 것은 아님 |
 | 확인 기준 | 서버가 ADMIN으로 확인한 경우만 보호 화면 진입, 일반 사용자/만료 토큰 차단 |
 | 코드/기준 근거 | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>) |
-| 원본·후속 연결 | 기존 Admin/BE 코드; Bonsai User Web 원본·TG 사용자 검수 밖 / Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 기존 Admin/BE 코드; Bonsai User Web 원본·TG 사용자 검수 밖 / Q-004·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-adm-002"></a>
 ### REQ-ADM-002 — 플랫폼 관리자: 세션 정리
@@ -1889,7 +1889,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 비밀번호/토큰/카드 보안정보 로그 노출 금지, 신뢰하지 않은 입력만으로 권한 부여 금지; 운영 보안 검증은 후속 |
 | 확인 기준 | 비밀번호·카드 보안정보는 응답에 포함하지 않고 자격은 검증된 인증 성공의 전용 전달 경로에서만 제공한다. 비밀의 로그·일반/오류 응답 노출과 신뢰할 수 없는 값에 의한 권한 부여 금지 |
 | 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) |
-| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-004·Q-005·Q-027·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-009"></a>
 ### REQ-QUA-009 — 멤버/응답자: 파일을 안전하게 사용

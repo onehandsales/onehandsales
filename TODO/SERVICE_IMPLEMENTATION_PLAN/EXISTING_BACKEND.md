@@ -301,3 +301,7 @@ LED-006·007의 [09~12와 01의 CSV 결과](COMMON/API-SPEC/LEDGER_API.md#csv-co
 | TransactionManager port·shared/infrastructure/prisma/prisma-transaction-manager.ts | transaction 경계와 context 사용 관례를 재사용한다. 동일 connection RR read only·savepoint/영역 복구와 별도 단일 관찰 RC 조합은 구현 보장 전 | C12 어댑터 전환 때 격리 수준·취소·풀·세션 및 권한 변경을 실제 검증한다. 실패 시 혼합 결과를 반환하지 않는다 |
 
 [5-29 재대조](EXECUTION_PLAN.md#stage5-29-review)에서 두 신규 GET의 조립 경계를 확인했다. 기존 guard와 TransactionManager가 소유자별 인가 SQL을 한 문장으로 묶어 주지는 않는다. [D15 4절](COMMON/DB-SCHEMA/READ_MODELS.md#consistency)의 같은 RR 연결·독립 장애 복구와 최종 검증 계획을 지원하기 전 해당 응답을 운영에 노출하지 않는다. 원본별 migration·선행 판본·실제 권한 대사는 각 소유자의 이행 조건이다.
+
+### 5단계 재검토 1차 · D01·D02 차이
+
+현행 04~08과 Prisma의 AuthDevice·AuthSession, WorkspaceMember·Actor 및 SQL의 기존 FK는 [전이 근거](COMMON/DB-SCHEMA/AUTH.md#session-event)와 [소속 전이](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md#work-read)를 제공하지 않는다. AuthRegistrationAttempt.issueOrder, AuthSession.eventRevision, AuthSessionEvent, 최초 가입과 초대의 제한 저장 함수, 팀 명단 기대판 및 결과 전용 요청은 draft다. 기존 회전의 id 갱신과 generic 접근 조회에 이 보장이 있는 것으로 해석하지 않는다.

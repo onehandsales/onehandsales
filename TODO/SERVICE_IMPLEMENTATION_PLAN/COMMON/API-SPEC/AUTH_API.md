@@ -1,6 +1,6 @@
 # AUTH API 계약
 
-2026-12-18 KST · **계약 상태: draft** · 01~08은 [5-2 별도 검토·보완](../../EXECUTION_PLAN.md#stage5-2-review-20261218) 완료. 09~13은 [5-3 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-3-review-20261218).
+2026-12-18 KST · **계약 상태: draft** · 01~08은 [5-2 별도 검토·보완](../../EXECUTION_PLAN.md#stage5-2-review-20261218) 완료. 09~13은 [5-3 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-3-review-20261218). [5단계 재검토 1차](../../EXECUTION_PLAN.md#stage5-recheck-1) 반영 · draft.
 
 책임 후보: Auth / User / Workspace 공개 port. 데이터 객체: [D01·D02](../../DATA_RELATIONSHIPS.md#objects).
 
@@ -110,7 +110,7 @@
 | MeResponse 필드 | 타입·예 | AdminMeResponse 포함 여부와 의미 |
 | --- | --- | --- |
 | id | string U | 포함, 본인 계정 |
-| externalAuthUserId | string 또는 null, 예 null | 포함, 기존 createdAt 오름차순 첫 OAuth 연결의 providerUserId, 없으면 null. 현재 로그인 주체 선택·권한 근거로 금지 |
+| externalAuthUserId | string 또는 null, 예 null | 포함, createdAt·id 차례로 오름차순 첫 OAuth 연결(기존 시각 동률의 순서를 고정)의 providerUserId, 없으면 null. 현재 로그인 주체 선택·권한 근거로 금지 |
 | name / email | 각각 string 또는 null, 예 한결 / member@example.test | 포함, User.displayName과 User.email. 미수집은 null. [5-7 개인 표시](SETTINGS_API.md#personal-legacy)와 구분하며 자격 변경·프로필 재초기화에 쓰지 않는다 |
 | platformRole | string USER / ADMIN | 포함, 08은 ADMIN만. 작업공간 역할과 독립 |
 | timeZone / preferredLocale | 각각 string, 예 Asia/Seoul / ko-KR | 포함, 계정 시간대와 표시 선호 |
@@ -176,7 +176,7 @@
 
 - **연결 요구·관계:** [REQ-AUTH-001](../../FUNCTIONAL_SPEC.md#fn-req-auth-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-auth-001)
 - **호출·책임** User Web `/signup` 이메일 제출. 비로그인 일반 가입 전용. Auth가 User·Workspace 공개 port를 조정한다. **신규** `POST /api/auth/signup` · `auth.signup.resolve`.
-- **요청 DTO** AuthSignupRequest = [이메일 입력](#email-input)의 name·email·password·captchaProof 선택·DeviceInput, Origin과 Idempotency-Key 필수, bearer/refresh 불필요. 예 `{"name":"한결","email":"member@example.test","password":"<가입 비밀값>","deviceSlot":"personal_laptop","deviceId":"client-3e49a11d"}`.
+- **요청 DTO** AuthSignupRequest = [이메일 입력](#email-input)의 name·email·password와 DeviceInput 필수, captchaProof는 적용 정책에 따라 선택, Origin과 Idempotency-Key 필수, bearer/refresh 불필요. 예 `{"name":"한결","email":"member@example.test","password":"<가입 비밀값>","deviceSlot":"personal_laptop","deviceId":"client-3e49a11d"}`.
 - **성공** 201 JSON AuthSignupResponse. [정상 분기](#session-response) 예 `{"kind":"session","accountId":"U","workspaceId":"W","onboardingRequired":true,"accessToken":"<App자격>","accessTokenExpiresAt":"T","refreshToken":null,"refreshContext":"<세대 선택값>"}` + refresh 설정. 제한 분기 예 `{"kind":"verify-email","limitedChallenge":{"id":"ch_7","purpose":"email-verification","status":"valid","expiresAt":null}}`. 이때 201은 제한된 가입 시도 생성이고 일반 쿠키·권한·계정/공간 완료 ID가 없다.
 
 1. [현재 검증](../../../../FE/user-web/src/features/mock-auth/model/auth-validation.ts) → [가입 hook](../../../../FE/user-web/src/features/mock-auth/hooks/use-signup.ts) → [store](../../../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts)는 목 계정과 초기 공간 ID·owner·setupComplete=false를 준비한다. 확인 시나리오는 미확인 초안을 보유한다. 메모리 digest·로컬 captcha를 서버 자격으로 이관하지 않는다.
@@ -193,7 +193,7 @@
 
 - **연결 요구·관계:** [REQ-AUTH-003](../../FUNCTIONAL_SPEC.md#fn-req-auth-003) / [관계](../../DATA_RELATIONSHIPS.md#data-req-auth-003)
 - **호출·책임** User Web `/login`, 보호 화면 복귀. 비로그인 이메일 자격 검증과 세션 발급은 Auth가 담당한다. **신규** `POST /api/auth/login` · `auth.login.verify`.
-- **요청 DTO** AuthLoginRequest = [이메일 입력](#email-input)의 email·password·captchaProof 선택·DeviceInput. Origin 필수, bearer·refresh·업무 키 없음. 예 `{"email":"member@example.test","password":"<기존 비밀값>","deviceSlot":"personal_laptop","deviceId":"client-3e49a11d"}`.
+- **요청 DTO** AuthLoginRequest = [이메일 입력](#email-input)의 email·password와 DeviceInput 필수, captchaProof는 적용 정책에 따라 선택. Origin 필수, bearer·refresh·업무 키 없음. 예 `{"email":"member@example.test","password":"<기존 비밀값>","deviceSlot":"personal_laptop","deviceId":"client-3e49a11d"}`.
 - **성공** 명시적 200 JSON AuthLoginResponse. 정상 예 `{"kind":"session","accountId":"U","onboardingRequired":false,"accessToken":"<App자격>","accessTokenExpiresAt":"T","refreshToken":null,"refreshContext":"<세대 선택값>"}` + refresh 설정. 추가 인증 예 `{"kind":"two-factor","limitedChallenge":{"id":"ch_9","purpose":"second-factor","status":"valid","expiresAt":"T"}}`만 반환하며 일반 쿠키를 설정하지 않는다.
 
 [로그인 hook](../../../../FE/user-web/src/features/mock-auth/hooks/use-login.ts)의 필드별 검증과 store의 주소·비밀번호 길이 제한을 유지한다. 외부 verifier에서 이메일 자격을 확인하고 authority·subject 및 계정 상태를 검증한다. 이메일 자격 경로에서 검증된 authority·subject와 정규화한 로그인 주소가 모두 같은 AuthEmailIdentity에 귀속돼야 한다. 주소나 주체 어느 쪽이든 다른 귀속을 가리키면 발급·자동 수정을 중단하고 401 CREDENTIALS_INVALID로 안내한다. 기존 외부 bearer 교환에 비밀번호를 보내지 않는다. 추가 인증이 필요할 때만 `/two-factor`에서 [12](#api-auth-12)·13에 제한 문맥을 전달한다. 02와 같은 제한 전달 경계를 적용하고 추가 인증 완료 전에는 로그인 이력·정상 세션·기기를 확정하지 않는다. 비밀번호 복구 완료는 [11](#api-auth-11)의 로그인 복귀이고 자동 로그인하지 않는다. 5-3에서 [비밀번호 변경 차단선](../DB-SCHEMA/AUTH.md#challenge-commit)을 추가 제안한다. 1차 검증 이후에도 권한을 확정하는 T에서 미종결 변경 여부와 원순번을 확인한다.
@@ -420,3 +420,12 @@
 2. 검증된 추가 인증 계열에서만 previousId 연결과 root·목적·주체·문맥·원순번이 모두 같은 최신 후속을 추적한다. 미종결 작업 중 대사 전 UNKNOWN은 unknown을 우선한다. 그 외 PREPARING/PROCESSING 또는 관련 RESERVED·RUNNING·PROVEN은 pending이다. 조회만 허용하는 안내이고 새 명령 권한이 없다. 전달 실패로 닫힌 후속은 login, 새 03의 별도 root는 id 노출 금지다.
 3. 최신 후속이 유효하거나 아직 재요청 가능한 잠금/만료라면 이전 id에는 replaced와 use-replacement 및 그 id만 준다. 해당 id로 다시 조회한다. EXPIRED의 포기 이력은 cancelled로 투영한다. 후속이 재개 불가하면 이전 id에 replaced·login·replacementId=null이다. 현재 id의 USED는 소비 사실만 확인한다. 권한을 유지한 상태에서 별도 원인으로 사용권만 상실하면 revoked다. 종결·미결 이외에는 서버 기한, 누적 제한, ACTIVE 순으로 검사한다. 세대가 유효해도 누적 한도가 남아 행동할 수 없으면 429 CHALLENGE_LIMITED로 안내하고 재조회한다. 권한 자체를 잃었으면 401이 우선이다. 11의 공급자 효과나 12의 성공으로 차단선이 바뀐 경우 [원순번 예외](../DB-SCHEMA/AUTH.md#auth-operation)를 적용한다. 외부 기한 위반 등 사용권만 소모되고 정상 완료하지 못한 건은 used 성공으로 안내하지 않고 503 AUTH_UNAVAILABLE로 대사를 기다린다.
 4. 조회 시작 당시 id·root·요청 세대가 달라지면 결과를 버린다. 비밀번호 변경 used는 로그인 안내로만 복귀하고 응답 유실 시의 세션 선택은 새 정상 자격으로만 가능하다. 재진입 시 쿠키나 식별자가 일부만 남았으면 02/03 또는 안전한 공급자 인계부터 다시 시작한다.
+
+<a id="initial-read"></a>
+## 5-2·5-3 보충 · 확정과 조회, 의도 수명
+
+1. 01은 공개 설정만 투영한다. 07·08은 검증된 요청 세대와 현재 User·삭제/정지·기기·세션·기한 및 08 플랫폼 역할과 반환값을 한 문장으로 확인한다. 미들웨어 통과를 마지막 인가로 쓰지 않는다. 13도 동일 문장에 목적·조회권·차단선·최신 상태·후속 id·기한을 넣는다. 비소모 외부 확인이 필요하면 T 밖에서 먼저 완료하고 대상과 신선도를 다시 확인한다. 여러 SQL로 관찰했다면 RR READ ONLY를 끝내고 별도 RC 한 문장에서 반환 필드와 인가 근거를 함께 재투영한다. 불일치는 이전 결과 폐기 후 한 번 새 조회, 계속 바뀌면 503, 확정된 자격 실패는 각 경로의 401/403을 따른다. 마지막 문장 이후 회수는 다음 요청에서 차단한다. Admin은 08 성공으로 업무 소속을 얻지 않는다.
+2. 02·04의 예약부터 같은 키·고정 입력만 대조한다. 주소 확인 대기·추가 인증·메일 인수·로그인은 별도 결과다. 초기화에는 [가입 변경 집합](../DB-SCHEMA/AUTH.md#identity-final)을 적용한다. 02·03·04·09·12의 정상 발급 응답이 사라지면 조회로 토큰을 복원하지 않는다. 유효한 선택값·쿠키로 기존 세대를 확인할 수 있는 경우 외에는 다시 본인 인증한다. 이미 세션을 채택했다면 07·NAV-01 실패는 조회만 재시도한다.
+3. 05 전송 전에 탭 공유 선택값에 회전 중임을 기록한다. 회전 중 탭 종료·통신 단절·응답 해석 실패로 교체 결과가 불명인 문맥에서는 대기 탭도 05를 다시 보내지 않는다. 브라우저 잠금 해제만으로 미전송을 증명할 수 없다. 새 로그인으로 독립된 선택값을 발급하고 옛 응답은 폐기한다. 같은 문맥의 05 중복·이전 해시 재생으로 쿠키를 삭제하거나 다른 문맥으로 전환하지 않는다. 06 이후 늦은 쿠키가 남아도 회수된 세대로 접근할 수 없다.
+4. 09·11·12 최초 유효 제출은 현재 방문의 목적·대상·의도 키와 입력을 고정한다. 확정 거절·미전송 확인 뒤에만 같은 화면에서 보정한다. 11의 A 제출 뒤 13이 valid여도 A가 지연 중이면 다른 암호 B로 교체 제출하지 않는다. 기존 실행의 무효과 확정, 유효 proof로 취소 선확정 또는 만료와 미결 외부 효과 해소 후에만 별도 시도를 허용한다. 취소가 확인권 선점에 지면 대사 대기다. 13 used는 어떤 암호가 채택됐는지나 정상 성공을 증명하지 않는다. DENIED라도 외부 변경이 입증되면 차단선을 유지한다. 원문을 잃으면 자동 재전송하지 않는다. 키만으로 비밀 비교·명령 승계·실행 재개 불가다. 새 탭의 독립 명령도 서버 첫 유효 선점만 처리한다.
+5. 교체/이탈 뒤 지연된 성공·오류·finally·Retry는 현재 방문과 원 요청의 일치 확인 전에는 상태·초점·복귀 경로를 갱신할 수 없다. 동일 URL 재입장도 새 방문이다. 언어 변경은 사용자 원문을 유지한다. 조합 종료 직후 같은 Enter의 중복 제출, 실패 alert와 첫 오류 초점, 취소 후 원 시작점과 외부 초점 보존은 User Web과 Admin의 해당 화면별로 검증한다. 대사·보안 이력 실패를 일반 로그 성공으로 대체하지 않는다.

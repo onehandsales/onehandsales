@@ -64,7 +64,7 @@
 
 | 묶음 | 객체의 의미와 핵심 관계 | 요구 연결 |
 | --- | --- | --- |
-| D01 인증·개인 | 사용자, 인증 자격/소셜 연결, 세션·기기, 가입 전 시도·목적별 challenge와 처리 이력, [표시 프로필, 알림 선호, 개인 명령 결과](COMMON/DB-SCHEMA/USER_SETTINGS.md), 삭제 확인 의도. 사용자 1 → 여러 인증 연결/세션, 프로필·선호 각각 현재 0..1. 표시 이메일과 로그인 자격 분리 | AUTH, SET-004~007, ADM |
+| D01 인증·개인 | 사용자, 인증 자격/소셜 연결, 세션·기기·[세션 전이 근거](COMMON/DB-SCHEMA/AUTH.md#session-event), 가입 전 시도·목적별 challenge와 처리 이력, [표시 프로필, 알림 선호, 개인 명령 결과](COMMON/DB-SCHEMA/USER_SETTINGS.md), 삭제 확인 의도. 사용자 1 → 여러 인증 연결/세션, 프로필·선호 각각 현재 0..1. 표시 이메일과 로그인 자격 분리 | AUTH, SET-004~007, ADM |
 | D02 작업공간·협업 | 공간, 자기 회사 설정, 소속/초대, 프로젝트 접근 범위, 행위자. [5-4 제안](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md)은 수락 전 소속의 사용자 0, 수락 후 1. 기존 계정 여부와 구분. Collaborator 선택 프로젝트 0..N, Partner 전체 접근과 초기 Owner 직접 참여는 별도 근거다. NAV-003 팀 표시는 현재 소속·초대의 파생값 | AUTH-001·002·004(일반 가입 완료), AUTH-007, NAV-001, TEAM, SET-001~003 |
 | D03 고객 | 고객 회사, 담당자, 기본 담당자 연결, 고객 태그, 공간 공통 사용자 필드와 고객별 값. 생성 시 고객/담당자 각1; 구조상 고객의 담당자 집합과 기본 담당자 구분. 추가 담당자 CRUD 신설 없음. [5-8 원본](COMMON/DB-SCHEMA/CLIENT.md)은 태그 사전·연결과 명령 결과를 포함하며 이미지의 실제 참조는 D16 | CLI-001~005 |
 | [D04 프로젝트](COMMON/DB-SCHEMA/PROJECT.md) | 프로젝트는 고객 1에 필수 연결, 고객은 프로젝트 0..N. 프로젝트 태그와 프로젝트는 N:M. 단계/설정은 프로젝트에 종속. 공간 보드 순서와 명령 결과를 함께 추적한다. 접근 멤버는 소속+개별/전체 프로젝트 권한에서 판단 | PRJ |
@@ -440,7 +440,7 @@ flowchart LR
 | 금액·날짜·일관성 | 가입 사건은 instant; 목 고정 계정/코드를 서비스 값으로 사용 안 함 |
 | 기존 모델 후보·근거 | B01 재사용/자격 보완+B02 소속 후보; 평문 비밀번호 영구 모델 금지 |
 
-근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F002, F086, F134 / Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F002, F086, F134 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-auth-002"></a>
 ### REQ-AUTH-002 — 가입자: 소셜 계정 이용
@@ -458,7 +458,7 @@ flowchart LR
 | 금액·날짜·일관성 | 토큰 만료는 instant; 가상 성공 시각과 실인증 구분 |
 | 기존 모델 후보·근거 | B01 재사용 후보; Google/Apple FE 범위, 기존 LINE/KAKAO 를 새 UI 로 추가 안 함 |
 
-근거는 [가입 화면](../../FE/user-web/src/pages/signup/index.tsx) · [로그인 화면](../../FE/user-web/src/pages/login/index.tsx) 및 [F086의 가입 대안 표시](<../../bonsai_analysis/flows/Onboarding/ANALYSIS.md>)다. 실제 연결은 [Q-004·Q-027](OPEN_QUESTIONS.md#auth-5-2)을 따른다.
+근거는 [가입 화면](../../FE/user-web/src/pages/signup/index.tsx) · [로그인 화면](../../FE/user-web/src/pages/login/index.tsx) 및 [F086의 가입 대안 표시](<../../bonsai_analysis/flows/Onboarding/ANALYSIS.md>)다. 실제 연결은 [Q-003·Q-004·Q-005·Q-027](OPEN_QUESTIONS.md#auth-5-2)을 따른다.
 
 <a id="data-req-auth-003"></a>
 ### REQ-AUTH-003 — 멤버: 로그인·로그아웃·복귀
@@ -476,7 +476,7 @@ flowchart LR
 | 금액·날짜·일관성 | 만료/로그인 시각 instant; 실제 세션 TTL·기기 정책 미확정 |
 | 기존 모델 후보·근거 | B01/B02 재사용, BE 기기 슬롯 정책을 FE 요구로 자동 승격 안 함 |
 
-근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F002, F083, F085, F117 / Q-004 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F002, F083, F085, F117 / Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-auth-004"></a>
 ### REQ-AUTH-004 — 가입자: 이메일 소유 확인
@@ -494,7 +494,7 @@ flowchart LR
 | 금액·날짜·일관성 | 만료/사용 사건 의미 필요, 실제 기간·메일 전달은 미정 |
 | 기존 모델 후보·근거 | B01 변경/신규 challenge 의미; 기존 Prisma 에 이메일 확인 전용 모델 없음 |
 
-근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-004·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-auth-005"></a>
 ### REQ-AUTH-005 — 멤버: 비밀번호 복구
@@ -512,7 +512,7 @@ flowchart LR
 | 금액·날짜·일관성 | 요청/만료/사용 instant 후보, 실제 TTL·메일/기기 영향 후속 |
 | 기존 모델 후보·근거 | B01 보완; User 표시 프로필 수정으로 대체 불가 |
 
-근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [새 비밀번호 입력](../../FE/user-web/src/features/mock-auth/hooks/use-new-password.ts) · F084 / Q-004·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · [새 비밀번호 입력](../../FE/user-web/src/features/mock-auth/hooks/use-new-password.ts) · F084 / Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-auth-006"></a>
 ### REQ-AUTH-006 — 멤버: 추가 인증
@@ -530,7 +530,7 @@ flowchart LR
 | 금액·날짜·일관성 | 목 오입력 3회 상태는 관찰, 실공급자 횟수/만료 정책 미확정 |
 | 기존 모델 후보·근거 | B01 challenge/세션 상태 보완; 2FA 등록 관리 기능 추가 안 함 |
 
-근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-004 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-auth-007"></a>
 ### REQ-AUTH-007 — 가입자: 업무 공간 준비
@@ -571,7 +571,7 @@ flowchart LR
 | 금액·날짜·일관성 | 메뉴에 금액/사건 시각 없음 |
 | 기존 모델 후보·근거 | B02 소속 재사용, B05 저장 사이드바/뷰 기능 자동 도입 안 함, B08 |
 
-근거: [app-shell.tsx](<../../FE/user-web/src/app/layouts/app-shell.tsx>) · [account-menu.tsx](<../../FE/user-web/src/features/mock-auth/components/account-menu.tsx>) · F003, F053 / Q-003·Q-005 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [app-shell.tsx](<../../FE/user-web/src/app/layouts/app-shell.tsx>) · [account-menu.tsx](<../../FE/user-web/src/features/mock-auth/components/account-menu.tsx>) · F003, F053 / Q-003·Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-nav-002"></a>
 ### REQ-NAV-002 — 멤버: 연결된 자료 찾기
@@ -761,7 +761,7 @@ flowchart LR
 | 금액·날짜·일관성 | 이름필수, 날짜/합계는 초기값; 진입 열 단계와 New Lead 차이 |
 | 기존 모델 후보·근거 | B02 기반+B07 프로젝트 의미; 범용 Record 생성만으로 충족 안 됨 |
 
-근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [new-client-dialog](../../FE/user-web/src/features/clients/components/new-client-dialog.tsx) · F021, F107 / Q-007 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [project-types.ts](<../../FE/user-web/src/features/projects/model/project-types.ts>) · [project-edits.ts](<../../FE/user-web/src/features/projects/model/project-edits.ts>) · [프로젝트 접근/저장](../../FE/user-web/src/features/projects/data/create-project-store.ts); [new-project-dialog](../../FE/user-web/src/features/projects/components/new-project-dialog.tsx); [new-client-dialog](../../FE/user-web/src/features/clients/components/new-client-dialog.tsx) · F021, F107 / Q-003·Q-007 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-prj-002"></a>
 ### REQ-PRJ-002 — 멤버: 진행 업무 탐색
@@ -910,7 +910,7 @@ flowchart LR
 | 금액·날짜·일관성 | 마감일 date-only, revision 충돌 차단 |
 | 기존 모델 후보·근거 | B07 보완; 데이터 이동/프로젝트 재배정 기능 추가 안 함 |
 
-근거: [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) · [수정/이동 제한](../../FE/user-web/src/features/tasks/data/create-task-store.ts) · F093 / Q-008 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [task-panel.tsx](<../../FE/user-web/src/features/tasks/components/task-panel.tsx>) · [수정/이동 제한](../../FE/user-web/src/features/tasks/data/create-task-store.ts) · F093 / Q-003·Q-008 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-tsk-004"></a>
 ### REQ-TSK-004 — 멤버: 하위 작업 관리
@@ -2059,7 +2059,7 @@ flowchart LR
 | 금액·날짜·일관성 | 실제 보존 기간/삭제 기한 미정 |
 | 기존 모델 후보·근거 | B01/B07 기반과 [신규 확인 이력](COMMON/DB-SCHEMA/AUTH.md#deletion-confirmation). 제거된 과거 요청 큐 재사용·User.deletedAt 변경 없음 |
 
-근거: [account-deletion-types.ts](<../../FE/user-web/src/features/mock-auth/model/account-deletion-types.ts>) · F117 / Q-003·Q-004·Q-005 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [account-deletion-types.ts](<../../FE/user-web/src/features/mock-auth/model/account-deletion-types.ts>) · F117 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-set-008"></a>
 ### REQ-SET-008 — 운영자: 가져오기·연동 찾기
@@ -2112,13 +2112,13 @@ flowchart LR
 | 객체·업무 의미 | 초대·대상 이메일·역할·프로젝트 접근 제안 |
 | 관계·수량·필수/선택 | 초대→공간 1·수신 이메일 1; Collaborator 프로젝트 0..N, Partner 전체접근/선택 목록없음 |
 | 소유권·접근 | Owner, 대상 프로젝트 모두 같은 공간 |
-| 저장·상태·삭제/보존 | M→S pending; 취소 미생성, 실제 메일 아님 |
+| 저장·상태·삭제/보존 | M→S pending; 제출 전 취소 미생성, 실제 메일 아님 |
 | 참조·독립 복사·시점값 | 입력 이메일과 역할/범위 고정, 수락 계정 참조는 이후 |
-| 독립/함께 확정 | 초대와 접근 제안 함께 확정, 현재 중복 이메일/관계 검사 유지. 만료도 명시 제거 전 중복이다. 실제 전달은 별도 조건 |
+| 독립/함께 확정 | 팀 명단의 공간 기대판을 확인해 초대·접근 제안·사건 함께 확정, 현재 중복 이메일/관계 검사 유지. 만료도 명시 제거 전 중복이다. 실제 전달은 별도 조건 |
 | 금액·날짜·일관성 | joinedOn 없음, 실제 만료기간/메일전달시각 미정 |
 | 기존 모델 후보·근거 | B02/B07 초대·범위 후보; 최소 1프로젝트 제약 신설 안 함 |
 
-근거: [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F068 / Q-003·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F068 / Q-003·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-team-003"></a>
 ### REQ-TEAM-003 — 초대받은 사람: 참여
@@ -2136,7 +2136,7 @@ flowchart LR
 | 금액·날짜·일관성 | joinedOn/수락 사건 구분; pending/expired/제거/수락됨 검사 |
 | 기존 모델 후보·근거 | B01/B02 변경 후보, 기존 WorkspaceMember의 전체 사용자 쌍 UNIQUE를 JOINED 한정으로 바꿔야 과거 회수 이력과 재가입을 함께 보존할 수 있음 |
 
-근거: [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F002 / Q-003·Q-004·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F002 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-team-004"></a>
 ### REQ-TEAM-004 — 운영자: 초대·멤버 접근 회수
@@ -2309,7 +2309,7 @@ flowchart LR
 | 금액·날짜·일관성 | 세션 유효/만료 instant는 서버 검증 |
 | 기존 모델 후보·근거 | B01 재사용; 관리자 목록/운영 콘솔 모델 신설 없음 |
 
-근거: [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>) · 기존 Admin/BE 코드; Bonsai User Web 원본·TG 사용자 검수 밖 / Q-028 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>) · 기존 Admin/BE 코드; Bonsai User Web 원본·TG 사용자 검수 밖 / Q-004·Q-028 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-adm-002"></a>
 ### REQ-ADM-002 — 플랫폼 관리자: 세션 정리
@@ -2474,7 +2474,7 @@ flowchart LR
 | 금액·날짜·일관성 | 만료 instant·보존 기간 미정, 임의 SLA 없음 |
 | 기존 모델 후보·근거 | B01/B06/B07 보안 보완, 별도 민감정보 수집 모델 신설 없음 |
 
-근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-004·Q-005·Q-027·Q-028 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-qua-009"></a>
 ### REQ-QUA-009 — 멤버/응답자: 파일을 안전하게 사용
