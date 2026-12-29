@@ -133,7 +133,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 지원되지 않는 플랜의 실제 결제 성공을 만들지 않음; 값이 없는 가격을 임의 계산하지 않음 |
 | 확인 기준 | 월 환산액과 주기 총액을 구분하고 선택 플랜·주기가 비로그인 가입/로그인 인계 경로에서 유지; 선택만으로 구독 생성 없음 |
 | 코드/기준 근거 | [commercial-data.ts](<../../FE/user-web/src/features/public-commercial/data/commercial-data.ts>) · [pricing-plans.tsx](<../../FE/user-web/src/features/public-commercial/components/pricing-plans.tsx>) · [index.tsx](<../../FE/user-web/src/pages/public-pending/index.tsx>) |
-| 원본·후속 연결 | F089 / Q-021 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F089 / Q-002·Q-021 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-pub-004"></a>
 ### REQ-PUB-004 — 방문자: 후기 출처 확인
@@ -395,7 +395,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 접근 불가/삭제된 최근 대상은 열리지 않음; 빈 결과와 조회 실패 구분 |
 | 확인 기준 | 같은 제목의 다른 종류를 구분하며 권한 있는 결과만 정확한 상세로 이동 |
 | 코드/기준 근거 | [create-search-store.ts](<../../FE/user-web/src/features/global-search/data/create-search-store.ts>) |
-| 원본·후속 연결 | F113 / Q-002·Q-003·Q-004·Q-005·Q-025·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F113 / Q-002·Q-003·Q-004·Q-005·Q-011·Q-012·Q-013·Q-015·Q-025·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-nav-003"></a>
 ### REQ-NAV-003 — 운영자: 업무·재무 현황 파악
@@ -409,7 +409,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 빈 업무/표본 과거 요약/조회 실패를 구분; 이종 통화나 없는 상세를 임의 합산/생성하지 않는다. 일부 영역 실패는 해당 표시만 보류한다. 부분 일정의 빈 줄은 문서 부재를 확정하지 않는다. 접근 상실 시 원문·이전 결과를 지운다. |
 | 확인 기준 | 상세 창과 회사 설정의 저장본 및 완료 표시가 일치한다. 기간·통화가 같은 원본 목록과 집계가 일치하며 빈 데이터와 조회 실패를 구분 |
 | 코드/기준 근거 | [index.tsx](<../../FE/user-web/src/pages/setup-dashboard/index.tsx>) · [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) · [회사 상세](../../FE/user-web/src/features/company-settings/components/company-details-dialog.tsx) · [회사 편집](../../FE/user-web/src/features/company-settings/hooks/use-company-editor.ts) |
-| 원본·후속 연결 | F038, F039, F040, F041, F054 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013·Q-014·Q-016·Q-018·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F038, F039, F040, F041, F054 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-011·Q-012·Q-013·Q-014·Q-015·Q-016·Q-018·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-nav-004"></a>
 ### REQ-NAV-004 — 모든 사용자: 직접 진입·오류 복귀
@@ -423,7 +423,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 무한 리다이렉트·임의 대상 대체·보호 정보 노출 금지; 재시도는 현재 대상/접근 문맥으로 실행 |
 | 확인 기준 | 잘못된 경로는 안전한 복귀를 제공하며 임의 대상 표시·무한 이동·민감 정보 노출 없음; 렌더 오류 홈 복귀의 새 문서 수명과 목 데이터 초기화 가능성을 구분 |
 | 코드/기준 근거 | [router.tsx](<../../FE/user-web/src/app/router/router.tsx>) · [route-boundaries.tsx](<../../FE/user-web/src/app/router/route-boundaries.tsx>) |
-| 원본·후속 연결 | F001 / Q-003·Q-004 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F001 / Q-003·Q-004·Q-005·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-cli"></a>
 ## 고객
@@ -601,7 +601,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 파일·팀원 제거·예산 안내와 실제 명단 조회를 구분한다. 접근 불가나 없는 자료를 다른 프로젝트 것으로 대체하지 않음 |
 | 확인 기준 | 같은 프로젝트 문맥을 인계하고 상세↔전체 메뉴에서 ID·상태·합계가 일치 |
 | 코드/기준 근거 | [project-tabs.ts](<../../FE/user-web/src/features/projects/model/project-tabs.ts>) · [project-detail.tsx](<../../FE/user-web/src/features/projects/components/project-detail.tsx>) |
-| 원본·후속 연결 | F021, F092 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-007·Q-009·Q-013·Q-016·Q-018·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F021, F092 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-007·Q-009·Q-011·Q-012·Q-013·Q-014·Q-015·Q-016·Q-018·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="domain-tsk"></a>
 ## 할 일·템플릿
@@ -1355,7 +1355,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 오류·재시도 | 이종 통화 무단 합산 금지, 빈 데이터/조회 오류 구분; 세무 신고 결과로 표시하지 않음 |
 | 확인 기준 | 같은 조건의 상세 원장과 집계가 일치하고 이종 통화를 무단 합산하지 않음 |
 | 코드/기준 근거 | [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) |
-| 원본·후속 연결 | F008, F012 / Q-002·Q-003·Q-004·Q-005·Q-018·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F008, F012 / Q-002·Q-003·Q-004·Q-005·Q-014·Q-018·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-led-002"></a>
 ### REQ-LED-002 — 운영자: 수입 관리

@@ -315,3 +315,7 @@ LED-006·007의 [09~12와 01의 CSV 결과](COMMON/API-SPEC/LEDGER_API.md#csv-co
 [근거 및 차이](EXECUTION_PLAN.md#stage5-recheck-3). 현재 AppModule과 Prisma의 사용자·공간·소속·Actor는 자격 원본 후보다. Object·Attribute·Record·View는 문서·입금·접수·선택 지문과 전체 슬롯 제약을 제공하지 않는다. 삭제된 일정·Google 연결·후속 영업 이력도 새 원본으로 사용할 수 없다. 신규 업무 49개 HTTP와 물리 후보·저장 권한·독립 대사 증거는 후속 구현 대상이다.
 
 공통 ValidationPipe·예외 필터·인증/공간 조회·transaction 어댑터를 재사용할 때도 원문 중복 키·조건부 금지, 현재 단일 소속과 사람 Actor, 자격별 오류/로그 가림, 잠금용 RC와 RR 관찰의 별도 종료, 한 T 안의 공개 port에 같은 연결 전달을 확인한다. 기존 SQL과 Prisma 선언만으로 새 RESTRICT와 기존 CASCADE 충돌, DB role 우회 방지·실제 COMMENT·복구 실효성을 검증했다고 보지 않는다.
+
+### 5단계 재검토 4차 · 현행 기반과 필요한 차이
+
+`BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts`의 PrismaReadSnapshotRunner는 한 transaction의 RepeatableRead와 SET TRANSACTION READ ONLY, statement 15000ms·timeout 20000ms·maxWait 5000ms를 설정한다. D15의 SAVEPOINT 부분 복구와 별도 RC 단일 검증문, D12·13의 공유 잠금형 RC와 허가·정리 권한은 각 별도 어댑터 검증 대상이다. 장부/구독 키별 쓰기나 CSV 캡처를 이 읽기 runner에 넣지 않는다. 현재 generic search·Record/View, 예외 필터와 CORS 설정은 여섯 원본 인가·결제 자격 비기록·CSV 13 MiB 예외 및 중복 헤더 차단의 증거가 아니다. 현 Prisma/이행에는 D12·D13 후보와 전용 저장 함수·role·실제 COMMENT가 없고 D15는 새 저장을 요구하지 않는다.

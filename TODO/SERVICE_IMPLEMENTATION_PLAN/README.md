@@ -1,6 +1,6 @@
 # OneHand CRM 서비스 구현 계획
 
-2026-12-29 KST · **5단계 재검토 3차(5-14~5-24) 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-recheck-3) · [미결](OPEN_QUESTIONS.md#stage5-recheck-3-open) · draft. 요구↔API 338쌍, 요구↔단위 280쌍, 요구↔미결 573쌍. 다음은 별도 요청 시 4차(5-25~5-29). 6단계·구현 미착수.
+2026-12-29 KST · **5단계 재검토 4차(5-25~5-29) 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-recheck-4) · [미결](OPEN_QUESTIONS.md#stage5-recheck-4-open) · draft. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 588쌍. 다음은 별도 요청 시 5차 종합 재검토. 6단계·구현 미착수.
 
 직전 기록 · 2026-12-29 KST · **5-29 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [D15](COMMON/DB-SCHEMA/READ_MODELS.md) · [NAV-02·03](COMMON/API-SPEC/NAV_API.md#nav-common) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-29-write) · [잔여](OPEN_QUESTIONS.md#stage5-29-open) · [검토·보완](EXECUTION_PLAN.md#stage5-29-review) · [5단계 인계](EXECUTION_PLAN.md#stage5-handoff) · draft. 29개 단위 작성·별도 검토 완료, 6단계·구현 미착수.
 

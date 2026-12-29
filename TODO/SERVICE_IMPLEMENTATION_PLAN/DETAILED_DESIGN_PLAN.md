@@ -1,6 +1,6 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-29 KST · **5단계 재검토 3차(5-14~5-24) 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-recheck-3) · [미결](OPEN_QUESTIONS.md#stage5-recheck-3-open) · draft. 요구↔API 338쌍, 요구↔단위 280쌍, 요구↔미결 573쌍. 다음은 별도 요청 시 4차(5-25~5-29). 6단계·구현 미착수.
+2026-12-29 KST · **5단계 재검토 4차(5-25~5-29) 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [검토 기록](EXECUTION_PLAN.md#stage5-recheck-4) · [미결](OPEN_QUESTIONS.md#stage5-recheck-4-open) · draft. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 588쌍. 다음은 별도 요청 시 5차 종합 재검토. 6단계·구현 미착수.
 
 직전 기록 · 2026-12-29 KST · **5-29 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [D15](COMMON/DB-SCHEMA/READ_MODELS.md) · [NAV-02·03](COMMON/API-SPEC/NAV_API.md#nav-common) · [작성·자체 점검](EXECUTION_PLAN.md#stage5-29-write) · [잔여](OPEN_QUESTIONS.md#stage5-29-open) · [검토·보완](EXECUTION_PLAN.md#stage5-29-review) · [5단계 인계](EXECUTION_PLAN.md#stage5-handoff) · draft. 29개 단위 작성·별도 검토 완료, 6단계·구현 미착수.
 
@@ -464,7 +464,7 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 
 **5-25 별도 검토·보완 완료** · [D12](COMMON/DB-SCHEMA/LEDGER.md) · [조회·설정·추가·삭제](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01) · [자체 점검](EXECUTION_PLAN.md#stage5-25-write) · [별도 검토·보완](EXECUTION_PLAN.md#stage5-25-review). 5-26의 분류 생성과 5-25의 기존 분류 조회를 함께 배정했다. draft.
 
-- **관련 요구:** [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-LED-001](API_OUTLINE.md#api-req-led-001), [REQ-LED-002](API_OUTLINE.md#api-req-led-002), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-LED-004](API_OUTLINE.md#api-req-led-004), [REQ-LED-005](API_OUTLINE.md#api-req-led-005), [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-INV-008](API_OUTLINE.md#api-req-inv-008). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
+- **관련 요구:** [REQ-NAV-003](API_OUTLINE.md#api-req-nav-003), [REQ-LED-001](API_OUTLINE.md#api-req-led-001), [REQ-LED-002](API_OUTLINE.md#api-req-led-002), [REQ-LED-003](API_OUTLINE.md#api-req-led-003), [REQ-LED-004](API_OUTLINE.md#api-req-led-004), [REQ-LED-005](API_OUTLINE.md#api-req-led-005), [REQ-LED-006](API_OUTLINE.md#api-req-led-006), [REQ-LED-007](API_OUTLINE.md#api-req-led-007), [REQ-PRJ-006](API_OUTLINE.md#api-req-prj-006), [REQ-INV-008](API_OUTLINE.md#api-req-inv-008). 공통 품질 QUA-001~012는 해당되는 모든 단위의 수용 기준에 적용한다.
 - **소유 API:** [API-LEDGER-01](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01), [API-LEDGER-02](COMMON/API-SPEC/LEDGER_API.md#api-ledger-02), [API-LEDGER-03](COMMON/API-SPEC/LEDGER_API.md#api-ledger-03), [API-LEDGER-04](COMMON/API-SPEC/LEDGER_API.md#api-ledger-04).
 - **객체·경계:** D12의 ManualIncome·LedgerDisplaySetting·LedgerCommand 소유. 입금은 5-19 조회 투영, 비용·분류·증빙 조회는 5-26·5-5와 협력. CSV는 [5-27](#unit-5-27)이 K와 01 result에 추가한 두 작업을 참조한다.
 - **선행·연결:** [5-1](#unit-5-1) · [5-5](#unit-5-5) · [5-9](#unit-5-9) · [5-19](#unit-5-19). 5-26 비용 상세 영수증과 집계와 재대조; 조회가 기존 표본을 실거래로 합성하지 않음.
@@ -624,8 +624,8 @@ API 없는 요구는 원본·브라우저/정적/내부 처리 위치와 필요�
 | [REQ-LED-003](API_OUTLINE.md#api-req-led-003) · 운영자: 비용 기록 | [5-5](#unit-5-5) · [5-9](#unit-5-9) · [5-25](#unit-5-25) · [5-26](#unit-5-26) | H·I·B·E(조건부) · API 6개, 정본은 아래 API 소유표 |
 | [REQ-LED-004](API_OUTLINE.md#api-req-led-004) · 운영자: 비용 분류 | [5-25](#unit-5-25) · [5-26](#unit-5-26) | H·I·B · API 2개, 정본은 아래 API 소유표 |
 | [REQ-LED-005](API_OUTLINE.md#api-req-led-005) · 운영자: 비용 탐색·일괄 변경 | [5-8](#unit-5-8) · [5-9](#unit-5-9) · [5-25](#unit-5-25) · [5-26](#unit-5-26) | H·I·B · API 4개, 정본은 아래 API 소유표 |
-| [REQ-LED-006](API_OUTLINE.md#api-req-led-006) · 운영자: 비용 자료 내보내기 | [5-27](#unit-5-27) | H·I·B · API 3개, 정본은 아래 API 소유표 |
-| [REQ-LED-007](API_OUTLINE.md#api-req-led-007) · 운영자: 기존 비용 일괄 반입 | [5-27](#unit-5-27) | H·I·B · API 3개, 정본은 아래 API 소유표 |
+| [REQ-LED-006](API_OUTLINE.md#api-req-led-006) · 운영자: 비용 자료 내보내기 | [5-25](#unit-5-25) · [5-27](#unit-5-27) | H·I·B · API 3개, 정본은 아래 API 소유표 |
+| [REQ-LED-007](API_OUTLINE.md#api-req-led-007) · 운영자: 기존 비용 일괄 반입 | [5-25](#unit-5-25) · [5-27](#unit-5-27) | H·I·B · API 3개, 정본은 아래 API 소유표 |
 | [REQ-LED-008](API_OUTLINE.md#api-req-led-008) · 운영자: 은행 자료 연동 준비 | [5-29](#unit-5-29) | B·S · 독립 HTTP 없음: bookkeeping 은행 연결 안내/취소/실패. 실제 계좌·거래 동기화 API는 미확정 확장; 원장 불변. |
 | [REQ-SET-001](API_OUTLINE.md#api-req-set-001) · 운영자: 회사 정보 관리 | [5-5](#unit-5-5) · [5-6](#unit-5-6) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |
 | [REQ-SET-002](API_OUTLINE.md#api-req-set-002) · 운영자: 문서 브랜드 기본값 | [5-5](#unit-5-5) · [5-6](#unit-5-6) | H·I·B·E(조건부) · API 4개, 정본은 아래 API 소유표 |

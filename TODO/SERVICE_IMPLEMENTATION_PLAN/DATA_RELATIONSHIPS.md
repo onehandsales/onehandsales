@@ -255,7 +255,7 @@ flowchart LR
 | 금액·날짜·일관성 | 월 환산액과 주기 총액 구별; 결제일 생성 없음 |
 | 기존 모델 후보·근거 | B08 및 B07 구독 후보 참조, 가격 선택용 거래 테이블 불필요 |
 
-근거: [commercial-data.ts](<../../FE/user-web/src/features/public-commercial/data/commercial-data.ts>) · [pricing-plans.tsx](<../../FE/user-web/src/features/public-commercial/components/pricing-plans.tsx>) · [index.tsx](<../../FE/user-web/src/pages/public-pending/index.tsx>) · F089 / Q-021 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [commercial-data.ts](<../../FE/user-web/src/features/public-commercial/data/commercial-data.ts>) · [pricing-plans.tsx](<../../FE/user-web/src/features/public-commercial/components/pricing-plans.tsx>) · [index.tsx](<../../FE/user-web/src/pages/public-pending/index.tsx>) · F089 / Q-002·Q-021 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-pub-004"></a>
 ### REQ-PUB-004 — 방문자: 후기 출처 확인
@@ -589,7 +589,7 @@ flowchart LR
 | 금액·날짜·일관성 | 최근 순서와 실제 업무 활동 시각을 혼동하지 않음 |
 | 기존 모델 후보·근거 | B08 투영, B05 개인 즐겨찾기와 다른 의미 |
 
-근거: [create-search-store.ts](<../../FE/user-web/src/features/global-search/data/create-search-store.ts>) · F113 / Q-002·Q-003·Q-004·Q-005·Q-025·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-search-store.ts](<../../FE/user-web/src/features/global-search/data/create-search-store.ts>) · F113 / Q-002·Q-003·Q-004·Q-005·Q-011·Q-012·Q-013·Q-015·Q-025·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-nav-003"></a>
 ### REQ-NAV-003 — 운영자: 업무·재무 현황 파악
@@ -607,7 +607,7 @@ flowchart LR
 | 금액·날짜·일관성 | 통화별 합계·기간 date-only, 활동 instant/표본 표시 분리 |
 | 기존 모델 후보·근거 | B08 조회, B07 각 업무 원본 재사용; 별도 대시보드 원장 불필요 |
 
-근거: [index.tsx](<../../FE/user-web/src/pages/setup-dashboard/index.tsx>) · [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) · [회사 상세](../../FE/user-web/src/features/company-settings/components/company-details-dialog.tsx) · [회사 편집](../../FE/user-web/src/features/company-settings/hooks/use-company-editor.ts) · F038, F039, F040, F041, F054 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-013·Q-014·Q-016·Q-018·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [index.tsx](<../../FE/user-web/src/pages/setup-dashboard/index.tsx>) · [dashboard-tasks.tsx](<../../FE/user-web/src/features/tasks/components/dashboard-tasks.tsx>) · [회사 상세](../../FE/user-web/src/features/company-settings/components/company-details-dialog.tsx) · [회사 편집](../../FE/user-web/src/features/company-settings/hooks/use-company-editor.ts) · F038, F039, F040, F041, F054 / Q-002·Q-003·Q-004·Q-005·Q-009·Q-011·Q-012·Q-013·Q-014·Q-015·Q-016·Q-018·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-nav-004"></a>
 ### REQ-NAV-004 — 모든 사용자: 직접 진입·오류 복귀
@@ -625,7 +625,7 @@ flowchart LR
 | 금액·날짜·일관성 | 별도 돈/시각 없음 |
 | 기존 모델 후보·근거 | B08: 오류 화면마다 모델 불필요 |
 
-근거: [router.tsx](<../../FE/user-web/src/app/router/router.tsx>) · [route-boundaries.tsx](<../../FE/user-web/src/app/router/route-boundaries.tsx>) · F001 / Q-003·Q-004 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [router.tsx](<../../FE/user-web/src/app/router/router.tsx>) · [route-boundaries.tsx](<../../FE/user-web/src/app/router/route-boundaries.tsx>) · F001 / Q-003·Q-004·Q-005·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 고객
@@ -851,7 +851,7 @@ flowchart LR
 | 금액·날짜·일관성 | 각 원본 날짜/통화 합계 유지 |
 | 기존 모델 후보·근거 | B07 참조+B08 조회; 안내 탭별 객체 신설 안 함 |
 
-근거: [project-tabs.ts](<../../FE/user-web/src/features/projects/model/project-tabs.ts>) · [project-detail.tsx](<../../FE/user-web/src/features/projects/components/project-detail.tsx>) · F021, F092 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-007·Q-009·Q-013·Q-016·Q-018·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [project-tabs.ts](<../../FE/user-web/src/features/projects/model/project-tabs.ts>) · [project-detail.tsx](<../../FE/user-web/src/features/projects/components/project-detail.tsx>) · F021, F092 / Q-001·Q-002·Q-003·Q-004·Q-005·Q-007·Q-009·Q-011·Q-012·Q-013·Q-014·Q-015·Q-016·Q-018·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 
 ## 할 일·템플릿
@@ -1802,7 +1802,7 @@ flowchart LR
 | 금액·날짜·일관성 | 기간/통화별 합계, 서로 다른 통화 자동 합산 없음 |
 | 기존 모델 후보·근거 | B07 원장/설정+B08 집계, 대시보드 숫자 별도 거래 아님 |
 
-근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · F008, F012 / Q-002·Q-003·Q-004·Q-005·Q-018·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-bookkeeping-store.ts](<../../FE/user-web/src/features/bookkeeping/data/create-bookkeeping-store.ts>) · F008, F012 / Q-002·Q-003·Q-004·Q-005·Q-014·Q-018·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-led-002"></a>
 ### REQ-LED-002 — 운영자: 수입 관리
