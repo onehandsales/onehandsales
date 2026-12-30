@@ -1,6 +1,6 @@
 # 서비스 구현 실행 순서
 
-**[7-B03 별도 검토·보완 완료](#stage7-b03-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 3/70묶음 최종 완료. 7-B04 미착수.
+**[7-B03 별도 검토·보완 완료](#stage7-b03-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 3/70묶음 최종 완료. [7-B04 계약 한정 확정](#stage7-b04-confirmation) · 구현 미착수.
 
 > 6단계 5차 당시 기록 · 2026-12-30 KST · **6단계 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 6단계 전체 설계 검토 완료 / 7단계 착수 가능 범위 확정·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](#stage6-round5) · [40건 재판정](#stage6-round5-prior) · [완료와 인계](#stage6-round5-result) · [7단계 70묶음](COMMON/GOAL-WORK-ORDER.md#batches) · [132개 세부 작업](COMMON/GOAL-WORK-ORDER.md#schedule) · [결정 순서](OPEN_QUESTIONS.md#owner-choices). 요구 125·API 143·16영역·설계 29단위·Q 28개. 요구↔API 338·요구↔단위 282·요구↔미결 604·API↔단위 143쌍. 계약 draft. 실제 착수는 별도 요청이 필요하다.
 
@@ -90,7 +90,7 @@
 | 4 | API 윤곽 | [125개 대응/143개후보](API_OUTLINE.md), [공통 계약](COMMON/API-SPEC/COMMON.md)·16개영역 API 정본 | 별도 검토·보완 완료 / 후속 잔여 유지 · draft |
 | 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, [공통 규칙 별도 검토·보완 완료](#design-rules-review-20261223), [5-5 별도 검토·보완 완료](#stage5-5-review-20261223), [5-6 별도 검토·보완 완료](#stage5-6-review-20261224), [5-7 별도 검토·보완 완료](#stage5-7-review-20261224), [5-8 별도 검토·보완 완료](#stage5-8-review-20261224), 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료. [5차 종합과 5단계 완료](#stage5-recheck-5-gate) |
 | 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | [1~5차 검토 완료](#stage6-round5-result) · 계약 draft |
-| 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | [70묶음·132개 작업](#stage7-batches) · [7-B01](#stage7-b01-review) 완료 · [7-B02](#stage7-b02-review) 완료 · [7-B03](#stage7-b03-review) 완료 |
+| 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | [70묶음·132개 작업](#stage7-batches) · [7-B01](#stage7-b01-review) 완료 · [7-B02](#stage7-b02-review) 완료 · [7-B03](#stage7-b03-review) 완료 · [7-B04](#stage7-b04-confirmation) 공통 계약만 confirmed·구현 미착수 |
 | 8 | 전체 통합 검수 | 고객→프로젝트→업무→문서→청구/입금 등 연결 흐름과 세 언어·세션·복귀를 검증, 발견 수정·재확인 | 미착수 |
 | 9 | 제공·배포 준비 | 실행 환경·비밀 설정·백업/복구·관측·사용 안내·필수 정책을 점검하고 제공 환경에서 검수 | 미착수 |
 | 10 | 운영·개선 | 실제 사용 문제·장애·요청을 추적하고 수정·회귀 검증·문서 갱신 | 미착수 |
@@ -9676,3 +9676,105 @@ main `59f5e05d`에서 [구현 기록](#stage7-b02)과 수정 10개·미추적 7�
 - 7-04의 추가 단독 검토 사유는 남지 않았다. [7-B04의 두 행](COMMON/GOAL-WORK-ORDER.md#batch-04)은 미착수다. [공통 API](COMMON/API-SPEC/COMMON.md)가 draft이므로 [구현 전 조건](COMMON/GOAL-WORK-ORDER.md#contract-check)에 따라 해당 범위의 문서만 먼저 별도 검토·합의하고 최소 confirmed를 확인한 뒤 7-05 → 7-06 순서로 진행한다.
 
 **7-B03 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [7-04](COMMON/GOAL-WORK-ORDER.md#job-04)와 [7-B03](COMMON/GOAL-WORK-ORDER.md#batch-03)을 완료로 기록했다. 전체 3/70묶음 완료다.
+
+<a id="stage7-b04-contract"></a>
+### 7-B04 · 구현 전 계약 검토와 보완 · 2026-12-30 KST
+
+[승인 대상](COMMON/API-SPEC/COMMON.md#b04) · [진행표와 선택지](COMMON/GOAL-WORK-ORDER.md#b04-contract) · [작업 배정](COMMON/GOAL-SPECS/STAGE7.md#spec-05). 시작은 main `69f924de9cce1128e9fcc73919dfa43533cc66ce`, 로컬 origin/main 대비 +6, 추적·staged·미추적 변경 없음이다. 이번에는 문서만 다룬다.
+
+**근거와 범위**
+
+- AGENT와 SOFTWARE_AGENT의 README, BE/AGENTS, BACKEND_AGENT 24·FRONT_AGENT 23·DB_SCHEMA 9·COMMON 10개 문서 및 PM·UXUI의 현행 결정·검토표를 대조했다. API_CONTRACT 9절와 [기획 검토](COMMON/PLANNING-REVIEW.md)의 구현 전 조건을 적용한다. 공통 계약은 정본 한 곳, 실행 지점은 [BE](BE-TODO/DB-SCHEMA.md#b04-server)·[FE](FE-TODO/README.md#b04-screen)로 구분했다. application의 인가·transaction, 공개 port와 adapter, 구형 소비자 회귀, 안전한 관측, 한글 역할·기능·API·주요 순서 주석은 구현 검토 항목이다. 코드 주석·실행 시험의 통과를 이번에 판정하지 않는다.
+- PM 036·UXUI 026과 FRONT 005·006의 독립 목 경계를 적용한다. 과거 재현·Kit 단계의 작업 범위로 현재 제품을 제한하지 않는다. [User Web 근거](FE_COVERAGE.md)와 [기존 서버](EXISTING_BACKEND.md), [기능](FUNCTIONAL_SPEC.md#fn-req-qua-002)·[요구](REQUIREMENTS.md)·[데이터](DATA_RELATIONSHIPS.md#data-req-qua-004)와 5단계 개별 검토 및 재검토, 6단계의 후속 정정을 해당 경계에서 대조했다. P5-01의 신뢰 UUID, S61의 Admin/목 경계, S62의 독립 이력, S63의 무본문·목적 헤더, S64-03·06~08의 최종 대기·무효화·복원·예산, S65-03·04·06의 권한·표지 재사용·승인 구분을 유지한다.
+- BE/src TS 389개(시험 82), User Web src TS/TSX 1,157개(시험 262), Admin Web src 15개를 검색했다. 관련 진입·상태·시험 구현을 직접 대조했다. BE controller 파일 25개, 메서드 데코레이터 51개는 현행 소스 수다. 143개 업무 계약과 일치하는 운영 등록 수로 사용하지 않았다. admin.guard·auth-cookie.service·public-contact-request.controller·error-report.controller 시험은 자격·쿠키·로컬 조립 근거이며 새 bootstrap 순서나 실제 CORS 입증에 쓰지 않았다.
+- User src의 현재 일반 실행 경로에는 fetch·axios·XHR·import.meta.env 기반 업무 전송이 없다. AppProviders의 preview runtime, QueryScope의 retry 비활성·취소, preview의 신호·방문과 장부 변경, 반입·내보내기·서비스·계정 삭제 수명 시험을 대조했다. Admin의 admin-api-client는 별도 bearer·JSON·status 처리이며 auth-provider의 대기 중 logout 위험은 유지된다. User client의 성공·실패 처리로 이를 해결 처리하지 않는다.
+- 05는 QUA-002·004·008, 06은 QUA-001~004·007·008이다. 공통부의 영향은 005 중복·복구, 006 정수·시각 보존, 009 파일 분기, 010 예산·추적, 011 외부 접수 구분까지다. 012의 실제 제공 범위를 바꾸지 않는다. 표본의 AUTH·TEAM·SERVICE·FORM·LEDGER 등은 후속 소비자이며 05·06의 직접 HTTP 배정에 더하지 않는다.
+
+**선행 구현 대조**
+
+| 이력 | 이번 적용과 한계 |
+| --- | --- |
+| [B01-R1~R3](#stage7-b01-review) | 지연 thenable까지 같은 문맥, undefined만 일반 생략, RR과 RC 사이 동일 주체의 조건을 유지한다. PrismaInfrastructureModule이 공개하는 예산을 재사용하며 HTTP 전체를 하나의 DB transaction으로 묶지 않는다 |
+| [B02-R1~R4](#stage7-b02-review) | 실제 login/role·멤버십, FK 대기 중 권한 회수, 역할 조회 뒤 남은 시간, 단독 초기화 보호를 확인했다. API Guard로 DB 최종 검사를 생략하지 않는다. 보호 변경 runner는 개별 등록 전 일반 업무에 자동 적용되지 않는다 |
+| [B03-R1~R8](#stage7-b03-review) | R1 ACL·R2 실제 추가 효과·R3 역할·R4 전용 사건·R5 Actor 경합·R6 과거 RR 결과를 현재 접근과 구분했다. R7 시험 독립, R8 P3015 이행 잔여를 유지한다. 합성 함수는 운영 검증기가 아니다. 미등록 domain의 쓰기 금지, 지정된 보안 머리만 요청 ID를 연결하는 조건을 확인했다 |
+
+**신규 발견과 직접 보완**. 중요도는 그대로 구현했을 때의 영향이다. 아래 재대조는 계약·소스·표본의 정적 검토다.
+
+| ID·중요도 | 근거와 영향 | 보완·재대조 결과 |
+| --- | --- | --- |
+| B04-C01 Major | 05·06의 전용 HTTP 없음과 공통 draft가 함께 있어 승인 단위를 알 수 없었다 | 공유·서버·User 경계를 명시했다. 공통 단독 승인이 업무 API 전환으로 번지지 않는다 |
+| B04-C02 Major | main.ts의 CORS·기본 parser는 모듈 요청 ID보다 앞선다. 현재 길이만 검사하는 ID 반사와 조기 종료로 비신뢰 값·추적 누락 가능 | 첫 수신부터 안전한 ID와 예산을 부여하고 구형 미들웨어의 덮어쓰기를 막는다. 사전 요청·파싱 실패와 앱 이전 실패를 나눴다 |
+| B04-C03 Major | Express 객체화·ValidationPipe 변환 뒤 중복 키·위험 키·숫자 표기를 복원할 수 없고 Nest 인자 pipe는 병렬이다 | 원시 단계와 DTO 단계, 판별자와 저장 규격을 나눴다. 중첩 escape·퍼센트 인코딩 중복과 구형 EmptyRequestPipe를 구분했다 |
+| B04-C04 Major | 전역 origin·credentials 허용, 모든 요청에 같은 인증·노출 헤더를 쓰면 User/Admin·제한 자격을 섞거나 FORM-12 시작 자격을 잃는다 | method별 OPTIONS와 실제 분기를 분리했다. AUTH-05의 401→400 우선, 13 목적별 쿠키, TEAM-04 new, FORM-12 start/advance와 ASSET 바이트 예외까지 확인했다 |
+| B04-C05 Major | C05의 키 복구·세대 교체를 그대로 공통화하면 지연 명령, 정상 회전 직후의 원 쓰기를 중복 실행할 수 있다 | 원 확인·실행 재개·미관측·종료 증명을 구별했다. TEAM result와 SERVICE 결과 GET, 202와 실제 효과, 204 뒤 읽기 실패를 대조했다 |
+| B04-C06 Major | 2xx·JSON 형 변환만으로 성공을 채택하면 깨진 본문, HTML, 다른 대상이나 일부 파일도 정상 결과가 된다 | 소유 status별 DTO·필수 헤더와 본문 없음·binary를 분리했다. 읽기 실패와 변경 불명, CSV 전용 상세·부분 성공을 구별했다 |
+| B04-C07 Major | 각 QueryScope 정리만으로는 다른 셸·캐시 재생성·같은 URL 재방문의 지연 응답과 finally를 막을 수 없다 | 의존 원본별 송신과 확정 두 시점, 방문·시도별 적용과 입력 보존을 명시했다. 변경 전·중 조회의 역순 도착과 재가입을 재대조했다 |
+| B04-C08 Major | HTTP timeout을 DB 종료로 오인하거나 Guard 뒤 예산을 다시 시작하면 확정된 전이와 미도착 요청을 구분할 수 없다 | startBudget 한 번, RR 반환과 RC, 보호 변경의 마지막 검사와 commit 불명, 외부 대사 범위를 분리했다. 원장·전용 증거를 추가하지 않았다 |
+| B04-C09 보통 | C05·C09의 info/debug와 실제 ApplicationLogger의 메서드가 다르고 일반 문자열·trace를 받을 수 있다 | 전송 종료 1건, 수준·허용 필드·프록시부터의 제거 규칙을 정했다. 로그 실패와 필수 이력 실패의 효과를 분리했다 |
+| B04-C10 보통 | [일정 04~07](COMMON/API-SPEC/SCHEDULING_API.md#event-recovery)의 retryable이 참 전용이면 바로 아래 409의 false 예시가 거절된다 | 선택 boolean으로 정정했다. false·생략은 재시도 근거 없음, true도 자동 재실행 금지다 |
+| B04-C11 보통 | [장부 01~04](COMMON/API-SPEC/LEDGER_API.md#api-ledger-01)의 보안 절에는 출처 오류가 있으나 오류표에는 FORBIDDEN만 있었다 | AUTH_ORIGIN_DENIED를 반영했다. FORM·ASSET·일정 04~07 등 기존 FORBIDDEN과 Auth의 개별 오류는 유지한다 |
+| B04-C12 보통 | 앱에서 referrer를 숨기더라도 fetch 모드·redirect에 따라 Origin이 달라질 수 있다. 호출 대상 변경은 자격 혼입 위험이다 | [표준의 Origin 처리](https://fetch.spec.whatwg.org/#append-a-request-origin-header)와 대조해 mode·redirect·referrer 설정과 허용 대상 검사를 묶었다. 실제 배포 브라우저 검증을 남긴다 |
+
+**영향 재검토와 판정**
+
+1. 최초 대조는 C01~C14와 공통 DB의 원본·판본·인가·보존·복원, 실제 Nest 등록 순서·User Web 진입 경로를 기준으로 했다. 공통부에 제품 API, 동적 임의 요청 경로, 추가 명령 원장, 전역 캐시, 모든 변경의 자동 복구를 추가하는 안은 제외했다. 별도 증거를 제공하지 못하면서 결과 조회를 실행으로 바꾸거나 권한·수명을 혼합할 수 있다.
+2. 공통 보완 뒤 각 정본의 헤더·쿠키·출처 코드와 응답 예시를 다시 대조해 B04-C10·C11을 보완했다. B04-C12와 함께 사전 요청에서 본문 판별이 불가능한 점, FORM-12의 자격 교체, TEAM의 비조회 method 결과 확인, 원 키 미관측 후 도착을 재점검했다. 별도 설계 단위·새 API·DB 자료·미결 묶음이 생기지 않았다.
+3. 마지막 대조에서 API 정본 17개 중 업무 16개 상단 목록과 개별 anchor, 윤곽 역색인을 맞췄다. GET 45·POST 63·PUT 20·PATCH 9·DELETE 6, 총 143개 method·path 중복 및 같은 method의 정적/동적 경로 겹침이 없다. 요구 125개 ↔ API 정·역 338쌍, 독립 HTTP 없음 30개 유지다. [연결 표본](COMMON/API-SPEC/COMMON.md#b04-tests)의 정상 JSON 문서 8개(오류 응답 포함), 의도한 중복 JSON 1개와 중복 query, W·M·S·명령 키의 UUID와 소속 3·서비스 1을 대조했다. 도착 전 미관측 → 원 DELETE 1회 → 결과 확인은 같은 S, 수신한 204 뒤 GET만 실패한 경우도 삭제 1회다. 201 로그아웃과 202 복구 접수는 별도 표본이다.
+4. [미결 정본](OPEN_QUESTIONS.md)에서 Q-003·020은 실제 업무 권한·공개 범위, 004는 issuer·세대·쿠키·origin/site·기존 사용자 이행, 005는 증거·키·로그 보존과 실제 파기, 026은 환경별 입력/응답 한도·시간·프록시·브라우저·대량/장애 시험, 027은 외부 계약·미효과 증거·대사, 028은 Admin 지연 응답과 이전 세대 정리다. 승인된 공통 경계를 격리 시험하는 데 새 제품 결정은 필요 없다. 미합의 환경·경로·공급자는 실제 전환을 닫고 각 소유 계약·증거·한도 검증 후 재개한다. B03의 기존 이행 공백은 실제 이행 전 조건이다. 기존 검수·자료 대기와 VoiceOver 음성 제외를 유지한다.
+5. **B04-D1**만 이번 승인 사항이다. [공유·05·06](COMMON/GOAL-WORK-ORDER.md#b04-contract)을 함께 한정 승인하는 안을 권한다. 공유+05만 승인하면 서버 계약부터 순차 진행하고 06은 보류한다. 미승인 시 두 구현 모두 중단한다. 실제 결정자·합의 일자와 범위를 두 정본에 기록한 뒤 별도 구현 요청이 필요하다. 개별 업무 계약·운영 정책·실연동을 동시에 승인하지 않는다.
+
+**7-B04 구현 전 계약 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 계약 확정 판단 및 승인 대기**. 05·06 모두 한정 범위의 확정 후보이며 현재 draft다. 구현·시험 작성·실행·서버·DB·외부 연동·커밋은 수행하지 않았다. 7-B04와 두 세부 작업 미착수, 전체 3/70묶음 완료 유지.
+
+<a id="stage7-b04-confirmation"></a>
+### 7-B04 · B04-D1 최종 검토와 한정 확정 · 2026-12-30 KST
+
+**결정 주체는 사용자다.** [이전 검토](#stage7-b04-contract)의 B04-D1 권장안을 세 범위에 한정해 승인한 요청을 근거로 [공통 정본](COMMON/API-SPEC/COMMON.md#b04)과 [진행표](COMMON/GOAL-WORK-ORDER.md#b04-contract)에 기록했다. 당시 승인 대기 판정은 이력으로 보존한다.
+
+- **confirmed** 대상은 BE·User FE 공유 전송(결과 판독·오류·관측 포함), BE의 7-05 HTTP 진입·오류, User FE의 7-06 전송·화면 수명이다. 이 세 범위가 지킬 [호환 제한](COMMON/API-SPEC/COMMON.md#b04-exceptions)과 [수용 시험](COMMON/API-SPEC/COMMON.md#b04-tests)을 포함한다.
+- **draft 유지** 대상은 C01~C14 전체와 16영역 143개 개별 API다. 업무별 DTO·역할·정책·실제 경로 전환, 공급자·환경값과 Admin 연결을 확정하지 않았다. 05·06은 [작업 배정](COMMON/GOAL-SPECS/STAGE7.md#spec-05)대로 전용 HTTP가 없다. 새 데이터·권한·업무 명령·브라우저 영속 저장이 생기지 않는다.
+- 시작은 main `69f924de9cce1128e9fcc73919dfa43533cc66ce`, 로컬 origin/main보다 6커밋 앞섰다. 추적 Markdown 9개 +235/−15, staged·미추적 없음이었다. 직전 계약 보완과 이번 한정 확정을 같은 범위로 검토했다.
+
+**적용 기준과 직접 대조**
+
+[AGENT](../../AGENT/README.md)·[Software](../../AGENT/SOFTWARE_AGENT/README.md)·[BE](../../BE/AGENTS.md), Backend 24·Frontend 23·DB_SCHEMA 9·COMMON 10개 문서와 PM·UXUI 현행 결정·체크리스트를 [행별 기준](COMMON/PLANNING-REVIEW.md#unit-gate)으로 대조했다. PM 000·036과 UXUI 026에 따라 채택한 흐름·언어·입력·복귀를 유지한다. 과거 Kit·시각 재현 기준을 적용하지 않는다. [계약 규칙 9절](../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/CONVENTION/API_CONTRACT.md)에 따라 요청·성공 DTO는 각 업무 소유, 공통 오류와 화면 오류는 분리한다. HTTP 자체의 transaction은 없음, 별도 명령 키·outbox도 없다. presentation에서 application의 권한·저장이나 infrastructure의 Prisma를 소유하지 않는다. D15는 조회·화면 수명만 참조한다. 한글 역할·기능·번호 주석, 비식별 로그와 시험은 구현 시 검사한다. 이번에 schema·migration·DB COMMENT 변경은 없다.
+
+[7-B01](#stage7-b01-review)의 R1~3은 지연 실행과 일반 호출·같은 주체의 보호 단계, [7-B02](#stage7-b02-review)의 R1~4는 실제 역할과 대기 뒤 새 검사·남은 시간·격리 경계에 적용한다. [7-B03](#stage7-b03-review)의 R1~6은 직접 쓰기 금지·실제 변경 집합·역할·독립 사건·Actor와 현재 인가를 HTTP 성공으로 대신하지 않는 조건이다. R7~8의 독립 시험·기존 이행 공백은 유지한다. [DB 마지막 검사](COMMON/DB-SCHEMA/COMMON.md#final-write)와 [서버 적용](BE-TODO/DB-SCHEMA.md#b04-server)을 대조했다. 공통부가 새로운 원장·이력·통합 캐시를 만들면 업무별 원 결과와 현재 접근을 구분할 수 없어 채택하지 않았다.
+
+<a id="b04-c-recheck"></a>
+#### 기존 발견 12건의 최종 재판정
+
+| 최초 ID | 독립 대조와 최종 판정 |
+| --- | --- |
+| [B04-C01](#stage7-b04-contract) | 유지. 두 작업의 전용 HTTP 없음과 공통 계약 확정 의무가 양립한다. 세 범위를 따로 표시하고 업무 연결은 닫았다. |
+| [B04-C02](#stage7-b04-contract) | 유지. main.ts와 AppModule, 설치된 Nest 11.1.24의 init을 대조했다. CORS·기본 parser가 모듈 요청 ID보다 먼저 끝날 수 있다. 최초 수신 경계와 앱 이전 실패를 구분한다. |
+| [B04-C03](#stage7-b04-contract) | 보완 후 유지. Guard의 문자열 분리, 변환 pipe의 키 제거·boolean 변환, Nest 인자별 병렬 처리는 원시 검증을 대체하지 못한다. R1·R2를 적용했다. |
+| [B04-C04](#stage7-b04-contract) | 보완 후 유지. AUTH-05 선택 쿠키·13의 목적별 proof, TEAM-04 new만 include, FORM-12의 D·L, ASSET의 S를 대조했다. R1·R3의 본 요청 재검사가 필요하다. |
+| [B04-C05](#stage7-b04-contract) | 보완 후 유지. 원 결과 확인도 저마다 method와 자격이 다르다. TEAM의 result와 SERVICE의 결과 읽기는 새 명령이 아니다. R3·R6·R7을 적용했다. |
+| [B04-C06](#stage7-b04-contract) | 보완 후 유지. 필수 헤더 누락, 잘린 binary, 잘못된 JSON과 정상 204를 분리한다. 202의 관찰과 실제 효과를 R3·R6에 반영했다. |
+| [B04-C07](#stage7-b04-contract) | 보완 후 유지. 앱 조립·QueryScope·방문 hook, 장부 변경과 서비스·설정 반입·계정 삭제의 수명 시험을 대조했다. 초안·IME·동일 URL·늦은 finally 외에 R5도 필요하다. |
+| [B04-C08](#stage7-b04-contract) | 보완 후 유지. startRequestBudget의 단조 시계와 동일 주체, RR 반환 뒤 RC, 변경의 readyToCommit 이후 불명을 대조했다. R4의 종료 순서를 적용한다. |
+| [B04-C09](#stage7-b04-contract) | 유지. ApplicationLogger의 log/warn/error, 기존 trace와 필터를 구분했다. 종료 사건 하나와 별도 필수 이력, 프록시·APM까지의 비식별을 유지한다. |
+| [B04-C10](#stage7-b04-contract) | 유지. SCHEDULING-04~07의 409 표본은 retryable=false다. 선택 boolean과 원격 실행 금지를 함께 적용한다. |
+| [B04-C11](#stage7-b04-contract) | 유지. LEDGER의 출처 거절과 기능 거절은 모두 403이지만 코드가 다르다. 01~04 오류표 보완은 05~12와 일치한다. |
+| [B04-C12](#stage7-b04-contract) | 유지. [Fetch의 Origin 생성](https://fetch.spec.whatwg.org/#append-a-request-origin-header)과 고정 대상·CORS 모드·redirect 차단을 대조했다. 실제 브라우저·프록시는 후속 검증이다. |
+
+<a id="b04-r-findings"></a>
+#### 최종 검토 중 발견과 영향 재검토
+
+| ID·중요도 | 근거·영향 | 직접 보완과 재대조 결과 |
+| --- | --- | --- |
+| B04-R1 · Major | [사전 요청](https://fetch.spec.whatwg.org/#cors-preflight-fetch)에서 헤더 이름 목록이 생략되거나 값·본문 분기를 확인할 수 없다. 오류를 일찍 보내면 허용 출처조차 AUTH-05의 401을 읽지 못한다. | [HTTP 순서](COMMON/API-SPEC/COMMON.md#b04-http)에 이름과 값, method와 헤더 이름의 비교, 선행 거절과 노출 판정을 나눴다. 사전 허용을 재사용해도 본 요청의 FORM 자격 혼입과 신형 프로필 판별 누락은 업무 진입 전 거절한다. |
+| B04-R2 · 보통 | 추적값 부적합과 중복, 필수 0바이트와 매체 누락이 겹칠 때 오류 선택이 모호했다. 기존 길이 검사·빈 객체 허용을 그대로 쓰면 입력을 잘못 채택한다. | 단일 비신뢰 ID는 재발급, 중복은 새 ID와 400, 필수 JSON 0바이트는 400, 바이트가 있고 매체 누락이면 415다. 필수 Bearer 중복과 개별 자격 오류를 구분했다. 구형 EmptyRequestPipe 동작은 유지한다. |
+| B04-R3 · Major | 공통표만 따르면 장부 기존 7종에도 operation을 붙이거나 TEAM result의 원 키를 빼서 복구가 막힌다. 발급·관찰을 최종 성공으로 오인할 수 있다. | [호환표](COMMON/API-SPEC/COMMON.md#b04-exceptions)에서 장부 CSV 두 종류만 operation 필수, TEAM result는 원 입력·원 키 유지다. 구독 01 결과에는 proof 없이 원 키만, 03에만 providerProof를 쓴다. FORM-12의 201 뒤 11 확인과 ASSET-02의 저장 바이트·HEAD 조건을 대조했다. |
+| B04-R4 · Major | [예산](../../BE/src/shared/infrastructure/prisma/prisma-transaction-scope.ts) 소진은 rollback 증거가 아니다. 직렬화·전송 중 기한이 지나면 오류를 중복 송신하거나 저장을 재개할 위험이 있다. | [서버](BE-TODO/DB-SCHEMA.md#b04-server)에서 잔여 재확인, 송신 전 고정 오류와 송신 뒤 중단, 단일 종료 관측을 구분했다. commit 응답 소실·수신 지연·전송 시작을 바꿔 대입해 업무 재진입은 모두 0회다. |
+| B04-R5 · Major | [QueryScope](../../FE/user-web/src/app/providers/query-scope.tsx)는 retry를 끄지만 설치된 TanStack Query 5.101.0의 retryer는 첫 실행도 보류할 수 있다. QueryClient의 focus·online 처리가 이를 재개할 수 있다. | [User 적용](FE-TODO/README.md#b04-screen)에 자동 대기열 제외와 첫 송신 직전 문맥 대조를 넣었다. 오프라인 이탈 뒤 옛 변경 호출 0회, 이미 송신한 변경의 추가 호출 0회다. 공통 캐시·영속 대기열을 추가하지 않는다. |
+| B04-R6 · Major | C05의 서버 오류와 FE 오류의 역할, 오류 본문 초과·파싱 지연·4xx가 원 효과에 미치는 영향이 불명확했다. | [판독](COMMON/API-SPEC/COMMON.md#b04-result)과 [수명](COMMON/API-SPEC/COMMON.md#b04-user)에서 두 DTO를 명명하고 실제 수신량·채택 시한·미적용 증거를 구분했다. 409 미관찰과 깨진 오류는 이전 시도의 실패 증명이 아니다. 204 뒤 조회만 실패하면 그 읽기만 복구한다. |
+| B04-R7 · Major | 정상 회전은 loginVersion을 유지한다. 로그인 세대만 비교하면 이전 access의 401이 새 회전을 시작하거나 새 자격을 폐기할 수 있다. | 요청 발급 차례와 현재 문맥을 함께 확인한다. 동시 401 두 건은 동일 회전 최대 하나, 교체 뒤 옛 401은 새 회전 0회다. [AUTH 세대](COMMON/API-SPEC/AUTH_API.md#browser-context)의 쿠키 처리와 원 변경 효과 확인은 별개다. |
+
+**반복 대조와 종료**
+
+1. 첫 대조에서 C01~14·DB01~08과 16개 업무 정본, 실제 Nest 진입·Guard·pipe·예외·logger, User 조립과 Admin 전용 client를 비교했다. 수정 뒤 헤더 유무·송신 전후·응답 순서·계정 교체를 바꿔 정적으로 재대조했다. 위 호출 수는 수용 기준이며 실행 측정값이 아니다.
+2. 17개 API 문서에서 JSON 코드 블록 357개와 단일 인라인 객체·배열로 판독되는 212개를 중복 키 검사와 함께 읽었다. 타입 표기·정규식 등 32개와 의도한 중복 1개는 정상 JSON에서 제외했다. 최상위 statusCode가 있는 40개는 상태·코드·선택 boolean·전용 상세를 대조했다. B04의 8개 정상 구문과 거절 표본은 이 수에 포함한 별도 대조다. 서비스 S의 기대판 1, 소속판 3, K 미관찰 → 삭제 1회 → 같은 S 확인을 검산했다. 별도 시나리오인 204 뒤 503은 목록만 Retry한다. AUTH 201·202를 이 거래에 연결하지 않았다.
+3. 최종 대조에서 125개 요구와 143개 API의 정·역 338쌍이 일치했고 직접 HTTP 없는 요구는 30개다. GET 45·POST 63·PUT 20·PATCH 9·DELETE 6, 총 143개다. 계약 확정으로 업무 경로·대응표·작업 배정은 변하지 않았다. 두 영역 오류표의 이전 보완도 draft에 남겼다. 승인 범위를 바꾸는 추가 정책 결정이나 미확인 필수 계약은 없다.
+4. [미결](OPEN_QUESTIONS.md)의 Q-003·020은 권한과 공개 범위, Q-004는 issuer·쿠키·세대·출처, Q-005는 보존·파기, Q-026은 한도·성능·브라우저·실환경, Q-027은 공급자 증거·대사, Q-028은 Admin 수명에서 유지한다. 해당 근거·개별 계약·환경 검증 전에는 실제 연결을 열지 않는다. G06/Office와 기존 자료·정책 대기, UWR-001·002 종결, VoiceOver 음성 검증 제외도 그대로다.
+5. **7-B04 구현 전 계약 최종 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / B04-D1 세 범위만 confirmed / 구현 미착수**. 전체 3/70묶음 완료다. 다음 별도 구현 요청에서 7-05의 격리 진입·오류부터 시작할 수 있다. [필수 시험](COMMON/API-SPEC/COMMON.md#b04-tests) 통과 기록 전 7-06은 대기한다. 실제 코드·시험 작성과 실행, DB·서버·외부 연동은 이번 판정에 포함하지 않는다.

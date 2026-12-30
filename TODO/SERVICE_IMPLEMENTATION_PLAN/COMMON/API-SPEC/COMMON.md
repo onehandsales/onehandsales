@@ -7,6 +7,8 @@
 <a id="architecture"></a>
 ## C01. 책임·계층·모듈 협력
 
+**상태 적용 범위**. 상단 draft는 C01~C14의 상태다. [7-B04의 세 범위](#b04)만 B04-D1에 따라 confirmed이며, 구현과 업무 경로 전환은 미착수다.
+
 `FE page → feature hook → 기능 data-source/HTTP adapter → API client → Nest presentation → application → domain/port → infrastructure` 흐름을 제안한다. 현재 User Web의 메모리 store를 곧바로 HTTP 계약으로 복사하지 않는다. Admin은 별도 `admin-api-client`와 `/admin/api/*` 경계를 유지한다.
 
 - 단일 NestJS modular monolith. 영역별 담당 모듈명 중 업무 전용 모듈은 **신규 책임 후보**다. 서비스 분리/MSA 도입 승인이 아니다.
@@ -109,12 +111,12 @@ DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장�
 <a id="errors"></a>
 ## C05. 오류와 FE 복구
 
-아래 code는 **신규 업무 후보**다. 현재 BE [HttpExceptionFilter](../../../../BE/src/shared/presentation/filters/http-exception.filter.ts)는 DomainError/Nest HttpException/일반 예외의 body가 동일하지 않다. DeletedResourceError는 읽기410·변경409, DomainError는 code별 mapping과 제한 detail, 일반 오류는500이다. 기존 envelope 전체 교체를 승인하거나 이미 표준화됐다고 표시하지 않는다. FE adapter가 현재/신규 shape를 기능 오류로 정규화하며 최종 공통 envelope·상세 호환은 5단계.
+아래 code는 **신규 업무 후보**다. 현재 BE [HttpExceptionFilter](../../../../BE/src/shared/presentation/filters/http-exception.filter.ts)는 DomainError/Nest HttpException/일반 예외의 body가 동일하지 않다. DeletedResourceError는 읽기410·변경409, DomainError는 code별 mapping과 제한 detail, 일반 오류는500이다. 기존 envelope 전체 교체를 승인하거나 이미 표준화됐다고 표시하지 않는다. FE adapter가 현재/신규 shape를 기능 오류로 정규화하며 5단계 호환안과 [7-B04의 판독 범위](#b04-result)를 적용한다.
 
 | 상황 | status / code 후보 | FE 처리 | 로그 |
 | --- | --- | --- | --- |
 | 구조/필드/관계 입력 오류 | 400 / VALIDATION_FAILED, INVALID_RELATION | 해당 필드 오류, 원입력 보존, 자동 재시도 없음 | debug/warn, 필드명만 |
-| 미인증/만료 | 401 / AUTH_REQUIRED, SESSION_EXPIRED | 안전한 로그인 복귀, 세션 세대 교체, 비밀 초안 폐기 정책 적용 | warn, 자격 원문 제외 |
+| 미인증/만료 | 401 / AUTH_REQUIRED, SESSION_EXPIRED | 해당 자격·시도만 확인한다. 정상 회전은 세대를 유지하고 재로그인은 새 세대다. 비밀 초안은 소유 정책을 적용한다 | warn, 자격 원문 제외 |
 | 권한 없음 | 403 / FORBIDDEN | 쓰기 차단/허용 목록 복귀; 현재 context 캐시 정리 | warn, 내부 ID만 |
 | 없음/접근 은닉/삭제 | 404 / NOT_FOUND; 기존410 별도 | 다른 항목으로 대체하지 않음, 목록 재조회 | info/debug |
 | 상태/수정 충돌 | 409 / REVISION_CONFLICT, STATE_CONFLICT | 저장본 재조회·초안 별도 유지; 무음 덮어쓰기/자동 재명령 금지 | warn |
@@ -124,7 +126,7 @@ DB FK는 같은 공간 관계를 보조하지만 역할/활성 상태를 보장�
 | 제한/공급자 문제 | 429 / RATE_LIMITED; 502·503 / EXTERNAL_UNAVAILABLE | 재시도 가능 여부/대기 안내, 이미 접수된 ID 조회 | warn/error, 공급자 원문 제거 |
 | 결과 불명·조회/저장 실패 | 503 / RESULT_UNKNOWN, READ_FAILED, WRITE_FAILED; 500 / INTERNAL_ERROR | 저장 확정 여부를 구분. 조회 실패는 빈 목록·저장 실패로 바꾸지 않음 | error, 안전한 원인 분류 |
 
-영역별 오류 칸은 추가 업무 조건을 지정하고 이 표를 함께 상속한다. 해당 경계에 실제로 적용되는 오류만 사용한다. P 공개 API에 App 로그인401을 강제하거나 R 조회에 수정 revision409를 일괄 추가하지 않는다. S의401은 해당 제한 자격 검증 실패다. HTTP 취소/창 닫기는 서버 rollback 보장이 아니다. `AbortSignal`은 adapter/fetch까지 전달하고 결과 적용은 사용자+공간+대상+요청 세대를 재검사한다. 저장 성공 응답 후 재조회만 실패하면 저장 ID/revision을 보존하고 GET만 재시도한다. 응답 소실로 확정 여부가 불명확하면 원 Idempotency-Key로 동일 명령 결과를 복구한다. 다른 값 입력은 별도 의도다.
+영역별 오류 칸은 추가 업무 조건을 지정하고 이 표를 함께 상속한다. 해당 경계에 실제로 적용되는 오류만 사용한다. P 공개 API에 App 로그인401을 강제하거나 R 조회에 수정 revision409를 일괄 추가하지 않는다. S의401은 해당 제한 자격 검증 실패다. HTTP 취소/창 닫기는 서버 rollback 보장이 아니다. `AbortSignal`은 adapter/fetch까지 전달하고 결과 적용은 사용자+공간+대상+요청 세대를 재검사한다. 저장 성공 응답 후 재조회만 실패하면 저장 ID/revision을 보존하고 GET만 재시도한다. 응답 소실 시 소유 명세가 허용한 원 결과 확인부터 한다. 키가 있어도 재제출은 실행일 수 있다. 다른 값은 이전 실행 종료·대체 조건을 확인한 뒤 별도 의도로 다룬다.
 
 ### 5-1 적용: wire 오류와 FE 오류 모델의 호환
 
@@ -157,7 +159,7 @@ T/U의 일반 도메인 명령에는 외부 호출·outbox 불필요(동일 DB�
 
 1. C02의 접근 분류에 해당하는 현재 자격·소유 범위를 확인하고 명령을 정규화한다. 일반 작업공간 의도는 사용자+공간+operation+대상 범위로 제한하고, A 개인 명령은 사용자 범위로 제한한다. 완료 의도의 대상이 삭제된 경우 최소 소유/접수 기록으로 인가하며, 새 쓰기의 존재/상태/revision 검사는 결과 복구 뒤에 둔다. CLIENT-03~08, PROJECT-03~07, TIME-02도 각각 모듈별 W·M 하나의 키 범위다. 고객·프로젝트는 동작·대상, 시간은 source·P를 바꿔도 같은 키로 새 실행하지 않는다. 회사 02~04·07은 SETTINGS의 소속·API·대상 범위, 본인 09·11은 User·동작별이다. 5-10·11의 TASK-03~08·10·11·13~16은 같은 공간·소속에서 키를 공유하는 예외다. operation과 대상은 입력에 결합해 다른 명령의 키 재사용도 차단한다. 03~08의 비활성 작업 결과는 404다. 11의 종료 증명과 15·16의 원 결과는 [5-11](TASK_API.md#task-5-11)의 현재 권한과 같은 원 주체·대상 대조를 거친 최소 결과에 한한다. 종료된 본문·이미지를 제공하지 않는다. [SERVICE 03~06](SERVICE_API.md#service-result)도 W·M 단일 키 공간을 사용한다. 같은 키의 명령·대상 변경을 거절하고, 원본 종료 후에는 원 생성/수정/복사 이력만 제한 확인한다. DOCUMENT-02~06·08~09도 W·M 단일 키 공간이다. [의도와 실행](../DB-SCHEMA/PROPOSAL.md#proposal-command)을 분리하고 05의 APPLIED는 전달 의도 접수다. DOCUMENT-09의 입력 교체는 두 의도를 정렬 잠근 T1에서 이전 BOUND 종료와 신규 결합을 함께 확정한다. 원 키에 바뀐 본문을 붙이는 예외는 없다. [계약 11~13](../DB-SCHEMA/CONTRACT.md#contract-command)은 제안과 독립된 W·M 키 공간이다. 11·13만 기한 내 명시 수정 때 이전 BOUND를 닫고 새 결합을 함께 저장한다. 청구 03·04·10~12는 W·M에서 동작을 가로질러 공유한다. 06은 문서까지 묶은 별도 준비 키다. FORM-02~06과 10은 같은 W·M 명령 공간이며 12 start·advance, 08의 U/G 보호와 별개다. SCHEDULING-05·06은 예약 유형 전용 W·M 공간에서 먼저 키를 비교하고 생성·수정의 제출 세대 교체는 draftId도 보호한다. [청구 설정 08·09](INVOICE_API.md#settings-lifetime)는 설정 전용 W·M 키 공간에서 접수 T1 이후 서로 다른 종류·입력도 충돌로 처리한다. 07 result는 비실행 조회다. [수납 14~16](INVOICE_API.md#payment-wire)은 별도 W·M 키 공간이다. 동작·대상·기대 판본·목표값을 묶고 13 result는 최초 내부 적용만 복구한다. [SCHEDULING-02·03·08](../DB-SCHEMA/SCHEDULING.md#calendar-command)도 별도의 W·M 단일 키 공간으로 action·대상·기대값을 고정한다. 01 result는 현재 권한으로 최초 결과만 확인하며 08의 같은 값은 연결 변경 없이 명령 순번만 진행한다. [LEDGER-02~09·11](../DB-SCHEMA/LEDGER.md)의 아홉 동작도 W·M 한 키 공간이다. 09·11과 앞선 동작 사이에도 같은 키로 동작을 바꾸면 충돌한다. 01·10·12의 조회는 새 명령을 만들지 않는다. [05~08](../DB-SCHEMA/EXPENSE.md#expense-command)은 파일 동작과 판을 포함한 전체 입력 또는 정렬한 대상·판 집합과 최종값을 고정한다. 02 기대판·값, 03 정규 입력, 04 수동 대상은 각각 최초 결합 이후 같은 내용으로만 재개한다. 업무 효과와 최초 성공은 T2에서 한 번에 확정한다. 01 result는 미관찰·실행 가능성과 과거 성공을 구별한다. SUBSCRIPTION-02~08은 제품 전용 W·M 단일 키 공간에서 작업·대상·비밀 제외 입력을 고정한다. 01 result로만 키 조회, 03 허가 뒤 외부 실행 재발행 금지, 08만 BOUND 재개가 있다.
 2. 동일 key의 완료 결과가 있으면 현재 접근을 다시 확인하고 같은 입력 여부를 대조한 뒤 원 결과의 ID/status/revision을 돌려준다. **이미 성공한 요청의 옛 expectedRevision을 먼저 비교해 충돌로 바꾸지 않는다.** 응답은 당시 결과이며 최신 상태는 별도 GET으로 확인한다. 5-11 TASK-16은 사본 일부라도 비활성이면 ID 재생이 제한된다. TASK-12 result로 원 확정 사실만 확인하는 예외를 따른다. SERVICE-03·04·06도 현재 원본 종료 뒤에는 409로 쓰기 재생을 제한하고 01 result의 limited로 확정만 확인한다. 동일 DELETE의 204는 그대로 재생한다.
-3. 같은 key/다른 입력은409, 같은 의도의 미확정 처리 중은409 OPERATION_PENDING 후보다. key에 해당하는 결과가 없을 때만 새 확정 경로로 진입한다. key 선점·업무 변경·완료 기록의 원자성을 명세하고 프로세스 메모리만으로 중복을 막지 않는다.
+3. 같은 key/다른 입력은409, 같은 의도의 미확정 처리 중은409 OPERATION_PENDING 후보다. 키 미관측은 실행 종료 증거가 아니다. 현재 자격·원장 건전성·기한과 신규 또는 재개 전제가 모두 성립해야 확정 경로로 진입한다. key 선점·업무 변경·완료 기록의 원자성을 명세하고 프로세스 메모리만으로 중복을 막지 않는다.
 4. 새 실행에서는 해당 명령의 소유 범위·대상·허용 상태를 검증한다. 기존 값 수정은 계약에 명시한 expectedRevision의 저장 단위에서 조건부 갱신 또는 관련 행 잠금으로 경합을 처리한다. 생성·추가 명령에 존재하지 않는 대상 revision이나 명세에 없는 부모 revision을 일괄 요구하지 않는다. 일괄 변경도 해당 계약이 요구한 대상별 revision·접근을 모두 검사하고 전체 성공 또는 전체 rollback한다. 기존 선저장·독립 설정은 rollback에 포함하지 않는다.
 5. 업무 본문·필수 활동 이력·revision·안전한 중복 결과를 같은 transaction으로 확정한다. 내부 DB 충돌 재시도는 외부 부작용 없이 같은 고정 명령에 한정한다. 횟수·대기·잠금 순서·격리 수준은 영역별 변경 집합에 맞춰 정한다.
 6. 응답 소실은 같은 의도로 복구한다. 이후 삭제된 자원의 옛 생성 결과는 재생성하지 않고 최소 접수 결과 또는 계약된404/410으로 안내한다. 보존 만료 뒤 같은 key를 자동 새 생성으로 간주하지 않도록 각 영역이 재시도 가능 기간과 결과 보존/만료 응답을 함께 확정한다.
@@ -176,7 +178,7 @@ revision 예외는 현재 계약을 보존한다. API-DOCUMENT-09의 독립 규�
 - query key는 사용자/공간/모드/대상/조건을 포함하되 토큰·이메일·본문은 넣지 않는다. 조건은 같은 방문에서 실제 조건과 일대일 대응하는 메모리 핸들로 구분한다. 원문 검색어·자격·의도 키를 key·로그·영속 캐시에 남기지 않는다. URL이 같아도 헤더의 검색·선택·판본·제한 자격·연속 조회 문맥이 다르면 요청과 결과를 공유하지 않는다.
 - mutation 시작 시 대상/입력/revision/의도를 고정한다. 로그아웃/접근 회수 시 진행 조회 취소·관련 캐시 제거·지연 결과 무시. Q-028 Admin 구현은 아직 이 보호가 없으므로 완료로 표시하지 않는다.
 - 신규 생성 명시 저장, 기존 작업 blur/선택 저장, 템플릿 전체 저장, 선저장/독립 설정 등을 API별로 보존한다. 언어 변경으로 초안/타이머/댓글을 재생성하거나 재전송하지 않는다.
-- 성공 후 해당 상세·목록·연결 요약만 invalidate. 저장 중 닫기/Abort와 서버 확정 취소를 혼동하지 않고 결과를 재확인한다. 조회 실패 때의 이전 표시는 C07 아래 조건에 한한다. 확정 사실과 이전 원문은 수명이 다르다.
+- 변경 송신과 확정 인지 각각에서 [해당 상세·목록·연결 요약](#stage6-cross-api)을 무효화한다. 저장 중 닫기/Abort와 서버 확정 취소를 혼동하지 않고 결과를 재확인한다. 조회 실패 때의 이전 표시는 C07 아래 조건에 한한다. 확정 사실과 이전 원문은 수명이 다르다.
 
 ### 5-1 적용: FE 전환 수용 조건
 
@@ -228,7 +230,7 @@ HTTP 상태, 업무 상태, 원 명령의 적용 여부를 별개로 검사한�
 
 5-1 로그 필드 기준: eventKey·requestId·소유 module·안전한 내부 user/workspace/target/operation ID·결과 code·duration·retryable·commitState를 필요한 경우만 allow-list로 남긴다. 제출 key/proof·payload fingerprint 원문·검색어는 제외한다. 수신 requestId는 현재 길이 검사만 하는 추적값이며 신원·인가 근거가 아니다. 비신뢰 문자열을 로그 텍스트에 연결하지 않고 구조화/정규화한다. 로그 보존 기간·수집 공급자·운영 열람 권한은 후속 운영 조건이며 이번에 서비스나 환경을 변경하지 않는다. **전환 공통 계약**. 신뢰 경계가 외부 값을 벗겨 낸 뒤 직접 생성해 보낸 요청별 UUID 한 개만 이어 받는다. 형식이 맞아도 브라우저·공급자가 선택한 값은 이어 받지 않는다. 신뢰 증명 없음·누락·부적합·민감 헤더와 동일하면 새 UUID를 발급한다. 단일 헤더 중복은 원 목록에서 검출해 새 추적값으로 오류를 처리하고 개별 계약의 거절을 유지한다. 최초 프록시 로그·APM·오류 필터 이전부터 원 헤더를 제외한다. 응답에는 검증·발급한 값만 노출한다. 업무 키와 달리 재시도는 새 요청이다. 관측에 실패해도 명령은 반복하지 않는다.
 
-서버가 X-Request-Id를 반환하는 것과 다른 origin의 FE가 그 응답 헤더를 읽는 것은 별도다. 현재 [main.ts](../../../../BE/src/main.ts)는 허용 origin/credentials를 지정하지만 exposedHeaders를 명시하지 않는다. [5-2 전송 계약](AUTH_API.md#transport)에 따라 후속 구현에서 request ID 등 필요한 안전한 헤더의 노출·preflight·허용 origin을 함께 검증하고 각 소비 단위가 재사용한다. 지금 FE에서 응답 헤더를 읽을 수 있다고 검증한 것은 아니며, 헤더를 읽지 못해도 업무 성공을 실패로 바꾸지 않는다. 인증/쿠키 보안 조건은 이 노출 요구와 분리한다.
+서버가 X-Request-Id를 반환하는 것과 다른 origin의 FE가 그 응답 헤더를 읽는 것은 별도다. 현재 [main.ts](../../../../BE/src/main.ts)는 허용 origin/credentials를 지정하지만 exposedHeaders를 명시하지 않는다. [5-2 전송 계약](AUTH_API.md#transport)에 따라 후속 구현에서 request ID 등 필요한 안전한 헤더의 노출·preflight·허용 origin을 함께 검증하고 각 소비 단위가 재사용한다. 지금 FE에서 응답 헤더를 읽을 수 있다고 검증한 것은 아니며, 응답의 추적 ID를 읽지 못해도 업무 성공을 실패로 바꾸지 않는다. 인증/쿠키 보안 조건은 이 노출 요구와 분리한다.
 
 <a id="comments"></a>
 ## C10. 후속 구현의 한글 주석·DB 설명 완료 기준
@@ -364,3 +366,134 @@ DTO 전체 필드와 enum·null 행렬, response/error envelope 호환, 인증/�
 
 - 변경의 [마지막 검사](../DB-SCHEMA/COMMON.md#final-write)는 해당 적용 함수가 성공하기 위한 조건이다. 실제 commit까지 확인한 뒤에만 성공을 반환한다. 제한 함수의 반환, DB commit, 클라이언트 인지는 각각 다르다. commit 불명이면 원 계약의 비소모 확인·대사로만 복귀한다.
 - S64의 무효화 순번은 캐시 entry 수명에 묶지 않는다. 같은 화면·조건에서 조회 A(0) → 구독 해제·캐시 제거 → 송신 B 및 확정 → 구독 복원·새 조회 C(0) 순서라면 숫자만 비교할 때 A를 C로 오인할 수 있다. **같은 키가 재생성돼도 겹치지 않는 요청 식별**(예를 들어 문서 내 새 객체 동일성)과 현재 방문·자격·의존 원본별 유효성을 함께 검사한다. 이전 finally가 새 대기 상태를 해제하지 않는다. 지연된 원 확정은 동일 유효 범위의 의존 읽기만 다시 무효화한다. 종료된 방문의 결과·초점·Retry를 되살리지 않는다. 동일 보호를 하는 기존 요청 객체가 있으면 별도 전역 카운터나 영속 키를 만들지 않는다. Admin·공개 제한·일반 앱의 저장 범위는 서로 독립이다.
+
+<a id="b04"></a>
+## 7-B04 구현 전 공통 계약 · 2026-12-30 KST · 한정 confirmed
+
+[진행표·합의 기록](../GOAL-WORK-ORDER.md#b04-contract) · [검토 근거와 발견 사항](../../EXECUTION_PLAN.md#stage7-b04-contract) · [계약 실행 기준](../../../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/CONVENTION/API_CONTRACT.md). **B04-D1 · 2026-12-30 KST**에 사용자가 공유 전송·7-05·7-06 동시 한정안을 승인했다. [최종 검토와 결정](../../EXECUTION_PLAN.md#stage7-b04-confirmation)에 따라 아래 세 범위의 계약 상태만 **confirmed**다. BE와 User Web이 이 표의 공통부와 호환 제한·수용 시험을 함께 사용한다. C01~C14 본문 전체, 기존 경로의 전환, 예로 든 개별 API·업무 분기·운영값은 승격 대상에서 제외한다.
+
+| 확정 범위 | 담당과 구현 선행 | 적용할 계약과 수용선 |
+| --- | --- | --- |
+| [공유](#b04-shared) | BE·User FE 공동 · confirmed | C01~03·05~10의 경계, 요청 수명·출처·전달값·[결과 판독·오류·관측](#b04-result). 아래 [호환표](#b04-exceptions)는 적용 제한, [표본과 검사](#b04-tests)는 양쪽 검증 기준 |
+| [7-05](#b04-http) | BE · confirmed. 7-02 완료, 별도 구현 요청 후 착수 | 전환 대상으로 명시된 HTTP 진입·종료만. Guard 앞 원시 입력, Guard 뒤 DTO, 예산 전달·안전한 응답. [서버 적용 지점](../../BE-TODO/DB-SCHEMA.md#b04-server) |
+| [7-06](#b04-user) | User FE · confirmed. 7-05 구현 및 필수 시험 통과 기록 후 착수 | 한 번의 전송·취소·오류 정규화·화면 적용 조건. [화면 적용 지점](../../FE-TODO/README.md#b04-screen). Admin은 별도 앱 |
+
+두 작업 모두 **전용 HTTP 없음**. 자체 method·path·업무 DTO·사용자 역할·저장 결과를 생성하지 않는다. 기존 계약을 적용할 위치와 판정 규칙을 제공한다. C04의 전체 집합·부분 조회, C08의 값·파일 의미, C12·13의 개별 예외와 C14의 검증 의무를 보존한다. C11은 당시 인계 기록이다. 공유의 판독·호환표·시험은 05·06 모두에 적용한다. 이 절과 개별 명세가 충돌하면 소유 명세와 구 소비자를 대조해 해결한 뒤 그 경로만 전환한다. 미등록 경로를 공통 합성 성공이나 넓은 권한으로 열지 않는다.
+
+<a id="b04-shared"></a>
+### 공유 · 한 요청의 입력과 결과
+
+1. **전송 단위**. 업무 adapter와 BE 소유 모듈이 같은 method·경로 틀·분기·허용 origin 종류·자격 종류·credentials·헤더·입력 위치와 제한·성공 status별 필수 헤더/본문 종류·오류 쌍을 명시한다. 분기 결정에 body가 필요하면 전송 전에 FE가 선택하고 BE는 실제 입력으로 재판정한다. 미등록·모호한 조합은 전송/실행 금지다. 성공 DTO와 요청 DTO 이름·필드는 각 업무 선언을 사용한다. 이 묶음은 두 경계의 전달 규칙만 제공하고 실제 경로 연결은 개별 확정 이후로 둔다. 범용 동적 URL·임의 헤더 전달, 신규 업무 API 목록이나 전송 전용 DB는 만들지 않는다.
+2. **대상**. 허용 API origin과 고정 base 경로에 일치하는 경로만 구성한다. 실제 path 값은 지정 형식의 한 segment, query는 명시한 필드만 한 번 인코딩한다. 경로에 넣기 전 점 세그먼트·구분자·중복 인코딩을 거부하고 조립한 URL의 origin과 정규 경로가 지정 대상인지 다시 확인한다. URL에 자격·명령 키·증명·개인 검색 원문을 넣지 않는다. 입력 URL·returnTo가 host나 base를 바꾸지 못한다. fetch는 API redirect를 오류로 끝내며 다른 origin으로 재전달하지 않는다. 공개 링크 이동·OAuth 복귀·외부 callback은 별도 소유자의 목적지와 자격·서명·기한 검사가 필요하다. 사용자 fetch의 예외로 개방하지 않는다.
+3. **자격**. C02의 P·A·W·N·J·O·S·ADM을 해당 실제 경로에서 선택한다. 로그인 요청은 지정한 종류의 Authorization 단일 Bearer와 토큰 하나만 사용한다. 외부 토큰 교환과 App 자격을 구별한다. 필요한 W에서는 X-Workspace-Membership UUID와 X-Membership-Revision 정규 십진 문자열(0..2147483647)을 한 쌍으로 보낸다. 소속·권한 증명으로 간주하지 않는다. NAV-01의 최초 문맥, 개인·공개·초대 수락 전·제한 제출·Admin에는 자동 첨부하지 않는다. 역할·현재 세션/로그인 판·활성 M과 유일한 사람 Actor·W 접근판·실제 부모 접근과 원 결과 조회권은 application에서 다시 판정한다. 전체 공개·제한 자격·Admin으로 실패한 업무를 재호출하지 않는다.
+4. **전달**. credentials 기본값은 명시적 `omit`이다. Bearer는 필요한 분기에만 명시한다. 쿠키 사용 분기만 `include`를 선택한다. 같은 origin에서도 자동 자격 혼입을 막는다. Origin·Cookie·Host·Content-Length는 브라우저에 맡기고 Set-Cookie를 JS에서 읽지 않는다. 성공·오류 모두 Cache-Control: no-store(개별 private 유지), X-Content-Type-Options: nosniff, FE의 API fetch는 mode=cors, redirect=error, cache=no-store, referrerPolicy=no-referrer를 사용한다. 동일 출처 변경도 mode를 임의로 바꾸지 않는다. [Fetch의 Origin 생성 규칙](https://fetch.spec.whatwg.org/#append-a-request-origin-header)에 따라 no-referrer와 비 CORS 모드를 함께 쓰면 Origin이 null이 될 수 있다. CDN·서비스 워커·공유 캐시·자동 ETag/304로 인가를 건너뛰지 않는다. API의 referrer 설정만으로 최초 문서·공유 링크 기록까지 보호되지 않으므로 해당 진입 화면도 URL 정리·외부 전송 전 보호가 필요하다.
+5. **추적**. C09의 신뢰 경계가 보낸 요청별 단일 UUID 문자열 또는 서버가 새로 생성한 UUID v4 한 개만 X-Request-Id로 반환한다. 신뢰 선행자 설정이 없으면 서버 생성만 허용한다. UUID는 하이픈 포함 8-4-4-4-12자리 16진 표기 한 개로 제한하며 생성값은 소문자다. 브라우저는 생략을 기본으로 한다. 수신한 임의 UUID·미신뢰 전달 헤더·민감값과 같은 값은 이어받지 않는다. 단일 부적합 값은 재발급하고, 중복·여러 값을 합친 입력은 새 ID를 부여해 외피 단계에서 400 VALIDATION_FAILED로 거절한다. 원 요청과 재시도는 다른 ID, 같은 명령의 키는 그대로다. 업무 키·사용자·세대·권한·응답 채택을 추적 ID로 결정하지 않는다. 앱이 받기 전 실패에서는 ID가 없을 수 있다.
+6. **변경**. 명령 키를 요구하는 분기에만 원 제출의 Idempotency-Key 한 개(해당 계약의 UUID v4)를 보낸다. 전송 계층은 임의 생성·갱신·중복 제거·실행 재개를 하지 않는다. 최초 유효 제출 시점의 값과 키, T1 결합, 실행 허가, T2 효과, 응답 수신은 서로 다른 사실이다. 같은 키 다른 입력은 허용된 현재 주체에게만 409 IDEMPOTENCY_MISMATCH 등 소유 오류를 준다. 다른 키의 같은 금액·날짜로 같은 거래라고 단정하지 않는다.
+7. **저장 경계**. 공통부 자체의 transaction **없음**, 변경 원본·명령 원장·outbox **없음**. 공통부에 rollback할 업무 행은 없고 부수 요청 로그는 업무 transaction 밖이다. 전송은 업무 효과를 소유하지 않는다. C06의 R/T/U/E/H, 동일 transaction 필수 이력·대상별 결과·위임/외부 허가·송신 후 대사 및 보존은 각 업무에서 선택한다. HTTP 도중 DB를 계속 잡거나 모든 변경에 T1·T2를 강제하지 않는다. 외부 호출은 해당 업무 transaction 밖에서 한다. 향후 모듈을 분리해도 동기 HTTP 완료와 소유 모듈의 후속 처리를 분리한다. [공통 DB](../DB-SCHEMA/COMMON.md#stage6-cross-db)와 [읽기 투영](../DB-SCHEMA/READ_MODELS.md) 외 신규 모델·열·색인·브라우저 영속 저장은 없다.
+
+<a id="b04-http"></a>
+### 7-05 · HTTP 진입과 오류 우선순위
+
+**일반 순서**. 앞 단계가 거절하면 후속 Guard·업무·발송은 실행하지 않는다. 이미 처리한 선행 단계의 성공을 취소하지 않는다. 하위 전송 계층이 연결을 거절하거나 먼저 끝낸 경우와 소유 API에 명시된 자격·은닉·검증 순서는 따로 적용한다.
+
+| 순서 | 검사와 처리 | 거절·반환 |
+| --- | --- | --- |
+| 1. 최초 수신 | 앱 첫 진입에서 예산·추적 ID·종료 관측을 열고 경로와 method를 식별한다. raw 헤더 목록에서 이름을 대소문자 무관하게 센다. 잘못된 framing·상충 길이·해석 불가능한 전달은 최초 수신 경계에서 중단한다 | 프록시·Node가 먼저 낸 400/408/413/414/431·끊김은 JSON이나 ID를 보장하지 않는다. 본문을 다시 보내지 않는다 |
+| 2. 출처·사전 요청 | 아래 출처와 CORS 규칙을 적용한다. AUTH-05 본 요청은 먼저 선택 헤더와 해당 쿠키 존재·형식을 확인한다. 잘못된 origin에 CORS 허용값을 내보내지 않는다 | 허용 OPTIONS는 204 무본문으로 끝낸다. 본 요청의 출처 거절은 기본 403 FORBIDDEN이다. AUTH-02~04·06·09~13, TEAM·SETTINGS·SCHEDULING-01~03·08·LEDGER·NAV의 명시된 403 AUTH_ORIGIN_DENIED는 그대로 사용한다. SCHEDULING-04~07은 FORBIDDEN을 유지한다. AUTH-05는 아래 401/400 순서를 적용한다 |
+| 3. 외피 | 경로 전체에 금지된 목적 헤더·단일값 중복 → 본문 유무·매체·인코딩 → 실제 바이트 한도 → 경로·query와 JSON 원시 구문·중복을 확인한다. 수신 중 한도 초과는 즉시 중지한다 | 일반 400 VALIDATION_FAILED, 415 UNSUPPORTED_MEDIA_TYPE, 413 PAYLOAD_TOO_LARGE. 한도 초과·인증 형식·파일·개별 명칭은 아래 예외 |
+| 4. Guard | 인증을 요구하는 경로에서 단일 자격 종류·형식·유효성을 확인한다. 공개는 로그인 강제 없이 목적별 검사를 계속한다. 본문·query로 달라지는 권한은 최소 판별자 검증 후 소유자가 다시 확인한다 | 자격 부재·무효 401 AUTH_REQUIRED, 확인된 세션 만료 401 SESSION_EXPIRED, 금지 403 FORBIDDEN, 대상 은닉 404 NOT_FOUND. 필수 Bearer 경로의 중복 Authorization은 외피에서 401로 끝낸다. 금지된 자격 혼입 등 소유 계약의 별도 거절이 우선 |
+| 5. DTO·인가 | 허용된 path → query → 목적 헤더 → body 순으로 변환 전 타입·필수·금지 조합을 대조한다. 이전 명령 규격을 지원하면 공통 외피만 검사하고 현재 접근과 원 키 대조 후 해당 규격으로 내부 DTO를 검증한다. 기본은 선언 순서, 배열은 index 순서다. 신뢰 가능한 대상 판정 전에는 실재 여부·참조·상태 오류를 반환하지 않는다 | 기본 400 VALIDATION_FAILED, 허용 범위 내 관계 오류 400 INVALID_RELATION. 개별 첫 오류·복수 오류·마스킹 우선. 병렬 pipe의 완료 순서에 의존하지 않는다 |
+| 6. 업무·종료 | application의 현재 인가 → 원 의도 대조·완료 확인 → 신규 실행의 기대판·상태·참조 → 업무 확정 또는 읽기 재인가 → 허용 DTO 직렬화 → 전송 종료. DB에 반영할 입력·판정은 소유 계약대로 같은 문맥에서 재검사한다 | C05 및 소유 오류를 사용한다. 확정 뒤 직렬화·송신 실패는 이미 확정된 사실과 분리한다. 헤더 송신 뒤에는 중단하고 JSON을 추가하지 않는다 |
+
+**출처와 CORS**. 정확한 scheme·host·유효 포트가 일치하는 환경별 User와 Admin 목록을 분리한다. 임의 반사·와일드카드·부분 도메인·문자열 null·중복 Origin·검증되지 않은 forwarded 값은 허용하지 않는다. 전환 브라우저 변경은 허용 Origin 필수, GET과 명시적으로 지원하는 HEAD는 동일 출처임을 신뢰 가능한 대상과 브라우저 문맥(예: 검증한 대상과 Sec-Fetch-Site same-origin)으로 확인할 때만 생략한다. 헤더 자체는 사용자 인증 수단이 아니다. 근거 없는 생략, 불명확한 사이트·쿠키 배포는 닫는다. 구 소비자의 Origin 부재는 호환 경로에서 별도로 다룬다.
+
+- OPTIONS는 인증·쿠키·본문·업무 조회 없이 허용 Origin, Access-Control-Request-Method, 요청 헤더 이름 목록만 검사한다. Origin과 요청 method는 각각 한 개다. method는 등록 표기 그대로 비교하고, 헤더 이름만 대소문자 무관하게 해당 origin·경로·method의 **가능한 분기 합집합**과 비교한다. [사전 요청 생성 규칙](https://fetch.spec.whatwg.org/#cors-preflight-fetch)에 따라 Access-Control-Request-Headers가 없으면 빈 목록이다. 있을 때 빈 항목·잘못된 이름은 형식 오류다. 필수 헤더의 존재·값은 본 요청에서 검사한다. 필수 형식이 잘못된 사전 요청은 400, 미허용 출처·method·헤더는 403으로 종료한다. 두 경우 모두 CORS 허용 헤더를 주지 않으며 업무 오류 DTO를 소비하는 경로로 쓰지 않는다. 브라우저에는 전송 실패로만 보일 수 있다.
+- 허용 응답은 Access-Control-Allow-Origin에 정확한 한 origin, 사전 응답의 Access-Control-Allow-Methods와 Access-Control-Allow-Headers에는 해당 method와 허용된 요청 이름만 준다. 이름이 없으면 후자는 생략한다. include 가능 경로의 허용 사전 요청과 해당 본 요청에는 Access-Control-Allow-Credentials: true를 준다. Vary에 Origin, 사전 응답에는 Access-Control-Request-Method와 Access-Control-Request-Headers도 병합한다. 사전 응답이 캐시됐거나 사전 요청이 없어도 본 요청은 매번 검사한다. 허용 출처의 본 요청에는 인증·파싱 오류와 AUTH-05의 선행 401에도 해당 CORS 응답을 적용한다. AUTH-05의 선행 오류는 상태를 먼저 정하고 송신 전 별도로 허용 출처 여부를 검사한다. credentials는 FE의 송신 옵션이다. 서버는 쿠키 유무만으로 이 옵션이나 실행 자격을 추론하지 않고 실제 출처와 해당 분기의 증명을 검사한다.
+- 본 요청은 실제 view/action/자격 한 분기의 필수·선택만 받는다. Content-Type·Authorization·Idempotency-Key·두 소속 헤더·선택 X-Request-Id와 [목적 헤더](#b04-exceptions)는 해당 조건에만 허용한다. 예를 들어 FORM-12 OPTIONS에서는 X-Submission-Init과 X-Submission-Proof 두 이름이 모두 후보여도 실제 요청에서는 body의 action에 따라 start는 전자, advance는 후자만 헤더로 보낸다. 분기마다 허용이 다르면 외피에서 가능한 이름만 통과시키고 action·view와 조합한 필수·금지는 검증한 판별자를 얻는 즉시 업무 호출 전에 확정한다. 일반 브라우저 관리 헤더는 DTO 필드가 아니다. 미등록 업무 헤더는 거절하고 인프라 전용 값은 신뢰 경계 밖에서 제거한다. Expose-Headers는 X-Request-Id와 아래 명시한 응답 예외만 허용한다.
+
+**원시 입력**. 단일값 헤더의 반복·금지된 쉼표 병합은 객체화 전에 검출한다. 각 헤더의 문법을 적용하며 허용 목록인 Access-Control-Request-Headers를 단일 토큰으로 해석하지 않는다. 쿠키는 관련 이름의 중복을 검사한다. path segment와 query 이름·값을 엄격 UTF-8로 한 번만 해석한다. 잘못된 % 표현, 경로 경계 변경, 단일 query의 `view=x&%76iew=y`, 미허용 배열·추가 키를 거절한다. 명시된 배열만 허용한다. query는 URLSearchParams 규약으로 공백과 리터럴 +(%2B)를 구분한다. JSON은 application/json, charset 생략 또는 UTF-8, Content-Encoding은 생략 또는 identity만 기본 허용한다. 무본문에 실제 바이트가 있거나 필수 본문이 비었으면 400, 본문이 있는 JSON 요청에서 매체 누락·불일치·비허용 charset이나 압축은 415다. 헤더만 보고 크기를 신뢰하지 않는다. 길이 미상·분할 수신도 누적하고 route별 한도까지 허용한다. 입력 한도와 응답 판독 한도·시간을 분리하고 실제 한도가 준비되지 않은 새 경로는 열지 않는다.
+
+- 필수 JSON은 실제 0바이트면 매체 누락과 겹쳐도 400이다. 바이트가 있으면 매체 검사 뒤 공백뿐·잘못된 UTF-8·문법·루트 타입 불일치를 400으로 거절한다. 중첩 객체·배열 원소마다 escape 해제 후 키를 비교하고 원시 수치 토큰과 위험한 프로토타입 키를 변환 전에 검사한다. 원문은 검증 동안만 유한하게 유지한다. 일반 JSON 객체화 후 검사나 정규식만으로 대체하지 않는다. 중복 판정은 같은 객체 내에서만 한다. 원 입력에서 숫자 형식·중복을 잃으면 지문 대조나 버전별 재시도가 불가능해진다. 공통 원문 보관·로그는 없다.
+- `null`은 nullable 명시, 생략은 optional 명시, 공란·0·false·빈 배열은 필드 규칙으로만 받는다. 정수의 부호·지수·자릿수·범위와 합계 십진 문자열을 구별한다. 문자열 "false"를 false로 바꾸거나 누락값에 기본값을 먼저 채우지 않는다. 무본문의 빈 객체·공백도 본문이다. GET·C03 여섯 DELETE·AUTH-05/06은 무본문이다. 현행 허용이 있는 빈 객체나 Admin GET의 JSON 헤더를 이 기준으로 소급 차단하지 않는다.
+
+<a id="b04-exceptions"></a>
+### 공유 · 소유 API와 충돌하면 안 되는 전송 조건
+
+[영역별 정본 색인](../../API_OUTLINE.md)의 16영역 143개를 method·path로 대조했다. GET 45, POST 63, PUT 20, PATCH 9, DELETE 6이다. 아래 표는 C12의 **요청과 응답을 혼용하기 쉬운 분기**를 보충한다. 필수 여부와 조건은 각 API의 DTO를 따른다. 결과 헤더는 허용된 조회에서만 원 키를 전달한다. GET에 쓰기 키를 붙이거나 전역 CORS 목록을 그대로 본 요청에 쓰지 않는다.
+
+| 소유 정본 | 요청 분기·응답 예외 |
+| --- | --- |
+| [AUTH](AUTH_API.md#transport) | 01 공개, 02 가입·04 신규 일반 가입만 01~08 중 의도 키 사용, 04 외부 Bearer, 06~08 App Bearer, 08만 별도 Admin 경계. 02~06 include, 02/03은 제한 쿠키를 발급할 수도 있다. 05만 X-Auth-Context(43자 선택값)와 일치하는 세대 쿠키 하나로 회전한다. 누락·중복·형식 오류는 401, 형식 정상 후 Origin 오류 400 InvalidRefreshOrigin, 그 뒤 세대·해시 오류 401 순서다. 06은 App 자격으로 해당 쿠키를 만료한다. 04·05·06의 기존 POST 201을 유지한다 |
+| [AUTH 제한](AUTH_API.md#challenge-wire) | 09~12 POST는 의도 키 필수. 09·12와 13의 이메일 확인·추가 인증은 제한 쿠키로 include, 10·11과 13 password-reset은 omit. 13의 password-reset에만 X-Challenge-Proof. 09~13의 명시된 Retry-After는 노출 가능, 정수 초 안내 전용이다. 인증 ValidationError·Unauthorized·중첩 Admin 오류를 C05 기본 code로 강제 치환하지 않는다 |
+| [TEAM](TEAM_API.md#api-team-04) | 02·05는 X-Team-Mode 필수. result는 같은 POST/DELETE·원 정규 입력·원 Idempotency-Key를 요구하는 조회 전용이다. 02의 201·05의 204도 최초 결과 확인이며 apply로 강등 금지다. 05만 X-Removal-Target. 03·04는 X-Invitation-Proof. 04 new만 include, existing은 명시 App 자격과 omit |
+| [SETTINGS](SETTINGS_API.md#personal-contract) | 01·06 선택 X-Company-Result, 05 공개. 신형 08·09는 query view와 X-Profile-View 일치 필수, 09는 personal만. 08 personal·10 선택 X-Personal-Result. 12는 App과 키가 필요하며 confirm만 쿠키 만료용 include, recover는 omit. 개인·계정과 공간 설정을 구별한다 |
+| [ASSET](ASSET_API.md#transport) | 01 multipart의 file 한 개와 UTF-8 JSON text meta 한 개, 경계값은 FormData가 생성한다. 총량·part·목적별 크기·실물 판독을 구별한다. 413 FILE_TOO_LARGE / 415 FILE_TYPE_UNSUPPORTED. 02는 권한 재확인 뒤 200 전체 binary, MIME·길이·허용된 Content-Disposition(교차 출처 expose)을 검사한다. 자동 압축·변환 없이 저장 바이트 수와 일치해야 하며 부분 수신은 폐기한다. HEAD 처리 시 성공·실패 모두 본문 없이 동일 인가를 거쳐 허용된 헤더만 보낸다. 다른 GET을 임의로 HEAD에 개방하지 않는다. 두 경로 모두 omit, S만 X-Submission-Proof D다 |
+| [CLIENT](CLIENT_API.md#api-client-01)·[PROJECT](PROJECT_API.md#api-project-01) | CLIENT-01 result에 X-Client-Result, PROJECT-01·02 result에 X-Project-Result. 선택지·상세·현재 인가와 결과 확인을 분리하고 고객명으로 다른 프로젝트·금액 권한을 넓히지 않는다 |
+| [TASK](TASK_API.md#api-task-01)·[TIME](TIME_API.md#api-time-01)·[SERVICE](SERVICE_API.md#api-service-01) | TASK-01·02·09·12 result와 02 cleanup-result에 X-Task-Result. TIME-01 result에 X-Time-Result, SERVICE-01 result에 X-Service-Result. 복사·정리·시간 저장은 새 키로 복구하지 않는다 |
+| [DOCUMENT](DOCUMENT_API.md#proposal-wire) | 01 create-context에 X-Proposal-Intent, 01·07 result에 X-Proposal-Result, 10 result에 X-Contract-Result. 최초 의도와 설정·서명·발송 결과를 분리한다 |
+| [INVOICE](INVOICE_API.md#invoice-wire) | 01·02 result에 X-Invoice-Result, 07 result에 X-Invoice-Settings-Result, 13 result에 X-Payment-Result. 접수·예약·실제 발송·입금은 각각 판정한다. 공급자 통지로 사용자 성공 응답을 대체하지 않는다 |
+| [FORM](FORM_API.md#api-form-12) | 01 list와 09 list/detail에만 선택 X-Form-Search, 01 result는 X-Form-Result, 09 deleteResult는 X-Form-Delete-Result. 07 공개, 12 start는 X-Submission-Init, advance·08은 X-Submission-Proof D, 11은 같은 이름에 L만 사용한다. 모두 omit. 12의 201 start만 X-Submission-Write와 X-Submission-Read 둘 다 필수로 노출하고 201 advance는 X-Submission-Write만 필수로 노출해 교체한다. 이때 원래 L은 유지한다. 201만으로 답변을 열지 않고 같은 세대의 D·L과 11 확인까지 요구한다. 누락·혼입이면 새 제출을 닫고 원 인계 조건을 확인한다. JS가 읽을 수 있어야 하는 자격과 추적 헤더의 실패 처리가 다르다 |
+| [SCHEDULING](SCHEDULING_API.md#api-scheduling-01) | 01 result에 X-Calendar-Result, 04 result에 X-Event-Result. 07 공개 슬롯에 사설 일정·공급자 토큰을 전달하지 않는다 |
+| [LEDGER](LEDGER_API.md#api-ledger-01) | 01 expenses 검색에 X-Ledger-Search, 01 result에 X-Ledger-Result 필수. [CSV 두 작업](LEDGER_API.md#csv-result)만 query operation=CSV_EXPORT 또는 CSV_IMPORT가 필수다. 02~08 원 결과는 view=result 외 query를 금지한다. 09 검색은 소유 DTO, 10은 CSV 문자열을 담은 JSON이다. 11은 압축 없는 JSON 외피 13 MiB(13,631,488바이트)까지, CSV 원문 2 MiB는 별도다. 400 CSV_INVALID·CSV_MAPPING_INVALID·CSV_ROWS_INVALID의 전용 최상위 상세와 표시 우선순위를 보존한다 |
+| [SUBSCRIPTION](SUBSCRIPTION_API.md#api-subscription-01) | 01 result에는 X-Subscription-Result만 쓰고 operation·부모·proof는 금지한다. 02~08은 Idempotency-Key 필수, 03의 providerProof는 지정 body에만 둔다. 청구 수납과 격리한다. JSON 64 KiB 후보·413 REQUEST_TOO_LARGE, PAN·CVC 수신 금지. 외부 승인 대기와 내부 구독 확정을 구분한다 |
+| [NAV](NAV_API.md#api-nav-02) | 01은 소속 헤더를 얻기 전이다. 02 match는 X-Nav-Search, recent는 선택 X-Nav-Recent, 02·03에 허용된 연속 목록 2쪽부터만 X-Nav-Set. FORM-01·09와 NAV-02·03의 총 헤더 초과는 C05의 431이다. 부분 실패를 전체 0건으로 만들지 않는다 |
+
+[신규 편집 키](ASSET_API.md#consumers)는 TASK-15·DOCUMENT-11·SCHEDULING-05·LEDGER-05의 지정된 신규 첨부에만 X-Asset-Draft로 보낸다. FORM-03의 신규 질문은 body의 clientQuestionKey다. 파일 ID·초안 ID·전송 UUID·명령 키를 서로 대체할 수 없다. 파일·공개 제출·검색·금융·결제 정보가 URL·헤더·body 중 어디에 있든 동일하게 비식별 처리한다.
+
+<a id="b04-result"></a>
+### 공유 · 판독·실패·관측
+
+- **성공**. 해당 분기의 status와 응답 형식을 먼저 검사한다. JSON은 올바른 UTF-8 application/json, 비어 있지 않은 단일 DTO여야 한다. 원시 중복·숫자·필수 키/금지 키·nullable·배열·판별값·표시권·대상·판본·통화/원천 관계는 C03·07과 해당 decoder로 확인한 뒤에만 사용한다. 200·201은 해당 DTO가 나타내는 단계만 증명하며 202는 명시한 접수까지다. 204는 본문·Content-Type·Content-Length 없이 종료하며 JSON 판독기 호출이 0회여야 한다. fetch가 숨기는 204 본문 위반은 서버 송신 시험에서 확인한다. binary와 HEAD는 소유 계약 전용이다.
+- **오류**. 새 공통 오류 DTO `HttpErrorResponse`는 UTF-8 application/json 단일 객체다. 최상위 `statusCode`(HTTP와 일치하는 정수), `error`(경로별 알려진 단일 code 문자열) 필수, `message`(서버 고정 안전 문구), `field`(허용 필드명), `retryable`(boolean)는 선택, 모두 null 금지다. 소유 오류에서 허용 항목을 더 좁히거나 전용 상세를 지정하면 그 조합만 받는다. C05와 위 표의 status/code 쌍을 검사한다. 미등록 내부 예외는 500 INTERNAL_ERROR, 상세·입력·stack 없음. 알려진 조회 장애는 503 READ_FAILED, 확정 여부가 불명인 변경은 가능한 경우 503 RESULT_UNKNOWN 또는 소유 명세의 불명 코드다. 503 WRITE_FAILED는 실패 근거가 있을 때만 사용한다. 소유자가 따로 정의하지 않은 4xx에 임의의 업무 원인을 붙이지 않는다.
+- **구형**. 격리된 05·06에는 기존 경로·소비자 변경이나 DB 이행이 없다. 엄격한 입력·필수 헤더·오류 형식을 구 경로에 바로 적용하면 호환이 깨진다. 전환은 서버 호환 분기와 해당 adapter를 한 쌍으로 검증한 뒤 대상별로 연다. 실패 시 새 진입을 닫고 이미 송신된 명령은 원 계약으로 확인한다. 기존 경로 재제출로 되돌리지 않는다. 명시한 구 경로만 C05의 문자열·중첩 Nest error·허용된 domain detail·기존 410/409·422·일반 500을 읽는다. status 전용 판독을 허용한 기존 소비자는 그 범위만 유지한다. 신형 검증 실패를 옛 넓은 DTO로 재해석하지 않는다. 신규 필드·status·헤더·전환 신호를 모르는 서버로 신형 요청을 보내지 않는다. 기존 filter의 고정 InternalServerError, AUTH의 장치·제한 자격·공급자 코드, SETTINGS-12의 ValidationError와 도메인별 403을 신규 기본값으로 재명명하지 않는다.
+- **관측**. `onehand.http.completed`(정상 log), `onehand.http.rejected`(형식·인증·인가·제한 구분 warn), `onehand.http.failed`(내부·불명 error), `onehand.http.interrupted`(전송 중단 warn)을 종료별 하나만 남긴다. 종료와 연결 닫힘이 겹쳐도 중복 기록하지 않는다. C09의 소유 업무 사건과 별개로 전송 종료가 사용자 수신을 증명하지 않는다. [ApplicationLogger](../../../../BE/src/shared/application/ports/application-logger.port.ts)는 log/warn/error로 제한된다. info는 log, debug 전용 진단은 포트 지원 전 생략하고 error의 trace에는 원문을 전달하지 않는다.
+- eventKey·서버 requestId·고정 module/경로 코드·method·실제로 정해진 status·허용 code·단계·경과 ms·판정된 효과만 구조화한다. 신뢰한 내부 ID가 꼭 필요한 소유 기록은 C09를 따른다. 원 URL/Referer·path 값·검색·모든 헤더 덤프·쿠키·키·비교값·입력·응답·메일·파일·금융·proof·SQL·오류 객체와 stack은 프록시부터 Nest logger, 브라우저 콘솔·분석·APM까지 제외한다. 미등록 경로는 고정 분류만 기록한다. 진단 실패로 재실행하지 않는다. 필수 보안 이력 실패는 해당 전이 전체를 되돌린다.
+
+<a id="b04-user"></a>
+### 7-06 · User 전송과 화면 수명
+
+**현재 경계**. [AppProviders](../../../../FE/user-web/src/app/providers/app-providers.tsx)는 메모리 runtime을 조립한다. [QueryScope](../../../../FE/user-web/src/app/providers/query-scope.tsx)의 재시도 비활성화·종료 정리와 [방문 확인](../../../../FE/user-web/src/features/preview/hooks/use-preview-visit.ts)은 재사용 근거다. HTTP 연결·세대 간 회전·저장 영속성의 검증 근거로 확대하지 않는다.
+
+1. **조립**. 기존 미리보기는 앱 조립부에서 명시한 mock으로 유지한다. 새 조립부 입력은 `mock` 또는 `live` 한 가지다. 누락·빈 값·기타 값, live의 신뢰 대상·확정 계약·decoder 부재는 구성 오류로 해당 전송을 시작하지 않는다. 06의 live 경계는 격리 시험에서 주입해 검증한다. 공개 빌드의 실행 모드 선택이나 업무망 연결은 열지 않는다. mock 실패로 실서버를 호출하거나 live 실패를 목 저장으로 처리하지 않는다. 모드별 provider·QueryClient·세대·원본을 분리한다.
+2. **호출**. feature가 사용자 의도·방문·원본 의존 관계와 입력을 소유한다. 업무 adapter가 명시된 분기의 wire 값을 생성하고 응답을 검증해 화면 모델로 바꾼다. 공통 client는 고정 대상과 전송 옵션, 한 번의 fetch, 바이트 판독·오류 정규화와 취소 전달만 맡는다. 반환값이 ID와 판뿐이면 필요한 읽기를 별도로 요청한다. 목의 전체 상태를 요구하거나 빈 필드로 전체 캐시를 덮지 않는다.
+3. **전송별 결과**. 유효한 성공은 해당 status의 DTO 또는 무본문 완료다. 실패는 C05의 FE 내부 값 `TransportFailure`로 전달한다. `HttpErrorResponse`와 구분하며 응답에 wrapper나 판별 필드를 추가하지 않는다. `kind`는 configuration(구성), input(전송 전 검증), aborted(명시 취소), timeout(시한), network(도달/응답 불가), protocol(기대한 형식 불일치), http(검증된 오류) 중 하나다. `safeCode`는 검증된 업무 코드 또는 해당 kind의 고정 분류, `retryable`은 boolean(기본 false), `commitState`는 아래 셋 중 하나가 필수다. `field`는 해당 입력명, `requestId`는 읽을 수 있는 단일 정상 UUID일 때만 포함한다. 선택값 부재는 생략한다. 선택한 분기가 허용한 상세(LEDGER-11의 우선 오류 집합 등)는 전용 adapter가 검증한 뒤 해당 입력 화면에만 돌려준다. 원문 message·HTML·미지 code·헤더를 화면 상태로 복사하지 않는다.
+4. **판독**. HTTP status를 먼저 대조하고 필수 헤더·media type·본문 길이와 DTO를 확인한다. 응답을 한 번만 소비한다. 상태가 노출되지 않은 CORS 실패는 network, 200 HTML·빈 필수 JSON·잘못된 형식·명령 대상이 다른 정상 JSON·미등록 status/code는 protocol이다. 같은 code가 여러 status에 쓰여도 먼저 실제 HTTP 번호와 해당 시도의 자격을 adapter가 대조한다. 본문 판독에 실패해도 이미 관찰한 401/403이나 대상 은닉 404를 잃지 않는다. 현재 문맥·시도에 해당하는 민감 표시를 닫고 재검사하되, 손상된 오류에서 갱신·재개 허가를 얻지 않는다. 사용자에게 보여 줄 원인을 추정하지 않는다.
+5. **수명**. 조회는 Query signal, 호출자·방문/문맥 신호, 전송별 timeout 중 최초 종료 이유를 기록한다. 호출 시작 시 설정된 유한한 양의 ms로 단조 시계의 종료 시각을 정한다. body 판독과 파싱 뒤 채택 직전까지 잔여를 다시 확인한다. 동기 파싱 중 타이머 실행이 늦어져도 시한이 지난 결과를 채택하지 않는다. 브라우저의 예산은 서버의 수신 시각이나 DB 예산을 바꾸지 않는다. 이미 종료됐으면 fetch 0회다. 시작 후 중단은 응답 body 읽기까지 전파한다. 응답 한도는 성공·오류 모두 실제 판독 바이트로 검사한다. Content-Length만 믿지 않고 누락·압축 응답도 한도를 넘는 즉시 중단한다. 매체 불일치·초과·완결된 잘못된 내용은 protocol, 수신 중 연결 유실은 network다. 먼저 발생한 취소·시한은 각각 aborted·timeout으로 유지한다. 완료·실패·취소마다 타이머·구독·reader를 정리한다. 읽기 실패·권한 상실·선택 취소와 효과 판정을 독립시킨다. 저장 시도와 원 결과 확인은 동일 방문에 묶여 소멸하는 조회 캐시에서 분리한다. 해제된 화면은 현재 권한에 맞는 후속 무효화 외 새 화면에 영향을 주지 않는다.
+
+| 처리 사실 | 해당 단계의 commitState와 복귀 |
+| --- | --- |
+| 전송 전 차단, 효과 없는 읽기 실패, 업무가 그 단계의 미적용을 명시적으로 보증 | 미확정. 현재 입력을 유지하고 오류를 보정한다. 선행 확정·다른 진행 명령은 별도다 |
+| 변경 송신 뒤 미적용 증명 없이 network·timeout·aborted·protocol·4xx·5xx, 진행 중 또는 결과 불명 | 변경은 불명. 취소·오류 status·미관측으로 실패를 확정하지 않는다. 원 의도별 확인/대사만 연다. 다른 시도의 충돌·검증 거절로 먼저 보낸 시도의 결과를 변경하지 않는다. |
+| 검증된 성공 또는 권한 있는 원 결과 확인 | 확정된 단계만 보존한다. 202는 접수·관찰까지만 인정하고 원 효과가 진행 중이면 계속 불명이다. 204는 해당 명령 완료다. 200 결과 조회가 unobserved·pending이면 읽기만 성공하고 원 효과는 계속 불명이다. 원 결과 확인 자체의 오류도 최초 효과를 미적용으로 바꾸지 않는다. 후속 GET의 실패는 읽기만 Retry한다. 화면 적용 시점에 권한이 사라지면 과거 결과 표시도 닫는다 |
+
+실행 가능성은 method 대신 소유 분기로 결정한다. 예컨대 TEAM-05 result의 409 OPERATION_PENDING은 확인 실패이며 원 회수는 계속 불명이다. 204를 검증한 다음의 조회 장애는 최초 회수를 되돌리지 않는다. `retryable`을 생략한 오류도 개별 명세가 허용하는 별도의 안전한 조회를 막지 않는다.
+
+**Retry와 세대**. 공통 client·interceptor·Query·proxy의 자동 재전송은 허용하지 않는다. retryable은 현재 주체가 재시도할 수 있는 **해당 단계**의 안내다. 개별 명세가 허용하고 현재 문맥이 유효할 때만 읽기 Retry나 명시 재개를 연다. 한 번의 앱 세션 만료에 여러 요청이 겹치면 후속 세션 소유자만 같은 계정·기기·세션·로그인 세대에서 진행 중인 동일 회전 하나를 기다리게 할 수 있다. 요청에 쓴 access 자격의 발급 차례를 로그인 세대와 별도로 대조한다. 이미 교체된 자격의 늦은 401로 회전을 다시 시작하거나 새 자격을 정리하지 않는다. 토큰 원문을 비교 표지나 Query key로 남기지 않는다. 같은 로그인 세대의 정상 회전 전 송신한 변경은 효과를 따로 확인한다. 회전 성공 뒤에도 원 요청을 되쏘지 않는다. 유효한 현재 읽기만 새로 시작할 수 있다. 두 번째 401·회전 실패·결과 불명은 반복하지 않고 자격 확인으로 복귀한다. 공개·제한·외부 bearer·Admin 오류는 User refresh를 부르지 않는다. 회전 전 응답이 갱신 토큰을 덮거나 이전 401이 새 세션을 닫지 않게 한다. Abort나 JS의 결과 무시는 브라우저의 Set-Cookie 반영을 막지 못한다. 한 번의 fetch 호출은 [하위 전송 횟수](https://fetch.spec.whatwg.org/#http-network-or-cache-fetch)나 서버의 단일 적용을 증명하지 않는다. 수신 측의 중복 검사를 유지한다. 실제 세대 쿠키·탭 조정은 [AUTH](AUTH_API.md#browser-context) 전환 선행이다.
+
+**원 결과**. 새 로그인·재가입·권한 회수 후 복귀는 옛 실행권을 복원하지 않는다. 원 키·서버 ID·원문이 남은 범위에서 현재 인가를 다시 받는다. 조회 전용 목적이 명시된 경우에만 비소모 확인한다. 이때 TEAM의 result처럼 method와 경로가 같아도 분기별로 실행 가능성을 판단한다. unobserved 직후 지연 도착, BOUND/PENDING, 시한 종료, 보존 종료·증거 유실을 구별한다. 같은 키 재제출도 실행을 일으킬 수 있다. 종료·대체 또는 허용된 재개에 필요한 원 입력·키·자격·기한이 없으면 자동 복제·새 키 발급을 막고 현재 상태 확인과 소유 업무의 안전한 복귀만 제공한다.
+
+<a id="b04-tests"></a>
+### 공유 · 연결 표본과 구현 후 필수 시험
+
+**통과 순서**. 05의 단위·HTTP 통합과 관련 선행 회귀를 먼저 수행하고 격리 경로의 성공·거절·종료 증거를 기록한다. 필수 시험이 실패하거나 미실행이면 06을 시작하지 않는다. 06은 단위·화면과 두 행의 연결을 검증한다. 아래 업무는 격리 표본으로만 대입하고 실제 업무 경로 전환·배포 환경의 시험은 분리한다.
+
+아래는 **설계 표본**이다. 업무용 새 경로·실자격·운영값을 만들지 않는다. 허용 User Origin은 예시 `https://app.example.test`, Content-Type은 JSON 본문이 있을 때 application/json이다. 매 시도에 신뢰 경계가 독립된 X-Request-Id를 반환한다. 자격은 종류만 표기한다.
+
+- 독립 읽기 `GET /api/auth/providers`, omit, query·body·자격 없음 → 200 `{"providers":[{"provider":"google","label":"Google","enabled":true,"status":"enabled","displayOrder":1}]}`. X-Request-Id가 읽히지 않아도 유효한 본문은 채택한다. 독립 로그아웃 `POST /api/auth/logout`, App Bearer·Origin·include, body와 의도 키 없음 → 201 `{"success":true}`. 이 응답으로 다른 세대의 로그아웃을 추정하지 않는다.
+- 독립 접수 `POST /api/auth/password-resets`, Origin·omit·Idempotency-Key `81000000-0000-4000-8000-000000000001`, CAPTCHA 미채택 표본 `{"email":"member@example.test"}` → 202 `{"status":"accepted","nextAction":"check-instructions"}`. 메일 수신·주소 존재를 보증하지 않는다. CAPTCHA 채택 시에는 위 입력만으로 제출하지 않는다.
+- [서비스 삭제](SERVICE_API.md#api-service-05) 표본에서 W=`10000000-0000-4000-8000-000000000001`, X-Workspace-Membership=`20000000-0000-4000-8000-000000000002`, X-Membership-Revision=`3`, S=`30000000-0000-4000-8000-000000000003`, K=`90000000-0000-4000-8000-000000000009`다. 현재 Owner·같은 App Bearer·허용 Origin·omit을 전제로 아래 W와 S를 실제 UUID로 치환한다. 소속 판 3과 서비스 기대판 1은 다르다.
+
+| 같은 의도의 분기 | 요청과 실제 판정 |
+| --- | --- |
+| 정상 | `DELETE /api/workspaces/W/services/S?expectedRevision=1`, Idempotency-Key K, 무본문 → 204 무본문. 이어진 `GET /api/workspaces/W/services?view=library`(결과·쓰기 키 없음)가 503 `{"statusCode":503,"error":"READ_FAILED","retryable":true}`이면 원 종료를 유지하고 목록만 다시 읽는다 |
+| 같은 정상 처리에서 응답만 유실한 대안 | DELETE는 한 번이다. 화면은 불명으로 둔다. `GET /api/workspaces/W/services?view=result`, X-Service-Result K, 쓰기 키·body 없음 → 200 `{"view":"result","state":"applied","operation":"delete","canResume":false,"result":{"id":"30000000-0000-4000-8000-000000000003"}}`. 종료 원 결과만 확정한다. 확인 요청 자체가 실패하면 그 확인만 Retry한다 |
+| 원 요청이 서버에 늦게 도착한 대안 | 아직 서버 도착 전인 K를 같은 결과 GET으로 읽으면 200 `{"view":"result","state":"unobserved","operation":null,"canResume":false,"result":null}`이다. 새 DELETE를 만들지 않는다. 원 요청이 뒤늦게 한 번만 적용되면 다음 확인은 위 applied와 같은 S를 가리킨다 |
+| 별도 입력 거절 | `expectedRevision=1&%65xpectedRevision=2`는 중복이므로 400 `{"statusCode":400,"error":"VALIDATION_FAILED","retryable":false}`. 업무 진입 0회다. 이는 위 성공 이후 추가 삭제가 아니다 |
+
+| 구현 뒤 검증 주체 | 대입과 통과 기준 |
+| --- | --- |
+| 05 단위 | 신뢰 UUID·브라우저 UUID·중복/병합·민감값 충돌, 허용/미허용 Origin과 경로별 사전 요청, AUTH-05의 쿠키 부재와 출처 오류 동시 입력, 자격 혼입, GET/DELETE 공백, `{"v":1,"\u0076":2}`·중첩 중복·위험 키·잘못된 UTF-8·정수 손실·null/누락/false/0. 첫 오류와 호출 0회, raw·토큰·파일·예외 원문 로그 0건을 확인한다 |
+| 05 HTTP 통합 | 격리된 Nest 시험에서 실제 parser 전후·Guard·pipe·필터 순서, 잘못된 JSON의 ID·허용 출처 오류 노출, 204 무본문, 전송 시작 후 예외, 분할 한도 N−1/N/N+1과 연결 종료를 대조한다. 이름 목록 없는 OPTIONS·사전 허용 후 실제 분기 혼입·인증 실패와 출처 오류의 조합·자동 HEAD·필수 0바이트와 매체 누락·ID 중복을 확인한다. 전환 제외 경로의 POST 201·기존 오류·profile·Admin·빈 객체 허용과 충돌하지 않아야 한다 |
+| 06 단위·화면 | 모드 누락·대상 변경·redirect·CORS 실패·HTML·빈 본문·깨진 DTO·부분 성공·필수 노출 헤더 부재, 오류 본문 초과·파싱 도중 기한 소진·취소 순서 교환, 재진입·뒤로/앞으로·같은 키 재생성·탭 복원·언어·IME·초점과 [오프라인 대기·구독 해제](../../FE-TODO/README.md#b04-screen)를 시험한다. 전송 수·적용 수·캐시·초안·알림·최종 busy를 각각 확인한다 |
+| 연결 | 합성 응답과 격리 transport에서 위 성공/응답 유실/후속 읽기 실패를 대조한다. 동시 401 두 건, 회전 성공·실패·성공 후 늦은 구 자격의 401, 중간 logout·재가입 시 자동 쓰기 재송신 0회. 조회 A → 변경 송신 → 조회 B → 확정 → 조회 C → B/A 역순 도착에서 C만 현재로 채택한다. TEAM result의 204와 미관찰 409, 장부 결과의 operation 유무, FORM-12 advance에 L 재발급 금지, ASSET-02 길이 불일치도 대조한다. 업무 전환 때 실제 브라우저·서버·프록시에서 credential·CORS·쿠키·캐시·서비스 워커까지 재검증한다 |
+| 선행 회귀 | B01의 주체·단일 예산·일반 호출 격리, B02의 실제 역할·최종 대기·rollback·commit 불명, B03의 증거·독립 대조·정리 거절 시험을 유지한다. HTTP 시험으로 실제 DB 권한을 입증하지 않는다. 기존 DB를 사용하지 않고 선행 격리 절차와 전용 자원 조건이 충족될 때만 수행한다 |

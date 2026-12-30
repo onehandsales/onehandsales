@@ -510,7 +510,7 @@ London은 03-29 01:30이 없고 10-25 01:30은 00:30Z·01:30Z다. 03-08의 뉴�
 <a id="event-recovery"></a>
 ### 04~07 공통 예외·전송과 구현 인계
 
-원시 형식·인증은 공통 guard·resolver·pipe 경계에서, 업무 관계는 대상 접근을 확인한 application에서 거절한다. 오류 body는 C05의 필수 statusCode:int·error:코드와 허용된 field?:필드 경로·retryable?:참만 사용한다. 유효성 오류는 고정 필드명과 배열 위치까지만, 원문과 타인 ID는 금지한다. 아래 별도 코드도 같은 형식이다.
+원시 형식·인증은 공통 guard·resolver·pipe 경계에서, 업무 관계는 대상 접근을 확인한 application에서 거절한다. 오류 body는 C05의 필수 statusCode:int·error:코드와 허용된 field?:필드 경로·retryable?:boolean만 사용한다. [공통 판독](COMMON.md#b04-result)에 따라 생략·false는 재시도 허용 근거가 없다는 뜻이다. true도 실행 자동 재개를 허용하지 않는다. 유효성 오류는 고정 필드명과 배열 위치까지만, 원문과 타인 ID는 금지한다. 아래 별도 코드도 같은 형식이다.
 
 | 분기·status/error | 상태와 복귀 |
 | --- | --- |

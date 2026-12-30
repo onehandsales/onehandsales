@@ -263,7 +263,7 @@ S가 없으면 true로 읽고 최초 명시 대입에 행을 만든다. 같은 �
 | HTTP / error | 대응과 복귀 |
 | --- | --- |
 | 400 VALIDATION_FAILED·INVALID_RELATION, 413 PAYLOAD_TOO_LARGE, 415 UNSUPPORTED_MEDIA_TYPE | 형식·필드·관계·금액 오류나 초과, 변경 없음. 허용 field로 첫 오류 연결. 과도한 header는 gateway 431도 정규화 |
-| 401 AUTH_REQUIRED·SESSION_EXPIRED, 403 FORBIDDEN, 404 NOT_FOUND | 제한 인증·로그아웃·회수·다른 공간·가려진 원본. 캐시·민감 입력 폐기, 대상 대체 금지. 04 다른 Owner 선삭제는 목록만 갱신 |
+| 401 AUTH_REQUIRED·SESSION_EXPIRED, 403 AUTH_ORIGIN_DENIED / FORBIDDEN, 404 NOT_FOUND | [공통 전송](COMMON.md#b04-http)의 출처 거절은 AUTH_ORIGIN_DENIED, 기능 권한 거절은 FORBIDDEN이다. 제한 인증·로그아웃·회수·다른 공간·가려진 원본. 캐시·민감 입력 폐기, 대상 대체 금지. 04 다른 Owner 선삭제는 목록만 갱신 |
 | 409 REVISION_CONFLICT·STATE_CONFLICT | M/표시 판 변경, 판 소진, 읽기 중 가시성 변경 지속, 실행 세대 불일치·마감. 현재본 재확인, 입력 자동 덮기 금지 |
 | 409 IDEMPOTENCY_MISMATCH·OPERATION_PENDING, 410 RESULT_EXPIRED | 같은 키 다른 유효 입력, 키 경합, 결과 보존 종료. 진행 중은 원 키 확인, 기한 뒤 새 쓰기로 재해석 금지 |
 | 429 RATE_LIMITED, 503 READ_FAILED·WRITE_FAILED·RESULT_UNKNOWN, 500 INTERNAL_ERROR | 조회 장애·원본 손상·예산 초과, 확실한 rollback, commit/복구 불명, 예기치 않은 오류 분리. 재시도 가능성·commitState는 별개다 |

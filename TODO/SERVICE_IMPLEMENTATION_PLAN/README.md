@@ -1,6 +1,6 @@
 # OneHand CRM 서비스 구현 계획
 
-**[7-B03 별도 검토·보완 완료](EXECUTION_PLAN.md#stage7-b03-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 3/70묶음 최종 완료. 7-B04 미착수.
+**[7-B03 별도 검토·보완 완료](EXECUTION_PLAN.md#stage7-b03-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 3/70묶음 최종 완료. [7-B04 계약 한정 확정](EXECUTION_PLAN.md#stage7-b04-confirmation) · 구현 미착수.
 
 > 6단계 5차 당시 기록 · 2026-12-30 KST · **6단계 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 6단계 전체 설계 검토 완료 / 7단계 착수 가능 범위 확정·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](EXECUTION_PLAN.md#stage6-round5) · [40건 재판정](EXECUTION_PLAN.md#stage6-round5-prior) · [완료와 인계](EXECUTION_PLAN.md#stage6-round5-result) · [7단계 70묶음](COMMON/GOAL-WORK-ORDER.md#batches) · [132개 세부 작업](COMMON/GOAL-WORK-ORDER.md#schedule) · [결정 순서](OPEN_QUESTIONS.md#owner-choices). 요구 125·API 143·16영역·설계 29단위·Q 28개. 요구↔API 338·요구↔단위 282·요구↔미결 604·API↔단위 143쌍. 계약 draft. 실제 착수는 별도 요청이 필요하다.
 
@@ -100,7 +100,7 @@ FE·기존 결정에 답이 있는 항목은 직접 반영하고, 동작 충돌�
 ## 4단계 산출물
 
 - [API 윤곽](API_OUTLINE.md): 요구125개 처리 경계/역색인, 기존 BE 재사용·변경·신규 후보, 규칙 적용·미결 영향·자체 점검.
-- [공통 계약](COMMON/API-SPEC/COMMON.md) 및16개 영역 파일: 143개API후보의 책임·주요DTO·권한·오류·데이터/transaction·중복/외부 경계. 모두draft이며 상세설계 미완료.
+- [공통 계약](COMMON/API-SPEC/COMMON.md) 및16개 영역 파일: 143개API후보의 책임·주요DTO·권한·오류·데이터/transaction·중복/외부 경계. 4단계 당시에는 모두 draft였다. 현재 143개 업무 API는 draft이며 [7-B04의 공통부](COMMON/API-SPEC/COMMON.md#b04)만 한정 확정했다.
 - [작성·자체 점검 기록](EXECUTION_PLAN.md#stage4-draft-20261217): 의미 보완과 정적 검사, 실행/미실행 구분. 별도 검토와 반복 보완은 아래 최신 기록을 따른다.
 
 ## 목표와 기준
