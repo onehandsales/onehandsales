@@ -379,6 +379,10 @@ LED-006·007의 [09~12와 01의 CSV 결과](COMMON/API-SPEC/LEDGER_API.md#csv-co
 
 **7-B02 반영**. [보호 변경 실행기](../../BE/src/shared/infrastructure/prisma/prisma-protected-change.ts)는 소유 어댑터가 승인 함수와 실행자 전용 연결을 지정해야 동작한다. [요청 문맥](../../BE/src/shared/infrastructure/prisma/prisma-transaction-scope.ts)은 보호 조회·변경이 공유한다. [실제 역할·대기·취소 시험](EXECUTION_PLAN.md#stage7-b02-review)은 빈 전용 PostgreSQL에서 합성 전이로만 진행했다. 기존 Prisma 기본 연결과 아래 업무 writer의 실제 권한·이행은 별도 확인 대상이다.
 
+**7-B03 반영**. [전이 증거](COMMON/DB-SCHEMA/COMMON.md#transition-evidence)만 추가해 [현재 Prisma](../../BE/prisma/schema.prisma) 모델은 33개, SQL은 76개다. 앞선 32개·75개는 조사 시점의 수치다. 기존 User·Workspace·WorkspaceMember·Actor에는 역관계만 추가했다. 기존 FK 부모 삭제가 새 이력을 지우지 못하도록 RESTRICT를 적용했다. 실자료 이행·업무별 쓰기는 닫혀 있다. [격리 시험과 복원 범위](EXECUTION_PLAN.md#stage7-b03-review)를 참조한다.
+
+**이행 주의**. 검토한 작업 트리에만 SQL이 없는 `20261016010000_align_view_schema_and_add_favorites` 디렉터리가 남아 있었다. 이 구성을 복제한 신규 DB에서 Prisma 6.19.3 `migrate deploy`는 72개 이행 뒤 P3015로 정지했다. 앞서 적용된 이력은 그대로 남는다. 격리 시험의 SQL 순차 실행은 Prisma의 이력 관리와 다르다. Git에 포함할 실제 SQL 76개만 있는 별도 복제본에서 빈 DB 전체 적용과 두 번째 무변경을 확인했다. 기존 디렉터리·이력은 보존한다. 해당 환경에서 실제 이행은 배포 산출물과 대상 이력·체크섬의 일치 및 기존 자료 보존을 확인한 다음에만 진행한다. 누락 SQL을 추정 생성하거나 임의로 적용 완료 표시하지 않는다.
+
 **7-B01 반영**. [보호 조회](../../BE/src/shared/infrastructure/prisma/prisma-protected-read.ts)는 [공유 포트](../../BE/src/shared/application/ports/transaction-manager.port.ts)의 별도 토큰으로 호출한다. 아래는 변경 전 관찰과 후속 업무 전환 조건이다. [격리 시험](EXECUTION_PLAN.md#stage7-b01)에서 확인한 읽기 전용 두 단계의 수명 검사를 기존 업무 전체나 DB 권한 검증으로 확대하지 않는다.
 
 - [PrismaTransactionManager와 읽기 runner](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)의 읽기용 RepeatableRead에 READ ONLY, statement 15초·T 20초·maxWait 5초가 있다. 기존 쓰기 경로의 timeout 옵션으로 잠금형 최신 확인·일관된 접근 범위·남은 총예산이 자동 공급되지 않는다. 기존 View timeout 변환도 다른 업무의 commit 판정이나 공통 503 근거로 확대하지 않는다.

@@ -12,6 +12,8 @@
 
 ## 2. 현재 활성 Prisma 범위
 
+2026-12-30 소스 기준으로 [Prisma](../../../BE/prisma/schema.prisma)는 모델 33개·enum 25개다. 아래 기존 32개에 [TransitionEvidence](../../../BE/prisma/migrations/20261230090000_transition_evidence/migration.sql) 하나가 추가됐다. [공통 전이 근거](../../../TODO/SERVICE_IMPLEMENTATION_PLAN/COMMON/DB-SCHEMA/COMMON.md#transition-evidence)는 업무 검증기를 등록하기 전까지 쓰기를 닫는다. 신규 빈 격리 DB에만 SQL을 적용했다. 기존 서비스 DB의 적용 이력은 그대로다.
+
 2026-11-12 보기 설정 저장: `ViewDefinition`, `ViewFilterGroupDefinition`, `ViewFilterConditionDefinition`, `ViewSortDefinition`, `ViewAttributeSettingDefinition`, `ViewGroupDefinition`, `ViewGroupSettingDefinition`의7개 기존 테이블을 View 행 잠금+한 transaction으로 변경한다. 미리보기는 읽기 전용 snapshot이다. Object 대표 이름 포인터를 별도로 추가한 `20261112090000_object_record_title`을 Supabase에 적용했으며, 기존1개 Object의 명확한 이름 속성을 연결했다. 회사3개/Entry4개/Record 속성값30개는 보존했다. 새 Object 생성은 이름 속성 생성 직후 같은 transaction에서 포인터를 지정한다. [계약·검증·한계](../../../TODO/VIEW_CONFIGURATION_SAVE_PLAN/README.md), [스키마 상세](CRM_CORE_SCHEMA_DRAFT.md#14-보기-설정과-대표-이름-분리)를 따른다.
 
 DB 적용 기준일: 2026-10-17 / View 스키마 초안 작성일: 2026-10-16
@@ -153,7 +155,7 @@ List, ListEntry, ListEntryValue와 View 10개 모델의 DB 기반은 구현했�
 | `PUBLIC_CONTACT_REQUEST_SCHEMA.md` | 공개 문의 schema 설명 |
 | `TIME_AND_TIMEZONE_POLICY.md` | 시간/타임존 저장 정책 |
 | `CRM_CORE_SCHEMA_DRAFT.md` | 기존 코어의 날짜별 설계·SQL 적용 이력 |
-| [BONSAI_SCHEMA_PLAN](BONSAI_SCHEMA_PLAN.md) | Bonsai 목표 모델과 32개 현재 모델의 처리 후보 |
+| [BONSAI_SCHEMA_PLAN](BONSAI_SCHEMA_PLAN.md) | Bonsai 목표 모델과 전환 전 32개 모델의 처리 후보 |
 | `LEGACY_REMOVED_DOMAINS.md` | 제거된 레거시 도메인 기록 |
 
 ## 7. 관련 문서

@@ -6,6 +6,8 @@
 
 [03 격리 시험과 별도 검토](../EXECUTION_PLAN.md#stage7-b02-review)에서 [실행 역할·최종 권한 확인](../../../BE/prisma/permissions/protected-roles.sql)과 [내부 함수·합성 전이](../../../BE/test/permissions/transition.sql)를 분리했다. 기존 DB에 이 시험 SQL을 적용하지 않는다. 04는 [공통 증거](../COMMON/DB-SCHEMA/COMMON.md#transition-evidence)의 물리 키·쌍 검사·제한 port·역조사·보존 절차를 격리 자료로 먼저 확인한다. 해당 업무의 검증기가 없으면 그 domain을 등록하지 않는다.
 
+[04 전이 근거](../EXECUTION_PLAN.md#stage7-b03)는 [공통 표와 검사](../../../BE/prisma/migrations/20261230090000_transition_evidence/migration.sql)까지만 기존 schema에 더한다. 소유 모듈의 제한 함수는 원본 변경과 증거를 같은 호출에서 양방향 검산하고 마지막 대기 후 재인가한다. [SAMPLE](../../../BE/test/permissions/evidence.sql)은 격리 시험 전용이다. 운영 이행에서는 합성 권한·DDL·명령을 가져오지 않는다. Q-005 보존·재개 승인과 Q-026 실환경 검증은 별개다.
+
 - 07~14의 AuthSessionEvent·WorkspaceMembershipEvent는 전용 판 이력을 사용한다. 같은 사건을 공통 표에 다시 기록하지 않는다. 41~45의 DIRECT와 회수는 전용 판을 이어간다.
 - 69~81의 달력과 제안 위임, 90~96의 청구와 101의 폼 공유는 원 명령·시도와 독립 대응을 확인한다. 제안 설정과 청구의 지정 네 동작만 보안 머리의 신뢰 요청 ID를 검증한다.
 - 108~118은 장부 최초 결합·실제 효과와 CSV 캡처·완료·반입 검산의 서로 다른 수명을, 124~130은 승인 허가·사건과 내용·내부 확정의 단계별 근거를 확인한다. 원천·증거·이력을 함께 대조하기 전에는 해당 쓰기와 재실행을 열지 않는다. 어느 경로든 별도 보안 이력이 요구되면 전용 근거의 범위와 수명이 충분한 쪽만 중복을 생략한다.

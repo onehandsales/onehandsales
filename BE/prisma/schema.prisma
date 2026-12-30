@@ -269,6 +269,8 @@ model User {
   errorReports     ErrorReport[]
   /// 기능 : 사용자가 접수한 지원 요청 목록입니다.
   supportRequests  SupportRequest[]
+  /// 기능 : 처리 계정으로 참조된 독립 전이 근거입니다.
+  transitionEvidence TransitionEvidence[]
 
   @@index([platformRole])
   @@index([status])
@@ -341,6 +343,8 @@ model Workspace {
   viewWorkDependencyDefinitions   ViewWorkDependencyDefinition[]
   /// 기능 : ViewFavoriteDefinition에서 이 행을 참조하는 목록입니다.
   viewFavoriteDefinitions         ViewFavoriteDefinition[]
+  /// 기능 : 사건의 원 작업공간으로 참조된 독립 전이 근거입니다.
+  transitionEvidence TransitionEvidence[]
 
   @@index([kind])
 }
@@ -373,6 +377,8 @@ model WorkspaceMember {
 
   /// 기능 : ViewFavoriteDefinition에서 이 행을 참조하는 목록입니다.
   viewFavoriteDefinitions ViewFavoriteDefinition[]
+  /// 기능 : 처리 소속으로 참조된 독립 전이 근거입니다.
+  transitionEvidence TransitionEvidence[]
 
   @@unique([workspaceId, userId])
   @@unique([id, workspaceId])
@@ -552,6 +558,9 @@ model Actor {
   createdViewFavoriteDefinitions         ViewFavoriteDefinition[]         @relation("ViewFavoriteDefinitionCreatedByActor")
   /// 기능 : ViewFavoriteDefinition에서 이 행을 참조하는 목록입니다.
   updatedViewFavoriteDefinitions         ViewFavoriteDefinition[]         @relation("ViewFavoriteDefinitionUpdatedByActor")
+
+  /// 기능 : 처리 행위자로 참조된 독립 전이 근거입니다.
+  transitionEvidence TransitionEvidence[]
 
   /// 기능 : 같은 Workspace 안의 List 값에서 Actor를 참조할 수 있도록 복합 FK 기준을 제공합니다.
   @@unique([id, workspaceId])
@@ -1742,4 +1751,82 @@ model ViewFavoriteDefinition {
   viewDefinition  ViewDefinition  @relation(fields: [viewDefinitionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   /// 기능 : 즐겨찾기 소유 구성원의 기본 ID FK 연결입니다. 복합 소속 검증은 후속 검토 대상입니다.
   workspaceMember WorkspaceMember @relation(fields: [workspaceMemberId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
+
+/// 역할 : 전이별 업무·보안·검산의 독립 대조 근거입니다.
+model TransitionEvidence {
+  /// 기능 : 업무 검증기가 소유하는 고정 영역 코드입니다.
+  domain                 String @db.VarChar(64)
+  /// 기능 : 회전하는 자격과 구분한 업무별 원천 대응 키입니다.
+  sourceKey              Bytes @db.ByteA
+  /// 기능 : 접수·효과·관찰 등을 구분하는 전이 단계입니다.
+  phase                  String @db.VarChar(64)
+  /// 기능 : 같은 단계에서의 사건 순번이며 단일 사건은 0입니다.
+  step                   BigInt
+  /// 기능 : 업무·보안·독립 검산 근거의 구분입니다.
+  evidenceKind           String @db.VarChar(64)
+  /// 기능 : 머리 0과 해당 대상의 1부터 시작하는 순번입니다.
+  position               Int
+  /// 기능 : 머리를 제외한 이 근거의 필수 대상 수입니다.
+  size                   Int
+  /// 기능 : 원천이 허용한 동작 코드입니다.
+  operation              String @db.VarChar(64)
+  /// 기능 : 해당 단계의 확정 판정 코드입니다.
+  outcome                String @db.VarChar(64)
+  /// 기능 : 사건의 원 작업공간입니다.
+  workspaceId            String? @db.Uuid
+  /// 기능 : 사건을 실행한 소속입니다.
+  membershipId           String? @db.Uuid
+  /// 기능 : 같은 공간에서 실행한 사람입니다.
+  actorId                String? @db.Uuid
+  /// 기능 : 사건의 처리 계정입니다.
+  userId                 String? @db.Uuid
+  /// 기능 : 지정된 최초 적용 보안 머리의 신뢰 요청 식별자입니다.
+  requestId              String? @db.Uuid
+  /// 기능 : 실행 시점에 서버가 확인한 역할입니다.
+  roleAtEvent            String? @db.VarChar(64)
+  /// 기능 : 업무별로 승인한 보류·종료 사유 코드입니다.
+  reason                 String? @db.VarChar(64)
+  /// 기능 : 해당 효과의 원본 종류입니다.
+  subjectKind            String @db.VarChar(64)
+  /// 기능 : 효과에 대응하는 영속 원본 식별자입니다.
+  subjectId              String? @db.Uuid
+  /// 기능 : 복합 대상의 추가 연결 식별자입니다.
+  relatedId              String? @db.Uuid
+  /// 기능 : 효과 적용 전 판본 또는 순번입니다.
+  beforeVersion          BigInt?
+  /// 기능 : 효과 적용 후 판본 또는 순번입니다.
+  afterVersion           BigInt?
+  /// 기능 : 위임 접수 때의 원 자격 차단선입니다.
+  cutoffOrder            BigInt?
+  /// 기능 : 위임 접수 때의 소속 판본입니다.
+  memberRevision         Int?
+  /// 기능 : 위임 접수 때의 공간 접근 판본입니다.
+  accessRevision         Int?
+  /// 기능 : 같은 전이를 확정한 서버 시각입니다.
+  occurredAt             DateTime @db.Timestamptz(3)
+  /// 기능 : 구독 관찰의 승인된 확인 경로입니다.
+  observationSource      String? @db.VarChar(64)
+  /// 기능 : 구독 관찰 사건의 고정 비교값입니다.
+  observationKey         Bytes? @db.ByteA
+  /// 기능 : 구독 관찰 판정 내용의 고정 비교값입니다.
+  observationValueHash   Bytes? @db.ByteA
+  /// 기능 : 공급자 증거를 실제 관찰한 시각입니다.
+  observedAt             DateTime? @db.Timestamptz(3)
+  /// 기능 : 비용 CSV 독립 검산의 논리 행 수입니다.
+  verificationCount      Int?
+  /// 기능 : 비용 CSV 완성 본문의 UTF-8 바이트 수입니다.
+  verificationBytes      BigInt?
+  /// 기능 : 비용 CSV 단계별 독립 검산값입니다.
+  verificationHash       Bytes? @db.ByteA
+  /// 기능 : 사건의 원 작업공간 관계입니다.
+  workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  /// 기능 : 처리 계정 관계입니다.
+  user User? @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  /// 기능 : 처리 소속 관계입니다.
+  membership WorkspaceMember? @relation(fields: [membershipId, workspaceId], references: [id, workspaceId], onDelete: Restrict, onUpdate: Restrict)
+  /// 기능 : 처리 행위자 관계입니다.
+  actor Actor? @relation(fields: [actorId, workspaceId], references: [id, workspaceId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([domain, sourceKey, phase, step, evidenceKind, position])
 }

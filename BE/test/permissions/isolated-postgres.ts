@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import {
-  existsSync, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync,
+  existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync,
 } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -24,13 +24,14 @@ async function freePort(): Promise<number> {
 }
 
 // 기능 : 개발·시험 접속 주소를 받지 않고 매번 신규 클러스터에서만 실행 권한을 준비합니다.
-export async function isolatedPostgres() {
+export async function isolatedPostgres(suite: "permissions" | "evidence" = "permissions") {
   const bin = process.env.B02_PG_BIN ?? "";
   if (!bin || !isAbsolute(bin)) throw new Error("B02_PG_BIN must point to PostgreSQL 17 bin");
   const port = await freePort();
   const suffix = randomBytes(8).toString("hex");
   const bootstrap = "fixture_" + suffix;
   const database = "oh_b02_" + suffix;
+  const restored = "restore_" + suffix;
   const password = randomBytes(32).toString("hex");
   const writerPassword = randomBytes(32).toString("hex");
   const cleanerPassword = randomBytes(32).toString("hex");
@@ -45,7 +46,7 @@ export async function isolatedPostgres() {
     for (const key of ["SystemRoot", "WINDIR", "ComSpec", "PATH", "TEMP", "TMP", "HOME", "USERPROFILE"]) {
       if (process.env[key]) env[key] = process.env[key];
     }
-    if (name === "psql") {
+    if (["psql", "pg_dump", "pg_restore"].includes(name)) {
       env.PGPASSWORD = password;
       env.PGCLIENTENCODING = "UTF8";
       env.PGCONNECT_TIMEOUT = "4";
@@ -69,11 +70,26 @@ export async function isolatedPostgres() {
   }
 
   // 기능 : 연결 한 개짜리 독립 풀로 재사용과 다른 연결의 대기를 확인합니다.
-  function connect(login: string, secret: string): PrismaService {
-    const datasourceUrl = `postgresql://${login}:${secret}@127.0.0.1:${port}/${database}?connection_limit=1&connect_timeout=4&sslmode=disable`;
+  function connect(login: string, secret: string, db: string = database): PrismaService {
+    const datasourceUrl = `postgresql://${login}:${secret}@127.0.0.1:${port}/${db}?connection_limit=1&connect_timeout=4&sslmode=disable`;
     const client = new PrismaService({ datasourceUrl });
     clients.push(client);
     return client;
+  }
+
+  // 기능 : 새 클러스터 안에서만 합성 백업을 다른 빈 DB에 복원한다. 대조 전 실행자 접속은 열지 않는다.
+  function backup() {
+    if (suite !== "evidence") throw new Error("Expected evidence fixture");
+    const file = join(root, "sample.dump");
+    const login = ["-h", "127.0.0.1", "-p", String(port), "-U", bootstrap, "-w"];
+    tool("pg_dump", [...login, "-d", database, "-Fc", "-f", file]);
+    // 기능 : 백업 이후 원본의 변경과 분리한 기준 시점을 새 DB로 읽는다.
+    return () => {
+      bootstrapSql("postgres", `CREATE DATABASE "${restored}" TEMPLATE template0;
+        REVOKE ALL ON DATABASE "${restored}" FROM PUBLIC, oh_writer, oh_cleaner;`);
+      tool("pg_restore", [...login, "-d", restored, "--exit-on-error", file]);
+      return connect(bootstrap, password, restored);
+    };
   }
 
   // 기능 : 이번에 만든 임시 루트와 서버만 종료·정리하고 종료 실패 시 자료를 남겨 둡니다.
@@ -110,7 +126,7 @@ export async function isolatedPostgres() {
     }
     // 전용 서버의 기본 DB에는 초기화 계정만 접속하고, 시험 계정은 신규 DB에만 접속한다.
     writeFileSync(join(data, "pg_hba.conf"), [
-      `host postgres,${database} ${bootstrap} 127.0.0.1/32 scram-sha-256`,
+      `host postgres,${database},${restored} ${bootstrap} 127.0.0.1/32 scram-sha-256`,
       `host ${database} oh_writer,oh_cleaner 127.0.0.1/32 scram-sha-256`,
       "host all all 0.0.0.0/0 reject", "",
     ].join("\n"));
@@ -141,11 +157,54 @@ ROLLBACK;`)).toThrow("Isolated psql failed (P7003)");
       ALTER ROLE oh_cleaner LOGIN PASSWORD '${cleanerPassword}';
       COMMIT;`);
 
-    // 5. 관찰, 잠금, 변경, 정리 계정을 나눈다. 외부 주소를 대체 경로로 사용하지 않는다.
+    // 5. 전이 증거 시험만 실제 선행 migration과 이번 DDL을 새 DB에서 소유 역할로 재현한다.
+    if (suite === "evidence") {
+      const rootDir = resolve(__dirname, "../../prisma/migrations");
+      const last = "20261230090000_transition_evidence";
+      const entries = readdirSync(rootDir, { withFileTypes: true })
+        .filter(entry => {
+          if (!entry.isDirectory() || entry.name > last) return false;
+          // 현재 작업 트리에만 남은 빈 디렉터리다. 다른 누락을 SQL 재현 통과로 숨기지 않는다.
+          if (entry.name === "20261016010000_align_view_schema_and_add_favorites" &&
+              readdirSync(join(rootDir, entry.name)).length === 0) return false;
+          if (!existsSync(join(rootDir, entry.name, "migration.sql"))) throw new Error("Missing migration SQL");
+          return true;
+        })
+        .map(entry => entry.name).sort();
+      if (entries.length !== 76 || entries.at(-1) !== last) throw new Error("Missing evidence migration");
+      const history = entries.map(name => readFileSync(join(rootDir, name, "migration.sql"), "utf8"));
+      bootstrapSql(database, `GRANT USAGE, CREATE ON SCHEMA public TO oh_ddl;
+        GRANT CREATE, TEMPORARY ON DATABASE :"DBNAME" TO oh_ddl;
+        SET ROLE oh_ddl;
+        ${history.slice(0, -1).join("\n")}
+        RESET ROLE;`);
+      // 기본 권한이 표나 함수에 따로 남아도 전체 이행이 취소돼야 한다. 시험용 설정만 원복한다.
+      for (const grant of ["SELECT, TRUNCATE ON TABLES", "EXECUTE ON FUNCTIONS"]) {
+        expect(() => bootstrapSql(database, `SET ROLE oh_ddl;
+          ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ${grant} TO oh_writer;
+          ${history.at(-1)}`)).toThrow("Isolated psql failed (P7047)");
+        expect(bootstrapSql(database, `SET ROLE oh_ddl;
+          ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ${grant} FROM oh_writer;
+          SELECT to_regclass('public."TransitionEvidence"') IS NULL;`)).toBe("t");
+      }
+      bootstrapSql(database, `SET ROLE oh_ddl;
+        ${history.at(-1)}
+        RESET ROLE;
+        REVOKE CREATE, TEMPORARY ON DATABASE :"DBNAME" FROM oh_ddl;
+        REVOKE CREATE ON SCHEMA public FROM oh_ddl;`);
+      const fixture = readFileSync(join(__dirname, "evidence.sql"), "utf8");
+      expect(() => bootstrapSql(database, `BEGIN;\n${fixture}\nROLLBACK;`)).toThrow("Isolated psql failed (P7003)");
+      bootstrapSql(database, `BEGIN;
+        SELECT pg_catalog.set_config('oh_b02.bootstrap', current_database(), true);
+        ${fixture}
+        COMMIT;`);
+    }
+
+    // 6. 관찰, 잠금, 변경, 정리 계정을 나눈다. 외부 주소를 대체 경로로 사용하지 않는다.
     return {
       admin: connect(bootstrap, password), locker: connect(bootstrap, password),
       writer: connect("oh_writer", writerPassword), cleaner: connect("oh_cleaner", cleanerPassword),
-      close,
+      secondWriter: connect("oh_writer", writerPassword), backup, close,
     };
   } catch (error) {
     await close();
