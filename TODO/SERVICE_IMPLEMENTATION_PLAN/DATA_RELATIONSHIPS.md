@@ -1,6 +1,8 @@
 # 3단계 데이터 관계 초안
 
-2026-12-30 KST · [6단계 4차 교차 검토](EXECUTION_PLAN.md#stage6-round4) · D01·02·08·09·15·16의 적용 근거와 복구 경계를 보완했다. 업무 원본·소유자·자료 영역은 유지한다. 계약 draft.
+2026-12-30 KST · [6단계 종합 검토](EXECUTION_PLAN.md#stage6-round5) · 신규 계정 기본값과 구독 대사 근거의 귀속을 보완했다. 계약 draft.
+
+> 4차 당시 기록 · 2026-12-30 KST · [6단계 4차 교차 검토](EXECUTION_PLAN.md#stage6-round4) · D01·02·08·09·15·16의 적용 근거와 복구 경계를 보완했다. 업무 원본·소유자·자료 영역은 유지한다. 계약 draft.
 
 2026-12-29 KST · [6단계 3차 소비 계약 대조](EXECUTION_PLAN.md#stage6-round3) · 표시 합계·검색 전 존재는 권한을 적용한 원본에서 투영한다. 별도 저장이나 신규 관계는 없다. 계약 draft.
 
@@ -80,7 +82,7 @@
 | D10 폼 | 작업공간 폼1 → 질문0..100·게시본0..N·공유0..N·응답0..N이라는 논리. 현재 store는 최신 게시본과 응답 내부 snapshot을 보유하며 전체 과거 게시본 저장소를 요구하지 않음. 응답은 제출 시 게시본1, 공유0..1 | [FRM 5-21](COMMON/DB-SCHEMA/FORM.md) · [5-22 U 1→G 1..N, R 0..1](COMMON/DB-SCHEMA/FORM.md#public-data). live는 응답이 참조하는 불변 게시본을 유지한다 |
 | D11 예약 | [연결 시도·승인·복수 연결·달력 선택·명령 결과](COMMON/DB-SCHEMA/SCHEDULING.md#calendar-source), 예약 유형·요일 구간/제외·고급 설정·브랜딩. 유형 저장은 대상 연결 1개·대상 달력 1개와 같은 연결의 가용 검사 범위(전체 또는 개별 1..N)를 검사하고 이후 비가용이어도 기존 참조를 보존한다. 공개 슬롯은 계산 결과, 예약 확정 객체는 현재 없음 | SCH, PRO-006 |
 | D12 장부 | 수동 수입, 청구 입금의 수입 투영, 비용·분류·반입 출처, 공간 표시 설정. 개인 비용 표시값은 실제 조회권과 분리한다. 비용은 선택 프로젝트로 고객 파생, 분류0..1. receipt 수입은 receipt당1개의 조회 결과로 중복 집계 금지 | LED, INV-008, NAV-003, PRJ-006 · [5-25](COMMON/DB-SCHEMA/LEDGER.md) · [5-26](COMMON/DB-SCHEMA/EXPENSE.md) |
-| D13 제품 구독 | OneHand 이용 구독, 가격 견적/구매 의도, 제품 영수증, 해지 예약과 선택 의견. 현재 공간당 구독0..1, 구독1 → 현재 최초 구매 영수증 1(목 목록 형식 유지), 해지예약0..1 → 의견0..1. 고객 청구서의 subscription 종류와 별개. [D13 정본](COMMON/DB-SCHEMA/SUBSCRIPTION.md)에 명령과 미실행 의도 포함 | SUB |
+| D13 제품 구독 | OneHand 이용 구독, 가격 견적/구매 의도, 제품 영수증, 해지 예약과 선택 의견. 현재 공간당 구독0..1, 구독1 → 현재 최초 구매 영수증 1(목 목록 형식 유지), 해지예약0..1 → 의견0..1. 고객 청구서의 subscription 종류와 별개. [D13 정본](COMMON/DB-SCHEMA/SUBSCRIPTION.md)에 명령과 미실행 의도 포함. 구매별 [관찰과 상충](COMMON/DB-SCHEMA/SUBSCRIPTION.md#order-observation)은 D16의 독립 근거를 참조한다 | SUB |
 | D14 설정·공개 표시 | 자기 회사·설정 명령 결과(D16), 회사 로고/브랜드 기본값, 포털 설정, [청구 기본값·표시·제출 결과](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md), 공개 회사 프로필 설정. 별도 저장 단위/버전을 구분하며 모든 설정을 개인 사용자 값으로 합치지 않음 | AUTH-001·002·004(초기 공급), CLI-006, SET, INV-001~003/005/006 |
 | D15 콘텐츠·읽기 결과 | 소개/FAQ/기사/양식/가격/혜택 자료, 기사 평가, 공개 가입 의도/청구 초안, 검색 최근 방문, 대시보드/보고 투영. 업무 원본/콘텐츠/방문 상태를 분리하며 화면별 테이블 불필요 | PUB, NAV, PRJ-006, LED-008, SET-006·008, BEN |
 | D16 공통 기술 의미 | [파일 참조/바이트](COMMON/DB-SCHEMA/ASSET.md), 제출 의도/확정 결과, 수정 버전·행위자 시각·원본 근거. [공통 전이 근거](COMMON/DB-SCHEMA/COMMON.md#transition-evidence)는 독립 대조가 필요한 경로만 사용한다. 필요한 업무에만 부착할 논리 요소. 모든 클릭별 감사/트랜잭션 테이블을 추가하는 결정 아님 | QUA 및 저장 기능 |
@@ -441,10 +443,10 @@ flowchart LR
 | 저장·상태·삭제/보존 | 현재 M은 미확인 계정·공간 ID도 준비한다. [인증 DB 초안](COMMON/DB-SCHEMA/AUTH.md)은 S의 가입 시도와 완료 계정을 분리한다. 주소는 경합 탐지, 검증된 발급자·주체는 귀속 확인, 의도 키는 동일 제출 대사에만 쓴다. 외부 결과 불명은 중복 실행 금지. 공급자 책임은 Q-004 |
 | 참조·독립 복사·시점값 | 입력 이름/로그인 이메일과 공개 intent 구분; 공개 청구를 자동 원장화 안 함 |
 | 독립/함께 확정 | 일반 가입의 계정+초기 공간 식별/Owner 문맥을 같은 결과로 확정. 이후 자기 회사 입력/완료는 별도 단계이며 초대 가입에 새 Owner 공간을 강제하지 않음. 신규 일반 가입 완료 때만 W·M·사람 A와 [D14 두 설정](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)을 함께 확정한다. 같은 T에서 WorkspaceTaskSourceRevision을 1로 만들고, 승인·도입한 고객 사전만 한 번 초기화한다. 회사·포털 및 비용 표본은 공급하지 않는다. |
-| 금액·날짜·일관성 | 가입 사건은 instant; 목 고정 계정/코드를 서비스 값으로 사용 안 함 |
+| 금액·날짜·일관성 | 가입 사건은 instant; 목 고정 계정/코드를 서비스 값으로 사용 안 함 · 기본 국가·통화는 이메일 즉시 가입 중 User를 처음 확정할 때만 승인 기준으로 정한다. 기존 계정·거래·회사 설정을 바꾸지 않는다 |
 | 기존 모델 후보·근거 | B01 재사용/자격 보완+B02 소속 후보; 평문 비밀번호 영구 모델 금지 |
 
-근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F002, F086, F134 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F002, F086, F134 / Q-002·Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-auth-002"></a>
 ### REQ-AUTH-002 — 가입자: 소셜 계정 이용
@@ -459,10 +461,10 @@ flowchart LR
 | 저장·상태·삭제/보존 | 현재 화면은 안내만 표시하며 계정·세션을 저장하지 않는다. M의 소셜 fixture와 기존 BE OAuth 연결 S를 구분한다. 이 교환에서 공급자 자격 원문을 저장하지 않는다 |
 | 참조·독립 복사·시점값 | 제공자 ID 참조·표시 이메일 snapshot 과 인증 신뢰 구분 |
 | 독립/함께 확정 | 후속 검증 이후 기존 연결 로그인 또는 일반 가입 공동 확정. 검증 전 취소 시 새 세션 없음. 창 닫기와 서버 확정 취소는 구분. 신규 일반 가입 완료 때만 W·M·사람 A와 [D14 두 설정](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)을 함께 확정한다. 기존 외부 연결 로그인은 초기 공급 0회다. 새 W의 경우만 작업 적용 순번 1과 도입한 고객 사전을 AUTH-001과 같은 T에서 준비한다. |
-| 금액·날짜·일관성 | 토큰 만료는 instant; 가상 성공 시각과 실인증 구분 |
+| 금액·날짜·일관성 | 토큰 만료는 instant; 가상 성공 시각과 실인증 구분 · 기본 국가·통화는 신규 소셜 가입 중 User를 처음 확정할 때만 승인 기준으로 정한다. 기존 계정·거래·회사 설정을 바꾸지 않는다 |
 | 기존 모델 후보·근거 | B01 재사용 후보; Google/Apple FE 범위, 기존 LINE/KAKAO 를 새 UI 로 추가 안 함 |
 
-근거는 [가입 화면](../../FE/user-web/src/pages/signup/index.tsx) · [로그인 화면](../../FE/user-web/src/pages/login/index.tsx) 및 [F086의 가입 대안 표시](<../../bonsai_analysis/flows/Onboarding/ANALYSIS.md>)다. 실제 연결은 [Q-003·Q-004·Q-005·Q-027](OPEN_QUESTIONS.md#auth-5-2)을 따른다.
+근거는 [가입 화면](../../FE/user-web/src/pages/signup/index.tsx) · [로그인 화면](../../FE/user-web/src/pages/login/index.tsx) 및 [F086의 가입 대안 표시](<../../bonsai_analysis/flows/Onboarding/ANALYSIS.md>)다. 실제 연결은 [Q-002·Q-003·Q-004·Q-005·Q-027](OPEN_QUESTIONS.md#auth-5-2)을 따른다.
 
 <a id="data-req-auth-003"></a>
 ### REQ-AUTH-003 — 멤버: 로그인·로그아웃·복귀
@@ -495,10 +497,10 @@ flowchart LR
 | 저장·상태·삭제/보존 | 현재 M에서 취소는 해당 미확인 목 초안과 challenge만 제거한다. live의 외부 결과 불명은 [대사와 주소 점유](COMMON/DB-SCHEMA/AUTH.md#challenge-commit)를 유지한다. 기존 계정/공간/업무 삭제 없음 |
 | 참조·독립 복사·시점값 | 확인 이메일 대상 고정, 다른 계정/이미 확인 계정 보존 |
 | 독립/함께 확정 | 확인 증거와 외부 성공 대사를 분리한다. 로컬 소비는 가입 완료·초기 공간·Owner·기기·세션과 공동 확정, 취소 후 늦은 응답 활성화 금지. 신규 일반 가입 완료 때만 W·M·사람 A와 [D14 두 설정](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)을 함께 확정한다. 확인이 새 W를 만드는 경로도 작업 적용 순번 1과 도입한 고객 사전까지 AUTH-001과 같은 T다. 확인 재생으로 다시 공급하지 않는다. |
-| 금액·날짜·일관성 | 만료/사용 사건 의미 필요, 실제 기간·메일 전달은 미정 |
+| 금액·날짜·일관성 | 만료/사용 사건 의미 필요, 실제 기간·메일 전달은 미정 · 기본 국가·통화는 확인 후 가입 완료 중 User를 처음 확정할 때만 승인 기준으로 정한다. 기존 계정·거래·회사 설정을 바꾸지 않는다 |
 | 기존 모델 후보·근거 | B01 변경/신규 challenge 의미; 기존 Prisma 에 이메일 확인 전용 모델 없음 |
 
-근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-002·Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-auth-005"></a>
 ### REQ-AUTH-005 — 멤버: 비밀번호 복구
@@ -2137,10 +2139,10 @@ flowchart LR
 | 저장·상태·삭제/보존 | M→S joined/접근, 수락 전 취소는 미가입 |
 | 참조·독립 복사·시점값 | 수락 시 초대 TeamRow.id를 유지하고 로그인 계정 ID와 invitation.teamRowId로 연결. 기존 계정을 재사용하되 서로 다른 두 ID를 합치지 않음. live 초대 ID는 이 두 ID와 별도다. [D02](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md)의 신규 시도는 일반 가입의 초기 공간을 만들지 않는다 |
 | 독립/함께 확정 | 수락 결과+소속/프로젝트 접근 함께, 동일 수락으로 중복 소속 없음 |
-| 금액·날짜·일관성 | joinedOn/수락 사건 구분; pending/expired/제거/수락됨 검사 |
+| 금액·날짜·일관성 | joinedOn/수락 사건 구분; pending/expired/제거/수락됨 검사 · 기본 국가·통화는 신규 계정 수락 중 User를 처음 확정할 때만 승인 기준으로 정한다. 기존 계정·거래·회사 설정을 바꾸지 않는다 |
 | 기존 모델 후보·근거 | B01/B02 변경 후보, 기존 WorkspaceMember의 전체 사용자 쌍 UNIQUE를 JOINED 한정으로 바꿔야 과거 회수 이력과 재가입을 함께 보존할 수 있음 |
 
-근거: [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F002 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) · F002 / Q-002·Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-team-004"></a>
 ### REQ-TEAM-004 — 운영자: 초대·멤버 접근 회수
@@ -2175,7 +2177,7 @@ flowchart LR
 | 객체·업무 의미 | 구매 견적/의도·제품 구독·제품 영수증 |
 | 관계·수량·필수/선택 | 공간→현재 구독 0..1, 구매 의도 1→구독 0..1, 성공에만 구독 1·제품 영수증 1; 현재 구매 뒤 자동 갱신 이력 생성은 없음 |
 | 소유권·접근 | Owner, Starter 월/연 지원 범위 · W 귀속과 판매 계약자·승인 주체는 구분한다. |
-| 저장·상태·삭제/보존 | V 검증→M/S mock-active/receipt; commit 후 조회 실패에도 구독 유지 · 운영은 [P 선점과 대사](COMMON/DB-SCHEMA/SUBSCRIPTION.md#settlement), 불명에서 새 승인 차단. 같은 W의 무효과 종결 수를 P에 고정해 오래된 다른 견적의 실행을 막는다. 검증된 승인만 있는 HOLD는 거래·시각 쌍을 보전하고 S/R은 없다. |
+| 저장·상태·삭제/보존 | V 검증→M/S mock-active/receipt; commit 후 조회 실패에도 구독 유지 · 운영은 [P 선점과 대사](COMMON/DB-SCHEMA/SUBSCRIPTION.md#settlement), 불명에서 새 승인 차단. 같은 W의 무효과 종결 수를 P에 고정해 오래된 다른 견적의 실행을 막는다. 검증된 승인만 있는 HOLD는 거래·시각 쌍을 보전하고 S/R은 없다. 구매 1→검증한 사건 0..N, 사건별 관찰과 최초 상충은 각각 최대 한 쌍의 업무·보안 머리다. 식별과 판정을 구별하며 원 승인과 격리를 덮어쓰지 않는다. |
 | 참조·독립 복사·시점값 | priceVersion·월 환산/총액·기간 고정; 카드 원문은 저장소에 전달하지 않음. 본인 이름은 카드 입력 초기 표시용이며 결제자 검증·동의 근거로 사용하지 않는다 |
 | 독립/함께 확정 | 구독+영수증+동일 의도 결과를 함께 확정, 조회 실패를 재구매로 복구하지 않음 |
 | 금액·날짜·일관성 | USD 월2500/연25200minor·연 월환산2100은 현행 표본 견적, UTC 기간 월말 clamp |

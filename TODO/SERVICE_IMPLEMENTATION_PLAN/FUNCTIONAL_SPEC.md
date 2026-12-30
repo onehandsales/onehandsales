@@ -1,6 +1,8 @@
 # 2단계 기능명세서 — 현재 FE 기준
 
-2026-12-30 KST · [6단계 4차 교차 검토](EXECUTION_PLAN.md#stage6-round4) · 한 화면이 여러 원본을 소비할 때의 [채택·취소 기준](COMMON/API-SPEC/COMMON.md#stage6-cross-api)을 품질 002·004·010에 적용한다. 계약 draft.
+2026-12-30 KST · [6단계 종합 검토](EXECUTION_PLAN.md#stage6-round5) · 가입과 기존 계정 접속의 기본값 적용 시점, 제품 구매의 대사 실패를 구분했다. 계약 draft.
+
+> 4차 당시 기록 · 2026-12-30 KST · [6단계 4차 교차 검토](EXECUTION_PLAN.md#stage6-round4) · 한 화면이 여러 원본을 소비할 때의 [채택·취소 기준](COMMON/API-SPEC/COMMON.md#stage6-cross-api)을 품질 002·004·010에 적용한다. 계약 draft.
 
 2026-12-29 KST · [6단계 3차 소비 계약 대조](EXECUTION_PLAN.md#stage6-round3) · 고객·프로젝트의 잔액 원천과 폼·응답의 검색 전 존재, 방문별 입력과 복귀를 구분한다. 계약 draft.
 
@@ -284,9 +286,9 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 검증→중복 계정 확인→목 가입→회사 초기 설정/인계; 동일 가입 의도의 중복 생성 방지. 일반 가입은 계정 결과에 초기 공간 ID와 Owner 문맥도 함께 만들며 회사 정보는 온보딩에서 별도 저장. 기존 공간의 초대 수락과 구분 live 일반 가입이 새 공간을 확정할 때만 [청구 설정 초기화](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)도 포함한다. |
 | 취소·복귀 | 제출 전 이탈은 미생성, 확인 시나리오의 미확인 초안만 해당 취소 경로에서 정리. 확정 후 온보딩 이탈은 계정 삭제가 아니며 요청 중 이탈만으로 서버 실패를 단정하지 않음 |
 | 오류·재시도 | 필드 오류/중복/저장 실패 구분; captcha는 실제 봇 검증 아님; 예시 자격을 기존 계정으로 안내하지 않음 |
-| 확인 기준 | 정상 가입은 하나의 계정에 연결되고 실패/중복 제출은 별도 계정을 만들지 않음; 후속 영속성 필요 |
+| 확인 기준 | 정상 가입은 하나의 계정에 연결되고 실패/중복 제출은 별도 계정을 만들지 않음; 후속 영속성 필요 · 기본 국가·통화는 이메일 즉시 가입 중 User를 처음 확정할 때만 승인 기준으로 정한다. 기존 계정·거래·회사 설정을 바꾸지 않는다 |
 | 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>). 추가 근거 [auth-validation.ts](../../FE/user-web/src/features/mock-auth/model/auth-validation.ts) · [use-signup.ts](../../FE/user-web/src/features/mock-auth/hooks/use-signup.ts) |
-| 원본·후속 연결 | F002, F086, F134 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F002, F086, F134 / Q-002·Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-auth-002"></a>
 ### REQ-AUTH-002 — 가입자: 소셜 계정 이용
@@ -298,9 +300,9 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 현재 버튼은 안내 대화상자만 연다. store의 소셜 fixture 분기는 정상 화면에 연결되지 않는다. 후속 실제 인증은 검증된 제공자 결과와 가입/기존 로그인 의도를 구분한다 live 일반 가입이 새 공간을 확정할 때만 [청구 설정 초기화](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)도 포함한다. |
 | 취소·복귀 | 안내를 닫으면 원래 입력과 초점으로 복귀한다. 실제 연동 시 검증 전 취소는 새 세션을 발급하지 않고 서버 확정 후 창 닫기는 회수가 아니다 |
 | 오류·재시도 | 현재 안내를 성공으로 처리하지 않는다. 후속 공급자 실패/취소·주체 충돌을 구분하고 동일 이메일만으로 자동 연결하지 않는다 |
-| 확인 기준 | 실제 인증 결과로만 세션 성립; 취소/실패 시 계정·업무 공간이 임의 생성되지 않음 |
+| 확인 기준 | 실제 인증 결과로만 세션 성립; 취소/실패 시 계정·업무 공간이 임의 생성되지 않음 · 기본 국가·통화는 신규 소셜 가입 중 User를 처음 확정할 때만 승인 기준으로 정한다. 기존 계정·거래·회사 설정을 바꾸지 않는다 |
 | 코드/기준 근거 | [가입 화면](../../FE/user-web/src/pages/signup/index.tsx) · [로그인 화면](../../FE/user-web/src/pages/login/index.tsx) · [목 store](../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts) |
-| 원본·후속 연결 | [F086](<../../bonsai_analysis/flows/Onboarding/ANALYSIS.md>)은 Google 가입 대안 노출까지만 뒷받침한다. 실제 제공자 연동의 직접 근거는 없다. [01](COMMON/API-SPEC/AUTH_API.md#api-auth-01)·[04](COMMON/API-SPEC/AUTH_API.md#api-auth-04) / Q-003·Q-004·Q-005·Q-027 |
+| 원본·후속 연결 | [F086](<../../bonsai_analysis/flows/Onboarding/ANALYSIS.md>)은 Google 가입 대안 노출까지만 뒷받침한다. 실제 제공자 연동의 직접 근거는 없다. [01](COMMON/API-SPEC/AUTH_API.md#api-auth-01)·[04](COMMON/API-SPEC/AUTH_API.md#api-auth-04) / Q-002·Q-003·Q-004·Q-005·Q-027 |
 
 <a id="fn-req-auth-003"></a>
 ### REQ-AUTH-003 — 멤버: 로그인·로그아웃·복귀
@@ -326,9 +328,9 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 목의 유효 대상 확인 → verified와 세션 진입 → 공개 선택·허용 복귀 의도를 유지해 온보딩으로 이동. 정상 가입의 보편 필수 단계가 아님 live 일반 가입이 새 공간을 확정할 때만 [청구 설정 초기화](COMMON/DB-SCHEMA/INVOICE_SETTINGS.md#initialization)도 포함한다. |
 | 취소·복귀 | 진행 요청 중단과 가입 복귀를 구분. 목 경로 이탈 시 해당 challenge와 아직 미확인인 가입 초안만 폐기하고 지연 확인으로 되살리지 않는다. 확인된 계정·다른 계정 보존 |
 | 오류·재시도 | 만료·재사용·대상 불일치 차단; 실제 메일 발송은 후속 연결이며 안내 주소 방문을 발송 성공으로 처리하지 않음 |
-| 확인 기준 | 실서비스에서 요구하기로 정한 확인만 유효 대상에 반영하고 다른 계정·만료·재사용은 차단; 실제 메일 발송 결과 별도 |
+| 확인 기준 | 실서비스에서 요구하기로 정한 확인만 유효 대상에 반영하고 다른 계정·만료·재사용은 차단; 실제 메일 발송 결과 별도 · 기본 국가·통화는 확인 후 가입 완료 중 User를 처음 확정할 때만 승인 기준으로 정한다. 기존 계정·거래·회사 설정을 바꾸지 않는다 |
 | 코드/기준 근거 | [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>)
-| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 현재 FE 보완/목 경계 근거; 직접 대응 원본 F 없음 / Q-002·Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-auth-005"></a>
 ### REQ-AUTH-005 — 멤버: 비밀번호 복구
@@ -1623,9 +1625,9 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 로그인·추가 인증으로 돌아가는 기존 계정은 현재 설정 미완료 시 일반 설정 대상에 한해 온보딩 후 초대 복귀. live 복귀 경로는 공간·초대 ID만으로 재구성하고 증명은 별도 인계. 신규/기존 계정을 구분→수락→joined와 해당 공간/프로젝트 접근 연결; 다른 공간 소속/자격 보존. 초대 공간 진입에 별도 회사 설정 강제 없음 |
 | 취소·복귀 | 수락 전 취소는 가입 멤버로 처리하지 않음; 기존 계정의 다른 공간을 삭제하지 않음 |
 | 오류·재시도 | 만료/제거/이미 수락·이메일 불일치·계정 문맥 변경 거절; 같은 수락 결과를 중복 소속으로 만들지 않음 |
-| 확인 기준 | 유효 초대만 해당 공간/프로젝트로 참여하고 이메일이 다른 로그인은 수락 불가; 기존 계정의 다른 공간·역할·자격을 보존 |
+| 확인 기준 | 유효 초대만 해당 공간/프로젝트로 참여하고 이메일이 다른 로그인은 수락 불가; 기존 계정의 다른 공간·역할·자격을 보존 · 기본 국가·통화는 신규 계정 수락 중 User를 처음 확정할 때만 승인 기준으로 정한다. 기존 계정·거래·회사 설정을 바꾸지 않는다 |
 | 코드/기준 근거 | [create-team-store.ts](<../../FE/user-web/src/features/team/data/create-team-store.ts>) · [create-auth-store.ts](<../../FE/user-web/src/features/mock-auth/data/create-auth-store.ts>) |
-| 원본·후속 연결 | F002 / Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | F002 / Q-002·Q-003·Q-004·Q-005·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-team-004"></a>
 ### REQ-TEAM-004 — 운영자: 초대·멤버 접근 회수
@@ -1655,7 +1657,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 입력·검증 | Starter 월/연·주기 총액; 카드 이름/번호13~19자리와 Luhn·MM/YY·CVC3~4자리로 로컬 검증. 카드 이름은 창을 열 때 본인 표시 이름에서 시작하는 독립 초안이다. 입력 maxLength=100과 현재 검증의 공란 검사 구분 · 목은 실제 텍스트 입력과 로컬 fixture 판정이다. live는 원문을 격리하고 견적 재확인·검증된 주문만 허용한다. |
 | 처리·상태·저장/연결 | begin→가상 verify→commit→mock-active 구독/영수증 한 건; 저장소에는 카드 원문 대신 가상 검증 결과만 전달 |
 | 취소·복귀 | 확정 전 구매 취소는 구독 없음; commit 후 조회 실패는 구매 실패/재구매와 구분 · 원 ID 유실은 [01 result](COMMON/API-SPEC/SUBSCRIPTION_API.md#result), 승인 불명은 기존 주문 대사로 복구한다. |
-| 오류·재시도 | 형식/만료/검증/저장/후속 조회 실패 분리; 같은 의도는 재조회로 기존 결과 확인, 미지원 플랜/실제 청구 성공을 만들지 않음 운영은 이전 거절 전의 견적 재사용을 막고, 허가 commit 응답을 잃으면 주문 조회부터 한다. |
+| 오류·재시도 | 형식/만료/검증/저장/후속 조회 실패 분리; 같은 의도는 재조회로 기존 결과 확인, 미지원 플랜/실제 청구 성공을 만들지 않음. 운영은 이전 거절 전의 견적 재사용을 막고, 허가 commit 응답을 잃으면 주문 조회부터 한다. 같은 승인 사건의 금액 등 검증 내용이 달라지면 신규 판매를 중단한다. 확정 결과를 지우거나 다시 청구하지 않는다. |
 | 확인 기준 | 검증된 결제/가입 결과로 한 구독 생성, 미승인 취소/최종 거절에는 구독 없음; 목 가격은 실제 판매 정책 미확정 |
 | 코드/기준 근거 | [subscription.ts](<../../FE/user-web/src/features/product-subscription/model/subscription.ts>) |
 | 원본·후속 연결 | F126 / Q-002·Q-003·Q-004·Q-005·Q-021·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
