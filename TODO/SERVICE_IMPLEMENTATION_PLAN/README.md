@@ -1,6 +1,6 @@
 # OneHand CRM 서비스 구현 계획
 
-2026-12-30 KST · **6단계 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 6단계 전체 설계 검토 완료 / 7단계 착수 가능 범위 확정·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](EXECUTION_PLAN.md#stage6-round5) · [40건 재판정](EXECUTION_PLAN.md#stage6-round5-prior) · [완료와 인계](EXECUTION_PLAN.md#stage6-round5-result) · [7단계 132개 행](COMMON/GOAL-WORK-ORDER.md#schedule) · [결정 순서](OPEN_QUESTIONS.md#owner-choices). 요구 125·API 143·16영역·설계 29단위·Q 28개. 요구↔API 338·요구↔단위 282·요구↔미결 604·API↔단위 143쌍. 계약 draft. 실제 착수는 별도 요청이 필요하다.
+2026-12-30 KST · **6단계 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 6단계 전체 설계 검토 완료 / 7단계 착수 가능 범위 확정·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](EXECUTION_PLAN.md#stage6-round5) · [40건 재판정](EXECUTION_PLAN.md#stage6-round5-prior) · [완료와 인계](EXECUTION_PLAN.md#stage6-round5-result) · [7단계 70묶음](COMMON/GOAL-WORK-ORDER.md#batches) · [132개 세부 작업](COMMON/GOAL-WORK-ORDER.md#schedule) · [결정 순서](OPEN_QUESTIONS.md#owner-choices). 요구 125·API 143·16영역·설계 29단위·Q 28개. 요구↔API 338·요구↔단위 282·요구↔미결 604·API↔단위 143쌍. 계약 draft. 실제 착수는 별도 요청이 필요하다.
 
 > 4차 당시 기록 · 2026-12-30 KST · **6단계 4차 전체 업무 연결·보안·동시성·복구·성능·구현 가능성 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [발견과 보완](EXECUTION_PLAN.md#stage6-round4) · [29단위](EXECUTION_PLAN.md#stage6-round4-units) · [선행 30건](EXECUTION_PLAN.md#stage6-round4-prior) · [거래와 경합](EXECUTION_PLAN.md#stage6-round4-scenarios) · [비용](EXECUTION_PLAN.md#stage6-round4-cost) · [판정·인계](EXECUTION_PLAN.md#stage6-round4-result). 125개 요구·143개 API·16영역·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 600쌍, API↔단위 143쌍. 계약 draft. 5차 착수 가능·미착수. 6단계 전체 완료와 구현 승인은 보류.
 
@@ -122,6 +122,12 @@ FE·기존 결정에 답이 있는 항목은 직접 반영하고, 동작 충돌�
 - [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 6개 신규 HTTP 후보의 상세와 D02의 기존 기반·신규 4개 모델 후보를 작성했다. 업무 요구 12개와 공통 품질 12개를 대조했다. 후속 미결과 실행 검증은 남겨 두었다.
 - 5-5 [수신·바이트 API 2개](COMMON/API-SPEC/ASSET_API.md)와 [파일 원본·업무 참조 모델 2개](COMMON/DB-SCHEMA/ASSET.md)는 draft다. 16개 용도와 공개·비공개 구분, 권한 회수·보존·외부 결과 확인을 설계했다. 저장소 선택·실제 연동·실행 검증은 남아 있다.
 
+## 7단계는 어떻게 요청하나요?
+
+[7-B01부터 7-B70까지](COMMON/GOAL-WORK-ORDER.md#batches) 한 번에 한 묶음씩 진행한다. 먼저 **구현과 자체 시험**, 다음 요청에서 **별도 검토·보완과 조건부 커밋**을 진행한다. [요청문](COMMON/GOAL-WORK-ORDER.md#requests)에서 묶음 번호만 바꾸면 된다. 초안인 API 계약은 구현에 앞서 별도로 확정한다.
+
+첫 묶음은 [기존 트랜잭션 시험과 보호 문맥](COMMON/GOAL-WORK-ORDER.md#first)이다. 기존 132개 작업과 시험 기준은 유지한다. [변경 근거와 인계 방식](EXECUTION_PLAN.md#stage7-batches)을 확인한다.
+
 ## 현재까지의 진행
 
 | 구간 | 확인한 상태 | 근거 |
@@ -139,7 +145,7 @@ FE·기존 결정에 답이 있는 항목은 직접 반영하고, 동작 충돌�
 | DB/API 상세 설계 | 29개 작업 단위 유지, 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 별도 검토·보완 완료, 5-7 별도 검토·보완 완료, 5-8 별도 검토·보완 완료, 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료, [5차 종합과 5단계 완료](EXECUTION_PLAN.md#stage5-recheck-5-gate) | [작업 단위](DETAILED_DESIGN_PLAN.md) |
 | 5단계 공통 작업 방식 | 작성·자체 점검 및 별도 검토·보완 완료, 후속 미결·검증 잔여 유지 | [공통 규칙 별도 검토](EXECUTION_PLAN.md#design-rules-review-20261223) · [작성·자체 점검](EXECUTION_PLAN.md#design-rules-draft-20261223) |
 | 전체 설계 검토 | [6단계 1~5차 완료](EXECUTION_PLAN.md#stage6-round5-result) · draft | [5회 계획과 인계](EXECUTION_PLAN.md#stage6-plan) |
-| 현재 FE의 실제 인증·업무 저장 연결 | User의 목 업무와 Admin의 기존 인증 경로 구분. 7단계 미착수 | [첫 요청](COMMON/GOAL-WORK-ORDER.md#first) · [기획 판정](COMMON/PLANNING-REVIEW.md) · [구현 범위](COMMON/GOAL-SPECS/STAGE7.md) |
+| 현재 FE의 실제 인증·업무 저장 연결 | User의 목 업무와 Admin의 기존 인증 경로 구분. 7단계 미착수 | [첫 묶음 7-B01](COMMON/GOAL-WORK-ORDER.md#first) · [요청문](COMMON/GOAL-WORK-ORDER.md#requests) · [기획 판정](COMMON/PLANNING-REVIEW.md#batch-review) · [세부 작업별 묶음](COMMON/GOAL-SPECS/STAGE7.md#batches-by-job) |
 
 계획 최초 작성의 기준 코드 커밋은 `da66401bbb55bce81a1c3769a0516cfdcc8b8cd4`이며 당시 `main`의 작업 트리는 깨끗했다. 2단계 검토와 당시 3단계 별도 검토의 HEAD는 아래 문서 관리 기록의 `531bc1c4`다. 4단계 착수와 5-1의 HEAD는 `650ec7c65dec5fcf04ba10e7d42488a432216a10`이다. 4단계 착수 때는 이전 검토 문서가 커밋된 상태였고, 5-1에서는 4단계 문서 변경 27개를 보존하며 진행했다. 기존 BE와 DB 설계 자료의 재사용·보완 후보를 API 윤곽에 연결했다. 5-2 작성 시작 시점은 `main`의 `f09acf40486862151e456d904f46cdd20f615c74`이며 staged·unstaged·미추적 변경은 없었다. 별도 검토 시작 시에는 같은 HEAD에 계획 문서 수정 13개와 미추적 AUTH.md 1개가 있었다. 5-3 작성은 `main`의 `6d53ed6bc490cac06487176c3831c446d7e3b118`에서 기존 변경 없이 시작했다. 별도 검토 시작 시 같은 HEAD에서 작성분 Markdown 15개가 미커밋 상태였다. 5-4 작성은 `main`의 `382cbcb556d4fb1f4148758656bca29b890d24c7`에서 staged·미추적 포함 기존 변경 없이 시작했다. 5-4 별도 검토 시작 때는 같은 HEAD에 수정 문서 18개와 미추적 WORKSPACE_TEAM.md가 있었고 staged는 없었다. 5-5는 [시작 상태와 기존 공통 규칙 변경](EXECUTION_PLAN.md#stage5-5-draft-20261223)을 구분했다. 5-6은 [기존 계획 변경과 이번 작성분](EXECUTION_PLAN.md#stage5-6-draft-20261223)을 구분했다. 5-7은 [작성 시점](EXECUTION_PLAN.md#stage5-7-draft-20261224)과 [기존 작성분을 보존한 별도 검토](EXECUTION_PLAN.md#stage5-7-review-20261224)를 구분했다. 5-29는 [별도 검토·보완과 인계 판정](EXECUTION_PLAN.md#stage5-handoff)을 마쳤다. 그때까지 6단계는 미착수였다. 이번 1차는 `6a5f349f`에서 시작했다.
 

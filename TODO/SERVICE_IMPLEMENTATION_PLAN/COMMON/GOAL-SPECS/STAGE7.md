@@ -6,6 +6,28 @@
 
 DB 기호는 [BE 대상표](../../BE-TODO/DB-SCHEMA.md)의 모델 집합이다. 행별로 앞 표의 실제 동작·소유 컬럼과 필수 부모까지만 변경한다. 보조 읽기는 소유 port를 이용한다. 품질 001~012는 모든 행에서 해당 수용 조건을 검사하고 적용되지 않는 조건은 사유를 남긴다. 아래 Q는 우선 확인할 항목이다. 그 외 직접 의존은 각 요구의 [미결 열](../../REQUIREMENTS.md)과 [역색인](../../OPEN_QUESTIONS.md#question-requirement-index)을 합쳐 확인한다. 005·026은 데이터 수명과 시험, 027은 공급자 사용 시 공통 적용한다.
 
+<a id="batches-by-job"></a>
+## 세부 작업에서 실행 묶음 찾기
+
+아래 숫자는 7단계 세부 작업, B는 [요청·별도 검토 단위](../GOAL-WORK-ORDER.md#requests)다. 예를 들어 7-14를 찾을 때는 13~14의 B09를 연다. 묶음 내에서도 각 행에 적힌 계약·권한·시험을 빠짐없이 확인한다. 공유한 API의 후행 분기는 [조합 시점](../USER-FLOW.md)에 따른다.
+
+| 영역 | 세부 작업 → 묶음 |
+| --- | --- |
+| 기반과 격리 | 01~02 → [B01](../GOAL-WORK-ORDER.md#batch-01) · 03 → [B02](../GOAL-WORK-ORDER.md#batch-02) · 04 → [B03](../GOAL-WORK-ORDER.md#batch-03) · 05~06 → [B04](../GOAL-WORK-ORDER.md#batch-04) |
+| 신원·공간·계정 | 07 → [B05](../GOAL-WORK-ORDER.md#batch-05) · 08~09 → [B06](../GOAL-WORK-ORDER.md#batch-06) · 10~11 → [B07](../GOAL-WORK-ORDER.md#batch-07) · 12 → [B08](../GOAL-WORK-ORDER.md#batch-08) · 13~14 → [B09](../GOAL-WORK-ORDER.md#batch-09) · 15~16 → [B10](../GOAL-WORK-ORDER.md#batch-10) · 17~18 → [B11](../GOAL-WORK-ORDER.md#batch-11) · 19~20 → [B12](../GOAL-WORK-ORDER.md#batch-12) · 21~22 → [B13](../GOAL-WORK-ORDER.md#batch-13) · 23 → [B14](../GOAL-WORK-ORDER.md#batch-14) · 24 → [B15](../GOAL-WORK-ORDER.md#batch-15) · 25 → [B16](../GOAL-WORK-ORDER.md#batch-16) |
+| 파일과 회사·개인 설정 | 26 → [B17](../GOAL-WORK-ORDER.md#batch-17) · 27 → [B18](../GOAL-WORK-ORDER.md#batch-18) · 28 → [B19](../GOAL-WORK-ORDER.md#batch-19) · 29 → [B20](../GOAL-WORK-ORDER.md#batch-20) · 30~31 → [B21](../GOAL-WORK-ORDER.md#batch-21) · 32~33 → [B22](../GOAL-WORK-ORDER.md#batch-22) · 34~35 → [B23](../GOAL-WORK-ORDER.md#batch-23) |
+| 고객·프로젝트·팀 | 36~37 → [B24](../GOAL-WORK-ORDER.md#batch-24) · 38~40 → [B25](../GOAL-WORK-ORDER.md#batch-25) · 41 → [B26](../GOAL-WORK-ORDER.md#batch-26) · 42~43 → [B27](../GOAL-WORK-ORDER.md#batch-27) · 44~46 → [B28](../GOAL-WORK-ORDER.md#batch-28) · 47~49 → [B29](../GOAL-WORK-ORDER.md#batch-29) |
+| 작업·시간·복사 | 50~52 → [B30](../GOAL-WORK-ORDER.md#batch-30) · 53~55 → [B31](../GOAL-WORK-ORDER.md#batch-31) · 56~58 → [B32](../GOAL-WORK-ORDER.md#batch-32) · 59 → [B33](../GOAL-WORK-ORDER.md#batch-33) · 60~62 → [B34](../GOAL-WORK-ORDER.md#batch-34) · 63~64 → [B35](../GOAL-WORK-ORDER.md#batch-35) |
+| 서비스·청구 설정·일정 | 65~67 → [B36](../GOAL-WORK-ORDER.md#batch-36) · 68 → [B37](../GOAL-WORK-ORDER.md#batch-37) · 69 → [B38](../GOAL-WORK-ORDER.md#batch-38) · 70~72 → [B39](../GOAL-WORK-ORDER.md#batch-39) · 73~75 → [B40](../GOAL-WORK-ORDER.md#batch-40) |
+| 제안·계약·수납 연결 | 76~79 → [B41](../GOAL-WORK-ORDER.md#batch-41) · 80 → [B42](../GOAL-WORK-ORDER.md#batch-42) · 81~82 → [B43](../GOAL-WORK-ORDER.md#batch-43) · 83~85 → [B44](../GOAL-WORK-ORDER.md#batch-44) · 86~88 → [B45](../GOAL-WORK-ORDER.md#batch-45) |
+| 청구와 입금 | 89~91 → [B46](../GOAL-WORK-ORDER.md#batch-46) · 92~93 → [B47](../GOAL-WORK-ORDER.md#batch-47) · 94~95 → [B48](../GOAL-WORK-ORDER.md#batch-48) · 96 → [B49](../GOAL-WORK-ORDER.md#batch-49) · 97 → [B50](../GOAL-WORK-ORDER.md#batch-50) |
+| 폼과 공개 응답 | 98~100 → [B51](../GOAL-WORK-ORDER.md#batch-51) · 101~102 → [B52](../GOAL-WORK-ORDER.md#batch-52) · 103 → [B53](../GOAL-WORK-ORDER.md#batch-53) · 104~105 → [B54](../GOAL-WORK-ORDER.md#batch-54) · 106~107 → [B55](../GOAL-WORK-ORDER.md#batch-55) |
+| 장부·비용·CSV | 108~110 → [B56](../GOAL-WORK-ORDER.md#batch-56) · 111~112 → [B57](../GOAL-WORK-ORDER.md#batch-57) · 113~115 → [B58](../GOAL-WORK-ORDER.md#batch-58) · 116 → [B59](../GOAL-WORK-ORDER.md#batch-59) · 117 → [B60](../GOAL-WORK-ORDER.md#batch-60) · 118 → [B61](../GOAL-WORK-ORDER.md#batch-61) |
+| 연결 화면·무저장 범위 | 119 → [B62](../GOAL-WORK-ORDER.md#batch-62) · 120 → [B63](../GOAL-WORK-ORDER.md#batch-63) · 121~122 → [B64](../GOAL-WORK-ORDER.md#batch-64) · 123 → [B65](../GOAL-WORK-ORDER.md#batch-65) |
+| 제품 판매와 인계 | 124~125 → [B66](../GOAL-WORK-ORDER.md#batch-66) · 126 → [B67](../GOAL-WORK-ORDER.md#batch-67) · 127~128 → [B68](../GOAL-WORK-ORDER.md#batch-68) · 129~131 → [B69](../GOAL-WORK-ORDER.md#batch-69) · 132 → [B70](../GOAL-WORK-ORDER.md#batch-70) |
+
+## 세부 작업 132개
+
 | 번호·책임 | 관련 요구 | 소유 계약 또는 연결 근거 | DB 정본 | 우선 Q |
 | --- | --- | --- | --- | --- |
 | <a id="spec-01"></a>[7-01](../GOAL-WORK-ORDER.md#job-01) 기반 | QUA-010 | 전용 HTTP 없음 | [COMMON](../DB-SCHEMA/COMMON.md) | 26 |
