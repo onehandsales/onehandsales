@@ -42,3 +42,24 @@ export interface ProtectedTransactionManager {
     work: (context: TransactionContext) => Promise<T>
   ): Promise<T>;
 }
+
+// 역할 : 한 번의 변경이 사용할 주체 표지와 소유 업무의 허용 목적을 지정합니다.
+export interface ProtectedChangeScope {
+  readonly subject: symbol;
+  readonly purpose: string;
+  readonly phase: "change";
+}
+
+// 역할 : application이 소유 업무의 승인된 한 전이만 선택하고 확정 결과를 받는 포트입니다.
+export interface ProtectedChangeRunner<Input, Result> {
+  // 기능 : 요청 예산 안에서 한 변경을 실행하며 추가 작업이나 외부 대기를 끼워 넣지 않습니다.
+  runChange(scope: ProtectedChangeScope, budget: RequestTimeBudget, input: Input): Promise<Result>;
+}
+
+// 역할 : 진입 함수가 반환된 뒤 확정 여부를 확인하지 못해 원 결과 대조가 필요한 상태입니다.
+export class ChangeCommitUnknown extends Error {
+  // 기능 : DB 오류 원문을 노출하지 않고 호출자에게 새 실행 중단을 알립니다.
+  constructor() {
+    super("Change commit outcome unknown");
+  }
+}

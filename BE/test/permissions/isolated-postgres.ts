@@ -1,0 +1,154 @@
+import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import {
+  existsSync, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync,
+} from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { PrismaService } from "@/shared/infrastructure/prisma/prisma.service";
+
+// 기능 : 기존 서비스와 다른 루프백 포트를 요청한다. 선점되면 새 DB 기동이 실패해야 한다.
+async function freePort(): Promise<number> {
+  const listener = createServer();
+  return new Promise((accept, reject) => {
+    listener.once("error", reject);
+    listener.listen(0, "127.0.0.1", () => {
+      const address = listener.address();
+      listener.close(() => {
+        if (!address || typeof address === "string") reject(new Error("No local port"));
+        else accept(address.port);
+      });
+    });
+  });
+}
+
+// 기능 : 개발·시험 접속 주소를 받지 않고 매번 신규 클러스터에서만 실행 권한을 준비합니다.
+export async function isolatedPostgres() {
+  const bin = process.env.B02_PG_BIN ?? "";
+  if (!bin || !isAbsolute(bin)) throw new Error("B02_PG_BIN must point to PostgreSQL 17 bin");
+  const port = await freePort();
+  const suffix = randomBytes(8).toString("hex");
+  const bootstrap = "fixture_" + suffix;
+  const database = "oh_b02_" + suffix;
+  const password = randomBytes(32).toString("hex");
+  const writerPassword = randomBytes(32).toString("hex");
+  const cleanerPassword = randomBytes(32).toString("hex");
+  const parent = realpathSync(tmpdir());
+  const root = mkdtempSync(join(parent, "oh-b02-"));
+  const data = join(root, "cluster");
+  const clients: PrismaService[] = [];
+
+  // 기능 : 상속한 접속 환경과 사용자 설정을 배제하고 자격·SQL을 명령행과 진단에 남기지 않습니다.
+  function tool(name: string, args: string[], input = ""): string {
+    const env: NodeJS.ProcessEnv = {};
+    for (const key of ["SystemRoot", "WINDIR", "ComSpec", "PATH", "TEMP", "TMP", "HOME", "USERPROFILE"]) {
+      if (process.env[key]) env[key] = process.env[key];
+    }
+    if (name === "psql") {
+      env.PGPASSWORD = password;
+      env.PGCLIENTENCODING = "UTF8";
+      env.PGCONNECT_TIMEOUT = "4";
+    }
+    const result = spawnSync(join(bin, name), args, {
+      cwd: root, env, encoding: "utf8", timeout: 30000, windowsHide: true,
+      // Windows에서 서버가 기동 도구의 표준 출력 파이프를 계속 점유하지 않게 한다.
+      ...(name === "pg_ctl" ? { stdio: "ignore" as const } : { input }),
+    });
+    if (result.error || result.status !== 0) {
+      const state = result.stderr?.match(/(?:ERROR|FATAL):\s+([A-Z0-9]{5}):/)?.[1];
+      throw new Error(`Isolated ${name} failed (${state ?? result.error?.name ?? result.status})`);
+    }
+    return result.stdout?.trim() ?? "";
+  }
+
+  // 기능 : 새 클러스터의 무작위 관리자와 지정 포트로만 초기화 SQL을 전달합니다.
+  function bootstrapSql(db: string, sql: string): string {
+    return tool("psql", ["-X", "-qAtw", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose",
+      "-h", "127.0.0.1", "-p", String(port), "-U", bootstrap, "-d", db], sql);
+  }
+
+  // 기능 : 연결 한 개짜리 독립 풀로 재사용과 다른 연결의 대기를 확인합니다.
+  function connect(login: string, secret: string): PrismaService {
+    const datasourceUrl = `postgresql://${login}:${secret}@127.0.0.1:${port}/${database}?connection_limit=1&connect_timeout=4&sslmode=disable`;
+    const client = new PrismaService({ datasourceUrl });
+    clients.push(client);
+    return client;
+  }
+
+  // 기능 : 이번에 만든 임시 루트와 서버만 종료·정리하고 종료 실패 시 자료를 남겨 둡니다.
+  async function close(): Promise<void> {
+    const disconnected = await Promise.allSettled(clients.map(client => client.$disconnect()));
+    if (dirname(root) !== parent || !/^oh-b02-[a-zA-Z0-9]{6}$/.test(basename(root)) ||
+        lstatSync(root).isSymbolicLink() || realpathSync(root) !== root ||
+        (existsSync(data) && lstatSync(data).isSymbolicLink())) {
+      throw new Error("Unexpected fixture path");
+    }
+    const pidFile = join(data, "postmaster.pid");
+    if (existsSync(pidFile)) {
+      const directory = readFileSync(pidFile, "utf8").split(/\r?\n/)[1];
+      if (!directory || realpathSync(directory) !== realpathSync(data)) throw new Error("Unexpected server path");
+      tool("pg_ctl", ["stop", "-D", data, "-m", "fast", "-w", "-t", "15"]);
+    }
+    if (existsSync(pidFile)) throw new Error("Fixture still running");
+    rmSync(root, { recursive: true, maxRetries: 3 });
+    if (disconnected.some(result => result.status === "rejected")) throw new Error("Fixture disconnect failed");
+  }
+
+  try {
+    // 1. 임시 경로에 새 데이터 디렉터리를 만들고 루프백과 일회 자격만 사용한다.
+    if (!tool("postgres", ["--version"]).includes("PostgreSQL) 17.")) {
+      throw new Error("Expected PostgreSQL 17");
+    }
+    const keyFile = join(root, "init");
+    writeFileSync(keyFile, password + "\n", { mode: 0o600, flag: "wx" });
+    try {
+      tool("initdb", ["-D", data, "-U", bootstrap, "-A", "scram-sha-256", "--pwfile=" + keyFile,
+        "--no-locale", "--encoding=UTF8", "--no-instructions"]);
+    } finally {
+      unlinkSync(keyFile);
+    }
+    // 전용 서버의 기본 DB에는 초기화 계정만 접속하고, 시험 계정은 신규 DB에만 접속한다.
+    writeFileSync(join(data, "pg_hba.conf"), [
+      `host postgres,${database} ${bootstrap} 127.0.0.1/32 scram-sha-256`,
+      `host ${database} oh_writer,oh_cleaner 127.0.0.1/32 scram-sha-256`,
+      "host all all 0.0.0.0/0 reject", "",
+    ].join("\n"));
+    writeFileSync(join(data, "postgresql.auto.conf"), [
+      "listen_addresses = '127.0.0.1'", "unix_socket_directories = ''", `port = ${port}`,
+      "log_min_error_statement = panic", "log_statement = 'none'", "",
+    ].join("\n"));
+    tool("pg_ctl", ["start", "-D", data, "-w", "-t", "15", "-l", join(root, "postgres.log")]);
+
+    // 2. 서버가 응답한 실제 경로까지 확인한 다음에만 전용 DB와 역할을 새로 만든다.
+    const actual = bootstrapSql("postgres", "SHOW data_directory;");
+    if (realpathSync(actual) !== realpathSync(data)) throw new Error("Unexpected fixture database");
+    bootstrapSql("postgres", `CREATE DATABASE "${database}" TEMPLATE template0;`);
+    const roles = readFileSync(resolve(__dirname, "../../prisma/permissions/protected-roles.sql"), "utf8");
+    const transition = readFileSync(join(__dirname, "transition.sql"), "utf8");
+    // 3. 정상 초기화 전에 두 스크립트를 각각 격리된 T에 넣어 표지 누락 시 거절을 확인한다.
+    for (const script of [roles, transition]) {
+      expect(() => bootstrapSql(database, `BEGIN;
+${script}
+ROLLBACK;`)).toThrow("Isolated psql failed (P7003)");
+    }
+    // 4. 검증한 경로의 새 DB에서만 같은 초기화 문맥을 한 번 공급한다.
+    bootstrapSql(database, `BEGIN;
+      SELECT pg_catalog.set_config('oh_b02.bootstrap', current_database(), true);
+      ${roles}
+      ${transition}
+      ALTER ROLE oh_writer LOGIN PASSWORD '${writerPassword}';
+      ALTER ROLE oh_cleaner LOGIN PASSWORD '${cleanerPassword}';
+      COMMIT;`);
+
+    // 5. 관찰, 잠금, 변경, 정리 계정을 나눈다. 외부 주소를 대체 경로로 사용하지 않는다.
+    return {
+      admin: connect(bootstrap, password), locker: connect(bootstrap, password),
+      writer: connect("oh_writer", writerPassword), cleaner: connect("oh_cleaner", cleanerPassword),
+      close,
+    };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+}

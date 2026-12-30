@@ -1,6 +1,6 @@
 # 서비스 구현 실행 순서
 
-**[7-B01 별도 검토·보완 완료](#stage7-b01-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 1/70묶음 최종 완료. 7-B02 미착수.
+**[7-B02 별도 검토·보완 완료](#stage7-b02-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 2/70묶음 최종 완료. 7-B03 미착수.
 
 > 6단계 5차 당시 기록 · 2026-12-30 KST · **6단계 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 6단계 전체 설계 검토 완료 / 7단계 착수 가능 범위 확정·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](#stage6-round5) · [40건 재판정](#stage6-round5-prior) · [완료와 인계](#stage6-round5-result) · [7단계 70묶음](COMMON/GOAL-WORK-ORDER.md#batches) · [132개 세부 작업](COMMON/GOAL-WORK-ORDER.md#schedule) · [결정 순서](OPEN_QUESTIONS.md#owner-choices). 요구 125·API 143·16영역·설계 29단위·Q 28개. 요구↔API 338·요구↔단위 282·요구↔미결 604·API↔단위 143쌍. 계약 draft. 실제 착수는 별도 요청이 필요하다.
 
@@ -90,7 +90,7 @@
 | 4 | API 윤곽 | [125개 대응/143개후보](API_OUTLINE.md), [공통 계약](COMMON/API-SPEC/COMMON.md)·16개영역 API 정본 | 별도 검토·보완 완료 / 후속 잔여 유지 · draft |
 | 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, [공통 규칙 별도 검토·보완 완료](#design-rules-review-20261223), [5-5 별도 검토·보완 완료](#stage5-5-review-20261223), [5-6 별도 검토·보완 완료](#stage5-6-review-20261224), [5-7 별도 검토·보완 완료](#stage5-7-review-20261224), [5-8 별도 검토·보완 완료](#stage5-8-review-20261224), 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료. [5차 종합과 5단계 완료](#stage5-recheck-5-gate) |
 | 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | [1~5차 검토 완료](#stage6-round5-result) · 계약 draft |
-| 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | [70묶음·132개 작업](#stage7-batches) · [7-B01](#stage7-b01-review) 완료 · 7-B02 미착수 |
+| 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | [70묶음·132개 작업](#stage7-batches) · [7-B01](#stage7-b01-review) 완료 · [7-B02](#stage7-b02-review) 완료 · 7-B03 미착수 |
 | 8 | 전체 통합 검수 | 고객→프로젝트→업무→문서→청구/입금 등 연결 흐름과 세 언어·세션·복귀를 검증, 발견 수정·재확인 | 미착수 |
 | 9 | 제공·배포 준비 | 실행 환경·비밀 설정·백업/복구·관측·사용 안내·필수 정책을 점검하고 제공 환경에서 검수 | 미착수 |
 | 10 | 운영·개선 | 실제 사용 문제·장애·요청을 추적하고 수정·회귀 검증·문서 갱신 | 미착수 |
@@ -9561,3 +9561,50 @@ NAV-03의 발행·미수와 LEDGER-01 dashboard의 실제 입금·수동 수입�
 - **인계**. [Q-026](OPEN_QUESTIONS.md#stage6-decisions)의 실제 풀 대기·물리적 취소·연결 회수·rollback·부하는 미검증이다. [7-B02](COMMON/GOAL-WORK-ORDER.md#batch-02)는 빈 격리 DB와 역할·실행 권한을 확인하고 별도 지시를 받은 뒤 진행한다. 잠금형·변경 RC 및 기존 업무 전환은 열지 않았다. 계약은 draft다.
 
 **7-B01 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [7-01·02와 첫 묶음](COMMON/GOAL-WORK-ORDER.md#batch-01)을 완료로 기록했다. 7-B02 미착수.
+
+<a id="stage7-b02"></a>
+### 7-B02 DB 실행 권한 · 2026-12-30 KST
+
+**7-B02 구현·자체 점검 완료 / 별도 검토 대기**. [7-03](COMMON/GOAL-WORK-ORDER.md#job-03) 한 행이다. 시작 시 main `59f5e05dd3f9dcf484e2eb7442c71a527c8dcf81`, origin/main보다 4커밋 앞섰고 수정·staged·미추적 파일이 없었다. [7-B01 검토](#stage7-b01-review)와 [기획 조건](COMMON/PLANNING-REVIEW.md#unit-gate), [QUA-004·010](COMMON/GOAL-SPECS/STAGE7.md#spec-03)에 따라 사용자가 허용한 빈 로컬 DB와 BE 내부로 한정했다. 1/70묶음만 최종 완료다. HTTP·FE·실제 업무 전환·기존 DB·[7-B03](COMMON/GOAL-WORK-ORDER.md#batch-03)은 열지 않았다. 계약은 draft다.
+
+#### 실행 경계와 적용 근거
+
+- **기존 경로**. 현재 Prisma 32모델과 migration SQL 75개의 기존 구조·권한 경로를 대조했다. [기존 PrismaService](../../BE/src/shared/infrastructure/prisma/prisma.service.ts)의 기본 연결을 실행자라고 가정하지 않는다. schema·migration·기존 모듈 조립은 그대로다. [권한 SQL](../../BE/prisma/permissions/protected-roles.sql)은 별도 초기화용이다. [시험 전이](../../BE/test/permissions/transition.sql)의 부모·자격·결과는 합성 자료로만 만든다.
+- **호출**. application이 [변경 포트](../../BE/src/shared/application/ports/transaction-manager.port.ts)로 주체·목적·요청 예산·한 변경을 선택한다. [Prisma 구현](../../BE/src/shared/infrastructure/prisma/prisma-protected-change.ts)은 전용 연결과 소유 어댑터가 고정한 함수명·인자 변환만 받는다. 기본값으로 기존 풀을 쓰지 않는다. 대기 전 인자를 복사하고 실제 session_user·current_user·관리 권한·멤버십·쓰기 RC와 잔여 시간을 대조한다. [공유 문맥](../../BE/src/shared/infrastructure/prisma/prisma-transaction-scope.ts)이 TransactionContext를 발급하고 같은 예산의 중첩·주체 교체·종료 후 실행을 거부한다. B01-R1의 지연 반환값 대기, R2의 생략·null만 일반 연결 허용, R3의 최초 주체 동일성을 유지했다.
+- **최종 검사**. [S65-03](COMMON/DB-SCHEMA/COMMON.md#final-write)의 VOLATILE 진입 함수가 자격 행 잠금·현재 주체와 판 확인 → 내부 소모와 결과 기록 → 지정 지연 FK 즉시 검사 → **새 SQL**에서 활성·주체·소모·기대판+1·결과 대응과 `clock_timestamp()` 확인까지 담당한다. 실행기는 한 번 호출한 뒤 추가 SQL·콜백·원격 대기 없이 commit 또는 rollback한다. [확정 응답 불명](COMMON/API-SPEC/COMMON.md#commit-guard)은 `ChangeCommitUnknown`으로 분리하고 자동 재시도하지 않는다. 소유 업무에서 원 결과를 대조해야 한다.
+- **보장 한계**. DDL·제약은 귀속 및 중복을, 함수는 전제·변경·마지막 검사를, 실행기는 호출 수와 시간 예산을 맡는다. 시험 결과의 트랜잭션 번호 UNIQUE는 이 표에서 두 번째 성공을 막는다. EXECUTE 권한만으로 임의 SQL 호출자의 commit 지연이나 다른 업무의 반복 실행까지 막을 수 없다. 주체 표지도 업무 인가 증명이 아니다. 실제 소속·자격·대상과 업무 증거는 각 소유 모듈에서 확인한다.
+
+#### 격리와 자체 시험
+
+[시험 도구](../../BE/test/permissions/isolated-postgres.ts)는 신뢰한 PostgreSQL 17의 bin 절대 경로를 `B02_PG_BIN`으로 받는다. 로컬에 상시 설치하지 않고 Windows x64 배포본 17.12-4의 SHA-256을 확인해 사용했다. 새 임시 디렉터리·빈 포트·루프백·SCRAM 일회 자격·개별 한 연결 풀을 사용했다. 서버의 실제 데이터 디렉터리 일치 후에만 빈 DB를 만들고 초기화 T에서 역할·권한·함수를 함께 공급했다. 기존 주소로 대체하지 않으며 비밀값·접속 문자열·SQL 원문을 로그와 명령행에 싣지 않는다. 매 실행 후 연결 반납과 전용 서버 종료·경로를 확인했다. 최종 임시 클러스터와 도구를 정리했다.
+
+| 검증 | 실제 관찰과 실패 경계 |
+| --- | --- |
+| 소유권·기본 권한 | oh_ddl은 표·스키마, oh_change_owner와 oh_cleanup_owner는 각각 변경·정리 함수를 소유한다. 세 역할은 NOLOGIN이다. 필요한 열과 작업만 부여했다. PUBLIC 기본 EXECUTE·쓰기 가능한 경로·TEMP를 차단하고 SECURITY DEFINER의 pg_catalog·신뢰 스키마·pg_temp 순서와 소유권을 조회했다. 새 함수도 기본 비공개였다. |
+| 실행자와 정리자 | oh_writer는 apply_probe, oh_cleaner는 purge_probe만 호출한다. 두 실제 로그인에서 직접 조회·잠금·INSERT·UPDATE·DELETE·TRUNCATE·내부 함수·상대 함수·DDL·역할 전환 등 각 17건이 42501이었다. 관리자·정리자 풀 오조립과 시험용 멤버십 추가 시 실행을 막고 회수 후 재개했다. 정리는 비활성·만료·미참조만 허용하고 참조 중이면 23503이었다. |
+| 변경·경합 | 정상 판 0 → 1과 소모·결과 1이 함께 확정됐다. 낡은 판·재소모·다른 주체·잠금 중 선행 철회는 P7001, 부모 유실은 23503, 같은 T의 두 번째 결과는 23505였다. 실패한 변경은 판 0·미소모·결과 없음으로 돌아갔다. 이전 확정은 유지했다. |
+| 마지막 대기 | 별도 연결이 부모를 잠그고 관찰자가 pg_blocking_pids와 DB 시계로 같은 실행자의 만료 전후 대기를 확인했다. 미확정 결과는 보이지 않았다. 만료 전 해제하면 성공하고 T 시작 후 2초 기한을 넘겨 해제하면 P7002와 전체 rollback이었다. |
+| 자원·복귀 | 대기 중 실행자 연결 단절 뒤 변경 없음과 새 PID를 확인했다. 유일한 연결 점유 중 300ms 획득 실패 후 지연 쓰기는 없었다. 800ms 문장 제한 우선 시 57014, 요청 예산 경합 시 DB 취소 또는 Prisma의 명시적 T 만료와 rollback·재사용을 확인했다. RR 반납 후 동일 주체의 변경 RC만 허용했고 읽기 전용 RC의 쓰기는 25006이었다. |
+
+**자체 점검과 보완**. Windows에서 초기 암호의 표준 입력 처리와 서버 기동 출력 대기로 실패해 새 임시 파일을 초기화 직후 제거하고 서버 출력 경로를 분리했다. SQL 단독 오적용을 막도록 오류 즉시 중단·루프백·DB와 주체 접미사·같은 초기화 T 표지를 검사한다. 종료 전 서버 경로와 연결 반납 실패도 확인한다. 미사용 import를 제거했다. 타이머 경합에서 Prisma P2028이 먼저 도착해 서버 취소를 독립 시험으로 분리했다. 만료 사유·실제 DB 오류·변경 복원을 각각 검증했다.
+
+- **실행 결과**. Node 24.18.0·pnpm 8.14.1·Prisma 6.19.3. `pnpm.cmd -C BE`에서 `typecheck`, `lint`, `exec eslint test --no-error-on-unmatched-pattern`, `build`, `prisma:validate` 통과. 기존 SetNull 경고 4건 유지. `run test --runInBand --runTestsByPath`로 7-B01 45건과 [변경 단위 시험](../../BE/src/shared/infrastructure/prisma/prisma-protected-change.spec.ts) 7건을 합해 52건 통과했다. 이들을 포함한 격리 회귀 49개 스위트 472건 통과. [실제 DB 시험](../../BE/test/permissions/protected-change.postgres.ts)은 `pnpm.cmd -C BE run test:db-permissions`로 마지막 두 신규 클러스터에서 각각 19건 통과했다.
+- **남은 범위**. 기존 TEST_DATABASE_URL·서버 기동·실제 연결에 의존할 수 있는 33개 스위트는 제외했다. commit 응답 유실은 단위 시험에서 재현했다. 실제 단절 시험은 지연 FK 대기 중이다. [Q-005·026](OPEN_QUESTIONS.md#stage6-decisions)의 실자료 보존·파기·복구 승인, 업무별 실제 role·권한·제약·부하·풀·취소·장애 복구는 해당 전환 전까지 유지한다. 별도 검토에서는 권한 우회와 실행자 조립, 지연 대기 후 재검사, 응답 불명과 rollback의 구별, 기존 보호 조회 수명을 집중 대조한다.
+
+<a id="stage7-b02-review"></a>
+### 7-B02 DB 실행 권한 별도 검토 · 2026-12-30 KST
+
+main `59f5e05d`에서 [구현 기록](#stage7-b02)과 수정 10개·미추적 7개·빈 인덱스를 대조했다. [7-03 수용 조건](COMMON/GOAL-WORK-ORDER.md#job-03)과 [S65-03](COMMON/DB-SCHEMA/COMMON.md#final-write), [확정 결과 경계](COMMON/API-SPEC/COMMON.md#commit-guard), [BE 검토 기준](../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)에 따라 허용 함수·실제 로그인·최종 권한·시간 예산과 7-B01 연결을 다시 검증했다.
+
+| 발견 | 보완 전 근거 | 보완과 재검사 |
+| --- | --- | --- |
+| B02-R1 · Major · 실행자 판별 | 실제 DB에서 기존 풀의 로그인을 닫거나 관리자의 세션 권한만 실행자로 바꿔도 변경 결과가 1이었다. 비활성화한 정리자도 삭제에 성공했다. | [실행기](../../BE/src/shared/infrastructure/prisma/prisma-protected-change.ts)에서 현재 백엔드의 최초 로그인 OID와 세션·현재 역할, 로그인 가능 여부를 대조한다. [내부 검사](../../BE/prisma/permissions/protected-roles.sql)는 고정한 소유 업무의 역할과 실제 접속자를 비교한다. 잘못된 풀은 진입 전 거절하고 정리 실패 시 원행도 복원한다. |
+| B02-R2 · Major · 대기 중 권한 변경 | 첫 대조에서 FK 대기 중 로그인 중지·멤버십 추가가 모두 판 1로 확정됐다. 보완 후 범위를 넓히니 개별 EXECUTE·스키마 USAGE 회수도 확정됐다. 시간과 자격 행만 대조해서는 이 변경을 감지할 수 없었다. | [변경·정리 함수](../../BE/test/permissions/transition.sql)가 대기 뒤 새 RC 명령에서 실제 로그인과 현재 권한을 확인한다. DB CONNECT 회수까지 5종을 독립 연결로 먼저 확정한 뒤 대기를 풀었다. 모두 P7002로 중단되고 판 0·미소모·결과 없음이 유지됐다. 마지막 검사 뒤 발생한 변경이나 회수와 복구 사이의 과거 상태까지 증명하지 않는다. |
+| B02-R3 · 보통 · 요청 예산 | 모의 100ms에서 역할 대조에 60ms가 지나도 최초의 SQL 한도가 그대로였다. | [회귀 시험](../../BE/src/shared/infrastructure/prisma/prisma-protected-change.spec.ts)에서 40ms로 줄이고 설정 중 남은 40ms까지 소진하면 변경 SQL을 전송하지 않음을 확인했다. 함수 성공 뒤 즉시 확정하는 경계는 유지했다. |
+| B02-R4 · 보통 · 단독 초기화 | 역할 스크립트가 직접 초기화 표지를 만들었다. 이름·경로 조건에 맞는 새 DB라면 각 DDL이 따로 확정될 여지가 있었다. | [격리 도구](../../BE/test/permissions/isolated-postgres.ts)만 검증한 DB의 단일 초기화 T에 표지를 공급한다. 적용 전 두 스크립트를 표지 없이 각각 실행해 P7003 거절을 확인했다. 이 표지는 실수 방지용이다. 격리 근거는 새 클러스터·자격·경로 대조다. |
+
+- **영향 재검토**. 최초 추가 DB 시험 5건과 시간 예산 시험 1건의 실패를 수정했다. 추가로 발견한 2건을 고친 뒤 DB 접속권·제한 설정 중 만료와 단독 실행 거절까지 확대했다. [실제 권한 시험](../../BE/test/permissions/protected-change.postgres.ts)에서 실행자·정리자 각각 18개 금지 문장은 42501이었다. 두 비로그인 함수 소유자는 공통 로그인 검사만 공유하며 정리 소유자는 소모·최종 검사 함수를 실행할 수 없다. 실제 FK 대기 전후 만료, 중복 전이, 선행 철회, 57014와 Prisma 만료, 연결 단절·재사용, RR 반납 후 별도 RC를 다시 확인했다.
+- **최종 검증**. `pnpm.cmd -C BE` 기준 `typecheck`, `lint`, `exec eslint test --no-error-on-unmatched-pattern`, `build`, `prisma:validate` 통과. 기존 SetNull 경고 4건 유지. `run test --runInBand --runTestsByPath`로 7-B01 45건과 7-B02 9건, 합계 54건을 통과했다. 이를 포함한 격리 회귀 49개 스위트 474건 통과. `run test:db-permissions`의 최종본은 신규 PostgreSQL 17.12 클러스터 두 곳에서 각각 27건 통과했다. 기존 DB·서버 연결 가능성이 있는 33개 스위트는 제외했다.
+- **인계**. QUA-004·010 적용 범위에서 책임 분리·문맥·오류 전파·비밀 비기록·한글 주석을 확인했다. 기존 업무 조립·FE·HTTP·Prisma schema·migration에 변경이 없다. 해당 업무 도입 전 실행 계정의 직접 권한·PUBLIC·역할 구성과 해당 서명의 최종 검사, 실제 자격·대상 잠금을 다시 검증한다. DB 권한 변경과 commit을 하나의 시점으로 보장하지 않는다. commit 응답 유실은 단위 시험 범위다. [Q-005·026](OPEN_QUESTIONS.md#stage6-decisions)의 실자료 파기·복원·실환경 부하·장애 검증은 유지한다.
+
+**7-B02 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [7-03과 두 번째 묶음](COMMON/GOAL-WORK-ORDER.md#batch-02)을 완료로 기록했다. 7-B03 미착수. 계약은 draft다.

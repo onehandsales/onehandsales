@@ -4,7 +4,7 @@
 
 ## 전이 근거의 선행 조건
 
-03에서 실행 계정과 내부 호출 권한을 분리한다. 04는 [공통 증거](../COMMON/DB-SCHEMA/COMMON.md#transition-evidence)의 물리 키·쌍 검사·제한 port·역조사·보존 절차를 격리 자료로 먼저 확인한다. 해당 업무의 검증기가 없으면 그 domain을 등록하지 않는다.
+[03 격리 시험과 별도 검토](../EXECUTION_PLAN.md#stage7-b02-review)에서 [실행 역할·최종 권한 확인](../../../BE/prisma/permissions/protected-roles.sql)과 [내부 함수·합성 전이](../../../BE/test/permissions/transition.sql)를 분리했다. 기존 DB에 이 시험 SQL을 적용하지 않는다. 04는 [공통 증거](../COMMON/DB-SCHEMA/COMMON.md#transition-evidence)의 물리 키·쌍 검사·제한 port·역조사·보존 절차를 격리 자료로 먼저 확인한다. 해당 업무의 검증기가 없으면 그 domain을 등록하지 않는다.
 
 - 07~14의 AuthSessionEvent·WorkspaceMembershipEvent는 전용 판 이력을 사용한다. 같은 사건을 공통 표에 다시 기록하지 않는다. 41~45의 DIRECT와 회수는 전용 판을 이어간다.
 - 69~81의 달력과 제안 위임, 90~96의 청구와 101의 폼 공유는 원 명령·시도와 독립 대응을 확인한다. 제안 설정과 청구의 지정 네 동작만 보안 머리의 신뢰 요청 ID를 검증한다.

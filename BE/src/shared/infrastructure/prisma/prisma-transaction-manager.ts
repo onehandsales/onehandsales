@@ -13,9 +13,9 @@ import { DomainError } from "@/shared/domain/errors/domain-error";
 import {
   assertLegacyAccess,
   runLegacyWork,
-  runPrismaProtectedRead,
   startRequestBudget,
-} from "./prisma-protected-read";
+} from "./prisma-transaction-scope";
+import { runPrismaProtectedRead } from "./prisma-protected-read";
 
 const PRISMA_TRANSACTION_CONTEXT = Symbol("PRISMA_TRANSACTION_CONTEXT");
 
@@ -91,7 +91,7 @@ export class PrismaTransactionManager implements TransactionManager, ProtectedTr
     work: (context: TransactionContext) => Promise<T>,
     options?: { readonly timeoutMs: number }
   ): Promise<T> {
-    // 1. 보호 조회의 연결을 보유한 채 기존 쓰기 경로에 진입할 수 없다.
+    // 1. 보호 조회·변경 단계에서는 기존 쓰기 경로에 진입할 수 없다.
     assertLegacyAccess();
     return this.prismaService.$transaction(async (transaction) => {
       // 2. Prisma client 대신 일반 저장소에서 사용할 문맥만 발급한다.

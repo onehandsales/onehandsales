@@ -377,6 +377,8 @@ LED-006·007의 [09~12와 01의 CSV 결과](COMMON/API-SPEC/LEDGER_API.md#csv-co
 <a id="stage6-runner"></a>
 ## 6단계 4차 · 현재 연결 경계와 전환 조건
 
+**7-B02 반영**. [보호 변경 실행기](../../BE/src/shared/infrastructure/prisma/prisma-protected-change.ts)는 소유 어댑터가 승인 함수와 실행자 전용 연결을 지정해야 동작한다. [요청 문맥](../../BE/src/shared/infrastructure/prisma/prisma-transaction-scope.ts)은 보호 조회·변경이 공유한다. [실제 역할·대기·취소 시험](EXECUTION_PLAN.md#stage7-b02-review)은 빈 전용 PostgreSQL에서 합성 전이로만 진행했다. 기존 Prisma 기본 연결과 아래 업무 writer의 실제 권한·이행은 별도 확인 대상이다.
+
 **7-B01 반영**. [보호 조회](../../BE/src/shared/infrastructure/prisma/prisma-protected-read.ts)는 [공유 포트](../../BE/src/shared/application/ports/transaction-manager.port.ts)의 별도 토큰으로 호출한다. 아래는 변경 전 관찰과 후속 업무 전환 조건이다. [격리 시험](EXECUTION_PLAN.md#stage7-b01)에서 확인한 읽기 전용 두 단계의 수명 검사를 기존 업무 전체나 DB 권한 검증으로 확대하지 않는다.
 
 - [PrismaTransactionManager와 읽기 runner](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)의 읽기용 RepeatableRead에 READ ONLY, statement 15초·T 20초·maxWait 5초가 있다. 기존 쓰기 경로의 timeout 옵션으로 잠금형 최신 확인·일관된 접근 범위·남은 총예산이 자동 공급되지 않는다. 기존 View timeout 변환도 다른 업무의 commit 판정이나 공통 503 근거로 확대하지 않는다.
