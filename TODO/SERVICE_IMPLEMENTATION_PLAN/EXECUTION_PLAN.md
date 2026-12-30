@@ -1,6 +1,8 @@
 # 서비스 구현 실행 순서
 
-2026-12-30 KST · **6단계 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 6단계 전체 설계 검토 완료 / 7단계 착수 가능 범위 확정·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](#stage6-round5) · [40건 재판정](#stage6-round5-prior) · [완료와 인계](#stage6-round5-result) · [7단계 70묶음](COMMON/GOAL-WORK-ORDER.md#batches) · [132개 세부 작업](COMMON/GOAL-WORK-ORDER.md#schedule) · [결정 순서](OPEN_QUESTIONS.md#owner-choices). 요구 125·API 143·16영역·설계 29단위·Q 28개. 요구↔API 338·요구↔단위 282·요구↔미결 604·API↔단위 143쌍. 계약 draft. 실제 착수는 별도 요청이 필요하다.
+**[7-B01 별도 검토·보완 완료](#stage7-b01-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 1/70묶음 최종 완료. 7-B02 미착수.
+
+> 6단계 5차 당시 기록 · 2026-12-30 KST · **6단계 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 6단계 전체 설계 검토 완료 / 7단계 착수 가능 범위 확정·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](#stage6-round5) · [40건 재판정](#stage6-round5-prior) · [완료와 인계](#stage6-round5-result) · [7단계 70묶음](COMMON/GOAL-WORK-ORDER.md#batches) · [132개 세부 작업](COMMON/GOAL-WORK-ORDER.md#schedule) · [결정 순서](OPEN_QUESTIONS.md#owner-choices). 요구 125·API 143·16영역·설계 29단위·Q 28개. 요구↔API 338·요구↔단위 282·요구↔미결 604·API↔단위 143쌍. 계약 draft. 실제 착수는 별도 요청이 필요하다.
 
 > 4차 당시 기록 · 2026-12-30 KST · **6단계 4차 전체 업무 연결·보안·동시성·복구·성능·구현 가능성 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](#stage6-plan) · [발견과 보완](#stage6-round4) · [29단위](#stage6-round4-units) · [선행 30건](#stage6-round4-prior) · [거래와 경합](#stage6-round4-scenarios) · [비용](#stage6-round4-cost) · [판정·인계](#stage6-round4-result). 125개 요구·143개 API·16영역·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 600쌍, API↔단위 143쌍. 계약 draft. 5차 착수 가능·미착수. 6단계 전체 완료와 구현 승인은 보류.
 
@@ -88,7 +90,7 @@
 | 4 | API 윤곽 | [125개 대응/143개후보](API_OUTLINE.md), [공통 계약](COMMON/API-SPEC/COMMON.md)·16개영역 API 정본 | 별도 검토·보완 완료 / 후속 잔여 유지 · draft |
 | 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, [공통 규칙 별도 검토·보완 완료](#design-rules-review-20261223), [5-5 별도 검토·보완 완료](#stage5-5-review-20261223), [5-6 별도 검토·보완 완료](#stage5-6-review-20261224), [5-7 별도 검토·보완 완료](#stage5-7-review-20261224), [5-8 별도 검토·보완 완료](#stage5-8-review-20261224), 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료. [5차 종합과 5단계 완료](#stage5-recheck-5-gate) |
 | 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | [1~5차 검토 완료](#stage6-round5-result) · 계약 draft |
-| 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | [70묶음·132개 작업](#stage7-batches) · [7-B01](COMMON/GOAL-WORK-ORDER.md#first) 별도 지시 대기 · 미착수 |
+| 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | [70묶음·132개 작업](#stage7-batches) · [7-B01](#stage7-b01-review) 완료 · 7-B02 미착수 |
 | 8 | 전체 통합 검수 | 고객→프로젝트→업무→문서→청구/입금 등 연결 흐름과 세 언어·세션·복귀를 검증, 발견 수정·재확인 | 미착수 |
 | 9 | 제공·배포 준비 | 실행 환경·비밀 설정·백업/복구·관측·사용 안내·필수 정책을 점검하고 제공 환경에서 검수 | 미착수 |
 | 10 | 운영·개선 | 실제 사용 문제·장애·요청을 추적하고 수정·회귀 검증·문서 갱신 | 미착수 |
@@ -9507,3 +9509,55 @@ NAV-03의 발행·미수와 LEDGER-01 dashboard의 실제 입금·수동 수입�
 | 구현 | 행마다 변경한 영역·실행한 시험과 결과·연결 검산·미실행, 진행 중 차단됐다면 마지막으로 통과한 행과 복구 방법 |
 | 별도 검토 | 독립 대조한 원본·발견과 중요도·직접 보완·영향 및 전체 재검사·사용자 검수·완료 또는 차단 사유 |
 | 인계 | 진행표 갱신, 승인된 커밋의 범위·최종 Git 상태, 다음 묶음의 착수 가능 조건. 해시는 커밋 뒤 보고하고 다음 기록에서 참조한다 |
+
+<a id="stage7-b01"></a>
+### 7-B01 트랜잭션 문맥 · 2026-12-30 KST
+
+- **시작**. main `8256aaf20c6f7cf141c8fab45c41e7a81bd52dfb`, 작업 트리·인덱스·미추적 변경 없음. 사용자 구현 지시와 [기획 판정](COMMON/PLANNING-REVIEW.md#batch-review)에 따라 [7-01 → 7-02](COMMON/GOAL-WORK-ORDER.md#first)만 진행한다. Q-026 격리 조건으로 가짜 연결·시계를 사용한다. HTTP·FE·schema·실제 DB·서버 기동·공급자·업무 경로 전환은 제외한다. 계약 draft 유지.
+- **시작 환경**. Node 24.18.0, pnpm 8.14.1, Prisma 6.19.3. 수정 전 typecheck에서 기존 Object·View의 `recordTitleAttributeDefinitionId` 관련 오류 6건을 확인했다. 현재 schema에 필드가 있어 격리용 환경 변수로 `prisma:validate` 후 `prisma:generate`를 실행했다. 추적 대상 밖 로컬 Client만 갱신해 초기 typecheck·lint가 통과했다. 기존 SetNull 경고 4건은 유지한다.
+
+#### 7-01 · 변경 전 시험과 전환 대상
+
+- [공간 생성·소속 조회](../../BE/src/modules/workspace/infrastructure/persistence/prisma-workspace-transaction.spec.ts)와 [기존 RR 시험](../../BE/src/shared/infrastructure/prisma/prisma-read-snapshot-runner.spec.ts)을 먼저 실행했다. pnpm의 `test --runInBand` 단축형은 옵션 해석 단계에서 멈춰 `pnpm.cmd -C BE run test --runInBand --runTestsByPath`로 두 파일을 지정했다. 2개 스위트 10건 통과 후에만 02를 시작했다.
+- 별도 기본 연결과 전용 연결을 두고 실제 Workspace 명령·snapshot 조회 저장소의 같은 client 사용, 생략·null의 기본 연결, 낯선 문맥 거절, 제한 시간 전달과 마지막 Actor 저장 예외 전파를 확인했다. 기존 View RR은 RepeatableRead → READ ONLY → statement 15초 → 조회, T 20초·획득 대기 5초와 전용 오류 변환을 보존한다. 가짜 client로 실제 DB rollback을 입증하지 않는다.
+- **전환 목록**. 시작 HEAD의 `BE/src/modules`에서 시험 제외 시 일반 resolver를 참조하는 파일 19개, 필수 문맥 resolver 11개다. Workspace 생성·온보딩, User, Attribute 명령, Record 명령·값 초기화에는 선택 문맥이 있다. Object 요약과 Attribute 메타데이터는 문맥 생략 시 주입된 delegate를 직접 쓴다. View 설정 쓰기·Record 쓰기도 `resolvePrismaReadContext`를 쓰므로 함수명으로 격리를 추정하지 않는다.
+- [기존 접근 조회](../../BE/src/modules/workspace/infrastructure/persistence/prisma-workspace-access-query.repository.ts)의 기본 연결·첫 Actor, User 조회, Object/List/Workspace 사이드바와 요약·목록, View 헤더·즐겨찾기, Record 목록·Attribute 목록/상세, 지원·문의·오류 저장 및 Auth/User 자체 트랜잭션은 자동 참여하지 않는다. [기존 경계](EXISTING_BACKEND.md#stage6-runner)에서 같은 관찰·최종 인가·변경이 필요한 port만 소유 업무에서 명시적으로 전환한다. 별도 기본 조회나 기존 트랜잭션을 보호 단계에 섞지 않는다.
+
+#### 7-02 · 보호 문맥과 시간 예산
+
+- **계층과 호환**. [application 포트](../../BE/src/shared/application/ports/transaction-manager.port.ts)에서 호출자가 요청 진입 시 `startBudget`을 한 번 호출하고 단계마다 `runProtectedRead`를 선택한다. [기존 관리자의 구현](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)을 [별도 토큰으로 공유](../../BE/src/shared/infrastructure/prisma/prisma-infrastructure.module.ts)해 기존 포트와 대역에 필수 메서드를 추가하지 않았다. 새로운 HTTP·업무 저장·재시도·로그를 만들지 않았다.
+- **보호 범위**. [저장소용 조회 함수](../../BE/src/shared/infrastructure/prisma/prisma-protected-read.ts)는 발급한 문맥 원 객체, 실행 중인 비동기 흐름, 주체 표지와 허용 목적, 단계와 수명을 대조한다. 주체 표지는 실제 권한 증명이 아니다. application은 검증한 주체를 전달하고, 저장소는 고정 SQL·바인딩과 자체 허용 범위를 사용한다. 실제 소속·대상·권한 판정은 해당 소유 업무에서 해야 한다. 기존 일반 resolver와 두 runner의 중첩을 막되, 주입된 PrismaService를 직접 호출하는 구 코드까지 가로채지 않는다.
+- **관찰과 재검사**. [DB04~08](COMMON/DB-SCHEMA/COMMON.md#stage6-cross-db) 중 읽기 전용 RR과 무잠금 RC만 허용한다. 후자는 업무 SQL을 정확히 한 번 성공해야 한다. RR 결과는 중간값이다. 최종 확인이 필요한 경로는 RC의 현재 거절·오류·시간 소진 시 그 값을 공개하지 않는다. 실제 잠금형 RC와 변경 RC는 별도 role·제한 함수 검증 전 닫는다. [S65-03](COMMON/DB-SCHEMA/COMMON.md#final-write)의 마지막 검사를 읽기 callback으로 대신하지 않는다.
+- **시간 검산**. [공통 예산](COMMON/API-SPEC/COMMON.md#stage6-cross-api)을 단조 시계로 차감한다. 모의 100ms에서 획득 7 → SQL 설정 93, 처리 12 → 다음 설정 81, 반납 3과 단계 사이 8 → RC 획득 한도 70, 획득 7 → 설정 63, 반납 3 → 잔여 60ms다. RR의 허용과 RC의 거절을 다른 연결에서 관찰했다. 단계별 maxWait·timeout 상한과 매 문장의 남은 제한을 구분하고 대기 전후에 재검사한다. 0ms 이후 새 실행은 0회다. 이 예시는 운영 목표가 아니다.
+- **자체 점검과 보완**. 첫 추가 시험에서 ES2022에 없는 `Promise.withResolvers` 때문에 컴파일이 실패해 시험용 신호 함수를 사용했다. 이어 반례 3건을 재현했다. 예산 복사로 연결 점유 검사가 빠지는 문제는 발급 객체별 세션으로, 종료 뒤 늦은 READ ONLY 응답은 대기 전후 살아 있는 세션 대조로, 최종 SQL 실패를 잡고 같은 RC에서 재시도하는 문제는 실패 상태 유지로 차단했다. 대기 중 조기 반환·동시 조회와 시스템 시각 역행도 [회귀 시험](../../BE/src/shared/infrastructure/prisma/prisma-protected-read.spec.ts)에 포함했다.
+
+#### 묶음 자체 점검과 인계
+
+- **규칙 적용**. [BE 지침](../../BE/AGENTS.md), [기술 규칙](../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md), [직군별 기준](COMMON/PLANNING-REVIEW.md#unit-gate)을 대조했다. BE는 모듈 소유권·포트·트랜잭션·오류 전파와 한글 역할/기능/처리 순서 주석을 확인했다. COMMON·DB는 운영값 고정·비밀 기록·기본 연결 대체를 피하고 schema와 migration을 보존했다. PM·UXUI·FRONT는 기존 동작·목 경계와 승인 범위를 유지했다. 추가 정책이나 사용자 화면 변경은 없다.
+- **품질 요구**. QUA-002·004·010은 지연·권한 재검사 순서·연결과 시간 격리, 005·008은 중복 진입·자동 재시도 차단과 민감정보 비기록까지 확인했다. 001·007·012는 화면·문구, 003·006·009·011은 업무 데이터 영속화·금액과 업무일·파일·외부 효과가 이번 변경에 없어 해당 업무 검증으로 남긴다.
+- **실행 결과**. `pnpm.cmd -C BE typecheck`, `lint`, `build` 통과. `pnpm.cmd -C BE run test --runInBand --runTestsByPath`로 공간 4·기존 RR 6·보호 조회 25건을 함께 실행해 35건 통과했다. `BE/src`의 `*.spec.ts` 81개 중 실제 DB용 14개와 Supertest 서버 사용 20개(중복 1개)를 제외한 48개를 같은 옵션으로 지정해 455건 통과했다. 집중 시험 포함 수치다. 테스트 DB 주소는 비우고 외부 인증은 대역으로 분리했다.
+- **미실행과 재개 조건**. 실제 HTTP·서버·DB·공급자 회귀는 실행하지 않았다. 시간 경과 검사로 이미 전송한 SQL의 물리적 취소나 실제 풀 반환 시각을 보장할 수 없다. Q-026의 격리 DB·role·대기·rollback·연결 회수·부하 검증과 업무별 권한 SQL은 후속 조건이다. [7-B02](COMMON/GOAL-WORK-ORDER.md#batch-02)는 이번 묶음의 별도 검토 통과와 빈 격리 환경·실행 권한 확인 및 별도 지시 후 착수한다.
+- **별도 검토 초점**. 기존 문맥 선택 경로와 새 검사 경계, 중첩·비동기 자식·독립 요청 교차, 최종 한 문장 실패 후 재사용, 응답 준비까지의 예산 차감과 실제 Prisma 동작의 차이를 확인한다.
+
+**7-B01 구현·자체 점검 완료 / 별도 검토 대기**. [진행표](COMMON/GOAL-WORK-ORDER.md#batch-01)의 7-01·02 모두 같은 상태다. 별도 검토·최종 완료 판정·커밋·7-B02는 진행하지 않았다.
+
+<a id="stage7-b01-review"></a>
+### 7-B01 별도 검토와 보완 · 2026-12-30 KST
+
+**범위**. main `8256aaf2`에서 시작했다. 인덱스는 비어 있었고 수정 9개·미추적 3개가 모두 [7-B01 구현](#stage7-b01)에 속했다. [행별 조건](COMMON/GOAL-WORK-ORDER.md#first)과 [기획 판정](COMMON/PLANNING-REVIEW.md#unit-gate)을 기준으로 실제 호출과 오류를 추적했다. [트랜잭션 규칙](../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/CONVENTION/TRANSACTION.md)과 [BE 검토 기준](../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md)을 적용했다.
+
+| 발견 | 수정 전 재현과 영향 | 직접 보완과 재검사 |
+| --- | --- | --- |
+| B01-R1 · Major | 콜백이 대기 시점에 실행되는 값을 반환하면 비동기 문맥 밖에서 실행됐다. 정상 RC가 거절되고 보호 조회에서 기본 연결 사용, 일반 호출에서 보호 단계 중첩이 각각 허용됐다. 추가한 3건이 실패했다. | [보호·일반 실행기](../../BE/src/shared/infrastructure/prisma/prisma-protected-read.ts)가 반환값까지 같은 비동기 문맥에서 기다린다. 정상 RC 한 문장, 기본 연결 거절, 일반·기존 RR 양쪽에서 두 번째 연결 획득 전 거절을 확인했다. |
+| B01-R2 · Minor | 일반 해석기가 타입 계약 밖의 false·0·빈 문자열도 생략으로 처리했다. [실제 공간 저장소를 사용한 시험](../../BE/src/modules/workspace/infrastructure/persistence/prisma-workspace-transaction.spec.ts)에서 세 경우 모두 가짜 기본 연결에 저장됐다. 정상 타입의 기존 호출에서 이 값이 쓰인 근거는 없었다. | [일반 해석기](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)의 기본 연결은 undefined·null에만 허용했다. 정상 2종은 유지하고 나머지는 저장 전에 거절했다. 보호 조회 중 기존 저장소의 생략 호출은 어느 연결에도 쓰지 못하며 종료 뒤 일반 호출은 복원된다. |
+| B01-R3 · Major | RR 반납 후 같은 요청의 RC 호출자와 저장소가 함께 다른 주체를 넘기면 그 주체의 허용이 반환됐다. 단계 내부의 대조만으로는 이 혼입을 발견할 수 없었다. | [요청 예산](../../BE/src/shared/application/ports/transaction-manager.port.ts)에 연결된 내부 상태에 최초 주체 표지를 유지한다. 같은 설명의 다른 symbol도 풀 대기 전에 거부하고 원래 주체로는 계속 검사한다. 단계·목적은 해당 저장소가 매번 대조한다. 실제 자격과 대상은 소유 업무에서 현재 값으로 다시 인가한다. |
+
+**수정 영향과 전체 재검토**
+
+- **7-01**. 일반 해석기 참조 19개·필수 문맥 해석기 참조 11개 파일을 다시 확인했다. 두 실제 Workspace 저장소의 연결 동일성·기존 호출의 선택 문맥·Actor 저장 실패 전파와 기존 View RR의 설정 순서·전용 오류 변환이 유지된다. 직접 주입된 기본 연결과 기존 자체 트랜잭션의 [전환 범위](EXISTING_BACKEND.md#stage6-runner)는 유지한다.
+- **7-02**. [보호 조회 회귀](../../BE/src/shared/infrastructure/prisma/prisma-protected-read.spec.ts)에서 기존 자체 점검의 예산 복제·종료 후 지연 응답·실패한 RC 재사용을 다시 거절했다. 독립 요청 교차, 중첩·동시 조회, READ ONLY 설정 실패, 연결 반납 전후, 동일 요청의 RR 허용 → 별도 RC 거절과 100→60ms 잔여 계산을 재확인했다. 예산 소진 후 새 업무 SQL·자동 재시도는 0회였다.
+- **규칙**. REQ-QUA-002·004·010의 지연·접근·자원 경계와 005·008의 중복 진입·비밀 비기록을 확인했다. 그 밖의 품질 요구는 위 구현 기록의 적용 범위를 유지한다. application이 단계와 예산을 선택하고 Prisma 구현만 실제 연결을 다룬다. 공개 포트의 의존성, 한글 역할·기능·처리 순서 주석, 모듈 소유권을 재대조했다. HTTP·FE·DB 구조·외부 효과·로그 출력 추가가 없어 계약과 대응표는 그대로다.
+- **최종 실행**. `pnpm.cmd -C BE`의 `prisma:validate`(기존 SetNull 경고 4건), `typecheck`, `lint`, `build` 통과. `run test --runInBand --runTestsByPath`로 공간 8·기존 RR 6·보호 조회 31건, 합계 45건 통과. 같은 격리 기준에서 81개 중 48개 스위트 465건 통과(집중 시험 포함). 실제 DB·서버가 필요한 33개는 실행하지 않았다.
+- **인계**. [Q-026](OPEN_QUESTIONS.md#stage6-decisions)의 실제 풀 대기·물리적 취소·연결 회수·rollback·부하는 미검증이다. [7-B02](COMMON/GOAL-WORK-ORDER.md#batch-02)는 빈 격리 DB와 역할·실행 권한을 확인하고 별도 지시를 받은 뒤 진행한다. 잠금형·변경 RC 및 기존 업무 전환은 열지 않았다. 계약은 draft다.
+
+**7-B01 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지**. [7-01·02와 첫 묶음](COMMON/GOAL-WORK-ORDER.md#batch-01)을 완료로 기록했다. 7-B02 미착수.

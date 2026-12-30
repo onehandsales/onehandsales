@@ -1,12 +1,21 @@
 import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import type {
+  ProtectedReadScope,
+  ProtectedTransactionManager,
+  RequestTimeBudget,
   TransactionContext,
   TransactionManager,
 } from "@/shared/application/ports/transaction-manager.port";
 import { PrismaService } from "./prisma.service";
 import type { ReadSnapshotRunner } from "@/shared/application/ports/read-snapshot-runner.port";
 import { DomainError } from "@/shared/domain/errors/domain-error";
+import {
+  assertLegacyAccess,
+  runLegacyWork,
+  runPrismaProtectedRead,
+  startRequestBudget,
+} from "./prisma-protected-read";
 
 const PRISMA_TRANSACTION_CONTEXT = Symbol("PRISMA_TRANSACTION_CONTEXT");
 
@@ -19,6 +28,7 @@ type PrismaTransactionalClient = PrismaService | Prisma.TransactionClient;
 
 // 기능 : snapshot 참여가 필수인 조회에서 기본 client로 빠지는 것을 방지합니다.
 export function resolvePrismaReadContext(context: TransactionContext): Prisma.TransactionClient {
+  assertLegacyAccess();
   if (!isPrismaTransactionContext(context)) throw new Error("Unsupported transaction context");
   return context.client;
 }
@@ -31,6 +41,7 @@ export class PrismaReadSnapshotRunner implements ReadSnapshotRunner {
 
   // 기능 : 제한 시간 안에서 쓰기를 금지한 일관된 조회를 실행합니다.
   async run<T>(work: (context: TransactionContext) => Promise<T>): Promise<T> {
+    assertLegacyAccess();
     try {
       // 1. 첫 업무 조회 전에 읽기 전용과 statement 제한을 지정한다.
       return await this.prisma.$transaction(async client => {
@@ -40,7 +51,7 @@ export class PrismaReadSnapshotRunner implements ReadSnapshotRunner {
           transactionId: Symbol("readSnapshot"), [PRISMA_TRANSACTION_CONTEXT]: true, client,
         };
         // 2. 모든 공개 query Port에 같은 context를 전달하도록 호출자에 제공한다.
-        return work(context);
+        return runLegacyWork(work, context);
       }, { isolationLevel: "RepeatableRead", timeout: 20000, maxWait: 5000 });
     } catch (error) {
       // 3. DB 원문을 HTTP에 노출하지 않고 알려진 timeout만 안전하게 변환한다.
@@ -57,25 +68,41 @@ export class PrismaReadSnapshotRunner implements ReadSnapshotRunner {
 
 // 역할 : PrismaTransactionManager가 application transaction 포트를 Prisma transaction으로 구현합니다.
 @Injectable()
-export class PrismaTransactionManager implements TransactionManager {
+export class PrismaTransactionManager implements TransactionManager, ProtectedTransactionManager {
   // 기능 : PrismaService를 주입받아 transaction runner로 사용합니다.
   constructor(private readonly prismaService: PrismaService) {}
+
+  // 기능 : 호출자가 정한 요청 제한 시간을 공유 가능한 단조 시계 예산으로 바꿉니다.
+  startBudget(timeoutMs: number): RequestTimeBudget {
+    return startRequestBudget(timeoutMs);
+  }
+
+  // 기능 : 기존 일반 실행과 별개로 현재 단계의 보호 조회만 허용합니다.
+  runProtectedRead<T>(
+    scope: ProtectedReadScope,
+    budget: RequestTimeBudget,
+    work: (context: TransactionContext) => Promise<T>
+  ): Promise<T> {
+    return runPrismaProtectedRead(this.prismaService, scope, budget, work);
+  }
 
   // 기능 : 같은 Prisma transaction context 안에서 비동기 작업을 실행합니다.
   async runInTransaction<T>(
     work: (context: TransactionContext) => Promise<T>,
     options?: { readonly timeoutMs: number }
   ): Promise<T> {
-    // 1. Prisma transaction client를 application에 노출하지 않는 context로 감싼다.
+    // 1. 보호 조회의 연결을 보유한 채 기존 쓰기 경로에 진입할 수 없다.
+    assertLegacyAccess();
     return this.prismaService.$transaction(async (transaction) => {
+      // 2. Prisma client 대신 일반 저장소에서 사용할 문맥만 발급한다.
       const context: PrismaTransactionContext = {
         transactionId: Symbol("prismaTransaction"),
         [PRISMA_TRANSACTION_CONTEXT]: true,
         client: transaction,
       };
 
-      // 2. 호출자가 같은 context를 repository/adapter에 전달해 하나의 원자적 작업으로 묶는다.
-      return work(context);
+      // 3. 같은 문맥의 저장소끼리 연결을 공유하고 보호 단계의 중첩을 차단한다.
+      return runLegacyWork(work, context);
     }, options ? { timeout: options.timeoutMs } : undefined);
   }
 }
@@ -85,8 +112,9 @@ export function resolvePrismaTransactionalClient(
   defaultClient: PrismaService,
   context?: TransactionContext | null
 ): PrismaTransactionalClient {
-  // 1. context가 없으면 기본 PrismaService client를 사용한다.
-  if (!context) {
+  assertLegacyAccess();
+  // 1. 일반 호출의 생략과 명시적 null만 기본 연결 사용으로 해석한다.
+  if (context === undefined || context === null) {
     return defaultClient;
   }
 

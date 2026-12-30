@@ -1,6 +1,6 @@
 # 7단계 구현 순서와 진행표
 
-**현재 0/70묶음 완료 · 132개 세부 작업 미착수.** 다음 요청은 [7-B01 트랜잭션 문맥](#first)이다. [짧은 요청문](#requests) · [묶음 진행표](#batches) · [세부 작업과 시험](#schedule) · [기획 판정](PLANNING-REVIEW.md#batch-review)
+**현재 1/70묶음 완료 · [7-B01 트랜잭션 문맥](#first) 별도 검토·보완 완료.** [검토 기록](../EXECUTION_PLAN.md#stage7-b01-review) · [짧은 요청문](#requests) · [묶음 진행표](#batches) · [세부 작업과 시험](#schedule) · [기획 판정](PLANNING-REVIEW.md#batch-review)
 
 2026-12-30 KST · [실행 계획](../EXECUTION_PLAN.md#stage7-batches) · [기술 기준](../../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md) · [업무별 연결 시점](USER-FLOW.md) · [요구·API·DB·우선 Q](GOAL-SPECS/STAGE7.md) · [서버·DB](../BE-TODO/DB-SCHEMA.md) · [화면](../FE-TODO/README.md)
 
@@ -82,7 +82,7 @@ TODO/SERVICE_IMPLEMENTATION_PLAN의 7-B04에 필요한 계약만 검토·보완�
 
 | 묶음·목적 | 세부 작업 순서 | 함께 확인할 결과 | 상태 |
 | --- | --- | --- | --- |
-| <a id="batch-01"></a>**7-B01** 트랜잭션 문맥 | [7-01](#job-01) → [7-02](#job-02) | 기존 일반 호출을 보존하고 보호 호출은 문맥 누락·수명 종료·시간 초과에 실패한다 | 미착수 |
+| <a id="batch-01"></a>**7-B01** 트랜잭션 문맥 | [7-01](#job-01) → [7-02](#job-02) | 기존 일반 호출을 보존하고 보호 호출은 문맥 누락·수명 종료·시간 초과에 실패한다 | 완료 |
 | <a id="batch-02"></a>**7-B02** DB 실행 권한 | [7-03](#job-03) | 격리 DB에서 직접 쓰기·내부 호출을 거절하고 지연 검사 뒤에도 만료를 잡는다 | 미착수 |
 | <a id="batch-03"></a>**7-B03** 전이 증거 | [7-04](#job-04) | 실제 변경과 이력의 한쪽 유실·같은 수의 다른 대상을 거절한다 | 미착수 |
 | <a id="batch-04"></a>**7-B04** 공통 HTTP와 User 전송 | [7-05](#job-05) → [7-06](#job-06) | 오류·취소·늦은 응답을 구별하고 민감정보를 기록하지 않는다 | 미착수 |
@@ -228,8 +228,8 @@ TODO/SERVICE_IMPLEMENTATION_PLAN의 7-B04에 필요한 계약만 검토·보완�
 
 | 작업·목적 | 직접 선행 | 판정·진행 | 시험 및 인계할 결과 |
 | --- | --- | --- | --- |
-| <a id="job-01"></a>[7-01](GOAL-SPECS/STAGE7.md#spec-01) 기존 트랜잭션 경계 고정 | 승인 | 기반 · 미착수 | 가짜 client로 정상 전달·예외 전파·기본 연결 사용처를 고정하고 보호 경로 전환 목록을 남긴다 |
-| <a id="job-02"></a>[7-02](GOAL-SPECS/STAGE7.md#spec-02) 보호 문맥과 시간 예산 | 01 | 기반 · 미착수 | 수명 종료·다른 단계·중첩·누락을 거부한다. RR 반납 후 RC와 잔여 예산 소진을 계측한다 |
+| <a id="job-01"></a>[7-01](GOAL-SPECS/STAGE7.md#spec-01) 기존 트랜잭션 경계 고정 | 승인 | 기반 · 완료 | 가짜 client로 정상 전달·예외 전파·기본 연결 사용처를 고정하고 보호 경로 전환 목록을 남긴다 |
+| <a id="job-02"></a>[7-02](GOAL-SPECS/STAGE7.md#spec-02) 보호 문맥과 시간 예산 | 01 | 기반 · 완료 | 수명 종료·다른 단계·중첩·누락을 거부한다. RR 반납 후 RC와 잔여 예산 소진을 계측한다 |
 | <a id="job-03"></a>[7-03](GOAL-SPECS/STAGE7.md#spec-03) 최소 DB 실행 권한 | 02 | 조건 · 미착수 | 빈 격리 DB에서 소유자·실행자·정리자 분리와 내부 EXECUTE·직접 쓰기 거절, 마지막 대기 후 만료를 입증한다 |
 | <a id="job-04"></a>[7-04](GOAL-SPECS/STAGE7.md#spec-04) 단계별 전이 증거 | 03 | 조건 · 미착수 | 머리·대상 쌍과 전용 근거 우선 규칙을 이행한다. 같은 수의 다른 ID·한쪽 유실·중복 삽입을 거절한다 |
 | <a id="job-05"></a>[7-05](GOAL-SPECS/STAGE7.md#spec-05) 공통 HTTP 진입과 오류 | 02 | 조건 · 미착수 | 신뢰 UUID·Origin·허용 헤더·중복 키를 guard 전후로 검증한다. 전역 변환·204·잘못된 오류·로그 비식별을 검사한다 |

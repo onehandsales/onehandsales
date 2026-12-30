@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
-import { TRANSACTION_MANAGER } from "@/shared/application/ports/transaction-manager.port";
+import {
+  PROTECTED_TRANSACTION_MANAGER,
+  TRANSACTION_MANAGER,
+} from "@/shared/application/ports/transaction-manager.port";
 import { PrismaTransactionManager, PrismaReadSnapshotRunner } from "./prisma-transaction-manager";
 import { READ_SNAPSHOT_RUNNER } from "@/shared/application/ports/read-snapshot-runner.port";
 import { PrismaService } from "./prisma.service";
@@ -11,11 +14,12 @@ import { PrismaService } from "./prisma.service";
     PrismaTransactionManager,
     PrismaReadSnapshotRunner,
     { provide: READ_SNAPSHOT_RUNNER, useExisting: PrismaReadSnapshotRunner },
+    { provide: PROTECTED_TRANSACTION_MANAGER, useExisting: PrismaTransactionManager },
     {
       provide: TRANSACTION_MANAGER,
       useExisting: PrismaTransactionManager,
     },
   ],
-  exports: [PrismaService, TRANSACTION_MANAGER, READ_SNAPSHOT_RUNNER],
+  exports: [PrismaService, TRANSACTION_MANAGER, PROTECTED_TRANSACTION_MANAGER, READ_SNAPSHOT_RUNNER],
 })
 export class PrismaInfrastructureModule {}

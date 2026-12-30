@@ -377,6 +377,8 @@ LED-006·007의 [09~12와 01의 CSV 결과](COMMON/API-SPEC/LEDGER_API.md#csv-co
 <a id="stage6-runner"></a>
 ## 6단계 4차 · 현재 연결 경계와 전환 조건
 
+**7-B01 반영**. [보호 조회](../../BE/src/shared/infrastructure/prisma/prisma-protected-read.ts)는 [공유 포트](../../BE/src/shared/application/ports/transaction-manager.port.ts)의 별도 토큰으로 호출한다. 아래는 변경 전 관찰과 후속 업무 전환 조건이다. [격리 시험](EXECUTION_PLAN.md#stage7-b01)에서 확인한 읽기 전용 두 단계의 수명 검사를 기존 업무 전체나 DB 권한 검증으로 확대하지 않는다.
+
 - [PrismaTransactionManager와 읽기 runner](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)의 읽기용 RepeatableRead에 READ ONLY, statement 15초·T 20초·maxWait 5초가 있다. 기존 쓰기 경로의 timeout 옵션으로 잠금형 최신 확인·일관된 접근 범위·남은 총예산이 자동 공급되지 않는다. 기존 View timeout 변환도 다른 업무의 commit 판정이나 공통 503 근거로 확대하지 않는다.
 - [공간 조회](../../BE/src/modules/workspace/infrastructure/persistence/prisma-workspace-access-query.repository.ts)는 기본 client의 findFirst와 actors[0]으로도 값을 만들 수 있다. 신규 인가에서는 같은 T에서 현재 U·W·활성 M과 그 사람 Actor가 정확히 하나인지, W/M 판과 요구한 부모까지 검사한다. 기본 연결을 다시 쓰면 RR의 동일 관찰과 잠금 후 현재 판정이 모두 깨질 수 있다.
 - [네 실행 문맥](COMMON/DB-SCHEMA/COMMON.md#stage6-cross-db)을 구분해 필요한 port부터 전환한다. 기존 일반 조회와의 호환 경계 바깥에서는 context 누락·다른 연결·파기된 context 및 직접 쓰기를 차단한다. 프록시·실제 DB role·RLS·잠금 문장·제한 함수와 제약의 오류 전파·연결 회수는 아직 검증하지 않았다. 기능을 열기 전에 구 writer 및 남은 처리자를 함께 차단하고 격리 복원에서 확인한다.

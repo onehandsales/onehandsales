@@ -1,6 +1,6 @@
 # 화면과 adapter 구현 경계
 
-필수 선행 [기술 기준](../../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md) · [두 앱과 기존 검수 환경](../../../FE/README.md) · [실제 사용처](../FE_COVERAGE.md) · [행별 계약](../COMMON/GOAL-SPECS/STAGE7.md) · [수용 조건](../COMMON/GOAL-WORK-ORDER.md#schedule). 7단계 미착수다.
+필수 선행 [기술 기준](../../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md) · [두 앱과 기존 검수 환경](../../../FE/README.md) · [실제 사용처](../FE_COVERAGE.md) · [행별 계약](../COMMON/GOAL-SPECS/STAGE7.md) · [수용 조건](../COMMON/GOAL-WORK-ORDER.md#schedule). [7-B01](../EXECUTION_PLAN.md#stage7-b01)은 BE 내부에 한정한다. 7단계 화면 연결은 미착수다.
 
 | 7단계 화면·조합 | 실제 수정 출발점 | 확인할 인계 |
 | --- | --- | --- |
