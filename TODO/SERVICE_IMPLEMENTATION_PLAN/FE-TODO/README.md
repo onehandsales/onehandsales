@@ -1,6 +1,6 @@
 # 화면과 adapter 구현 경계
 
-필수 선행 [기술 기준](../../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md) · [두 앱과 기존 검수 환경](../../../FE/README.md) · [실제 사용처](../FE_COVERAGE.md) · [행별 계약](../COMMON/GOAL-SPECS/STAGE7.md) · [수용 조건](../COMMON/GOAL-WORK-ORDER.md#schedule). [7-B01](../EXECUTION_PLAN.md#stage7-b01)은 BE 내부에 한정한다. 7단계 화면 연결은 미착수다.
+필수 선행 [기술 기준](../../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md) · [두 앱과 기존 검수 환경](../../../FE/README.md) · [실제 사용처](../FE_COVERAGE.md) · [행별 계약](../COMMON/GOAL-SPECS/STAGE7.md) · [수용 조건](../COMMON/GOAL-WORK-ORDER.md#schedule). [7-B01](../EXECUTION_PLAN.md#stage7-b01)은 BE 내부에 한정한다. [7-06 격리 구현·별도 검토](../EXECUTION_PLAN.md#stage7-b04-review)를 마쳤으며 실제 업무 화면의 live 전환은 미착수다.
 
 | 7단계 화면·조합 | 실제 수정 출발점 | 확인할 인계 |
 | --- | --- | --- |
@@ -23,9 +23,9 @@
 - 각 화면에서 최초·직접·잘못된 경로, 이탈·뒤로·앞으로·동일 URL, 지연된 성공/오류/종료·알림, 취소·재조회·다중 탭을 시험한다. User 세 언어 변경 중 원문·초점·IME·키보드·터치·확대·좁은 화면·동작 축소를 검사한다. Admin에 User의 언어·도구를 강제하지 않는다. 사용자 검수 탭·목 자료·공유 캐시를 보존하고 기존 승인 화면과 차이를 남긴다.
 
 <a id="b04-screen"></a>
-## 06 · 화면 적용과 이전 요청 차단 · 구현 미착수
+## 06 · 화면 적용과 이전 요청 차단 · 별도 검토 완료
 
-[B04-D1](../COMMON/GOAL-WORK-ORDER.md#b04-contract) 범위의 7-06 계약은 confirmed다. 7-05 구현과 [필수 시험](../COMMON/API-SPEC/COMMON.md#b04-tests) 통과 기록을 확인한 뒤 진행한다.
+[B04-D1](../COMMON/GOAL-WORK-ORDER.md#b04-contract) 범위의 7-06 계약은 confirmed다. [7-05 선행 통과 기록](../EXECUTION_PLAN.md#stage7-b04-05)을 남긴 뒤 [수용 시험](../COMMON/API-SPEC/COMMON.md#b04-tests) 범위에서 격리 구현했다.
 
 [공통 전송의 역할](../COMMON/API-SPEC/COMMON.md#b04-user)을 [앱 조립](../../../FE/user-web/src/app/providers/app-providers.tsx)과 업무별 adapter 사이에 한정한다. [라우터](../../../FE/user-web/src/app/router/router.tsx)·[경계](../../../FE/user-web/src/app/router/route-boundaries.tsx)·[앱 셸](../../../FE/user-web/src/app/layouts/app-shell.tsx)은 공개·내부·공유, 전역 검색·타이머·생성 창 등 서로 다른 QueryScope를 쓴다. 한 캐시의 clear만으로 다른 화면·재방문을 보호할 수 없다.
 
@@ -36,6 +36,10 @@
 5. **언어와 접근**. ko/ja/en 변경은 안전한 오류 문구만 다시 표시하며 초안·타이머·파일·선택·제출값을 초기화하지 않는다. IME 조합·종료 직후 Enter·229와 명시 제출을 분리한다. 유효한 현재 화면에서 첫 오류 필드 또는 alert로 안내하고, 닫을 때 유효한 호출자로 복귀한다. 이미 옮긴 외부 초점을 빼앗지 않는다. 키보드·터치·좁은 폭·확대·동작 줄이기를 확인한다. VoiceOver 음성은 기존 제외를 유지한다.
 
 **첫 송신의 지연**. retry=false만으로 오프라인에서 대기한 첫 실행을 막을 수 없다. 새 live 변경은 연결 복구·focus·복원 시 자동 시작되는 대기열에 넣지 않는다. 업무 hook이 송신을 결정하고 adapter가 fetch 직전에도 현재 문맥·방문·의도·취소·시한을 대조한다. 이전 문맥이거나 이미 취소됐으면 호출 0회다. 이미 송신한 변경은 [효과 판정](../COMMON/API-SPEC/COMMON.md#b04-user)을 유지한다. 조회도 재연결·재마운트가 명시적 Retry나 원 결과 확인을 대신하지 않게 한다. 일반 읽기의 새 호출은 유효한 현재 구독과 업무별 조회 조건을 만족할 때만 허용한다.
+
+[공통 client](../../../FE/user-web/src/lib/http/user-http.ts)는 요청별 취소 구독과 실제 송신 헤더를 고정한다. [판독기](../../../FE/user-web/src/lib/http/http-response.ts)의 구조 검사 후 adapter의 **동기** decode가 status별 허용 키와 필수 헤더·판·대상까지 검증한다. 판독 불가 시 예외로 닫고 falsy 값을 임의로 오류나 성공으로 해석하지 않는다. 오류 쌍은 중복 등록하지 않는다. noEffect는 해당 시도에 대해 미적용이 보장될 때만 true다. 401 등에서 현재 주체의 표시 폐기와 자격 회전은 소유자가 구분한다.
+
+[시도·원본·제출](../../../FE/user-web/src/lib/http/request-lifetime.ts)의 수명은 화면·세대 단위로 소유한다. 최초 유효 입력과 키를 함께 복사하고 송신과 확정 인지 때 각각 원본 표지를 교체한다. 아직 송신되지 않은 입력 오류로 무효화하지 않는다. [방문 hook](../../../FE/user-web/src/hooks/use-transport-visit.ts)의 폐기 후에는 새 인가 문맥을 공급한다. 실제 보존할 초안과 지울 민감 표시·캐시는 소유 화면이 결정한다. 같은 앱 호출도 네트워크에서 반복 도착할 수 있어 원 명령 대조를 생략할 수 없다.
 
 격리 시험에서 오프라인 제출 → 이탈·계정 교체 → 재연결과 송신 → 오프라인 → 재연결을 구분한다. 첫 경우 옛 요청 0회, 둘째 변경 추가 송신 0회다. 공유 조회에서 한 구독만 해제한 뒤 다른 구독의 판독과 마지막 해제 시 자원 반환도 확인한다.
 

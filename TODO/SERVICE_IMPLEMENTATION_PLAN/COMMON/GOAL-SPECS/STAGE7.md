@@ -28,7 +28,7 @@ DB 기호는 [BE 대상표](../../BE-TODO/DB-SCHEMA.md)의 모델 집합이다. 
 
 ## 세부 작업 132개
 
-05·06에는 전용 HTTP가 없다. [B04-D1](../GOAL-WORK-ORDER.md#b04-contract)로 [공유 전송·05·06의 공통부](../API-SPEC/COMMON.md#b04)만 confirmed다. 두 행 모두 구현 미착수다. 별도 요청으로 05를 구현하고 필수 시험 통과를 기록한 뒤 06을 시작한다.
+05·06에는 전용 HTTP가 없다. [B04-D1](../GOAL-WORK-ORDER.md#b04-contract)로 [공유 전송·05·06의 공통부](../API-SPEC/COMMON.md#b04)만 confirmed다. [05 필수 시험 통과](../../EXECUTION_PLAN.md#stage7-b04-05) 기록 뒤 06을 구현했다. [7-B04 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage7-b04-review).
 
 | 번호·책임 | 관련 요구 | 소유 계약 또는 연결 근거 | DB 정본 | 우선 Q |
 | --- | --- | --- | --- | --- |

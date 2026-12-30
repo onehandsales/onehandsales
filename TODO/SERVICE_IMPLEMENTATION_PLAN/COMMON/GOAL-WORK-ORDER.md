@@ -1,6 +1,6 @@
 # 7단계 구현 순서와 진행표
 
-**현재 3/70묶음 완료 · [7-B03 전이 증거](#batch-03) 별도 검토·보완 완료.** [7-B04 공통 계약만 confirmed · 구현 미착수](#b04-contract) · [검토 기록](../EXECUTION_PLAN.md#stage7-b03-review) · [짧은 요청문](#requests) · [묶음 진행표](#batches) · [세부 작업과 시험](#schedule) · [기획 판정](PLANNING-REVIEW.md#batch-review)
+**현재 4/70묶음 완료 · [7-B04 공통 HTTP와 User 전송](#batch-04) 별도 검토·보완 완료.** [검토 기록](../EXECUTION_PLAN.md#stage7-b04-review) · [짧은 요청문](#requests) · [묶음 진행표](#batches) · [세부 작업과 시험](#schedule) · [기획 판정](PLANNING-REVIEW.md#batch-review)
 
 2026-12-30 KST · [실행 계획](../EXECUTION_PLAN.md#stage7-batches) · [기술 기준](../../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md) · [업무별 연결 시점](USER-FLOW.md) · [요구·API·DB·우선 Q](GOAL-SPECS/STAGE7.md) · [서버·DB](../BE-TODO/DB-SCHEMA.md) · [화면](../FE-TODO/README.md)
 
@@ -60,13 +60,13 @@ TODO/SERVICE_IMPLEMENTATION_PLAN의 7-B04에 필요한 계약만 검토·보완�
 <a id="b04-contract"></a>
 ### 7-B04 · 구현 전 계약 한정 확정 · 2026-12-30 KST
 
-[검토·보완 기록](../EXECUTION_PLAN.md#stage7-b04-contract) · [공통 정본의 한정 범위](API-SPEC/COMMON.md#b04). **3/70묶음 완료. 7-B04·7-05·7-06 구현 미착수.** [별도 계약 승인 기준](#contract-check)은 전용 HTTP가 없는 두 행에도 적용한다.
+[검토·보완 기록](../EXECUTION_PLAN.md#stage7-b04-contract) · [공통 정본의 한정 범위](API-SPEC/COMMON.md#b04). **4/70묶음 완료. [7-B04 별도 검토·보완 완료](../EXECUTION_PLAN.md#stage7-b04-review).** [별도 계약 승인 기준](#contract-check)은 전용 HTTP가 없는 두 행에도 적용한다.
 
 | 대상 | 담당·근거 | 현재 판정과 개시 조건 |
 | --- | --- | --- |
 | [공유](API-SPEC/COMMON.md#b04-shared) | BE·User FE, [결과 판독·오류·관측](API-SPEC/COMMON.md#b04-result) | confirmed. 공통 전송의 [호환 제한](API-SPEC/COMMON.md#b04-exceptions)과 [수용 시험](API-SPEC/COMMON.md#b04-tests) 포함 |
-| [7-05](#job-05) | BE, [서버 진입](API-SPEC/COMMON.md#b04-http) | confirmed. 02 완료. 별도 구현 요청으로 공통부와 격리 시험부터 시작 |
-| [7-06](#job-06) | User FE, [전송과 수명](API-SPEC/COMMON.md#b04-user) | confirmed. 05 구현·필수 시험 통과를 기록한 뒤 시작 |
+| [7-05](#job-05) | BE, [서버 진입](API-SPEC/COMMON.md#b04-http) | confirmed. 02 완료. [05 선행 통과](../EXECUTION_PLAN.md#stage7-b04-05) · 별도 검토 완료 |
+| [7-06](#job-06) | User FE, [전송과 수명](API-SPEC/COMMON.md#b04-user) | confirmed. 05 선행 통과 기록 뒤 구현 · 별도 검토 완료 |
 
 **B04-D1 · 사용자 승인 · 2026-12-30 KST**. [직전 권장안](../EXECUTION_PLAN.md#stage7-b04-contract) 중 위 세 범위를 함께 승인한 사용자 요청과 [최종 검토](../EXECUTION_PLAN.md#stage7-b04-confirmation)를 근거로 한다. C01~C14 전체 및 143개 개별 API는 draft다. 제품 정책·공급자·운영값·구형 경로 전환·구현은 승인 범위 밖이다. 확정 범위가 달라지면 해당 영향부터 다시 검토한다.
 
@@ -98,7 +98,7 @@ TODO/SERVICE_IMPLEMENTATION_PLAN의 7-B04에 필요한 계약만 검토·보완�
 | <a id="batch-01"></a>**7-B01** 트랜잭션 문맥 | [7-01](#job-01) → [7-02](#job-02) | 기존 일반 호출을 보존하고 보호 호출은 문맥 누락·수명 종료·시간 초과에 실패한다 | 완료 |
 | <a id="batch-02"></a>**7-B02** DB 실행 권한 | [7-03](#job-03) | 격리 DB에서 직접 쓰기·내부 호출을 거절하고 지연 검사 뒤에도 만료를 잡는다 | 완료 |
 | <a id="batch-03"></a>**7-B03** 전이 증거 | [7-04](#job-04) | 실제 변경과 이력의 한쪽 유실·같은 수의 다른 대상을 거절한다 | 완료 |
-| <a id="batch-04"></a>**7-B04** 공통 HTTP와 User 전송 | [7-05](#job-05) → [7-06](#job-06) | 오류·취소·늦은 응답을 구별하고 민감정보를 기록하지 않는다. [공통 계약 confirmed](#b04-contract) | 미착수 |
+| <a id="batch-04"></a>**7-B04** 공통 HTTP와 User 전송 | [7-05](#job-05) → [7-06](#job-06) | 오류·취소·늦은 응답을 구별하고 민감정보를 기록하지 않는다. [공통 계약 confirmed](#b04-contract) | 완료 |
 
 <a id="area-02"></a>
 ### 7-B05~B16 · 신원·공간·계정
@@ -245,8 +245,8 @@ TODO/SERVICE_IMPLEMENTATION_PLAN의 7-B04에 필요한 계약만 검토·보완�
 | <a id="job-02"></a>[7-02](GOAL-SPECS/STAGE7.md#spec-02) 보호 문맥과 시간 예산 | 01 | 기반 · 완료 | 수명 종료·다른 단계·중첩·누락을 거부한다. RR 반납 후 RC와 잔여 예산 소진을 계측한다 |
 | <a id="job-03"></a>[7-03](GOAL-SPECS/STAGE7.md#spec-03) 최소 DB 실행 권한 | 02 | 조건 · 완료 | 빈 격리 DB에서 소유자·실행자·정리자 분리와 내부 EXECUTE·직접 쓰기 거절, 마지막 대기 후 만료를 입증한다 |
 | <a id="job-04"></a>[7-04](GOAL-SPECS/STAGE7.md#spec-04) 단계별 전이 증거 | 03 | 조건 · 완료 | 머리·대상 쌍과 전용 근거 우선 규칙을 이행한다. 같은 수의 다른 ID·한쪽 유실·중복 삽입을 거절한다 |
-| <a id="job-05"></a>[7-05](GOAL-SPECS/STAGE7.md#spec-05) 공통 HTTP 진입과 오류 | 02 | 조건 · 미착수 | [공통 계약 confirmed](#b04-contract). 신뢰 UUID·Origin·허용 헤더·중복 키를 guard 전후로 검증한다. 전역 변환·204·잘못된 오류·로그 비식별을 검사한다 |
-| <a id="job-06"></a>[7-06](GOAL-SPECS/STAGE7.md#spec-06) User 전송과 화면 수명 | 05 | 조건 · 미착수 | [공통 계약 confirmed](#b04-contract). provider에서 모드를 닫고 요청·방문·원본별 취소를 분리한다. 동일 URL 복원·지연 finally·확정 뒤 GET 실패를 재현한다 |
+| <a id="job-05"></a>[7-05](GOAL-SPECS/STAGE7.md#spec-05) 공통 HTTP 진입과 오류 | 02 | 조건 · 완료 | [공통 계약 confirmed](#b04-contract). 신뢰 UUID·Origin·허용 헤더·중복 키를 guard 전후로 검증한다. 전역 변환·204·잘못된 오류·로그 비식별을 검사한다 |
+| <a id="job-06"></a>[7-06](GOAL-SPECS/STAGE7.md#spec-06) User 전송과 화면 수명 | 05 | 조건 · 완료 | [공통 계약 confirmed](#b04-contract). provider에서 모드를 닫고 요청·방문·원본별 취소를 분리한다. 동일 URL 복원·지연 finally·확정 뒤 GET 실패를 재현한다 |
 
 ### 신원·공간·계정
 

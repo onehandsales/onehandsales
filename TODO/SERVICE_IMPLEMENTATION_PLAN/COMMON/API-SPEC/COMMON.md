@@ -7,7 +7,7 @@
 <a id="architecture"></a>
 ## C01. 책임·계층·모듈 협력
 
-**상태 적용 범위**. 상단 draft는 C01~C14의 상태다. [7-B04의 세 범위](#b04)만 B04-D1에 따라 confirmed이며, 구현과 업무 경로 전환은 미착수다.
+**상태 적용 범위**. 상단 draft는 C01~C14의 상태다. [7-B04의 세 범위](#b04)만 B04-D1에 따라 confirmed다. [격리 구현과 별도 검토](../../EXECUTION_PLAN.md#stage7-b04-review)를 완료했으며 업무 경로는 전환하지 않았다.
 
 `FE page → feature hook → 기능 data-source/HTTP adapter → API client → Nest presentation → application → domain/port → infrastructure` 흐름을 제안한다. 현재 User Web의 메모리 store를 곧바로 HTTP 계약으로 복사하지 않는다. Admin은 별도 `admin-api-client`와 `/admin/api/*` 경계를 유지한다.
 
@@ -375,8 +375,8 @@ DTO 전체 필드와 enum·null 행렬, response/error envelope 호환, 인증/�
 | 확정 범위 | 담당과 구현 선행 | 적용할 계약과 수용선 |
 | --- | --- | --- |
 | [공유](#b04-shared) | BE·User FE 공동 · confirmed | C01~03·05~10의 경계, 요청 수명·출처·전달값·[결과 판독·오류·관측](#b04-result). 아래 [호환표](#b04-exceptions)는 적용 제한, [표본과 검사](#b04-tests)는 양쪽 검증 기준 |
-| [7-05](#b04-http) | BE · confirmed. 7-02 완료, 별도 구현 요청 후 착수 | 전환 대상으로 명시된 HTTP 진입·종료만. Guard 앞 원시 입력, Guard 뒤 DTO, 예산 전달·안전한 응답. [서버 적용 지점](../../BE-TODO/DB-SCHEMA.md#b04-server) |
-| [7-06](#b04-user) | User FE · confirmed. 7-05 구현 및 필수 시험 통과 기록 후 착수 | 한 번의 전송·취소·오류 정규화·화면 적용 조건. [화면 적용 지점](../../FE-TODO/README.md#b04-screen). Admin은 별도 앱 |
+| [7-05](#b04-http) | BE · confirmed. [7-05 필수 시험 통과](../../EXECUTION_PLAN.md#stage7-b04-05) · 별도 검토 완료 | 전환 대상으로 명시된 HTTP 진입·종료만. Guard 앞 원시 입력, Guard 뒤 DTO, 예산 전달·안전한 응답. [서버 적용 지점](../../BE-TODO/DB-SCHEMA.md#b04-server) |
+| [7-06](#b04-user) | User FE · confirmed. 7-05 통과 기록 뒤 격리 구현 · 별도 검토 완료 | 한 번의 전송·취소·오류 정규화·화면 적용 조건. [화면 적용 지점](../../FE-TODO/README.md#b04-screen). Admin은 별도 앱 |
 
 두 작업 모두 **전용 HTTP 없음**. 자체 method·path·업무 DTO·사용자 역할·저장 결과를 생성하지 않는다. 기존 계약을 적용할 위치와 판정 규칙을 제공한다. C04의 전체 집합·부분 조회, C08의 값·파일 의미, C12·13의 개별 예외와 C14의 검증 의무를 보존한다. C11은 당시 인계 기록이다. 공유의 판독·호환표·시험은 05·06 모두에 적용한다. 이 절과 개별 명세가 충돌하면 소유 명세와 구 소비자를 대조해 해결한 뒤 그 경로만 전환한다. 미등록 경로를 공통 합성 성공이나 넓은 권한으로 열지 않는다.
 

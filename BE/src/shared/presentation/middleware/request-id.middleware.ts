@@ -14,6 +14,10 @@ export type RequestWithRequestId = Request & {
 export class RequestIdMiddleware implements NestMiddleware {
   // 기능 : 요청 header의 request id를 이어받거나 새 request id를 생성합니다.
   use(request: Request, response: Response, next: NextFunction): void {
+    // 앞단 전용 수신기가 이미 부여한 추적값을 브라우저 입력으로 덮지 않는다.
+    if ("requestId" in request && request.requestId === response.getHeader(REQUEST_ID_HEADER) &&
+        typeof request.requestId === "string") return next();
+
     // 1. 신뢰 가능한 길이의 incoming request id를 정규화한다.
     const incomingRequestId = this.normalizeRequestId(
       request.header(REQUEST_ID_HEADER)

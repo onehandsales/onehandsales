@@ -1,6 +1,6 @@
 # 서비스 구현 실행 순서
 
-**[7-B03 별도 검토·보완 완료](#stage7-b03-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 3/70묶음 최종 완료. [7-B04 계약 한정 확정](#stage7-b04-confirmation) · 구현 미착수.
+**[7-B04 별도 검토·보완 완료](#stage7-b04-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 4/70묶음 최종 완료. [기존 FE 회귀 잔여](#stage7-b04-regression) · 7-B05 미착수.
 
 > 6단계 5차 당시 기록 · 2026-12-30 KST · **6단계 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 6단계 전체 설계 검토 완료 / 7단계 착수 가능 범위 확정·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](#stage6-round5) · [40건 재판정](#stage6-round5-prior) · [완료와 인계](#stage6-round5-result) · [7단계 70묶음](COMMON/GOAL-WORK-ORDER.md#batches) · [132개 세부 작업](COMMON/GOAL-WORK-ORDER.md#schedule) · [결정 순서](OPEN_QUESTIONS.md#owner-choices). 요구 125·API 143·16영역·설계 29단위·Q 28개. 요구↔API 338·요구↔단위 282·요구↔미결 604·API↔단위 143쌍. 계약 draft. 실제 착수는 별도 요청이 필요하다.
 
@@ -90,7 +90,7 @@
 | 4 | API 윤곽 | [125개 대응/143개후보](API_OUTLINE.md), [공통 계약](COMMON/API-SPEC/COMMON.md)·16개영역 API 정본 | 별도 검토·보완 완료 / 후속 잔여 유지 · draft |
 | 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, [공통 규칙 별도 검토·보완 완료](#design-rules-review-20261223), [5-5 별도 검토·보완 완료](#stage5-5-review-20261223), [5-6 별도 검토·보완 완료](#stage5-6-review-20261224), [5-7 별도 검토·보완 완료](#stage5-7-review-20261224), [5-8 별도 검토·보완 완료](#stage5-8-review-20261224), 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료. [5차 종합과 5단계 완료](#stage5-recheck-5-gate) |
 | 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | [1~5차 검토 완료](#stage6-round5-result) · 계약 draft |
-| 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | [70묶음·132개 작업](#stage7-batches) · [7-B01](#stage7-b01-review) 완료 · [7-B02](#stage7-b02-review) 완료 · [7-B03](#stage7-b03-review) 완료 · [7-B04](#stage7-b04-confirmation) 공통 계약만 confirmed·구현 미착수 |
+| 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | [70묶음·132개 작업](#stage7-batches) · [7-B01](#stage7-b01-review) 완료 · [7-B02](#stage7-b02-review) 완료 · [7-B03](#stage7-b03-review) 완료 · [7-B04](#stage7-b04-review) 완료 · 4/70묶음 |
 | 8 | 전체 통합 검수 | 고객→프로젝트→업무→문서→청구/입금 등 연결 흐름과 세 언어·세션·복귀를 검증, 발견 수정·재확인 | 미착수 |
 | 9 | 제공·배포 준비 | 실행 환경·비밀 설정·백업/복구·관측·사용 안내·필수 정책을 점검하고 제공 환경에서 검수 | 미착수 |
 | 10 | 운영·개선 | 실제 사용 문제·장애·요청을 추적하고 수정·회귀 검증·문서 갱신 | 미착수 |
@@ -9778,3 +9778,235 @@ main `59f5e05d`에서 [구현 기록](#stage7-b02)과 수정 10개·미추적 7�
 3. 최종 대조에서 125개 요구와 143개 API의 정·역 338쌍이 일치했고 직접 HTTP 없는 요구는 30개다. GET 45·POST 63·PUT 20·PATCH 9·DELETE 6, 총 143개다. 계약 확정으로 업무 경로·대응표·작업 배정은 변하지 않았다. 두 영역 오류표의 이전 보완도 draft에 남겼다. 승인 범위를 바꾸는 추가 정책 결정이나 미확인 필수 계약은 없다.
 4. [미결](OPEN_QUESTIONS.md)의 Q-003·020은 권한과 공개 범위, Q-004는 issuer·쿠키·세대·출처, Q-005는 보존·파기, Q-026은 한도·성능·브라우저·실환경, Q-027은 공급자 증거·대사, Q-028은 Admin 수명에서 유지한다. 해당 근거·개별 계약·환경 검증 전에는 실제 연결을 열지 않는다. G06/Office와 기존 자료·정책 대기, UWR-001·002 종결, VoiceOver 음성 검증 제외도 그대로다.
 5. **7-B04 구현 전 계약 최종 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / B04-D1 세 범위만 confirmed / 구현 미착수**. 전체 3/70묶음 완료다. 다음 별도 구현 요청에서 7-05의 격리 진입·오류부터 시작할 수 있다. [필수 시험](COMMON/API-SPEC/COMMON.md#b04-tests) 통과 기록 전 7-06은 대기한다. 실제 코드·시험 작성과 실행, DB·서버·외부 연동은 이번 판정에 포함하지 않는다.
+
+<a id="stage7-b04-05"></a>
+### 7-B04 · 7-05 공통 HTTP 진입과 오류 · 2026-12-30 KST
+
+**7-05 구현·자체 점검·필수 시험 통과.** 이 기록까지 7-06 구현 없음. [B04-D1](COMMON/GOAL-WORK-ORDER.md#b04-contract)·[수용선](COMMON/API-SPEC/COMMON.md#b04-tests) 범위의 격리 구현이다. 묶음 최종 완료는 3/70을 유지한다.
+
+- main·AppModule의 기존 등록을 바꾸기 전에 [기존 호환 시험](../../BE/test/http/legacy-http.spec.ts) 3건을 먼저 통과했다. 기존 Admin 형식 GET·추적 ID와 POST 201 빈 객체·중첩 400을 확인했다. 실제 Admin 자격을 발급하지 않았다.
+- [전용 조립](../../BE/src/shared/presentation/http/http-boundary.ts)은 기본 parser와 구형 CORS를 사용하지 않는 전용 앱에만 먼저 등록한다. [원시 수신](../../BE/src/shared/presentation/http/http-input.ts)·[출처](../../BE/src/shared/presentation/http/http-origin.ts)·[소유 분기](../../BE/src/shared/presentation/http/http-contract.ts)에서 단일 JSON 객체와 안전 정수·단일 query만 연다. 별도 media·배열 query·HEAD 등 미등록 형식은 해당 업무 전환 전에 따로 검증한다. 자격 유효성·인지한 효과·DTO 검증과 허용 오류 매핑은 소유자 책임이다. 실제 경로는 열지 않았다.
+- 실제 loopback Nest 앱에서 raw 중복·UTF-8·63/64/65바이트·필수 0바이트·구형과 다른 무본문·AUTH-05 선행 판정·OPTIONS와 본 요청·Guard → DTO → pipe → handler·filter·연결 중단·예산 소진·민감값 제외·단일 종료 기록을 확인했다. 오류의 status와 code, 미도달 여부를 검사했다. 요청마다 7-02의 단일 예산과 중단 신호를 전달한다. 구형 트랜잭션은 유지한다. RR 종료 뒤 RC 재검사·변경의 마지막 검사·독립 증거는 각 선행 구현과 해당 업무가 맡는다. commit 불명은 503 RESULT_UNKNOWN으로 보냈으며 재실행하지 않았다.
+- B04-I01(보통) · 경로 제어 문자 검사식의 lint 위반을 유니코드 제어 범주로 교체했다. B04-I02(Major) · end 호출과 실제 송신 완료를 구분해 완료 전 예산 소진 시 중단하도록 보완했다. 동기 직렬화 도중 소진, 선언 길이 미달 대기, 첫 바이트 이후 예외·시한을 추가해 재검증했다.
+- BE에서 pnpm.cmd typecheck·lint·exec eslint test --no-error-on-unmatched-pattern·build 통과. run test --runInBand test/http 3개 스위트 89건, 기존 run test --runInBand --runTestsByPath 격리 49개 474건(보호 조회·변경·일반 경계 포함) 통과. 기존 src 시험 중 createNestApplication·DATABASE_URL·new PrismaService가 있는 33개는 기존 DB·서비스 접근 위험 때문에 제외했다. run test:db-permissions 27건과 run test:db-evidence 65건은 전용 임시 PostgreSQL 17.12의 별도 빈 클러스터에서 통과했다. 실제 제품 자격·업무 저장·외부 승인·운영 성능을 입증하지 않는다.
+
+<a id="stage7-b04"></a>
+### 7-B04 · 공통 HTTP와 User 전송 · 2026-12-30 KST
+
+[7-05 선행 통과 기록](#stage7-b04-05) 이후 7-06을 진행했다. **7-B04 구현·자체 점검 완료 / 별도 검토 대기**. 3/70묶음 최종 완료를 유지한다. B04-D1의 공유·05·06 및 해당 공통부의 호환·시험만 confirmed다. C01~C14 전체와 업무 API 143개는 draft다.
+
+**범위와 책임**
+
+- 시작은 main 6ccfbc354a8481dfb7451f29c024ee5ac653e4aa, 로컬 origin/main보다 7커밋 앞섰고 staged·미추적·추적 변경이 없었다. AGENT와 SOFTWARE_AGENT의 현행 계층·API_CONTRACT·TRANSACTION·OBSERVABILITY·주석 및 시험 규칙, BE/AGENTS, PM 036·UXUI 026·목 우선·공통 표현·상태 소유권·접근성 기준을 적용했다. 과거 화면 재현 방침을 현재 요구로 되살리지 않았다. 05의 QUA-002·004·008과 06의 QUA-001~004·007·008 및 연결된 005·006·009~012의 보안·무결성·운영 경계를 유지했다.
+- BE의 [격리 조립](../../BE/test/http/isolated-http.ts)과 [기존 전역 설정](../../BE/src/main.ts)을 분리했다. Express 수신·Nest Guard·interceptor·filter는 presentation에 있다. application에 전달하는 값은 검증된 입력과 기존 port의 예산 등으로 제한한다. 승인 Guard와 validator를 함께 조립하고 handler는 HTTP 문맥의 현재 예산을 확인한 뒤 소유 application을 호출하고 sendHttpReply로 한 번만 종료해야 한다. 이 도구만으로 다른 handler·프록시의 임의 송신이나 실제 자격 검증을 강제하지 않는다.
+- [앱 조립](../../FE/user-web/src/app/providers/user-runtime.ts)에서 기존 AppProviders와 QueryScope는 mock을 명시한다. live는 시험에서만 신뢰 대상과 전송 구현을 주입했다. [client](../../FE/user-web/src/lib/http/user-http.ts)는 확정 여부·대상·이름·한도 검사, 전송 및 실패 분류를, [판독기](../../FE/user-web/src/lib/http/http-response.ts)는 매체·실제 바이트·원시 JSON·오류 쌍을 맡는다. 구형 profile 판별·현재 대상·소수 문자열·공개/제한 자격과 전용 상세는 소유 adapter가 확정해야 한다. 모드 오류 시 fallback, 전역 refresh·재전송, 영속 대기열, 추가 응답 캐시가 없다.
+- [문맥과 제어](../../FE/user-web/src/lib/http/request-lifetime.ts) 및 [방문 hook](../../FE/user-web/src/hooks/use-transport-visit.ts)을 기존 목의 usePreviewVisit과 분리했다. 앱이 접근권 변경 시 문맥을 닫는다. 기능은 실제 방문마다 key를 갱신하고 개별 시도·초안·첫 유효 입력의 복사·명령 키·결과 확인을 소유한다. Query 구독 취소와 방문 종료를 구분한다. 원본별 표지는 캐시 바깥에 두고 변경 송신과 확정 인지 각각에서 폐기한다. 재인가 전에 민감 표시를 열지 않으며 pagehide·복원 시 소유자가 캐시·기밀 입력과 파일을 정리한다. 공통부가 사용자 계정·업무 현재 권한을 자체 판정하지 않는다.
+
+**계약 항목별 대조**
+
+| 근거 | 적용과 확인 |
+| --- | --- |
+| C01·C02·C08·C09, R2·R4 | 합성 경로만 등록했다. 신뢰 UUID·초기 오류·단일 종료·민감값 제외, 수신부터 단일 예산, Guard·직렬화·송신 전후 소진을 나눴다. HTTP 종료로 DB rollback이나 실수신을 추정하지 않는다. |
+| C03·C04·C11, R1·R2 | 중복 원시 헤더·query·중첩 키와 위험 키·정수 손실을 검사한다. 본문 0바이트/415/413을 구별한다. OPTIONS 이름 합집합과 본 요청 조합을 분리했다. AUTH-05의 401 → 출처 오류, FORM 시작/교체 시 헤더, 소유 403 명칭을 분리한다. |
+| C05·C06·C10, R3·R6 | TEAM의 같은 키와 204/미관찰 409, SERVICE 종료 뒤 목록 503과 읽기만 재시도, 설정 신형의 편측 입력 거절, NAV·CSV 전용 헤더/operation, SCHEDULING 형식의 retryable=false, ASSET 길이, 구독형 202 접수를 격리 표본으로 검사했다. HTTP 성공과 원 업무의 확정은 다른 단계다. |
+| C07·C12, R5·R7 | redirect와 출처 변경을 닫고 보낼 때마다 이전 문맥·시한을 확인한다. 세대와 자격 발급 차례, 회전 진행과 새 자격 확인을 분리했다. 화면·Query·모달에 이전 성공·오류·알림·finally가 적용되지 않는다. 재연결은 새 쓰기를 시작하지 않는다. |
+
+**추가 자체 점검과 보완**
+
+| ID·중요도 | 근거·영향·수정과 재검증 |
+| --- | --- |
+| B04-I03 · Major | 실제 Chromium의 교차 출처 204는 본문 헤더가 없고 0바이트여도 body가 빈 스트림이었다. 최초 연결 시험에서 두 204를 protocol로 오판했다. 헤더 부재와 실제 바이트 0을 요구하고 JSON을 읽지 않도록 보완했다. 0·1바이트 단위 시험과 같은 브라우저 경로를 통과했다. |
+| B04-I04 · Major | 헤더 전 소켓 단절에서 앱 fetch 1회가 Chromium 하위 전송을 거쳐 서버에 2회 도착했다. 앱 호출·도착·효과 수를 분리하고 헤더 전과 첫 바이트 후 유실을 별도로 검증했다. 둘 다 변경 결과는 불명이다. 브라우저 동작은 환경마다 다르며 실제 중복 효과 방지는 원 키·명령 결합·원 결과 조회의 책임이다. 전송부에서 임의 키·원장을 만들지 않는다. |
+| B04-I05 · 보통 | 시험 전용 base 추가 뒤 경로 숫자 위치에 의존해 거절·장애 사례가 정상 조회로 바뀌었다. 끝 식별자로 판별하도록 수정해 원래 기대한 401·503을 재현했다. 잘못된 동적 segment도 허용 출처에서 오류를 읽게 하고, TEAM 결과 확인 키 누락을 실행 전 거절했다. |
+| B04-I06 · Major | 정상 회전 직후 새 자격의 두 번째 401이 반복될 여지를 닫았다. 교체 전 자격은 확인을 풀 수 없고 독립 확인 전 추가 회전이 없다. 제출 시점 사본과 저장 중 편집도 분리했다. A → 변경 송신 → B → 확정 → C 후 C/B/A 도착에서 C만 채택됐다. |
+| B04-I07 · 보통 | 응답 추적값이 원 명령 키나 요청 자격과 충돌하면 화면에 남지 않도록 제외했다. 추적값이 없어도 정상 DTO는 채택했다. |
+| B04-I08 · 보통 | 송신 전 toJSON의 루트 변경, 중첩 위험 키, URLSearchParams의 단독 서로게이트 대체가 입력을 바꿀 수 있었다. 세 사례가 모두 fetch까지 도달하는 것을 먼저 재현했다. 직렬화한 객체 루트·중첩 키·query 왕복을 확인해 input·미확정·송신 0회로 거절한다. 같은 세 시험과 실제 브라우저 연결을 다시 통과했다. |
+
+**시험과 인계**
+
+- 06에서 격리 표본을 연동하고 05의 경로 검사를 보완한 후 BE typecheck·lint·시험 lint·build와 앞의 HTTP 시험(최종 3개 91건), 기존 49개 474건, 전용 PostgreSQL 권한 27건·전이 증거 65건을 다시 통과했다. B01-R1~3의 동일 주체·예산·일반 호출 분리, B02-R1~4의 실행자·대기·시한·격리, B03-R1~8의 필수 근거·실제 집합·정리와 복원 제약을 유지했다. 새 HTTP에서 실제 DB의 업무 변경이나 증거를 생성하지 않았다.
+- FE/user-web의 pnpm.cmd typecheck·lint·build와 run test src/lib/http src/hooks/use-transport-visit를 실행했다. 최종 집중 2개 파일 64건 통과. 아래 전체 회귀와 집계 시점이 다르며 합산하지 않는다. 빌드의 오래된 Browserslist 자료와 큰 chunk 안내는 남는다. 운영 번들에 실서버 주소를 넣거나 의존성·환경 파일을 바꾸지 않았다.
+- **B04-I09 · 기존 회귀 잔여(Q-026)**. FE/user-web에서 pnpm.cmd run test --maxWorkers=3 --reporter=dot 실행 당시 264파일 중 246통과·18실패, 2,190건 중 2,109통과·81실패였다. 기존 18개 파일을 --maxWorkers=1로 재실행하고 시작 HEAD의 src·동일 Vitest 설정·의존성으로 따로 실행했다. 비교용 사본에서 tsconfig.node.json이 빠진 첫 시도는 수집 실패(시험 0건)로 제외하고 HEAD에서 보충했다. 두 실행 모두 기본 5초 유지, 127건 중 46통과·81실패였다. 세 실행의 실패 파일·시험명 집합이 모두 일치한다. 작업 트리는 두 번 모두 5초 초과 18건·미리보기 선택 요소 누락 63건, HEAD는 각각 19건·62건이다. 오류 종류가 달랐던 [G67 두 번째 시험](../../FE/user-web/src/pages/bookkeeping-income.test.tsx)은 -t로 단독 실행하자 양쪽 모두 5초 초과였다. 오류 간 인과관계는 미확인이다. 이번 묶음의 변경으로만 발생한 실패는 확인되지 않았다. 기존 시험·제한을 바꾸지 않았으며 전체 회귀는 미통과다. 기존 화면·목의 지연과 act 정리 순서를 분리 진단하고 같은 기본 조건의 전체 시험으로 재확인해야 한다. 격리 전송 수용선과 기존 전체 회귀 판정을 구별한다.
+- 루트에서 node FE/user-web/scripts/check-common-http.mjs로 [브라우저](../../FE/user-web/scripts/check-common-http.mjs)와 [합성 서버](../../BE/test/http/browser-probe.ts)를 서로 다른 loopback 임시 포트로 연결했다. Chromium 148에서 기본 14건, 사전 거절·redirect 차단(다음 주소 호출 0), 헤더 전 유실을 확인했다. 두 서버·브라우저는 시험 전용이다. 별도 격리 빌드로 ko/ja/en 입력 유지, Tab, IME·229, 320px에서 2배 확대 및 터치 제출, 뒤로·앞으로 이동을 확인했다. 해당 미리보기의 API·외부 호출과 페이지 오류는 0건이다.
+- 별도 검토는 등록 누락·별칭과 구형 격리, 원시 경계·취소 직후 과거 응답, credential 전환, 204와 하위 전송 재도착, 인가 전 화면 복원, Query 캐시 제거 뒤 재생성을 집중 확인한다. Q-003·020 실제 접근/공개, Q-004 issuer·세대 쿠키·배포 출처, Q-005 보존, Q-026 실제 헤더·바이트·시간·성능 및 브라우저/프록시/APM, Q-027 공급자 증거, Q-028 Admin 수명은 남는다. 해당 계약·환경과 실제 업무 시험 전에는 연결하지 않는다. G06/Office 대기, UWR-001·002 종결과 VoiceOver 음성 제외도 유지한다.
+
+<a id="stage7-b04-review"></a>
+## 7-B04 · 공통 HTTP와 User 전송 별도 검토 · 2026-12-30 KST
+
+**검토 기준**. main `6ccfbc354a8481dfb7451f29c024ee5ac653e4aa`, 로컬 추적보다 7개 앞섬. 추적 10개 +80/−24, 신규 17개 2,372줄, staged 없음. 시작 시 27개 경로와 내용을 고정해 신규 파일까지 확인했다. 기존 [계약 검토](#stage7-b04-contract)·[승인](#stage7-b04-confirmation)·[구현](#stage7-b04) 기록은 당시 시점이다. [진행 기준](COMMON/GOAL-WORK-ORDER.md#batches)과 [수용 시험](COMMON/API-SPEC/COMMON.md#b04-tests)으로 05, 06, 연결 순으로 판정한다.
+
+- AGENT 진입·역할별 현행 결정과 BE/AGENTS, 소프트웨어의 구조·컨벤션·결정·검토표, PM 036·UXUI 026 이후 제품 기준을 적용했다. 과거 외형 복제·미제공 업무는 추가하지 않았다. 05는 QUA-002·004·008, 06은 QUA-001~004·007·008이다. 두 행 모두 전용 HTTP가 없다. B04-D1의 공유·서버·User 공통부와 호환·시험만 confirmed, C01~C14 전체와 143개 소유 API는 draft다.
+- [서버](../../BE/src/shared/presentation/http/http-boundary.ts)는 shared/presentation에서 기존 ApplicationLogger·예산 port만 소비한다. Nest·Express·Prisma 타입을 업무에 추가하지 않았다. 기존 main·AppModule·Guard·ValidationPipe·EmptyRequestPipe·filter·Admin·저장 경로는 그대로다. 시험용 Nest controller·자격·업무 분기와 Chromium 관측 코드는 시험 경로에만 있다. 제품 번들에서 합성 경로·자격 표식이 검출되지 않았다.
+- [User](../../FE/user-web/src/lib/http/user-http.ts)는 명시적 mock 조립을 유지한다. 격리된 live 전송·판독, [Query 기본값](../../FE/user-web/src/app/providers/user-runtime.ts)과 [수명](../../FE/user-web/src/lib/http/request-lifetime.ts)을 분리했다. 업무 adapter가 DTO 의미를, 화면이 명령·초안·알림·삭제할 표시를 맡는다. 별도 캐시·전역 토큰 갱신·공통 원장·DB 변경이 없다. 두 앱 간 인증 공유도 없다.
+- 한글 역할·기능·API와 주요 순서 주석, 공개 port 의존 방향, 명명·배치·오류 제한·정리 경로를 재검사했다. 유한 바이트에 한해 문자열을 한 방향으로 지나며 객체별 키와 수치 원문을 검사한 뒤 JSON.parse로 문법을 판정한다. 키 집합과 수신 버퍼는 입력 크기에 비례한다. 경계를 넘어 공통 패키지를 만들거나 별도 파서 의존성을 늘리지 않았다. 원문·판독 객체의 순간 메모리, 압축 전 크기와 실제 운영 한도는 Q-026 실측 대상이다.
+
+### 새 발견과 보완
+
+각 행은 최초 재현 또는 소스 대조 → 직접 보완 → 관련 회귀와 최종 판정 순서다. 서버 시험은 [HTTP](../../BE/test/http/http-boundary.spec.ts)·[원시 입력](../../BE/test/http/http-input.spec.ts)·[구형](../../BE/test/http/legacy-http.spec.ts), 웹은 [전송](../../FE/user-web/src/lib/http/user-http.test.ts)·[화면](../../FE/user-web/src/hooks/use-transport-visit.test.tsx)·[실제 연결](../../FE/user-web/scripts/check-common-http.mjs)을 사용했다.
+
+| ID·중요도 | 계약·원인과 영향 | 수정·회귀·판정 |
+| --- | --- | --- |
+| B04-V01 Major | 05 등록. Guard 별도 등록, init·CORS 뒤 재등록과 DTO 실행 종류 누락을 허용하면 앞선 처리나 무분류 업무가 실행될 수 있었다 | [조립](BE-TODO/DB-SCHEMA.md#b04-server)에 소유 Guard를 묶고 앞선 middleware·중복·자동 CORS·parser·잘못된 effect를 거절했다. 빈 앱 시험에서 Nest 기본 hook 1개도 발견해 첫 보완의 전면 거절을 수정했다. 정상 등록·잘못된 조립·handler 0회 재통과. 현재 버전 조건 유지 |
+| B04-V02 Major | C04·R1 사전 요청에서 실제 자격·본문 또는 깨진 segment를 보내도 허용 응답이 나올 수 있었다 | http-origin에서 인증·쿠키·본문 프레이밍과 경로 구문을 허용 직전에 검사하고 실패 시 허용값을 제거했다. 네 반례·실제 분기 혼입·Admin 별도 출처 통과. 동일 출처 GET은 검증한 대상·실제 소켓·Host·Sec-Fetch-Site를 조합하고 전달 헤더를 신뢰하지 않는다 |
+| B04-V03 Major | R6. mapError가 등록하지 않은 예외 문자열을 본문·종료 로그로 전달했다 | http-contract와 http-boundary에서 오류 쌍과 field·retryable을 등록하고 고정 필드만 재구성했다. 미등록 500과 등록 409, logger 실패 시 실행·기록 시도 각 1회 통과 |
+| B04-V04 Major | 05 종료. 소유 응답 누락, NaN·toJSON·Map은 자동 응답·시한 대기·잘못된 성공으로 이어졌다 | interceptor의 미종료 검사, JSON 원값·안전 정수·평문 객체 검사, 직렬화 뒤 예산 재검사. 손상 DTO 500, 동기 지연 503, 이미 시작한 응답 중단 통과 |
+| B04-V05 Major | 06 요청. 중첩 Map·Date·Set·Blob·toJSON 다섯 입력이 다른 값으로 송신됐다 | user-http에서 원 속성값과 직렬화 값을 대조한다. 잘못된 입력은 fetch 0회, 정상 FormData 경계와 기존 입력 규칙 유지 |
+| B04-V06 Major | R4. 중단 신호를 무시한 하위 전송을 기다리면 timeout 뒤에도 호출자가 해제되지 않았다. 문맥 callback 예외도 전송 밖으로 나왔다 | 헤더 수신 대기를 신호와 함께 끝내고 늦은 본문을 취소한다. 현재성 확인 실패는 폐기한다. 타이머·구독·reader 해제, 판독 중 취소와 파싱·decoder 시한, 결과 불명 통과 |
+| B04-V07 Major | I07. 송신 뒤 입력의 헤더·신호 배열을 변경하면 민감값 충돌 검사와 구독 제거가 달라졌다 | 송신한 Headers와 등록한 신호를 고정했다. 원 키와 같은 추적값 폐기·원 구독 해제 통과 |
+| B04-V08 Major | C06·R6. 미완료 Promise를 성공으로 반환하고 오류 쌍의 중복·문자열 false를 미적용 증명으로 사용할 수 있었다 | 동기 판독과 명시적 true만 채택한다. 중복 오류·잘못된 복구 설정은 전송 전 거절한다. http-response의 문자열 검색도 순차 검사로 바꿨다. 비동기 판독·잘린 입력·중첩 키·장문·거짓 승인 반례 통과 |
+| B04-V09 보통 | I04·I06. 기존 관측은 handler 수에 의존했고 최초 제출 시험은 잠근 값과 실제 송신을 따로 확인했다 | Node 수신·브라우저 이벤트를 별도 계수했다. 90 고정 후 999 편집, 같은 키로 확인, SERVICE 미관찰·타 대상·확정과 미송신/불명 구분, 단순 truthy 판독 제거를 회귀로 확인했다 |
+| B04-V10 보통 | I09. 전체 실행 실패가 81건으로 고정되지 않았다. 기존 시험의 시한과 후속 준비 실패가 섞인다 | 아래 동일 소스 비교로 기존 잔여를 분리했다. 05·06 수용선에는 신규 실패가 없다. 기존 회귀는 미해결로 보존한다 |
+
+### 기존 판단 재대조
+
+| 대상 | 독립 확인 결과 |
+| --- | --- |
+| B04-C01·02·03·04 | 01 공통부만 등록, 02 신뢰 UUID 재발급과 기존 middleware 보존, 03 rawHeaders·URL·UTF-8·중복·정수·추가 필드 선검사, 04 OPTIONS와 본 요청의 별도 자격 검사를 확인했다. V01·02 반영 |
+| B04-C05·06·07·08 | 05 원 요청 자동 재전송 0회, 06 분기별 DTO·204·binary, 07 동일 URL·모달·StrictMode·복원과 원본 재생성, 08 수신~송신 단일 예산을 검증했다. V04~09 반영 |
+| B04-C09·10·11·12 | 09 종료별 허용 log/warn/error 한 건, 10 일정 retryable=false 보존, 11 장부 AUTH_ORIGIN_DENIED와 일반 FORBIDDEN·AUTH별 우선순위, 12 고정 URL·cors·no-referrer·redirect error를 대조했다 |
+| B04-R1·2·3·4 | 1 사전 이름 생략·합집합과 실자격 분리, 2 중복 ID·0바이트·415·413 우선, 3 TEAM result 원 키·204·409와 CSV 전용 operation, 4 동기 직렬화·송신 중 소진을 검증했다 |
+| B04-R5·6·7 | 5 live의 자동 재개 금지·Query 마지막 구독 취소와 A→송신→B→확정→C 뒤 C만 채택, 6 네트워크·protocol·효과 불명 구별, 7 같은 로그인 내 access 발급 차례별 회전 1회·늦은 401 무시를 확인했다. 실제 refresh 발급·쿠키 통제는 후속이다 |
+| B04-I01·02·03 | 01 경로 제어 문자·단일 segment, 02 end와 finish 구분·부분 송신 중단, 03 Chromium 빈 스트림과 204의 0·1바이트를 재대조했다 |
+| B04-I04·05·06 | 04 하위 중복 도착 재현, 05 동적 경로와 TEAM 원 키·미관찰, 06 동시 401·회전 직후 새 401과 logout·주체 변경을 검증했다. 이전 성공·거절·알림·finally가 새 화면과 busy에 반영되지 않았다 |
+| B04-I07·08·09 | 07 V07로 기존 추적값 보호 확대, 08 V05·08로 위험 키·원값 손실과 단독 surrogate 경계 보완, 09 V10으로 실패 시험명과 시점을 다시 판정했다 |
+
+### 실행과 기존 회귀 판정
+
+- BE에서 `pnpm.cmd run typecheck`, `run lint`, `exec eslint test --no-error-on-unmatched-pattern`, `run build` 통과. `run test --runInBand test/http`의 신규 반례를 먼저 실행해 8건 실패, 수정 후 100건 통과했다. 추가 조립·분류·동일 출처·로그 시험과 회귀 반복 후 최종 3스위트 106건 통과. 브라우저 계수기의 Server 타입 오류도 수정 후 typecheck를 다시 통과했다.
+- `run test --runInBand --runTestsByPath`는 src 82개 중 createNestApplication·DATABASE_URL·new PrismaService 참조 가능 33개를 제외하고 49스위트 474건 통과했다. 기존 DB·서버 관련 33개는 미실행이다. PostgreSQL 17.12 전용 빈 클러스터에서 `run test:db-permissions` 27건, `run test:db-evidence` 65건 통과. 중복 합산 없이 BE 672건이다. B01-R1~3 주체·일반 호출과 RR 반환 뒤 RC, B02-R1~4 실제 실행자·지연 검사·권한 회수·예산·격리, B03-R1~8 전용 증거·변경 대응·정리·복원 한계를 재대조했다. HTTP가 transaction을 열지 않는다. 업무별 application이 같은 예산을 전달하고 마지막 검사와 필수 이력을 책임진다. ChangeCommitUnknown과 연결 취소로 rollback을 단정하지 않는다.
+- FE/user-web에서 `pnpm.cmd run typecheck`, `run lint`, `run build` 통과. 기존 Browserslist 자료 및 큰 chunk 안내는 남는다. `run test src/lib/http src/hooks/use-transport-visit`에서 최초 8건, 추가 2건, 설정 반례 1건의 실패를 각각 보완했다. 79건 시점에는 login-entry·accessibility-audit·language-menu를 더한 5파일 128건을 통과했다. FormData 경계 추가 후 집중 2파일 80건과 변경 시험 lint·typecheck를 재확인했다. 시점별 실행 수는 합산하지 않는다.
+- `node FE/user-web/scripts/check-common-http.mjs`로 두 임시 loopback 출처의 실제 Nest와 Chromium 148.0.7778.96을 반복 연결했다. 정상·거절·binary·202·204·TEAM·FORM·후속 읽기 등 14개, 금지 사전 요청, redirect 차단 및 유실을 확인했다. 헤더 전 소켓 종료에서 앱 fetch 1회·브라우저 request 이벤트 1회·Node 수신 2회·합성 handler 도달 2회, 실제 업무 저장 0회였다. 하위 전송이 최소 두 번 도착했으며 브라우저 이벤트로 내부 시도 총수를 단정할 수 없다. 첫 바이트 이후 단절도 불명이다. 승인된 소유 명령의 결합·중복 방지·원 결과 확인이 필요하다.
+- 별도 Chromium에서 빌드한 mock 로그인 화면의 320px 폭, 한·일·영 전환, 입력 유지, Tab, 합성 IME·Enter·229, 200% CSS 확대와 터치 초점을 대조했다. 실제 OS 입력기·브라우저 자체 확대·타 브라우저·실배포 credential·프록시·APM·실제 bfcache는 검증 범위 밖이다. VoiceOver 음성 제외를 유지한다.
+
+<a id="stage7-b04-regression"></a>
+
+**B04-I09 / V10 · 실패는 유지한다.** 전체 `pnpm.cmd run test --maxWorkers=4 --reporter=json` 실행 시점 264파일 2,217건 중 2,133통과·84실패(19파일). 최종 추가 시험과 합쳐 전체 통과로 계산하지 않는다. 시작 HEAD의 src·Vitest 설정·package를 별도 경로에 풀고 같은 의존성·기본 5초·동일 worker 수로 시험명을 대조했다. 기존 트리 checkout·설정 변경·skip·제한 연장은 없었다.
+
+| 비교 범위 | HEAD | 현재 | 판정 |
+| --- | --- | --- | --- |
+| 기존 실패 18파일, worker 1 | 127 중 46통과·81실패 | 127 중 45통과·82실패 | 기존 81개 이름 공통. G69의 첫 왕복 1건이 현재에서 추가 시간 초과했으나 전체와 재실행에서는 통과했다 |
+| 전체 실패 19파일, worker 4 | 130 중 49통과·81실패 | 130 중 46통과·84실패 | 현재는 전체 실패명과 일치. 기본 시한 19·선택 요소 누락 65. HEAD는 시한 18·선택 요소 62·초점 기대 1. 차이는 G52 세 건 |
+| G52 파일 단독 | 3실패 | 3실패 | 양쪽에서 최초 시간 초과 뒤 후속 2건의 준비가 실패했다. 마지막 복사 시험을 따로 선택하면 양쪽 통과 |
+| G43·54·56·67 개별 이름 선택 | 1통과·3시간 초과 | 1통과·3시간 초과 | G43 서명만 양쪽 통과. G67 두 번째는 그룹 실행에서 dialog·New Income·선택 요소 등 실패 지점이 바뀌었고 단독은 양쪽 모두 시한 초과 |
+
+- [미리보기 준비](../../FE/user-web/src/test/preview-app.tsx)에서 render 직후 첫 선택 요소를 찾는다. G67 두 번째의 고정 settle만 5.6초다. 진단용 사본에만 render 소요와 settle 잔여를 계측하고 G52·67·69를 3 workers로 실행했다. HEAD 공급자와 현재 AppProviders·QueryScope·user-runtime 조립 모두 10건 중 7통과·3실패. 세 파일 최초 render 포함 구간이 각각 80~87ms와 75~83ms였고 G67 후속 진입에서 양쪽 모두 이전 대기 1건, render 구간 반올림 0ms, 선택 요소 부재였다. timeout이 비동기 act의 완료를 보장하지 않아 unmount 뒤 다음 시험에 영향이 남을 수 있다. 모든 실패가 같은 원인이라고 단정하지 않는다.
+- 전체 실패 84개 이름은 HEAD의 81개와 HEAD G52 재현 3개의 합집합이다. 비교본·현재의 19개 시험과 공통 준비 파일은 동일하며 mock의 생성자와 Query 옵션도 같다. 기존 화면을 live로 바꾸지 않았다. G69 첫 왕복은 현재 단독 두 번 중 한 번 시한 초과했고 HEAD 두 번과 추가 양쪽 재실행·전체에서 통과했다. 부하 민감성과 관련된 별도 잔여로 둔다. B04 공통 수용 시험과 관련 로그인·입력·수명·실연결은 독립 통과해 이 묶음의 차단 조건으로 보지 않는다. Q-026과 해당 화면 전환·통합 검수 전에는 실제 대기 종료, 시계 제어, cleanup 격리와 전체 회귀를 재검증한다. 기존 화면 전체의 정상 판정은 보류한다.
+
+<details>
+<summary>전체 실패명과 원본 파일 19개 · 기존 81건 및 G52 3건</summary>
+
+각 파일의 시험명을 전체 실행 순서로 기록했다. T는 5초 초과, P는 미리보기 선택 요소 누락이다. 이 표는 전체 실행의 오류 분류만 표시한다.
+
+- [app/router/contract-lifetime.test.tsx](../../FE/user-web/src/app/router/contract-lifetime.test.tsx) · 14건
+  - T · `G40–G43 final returns the signed contract from dashboard activity and search`
+  - P · `G43 captures the latest signature name and locks the submitted intent`
+  - P · `G43 blocks IME confirmation and consecutive composition`
+  - P · `G43 retires signature controls immediately on close`
+  - P · `G43 validates names and preserves retry identity and external focus`
+  - P · `G43 rejects overlong names and replaces an edited failed intent`
+  - P · `G43 preserves committed signature across query failure and restores owned focus`
+  - P · `G43 blocks stale route and scope signatures and cancels pending failure`
+  - P · `G42 isolates guide steps and external focus`
+  - P · `G42 rejects old preview close and stale conversion open`
+  - P · `G42 rejects previous conversion controls after reopen and route change`
+  - P · `G42 retains conversion result across query failure and IME boundaries`
+  - P · `G42 returns owned conversion focus and preserves outside focus`
+  - P · `G42 blocks guide controls immediately after opening preview`
+- [app/router/invoice-content-entry.test.tsx](../../FE/user-web/src/app/router/invoice-content-entry.test.tsx) · 2건
+  - T · `G58 keeps item edits local until Save and preserves service copies on reentry`
+  - P · `G58 preserves saved attachments on invalid file selection and clears errors on draft cancel`
+- [app/router/invoice-delivery.test.tsx](../../FE/user-web/src/app/router/invoice-delivery.test.tsx) · 4건
+  - T · `G61 shows future-date error then schedules and cancels the saved invoice`
+  - P · `G61 keeps sending separate from payment and discards abandoned compose drafts`
+  - P · `G61 restores the actual delivery trigger when dismissing an error`
+  - P · `G61 focuses the delivery input when returning from confirmation`
+- [app/router/invoice-receipt.test.tsx](../../FE/user-web/src/app/router/invoice-receipt.test.tsx) · 5건
+  - T · `G62 retries one partial payment then records an independent remaining payment`
+  - P · `G62 keeps the captured subscription block and opens only local payment settings`
+  - P · `G62 discards cancelled payment inputs and restores menu focus`
+  - P · `G62 focuses the payment input when returning from confirmation`
+  - P · `G62 returns from subscription payment settings to the original invoice actions`
+- [app/router/proposal-entry.test.tsx](../../FE/user-web/src/app/router/proposal-entry.test.tsx) · 7건
+  - T · `G38 separates saved expiry from cancelled send drafts and mock-send retries`
+  - P · `G39 keeps acceptance and archive independent through retries, navigation and project lookup`
+  - P · `G37 follow-up cancels only the open color draft while retaining other unsaved style fields`
+  - P · `G38 follow-up prevents invalid date rollover and calendar navigation outside supported years`
+  - P · `G36 review isolates Type and Industry catalog filters`
+  - P · `G36 review closes project filters without clearing applied IDs or restoring stale panels`
+  - P · `G38 review blocks expiration and send submission until IME composition ends`
+- [features/bookkeeping/data/overview-connected.test.ts](../../FE/user-web/src/features/bookkeeping/data/overview-connected.test.ts) · 1건
+  - T · `G68/G69 consumes receipt IDs once, preserves prepared snapshots and recomputes changed ledger totals`
+- [features/invoices/data/invoice-settings-ledger.test.ts](../../FE/user-web/src/features/invoices/data/invoice-settings-ledger.test.ts) · 1건
+  - T · `G55/G56 preserves receipts, ledger totals and prepared CSV while new documents copy current defaults`
+- [features/invoices/data/invoice-time-store.test.ts](../../FE/user-web/src/features/invoices/data/invoice-time-store.test.ts) · 1건
+  - T · `G59 pins failed snapshots, rejects bad ranges and preserves old imports after source changes`
+- [features/proposals/data/proposal-automation.test.ts](../../FE/user-web/src/features/proposals/data/proposal-automation.test.ts) · 1건
+  - T · `G54 cancels writes, isolates workspaces and preserves same-app records until reset`
+- [pages/bookkeeping-bank.test.tsx](../../FE/user-web/src/pages/bookkeeping-bank.test.tsx) · 4건
+  - T · `G70 cancels pending attempts and never restores old consent drafts from history`
+  - P · `G70 recovers invalid bank URLs and supports the empty expense entry`
+  - P · `G70 isolates workspace changes and member access from a pending owner attempt`
+  - P · `G70 lets readers inspect the introduction without creating an attempt`
+- [pages/bookkeeping-batch.test.tsx](../../FE/user-web/src/pages/bookkeeping-batch.test.tsx) · 1건
+  - T · `B10 G63–G64 preserves one category and expense chain with isolated scopes and originals`
+- [pages/bookkeeping-connected.test.tsx](../../FE/user-web/src/pages/bookkeeping-connected.test.tsx) · 1건
+  - T · `G63–G67 reads G62 receipts once and preserves invoice values and the exact ledger return context`
+- [pages/bookkeeping-export.test.tsx](../../FE/user-web/src/pages/bookkeeping-export.test.tsx) · 1건
+  - T · `G68 retries once, blocks composing actions and abandons generation on close`
+- [pages/bookkeeping-income.test.tsx](../../FE/user-web/src/pages/bookkeeping-income.test.tsx) · 2건
+  - T · `G67 saves and deletes the same income ID, recovering failures without duplicating totals`
+  - P · `G67 discards canceled drafts and late requests and distinguishes empty, errors and permissions`
+- [pages/bookkeeping-overview.test.tsx](../../FE/user-web/src/pages/bookkeeping-overview.test.tsx) · 1건
+  - T · `G69 discards stale context and separates query failure, permission and empty data`
+- [pages/invoice-payments.test.tsx](../../FE/user-web/src/pages/invoice-payments.test.tsx) · 8건
+  - T · `G56 retries initial account and callback failures without duplicate connections`
+  - P · `G56 preserves saved toggle on failure and discards verification on history travel`
+  - P · `G56 blocks composing submissions and cancels an unfinished local connection`
+  - P · `G56 distinguishes denied, read failure and expired codes and retains the connected account`
+  - P · `G55–G56 completes the connected UI journey while preserving query and raw amounts`
+  - P · `G56 locks the switch until the saved connection has been reread`
+  - P · `G55–G56 keeps settings fixed and renders verification in the existing payment dialog`
+  - P · `focuses the first enabled verification digit after each payment step`
+- [pages/proposal-automation.test.tsx](../../FE/user-web/src/pages/proposal-automation.test.tsx) · 26건
+  - T · `G54 separates child persistence from parent drafts and keeps IDs through public navigation`
+  - P · `G54 handles IME cancellation, validation and retries without stale success or duplicates`
+  - P · `G54 discards modal drafts on navigation, forward history and denied or failed queries`
+  - P · `G54 cancels an in-flight save and gives intentional additions independent rule IDs`
+  - P · `G54 uses a single modal when switching between settings and the rule form`
+  - P · `G54 review preserves consecutive field input and one submission`
+  - P · `G54 review isolates child close and composition confirmation`
+  - P · `G54 review blocks a submit immediately after router navigation`
+  - P · `G54 review recovers a committed rule without a second create`
+  - P · `G54 review pins the last reminder input and retries only a committed lookup`
+  - P · `G54 review rejects recovered retries and preserves external focus`
+  - P · `G54 review preserves drafts through publication and blocks replaced contexts`
+  - P · `G54 review owns field errors, composition restarts and edited retry intents`
+  - P · `G54 review cancels before commit and rejects departed scopes`
+  - P · `G54 review rechecks archive and member permission at the handler and store`
+  - P · `G54 review blocks old public links and old entry callbacks after history changes`
+  - P · `extra review G54 restores Edit inputs focus while preserving external focus (false)`
+  - P · `extra review G54 restores Edit inputs focus while preserving external focus (true)`
+  - P · `extra review G54 disables Edit inputs after query-error`
+  - P · `extra review G54 disables Edit inputs after archived`
+  - P · `extra review G54 retains focus when parent inputs disappear on lookup error (false)`
+  - P · `extra review G54 retains focus when parent inputs disappear on lookup error (true)`
+  - P · `extra review G54 resolves pending Edit focus after query-error with external focus false`
+  - P · `extra review G54 resolves pending Edit focus after archived with external focus false`
+  - P · `extra review G54 resolves pending Edit focus after query-error with external focus true`
+  - P · `extra review G54 resolves pending Edit focus after archived with external focus true`
+- [pages/scheduling-edit.test.tsx](../../FE/user-web/src/pages/scheduling-edit.test.tsx) · 3건
+  - T · `G52 saved editing and real clipboard outcomes saves confirmation independently, cancels edits, and discards drafts on history with the same ID`
+  - P · `G52 saved editing and real clipboard outcomes retries a failed save, prevents IME commit, and recovers malformed URL state`
+  - P · `G52 saved editing and real clipboard outcomes copies the actual ID URL and rejects permission/stale results without changing bookings`
+- [pages/scheduling-public.test.tsx](../../FE/user-web/src/pages/scheduling-public.test.tsx) · 1건
+  - T · `G53 public booking journey shows read failure and retry separately from restricted/empty views and discards stale requests`
+
+</details>
+
+### 최종 판정과 인계
+
+**7-B04 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 기존 회귀 및 후속 미결·검증 잔여 구분 유지**
+
+1. 7-05·7-06 각 행과 격리 연결 통과. 서버 보완 뒤 HTTP·User·실제 연결을 재실행하고 변경 경계 전체를 재대조했다. 전송 1회와 원 효과 1회, 202와 최종 성공, 204 뒤 GET 실패와 재실행을 구분한다. 신규 사용자 결정 없이 한정 범위 완료·커밋 가능, 4/70묶음 완료다.
+2. [공통 예외](COMMON/API-SPEC/COMMON.md#b04-exceptions)와 API_OUTLINE 양방향 125요구·338쌍, 독립 HTTP 없음 30개, 16영역 143개 경로(GET 45·POST 63·PUT 20·PATCH 9·DELETE 6)를 대조했다. 추가·제거·계약 승격 없음. Q-003·020 접근과 공개, Q-004 issuer·세대·배포 쿠키, Q-005 보존·파기, Q-026 환경과 복원·부하, Q-027 공급자 증명, Q-028 Admin은 유지한다. 기존 업무 경로나 인증·공급자·실제 DB로 전환한 증거로 사용하지 않는다.
+3. 다음 [7-07](COMMON/GOAL-WORK-ORDER.md#job-07)의 직접 선행 04는 완료했다. 전용 HTTP 없음. 별도 요청에서 [기존 자격](COMMON/DB-SCHEMA/AUTH.md)과 관련 draft, ADM-001·AUTH-001·002·003·006, Q-003·004·005의 적용 범위를 먼저 확인한다. 합성 자료와 빈 격리 환경에서 기존 User·외부 주체·기기·세션의 귀속, 정지선·세대·회전 이력 공백을 대조하고 불명 자료는 격리한다. 구 소비자 호환·백업과 복원·구 쓰기 중단·실행권 제한·되돌림 근거, 해당 정책과 필요한 계약 합의 전에는 실자료 이행·자격 전환을 열지 않는다. 이번에 7-B05 계약이나 구현은 시작하지 않았다.

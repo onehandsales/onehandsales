@@ -18,6 +18,7 @@ import { createTeamStore, TeamContext } from "@/features/team";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { PreviewContext } from "@/features/preview/data/preview-context";
+import { selectUserRuntime } from "./user-runtime";
 import { createPreviewRuntime } from "@/mocks/create-preview-runtime";
 import { PublicProvider } from "@/features/public-web";
 import { createAuthStore, AuthContext } from "@/features/mock-auth";
@@ -28,7 +29,8 @@ import { createTimeStore, TimeContext } from "@/features/time-tracking";
 
 // 기능 : 새 앱 전체에 로컬 목 공급자만 조립하고 브라우저 새로고침마다 seed를 새로 만든다.
 export function AppProviders({ children }: { children: ReactNode }) {
-  const [runtime] = useState(createPreviewRuntime);
+  // 공개 빌드는 목 실행만 조립한다. 환경 누락을 다른 모드로 해석하지 않는다.
+  const [runtime] = useState(() => selectUserRuntime("mock", { mock: createPreviewRuntime }));
   const [scheduling] = useState(() => createSchedulingStore(runtime));
   // 기능 : 예약 저장소를 앱의 실행 문맥 수명에 연결한다.
   useEffect(function connectSchedulingScope() { return scheduling.connect(); }, [scheduling]);
