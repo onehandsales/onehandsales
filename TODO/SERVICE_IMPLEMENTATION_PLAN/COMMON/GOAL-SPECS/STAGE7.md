@@ -28,6 +28,8 @@ DB 기호는 [BE 대상표](../../BE-TODO/DB-SCHEMA.md)의 모델 집합이다. 
 
 ## 세부 작업 132개
 
+07은 [기존 네 표와 AuthSessionEvent·발급 순번](../DB-SCHEMA/AUTH.md#b05-migration)의 내부 이행이다. [2026-12-30 사용자 승인](../../EXECUTION_PLAN.md#stage7-b05-confirmation)은 빈 격리본과 합성 자료에 한정한다. 구현 미착수. [격리·실자료·전환](../GOAL-WORK-ORDER.md#b05-contract)을 분리한다. 08·10·17이 07을 직접 소비한다. 17의 주소·가입 시도와 이후 challenge·삭제 확인은 07에 포함하지 않는다.
+
 05·06에는 전용 HTTP가 없다. [B04-D1](../GOAL-WORK-ORDER.md#b04-contract)로 [공유 전송·05·06의 공통부](../API-SPEC/COMMON.md#b04)만 confirmed다. [05 필수 시험 통과](../../EXECUTION_PLAN.md#stage7-b04-05) 기록 뒤 06을 구현했다. [7-B04 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage7-b04-review).
 
 | 번호·책임 | 관련 요구 | 소유 계약 또는 연결 근거 | DB 정본 | 우선 Q |
@@ -38,7 +40,7 @@ DB 기호는 [BE 대상표](../../BE-TODO/DB-SCHEMA.md)의 모델 집합이다. 
 | <a id="spec-04"></a>[7-04](../GOAL-WORK-ORDER.md#job-04) 기반 | QUA-005·QUA-008·QUA-010·QUA-011 | 전용 HTTP 없음 | [COMMON](../DB-SCHEMA/COMMON.md) | 05·26 |
 | <a id="spec-05"></a>[7-05](../GOAL-WORK-ORDER.md#job-05) 기반 | QUA-002·QUA-004·QUA-008 | 전용 HTTP 없음 | [COMMON](../DB-SCHEMA/COMMON.md) | 04·26 |
 | <a id="spec-06"></a>[7-06](../GOAL-WORK-ORDER.md#job-06) 화면 | QUA-001·QUA-002·QUA-003·QUA-004·QUA-007·QUA-008 | 전용 HTTP 없음 | [COMMON](../DB-SCHEMA/COMMON.md) · [READ_MODELS](../DB-SCHEMA/READ_MODELS.md) | 04·26 |
-| <a id="spec-07"></a>[7-07](../GOAL-WORK-ORDER.md#job-07) 기반 | ADM-001·AUTH-001·AUTH-002·AUTH-003·AUTH-006 | 전용 HTTP 없음 | [AUTH](../DB-SCHEMA/AUTH.md) | 03·04·05 |
+| <a id="spec-07"></a>[7-07](../GOAL-WORK-ORDER.md#job-07) 기반 | ADM-001·AUTH-001·AUTH-002·AUTH-003·AUTH-006 | 전용 HTTP 없음 | [AUTH 격리 이행](../DB-SCHEMA/AUTH.md#b05-migration) | 03·04·05 |
 | <a id="spec-08"></a>[7-08](../GOAL-WORK-ORDER.md#job-08) 서버 | ADM-001·ADM-002 | [AUTH-08](../../COMMON/API-SPEC/AUTH_API.md#api-auth-08) | [AUTH](../DB-SCHEMA/AUTH.md) | 04·28 |
 | <a id="spec-09"></a>[7-09](../GOAL-WORK-ORDER.md#job-09) 화면 | ADM-001·ADM-002 | 참조 7-08 | [AUTH](../DB-SCHEMA/AUTH.md) | 04·28 |
 | <a id="spec-10"></a>[7-10](../GOAL-WORK-ORDER.md#job-10) 기반 | NAV-001·TEAM-001·TEAM-003·TEAM-004 | 전용 HTTP 없음 | [WORKSPACE_TEAM](../DB-SCHEMA/WORKSPACE_TEAM.md) | 03·05 |

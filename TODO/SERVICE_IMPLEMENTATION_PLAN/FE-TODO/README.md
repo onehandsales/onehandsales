@@ -44,3 +44,12 @@
 격리 시험에서 오프라인 제출 → 이탈·계정 교체 → 재연결과 송신 → 오프라인 → 재연결을 구분한다. 첫 경우 옛 요청 0회, 둘째 변경 추가 송신 0회다. 공유 조회에서 한 구독만 해제한 뒤 다른 구독의 판독과 마지막 해제 시 자원 반환도 확인한다.
 
 검증 출발점은 [방문 수명](../../../FE/user-web/src/features/preview/hooks/use-preview-visit.ts), [장부 변경](../../../FE/user-web/src/features/bookkeeping/hooks/use-bookkeeping-mutation.ts), [서비스 재시도](../../../FE/user-web/src/app/router/service-lifetime.test.tsx), [설정 반입](../../../FE/user-web/src/pages/integrations/import-lifetime.test.tsx), [계정 삭제](../../../FE/user-web/src/app/router/account-deletion-lifetime.test.tsx)다. 관찰한 목 동작과 별도로 [전송 시험](../COMMON/API-SPEC/COMMON.md#b04-tests)을 추가 검증한다. [Admin client](../../../FE/admin-web/src/lib/admin-api-client.ts)와 [인증 상태](../../../FE/admin-web/src/features/auth/auth-provider.tsx)는 공유하지 않는다. Q-028은 08·09의 책임으로 남는다.
+
+<a id="b05-return"></a>
+## 07 · 기존 세션 전환이 화면에 미치는 영향
+
+07에서 화면을 변경하지 않는다. [현재 소비자](../EXISTING_BACKEND.md#b05-source)와 [세대 선택 후보](../COMMON/API-SPEC/AUTH_API.md#browser-context)를 구분한다. User 목의 가입·Google/Apple 안내·조건부 추가 인증·복귀, Admin의 직접 입력과 보호 화면은 유지한다. 앱 사이에 토큰·QueryClient·저장 키·이전 요청을 공유하지 않는다.
+
+- [발급 차례](../../../FE/user-web/src/lib/http/request-lifetime.ts)는 한 문맥에서 access가 바뀌는 순서다. 정상 refresh는 같은 서버 loginVersion의 사건 판만 올리고, 재로그인은 새 세대를 사용한다. 계정·공간·소속·로그인 문맥 변경과 발급 차례 교체를 분리한다. 동시 401의 회전 합류는 후속 계약에서 허용한 경우뿐이다. 늦은 이전 401·성공·실패·finally로 새 자격·캐시·알림을 건드리지 않는다.
+- 현재 401은 민감 표시와 자동 복원을 막고 안전한 내부 목적지만 보존해 재인증한다. 현재 403은 비활성 계정과 대상 권한 거절을 구분하고 404는 숨겨진 대상의 존재를 추측하지 않는다. 문맥·권한을 잃은 원본과 관련 캐시를 닫고 새 접근을 검증한다. 공통 전송은 자동 refresh·원 요청 재전송을 하지 않는다. 응답 소실은 미실행 증거가 아니다. 확인된 저장 뒤 조회만 실패하면 조회만 다시 한다.
+- 구형 JWT·고정 쿠키의 늦은 도착과 새 선택값 혼입, JS 취소 뒤에도 처리되는 Set-Cookie, 외부 복귀·직접 URL·탭 재개를 실제 전환 전에 검사한다. 조회 결과나 로컬 logout만으로 서버 세션 종료를 표시하지 않는다. Admin의 2xx 본문 검증·늦은 응답 차단은 Q-028이다. [B04 기존 회귀](../EXECUTION_PLAN.md#stage7-b04-regression)는 내부 이행 시험과 분리하고 해당 화면·통합 전 기본 시한과 사용자 입력·언어·초점·복귀를 재검증한다.

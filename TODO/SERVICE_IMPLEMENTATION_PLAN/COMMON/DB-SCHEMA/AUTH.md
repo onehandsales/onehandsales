@@ -53,7 +53,7 @@
 | lastLoginAt | 시각? | 마지막 성공 로그인 시각. refresh·me로 갱신하지 않음 |
 | jobSelectOnboardingCompletedAt | 시각? | 기존 직무 선택 완료 시각, NULL은 해당 기록 없음. 현재 회사 설정 완료 근거로 사용 금지 |
 | deletedAt | 시각? | 계정 삭제 표시 시각, NULL은 표시 없음. 비어 있지 않으면 status와 무관하게 차단 |
-| authCutoffOrder **신규 후보** | BigInt / bigint 0 | 계정 전체의 이전 인증 시도를 무효화한 서버 순번. 최초·이행 전 0, 정지·해제·삭제 시 User port가 갱신하고 해제 후에도 유지 |
+| authCutoffOrder **신규 후보** | BigInt / bigint 0 | 계정 전체의 이전 인증 시도를 무효화한 서버 순번. 신규 계정은 0, 구 계정은 [이행 대조](#b05-migration) 전 NULL. 정지·해제·삭제 시 User port가 갱신하고 해제 후에도 유지 |
 
 기존 단일 인덱스 platformRole·status·createdAt은 역할/상태/생성 시각 조회용이다. 07/08은 PK를 사용한다. email에 UNIQUE를 소급하지 않는다. 인증은 ACTIVE이고 deletedAt이 NULL인 경우만 허용한다. 정지·해제(ACTIVE ↔ SUSPENDED)와 삭제 표시(두 상태 → DELETED)는 승인된 계정 처리에서만 가능하다. 차단 시 활성 세션 회수, 해제 시 재인증, 삭제에서 자동 복원 금지라는 제안이다. 삭제 **요청**은 이 전이가 아니다. 실제 탈퇴와 보존은 5-3/Q-005의 후속 판단이다. 관리자 변경은 별도 권한 근거가 필요하며 02~04 요청으로 승격할 수 없다. 정지·삭제 확정은 같은 계정 잠금 아래 authCutoffOrder를 높여 아직 기기가 없는 진행 중 인증까지 차단하고 모든 활성 세션을 닫는다. 해제 T에서도 같은 잠금 아래 새 순번으로 차단선을 올린다. 정지 중 접수되어 해제 후 도착한 인증·발급 결과까지 거절하고 이미 닫힌 세션·기기는 살리지 않는다. DELETED와 deletedAt의 모순은 격리 후 보정한다. 기존 주소를 다른 주체가 제시해도 삭제 계정 복구·신규 생성·유일키 해제를 자동 처리하지 않는다. 02/04 일반 가입은 검증된 입력·공급자에서 표시값을 얻고 신뢰된 요청 환경과 허용한 기본값을 구분한다. 현 04의 US→USD, 그 외 KR→KRW는 구현 관찰이다. 신규 경로에 적용할 국가·통화 기본값은 회사 설정 정책과 대조하며 임의로 일본어 또는 접속 위치만으로 기존 거래/계정 통화를 바꾸지 않는다. 최초 가입과 최근 로그인 메타데이터는 서로 구분한다.
 
@@ -122,7 +122,7 @@ User 1→연결 0..N. 기존 UNIQUE(provider, providerUserId)로 한 주체의 �
 | lastSeenAt | 시각? | 등록 또는 같은 기기 확인 시각, 미기록 NULL |
 | replacedAt | 시각? | 교체 처리 시각, 교체 전 NULL |
 | revokedAt | 시각? | 직접 회수 시각, 직접 회수 전 NULL |
-| lastAuthOrder **신규 후보** | BigInt / bigint 0 | 계정·슬롯에서 마지막으로 확정한 신규 로그인 또는 발급 차단 순번. 0은 과거 행, 시간·인증 자격이 아님 |
+| lastAuthOrder **신규 후보** | BigInt / bigint 0 | 계정·슬롯에서 마지막으로 확정한 신규 로그인 또는 발급 차단 순번. 구 행은 이행 대조 전 NULL, 이전 요청 차단을 입증한 시작점만 0. 시간·인증 자격이 아님 |
 
 User 1→기기 0..N. 기존 인덱스 userId는 계정별 탐색, (userId, deviceSlot, status)는 활성 슬롯, (userId, deviceIdHash)는 같은 기기 조회용이다. 현행은 최신 생성 행 선택으로 동시 등록을 배제하지 못한다. 슬롯 정책 유지 시 **제안**은 ACTIVE에만 UNIQUE(userId, deviceSlot), 세션 소유 FK용 UNIQUE(userId, id), 해시 형식 CHECK, ACTIVE는 두 종료 시각 NULL, REPLACED는 replacedAt만, REVOKED는 revokedAt만 존재하고 종료 시각 ≥ createdAt인 CHECK다. 상태는 ACTIVE → REPLACED 또는 REVOKED로만 이동하며 해당 기기 활성 세션을 동시에 회수한다. 슬롯 재등록은 새 행이다. 같은 슬롯의 서로 다른 기기를 묵시 교체하지 않는다. 같은 사용자·같은 기기 해시가 **다른 슬롯**에도 나타나면 기존 슬롯을 임의로 회수하거나 합치지 않는다. 현행 해시 인덱스는 비유일이며 슬롯 간 동시 허용은 Q-004에서 확인한다. lastAuthOrder ≥ 0 CHECK, (userId, deviceSlot, lastAuthOrder DESC) 조회 후보는 종료된 행까지 포함한다.
 
@@ -139,8 +139,8 @@ User 1→기기 0..N. 기존 인덱스 userId는 계정별 탐색, (userId, devi
 | lastUsedAt | 시각? | 생성·회전 시각, 기록 전 NULL. 모든 GET의 접근 추적값이 아님 |
 | expiresAt | 시각 | 서버가 발급/회전 시 now + 세션 TTL로 계산한 절대 만료 시각 |
 | revokedAt | 시각? | 명시 회수 시각, 만료만으로는 설정하지 않음 |
-| loginVersion **신규** | Int / integer 0 | 기존 세션 호환 세대 0, 새 로그인은 1부터. 같은 행에 재로그인할 때 증가, 일반 refresh에서는 유지 |
-| eventRevision **신규** | BigInt / bigint 0 | 이 세션의 내부 보안 사건 순번. 최초 0, 상태/발급/회전마다 +1, 0 이상 CHECK. 로그인 세대와 분리 |
+| loginVersion **신규** | Int / integer, 명시 입력 | 기존 기준점 전용 0, 새 로그인은 1부터. 같은 행에 재로그인할 때 증가, 일반 refresh에서는 유지 |
+| eventRevision **신규** | BigInt / bigint 0 | 이 세션의 내부 보안 사건 순번. 이행 대조 전 NULL. 최초 0, 이후 상태/발급/회전마다 +1, 0 이상 CHECK. 로그인 세대와 분리 |
 
 [5-3 영수증](#deletion-confirmation)의 세션 귀속은 같은 회수 T에서 검사하고 세대와 함께 불변 사본으로 남긴다. 영수증만을 위한 UNIQUE(userId,id)와 장기 FK는 두지 않는다.
 
@@ -151,7 +151,7 @@ User 1→기기 0..N. 기존 인덱스 userId는 계정별 탐색, (userId, devi
 
 User·기기 각 1→세션 0..N. 기존 독립 FK 둘은 서로 다른 소유자를 DB 수준에서 배제하지 못한다. 제안은 (userId, authDeviceId) → AuthDevice(userId, id) 복합 FK로 기기 단독 FK를 대체하고 사용자 FK를 유지한다. 기존 userId·authDeviceId·status·expiresAt 각각의 인덱스는 계정/기기별 회수·상태 조회·만료 조회용이다.
 
-- **제안** 활성 기기당 재사용 세션 1개 정책에 한해 ACTIVE 행의 authDeviceId 부분 UNIQUE, NULL 아닌 refreshTokenHash UNIQUE로 동시 생성과 회전값 중복을 막는다. 만료된 ACTIVE는 새 발급 전에 EXPIRED로 정리하며 시계를 부분 인덱스 조건에 넣지 않는다. 해시 형식, loginVersion ≥ 0, expiresAt > createdAt, REVOKED와 revokedAt IS NOT NULL이 동치, ACTIVE는 refreshTokenHash IS NOT NULL과 소문자 hex 64자 모두 필수·종료 상태는 해시 NULL, 회수 시각 ≥ 생성 시각을 CHECK로 둔다. 기존 미정리 행부터 확인한다.
+- **제안** 기기당 활성 세션 1개 정책을 택할 때만 ACTIVE 행의 authDeviceId 부분 UNIQUE로 동시 생성을 막는다. 별도로 NULL 아닌 현재 refreshTokenHash의 부분 UNIQUE는 해시로 찾은 세션이 한 건이어야 하므로 기기 정책과 독립이다. 이 키는 과거 해시의 재사용 여부를 증명하지 않는다. 만료된 ACTIVE는 새 발급 전에 EXPIRED로 정리하며 시계를 부분 인덱스 조건에 넣지 않는다. 해시 형식, loginVersion ≥ 0, expiresAt > createdAt, REVOKED와 revokedAt IS NOT NULL이 동치, ACTIVE는 refreshTokenHash IS NOT NULL과 소문자 hex 64자 모두 필수·종료 상태는 해시 NULL, 회수 시각 ≥ 생성 시각을 CHECK로 둔다. 기존 미정리 행부터 확인한다.
 - ACTIVE → ACTIVE는 유효한 회전/재로그인만 허용한다. 만료 도달 즉시 접근을 거절하고 정리 시 EXPIRED로, 06·교체·자격 차단 시 REVOKED로 바꾼다. 두 종료 상태는 복구 불가이며 재인증은 새 행을 사용한다. active session을 찾지 못해도 refresh로 새 세션을 만들 수 없다.
 - 현재 [보안 어댑터](../../../../BE/src/modules/auth/infrastructure/security/node-secure-token.service.ts)는 난수 48바이트의 base64url refresh 원문과 HMAC-SHA256 64자리 hex를 쓴다. 설정 미지정 시 JWT 키 fallback이 있어 키 분리·교체 시 기존 비교값과 발급 자격의 만료/재인증 계획이 선행되어야 한다. 신규 의도용 키를 JWT에 재사용하지 않는다. 비밀번호·제공자 원문·인증 코드·쿠키·복구 proof·JWT·응답 전문을 DB/로그/일반 중복 캐시에 저장하지 않는다. 기기 비교 키를 바꾸면 동일 기기를 새 기기로 오인할 수 있어 이전 키 판별과 재등록·기존 슬롯 충돌 확인이 필요하다.
 
@@ -189,11 +189,12 @@ User·기기 각 1→세션 0..N. 기존 독립 FK 둘은 서로 다른 소유�
 - 05는 해시로 찾은 세션의 id·userId·기기 FK·loginVersion·이전 해시·ACTIVE·revokedAt NULL·expiresAt > 판정 시각과 활성 기기·미삭제 활성 계정을 같은 T에서 검사한다. 조건부 쓰기 0행이면 새 자격을 내보내지 않는다. 06은 같은 소유·세션·세대와 유효성을 검사하되 **직전 refresh 해시 일치**를 요구하지 않는다. 계정 정지/회수와 업무 변경도 최종 권한 확인을 같은 확정 경계에 둔다. 조회는 한 일관된 시점의 결과만 보장한다. 서버 회수와 기기 교체가 먼저 끝나면 과거 JWT·해시 모두 401이다. 같은 세대의 갱신만으로 기존 access를 일괄 무효화하지 않으므로 갱신 직전의 유효 bearer도 현재 세대를 로그아웃할 수 있다.
 - JWT와 API 표시 만료는 같은 초 단위 exp에서 계산하며 실제 접근은 세션 만료와 JWT exp 중 빠른 쪽에서 차단한다. 밀리초 경계 절삭으로 유효기간이 남지 않으면 발급을 중단한다. 서명 실패·서명 후 본인 조회 실패·commit 이전 예외는 새 해시와 발급 이력까지 rollback하고 만든 토큰을 폐기한다. commit 응답을 잃으면 rollback을 가정하지 않는다. 가입은 시도 대사, 회전은 재인증, 회수는 로컬 차단을 유지한다.
 
+<a id="b05-history"></a>
 ## 4. 전환과 검증 조건
 
 1. [초기 키/제약](../../../../BE/prisma/migrations/20260611000000_add_company_domain/migration.sql), [계정 국가·통화 기본값과 주석](../../../../BE/prisma/migrations/20260728010000_add_user_global_settings/migration.sql), [UTC 전환](../../../../BE/prisma/migrations/20260914020000_align_timestamp_columns_to_timestamptz/migration.sql), [계정 키 기본값](../../../../BE/prisma/migrations/20260915020000_use_db_generated_user_id_default/migration.sql), [분석 참조](../../../../BE/prisma/migrations/20260730090000_add_product_analytics/migration.sql)를 기준으로 후속 환경의 실제 타입·기본값·NULL·인덱스·FK·주석을 대조한다. 분석 이벤트의 세션·기기 SET NULL과 계정 CASCADE는 **도입 당시** 제약이다. [후속 제거 SQL](../../../../BE/prisma/migrations/20260910040000_remove_contact_product_deal_analytics_schema/migration.sql)이 ProductAnalyticsEvent를 제거했고 현 Prisma에도 없다. 미이행 환경만 별도 조사한다. 반면 [소속 도입 SQL](../../../../BE/prisma/migrations/20260913010000_add_workspace_team_foundation/migration.sql)과 현 WorkspaceMember.user는 계정 삭제 CASCADE다. 인증 FK의 RESTRICT와 소속·연결 업무의 연쇄 삭제 위험을 함께 점검하고 5-3/5-4와 Q-005 확인 전 물리 삭제하지 않는다.
 2. 중복 주소/외부 주체·legacy 키, 세션/기기 소유자 불일치, 중복 활성 슬롯·세션, 해시 중복/누락·종료 잔존, 삭제·만료 시각 모순을 먼저 식별한다. 확인 없는 병합·재활성·일괄 삭제 금지다. 의심 자격은 인증에서 제외하고 소유 증명·재인증·보존 기준을 정한 뒤 보정한다. 신규 메일 자격을 User.email만으로 역생성하지 않는다.
-3. 추가 구조와 세대 읽기 호환 → 기존 writer 정지·진행 중 T 종료 → 기존 행 보정 및 세션별 판 0 BASELINE 공동 기록 → 누락·중복·상태 대조와 제약 확인 → 모든 발급/검증/회수 경로 전환 → 구형 토큰 허용 종료 순서다. 전환 도중 실패하면 발급 중지 상태에서 같은 기준점과 원본을 대사한다. 기존 JWT의 누락 세대는 이행 기간에 DB 0에만 대응하고 첫 재로그인부터 거절한다. 구형 writer가 회수값을 다시 기록하지 못하게 차단한다. 복귀 시에도 회수·세대·이미 확정된 가입 결과를 되돌리지 않는다. 안전한 검증기가 없으면 발급을 중지하고 재인증한다. 기존 0 세대는 고정 쿠키와 기존 검증기의 한정 이행 대상이다. 새 0 세대 로그인 금지, 구형 갱신 허용 종료 시각을 넘겨 연장하지 않는다. 누락 claim은 이 기간에만 정확히 0에 대응하고 잘못된 타입·음수·미래 세대를 거절한다. 새 세션에는 명시적으로 1을 쓴다. access 검증 결과와 CurrentUserContext, 회수 port까지 세대를 전파해야 한다. 순번·세대 열과 조회 인덱스를 먼저 추가하고, 중복 활성 행·기기 소유 불일치·종료 해시를 승인된 기준으로 정리한 뒤 복합 FK·부분 UNIQUE·CHECK를 적용한다. AuthIssueOrderSeq는 두 순번 열의 최대값 위에서 시작한다. AuthEmailIdentity와 AuthRegistrationAttempt는 키·외래키와 점유 인덱스 생성 후 기존 중복 및 외부 주체 대사를 거쳐 쓰기를 연다. 과거 일반 가입 완료 이력이나 초기 소유권을 임의로 역생성하지 않는다. 세션·주소 전환 중 구형 애플리케이션과의 동시 쓰기 및 읽을 수 없는 신규 열을 삭제하는 rollback은 금지한다.
+3. 네 기존 표와 판 0 사건에는 [7-07 이행 계약](#b05-migration)을 적용한다. [동결·검산·복원](../../BE-TODO/DB-SCHEMA.md#b05-runbook)을 통과해야 다음 단계로 넘긴다. AuthEmailIdentity와 AuthRegistrationAttempt는 별도 7-17에서 키·참조·점유와 외부 주체 대사 후에만 쓴다. 이전 가입 완료·초기 소유권을 소급 생성하지 않는다.
 4. 후속 구현에서 표의 의미를 각 모델/컬럼/enum 값과 관계에 한글로 쓰고 설계 ↔ Prisma `/// 기능 :` 설명 ↔ migration의 `COMMENT ON TABLE`·`COMMENT ON COLUMN` ↔ 실제 카탈로그를 대조한다. 특수 제약·인덱스의 업무 이유와 삭제 의도도 한글로 남긴다. 신규 유일키 경합·rollback·외부 완료 후 장애·회전 경합·FK 위반·UTC 경계·조회 계획과 쓰기 비용은 후속 실행 검증이다. 실제 DB 확인·변경은 하지 않았다.
 
 <a id="challenge-storage"></a>
@@ -389,7 +390,7 @@ AuthSession의 같은 행을 재사용하면 이전 회전·세대를 덮어쓴�
 | occurredAt | DateTime @db.Timestamptz(3) / timestamptz(3) | 전이 결정 시 DB UTC 시각. BASELINE은 이행 시각 |
 
 - 모델명과 테이블명 동일, 전부 NOT NULL·기본 없음. PK(sessionId,eventRevision) 한 개로 순서·최신 조회를 지원한다. 사건마다 1행·PK 1건의 추가 쓰기다. 세션 전체와 이력을 함께 정리할 때만 부모별 순서로 파기한다. 별도 전체 시간 검색·해시·주소·기기 원문·키·응답 본문은 없다.
-- CHECK 판 0 iff ISSUE 또는 BASELINE, ISSUE는 세대 1. 기존 세션은 검증 후 동일 소유·상태의 기준점을 딱 한 번 기록한다. 과거 회전을 소급 생성하지 않는다. 원행 잠금 후 사건 순번 기대값으로 1행 갱신, 같은 결과 한 행을 append한다. LOGIN만 세대 +1, ROTATE는 같은 세대의 새 해시, REVOKE·EXPIRE는 해당 종료 상태와 해시 NULL, 종료 후 후속 0이다. 회수 사유별 증거는 해당 원명령·기기 종료·계정 차단선·삭제 확인의 전이와 대조한다. BASELINE은 이행 전용이고 실행 role에서 금지한다. 세대/순번 최대에서 증가 불가 시 재사용·추가 발급을 막고 해당 자격을 격리해 폭 확장 전 접근을 차단한다. 이전 판의 resultStatus가 ACTIVE일 때만 다음 사건이 가능하다. 이행 당시 종료된 세션도 같은 조건으로 봉쇄된다.
+- CHECK 판 0 iff ISSUE 또는 BASELINE, ISSUE는 세대 1, BASELINE은 세대 0. 기존 세션은 검증 후 동일 소유·상태의 기준점을 딱 한 번 기록한다. 과거 회전을 소급 생성하지 않는다. 원행 잠금 후 사건 순번 기대값으로 1행 갱신, 같은 결과 한 행을 append한다. LOGIN만 세대 +1, ROTATE는 같은 세대의 새 해시, REVOKE·EXPIRE는 해당 종료 상태와 해시 NULL, 종료 후 후속 0이다. 회수 사유별 증거는 해당 원명령·기기 종료·계정 차단선·삭제 확인의 전이와 대조한다. BASELINE은 이행 전용이고 실행 role에서 금지한다. 세대/순번 최대에서 증가 불가 시 재사용·추가 발급을 막고 해당 자격을 격리해 폭 확장 전 접근을 차단한다. 이전 판의 resultStatus가 ACTIVE일 때만 다음 사건이 가능하다. 이행 당시 종료된 세션도 같은 조건으로 봉쇄된다.
 - 세션과 사건 양쪽의 지연 검사는 최신 상태·세대·판 일치, 직전 사건 연결을 검사한다. 한 T에서 같은 세션을 두 번 전이하지 않는다. 쓰기 함수는 OLD→NEW와 실제 변경 ID를 대조하고 관계 없는 사건 삽입·UPDATE·부분 삭제를 거절한다. 초기·복원 점검은 기준점부터 전 판 공백·종료 후 사건까지 확인한다. 끝을 함께 잃으면 별도 복구 증거가 필요하다. Q-005에서 계정·기기·세션·사건과 영수증의 별도 보존 의무, 정리 순서와 백업 파기를 결정하기 전 임의 삭제 금지. 운영 전 Prisma 한글 설명·실제 표/열 COMMENT와 SQL 이행·부하를 검증한다.
 
 **쓰기·장애 검산.** BASELINE 도입 전부터 종료된 세션은 기준 사건 하나 뒤에 추가 전이가 없다. 같은 활성 행의 신규 ISSUE(세대 1, 판 0) → 동시 05 두 건 중 이전 해시 일치 1건 ROTATE(1,1) → 같은 기기 재로그인 LOGIN(2,2) → 옛 06 거절(2,2) → 현행 SETTINGS-12 REVOKE(2,3)다. 새 세션 행은 별도 id와 판 0부터다. 갱신 때 사건 판을 JWT·실행 지문에 섞지 않는다. 기존 0세대 BASELINE의 05만으로 세대 1을 발급하지 않는다. 시계가 같거나 밀리더라도 순서는 판으로 판단한다.
@@ -403,3 +404,46 @@ AuthSession의 같은 행을 재사용하면 이전 회전·세대를 덮어쓴�
 `User.countryCode/defaultCurrencyCode`의 KR/KRW는 현행 열 기본값이고 교환 코드의 US/USD는 기존 구현이다. 일반 가입(02 즉시·09 확인·04 signup)과 초대 수락(TEAM-04 new)에서 **새 User를 실제로 만드는 T**만 같은 승인표로 두 값을 명시한다. [Q-002](../../OPEN_QUESTIONS.md#stage6-decisions)의 허용 쌍·미상 처리와 Q-004의 신뢰 경로가 없으면 그 신규 발급을 외부 계정 생성 전부터 열지 않는다. 이미 시작한 시도는 원 외부 결과를 대사한다. 완료 시 유효한 기준을 적용할 수 없으면 새 계정·공간·세션을 임의 기본값으로 채우지 않고 원 시도에 묶어 중지한다. 기준 확인과 저장은 같은 배포판에서 수행하고 전환 때 이전 실행을 배출한다. 미확정 입력을 접속 국가로 미리 예약하지 않는다. 가입 당시 신뢰 관찰을 남기는 nullable signupCountryCode는 미상일 때 NULL이다. 승인표가 정한 계정 기본 국가를 관찰값으로 역기입하지 않는다.
 
 기존 로그인·수락·정상 회전·완료 재생은 해당 쌍을 갱신하지 않는다. 신규 초대는 기존 W에 참여한다. 일반 신규 W의 [두 청구 원본](INVOICE_SETTINGS.md#initialization), 도입한 고객 사전과 작업 순번은 별도 초기화 책임이다. 회사 최초 저장·포털·비용 사전과 독립이며 거래 통화·사용권·언어를 추론하지 않는다. 이행에서 과거 값이 승인표와 다르면 출처 대조 전 일괄 치환을 금지한다.
+
+<a id="b05-migration"></a>
+## 7-07 · 기존 자격의 이행 경계 · 합성 자료에 한정해 합의
+
+2026-12-30 KST 사용자가 [7-B05 최종 검토 요청](../../EXECUTION_PLAN.md#stage7-b05-confirmation)에서 승인한 대상은 이 절의 내부 구조와 [빈 격리 PostgreSQL 수용 기준](../../BE-TODO/DB-SCHEMA.md#b05-vectors)이다. 2~4절에서 참조한 열·불변식은 이 범위 안에서만 적용한다. 제품 적용안과 AUTH API는 draft로 유지한다. [직접 선행과 실행 조건](../GOAL-WORK-ORDER.md#b05-contract)을 충족한 뒤 별도 구현 요청에서 시작한다.
+
+[현행 4표와 소비자](../../EXISTING_BACKEND.md#b05-source) → [적용 순서와 합성 판정표](../../BE-TODO/DB-SCHEMA.md#b05-runbook) → [정책·근거](../../OPEN_QUESTIONS.md#b05-decisions). 이 절은 4절과 [사건 정의](#session-event)를 함께 적용하는 내부 이행 기준이다. 인증 허용·제품 역할 부여·세션 종료 승인을 포함하지 않는다.
+
+### 소유 구조와 이행 순서
+
+기존 열은 2절의 이름·타입·단위를 보존한다. 이행 전 53열에 4열을 추가하고 사건 6열을 분리한다. 기존 4표의 참조 키는 아래의 세션→기기 교체 외에는 유지하고 소유 ID 갱신은 쓰기 권한과 OLD→NEW 검사로 막는다. 기존 ON UPDATE CASCADE를 소유권 이전 수단으로 쓰지 않는다. 신규 PK를 기존 계정에 재발급하지 않는다. 이행 시 원본 ID·귀속·기존 업무 시각을 보존한다. 판 보강 T의 updatedAt은 직접 갱신하며 재대조만 한 행은 그대로 둔다. 확장기의 NULL은 **미판정**이고 0은 **대조를 마친 시작점**이다. 구 쓰기를 멈추기 전 일괄 0 기본값이나 인증용 COALESCE로 둘을 합치지 않는다.
+
+| 소유자·물리 대상 | 확장 → 대조 후 최종 형태 | 검사·읽기 비용 |
+| --- | --- | --- |
+| User · User 20→21열 | authCutoffOrder bigint, 최종 필수·신규 기본 0. 음수·감소 금지. 최초 이행에서 이전 시도 유입을 닫고 대사한 뒤만 0 허용. DELETED iff deletedAt 존재, SUSPENDED·DELETED는 발급 불가 | PK로 잠금. 정지·해제·삭제 때마다 이전 값보다 큰 차단선과 적용 대상 세션 전부를 검사한다. 계정 설정·플랫폼 권한·소속을 덮어쓰지 않는다 |
+| Auth · UserOAuthAccount 10→10열 | userId와 PK 불변. 기존 provider·providerUserId 비부분 UNIQUE와 userId 색인 유지. 빈 값·공백뿐인 주체 거절. 공급자 해시 칸을 App 해시로 전용하지 않는다. 07에서는 provider·주체를 포함한 원행 전체를 대조만 한다. 의미가 불명확하면 연결 동결 | 사용자당 여러 연결 허용. 단일 namespace가 증명되지 않으면 해당 provider의 실사용 중단. 다중 namespace가 필요하면 issuer·tenant를 포함한 키와 소비 이행을 별도 합의한다. 새 전역 이메일 UNIQUE 없음 |
+| Auth · AuthDevice 11→12열 | lastAuthOrder bigint, 최종 필수·신규 기본 0. 실제 로그인에는 양수 명시. 2절 상태·시각 CHECK, deviceIdHash는 소문자 hex 64자. userId·slot(deviceSlot)·해시·PK 불변, 종료 후 활성 복귀 금지. 먼저 전체 UNIQUE(userId,id) 확보 | 기존 색인 유지. 종료 이력 포함 슬롯 최댓값은 (userId,deviceSlot,lastAuthOrder DESC) 후보로 비교한다. 기존 상태 색인과 실행 계획·갱신 비용을 비교해 불필요하면 추가하지 않는다 |
+| Auth · AuthSession 12→14열 | loginVersion integer·eventRevision bigint, 최종 필수·비음수. 세대 기본값 없음, 사건 판 최종 기본 0. 이행은 둘 다 명시한다. userId·authDeviceId 모두 필수, 복합 FK (userId,authDeviceId) → AuthDevice(userId,id)는 삭제·갱신 RESTRICT, 검증 뒤 단독 기기 FK 대체. User FK 유지. PK·두 귀속·생성시각 불변 | 2절 상태·기한·해시 CHECK, 비NULL refreshTokenHash 부분 UNIQUE로 현재 해시 1건. 활성 세션은 활성 기기와 미삭제 활성 계정 필요. 만료된 ACTIVE는 즉시 사용 불가. 단일 활성 분기에서는 만료 정리 전 중복 활성 삽입 불가 |
+| Auth · AuthSessionEvent 신규 6열 | [사건 열·enum·전이](#session-event) 전부 적용. PK(sessionId,eventRevision), AuthSession FK는 ON DELETE·ON UPDATE 모두 RESTRICT, 세션→사건 순서로 기록. BASELINE은 세대 0·판 0, ISSUE는 1·0. LOGIN·ROTATE 결과 ACTIVE, REVOKE·EXPIRE는 마지막 사건 | 사건 PK 역순 조회와 전 구간 검산. session에 역방향 필수 FK를 더하지 않는다. 최초 한 쌍과 후속 판은 양쪽 지연 검사로 확인한다. 중복 TransitionEvidence·일반 원장·검색용 이력 사본 없음 |
+| Auth · AuthIssueOrderSeq | bigint 양수, NO CYCLE·CACHE 1. [서버 접수 순서](#commit) 전용이다. 외부 키·발급 시각·로그인 세대·사건 판과 독립 | 최초 빈 범위는 1. 재개 시 [복원 상한](../../BE-TODO/DB-SCHEMA.md#b05-recovery)보다 크게만 진행한다. 공백 허용, 이전 순번 재사용 금지 |
+
+- **조건부 물리 제약**. 현재 세 슬롯과 슬롯당 활성 기기 하나·기기당 활성 세션 하나를 가정한 합성 분기에서만 ACTIVE 부분 UNIQUE 두 개를 검증한다. Q-004 선택 전 제품 제약 적용은 보류한다. 부분 키는 FK 대상이 아니다. 원본의 기존 중복을 최신순으로 잘라 맞추지 않는다. 시각은 timestamptz(3), 기한은 DB 실제 시각과 밀리초로 비교한다. CHECK는 nullable 열의 양쪽 분기를 명시해 전체가 IS TRUE일 때만 통과한다. 필수 복합 FK는 양 열의 NOT NULL까지 검사한다. MATCH SIMPLE은 한 열 NULL을 막지 못한다.
+- **이행 중**. 네 열은 우선 nullable·기본 없음으로 추가한다. User와 기기를 대조한 다음 세션의 두 열은 동시에 채운다. 전환 전에는 둘 다 NULL 또는 둘 다 유효, 최종에는 모든 보류 행을 해소하고 NOT NULL·부모·상태 제약을 검증한다. 신규 열·사건·enum 의미와 기존 관계의 변경 의도는 한글 Prisma 설명과 SQL의 실제 표·열 COMMENT, ORM 밖의 시퀀스·CHECK·부분 키·지연 검사·권한은 이행 원문과 카탈로그 양쪽으로 대조한다. 기존 DB 기본값과 Prisma의 uuid()·@updatedAt을 구분하고 직접 쓰기는 필요한 값을 명시한다. 기술 열 보강만으로 로그인·사용 시각을 다시 쓰지 않는다.
+- **독립성**. 07에서 세션 전이의 물리 불변식과 이행 전용 경계까지 준비한다. 실제 계정 상태 변경, 발급·서명·회수·쿠키·인증 API 및 그 실행자 개방은 후속이다. 합성 전이·권한·손상 주입·원본 명세는 시험 전용이다. 구 연결의 중개자와 외부 제공자 대응표를 영구적으로 복제하지 않는다.
+
+확장기의 세션 두 열은 둘 다 NULL이거나 **둘 다 NOT NULL이면서 각각 0 이상**이어야 한다. 한쪽만 NULL인 경우를 0 이상 비교의 UNKNOWN에 맡기지 않는다. 세션→기기 FK와 사건→세션 FK는 부모를 먼저 쓰고 즉시 검사한다. 사건과 원행의 역방향 대응·연속성은 [동결 후 설치할 지연 검사](../../BE-TODO/DB-SCHEMA.md#b05-validation)가 맡는다. 기존 User 참조 3개의 갱신 CASCADE는 유지하되 PK 변경 자체를 금지한다. 소속·Actor의 연쇄 삭제가 시작되는 계정 삭제도 07에 없다.
+
+### 귀속을 먼저 판정한다
+
+1. 환경·신뢰한 issuer·tenant(해당 없음을 확인한 경우도 명시)·provider·불변 subject의 범위와 근거 버전을 고정한다. 중개자 sub, 제공자 subject, User.id를 각각 별도 열 의미로 비교한다. ID의 대소문자·원문 구분을 유지한다. 검증된 디렉터리나 공급자 대사 없이 표시명·사용자 metadata·대표 외부 ID·클라이언트 기기값으로 채우지 않는다.
+2. 현재 키와 과거 authUserId 양쪽에서 원 연결 전체를 조사한다. 한 주체가 한 User로 증명돼도 같은 의미의 두 행이 있으면 중복 이력 처리 전 키 변경 보류. 양쪽 소유자가 다르거나 키 재사용·미상 발급자·한 키의 복수 해석이면 관련 연결과 파생 자격을 함께 격리한다. 충돌하는 쪽만 빼고 남은 행을 자동 채택하지 않는다. 정지·삭제 행도 충돌 검사에 포함한다. 증명·승인·변경 전후 일대일 대사가 없으면 재귀속·삭제·신규 가입 우회를 허용하지 않는다.
+3. 현행 trim·소문자 메일은 충돌 후보 탐색용이다. 변경·대소문자 차이·재사용·NULL·검증 신호 부재가 있어도 사용자·표시 프로필·공급자 메일을 자동 동기화하지 않는다. 다른 주체의 같은 주소는 두 소유자의 원행을 유지하고 주소 기반 연결을 보류한다. 독립 귀속이 따로 증명되면 그 귀속 판정과 주소 사용 승인을 구분한다. 관리자 목록 일치·기존 ADMIN 행만으로 신규 승격·운영 권한을 승인하지 않는다.
+4. 기기 비교는 계정과 슬롯 안의 동일 키 버전으로만 한다. 같은 기기 해시의 두 계정이나 다른 슬롯은 합치지 않는다. 해시 키 유실·교체 미대사면 동일 기기 인정 중지. 사용자·기기·세션의 어느 한쪽이 누락·불일치할 때 잘못된 부모로 옮기지 않는다. 한 사용자의 다른 정상 기기까지 종료하는 정책을 추정하지 않는다.
+5. [소속·사람](WORKSPACE_TEAM.md#migration)의 현재 사용자는 같은 W의 JOINED M.userId와 일치하고 그 M·W의 WORKSPACE_MEMBER Actor가 정확히 한 명이어야 한다. 초대 대기·철회·제거·과거 기여·팀 그룹은 근거가 아니다. 재가입은 새 M·Actor와 현재 W.accessRevision·M.revision으로 판단한다. 구 ADMIN·MEMBER를 Owner·Partner·Collaborator로 추정하지 않는다. 전체·선택·DIRECT는 현재 프로젝트의 실제 참여·회수까지 10~11에서 판정한다. 07은 W·M·Actor·참여·초기 설정을 생성하거나 판을 올리지 않는다. 업무 권한 미확인은 해당 업무 진입을 막는다. 원 결과를 읽을 현재 권리와 옛 명령을 실행할 권리도 별도다.
+
+### 판 0, 사용 금지, 실제 전이를 분리한다
+
+- 동결한 원본과 결과를 대응시킬 수 있을 때만 세션별 판 0을 기록한다. BASELINE은 **이행 시각의 관찰**이다. 과거 ISSUE·LOGIN·ROTATE·REVOKE나 발급 순서를 생성하지 않는다. 종료된 원행은 검증된 종료 상태 그대로 끝난다. 이미 사건이 있는 행은 전 구간 대사만 허용한다. 판 0·중간·끝이 없거나 종류가 바뀐 경우 최초 이행으로 재분류하지 않는다.
+- 정지선·회수 여부·기존 세대·회전 이력·해시 비교 근거가 없으면 자격 사용은 차단한다. 원행의 키·상태조차 신뢰할 수 없으면 기준 사건도 쓰지 않는다. 신뢰 가능한 현재 상태를 기록해도 과거 유효성을 증명하지 못한다. 이행 대상에서 제외한 행이 같은 인증 저장소에 남으면 별도 차단의 완전성을 증명할 때까지 해당 경로 전체를 닫는다. 이행용 분류표에만 ‘격리’라고 써 두고 기존 검증기를 계속 쓰지 않는다.
+- **07의 쓰기 판정**. 구 스키마에 세대 열이 없다는 사실만으로 모든 원본이 손상됐다고 판정하지 않는다. 동결된 현재 귀속·상태·비교 근거와 이전 요청의 차단을 독립적으로 대조한 계정만 [E 단계](../../BE-TODO/DB-SCHEMA.md#b05-validation)로 보낸다. 0은 새 비교의 시작점이다. 과거 발급·회전 내역을 입증하지 않는다. 판정에 필요한 근거가 빠졌거나 이미 있던 이력을 잃었으면 해당 계정과 연결된 충돌 집합을 보류한다. 주소만 같은 독립 주체는 주소 경로만 보류한다.
+- **07의 사용 판정**. 원행이 ACTIVE여도 BASELINE에서 끝나는 세대 0은 항상 사용 금지다. 07 진입으로 LOGIN·ROTATE·회수·만료 정리·세대 승격을 할 수 없다. 구 검증기가 세대 열을 무시하므로 동결 이후 그 경로 자체를 닫는다. 양수 세대의 모의 전이는 새 세션을 쓰는 별도 시험이다.
+- **기본 차단**. 누락 claim·명시적 0·고정 쿠키 모두 신규 자격으로 쓰지 못한다. [구형 예외](../API-SPEC/AUTH_API.md#browser-context)는 D1 승인·별도 소비 계약·종료 시각·대상별 독립 증거가 모두 있을 때만 검토한다. 같은 sessionId로 과거에 재로그인했을 수 있어 DB 세대 0과 서명·기한만으로는 부족하다. 발급별 구별과 이전 발급·회수 배제를 증명하지 못하면 예외 없음. 새 검증 실패 시 구형으로 재시도하지 않는다. 승인된 기간에도 회전으로 0→1 승격·허용 기한 연장 금지, 최초 세대 변경·종료·기한 도달 중 가장 빠른 때부터 거절한다.
+- 기존 자격을 쓰지 않는 안에서도 일괄 폐기·해시 제거는 승인 사항이다. 미종료 세션을 새 행으로 대체하려면 구 접근·갱신을 먼저 차단하고 이전 ACTIVE와 해시의 처리 근거를 갖춘다. 이미 확인 가능한 정상 ACTIVE 기준점 이후의 실제 회수는 별도 T에서 다음 판으로 기록한다. 과거 회수 해시 잔존·만료 미정리 등 최종 제약에 맞지 않는 자료는 동결하고 승인된 보정의 원인·비밀을 제외한 전후 상태·처리 시각을 따로 보존한 뒤에만 보정 상태를 기준점으로 쓴다. 과거 사건을 역산하지 않는다. 보정 근거가 없으면 최종화 중단.
