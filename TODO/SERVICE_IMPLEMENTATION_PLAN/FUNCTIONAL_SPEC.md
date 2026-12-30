@@ -1,5 +1,7 @@
 # 2단계 기능명세서 — 현재 FE 기준
 
+2026-12-30 KST · [6단계 4차 교차 검토](EXECUTION_PLAN.md#stage6-round4) · 한 화면이 여러 원본을 소비할 때의 [채택·취소 기준](COMMON/API-SPEC/COMMON.md#stage6-cross-api)을 품질 002·004·010에 적용한다. 계약 draft.
+
 2026-12-29 KST · [6단계 3차 소비 계약 대조](EXECUTION_PLAN.md#stage6-round3) · 고객·프로젝트의 잔액 원천과 폼·응답의 검색 전 존재, 방문별 입력과 복귀를 구분한다. 계약 draft.
 
 2026-12-29 KST · [6단계 2차 데이터 대응](EXECUTION_PLAN.md#stage6-round2-items) · QUA-005·010·011의 중복·복원·외부 대사에 필요한 최소 근거의 보존 조건을 반영했다. 기존 요구 ID·제공 범위 유지, 계약 draft.
@@ -1809,9 +1811,9 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 초기/로딩/빈/성공/실패·저장 전/후를 구분하고 성공 결과만 반영. 미송신·미확정·확정 후 읽기 실패를 분리한다. 후자의 반입은 확정 ID로 조회만 다시 한다. 화면을 닫거나 AbortController를 호출해도 서버 미실행이 증명되지 않는다 |
 | 취소·복귀 | 취소는 그 미저장 요청 범위; 이전 완료 자동 저장/별도 고객 생성까지 롤백하지 않음 |
 | 오류·재시도 | 결과 불명은 재조회로 확인; 취소/접근 변경 후 늦은 응답이 새 대상/계정을 덮지 않음; Admin 자격 확인의 지연 응답 가드 부재는 REQ-ADM-002/Q-028의 소스상 위험으로 남기며 현재 전 앱 충족이라고 표시하지 않음 |
-| 확인 기준 | 실패를 성공으로 표시하지 않고 완료 여부 불명 시 결과 확인 가능; 취소한 이전 요청이 새 대상 변경 불가. 이전 성공·오류·finally·알림·Retry가 현재 입력·잠금·자격을 변경할 수 없다. 특히 Admin은 Q-028의 미구현 보호를 별도 검증한다 |
+| 확인 기준 | 실패를 성공으로 표시하지 않고 완료 여부 불명 시 결과 확인 가능; 취소한 이전 요청이 새 대상 변경 불가. 이전 성공·오류·finally·알림·Retry가 현재 입력·잠금·자격을 변경할 수 없다. 특히 Admin은 Q-028의 미구현 보호를 별도 검증한다. 방문 복원과 확정 전후의 지연 조회가 새 화면이나 저장 결과를 덮지 않는다. |
 | 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [use-bookkeeping-mutation.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-bookkeeping-mutation.ts) · [use-expense-import.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-expense-import.ts) · [auth-provider.tsx](../../FE/admin-web/src/features/auth/auth-provider.tsx) |
-| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-026·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-003"></a>
 ### REQ-QUA-003 — 멤버: 업무를 다시 이어가기
@@ -1837,9 +1839,9 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 현재 FE 접근 규칙을 후속 서버에서도 검증하는 목표; 공개 폼/예약 입력은 내부 멤버 권한과 별개; Admin 플랫폼 자격의 비동기 세션 경계는 REQ-ADM-002/Q-028 기술 확인 대상이며 업무 공간 Owner와 분리 |
 | 취소·복귀 | 권한 회수·계정/공간 변경 시 이전 지연 요청 차단 |
 | 오류·재시도 | ID/URL 직접 입력·검색·파일/공유 주소로 다른 공간 비공개 자료를 읽거나 수정하지 못해야 함; 서버 검증 미실행. 허용되지 않은 행은 라벨·관계명·건수·최근 방문·열어 둔 상세·첨부 유무·재시도에서도 다시 노출하지 않는다. 목의 메뉴 숨김과 서버 인가 증거를 구분한다 |
-| 확인 기준 | 다른 공간/고객 ID 직접 입력·검색·파일 URL·공유 링크로 비공개 자료에 접근 불가 |
+| 확인 기준 | 다른 공간/고객 ID 직접 입력·검색·파일 URL·공유 링크로 비공개 자료에 접근 불가. 방문 복원 시 현재 로그인 세대와 부모 권한을 확인하기 전에는 과거 민감 자료를 다시 표시하지 않는다. |
 | 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [route-boundaries.tsx](../../FE/user-web/src/app/router/route-boundaries.tsx) · [search-sources.ts](../../FE/user-web/src/features/global-search/data/search-sources.ts) |
-| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-003·Q-020·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-003·Q-004·Q-020·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-005"></a>
 ### REQ-QUA-005 — 운영자: 중복·부분 저장 방지
@@ -1921,9 +1923,9 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 확인된 목표로 성능/복원/오류 추적 검증 기록; 1단계에서 임의 수치·SLA를 약속하지 않음 |
 | 취소·복귀 | 설정/배포/복원 실행은 별도 단계이며 이번 문서 작업에서 수행하지 않음 |
 | 오류·재시도 | 미측정/미실행을 통과로 표시하지 않고 대상 조건·실행 결과·잔여를 구분 |
-| 확인 기준 | 합의한 데이터 규모/브라우저/복구 사례로 후속 검증하고 측정하지 않은 성능·가용성 수치를 약속하지 않음. 대량 조회·언어 전환·재요청에서 메모리와 대기·오류를 관측한다. 목 지연이나 시간 제한을 늘린 일부 시험의 통과로 전체 성능·기본 조건 통과를 선언하지 않는다. 백업 시점 이후 확정과 파기를 독립 근거로 비교한다. 복구 가능한 범위와 재개 금지 범위를 표시한다. |
+| 확인 기준 | 합의한 데이터 규모/브라우저/복구 사례로 후속 검증하고 측정하지 않은 성능·가용성 수치를 약속하지 않음. 대량 조회·언어 전환·재요청에서 메모리와 대기·오류를 관측한다. 목 지연이나 시간 제한을 늘린 일부 시험의 통과로 전체 성능·기본 조건 통과를 선언하지 않는다. 백업 시점 이후 확정과 파기를 독립 근거로 비교한다. 복구 가능한 범위와 재개 금지 범위를 표시한다. 복원 전 실행자의 송신 중단과 미확정 외부 효과를 독립 증거로 대조한 범위만 재개한다. |
 | 코드/기준 근거 | [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>). 추가 근거 [query-scope.tsx](../../FE/user-web/src/app/providers/query-scope.tsx) · [use-expense-export.ts](../../FE/user-web/src/features/bookkeeping/hooks/use-expense-export.ts) |
-| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-026 — [처리 기준](OPEN_QUESTIONS.md) |
+| 원본·후속 연결 | 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md) |
 
 <a id="fn-req-qua-011"></a>
 ### REQ-QUA-011 — 멤버/수신자: 외부 실행 결과 신뢰

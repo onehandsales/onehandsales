@@ -1,5 +1,7 @@
 # 1단계 기존 Backend·데이터 기반 대응
 
+2026-12-30 KST · [6단계 4차 교차 검토](EXECUTION_PLAN.md#stage6-round4) · 기존 runner와 [보호된 복수 업무 호출 조건](#stage6-runner)을 구별한다. 계약 draft.
+
 4단계 연결: [API 후보 재사용/호환 판정](API_OUTLINE.md#reuse). 143개 중 기존 HTTP 재사용2·변경6·신규135으로 분류했으며 신규도 내부 기반을 활용할 수 있다. 아래1~3단계의 “API 설계 미착수”는 당시 이력이다. 4단계 별도 검토·보완 완료/후속 잔여를 유지한다. 이후 [5-1 공통 설계](DETAILED_DESIGN_PLAN.md#unit-5-1)를 별도 검토·보완했으며 후속 미결·검증 잔여 유지, [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-3-review-20261218). [5-4 별도 검토·보완 완료](EXECUTION_PLAN.md#stage5-4-review-20261218). 5-5 별도 검토·보완 완료. 5-6 별도 검토·보완 완료. 5-7 별도 검토·보완 완료. 5-8 별도 검토·보완 완료. 5-9 별도 검토·보완 완료. 5-10 별도 검토·보완 완료. 5-11 별도 검토·보완 완료. 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지, 5-29 별도 검토·보완 완료, 실제 구현은 미착수다.
 
 2026-12-16 KST · 1단계 작성 HEAD `49bccee12d332114aa42bd322d86859e2a631d8f` · 2단계 검토 HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158` · **FE 업무 기준 채택 / 소스 대응 검토 완료 · 실제 재사용 판정은 후속 설계**
@@ -371,3 +373,10 @@ LED-006·007의 [09~12와 01의 CSV 결과](COMMON/API-SPEC/LEDGER_API.md#csv-co
 - 저장소의 명시적 COMMENT ON TABLE/COLUMN과 이름 변경을 현 이름으로 추적하면 표 5개(User·UserOAuthAccount·AuthDevice·AuthSession·Actor), 열 60개(User 17·외부 연결 10·기기 11·세션 12·Actor 9·ObjectDefinition.recordTitleAttributeDefinitionId 1)에 대응 문장이 확인되지 않는다. 존재하는 문장도 한글·의미 일치가 자동 보장되지 않는다(예: User.platformRole 영문). [DB07](COMMON/DB-SCHEMA/COMMON.md#comments)을 적용해 전환 전에 기존 카탈로그·Prisma 설명과 차집합을 구하고, 확인한 차이만 새 migration으로 보완한다. 과거 SQL을 고치지 않는다.
 - BE 패키지 범위 ^6.0.0, 잠금 파일의 Prisma와 client 6.19.3 기준이다. 기존 PrismaReadSnapshotRunner는 읽기 전용 RR과 잘못된 context 거절을 제공한다. 실제 프로젝트·장부·파일·위임 저장 함수, 전용 role, 권한 회수와 최종 RC까지 제공하는 근거가 아니다. prisma-workspace-access-query.repository의 첫 Actor 선택과 onboarding의 OWNER 우선 조회, 기존 소속 복합 유일 키를 쓰는 소비자를 바꾸기 전에는 미가입·회수·새 M 병행 쓰기를 막는다. 일반 조회·조직·기존 View 경로도 포함한다.
 - DB 버전·적용 순서·이전 백필과 실제 데이터 상태·배포 권한은 미확인 운영 조건이다. 컬럼 지정 SET NULL·부분 유일·지연 관계·함수 권한은 실제 서버와 격리 이행에서 확인한다. 기존 CASCADE의 물리 삭제를 회수로 사용하지 않는다. 이행 실패 시 쓰기를 닫고 영향 집합·승인된 기준선·시퀀스와 독립적인 파기 목록을 대사한다. 새 상태를 구형 writer에 노출한 채 코드만 되돌리지 않는다.
+
+<a id="stage6-runner"></a>
+## 6단계 4차 · 현재 연결 경계와 전환 조건
+
+- [PrismaTransactionManager와 읽기 runner](../../BE/src/shared/infrastructure/prisma/prisma-transaction-manager.ts)의 읽기용 RepeatableRead에 READ ONLY, statement 15초·T 20초·maxWait 5초가 있다. 기존 쓰기 경로의 timeout 옵션으로 잠금형 최신 확인·일관된 접근 범위·남은 총예산이 자동 공급되지 않는다. 기존 View timeout 변환도 다른 업무의 commit 판정이나 공통 503 근거로 확대하지 않는다.
+- [공간 조회](../../BE/src/modules/workspace/infrastructure/persistence/prisma-workspace-access-query.repository.ts)는 기본 client의 findFirst와 actors[0]으로도 값을 만들 수 있다. 신규 인가에서는 같은 T에서 현재 U·W·활성 M과 그 사람 Actor가 정확히 하나인지, W/M 판과 요구한 부모까지 검사한다. 기본 연결을 다시 쓰면 RR의 동일 관찰과 잠금 후 현재 판정이 모두 깨질 수 있다.
+- [네 실행 문맥](COMMON/DB-SCHEMA/COMMON.md#stage6-cross-db)을 구분해 필요한 port부터 전환한다. 기존 일반 조회와의 호환 경계 바깥에서는 context 누락·다른 연결·파기된 context 및 직접 쓰기를 차단한다. 프록시·실제 DB role·RLS·잠금 문장·제한 함수와 제약의 오류 전파·연결 회수는 아직 검증하지 않았다. 기능을 열기 전에 구 writer 및 남은 처리자를 함께 차단하고 격리 복원에서 확인한다.

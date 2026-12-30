@@ -425,7 +425,7 @@ event key는 `onehand.document.<operation>.<outcome>`. 01~06 순서 proposalRead
 | 08·09 413 PAYLOAD_TOO_LARGE / 415 UNSUPPORTED_MEDIA_TYPE | 문자 수·UTF-8·JSON escape를 포함한 적법 최대 본문을 수용하도록 후속 검증. 형식 확인 |
 | 공통 429 RATE_LIMITED, 503 READ_FAILED, 500 INTERNAL_ERROR. 쓰기 503 WRITE_FAILED / RESULT_UNKNOWN | 제한 대기·조회 장애와 확인된 rollback·결과 불명 구분. 불확실한 쓰기는 성공/실패 추정 금지 |
 
-- [C09](COMMON.md#observability)의 `onehand.document.<operation>.<outcome>`. 07 automation(구분 settings/result), 08 reminder, 09 ruleCreate. succeeded 조회 debug·저장 info, replayed info, failed 정상 충돌 info·검증/권한/제한 warn·내부/의존/불명 error. 일반 진단은 requestId·동작·안전한 code·지연만 허용한다. 서버의 접근 제한된 보안 이력에서 requestId와 검증한 내부 userId를 연결한다. 별도 추적 UUID를 사용하고 전송된 두 의도 키 중 하나와 같으면 기록 전에 추적값을 재발급한다. 인증 실패와 업무 거절, T1 실패와 T2 rollback·불명을 구분한다. FE도 공통 logger로 화면 단계와 분류만 남긴다. 인증·의도/이전 키·지문·식별자 포함 URL·문구·유형명·개인정보·원문은 로그·추적·분석에서 제거한다. 제한된 업무 증거와 보안 이력, 파기 대상 원장, 진단 로그 수명을 분리한다.
+- [C09](COMMON.md#observability)의 `onehand.document.<operation>.<outcome>`. 07 automation(구분 settings/result), 08 reminder, 09 ruleCreate. succeeded 조회 debug·저장 info, replayed info, failed 정상 충돌 info·검증/권한/제한 warn·내부/의존/불명 error. 일반 진단은 requestId·동작·안전한 code·지연만 허용한다. 서버의 접근 제한된 보안 이력에서 requestId와 검증한 내부 userId를 연결한다. 08·09 신규 적용은 [필수 보안 머리](../DB-SCHEMA/COMMON.md#stage6-cross-db)에 같은 T로 남긴다. 07 읽기·재생 등 비적용 요청의 접근 진단은 적용 이력과 분리한다. 별도 추적 UUID를 사용하고 전송된 두 의도 키 중 하나와 같으면 기록 전에 추적값을 재발급한다. 인증 실패와 업무 거절, T1 실패와 T2 rollback·불명을 구분한다. FE도 공통 logger로 화면 단계와 분류만 남긴다. 인증·의도/이전 키·지문·식별자 포함 URL·문구·유형명·개인정보·원문은 로그·추적·분석에서 제거한다. 제한된 업무 증거와 보안 이력, 파기 대상 원장, 진단 로그 수명을 분리한다.
 
 ### 화면 상태·구현 인계와 수용 사례
 

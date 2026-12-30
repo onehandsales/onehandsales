@@ -1,5 +1,7 @@
 # 1단계 FE와 원본 대응표
 
+2026-12-30 KST · [6단계 4차 교차 검토](EXECUTION_PLAN.md#stage6-round4) · [복원·응답 채택](COMMON/API-SPEC/COMMON.md#stage6-cross-api)은 운영 전환 조건이다. 아래 코드·시험 기록은 당시 확인 범위를 유지한다. 계약 draft.
+
 4단계 연결: [요구125개 처리 경계/API 역색인](API_OUTLINE.md#requirement-map). 기존35개feature/43개페이지단위/664개경로/16개query 진입·F134 대응은 유지한다. API 윤곽 별도 검토·보완 완료/후속 잔여 유지이며 FE 실행·제품 변경을 뜻하지 않는다. 이후 [5단계 단위별 대응](DETAILED_DESIGN_PLAN.md#requirement-map)에 기존125개를 연결했고5-1은 별도 검토·보완 완료/후속 잔여 유지다. [5-2](EXECUTION_PLAN.md#stage5-2-review-20261218) 별도 검토·보완 완료 상태다. [5-3 별도 검토·보완](EXECUTION_PLAN.md#stage5-3-review-20261218)은 소스 정적 대조이며 사용자 검수 결과를 추가하지 않는다. [5-4 자체 점검](EXECUTION_PLAN.md#stage5-4-draft-20261218)과 [별도 검토](EXECUTION_PLAN.md#stage5-4-review-20261218)도 같은 실행 경계를 유지한다.
 
 [복구 요청](../../FE/user-web/src/features/mock-auth/hooks/use-reset-request.ts)의 이전 목 자격 폐기·계속 링크와 [추가 인증](../../FE/user-web/src/features/mock-auth/hooks/use-two-factor.ts)의 표본 코드·횟수는 live 보안 정책에 이관하지 않는다. [삭제 확인](../../FE/user-web/src/features/mock-auth/data/account-deletion.ts) 뒤 [타이머 복귀](../../FE/user-web/src/features/time-tracking/data/create-time-store.ts)는 같은 문서의 목 동작이다. [별도 검토 근거](EXECUTION_PLAN.md#stage5-3-review-20261218)에 실행 확인 범위를 구분했다.

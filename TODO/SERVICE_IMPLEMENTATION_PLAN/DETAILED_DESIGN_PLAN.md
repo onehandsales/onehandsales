@@ -1,6 +1,8 @@
 # 5단계 DB/API 상세 설계 작업 단위
 
-2026-12-29 KST · **6단계 3차 기능명세·API·DB·FE 소비 계약 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [발견·보완](EXECUTION_PLAN.md#stage6-round3) · [143개 계약](EXECUTION_PLAN.md#stage6-round3-items) · [125개 요구](EXECUTION_PLAN.md#stage6-round3-req) · [검산·인계](EXECUTION_PLAN.md#stage6-round3-result). 16영역·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 597쌍, API↔단위 143쌍. 계약 draft. 4차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
+2026-12-30 KST · **6단계 4차 전체 업무 연결·보안·동시성·복구·성능·구현 가능성 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [발견과 보완](EXECUTION_PLAN.md#stage6-round4) · [29단위](EXECUTION_PLAN.md#stage6-round4-units) · [선행 30건](EXECUTION_PLAN.md#stage6-round4-prior) · [거래와 경합](EXECUTION_PLAN.md#stage6-round4-scenarios) · [비용](EXECUTION_PLAN.md#stage6-round4-cost) · [판정·인계](EXECUTION_PLAN.md#stage6-round4-result). 125개 요구·143개 API·16영역·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 600쌍, API↔단위 143쌍. 계약 draft. 5차 착수 가능·미착수. 6단계 전체 완료와 구현 승인은 보류.
+
+> 3차 당시 기록 · 2026-12-29 KST · **6단계 3차 기능명세·API·DB·FE 소비 계약 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [발견·보완](EXECUTION_PLAN.md#stage6-round3) · [143개 계약](EXECUTION_PLAN.md#stage6-round3-items) · [125개 요구](EXECUTION_PLAN.md#stage6-round3-req) · [검산·인계](EXECUTION_PLAN.md#stage6-round3-result). 16영역·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 597쌍, API↔단위 143쌍. 계약 draft. 4차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
 
 > 2차 당시 기록 · 2026-12-29 KST · **6단계 2차 기능명세·데이터 관계·DB 설계 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [2차 발견](EXECUTION_PLAN.md#stage6-round2) · [23개 DB 정본](EXECUTION_PLAN.md#stage6-round2-models) · [125개 판정](EXECUTION_PLAN.md#stage6-round2-items) · [검산·인계](EXECUTION_PLAN.md#stage6-round2-result). 요구 125개·API 143개(16영역)·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 593쌍, API↔단위 143쌍. 계약 draft. 3차 착수 가능·미착수, 구현 승인과 전체 완료 판정은 보류.
 

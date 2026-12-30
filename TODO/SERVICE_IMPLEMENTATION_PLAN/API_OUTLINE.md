@@ -1,5 +1,7 @@
 # 4단계 API 윤곽
 
+2026-12-30 KST · [6단계 4차 교차 검토](EXECUTION_PLAN.md#stage6-round4) · 16영역·143개에서 직접 호출 338쌍 유지. [공통 처리](COMMON/API-SPEC/COMMON.md#stage6-cross-api)는 내부 실행·화면 수명에 적용하며 URL·DTO는 동일하다. 계약 draft.
+
 2026-12-29 KST · [6단계 3차 소비 계약 대조](EXECUTION_PLAN.md#stage6-round3) · 143개 API·338쌍 유지. 고객과 프로젝트의 잔액 원천, 폼 제목·응답의 검색 전송 및 목록 투영을 명확히 했다. 계약 draft.
 
 2026-12-17 KST · `main` · 기준 HEAD `650ec7c65dec5fcf04ba10e7d42488a432216a10`

@@ -1,5 +1,7 @@
 # 3단계 데이터 관계 초안
 
+2026-12-30 KST · [6단계 4차 교차 검토](EXECUTION_PLAN.md#stage6-round4) · D01·02·08·09·15·16의 적용 근거와 복구 경계를 보완했다. 업무 원본·소유자·자료 영역은 유지한다. 계약 draft.
+
 2026-12-29 KST · [6단계 3차 소비 계약 대조](EXECUTION_PLAN.md#stage6-round3) · 표시 합계·검색 전 존재는 권한을 적용한 원본에서 투영한다. 별도 저장이나 신규 관계는 없다. 계약 draft.
 
 작성 2026-12-16 · 2차 별도 검토 2026-12-17 KST · `main` · HEAD `531bc1c4f2e14b6834f4fc7d3ac7e69accb55158`
@@ -2368,7 +2370,7 @@ flowchart LR
 | 금액·날짜·일관성 | revision과 요청 세대 분리, 성공 시각을 추정해 생성하지 않음 |
 | 기존 모델 후보·근거 | B07/D16의 필요한 결과 식별과 B08 UI 상태; Q-028 예외 유지 |
 
-근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-028 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-026·Q-028 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-qua-003"></a>
 ### REQ-QUA-003 — 멤버: 업무를 다시 이어가기
@@ -2404,7 +2406,7 @@ flowchart LR
 | 금액·날짜·일관성 | 소속 유효 상태와 과거 업무 시각 분리 |
 | 기존 모델 후보·근거 | B02 재사용/보완, B03/B04의 모든 FK가 공간 일치를 보장한다고 가정하지 않음 |
 
-근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-003·Q-020·Q-028 — [처리 기준](OPEN_QUESTIONS.md) · [preview-types.ts](<../../FE/user-web/src/features/preview/model/preview-types.ts>) · [team-types.ts](<../../FE/user-web/src/features/team/model/team-types.ts>)
+근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-003·Q-004·Q-020·Q-028 — [처리 기준](OPEN_QUESTIONS.md) · [preview-types.ts](<../../FE/user-web/src/features/preview/model/preview-types.ts>) · [team-types.ts](<../../FE/user-web/src/features/team/model/team-types.ts>)
 
 <a id="data-req-qua-005"></a>
 ### REQ-QUA-005 — 운영자: 중복·부분 저장 방지
@@ -2512,7 +2514,7 @@ flowchart LR
 | 금액·날짜·일관성 | RPO/RTO/SLA/규모·보존 기간의 임의 수치 없음 |
 | 기존 모델 후보·근거 | B08 품질 요구+B06 후보, 성능/백업 실측 미실행 |
 
-근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-026 — [처리 기준](OPEN_QUESTIONS.md)
+근거: [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/FRONT_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · [ENGINEERING_REVIEW_CHECKLIST.md](<../../AGENT/SOFTWARE_AGENT/BACKEND_AGENT/ENGINEERING_REVIEW_CHECKLIST.md>) · 사용자/기술 기준에서 도출한 품질 목표; 구현 보장 아님 / Q-005·Q-026·Q-027 — [처리 기준](OPEN_QUESTIONS.md)
 
 <a id="data-req-qua-011"></a>
 ### REQ-QUA-011 — 멤버/수신자: 외부 실행 결과 신뢰
@@ -2558,3 +2560,8 @@ flowchart LR
 - 가입은 Auth가 조정한다. Workspace는 W/M·사람과 최초 사건·[적용 순번](COMMON/DB-SCHEMA/TASK.md#apply-generation)을, Clients는 도입한 초기 사전만, Invoices는 기본값·표시를 같은 T에 공급한다. D14 회사·포털은 이후 최초 설정, D12 표시 설정은 무이력 가상값, D05 상태 표시는 고정 상태에 덧씌울 선택 값이다. 기존 보유·정리·이행 근거가 있으면 무조건 초기화하지 않는다.
 - D02의 [판별 전이](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md#access-events)는 접근을 바꾸는 실제 관계만 기록한다. 프로젝트 이름 변경과 시간 추가가 작업 적용 순번을 바꾸어도 권한 변경 사건을 만들지 않는다. 초대 수락은 기존 공간의 작업 순번을 초기화하지 않는다.
 - D16 파일의 물리 원본·슬롯, 명령의 확정 결과, 필요한 [독립 전이 근거](COMMON/DB-SCHEMA/COMMON.md#transition-evidence)를 구분한다. 현재값·행 수가 같아도 대상 변경·외부 효과·원 수신자의 현재 접근을 추정할 수 없다. 조회용 D15에 과거 거래·첨부·보안 이력 복사본을 새로 저장하지 않는다.
+
+### 6단계 4차 · 원 전이와 브라우저 관찰의 수명
+
+- D08 제안 설정 적용과 D09 청구 생성·편집 적용에 필요한 제한 보안 이력은 [D16 TransitionEvidence](COMMON/DB-SCHEMA/COMMON.md#stage6-cross-db)의 지정 SECURITY 머리에 현재 HTTP의 신뢰된 요청 UUID와 D01 계정·D02 처리자 귀속을 함께 확인한다. command 키·사용권·고객에게 보이는 문서 데이터로 옮기지 않는다. 해당 업무의 실제 결과와 독립적으로 대조하며 GET·재생으로 다시 쓰지 않는다.
+- D15 방문·요청의 무효화 순번은 앱 메모리 자료다. D12 입금 투영·비용과 D09 청구·D04 개요에서 같은 원본 변경을 감지할 때 쓴다. 신규 DB 판본·활동·조회 사본을 만들지 않는다. 복구 시 D16의 같은 DB 안에서 전부 소실된 근거는 구 실행자 격리와 독립 보전 자료 없이는 재구성하지 않는다.
