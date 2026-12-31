@@ -1,5 +1,7 @@
 # AUTH API 계약
 
+**2026-12-31 KST 현재** · [API-AUTH-08](#api-auth-08)의 합성 자료 기반 격리 송수신과 명시한 예외·수용 기준만 **confirmed**. [사용자 승인과 최종 대조](../../EXECUTION_PLAN.md#stage7-b06-confirmation). 01~07·09~13 및 08의 실서비스 전환은 draft다. 아래 날짜별 상태는 당시 기록이다.
+
 2026-12-18 KST · **계약 상태: draft** · 01~08은 [5-2 별도 검토·보완](../../EXECUTION_PLAN.md#stage5-2-review-20261218) 완료. 09~13은 [5-3 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage5-3-review-20261218). [5단계 재검토 1차](../../EXECUTION_PLAN.md#stage5-recheck-1) 반영 · draft.
 
 책임 후보: Auth / User / Workspace 공개 port. 데이터 객체: [D01·D02](../../DATA_RELATIONSHIPS.md#objects).
@@ -17,7 +19,7 @@
 | [API-AUTH-05](#api-auth-05) | App 세션 갱신 | `POST /api/auth/refresh` | 변경 |
 | [API-AUTH-06](#api-auth-06) | 현재 사용자 세션 로그아웃 | `POST /api/auth/logout` | 변경 |
 | [API-AUTH-07](#api-auth-07) | 현재 사용자 확인 | `GET /api/me` | 재사용 |
-| [API-AUTH-08](#api-auth-08) | 관리자 자격 확인 | `GET /admin/api/me` | 재사용 |
+| [API-AUTH-08](#api-auth-08) | 관리자 자격 확인 | `GET /admin/api/me` | 재사용 · 격리만 confirmed |
 | [API-AUTH-09](#api-auth-09) | 메일 확인 challenge 처리 | `POST /api/auth/email-challenges/:challengeId/actions` | 신규 |
 | [API-AUTH-10](#api-auth-10) | 비밀번호 복구 요청 | `POST /api/auth/password-resets` | 신규 |
 | [API-AUTH-11](#api-auth-11) | 비밀번호 복구 확정·취소 | `POST /api/auth/password-resets/:challengeId/actions` | 신규 |
@@ -34,7 +36,7 @@
 | 위치 | 필드·타입·예 | 필수·검증·적용 |
 | --- | --- | --- |
 | path / query | 변수 없음 / 없음 | 8개 모두 고정 경로. returnTo·공개 선택 의도·계정/소속 ID를 받지 않는다 |
-| header | Content-Type: application/json | 02~04 JSON body 필수. 나머지는 body 없음. Admin의 현행 GET JSON 헤더 허용 |
+| header | Content-Type: application/json | 02~04 JSON body 필수. 나머지는 body 없음. [08](#api-auth-08)은 구 Admin의 GET JSON 헤더만 호환 허용 |
 | header | X-Request-Id string, 예 `df15b074-6758-4e2a-8b03-7e4a036146d0` | 선택. 추적용이며 인증·중복 키로 사용 금지. 아래 신뢰 경계 적용 |
 | header | Authorization string, 예 `Bearer <외부자격>` 또는 `Bearer <App자격>` | 04만 검증할 외부 자격, 06~08은 App 자격 필수. 필수 경로의 누락·빈 값·형식 불일치 401. 01~03/05 권한 근거로 사용 금지 |
 | header | Origin string, 예 `https://app.example.test` | 브라우저가 설정. 전환 브라우저는 02~06 허용 User origin 필수. 기존 04/06과 05 차이는 아래 참조 |
@@ -126,6 +128,8 @@
 
 <a id="auth-errors"></a>
 ### 오류·전환·관측
+
+08에서 현행 필터와 격리 계약의 응답이 다를 때는 [08 전용 판독표](#b06-errors)를 적용한다. 다른 인증 경로의 오류·Origin 우선순위는 바꾸지 않는다.
 
 [공통 C05](COMMON.md#errors)와 [현행 필터](../../../../BE/src/shared/presentation/filters/http-exception.filter.ts)를 따른다. 신규 예시는 `{"statusCode":400,"error":"ValidationError","field":"email","retryable":false}`다. statusCode는 정수, error는 안전한 코드, 선택 message/field는 허용 문자열, retryable은 선택 boolean이다. 생략은 재전송 허가가 아니다. 현행 Nest 예외의 중첩 error 객체/문자열과 도메인 오류를 adapter에서 분리하고 원문을 그대로 표시하지 않는다. 아래 공통 행과 각 절의 예외를 합쳐 적용한다.
 
@@ -266,21 +270,46 @@
 <a id="api-auth-08"></a>
 ## API-AUTH-08 — 관리자 자격 확인
 
+**격리 계약 confirmed · 2026-12-31 KST · 7-08 서버 / 7-09 Admin Web**. 사용자가 [B06-D1 ①](../../OPEN_QUESTIONS.md#b06-decisions)을 승인했다. 기존 이름·경로를 사용하는 합성 자료 전용 송수신 한 쌍, 이 절의 읽기·전송 예외와 [A1~A8](../PLANNING-REVIEW.md#b06-gate)만 확정한다. [기존 공통부](COMMON.md#b04-http)는 명시한 예외 밖에서 그대로 적용한다. 구 경로와 제품 자격 발급·권한 부여·전환, User 앱과 다른 API는 승인 대상에서 제외한다. 구현 미착수.
+
 - **연결 요구·관계:** [REQ-ADM-001](../../FUNCTIONAL_SPEC.md#fn-req-adm-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-adm-001) · [REQ-ADM-002](../../FUNCTIONAL_SPEC.md#fn-req-adm-002) / [관계](../../DATA_RELATIONSHIPS.md#data-req-adm-002)
-- **호출·책임** 별도 Admin Web 로그인·재시도. AuthGuard + AdminGuard → Auth의 현재 관리자 자격 조회. **재사용** `GET /admin/api/me` · `auth.admin.me.verify`.
+- **호출·책임** 별도 Admin Web 로그인·재시도. AuthGuard + AdminGuard → Auth의 현재 관리자 자격 조회. 소비자는 Admin Web 하나다. **재사용** `GET /admin/api/me` · `auth.admin.me.verify`.
 - **요청 DTO** AuthAdminRequest. 예 `Authorization: Bearer <관리자 App자격>`. 입력을 trim한 뒤 비어 있으면 요청하지 않는다. body·refresh·사용자 지정·업무 키 없음.
-- **성공** 200 JSON [AdminMeResponse](#session-response) `{"id":"U","externalAuthUserId":null,"name":null,"email":null,"platformRole":"ADMIN","timeZone":"Asia/Seoul","preferredLocale":"ko-KR","countryCode":"KR","defaultCurrencyCode":"KRW"}`. 쿠키 변화 없음. 자격 확인만 하며 쓰기 transaction·outbox·새 운영 기능 없음.
+- **성공** 200 JSON [AdminMeResponse](#session-response) `{"id":"10000000-0000-4000-8000-000000000008","externalAuthUserId":null,"name":null,"email":null,"platformRole":"ADMIN","timeZone":"Asia/Seoul","preferredLocale":"ko-KR","countryCode":"KR","defaultCurrencyCode":"KRW"}`. 쿠키 변화 없음. 자격 확인만 하며 쓰기 transaction·outbox·새 운영 기능 없음.
 
-**현재** [관리자 로그인](../../../../FE/admin-web/src/pages/login/index.tsx) → [인증 provider](../../../../FE/admin-web/src/features/auth/auth-provider.tsx) → [별도 client](../../../../FE/admin-web/src/lib/admin-api-client.ts)는 모듈 토큰을 먼저 지정하고 JSON을 AdminMe로 단언한다. 비정상 status는 일반 Error다. 서버 [AdminGuard](../../../../BE/src/shared/presentation/guards/admin.guard.ts)는 요청 문맥의 플랫폼 ADMIN을 확인한다. [controller](../../../../BE/src/modules/auth/presentation/http/me.controller.ts)는 GetMe 재조회 후 ADMIN 상수를 넣는 mapper를 사용한다. guard 이후 역할 변경 가능성을 고려해 응답을 만드는 시점에도 같은 활성 계정·세션·역할을 한 조회로 검증하도록 제안한다. Owner 지위만으로 통과할 수 없다. 다른 보호 API도 독립적으로 검사한다.
+**현재** [관리자 로그인](../../../../FE/admin-web/src/pages/login/index.tsx) → [인증 provider](../../../../FE/admin-web/src/features/auth/auth-provider.tsx) → [별도 client](../../../../FE/admin-web/src/lib/admin-api-client.ts)는 모듈 토큰을 먼저 지정하고 JSON을 AdminMe로 단언한다. 비정상 status는 일반 Error다. 서버 [AdminGuard](../../../../BE/src/shared/presentation/guards/admin.guard.ts)는 요청 문맥의 플랫폼 ADMIN을 확인한다. [controller](../../../../BE/src/modules/auth/presentation/http/me.controller.ts)는 GetMe 재조회 후 ADMIN 상수를 넣는 mapper를 사용한다. guard 이후 역할 변경 가능성을 고려해 응답을 만드는 시점에도 같은 활성 계정·세션·역할을 한 조회로 검증한다. Owner 지위만으로 통과할 수 없다. 다른 보호 API도 독립적으로 검사한다.
 
-**Q-028 설계와 수용 조건**
+### 요청과 현재 권한 · 격리 범위
 
-1. 현재 await 성공은 user/role을 기록하고 실패는 token/user/role을 지우며 finally는 pending을 내린다. logout은 모듈 토큰·사용자·역할·오류를 정리하지만 진행 중인 요청에 대한 무효화 검사가 없다. 제출 버튼은 pending/공백에서 비활성화되지만 입력란의 로컬 token은 실패 시 남을 수 있고 편집만으로 이전 검증이 취소되지 않는다. 이는 소스상 위험이며 실제 경합 재현과 제품 수정은 미실행이다.
-2. 제안은 provider가 로그인 시도·대기 중 입력 변경·재시도·계정 전환·로그아웃·언마운트에 세대를 올리고 이전 AbortController를 중단하는 것이다. 시도마다 토큰을 요청 옵션으로만 전달하고 signal을 fetch까지 연결한다. 검증 중에는 이전 보호 데이터와 권한을 비운다. 현재 앱 인스턴스·세션 문맥·세대·시도와 일치하는 성공만 응답 형식과 ADMIN을 확인해 토큰/사용자/역할을 함께 적용한다. catch·finally·오류 삭제·화면 이동도 같은 조건을 통과해야 한다.
-   - 현재 [context](../../../../FE/admin-web/src/features/auth/auth-context.ts)의 `loginWithAccessToken`의 `Promise<void>` 완료만으로 이동하지 않는다. [getAdminMe](../../../../FE/admin-web/src/features/auth/api/admin-auth-api.ts)에서 요청 전용 자격과 signal을 전달하도록 바꾼다. client의 `options.accessToken ?? adminAccessToken`은 null이어도 이전 토큰을 사용할 수 있다. 검증 호출은 이 fallback을 금지하고 빈 자격은 요청 전 중단한다. 상태·안전한 오류 code를 구분하고 입력 토큰을 반환·기록하지 않는다.
-   - 입력 변경·이탈 시 취소된 시도의 pending을 즉시 정리하고 새 입력을 보존한다. 페이지 이탈은 provider가 남아 있어도 해당 미완료 시도만 무효화한다. 성공 이동으로 인한 로그인 페이지 해제는 이미 채택한 세션을 지우지 않는다. 재진입 시 미확인 자격 복원은 금지한다. 응답의 필수 필드 타입·nullable·ADMIN, 현재 시도가 보낸 자격에 대한 서버 결과인지 확인한 뒤에만 isAuthenticated를 세운다. 입력 토큰을 브라우저에서 임의 디코딩해 계정·권한을 확정하지 않는다. 이전 시도의 finally에 의존해 새 pending을 해제하지 않는다.
-3. 401 “토큰을 확인해 주세요”, 403 중첩 error.code=ADMIN_FORBIDDEN(warn) “관리자 권한이 필요해요”, InactiveUser·5xx·잘못된 성공 응답은 보호 화면을 닫고 현재 시도의 자격/상태를 제거한다. 실패/로그아웃에는 현재 입력란의 비밀도 지우도록 제안한다. 이전 세대 실패는 새 입력을 지우지 않는다. 현재의 폼 재사용 방식이 바뀌므로 재입력·재시도를 함께 검증한다. 로그아웃은 pending/오류까지 즉시 해제한다. Admin 앱의 자체 로그아웃은 서버의 User 세션 회수나 자동 05는 호출하지 않는다.
-4. [보호 경로](../../../../FE/admin-web/src/features/auth/protected-admin-route.tsx)의 pathname+search를 로그인 state로 넘긴다. 현행 startsWith("/") 확인을 동일 origin의 허용 보호 경로 검사로 보강한다. 외부·로그인 순환·없는 경로는 `/`로 보낸다. 유효 ADMIN만 원래 화면을 연다. A 진행→로그아웃→A 성공, A 실패가 B 성공 뒤 도착, A finally가 B 대기 중 도착, 일반 사용자·만료·역할 변경·없는 경로 복귀를 각각 실행 검증해야 한다. [현 라우터](../../../../FE/admin-web/src/app/router/router.tsx)의 보호 목적지는 `/`다. 이중 슬래시·역슬래시·잘못된 인코딩·민감 query를 거절하고 명시적으로 허용된 검색 조건만 넘긴다. guard 이후 재조회에서 세션 회수·세대 불일치는 401로 우선 거절한다. 유효 세션에서 계정 비활성은 403 InactiveUser, 역할 상실은 403 ADMIN_FORBIDDEN으로 거절한다. 같은 읽기에서 확인한 역할로만 매핑한다. 응답 전송 후의 변경은 다음 보호 요청에서 다시 판정한다.
+1. **AuthAdminRequest**. [전송표](#transport)의 고정 GET 한 경로만 등록한다. path 변수·query·본문은 없다. 입력값에 제어문자가 있으면 공백 제거 전에 거절한다. 앞뒤 공백 제거 후 토큰 원문 하나만 `Authorization: Bearer <App자격>`으로 보낸다. 공란·내부 공백·제어문자·접두어 중복은 FE 송신 0회다. 브라우저가 입력 전에 제거한 문자의 검출은 주장하지 않는다. 서버는 [단일 Bearer 검사](COMMON.md#b04-http)를 별도로 수행한다. scheme은 대소문자 무관, ASCII 공백 한 칸 뒤 토큰 한 개만 받으며 토큰의 대소문자는 보존한다. Content-Type은 새 client가 생략한다. 구 소비자의 단일 application/json(대소문자 무관, charset 생략 또는 UTF-8) 헤더만 무본문에 허용한다. 객체·공백 한 바이트도 거절한다. 무본문 GET의 Content-Encoding은 생략한다. X-Request-Id만 선택이며 브라우저는 생략한다. 소속 두 헤더·의도 키·X-Auth-Context·proof·기타 업무 헤더는 금지한다.
+2. **출처**. Admin 허용 목록에만 정확히 일치하는 Origin으로 제한한다. User 목록을 합치지 않는다. 누락은 허용한 동일 출처 GET의 [대상과 브라우저 문맥](COMMON.md#b04-http)이 함께 검증될 때만 허용한다. OPTIONS는 Admin 출처·GET·Authorization/Content-Type/X-Request-Id 중 요청한 이름만 대조해 204 무본문, 자격 검사·조회 0회다. 허용한 본 요청의 오류까지 정확한 Allow-Origin, Vary와 X-Request-Id 노출을 적용한다. credentials omit, Allow-Credentials·Set-Cookie 없음. [격리 표본 한도](../PLANNING-REVIEW.md#b06-gate)는 별도 주입한다. 쿠키를 읽어 인증·회전하거나 bearer 부재를 보충하지 않는다. Authorization의 외부·제한 자격과 User 화면의 저장 상태는 사용할 수 없다.
+3. **인증과 인가**. 서버는 [App JWT 조건](#transport)에 맞춘 서명·알고리즘·발급자·대상·sub와 sessionId(UUID)·iat/exp(UTC 초)·loginVersion(1~2147483647 정수)을 검증한다. 요청의 계정·세션·로그인 세대·기한을 신뢰 문맥으로 고정한다. 격리 전용 키와 사전 지정한 HS256·issuer·단일 audience만 사용한다. 문자열 숫자·누락·자동 변환 없이 두 시각은 안전한 정수, `0 ≤ iat ≤ 현재 UTC 초 < exp`여야 한다. 설정이 없으면 조립하지 않는다. 구형 무세대·0·로컬 목 자격은 거절한다. 토큰 속 역할로 현재 DB 판정을 대체하지 않는다. 계정·세션·활성 기기 귀속과 플랫폼 ADMIN을 검사하고 **반환 직전** [동일 조회](../DB-SCHEMA/AUTH.md#b06-read)로 다시 판정한다. Owner라도 USER면 거절하며 소속 없는 ADMIN은 통과할 수 있다. 이 응답으로 소속·파일·다른 API 접근권을 발급하지 않는다.
+4. **응답**. 정확히 200과 UTF-8 application/json의 단일 객체. 위 아홉 키 전부 필수, 추가·중복·누락·자동 변환 금지. id는 내부 UUID 문자열, platformRole은 문자열 ADMIN, externalAuthUserId·name·email만 문자열 또는 null, 나머지 네 설정은 공백만으로 이뤄지지 않은 문자열이다. [필드 원천](#session-response)을 따르며 status·세션·토큰·권한 증거는 보내지 않는다. 수신자는 전체를 검증한 뒤 표시용 값만 사용한다. 응답의 계정은 서버가 검증한 sub와 일치해야 한다. FE는 토큰 해석으로 동일인을 추측하지 않고 현재 시도에 귀속된 응답만 받는다.
+5. **호환**. 경로·성공 키는 유지하나 세대 필수화, 출처 제한과 오류 외피는 호환을 깰 수 있다. 구 서버/구 앱은 기존 경계에 남겨 둔다. 새 서버/새 앱을 명시적으로 조립하며 한쪽만 전환하거나 실패 후 구 서버·느슨한 decoder로 재시도하지 않는다. 새 조립을 닫아도 거절한 자격을 구 경로로 재허용하지 않는다. [구현·전환 조건](../../BE-TODO/DB-SCHEMA.md#b06-server)과 [Admin 수명](../../FE-TODO/README.md#b06-screen)을 함께 적용한다.
+
+<a id="b06-errors"></a>
+### 08 오류·관측과 재시도 · 격리 confirmed
+
+[공통 순서](COMMON.md#b04-http)에서 먼저 실패한 단계로 끝낸다. 05의 쿠키 선검사 예외는 없다. 다음은 **격리 범위**의 고정 status와 error다. [공통 판독](COMMON.md#b04-result)에 따라 JSON 객체의 `statusCode`(HTTP와 같은 정수)와 `error`(단일 문자열) 두 키만 허용한다. HTTP 자체가 성립하지 않거나 CORS가 응답을 가리면 status를 추측하지 않는다.
+
+본 요청은 정확한 경로·method → 출처 → 필수 Authorization의 중복·쉼표 병합(401) → 나머지 금지·중복 헤더(400) → 본문 존재(400) → 구 매체 표기(415) → 원시 query(400) → 단일 Bearer 부재·문법과 자격·권한 → 의미상 불허 query 순이다. 헤더 도착 순서로 판정을 바꾸지 않는다. 예를 들어 금지 헤더와 **누락**은 400, 금지 헤더와 **중복 Authorization**은 401이다. 자동 HEAD는 404에 본문을 보내지 않는다. 사전 요청은 [공통 절차](COMMON.md#b04-http)로 별도 종료한다. 사전 허용은 본 요청의 자격을 보증하지 않는다.
+
+| 상황과 우선순위 | HTTP / error | Admin 처리 | 종료 수준 |
+| --- | --- | --- | --- |
+| 미등록 본 경로·method·자동 HEAD / 허용되지 않은 Origin | 404 NOT_FOUND / 403 FORBIDDEN | 보호 화면을 닫고 경로·출처 설정 안내. 계정 존재 판단 금지 | warn |
+| 그 밖의 중복·금지 헤더(Content-Encoding 포함), 본문, 원시 query 오류 / 허용되지 않은 구 매체 표기 | 400 VALIDATION_FAILED / 415 UNSUPPORTED_MEDIA_TYPE | 요청 형식 안내. 단일값 중복과 본문 유무를 매체보다 먼저 검사 | warn |
+| Bearer 중복·없음·형식/서명/귀속/세대 오류, 회수·무효 / 검증한 세션 만료 | 401 AUTH_REQUIRED / 401 SESSION_EXPIRED | “토큰을 확인해 주세요”와 재입력. JWT도 만료되면 AUTH_REQUIRED 우선. 유효 JWT와 귀속·세대가 일치하는 미회수 세션의 기한만 지났을 때 SESSION_EXPIRED | warn |
+| 유효 세션의 비활성·삭제 계정 / 활성 계정의 비ADMIN | 403 InactiveUser / 403 ADMIN_FORBIDDEN | 이용 제한 / “관리자 권한이 필요해요”. 보호 자료 제거 | warn |
+| Guard 통과 후 의미상 불허 query / 반환 직전 조건 변경 | 400 VALIDATION_FAILED / 위 401 → 비활성 403 → 역할 403 순 | 현재 시도의 자격·입력 제거, 재확인 전 접근 금지 | warn |
+| 일시 조회 실패·응답 전 읽기 시간 소진 / 미등록 예외·서버 직렬화 오류 | 503 READ_FAILED / 500 INTERNAL_ERROR | 확인 실패 안내, 사용자가 명시해 다시 확인 | error |
+| 연결 중단·취소, 잘못된 응답·미허용 status | 수신 결과 불확실 또는 계약 위반 | 이전 시도는 표시 0, 현재 시도는 닫고 안전한 안내만 표시. 편집·이탈 취소는 안내 없이 정리 | 서버 송신 중단 warn, 수신 실패를 서버 판정으로 추정하지 않음 |
+
+- **기존 오류와 구분**. 구 필터와 AdminGuard의 403 `{"statusCode":403,"error":{"code":"ADMIN_FORBIDDEN","message":"관리자 권한이 필요해요"}}`, Nest 401과 DomainError의 Unauthorized·InactiveUser는 기존 경로에 남긴다. 격리안의 역할 거절은 `{"statusCode":403,"error":"ADMIN_FORBIDDEN"}`, 잘못된 자격은 `{"statusCode":401,"error":"AUTH_REQUIRED"}`다. 같은 403이라도 Origin 거절을 권한 부족으로 표시하지 않는다. 미등록 조합·HTML·손상 본문은 안전한 일반 실패다.
+- **재시도 예**. A의 401 → 현재라면 입력·자격·표시 제거 → 사용자가 새로 입력한 B의 GET 한 번 → 위 200일 때만 `/`로 이동한다. A가 늦으면 B에 대한 삭제·알림·이동은 모두 0이다. 자동 갱신·자동 재송신·User logout 호출 없음. 취소나 응답 소실로 서버 회수를 주장하지 않는다.
+- **조회 R · transaction 없음**. 최종 RC 단일 SQL 기준이다. [여러 문장이 필요할 때](../../BE-TODO/DB-SCHEMA.md#b06-server)만 보호 조회 transaction이 필요하다. 실패 시 해당 읽기를 중단하고 전체 응답을 버린다. 변경 모델·쓰기 rollback 대상·원장·멱등 키·outbox·외부 호출·필수 전이 사건은 없다. Admin은 Query 캐시를 만들지 않는다.
+- **구조화 로그**. 진단은 읽기 transaction에 포함하지 않는다. 전송 종료 사건 한 건은 [공통 관측](COMMON.md#b04-result)의 정상 log/거절·중단 warn/실패 error로 기록한다. `auth.admin.me.verify`는 Auth의 고정 event key다. 업무 판정은 성공 log·인증/권한 거절 warn·내부 장애 error로 구별한다. Guard 이전에 끝난 요청의 업무 성공을 기록하지 않는다. 서버 UUID·단계·안전한 결과 코드·경과를 연결한다. 인증 성공 뒤 진단에 필요한 내부 사용자 ID만 C09의 별도 허용 범위에서 쓰고 계정 원문·메일·외부 ID·원문 경로/헤더·입력·응답·예외/stack을 로그·분석·APM에 남기지 않는다. 오류·성공 모두 no-store다. 추적값이 없거나 유효하지 않으면 그 값만 버린다. 그 이유로 유효한 본문을 폐기하거나 재전송하지 않는다.
+
+[Q-028 현행 위험과 수용 시험](../PLANNING-REVIEW.md#b06-gate) · [시도·복귀·로그아웃 판정](../../FE-TODO/README.md#b06-screen). 계약 검토만으로 제품의 경합이 해소되지는 않는다.
 
 <a id="entry"></a>
 ## 5-2 화면 적용과 후행 검증

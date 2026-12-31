@@ -1766,7 +1766,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 기존 `/admin/api/me` 응답으로 ADMIN 자격 확인→보호 홈; 업무 공간 Owner와 별도. 현행 client는 성공 JSON을 타입 단언한다. 로그인 화면 이동과 보호 경로는 ADMIN을 확인하지만 이 단언으로 필드 유효성까지 검증하지 못한다 |
 | 취소·복귀 | 로그인 취소/실패는 관리자 접근 성립 안 함 |
 | 오류·재시도 | 잘못된/만료/비ADMIN 토큰·통신 실패 거절; 현재 턴에서 실서버 응답을 검증한 것은 아님 |
-| 확인 기준 | 서버가 ADMIN으로 확인한 경우만 보호 화면 진입, 일반 사용자/만료 토큰 차단. 운영은 AUTH-08의 현재 시도·응답 형식·ADMIN을 함께 확인한 뒤에만 자격과 상태를 적용한다. 2xx라도 잘못된 형식이면 보호 화면·해당 시도의 자격과 입력을 정리하고 이전 실패는 새 입력에 영향을 주지 않는다 |
+| 확인 기준 | 서버가 ADMIN으로 확인한 경우만 보호 화면 진입, 일반 사용자/만료 토큰 차단. 운영은 AUTH-08의 현재 시도·응답 형식·ADMIN을 함께 확인한 뒤에만 자격과 상태를 적용한다. 2xx라도 잘못된 형식이면 보호 화면·해당 시도의 자격과 입력을 정리하고 이전 실패는 새 입력에 영향을 주지 않는다. [7-08 격리 계약](COMMON/API-SPEC/AUTH_API.md#api-auth-08)은 반환 직전 현재 세션·기기·계정·역할을 함께 확인한 200과 검증된 9필드만 허용한다. 기존 세대 없는 자격 전환은 별도 승인 대상이다 |
 | 코드/기준 근거 | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>). 추가 근거 [login/index.tsx](../../FE/admin-web/src/pages/login/index.tsx) · [admin-api-client.ts](../../FE/admin-web/src/lib/admin-api-client.ts) · [admin-auth-api.ts](../../FE/admin-web/src/features/auth/api/admin-auth-api.ts) |
 | 원본·후속 연결 | 기존 Admin/BE 코드; Bonsai User Web 원본·TG 사용자 검수 밖 / Q-004·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
 
@@ -1780,7 +1780,7 @@ User Web의 해당 store/hook에서 확인한 actor/workspace/접근 차수 검�
 | 처리·상태·저장/연결 | 현재 순차 흐름에서 인증 실패/로그아웃은 client의 토큰·관리자 상태를 정리하고 보호 경로를 차단한다. 로그인 폼의 입력값은 실패 시 남을 수 있다. 다만 verifyAdminMe의 await 뒤 현재 요청/세션 검사와 취소 처리가 없어, 로그아웃 등 문맥 변경과 응답이 경합하면 늦은 성공이 user/role을 다시 설정할 수 있는 소스상 위험이 있다. 지연 실패의 새 토큰 삭제, 이전 finally의 새 pending 해제, 편집·이탈 뒤 이동도 [Q-028 설계](COMMON/API-SPEC/AUTH_API.md#api-auth-08)의 차단 대상이다. 실행 재현과 제품 수정은 남아 있다 |
 | 취소·복귀 | 순차 로그아웃 뒤 보호 화면 복귀는 차단. 진행 중 자격 확인을 로그아웃이 취소하지 않는 경계는 별도 기술 확인 대상으로 남기며 User Web의 요청 세대/취소 보호를 이 앱에도 구현됐다고 간주하지 않음 |
 | 오류·재시도 | 재시도는 서버 자격을 다시 확인. 앞 요청의 늦은 성공/실패가 새 상태를 덮지 않아야 한다는 수용 목표는 유지하되 현재 가드 부재·실제 경합 재현 미실행을 기록; 제품 수정은 이번 범위 밖 |
-| 확인 기준 | 실패/로그아웃 후 토큰과 관리자 상태가 제거되고 보호 화면에 머물지 않음. 운영은 동일 출처의 허용된 보호 경로만 복원한다. 현재 대상은 / 하나이며 외부·해석 불가·로그인 순환·없는 경로는 /로 복구한다. [AUTH-08](COMMON/API-SPEC/AUTH_API.md#api-auth-08)의 세대별 폐기와 함께 검증한다 |
+| 확인 기준 | 실패/로그아웃 후 토큰과 관리자 상태가 제거되고 보호 화면에 머물지 않음. 운영은 동일 출처의 허용된 보호 경로만 복원한다. 현재 대상은 / 하나이며 외부·해석 불가·로그인 순환·없는 경로는 /로 복구한다. [7-09 격리 계약](FE-TODO/README.md#b06-screen)에서 query·hash·임의 state를 인계하지 않고 편집·이탈·재방문·logout 전후의 이전 성공·실패·finally와 이동을 차단한다. Admin 로컬 정리로 User 서버 세션 회수를 주장하지 않는다 |
 | 코드/기준 근거 | [auth-provider.tsx](<../../FE/admin-web/src/features/auth/auth-provider.tsx>) · [me.controller.ts](<../../BE/src/modules/auth/presentation/http/me.controller.ts>) · [protected-admin-route.tsx](../../FE/admin-web/src/features/auth/protected-admin-route.tsx) · [login/index.tsx](../../FE/admin-web/src/pages/login/index.tsx) |
 | 원본·후속 연결 | 기존 Admin/BE 코드; Bonsai User Web 원본·TG 사용자 검수 밖 / Q-004·Q-028 — [처리 기준](OPEN_QUESTIONS.md) |
 

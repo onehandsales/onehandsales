@@ -2,6 +2,8 @@
 
 **[7-B05 별도 검토·보완 완료](#stage7-b05-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 5/70묶음 최종 완료. [기존 FE 회귀 잔여](#stage7-b04-regression) · [7-B05 격리 이행 계약 확정](#stage7-b05-confirmation) · [7-B05 격리 구현 기록](#stage7-b05-implementation).
 
+**[7-B06 격리 계약 최종 확정](#stage7-b06-confirmation)** · AUTH-08 격리만 confirmed · [B06-D1 승인·D2 미결](OPEN_QUESTIONS.md#b06-decisions) · 7-08·09 구현 미착수 · [7단계 공통 필수 대조](COMMON/PLANNING-REVIEW.md#stage7-proof) · [표준 요청문](COMMON/GOAL-WORK-ORDER.md#requests)
+
 > 6단계 5차 당시 기록 · 2026-12-30 KST · **6단계 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 6단계 전체 설계 검토 완료 / 7단계 착수 가능 범위 확정·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](#stage6-round5) · [40건 재판정](#stage6-round5-prior) · [완료와 인계](#stage6-round5-result) · [7단계 70묶음](COMMON/GOAL-WORK-ORDER.md#batches) · [132개 세부 작업](COMMON/GOAL-WORK-ORDER.md#schedule) · [결정 순서](OPEN_QUESTIONS.md#owner-choices). 요구 125·API 143·16영역·설계 29단위·Q 28개. 요구↔API 338·요구↔단위 282·요구↔미결 604·API↔단위 143쌍. 계약 draft. 실제 착수는 별도 요청이 필요하다.
 
 > 4차 당시 기록 · 2026-12-30 KST · **6단계 4차 전체 업무 연결·보안·동시성·복구·성능·구현 가능성 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](#stage6-plan) · [발견과 보완](#stage6-round4) · [29단위](#stage6-round4-units) · [선행 30건](#stage6-round4-prior) · [거래와 경합](#stage6-round4-scenarios) · [비용](#stage6-round4-cost) · [판정·인계](#stage6-round4-result). 125개 요구·143개 API·16영역·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 600쌍, API↔단위 143쌍. 계약 draft. 5차 착수 가능·미착수. 6단계 전체 완료와 구현 승인은 보류.
@@ -10315,3 +10317,118 @@ main `59f5e05d`에서 [구현 기록](#stage7-b02)과 수정 10개·미추적 7�
 - **다음 범위**. [7-B06 Admin 인증과 복귀](COMMON/GOAL-WORK-ORDER.md#batch-06)는 05·07의 선행을 충족했다. [7-08 관리자 자격 경계](COMMON/GOAL-WORK-ORDER.md#job-08)는 ADM-001·002와 [AUTH-08](COMMON/API-SPEC/AUTH_API.md#api-auth-08) GET /admin/api/me 및 관련 공통 예외·Q-004·028을 먼저 별도 검토하고 필요한 계약을 confirmed로 합의해야 한다. [7-09 Admin 보호 라우트](COMMON/GOAL-WORK-ORDER.md#job-09)는 08 구현·필수 시험·기록 뒤다. Admin 전용 자격·로그아웃 뒤 역순 응답·잘못된 2xx와 Owner 미부여를 인계한다. 해당 계약 보완과 구현은 시작하지 않았다.
 
 **7-B05 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 실자료 이행·인증 전환 미승인 유지 / 후속 미결·검증 잔여 유지**
+
+<a id="stage7-b06-contract"></a>
+## 7단계 공통 기준 보강과 7-B06 Admin 인증과 복귀 계약 검토 · 2026-12-31 KST
+
+아래는 승인 전 기록이다. 현재 계약 상태는 [한정 확정 기록](#stage7-b06-confirmation)을 따른다.
+
+**문서 검토·보완 / AUTH-08 draft / B06-D1 승인 대기 / 7-B06·08·09 구현 미착수 / 5/70묶음 완료**. 기준 main `96e1a573ec71422ada033efd99ebca56189f8f67`, 로컬 origin/main보다 1커밋 앞섬. 시작 시 작업 트리·staged·미추적 변경 없음. 사용자 지시에 따라 문서와 소스만 대조했다. 제품·시험 코드·DB·자격을 변경하지 않고 시험·서버·외부 연동·커밋을 실행하지 않았다.
+
+- **공통 기준**. [진행표와 짧은 요청문](COMMON/GOAL-WORK-ORDER.md#requests)은 실행 순서와 범위, [기획 검토](COMMON/PLANNING-REVIEW.md#stage7-proof)는 모든 행에 적용할 규칙·요구별 증거와 차단 조건을 소유한다. [작업 배정](COMMON/GOAL-SPECS/STAGE7.md#spec-08)과 README를 연결했다. 필수 미확인까지 완료와 커밋을 막는다. 과거 완료 이력은 당시 판정으로 보존한다.
+- **재사용 범위**. [5-2 계약 검토](#stage5-2-review-20261218), [6단계 종합과 S61-09](#stage6-round5-prior)는 검토 대상의 출발점이다. [01](#stage7-b01-review)의 동일 주체·시한, [02](#stage7-b02-review)의 실행 권한·대기 후 재확인, [03](#stage7-b03-review)의 전용 증거·조회 재인가, [04](#stage7-b04-review)의 등록·안전한 송수신·이전 시도 차단, [05](#stage7-b05-review)의 세대·회수·복원 한계를 적용했다. 05·07 선행 완료는 확인했다. 06 User 앱은 비교 대상이며 Admin 직접 의존이 없다. 기존 User 회귀 잔여도 Admin 시험의 통과/실패로 옮기지 않는다.
+- **직접 확인**. [요구와 기능](FUNCTIONAL_SPEC.md#fn-req-adm-001) → [관계](DATA_RELATIONSHIPS.md#data-req-adm-001) → [직접 소비](API_OUTLINE.md#api-req-adm-001)와 역색인, FE/admin-web 라우터·인증·로그인·홈·환경·smoke·실행 설정, [서버 소스](EXISTING_BACKEND.md#b06-source)·공통 HTTP·Prisma·07 SQL을 역으로 대조했다. 현행 동작, 격리 구현 후보와 실개방의 조건을 구분한다.
+
+### 발견과 보완
+
+아래 확인은 계약 수준이다. A1~A8은 [후속 검증의 입력과 기대 결과](COMMON/PLANNING-REVIEW.md#b06-gate)이며 실행 통과 기록이 아니다.
+
+| ID·중요도 | 소스·계약 차이와 영향 | 직접 보완과 재대조 |
+| --- | --- | --- |
+| B06-C01 Major | resolveFromAccessToken은 세션과 User를 읽고 GetMe는 id·활성만 다시 본다. 역할 강등에도 toAdminMeResponse는 ADMIN 상수를 넣는다 | [현재 조회](COMMON/DB-SCHEMA/AUTH.md#b06-read)에 동일 주체·기기·세션·역할·표시 투영을 결합했다. Guard 전후 차이와 OAuth 동률까지 A1~3에 연결했다 |
+| B06-C02 Major | App 발급 payload와 제품 schema에 loginVersion이 없고 local 목도 있다. 07의 BASELINE을 실제 자격으로 쓰면 구 세션을 잘못 승인한다 | [08](COMMON/API-SPEC/AUTH_API.md#api-auth-08)은 서명된 양수 세대만 받는다. 0·누락·이전 세대·local 거절, 구 경로 비전환을 A2에 대조했다 |
+| B06-C03 Major | 기존 외부 교환의 초기 관리자 이메일과 현재 ADMIN 행만으로 부여 경위를 알 수 없다. Owner와 플랫폼 권한도 다르다 | [D2](OPEN_QUESTIONS.md#b06-decisions)에 부여·회수 증거를 분리했다. A1에서 소속 없는 ADMIN과 Owner인 USER를 반대로 대입했다 |
+| B06-C04 Major | main.ts의 공통 CORS·자동 parser와 installHttpBoundary의 선행 조건이 다르다. 기존 Guard와 소유 Guard 중복·자동 응답도 가능하다 | [08 조립](BE-TODO/DB-SCHEMA.md#b06-server)을 기존 앱과 분리하고 검사 순서·단일 예산·수동 송신·다른 경로 비개방을 A3·4로 고정했다 |
+| B06-C05 Major | 구 Admin GET은 Content-Type을 보낸다. 05 등록 형식은 GET jsonBytes와 일반 headers의 content-type을 모두 거절한다 | 08 무본문에만 구 JSON 헤더를 허용하는 명시적 확장안과 새 client 생략을 대응했다. OPTIONS와 본 요청·1바이트·다른 GET 회귀를 A4에 넣었다 |
+| B06-C06 Major | 기존 필터의 중첩 ADMIN_FORBIDDEN과 05의 문자열 오류·기본 FORBIDDEN이 섞이면 출처·자격·권한 거절을 혼동한다 | [오류 쌍](COMMON/API-SPEC/AUTH_API.md#b06-errors)과 고정 매핑, 원문 비노출·구형 재해석 금지, A4·5를 대조했다 |
+| B06-C07 Major | AdminMe 타입과 smoke는 5키, 서버는 9키다. response.ok와 타입 단언·홈의 ADMIN 기본 표시로 잘못된 성공을 가릴 수 있다 | 200·9개 필수 키·3개 nullable·실제 UUID·ADMIN 판독을 명시했다. A1·5는 정상 null과 잘못된 2xx를 나눈다 |
+| B06-C08 Major | admin-api-client의 옵션·모듈 토큰 fallback과 env 기본값, redirect·credentials 기본 동작으로 이전 자격이나 잘못된 대상이 선택될 수 있다 | [전송 조건](FE-TODO/README.md#b06-screen)에 허용 origin·고정 GET·시도 전용 자격과 단일 송신·취소·판독 상한을 두었다. A5·7은 설정 오류 시 송신 0을 확인한다 |
+| B06-C09 Major | provider는 검증 전에 토큰을 넣고 await 후 성공·실패·finally를 무조건 반영한다. logout은 진행 요청을 닫지 않는다 | 시도 무효화를 abort보다 앞에 두고 현재 성공만 일괄 채택한다. 편집·이탈과 새 입력 보존, 이전 실패·finally·로그아웃의 A6 순서를 역으로 확인했다 |
+| B06-C10 Major | 보호 경로는 search까지 넘기고 로그인은 첫 슬래시만 확인한다. role만으로 인증을 판단하면 별도 거절 화면에 도달하지 않을 수 있다 | 허용 목적지 `/`로 고정하고 실패는 로그인에서 처리한다. [두 기능의 복귀 조건](FUNCTIONAL_SPEC.md#fn-req-adm-002)과 A6~8에 재방문·초점·민감 표시 제거를 연결했다 |
+| B06-C11 보통 | smoke는 admin 경로만 가로채고 임의 출처를 허용한다. 실제 CORS·User 호출 0은 입증하지 못한다. 기본 Playwright는 고정 포트와 서버 재사용을 허용한다 | 격리 전용 실행 조건과 외부 요청 차단·관찰, 실제 브라우저·Nest 연결 및 목 거절 시험을 A4~8에서 분리했다 |
+| B06-C12 보통 | 07 freeze.sql은 비활성 부모와 활성 세션의 공동 확정을 거절한다. 정지 단독 403을 정상 DB 경합으로 기대하면 다른 원인으로 통과할 수 있다 | 회수와 함께 확정한 상태는 401, 유효 세션의 비활성 403은 판정 입력으로 분리했다. DB 거절과 실제 대기 이후의 A2·3을 다시 대조했다 |
+
+<a id="stage7-b06-proof"></a>
+### 공통 규칙과 요구별 검토 결과
+
+**설계 반영과 현재 충족 여부를 구분한다.** 이번 판정은 구현 전 정적 검토다. 새 코드의 준수, 실행 결과와 사용자 검수는 전부 후속이다.
+
+| 현행 기준 | 실제 근거와 이번 판정 |
+| --- | --- |
+| PM_AGENT·UXUI_AGENT | PM 000·036과 UX 026의 현행 적용 범위, 기존 두 화면과 ADM 두 요구를 대조했다. 과거 UX 025 재현·User 전용 언어 확대·새 관리자 기능을 제외했다. A8 검수 잔여 |
+| BACKEND_AGENT ARCHITECTURE·DECISIONS·BE/AGENTS | 모듈·공개 port·application 조회와 infrastructure·presentation 분리. 기존 guard와 조회 간 공백 C01~04를 08에서 보완할 책임으로 지정했다 |
+| BE CONVENTION·ENGINEERING_REVIEW_CHECKLIST | API_CONTRACT의 상태·소비·호환·예외, TRANSACTION의 조회 단위와 시간 예산, OBSERVABILITY와 한국어 주석·명명·시험 규칙을 A1~4와 연결했다. 08은 draft이며 현재 경로는 강화 조건 미충족 |
+| FRONT_AGENT ARCHITECTURE·DECISIONS | Admin 전용 client·provider·route 경계를 유지한다. User의 Query·목 성공·발급 차례를 이식하지 않는다. C07~10의 실제 판독·상태 공백은 A5~8 대상이다 |
+| FE CONVENTION·ENGINEERING_REVIEW_CHECKLIST | 기존 client의 ‘필요한 동작’ 등 일반 주석은 변경 시 구체화한다. 역할·기능·주요 단계, 라우트·오류·접근성·로그·실제 앱 검수 조건을 명시했다. 목만으로 충족되지 않는다 |
+| DB_SCHEMA | AUTH_USER_SCHEMA·시각 규칙과 제품/격리 구조 대조. C01·02·12의 최종 읽기와 UTC 만료를 구분했다. 08·09는 DDL·신규 COMMENT·이행·전이 기록 대상 없음 |
+| COMMON | 환경·오류·보안·QA·구현 경계와 실제 시작·종료를 대조했다. C04~08·11의 조립·비밀·시험 격리 차이를 반영했다. 구형 경로·기존 환경은 유지한다 |
+
+| 요구 | 7-08 서버 | 7-09 화면 | 계약과 현재 차이 / 후속 근거 |
+| --- | --- | --- | --- |
+| REQ-ADM-001 | 현재 관리자·서명·귀속·최종 조회 | 직접 입력·엄격한 응답 확인 | 양쪽 부분 구현. C01~08, A1~5·7. AUTH-08 한 경로만 사용 |
+| REQ-ADM-002 | 재확인마다 현재 자격과 거절 사유 판정 | 편집·이탈·logout·대기·안전한 복귀 | 순차 정리만 존재. C06~12, A3~8. 로컬 정리에 서버 회수 API 없음 |
+| REQ-QUA-001 | 제외. 언어 동작 없음 | 제외. User 3언어 대상 | Admin 언어 확장 없이 기존 표시 보존 |
+| REQ-QUA-002 | 적용. 장애와 거절 분리 | 적용. 이전 응답·재시도·정리 | C06·09, A3~6 |
+| REQ-QUA-003 | 제외. 업무 저장 없음 | 제외. 자격은 메모리 한정 | 새로고침 뒤 자동 복원 금지 A7 |
+| REQ-QUA-004 | 적용. 서버 권한·Owner 분리 | 적용. 보호 표시와 복원 차단 | C01~03·10, A1~3·7 |
+| REQ-QUA-005 | 제외. 조회, 변경 효과 없음 | 부분. 첫 제출 중복 차단 | 변경 원장 대상 없음. A6 |
+| REQ-QUA-006 | 부분. UTC 초·밀리초 경계 | 제외. 시간·금액 표시/계산 없음 | 통화·시간대는 DTO 타입만 검사. A2·5 |
+| REQ-QUA-007 | 제외. 화면 조작 없음 | 적용. 조합 입력·초점·확대 | A8, VoiceOver 음성 제외 유지 |
+| REQ-QUA-008 | 적용. 로그·인증·오류·최소 응답 | 적용. 메모리·취소·표시 정리 | C02~11, A1~8 |
+| REQ-QUA-009 | 제외. 파일 경로 없음 | 제외. 첨부·바이트 없음 | ADMIN 확인으로 파일 권한 부여 금지 |
+| REQ-QUA-010 | 적용. 추적·시한·연결 반환 | 적용. 판독 상한·실브라우저 | A3~7, 운영 규모·복구 목표는 Q-026 |
+| REQ-QUA-011 | 부분. 내부 자격만 확인 | 부분. 로컬 정리만 표시 | 외부 발급·회수 효과 없음. A2·7 |
+| REQ-QUA-012 | 제외. 제품 안내 없음 | 제외. 가격·혜택·정책 안내 없음 | 기존 Admin 최소 화면만 유지 |
+
+### 반복 대조와 판정
+
+1. **최초 대조**. 기존 Admin 로그인 → 전용 client → 두 Guard → 현재 사용자 조회 → 9필드 응답 → 보호 홈과 역방향을 확인했다. C01~10을 계약·구현 책임·기능 수용 조건에 반영했다. 새 endpoint·별도 Admin 계정·범용 인증 저장소·명령 원장 없이 기존 읽기와 전용 앱 경계를 유지한다. 공유 경로를 통째로 전환하면 구 소비자에 영향을 미치므로 제외한다.
+2. **영향 재검토**. 05의 등록·오류·예산과 07의 세대·부모 제약을 다시 대조했다. C11·12에 따라 실제 연결과 목, 정지에 따른 회수와 방어용 비활성 판정을 나눴다. 재검토 중 확인한 Bearer scheme 대소문자, 구 GET 헤더의 판정 순서, 이전 방문으로의 이동과 대기 중 logout의 검증 위치도 각각 C04·05·09·10 범위에 보완했다. 고정 서비스 한도는 결정하지 않았다.
+3. **최종 정적 대조**. 수정된 정본과 08·09 양쪽에서 규칙·요구 2개·품질 12개·A1~8·D1~2를 재확인했다. 08 성공 표본의 9개 키가 실제 AdminMeResponse 선언과 일치하고 구/신형 오류 및 명시 재시도의 조건을 구분했다. 변경 문서의 링크·앵커·표, 요구 125개·16영역 API 143개 draft·정역 각 338쌍(중복·차이 0)·독립 HTTP 없음 30개·70묶음·132행 배정은 정합하다. 두 ADM 요구 모두 AUTH-08, Q-004·028에 연결하며 08이 소유하고 09가 소비한다. 배정 변경은 없다.
+
+**당시 판정 · 구현 전 계약 검토·보완 완료 / 최종 문서 검토 범위 내 추가 발견 없음 / 한정 확정 승인 대기**. [B06-D1](OPEN_QUESTIONS.md#b06-decisions)의 권장 범위만 사용자 승인 후 최종 대조해 확정할 수 있다. 계약 확정 전 구현 착수 불가다. 이후 별도 요청으로 08부터 시작하고 09는 08 필수 시험·자체 점검 통과 기록 뒤 진행한다. [공통 완료 기준](COMMON/PLANNING-REVIEW.md#stage7-proof)과 A1~8의 실제 결과·사용자 검수는 미확인이다. D2와 Q-004·028, 07의 실자료·발급·회수·복원 및 환경별 검증 조건은 그대로 남는다. 실개방·구형 종료·후속 묶음은 승인하지 않았다.
+
+<a id="stage7-b06-confirmation"></a>
+## 7-B06 Admin 인증과 복귀 · 격리 계약 최종 검토와 확정 · 2026-12-31 KST
+
+**사용자 결정 [B06-D1 ①](OPEN_QUESTIONS.md#b06-decisions)**. 합성 자료 기반 격리 구현만 승인한 이번 요청을 근거로 [AUTH-08](COMMON/API-SPEC/AUTH_API.md#api-auth-08)의 7-08·09 한 쌍, 해당 [공통부 적용 예외](COMMON/API-SPEC/AUTH_API.md#b06-errors)와 [A1~A8 수용 기준](COMMON/PLANNING-REVIEW.md#b06-gate)만 **confirmed**로 확정한다. 기존 GET 경로를 사용한다. 서버의 검증·현재 조회·오류와 Admin 전용 입력·판독·정리·복귀까지다. 08의 실전환과 나머지 142개 API는 draft다. 7-B04의 한정 확정 사항, 7-B05의 실자료·실자격 차단과 기존 정책은 그대로다.
+
+- **기준**. main `96e1a573ec71422ada033efd99ebca56189f8f67`. 시작 시 기존 규칙·계약 관련 Markdown 13개 변경(+278/−39), staged·미추적 0. 이 변경 전부와 이번 최종 대조·API 윤곽 동기화를 문서 범위로 묶었다. [7단계 필수 대조](COMMON/PLANNING-REVIEW.md#stage7-proof)와 [표준 요청문](COMMON/GOAL-WORK-ORDER.md#requests)을 함께 적용한다. 문서 확정과 구현 검토의 완료 조건을 분리했다.
+- **직접 대조**. [선행 기록](#stage7-b06-contract)의 이력과 [규칙·요구별 표](#stage7-b06-proof)를 출발점으로 현재 AGENT·BE/AGENTS, 요구·기능·데이터·API 배정, 실제 Guard·인증 adapter·HTTP 경계·Prisma와 격리 SQL, Admin 소스·설정·기존 시험을 다시 비교했다. 앞선 구현의 시험 결과는 선행 완료 범위에만 썼다. 제품이 새 기준을 이미 충족했다는 판정은 없다.
+
+### 이전 발견별 최종 재판정
+
+| ID | 실제 근거와 격리 계약의 판정 | 후속 증명 |
+| --- | --- | --- |
+| B06-C01 | GetMe의 활성 검사와 mapper의 ADMIN 상수로 강등을 검출할 수 없다. [08 최종 조회](COMMON/DB-SCHEMA/AUTH.md#b06-read)에 권한과 응답을 함께 묶었다 | A1·3 |
+| B06-C02 | JoseAppTokenIssuerAdapter의 현 payload에는 세대가 없다. 제품 Client·local 목·07 세대 0을 제외하고 서명·양수 세대·귀속과 두 기한을 요구한다 | A1~3 |
+| B06-C03 | 메일 기반 초기 관리자 설정과 공간 Owner는 플랫폼 부여 증거가 아니다. 격리 ADMIN과 유효한 USER Owner를 구별한다. 실권한은 D2 미결 | A1·3 |
+| B06-C04 | 기존 main·AuthGuard 조립을 05 경계에 중복 등록하지 않는다. 별도 진입에서 출처·외피·Guard·의미 검증·최종 읽기의 순서를 고정했다 | A2~4 |
+| B06-C05 | 구 client의 GET 매체 헤더는 05의 jsonBytes·headers 양쪽으로 표현되지 않는다. 사전 요청과 실제 무본문 08에만 허용한다 | A4 |
+| B06-C06 | 기존 중첩 오류와 05의 문자열 오류를 구분한다. 출처·역할·자격의 HTTP와 코드 쌍을 제한하고 숨겨진 응답은 추정하지 않는다 | A2~5·7 |
+| B06-C07 | 서버 9키와 Admin 타입·목 5키의 차이를 재확인했다. 엄격한 200·필수 9키와 nullable 3개를 먼저 검사하고 기본 ADMIN 표시를 금지한다 | A1·5 |
+| B06-C08 | 전용 client의 모듈 토큰·기본 주소로 돌아가지 않는다. 정해진 origin과 시도별 자격, omit·no-store·redirect error로 제한한다 | A4~7 |
+| B06-C09 | provider의 선저장·무조건 finally를 현재성 근거로 쓰지 않는다. 편집·이탈·logout 시 먼저 무효화하고 대기·표시·이동을 같은 시도에 묶는다 | A6·7 |
+| B06-C10 | 현재 router에는 홈만 보호 대상이다. state.from·search를 신뢰하지 않고 검증 뒤 홈으로만 한 번 인계한다 | A6~8 |
+| B06-C11 | 기존 smoke의 목과 재사용 가능한 고정 서버 설정은 실연결 증거가 부족하다. 시험 전용 포트와 새 브라우저 문맥, 실제 연결과 오류 주입을 분리한다 | A4~8 |
+| B06-C12 | 비활성 부모에 ACTIVE 세션을 유지한 입력은 07의 유효한 경합 결과로 쓸 수 없다. 회수를 동반한 401과 방어용 비활성 403의 증명을 구분한다 | A2·3 |
+
+### 최종 검토에서 추가 보완한 항목
+
+| ID·중요도 | 원인과 영향 | 수정과 정적 재검토 결과 |
+| --- | --- | --- |
+| B06-R1 · Major | [07 동결](../../BE/test/credentials/freeze.sql)이 OAuth 쓰기와 동일 transaction의 두 번째 세션 전이를 금지한다. 표본 작성 순서가 틀리면 08에 도달하지 못하고, U9의 자격이 틀리면 역할 거절을 입증하지 못한다 | A1~3에서 동결 전 동률 자료와 F 이후 서로 다른 transaction의 ISSUE·LOGIN, U9 전용 기기·세션을 명시했다. 사건 2건·세대 2·판 1과 200/403을 대조했다 |
+| B06-R2 · Major | [05 송신부](../../BE/src/shared/presentation/http/http-boundary.ts)의 직렬화 후 current는 요청 예산을 검사한다. 그 동안 자격이 만료되면 마지막 DB 판정만으로는 부족하다 | [읽기와 송신](BE-TODO/DB-SCHEMA.md#b06-server)에서 JWT·세션 두 만료와 공통 예산을 분리했다. A2·3에 시각 동률, 동시 만료, 근거 부족, 이미 송신한 경우의 판정을 연결했다 |
+| B06-R3 · 보통 | [출처 검사](../../BE/src/shared/presentation/http/http-origin.ts)의 순회 순서와 입력 생성 뒤 mapError만으로는 복합 외피 오류를 고정할 수 없다 | 08에서 출처 거절 뒤 중복 Authorization과 단순 누락을 구분했다. A4의 헤더 순서 교환과 404 HEAD 무본문을 다시 대입했다 |
+| B06-R4 · Major | [로그인](../../FE/admin-web/src/pages/login/index.tsx)에서 공백 제거가 제어문자를 지울 수 있고, 성공을 채택한 뒤 홈 표시 전에 방문이 바뀔 수 있다 | [09](FE-TODO/README.md#b06-screen)의 입력 검사 시점과 현재 성공의 한 번 인계를 명시했다. A5~7에서 정상 폼 해제·StrictMode와 중도 무효화의 결과를 구분했다 |
+| B06-R5 · 보통 | 서버가 N+1 성공 응답을 보내기 전에 거절하므로 정상 연결만으로 client의 초과 처리를 확인할 수 없다. 추적 헤더만 가려진 경우도 본문 손상과 다르다 | A3~5의 정상 연결·서버 500·판독 초과 주입·추적값만 유실된 성공을 분리했다. N은 시험 전용이다 |
+| B06-R6 · 보통 | [세부 배정표](COMMON/GOAL-SPECS/STAGE7.md#spec-07)에 07 구현 미착수 표기가 남아 [07 완료 기록](#stage7-b05-review)과 달랐다. 08 계약 상태와 이전 전부 draft 기록도 혼동될 수 있다 | 07의 격리 완료와 실제 전환 차단, 08 소유·09 소비와 양쪽 미착수를 [진행표](COMMON/GOAL-WORK-ORDER.md#b06-contract) 및 [API 색인](API_OUTLINE.md)과 대조했다. 과거 회차 판정은 당시 기준으로 남겼다 |
+
+### 규칙·요구와 완료 범위
+
+- **규칙**. 위 [규칙별 대조](#stage7-b06-proof)의 현재 코드 차이와 각 책임을 재확인했다. PM·UXUI의 현행 결정과 기존 Admin 화면 범위를 유지했다. BACKEND_AGENT·BE/AGENTS의 계층·공개 port, API_CONTRACT의 호환·입출력·오류·transaction·관측, FRONT_AGENT의 앱 독립·요청 수명·화면 검수, DB_SCHEMA의 원천·시각, COMMON의 민감정보·기록 조건을 수용 기준에 반영했다. 명명·한글 주석·구조화 로그·시험과 양쪽 ENGINEERING_REVIEW_CHECKLIST의 실제 준수는 구현·별도 검토에서 각각 판정한다.
+- **요구**. [REQ-ADM-001](FUNCTIONAL_SPEC.md#fn-req-adm-001)은 AUTH-08의 현재 자격·권한과 9키 확인, [REQ-ADM-002](FUNCTIONAL_SPEC.md#fn-req-adm-002)는 같은 GET 재확인 및 Admin 로컬 정리·복귀로 충족할 설계다. 코드 충족은 아직 부분적이다. 역방향으로도 별도 logout·refresh API, 발급·쓰기·사건·신규 저장·User 전송이나 운영 화면을 요구하지 않는다.
+- **품질**. 앞 표의 12행별 배정과 제외 근거를 유지한다. 002·004·007·008·010은 실패 복귀·권한·조작·보호·관측, 005·006·011은 각각 중복 제출·UTC 기한·외부 효과 구분만 해당한다. 001·003·009·012의 언어 확대·업무 영속화·파일·제품 안내는 범위 밖이다. 제외한 저장 동작과 별개로 자격의 비영속성과 복원 시 폐기는 A7에서 검증한다.
+- **반복 대조**. 첫 대조 후 R1~6을 관련 정본에 반영하고, 07 제약 → 08 조회·전송 → 09 적용·폐기와 반대 방향으로 정상·거절·경합·오류를 다시 대입했다. 이어 전체 수용표·요구 및 API 정역·책임·승인 범위를 재확인했다. 125개 요구·16영역 143개 API·정역 각 338쌍·독립 HTTP 없음 30개·70묶음 132행을 유지한다. 신규 정책 결정은 없다.
+
+**7-B06 구현 전 계약 최종 검토·보완 완료 / 최종 문서 검토 범위 내 추가 발견 없음 / B06-D1 격리 범위만 confirmed / 7-08·09 구현 미착수 / 5/70묶음 완료**. 이번 요청은 문서와 소스 정적 대조만 수행했다. 시험·구현·DB 작업은 하지 않았다. 별도 요청에서 08의 격리 조건을 확인하고 A1~4·관련 회귀·자체 점검 통과 기록 뒤 09를 시작한다. A5~8·실제 격리 연결·필수 사용자 검수·별도 검토는 후속이다. [D2·Q-004·028](OPEN_QUESTIONS.md#b06-decisions) 및 관련 이행·보존·운영 검증은 그대로 남는다. 실자격·실자료·구형 소비자 전환·배포는 승인하지 않았다.

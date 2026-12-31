@@ -9,7 +9,7 @@
 
 **상태 적용 범위**. 상단 draft는 C01~C14의 상태다. [7-B04의 세 범위](#b04)만 B04-D1에 따라 confirmed다. [격리 구현과 별도 검토](../../EXECUTION_PLAN.md#stage7-b04-review)를 완료했으며 업무 경로는 전환하지 않았다.
 
-`FE page → feature hook → 기능 data-source/HTTP adapter → API client → Nest presentation → application → domain/port → infrastructure` 흐름을 제안한다. 현재 User Web의 메모리 store를 곧바로 HTTP 계약으로 복사하지 않는다. Admin은 별도 `admin-api-client`와 `/admin/api/*` 경계를 유지한다.
+`FE page → feature hook → 기능 data-source/HTTP adapter → API client → Nest presentation → application → domain/port → infrastructure` 흐름을 제안한다. 현재 User Web의 메모리 store를 곧바로 HTTP 계약으로 복사하지 않는다. Admin은 별도 `admin-api-client`와 `/admin/api/*` 경계를 유지한다. [B06-D1 승인](../../EXECUTION_PLAN.md#stage7-b06-confirmation)으로 [AUTH-08의 구 무본문 GET 매체 헤더 호환](AUTH_API.md#api-auth-08), [오류 우선순위·판독](AUTH_API.md#b06-errors)과 [성공 송신 직전 유효 기한 검사](../../BE-TODO/DB-SCHEMA.md#b06-server)만 해당 격리 경로의 공통부 적용 조건으로 confirmed다. 다른 GET·User 전송·7-B04의 확정 범위와 C01~C14 전체 상태는 유지한다.
 
 - 단일 NestJS modular monolith. 영역별 담당 모듈명 중 업무 전용 모듈은 **신규 책임 후보**다. 서비스 분리/MSA 도입 승인이 아니다.
 - presentation은 DTO·전달 위치·구조 검증, application은 사용자/작업공간/대상 권한·업무 순서·transaction, domain은 불변식, infrastructure는 Prisma·공급자·파일 구현을 맡는다.

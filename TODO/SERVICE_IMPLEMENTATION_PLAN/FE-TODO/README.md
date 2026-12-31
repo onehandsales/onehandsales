@@ -53,3 +53,26 @@
 - [발급 차례](../../../FE/user-web/src/lib/http/request-lifetime.ts)는 한 문맥에서 access가 바뀌는 순서다. 정상 refresh는 같은 서버 loginVersion의 사건 판만 올리고, 재로그인은 새 세대를 사용한다. 계정·공간·소속·로그인 문맥 변경과 발급 차례 교체를 분리한다. 동시 401의 회전 합류는 후속 계약에서 허용한 경우뿐이다. 늦은 이전 401·성공·실패·finally로 새 자격·캐시·알림을 건드리지 않는다.
 - 현재 401은 민감 표시와 자동 복원을 막고 안전한 내부 목적지만 보존해 재인증한다. 현재 403은 비활성 계정과 대상 권한 거절을 구분하고 404는 숨겨진 대상의 존재를 추측하지 않는다. 문맥·권한을 잃은 원본과 관련 캐시를 닫고 새 접근을 검증한다. 공통 전송은 자동 refresh·원 요청 재전송을 하지 않는다. 응답 소실은 미실행 증거가 아니다. 확인된 저장 뒤 조회만 실패하면 조회만 다시 한다.
 - 구형 JWT·고정 쿠키의 늦은 도착과 새 선택값 혼입, JS 취소 뒤에도 처리되는 Set-Cookie, 외부 복귀·직접 URL·탭 재개를 실제 전환 전에 검사한다. 조회 결과나 로컬 logout만으로 서버 세션 종료를 표시하지 않는다. Admin의 2xx 본문 검증·늦은 응답 차단은 Q-028이다. [B04 기존 회귀](../EXECUTION_PLAN.md#stage7-b04-regression)는 내부 이행 시험과 분리하고 해당 화면·통합 전 기본 시한과 사용자 입력·언어·초점·복귀를 재검증한다.
+
+<a id="b06-screen"></a>
+## 09 · Admin 보호 라우트와 검증 수명 · AUTH-08 격리 계약 confirmed, 구현 미착수
+
+[08의 계약](../COMMON/API-SPEC/AUTH_API.md#api-auth-08)과 [시험·사용자 검수](../COMMON/PLANNING-REVIEW.md#b06-gate)를 적용한다. 08 구현·필수 시험·자체 점검의 통과 기록이 먼저다. [현행 앱](../../../FE/admin-web/ARCHITECTURE.md)의 입력·확인·홈·Clear token 범위를 유지한다. User용 QueryClient·refresh·저장소·feature는 가져오지 않는다.
+
+- **전송**. [로그인](../../../FE/admin-web/src/pages/login/index.tsx)은 가린 입력과 제출·초점을, [provider](../../../FE/admin-web/src/features/auth/auth-provider.tsx)는 검증 시도·대기·검증된 메모리 세션을, [Auth adapter](../../../FE/admin-web/src/features/auth/api/admin-auth-api.ts)는 요청 전용 자격·signal과 08의 DTO 검증을 소유한다. [전용 client](../../../FE/admin-web/src/lib/admin-api-client.ts)만 fetch한다. 허용된 API origin을 환경별로 고정한다. 누락·공란·미승인 값·URL 사용자 정보·임의 path/query/hash가 있으면 송신 0회다. 기존 localhost 기본값을 전환 환경에 암묵 적용하지 않는다. 배포는 HTTPS, 격리 loopback은 명시한 시험 origin만 쓴다.
+- **요청**. 고정 GET 한 번, mode cors·credentials omit·cache no-store·redirect error·referrerPolicy no-referrer, [허용 헤더](../COMMON/API-SPEC/AUTH_API.md#api-auth-08)만 사용한다. RequestInit 재정의·모듈 전역 토큰·nullish fallback을 허용하지 않는다. 브라우저 관리 헤더를 직접 쓰지 않는다. 토큰은 URL·history·영속 저장·캐시 키·DOM 표시·오류·로그에 남기지 않는다. 원문 JWT를 UI에서 해석하지 않는다. [08 입력 규칙](../COMMON/API-SPEC/AUTH_API.md#api-auth-08)에 따라 입력값의 제어문자를 먼저 검사하고 앞뒤 공백을 제거한다. 형식 거절은 요청을 만들지 않고 현재 입력을 지워 재입력으로 돌린다.
+- **판독**. 제출부터 단조 시한을 유지한다. fetch 직전·각 대기 뒤·decoder 뒤 적용 직전에 문맥/기한을 확인한다. body는 한 번만 읽고 실제 판독 바이트 상한, UTF-8·JSON 원시 중복과 [08의 9필드](../COMMON/API-SPEC/AUTH_API.md#api-auth-08)를 검사한다. 2xx·타입 단언·role 하나로 통과시키지 않는다. HTML·잘림·빈 본문·204·누락·타입 불일치·[미등록 오류](../COMMON/API-SPEC/AUTH_API.md#b06-errors)는 안전한 확인 실패로 닫는다. 오류 원문을 화면에 출력하지 않는다. timeout·취소·연결 실패를 구분하고 reader·timer·listener를 모든 종료 경로에서 해제한다. 하위 전송이 abort를 무시해도 호출자의 대기를 끝내고, 뒤늦은 본문은 폐기한다. 시한이 지난 뒤의 취소로 timeout이 바뀌지 않는다.
+
+| 사건 | 적용 조건과 결과 |
+| --- | --- |
+| 제출 | 같은 방문에서 첫 유효 제출만 렌더 전 동기 잠금한다. 이전 보호 표시·자격·오류를 비우고 새 시도에만 자격 사본과 AbortController를 둔다. 검증 중에는 로그인 폼만 유지하고 중복 제출을 막는다. |
+| 대기 중 편집·자격 교체·이탈 | 먼저 이전 표지를 무효화하고 대기·잠금을 해제한 뒤 abort한다. 편집한 새 값은 남긴다. 편집 자체로 재전송하지 않는다. 이탈 시 해당 입력은 폐기한다. provider가 계속 살아 있어도 방문 종료는 독립 처리한다. |
+| 현재 성공 | 앱 인스턴스·방문·로컬 자격 세대·시도가 모두 현재인 200만 검증된 사용자와 자격으로 한 번에 채택한다. 세션의 검증 결과에는 필요한 본인 ID·역할·표시 이메일만 남기고 외부 ID 등 미사용 값은 버린다. role·isAuthenticated는 검증 결과에서 파생한다. 입력은 지우고 현재 성공에서 한 번만 replace한다. [loginWithAccessToken](../../../FE/admin-web/src/features/auth/auth-context.ts)의 Promise 완료나 이전 role만으로 이동하지 않는다. 현재 성공에서 이어지는 홈 진입만 아래 조건으로 인계한다. |
+| 현재 실패·재시도 | 미인증으로 닫고 토큰·표시·현재 비밀 입력·대기를 지운다. 안전한 오류와 재입력 경로만 남긴다. 재시도는 새 입력을 명시 제출하는 새 시도다. 이전 시도의 성공·catch·finally·오류 초기화·알림·초점·이동은 새 상태를 변경할 수 없다. |
+| Clear token·앱 종료·pagehide | 진행 여부와 무관하게 먼저 무효화하고 자격·표시·입력·오류·대기·복귀 상태를 제거한다. Clear token은 `/login`으로 replace한다. 05·06·07이나 서버 회수·쿠키 변경을 호출하지 않는다. pageshow 복원·재로드에서 과거 성공을 복구하지 않는다. |
+
+**성공과 홈 사이**. 현재 시도를 확인한 뒤 같은 처리에서 표시 자료 채택과 고정 홈 이동을 한 번만 요청한다. provider 메모리에 해당 시도의 홈 진입 가능 여부만 두고, 최초 홈 진입에서 한 번 소비한다. 이동 요청과 홈 표시 직전에 각각 현재성을 검사한다. 그 사이 logout·새 편집·다른 이동·pagehide가 선행하면 인계를 폐기하고 미확인 홈을 그리지 않는다. 성공 이동에 따른 정상 폼 해제와 같은 홈에서의 StrictMode 재구독은 별도 방문이 아니다. 임의 history state나 URL로 인계를 재생성할 수 없다. 시도 표지는 서버 자격이나 별도 저장 모델이 아니다.
+
+[보호 라우트](../../../FE/admin-web/src/features/auth/protected-admin-route.tsx)와 [라우터](../../../FE/admin-web/src/app/router/router.tsx)의 보호 목적지는 **`/` 하나**다. `/` 직접 진입은 미검증이면 `/login`, `*`는 `/`로 replace 후 같은 검사를 적용한다. 로그인 복귀는 제출 전부터 고정된 `/`로만 한다. 원 pathname+search를 state에 복사하지 않고 외부 URL·`//`·역슬래시·인코딩·로그인 순환·query·hash·임의 state를 이동에 사용하지 않는다. 새 방문·뒤로/앞으로 복원에서 과거 보호 화면을 먼저 그리지 않는다. 현재 로그인 성공에서 이어지는 홈 이동 한 번만 해당 검증을 인계한다. React 재렌더는 새 방문으로 세지 않는다. 이전 방문의 검증만 남아 있으면 자격을 폐기하고 재입력으로 돌아간다. 전환할 홈은 서버가 확인한 ADMIN만 표시하며 role 기본값을 만들지 않는다. 이메일 null은 기존 대체 표시를 쓴다.
+
+앱의 시도 표지와 서버 loginVersion은 독립이다. 같은 URL·같은 토큰 재입력·StrictMode 재구독도 이전 시도와 구분한다. User 로그아웃·정상 회전·다른 탭의 권한 변경을 이 앱의 즉시 감지로 간주하지 않는다. 다음 보호 요청은 서버에서 다시 판정한다. 플랫폼 권한 관리·다국어 확대·실시간 감시·새 운영 화면은 추가하지 않는다.

@@ -1,6 +1,6 @@
 # 7단계 단위별 구현 범위
 
-필수 선행 [기술 기준](../../../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md) · [순서·행별 시험과 완료 조건](../GOAL-WORK-ORDER.md#schedule) · [DB와 모듈별 경로](../../BE-TODO/DB-SCHEMA.md) · [화면별 경로](../../FE-TODO/README.md) · [검토 기준](../PLANNING-REVIEW.md#unit-gate).
+필수 선행 [기술 기준](../../../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md) · [순서·행별 시험과 완료 조건](../GOAL-WORK-ORDER.md#schedule) · [DB와 모듈별 경로](../../BE-TODO/DB-SCHEMA.md) · [화면별 경로](../../FE-TODO/README.md) · [검토 기준](../PLANNING-REVIEW.md#unit-gate) · [모든 행의 규칙·요구별 필수 기록](../PLANNING-REVIEW.md#stage7-proof).
 
 단위 번호를 기준으로 두 표를 함께 읽는다. 목록의 축약 ID 앞에 각각 REQ-, API-를 붙인다. 계약 링크에서 method/path·상태·동작·각 DTO·오류·transaction·결과·관측을 확인하고 [143개 분기표](../../EXECUTION_PLAN.md#stage6-round3-items)와 [요구별 직접 소비](../../API_OUTLINE.md)를 대조한다. 표의 요구는 영향 집합이다. 같은 행의 모든 요구가 모든 계약을 직접 호출한다는 뜻은 아니다. 화면·이행의 ‘참조’는 해당 작업의 원본 계약 집합이며 서버 소유는 한 번만 센다. 읽기 공통부나 후행 확장은 [조합 시점](../USER-FLOW.md)을 함께 적용한다.
 
@@ -28,7 +28,7 @@ DB 기호는 [BE 대상표](../../BE-TODO/DB-SCHEMA.md)의 모델 집합이다. 
 
 ## 세부 작업 132개
 
-07은 [기존 네 표와 AuthSessionEvent·발급 순번](../DB-SCHEMA/AUTH.md#b05-migration)의 내부 이행이다. [2026-12-30 사용자 승인](../../EXECUTION_PLAN.md#stage7-b05-confirmation)은 빈 격리본과 합성 자료에 한정한다. 구현 미착수. [격리·실자료·전환](../GOAL-WORK-ORDER.md#b05-contract)을 분리한다. 08·10·17이 07을 직접 소비한다. 17의 주소·가입 시도와 이후 challenge·삭제 확인은 07에 포함하지 않는다.
+07은 [기존 네 표와 AuthSessionEvent·발급 순번](../DB-SCHEMA/AUTH.md#b05-migration)의 내부 이행이다. [2026-12-30 사용자 승인](../../EXECUTION_PLAN.md#stage7-b05-confirmation)은 빈 격리본과 합성 자료에 한정한다. [격리 구현·별도 검토 완료](../../EXECUTION_PLAN.md#stage7-b05-review), 실자료 이행·인증 전환 미승인. [격리·실자료·전환](../GOAL-WORK-ORDER.md#b05-contract)을 분리한다. 08·10·17이 07을 직접 소비한다. 17의 주소·가입 시도와 이후 challenge·삭제 확인은 07에 포함하지 않는다.
 
 05·06에는 전용 HTTP가 없다. [B04-D1](../GOAL-WORK-ORDER.md#b04-contract)로 [공유 전송·05·06의 공통부](../API-SPEC/COMMON.md#b04)만 confirmed다. [05 필수 시험 통과](../../EXECUTION_PLAN.md#stage7-b04-05) 기록 뒤 06을 구현했다. [7-B04 별도 검토·보완 완료](../../EXECUTION_PLAN.md#stage7-b04-review).
 
@@ -41,8 +41,8 @@ DB 기호는 [BE 대상표](../../BE-TODO/DB-SCHEMA.md)의 모델 집합이다. 
 | <a id="spec-05"></a>[7-05](../GOAL-WORK-ORDER.md#job-05) 기반 | QUA-002·QUA-004·QUA-008 | 전용 HTTP 없음 | [COMMON](../DB-SCHEMA/COMMON.md) | 04·26 |
 | <a id="spec-06"></a>[7-06](../GOAL-WORK-ORDER.md#job-06) 화면 | QUA-001·QUA-002·QUA-003·QUA-004·QUA-007·QUA-008 | 전용 HTTP 없음 | [COMMON](../DB-SCHEMA/COMMON.md) · [READ_MODELS](../DB-SCHEMA/READ_MODELS.md) | 04·26 |
 | <a id="spec-07"></a>[7-07](../GOAL-WORK-ORDER.md#job-07) 기반 | ADM-001·AUTH-001·AUTH-002·AUTH-003·AUTH-006 | 전용 HTTP 없음 | [AUTH 격리 이행](../DB-SCHEMA/AUTH.md#b05-migration) | 03·04·05 |
-| <a id="spec-08"></a>[7-08](../GOAL-WORK-ORDER.md#job-08) 서버 | ADM-001·ADM-002 | [AUTH-08](../../COMMON/API-SPEC/AUTH_API.md#api-auth-08) | [AUTH](../DB-SCHEMA/AUTH.md) | 04·28 |
-| <a id="spec-09"></a>[7-09](../GOAL-WORK-ORDER.md#job-09) 화면 | ADM-001·ADM-002 | 참조 7-08 | [AUTH](../DB-SCHEMA/AUTH.md) | 04·28 |
+| <a id="spec-08"></a>[7-08](../GOAL-WORK-ORDER.md#job-08) 서버 · [격리 계약 확정](../GOAL-WORK-ORDER.md#b06-contract) | ADM-001·ADM-002 | [AUTH-08](../../COMMON/API-SPEC/AUTH_API.md#api-auth-08) | [AUTH](../DB-SCHEMA/AUTH.md) | 04·28 |
+| <a id="spec-09"></a>[7-09](../GOAL-WORK-ORDER.md#job-09) 화면 · [격리 수용 조건 확정](../PLANNING-REVIEW.md#b06-gate) | ADM-001·ADM-002 | 참조 7-08 | [AUTH](../DB-SCHEMA/AUTH.md) | 04·28 |
 | <a id="spec-10"></a>[7-10](../GOAL-WORK-ORDER.md#job-10) 기반 | NAV-001·TEAM-001·TEAM-003·TEAM-004 | 전용 HTTP 없음 | [WORKSPACE_TEAM](../DB-SCHEMA/WORKSPACE_TEAM.md) | 03·05 |
 | <a id="spec-11"></a>[7-11](../GOAL-WORK-ORDER.md#job-11) 기반 | NAV-001·PRJ-001·QUA-004·TEAM-001 | 전용 HTTP 없음 | [WORKSPACE_TEAM](../DB-SCHEMA/WORKSPACE_TEAM.md) · [PROJECT](../DB-SCHEMA/PROJECT.md) | 03·04 |
 | <a id="spec-12"></a>[7-12](../GOAL-WORK-ORDER.md#job-12) 기반 | AUTH-001·AUTH-002·AUTH-004·CLI-001·INV-005·TSK-010 | 전용 HTTP 없음 | [INVOICE_SETTINGS](../DB-SCHEMA/INVOICE_SETTINGS.md) · [TASK](../DB-SCHEMA/TASK.md) · [CLIENT](../DB-SCHEMA/CLIENT.md) | 02·03·05·06·13 |

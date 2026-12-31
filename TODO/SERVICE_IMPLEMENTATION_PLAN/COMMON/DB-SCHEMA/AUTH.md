@@ -144,6 +144,20 @@ User 1→기기 0..N. 기존 인덱스 userId는 계정별 탐색, (userId, devi
 
 [5-3 영수증](#deletion-confirmation)의 세션 귀속은 같은 회수 T에서 검사하고 세대와 함께 불변 사본으로 남긴다. 영수증만을 위한 UNIQUE(userId,id)와 장기 FK는 두지 않는다.
 
+<a id="b06-read"></a>
+### 7-08 · Admin 본인 확인에 필요한 읽기 · AUTH-08 격리 수용 조건
+
+[AUTH-08](../API-SPEC/AUTH_API.md#api-auth-08)은 아래 기존 원본과 [07 격리본](#b05-migration)의 읽기 조건을 사용한다. `User`를 복제하거나 Admin 세션·권한 표를 추가하지 않는다. 제품 schema에는 아직 세대 열이 없다. **격리본의 양수 세대 표본**을 사용하고 기준 사건으로 만든 0, 미판정 NULL, 구 토큰에서 추론한 세대는 허용하지 않는다.
+
+| 대조 순서 | 반환 직전 한 문장의 원천과 거절 근거 |
+| --- | --- |
+| 1. 요청자 | 검증한 sub=User.id=AuthSession.userId=AuthDevice.userId, 요청 sessionId=AuthSession.id, AuthSession.authDeviceId=AuthDevice.id, 같은 양수 loginVersion. 누락·불일치·세션 회수·기기 교체/회수는 401이다. 두 활성 상태와 revokedAt NULL, 기기 replacedAt NULL을 함께 확인한다. |
+| 2. 유효 시점 | 최종 SQL에서 DB 실제 시각 t를 한 번 얻어 JWT iat ≤ t < JWT exp(UTC 초 환산), t < 세션 expiresAt을 모두 검사한다. 성공 시 두 만료까지 남은 시간을 각각 내부 송신 검사에만 전달한다. 만료와 같은 시각은 거절한다. 정지와 해제 때 구 세션 회수·종료 불변이 검증된 자료만 사용한다. authCutoffOrder와 lastAuthOrder는 발급 차단용 순번이다. 토큰 세대나 시각으로 대체하지 않는다. |
+| 3. 현재 계정·역할 | 유효 자격의 User.status=ACTIVE와 deletedAt NULL, 이어서 platformRole=ADMIN이 모두 필요하다. 비활성·삭제와 역할 상실은 각각 403이다. User가 없으면 귀속 증명 실패다. 07에서 정지·삭제와 함께 세션을 회수한 자료는 앞의 401이 우선한다. 소속·Actor·공간·메일·외부 ID·첫 OAuth 연결은 인가 조건에서 제외한다. |
+| 4. 표시 투영 | 위에서 확인한 같은 User의 id·displayName→name·email·platformRole·timeZone·preferredLocale·countryCode·defaultCurrencyCode를 읽는다. 본인 UserOAuthAccount 중 createdAt, id 오름차순 첫 providerUserId만 externalAuthUserId로 표시한다. 연결이 없어도 본인은 유지하고 이 값만 null이다. |
+
+최종 관찰은 Guard의 과거 자료를 재사용하지 않는 새 READ COMMITTED 읽기다. 같은 문장에서 거절 사유를 구분하고 거절 행의 개인정보는 반환하지 않는다. 주체·기기·세션 PK 및 본인 연결 인덱스를 사용한다. 새 색인·전용 캐시·전체 사건 재생은 요구하지 않는다. [사건 연속성과 복원 대사](#session-event)는 원본의 쓰기·이행·복원 책임이다. 손상·복원 미대사나 발급/회수 근거 공백이 확인된 범위는 읽기를 열지 않는다. 조회 장애를 자격 없음으로 바꾸지 않는다. [서버 경계](../../BE-TODO/DB-SCHEMA.md#b06-server)에서 실제 SQL 문장 수와 시점을 검증한다.
+
 <a id="payment-session"></a>
 [5-20 수납 연결](PAYMENT_CONNECTION.md#atomic), [5-23 캘린더 연결](SCHEDULING.md#calendar-attempt), [5-28 제품 구독](SUBSCRIPTION.md#settlement)은 Auth.CurrentSession이 검증한 내부 세션 ID·loginVersion을 실행 문맥에 결합한다. 원 사용자 요청은 검증한 App 자격과 기대 세대를 사용한다. 후속 처리자는 제한된 서비스 자격과 이미 접수된 원 User·세션 ID·세대·같은 TransactionContext로 해당 세대의 현재 유효 여부만 확인한다. 기기·세션을 최종 잠근 뒤 계정·자격·회수·만료를 다시 확인하며 자격 발급·회전·최근 사용 갱신은 없다. 일반 refresh는 세대를 유지한다. 캘린더의 연결자 의존 위임에는 User가 동일 T 안에서 원 계정의 활성과 authCutoffOrder를 최초·재승인 때 제공하고 이후 사용 시 일치만 검증한다. 과거 원 세션의 계속 로그인을 요구하지 않는다. 재로그인·회수 확증은 원 실행 중지, 조회 장애는 진행 보류다. 이미 허가된 효과의 증거 수습과 원 결과의 현재 읽기 권한을 구분한다.
 

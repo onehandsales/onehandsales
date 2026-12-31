@@ -2,6 +2,8 @@
 
 **[7-B05 별도 검토·보완 완료](EXECUTION_PLAN.md#stage7-b05-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 5/70묶음 최종 완료. [기존 FE 회귀 잔여](EXECUTION_PLAN.md#stage7-b04-regression) · [7-B05 격리 이행 계약 확정](EXECUTION_PLAN.md#stage7-b05-confirmation) · [7-B05 격리 구현 기록](EXECUTION_PLAN.md#stage7-b05-implementation).
 
+**[7-B06 격리 계약 최종 확정](EXECUTION_PLAN.md#stage7-b06-confirmation)** · AUTH-08 격리만 confirmed · [B06-D1 승인·D2 미결](OPEN_QUESTIONS.md#b06-decisions) · 7-08·09 구현 미착수 · [7단계 공통 필수 대조](COMMON/PLANNING-REVIEW.md#stage7-proof) · [표준 요청문](COMMON/GOAL-WORK-ORDER.md#requests)
+
 > 6단계 5차 당시 기록 · 2026-12-30 KST · **6단계 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 6단계 전체 설계 검토 완료 / 7단계 착수 가능 범위 확정·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](EXECUTION_PLAN.md#stage6-round5) · [40건 재판정](EXECUTION_PLAN.md#stage6-round5-prior) · [완료와 인계](EXECUTION_PLAN.md#stage6-round5-result) · [7단계 70묶음](COMMON/GOAL-WORK-ORDER.md#batches) · [132개 세부 작업](COMMON/GOAL-WORK-ORDER.md#schedule) · [결정 순서](OPEN_QUESTIONS.md#owner-choices). 요구 125·API 143·16영역·설계 29단위·Q 28개. 요구↔API 338·요구↔단위 282·요구↔미결 604·API↔단위 143쌍. 계약 draft. 실제 착수는 별도 요청이 필요하다.
 
 > 4차 당시 기록 · 2026-12-30 KST · **6단계 4차 전체 업무 연결·보안·동시성·복구·성능·구현 가능성 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 후속 미결·검증 잔여 유지** · [5회 계획](EXECUTION_PLAN.md#stage6-plan) · [발견과 보완](EXECUTION_PLAN.md#stage6-round4) · [29단위](EXECUTION_PLAN.md#stage6-round4-units) · [선행 30건](EXECUTION_PLAN.md#stage6-round4-prior) · [거래와 경합](EXECUTION_PLAN.md#stage6-round4-scenarios) · [비용](EXECUTION_PLAN.md#stage6-round4-cost) · [판정·인계](EXECUTION_PLAN.md#stage6-round4-result). 125개 요구·143개 API·16영역·29단위·28묶음. 요구↔API 338쌍, 요구↔단위 282쌍, 요구↔미결 600쌍, API↔단위 143쌍. 계약 draft. 5차 착수 가능·미착수. 6단계 전체 완료와 구현 승인은 보류.
@@ -100,7 +102,7 @@ FE·기존 결정에 답이 있는 항목은 직접 반영하고, 동작 충돌�
 ## 4단계 산출물
 
 - [API 윤곽](API_OUTLINE.md): 요구125개 처리 경계/역색인, 기존 BE 재사용·변경·신규 후보, 규칙 적용·미결 영향·자체 점검.
-- [공통 계약](COMMON/API-SPEC/COMMON.md) 및16개 영역 파일: 143개API후보의 책임·주요DTO·권한·오류·데이터/transaction·중복/외부 경계. 4단계 당시에는 모두 draft였다. 현재 143개 업무 API는 draft이며 [7-B04의 공통부](COMMON/API-SPEC/COMMON.md#b04)만 한정 확정했다.
+- [공통 계약](COMMON/API-SPEC/COMMON.md) 및16개 영역 파일: 143개API후보의 책임·주요DTO·권한·오류·데이터/transaction·중복/외부 경계. 4단계 당시에는 모두 draft였다. 현재 [7-B04 공통부](COMMON/API-SPEC/COMMON.md#b04)와 [AUTH-08 격리 계약](COMMON/API-SPEC/AUTH_API.md#api-auth-08)을 각각 한정 확정했다. 나머지 142개 및 08의 실전환은 draft다.
 - [작성·자체 점검 기록](EXECUTION_PLAN.md#stage4-draft-20261217): 의미 보완과 정적 검사, 실행/미실행 구분. 별도 검토와 반복 보완은 아래 최신 기록을 따른다.
 
 ## 목표와 기준
@@ -116,7 +118,7 @@ FE·기존 결정에 답이 있는 항목은 직접 반영하고, 동작 충돌�
 - 5-5~5-29는 해당 단위의 번호·이름과 집중 항목을 바꿔 요청한다. [공통 작업 규칙](DESIGN_WORK_RULES.md)과 [작성 요청 예시](DESIGN_WORK_RULES.md#work-request)를 먼저 사용하고, 작성 완료 보고를 받은 뒤 [공통 검토 규칙](DESIGN_REVIEW_RULES.md)과 [별도 검토 요청 예시](DESIGN_REVIEW_RULES.md#review-request)를 사용한다.
 
 - [상세 설계 작업 단위](DETAILED_DESIGN_PLAN.md): 요구125개/API143개를29개 단위에 연결. API별 단일 설계 소유자·의존성과 단위별 작성/별도 검토 기준.
-- [API 공통 기준](COMMON/API-SPEC/COMMON.md): 기존 정본에서5-1 상세 보완. 5-2 인증 01~08은 별도 검토·보완을 마쳤고 draft다. 09~13과 설정 12는 5-3에 해당한다.
+- [API 공통 기준](COMMON/API-SPEC/COMMON.md): 기존 정본에서5-1 상세 보완. 5-2 인증 01~08은 당시 별도 검토·보완을 마친 draft였다. 09~13과 설정 12는 5-3에 해당한다.
 - [DB 공통 기준](COMMON/DB-SCHEMA/COMMON.md): 식별자·값/타입·제약·보존·전환·한글 설명 기준. 실제 schema/SQL 변경 없음.
 - [5-1 작성·자체 점검 기록](EXECUTION_PLAN.md#stage5-1-draft-20261217)과 [별도 검토·보완 기록](EXECUTION_PLAN.md#stage5-1-review-20261217).
 - [5-2 작성·자체 점검 기록](EXECUTION_PLAN.md#stage5-2-draft-20261218)과 [별도 검토·보완 기록](EXECUTION_PLAN.md#stage5-2-review-20261218).
@@ -126,7 +128,7 @@ FE·기존 결정에 답이 있는 항목은 직접 반영하고, 동작 충돌�
 
 ## 7단계는 어떻게 요청하나요?
 
-[7-B01부터 7-B70까지](COMMON/GOAL-WORK-ORDER.md#batches) 한 번에 한 묶음씩 진행한다. 먼저 **구현과 자체 시험**, 다음 요청에서 **별도 검토·보완과 조건부 커밋**을 진행한다. [요청문](COMMON/GOAL-WORK-ORDER.md#requests)에서 묶음 번호만 바꾸면 된다. 초안인 API 계약은 구현에 앞서 별도로 확정한다.
+[7-B01부터 7-B70까지](COMMON/GOAL-WORK-ORDER.md#batches) 한 번에 한 묶음씩 진행한다. 먼저 **구현과 자체 시험**, 다음 요청에서 **별도 검토·보완과 조건부 커밋**을 진행한다. [요청문](COMMON/GOAL-WORK-ORDER.md#requests)에서 묶음 번호만 바꾸면 된다. 초안인 API 계약은 구현에 앞서 별도로 확정한다. 모든 요청에서 [현행 규칙과 요구별 증거](COMMON/PLANNING-REVIEW.md#stage7-proof)를 기록한다. 필수 위반·미충족·미확인은 완료와 커밋을 차단한다.
 
 첫 묶음은 [기존 트랜잭션 시험과 보호 문맥](COMMON/GOAL-WORK-ORDER.md#first)이다. 기존 132개 작업과 시험 기준은 유지한다. [변경 근거와 인계 방식](EXECUTION_PLAN.md#stage7-batches)을 확인한다.
 
@@ -143,7 +145,7 @@ FE·기존 결정에 답이 있는 항목은 직접 반영하고, 동작 충돌�
 | 현재 FE 전체의 실연동을 위한 요구사항 정의 | 작성·3차까지의 검토·보완 완료 · FE 기준 채택 | [요구사항](REQUIREMENTS.md), [3차 검토 결과](EXECUTION_PLAN.md#stage1-third-review-20261216) |
 | 기능명세 | 3차 소스 대조·보완 / 실행 검증 한계 기록 | [기능명세](FUNCTIONAL_SPEC.md), [3차 검토 결과](EXECUTION_PLAN.md#stage2-third-review-20261216) |
 | 데이터 관계 초안 | 125개 2차 검토·보완 완료 / 후속 잔여 추적 | [데이터 관계](DATA_RELATIONSHIPS.md), [작성 기록](EXECUTION_PLAN.md#stage3-draft-20261216) |
-| API 윤곽 | 4단계 별도 검토·보완 완료 / 후속 잔여 유지 · draft | [125개 대응·143개 후보](API_OUTLINE.md) |
+| API 윤곽 | 4단계 별도 검토·보완 완료 / 후속 잔여 유지 · AUTH-08 격리만 confirmed | [125개 대응·143개 후보](API_OUTLINE.md) |
 | DB/API 상세 설계 | 29개 작업 단위 유지, 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, 5-5 별도 검토·보완 완료, 5-6 별도 검토·보완 완료, 5-7 별도 검토·보완 완료, 5-8 별도 검토·보완 완료, 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료, [5차 종합과 5단계 완료](EXECUTION_PLAN.md#stage5-recheck-5-gate) | [작업 단위](DETAILED_DESIGN_PLAN.md) |
 | 5단계 공통 작업 방식 | 작성·자체 점검 및 별도 검토·보완 완료, 후속 미결·검증 잔여 유지 | [공통 규칙 별도 검토](EXECUTION_PLAN.md#design-rules-review-20261223) · [작성·자체 점검](EXECUTION_PLAN.md#design-rules-draft-20261223) |
 | 전체 설계 검토 | [6단계 1~5차 완료](EXECUTION_PLAN.md#stage6-round5-result) · draft | [5회 계획과 인계](EXECUTION_PLAN.md#stage6-plan) |
