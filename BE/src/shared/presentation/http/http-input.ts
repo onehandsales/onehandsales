@@ -82,6 +82,9 @@ export function readBody(req: Request, route: HttpRoute, signal: AbortSignal): P
       try {
         if ((declared !== undefined && Number(declared) !== length) ||
             (limit !== undefined && !length)) throw new HttpFailure();
+        // 본문이 한 바이트라도 오면 위에서 먼저 거절한다. 빈 GET의 구 매체만 별도 검사한다.
+        if (route.legacyAdminMedia && req.headers["content-type"] !== undefined &&
+            !media.test(req.headers["content-type"])) throw new HttpFailure("UNSUPPORTED_MEDIA_TYPE");
         resolve(length ? parseJsonObject(chunks.length === 1 && chunks[0] ? chunks[0] : Buffer.concat(chunks, length)) : undefined);
       } catch (error) {
         reject(error);

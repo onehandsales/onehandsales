@@ -270,7 +270,7 @@
 <a id="api-auth-08"></a>
 ## API-AUTH-08 — 관리자 자격 확인
 
-**격리 계약 confirmed · 2026-12-31 KST · 7-08 서버 / 7-09 Admin Web**. 사용자가 [B06-D1 ①](../../OPEN_QUESTIONS.md#b06-decisions)을 승인했다. 기존 이름·경로를 사용하는 합성 자료 전용 송수신 한 쌍, 이 절의 읽기·전송 예외와 [A1~A8](../PLANNING-REVIEW.md#b06-gate)만 확정한다. [기존 공통부](COMMON.md#b04-http)는 명시한 예외 밖에서 그대로 적용한다. 구 경로와 제품 자격 발급·권한 부여·전환, User 앱과 다른 API는 승인 대상에서 제외한다. 구현 미착수.
+**격리 계약 confirmed · 2026-12-31 KST · 7-08 서버 / 7-09 Admin Web**. 사용자가 [B06-D1 ①](../../OPEN_QUESTIONS.md#b06-decisions)을 승인했다. 기존 이름·경로를 사용하는 합성 자료 전용 송수신 한 쌍, 이 절의 읽기·전송 예외와 [A1~A8](../PLANNING-REVIEW.md#b06-gate)만 확정한다. [기존 공통부](COMMON.md#b04-http)는 명시한 예외 밖에서 그대로 적용한다. 구 경로와 제품 자격 발급·권한 부여·전환, User 앱과 다른 API는 승인 대상에서 제외한다. [08·09 격리 구현](../../EXECUTION_PLAN.md#stage7-b06-implementation)과 [A8-U 사용자 검수 통과](../../EXECUTION_PLAN.md#stage7-b06-a8-user)는 합성 자료 범위에 한한다. 실제 개방은 별도 승인 대상이다.
 
 - **연결 요구·관계:** [REQ-ADM-001](../../FUNCTIONAL_SPEC.md#fn-req-adm-001) / [관계](../../DATA_RELATIONSHIPS.md#data-req-adm-001) · [REQ-ADM-002](../../FUNCTIONAL_SPEC.md#fn-req-adm-002) / [관계](../../DATA_RELATIONSHIPS.md#data-req-adm-002)
 - **호출·책임** 별도 Admin Web 로그인·재시도. AuthGuard + AdminGuard → Auth의 현재 관리자 자격 조회. 소비자는 Admin Web 하나다. **재사용** `GET /admin/api/me` · `auth.admin.me.verify`.

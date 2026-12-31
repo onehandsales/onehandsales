@@ -51,12 +51,13 @@ function cleanClients(root, modules, identity) {
 }
 
 // 기능 : 환경 파일이 없는 새 루트에서만 생성·검사하고, 제품의 자동 배포 경로에는 쓰지 않는다.
-function run() {
+function run(admin = false) {
   const root = fs.mkdtempSync(join(fs.realpathSync(tmpdir()), "oh-b05-clients-"));
   const identity = fs.lstatSync(root,{ bigint: true });
   const modules = join(root, "node_modules");
   const env = { B05_CLIENTS: root, PRISMA_GENERATE_SKIP_AUTOINSTALL: "true", CHECKPOINT_DISABLE: "1" };
-  for (const key of ["PATH", "SystemRoot", "WINDIR", "ComSpec", "TEMP", "TMP", "USERPROFILE", "HOME", "B02_PG_BIN"]) {
+  if (process.argv[2] === "admin-browser") env.B06_BROWSER = "1";
+  for (const key of ["PATH", "SystemRoot", "WINDIR", "ComSpec", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA", "HOME", "B02_PG_BIN"]) {
     if (process.env[key]) env[key] = process.env[key];
   }
   // 1. validate와 generate는 연결하지 않는다. DB 도구는 신규 클러스터를 식별한 뒤에만 별도 주소를 받는다.
@@ -64,7 +65,7 @@ function run() {
   const source = fs.readFileSync(join(be, "prisma/schema.prisma"), "utf8");
   try {
     fs.symlinkSync(join(be, "node_modules"), modules, "junction");
-    for (const phase of ["old", "expanded", "final"]) {
+    for (const phase of admin ? ["old"] : ["old", "expanded", "final"]) {
       fs.writeFileSync(join(root, "schema.prisma"), schema(source, phase));
       for (const command of ["validate", "generate"]) {
         const r = spawnSync(process.execPath, [join(modules, "prisma/build/index.js"), command], {
@@ -77,8 +78,13 @@ function run() {
     }
     // 2. 기존 PrismaService의 import도 임시 구형 Client로 고정한다.
     const mapper = { "^@prisma/client$": join(root, "old/index.js").replaceAll("\\", "/"), "^@/(.*)$": "<rootDir>/src/$1" };
-    const result = spawnSync(process.execPath, [join(modules, "jest/bin/jest.js"), "--runInBand", "--transformIgnorePatterns=oh-b05-clients-",
-      "--testRegex=credential-migration[.]postgres[.]ts$", "--moduleNameMapper=" + JSON.stringify(mapper)],
+    // 관리자 계약은 같은 격리 도구에서 ESM 서명 검증기를 실제로 불러온다.
+    const result = spawnSync(process.execPath, [...(admin ? ["--experimental-vm-modules"] : []),
+      join(modules, "jest/bin/jest.js"), "--runInBand",
+      admin ? "--transformIgnorePatterns=oh-b05-clients-|node_modules" : "--transformIgnorePatterns=oh-b05-clients-",
+      env.B06_BROWSER ? "--testRegex=admin-browser[.]postgres[.]ts$" :
+        admin ? "--testRegex=admin-auth[.]postgres[.]ts$" : "--testRegex=credential-migration[.]postgres[.]ts$",
+      "--moduleNameMapper=" + JSON.stringify(mapper)],
     { env, cwd: be, stdio: "inherit", windowsHide: true });
     process.exitCode = result.status ?? 1;
   } finally {
@@ -192,6 +198,7 @@ async function probe(phase) {
   }
 }
 
-if (process.argv[2] && !["before","expanded","frozen","final"].includes(process.argv[2])) throw Error("Invalid phase");
-if (process.argv[2]) probe(process.argv[2]).catch(() => { process.exitCode = 1; });
+if (process.argv[2] && !["before","expanded","frozen","final","admin","admin-browser"].includes(process.argv[2])) throw Error("Invalid phase");
+if (process.argv[2] === "admin" || process.argv[2] === "admin-browser") run(true);
+else if (process.argv[2]) probe(process.argv[2]).catch(() => { process.exitCode = 1; });
 else run();

@@ -57,7 +57,8 @@ export function httpInput(req: Request): HttpInput {
 }
 
 // 기능 : 허용된 형식만 직렬화하고 첫 바이트를 보내기 직전에 남은 시간을 다시 확인합니다.
-export function sendHttpReply(res: Response, status: 200 | 201 | 202 | 204, body?: unknown): void {
+export function sendHttpReply(res: Response, status: 200 | 201 | 202 | 204, body?: unknown,
+  beforeSend?: () => void): void {
   const state = current(res.req);
   const route = state.route;
   const kind = route?.success[status];
@@ -74,6 +75,10 @@ export function sendHttpReply(res: Response, status: 200 | 201 | 202 | 204, body
     !body || typeof body !== "object" || Buffer.isBuffer(body))) throw new HttpFailure("INTERNAL_ERROR");
   const bytes = kind === "binary" && Buffer.isBuffer(body) ? body : encodeJson(body);
   if (bytes.length > route.responseBytes) throw new HttpFailure("INTERNAL_ERROR");
+  current(res.req);
+  // 직렬화 도중 끝난 검증 기한을 첫 헤더 확정 전에 소유자가 대조한다.
+  if (route.legacyAdminMedia && !beforeSend) throw new HttpFailure("INTERNAL_ERROR");
+  beforeSend?.();
   current(res.req);
   if (kind === "json") res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Content-Length", bytes.length);
@@ -261,6 +266,13 @@ export function installHttpBoundary(app: INestApplication, options: HttpBoundary
       !/^[a-zA-Z0-9_.-]+$/.test(route.code) || typeof route.validate !== "function" ||
       !["GET", "POST", "PUT", "PATCH", "DELETE"].includes(route.method) ||
       !["user", "admin"].includes(route.audience) || !["omit", "include"].includes(route.credentials) ||
+      // 격리 AUTH-08만 구 매체 표기를 받는다. 이 한도와 출처 순서를 다른 경로의 기본값으로 쓰지 않는다.
+      (route.legacyAdminMedia !== undefined && (route.legacyAdminMedia !== true ||
+        timeoutMs !== 5000 || route.responseBytes !== 65536 || route.beforeOrigin !== undefined ||
+        route.originError !== undefined || route.expose?.length ||
+        route.method !== "GET" || route.path !== "/admin/api/me" || route.audience !== "admin" ||
+        route.credentials !== "omit" || route.bearer !== "required" || route.headers.length !== 0 ||
+        route.success[200] !== "json" || Object.keys(route.success).length !== 1)) ||
       (route.cookies?.length && route.credentials !== "include") ||
       !Object.keys(route.success).length || Object.entries(route.success).some(([status, format]) =>
         status === "204" ? format !== "empty" : !["200", "201", "202"].includes(status) ||

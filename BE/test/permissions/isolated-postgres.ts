@@ -145,6 +145,7 @@ export async function isolatedPostgres(suite: "permissions" | "evidence" | "cred
       `host postgres,${database},${restored}${migration ? "," + historyDb : ""} ${bootstrap} 127.0.0.1/32 scram-sha-256`,
       `host ${database} oh_writer,oh_cleaner 127.0.0.1/32 scram-sha-256`,
       ...(migration ? [`host ${database} oh_migrator,oh_denied,oh_legacy 127.0.0.1/32 scram-sha-256`] : []),
+      ...(migration ? [`host ${database} oh_admin_reader 127.0.0.1/32 scram-sha-256`] : []),
       "host all all 0.0.0.0/0 reject", "",
     ].join("\n"));
     writeFileSync(join(data, "postgresql.auto.conf"), [
@@ -248,6 +249,25 @@ ROLLBACK;`)).toThrow("Isolated psql failed (P7003)");
       if (!migration) throw new Error("Expected migration fixture");
       return {
         caller: connect("oh_migrator", migrationKey), denied: connect("oh_denied", deniedKey),
+        // 기능 : F 이후 신규 시험 DB에서만 관리자 확인에 필요한 열을 읽는 독립 연결을 만든다.
+        adminReader() {
+          if (bootstrapSql(database, "SELECT current_database() FROM pg_roles WHERE rolname='oh_migrator' AND NOT rolcanlogin") !== database) {
+            throw Error("Expected closed migration");
+          }
+          const key = randomBytes(32).toString("hex");
+          bootstrapSql(database, `BEGIN;
+            CREATE ROLE oh_admin_reader LOGIN NOINHERIT PASSWORD '${key}';
+            GRANT CONNECT ON DATABASE :"DBNAME" TO oh_admin_reader;
+            GRANT USAGE ON SCHEMA public TO oh_admin_reader;
+            GRANT SELECT (id,status,"deletedAt","platformRole","displayName",email,"timeZone","preferredLocale","countryCode","defaultCurrencyCode")
+              ON public."User" TO oh_admin_reader;
+            GRANT SELECT (id,"userId","createdAt","providerUserId") ON public."UserOAuthAccount" TO oh_admin_reader;
+            GRANT SELECT (id,"userId",status,"replacedAt","revokedAt") ON public."AuthDevice" TO oh_admin_reader;
+            GRANT SELECT (id,"userId","authDeviceId","loginVersion",status,"revokedAt","expiresAt")
+              ON public."AuthSession" TO oh_admin_reader;
+            COMMIT;`);
+          return connect("oh_admin_reader", key);
+        },
         legacy: connect("oh_legacy", legacyKey), stage,
         restoredCaller: () => connect("oh_migrator", migrationKey, restored),
         // 기능 : 이력 공백을 기억한 로컬 작업 트리에서만 부분 적용 경계도 검산한다.

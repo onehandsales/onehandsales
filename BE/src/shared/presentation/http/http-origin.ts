@@ -49,7 +49,7 @@ export function checkOrigin(req: Request, res: Response, fields: Map<string, str
   const allowed = origin !== undefined && origins[route.audience].includes(origin);
   const possible = new Set(["x-request-id", ...route.headers]);
   // 매체 판단은 실제 첫 바이트까지 미룬다. 빈 필수 본문이 매체 누락보다 우선한다.
-  if (route.jsonBytes !== undefined) possible.add("content-type");
+  if (route.jsonBytes !== undefined || route.legacyAdminMedia) possible.add("content-type");
   if (route.bearer) possible.add("authorization");
   res.vary("Origin");
   if (options) {
@@ -86,6 +86,10 @@ export function checkOrigin(req: Request, res: Response, fields: Map<string, str
   if (!allowed && !same) throw new HttpFailure(route.originError ?? "FORBIDDEN");
   // 3. 사전 허용은 실제 요청의 단일값·자격 검사를 대신하지 않는다.
   if (repeated) throw new HttpFailure();
+  // 4. 구 관리자 요청의 혼합 오류는 헤더 도착 순서에 의존하지 않는다.
+  if (route.legacyAdminMedia && fields.has("authorization") && !headers.has("authorization")) {
+    throw new HttpFailure("AUTH_REQUIRED");
+  }
   for (const name of fields.keys()) {
     if (name.startsWith("x-") || name === "authorization" || name === "idempotency-key" || name === "content-type") {
       if (!possible.has(name)) throw new HttpFailure();

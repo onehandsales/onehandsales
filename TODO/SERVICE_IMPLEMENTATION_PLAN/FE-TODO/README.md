@@ -55,7 +55,9 @@
 - 구형 JWT·고정 쿠키의 늦은 도착과 새 선택값 혼입, JS 취소 뒤에도 처리되는 Set-Cookie, 외부 복귀·직접 URL·탭 재개를 실제 전환 전에 검사한다. 조회 결과나 로컬 logout만으로 서버 세션 종료를 표시하지 않는다. Admin의 2xx 본문 검증·늦은 응답 차단은 Q-028이다. [B04 기존 회귀](../EXECUTION_PLAN.md#stage7-b04-regression)는 내부 이행 시험과 분리하고 해당 화면·통합 전 기본 시한과 사용자 입력·언어·초점·복귀를 재검증한다.
 
 <a id="b06-screen"></a>
-## 09 · Admin 보호 라우트와 검증 수명 · AUTH-08 격리 계약 confirmed, 구현 미착수
+## 09 · Admin 보호 라우트와 검증 수명 · AUTH-08 격리 계약 confirmed, A8-U 통과 · 격리 별도 검토 완료
+
+**격리 구현**. [앱 조립](../../../FE/admin-web/src/app/isolated-admin-app.tsx) → [로그인](../../../FE/admin-web/src/pages/login/verification-page.tsx) → [방문별 검증](../../../FE/admin-web/src/features/auth/admin-verification-provider.tsx) → [전용 판독](../../../FE/admin-web/src/features/auth/api/verify-admin.ts) → [고정 전송](../../../FE/admin-web/src/lib/admin-api-client.ts). [실제 브라우저와 주입 시험](../../../FE/admin-web/tests/isolated/cases.mjs)을 분리했다. 제품 진입점은 기존 provider·라우터·client를 유지하고 폼과 본인 표시 부분만 공유한다. 아래 기존 코드 링크는 비교 기준이며 해당 경로를 자동 전환하지 않는다. [격리 구현·자동 검증](../EXECUTION_PLAN.md#stage7-b06-implementation)과 [A8-U 사용자 검수 6/6 통과](../EXECUTION_PLAN.md#stage7-b06-a8-user)를 구분해 [별도 검토](../EXECUTION_PLAN.md#stage7-b06-review)에서 재판정했다.
 
 [08의 계약](../COMMON/API-SPEC/AUTH_API.md#api-auth-08)과 [시험·사용자 검수](../COMMON/PLANNING-REVIEW.md#b06-gate)를 적용한다. 08 구현·필수 시험·자체 점검의 통과 기록이 먼저다. [현행 앱](../../../FE/admin-web/ARCHITECTURE.md)의 입력·확인·홈·Clear token 범위를 유지한다. User용 QueryClient·refresh·저장소·feature는 가져오지 않는다.
 

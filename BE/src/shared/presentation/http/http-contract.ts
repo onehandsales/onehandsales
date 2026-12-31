@@ -30,6 +30,8 @@ export type HttpRoute = {
   readonly headers: readonly string[];
   readonly cookies?: readonly string[];
   readonly bearer?: "required" | "optional";
+  // 구 Admin client가 빈 GET에 붙이는 JSON 매체 표기만 수용한다.
+  readonly legacyAdminMedia?: true;
   readonly expose?: readonly ("content-disposition" | "retry-after" | "x-submission-write" | "x-submission-read")[];
   readonly jsonBytes?: number;
   readonly responseBytes: number;

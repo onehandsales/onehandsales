@@ -1,6 +1,6 @@
 # 7단계 구현 순서와 진행표
 
-**현재 5/70묶음 완료 · [7-B05 기존 자격 이행](#batch-05) 별도 검토·보완 완료.** [검토 기록](../EXECUTION_PLAN.md#stage7-b05-review) · [짧은 요청문](#requests) · [묶음 진행표](#batches) · [세부 작업과 시험](#schedule) · [기획 판정](PLANNING-REVIEW.md#batch-review) · [7-B05 격리 승인 범위](#b05-contract) · [7-B06 격리 계약 확정](#b06-contract)
+**현재 6/70묶음 완료 · [7-B06 Admin 인증과 복귀](#batch-06) 별도 검토·보완 완료.** [검토 기록](../EXECUTION_PLAN.md#stage7-b06-review) · [짧은 요청문](#requests) · [묶음 진행표](#batches) · [세부 작업과 시험](#schedule) · [기획 판정](PLANNING-REVIEW.md#batch-review) · [7-B05 격리 승인 범위](#b05-contract) · [7-B06 격리 계약 확정](#b06-contract)
 
 2026-12-30 KST · [실행 계획](../EXECUTION_PLAN.md#stage7-batches) · [기술 기준](../../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md) · [업무별 연결 시점](USER-FLOW.md) · [요구·API·DB·우선 Q](GOAL-SPECS/STAGE7.md) · [서버·DB](../BE-TODO/DB-SCHEMA.md) · [화면](../FE-TODO/README.md)
 
@@ -101,9 +101,9 @@ GOAL-WORK-ORDER·PLANNING-REVIEW에 따라 현행 AGENT 규칙·요구·계약�
 <a id="b06-contract"></a>
 ### 7-B06 · Admin 인증과 복귀 · 2026-12-31 KST
 
-**B06-D1 ① 사용자 승인 · AUTH-08 격리 범위만 confirmed · 08·09 구현 미착수**. [최종 검토·확정](../EXECUTION_PLAN.md#stage7-b06-confirmation) · [검토 기록](../EXECUTION_PLAN.md#stage7-b06-contract) · [행별 수용 시험](PLANNING-REVIEW.md#b06-gate) · [결정과 실전환 조건](../OPEN_QUESTIONS.md#b06-decisions).
+**B06-D1 ① 사용자 승인 · AUTH-08 격리 범위만 confirmed · [08 자체 점검 통과](../EXECUTION_PLAN.md#stage7-b06-08) · [09 A8-U 통과](../EXECUTION_PLAN.md#stage7-b06-a8-user) · [08·09 별도 검토·보완 완료](../EXECUTION_PLAN.md#stage7-b06-review)**. [최종 검토·확정](../EXECUTION_PLAN.md#stage7-b06-confirmation) · [검토 기록](../EXECUTION_PLAN.md#stage7-b06-contract) · [행별 수용 시험](PLANNING-REVIEW.md#b06-gate) · [결정과 실전환 조건](../OPEN_QUESTIONS.md#b06-decisions).
 
-- **7-08**은 05·07 완료를 확인했다. [AUTH-08](API-SPEC/AUTH_API.md#api-auth-08)의 합성 자료 전용 송수신·공통부 적용 예외·수용 기준을 확정했다. 별도 구현 요청에서 빈 전용 DB·합성 자격·격리 HTTP 환경을 확인한 뒤 시작한다. [서버](../BE-TODO/DB-SCHEMA.md#b06-server)의 현재 자격 최종 조회와 오류·호환을 검증한다. 07의 합성 이행으로 제품 자격을 복구하거나 실경로를 열지 않는다.
+- **7-08**은 05·07 완료를 확인했다. [AUTH-08](API-SPEC/AUTH_API.md#api-auth-08)의 합성 자료 전용 송수신·공통부 적용 예외·수용 기준을 확정했다. 이번 구현은 빈 전용 DB·합성 자격·격리 HTTP 환경에서 수행했다. [서버](../BE-TODO/DB-SCHEMA.md#b06-server)의 현재 자격 최종 조회와 오류·호환을 검증한다. 07의 합성 이행으로 제품 자격을 복구하거나 실경로를 열지 않는다.
 - **7-09**는 08의 구현·필수 시험·자체 점검 통과 기록 뒤 같은 계약의 [Admin 전용 소비](../FE-TODO/README.md#b06-screen)를 연결한다. 실제 격리 연결·경합 검증 뒤 별도 검토에서 두 행을 함께 판정한다. 필수 화면 검수가 남으면 검수 대기에서 멈춘다. 운영 개방은 별도다.
 
 <a id="first"></a>
@@ -142,7 +142,7 @@ GOAL-WORK-ORDER·PLANNING-REVIEW에 따라 현행 AGENT 규칙·요구·계약�
 | 묶음·목적 | 세부 작업 순서 | 함께 확인할 결과 | 상태 |
 | --- | --- | --- | --- |
 | <a id="batch-05"></a>**7-B05** 기존 자격 이행 | [7-07](#job-07) | [합성 자료 격리 범위 확정](#b05-contract). 기존 자격은 사용하지 않고 귀속·기준점·복구를 검산한다 | 완료 |
-| <a id="batch-06"></a>**7-B06** Admin 인증과 복귀 | [7-08](#job-08) → [7-09](#job-09) | 로그아웃 뒤 도착한 성공으로 보호 화면이 다시 열리지 않는다. [격리 계약 확정](#b06-contract) | 미착수 |
+| <a id="batch-06"></a>**7-B06** Admin 인증과 복귀 | [7-08](#job-08) → [7-09](#job-09) | 로그아웃 뒤 도착한 성공으로 보호 화면이 다시 열리지 않는다. [격리 계약 확정](#b06-contract) · [A8-U 사용자 검수 6/6 통과](../EXECUTION_PLAN.md#stage7-b06-a8-user) · [별도 검토·보완](../EXECUTION_PLAN.md#stage7-b06-review) | 완료 |
 | <a id="batch-07"></a>**7-B07** 작업공간 접근 | [7-10](#job-10) → [7-11](#job-11) | 이행한 소속·Actor와 현재 접근판을 대조하고 회수 전 권한을 차단한다 | 미착수 |
 | <a id="batch-08"></a>**7-B08** 신규 공간 초기화 | [7-12](#job-12) | 새 공간에만 필수 원본을 함께 공급하고 재시도와 기존 자료 유실을 구별한다 | 미착수 |
 | <a id="batch-09"></a>**7-B09** 세션 수명 | [7-13](#job-13) → [7-14](#job-14) | 회전·종료 경합에서 이전 세대가 되살아나지 않는다 | 미착수 |
@@ -291,8 +291,8 @@ GOAL-WORK-ORDER·PLANNING-REVIEW에 따라 현행 AGENT 규칙·요구·계약�
 | 작업·목적 | 직접 선행 | 판정·진행 | 시험 및 인계할 결과 |
 | --- | --- | --- | --- |
 | <a id="job-07"></a>[7-07](GOAL-SPECS/STAGE7.md#spec-07) 계정·기기·세션 이행 | 04 | 조건 · 완료 | [격리 조건](#b05-contract) 아래 [T01~20](../BE-TODO/DB-SCHEMA.md#b05-vectors)으로 계정·외부 주체·기기·세션과 정지선·세대·회전 근거 공백의 거절을 확인한다 |
-| <a id="job-08"></a>[7-08](GOAL-SPECS/STAGE7.md#spec-08) 관리자 자격 경계 | 05·07 | 조건 · 미착수 | 현재 역할·귀속·세대 재검사와 Owner 미부여, 200·거절·호환 조건을 확인하고 09에 잘못된 2xx·logout 뒤 역순·외부 복귀 시험을 인계한다 · [수용 기준](PLANNING-REVIEW.md#b06-gate) |
-| <a id="job-09"></a>[7-09](GOAL-SPECS/STAGE7.md#spec-09) Admin 보호 라우트 | 08 | 조건 · 미착수 | Admin 전용 client·provider의 자격 교체와 지연된 2xx·logout을 교차하고 새 토큰·대기를 보존한다. 잘못된 2xx·외부 복귀를 거절한다 · [수용 기준](PLANNING-REVIEW.md#b06-gate) |
+| <a id="job-08"></a>[7-08](GOAL-SPECS/STAGE7.md#spec-08) 관리자 자격 경계 | 05·07 | 조건 · 완료 | 현재 역할·귀속·세대 재검사와 Owner 미부여, 200·거절·호환 조건을 확인하고 09에 잘못된 2xx·logout 뒤 역순·외부 복귀 시험을 인계한다 · [수용 기준](PLANNING-REVIEW.md#b06-gate) |
+| <a id="job-09"></a>[7-09](GOAL-SPECS/STAGE7.md#spec-09) Admin 보호 라우트 | 08 | 조건 · 완료 | Admin 전용 client·provider의 자격 교체와 지연된 2xx·logout을 교차하고 새 토큰·대기를 보존한다. 잘못된 2xx·외부 복귀를 거절한다 · [수용 기준](PLANNING-REVIEW.md#b06-gate) |
 | <a id="job-10"></a>[7-10](GOAL-SPECS/STAGE7.md#spec-10) 공간·소속·사람 이행 | 07 | 조건 · 미착수 | 기존 TeamMember 대응과 활성 M·A 단일성, 폐기 후 재가입, 예전 조회·CASCADE 차단을 검증한다 |
 | <a id="job-11"></a>[7-11](GOAL-SPECS/STAGE7.md#spec-11) 현재 접근과 회수 사건 | 10 | 조건 · 미착수 | 공개 접근 port에서 W/M 판·초대/직접 범위와 정지 이력을 검사한다. 존재하지 않는 프로젝트 권한을 만들지 않는다 |
 | <a id="job-12"></a>[7-12](GOAL-SPECS/STAGE7.md#spec-12) 초기 원본 공급 | 11 | 조건 · 미착수 | W 최초 순번·채택한 고객 사전·두 설정 판 0을 한 T에서 공급한다. 한쪽 유실·초대·재실행에 재공급하지 않는다 |

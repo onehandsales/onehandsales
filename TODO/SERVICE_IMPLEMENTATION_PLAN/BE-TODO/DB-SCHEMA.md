@@ -164,7 +164,9 @@ B03 검토 당시의 Prisma SetNull 경고 4건은 [기존 ListEntryValueDefinit
 - 07의 사전 명세와 동결 허가는 해당 DB에 하나만 둔다. 계정과 원 연결·기기·세션의 독립 표본을 [대조](../../../BE/test/credentials/migration.ts)하고 관찰 시각을 제외한 비교값을 UTC에서 고정한다. 설치 시점의 권한·함수·트리거와 동결 명세를 구분해 고정한다. 이후 동결 중지·회복 외에는 명세·실행 번호·기한 변경을 거절한다. 최초 캡처에서 받은 계정별 비교값은 DB 밖의 합성 대사자가 보관하고 재조회 때 현재 자료로 덮어쓰지 않는다. 일반 호출권으로 승인 자료를 지정·수정할 수 없다. 원본과 함께 사라진 모든 증거는 이 DB에서 복구할 수 없다. 외부 대사와 복원 근거의 실운영 보관·파기는 미결이다.
 
 <a id="b06-server"></a>
-## 08 · 관리자 자격 경계 · AUTH-08 격리 계약 confirmed, 구현 미착수
+## 08 · 관리자 자격 경계 · AUTH-08 격리 계약 confirmed, 08 구현·자체 점검 통과
+
+[선행 확인과 실제 결과](../EXECUTION_PLAN.md#stage7-b06-08) · [묶음 재점검](../EXECUTION_PLAN.md#stage7-b06-implementation). 환경 파일 없는 별도 사본에 고정 의존성을 설치하고 B02_PG_BIN에 전용 PostgreSQL 17 bin을 지정한다. BE의 `pnpm.cmd run test:admin-auth`와 `pnpm.cmd run test:admin-connection`은 각각 새 클러스터를 소유한다. 후자는 같은 트리의 FE/admin-web 의존성과 전용 Chromium이 필요하다. [조립](../../../BE/test/admin/admin-fixture.ts)에서만 [08 Controller](../../../BE/src/modules/auth/presentation/http/admin-verification.controller.ts)와 최소 읽기 연결을 사용한다. 사용자 검수나 제품 전환을 자동 승인하지 않는다.
 
 [AUTH-08](../COMMON/API-SPEC/AUTH_API.md#api-auth-08) · [최종 조회](../COMMON/DB-SCHEMA/AUTH.md#b06-read) · [수용 시험](../COMMON/PLANNING-REVIEW.md#b06-gate) · [승인 조건](../OPEN_QUESTIONS.md#b06-decisions). **격리한 송수신 한 쌍**에 한정한다. 공통부를 기존 [main.ts](../../../BE/src/main.ts)의 자동 parser·CORS·filter 위에 추가하면 순서 검사가 거절하고 다른 업무 경로가 닫힐 수 있다. 기존 진입점과 구 소비자를 보존한다.
 
@@ -175,4 +177,4 @@ B03 검토 당시의 Prisma SetNull 경고 4건은 [기존 ListEntryValueDefinit
 5. [현 mapper](../../../BE/src/modules/auth/application/auth-response.ts)의 ADMIN 상수를 권한 근거로 쓰지 않는다. 검증된 projection만 허용하고 응답 오류는 [08 판독표](../COMMON/API-SPEC/AUTH_API.md#b06-errors)의 고정 조합으로 제한한다. 공통 HttpException 403 기본값은 FORBIDDEN이므로 AdminGuard의 정해진 코드·비활성·무효 자격을 명시 매핑한다. 임의 message·중첩 객체를 반사하지 않는다. HTTP 종료와 업무 진단을 구분해 중복 로그를 남기지 않는다.
 6. 격리 시험은 별도 키·발급자·대상의 합성 App 자격과 07의 전용 최종 구조를 사용한다. 합성 입력 생성은 시험에만 둔다. 실제 서명 검증·저장소·Guard·mapper·HTTP를 시험용 성공 callback으로 대체하지 않는다. 낮은 읽기 권한으로 필요한 투영만 확인한다. 제품 Client·schema·기존 migration·실계정·기존 서버 설정·기존 로그인/발급·배포 경로에 격리본을 섞지 않는다. [07 동결 제약](../../../BE/test/credentials/freeze.sql)과 [마지막 유효화](../../../BE/test/credentials/finish.sql)를 지킨다. 표본 준비자와 08 조회 연결을 분리하고, 조회자는 필요한 열의 읽기만 허용한다. 이행 호출·순번 소비·직접 쓰기·세션 사건 추가는 모두 거절한다. 07의 실개방 단계는 닫아 둔다.
 
-**08의 성공 송신 조건**. 기존 [sendHttpReply](../../../BE/src/shared/presentation/http/http-boundary.ts)는 직렬화·크기 검사 뒤 요청 예산만 확인한다. 08은 최종 조회 시 검증한 두 만료 시각과 남은 시간까지 내부 문맥에 보관한다. 200 직렬화 직후 첫 헤더 확정 전에 연결·공통 예산을 먼저 확인하고, 신뢰한 UTC 시각이 JWT exp 이상이면 AUTH_REQUIRED, 그 외 세션 만료 이상이면 SESSION_EXPIRED로 닫는다. 두 시계가 같은 기준을 쓰는 격리 환경에서만 조립한다. 최종 SQL 호출 직전부터 잰 단조 경과가 DB가 준 잔여 시간 이상인데 UTC 만료를 확인할 수 없거나 필수 시간 근거가 빠졌다면 503 READ_FAILED로 닫는다. 이 조건은 남은 시간을 늘릴 수 없다. 별도 원격 호출·두 번째 직렬화·기한의 DTO 노출 없이 검사한다. 성공 바이트를 보낸 뒤의 만료·역할 회수는 다음 보호 요청에서 다시 확인한다.
+**08의 성공 송신 조건**. [sendHttpReply](../../../BE/src/shared/presentation/http/http-boundary.ts)는 08의 직렬화·크기 검사 뒤 요청 예산과 필수 송신 검사를 함께 적용한다. 08은 최종 조회 시 검증한 두 만료 시각과 남은 시간까지 내부 문맥에 보관한다. 200 직렬화 직후 첫 헤더 확정 전에 연결·공통 예산을 먼저 확인하고, 신뢰한 UTC 시각이 JWT exp 이상이면 AUTH_REQUIRED, 그 외 세션 만료 이상이면 SESSION_EXPIRED로 닫는다. 두 시계가 같은 기준을 쓰는 격리 환경에서만 조립한다. 최종 SQL 호출 직전부터 잰 단조 경과가 DB가 준 잔여 시간 이상인데 UTC 만료를 확인할 수 없거나 필수 시간 근거가 빠졌다면 503 READ_FAILED로 닫는다. 이 조건은 남은 시간을 늘릴 수 없다. 별도 원격 호출·두 번째 직렬화·기한의 DTO 노출 없이 검사한다. 성공 바이트를 보낸 뒤의 만료·역할 회수는 다음 보호 요청에서 다시 확인한다.

@@ -1,8 +1,8 @@
 # 서비스 구현 실행 순서
 
-**[7-B05 별도 검토·보완 완료](#stage7-b05-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 5/70묶음 최종 완료. [기존 FE 회귀 잔여](#stage7-b04-regression) · [7-B05 격리 이행 계약 확정](#stage7-b05-confirmation) · [7-B05 격리 구현 기록](#stage7-b05-implementation).
+**[7-B06 별도 검토·보완 완료](#stage7-b06-review)** · [진행표](COMMON/GOAL-WORK-ORDER.md#batches) · 6/70묶음 최종 완료. [7-B05 별도 검토](#stage7-b05-review) · [기존 FE 회귀 잔여](#stage7-b04-regression) · [7-B05 격리 이행 계약 확정](#stage7-b05-confirmation) · [7-B05 격리 구현 기록](#stage7-b05-implementation).
 
-**[7-B06 격리 계약 최종 확정](#stage7-b06-confirmation)** · AUTH-08 격리만 confirmed · [B06-D1 승인·D2 미결](OPEN_QUESTIONS.md#b06-decisions) · 7-08·09 구현 미착수 · [7단계 공통 필수 대조](COMMON/PLANNING-REVIEW.md#stage7-proof) · [표준 요청문](COMMON/GOAL-WORK-ORDER.md#requests)
+**[7-B06 격리 계약 최종 확정](#stage7-b06-confirmation)** · AUTH-08 격리만 confirmed · [B06-D1 승인·D2 미결](OPEN_QUESTIONS.md#b06-decisions) · [A8-U 사용자 검수 6/6 통과](#stage7-b06-a8-user) · [7단계 공통 필수 대조](COMMON/PLANNING-REVIEW.md#stage7-proof) · [표준 요청문](COMMON/GOAL-WORK-ORDER.md#requests)
 
 > 6단계 5차 당시 기록 · 2026-12-30 KST · **6단계 5차 종합 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / 6단계 전체 설계 검토 완료 / 7단계 착수 가능 범위 확정·미착수 / 후속 미결·검증 잔여 유지** · [종합 근거](#stage6-round5) · [40건 재판정](#stage6-round5-prior) · [완료와 인계](#stage6-round5-result) · [7단계 70묶음](COMMON/GOAL-WORK-ORDER.md#batches) · [132개 세부 작업](COMMON/GOAL-WORK-ORDER.md#schedule) · [결정 순서](OPEN_QUESTIONS.md#owner-choices). 요구 125·API 143·16영역·설계 29단위·Q 28개. 요구↔API 338·요구↔단위 282·요구↔미결 604·API↔단위 143쌍. 계약 draft. 실제 착수는 별도 요청이 필요하다.
 
@@ -92,7 +92,7 @@
 | 4 | API 윤곽 | [125개 대응/143개후보](API_OUTLINE.md), [공통 계약](COMMON/API-SPEC/COMMON.md)·16개영역 API 정본 | 별도 검토·보완 완료 / 후속 잔여 유지 · draft |
 | 5 | DB·API 상세 설계 | 기존 BE/Prisma 재사용 여부, 테이블·키·제약·인덱스·전환 및 요청/응답·오류·트랜잭션 계약 작성 | [29개 단위](DETAILED_DESIGN_PLAN.md), 5-1 별도 검토·보완 완료, 5-2 별도 검토·보완 완료, 5-3 별도 검토·보완 완료, 5-4 별도 검토·보완 완료, [공통 규칙 별도 검토·보완 완료](#design-rules-review-20261223), [5-5 별도 검토·보완 완료](#stage5-5-review-20261223), [5-6 별도 검토·보완 완료](#stage5-6-review-20261224), [5-7 별도 검토·보완 완료](#stage5-7-review-20261224), [5-8 별도 검토·보완 완료](#stage5-8-review-20261224), 5-9 별도 검토·보완 완료, 5-10 별도 검토·보완 완료, 5-11 별도 검토·보완 완료, 5-12 별도 검토·보완 완료, 5-13 별도 검토·보완 완료, 5-14 별도 검토·보완 완료, 5-15 별도 검토·보완 완료, 5-16 별도 검토·보완 완료, 5-17 별도 검토·보완 완료, 5-18 별도 검토·보완 완료, 5-19 별도 검토·보완 완료, 5-20 별도 검토·보완 완료, 5-21 별도 검토·보완 완료, 5-22 별도 검토·보완 완료, 5-23 별도 검토·보완 완료, 5-24 별도 검토·보완 완료, 5-25 별도 검토·보완 완료, 5-26 별도 검토·보완 완료, 5-27 별도 검토·보완 완료, 5-28 별도 검토·보완 완료, 5-29 별도 검토·보완 완료. [5차 종합과 5단계 완료](#stage5-recheck-5-gate) |
 | 6 | 전체 설계 검토 | 요구사항↔기능명세↔DB↔API를 양방향 대조하고 누락·충돌을 수정, 미결 영향과 구현 순서 확정 | [1~5차 검토 완료](#stage6-round5-result) · 계약 draft |
-| 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | [70묶음·132개 작업](#stage7-batches) · [7-B01](#stage7-b01-review) 완료 · [7-B02](#stage7-b02-review) 완료 · [7-B03](#stage7-b03-review) 완료 · [7-B04](#stage7-b04-review) 완료 · [7-B05](#stage7-b05-review) 완료 · 5/70묶음 |
+| 7 | 기능별 구현·FE 연결 | 업무 단위로 DB 변경·BE API·FE 연결을 구현하고 실제 저장·재조회·권한·오류를 검증 | [70묶음·132개 작업](#stage7-batches) · [7-B01](#stage7-b01-review) 완료 · [7-B02](#stage7-b02-review) 완료 · [7-B03](#stage7-b03-review) 완료 · [7-B04](#stage7-b04-review) 완료 · [7-B05](#stage7-b05-review) 완료 · [7-B06](#stage7-b06-review) 완료 · 6/70묶음 |
 | 8 | 전체 통합 검수 | 고객→프로젝트→업무→문서→청구/입금 등 연결 흐름과 세 언어·세션·복귀를 검증, 발견 수정·재확인 | 미착수 |
 | 9 | 제공·배포 준비 | 실행 환경·비밀 설정·백업/복구·관측·사용 안내·필수 정책을 점검하고 제공 환경에서 검수 | 미착수 |
 | 10 | 운영·개선 | 실제 사용 문제·장애·요청을 추적하고 수정·회귀 검증·문서 갱신 | 미착수 |
@@ -10432,3 +10432,219 @@ main `59f5e05d`에서 [구현 기록](#stage7-b02)과 수정 10개·미추적 7�
 - **반복 대조**. 첫 대조 후 R1~6을 관련 정본에 반영하고, 07 제약 → 08 조회·전송 → 09 적용·폐기와 반대 방향으로 정상·거절·경합·오류를 다시 대입했다. 이어 전체 수용표·요구 및 API 정역·책임·승인 범위를 재확인했다. 125개 요구·16영역 143개 API·정역 각 338쌍·독립 HTTP 없음 30개·70묶음 132행을 유지한다. 신규 정책 결정은 없다.
 
 **7-B06 구현 전 계약 최종 검토·보완 완료 / 최종 문서 검토 범위 내 추가 발견 없음 / B06-D1 격리 범위만 confirmed / 7-08·09 구현 미착수 / 5/70묶음 완료**. 이번 요청은 문서와 소스 정적 대조만 수행했다. 시험·구현·DB 작업은 하지 않았다. 별도 요청에서 08의 격리 조건을 확인하고 A1~4·관련 회귀·자체 점검 통과 기록 뒤 09를 시작한다. A5~8·실제 격리 연결·필수 사용자 검수·별도 검토는 후속이다. [D2·Q-004·028](OPEN_QUESTIONS.md#b06-decisions) 및 관련 이행·보존·운영 검증은 그대로 남는다. 실자격·실자료·구형 소비자 전환·배포는 승인하지 않았다.
+
+<a id="stage7-b06-08"></a>
+## 7-B06 구현 · 7-08 선행 검증과 자체 점검 · 2026-12-31 KST
+
+시작은 main `58c663a3f276a767fd2ebcf8e1373d8dc1416bcb`, 로컬 origin/main보다 2커밋 앞섬, 추적 변경·staged·미추적 0. [B06-D1 ①](#stage7-b06-confirmation)과 이번 구현 요청으로 합성 전용 08·09 및 전용 시험 환경만 열었다. [공통 대조](COMMON/PLANNING-REVIEW.md#stage7-proof)와 [A1~8](COMMON/PLANNING-REVIEW.md#b06-gate)을 적용했다. 이 절은 **09 착수 전** 확인한 결과다.
+
+- 환경 파일을 제외한 별도 사본에 고정 lockfile로 pnpm 8 의존성을 준비했다. Node 24·Prisma 6.19.3·배포처 SHA-256이 일치한 PostgreSQL 17.12, 새 전용 데이터 경로·루프백 임시 포트·SCRAM·소유 확인과 종료 절차를 사용했다. 구 Client는 별도 경로에 생성했다. 실제 DB·제품 schema·migration·환경 설정·기존 main/AppModule을 변경하지 않았다.
+- **C01~03·12 / R1·2**. [Guard와 controller](../../BE/src/modules/auth/presentation/http/admin-verification.controller.ts) → [Auth 조회](../../BE/src/modules/auth/application/use-cases/verify-admin.use-case.ts) → [User 공개 투영](../../BE/src/modules/user/application/ports/user-query.port.ts)과 [한 문장 읽기](../../BE/src/modules/auth/infrastructure/persistence/prisma-admin-identity.query.ts). A1 합성 U8은 소속 없이 200·9키·null 3개, ISSUE→LOGIN 두 번 확정 후 세대 2·판 1, 동률은 작은 id, 유효 U9 Owner는 403. 독립 조회 역할에서 직접 갱신·해시 읽기·사건 삭제 42501과 순번·이행 권한 부재를 확인했다.
+- **A2~3**. [전용 검증기](../../BE/src/modules/auth/infrastructure/security/jose-admin-token-verifier.adapter.ts)가 서명·주체·양수 세대·두 UTC 시각을 검사한다. 목·구형·잘못된 자격 401, 세션만 만료 401 SESSION_EXPIRED. 동일 요청 예산과 주체로 각 RC READ ONLY 한 문장을 별도 실행한다. 두 연결에서 Guard 뒤 강등 403, 세대 교체·회수·정지/삭제와 회수·기기 교체 401, 읽기 실패 503과 다음 요청 성공을 확인했다. 비활성 방어 403과 시간 동률·단조 시계 차이는 단위 판정, 송신 직전 JWT 만료는 실제 응답 경계의 시계 주입으로 구분했다.
+- **C04~06 / R3·5**. [05 경계](../../BE/src/shared/presentation/http/http-boundary.ts)에 제한한 GET 매체 호환과 직렬화 후 필수 기한 검사를 연결했다. A4 정확한 출처·생략 문맥·사전 요청과 본 요청, 순서 교환·중복 자격·구문·의미 query·구 매체·본문·HEAD·404 검증. N−1/N 성공, N+1 직렬화 거절 500과 별도 UTF-8 수신 검증을 09에 인계한다. 종료 로그와 업무 판정을 구분했다.
+- **B06-I01 · Major**. 처음 [격리 통합](../../BE/test/admin/admin-auth.postgres.ts) 10건이 500으로 실패했다. 기존 이행 시험의 Jest 변환 설정을 그대로 쓰면 ESM jose가 CommonJS로 변환돼 exports 참조 오류가 났다. 독립 서명 표본으로 재현하고 관리자 실행에서만 의존성 변환을 제외했다. 실제 서명 검증으로 10건 통과, 경계 추가 뒤 11건 통과했다. 시험용 임의 성공 처리는 없다.
+- **검증 결과**. BE에서 `pnpm.cmd run typecheck`·`run lint`·`exec eslint test --no-error-on-unmatched-pattern`·`run build`·격리 `prisma:generate`·`prisma:validate` 통과. 기존 SetNull 경고 4개 유지. `run test --runInBand --runTestsByPath` 54스위트 609건 통과(기존 격리 49스위트·05 HTTP 3·07 분류 1·08 판정 1). 기존 DB·서버 가능 33스위트 제외. `run test:db-permissions` 27건, `run test:db-evidence` 65건, `run test:db-credentials` 8그룹, `run test:admin-auth` 11건 각각 통과. 선행 01~07과 A1~4의 영향 범위를 다시 대조했다.
+
+**7-08 구현·필수 시험·자체 점검 통과 / 7-09 격리 구현 인계 가능**. 08 최종 완료·실전환은 보류한다. 전용 표본·서버 조립은 시험 경계에서만 수행한다. 09의 실연결·화면·사용자 검수는 이 판정에 포함하지 않는다.
+
+### 7-08 영향 재점검 · 09 연결 시험 중
+
+**B06-I02 · Major · A2·3 / R2**. [판정 시험](../../BE/test/admin/verification.spec.ts)에 손상된 관찰 시각과 세션 만료값을 넣자 예상 READ_FAILED 대신 AUTH_REQUIRED가 나왔다(추가 전 3건 통과, 재현 1건 실패). DB 관찰을 못 한 경우를 자격 거절과 구분하도록 [requireAdmin·verifyDelivery](../../BE/src/modules/auth/application/use-cases/verify-admin.use-case.ts)에서 시간 근거를 먼저 검사했다. 미귀속은 계속 401이다. 수정 후 같은 시험 포함 4건 통과. [격리 HTTP](../../BE/test/admin/admin-auth.postgres.ts)도 실제 5초 예산 종료와 소켓 중단을 추가해 12건 통과했다. 각각 503 READ_FAILED와 중단 1회, 추가 최종 조회 0, 다음 호출 200. [09](COMMON/GOAL-WORK-ORDER.md#job-09)의 연결 시험을 다시 수행한다.
+
+<a id="stage7-b06-implementation"></a>
+## 7-B06 구현·자체 점검 · 7-09와 두 행 연결 · 2026-12-31 KST
+
+> 아래는 자동 검증을 마친 시점의 기록이다. 규칙·요구 표에서 대기 또는 미실시로 남긴 화면 검수는 이후 [A8-U 사용자 검수](#stage7-b06-a8-user)에서 통과했다.
+
+**7-08 구현·자체 점검 통과 / 7-09 격리 구현·자동 검증 통과, A8 사용자 검수 대기 / 7-B06 검수 대기 / 5/70묶음 완료**. [7-08 선행 통과 기록](#stage7-b06-08) 뒤 09를 시작했다. 실제 인증 전환과 묶음 최종 완료, 별도 검토·커밋은 진행하지 않았다. [B06-D1 ①](OPEN_QUESTIONS.md#b06-decisions)의 합성 자료와 [AUTH-08](COMMON/API-SPEC/AUTH_API.md#api-auth-08) 격리 한 쌍만 대상이다. 제품의 자격 발급·권한 확인, 다른 API 계약 상태와 B06-D2는 그대로다.
+
+### 실제 흐름과 적용 범위
+
+- 서버는 [Guard·controller](../../BE/src/modules/auth/presentation/http/admin-verification.controller.ts)에서 [서명 확인](../../BE/src/modules/auth/infrastructure/security/jose-admin-token-verifier.adapter.ts)과 [조회 단위](../../BE/src/modules/auth/application/use-cases/verify-admin.use-case.ts)를 사용한다. 현재 본인 정보가 포함되는 SQL은 마지막 한 문장뿐이다. 기존 계정·기기·세션·외부 연결을 읽는다. 별도 Admin 저장소나 권한 복제·캐시·명령 원장·outbox·전이 증거는 생성하지 않는다. [테스트 조립](../../BE/test/admin/admin-fixture.ts)에서만 전용 역할과 합성 발급자, Guard와 고정 GET 하나를 연결한다.
+- 화면은 [격리 앱](../../FE/admin-web/src/app/isolated-admin-app.tsx) → [폼](../../FE/admin-web/src/pages/login/verification-page.tsx) → [provider](../../FE/admin-web/src/features/auth/admin-verification-provider.tsx) → [판독 adapter](../../FE/admin-web/src/features/auth/api/verify-admin.ts) → [Admin client](../../FE/admin-web/src/lib/admin-api-client.ts)의 단일 GET이다. 앱은 세션 자격을 메모리에만 보관하고 화면에는 본인 id·email·role만 전달한다. 동일 문자열 재입력도 새 시도다. 서버의 loginVersion과 화면의 시도·방문은 독립이다. 편집하면 이전 시도를 취소하면서 새 입력은 유지한다. 로그아웃은 로컬 정리만 수행한다.
+- 구 앱은 기존 진입점·라우터·인증 provider·전송을 유지한다. [로그인 폼](../../FE/admin-web/src/pages/login/admin-login-form.tsx)과 [홈 표시](../../FE/admin-web/src/pages/home/index.tsx)를 공유하되 기본 ADMIN 표시는 제거했다. 시험 probe, 합성 키, IPC와 HTTP 서버는 테스트 전용이다. 구 Client의 5필드 목과 실제 08의 9필드를 구분한다. 기존 Admin 경로의 위험을 격리본 통과로 종결하지 않는다.
+
+### 공통 필수 대조 · 구현과 자체 점검
+
+[규칙 진입](../../AGENT/README.md)과 현행 AGENT 아래 Markdown 146개 및 [BE/AGENTS](../../BE/AGENTS.md)를 시작 HEAD에서 확인했다. [공통 필수 대조](COMMON/PLANNING-REVIEW.md#stage7-proof), [선행 근거](#stage7-b06-proof), [설계·구현 배정](COMMON/GOAL-SPECS/STAGE7.md#spec-08)과 현재 파일·시험에서 양방향으로 대조했다. 표의 A 번호는 [필수 수용 기준](COMMON/PLANNING-REVIEW.md#b06-gate)이다.
+
+| 규칙과 조항 | 적용 위치와 판정 |
+| --- | --- |
+| PM_AGENT 결정 000·036, UXUI_AGENT 결정 026 | 기존 Admin 두 화면과 명시 제출·실패·정리만 유지했다. 과거 UX 025 복제·User 다국어 확대·관리 도구 추가 제외. A7 자동 통과, A8 사용자 확인 대기 |
+| BACKEND_AGENT ARCHITECTURE·DECISIONS, BE/AGENTS | [Auth 공개 조회 조건](../../BE/src/modules/auth/application/ports/admin-identity-query.port.ts)과 [User 투영](../../BE/src/modules/user/application/ports/user-query.port.ts)을 구분했다. Nest·Express는 presentation, jose·Prisma는 adapter에 한정했다. 다른 모듈 repository 주입 없음. I04 보완 후 A1~4 통과 |
+| BACKEND_AGENT CONVENTION API_CONTRACT·TRANSACTION | confirmed 격리 예외에만 [05 진입](../../BE/src/shared/presentation/http/http-boundary.ts)을 사용한다. Guard와 반환 전 읽기는 각각 RC READ ONLY·같은 주체와 예산, 매번 새 문맥이다. 변경 잠금·지연 검사 대상 없음. A1~4 통과 |
+| BE OBSERVABILITY·COMMENT_AND_LOGGING·ENGINEERING_REVIEW_CHECKLIST | Guard의 auth.admin.me.verify 판정과 HTTP 종료를 구별한다. 신뢰 UUID, 코드·수준·경과만 기록하고 원문·URL·자격·내부 예외를 제외했다. 한글 역할·기능·API와 주요 순서, 예외·연결 종료를 확인했다. A1·3·4, BE 정적 검사와 회귀 통과 |
+| FRONT_AGENT ARCHITECTURE·DECISIONS·ADMIN_WEB·STATE_AND_DATA | 별도 BrowserRouter·provider·폼·전송으로 분리했다. [공개 문맥](../../FE/admin-web/src/features/auth/verification-context.ts)에는 토큰이 없다. User client·Query·저장소·자동 회전·재시도 없음. 명시 설정과 전용 decoder 사용. A5~7 통과 |
+| FRONT_AGENT CONVENTION·TESTING·COMMENT_AND_LOGGING·WEB_ACCESSIBILITY_AND_LAYOUT·ENGINEERING_REVIEW_CHECKLIST | 변경 page·handler·adapter·시험 helper의 한글 책임과 단계, 고정 안내·초점·가린 입력·조합·좁은 폭, reader·timer·listener 반환을 확인했다. 기존 smoke와 새 연결은 분리했다. A5~8 자동 검사 통과, A8 실사용 검수 대기 |
+| DB_SCHEMA·DB01~08 | [세대 및 귀속](COMMON/DB-SCHEMA/AUTH.md#b06-read), [보호 조회](../../BE/src/modules/auth/infrastructure/persistence/prisma-admin-identity.query.ts), [제한된 읽기 권한](../../BE/test/permissions/isolated-postgres.ts)을 실제 격리 DB와 대조했다. 제품 모델·열·색인·migration·COMMENT 변경 없음. 이행/원본 변경은 07 표본 준비에만 귀속. A1~3 통과 |
+| COMMON·C01~14·환경/QA/형상 | [확정 예외](COMMON/API-SPEC/AUTH_API.md#b06-errors) 외에는 기존 공통부 유지. 임시 클러스터·별도 출처·새 브라우저만 사용했다. 의존성·lockfile과 제품 환경 설정 변경 없음. A1~7 및 A8 자동 검사 통과. 실제 운영값·실개방 제외 |
+
+[요구](REQUIREMENTS.md) ↔ [기능명세](FUNCTIONAL_SPEC.md#domain-adm) ↔ AUTH-08 ↔ 실제 호출과 시험을 역방향으로도 확인했다. 별도 User/API 호출·자격 발급·제품 경로 전환은 양쪽 배정에 없으며 구현하지 않았다.
+
+| ID | 08·09 적용 범위와 결과 |
+| --- | --- |
+| REQ-ADM-001 | verifyAdmin과 requireAdmin·current로 유효한 현재 ADMIN의 정확한 200만 보호 홈에 채택. A1~5·7 격리 동작 충족, A8 사용자 조작 확인 대기 |
+| REQ-ADM-002 | clear·invalidate·logout과 고정 경로가 현재 실패·재입력·자격 교체·이탈·복귀를 분리. A3~7 동작 충족, A8 사용자 확인 대기 |
+| REQ-QUA-001 | 양쪽 제외. User 언어 전환 대상이며 Admin의 기존 언어 범위를 유지 |
+| REQ-QUA-002 | 양쪽 적용. 거절·장애·이전 응답·재입력과 현재 대기 정리, A3~7 자동 통과 |
+| REQ-QUA-003 | 업무 영속 저장은 양쪽 제외. 메모리 자격의 새로고침·복원 차단 A7 통과 |
+| REQ-QUA-004 | 양쪽 적용. 플랫폼 권한과 공간 Owner 분리·보호 화면 비노출 A1~3·7 통과 |
+| REQ-QUA-005 | 서버 변경 효과 없음. 화면 렌더 전 연속 제출 잠금과 수동 재시도 A6 통과 |
+| REQ-QUA-006 | 08 UTC 초·DB 밀리초·동일 시각 거절 A2·3 통과. 09는 설정 문자열만 판독, 금액·날짜 표시 계산 제외 |
+| REQ-QUA-007 | 08 UI 없음. 09 조합·접근성·초점 A8 자동 통과, 사용자 검수 미확인. VoiceOver 음성 제외 유지 |
+| REQ-QUA-008 | 양쪽 적용. 최소 응답·안전한 실패·로그와 비밀 입력 삭제, A1~7 통과. 실제 운영 추적 도구는 제외 |
+| REQ-QUA-009 | 양쪽 제외. 파일 전송·권한 부여 없음 |
+| REQ-QUA-010 | 양쪽 적용. 송신 전 만료·시한·요청 종료와 바이트 한도 A3~7 통과. 운영 규모는 Q-026 유지 |
+| REQ-QUA-011 | 내부 자격의 읽기와 로컬 정리만 해당. 외부 효과·공급자 대사 제외. A2·7 통과 |
+| REQ-QUA-012 | 양쪽 제외. 상품·가격·혜택 안내 없음 |
+
+### 발견·직접 보완·영향 재검증
+
+- **B06-I01 · Major**와 **B06-I02 · Major**의 원인·재현과 보완은 [08 기록](#stage7-b06-08)에 보존했다. 독립 합성 서명·시각 누락·UTC 동일 시각과 송신 전 검사, 실제 시한 종료 및 다음 호출을 재검증했다.
+- **B06-I03 · Major · C10 / R4**. [직접 진입 시험](../../FE/admin-web/tests/isolated/cases.mjs)에 후행 슬래시·인코딩한 로그인·query와 hash를 추가하자 direct에서 실패했다. 라우터가 별칭을 허용해 폼을 표시하지만 provider는 정확한 로그인 경로만 제출한다. [VerificationRoutes](../../FE/admin-web/src/app/isolated-admin-app.tsx)에서 원래 경로를 먼저 확인하도록 수정했다. 두 고정 경로 외 입력은 /를 거쳐 다시 판정한다. 원래 주소·state에 의존하지 않고 재실행 두 번 모두 통과했다.
+- **B06-I04 · 보통 · C01 / 모듈 소유**. 초기에는 검증된 세션 조건과 조회 포트까지 User에 있었다. [서버 경계 3항](BE-TODO/DB-SCHEMA.md#b06-server)에 맞춰 Auth application으로 옮기고 User의 기존 공개 port에는 본인 표시 타입만 두었다. 중복 조회를 만들지 않았다. 실제 import, typecheck, 읽기 2회와 보호 문맥, A1~7 연결을 다시 확인했다.
+- **B06-I05 · 보통 · FE 컨벤션과 시험**. 시험 전용 진입 파일의 component export 경고 1건과 임시 smoke 실행 파일 2개의 Node 전역 lint 오류 4건을 구분했다. probe를 시험 모듈에서 명시적으로 내보냈고 임시 실행기에도 process import를 명시했다. 로그인·client의 일반 문구를 구체적인 한글 책임으로 교체했다. 고정 50ms로 다음 명시 Enter까지 막던 입력을 동일 조합 종료 구간으로 줄여 직후·다음 입력·229를 분리했다. ESLint·타입·A8 자동·기존 smoke 재통과. 임시 실행기는 저장소 산출물이 아니다.
+
+### 수용 시험과 선행 발견별 연결
+
+| ID | 대조 대상과 실행 결과 |
+| --- | --- |
+| A1 · C01·02·03, R1 | [합성 준비](../../BE/test/admin/admin-fixture.ts)와 [실제 HTTP](../../BE/test/admin/admin-auth.postgres.ts)에서 U8의 ADMIN과 U9의 일반 Owner를 각각 200·403으로 구별했다. U10의 동률 연결은 역순으로 삽입하고 작은 ID를 선택했다. 기한·해시·세대·소속은 DTO로 반환하지 않는다 |
+| A2 · C02·03·12 | Guard 이전 외피와 [전용 검증](../../BE/src/modules/auth/infrastructure/security/jose-admin-token-verifier.adapter.ts), [고정 시각 판정](../../BE/test/admin/verification.spec.ts) 대조. 타인·구형·0·잘못된 서명·기한은 401, 세션만 만료 시 SESSION_EXPIRED. 유효 세션의 비활성 403은 방어 단위 시험이다 |
+| A3 · C01·12, R1·2 | 최초 읽기와 반환 사이 다른 연결에서 강등·재로그인·회수·정지/삭제 동반 회수·기기 교체를 각각 확정했다. 강등만 403, 나머지 401. 직렬화 중 두 만료·불명 시각·503과 단절 처리를 분리하고 두 번째 송신을 막았다 |
+| A4 · C04·05·06, R3 | 승인 출처 preflight 204와 불허 403, 같은 출처 생략, 구 무본문 JSON만 호환. 중복 Bearer와 금지 헤더를 역순으로 넣어도 401, 누락과 금지 헤더 400, 잘못된 매체 415, 잘못된 경로·HEAD 404. 05 호환 회귀 통과 |
+| A5 · C06·07·08, R4·5 | 실제 200과 추적값 생략 표본, 9개 키 각각 누락·오타입, 중복·유니코드·추가·일반 역할·UUID·잘림·HTML·빈 응답·다른 2xx·redirect·오류 외피 불일치를 구분했다. 응답 65,535·65,536바이트 통과, 65,537은 서버 500과 주입 판독 거절을 분리했다. 잘못된 설정·입력 송신 0회. reader 취소·해제와 7초 FE 시한을 확인했다 |
+| A6 · C09·10, R4 | [격리 문맥](../../FE/admin-web/tests/isolated/main.tsx)에서 연속 제출 1회. logout 뒤 성공, 편집 후 이전 오류, 현재 성공 뒤 이전 성공/오류, 같은 URL 재방문, 명시 재입력·복귀 중 logout·대기 중 pagehide를 교환했다. 지연된 9시도 중 현재 홈 표시 1회. 이전 효과 0, 새 입력·대기·초점 유지 |
+| A7 · C08·10·11, R5·6 | [독립 Nest·브라우저](../../BE/test/admin/admin-browser.postgres.ts)에서 승인 출처 실제 GET은 401 → 403 → 503(5초) → 200 네 번. 다른 출처 OPTIONS 403 뒤 본 요청 0. 성공·로그아웃·직접 진입·잘못된 주소·기록 이동·새로고침·pagehide/pageshow를 검사했다. 복원 사건은 주입이며 실제 기록 이동과 구분했다. User 호출·쿠키/저장소 변경 없음. 07 완료 이력과 08→09 배정 일치 |
+| A8 · C09~11 | Chromium에서 조합 중과 종료 직후 Enter, 229, 다음 일반 Enter, Tab·터치·가린 입력·현재 실패 alert와 초점·320px 및 CSS 200% 확대의 가로 넘침을 확인했다. 실제 사용자의 IME·시인성·조작 평가는 미실시 |
+
+### 최종 실행 내역과 재개 조건
+
+- [08 기록](#stage7-b06-08)의 격리 사본과 같은 고정 의존성을 사용했다. 테스트 대상 29개 코드·시험·패키지 파일은 실행 사본과 원본 해시가 모두 같았다. 제품 환경 파일과 기존 서비스는 사용하지 않았다. FE는 React 19.2.7·React Router 7.17.0·Vite 7.3.5·Playwright 1.60.0에서 실행했다.
+- BE `pnpm.cmd run typecheck`, `run lint`, `exec eslint test --no-error-on-unmatched-pattern`, `run build`, `run prisma:validate` 통과. `run test --runInBand --runTestsByPath`로 기존 격리 가능 49스위트와 HTTP 3·07 단위 1·08 단위 1, 총 54스위트 610건 통과. 기존 src의 82스위트 중 기존 DB·서버 접속 가능 33개는 제외했다. `test:admin-auth` 12건, `test:admin-connection` 1개 종합 시험 통과. 브라우저 내 세부 분기를 별도 Jest 건수로 합산하지 않았다.
+- Admin Web `pnpm.cmd run typecheck`·`run lint`·`run build`, 별도 시험 포함 `exec tsc -p tsconfig.isolated.json` 통과. 추가 tsconfig는 사본에서 src·격리 진입·기존 e2e를 묶었다. 구 앱은 임시 포트에 Vite로 환경 파일 없이 빌드해 전용 설정으로 Playwright CLI의 [기존 smoke](../../FE/admin-web/tests/e2e/admin-web-smoke.spec.ts) 2건을 실행했다. 실제 연결은 [전용 실행기](../../FE/admin-web/tests/isolated/run.mjs)로 별도 수행했다. 구 앱 번들에서 probe·격리 오류 문구·표본 주소 미검출. 구 User Web 회귀 잔여는 코드·의존성·진입점이 분리되어 재실행하지 않았다.
+- 선행 DB 회귀는 `pnpm.cmd run test:db-permissions` 27건·`test:db-evidence` 65건·`test:db-credentials` 8그룹 통과. 격리 Client 실행기 변경 후 자격 이행도 8그룹 다시 통과했다. 위 610 + 12 + 1 + 27 + 65 + 8 = Jest 723건이며 구 Admin smoke 2건은 별도다. 재실행 건수는 더하지 않았다. 기존 SetNull 4개와 migration 공백 P3015의 탐지 결과, Jest VM Modules와 Browserslist 경고를 유지한다. 필수 자동 시험의 남은 실패는 없다.
+- **B06-I06 · 보통 · 시험 정리**. 모든 전용 DB·서버·브라우저를 종료한 뒤 임시 작업 사본 삭제 중 Windows의 깊은 pnpm 경로에서 일부 파일이 남았다. 생성 위치·시각·소유 프로세스 부재를 재확인하고 확장 경로로 남은 파일 776개와 재분석 지점 0개를 확인한 뒤 해당 전용 루트만 정리했다. 최종 경로 부재와 임시 클러스터·Client 반환을 확인했다. 실제 제품 데이터와 사용자 파일은 대상에서 제외했다.
+- 문서 대조에서 125개 요구·143개 API·16영역, 직접 HTTP 없는 30개, 정방향/역방향 각각 338쌍 중 누락·중복 0. ADM 두 요구는 AUTH-08 한 개와 연결되며 소유 08, 소비 09다. 132개 행의 70묶음 배정은 일대일이며 5개 완료·1개 검수 대기·64개 미착수다.
+- **A8-U · 사용자 검수 대기**. 사용자와 별도 시간에 동일 변경과 격리를 확인하고 가시 Chromium에서 새 합성 관리자·일반 Owner·거절 입력만 준비한다. 사용자 직접 입력/조합·키보드·터치 → 실패 안내와 초점 → 명시 재입력 → 본인 홈 → Clear token·재진입, 좁은 폭과 실제 확대 시 가림·잘림을 확인한다. 자격·이메일·화면 원문 없이 환경·판정·수정 요구를 기록한다. 미통과 시 해당 코드와 A5~8, 서버 영향 시 A1~4까지 재검증한다. 확인 전 09와 묶음의 완료·커밋을 보류한다. 통과하더라도 별도 검토는 별도 요청에서 진행한다.
+- **실개방 금지 유지**. D2의 실제 권한 부여·회수 근거, Q-004·028의 자격·소비자 전환, Q-005·026·027 등 관련 운영 정책과 검증은 미결이다. 구형 세대 없는 발급과 기존 자료 이행·노출 차단·새 로그인 세대 증명이 별도로 필요하다. 실제 인증 전환이나 외부 발급·회수, 다른 앱 변경은 하지 않았다.
+
+<a id="stage7-b06-a8-user"></a>
+## 7-B06 A8-U · 사용자 화면 검수 · 2026-12-31 KST
+
+[7-08·09 선행 기록](#stage7-b06-implementation)과 [A8 기준](COMMON/PLANNING-REVIEW.md#b06-gate)을 적용했다. 시작 HEAD `58c663a3`, main은 로컬 origin/main보다 2커밋 앞섬, 추적 19개·신규 18개·staged 0개. AGENT 146개와 BE/AGENTS의 현행 본문은 앞선 대조 때와 같았다. 코드·시험·패키지 29개는 환경 파일을 뺀 사본과 해시를 대조했다.
+
+- **준비**. 격리된 임시 사본에서 새 PostgreSQL 17.12 클러스터와 B05 합성 표본, Nest·Admin Web 전용 루프백 임시 포트, 별도 Chromium 창을 열었다. 초기 실행에서 격리 초기화 도구의 Jest expect 의존을 확인해 임시 실행기에 기존 의존성을 연결한 뒤 새 클러스터로 재시작했다. 실제 AUTH-08 준비 확인에서 관리자 200·9필드·허용 출처·쿠키 미발급, 로그인 창과 입력 초점을 확인했다. 이 결과는 사용자 검수로 세지 않는다.
+- **검수 경계**. 기존 [격리 표본](../../BE/test/admin/admin-fixture.ts)과 [브라우저 조립](../../FE/admin-web/tests/isolated/run.mjs)을 임시 사본에서 사용한다. 검수 전용 합성 세션은 4시간, 입력 지원 시 발급하는 합성 자격은 5분이다. 실제 자격·클립보드·영속 저장·화면 캡처 없이 사용자가 직접 제출한다. 제품 경로, HTTP 5초·FE 7초와 65,536바이트 한도는 그대로다.
+- **1/6 로그인 입력·자격 확인**. 사용자 정상 확인. 가린 합성 관리자 자격을 직접 제출하고 실제 GET 200 한 번과 보호 홈 표시를 대조했다.
+- **2/6 실패 안내·초점 복귀·재시도**. 사용자 정상 확인. 합성 거절 입력의 GET 401과 안내·입력 삭제·초점 복귀, 사용자의 명시 재제출 후 GET 200·홈을 대조했다.
+- **3/6 관리자와 일반 사용자 권한 구분**. 사용자가 관리자 권한 필요 안내를 확인했다. 합성 일반 사용자(작업공간 Owner)의 GET 403, 로그인 화면 유지와 입력 초점 복귀를 대조했다.
+- **4/6 로그아웃·재진입·보호 화면 복귀**. 사용자가 Clear token으로 로그아웃한 뒤 루트로 직접 재진입하고 새로고침해도 로그인 화면과 빈 입력란이 유지되고 이전 관리자 정보가 표시되지 않음을 확인했다. 실행 기록에서 GET 200과 홈 표시 뒤 로그인 화면으로 돌아왔고 추가 인증 요청이 없음을 확인했다.
+- **5/6 IME·Enter·키보드·터치 조작**. 사용자가 한글 조합, Tab 초점 이동, Enter 제출과 Clear token 조작이 정상이라고 확인했다. 실행 기록에서도 GET 200과 홈 표시 후 로그인 화면으로 복귀했다. 터치 조작에 대해서도 사용자가 정상 동작을 확인했다. 실기기와 시뮬레이션 중 어느 방식인지는 구분하지 않았다.
+- **6/6 좁은 화면·확대·레이아웃**. 창 폭을 줄이고 브라우저를 200%로 확대해 로그인과 보호 홈의 가림·잘림·겹침·가로 넘침 및 조작성을 확인하도록 안내했다. 사용자가 정상 동작을 확인했다. 이 판정은 사용자 보고에 근거하며 별도의 화면 캡처나 치수 측정은 하지 않았다.
+- **수용 판정**. 사용자 확인 6/6 통과. REQ-ADM-001의 관리자 확인·권한 구분(1·3), REQ-ADM-002의 실패 복귀·재시도·로그아웃·재진입(2·4), REQ-QUA-007의 초점·IME·키보드·터치·확대(2·5·6)를 확인했다. PM·UXUI 및 FRONT_AGENT의 화면 검수 잔여를 해소했다. 나머지 규칙과 요구는 [구현 대조](#stage7-b06-implementation)의 적용·제외 범위를 유지한다. VoiceOver 음성은 제외했다. 검수 중 수정 요청·신규 결함이 없어 제품 코드 변경이나 자동 시험 재실행은 없었다.
+- **종료**. 전용 Chromium과 Admin Web·Nest 서버의 정상 종료, 격리 PostgreSQL·임시 Client와 검수 사본 경로의 제거를 확인했다. 기존 서비스·브라우저·DB·자격·환경 파일은 정리 대상에서 제외했다.
+
+**7-B06 구현·자체 점검 완료 / 별도 검토 대기**. [7-08](#stage7-b06-08)과 [7-09](COMMON/GOAL-WORK-ORDER.md#job-09)를 함께 별도 검토할 수 있다. 5/70묶음 완료, 별도 검토 대기 1개, 미착수 64개다. B06-D1 ①의 격리 범위를 유지한다. B06-D2와 실자료·실인증 전환은 미결이며 묶음 완료 판정과 커밋은 하지 않았다.
+
+<a id="stage7-b06-review"></a>
+## 7-B06 별도 검토 · Admin 인증과 복귀 · 2026-12-31 KST
+
+**검토 범위**. 시작 main `58c663a3f276a767fd2ebcf8e1373d8dc1416bcb`, 로컬 origin/main보다 2커밋 앞섬. 추적 변경 19개와 미추적 18개, staged 0개였다. [08·09 배정](COMMON/GOAL-SPECS/STAGE7.md#spec-08), [공통 대조](COMMON/PLANNING-REVIEW.md#stage7-proof), [A1~8](COMMON/PLANNING-REVIEW.md#b06-gate), [B06-D1 ①](OPEN_QUESTIONS.md#b06-decisions)의 **합성 자료 전용** [GET /admin/api/me](COMMON/API-SPEC/AUTH_API.md#api-auth-08) 한 쌍을 검토했다. 기존 37개 파일을 명세에서 호출부로, 코드·테스트에서 소유 요구로 각각 대조했다. [기존 제품 분석](EXISTING_BACKEND.md), [FE 범위](FE_COVERAGE.md), [데이터 관계](DATA_RELATIONSHIPS.md)의 구 경로와 격리 조립을 분리했다.
+
+### 독립 발견과 재검증
+
+| ID·중요도 | 원인과 재현·영향 | 직접 보완과 최종 판정 |
+| --- | --- | --- |
+| B06-V01 · Major | [공통 등록 검사](../../BE/src/shared/presentation/http/http-boundary.ts)가 일반 양수 한도만 검사해 08에 4,999ms를 주어도 등록됐다. FE와 다른 한도나 다른 출처 선검사를 섞을 수 있었다. 추가 전용 시험이 예상한 등록 거절 없이 실패했다. | 구 매체 호환을 표시한 격리 08에만 5,000ms·65,536바이트와 전용 출처·노출 조건을 검사한다. [A4 등록 시험](../../BE/test/admin/verification.spec.ts)에서 시한·크기 양쪽 경계, 선검사·오류·노출 혼입을 거절하고 같은 앱에 정상 설정을 등록했다. 구 GET 회귀 통과. 운영 기본값은 정하지 않았다. |
+| B06-V02 · Major | [판정 진단](../../BE/src/modules/auth/presentation/http/admin-verification.controller.ts)이 선택 인수 생략을 성공으로 간주했다. 최종 조회 Promise가 원인값 없이 거절되자 실제 HTTP와 종료 로그는 500, 업무 로그는 verified였다. | 성공을 명시하고 실패는 원인값 유무와 무관하게 별도 전달한다. [A1·3](../../BE/test/admin/admin-auth.postgres.ts)에서 같은 요청의 실패 진단과 HTTP 종료 모두 INTERNAL_ERROR·error, 정상 log와 역할 거절 warn도 확인했다. 시험은 원문 로그와 호출 수준을 분리해 대조했다. |
+| B06-V03 · 보통 | [09 판독](../../FE/admin-web/src/features/auth/api/verify-admin.ts)은 시작 시각을 먼저 쟀지만 타이머는 입력 검사 후 7초를 다시 예약했다. 검사에 1.2초가 든 시계 표본에서 5.8초 예약 검사가 실패했다. 중단 Promise에 매 조각의 대기도 쌓였다. | 최초 시한에서 경과를 빼고 판독 하나에 취소 구독 하나만 둔다. [A5](../../FE/admin-web/tests/isolated/cases.mjs)에서 5.8초 예약, 실제 7초 판독 만료, 취소 후 도착한 본문의 1회 폐기·잠금 해제 및 한 바이트씩 분리한 UTF-8 판독 통과. FE/BE 설정·시험 제한은 그대로다. |
+| B06-V04 · 보통 | A1·3의 관찰 함수 호출 횟수만으로는 SQL 인수·예산의 동일성, 최초 성공 뒤 최종 읽기만 실패한 경우와 표시값 변경을 구별할 수 없었다. 조회 역할의 증거 추가·발급 권한 및 정지 단독 거절도 별도 검산이 필요했다. | [실제 DB 시험](../../BE/test/admin/admin-auth.postgres.ts)에서 원 함수를 실행하며 두 RC 호출의 문맥·바인딩을 대조했다. 다른 연결에서 바뀐 이름 반영, 두 번째 읽기 실패 503과 후속 200, 정지 단독 P7521과 기존 유효성 유지, 직접 변경·순번 소비 42501 통과. |
+| B06-V05 · 보통 | Auth 판정·인계의 단계 설명, Admin 폼·방문의 콜백 책임이 일부 빠졌고 구 client의 순서가 2에서 7로 건너뛰었다. | [서버 판정](../../BE/src/modules/auth/application/use-cases/verify-admin.use-case.ts), [폼](../../FE/admin-web/src/pages/login/admin-login-form.tsx), [방문](../../FE/admin-web/src/features/auth/admin-verification-provider.tsx), 구 client와 시험 helper에 책임·번호를 보완했다. 이벤트 순서와 화면 출력은 유지했다. 양쪽 정적 검사·기존 smoke·A6~8 재통과. |
+| B06-V06 · 보통 | A3 반복 실행에서 기기 교체 사례가 401 대신 500을 한 번 반환했다. 이때는 내부 예외를 수집하지 않았다. [합성 기기](../../BE/test/admin/admin-fixture.ts)의 생성·회수는 DB 시계, 교체만 앱 시계였다. 앱 벽시계를 60초 늦춘 별도 시험에서 교체가 생성보다 앞서 `b05_device` 제약 실패를 재현했다. | 교체와 갱신도 같은 DB 시계로 쓰고 동일 소유자·기기의 활성 1행을 확인한다. [시계차 회귀](../../BE/test/admin/admin-auth.postgres.ts)에서 교체 시각이 생성·회수 이상이고 두 상태가 공동 확정된 뒤 실제 401을 받았다. DB 제약·제품 시계·기한은 그대로다. |
+
+### 기존 발견 24건 재판정
+
+[계약 대조](#stage7-b06-contract)와 [최종 확정](#stage7-b06-confirmation), [구현](#stage7-b06-implementation)의 원인을 다시 대입했다. 아래 통과는 08·09 격리 범위에 한한다.
+
+| ID | 독립 근거와 판정 |
+| --- | --- |
+| B06-C01 | [최종 SQL](../../BE/src/modules/auth/infrastructure/persistence/prisma-admin-identity.query.ts)에서 현재 계정·역할과 표시값을 결합한다. A3 강등 403·표시 변경·장애 분리 통과. |
+| B06-C02 | [서명 검증](../../BE/src/modules/auth/infrastructure/security/jose-admin-token-verifier.adapter.ts)과 세션 SQL 양쪽에서 양수 세대를 요구한다. A2 무세대·0·과거·목 거절 통과. 구 발급은 미전환. |
+| B06-C03 | 소속 없는 ADMIN 200, 유효 세션의 Owner USER 403. A1·7 통과. 기존 실권한 부여 증명은 D2에 남는다. |
+| B06-C04 | [전용 조립](../../BE/test/admin/admin-fixture.ts)은 자동 parser 없이 공통부와 소유 Guard를 한 번만 붙인다. 구 main과 다른 앱이다. A1~4 통과. |
+| B06-C05 | 새 client의 매체 생략과 구 GET의 무본문 JSON을 구분했다. A4 사전 요청·415·본문 한 바이트 400 및 다른 GET 통과. V01 보완. |
+| B06-C06 | A4·5·7에서 같은 403의 출처·역할 코드와 CORS 판독 불가, 구 중첩 오류를 분리했다. V02 보완 후 진단도 일치한다. |
+| B06-C07 | A1·5의 아홉 키와 nullable 3개, 각 키 누락·오타입·중복·비ADMIN·잘못된 2xx 거절 통과. 구 5키 목과 구별했다. |
+| B06-C08 | [고정 client](../../FE/admin-web/src/lib/admin-api-client.ts)의 omit·no-store·no-referrer·redirect error, 잘못된 설정 송신 0회와 실제 CORS를 확인했다. V03 후 A5·7 통과. |
+| B06-C09 | A6에서 logout·편집·교체·이탈 뒤 지연 성공과 오류를 교차했다. 현재 입력·초점·대기 유지, 지연 9시도에서 현재 홈 1회만 표시했다. |
+| B06-C10 | [두 경로](../../FE/admin-web/src/app/isolated-admin-app.tsx) 외 별칭·인코딩·외부 state를 복귀에 쓰지 않았다. A6~8 새 방문·재입력·직접 복귀 통과. |
+| B06-C11 | [실제 연결](../../BE/test/admin/admin-browser.postgres.ts)의 두 브라우저 출처와 서버 종료 기록을 비교했다. 불허 preflight 이후 본 요청 0회. 구 smoke는 호환만 입증한다. |
+| B06-C12 | 활성 세션을 남긴 정지는 P7521로 거절했다. 회수 동반 정지·삭제는 401, 비활성 단독 403은 방어 판정 입력으로만 검증했다. |
+| B06-R1 | 동결 전 동일 시각 OAuth 두 건 역순 삽입, F 후 별도 ISSUE·LOGIN 확정, 판 0·1과 세대 1·2, U9 자체 자격을 A1에서 확인했다. |
+| B06-R2 | A2·3에서 UTC 두 기한, 동시 만료 우선순위, 단조 잔여 소진 503, 헤더 확정 직전 거절 한 번 및 연결 중단을 구분했다. |
+| B06-R3 | A4에서 출처 우선, 중복 bearer와 금지 헤더 순서 교환 401, 단순 누락과 금지는 400, HEAD 404 무본문 통과. |
+| B06-R4 | A5~7에서 trim 전 제어문자 송신 0회, 정상 홈 한 번 인계와 이동 중 logout에 의한 인계 취소를 확인했다. |
+| B06-R5 | A3·5에서 N−1/N 통과, N+1의 서버 송신 전 500과 FE 판독 거절, 추적 헤더 없는 유효 성공을 각각 검증했다. |
+| B06-R6 | 07 완료, 08 소유·09 소비 및 AUTH-08만 격리 confirmed로 대조했다. 과거 draft·미착수 기록은 보존했다. |
+| B06-I01 | 관리자 전용 Jest ESM 조립에서 실제 jose 검증과 별도 합성 서명을 사용했다. A1~4 통과. 07 Client 회귀도 통과. |
+| B06-I02 | 불완전한 DB 관찰 시각·만료는 503, 확인된 만료는 401이다. 고정 경계 단위와 실제 DB·송신 검사를 함께 통과했다. |
+| B06-I03 | A7에서 후행 슬래시·인코딩·query·hash·없는 경로가 제출 불가 폼에 남지 않고 고정 로그인으로 복귀했다. |
+| B06-I04 | Auth의 요청 조건·[조회 port](../../BE/src/modules/auth/application/ports/admin-identity-query.port.ts)와 [User 공개 표시 타입](../../BE/src/modules/user/application/ports/user-query.port.ts)을 분리했다. 타 모듈 저장소 주입 없음. |
+| B06-I05 | probe는 시험 진입에만 있고 구 번들에 없다. A8 조합 중·종료 직후·229·다음 Enter 및 기존 smoke 통과. V05로 주석 추가 보완. |
+| B06-I06 | 새 임시 루트의 생성 시각과 경로를 기록했다. 종료 후 Windows 긴 경로·재분석 지점을 구분해 이번 실행의 자원만 정리했다. |
+
+### 현행 규칙과 요구별 대조
+
+위 기준 HEAD의 [AGENT](../../AGENT/README.md)와 [기술 규칙](../../AGENT/SOFTWARE_AGENT/README.md) 하위 현행 결정·컨벤션, [BE 지침](../../BE/AGENTS.md)을 적용했다. [05](#stage7-b04-review)·[07](#stage7-b05-review) 완료와 [08 통과 후 09로 인계한 순서](#stage7-b06-08)를 확인했다. 아래 결과는 이번 재실행 및 명시한 사용자 검수에 근거한다.
+
+| 규칙·조항 | 코드·시험 대조와 판정 |
+| --- | --- |
+| PM_AGENT 결정 000·036 / UXUI_AGENT 결정 026 | 기존 로그인과 보호 홈, 버튼·실패·복귀만 다뤘다. 관리 업무 화면·언어 확대·과거 UX 025 복제는 배정 밖이다. A7·8 및 A8-U 충족. |
+| BACKEND_AGENT ARCHITECTURE·DECISIONS / BE/AGENTS | VerifyAdminUseCase가 최초·최종 판정을 소유한다. 공개 User 표시 타입만 참조하며 Prisma·jose는 infrastructure, Nest·Express는 presentation에 머문다. 기존 AuthGuard·AdminGuard를 붙이거나 교체하지 않고 전용 Guard로 검증했다. A1~4 준수. |
+| BACKEND_AGENT CONVENTION / API_CONTRACT·TRANSACTION | 격리 confirmed GET·Bearer·무본문만 등록한다. 서로 다른 RC READ ONLY 두 번에 동일 요청 표지와 예산을 전달한다. 권한·표시를 한 SQL에서 재확인하고 직렬화 뒤 두 기한을 대조한다. 업무 변경·잠금·명령 키·outbox 대상 없음. V01·04 후 A1~4 준수. |
+| BE OBSERVABILITY·COMMENT_AND_LOGGING·ENGINEERING_REVIEW_CHECKLIST | 판정과 HTTP 종료 사건의 추적 UUID·상태·코드·수준을 대조하고 URL·개인정보·자격·내부 예외 원문은 배제했다. 한글 역할·기능·API·처리 순서와 명명·예외 회수는 V02·05 후 준수. 연결 중단 뒤 추가 조회 0, 장애 후 다음 요청 성공. |
+| FRONT_AGENT ARCHITECTURE·DECISIONS / ADMIN_WEB·STATE_AND_DATA·MOCK_FIRST_DEVELOPMENT | 별도 앱에서 provider가 방문·시도, 폼이 입력, adapter가 바이트·판독을 소유한다. [공개 문맥](../../FE/admin-web/src/features/auth/verification-context.ts)에 자격 원문이 없고 User 상태·Query 캐시·자동 갱신과 독립이다. A5~7 및 구 앱 회귀 준수. |
+| FRONT_AGENT CONVENTION / COMMENT_AND_LOGGING·TESTING·WEB_ACCESSIBILITY_AND_LAYOUT·ENGINEERING_REVIEW_CHECKLIST | V03·05 후 판독 종료·취소·자원 해제와 명명·한글 책임·순서 주석을 재확인했다. 고정 오류·입력 제거·조합·현재 초점·확대는 A5~8과 A8-U 충족. 화면 probe·시험 서버는 제품에 등록하지 않았다. |
+| DB_SCHEMA / DB01~08 | [귀속·세대·시각](COMMON/DB-SCHEMA/AUTH.md#b06-read)과 [읽기 권한](../../BE/test/permissions/isolated-postgres.ts)을 실물에서 대조했다. V04·06 후 A1~3 준수. 07 합성 전이만 전용 사건과 함께 쓰고 08 조회는 증거를 추가하지 않는다. 제품 DDL·Prisma 열·인덱스·COMMENT 변경 대상 없음. |
+| COMMON / C01~14·시험·형상 | [상태·코드](COMMON/API-SPEC/AUTH_API.md#b06-errors)와 구 매체 예외를 한 경로에 제한했다. 나머지 GET과 기존 앱, 실패 후 정리, 비밀 미출력, 패키지 스크립트와 의존성 불변을 확인했다. A1~8 준수. 변경 명령·파일·공급자 예외는 호출하지 않는다. |
+
+[요구](REQUIREMENTS.md) → [관리자 기능](FUNCTIONAL_SPEC.md#domain-adm) → AUTH-08 → 실제 호출과 반대 방향을 대조했다. 08이 HTTP를 소유하고 09는 같은 응답만 소비한다. 아래 적용·부분 적용의 해당 조건은 모두 충족했다.
+
+| ID | 7-08 관리자 자격 경계 | 7-09 Admin 보호 라우트 |
+| --- | --- | --- |
+| REQ-ADM-001 | A1~4 requireAdmin·current가 현재 관리자 본인만 200, Owner는 403 | A5·7·8 verifyAdmin으로 단일 200·9키를 검증한 뒤 홈만 표시. A8-U 1·3 |
+| REQ-ADM-002 | A2~4 종료·회수·장애·출처의 상태와 코드를 분리 | A5~8 현재 실패의 재입력·Clear token·이탈·직접 재진입. A8-U 2·4 |
+| REQ-QUA-001 | 제외. User 언어 전환 없음 | 제외. Admin 기존 언어 유지 |
+| REQ-QUA-002 | A3·4 거절과 읽기 실패, 후속 호출 복구 | A5~7 현재 안내·대기·명시 재시도 |
+| REQ-QUA-003 | 제외. 조회만 수행 | 영속 업무 제외. A7 새로고침·복원에서 메모리 자격 폐기 |
+| REQ-QUA-004 | A1~3 계정·기기·세션·세대와 현재 ADMIN 검사 | A6·7 무권한 홈·이전 표시 차단 |
+| REQ-QUA-005 | 제외. 변경 효과 없음 | A6 렌더 전 중복 잠금, 명령 원장 대상 없음 |
+| REQ-QUA-006 | A2·3 UTC 초와 DB 밀리초, 만료 경계 거절 | A5 설정 문자열 검증만 적용. 금액·시각 계산 없음 |
+| REQ-QUA-007 | 제외. 화면 없음 | A8·A8-U 2·5·6 조합·초점·키보드·터치·확대 |
+| REQ-QUA-008 | A1~4 최소 조회·마스킹·로그·CORS | A5~7 고정 대상·비저장·자격/오류 원문 비노출 |
+| REQ-QUA-009 | 제외. 파일 없음 | 제외. 파일 없음 |
+| REQ-QUA-010 | A3·4 서버 시한·크기·연결 반환 | A5~7 전체 시한·실제 바이트·취소·구독 정리 |
+| REQ-QUA-011 | A2 로컬 서명만 확인. 외부 실행·대사 제외 | A7 로컬 정리. 공급자 호출 제외 |
+| REQ-QUA-012 | 제외. 상품·가격 없음 | 제외. 혜택·안내 없음 |
+
+### 실행·반복 점검과 완료 판정
+
+- **환경**. Windows, Node 24.18.0, pnpm 8.14.1, PostgreSQL 17.12, 별도 임시 작업 사본에서 lockfile 고정 설치와 Client 생성을 수행했다. 기존 환경 파일을 제외했다. 새 빈 클러스터·합성 계정·별도 키·loopback 임시 포트와 새 Chromium 문맥을 사용했다. 이번 코드·시험·설정 29개 파일이 실행 사본과 바이트 단위로 일치했다. 기존 서비스·DB·자격·제품 Prisma·migration은 변경하지 않았다.
+- **검토 순서**. 변경 전 격리 08 통합 12건과 연결 1그룹은 통과했다. V01·02·03의 새 시험이 각각 등록 허용·진단 오판·판독 시한에서 실패했다. 직접 보완 후 V04·05를 포함해 행별·연결·기반 회귀를 재검증했다. 추가 실행에서 V06을 발견해 교체 시험과 DB 시계 대조를 보강했다. 수정 뒤 새 클러스터에서 08 통합 16건 통과 → 09와 연결 통과 → 별도 새 클러스터에서 같은 16건 재통과를 확인했다. 마지막 변경은 08 시험 자료와 회귀 시험에만 있다. 시험 제한·기대값을 완화하지 않았다.
+
+| 실행 범위 | 명령·근거와 최종 결과 |
+| --- | --- |
+| BE 정적 검사 | `pnpm.cmd run typecheck`, `run lint`, `exec eslint test --no-error-on-unmatched-pattern`, `run prisma:generate`, `run prisma:validate`, `run build` 통과. V06 후 typecheck·시험 lint 재통과 |
+| 단위·기존 격리 회귀 | `pnpm.cmd run test --runInBand --runTestsByPath`로 기존 src 49스위트 474건(01 포함), HTTP 3스위트 106건, 07 분류 26건, 08 단위 5건. 총 54스위트 611건 통과 |
+| 격리 기반 | `pnpm.cmd run test:db-permissions` 27건, `test:db-evidence` 65건, `test:db-credentials` 8그룹 통과. 이행·권한·지연 검사와 복원 거절 범위 유지 |
+| 08 A1~4 | `pnpm.cmd run test:admin-auth` 16건 통과. 조회 전용 계정으로 아홉 필드·기한·동일인·권한 회수·로그·거절 코드를 검증했다. 준비용 관리자 쓰기와 AUTH-08의 실제 조회 연결은 분리했다 |
+| 09 A5~8 및 연결 | `pnpm.cmd run test:admin-connection` 1그룹 통과. 실제 Chromium → Nest → DB의 GET 401·403·503·200 네 번과 OPTIONS 204·403을 서버에서 대조했다. 불허 출처의 GET은 없었다. 비정상 DTO·바이트·지연·역순은 별도 주입으로 확인했다. Jest 합계 **728건/그룹**이며 반복 실행과 내부 분기를 중복 집계하지 않았다 |
+| Admin Web | `pnpm.cmd run typecheck`, `exec tsc -p tsconfig.isolated.json`(사본에서 격리 진입·시험 포함), `run lint`, `run build` 통과. 사본의 `node smoke.mjs`로 전용 포트·재사용 금지 설정에서 기존 Playwright 2/2 통과. 구형 5키 목은 구 앱 호환 근거로만 사용했다 |
+| A8-U | [사용자 확인 6/6](#stage7-b06-a8-user)을 적용했다. 정상 입력·실패와 초점·역할 구분·로그아웃/복귀·IME/키보드/터치·확대/배치를 유지했다. V03은 정지한 판독의 시한과 자원 회수, V05의 조합 시작은 기존 ref 설정을 이름 있는 함수로 옮긴 변경이다. 사용자 검수 항목의 문구·직접 조작·표시·복귀 결과에 변화가 없어 재검수 대상은 없다. 터치 기기 종류는 미구분, VoiceOver 음성은 제외했다 |
+
+- **잔여와 경계**. 기존 SetNull 경고 4건과 빈 이력에 따른 P3015는 07에서 확인한 기존 조건이다. 기존 DB나 서버에 접근할 수 있는 BE 33스위트는 실행하지 않았다. User Web 변경이 없어 [기존 FE 회귀 잔여](#stage7-b04-regression)는 재판정하지 않았다. 실제 관리자 부여·회수 증빙, 주소 기반 승격 중단, 양수 세대와 구 소비자 차단은 사용자·운영·보안의 B06-D2 및 Q-004·028 확인 전 개방 금지다. Q-003·005·026·027 및 07 실자료 이행·보존·규모·제품 정책은 이번 판정 밖이다.
+- **정합성과 인계**. [윤곽](API_OUTLINE.md) 125개 요구 중 직접 95개·독립 HTTP 없음 30개, API 16영역 143개, 정·역 338쌍에 중복·차이 없음. AUTH-08 격리만 confirmed, 나머지 142개 draft. 소유·소비 배정 변경 없음. 132개 작업은 70묶음에 각각 한 번 배정했다. 08의 두 번 읽기는 최초 권한과 반환 시점의 권한·표시를 분리한다. 별도 원장·권한 캐시·User 전송 계층을 추가하지 않았다. 시험 자료·서버·브라우저와 이번 전용 사본 정리를 확인했다.
+- **후속 조건**. [7-B07 작업공간 접근](COMMON/GOAL-WORK-ORDER.md#batch-07)은 미착수다. 10은 07 격리 결과를 선행으로 기존 TeamMember 귀속·활성 소속/사람 단일성·재가입·구 조회와 CASCADE 차단, Q-003·005 및 자료 보호·복구 범위를 먼저 합의한다. 11은 10 구현·필수 시험·자체 점검 통과 후 Q-003·004, 공간/소속 판·초대·DIRECT 범위·정지와 회수 사건 및 공개 접근 port를 대조한다. 두 행 모두 전용 HTTP 배정이 없다. 이번 검토에서 후속 계약이나 구현을 열지 않았다.
+
+**7-B06 별도 검토·보완 완료 / 최종 검토 범위 내 추가 발견 없음 / B06-D2·실전환 미결 유지**. 7-08·7-09와 격리 연결의 필수 조건을 충족했다. 6/70묶음 완료, 나머지 64개 미착수. 실인증 경로 전환이나 제공·배포 승인은 포함하지 않는다.

@@ -2,6 +2,19 @@ import type { CurrentUserPlatformRole } from "@/shared/application/context/curre
 
 export const USER_QUERY = Symbol("USER_QUERY");
 
+// 역할 : 확인한 관리자 본인에게만 반환하는 User의 공개 투영입니다. 세션 검증 조건은 Auth가 소유합니다.
+export interface AdminIdentity {
+  readonly id: string;
+  readonly platformRole: "ADMIN";
+  readonly externalAuthUserId: string | null;
+  readonly email: string | null;
+  readonly name: string | null;
+  readonly timeZone: string;
+  readonly preferredLocale: string;
+  readonly countryCode: string;
+  readonly defaultCurrencyCode: string;
+}
+
 // 역할 : UserSnapshot이 다른 모듈에 공개되는 사용자 조회 전용 snapshot을 정의합니다.
 export interface UserSnapshot {
   readonly id: string;

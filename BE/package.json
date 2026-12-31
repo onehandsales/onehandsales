@@ -16,6 +16,8 @@
     "test": "jest",
     "test:db-permissions": "jest --runInBand --testRegex=protected-change[.]postgres[.]ts$",
     "test:db-credentials": "node test/credentials/isolated-clients.mjs",
+    "test:admin-auth": "node test/credentials/isolated-clients.mjs admin",
+    "test:admin-connection": "node test/credentials/isolated-clients.mjs admin-browser",
     "test:db-evidence": "jest --runInBand --testRegex=transition-evidence[.]postgres[.]ts$",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
