@@ -1,6 +1,6 @@
 # 7단계 구현 순서와 진행표
 
-**현재 4/70묶음 완료 · [7-B04 공통 HTTP와 User 전송](#batch-04) 별도 검토·보완 완료.** [검토 기록](../EXECUTION_PLAN.md#stage7-b04-review) · [짧은 요청문](#requests) · [묶음 진행표](#batches) · [세부 작업과 시험](#schedule) · [기획 판정](PLANNING-REVIEW.md#batch-review) · [7-B05 격리 계약 확정 · 구현 미착수](#b05-contract)
+**현재 5/70묶음 완료 · [7-B05 기존 자격 이행](#batch-05) 별도 검토·보완 완료.** [검토 기록](../EXECUTION_PLAN.md#stage7-b05-review) · [짧은 요청문](#requests) · [묶음 진행표](#batches) · [세부 작업과 시험](#schedule) · [기획 판정](PLANNING-REVIEW.md#batch-review) · [7-B05 격리 승인 범위](#b05-contract)
 
 2026-12-30 KST · [실행 계획](../EXECUTION_PLAN.md#stage7-batches) · [기술 기준](../../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md) · [업무별 연결 시점](USER-FLOW.md) · [요구·API·DB·우선 Q](GOAL-SPECS/STAGE7.md) · [서버·DB](../BE-TODO/DB-SCHEMA.md) · [화면](../FE-TODO/README.md)
 
@@ -60,7 +60,7 @@ TODO/SERVICE_IMPLEMENTATION_PLAN의 7-B04에 필요한 계약만 검토·보완�
 <a id="b04-contract"></a>
 ### 7-B04 · 구현 전 계약 한정 확정 · 2026-12-30 KST
 
-[검토·보완 기록](../EXECUTION_PLAN.md#stage7-b04-contract) · [공통 정본의 한정 범위](API-SPEC/COMMON.md#b04). **4/70묶음 완료. [7-B04 별도 검토·보완 완료](../EXECUTION_PLAN.md#stage7-b04-review).** [별도 계약 승인 기준](#contract-check)은 전용 HTTP가 없는 두 행에도 적용한다.
+[검토·보완 기록](../EXECUTION_PLAN.md#stage7-b04-contract) · [공통 정본의 한정 범위](API-SPEC/COMMON.md#b04). **[7-B04 별도 검토·보완 완료](../EXECUTION_PLAN.md#stage7-b04-review).** [별도 계약 승인 기준](#contract-check)은 전용 HTTP가 없는 두 행에도 적용한다.
 
 | 대상 | 담당·근거 | 현재 판정과 개시 조건 |
 | --- | --- | --- |
@@ -71,18 +71,18 @@ TODO/SERVICE_IMPLEMENTATION_PLAN의 7-B04에 필요한 계약만 검토·보완�
 **B04-D1 · 사용자 승인 · 2026-12-30 KST**. [직전 권장안](../EXECUTION_PLAN.md#stage7-b04-contract) 중 위 세 범위를 함께 승인한 사용자 요청과 [최종 검토](../EXECUTION_PLAN.md#stage7-b04-confirmation)를 근거로 한다. C01~C14 전체 및 143개 개별 API는 draft다. 제품 정책·공급자·운영값·구형 경로 전환·구현은 승인 범위 밖이다. 확정 범위가 달라지면 해당 영향부터 다시 검토한다.
 
 <a id="b05-contract"></a>
-### 7-B05 · 계정·기기·세션 이행 준비 · 2026-12-30 KST
+### 7-B05 · 계정·기기·세션 격리 이행 · 2026-12-31 KST
 
-**7-B05 내부 이행 계약 최종 검토·보완 완료 · 사용자 승인으로 합성 자료 기반 격리 범위만 확정 · 구현 미착수**
+**7-B05 내부 이행 계약 최종 검토·보완 완료 · 사용자 승인으로 합성 자료 기반 격리 범위만 확정 · [7-B05 별도 검토·보완 완료](../EXECUTION_PLAN.md#stage7-b05-review)**
 
-2026-12-30 KST 사용자가 [최종 검토 요청](../EXECUTION_PLAN.md#stage7-b05-confirmation)에서 승인한 범위는 아래 07의 내부 구조와 수용 기준이다. 별도 구현 요청에서 새 빈 로컬 PostgreSQL·전용 권한·합성 입력·복원본 격리가 확인돼야 실행한다. 대상이 불명확하면 연결하지 않는다. 구현·자체 시험과 별도 검토는 각각 남아 있다.
+2026-12-30 KST 사용자가 [최종 검토 요청](../EXECUTION_PLAN.md#stage7-b05-confirmation)에서 승인한 범위는 아래 07의 내부 구조와 수용 기준이다. 새 빈 로컬 PostgreSQL·전용 권한·합성 입력·복원본만 사용했다. 이행자·동결·허가 기한·전용 증거·복구 조건을 별도 검토에서 재확인했다.
 
-[7-07 배정](GOAL-SPECS/STAGE7.md#spec-07)의 ‘기반’은 산출물 분류다. [실행 판정](#job-07)은 **조건 · 미착수**다. 직접 선행 [7-04](#job-04) 완료. [검토 기록](../EXECUTION_PLAN.md#stage7-b05-contract) · [기획 판단](PLANNING-REVIEW.md#b05-gate). B04-D1의 공통 전송 승인으로 실제 자격 이행을 열지 않는다.
+[7-07 배정](GOAL-SPECS/STAGE7.md#spec-07)의 ‘기반’은 산출물 분류다. [실행 판정](#job-07)은 **조건 · 완료**다. 직접 선행 [7-04](#job-04) 완료. [검토 기록](../EXECUTION_PLAN.md#stage7-b05-contract) · [기획 판단](PLANNING-REVIEW.md#b05-gate). B04-D1의 공통 전송 승인으로 실제 자격 이행을 열지 않는다.
 
 | 구분 | 먼저 맞출 범위 | 판정 |
 | --- | --- | --- |
-| 07 전용 HTTP 없음 | 원본 대조·내부 보강·거절 검사는 서버와 DB 안에서 끝난다. [물리 계약](DB-SCHEMA/AUTH.md#b05-migration), [이행·복구·검증](../BE-TODO/DB-SCHEMA.md#b05-runbook)을 함께 적용한다 | 내부 합의 완료. 별도 구현 요청 대기. 새 HTTP confirmed 대상 없음. AUTH 포함 업무 API 143개 draft 유지 |
-| 빈 환경·합성 자료 | 네 표 대조, 세 표의 네 열 보강과 전용 사건·순번, 불일치 격리, 이행 제한·재실행·복원 거절. 조건부 키·실제 전이 모의는 시험 전용. 격리용 사본에서 확장·검산·최종화를 나눠 검증한다. 조건부 제약과 보정은 자동 배포될 이행 파일에 섞지 않는다. 승인된 대상이 빈 임시 환경임을 확인한다 | 이 범위만 별도 요청 시 가능. 기존 DB·실자격·업무 경로·제품 정책을 건드리지 않는다. 실제 실행 및 별도 검토 전 완료 불가 |
+| 07 전용 HTTP 없음 | 원본 대조·내부 보강·거절 검사는 서버와 DB 안에서 끝난다. [물리 계약](DB-SCHEMA/AUTH.md#b05-migration), [이행·복구·검증](../BE-TODO/DB-SCHEMA.md#b05-runbook)을 함께 적용한다 | 내부 합의 범위의 격리 구현·별도 검토 완료. 새 HTTP confirmed 대상 없음. AUTH 포함 업무 API 143개 draft 유지 |
+| 빈 환경·합성 자료 | 네 표 대조, 세 표의 네 열 보강과 전용 사건·순번, 불일치 격리, 이행 제한·재실행·복원 거절. 조건부 키·실제 전이 모의는 시험 전용. 격리용 사본에서 확장·검산·최종화를 나눠 검증한다. 조건부 제약과 보정은 자동 배포될 이행 파일에 섞지 않는다. 승인된 대상이 빈 임시 환경임을 확인한다 | 합성 자료로 T01~20과 별도 검토 통과. 기존 DB·실자격·업무 경로·제품 정책은 그대로다 |
 | 기존 자료·인증 전환 | [B05-D1~D4](../OPEN_QUESTIONS.md#b05-decisions), 실제 이력과 호환·권한·백업·동결 대사. AUTH-04~08 등 변경하는 소비 계약과 필요한 공통 예외만 각각 구현 전 confirmed | 실자료 조사·이행 및 실제 자격 사용 승인 없음. 연관 API·정책·공급자 증명과 해당 환경 검증 전까지 각각 닫는다 |
 
 <a id="first"></a>
@@ -120,7 +120,7 @@ TODO/SERVICE_IMPLEMENTATION_PLAN의 7-B04에 필요한 계약만 검토·보완�
 
 | 묶음·목적 | 세부 작업 순서 | 함께 확인할 결과 | 상태 |
 | --- | --- | --- | --- |
-| <a id="batch-05"></a>**7-B05** 기존 자격 이행 | [7-07](#job-07) | [합성 자료 격리 범위 확정](#b05-contract). 기존 자격은 사용하지 않고 귀속·기준점·복구를 검산한다 | 미착수 |
+| <a id="batch-05"></a>**7-B05** 기존 자격 이행 | [7-07](#job-07) | [합성 자료 격리 범위 확정](#b05-contract). 기존 자격은 사용하지 않고 귀속·기준점·복구를 검산한다 | 완료 |
 | <a id="batch-06"></a>**7-B06** Admin 인증과 복귀 | [7-08](#job-08) → [7-09](#job-09) | 로그아웃 뒤 도착한 성공으로 보호 화면이 다시 열리지 않는다 | 미착수 |
 | <a id="batch-07"></a>**7-B07** 작업공간 접근 | [7-10](#job-10) → [7-11](#job-11) | 이행한 소속·Actor와 현재 접근판을 대조하고 회수 전 권한을 차단한다 | 미착수 |
 | <a id="batch-08"></a>**7-B08** 신규 공간 초기화 | [7-12](#job-12) | 새 공간에만 필수 원본을 함께 공급하고 재시도와 기존 자료 유실을 구별한다 | 미착수 |
@@ -269,7 +269,7 @@ TODO/SERVICE_IMPLEMENTATION_PLAN의 7-B04에 필요한 계약만 검토·보완�
 
 | 작업·목적 | 직접 선행 | 판정·진행 | 시험 및 인계할 결과 |
 | --- | --- | --- | --- |
-| <a id="job-07"></a>[7-07](GOAL-SPECS/STAGE7.md#spec-07) 계정·기기·세션 이행 | 04 | 조건 · 미착수 | [격리 조건](#b05-contract) 아래 [T01~20](../BE-TODO/DB-SCHEMA.md#b05-vectors)으로 계정·외부 주체·기기·세션과 정지선·세대·회전 근거 공백의 거절을 확인한다 |
+| <a id="job-07"></a>[7-07](GOAL-SPECS/STAGE7.md#spec-07) 계정·기기·세션 이행 | 04 | 조건 · 완료 | [격리 조건](#b05-contract) 아래 [T01~20](../BE-TODO/DB-SCHEMA.md#b05-vectors)으로 계정·외부 주체·기기·세션과 정지선·세대·회전 근거 공백의 거절을 확인한다 |
 | <a id="job-08"></a>[7-08](GOAL-SPECS/STAGE7.md#spec-08) 관리자 자격 경계 | 05·07 | 조건 · 미착수 | 기존 AdminGuard와 별도 앱만 연결한다. 잘못된 2xx·logout 뒤 역순·외부 복귀 거절과 Owner 미부여를 확인한다 |
 | <a id="job-09"></a>[7-09](GOAL-SPECS/STAGE7.md#spec-09) Admin 보호 라우트 | 08 | 조건 · 미착수 | Admin 전용 client·provider의 자격 교체와 지연된 2xx·logout을 교차하고 새 토큰·대기를 보존한다 |
 | <a id="job-10"></a>[7-10](GOAL-SPECS/STAGE7.md#spec-10) 공간·소속·사람 이행 | 07 | 조건 · 미착수 | 기존 TeamMember 대응과 활성 M·A 단일성, 폐기 후 재가입, 예전 조회·CASCADE 차단을 검증한다 |

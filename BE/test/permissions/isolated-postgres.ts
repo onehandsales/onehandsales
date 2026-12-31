@@ -1,7 +1,8 @@
+import { rm } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import {
-  existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync,
+  copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, unlinkSync, writeFileSync,
 } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -24,7 +25,7 @@ async function freePort(): Promise<number> {
 }
 
 // 기능 : 개발·시험 접속 주소를 받지 않고 매번 신규 클러스터에서만 실행 권한을 준비합니다.
-export async function isolatedPostgres(suite: "permissions" | "evidence" = "permissions") {
+export async function isolatedPostgres(suite: "permissions" | "evidence" | "credentials" = "permissions") {
   const bin = process.env.B02_PG_BIN ?? "";
   if (!bin || !isAbsolute(bin)) throw new Error("B02_PG_BIN must point to PostgreSQL 17 bin");
   const port = await freePort();
@@ -32,11 +33,17 @@ export async function isolatedPostgres(suite: "permissions" | "evidence" = "perm
   const bootstrap = "fixture_" + suffix;
   const database = "oh_b02_" + suffix;
   const restored = "restore_" + suffix;
+  const historyDb = "history_" + suffix;
   const password = randomBytes(32).toString("hex");
   const writerPassword = randomBytes(32).toString("hex");
   const cleanerPassword = randomBytes(32).toString("hex");
+  const migration = suite === "credentials";
+  const migrationKey = randomBytes(32).toString("hex");
+  const deniedKey = randomBytes(32).toString("hex");
+  const legacyKey = randomBytes(32).toString("hex");
   const parent = realpathSync(tmpdir());
   const root = mkdtempSync(join(parent, "oh-b02-"));
+  const identity = lstatSync(root, { bigint: true });
   const data = join(root, "cluster");
   const clients: PrismaService[] = [];
 
@@ -79,15 +86,22 @@ export async function isolatedPostgres(suite: "permissions" | "evidence" = "perm
 
   // 기능 : 새 클러스터 안에서만 합성 백업을 다른 빈 DB에 복원한다. 대조 전 실행자 접속은 열지 않는다.
   function backup() {
-    if (suite !== "evidence") throw new Error("Expected evidence fixture");
+    if (suite !== "evidence" && !migration) throw new Error("Expected evidence fixture");
     const file = join(root, "sample.dump");
     const login = ["-h", "127.0.0.1", "-p", String(port), "-U", bootstrap, "-w"];
     tool("pg_dump", [...login, "-d", database, "-Fc", "-f", file]);
     // 기능 : 백업 이후 원본의 변경과 분리한 기준 시점을 새 DB로 읽는다.
     return () => {
       bootstrapSql("postgres", `CREATE DATABASE "${restored}" TEMPLATE template0;
-        REVOKE ALL ON DATABASE "${restored}" FROM PUBLIC, oh_writer, oh_cleaner;`);
+        REVOKE ALL ON DATABASE "${restored}" FROM PUBLIC, oh_writer, oh_cleaner${migration
+          ? ", oh_migrator, oh_denied, oh_legacy" : ""};`);
       tool("pg_restore", [...login, "-d", restored, "--exit-on-error", file]);
+      if (migration) {
+        // 복원된 ACL이 원본의 한시 호출권을 되살리지 못하게 한다. HBA는 처음부터 별도다.
+        bootstrapSql(restored, `REVOKE ALL ON SCHEMA protected_api, public FROM oh_migrator, oh_legacy;
+          REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA protected_api FROM PUBLIC, oh_migrator, oh_writer, oh_cleaner;
+          REVOKE ALL ON ALL TABLES IN SCHEMA public FROM oh_legacy;`);
+      }
       return connect(bootstrap, password, restored);
     };
   }
@@ -95,19 +109,21 @@ export async function isolatedPostgres(suite: "permissions" | "evidence" = "perm
   // 기능 : 이번에 만든 임시 루트와 서버만 종료·정리하고 종료 실패 시 자료를 남겨 둡니다.
   async function close(): Promise<void> {
     const disconnected = await Promise.allSettled(clients.map(client => client.$disconnect()));
-    if (dirname(root) !== parent || !/^oh-b02-[a-zA-Z0-9]{6}$/.test(basename(root)) ||
+    const actual = lstatSync(root,{ bigint: true });
+    if (actual.dev !== identity.dev || actual.ino !== identity.ino || dirname(root) !== parent || !/^oh-b02-[a-zA-Z0-9]{6}$/.test(basename(root)) ||
         lstatSync(root).isSymbolicLink() || realpathSync(root) !== root ||
         (existsSync(data) && lstatSync(data).isSymbolicLink())) {
       throw new Error("Unexpected fixture path");
     }
     const pidFile = join(data, "postmaster.pid");
     if (existsSync(pidFile)) {
+      if (lstatSync(pidFile).isSymbolicLink()) throw new Error("Unexpected server marker");
       const directory = readFileSync(pidFile, "utf8").split(/\r?\n/)[1];
       if (!directory || realpathSync(directory) !== realpathSync(data)) throw new Error("Unexpected server path");
       tool("pg_ctl", ["stop", "-D", data, "-m", "fast", "-w", "-t", "15"]);
     }
     if (existsSync(pidFile)) throw new Error("Fixture still running");
-    rmSync(root, { recursive: true, maxRetries: 3 });
+    await rm(root, { recursive: true, maxRetries: 3 });
     if (disconnected.some(result => result.status === "rejected")) throw new Error("Fixture disconnect failed");
   }
 
@@ -126,8 +142,9 @@ export async function isolatedPostgres(suite: "permissions" | "evidence" = "perm
     }
     // 전용 서버의 기본 DB에는 초기화 계정만 접속하고, 시험 계정은 신규 DB에만 접속한다.
     writeFileSync(join(data, "pg_hba.conf"), [
-      `host postgres,${database},${restored} ${bootstrap} 127.0.0.1/32 scram-sha-256`,
+      `host postgres,${database},${restored}${migration ? "," + historyDb : ""} ${bootstrap} 127.0.0.1/32 scram-sha-256`,
       `host ${database} oh_writer,oh_cleaner 127.0.0.1/32 scram-sha-256`,
+      ...(migration ? [`host ${database} oh_migrator,oh_denied,oh_legacy 127.0.0.1/32 scram-sha-256`] : []),
       "host all all 0.0.0.0/0 reject", "",
     ].join("\n"));
     writeFileSync(join(data, "postgresql.auto.conf"), [
@@ -157,8 +174,8 @@ ROLLBACK;`)).toThrow("Isolated psql failed (P7003)");
       ALTER ROLE oh_cleaner LOGIN PASSWORD '${cleanerPassword}';
       COMMIT;`);
 
-    // 5. 전이 증거 시험만 실제 선행 migration과 이번 DDL을 새 DB에서 소유 역할로 재현한다.
-    if (suite === "evidence") {
+    // 5. 전이 증거·자격 이행 시험에서 실제 선행 migration과 이번 DDL을 새 DB에서 소유 역할로 재현한다.
+    if (suite === "evidence" || migration) {
       const rootDir = resolve(__dirname, "../../prisma/migrations");
       const last = "20261230090000_transition_evidence";
       const entries = readdirSync(rootDir, { withFileTypes: true })
@@ -192,22 +209,102 @@ ROLLBACK;`)).toThrow("Isolated psql failed (P7003)");
         RESET ROLE;
         REVOKE CREATE, TEMPORARY ON DATABASE :"DBNAME" FROM oh_ddl;
         REVOKE CREATE ON SCHEMA public FROM oh_ddl;`);
-      const fixture = readFileSync(join(__dirname, "evidence.sql"), "utf8");
-      expect(() => bootstrapSql(database, `BEGIN;\n${fixture}\nROLLBACK;`)).toThrow("Isolated psql failed (P7003)");
-      bootstrapSql(database, `BEGIN;
-        SELECT pg_catalog.set_config('oh_b02.bootstrap', current_database(), true);
-        ${fixture}
-        COMMIT;`);
+      if (migration) {
+        bootstrapSql(database, `BEGIN;
+          CREATE ROLE oh_migrator NOINHERIT LOGIN PASSWORD '${migrationKey}';
+          CREATE ROLE oh_denied NOINHERIT LOGIN PASSWORD '${deniedKey}';
+          CREATE ROLE oh_legacy NOINHERIT LOGIN PASSWORD '${legacyKey}';
+          GRANT CONNECT ON DATABASE :"DBNAME" TO oh_migrator, oh_denied, oh_legacy;
+          GRANT USAGE ON SCHEMA public TO oh_legacy;
+          GRANT SELECT, INSERT, UPDATE ON public."User", public."UserOAuthAccount",
+            public."AuthDevice", public."AuthSession" TO oh_legacy;
+          COMMIT;`);
+      } else {
+        const fixture = readFileSync(join(__dirname, "evidence.sql"), "utf8");
+        expect(() => bootstrapSql(database, `BEGIN;\n${fixture}\nROLLBACK;`)).toThrow("Isolated psql failed (P7003)");
+        bootstrapSql(database, `BEGIN;
+          SELECT pg_catalog.set_config('oh_b02.bootstrap', current_database(), true);
+          ${fixture}
+          COMMIT;`);
+      }
     }
 
     // 6. 관찰, 잠금, 변경, 정리 계정을 나눈다. 외부 주소를 대체 경로로 사용하지 않는다.
+    // 기능 : 신뢰한 격리 스크립트에만 초기화 표지를 제공하고 DB·역할·경로를 매번 대조한다.
+    function stage(file: "expand" | "freeze" | "finish" | "faults") {
+      if (!migration || bootstrapSql(database,
+        "SELECT current_database() || ':' || current_user || ':' || inet_server_port()") !==
+        `${database}:${bootstrap}:${port}`) throw new Error("Unexpected migration target");
+      const sql = (file === "freeze" ? ["freeze", "baseline"] : [file])
+        .map(part => readFileSync(join(__dirname, "../credentials", part + ".sql"), "utf8")).join("\n");
+      return bootstrapSql(database, `BEGIN;
+        SELECT set_config('oh_b02.bootstrap', current_database(), true);
+        ${sql}
+        COMMIT;`);
+    }
+
+    // 기능 : 원본에만 일회 로그인을 열고 Client별 접속 주소는 자식 환경으로만 전달한다.
+    function credentials() {
+      if (!migration) throw new Error("Expected migration fixture");
+      return {
+        caller: connect("oh_migrator", migrationKey), denied: connect("oh_denied", deniedKey),
+        legacy: connect("oh_legacy", legacyKey), stage,
+        restoredCaller: () => connect("oh_migrator", migrationKey, restored),
+        // 기능 : 이력 공백을 기억한 로컬 작업 트리에서만 부분 적용 경계도 검산한다.
+        verifyHistory() {
+          const prisma = resolve(__dirname, "../../prisma");
+          const source = join(prisma, "migrations");
+          const empty = "20261016010000_align_view_schema_and_add_favorites";
+          if (!existsSync(join(source, empty))) return "absent";
+          const destination = join(root, "migrations");
+          mkdirSync(destination);
+          copyFileSync(join(prisma, "schema.prisma"), join(root, "schema.prisma"));
+          copyFileSync(join(source, "migration_lock.toml"), join(destination, "migration_lock.toml"));
+          for (const entry of readdirSync(source, { withFileTypes: true })) {
+            if (!entry.isDirectory()) continue;
+            mkdirSync(join(destination, entry.name));
+            if (entry.name !== empty) copyFileSync(join(source, entry.name, "migration.sql"),
+              join(destination, entry.name, "migration.sql"));
+          }
+          bootstrapSql("postgres", `CREATE DATABASE "${historyDb}" TEMPLATE template0;
+            REVOKE ALL ON DATABASE "${historyDb}" FROM PUBLIC;`);
+          const url = `postgresql://${bootstrap}:${password}@127.0.0.1:${port}/${historyDb}?sslmode=disable`;
+          const result = spawnSync(process.execPath, [resolve(__dirname, "../../node_modules/prisma/build/index.js"),
+            "migrate", "deploy", "--schema", "schema.prisma"], {
+            cwd: root, encoding: "utf8", windowsHide: true, timeout: 30000,
+            env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, DATABASE_URL: url, DIRECT_URL: url,
+              TEMP: process.env.TEMP, TMP: process.env.TMP, CHECKPOINT_DISABLE: "1" },
+          });
+          if (!result.status || !result.stderr.includes("P3015") ||
+              bootstrapSql(historyDb, "SELECT count(*) FROM _prisma_migrations WHERE finished_at IS NOT NULL") !== "72") {
+            throw Error("Unexpected migration history boundary");
+          }
+          return "P3015";
+        },
+        // 기능 : 확인한 원본 DB에만 단계별 허용 로그인으로 독립 Client를 연결한다.
+        probe(phase: "before" | "expanded" | "frozen" | "final") {
+          const old = phase !== "final";
+          const url = `postgresql://${old ? "oh_legacy" : bootstrap}:${old ? legacyKey : password}@127.0.0.1:${port}/${database}?connection_limit=1&sslmode=disable`;
+          const result = spawnSync(process.execPath, [join(__dirname, "../credentials/isolated-clients.mjs"), phase], {
+            cwd: root, windowsHide: true, timeout: 20000, encoding: "utf8",
+            env: { SystemRoot: process.env.SystemRoot, PATH: process.env.PATH, TEMP: process.env.TEMP, TMP: process.env.TMP,
+              B05_CLIENTS: process.env.B05_CLIENTS,
+              DATABASE_URL: url, DIRECT_URL: url },
+          });
+          if (result.status !== 0) throw new Error("Isolated Client check failed: " + phase);
+        },
+      };
+    }
+
     return {
+      credentials,
       admin: connect(bootstrap, password), locker: connect(bootstrap, password),
       writer: connect("oh_writer", writerPassword), cleaner: connect("oh_cleaner", cleanerPassword),
       secondWriter: connect("oh_writer", writerPassword), backup, close,
     };
   } catch (error) {
-    await close();
+    try { await close(); }
+    catch (cleanup) { throw new AggregateError([error, cleanup], "Fixture startup and cleanup failed"); }
     throw error;
   }
 }
