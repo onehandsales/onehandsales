@@ -1,6 +1,6 @@
 # 7단계 구현 순서와 진행표
 
-**현재 6/70묶음 완료 · [7-B06 Admin 인증과 복귀](#batch-06) 별도 검토·보완 완료.** [검토 기록](../EXECUTION_PLAN.md#stage7-b06-review) · [짧은 요청문](#requests) · [묶음 진행표](#batches) · [세부 작업과 시험](#schedule) · [기획 판정](PLANNING-REVIEW.md#batch-review) · [7-B05 격리 승인 범위](#b05-contract) · [7-B06 격리 계약 확정](#b06-contract)
+**현재 6/70묶음 완료 · [7-B06 Admin 인증과 복귀](#batch-06) 별도 검토·보완 완료.** [검토 기록](../EXECUTION_PLAN.md#stage7-b06-review) · [짧은 요청문](#requests) · [묶음 진행표](#batches) · [세부 작업과 시험](#schedule) · [기획 판정](PLANNING-REVIEW.md#batch-review) · [7-B05 격리 승인 범위](#b05-contract) · [7-B06 격리 계약 확정](#b06-contract) · [7-B07 격리 내부 계약 확정](#b07-contract)
 
 2026-12-30 KST · [실행 계획](../EXECUTION_PLAN.md#stage7-batches) · [기술 기준](../../../AGENT/PM_AGENT/CONVENTION/TODO_SOFTWARE_AGENT_REFERENCE.md) · [업무별 연결 시점](USER-FLOW.md) · [요구·API·DB·우선 Q](GOAL-SPECS/STAGE7.md) · [서버·DB](../BE-TODO/DB-SCHEMA.md) · [화면](../FE-TODO/README.md)
 
@@ -106,6 +106,18 @@ GOAL-WORK-ORDER·PLANNING-REVIEW에 따라 현행 AGENT 규칙·요구·계약�
 - **7-08**은 05·07 완료를 확인했다. [AUTH-08](API-SPEC/AUTH_API.md#api-auth-08)의 합성 자료 전용 송수신·공통부 적용 예외·수용 기준을 확정했다. 이번 구현은 빈 전용 DB·합성 자격·격리 HTTP 환경에서 수행했다. [서버](../BE-TODO/DB-SCHEMA.md#b06-server)의 현재 자격 최종 조회와 오류·호환을 검증한다. 07의 합성 이행으로 제품 자격을 복구하거나 실경로를 열지 않는다.
 - **7-09**는 08의 구현·필수 시험·자체 점검 통과 기록 뒤 같은 계약의 [Admin 전용 소비](../FE-TODO/README.md#b06-screen)를 연결한다. 실제 격리 연결·경합 검증 뒤 별도 검토에서 두 행을 함께 판정한다. 필수 화면 검수가 남으면 검수 대기에서 멈춘다. 운영 개방은 별도다.
 
+<a id="b07-contract"></a>
+### 7-B07 · 작업공간 접근 · 격리 내부 계약 한정 확정 · 2026-12-31 KST
+
+[검토·발견과 근거](../EXECUTION_PLAN.md#stage7-b07-contract) · [결정 D1~D3](../OPEN_QUESTIONS.md#b07-decisions) · [내부 계약](DB-SCHEMA/WORKSPACE_TEAM.md#b07-access) · [이행·복구](../BE-TODO/DB-SCHEMA.md#b07-runbook) · [수용 기준 K01~20](PLANNING-REVIEW.md#b07-gate). **사용자가 2026-12-31 KST에 B07-D1 A안 승인. [최종 검토와 한정 합의](../EXECUTION_PLAN.md#stage7-b07-confirmation) 완료, 두 행 구현 미착수**. 07이 직접 선행이고 08·09의 Admin 판정은 대체 근거가 아니다.
+
+| 행 | D1 A안으로 확정한 합성 자료 범위 | 착수와 인계 |
+| --- | --- | --- |
+| [10](#job-10) | 기존 공간·소속·사람·조직 연결과 역참조 분류, W/M 확장·기준·제약·권한·이행/복원, 구 소비자 동결과 Client 호환 | 07 완료 근거와 새 격리 사본 재현, 실제 자료·서비스와 분리 확인이 필요하다. A~F와 G 개방 거절, K01~08 필수 시험과 자체 점검 통과 기록 전 11 금지 |
+| [11](#job-11) | Workspace 내부 접근·후보·변경 참여 port, 판본과 전용 사건, 읽기 최종 재검사·회수·재가입·실패 복구. 양수 세대·초대·P와 참여·명령은 필요한 합성 협력 자료만 둔다 | 10의 결과를 받아 K09~20과 두 행 연결을 검증한다. 10 변경 시 선행 시험도 다시 수행한다. 구현·자체 점검과 별도 검토를 분리하고 묶음 단위로 판정한다 |
+
+두 행은 서버 내부 이행과 여러 업무가 호출할 공개 port다. 브라우저가 단독으로 호출할 동작이 없어 전용 HTTP가 없다. 격리 내부 계약과 수용 기준만 확정했다. 별도 구현 요청과 전용 빈 PostgreSQL·합성 자료·복원 대상의 격리 확인 후 10부터 진행한다. NAV·TEAM·PROJECT·AUTH 등 업무 API를 확정하거나 쓰기 경로를 열지 않는다. 제품용 원본·자동 배포·기존 DB·실제 로그인·실데이터·외부 발송·화면은 제외한다. 실제 전환은 D2·해당 시 D3과 자료 대사, Q-003·004·005 등 관련 결정, 구 소비자 차단·복구 증거·관련 API 확정 및 별도 승인까지 보류한다.
+
 <a id="first"></a>
 ## 첫 요청 · 7-B01 트랜잭션 문맥
 
@@ -143,7 +155,7 @@ GOAL-WORK-ORDER·PLANNING-REVIEW에 따라 현행 AGENT 규칙·요구·계약�
 | --- | --- | --- | --- |
 | <a id="batch-05"></a>**7-B05** 기존 자격 이행 | [7-07](#job-07) | [합성 자료 격리 범위 확정](#b05-contract). 기존 자격은 사용하지 않고 귀속·기준점·복구를 검산한다 | 완료 |
 | <a id="batch-06"></a>**7-B06** Admin 인증과 복귀 | [7-08](#job-08) → [7-09](#job-09) | 로그아웃 뒤 도착한 성공으로 보호 화면이 다시 열리지 않는다. [격리 계약 확정](#b06-contract) · [A8-U 사용자 검수 6/6 통과](../EXECUTION_PLAN.md#stage7-b06-a8-user) · [별도 검토·보완](../EXECUTION_PLAN.md#stage7-b06-review) | 완료 |
-| <a id="batch-07"></a>**7-B07** 작업공간 접근 | [7-10](#job-10) → [7-11](#job-11) | 이행한 소속·Actor와 현재 접근판을 대조하고 회수 전 권한을 차단한다 | 미착수 |
+| <a id="batch-07"></a>**7-B07** 작업공간 접근 | [7-10](#job-10) → [7-11](#job-11) | [격리 내부 계약 확정](#b07-contract). 이행한 소속·Actor와 현재 접근판을 대조하고 회수 전 권한을 차단한다 | 미착수 |
 | <a id="batch-08"></a>**7-B08** 신규 공간 초기화 | [7-12](#job-12) | 새 공간에만 필수 원본을 함께 공급하고 재시도와 기존 자료 유실을 구별한다 | 미착수 |
 | <a id="batch-09"></a>**7-B09** 세션 수명 | [7-13](#job-13) → [7-14](#job-14) | 회전·종료 경합에서 이전 세대가 되살아나지 않는다 | 미착수 |
 | <a id="batch-10"></a>**7-B10** 공간 진입과 복귀 | [7-15](#job-15) → [7-16](#job-16) | 현재 소속으로 재검사한 목적지만 열고 이전 공간의 응답을 버린다 | 미착수 |
@@ -293,8 +305,8 @@ GOAL-WORK-ORDER·PLANNING-REVIEW에 따라 현행 AGENT 규칙·요구·계약�
 | <a id="job-07"></a>[7-07](GOAL-SPECS/STAGE7.md#spec-07) 계정·기기·세션 이행 | 04 | 조건 · 완료 | [격리 조건](#b05-contract) 아래 [T01~20](../BE-TODO/DB-SCHEMA.md#b05-vectors)으로 계정·외부 주체·기기·세션과 정지선·세대·회전 근거 공백의 거절을 확인한다 |
 | <a id="job-08"></a>[7-08](GOAL-SPECS/STAGE7.md#spec-08) 관리자 자격 경계 | 05·07 | 조건 · 완료 | 현재 역할·귀속·세대 재검사와 Owner 미부여, 200·거절·호환 조건을 확인하고 09에 잘못된 2xx·logout 뒤 역순·외부 복귀 시험을 인계한다 · [수용 기준](PLANNING-REVIEW.md#b06-gate) |
 | <a id="job-09"></a>[7-09](GOAL-SPECS/STAGE7.md#spec-09) Admin 보호 라우트 | 08 | 조건 · 완료 | Admin 전용 client·provider의 자격 교체와 지연된 2xx·logout을 교차하고 새 토큰·대기를 보존한다. 잘못된 2xx·외부 복귀를 거절한다 · [수용 기준](PLANNING-REVIEW.md#b06-gate) |
-| <a id="job-10"></a>[7-10](GOAL-SPECS/STAGE7.md#spec-10) 공간·소속·사람 이행 | 07 | 조건 · 미착수 | 기존 TeamMember 대응과 활성 M·A 단일성, 폐기 후 재가입, 예전 조회·CASCADE 차단을 검증한다 |
-| <a id="job-11"></a>[7-11](GOAL-SPECS/STAGE7.md#spec-11) 현재 접근과 회수 사건 | 10 | 조건 · 미착수 | 공개 접근 port에서 W/M 판·초대/직접 범위와 정지 이력을 검사한다. 존재하지 않는 프로젝트 권한을 만들지 않는다 |
+| <a id="job-10"></a>[7-10](GOAL-SPECS/STAGE7.md#spec-10) 공간·소속·사람 이행 | 07 | 조건 · 미착수 | [K01~08](PLANNING-REVIEW.md#b07-gate). 조직 연결과 소속 구분, 가입 M·사람 단일성, 재가입 제약·구 조회·CASCADE 차단을 검증한다 |
+| <a id="job-11"></a>[7-11](GOAL-SPECS/STAGE7.md#spec-11) 현재 접근과 회수 사건 | 10 | 조건 · 미착수 | [K09~20](PLANNING-REVIEW.md#b07-gate). 공개 접근 port에서 W/M 판·범위·회수 사건과 계정 정지를 구분한다. P 원본 없이 접근을 허용하지 않는다 |
 | <a id="job-12"></a>[7-12](GOAL-SPECS/STAGE7.md#spec-12) 초기 원본 공급 | 11 | 조건 · 미착수 | W 최초 순번·채택한 고객 사전·두 설정 판 0을 한 T에서 공급한다. 한쪽 유실·초대·재실행에 재공급하지 않는다 |
 | <a id="job-13"></a>[7-13](GOAL-SPECS/STAGE7.md#spec-13) 세션 읽기·종료 | 06·11 | 조건 · 미착수 | 기존 본인 확인과 로그아웃을 변환한다. 옛 쿠키·동일 기기 재진입과 다른 기기 유지를 검증한다 |
 | <a id="job-14"></a>[7-14](GOAL-SPECS/STAGE7.md#spec-14) 세션 회전 | 13 | 조건 · 미착수 | 같은 세대 한 번 회전, 역순 Set-Cookie·폐기·여러 탭·응답 소실 후 반복 갱신 차단을 확인한다 |

@@ -29,7 +29,7 @@
 | accountId, workspaceId, membershipId | ID, ID 또는 null, ID 또는 null | User·현재 Workspace·JOINED 팀 행. FE의 session.id/actorId는 계정, invitation.teamRowId는 소속이다. BE Actor.id는 반환하지 않는다 |
 | membershipRevision, accessRevision | 각각 int≥0 또는 null | 현재 소속의 조건부 변경 번호와 공간의 관계 변경 번호. 다른 사람의 변경이 본인의 가입 세대를 바꾸지 않는다 |
 | role | Owner / Collaborator / Partner / Member 또는 null | 제품 역할. Member는 비초대 일반 회원 검증 문맥에만 대응, 임의로 과거 ADMIN/MEMBER를 변환하지 않는다. FE session.role은 Owner만 owner, 그 외 member |
-| projectScope | {allProjects:boolean, projectIds:ID[]} 또는 null | 협업자는 현재 유효한 SELECTED 프로젝트만 선택 순서로, 0개도 가능. Owner/Partner는 true와 [], 전체 권한인 비초대 일반 문맥은 확인된 경우만 true. 직접 참여만으로 초대 역할 범위를 확장하지 않는다. 초대 역할에만 FE invitation을 구성 |
+| projectScope | {allProjects:boolean, projectIds:ID[]} 또는 null | 협업자는 현재 유효한 SELECTED 프로젝트만 선택 순서로, 0개도 가능. Owner/Partner는 true와 [], [비초대 일반 문맥](../DB-SCHEMA/WORKSPACE_TEAM.md#b07-access)은 전체 근거가 있으면 true와 [], 직접 범위만 승인됐으면 false와 현재 유효한 같은 W의 DIRECT ID만 중복 없이 반환하는 안이다. 미확정 범위를 빈 성공으로 바꾸지 않는다. 직접 참여만으로 초대 역할 범위를 확장하지 않는다. 초대 역할에만 FE invitation을 구성 |
 | workspaceName, companySummary | string 또는 null, {name:string} 또는 null | 현재 공간명과 허용된 회사명만. 회사 정보 미설정/표시 비허용이면 회사 객체 없음. 조회 장애는 null 성공 금지 |
 | onboardingState | required / complete / invited / no-workspace | 일반 설정 필요/완료, 이번 공간에서 초대 경로, 유효 소속 없음. 초대 수락이 다른 공간의 설정 완료를 기록하지 않음 |
 

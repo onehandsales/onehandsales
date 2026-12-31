@@ -57,7 +57,7 @@
 | 현재 FE 값 | 실제 의미와 후속 관계 후보 |
 | --- | --- |
 | `PreviewSession.id` / `PreviewScope.actorId` | 로그인 계정의 식별자다. 이름이 ActorId라고 해서 Prisma Actor의 PK와 같지 않다. 기존 User·WorkspaceMember·Actor 연결을 거쳐 해석할 후보이며 목 ID를 기존 UUID에 그대로 넣지 않음 |
-| `TeamRow.id` / `invitation.teamRowId` | 공간의 초대/가입 팀 행 식별자. 수락 시 같은 행 ID를 유지하지만 사용자 ID는 별도다. 현재 FE 행을 BE의 조직 TeamMember와 자동 1:1로 합치지 않음 |
+| `TeamRow.id` / `invitation.teamRowId` | 공간의 초대/가입 팀 행 식별자. 수락 시 같은 행 ID를 유지하지만 사용자 ID는 별도다. [소속 M](COMMON/DB-SCHEMA/WORKSPACE_TEAM.md#b07-access)에 대응한다. BE 조직 TeamMember는 한 M에 0..N개다. 회수 뒤 재가입은 같은 사용자도 새 M·새 사람 Actor이며 과거 기여는 이전 ID로 보존한다 |
 | `Task.assigneeId` / `Subtask.assigneeId` / `ProjectTimeEntry.memberId` | 프로젝트에서 일하는 팀 행을 가리킨다. 시간 기록의 memberId는 기록 대상 팀원이고, Owner가 대신 입력하면 로그인 actor와 다름. 현재 시간 저장본에 별도 입력자 ID가 저장된다고 가정하지 않음 |
 | `Company.contactId` | 자기 회사 설정의 읽기 전용 계정 식별자. 고객 회사의 `ClientContact.id`와 다른 의미이며 같은 연락처 관계로 통합하지 않음 |
 
